@@ -166,7 +166,7 @@ class S7_4 extends ConnectStepPage
                 if ($problem !== null) {
                     throw new HttpResponseException(response()->json(['error' => __($problem)], 422));
                 }
-                $summary[] = ucfirst($action).' '.$id;
+                $summary[] = $action === 'stop' ? __('Stop :id', ['id' => $id]) : __('Start :id', ['id' => $id]);
             }
         }
 

@@ -118,7 +118,7 @@ class ChangeLabGuard
     {
         $files = self::files($diff);
         if ($files === null) {
-            return ['(a file name or a binary change that cannot be read)'];
+            return [__('(a file name or a binary change that cannot be read)')];
         }
 
         return array_values(array_filter($files, fn ($f) => self::never($f)));

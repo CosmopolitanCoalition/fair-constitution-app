@@ -2,9 +2,9 @@
 
 namespace App\Services\Integrations;
 
-use App\Services\Assistant\Voice\CommandWords;
 use App\Http\Controllers\Personal\PaymentsController;
 use App\Models\User;
+use App\Services\Assistant\Voice\CommandWords;
 use App\Services\Credentials\AssetOwners;
 use App\Services\Credentials\CredentialAccess;
 use App\Services\Organizations\OrgAccounts;

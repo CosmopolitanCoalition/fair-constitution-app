@@ -47,6 +47,8 @@ final class CodeWords
             'who owes a levy' => \App\Services\PublicFinance\FinanceActSchedules::PAYERS,
             'period of a levy' => \App\Services\PublicFinance\FinanceActSchedules::PERIODS,
             'choice of a form' => \App\Services\Assistant\Forms\FormFields::choiceCodes(),
+            'rule of a motion of a body' => \App\Services\Proceedings\BodyProceedings::RULES,
+            'result of a motion of a body' => [\App\Models\ChamberVote::STATUS_OPEN, ...self::constants(\App\Models\ChamberVote::class, 'OUTCOME_')],
             'money setting+' => \App\Services\ConstitutionalValidator::MONETARY_KEYS,
         ];
     }

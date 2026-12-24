@@ -5,6 +5,7 @@ namespace App\Services\Admin\Lab;
 use App\Jobs\Admin\ChangeLabJob;
 use App\Services\Admin\AdminCommands;
 use App\Services\AuditService;
+use App\Support\StoredText;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -97,7 +98,7 @@ class ChangeLab
     public function openCopy(string $userId): array
     {
         $r = $this->box->open();
-        $this->step($userId, null, 'open', $r['ok'], $r['ok'] ? 'base '.$r['base'] : (string) $r['error']);
+        $this->step($userId, null, 'open', $r['ok'], $r['ok'] ? StoredText::of('base :commit', ['commit' => (string) $r['base']]) : (string) $r['error']);
 
         return $r;
     }
@@ -184,8 +185,8 @@ class ChangeLab
         DB::table('change_lab_proposals')->where('id', $id)->where('status', 'staging')->update($values + [
             'status' => 'staged', 'checks' => json_encode($checks), 'base_commit' => $this->box->status()['base'],
         ]);
-        $this->step($uid, $id, 'stage', true, 'hash '.$hash.', '.count($files ?? []).' files');
-        $this->step($uid, $id, 'check', $c['ok'], count($checks).' checks');
+        $this->step($uid, $id, 'stage', true, StoredText::of('hash :hash, files: :count', ['hash' => $hash, 'count' => count($files ?? [])]));
+        $this->step($uid, $id, 'check', $c['ok'], StoredText::of('checks: :count', ['count' => count($checks)]));
     }
 
     /**
@@ -229,7 +230,7 @@ class ChangeLab
         if ($taken !== 1) {
             return [409, __('This change is not waiting for approval.')];
         }
-        $this->step($userId, $id, 'approve', true, 'hash '.$hash);
+        $this->step($userId, $id, 'approve', true, StoredText::of('hash :hash', ['hash' => $hash]));
         ChangeLabJob::dispatch('apply', $id);
 
         return [200, __('Approved. The change is being applied now.')];
@@ -283,7 +284,7 @@ class ChangeLab
             'db_marker' => $r['db_marker'] !== null ? json_encode($r['db_marker']) : null,
             'rollback_command' => mb_substr($rollback, 0, 300), 'result' => mb_substr($r['output'] ?: 'Applied.', 0, 4000), 'updated_at' => now(),
         ]);
-        $this->step($uid, $id, 'apply', true, 'base '.($r['base'] ?? '').($r['db_marker'] !== null ? ', database backed up first' : ''));
+        $this->step($uid, $id, 'apply', true, StoredText::of($r['db_marker'] !== null ? 'base :commit, database backed up first' : 'base :commit', ['commit' => (string) ($r['base'] ?? '')]));
     }
 
     /**
@@ -316,7 +317,7 @@ class ChangeLab
         $recorded = (string) $p->rollback_command;
         if (preg_match('/^box_admin\.py lab tree-rollback ([0-9a-f-]{36})$/', $recorded, $m) !== 1 || $m[1] !== $id) {
             DB::table('change_lab_proposals')->where('id', $id)->update(['status' => 'applied', 'result' => __('The recorded rollback step is not readable. Nothing was rolled back.'), 'updated_at' => now()]);
-            $this->step($userId, $id, 'rollback', false, 'unreadable rollback step');
+            $this->step($userId, $id, 'rollback', false, StoredText::of('unreadable rollback step'));
 
             return;
         }
@@ -330,7 +331,7 @@ class ChangeLab
         }
         DB::table('change_lab_proposals')->where('id', $id)->update(['status' => 'rolled_back', 'rolled_back_at' => now(),
             'result' => mb_substr(__('Rolled back.').' '.$r['output'], 0, 4000), 'updated_at' => now()]);
-        $this->step($userId, $id, 'rollback', true, 'back to '.($r['base'] ?? ''));
+        $this->step($userId, $id, 'rollback', true, StoredText::of('back to :commit', ['commit' => (string) ($r['base'] ?? '')]));
     }
 
     /**
@@ -352,7 +353,7 @@ class ChangeLab
             'turn' => json_encode(['lab' => true]), 'command' => self::AGENT_COMMAND, 'working_folder' => 'the lab working copy',
             'created_at' => now(), 'updated_at' => now(),
         ]);
-        $this->step($userId, null, 'agent_asked', true, 'run '.$id);
+        $this->step($userId, null, 'agent_asked', true, StoredText::of('run :id', ['id' => $id]));
         ChangeLabJob::dispatch('agent', $id);
 
         return ['run' => $id, 'refused' => null];
@@ -410,7 +411,7 @@ class ChangeLab
         }
 
         return DB::table('change_lab_steps')->orderByDesc('created_at')->limit(40)->get(['proposal_id', 'step', 'ok', 'detail', 'created_at'])
-            ->map(fn ($s) => ['proposal' => $s->proposal_id, 'step' => (string) $s->step, 'ok' => (bool) $s->ok, 'detail' => $s->detail, 'at' => (string) $s->created_at])->all();
+            ->map(fn ($s) => ['proposal' => $s->proposal_id, 'step' => (string) $s->step, 'ok' => (bool) $s->ok, 'detail' => $s->detail === null ? null : StoredText::read($s->detail), 'at' => (string) $s->created_at])->all();
     }
 
     /** True while a change is on its way into or out of the live tree. */
@@ -435,9 +436,9 @@ class ChangeLab
     public function step(?string $userId, ?string $proposalId, string $step, bool $ok, string $detail = ''): void
     {
         DB::table('change_lab_steps')->insert(['id' => (string) Str::uuid(), 'proposal_id' => $proposalId, 'user_id' => $userId, 'step' => mb_substr($step, 0, 24),
-            'ok' => $ok, 'detail' => $detail === '' ? null : mb_substr($detail, 0, 1000), 'created_at' => now()]);
+            'ok' => $ok, 'detail' => $detail === '' ? null : StoredText::fit($detail, 1000), 'created_at' => now()]);
         try {
-            app(AuditService::class)->append('admin', 'lab.'.$step, ['proposal' => $proposalId, 'ok' => $ok, 'detail' => mb_substr($detail, 0, 300)], 'change_lab_proposals', $userId);
+            app(AuditService::class)->append('admin', 'lab.'.$step, ['proposal' => $proposalId, 'ok' => $ok, 'detail' => mb_substr(StoredText::read($detail, 'en'), 0, 300)], 'change_lab_proposals', $userId);
         } catch (\Throwable) {
         }
     }

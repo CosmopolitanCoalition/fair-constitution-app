@@ -55,7 +55,7 @@ class CarApprovals
         $seconds = $this->window->seconds();
         $said = trim((string) ($out['text'] ?? '').' '.__('Say yes to approve it, or no.'));
         // Two words a second to say the answer, then the seconds of the window to answer, as in the room.
-        $until = now()->getTimestamp() + (int) ceil(str_word_count($said) / 2) + 4 + $seconds;
+        $until = now()->getTimestamp() + (int) ceil(OwnSpeech::count($said) / 2) + 4 + $seconds;
         Cache::put(self::KEY.$uid, ['approval' => (string) $card['id'], 'device' => (string) ($device['id'] ?? ''), 'until' => $until], $until - now()->getTimestamp() + 5);
         $out['text'] = $said;
         $out['car'] = ['approve' => 'voice', 'seconds' => $seconds];

@@ -33,7 +33,7 @@ class SpokenFollowers
     /** @return array{text: string, data: array<string, mixed>} */
     public function tool(string $userId, array $args): array
     {
-        $words = ' '.mb_strtolower(trim((string) preg_replace('/[^\p{L}\p{N}]+/u', ' ', (string) ($args['text'] ?? '')))).' ';
+        $words = ' '.mb_strtolower(trim((string) preg_replace('/[^\p{L}\p{M}\p{N}]+/u', ' ', (string) ($args['text'] ?? '')))).' ';
         $service = $this->service($words);
         $lex = CommandWords::current();
         $mine = $lex->holds('followers_me', trim($words)) && ! $lex->holds('followers_us', trim($words));
@@ -116,7 +116,7 @@ class SpokenFollowers
         $ids = array_slice($this->orgs->orgsOf($userId), 0, self::MOST_ORGANIZATIONS);
         $all = $ids === [] ? [] : DB::table('organizations')->whereIn('id', $ids)->orderBy('name')->get(['id', 'name'])
             ->map(fn ($o) => ['type' => 'organization', 'id' => (string) $o->id, 'name' => (string) $o->name])->all();
-        $named = array_values(array_filter($all, fn ($o) => str_contains($words, ' '.mb_strtolower(trim((string) preg_replace('/[^\p{L}\p{N}]+/u', ' ', $o['name']))).' ')));
+        $named = array_values(array_filter($all, fn ($o) => str_contains($words, ' '.mb_strtolower(trim((string) preg_replace('/[^\p{L}\p{M}\p{N}]+/u', ' ', $o['name']))).' ')));
 
         return $named === [] ? $all : $named;
     }

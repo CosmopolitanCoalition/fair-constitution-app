@@ -848,7 +848,7 @@ class WordPressImport
         }
         $id = (string) Str::uuid();
         DB::table('personal_calendars')->insert($owner + [
-            'id' => $id, 'name' => mb_substr(trim((string) $site->title).' events', 0, 80),
+            'id' => $id, 'name' => mb_substr(__(':title events', ['title' => trim((string) $site->title)]), 0, 80),
             'source' => (string) $site->owner_type === 'organization' ? \App\Services\Organizations\OrgAssets::CALENDAR_SOURCE : 'native',
             'created_at' => now(), 'updated_at' => now(),
         ]);

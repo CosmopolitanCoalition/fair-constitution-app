@@ -154,7 +154,7 @@ class NodeMailInbox
             $kept = Schema::hasTable('node_mail_attachments') ? array_map(fn ($f) => $f + ['id' => (string) Str::uuid()], $files) : [];
             $body = $text;
             if ($kept !== []) {
-                $body .= "\n\nFiles:\n".implode("\n", array_map(fn ($f) => '- '.$f['name'].': '.url('/settings/mail/files/'.$f['id']), $kept));
+                $body .= "\n\n".\App\Support\ReaderLanguage::as((string) $uid, fn () => __('Files:'))."\n".implode("\n", array_map(fn ($f) => '- '.$f['name'].': '.url('/settings/mail/files/'.$f['id']), $kept));
             }
             $n = DB::table('mail_messages')->insertOrIgnore([
                 'id' => $id, 'user_id' => $uid, 'account' => self::ACCOUNT, 'external_id' => mb_substr($key, 0, 200),

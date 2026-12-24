@@ -105,9 +105,9 @@ class NodeCatalog
             ],
             'resources' => [
                 ['id' => 'storage', 'label' => __('Storage'), 'unit' => 'GB', 'note' => __('Disk others may use for encrypted copies.')],
-                ['id' => 'compute', 'label' => __('Compute'), 'unit' => 'hours per week', 'note' => __('Model or job time lent through a subkey.')],
+                ['id' => 'compute', 'label' => __('Compute'), 'unit' => __('hours per week'), 'note' => __('Model or job time lent through a subkey.')],
                 ['id' => 'bandwidth', 'label' => __('Relay bandwidth'), 'unit' => __('GB per month'), 'note' => __('Traffic this box may carry for peers.')],
-                ['id' => 'hours', 'label' => __('People hours'), 'unit' => 'hours per month', 'note' => __('Time offered to the community.')],
+                ['id' => 'hours', 'label' => __('People hours'), 'unit' => __('hours per month'), 'note' => __('Time offered to the community.')],
             ],
             'link_kinds' => [__('Household to household'), __('Household to organization'), __('Organization to organization'), __('Person to person')],
             'grant_scopes' => [__('Sync members'), __('Share a calendar'), __('Share a datastore'), __('Direct messages and calls'), __('Lend storage'), __('Lend compute')],

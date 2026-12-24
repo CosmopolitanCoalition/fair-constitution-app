@@ -90,7 +90,8 @@ class TurnRedactor
 
         return $lex->holds('ballot_words', $t)
             || ($lex->holds('ballot_rank_words', $t) && $lex->holds('ballot_place_words', $t))
-            || ($lex->holds('ballot_question_words', $t) && ($lex->holds('ballot_yes_no', $t)));
+            // Every word that BallotTools reads as a yes or a no: "a favor" is a ballot choice as much as "sí".
+            || ($lex->holds('ballot_question_words', $t) && ($lex->holds('ballot_yes_no', $t) || $lex->holds('referendum_yes', $t) || $lex->holds('referendum_no', $t)));
     }
 
     /**

@@ -191,6 +191,78 @@ class SpanishVoiceTest extends TestCase
         }
     }
 
+    public function test_the_words_of_a_clip_a_post_a_vote_and_a_goodbye(): void
+    {
+        app()->setLocale('es');
+        $content = \App\Services\Assistant\Content\ContentTools::class;
+        foreach ([
+            'corta los primeros 30 segundos' => [0.0, 30.0], 'los 30 primeros segundos' => [0.0, 30.0], 'los treinta primeros segundos' => [0.0, 30.0], 'los 30 segundos iniciales' => [0.0, 30.0],
+            'el primer minuto' => [0.0, 60.0], 'el primer medio minuto' => [0.0, 30.0], 'los primeros cuarenta y cinco segundos' => [0.0, 45.0],
+            'los últimos dos minutos' => [480.0, 600.0], 'los dos últimos minutos' => [480.0, 600.0], 'el último minuto' => [540.0, 600.0], 'los 30 segundos finales' => [570.0, 600.0], 'el minuto final' => [540.0, 600.0],
+            'haz un clip de 1:00 a 1:30' => [60.0, 90.0], 'desde 1:00 hasta 1:30' => [60.0, 90.0], 'entre 1:00 y 1:30' => [60.0, 90.0],
+            'desde el segundo 10 hasta el segundo 40' => [10.0, 40.0], 'del segundo 10 al 40' => [10.0, 40.0], 'del minuto 1 al 2' => [60.0, 120.0], 'entre el minuto uno y el minuto dos' => [60.0, 120.0],
+            'del segundo 30 al minuto 2' => [30.0, 120.0], 'del segundo 30 a 2 minutos' => [30.0, 120.0], 'del minuto 1 a 90s' => [60.0, 90.0], 'del minuto 1:20 al 1:40' => [80.0, 100.0], 'de 10 a 40 segundos' => [10.0, 40.0],
+        ] as $said => $range) {
+            $this->assertSame($range, $content::range($said, 600.0), $said);
+        }
+        $this->assertNull($content::range('haz un clip de mi video', 600.0));
+        $this->assertSame(120.0, $content::timeOf('minuto 2'));
+        foreach (['un video corto' => 'short', 'un clip corto vertical' => 'short', 'corta un clip vertical' => 'vertical', 'un clip cuadrado' => 'square', 'formato original' => 'clip', 'corta esto' => null] as $said => $shape) {
+            $this->assertSame($shape, $content::shape($said, false), $said);
+        }
+        $this->assertSame('fr', $content::languageIn('traduce al francés los subtítulos en inglés')['code']);
+        $this->assertSame('de', $content::languageIn('traduzca la transcripción al alemán')['code']);
+
+        $publish = \App\Services\Assistant\Publish\PublishTools::class;
+        $day = fn (int $n) => now('UTC')->addDays($n)->toDateString();
+        foreach ([
+            'mañana a las 9' => $day(1).' 09:00', 'mañana a las 9 de la noche' => $day(1).' 21:00', 'mañana por la tarde a las 5' => $day(1).' 17:00', 'pasado mañana a las 9' => $day(2).' 09:00',
+            'mañana a las 12 de la noche' => $day(1).' 00:00', 'mañana al mediodía' => $day(1).' 12:00', 'hoy a las 21:30' => $day(0).' 21:30', 'el 20 de enero de 2030 a las 9' => '2030-01-20 09:00', '5/1/2030 a las 10:00' => '2030-01-05 10:00',
+        ] as $said => $at) {
+            $this->assertSame($at, $publish::readTime($said, 'UTC')?->format('Y-m-d H:i'), $said);
+        }
+        $this->assertSame('Friday 19:30', $publish::readTime('el viernes que viene a las 7:30 de la tarde', 'UTC')?->format('l H:i'));
+        $this->assertSame('20 January 09:00', $publish::readTime('el 20 de enero a las 9', 'UTC')?->format('j F H:i'));
+        $this->assertSame('5 March 16:30', $publish::readTime('5 de marzo a las 4:30 de la tarde', 'UTC')?->format('j F H:i'));
+        $this->assertSame($day(1).' 07:30', $publish::readTime('mañana a las 7 y media', 'UTC')?->format('Y-m-d H:i'));
+        $this->assertSame($day(1).' 20:45', $publish::readTime('mañana a las nueve menos cuarto de la noche', 'UTC')?->format('Y-m-d H:i'));
+        $this->assertSame($day(0).' 21:00', $publish::readTime('hoy a las 9 p. m.', 'UTC')?->format('Y-m-d H:i'));
+        $this->assertSame('20 January 21:00', $publish::readTime('el 20 de enero a las 9 de la noche', 'UTC')?->format('j F H:i'));
+        $this->assertSame('20 January 09:30', $publish::readTime('a las 9 y media del 20 de enero', 'UTC')?->format('j F H:i'));
+        foreach (['mañana de 9 a 10', 'mañana a las 9 o a las 10', 'dentro de 2 horas', 'el viernes por la noche'] as $said) {
+            $this->assertNull($publish::readTime($said, 'UTC'), $said.': a time that is not read is asked again');
+        }
+        // The name of the platform stands between the post and its time.
+        $after = new \ReflectionMethod($publish, 'timeAfter');
+        $tools = app($publish);
+        $this->assertSame('para mañana a las 9', $after->invoke($tools, 'Programa la publicación de Facebook para mañana a las 9', 'facebook', 'UTC'));
+        $this->assertSame('pasado mañana a las 9', $after->invoke($tools, 'programe la publicación «Feria» en Instagram pasado mañana a las 9.', 'instagram', 'UTC'));
+        $this->assertNull($after->invoke($tools, 'programa la publicación de Facebook para el primer lunes de enero a las 9', 'facebook', 'UTC'));
+
+        $ballot = \App\Services\Assistant\BallotTools::class;
+        foreach (['voto que sí' => 'yes', 'voto a favor' => 'yes', 'vota no' => 'no', 'voto en contra' => 'no', 'no voto a favor' => null, 'si puedes' => null] as $said => $vote) {
+            $this->assertSame($vote, $ballot::yesOrNo('', $said), $said);
+        }
+        // What is read as a vote is not kept in the conversation, with or without the accent.
+        foreach (['Voto a favor en el referéndum', 'en el referéndum voto en contra', 'vota sí en el referendum'] as $said) {
+            $this->assertTrue(\App\Services\Assistant\TurnRedactor::isBallot($said), $said);
+        }
+        $this->assertFalse(\App\Services\Assistant\TurnRedactor::isBallot('¿Cuándo es el referéndum?'));
+        $ana = [['id' => 'a', 'name' => 'Ana Primero'], ['id' => 'b', 'name' => 'Luis Vega']];
+        $this->assertSame(['b'], $ballot::inOrder('primero pon a Vega', $ana), 'a word of a request is not a part of a name');
+
+        $lex = CommandWords::current();
+        foreach (['adiós', 'hasta luego', 'cuelgue', 'eso es todo'] as $bye) {
+            $this->assertTrue($lex->is('phone_goodbye', $bye), $bye);
+        }
+        $this->assertSame(['cumpleaño', 'madre'], \App\Services\Assistant\Memory\KeywordRecall::words('¿Cuándo es el cumpleaños de mi madre?'));
+        $deck = '/'.CommandWords::BEFORE.$lex->rawPart('publish_deck_about').'\s+(.+)$/isu';
+        $this->assertSame(1, preg_match($deck, 'Haz una presentación sobre el huerto del barrio', $m));
+        $this->assertSame('el huerto del barrio', $m[1]);
+        $this->assertTrue($lex->holdsRaw('publish_from_note', 'Haga una presentación a partir de mi última nota'));
+        $this->assertFalse($lex->holdsRaw('publish_from_note', 'Haz una presentación sobre las notas del colegio'));
+    }
+
     public function test_dictation_starts_and_ends_in_spanish(): void
     {
         app()->setLocale('es');

@@ -58,7 +58,7 @@ class LabAgentBrain implements AssistantBrain
         $open = $this->box->open();
         if (! $open['ok']) {
             $this->finish($runId, 'failed', ['reason' => 'no-tree', 'output' => (string) $open['error']]);
-            $this->lab->step($userId, null, 'agent', false, 'no working copy');
+            $this->lab->step($userId, null, 'agent', false, \App\Support\StoredText::of('no working copy'));
 
             return $this->out(__('The working copy of the lab could not be opened.').' '.$open['error'], 'failed');
         }
@@ -121,7 +121,7 @@ class LabAgentBrain implements AssistantBrain
         $text = trim(($read['words'] !== '' ? $read['words'] : __('The coding agent gave no words.'))."\n\n".implode("\n", $notes));
         $this->finish($runId, $status, ['output' => mb_substr($text, 0, 60000), 'output_cut' => $r['cut'], 'exit_code' => $r['exit'], 'rounds' => 1,
             'tools_used' => json_encode(array_map(fn ($c) => $c['action'], $read['commands'])), 'seconds' => (int) ceil(microtime(true) - $started)]);
-        $this->lab->step($userId, $proposal, 'agent', $status === 'done', 'run '.$runId.', '.$status);
+        $this->lab->step($userId, $proposal, 'agent', $status === 'done', \App\Support\StoredText::of('run :id, :status', ['id' => $runId, 'status' => $status]));
 
         return ['text' => $text, 'mode' => 'agent', 'tool' => null, 'denied' => $denied, 'approval' => $approval];
     }

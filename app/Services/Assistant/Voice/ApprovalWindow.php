@@ -51,7 +51,7 @@ class ApprovalWindow
         }
         $answer = $this->seconds();
         // Two words a second, plus four seconds to make the speech and for the room to fall quiet after it.
-        $saying = (int) ceil(str_word_count($speech) / 2) + 4;
+        $saying = (int) ceil(OwnSpeech::count($speech) / 2) + 4;
         Cache::put(self::key($userId), [
             'session' => $session, 'key' => $keyId, 'approval' => $approvalId,
             'until' => now()->getTimestamp() + $saying + $answer,

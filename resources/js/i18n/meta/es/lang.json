@@ -79,6 +79,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "(a file name or a binary change that cannot be read)": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "(edited)": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -114,6 +118,10 @@
   ", in :unit": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
+  },
+  "- \":text\", proposed by :name. Result: :result. Yes :yes, no :no, abstain :abstain. Rule: :rule, :required yes of :serving members needed.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "- :docket :title. :party :stands Next: :next Page: :page": {
     "status": "machine",
@@ -386,6 +394,10 @@
   ":count places": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
+  },
+  ":count rows": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   ":count rule changed before launch|:count rules changed before launch": {
     "status": "machine",
@@ -1619,6 +1631,10 @@
     "provider": "second-pass:claude-sonnet-5-6",
     "second_pass_reason": "The host is a machine, not a date."
   },
+  ":program failed: :output": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   ":program needs :needed. Do not stop :needed when you start :program.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -1788,9 +1804,13 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  ":table: expected :rows rows, file has :rows_2:value.": {
+  ":table: expected :rows rows, file has :in_file, restore has :loaded.": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "plan:claude-opus-5-6"
+  },
+  ":table: expected :rows rows, file has :in_file.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   ":table: file does not match its hash.": {
     "status": "machine",
@@ -1863,6 +1883,10 @@
   ":title by :artist": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
+  },
+  ":title events": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   ":title, which is late.": {
     "status": "machine",
@@ -4334,6 +4358,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "A problem": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "A proceeding invite must be a same-origin app path.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -5954,6 +5982,10 @@
   "Agenda updated. The locked head is engine-composed and immutable.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
+  },
+  "Agenda:": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "Agenda: none was written.": {
     "status": "machine",
@@ -8612,6 +8644,10 @@
   "Block :count is of a kind this box does not have.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
+  },
+  "Block :count: :message": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "Bluesky": {
     "status": "machine",
@@ -12606,6 +12642,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "Device: :name": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Devices": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -14984,6 +15024,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "Files:": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Filing": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -15329,6 +15373,14 @@
   "Fix the problems first.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
+  },
+  "Fix: :problem on :host": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Fixed: :host: :problem": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "Flag [:flag_id] is :status — only open flags can be accepted.": {
     "status": "machine",
@@ -17736,6 +17788,10 @@
   "Imported site": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
+  },
+  "Imported: :title": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "In \"App permissions\", choose \"Read and write\".": {
     "status": "machine",
@@ -20660,6 +20716,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "Meeting: :title": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Meetings run on SEATED committees.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -21267,6 +21327,10 @@
   "Motions are submitted in an open session.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
+  },
+  "Motions:": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "Motions: none.": {
     "status": "machine",
@@ -26647,6 +26711,10 @@
   "Ownership here is by membership. Only a stock organization can issue shares.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
+  },
+  "PIN set": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "PR-STV with Droop quota": {
     "status": "machine",
@@ -33350,6 +33418,10 @@
     "provider": "second-pass:claude-sonnet-5-6",
     "second_pass_reason": "The name of the app's own action was left in English."
   },
+  "Start :id": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Start a broadcast": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -33775,6 +33847,10 @@
   "Stop": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
+  },
+  "Stop :id": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "Stop following :name": {
     "status": "machine",
@@ -54085,9 +54161,17 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "a document": {
+    "status": "machine",
+    "provider": "hand:claude-opus-5-6"
+  },
   "a drawing": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
+  },
+  "a file of another kind": {
+    "status": "machine",
+    "provider": "hand:claude-opus-5-6"
   },
   "a fixed amount of :amount": {
     "status": "machine",
@@ -54174,6 +54258,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "a photo": {
+    "status": "machine",
+    "provider": "hand:claude-opus-5-6"
+  },
   "a picture not in the media folder: :address": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -54214,6 +54302,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "a sound file": {
+    "status": "machine",
+    "provider": "hand:claude-opus-5-6"
+  },
   "a table": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -54233,6 +54325,10 @@
   "about :seconds s left": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
+  },
+  "about :time left": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "abstain": {
     "status": "machine",
@@ -54451,6 +54547,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "back to :commit": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "barbell": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -54470,6 +54570,14 @@
   "barbell, rack": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
+  },
+  "base :commit": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "base :commit, database backed up first": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "basis points · Art. V §5 · dual-door": {
     "status": "machine",
@@ -54698,6 +54806,10 @@
   "charter": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
+  },
+  "checks: :count": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "chest": {
     "status": "machine",
@@ -54995,6 +55107,14 @@
   "dissolve": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
+  },
+  "document": {
+    "status": "machine",
+    "provider": "hand:claude-opus-5-6"
+  },
+  "documents": {
+    "status": "machine",
+    "provider": "hand:claude-opus-5-6"
   },
   "donation": {
     "status": "machine",
@@ -55422,6 +55542,14 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "hash :hash": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "hash :hash, files: :count": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "heard": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -55465,6 +55593,14 @@
   "hours from the opening of a floor vote to its closing time": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
+  },
+  "hours per month": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "hours per week": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "household": {
     "status": "machine",
@@ -55960,6 +56096,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "no attempt": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "no backup yet": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -56000,6 +56140,14 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "no state": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "no surviving transport: :error": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "no time": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -56015,6 +56163,10 @@
   "no version": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
+  },
+  "no working copy": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "node": {
     "status": "machine",
@@ -56253,6 +56405,14 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "other file": {
+    "status": "machine",
+    "provider": "hand:claude-opus-5-6"
+  },
+  "other files": {
+    "status": "machine",
+    "provider": "hand:claude-opus-5-6"
+  },
   "other law": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -56362,6 +56522,18 @@
   "petitions": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
+  },
+  "pg_dump failed (exit :code): :output": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "photo": {
+    "status": "machine",
+    "provider": "hand:claude-opus-5-6"
+  },
+  "photos": {
+    "status": "machine",
+    "provider": "hand:claude-opus-5-6"
   },
   "picture :name": {
     "status": "machine",
@@ -56681,9 +56853,21 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "run :id": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "run :id, :status": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "sample start words": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
+  },
+  "scan starting: 6 detectors": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "scope parameter required": {
     "status": "machine",
@@ -56866,6 +57050,14 @@
   "someone": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
+  },
+  "sound file": {
+    "status": "machine",
+    "provider": "hand:claude-opus-5-6"
+  },
+  "sound files": {
+    "status": "machine",
+    "provider": "hand:claude-opus-5-6"
   },
   "sound remote": {
     "status": "machine",
@@ -57212,6 +57404,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "the other node": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "the parent government did not grant it.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -57461,6 +57657,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "unanimity": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "under way": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -57472,6 +57672,10 @@
   "unlocked": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
+  },
+  "unreadable rollback step": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "unset — peers learn no callback URL": {
     "status": "machine",
@@ -61563,6 +61767,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "value for :key contains an illegal character (newline or quote)": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "values per second": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -61579,9 +61787,17 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "video": {
+    "status": "machine",
+    "provider": "hand:claude-opus-5-6"
+  },
   "video embed": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
+  },
+  "videos": {
+    "status": "machine",
+    "provider": "hand:claude-opus-5-6"
   },
   "violation": {
     "status": "machine",
@@ -61701,6 +61917,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "write failed (permission?)": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "year": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -61785,6 +62005,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "{1} +:count more candidate with first-preference support|[2,*] +:count more candidates with first-preference support": {
+    "status": "machine",
+    "provider": "hand:claude-opus-5-6"
+  },
   "{1} 1 more step is on the Finish setting up list.|[2,*] :count more steps are on the Finish setting up list.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -61793,13 +62017,25 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "{1} :count follower|[0,*] :count followers": {
+    "status": "machine",
+    "provider": "hand:claude-opus-5-6"
+  },
   "{1} :count hour|[2,*] :count hours": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "{1} :count member|[0,*] :count members": {
+    "status": "machine",
+    "provider": "hand:claude-opus-5-6"
+  },
   "{1} :count minute|[2,*] :count minutes": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
+  },
+  "{1} :count peer|[2,*] :count peers": {
+    "status": "machine",
+    "provider": "hand:claude-opus-5-6"
   },
   "{1} :count process|[0,*] :count processes": {
     "status": "machine",
@@ -61813,181 +62049,17 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "{1} :count second|[2,*] :count seconds": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "{1} :count watch cancelled.|[2,*] :count watches cancelled.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "{1} :place: :count member, your district is not resolved. Page: :href|[2,*] :place: :count members, your district is not resolved. Page: :href": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "{1} At least :count routine of other people on this box uses it.|[2,*] At least :count routines of other people on this box use it.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "{1} Cancelled :count timer.|[2,*] Cancelled :count timers.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "{1} I found :count track: :names.|[2,*] I found :count tracks: :names.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "{1} I made :count draft for :name: :names. Nothing is sent. Each post waits for the approval of an officer of the organization on the Outside posts page (:page). Add a time and the files there, then approve each post.|[2,*] I made :count drafts for :name: :names. Nothing is sent. Each post waits for the approval of an officer of the organization on the Outside posts page (:page). Add a time and the files there, then approve each post.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "{1} I made :count draft for :name: :names. Nothing is sent. Each post waits for your approval on the Outside posts page (:page). Add a time and the files there, then approve each post.|[2,*] I made :count drafts for :name: :names. Nothing is sent. Each post waits for your approval on the Outside posts page (:page). Add a time and the files there, then approve each post.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "{1} One level has a role.|[2,*] :count levels have a role.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "{1} One member has a role now. Look at the server to see it.|[2,*] :count members have a role now. Look at the server to see them.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "{1} There is one voicemail. It is on the page People outside the mesh.|[2,*] There are :count voicemails. They are on the page People outside the mesh.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "{1} Today you have :count thing on your calendar: :list.|[2,*] Today you have :count things on your calendar: :list.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "{1} Tomorrow you have :count thing: :said.|[2,*] Tomorrow you have :count things: :said.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "{1} Workout ended. :count set recorded.|[2,*] Workout ended. :count sets recorded.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "{1} You have :count open task.|[2,*] You have :count open tasks.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "{1} You have :count task due this week.|[2,*] You have :count tasks due this week.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "{1} You have :count task due today.|[2,*] You have :count tasks due today.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "{1} You have :count task due tomorrow.|[2,*] You have :count tasks due tomorrow.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "{1} You have :count unread message.|[2,*] You have :count unread messages.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "{1} You missed one call in the last seven days, from :who.|[2,*] You missed :count calls in the last seven days. The newest are from :who.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "{1} Your digest: one item|[2,*] Your digest: :count items": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "{1} Your routine \":name\" uses it in :count step. That step will fail.|[2,*] Your routine \":name\" uses it in :count steps. Those steps will fail.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "{1} about :count minute left|[2,*] about :count minutes left": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "≥3, odd, severity-scaled · Art. IV §4": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "≥3, odd, severity-scaled · CLK-16 · Art. IV §4": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "a document": {
-    "status": "machine",
-    "provider": "hand:claude-opus-5-6"
-  },
-  "a file of another kind": {
-    "status": "machine",
-    "provider": "hand:claude-opus-5-6"
-  },
-  "a photo": {
-    "status": "machine",
-    "provider": "hand:claude-opus-5-6"
-  },
-  "a sound file": {
-    "status": "machine",
-    "provider": "hand:claude-opus-5-6"
-  },
-  "document": {
-    "status": "machine",
-    "provider": "hand:claude-opus-5-6"
-  },
-  "documents": {
-    "status": "machine",
-    "provider": "hand:claude-opus-5-6"
-  },
-  "other file": {
-    "status": "machine",
-    "provider": "hand:claude-opus-5-6"
-  },
-  "other files": {
-    "status": "machine",
-    "provider": "hand:claude-opus-5-6"
-  },
-  "photo": {
-    "status": "machine",
-    "provider": "hand:claude-opus-5-6"
-  },
-  "photos": {
-    "status": "machine",
-    "provider": "hand:claude-opus-5-6"
-  },
-  "sound file": {
-    "status": "machine",
-    "provider": "hand:claude-opus-5-6"
-  },
-  "sound files": {
-    "status": "machine",
-    "provider": "hand:claude-opus-5-6"
-  },
-  "video": {
-    "status": "machine",
-    "provider": "hand:claude-opus-5-6"
-  },
-  "videos": {
-    "status": "machine",
-    "provider": "hand:claude-opus-5-6"
-  },
-  "{1} +:count more candidate with first-preference support|[2,*] +:count more candidates with first-preference support": {
-    "status": "machine",
-    "provider": "hand:claude-opus-5-6"
-  },
-  "{1} :count follower|[0,*] :count followers": {
-    "status": "machine",
-    "provider": "hand:claude-opus-5-6"
-  },
-  "{1} :count member|[0,*] :count members": {
-    "status": "machine",
-    "provider": "hand:claude-opus-5-6"
-  },
-  "{1} :count peer|[2,*] :count peers": {
-    "status": "machine",
-    "provider": "hand:claude-opus-5-6"
-  },
   "{1} :count seat|[0,*] :count seats": {
     "status": "machine",
     "provider": "hand:claude-opus-5-6"
+  },
+  "{1} :count second|[0,*] :count seconds": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "{1} :count second|[2,*] :count seconds": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
   },
   "{1} :count signed entry did not reach the other node after a retry. It stays owed, and consent:resend sends it later.|[2,*] :count signed entries did not reach the other node after a retry. They stay owed, and consent:resend sends them later.": {
     "status": "machine",
@@ -62008,6 +62080,10 @@
   "{1} :count test row removed. The signed entries of a test grant stay in the ledger chain as history.|[2,*] :count test rows removed. The signed entries of a test grant stay in the ledger chain as history.": {
     "status": "machine",
     "provider": "hand:claude-opus-5-6"
+  },
+  "{1} :count watch cancelled.|[2,*] :count watches cancelled.": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
   },
   "{1} :name :kind, :seats seat (:status)|[0,*] :name :kind, :seats seats (:status)": {
     "status": "machine",
@@ -62041,13 +62117,45 @@
     "status": "machine",
     "provider": "hand:claude-opus-5-6"
   },
+  "{1} :place: :count member, your district is not resolved. Page: :href|[2,*] :place: :count members, your district is not resolved. Page: :href": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "{1} A test note was shared under the link, served to that node, withdrawn, and then no longer served. The other node gave a valid signed answer that lists :count shared item.|[0,*] A test note was shared under the link, served to that node, withdrawn, and then no longer served. The other node gave a valid signed answer that lists :count shared items.": {
     "status": "machine",
     "provider": "hand:claude-opus-5-6"
   },
+  "{1} At least :count routine of other people on this box uses it.|[2,*] At least :count routines of other people on this box use it.": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "{1} Cancelled :count timer.|[2,*] Cancelled :count timers.": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "{1} I found :count track: :names.|[2,*] I found :count tracks: :names.": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "{1} I made :count draft for :name: :names. Nothing is sent. Each post waits for the approval of an officer of the organization on the Outside posts page (:page). Add a time and the files there, then approve each post.|[2,*] I made :count drafts for :name: :names. Nothing is sent. Each post waits for the approval of an officer of the organization on the Outside posts page (:page). Add a time and the files there, then approve each post.": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "{1} I made :count draft for :name: :names. Nothing is sent. Each post waits for your approval on the Outside posts page (:page). Add a time and the files there, then approve each post.|[2,*] I made :count drafts for :name: :names. Nothing is sent. Each post waits for your approval on the Outside posts page (:page). Add a time and the files there, then approve each post.": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "{1} Nothing is on your calendar today.|[2,*] Nothing is on your calendar for the next :days days.": {
     "status": "machine",
     "provider": "hand:claude-opus-5-6"
+  },
+  "{1} One level has a role.|[2,*] :count levels have a role.": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "{1} One member has a role now. Look at the server to see it.|[2,*] :count members have a role now. Look at the server to see them.": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
   },
   "{1} One person has an account here: you.|[0,*] :count people have an account here.": {
     "status": "machine",
@@ -62105,6 +62213,10 @@
     "status": "machine",
     "provider": "hand:claude-opus-5-6"
   },
+  "{1} There is one voicemail. It is on the page People outside the mesh.|[2,*] There are :count voicemails. They are on the page People outside the mesh.": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "{1} This box is linked to one other box.|[2,*] This box is linked to :count other boxes.": {
     "status": "machine",
     "provider": "hand:claude-opus-5-6"
@@ -62125,8 +62237,64 @@
     "status": "machine",
     "provider": "hand:claude-opus-5-6"
   },
+  "{1} Today you have :count thing on your calendar: :list.|[2,*] Today you have :count things on your calendar: :list.": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "{1} Tomorrow you have :count thing: :said.|[2,*] Tomorrow you have :count things: :said.": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "{1} Workout ended. :count set recorded.|[2,*] Workout ended. :count sets recorded.": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "{1} You have :count open task.|[2,*] You have :count open tasks.": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "{1} You have :count task due this week.|[2,*] You have :count tasks due this week.": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "{1} You have :count task due today.|[2,*] You have :count tasks due today.": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "{1} You have :count task due tomorrow.|[2,*] You have :count tasks due tomorrow.": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "{1} You have :count unread message.|[2,*] You have :count unread messages.": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "{1} You have one watch.|[2,*] You have :count watches.": {
     "status": "machine",
     "provider": "hand:claude-opus-5-6"
+  },
+  "{1} You missed one call in the last seven days, from :who.|[2,*] You missed :count calls in the last seven days. The newest are from :who.": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "{1} Your digest: one item|[2,*] Your digest: :count items": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "{1} Your routine \":name\" uses it in :count step. That step will fail.|[2,*] Your routine \":name\" uses it in :count steps. Those steps will fail.": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "{1} about :count minute left|[2,*] about :count minutes left": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "≥3, odd, severity-scaled · Art. IV §4": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "≥3, odd, severity-scaled · CLK-16 · Art. IV §4": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
   }
 }

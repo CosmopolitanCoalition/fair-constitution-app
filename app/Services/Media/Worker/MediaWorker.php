@@ -87,7 +87,7 @@ class MediaWorker
         }
         $missing = $this->programs->missingFor($made);
         if ($missing !== []) {
-            return ['error' => __('This box does not have the program :missing. The box operator adds it first.', ['missing' => implode(' or ', $missing)])];
+            return ['error' => __('This box does not have the program :missing. The box operator adds it first.', ['missing' => implode(' '.__('or').' ', $missing)])];
         }
         if ($this->folder->root($ownerKind, $ownerId) === null) {
             return ['error' => $ownerKind === MediaOwnerFolder::PERSON

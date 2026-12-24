@@ -129,7 +129,6 @@ class SpokenAnswerTextTest extends TestCase
         'Assistant/AssistantService.php' => ['toolSchemas' => ['PersonalActs::SETTINGS' => 'the list of names the model chooses from']],
         'Assistant/BallotTools.php' => ['runBoardChair' => ['BallotTools::PAGES' => 'reads the address of the page, not its title']],
         'Assistant/Brain/AgentQuestionBrain.php' => ['prompt' => ['AgentQuestionBrain::SPOKEN' => 'words for the model, not for a person']],
-        'Assistant/Content/ContentTools.php' => ['range' => ['ContentTools::NUMBER_WORDS' => 'words that recognise a number'], 'count' => ['ContentTools::NUMBER_WORDS' => 'words that recognise a number']],
         'Assistant/Forms/FormFields.php' => [
             'byHand' => ['FormFields::FORMS' => 'reads the ids of the forms'],
             'raw' => ['FormFields::FORMS' => 'FormFields::fields sends each label through the call', 'FormFields::HINTS' => 'FormFields::fields sends each label through the call'],

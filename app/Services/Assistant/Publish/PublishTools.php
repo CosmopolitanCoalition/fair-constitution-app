@@ -3,6 +3,9 @@
 namespace App\Services\Assistant\Publish;
 
 use App\Models\User;
+use App\Services\Assistant\Voice\CommandWords;
+use App\Services\Flows\FlowClock;
+use App\Services\Flows\Spoken\SpokenAnswers;
 use App\Services\Media\Decks\Decks;
 use App\Services\Media\Decks\DeckShape;
 use App\Services\Media\Projects\ContentProjects;
@@ -69,7 +72,13 @@ class PublishTools
     ];
 
     /** Words that mean the project in front of the person. */
-    private const THIS = ['this', 'this project', 'this video', 'this one', 'it', 'current', 'the current project', 'the project in front of me'];
+    private const THIS = 'project_this';
+
+    /** The month names the date reader knows. The words of a person become these (publish_when_words). */
+    private const MONTHS = 'january|february|march|april|may|june|july|august|september|october|november|december';
+
+    /** The day names the date reader knows. */
+    private const DAYS = 'today|tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday|\+\d days';
 
     /** The states of a post that a schedule may change. */
     private const OPEN = ['draft', 'waiting', 'approved', 'failed'];
@@ -224,7 +233,8 @@ class PublishTools
         // A project named in quotes after "in", "into" or "to" is the project. The rest of the words name the concept.
         $quotedProject = '';
         $words = $text;
-        if ($text !== '' && preg_match('/\b(?:in|into|to)\s+(?:the\s+)?(?:project\s+)?["“]([^"”]{1,160})["”]/u', $text, $m, PREG_OFFSET_CAPTURE)) {
+        $lex = CommandWords::current();
+        if ($text !== '' && preg_match('/'.CommandWords::BEFORE.$lex->rawPart('publish_in_project').'\s*["“„«「]([^"”“»」]{1,160})["”“»」]/iu', $text, $m, PREG_OFFSET_CAPTURE)) {
             $quotedProject = trim($m[1][0]);
             $words = trim(substr($text, 0, $m[0][1]).' '.substr($text, $m[0][1] + strlen($m[0][0])));
         }
@@ -233,14 +243,15 @@ class PublishTools
         $noteTitle = trim(self::str($args, 'note'));
         $noteId = trim(self::str($args, 'note_id'));
         // "This note" is the note in front, else the newest note. It names no title.
-        $thisNote = in_array(self::plain($noteTitle), ['this', 'this note', 'it', 'current', 'my note', 'the note', 'latest', 'newest'], true);
+        $thisNote = $lex->isEither('publish_this_note', self::plain($noteTitle));
         if ($thisNote) {
             $noteTitle = '';
         }
+        $quotedNote = '/'.CommandWords::BEFORE.$lex->rawPart('publish_note').'\s*["“„«「]([^"”“»」]{1,200})["”“»」]/iu';
         $saysNote = $thisNote || $noteTitle !== '' || $noteId !== ''
-            || ($words !== '' && preg_match('/\bfrom\s+(?:this|that|my|the)\s+(?:last\s+|latest\s+|newest\s+)?note\b/iu', $words) === 1)
-            || ($words !== '' && preg_match('/\bnote\s+["“]([^"”]{1,200})["”]/u', $words) === 1);
-        if ($noteTitle === '' && $words !== '' && preg_match('/\bnote\s+["“]([^"”]{1,200})["”]/u', $words, $nm)) {
+            || ($words !== '' && $lex->holdsRaw('publish_from_note', $words))
+            || ($words !== '' && preg_match($quotedNote, $words) === 1);
+        if ($noteTitle === '' && $words !== '' && preg_match($quotedNote, $words, $nm)) {
             $noteTitle = trim($nm[1]);
         }
         $note = null;
@@ -248,7 +259,7 @@ class PublishTools
         if ($saysNote) {
             $note = $this->findNote($me, $noteId, $noteTitle, $screen);
             $concept = $note !== null ? self::noteText($note) : '';
-        } elseif ($concept === '' && $words !== '' && preg_match('/\bdecks?\s+(?:about|on|for|of|from)\s+(.+)$/isu', $words, $cm)) {
+        } elseif ($concept === '' && $words !== '' && preg_match('/'.CommandWords::BEFORE.$lex->rawPart('publish_deck_about').'\s+(.+)$/isu', $words, $cm)) {
             $concept = trim($cm[1], " \t\n\r.!?");
         }
         $concept = mb_substr(trim(DeckShape::clean($concept)), 0, Decks::CONCEPT_MAX);
@@ -420,10 +431,10 @@ class PublishTools
         $front = $this->frontProject($seen, $screen);
         $given = trim((string) preg_replace('/\s+/u', ' ', self::str($args, 'project')));
         if ($given === '' && $text !== '') {
-            if (preg_match('/["“]([^"”]{1,160})["”]/u', $text, $q)) {
+            if (preg_match('/["“„«「]([^"”“»」]{1,160})["”“»」]/u', $text, $q)) {
                 $given = trim($q[1]);
-            } elseif (preg_match('/\bposts?\s+(?:for|about|of|on)\s+(.+)$/isu', $text, $m)) {
-                $given = trim((string) preg_replace('/^(?:the\s+|my\s+)?(?:video\s+)?(?:project\s+)?/iu', '', trim($m[1], " \t\n\r.!?")));
+            } elseif (preg_match('/'.CommandWords::BEFORE.CommandWords::current()->rawPart('publish_posts_for').'\s+(.+)$/isu', $text, $m)) {
+                $given = trim((string) preg_replace('/^'.CommandWords::current()->rawPart('publish_project_lead').'\s+/iu', '', trim($m[1], " \t\n\r.!?")));
             }
         }
         $row = null;
@@ -593,11 +604,14 @@ class PublishTools
             $platform = $this->platformIn($text);
         }
         $time = trim(self::str($args, 'time'));
-        if ($time === '' && $text !== '' && preg_match('/\bposts?\b(?:\s+["“][^"”]*["”])?\s+(?:for|at|on|to)\s+(.+)$/isu', $text, $m)) {
+        if ($time === '' && $text !== '' && preg_match('/'.CommandWords::BEFORE.CommandWords::current()->rawPart('publish_post_word').'(?:\s+["“„«「][^"”“»」]*["”“»」])?\s+'.CommandWords::current()->rawPart('publish_post_at').'\s+(.+)$/isu', $text, $m)) {
             $time = trim($m[1], " \t\n\r.!?");
         }
+        if ($platform !== null && $text !== '' && ($time === '' || self::readTime($time, $tz) === null)) {
+            $time = $this->timeAfter($text, $platform, $tz) ?? $time;
+        }
         $hint = trim(self::str($args, 'post'));
-        if ($hint === '' && $text !== '' && preg_match('/["“]([^"”]{1,200})["”]/u', $text, $q)) {
+        if ($hint === '' && $text !== '' && preg_match('/["“„«「]([^"”“»」]{1,200})["”“»」]/u', $text, $q)) {
             $hint = trim($q[1]);
         }
         $out = ['platform' => $platform !== null ? $this->rules->name($platform) : trim(self::str($args, 'platform')), 'post' => $hint];
@@ -829,7 +843,7 @@ class PublishTools
     /** The platform named in a sentence, as a whole word. The longest name wins. */
     private function platformIn(string $text): ?string
     {
-        $plain = ' '.self::plain((string) preg_replace('/[^\p{L}\p{N}\s]/u', ' ', $text)).' ';
+        $plain = ' '.self::plain((string) preg_replace('/[^\p{L}\p{M}\p{N}\s]/u', ' ', $text)).' ';
         $best = null;
         $size = 0;
         foreach ($this->rules->platforms() as $p) {
@@ -842,6 +856,25 @@ class PublishTools
         }
 
         return $best;
+    }
+
+    /**
+     * The time that stands right after the name of the platform, for a language that puts the name after the
+     * post: "programa la publicación de Facebook para mañana a las 9". Null when the words there are no whole time.
+     */
+    private function timeAfter(string $text, string $platform, string $tz): ?string
+    {
+        $name = $this->rules->name($platform);
+        foreach (array_unique([$name, (string) strtok($name, ' '), $platform]) as $w) {
+            if ($w !== '' && preg_match('/'.CommandWords::BEFORE.CommandWords::current()->rawPart('publish_post_word').CommandWords::AFTER.'.*?'.CommandWords::BEFORE.preg_quote($w, '/').CommandWords::AFTER.'[\s,]*(.+)$/isu', $text, $m)) {
+                $time = trim($m[1], " \t\n\r.!?");
+                if (self::readTime($time, $tz) !== null) {
+                    return $time;
+                }
+            }
+        }
+
+        return null;
     }
 
     /** The most tags of a first draft on one platform. */
@@ -1056,21 +1089,104 @@ class PublishTools
         if ($w === '' || mb_strlen($w) > 80) {
             return null;
         }
-        if (! preg_match('/\d|today|tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday|next|noon|midnight/u', $w)) {
+        // "9 p. m.", the way Spanish writes it, is "9 pm".
+        $w = (string) preg_replace('/\b([ap])\s?\.\s?m\b\.?/u', '$1m', $w);
+        // Only American English writes the month before the day: "5/1/2027" is the 5th of January in every other language.
+        if (CommandWords::current()->locale !== 'en') {
+            $w = (string) preg_replace('/\b(\d{1,2})\/(\d{1,2})\/(\d{4})\b/', '$1-$2-$3', $w);
+        }
+        // A date with its hour is read in two parts: the date reader takes the 9 of "20 january 9" for a year.
+        if (($at = self::dayAndHour($w, $tz, false)) !== null) {
+            return $at;
+        }
+        $said = $w;
+        // The words of the person's language become the day names and the times that the date reader knows. Small words go out.
+        $w = self::plainWhen($w);
+        if (! preg_match('/\d|'.self::DAYS.'|next/u', $w)) {
             return null;
         }
-        $w = str_replace(["o'clock", 'o clock'], '', $w);
-        $w = (string) preg_replace('/\bnoon\b/u', '12:00', $w);
-        $w = (string) preg_replace('/\bmidnight\b/u', '00:00', $w);
-        $w = (string) preg_replace('/\b(?:at|on|the|of|in the)\b/u', ' ', $w);
-        $w = trim((string) preg_replace('/\s+/u', ' ', $w));
         // A bare number after a day is an hour: "tomorrow 9" is tomorrow at 9:00.
-        $w = (string) preg_replace('/\b(today|tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\s+(\d{1,2})$/u', '$1 $2:00', $w);
+        $w = (string) preg_replace('/(?<![\p{L}\p{N}])('.self::DAYS.')\s+(\d{1,2})$/u', '$1 $2:00', $w);
+        // "tomorrow pm 5" ("mañana por la tarde a las 5") is tomorrow at 5 pm.
+        $w = (string) preg_replace('/\b([ap]m) (\d{1,2}(?::\d{2})?)$/u', '$2 $1', $w);
         try {
             return CarbonImmutable::parse($w, $tz)->second(0);
         } catch (\Throwable) {
+            // "Tomorrow at half past seven", "mañana a las 7 y media": the hour is read by the clock words.
+            return self::dayAndHour($said, $tz, true);
+        }
+    }
+
+    /** The words of a time in the words of the date reader, with one space between them. */
+    private static function plainWhen(string $words): string
+    {
+        return trim((string) preg_replace('/\s+/u', ' ', CommandWords::current()->canonicalEither('publish_when_words', $words)));
+    }
+
+    /**
+     * A day and an hour said one after the other, in either order, or null. $named: a day name
+     * ("tomorrow", "Friday") is a day too, not only a date. "20 January at 9", "at 9 on January 20"
+     * and "9 January at 20" differ only in the small word before the hour, so that word decides. With
+     * no such word the day stands first. Words that are a day alone ("January 20 2028") hold no hour.
+     */
+    private static function dayAndHour(string $said, string $tz, bool $named): ?CarbonImmutable
+    {
+        if (self::dayWords($said, $named) !== null) {
             return null;
         }
+        $words = preg_split('/\s+/u', $said, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+        $found = [];
+        $dayFirst = false;
+        for ($k = 1; $k < count($words); $k++) {
+            $parts = [implode(' ', array_slice($words, 0, $k)), implode(' ', array_slice($words, $k))];
+            foreach ([0, 1] as $first) {
+                $day = self::dayWords($parts[$first], $named);
+                $dayFirst = $dayFirst || ($first === 0 && $day !== null);
+                $hour = $day === null ? null : self::hourWords($parts[1 - $first]);
+                if ($hour !== null) {
+                    $found[$first + ($hour[1] ? 0 : 2)] ??= $day.' '.$hour[0];
+                }
+            }
+        }
+        if ($dayFirst) {
+            // "20 January 25" is no hour before "January 25".
+            unset($found[3]);
+        }
+        if ($found === []) {
+            return null;
+        }
+        try {
+            return CarbonImmutable::parse($found[min(array_keys($found))], $tz)->second(0);
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+
+    /** Words that are a day and nothing else, in the order the date reader takes them, or null. */
+    private static function dayWords(string $said, bool $named): ?string
+    {
+        $w = self::plainWhen($said);
+        if (preg_match('/^(?:\d{4}-\d{1,2}-\d{1,2}|\d{1,2}[-\/]\d{1,2}[-\/]\d{4})$/', $w) || ($named && preg_match('/^(?:next )?(?:'.self::DAYS.')$/u', $w))) {
+            return $w;
+        }
+        // "20th". The ending of "9am" is no ending of a day.
+        $day = '(\d{1,2})(?:(?![ap]m)\p{L}{2})?';
+        if (! preg_match('/^(?:('.self::DAYS.'),? )?(?:'.$day.' ('.self::MONTHS.')|('.self::MONTHS.') '.$day.'),?(?: (\d{4}))?$/u', $w, $m)) {
+            return null;
+        }
+
+        return trim(implode(' ', array_filter([$m[1], $m[3].($m[4] ?? ''), $m[2].($m[5] ?? ''), $m[6] ?? ''], fn (string $p) => $p !== '')));
+    }
+
+    /** @return array{0: string, 1: bool}|null the hour as HH:MM, and true when a small word such as "at" stands before it */
+    private static function hourWords(string $said): ?array
+    {
+        $w = CommandWords::current()->canonicalEither('publish_when_words', $said);
+        $hour = preg_match('/^(?:([ap]m) )?(\d{1,2})(?::(\d{2}))? ?([ap]m)?$/u', self::plainWhen($said), $m) === 1
+            ? FlowClock::of((int) $m[2], (int) ($m[3] ?? 0), ($m[1] !== '' ? $m[1] : ($m[4] ?? '')))
+            : SpokenAnswers::time($said);
+
+        return $hour === null ? null : [$hour, str_starts_with($w, ' ')];
     }
 
     /** A time for a person to hear, in their time zone. */
@@ -1138,7 +1254,7 @@ class PublishTools
     /** True when the words mean the project in front of the person. */
     private static function meansThis(string $given): bool
     {
-        return in_array(self::plain($given), self::THIS, true);
+        return CommandWords::current()->isEither(self::THIS, self::plain($given));
     }
 
     /** The first names of a list, for a sentence. */

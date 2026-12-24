@@ -3,6 +3,8 @@
 namespace App\Services\Assistant\Content;
 
 use App\Models\User;
+use App\Services\Assistant\Voice\CommandWords;
+use App\Services\Flows\Spoken\SpokenLexicon;
 use App\Services\Media\Board\ContentStages;
 use App\Services\Media\Cuts\CutRange;
 use App\Services\Media\Projects\ContentProjects;
@@ -58,8 +60,8 @@ class ContentTools
     /** The shape a person names, and the kind of media job that makes it. */
     public const SHAPES = ['clip' => 'cut_clip', 'vertical' => 'cut_vertical', 'square' => 'cut_square', 'short' => 'cut_short'];
 
-    /** Other words for a shape. */
-    private const SHAPE_WORDS = ['original' => 'clip', 'portrait' => 'vertical', '9:16' => 'vertical', '1:1' => 'square'];
+    /** A shape named by its two numbers. The words are the list clip_shapes. */
+    private const SHAPE_RATIOS = ['9:16' => 'vertical', '1:1' => 'square'];
 
     /** The values each tool takes, in the order the approval card shows them. */
     private const VALUES = [
@@ -70,14 +72,14 @@ class ContentTools
     ];
 
     /** Words that mean the project in front of the person. */
-    private const THIS = ['this', 'this project', 'this video', 'this one', 'it', 'current', 'the current project', 'the project in front of me'];
+    private const THIS = 'project_this';
 
-    /** Number words a person may say for a length. */
-    private const NUMBER_WORDS = [
-        'forty five' => 45, 'half a' => 0.5, 'a' => 1, 'an' => 1, 'one' => 1, 'two' => 2, 'three' => 3, 'four' => 4, 'five' => 5, 'six' => 6,
-        'seven' => 7, 'eight' => 8, 'nine' => 9, 'ten' => 10, 'fifteen' => 15, 'twenty' => 20, 'thirty' => 30, 'forty' => 40, 'fifty' => 50,
-        'sixty' => 60, 'ninety' => 90,
-    ];
+    /** The words the table clip_time_words gives for a unit and for the two ends of a range, the same in every language. */
+    private const UNIT = '(seconds?|secs?|minutes?|mins?|hours?)';
+
+    private const FROM = 'from|between';
+
+    private const TO = 'to|until|till';
 
     /** The most projects the status tool names. */
     private const STATUS_LINES = 12;
@@ -135,8 +137,8 @@ class ContentTools
 
         // The project: the value given, "this", a name in quotes or in the words, the page in front, then the one project.
         $given = $out['project'] ?? '';
-        $saysThis = $text !== '' && preg_match('/\b(this|current)\b/iu', $text) === 1;
-        $quoted = $text !== '' && preg_match('/["“]([^"”]{2,160})["”]/u', $text, $q) ? trim($q[1]) : '';
+        $saysThis = $text !== '' && CommandWords::current()->holdsRaw('project_says_this', $text);
+        $quoted = $text !== '' && preg_match('/["“„«「]([^"”“»」]{2,160})["”“»」]/u', $text, $q) ? trim($q[1]) : '';
         $front = $this->frontProject($seen, $screen);
         $project = null;
         if (self::meansThis($given)) {
@@ -158,7 +160,7 @@ class ContentTools
         }
         $out['project'] = $project !== null ? (string) $project['name'] : $given;
         // The words without the project's name: a name such as "My short film" names no shape, range or crop.
-        $words = (string) preg_replace('/["“][^"”]*["”]/u', ' ', $text);
+        $words = (string) preg_replace('/["“„«「][^"”“»」]*["”“»」]/u', ' ', $text);
         if ($project !== null && trim((string) $project['name']) !== '') {
             $words = (string) preg_replace('/'.preg_quote((string) $project['name'], '/').'/iu', ' ', $words);
         }
@@ -180,8 +182,8 @@ class ContentTools
                     $out[$key] = $at !== null ? CutRange::label($at) : $out[$key];
                 }
             }
-            if ($out['crop'] === '' && $text !== '' && $out['shape'] !== 'clip' && preg_match('/\b(left|right|centre|center)\b/iu', $words, $c)) {
-                $out['crop'] = strtolower($c[1]) === 'center' ? 'centre' : strtolower($c[1]);
+            if ($out['crop'] === '' && $text !== '' && $out['shape'] !== 'clip' && ($side = CommandWords::current()->heldValue('clip_sides', CommandWords::norm($words))) !== null) {
+                $out['crop'] = $side;
             }
             if ($out['crop'] === '') {
                 unset($out['crop']);
@@ -727,7 +729,7 @@ class ContentTools
         if ($given !== '' || ($text !== '' && self::named(array_map(fn ($i) => ['name' => (string) $i->name], $sources), $text, 'name') !== null)) {
             return $this->itemName($sources, $given, $text);
         }
-        $want = $text !== '' && preg_match('/\btranscripts?\b/iu', $text) ? 'transcript' : 'captions';
+        $want = $text !== '' && CommandWords::current()->holdsRaw('project_transcript', $text) ? 'transcript' : 'captions';
         foreach ([$want, $want === 'captions' ? 'transcript' : 'captions'] as $kind) {
             foreach ($sources as $s) {
                 if ($s->kind === $kind) {
@@ -781,7 +783,7 @@ class ContentTools
     /** True when the words mean the project in front of the person. */
     private static function meansThis(string $given): bool
     {
-        return in_array(self::plain($given), self::THIS, true);
+        return CommandWords::current()->isEither(self::THIS, self::plain($given));
     }
 
     /** The shape the words name, or null. With $default, words that name no shape mean a clip. */
@@ -791,13 +793,17 @@ class ContentTools
         if (isset(self::SHAPES[$plain])) {
             return $plain;
         }
-        if (isset(self::SHAPE_WORDS[$plain])) {
-            return self::SHAPE_WORDS[$plain];
+        $lex = CommandWords::current();
+        $named = self::SHAPE_RATIOS[$plain] ?? $lex->valueEither('clip_shapes', $plain) ?? $lex->valueEither('clip_shapes_alone', $plain);
+        if ($named !== null) {
+            return $named;
         }
         // A short is named first: "a short vertical clip" is a short, which is vertical unless asked otherwise.
-        foreach (['short' => 'short', 'vertical' => 'vertical', 'portrait' => 'vertical', '9:16' => 'vertical', 'square' => 'square', 'clip' => 'clip'] as $word => $shape) {
-            if (preg_match('/(?<![\p{L}\p{N}])'.preg_quote($word, '/').'(?![\p{L}\p{N}])/u', $plain)) {
-                return $shape;
+        foreach (['short', 'vertical', 'square', 'clip'] as $shape) {
+            foreach ([...$lex->wordsFor('clip_shapes', $shape), ...($shape === 'vertical' ? ['9:16'] : [])] as $word) {
+                if (CommandWords::foundAt($word, $plain) !== null) {
+                    return $shape;
+                }
             }
         }
 
@@ -807,17 +813,26 @@ class ContentTools
     /**
      * The part of a master the words name, as [start, end] in seconds, or null. The words may say
      * "the first minute", "the first 30 seconds", "the last two minutes" (when the length is
-     * known), or "from 1:00 to 1:30".
+     * known), or "from 1:00 to 1:30". Another language may put the number or the unit first:
+     * "los 30 primeros segundos", "los 30 segundos finales", "desde el segundo 10 hasta el 40".
      *
      * @return array{0: float, 1: float}|null
      */
     public static function range(string $text, ?float $length = null): ?array
     {
-        $t = mb_strtolower($text);
-        $words = array_keys(self::NUMBER_WORDS);
+        // The words of the person's language become the words of the two patterns below, the same in every language.
+        // Outside English the number words come first: the word "y" of "cuarenta y cinco" is also the word for "and".
+        $t = CommandWords::current()->locale === 'en' ? mb_strtolower($text) : CommandWords::current()->canonical('clip_numbers', mb_strtolower($text));
+        $t = CommandWords::current()->canonicalEither('clip_time_words', $t);
+        $words = array_map('strval', array_keys(CommandWords::current()->table('clip_numbers') + CommandWords::for('en')->table('clip_numbers')));
         usort($words, fn ($a, $b) => strlen($b) <=> strlen($a));
         $num = '(\d+(?:[.,]\d+)?|'.implode('|', array_map(fn ($w) => preg_quote($w, '/'), $words)).')';
-        $unit = '(seconds?|secs?|minutes?|mins?|hours?)';
+        $unit = self::UNIT;
+        if (CommandWords::current()->locale !== 'en') {
+            // The number before the word, and the word after the unit, go in the order of the pattern below.
+            $t = (string) preg_replace('/(?<![\p{L}\p{M}\p{N}:.,])'.$num.'\s+(first|last)\s+'.$unit.'\b/u', '$2 $1 $3', $t, 1);
+            $t = (string) preg_replace('/(?<![\p{L}\p{M}\p{N}:.,])(?:'.$num.'\s+)?'.$unit.'\s+(first|last)(?!\s+(?:'.$num.'|'.$unit.'))\b/u', '$3 $1 $2', $t, 1);
+        }
         if (preg_match('/\b(first|opening|last|final)\s+(?:'.$num.'\s+)?'.$unit.'\b/u', $t, $m)) {
             $n = ($m[2] ?? '') !== '' ? self::count($m[2]) : 1.0;
             $span = $n * self::unit($m[3]);
@@ -830,9 +845,13 @@ class ContentTools
 
             return $length === null ? null : [round(max(0.0, $length - $span), 3), round($length, 3)];
         }
+        // A unit before its number: "from minute 1 to 2" is 1 minute to 2 minutes. The end takes the unit of the start when it has none of its own.
+        $at = '(\d{1,3}(?::\d{1,2}){0,2}(?:[.,]\d{1,3})?)(?![\d:])';
+        $t = (string) preg_replace_callback('/\b('.self::FROM.')\s+'.$unit.'\s+'.$at.'\s*('.self::TO.'|and|-)\s*(?:'.$unit.'\s+)?'.$at.'(?:\s*(?:'.$unit.'|([sm]))\b)?/u',
+            fn (array $m) => $m[1].' '.$m[3].' '.$m[2].' '.$m[4].' '.$m[6].' '.(($m[5] !== '' ? $m[5] : ($m[7] ?? '')) ?: (($m[8] ?? '') ?: $m[2])).' ', $t);
         $time = '(\d{1,3}(?::\d{1,2}){0,2}(?:[.,]\d{1,3})?)\s*(seconds?|secs?|s|minutes?|mins?|m)?';
-        if (preg_match('/\b(?:from|between)\s+'.$time.'\s*(?:to|until|till|and|-)\s*'.$time.'(?![\p{L}\p{N}])/u', $t, $m)
-            || (preg_match('/\b'.$time.'\s*(?:to|until|till|-)\s*'.$time.'(?![\p{L}\p{N}])/u', $t, $m) && (str_contains($m[1], ':') || str_contains($m[3] ?? '', ':')))) {
+        if (preg_match('/\b(?:'.self::FROM.')\s+'.$time.'\s*(?:'.self::TO.'|and|-)\s*'.$time.'(?![\p{L}\p{N}])/u', $t, $m)
+            || (preg_match('/\b'.$time.'\s*(?:'.self::TO.'|-)\s*'.$time.'(?![\p{L}\p{N}])/u', $t, $m) && (str_contains($m[1], ':') || str_contains($m[3] ?? '', ':')))) {
             $start = self::timeOf($m[1].' '.($m[2] ?? ''));
             $end = self::timeOf(($m[3] ?? '').' '.($m[4] ?? ''));
 
@@ -845,10 +864,12 @@ class ContentTools
     /** A time as seconds: "75", "1:15", "75 seconds", "2 minutes" or "1.5 min". Null when it cannot be read. */
     public static function timeOf(string $value): ?float
     {
-        $v = mb_strtolower(trim($value));
+        $v = trim(CommandWords::current()->canonicalEither('clip_time_words', mb_strtolower(trim($value))));
         if ($v === '') {
             return null;
         }
+        // "minute 2" is 2 minutes.
+        $v = (string) preg_replace('/^'.self::UNIT.'\s+(\d\S*)$/u', '$2 $1', $v);
         if (! preg_match('/^(\d{1,3}(?::\d{1,2}){0,2}(?:[.,]\d{1,3})?|\d+(?:[.,]\d+)?)\s*(seconds?|secs?|s|minutes?|mins?|m|hours?|h)?$/u', $v, $m)) {
             return null;
         }
@@ -865,7 +886,7 @@ class ContentTools
 
     private static function count(string $word): float
     {
-        return is_numeric(str_replace(',', '.', $word)) ? (float) str_replace(',', '.', $word) : (float) (self::NUMBER_WORDS[$word] ?? 0);
+        return is_numeric(str_replace(',', '.', $word)) ? (float) str_replace(',', '.', $word) : (float) (CommandWords::current()->valueEither('clip_numbers', $word) ?? 0);
     }
 
     private static function unit(string $unit): float
@@ -899,13 +920,30 @@ class ContentTools
         foreach ($all as $code => $row) {
             $name = self::plain((string) ($row['name'] ?? ''));
             $short = trim((string) preg_replace('/\s*\(.*\)$/u', '', $name));
-            if ($name !== '' && in_array($want, [$name, $short, self::plain((string) ($row['endonym'] ?? ''))], true) && MediaGlossary::lang((string) $code) !== null) {
+            if ($name !== '' && in_array($want, [$name, $short, self::plain((string) ($row['endonym'] ?? '')), ...self::namesHere((string) $code)], true) && MediaGlossary::lang((string) $code) !== null) {
                 return ['code' => (string) MediaGlossary::lang((string) $code), 'name' => (string) $row['name']];
             }
         }
         $code = MediaGlossary::lang($want);
 
         return $code !== null ? ['code' => $code, 'name' => $code] : null;
+    }
+
+    /**
+     * The names of a language in the language of the person ("francés" for fr in Spanish). None in
+     * English, where the locale list holds the name.
+     *
+     * @return list<string>
+     */
+    private static function namesHere(string $code): array
+    {
+        $here = app()->getLocale();
+        if ($here === 'en' || ! class_exists(\Locale::class)) {
+            return [];
+        }
+        $names = array_map(fn ($n) => self::plain((string) $n), [\Locale::getDisplayName($code, $here), \Locale::getDisplayLanguage($code, $here)]);
+
+        return array_values(array_filter(array_unique($names), fn ($n) => $n !== '' && $n !== mb_strtolower($code)));
     }
 
     /**
@@ -916,14 +954,14 @@ class ContentTools
      */
     public static function languageIn(string $text): ?array
     {
-        $plain = ' '.self::plain((string) preg_replace('/[^\p{L}\p{N}\s()-]/u', ' ', $text)).' ';
-        $tail = preg_match('/.*\s(?:into|to)\s(.+)$/u', $plain, $m) ? ' '.trim($m[1]).' ' : null;
+        $plain = ' '.self::plain((string) preg_replace('/[^\p{L}\p{M}\p{N}\s()-]/u', ' ', $text)).' ';
+        $tail = preg_match('/.*\s'.CommandWords::current()->part('translate_into').'\s(.+)$/u', $plain, $m) ? ' '.trim($m[1]).' ' : null;
         foreach (array_filter([$tail, $plain]) as $where) {
             $best = null;
             foreach ((array) config('locales.locales', []) as $code => $row) {
                 $name = self::plain((string) ($row['name'] ?? ''));
-                foreach (array_unique([$name, trim((string) preg_replace('/\s*\(.*\)$/u', '', $name))]) as $n) {
-                    if ($n !== '' && str_contains($where, ' '.$n.' ') && ($best === null || mb_strlen($n) > mb_strlen($best[0])) && MediaGlossary::lang((string) $code) !== null) {
+                foreach (array_unique([$name, trim((string) preg_replace('/\s*\(.*\)$/u', '', $name)), ...self::namesHere((string) $code)]) as $n) {
+                    if ($n !== '' && (str_contains($where, ' '.$n.' ') || (SpokenLexicon::noSpace($n) && str_contains($where, $n))) && ($best === null || mb_strlen($n) > mb_strlen($best[0])) && MediaGlossary::lang((string) $code) !== null) {
                         $best = [$n, ['code' => (string) MediaGlossary::lang((string) $code), 'name' => (string) $row['name']]];
                     }
                 }
@@ -945,11 +983,11 @@ class ContentTools
      */
     private static function named(array $rows, string $text, string $key): ?array
     {
-        $plain = ' '.self::plain((string) preg_replace('/[^\p{L}\p{N}\s]/u', ' ', $text)).' ';
+        $plain = ' '.self::plain((string) preg_replace('/[^\p{L}\p{M}\p{N}\s]/u', ' ', $text)).' ';
         $best = [];
         $size = 0;
         foreach ($rows as $r) {
-            $n = self::plain((string) preg_replace('/[^\p{L}\p{N}\s]/u', ' ', (string) $r[$key]));
+            $n = self::plain((string) preg_replace('/[^\p{L}\p{M}\p{N}\s]/u', ' ', (string) $r[$key]));
             if (mb_strlen($n) < 2 || ! str_contains($plain, ' '.$n.' ')) {
                 continue;
             }

@@ -191,7 +191,7 @@ class AdminCommands
             ->where('args', $row['args'])->where('expires_at', '>', now())->orderByDesc('created_at')->first();
         $approval = $waiting ? $this->approvals->find($userId, (string) $waiting->approval_id) : null;
         if (! $approval || $approval->status !== 'pending') {
-            $approval = $this->approvals->create($userId, ['kind' => 'admin', 'title' => mb_substr('Run: '.$action->name(), 0, 200),
+            $approval = $this->approvals->create($userId, ['kind' => 'admin', 'title' => mb_substr(__('Run: :name', ['name' => $action->name()]), 0, 200),
                 'detail' => $action->description()."\n".__('This will run: :preview', ['preview' => $preview]), 'risk' => 'high', 'minutes' => self::APPROVAL_MINUTES]);
             $id = (string) Str::uuid();
             DB::table('admin_command_runs')->insert(['id' => $id, 'status' => 'waiting', 'approval_id' => $approval->id, 'expires_at' => $approval->expires_at] + $row);

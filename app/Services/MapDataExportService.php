@@ -747,7 +747,7 @@ class MapDataExportService
             if ($proc->getExitCode() !== 0) {
                 @unlink($outPath);
                 throw new \RuntimeException(
-                    "pg_dump failed (exit {$proc->getExitCode()}): " . $proc->getErrorOutput()
+                    __('pg_dump failed (exit :code): :output', ['code' => $proc->getExitCode(), 'output' => $proc->getErrorOutput()])
                 );
             }
 

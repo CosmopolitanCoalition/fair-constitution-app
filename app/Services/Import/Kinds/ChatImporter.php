@@ -112,7 +112,7 @@ class ChatImporter implements FileImporter
         if ($id !== null && DB::table('assistant_conversations')->where('id', $id)->where('user_id', $user->getKey())->whereNull('deleted_at')->exists()) {
             return $ctx->memo['conv:'.$key] = (string) $id;
         }
-        $id = ConversationsApiController::create((string) $user->getKey(), mb_substr('Imported: '.$title, 0, 120), 'chat');
+        $id = ConversationsApiController::create((string) $user->getKey(), mb_substr(__('Imported: :title', ['title' => $title]), 0, 120), 'chat');
         DB::table('import_items')->where('user_id', $user->getKey())->where('kind', 'chat_conv')->where('source_key', $key)->delete();
         $ctx->remember($key, $id, null, 'chat_conv');
 

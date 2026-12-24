@@ -102,7 +102,7 @@ class SiteBlocks
             try {
                 $data = $block->clean(is_array($b['data'] ?? null) ? $b['data'] : [], $ctx);
             } catch (SiteRefused $e) {
-                throw new SiteRefused('Block '.($i + 1).': '.$e->getMessage());
+                throw new SiteRefused(__('Block :count: :message', ['count' => $i + 1, 'message' => $e->getMessage()]));
             }
             $id = is_string($b['id'] ?? null) && Str::isUuid($b['id']) ? strtolower($b['id']) : (string) Str::uuid();
             $out[] = ['id' => $id, 'kind' => $kind, 'data' => $data];

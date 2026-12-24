@@ -76,7 +76,7 @@ class S5_2a extends ConnectStepPage
                 throw new HttpResponseException(response()->json(['error' => __($problem), 'errors' => ['pin' => [__($problem)]]], 422));
             }
             $display->setPin($uid, $pin);
-            $summary[] = 'PIN set';
+            $summary[] = __('PIN set');
         }
         if (array_key_exists('screen_guests', $data) && $data['screen_guests'] !== null) {
             $home = $this->household($uid);
