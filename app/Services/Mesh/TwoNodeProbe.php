@@ -18,7 +18,8 @@ interface TwoNodeProbe
     /**
      * Runs the step once. `ok` true means seen working. `ok` false means a fault, and `detail`
      * says what was wrong in one or two plain sentences. `skipped` true means the step could not
-     * run here (for example nothing to read), and `detail` says why.
+     * run here (for example nothing to read), and `detail` says why. `detail` is stored and read by
+     * people of any language, so it is made with App\Support\StoredText::of(), not with __().
      *
      * @return array{ok: bool, detail: string, skipped?: bool}
      */
