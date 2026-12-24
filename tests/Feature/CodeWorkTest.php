@@ -680,6 +680,29 @@ class CodeWorkTest extends TestCase
         $this->assertStringContainsString('cannot close the coding agent in', app(SpokenCodeWork::class)->handle((string) auth()->id(), 'change the code so that the list is longer'));
     }
 
+    public function test_the_person_who_asked_gets_a_notice_and_the_stored_sentences_wait_for_the_reader(): void
+    {
+        $said = [];
+        $this->mock(\App\Services\Notifier\Notifier::class)->shouldReceive('signal')->andReturnUsing(function (...$a) use (&$said) {
+            $said[] = [$a[1], $a[2], $a[4](), $a[5](), $a[7]['open']];
+
+            return null;
+        });
+        $owner = $this->owner();
+        $this->agentWrites($this->diffFor('app/Services/Feed/Example.php'));
+        $c = $this->asked();
+        $this->assertSame([['person', (string) $owner->id, 'A code change is ready for you to read', 'Change '.$c->ref.'. Open the code changes page.', '/node/code']], $said);
+
+        // A sentence of a job is kept with its key, so that each reader gets it in their own language.
+        $this->box->joinOk = false;
+        DB::table('code_changes')->where('id', $c->id)->update(['status' => 'queued', 'approved_by' => (string) Str::uuid()]);
+        app(CodeWork::class)->joinNext();
+        $stored = (string) $this->row($c->id)->problem;
+        $this->assertNotSame('The person who approved this change is no longer an owner of this box. Nothing was applied.', $stored);
+        $this->assertSame('The person who approved this change is no longer an owner of this box. Nothing was applied.', \App\Support\StoredText::read($stored));
+        $this->assertSame([], $this->box->live);
+    }
+
     public function test_the_files_of_a_change_are_held_while_its_checks_run(): void
     {
         $this->owner();
