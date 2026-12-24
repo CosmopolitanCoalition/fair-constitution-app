@@ -387,7 +387,7 @@ class MirrorService
                 $this->markMirrorLive($membership, $hostServerId);
                 $this->progress->finish($membership);
             } elseif ($cursor->status === \App\Models\SyncCursor::STATUS_ABORTED) {
-                $this->progress->fail($membership, __('Audit drain aborted: :abort_reason', ['abort_reason' => (string) ($cursor->abort_reason ?? 'unknown')]));
+                $this->progress->fail($membership, __('Audit drain aborted: :abort_reason', ['abort_reason' => (string) ($cursor->abort_reason ?? __('unknown'))]));
             }
         } catch (\Throwable $e) {
             $this->progress->fail($membership, $e->getMessage());

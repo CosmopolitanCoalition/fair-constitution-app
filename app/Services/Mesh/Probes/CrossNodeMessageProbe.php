@@ -152,7 +152,7 @@ class CrossNodeMessageProbe implements TwoNodeProbe
     {
         $name = trim((string) ($peer->name ?? ''));
 
-        return $name !== '' ? mb_substr($name, 0, 120) : 'the other node';
+        return $name !== '' ? mb_substr($name, 0, 120) : StoredText::of('the other node');
     }
 
     private function skipped(string $detail): array

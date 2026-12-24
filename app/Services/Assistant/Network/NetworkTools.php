@@ -805,7 +805,7 @@ class NetworkTools
     {
         $s = trim((string) preg_replace('/\s+/u', ' ', $s));
 
-        return mb_substr(rtrim($s, '. ') ?: 'unknown', 0, 160);
+        return mb_substr(rtrim($s, '. ') ?: __('unknown'), 0, 160);
     }
 
     private function zone(string $userId): string

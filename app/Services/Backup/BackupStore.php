@@ -319,7 +319,7 @@ class BackupStore
         $elapsed = microtime(true) - $started;
         $text = sprintf('%.1fs', $elapsed);
         if ($done > 0 && $total > $done) {
-            $text .= sprintf(', about %ds left', (int) ceil($elapsed / $done * ($total - $done)));
+            $text .= ', '.__('about :seconds s left', ['seconds' => (int) ceil($elapsed / $done * ($total - $done))]);
         }
 
         return $text;

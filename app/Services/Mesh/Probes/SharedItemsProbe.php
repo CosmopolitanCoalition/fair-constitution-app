@@ -159,7 +159,7 @@ class SharedItemsProbe implements TwoNodeProbe
     {
         [$status, $envelope] = $this->serve->answer($peer, $wireId, Str::random(32));
         if ($status !== 200) {
-            return StoredText::of('This node refused to serve that link (code :status, :state).', ['status' => $status, 'state' => (string) ($envelope['state'] ?? 'no state')]);
+            return StoredText::of('This node refused to serve that link (code :status, :state).', ['status' => $status, 'state' => (string) ($envelope['state'] ?? StoredText::of('no state'))]);
         }
         if (($envelope['protocol'] ?? null) !== LinkedShareWire::PROTOCOL || ! is_string($envelope['payload'] ?? null) || ! is_string($envelope['signature'] ?? null)) {
             return StoredText::of('The answer of this node for that link is not a signed answer.');

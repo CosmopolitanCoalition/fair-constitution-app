@@ -225,7 +225,7 @@ class DatabaseBackup
             $state['tables'][$name] = $fact + ['mode' => $info['mode'], 'file' => $path, 'estimated_rows' => (int) $info['rows'], 'table_bytes' => (int) $info['bytes']];
             $this->store->writeProgress($dir, $state);
             $doneWeight += $weights[$name];
-            $progress && $progress(__(':name: :value, :value_2, :bytes bytes in the file, table :count of :count_2, :started', ['name' => $name, 'value' => $info['mode'] === 'people' ? __('real people only') : __('whole'), 'value_2' => $fact['rows'].' rows', 'bytes' => $state['files'][$path]['bytes'], 'count' => $n, 'count_2' => count($weights), 'started' => BackupStore::pace($started, $doneWeight, $total - $startWeight)]));
+            $progress && $progress(__(':name: :value, :value_2, :bytes bytes in the file, table :count of :count_2, :started', ['name' => $name, 'value' => $info['mode'] === 'people' ? __('real people only') : __('whole'), 'value_2' => __(':count rows', ['count' => $fact['rows']]), 'bytes' => $state['files'][$path]['bytes'], 'count' => $n, 'count_2' => count($weights), 'started' => BackupStore::pace($started, $doneWeight, $total - $startWeight)]));
         }
 
         $leftOut = [];

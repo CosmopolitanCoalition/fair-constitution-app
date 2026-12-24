@@ -62,7 +62,7 @@ final class EnvFile
             // A double-quote would break out of the wrapper the same way. A real
             // filesystem path or URL never contains any of these — reject hard.
             if (preg_match('/[\r\n"]/', $value)) {
-                throw new \RuntimeException('value for '.$key.' contains an illegal character (newline or quote)');
+                throw new \RuntimeException(__('value for :key contains an illegal character (newline or quote)', ['key' => $key]));
             }
             $render = (preg_match('/\s/', $value) ? '"'.$value.'"' : $value);
             $line   = $key.'='.$render;
@@ -81,7 +81,7 @@ final class EnvFile
 
         $out = rtrim(implode("\n", $lines), "\n")."\n";
         if (@file_put_contents($envPath, $out) === false) {
-            throw new \RuntimeException('write failed (permission?)');
+            throw new \RuntimeException(__('write failed (permission?)'));
         }
     }
 }

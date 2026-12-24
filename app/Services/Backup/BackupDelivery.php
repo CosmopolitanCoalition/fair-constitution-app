@@ -386,7 +386,7 @@ class BackupDelivery
             }
         });
         if (! $process->isSuccessful()) {
-            throw new \RuntimeException(basename((string) $argv[0]).' failed: '.mb_substr(trim($process->getErrorOutput()), 0, 500));
+            throw new \RuntimeException(__(':program failed: :output', ['program' => basename((string) $argv[0]), 'output' => mb_substr(trim($process->getErrorOutput()), 0, 500)]));
         }
     }
 }

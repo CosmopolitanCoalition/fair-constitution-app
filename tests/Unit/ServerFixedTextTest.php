@@ -175,6 +175,8 @@ class ServerFixedTextTest extends TestCase
         $this->assertSame(['no backup yet'], $say("return \$n ? \$x : 'no backup yet';"));
         $this->assertSame([' in ', ' on this screen'], $say("return \$n.(\$x ? ' in '.\$x : ' on this screen').'.';"));
         $this->assertSame([' resident'], $say('return "a {$x} resident";'));
+        $this->assertSame(['Fix: '], $say("return 'Fix: '.\$x;"));
+        $this->assertSame(['Agenda:'], $say("return 'Agenda:';"));
         $this->assertSame(['worker', 'owner'], $say("return 'x: '.(\$n ? 'worker' : 'owner').'.';"));
         foreach (["return __('no backup yet');", "return DB::table('users as u');", "return \$n->select('j.name as place');", "return \App\Support\Words::word('no backup yet');", "return 'not_ready';", "return \$x === 'on hold';", "return ['Cache-Control' => 'private, no-store'];"] as $body) {
             $this->assertSame([], $say($body), $body);
@@ -197,6 +199,37 @@ class ServerFixedTextTest extends TestCase
         }
         $this->assertGreaterThan(100, array_sum($count), 'The scan reads the server code.');
         $this->assertSame([], $open, "Put text for a person through __(). A code or a protocol answer raises its number in tests/Support/server_text_loose.php:\n".implode("\n", $open));
+    }
+
+    /**
+     * Wave R: a value inside a translated sentence is in the language of the reader too. The scan follows
+     * a value through a local variable, a method of the class, a condition and a join. What it finds is a
+     * code, a path or a name, and stands word for word in tests/Support/server_text_values.php.
+     */
+    public function test_no_english_word_enters_a_translated_sentence_as_a_value(): void
+    {
+        $tool = new ServerText;
+        $say = fn (string $body) => array_column($tool->insideValues('app/A.php', '<?php class A { function f($n, $x) { '.$body.' } private function long($s) { return $s.\' \'.($s === 1 ? \'hour\' : \'hours\'); } }'), 'text');
+        $this->assertSame(['hour', 'hours'], $say("return __('It takes :time.', ['time' => \$this->long(\$n)]);"));
+        $this->assertSame(['the other node'], $say("\$name = \$x ?: 'the other node'; return __('Sent to :name.', ['name' => \$name]);"));
+        $this->assertSame([' and '], $say("return __('It mixes :list.', ['list' => implode(' and ', \$x)]);"));
+        $this->assertSame([', restore has '], $say('return __(":a rows:b.", ["a" => $n, "b" => $n ? ", restore has $x" : ""]);'));
+        $this->assertSame([], $say("\$name = \$x ?: __('the other node'); return __('Sent to :name.', ['name' => \$name]);"));
+        $this->assertSame([], $say("return __('It is :state.', ['state' => \App\Support\CodeWords::of('on_hold')]);"));
+
+        $known = require base_path('tests/Support/server_text_values.php');
+        $open = [];
+        $found = 0;
+        foreach (ServerText::files(base_path()) as $path => $file) {
+            foreach ($tool->insideValues($path, (string) file_get_contents($file)) as $f) {
+                $found++;
+                if (! in_array($f['text'], $known[$path.'#'.$f['fn']] ?? [], true)) {
+                    $open[] = $path.':'.$f['line'].'  '.$f['text'];
+                }
+            }
+        }
+        $this->assertGreaterThan(50, $found, 'The scan reads the server code.');
+        $this->assertSame([], $open, "Put the value through __(), Words::word or CodeWords::of. A code, a path or a name of a product goes into tests/Support/server_text_values.php:\n".implode("\n", $open));
     }
 
     /** Wave R: the lanes joined, so the wide rules hold in every folder. */

@@ -141,7 +141,7 @@ class PlatformRules
         $perKind = [];
         $total = 0;
         foreach ($files as $f) {
-            $fileName = (string) ($f['name'] ?? 'file');
+            $fileName = (string) ($f['name'] ?? __('file'));
             $ext = strtolower((string) ($f['ext'] ?? pathinfo($fileName, PATHINFO_EXTENSION)));
             $kind = (string) ($f['kind'] ?? self::kindOf($ext));
             $perKind[$kind] = ($perKind[$kind] ?? 0) + 1;
@@ -172,7 +172,7 @@ class PlatformRules
             }
         }
         if (! empty($rules['one_kind']) && count(array_intersect(array_keys($perKind), self::KINDS)) > 1) {
-            $out[] = __(':name takes one kind of file in a post. This post mixes :value.', ['name' => $name, 'value' => implode(' and ', array_map(fn ($k) => $this->kindWord((string) $k, false, true), array_keys($perKind)))]);
+            $out[] = __(':name takes one kind of file in a post. This post mixes :value.', ['name' => $name, 'value' => array_reduce(array_map(fn ($k) => $this->kindWord((string) $k, false, true), array_keys($perKind)), fn (?string $all, string $k) => $all === null ? $k : __(':first and :last', ['first' => $all, 'last' => $k]))]);
         }
 
         // More values the platform needs.
@@ -295,13 +295,13 @@ class PlatformRules
         $r = $s % 60;
         $parts = [];
         if ($h > 0) {
-            $parts[] = $h.' '.($h === 1 ? 'hour' : 'hours');
+            $parts[] = trans_choice('{1} :count hour|[2,*] :count hours', $h, ['count' => $h]);
         }
         if ($m > 0) {
-            $parts[] = $m.' '.($m === 1 ? 'minute' : 'minutes');
+            $parts[] = trans_choice('{1} :count minute|[2,*] :count minutes', $m, ['count' => $m]);
         }
         if ($r > 0 || $parts === []) {
-            $parts[] = $r.' '.($r === 1 ? 'second' : 'seconds');
+            $parts[] = trans_choice('{1} :count second|[0,*] :count seconds', $r, ['count' => $r]);
         }
 
         return implode(' ', $parts);
@@ -310,14 +310,17 @@ class PlatformRules
     /** The word for a kind of file: "a photo", "photos", "photo". */
     private function kindWord(string $kind, bool $article = false, bool $plural = false): string
     {
-        $words = ['image' => ['photo', 'photos'], 'video' => ['video', 'videos'], 'audio' => ['sound file', 'sound files'],
-            'document' => ['document', 'documents'], 'other' => ['other file', 'other files']];
-        $w = $words[$kind] ?? [$kind, $kind];
-        if ($plural) {
-            return $w[1];
-        }
+        // One word, many, and one with its article: each form is a text of its own.
+        [$one, $many, $a] = match ($kind) {
+            'image' => [__('photo'), __('photos'), __('a photo')],
+            'video' => [__('video'), __('videos'), __('a video')],
+            'audio' => [__('sound file'), __('sound files'), __('a sound file')],
+            'document' => [__('document'), __('documents'), __('a document')],
+            'other' => [__('other file'), __('other files'), __('a file of another kind')],
+            default => [$kind, $kind, $kind],
+        };
 
-        return $article ? 'a '.$w[0] : $w[0];
+        return $plural ? $many : ($article ? $a : $one);
     }
 
     /** @return array<string, array<string, mixed>> */

@@ -182,7 +182,7 @@ class DevicePairing
             if (! $won) {
                 return null;
             }
-            $issued = ApiKeys::issue((string) $row->user_id, Str::limit('Device: '.$row->name, 80, ''), $scopes);
+            $issued = ApiKeys::issue((string) $row->user_id, Str::limit(__('Device: :name', ['name' => $row->name]), 80, ''), $scopes);
             DB::table('device_pairings')->where('id', $row->id)->update(['api_key_id' => $issued['id']]);
 
             return $issued;

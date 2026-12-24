@@ -229,7 +229,7 @@ class BrainSwitch
 
     private function nameOf(string $userId, string $key): string
     {
-        return $key !== '' ? (string) ($this->roster->keyed($userId)[$key]['name'] ?? 'the brain before') : 'the brain before';
+        return $key !== '' ? (string) ($this->roster->keyed($userId)[$key]['name'] ?? __('the brain before')) : __('the brain before');
     }
 
     /** @return array{text: string, mode: string, tool: null, denied: ?string, voice_brain?: string} */

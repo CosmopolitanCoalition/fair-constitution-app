@@ -35,7 +35,7 @@ class MonitorProblems
     {
         $priority = MonitorSources::priorities($source)[(string) $p['severity']] ?? 2;
         $host = $p['host'] !== '' ? $p['host'] : __('Unknown machine');
-        $name = $p['name'] !== '' ? $p['name'] : 'A problem';
+        $name = $p['name'] !== '' ? $p['name'] : __('A problem');
         $id = (string) Str::uuid();
         $since = ($p['since'] ?? null) !== null && $p['since'] < now()->getTimestamp() ? Carbon::createFromTimestamp((int) $p['since'], 'UTC') : null;
         $wrote = DB::table('monitor_problems')->insertOrIgnore([
@@ -57,7 +57,8 @@ class MonitorProblems
         }
         $title = mb_substr($host.': '.$name, 0, 160);
         $signal = self::raise($this->notifier, $source, $priority, $title, fn () => __('Zabbix reports a problem on :host.', ['host' => $host]), 'host:'.mb_substr($host, 0, 100));
-        $task = $this->tasks->open($source, 'Fix: '.$name.' on '.$host, __('Zabbix reported this problem. The task closes when Zabbix says it is resolved.'), $priority);
+        // The task stays on the list of the person who made the connection, so it is in the language of that person.
+        $task = \App\Support\ReaderLanguage::as((string) $source->user_id, fn () => $this->tasks->open($source, __('Fix: :problem on :host', ['problem' => $name, 'host' => $host]), __('Zabbix reported this problem. The task closes when Zabbix says it is resolved.'), $priority));
         DB::table('monitor_problems')->where('id', $id)->update(['task_id' => $task, 'signal_id' => $signal, 'updated_at' => now()]);
 
         return true;
@@ -109,7 +110,7 @@ class MonitorProblems
             $this->tasks->close((string) $row->task_id, __('Zabbix says this problem was resolved at :to_iso8601_string.', ['to_iso8601_string' => now()->toIso8601String()]));
         }
         if ((int) $row->priority > 0) {
-            self::raise($this->notifier, $source, 3, mb_substr('Fixed: '.$row->host.': '.$row->name, 0, 160), '', 'host:'.mb_substr((string) $row->host, 0, 100));
+            self::raise($this->notifier, $source, 3, fn () => mb_substr(__('Fixed: :host: :problem', ['host' => $row->host, 'problem' => $row->name]), 0, 160), '', 'host:'.mb_substr((string) $row->host, 0, 100));
         }
 
         return true;
