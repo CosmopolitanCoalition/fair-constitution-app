@@ -532,6 +532,54 @@ class SetupRecipesTest extends TestCase
         return (string) DB::table('user_secrets')->where('name', 'Mailbox '.$type.$port)->value('id');
     }
 
+    public function test_a_mailbox_guide_saves_its_own_values_and_a_new_server_needs_the_password_again(): void
+    {
+        $guide = fn (string $q = '') => $this->get('/connections/setup/mail_imap'.$q)->assertOk()->viewData('page')['props']['guide'];
+        $g = $guide();
+        $this->assertSame(['mailbox', false, ['host', 'port', 'username', 'secret']], [$g['kind'], $g['saved'], array_column($g['fields'], 'key')]);
+        $put = fn (array $d) => $this->putJson('/connections/setup/mail_imap', $d);
+        $config = ['host' => 'mail.example.test', 'port' => '993', 'username' => 'a@example.test'];
+        $put(['config' => $config])->assertStatus(422);
+        $put(['config' => ['port' => '99999'] + $config, 'secret_value' => 'mail-pass-1'])->assertStatus(422);
+        $id = $put(['config' => $config, 'secret_value' => 'mail-pass-1'])->assertOk()->json('id');
+        $this->assertSame('a@example.test · IMAP', DB::table('user_secrets')->where('id', $id)->value('name'));
+
+        $g = $guide('?mailbox='.$id);
+        $this->assertSame([true, $id, 'mail.example.test'], [$g['saved'], $g['secret_id'], $g['fields'][0]['value']]);
+        $this->assertStringNotContainsString('mail-pass-1', json_encode($g));
+        $this->assertFalse($guide('?mailbox='.Str::uuid())['saved'], 'an unknown mailbox starts a new one');
+
+        // Another port or user name keeps the password. Another server does not get it.
+        $this->assertSame($id, $put(['config' => ['port' => '143', 'username' => 'b@example.test'] + $config, 'secret_id' => $id])->assertOk()->json('id'));
+        $this->assertSame('b@example.test · IMAP', DB::table('user_secrets')->where('id', $id)->value('name'));
+        $put(['config' => ['host' => 'other.example.test'] + $config, 'secret_id' => $id])->assertStatus(422);
+        $this->assertSame($id, $put(['config' => ['host' => 'other.example.test'] + $config, 'secret_id' => $id, 'secret_value' => 'mail-pass-2'])->assertOk()->json('id'));
+        $this->assertSame(1, DB::table('user_secrets')->where('credential_type', 'imap')->count());
+
+        // The same user name on a second server is a second mailbox. The first password stays.
+        $sealed = DB::table('user_secrets')->where('id', $id)->value('ciphertext');
+        $new = ['host' => 'second.example.test', 'username' => 'a@example.test'] + $config;
+        $second = $put(['config' => $new, 'secret_value' => 'mail-pass-3'])->assertOk()->json('id');
+        $this->assertNotSame($id, $second);
+        $this->assertSame('a@example.test · second.example.test · IMAP', DB::table('user_secrets')->where('id', $second)->value('name'));
+        $this->assertSame($sealed, DB::table('user_secrets')->where('id', $id)->value('ciphertext'));
+        $this->assertSame($second, $put(['config' => $new, 'secret_value' => 'mail-pass-4'])->assertOk()->json('id'), 'the same mailbox again gets the new password');
+        DB::table('user_secrets')->where('id', $second)->delete();
+
+        // The stored password of another person is not changed and not shown.
+        $other = (string) Str::uuid();
+        DB::table('users')->insert(['id' => $other, 'name' => 'b', 'email' => 'b@example.test', 'password' => Hash::make(Str::random(12)), 'created_at' => now(), 'updated_at' => now()]);
+        DB::table('user_secrets')->where('id', $id)->update(['user_id' => $other, 'owner_id' => $other]);
+        $this->assertFalse($guide('?mailbox='.$id)['saved']);
+        $put(['config' => $config, 'secret_id' => $id])->assertStatus(422);
+        $this->putJson('/connections/setup/web_push', ['config' => []])->assertStatus(405);
+
+        // A refused test says what to do.
+        $mine = $this->mailbox('imap', '993');
+        $this->app->instance(MailServerCheck::class, new MailServerCheck(fn () => $this->line(['* OK ready', 'a1 NO wrong password'])));
+        $this->assertNotEmpty($this->postJson('/connections/setup/mail_imap/check', ['secret_id' => $mine])->assertOk()->json('fix'));
+    }
+
     public function test_a_mailbox_check_signs_in_once_and_never_sends_a_password_on_an_open_line(): void
     {
         $imap = $this->mailbox('imap', '993');

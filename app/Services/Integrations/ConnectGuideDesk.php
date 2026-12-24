@@ -2,11 +2,17 @@
 
 namespace App\Services\Integrations;
 
+use App\Http\Controllers\Personal\PaymentsController;
 use App\Models\User;
 use App\Services\Credentials\AssetOwners;
+use App\Services\Credentials\CredentialAccess;
 use App\Services\Organizations\OrgAccounts;
 use App\Services\Outside\TwilioChannel;
+use App\Services\Payments\PaymentAccounts;
+use App\Services\Payments\Providers\PaymentProviders;
+use App\Support\CredentialTypes;
 use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -82,17 +88,92 @@ final class ConnectGuideDesk
         ];
     }
 
+    /**
+     * The guide of a payment provider for one holder: the person, a household, an organization or the community. The page
+     * with the holder has checked that the person manages it. The address for the notices exists after the first save, so
+     * the guide has two parts (the "save" of a provider step).
+     *
+     * @return array<string, mixed>|null
+     */
+    public function forPayments(string $ownerType, string $ownerId, string $provider): ?array
+    {
+        $g = ConnectGuides::find($provider);
+        $form = collect(PaymentProviders::forms())->firstWhere('id', $provider);
+        if ($g === null || $form === null) {
+            return null;
+        }
+        $a = collect(app(PaymentAccounts::class)->forOwner($ownerType, $ownerId))->firstWhere('provider', $provider);
+        $fields = [];
+        if ($form['client_id']) {
+            $fields[] = ['key' => 'client_id', 'label' => 'client_id', 'required' => true];
+        }
+        if ($form['modes'] !== []) {
+            $fields[] = ['key' => 'mode', 'label' => 'mode', 'required' => true, 'options' => $form['modes']];
+        }
+        $fields[] = ['key' => 'key', 'label' => 'key', 'required' => true, 'secret' => true, 'kept' => ($a['key_hint'] ?? '') !== ''];
+        $fields[] = ['key' => 'signing', 'label' => 'signing', 'required' => true, 'secret' => true, 'kept' => (bool) ($a['signing_set'] ?? false)];
+        $page = $this->page($g, true, $provider, ['name' => $form['name'], 'does' => __('Take payments on the page of :name. The money goes to your own account there.', ['name' => $form['name']]), 'fields' => $fields], [
+            'secret' => null, 'secret_needed' => false, 'config' => ['client_id' => $a['client_id'] ?? '', 'mode' => $a['mode'] ?? ($form['modes'][0] ?? '')],
+            'saved' => $a !== null, 'secret_kept' => false, 'signed_in' => false, 'copy_user' => null, 'webhook' => $a['notice_url'] ?? null,
+        ]);
+        $home = PaymentsController::hrefFor($ownerType, $ownerId);
+        // The links of the last step open the payments of this holder.
+        $page['done_links'] = array_map(fn ($l) => $l['href'] === '/connections/payments' ? ['href' => $home] + $l : $l, $page['done_links']);
+        $page['note'] = $ownerType === 'organization' ? $g['organization']['note'] : null;
+
+        return $page + [
+            'kind' => 'payments', 'owner' => ['type' => $ownerType, 'id' => $ownerId, 'label' => app(AssetOwners::class)->label($ownerType, $ownerId)],
+            'account' => null, 'uses' => null, 'secret_id' => null, 'tested' => ($a['notice_at'] ?? null) !== null,
+        ];
+    }
+
+    /**
+     * The guide of a mailbox for reading (mail_imap) or for sending (mail_smtp). The values are a stored credential of the
+     * person. $secretId names the one the person set up here; with none the guide starts new.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function forMailbox(User $by, string $recipe, ?string $secretId = null): ?array
+    {
+        $g = ConnectGuides::find($recipe);
+        $type = CredentialTypes::find((string) (self::MAILBOXES[$recipe] ?? ''));
+        if ($g === null || $type === null) {
+            return null;
+        }
+        $row = $secretId === null ? null : DB::table('user_secrets')->where('id', $secretId)->where('credential_type', $type['id'])->first();
+        if ($row !== null && ! app(CredentialAccess::class)->mayUse((string) $by->id, $row, 'connect')) {
+            $row = null;
+        }
+        $labels = array_column($type['fields'], null, 'key');
+        $keys = array_diff((array) SetupRecipes::nodeFormFields($type['id']), ['secret']);
+
+        return $this->page($g, true, $recipe, ['name' => __('your mail provider'), 'does' => '', 'fields' => array_map(fn ($k) => $labels[$k], array_values($keys))], [
+            'secret' => $type['secret'], 'secret_needed' => true, 'config' => $row === null ? [] : (json_decode((string) ($row->details ?? ''), true) ?: []),
+            'saved' => $row !== null, 'secret_kept' => $row !== null, 'signed_in' => false, 'copy_user' => null,
+        ]) + [
+            'kind' => 'mailbox', 'owner' => ['type' => 'user', 'id' => (string) $by->id, 'label' => (string) ($by->display_name ?: $by->name)],
+            'account' => $row === null ? null : ['id' => (string) $row->id, 'name' => (string) $row->name],
+            'uses' => null, 'secret_id' => $row === null ? null : (string) $row->id, 'tested' => false,
+        ];
+    }
+
+    /** The guides of a mailbox and the kind of credential each one stores. */
+    public const MAILBOXES = ['mail_imap' => 'imap', 'mail_smtp' => 'smtp'];
+
     /** What both owners share. */
     private function page(array $g, bool $file, string $service, array $p, array $have): array
     {
         $signIn = isset($p['oauth']) || ($p['kind'] ?? '') === 'oauth';
         $copy = [
             'redirect_uri' => $signIn ? OAuthAccounts::redirectUri($service) : null,
-            'webhook_url' => $have['copy_user'] === null ? null : self::webhook($have['copy_user'], $service),
+            'webhook_url' => $have['webhook'] ?? ($have['copy_user'] === null ? null : self::webhook($have['copy_user'], $service)),
             'scopes' => $p['oauth']['scopes'] ?? $p['scopes'] ?? null,
         ];
         $names = collect($p['fields'] ?? [])->keyBy('key');
         $fields = [];
+        // The step where the person saves the first values. The steps and the fields after it are the second part.
+        $split = ConnectGuides::splitAt($g);
+        $first = $split === null ? null : (array) $g['provider_steps'][$split]['save'];
         $choose = $this->shownChoices($g, $names->keys()->all());
         $picked = array_column($choose, 'field');
         foreach ($names as $key => $f) {
@@ -100,21 +181,23 @@ final class ConnectGuideDesk
                 continue; // the choose step asks for it, by name
             }
             $fields[] = self::field((string) $key, $g['fields'][$key] ?? [], (string) ($f['label'] ?? $key), (bool) ($f['required'] ?? false))
-                + ['value' => (string) ($have['config'][$key] ?? ''), 'placeholder' => $f['placeholder'] ?? null, 'secret' => false, 'kept' => false];
+                + ['value' => (string) ($have['config'][$key] ?? ''), 'placeholder' => $f['placeholder'] ?? null, 'secret' => (bool) ($f['secret'] ?? false), 'kept' => (bool) ($f['kept'] ?? false),
+                    'options' => $f['options'] ?? null, 'after' => $first !== null && ! in_array($key, $first, true)];
         }
         if ($have['secret'] !== null) {
             $fields[] = self::field('secret', $g['fields']['secret'] ?? [], (string) $have['secret'], $have['secret_needed'])
-                + ['value' => '', 'placeholder' => null, 'secret' => true, 'kept' => $have['secret_kept']];
+                + ['value' => '', 'placeholder' => null, 'secret' => true, 'kept' => $have['secret_kept'], 'options' => null, 'after' => false];
         }
 
         return [
             'service' => $service, 'name' => (string) $p['name'], 'does' => (string) ($p['does'] ?? ''), 'file' => $file,
             'note' => $have['copy_user'] === null ? ($g['organization']['note'] ?? OrgAccounts::noteOf($service)) : null,
             'need' => $g['need'],
-            'provider_steps' => array_map(fn ($s) => [
+            'provider_steps' => array_map(fn ($s, $i) => [
                 'text' => $s['text'], 'link' => $s['link'], 'link_label' => $s['link_label'], 'copies' => $s['copy'] !== null,
                 'copy' => in_array($s['copy'], ConnectGuides::COPY, true) ? $copy[$s['copy']] : $s['copy'],
-            ], $g['provider_steps']),
+                'after' => $split !== null && $i > $split,
+            ], $g['provider_steps'], array_keys($g['provider_steps'])),
             'fields' => $fields,
             'choose' => array_map(fn ($c) => $c + ['value' => (string) ($have['config'][$c['field']] ?? ''), 'saves' => $names->has($c['field'])], $choose),
             'sign_in' => $signIn, 'signed_in' => $have['signed_in'], 'saved' => $have['saved'],
@@ -182,6 +265,86 @@ final class ConnectGuideDesk
 
             return $channel === null ? null : TwilioChannel::hook($channel, 'sms');
         }, null, false);
+    }
+
+    // ── The words that open a guide, spoken or typed ─────────────────────────────────────────
+
+    /**
+     * "Connect my Stripe", "connect our Mastodon token for Riverside Choir". A service that only an organization has opens
+     * for the organization the person is an officer of. With several the answer asks which one, and the next words name it.
+     *
+     * @return array{text: string, href: ?string}|null null when the words are for something else
+     */
+    public function spoken(string $userId, string $words): ?array
+    {
+        $key = 'connect:which:'.$userId;
+        $asked = ConnectGuides::askedFor($words);
+        $waits = $asked === null ? Cache::get($key) : null;
+        if ($asked === null && ! is_string($waits)) {
+            return null;
+        }
+        [$service, $owner] = $asked ?? [$waits, ConnectGuides::plain($words)];
+        $owner = in_array($owner, ['me', 'myself'], true) ? '' : $owner;
+        $only = ConnectGuides::ofOrganization($service);
+        if ($owner === '' && ! $only) {
+            return ['text' => ConnectGuides::openLine($service), 'href' => ConnectGuides::href($service)];
+        }
+        $by = User::query()->find($userId);
+        if ($by === null) {
+            return null;
+        }
+        $name = ConnectGuides::nameOf($service);
+        $owners = $this->ownersOf($by, $service);
+        $found = $owner === '' ? $owners : self::named($owners, $owner);
+        if (count($found) === 1) {
+            Cache::forget($key);
+
+            return ['text' => __('The guide to connect :name for :owner is on your screen.', ['name' => $name, 'owner' => $found[0]['label']]), 'href' => $found[0]['href']];
+        }
+        if ($found === [] && ($asked === null || ! $only)) {
+            return null; // the words name no owner this person acts for, so they are for something else
+        }
+        if ($owners === []) {
+            return ['text' => __('You can connect :name only for an organization where you are an officer.', ['name' => $name]), 'href' => null];
+        }
+        Cache::put($key, $service, 120);
+
+        return ['text' => __('For which organization do you connect :name? You can say: :names.', ['name' => $name, 'names' => implode(', ', array_column(array_slice($found ?: $owners, 0, 8), 'label'))]), 'href' => null];
+    }
+
+    /**
+     * Who else than the person can own the service, of the ones this person acts for.
+     *
+     * @return list<array{label: string, href: string}>
+     */
+    private function ownersOf(User $by, string $service): array
+    {
+        if (in_array($service, PaymentProviders::IDS, true)) {
+            return array_map(fn ($h) => ['label' => $h['label'], 'href' => self::paymentsHref($service, $h['type'], $h['id'])],
+                app(AssetOwners::class)->managed($by, ['household', 'organization', 'community'], 'spending'));
+        }
+        if (! in_array($service, array_column(OrgAccounts::services(), 'id'), true)) {
+            return [];
+        }
+        $ids = array_values(array_filter(array_slice(app(CredentialAccess::class)->organizationsOf((string) $by->id), 0, 50), fn ($id) => $this->accounts->mayManage($by, $id)));
+
+        return array_map(fn ($id) => ['label' => app(AssetOwners::class)->label('organization', $id), 'href' => OrgAccounts::guideHref($service, $id)], $ids);
+    }
+
+    /** The owners with this name. A part of a name counts when no owner has the whole name. */
+    private static function named(array $owners, string $words): array
+    {
+        $words = (string) preg_replace(['/^(?:for |the |our |my )+/', '/ please$/'], '', $words);
+        $same = array_values(array_filter($owners, fn ($o) => ConnectGuides::plain($o['label']) === $words));
+
+        return $same !== [] || mb_strlen($words) < 3 ? $same
+            : array_values(array_filter($owners, fn ($o) => str_contains(' '.ConnectGuides::plain($o['label']).' ', ' '.$words.' ')));
+    }
+
+    /** The guide of a payment provider for one holder. */
+    public static function paymentsHref(string $provider, string $ownerType, string $ownerId): string
+    {
+        return ConnectGuides::href($provider).'?'.http_build_query(['owner_type' => $ownerType, 'owner_id' => $ownerId]);
     }
 
     // ── The lists a person chooses from ──────────────────────────────────────────────────────

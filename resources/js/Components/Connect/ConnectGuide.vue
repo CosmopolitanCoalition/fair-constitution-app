@@ -19,7 +19,7 @@ import Field from '@/Components/Ui/Field.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 import { csrfFetch } from '@/lib/csrf';
-import { choiceBody, choicesUrl, forgetPlace, guideSteps, guideUrls, keepDraft, keepPlace, keptDraft, keptPlace, missing, openChoices, resumeAt, saveBody, stepDone, stepWaits } from '@/lib/connectGuide.js';
+import { accountPage, choiceBody, choicesUrl, forgetPlace, goodWords, guideKey, guideSteps, guideUrls, isOrgAccount, keepDraft, keepPlace, keptDraft, keptPlace, missing, openChoices, partOf, resumeAt, saveBody, stepDone, stepWaits, testBody } from '@/lib/connectGuide.js';
 import '../../../css/cga/box-space.css';
 
 const props = defineProps({
@@ -28,11 +28,13 @@ const props = defineProps({
     owners: { type: Array, default: () => [] },
     /** The guide that opened this page, when one did (?back=/flows/...). */
     back: { type: String, default: '' },
+    /** The stored keys the person may use, by name (or the stored mailbox passwords). No value is in it. */
+    secrets: { type: Array, default: () => [] },
 });
 const { t, te } = useI18n({ useScope: 'global' });
 const page = usePage();
 const name = computed(() => props.guide.name);
-const isOrg = props.guide.owner.type === 'organization';
+const isOrg = isOrgAccount(props.guide), isMailbox = props.guide.kind === 'mailbox';
 
 const able = computed(() => props.owners.filter((o) => o.available));
 const owner = ref('');
@@ -45,22 +47,23 @@ const signInFix = props.guide.sign_in_fix || '';
 const refused = ref(!!props.guide.sign_in_failed); // the sign-in the person just came back from did not work
 const at = ref(resumeAt(steps.value, props.guide, { asked: refused.value ? 'sign_in' : asked, kept: kept.step, ticks: ticks.value }));
 const step = computed(() => steps.value[Math.min(at.value, steps.value.length - 1)]);
+const wordOf = (s) => (s.after ? `${s.kind}_2` : s.kind); // the second part has words of its own
 const waits = computed(() => stepWaits(step.value, props.guide));
-const bar = computed(() => steps.value.map((s) => ({ label: s.kind === 'choose' ? s.choice.prompt : t(`c_connectguide.s_${s.kind}`, { name: name.value }), done: stepDone(s, props.guide, ticks.value) })));
+const bar = computed(() => steps.value.map((s) => ({ label: s.kind === 'choose' ? s.choice.prompt : t(`c_connectguide.s_${wordOf(s)}`, { name: name.value }), done: stepDone(s, props.guide, ticks.value) })));
 const title = computed(() => {
     if (step.value.kind === 'choose') return step.value.choice.prompt;
     if (step.value.kind === 'done' && waits.value) return t('c_connectguide.h_done_not', { name: name.value });
-    return t(`c_connectguide.h_${step.value.kind}`, { name: name.value });
+    return t(`c_connectguide.h_${wordOf(step.value)}`, { name: name.value });
 });
 
-const busy = ref(false), error = ref(''), notice = ref('');
+const busy = ref(false), error = ref(''), errorFix = ref(''), notice = ref('');
 const flash = ref(page.props.flash?.status || '');
 const heading = ref(null);
 
 /* ---- Moving. The heading of the new step gets the focus, so a screen reader and the keyboard follow. */
 async function go(i) {
     at.value = Math.min(Math.max(i, 0), steps.value.length - 1);
-    error.value = ''; notice.value = ''; flash.value = '';
+    error.value = ''; errorFix.value = ''; notice.value = ''; flash.value = '';
     remember();
     enter();
     await nextTick();
@@ -76,38 +79,50 @@ function next() { tick(); go(at.value + 1); }
 async function call(path, method, data) {
     const r = await csrfFetch(path, { method, headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: data ? JSON.stringify(data) : undefined }, t);
     const j = r.status === 204 ? {} : await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(j.message || t('c_personal.failed'));
+    if (!r.ok) throw Object.assign(new Error(j.message || t('c_personal.failed')), { fix: j.fix || '' });
     return j;
 }
 async function run(action) {
-    busy.value = true; error.value = ''; notice.value = '';
-    try { await action(); } catch (e) { error.value = e.message; } finally { busy.value = false; }
+    busy.value = true; error.value = ''; errorFix.value = ''; notice.value = '';
+    try { await action(); } catch (e) { error.value = e.message; errorFix.value = e.fix || ''; } finally { busy.value = false; }
 }
-const reload = () => new Promise((ok) => router.reload({ only: ['guide', 'provider', 'secrets', 'account', 'owners'], onFinish: ok }));
-/** A new account of an organization has an id now. The address of the page names it, so a reload finds it. */
-const openAccount = (id) => new Promise((ok) => router.visit(`/connections/services/${props.guide.service}/setup?owner=organization&id=${props.guide.owner.id}&account=${id}`,
-    { replace: true, preserveState: true, preserveScroll: true, onFinish: ok }));
+const reload = () => new Promise((ok) => router.reload({ only: ['guide', 'provider', 'secrets', 'mailboxes', 'account', 'owners'], onFinish: ok }));
+/** A new account has an id now. The address of the page names it, so a reload finds it. */
+const openAccount = (id, preserveState = true) => new Promise((ok) => router.visit(accountPage(props.guide, id), { replace: true, preserveState, preserveScroll: true, onFinish: ok }));
+/* A mailbox guide has no address of its own at the start, so this device remembers which stored password it was about. */
+const boxKey = `cg_box_${guideKey({ ...props.guide, account: null })}`;
+const boxPlace = (id) => { try { if (id) localStorage.setItem(boxKey, id); else localStorage.removeItem(boxKey); } catch { /* no store */ } };
+const useStored = () => { boxPlace(stored.value); openAccount(stored.value, false); };
 
 /* ---- The values. */
 const draft = keptDraft(props.guide);
 const values = reactive(Object.fromEntries(props.guide.fields.map((f) => [f.key, f.secret ? '' : (draft[f.key] ?? f.value ?? '')])));
+const fields = computed(() => partOf(props.guide.fields, step.value));
+/* A key of the person's own vault in place of a new one. An organization keeps its keys with its accounts, and payments keep theirs. */
+const maySelect = computed(() => !isOrg && props.guide.kind !== 'payments' && props.secrets.length > 0);
+const stored = ref(props.guide.secret_id || '');
 const accountName = ref(draft._name ?? props.guide.account?.name ?? (isOrg ? name.value : ''));
 const lacks = ref([]);
 watch([values, accountName], () => keepDraft(props.guide, { ...values, _name: accountName.value }));
 const hint = (f) => f.where || (te(`c_personal.srp_${props.guide.service}_f_${f.key}`) ? t(`c_personal.srp_${props.guide.service}_f_${f.key}`) : t('c_connectguide.where_none', { name: name.value }));
 const nameLacks = computed(() => lacks.value.includes('_name'));
 const save = () => {
-    lacks.value = [...(isOrg && !accountName.value.trim() ? ['_name'] : []), ...missing(props.guide, values)];
+    const now = step.value, picked = maySelect.value && !isMailbox ? stored.value : props.guide.secret_id;
+    // With the list on the page, "None" means that a new key must come.
+    const given = maySelect.value && !isMailbox ? { ...props.guide, fields: props.guide.fields.map((f) => (f.key === 'secret' ? { ...f, kept: false } : f)) } : props.guide;
+    lacks.value = [...(isOrg && !accountName.value.trim() ? ['_name'] : []), ...missing(given, values, { step: now, secretId: picked })];
     if (lacks.value.length) { nextTick(() => heading.value?.closest?.('.cg-step')?.querySelector('[aria-invalid="true"]')?.focus()); return; }
     run(async () => {
         const urls = guideUrls(props.guide), before = props.guide;
-        const j = await call(urls.save, urls.method, saveBody(props.guide, values, accountName.value));
-        if ('secret' in values) values.secret = '';
+        const j = await call(urls.save, urls.method, saveBody(props.guide, values, accountName.value, { step: now, secretId: picked }));
+        for (const f of props.guide.fields) if (f.secret) values[f.key] = '';
         await nextTick(); // the box is empty and its draft is written; now the draft goes
         forgetPlace(before);
-        await (isOrg && !before.account ? openAccount(j.id) : reload());
-        tick('need'); tick('provider');
-        await go(steps.value.findIndex((s) => s.id === 'values') + 1);
+        if (isMailbox) boxPlace(j.id);
+        await (isMailbox || (isOrg && !before.account) ? openAccount(j.id) : reload());
+        stored.value = props.guide.secret_id || '';
+        tick('need'); tick('provider'); if (now.after) tick('provider-2');
+        await go(steps.value.findIndex((s) => s.id === now.id) + 1);
         notice.value = j.sign_in ? t('c_connectguide.saved_sign_in') : t('c_connectguide.saved');
     });
 };
@@ -150,24 +165,32 @@ const useChoice = () => run(async () => {
 const result = ref(null);
 const test = () => run(async () => {
     result.value = null;
-    result.value = await call(guideUrls(props.guide).test, 'POST', {});
-    if (result.value.ok) { tick('test'); remember(); }
+    result.value = await call(guideUrls(props.guide).test, 'POST', testBody(props.guide));
+    // A refused test takes the mark of an older good test away.
+    if (result.value.ok) tick('test'); else ticks.value = ticks.value.filter((x) => x !== 'test');
+    remember();
     if (!isOrg) await reload();
 });
 const notChosen = computed(() => openChoices(props.guide));
 
 function enter() {
     result.value = null;
+    if (step.value.kind === 'done' && isMailbox && !waits.value) boxPlace(''); // the next mailbox starts new
     if (step.value.kind === 'choose' && !waits.value) readList();
 }
 const ownerHere = computed(() => able.value.find((o) => `${o.type}:${o.id || ''}` === owner.value && !o.href));
 const signInFailed = computed(() => flash.value !== '' && (refused.value || !props.guide.signed_in));
-onMounted(enter);
+onMounted(() => {
+    // The person left a mailbox guide in the middle: it opens the stored password again.
+    let box = '';
+    try { box = isMailbox && !props.guide.account ? localStorage.getItem(boxKey) || '' : ''; } catch { /* no store */ }
+    if (box && props.secrets.some((s) => s.id === box)) openAccount(box, false); else enter();
+});
 </script>
 
 <template>
     <div class="cg">
-        <p v-if="isOrg" class="cg-owner"><Icon name="building" size="sm" />{{ t('c_connectguide.for_owner', { name: guide.owner.label }) }}</p>
+        <p v-if="guide.owner.type !== 'user'" class="cg-owner"><Icon name="building" size="sm" />{{ t('c_connectguide.for_owner', { name: guide.owner.label }) }}</p>
         <div v-if="flash" class="wz-msg" :class="signInFailed ? 'wz-msg--bad' : 'wz-msg--ok'" role="status">
             <Icon :name="signInFailed ? 'alert-triangle' : 'check'" size="sm" />
             <div class="wz-msg-body"><p>{{ flash }}</p><p v-if="signInFailed && guide.saved"><strong>{{ t('c_connectguide.fix') }}</strong> {{ signInFix || t('c_connectguide.sign_in_failed_do') }}</p></div>
@@ -181,8 +204,8 @@ onMounted(enter);
 
                 <!-- A step that needs an earlier one says which, and goes there. -->
                 <template v-if="waits">
-                    <p>{{ step.kind === 'done' ? t('c_connectguide.done_not_b') : t(`c_connectguide.wait_${waits}`) }}</p>
-                    <div class="wz-actions"><Btn variant="primary" @click="goTo(waits === 'save' ? 'values' : 'sign_in')">{{ t('c_connectguide.go_step') }}</Btn></div>
+                    <p>{{ step.kind === 'done' ? t('c_connectguide.done_not_b') : t(`c_connectguide.wait_${waits}`, { name }) }}</p>
+                    <div class="wz-actions"><Btn variant="primary" @click="goTo({ save: 'values', save_2: 'provider-2' }[waits] || 'sign_in')">{{ t('c_connectguide.go_step') }}</Btn></div>
                 </template>
 
                 <template v-else-if="step.kind === 'owner'">
@@ -200,7 +223,7 @@ onMounted(enter);
                 <template v-else-if="step.kind === 'provider'">
                     <p>{{ t('c_connectguide.provider_b') }}</p>
                     <ol class="wz-steps-plain cg-provider">
-                        <li v-for="(s, i) in guide.provider_steps" :key="i">
+                        <li v-for="(s, i) in partOf(guide.provider_steps, step)" :key="i">
                             <p>{{ s.text }}</p>
                             <a v-if="s.link" class="btn btn--secondary" :href="s.link" target="_blank" rel="noopener noreferrer">{{ s.link_label }}<Icon name="external-link" size="sm" /><span class="visually-hidden">{{ t('c_connectguide.new_tab') }}</span></a>
                             <CopyValue v-if="s.copy" :label="t('c_connectguide.copy_label')" :value="s.copy" />
@@ -216,16 +239,29 @@ onMounted(enter);
                     <Field v-if="isOrg" :label="t('c_connectguide.account_name')" :hint="t('c_connectguide.account_name_where')" :error="nameLacks ? t('c_connectguide.missing') : null" required>
                         <template #control="{ id, invalid, describedBy }"><input :id="id" v-model="accountName" class="field-input" type="text" maxlength="60" autocomplete="off" :aria-invalid="invalid ? 'true' : undefined" :aria-describedby="describedBy"></template>
                     </Field>
-                    <div v-for="f in guide.fields" :key="f.key" class="cg-field">
-                        <SecretInput v-if="f.secret" v-model="values.secret" :label="f.label" :required="f.required && !f.kept" :placeholder="f.kept ? t('c_connectguide.key_kept') : ''"
+                    <div v-for="f in fields" :key="f.key" class="cg-field">
+                        <SecretInput v-if="f.secret" v-model="values[f.key]" :label="f.label" :required="f.required && !f.kept && !(f.key === 'secret' && stored)" :placeholder="f.kept ? t('c_connectguide.key_kept') : ''"
                                      :hint="t('c_connectguide.key_hidden')" :error="lacks.includes(f.key) ? t('c_connectguide.missing') : null" />
                         <Field v-else :label="f.label" :hint="f.required ? null : t('c_connectguide.optional')" :error="lacks.includes(f.key) ? t('c_connectguide.missing') : null" :required="f.required">
-                            <template #control="{ id, invalid, describedBy }"><input :id="id" v-model="values[f.key]" class="field-input" type="text" maxlength="300" autocomplete="off" autocapitalize="off" spellcheck="false" :placeholder="f.placeholder || undefined" :aria-invalid="invalid ? 'true' : undefined" :aria-describedby="describedBy"></template>
+                            <template v-if="f.options" #control="{ id, invalid, describedBy }"><select :id="id" v-model="values[f.key]" class="select" :aria-invalid="invalid ? 'true' : undefined" :aria-describedby="describedBy"><option v-for="o in f.options" :key="o" :value="o">{{ t(`c_personal.pay_mode_${o}`) }}</option></select></template>
+                            <template v-else #control="{ id, invalid, describedBy }"><input :id="id" v-model="values[f.key]" class="field-input" type="text" maxlength="300" autocomplete="off" autocapitalize="off" spellcheck="false" :placeholder="f.placeholder || undefined" :aria-invalid="invalid ? 'true' : undefined" :aria-describedby="describedBy"></template>
                         </Field>
                         <div class="cg-where">
                             <p><strong>{{ t('c_connectguide.where_find') }}</strong> {{ hint(f) }}</p>
                             <a v-if="f.link" class="btn btn--ghost" :href="f.link" target="_blank" rel="noopener noreferrer">{{ t('c_connectguide.where_open', { label: f.label }) }}<Icon name="external-link" size="sm" /><span class="visually-hidden">{{ t('c_connectguide.new_tab') }}</span></a>
                         </div>
+                        <details v-if="f.key === 'secret' && maySelect" class="cg-other">
+                            <summary>{{ t(isMailbox ? 'c_connectguide.stored_mailbox' : 'c_personal.srp_secret_pick') }}</summary>
+                            <div class="wz-form">
+                                <Field :label="t(isMailbox ? 'c_connectguide.stored_mailbox_label' : 'c_connectguide.stored_label')" :hint="isMailbox ? null : t('c_connectguide.stored_hint')">
+                                    <template #control="{ id, describedBy }"><select :id="id" v-model="stored" class="select" :aria-describedby="describedBy">
+                                        <option value="">{{ t('c_personal.srp_secret_none') }}</option>
+                                        <option v-for="s in secrets" :key="s.id" :value="s.id">{{ s.name }}</option>
+                                    </select></template>
+                                </Field>
+                                <div v-if="isMailbox"><Btn variant="secondary" :disabled="busy || !stored || stored === guide.secret_id" @click="useStored">{{ t('c_connectguide.use_choice') }}</Btn></div>
+                            </div>
+                        </details>
                     </div>
                     <div class="wz-actions"><Btn type="submit" variant="primary" :disabled="busy">{{ t('c_connectguide.save') }}</Btn></div>
                 </form>
@@ -292,7 +328,10 @@ onMounted(enter);
                         <p v-if="busy">{{ t('c_connectguide.testing') }}</p>
                         <div v-else-if="result" class="wz-msg" :class="result.ok ? 'wz-msg--ok' : 'wz-msg--bad'">
                             <Icon :name="result.ok ? 'check' : 'alert-triangle'" size="sm" />
-                            <div v-if="result.ok" class="wz-msg-body"><p>{{ result.reason === 'no_test' ? result.message : guide.test_ok || t('c_connectguide.test_ok', { name }) }}</p></div>
+                            <div v-if="result.ok" class="wz-msg-body">
+                                <p>{{ goodWords(guide, result) || t('c_connectguide.test_ok', { name }) }}</p>
+                                <p v-if="result.fix"><strong>{{ t('c_connectguide.fix') }}</strong> {{ result.fix }}</p>
+                            </div>
                             <div v-else class="wz-msg-body">
                                 <p>{{ t('c_connectguide.test_failed') }} {{ result.message }}</p>
                                 <p v-if="result.said">{{ t('c_connectguide.said', { name, said: result.said }) }}</p>
@@ -327,7 +366,7 @@ onMounted(enter);
                 </template>
 
                 <p v-if="notice" role="status" class="cg-note"><Icon name="check" size="sm" /><span>{{ notice }}</span></p>
-                <p v-if="error" role="alert" class="wz-msg wz-msg--bad"><Icon name="alert-triangle" size="sm" /><span>{{ error }}</span></p>
+                <div v-if="error" role="alert" class="wz-msg wz-msg--bad"><Icon name="alert-triangle" size="sm" /><div class="wz-msg-body"><p>{{ error }}</p><p v-if="errorFix"><strong>{{ t('c_connectguide.fix') }}</strong> {{ errorFix }}</p></div></div>
                 <div v-if="at > 0" class="wz-actions"><Btn variant="ghost" :disabled="busy" @click="go(at - 1)">{{ t('c_connectguide.back') }}</Btn></div>
             </section>
         </div>
@@ -341,6 +380,7 @@ onMounted(enter);
 .cg-owner { font-weight: 700; }
 .cg-step { font-size: var(--text-lg); gap: var(--space-4); min-inline-size: 0; }
 .cg-step h2 { font-size: var(--text-2xl); overflow-wrap: anywhere; }
+.cg-step h2::first-letter { text-transform: uppercase; }
 .cg-list { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--space-2); }
 .cg-provider > li > .btn { justify-self: start; max-inline-size: 100%; white-space: normal; }
 .cg-field { display: grid; gap: var(--space-2); padding-block-end: var(--space-4); border-block-end: 1px solid var(--gov-border); min-inline-size: 0; }
@@ -350,7 +390,7 @@ onMounted(enter);
 .cg-choice { display: flex; gap: var(--space-3); align-items: center; min-block-size: var(--frame-target, 2.75rem); padding: var(--space-2) var(--space-3); border: 1px solid var(--gov-border-strong); border-radius: var(--radius-lg); cursor: pointer; overflow-wrap: anywhere; }
 .cg-choice:has(input:checked) { border-color: var(--gov-gold); box-shadow: inset 0 0 0 1px var(--gov-gold); }
 .cg-other > summary { cursor: pointer; min-block-size: var(--frame-target, 2.75rem); display: flex; align-items: center; }
-:deep(.btn), :deep(.field-input) { min-block-size: var(--frame-target, 2.75rem); }
-:deep(.field-input) { inline-size: 100%; font-size: var(--text-lg); }
+:deep(.btn), :deep(.field-input), :deep(.select) { min-block-size: var(--frame-target, 2.75rem); }
+:deep(.field-input), :deep(.select) { inline-size: 100%; font-size: var(--text-lg); }
 :deep(.field-label) { display: block; }
 </style>

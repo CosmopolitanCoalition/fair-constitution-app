@@ -2,6 +2,8 @@
 
 namespace App\Services\Integrations;
 
+use App\Services\Organizations\OrgKeyServices;
+use App\Services\Payments\Providers\PaymentProviders;
 use App\Support\Words;
 
 /**
@@ -91,6 +93,13 @@ final class ConnectGuides
         'upnp_renderer' => ['network speaker', 'upnp speaker'],
         'http_basic' => ['web service with a password'],
         'http_header' => ['web service with a key'],
+        // The guides of a page of their own: payments and the mailboxes.
+        'stripe' => ['stripe', 'stripe account'],
+        'paypal' => ['paypal', 'pay pal', 'paypal account'],
+        'mail_imap' => ['mailbox', 'email account', 'mail account', 'mailbox for reading'],
+        'mail_smtp' => ['mailbox for sending', 'outgoing mail'],
+        // Only an organization has this one (OrgKeyServices). ConnectGuideDesk::spoken finds the organization.
+        'mastodon_token' => ['mastodon token', 'mastodon access token', 'mastodon key'],
     ];
 
     /** @var array<string, ?array<string, mixed>> the files as they are written, read once */
@@ -144,7 +153,7 @@ final class ConnectGuides
         return [
             'service' => (string) $g['service'],
             'need' => array_values((array) ($g['need'] ?? [])),
-            'provider_steps' => array_map(fn ($s) => (array) $s + ['text' => '', 'link' => null, 'link_label' => null, 'copy' => null], array_values((array) ($g['provider_steps'] ?? []))),
+            'provider_steps' => array_map(fn ($s) => (array) $s + ['text' => '', 'link' => null, 'link_label' => null, 'copy' => null, 'save' => null], array_values((array) ($g['provider_steps'] ?? []))),
             'fields' => array_map(fn ($f) => (array) $f + ['label' => null, 'where' => null, 'link' => null], (array) ($g['fields'] ?? [])),
             'choose' => array_map(fn ($c) => (array) $c + ['field' => '', 'action' => '', 'id' => '', 'name' => '', 'prompt' => '', 'fallback_where' => null, 'fallback_link' => null, 'optional' => false, 'only' => null], array_values((array) ($g['choose'] ?? []))),
             'test' => (array) ($g['test'] ?? []) + ['ok' => null, 'errors' => []],
@@ -301,7 +310,21 @@ final class ConnectGuides
         $locale = app()->getLocale();
         $lines = $locale === 'en' ? [] : app('translator')->getLoader()->load($locale, '*', '*');
 
-        return implode('', array_map(fn ($k) => ' '.$k, array_keys(array_filter($lines, fn ($v) => is_string($v) && mb_strlen($v) >= 8 && str_contains($said, $v)))));
+        return implode('', array_map(fn ($k) => ' '.$k, array_keys(array_filter($lines, fn ($v) => is_string($v) && mb_strlen($v) >= 8 && self::spokenIn($v, $said)))));
+    }
+
+    /** Does the sentence stand in the words? A sentence with a value in it (":port") has another text at that place. */
+    private static function spokenIn(string $line, string $said): bool
+    {
+        if (str_contains($said, $line)) {
+            return true;
+        }
+        $parts = preg_split('/:[a-z_]+/', $line) ?: [];
+        if (count($parts) < 2 || max(array_map(fn ($p) => mb_strlen(trim($p)), $parts)) < 8) {
+            return false;
+        }
+
+        return preg_match('/'.implode('\S+', array_map(fn ($p) => preg_quote($p, '/'), $parts)).'/u', $said) === 1;
     }
 
     /** A code of digits must stand alone in the words, so "190" is not found in "1190". */
@@ -332,7 +355,7 @@ final class ConnectGuides
         }
         foreach (array_keys(self::SPOKEN) as $id) {
             // The name as the page shows it, in the language of the person.
-            if (self::plain((string) (Integrations::provider($id)['name'] ?? '')) === $m[1]) {
+            if (self::plain(self::nameOf($id)) === $m[1]) {
                 return $id;
             }
         }
@@ -340,7 +363,45 @@ final class ConnectGuides
         return null;
     }
 
-    private static function plain(string $words): string
+    /**
+     * The service and the owner a person names: "connect Stripe for Riverside Choir". The owner is the plain text after the
+     * last "for" or "of" that leaves the name of a service, or "" when the words name no owner.
+     *
+     * @return array{0: string, 1: string}|null
+     */
+    public static function askedFor(string $words): ?array
+    {
+        if (($service = self::asked($words)) !== null) {
+            return [$service, ''];
+        }
+        // The words and the word between them take turns in this list: words, " for ", words.
+        $all = preg_split('/( (?:for|of) )/', (string) preg_replace('/ please$/', '', self::plain($words)), -1, PREG_SPLIT_DELIM_CAPTURE) ?: [];
+        for ($i = intdiv(count($all), 2); $i > 0; $i--) {
+            if (($service = self::asked(implode('', array_slice($all, 0, 2 * $i - 1)))) !== null) {
+                return [$service, implode('', array_slice($all, 2 * $i))];
+            }
+        }
+
+        return null;
+    }
+
+    /** Does only an organization have this service? Then the guide needs the organization. */
+    public static function ofOrganization(string $service): bool
+    {
+        return Integrations::provider($service) === null && OrgKeyServices::find($service) !== null;
+    }
+
+    /** The name of the service of a guide, in the language of the reader. */
+    public static function nameOf(string $service): string
+    {
+        return match ($service) {
+            'mail_imap' => __('your mailbox'),
+            'mail_smtp' => __('your mailbox for sending'),
+            default => (string) (Integrations::provider($service)['name'] ?? OrgKeyServices::find($service)['name'] ?? PaymentProviders::get($service)?->name() ?? $service),
+        };
+    }
+
+    public static function plain(string $words): string
     {
         return trim((string) preg_replace('/\s+/u', ' ', (string) preg_replace('/[^\p{L}\p{N} ]+/u', ' ', mb_strtolower(str_replace("'", '', $words)))));
     }
@@ -348,12 +409,16 @@ final class ConnectGuides
     /** What the assistant says when it opens a guide. */
     public static function openLine(string $service): string
     {
-        return __('The guide to connect :name is on your screen.', ['name' => (string) (Integrations::provider($service)['name'] ?? $service)]);
+        return __('The guide to connect :name is on your screen.', ['name' => self::nameOf($service)]);
     }
 
     public static function href(string $service): string
     {
-        return '/connections/services/'.$service.'/setup';
+        return match (true) {
+            in_array($service, PaymentProviders::IDS, true) => '/connections/payments/'.$service.'/setup',
+            in_array($service, ['mail_imap', 'mail_smtp'], true) => '/connections/setup/'.$service,
+            default => '/connections/services/'.$service.'/setup',
+        };
     }
 
     // ── The check of a file ──────────────────────────────────────────────────────────────────
@@ -394,6 +459,7 @@ final class ConnectGuides
             }
             $copies[] = $s['copy'] ?? null;
         }
+        array_push($bad, ...self::splitProblems($g));
         if (($g['provider_steps'] ?? []) === []) {
             $bad[] = 'provider_steps is empty';
         }
@@ -438,6 +504,47 @@ final class ConnectGuides
         }
         if (! is_bool($g['organization']['offered'] ?? null)) {
             $bad[] = 'organization.offered must be true or false';
+        }
+
+        return $bad;
+    }
+
+    /** The place of the step where the person saves the first values, or null when all values are saved at one time. */
+    public static function splitAt(array $g): ?int
+    {
+        foreach (array_values((array) ($g['provider_steps'] ?? [])) as $i => $s) {
+            if (($s['save'] ?? null) !== null) {
+                return $i;
+            }
+        }
+
+        return null;
+    }
+
+    /** @return list<string> what is wrong with the split of a guide in two parts */
+    private static function splitProblems(array $g): array
+    {
+        $steps = array_values((array) ($g['provider_steps'] ?? []));
+        $at = self::splitAt($g);
+        if ($at === null) {
+            return [];
+        }
+        $bad = [];
+        $save = $steps[$at]['save'];
+        $fields = array_keys((array) ($g['fields'] ?? []));
+        if (count(array_filter($steps, fn ($s) => ($s['save'] ?? null) !== null)) > 1) {
+            $bad[] = 'only one provider step can have save';
+        }
+        if (! is_array($save) || $save === [] || array_diff($save, $fields) !== []) {
+            $bad[] = "provider step $at: save must name fields of the guide";
+        } elseif (array_diff($fields, $save) === []) {
+            $bad[] = "provider step $at: no field is left for the second part";
+        }
+        if ($at === count($steps) - 1) {
+            $bad[] = "provider step $at: steps must come after the one with save";
+        }
+        if (in_array('webhook_url', array_column(array_slice($steps, 0, $at + 1), 'copy'), true)) {
+            $bad[] = 'webhook_url must come after the step with save';
         }
 
         return $bad;

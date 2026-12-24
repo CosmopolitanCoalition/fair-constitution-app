@@ -213,7 +213,7 @@ onMounted(() => go(at.value));
     <MePage settings compact :title="w('title', { name })">
         <template v-if="!isNode && (provider?.does || guide?.does)" #intro>{{ provider?.does || guide.does }}</template>
         <div class="wz">
-            <ConnectGuide v-if="guide" :key="guide.owner.type + guide.owner.id + guide.service" :guide="guide" :owners="owners" :back="guideHref" />
+            <ConnectGuide v-if="guide" :key="guide.owner.type + guide.owner.id + guide.service" :guide="guide" :owners="owners" :back="guideHref" :secrets="isNode ? mailboxes : secrets" />
             <p v-if="guide && notice" role="status" class="wz-msg wz-msg--ok"><Icon name="check" size="sm" />{{ notice }}</p>
             <p v-if="guide && error" role="alert" class="wz-msg wz-msg--bad"><Icon name="alert-triangle" size="sm" />{{ error }}</p>
             <p v-if="!guide && !steps.length" class="wz-msg wz-msg--bad" role="alert"><Icon name="alert-triangle" size="sm" />{{ w('unknown') }}</p>

@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Services\Credentials\AssetOwners;
 use App\Services\Economy\OrgMoneyTiles;
 use App\Services\Economy\WalletState;
+use App\Services\Integrations\ConnectGuideDesk;
+use App\Services\Integrations\ConnectGuides;
 use App\Services\Payments\Money;
 use App\Services\Payments\PaymentAccounts;
 use App\Services\Payments\PaymentButtons;
@@ -47,6 +49,26 @@ class PaymentsController extends Controller
             'holders' => $this->owners->managed($user, \App\Services\Credentials\AssetOwners::TYPES, 'spending'), // household-rules lane (W-0719)
             'view' => $this->view($r, ...$this->asked($r)),
         ];
+    }
+
+    /**
+     * The guided setup of a payment provider for one holder, on the one guide page of the services. With no holder in the
+     * address the person is asked who will own it.
+     */
+    public function guide(Request $r, string $provider, ConnectGuideDesk $desk)
+    {
+        $named = $r->query('owner_type') !== null;
+        [$type, $id] = $named ? $this->holder($r) : ['user', (string) $r->user()->id];
+        $guide = $desk->forPayments($type, $id, $provider);
+        abort_if($guide === null, 404);
+
+        return Inertia::render('Personal/ServiceSetup', [
+            'family' => 'service', 'recipe' => $provider, 'provider' => null, 'secrets' => [], 'account' => null, 'syncs' => false, 'guide' => $guide,
+            'owners' => $named ? [] : array_map(fn ($h) => [
+                'type' => ['user' => 'me', 'community' => 'box'][$h['type']] ?? $h['type'], 'id' => $h['id'], 'label' => $h['label'], 'available' => true,
+                'href' => $h['type'] === 'user' ? null : ConnectGuideDesk::paymentsHref($provider, $h['type'], $h['id']), 'note' => 'pay_'.$h['type'],
+            ], $this->owners->managed($r->user(), AssetOwners::TYPES, 'spending')),
+        ]);
     }
 
     /**
@@ -140,7 +162,10 @@ class PaymentsController extends Controller
             'key' => 'nullable|string|max:400', 'signing' => 'nullable|string|max:400', 'client_id' => 'nullable|string|max:200',
             'mode' => 'nullable|string|max:8', 'payer_names' => 'nullable|boolean',
         ]);
-        $this->refuse($this->accounts->connect($r->user(), $type, $id, $provider, $d));
+        $problem = $this->accounts->connect($r->user(), $type, $id, $provider, $d);
+        if ($problem !== null) {
+            return response()->json(['message' => $problem, 'fix' => ConnectGuides::fix(ConnectGuides::find($provider), $problem)], 422);
+        }
 
         return $this->view($r, $type, $id);
     }
@@ -150,7 +175,10 @@ class PaymentsController extends Controller
     {
         [$type, $id] = $this->holder($r);
 
-        return response()->json($this->accounts->check($r->user(), $type, $id, $provider));
+        $out = $this->accounts->check($r->user(), $type, $id, $provider);
+
+        // The guided setup also shows what to do. A good key with no notices yet has a next step too.
+        return response()->json($r->boolean('guide') ? $out + ['fix' => ConnectGuides::fix(ConnectGuides::find($provider), $out['message'])] : $out);
     }
 
     public function removeAccount(Request $r, string $account)

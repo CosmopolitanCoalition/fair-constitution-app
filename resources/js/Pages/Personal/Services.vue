@@ -139,11 +139,13 @@ async function run(id, action) {
     try { await action(); } catch (e) { error.value = e.message; } finally { busy.value = ''; }
 }
 const refresh = () => router.reload({ only: ['providers', 'secrets'] });
+/* What comes after a save. A stream key has no test: the first broadcast tests it. A thing the browser or the box reads by itself has no check step here. */
+const afterSave = p => (p.oauth ? 'svc_saved_next_sign_in' : p.reach === 'stream' ? 'svc_saved_stream' : p.reach ? 'cns_svc_saved' : 'svc_saved_next_test');
 const save = p => run(p.key, async () => {
     const f = form(p);
     await call(`/${p.key}`, 'PUT', { config: f.config, secret_id: f.secret_id || null, secret_value: f.secret_value || null, label: f.label || null });
     f.secret_value = '';
-    notice.value = p.oauth ? t('c_personal.svc_saved_next_sign_in') : t('c_personal.svc_saved_next_test');
+    notice.value = t(`c_personal.${afterSave(p)}`);
     router.reload({ only: ['providers', 'secrets'], onSuccess: () => { const fresh = props.providers.find(x => x.key === p.key); if (fresh) forms[p.key] = blank(fresh); } });
 });
 const test = p => run(p.key, async () => { const r = await call(`/${p.key}/test`, 'POST'); notice.value = `${p.name}: ${r.message}`; refresh(); });

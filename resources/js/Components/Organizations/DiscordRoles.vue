@@ -11,7 +11,7 @@
  *
  * The part loads when the person opens it.
  */
-import { ref } from 'vue';
+import { nextTick, onMounted, ref } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import Btn from '@/Components/Ui/Btn.vue';
@@ -89,7 +89,14 @@ async function call(path, method = 'GET', body = undefined, done = '') {
 async function open(e) {
     if (!e.target.open || view.value) return;
     await call('');
+    // The part is longer now, so a person who came by the link sees it from its start.
+    if (linked()) { await nextTick(); fold.value?.scrollIntoView({ block: 'start' }); }
 }
+/* A link to this part ("#discord-roles-<organization>") opens it and brings it into view. */
+const fold = ref(null);
+const foldId = `discord-roles-${props.organization.id}`;
+const linked = () => globalThis.location?.hash === `#${foldId}`;
+onMounted(() => { if (linked() && fold.value) fold.value.open = true; }); // the toggle reads the part and scrolls to it
 const saveMine = () => call('/me', 'PUT', { discord_user_id: myId.value.trim() }, t('c_zo_sites.dr_saved'));
 const saveLevel = (l) => call(`/levels/${l.id}`, 'PUT', { guild_id: l.guild_id.trim(), role_id: l.role_id.trim(), account_id: l.account_id }, t('c_zo_sites.dr_saved'));
 const removeLevel = (l) => call(`/levels/${l.id}`, 'PUT', { guild_id: '', role_id: '', account_id: '' }, t('c_zo_sites.dr_removed'));
@@ -100,7 +107,7 @@ async function checkNow() {
 </script>
 
 <template>
-    <details class="dr" data-section="discord-roles" @toggle="open">
+    <details :id="foldId" ref="fold" class="dr" data-section="discord-roles" @toggle="open">
         <summary>{{ view?.manage || organization.officer ? t('c_zo_sites.dr_title_officer') : t('c_zo_sites.dr_title') }}</summary>
         <p v-if="message" :role="failed ? 'alert' : 'status'" :class="failed ? 'field-error' : 'muted'">{{ message }}</p>
         <p v-if="view && !view.ready" class="muted">{{ t('c_zo_sites.dr_not_ready') }}</p>

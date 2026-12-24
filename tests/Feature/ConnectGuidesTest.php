@@ -7,6 +7,7 @@ use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\RedirectIfSetupIncomplete;
 use App\Models\User;
 use App\Services\Assistant\VoiceCommands;
+use App\Services\Integrations\ConnectGuideDesk;
 use App\Services\Integrations\ConnectGuides;
 use App\Services\Integrations\Integrations;
 use App\Services\Integrations\SetupRecipes;
@@ -411,14 +412,18 @@ class ConnectGuidesTest extends TestCase
     public function test_each_service_has_words_that_open_its_guide(): void
     {
         $spoken = ConnectGuides::spoken();
-        $this->assertEqualsCanonicalizing(array_keys(SetupRecipes::data()['services']), array_keys($spoken));
+        // A person's services, the guides with a page of their own, and the key services that only an organization has.
+        $orgOnly = array_values(array_filter(array_column(OrgAccounts::services(), 'id'), fn ($id) => ConnectGuides::ofOrganization($id)));
+        $this->assertSame(['mastodon_token'], $orgOnly);
+        $this->assertEqualsCanonicalizing(array_merge(array_keys(SetupRecipes::data()['services']), array_keys(self::ELSEWHERE), $orgOnly), array_keys($spoken));
         $all = array_merge(...array_values($spoken));
         $this->assertSame(count($all), count(array_unique($all)), 'the same words for two services');
         foreach ($spoken as $id => $words) {
             foreach ($words as $w) {
                 $this->assertSame($id, ConnectGuides::asked("Connect my $w"), $w);
             }
-            $this->assertSame($id, ConnectGuides::asked('Set up '.Integrations::provider($id)['name']) ?? '', $id);
+            $this->assertSame($id, ConnectGuides::asked('Set up '.ConnectGuides::nameOf($id)) ?? '', $id);
+            $this->assertNotSame($id, ConnectGuides::nameOf($id), 'a service with no name');
         }
         foreach (['connect my shoes', 'facebook', 'connect', 'I read about facebook', 'connect me to Ann'] as $other) {
             $this->assertNull(ConnectGuides::asked($other), $other);
@@ -432,6 +437,57 @@ class ConnectGuidesTest extends TestCase
         $this->assertStringContainsString('Facebook', (string) $said);
         $act = VoiceCommands::screenAct((string) $ann->id);
         $this->assertSame(['nav', '/connections/services/facebook/setup'], [$act['act'], $act['arg']]);
+        foreach (['connect my Stripe' => '/connections/payments/stripe/setup', 'connect my PayPal' => '/connections/payments/paypal/setup', 'connect my mailbox' => '/connections/setup/mail_imap'] as $words => $to) {
+            app(VoiceCommands::class)->handle((string) $ann->id, $words, 'UTC', ['connect']);
+            $this->assertSame($to, VoiceCommands::screenAct((string) $ann->id)['arg'], $words);
+        }
+    }
+
+    public function test_a_service_of_an_organization_opens_for_the_organization_of_the_officer_and_asks_which_one(): void
+    {
+        [$ann, $bob] = [$this->person('ann@example.test'), $this->person('bob@example.test')];
+        $say = fn (User $u, string $words) => app(ConnectGuideDesk::class)->spoken((string) $u->id, $words);
+        $this->assertSame('/connections/services/facebook/setup', $say($ann, 'connect my Facebook page')['href']);
+
+        // Nobody's officer: a plain sentence and no page. A member is not an officer.
+        $choir = $this->organization($ann);
+        $this->join($choir, $bob);
+        $none = $say($bob, 'connect our Mastodon token');
+        $this->assertNull($none['href']);
+        $this->assertStringContainsString('only for an organization where you are an officer', $none['text']);
+
+        // One organization: its guide opens.
+        $guide = fn (string $org, string $service = 'mastodon_token') => "/connections/services/$service/setup?owner=organization&id=$org";
+        $this->assertSame($guide($choir), $say($ann, 'connect our Mastodon token')['href']);
+
+        // Several: the question names them, and the next words answer it.
+        $club = $this->organization($ann);
+        DB::table('organizations')->where('id', $club)->update(['name' => 'Hill Club']);
+        $ask = $say($ann, 'connect our Mastodon token');
+        $this->assertNull($ask['href']);
+        $this->assertStringContainsString('Riverside Choir', $ask['text']);
+        $this->assertStringContainsString('Hill Club', $ask['text']);
+        $this->assertNull($say($ann, 'what is the weather'), 'other words are not taken');
+        $this->assertSame($guide($club), $say($ann, 'For the Hill Club, please.')['href']);
+        $this->assertNull($say($ann, 'the Hill Club'), 'the question is answered one time');
+
+        // A part of a name that two organizations have asks again. It is not silent, and it does not guess.
+        DB::table('organizations')->where('id', $third = $this->organization($ann))->update(['name' => 'Hill Band']);
+        $say($ann, 'connect our Mastodon token');
+        $again = $say($ann, 'hill');
+        $this->assertNull($again['href']);
+        $this->assertStringContainsString('Hill Band', $again['text']);
+        $this->assertStringNotContainsString('Riverside', $again['text']);
+        $this->assertSame($guide($third), $say($ann, 'Hill Band')['href']);
+
+        // The name in the same sentence, for any service of an organization. A name that is not theirs is not a command.
+        $this->assertSame($guide($choir, 'facebook'), $say($ann, 'connect Facebook for Riverside Choir')['href']);
+        $this->assertStringStartsWith('/connections/payments/stripe/setup?owner_type=organization&owner_id='.$choir, $say($ann, 'connect Stripe for the choir')['href']);
+        $this->assertNull($say($ann, 'connect Facebook for my cousin'));
+        $this->assertNull($say($bob, 'connect Facebook for Riverside Choir'));
+        // The screen follows the voice, and a question opens nothing.
+        app(VoiceCommands::class)->handle((string) $ann->id, 'connect my mastodon token for Hill Club', 'UTC', ['connect']);
+        $this->assertSame($guide($club), VoiceCommands::screenAct((string) $ann->id)['arg']);
     }
 
     // ── The shared checks (join of wave S) ───────────────────────────────────────────────────
@@ -479,6 +535,25 @@ class ConnectGuidesTest extends TestCase
         $this->assertNull(ConnectGuides::fix($guide, $said));
         app()->setLocale('de');
         $this->assertSame('Look at the address.', ConnectGuides::fix($guide, $said));
+    }
+
+    public function test_the_check_of_a_file_names_each_fault_of_a_split(): void
+    {
+        $g = json_decode((string) file_get_contents(resource_path('guides/connect/stripe.json')), true);
+        $keys = self::ELSEWHERE['stripe'];
+        $at = ConnectGuides::splitAt($g);
+        $this->assertNotNull($at);
+        $this->assertSame([], ConnectGuides::problems('stripe', $g, $keys, false));
+        $bad = function (callable $change) use ($g, $keys) {
+            $change($g);
+
+            return implode(' ', ConnectGuides::problems('stripe', $g, $keys, false));
+        };
+        $this->assertStringContainsString('save must name fields', $bad(function (&$g) use ($at) { $g['provider_steps'][$at]['save'] = ['nothing']; }));
+        $this->assertStringContainsString('no field is left', $bad(function (&$g) use ($at) { $g['provider_steps'][$at]['save'] = ['key', 'signing']; }));
+        $this->assertStringContainsString('only one provider step', $bad(function (&$g) { $g['provider_steps'][0]['save'] = ['key']; }));
+        $this->assertStringContainsString('steps must come after', $bad(function (&$g) use ($at) { $g['provider_steps'] = array_slice($g['provider_steps'], 0, $at + 1); }));
+        $this->assertStringContainsString('webhook_url must come after', $bad(function (&$g) { $g['provider_steps'][0]['copy'] = 'webhook_url'; }));
     }
 
     public function test_a_choice_keeps_only_the_things_of_its_kind(): void

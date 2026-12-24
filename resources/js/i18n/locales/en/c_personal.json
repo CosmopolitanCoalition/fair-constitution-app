@@ -618,6 +618,7 @@
   "svc_check_later": "Save the details first.",
   "svc_saved_next_sign_in": "Saved. Next: sign in.",
   "svc_saved_next_test": "Saved. Next: check that it works.",
+  "svc_saved_stream": "Saved. Your first broadcast tests this key.",
   "jarvis_usage": "{turns} turns · {tin} tokens in · {tout} tokens out",
   "jarvis_compacted": "{n} older messages are in the summary",
   "jarvis_chat_settings": "Chat settings",
