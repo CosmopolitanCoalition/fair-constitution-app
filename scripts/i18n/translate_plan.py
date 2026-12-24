@@ -9,8 +9,8 @@ no provider, imports no model SDK, opens no network connection and reads no
 credential. tests/js/i18nRunTooling.test.mjs pins that.
 
 WHAT THE NUMBERS ARE
-  entries     counted by the worker's own rules (pending_entries and
-              second_pass_entries in translate_catalog.py), over every
+  entries     counted by the worker's own rules (survey in
+              translate_catalog.py and unread in second_pass.py), over every
               catalogue of the run, the root dictionary included
   model       the model table's choice for the language (the operator's rule),
               or --model
@@ -46,6 +46,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import model_table  # noqa: E402
+import second_pass  # noqa: E402
 import translate_catalog as tc  # noqa: E402
 
 USAGE_DIR = tc.RUN_DIR / "usage"
@@ -59,7 +60,7 @@ def language_row(locale: str, reg: dict, table: dict, args, namespaces: list[str
         row = tc.survey(ns, locale, args.force)
         first_n += len(row["pending"])
         first_chars += sum(len(t) for _, t in row["pending"])
-        for _, en, cur in row["second"]:
+        for _, en, cur in second_pass.unread(locale, ns, row["second"]):
             second_n += 1
             second_chars += len(en)
             second_cur += len(cur)

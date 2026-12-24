@@ -210,7 +210,10 @@ def estimate_tokens(table: dict, *, chars: int, entries: int, script: str,
     est = table["estimate"]
     if entries <= 0 or chars <= 0:
         return {"requests": 0, "input_tokens": 0, "output_tokens": 0, "basis": "nothing to do"}
-    requests = max(-(-chars // max(chunk_chars, 1)), -(-entries // max(chunk_strings, 1)))
+    # A second-pass request carries the English and the translation, and its
+    # chunk ends at the same budget, so both count toward the requests.
+    carried = chars + (current_chars if second_pass else 0)
+    requests = max(-(-carried // max(chunk_chars, 1)), -(-entries // max(chunk_strings, 1)))
     src = chars / float(est["english_chars_per_token"])
     ratio = _ratio(table, script)
     thinking = 1.0 + float(est["thinking_tokens_per_output_token"])

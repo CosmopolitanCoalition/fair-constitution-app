@@ -58,7 +58,9 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import platform
 import re
+import signal
 import sys
 import time
 from pathlib import Path
@@ -98,10 +100,9 @@ def extra_catalogues() -> dict[str, dict]:
     except OSError:
         return {}
     if _REGISTRY_CACHE.get("stamp") != stamp:
-        try:
-            rows = json.loads(RUN_CATALOGUES.read_text(encoding="utf-8")).get("catalogues", [])
-        except (OSError, json.JSONDecodeError):
-            rows = []
+        # A list that does not read is an error, never an empty list: an empty
+        # list would leave the root dictionary out of the run with no word.
+        rows = json.loads(RUN_CATALOGUES.read_text(encoding="utf-8"))["catalogues"]
         _REGISTRY_CACHE["stamp"] = stamp
         _REGISTRY_CACHE["rows"] = {r["ns"]: r for r in rows
                                    if r.get("ns") and r.get("english") and r.get("target")}
@@ -176,9 +177,7 @@ def write_catalog(ns: str, path: Path, flat: dict, english: dict | None = None) 
     else:
         body = {k: flat[k] for k in order if k in flat}
         body.update({k: v for k, v in flat.items() if k not in body})
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with open(path, "w", encoding="utf-8", newline="\n") as fh:
-        fh.write(json.dumps(body, ensure_ascii=False, indent=int(row.get("indent", 2))) + "\n")
+    commit_text(path, json.dumps(body, ensure_ascii=False, indent=int(row.get("indent", 2))) + "\n")
 
 
 def english_source(ns: str, locales_dir: Path, lang_dir: Path | None = None) -> Path:
@@ -234,20 +233,32 @@ def run_namespaces(only: str | None = None) -> list[str]:
     return list_namespaces(LOCALES_DIR, only, extras=True)
 
 
-def survey(ns: str, locale: str, force: bool = False) -> dict:
+def forced_path(run_id: str, locale: str, ns: str) -> Path:
+    """The keys a forced run has translated again. Without this mark a resumed
+    --force run would translate, and pay for, the same strings again."""
+    return RUN_DIR / "forced" / run_id / locale / f"{ns}.json"
+
+
+def survey(ns: str, locale: str, force: bool = False, run_id: str | None = None) -> dict:
     """
     One catalogue of one language, read once: what a first pass would
     translate and what a second pass would read again. THE one owner of both
     rules.
       first pass   a reviewed or locked string is kept; a key the language
-                   already holds is kept unless force
+                   already holds is kept unless force; with force and a run
+                   id, a key that run translated already is kept too
       second pass  each string the language holds, that a person has not
                    reviewed or locked, and that differs from the English (a
                    value equal to the English is a copied citation or term)
     """
     english = english_catalog(ns)
+    # A file that is present and does not read stops the language. Read as
+    # empty, it would be translated whole again and overwritten.
+    for path in (locale_catalog(ns, locale, LOCALES_DIR), META_DIR / locale / f"{ns}.json"):
+        refuse_broken(path)
     target = read_catalog(ns, locale_catalog(ns, locale, LOCALES_DIR))
     meta = load(META_DIR / locale / f"{ns}.json")
+    again = set(load(forced_path(run_id, locale, ns)).get("keys", [])) if force and run_id else set()
     pending: list[tuple[str, str]] = []
     second: list[tuple[str, str, str]] = []
     kept = 0
@@ -256,7 +267,7 @@ def survey(ns: str, locale: str, force: bool = False) -> dict:
             continue
         protected = meta.get(key, {}).get("status") in PROTECTED_STATUS
         current = target.get(key)
-        if protected or (key in target and not force):
+        if protected or (key in target and (not force or key in again)):
             kept += 1
         else:
             pending.append((key, text))
@@ -266,9 +277,10 @@ def survey(ns: str, locale: str, force: bool = False) -> dict:
             "english": english, "target": target, "meta": meta}
 
 
-def pending_entries(ns: str, locale: str, force: bool = False) -> tuple[list[tuple[str, str]], int, dict, dict, dict]:
+def pending_entries(ns: str, locale: str, force: bool = False,
+                    run_id: str | None = None) -> tuple[list[tuple[str, str]], int, dict, dict, dict]:
     """What a first pass would translate: (pending, kept, english, target, meta)."""
-    row = survey(ns, locale, force)
+    row = survey(ns, locale, force, run_id)
     return row["pending"], row["kept"], row["english"], row["target"], row["meta"]
 
 
@@ -337,8 +349,117 @@ def _write_atomic(path: Path, payload: dict) -> None:
             time.sleep(0.05 * (attempt + 1))
 
 
+def commit_text(path: Path, text: str) -> None:
+    """
+    Commit one file of real work: write-then-replace, retried, and RAISED when
+    it cannot be done. A kill in the middle leaves the old file whole, so it
+    costs one chunk and never a catalogue. _write_atomic is for progress only:
+    it drops a frame in silence, and work must never be dropped in silence.
+    LF on every host: the catalogues are LF in the repo.
+    """
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(f"{path.name}.{os.getpid()}.tmp")
+    try:
+        with open(tmp, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(text)
+        for attempt in range(8):
+            try:
+                os.replace(tmp, path)
+                return
+            except PermissionError:          # Windows: a reader holds the file
+                if attempt == 7:
+                    raise
+                time.sleep(0.05 * (attempt + 1))
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
+def commit_json(path: Path, obj: dict) -> None:
+    commit_text(path, json.dumps(obj, ensure_ascii=False, indent=2) + "\n")
+
+
+def refuse_broken(path: Path) -> None:
+    """Raise when a JSON file is present and cannot be read."""
+    if path.exists():
+        try:
+            json.loads(path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as exc:
+            raise ValueError(f"{path} is not valid JSON ({exc}). Restore the file, then run again.") from exc
+
+
 def halted() -> bool:
     return HALT_FILE.exists()
+
+
+# The exit code of a worker that parked on a halt. Its own code, so the
+# orchestrator never reads a parked language as a done one.
+HALTED_EXIT = 75
+
+
+# ─── One worker per language ──────────────────────────────────────────────────
+class RunLock:
+    """
+    One holder per name (a language, or the orchestrator). Two workers on one
+    language would pay twice and overwrite each other's catalogue. The lock is
+    the operating system's, so a killed process gives it up by itself and no
+    stale file can block a later run. The file beside it names the holder.
+    """
+
+    def __init__(self, name: str):
+        self.path = RUN_DIR / "locks" / f"{name}.lock"
+        self.holder_path = RUN_DIR / "locks" / f"{name}.holder.json"
+        self.fh = None
+
+    def acquire(self) -> bool:
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        fh = open(self.path, "a+b")
+        try:
+            if os.name == "nt":
+                import msvcrt
+
+                fh.seek(0)
+                msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+
+                fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            fh.close()
+            return False
+        self.fh = fh
+        _write_atomic(self.holder_path, {"pid": os.getpid(), "host": platform.node(), "at": time.time()})
+        return True
+
+    def release(self) -> None:
+        if self.fh is not None:
+            self.fh.close()
+            self.fh = None
+
+    def seize(self) -> str | None:
+        """
+        End a live holder so a resume is never blocked by the run it recovers.
+        Returns what was ended, or None when nobody held the lock. A holder on
+        another host cannot be ended from here: that raises, with the way out.
+        """
+        if self.acquire():
+            self.release()
+            return None
+        row = load(self.holder_path)
+        if row.get("host") != platform.node() or not row.get("pid"):
+            raise RuntimeError(f"{self.path.stem} is held by a process on host {row.get('host', 'unknown')}. "
+                               "Stop it with translate_run.py --halt, then run again.")
+        pid = int(row["pid"])
+        for sig in (signal.SIGTERM, getattr(signal, "SIGKILL", signal.SIGTERM)):
+            try:
+                os.kill(pid, sig)
+            except OSError:
+                pass                          # it ended by itself
+            for _ in range(50):
+                if self.acquire():
+                    self.release()
+                    return f"{self.path.stem} (pid {pid})"
+                time.sleep(0.1)
+        raise RuntimeError(f"{self.path.stem}: pid {pid} did not end")
 
 # ─── Rails ────────────────────────────────────────────────────────────────────
 # Reserved by vue-i18n. A translated message must not invent or lose these.
@@ -483,8 +604,24 @@ class Provider:
 
     def review_batch(self, items: list[tuple[str, str]], target: str) -> list[dict | None]:
         """Second pass: read (english, current) pairs again. One result per
-        item: None to keep it, or {"new", "reason"} to change it."""
+        item: None to keep it, or {"new", "reason"} to change it. Raises
+        ProviderReplyError when the reply cannot be used."""
         raise NotImplementedError(f"provider {self.name} has no second pass")
+
+    def review(self, items: list[tuple[str, str]], target: str) -> list[dict | None]:
+        """
+        review_batch with the first pass's bisection: a reply that cannot be
+        used (a refusal, a cut reply) costs the one pair that causes it and not
+        the chunk. That pair comes back as {"unread": reason}. A provider that
+        does not answer at all is another error and is raised.
+        """
+        try:
+            return self.review_batch(items, target)
+        except ProviderReplyError as exc:
+            if len(items) == 1:
+                return [{"unread": str(exc)}]
+            half = len(items) // 2
+            return self.review(items[:half], target) + self.review(items[half:], target)
 
 
 class StubProvider(Provider):
@@ -748,6 +885,7 @@ class ClaudeProvider(Provider):
     """
 
     is_cloud = True
+    reads_word_lists = True
 
     def __init__(self, glossary=None, model=None, lang=None, effort=None, client=None):
         self.glossary = glossary or {}
@@ -1046,12 +1184,8 @@ def load(path: Path) -> dict:
 
 
 def dump(path: Path, obj: dict) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
     ordered = {k: obj[k] for k in sorted(obj)}
-    # LF on every host: the catalogues are LF in the repo, and a Windows host
-    # must not write CRLF into them (2026-09-15 benchmark).
-    with open(path, "w", encoding="utf-8", newline="\n") as fh:
-        fh.write(json.dumps(ordered, ensure_ascii=False, indent=2) + "\n")
+    commit_json(path, ordered)
 
 
 def glossary_terms(locale: str) -> dict[str, str]:
@@ -1388,6 +1522,8 @@ def main() -> int:
     ap.add_argument("--chunk", type=int, default=40)
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--force", action="store_true")
+    ap.add_argument("--run-id", help="with --force: the run this worker belongs to, so a resume "
+                                     "does not translate the same strings again")
     ap.add_argument("--yes-spend", action="store_true")
     ap.add_argument("--model", help="ollama: model tag (default OLLAMA_MODEL or llama3.1:8b). "
                                     "claude: model id (default: the model table's choice for the language)")
@@ -1426,6 +1562,11 @@ def main() -> int:
 
     script = reg[args.locale].get("script") or "Latn"
     glossary = glossary_terms(args.locale)
+    lock = RunLock(args.locale)
+    if not args.dry_run and not lock.acquire():
+        print(f"another worker has [{args.locale}] — nothing started. "
+              "translate_run.py --resume takes it over; --halt parks it.")
+        return 2
     try:
         provider = None if args.dry_run else make_provider(
             args.provider, glossary, model=args.model, lang=reg[args.locale], effort=args.effort)
@@ -1442,7 +1583,7 @@ def main() -> int:
     per_ns: dict[str, dict] = {}
     outstanding = 0
     for _ns in namespaces:
-        _pending = pending_entries(_ns, args.locale, args.force)[0]
+        _pending = pending_entries(_ns, args.locale, args.force, args.run_id)[0]
         if _pending:
             per_ns[_ns] = {"total": len(_pending), "done": 0, "review": 0, "left": len(_pending)}
             outstanding += len(_pending)
@@ -1461,6 +1602,23 @@ def main() -> int:
     aborted = False
     started = time.time()
 
+    usage_path = RUN_DIR / "usage" / f"{args.locale}.json"
+    usage_before = {} if args.dry_run else load(usage_path)
+    if usage_before.get("model") != model:
+        usage_before = {}
+    chars_done = 0
+
+    def record_usage() -> None:
+        """Measured token use, for the dry-run report's next estimate. Added to
+        what earlier runs of this model measured, and set against the English
+        that was finished, so the tokens of a retry are in the ratio."""
+        usage = getattr(provider, "usage", None)
+        if not usage or not usage.get("requests"):
+            return
+        row = {k: usage[k] + int(usage_before.get(k) or 0) for k in ("requests", "input_tokens", "output_tokens")}
+        row["source_chars"] = chars_done + int(usage_before.get("source_chars") or 0)
+        _write_atomic(usage_path, dict(row, locale=args.locale, model=model, script=script, at=time.time()))
+
     def progress(ns: str) -> dict:
         """The visible numbers: left, and the estimate from the rate so far."""
         processed = total_new + total_skip
@@ -1473,7 +1631,7 @@ def main() -> int:
                 "device": getattr(provider, "device", "n/a")}
 
     for ns in namespaces:
-        pending, kept, source, target, meta = pending_entries(ns, args.locale, args.force)
+        pending, kept, source, target, meta = pending_entries(ns, args.locale, args.force, args.run_id)
         total_kept += kept
         if not source or not pending:
             continue
@@ -1496,6 +1654,8 @@ def main() -> int:
             beat.beat(state="translating", namespace=ns)
         ns_row = per_ns.setdefault(ns, {"total": len(pending), "done": 0, "review": 0, "left": len(pending)})
         seen = 0
+        forced = forced_path(args.run_id, args.locale, ns) if args.force and args.run_id else None
+        again = load(forced).get("keys", []) if forced else []
 
         for n_chunk, batch in enumerate(chunks(pending, args.chunk), start=1):
             # The halt flag is checked HERE, at a committed boundary — never
@@ -1505,7 +1665,7 @@ def main() -> int:
                 print("    halt requested — parking at a committed boundary")
                 if beat is not None:
                     beat.retire("halted")
-                return 0
+                return HALTED_EXIT
 
             texts = [t for _, t in batch]
             if beat is not None:
@@ -1557,10 +1717,15 @@ def main() -> int:
                 wrote += 1
                 total_new += 1
                 ns_row["done"] += 1
+                again.append(key)
 
             # commit the chunk before starting the next one
             write_catalog(ns, tgt_path, target, source)
             dump(meta_path, meta)
+            if forced:
+                commit_json(forced, {"keys": again})
+            chars_done += sum(len(t) for t in texts)
+            record_usage()
             seen += len(batch)
             ns_row["left"] = max(ns_row["total"] - ns_row["done"] - ns_row["review"], 0)
             if beat is not None:
@@ -1587,11 +1752,8 @@ def main() -> int:
         print("\n  re-run scripts/i18n/check.mjs to see the coverage move")
     usage = getattr(provider, "usage", None)
     if usage and usage.get("requests"):
-        # Measured token use, for the dry-run report's next estimate.
         print(f"  tokens: {usage['input_tokens']:,} in, {usage['output_tokens']:,} out, "
               f"{usage['requests']:,} requests")
-        _write_atomic(RUN_DIR / "usage" / f"{args.locale}.json",
-                      dict(usage, locale=args.locale, model=model, script=script, at=time.time()))
     if beat is not None:
         beat.beat(**progress(None))
         # A finished lane reads as done, never as a stall; a lane that lost

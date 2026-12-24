@@ -19,13 +19,16 @@
 //      makes a failed run
 //   6. the second pass: only the entries it would change, with a reason, and
 //      no catalogue write before --apply
+//   7. what a kill, a halt and a second start may cost: one chunk, never a
+//      catalogue, never the same string paid twice, never two workers on one
+//      language
 //
 // The tools are Python scripts. The tests spawn python3 and fail loudly when
 // it is absent.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, readdirSync, rmSync, statSync } from 'node:fs';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -376,6 +379,7 @@ test('the orchestrator resumes: a failed worker fails the run, and --resume runs
         assert.equal(again.length, 1, 'only the language that is not done runs again');
         assert.equal(argOf(again[0], '--locale'), 'sw');
         assert.equal(argOf(again[0], '--provider'), 'stub', 'the pass options come from the ledger');
+        assert.equal(argOf(again[0], '--chunk'), '40');
         run = json(at(tmp, 'storage/app/i18n-run/run.json'));
         assert.equal(run.status, 'done');
         assert.equal(run.languages.es.state, 'done');
@@ -522,4 +526,214 @@ test('the second pass keeps a proposal that breaks a placeholder out of the cata
     assert.deepEqual(out.rows, [null, { new: 'Hola', reason: 'tone' }, null], 'an index outside the chunk is dropped');
     assert.ok(out.bad, 'a reply that is not the changes object is an error, so the chunk is read again');
     assert.equal(out.qa, 'placeholder mismatch');
+});
+
+/* ── 7. what a kill, a halt and a second start may cost ─────────────────── */
+
+test('--force resumes: a string the same run translated again is not translated a second time', () => {
+    const tmp = fixture();
+    try {
+        const env = { CGA_I18N_ROOT: tmp };
+        const go = (...more) => py([script('translate_catalog.py'), '--locale', 'es', '--provider', 'stub', '--force', ...more], env);
+        let res = go('--run-id', 'run-1', '--chunk', '2', '--limit', '6');
+        assert.match(res.stdout, /translated 6\b/, res.stdout + res.stderr);
+        res = go('--run-id', 'run-1');
+        assert.match(res.stdout, new RegExp(`translated ${ENGLISH_ENTRIES - 6}\\b`), 'the resumed run paid again for finished strings');
+        res = go('--run-id', 'run-1');
+        assert.match(res.stdout, /translated 0\b/);
+        res = go('--run-id', 'run-2');
+        assert.match(res.stdout, new RegExp(`translated ${ENGLISH_ENTRIES}\\b`), 'a new forced run translates everything');
+        // The orchestrator names the run to each forced worker, and keeps the name on a resume.
+        const record = path.join(tmp, 'record.jsonl');
+        const fake = { ...env, CGA_TRANSLATE_WORKER: fakeWorker(tmp), FAKE_RECORD: record };
+        py([script('translate_run.py'), '--locales', 'es', '--provider', 'stub', '--force'], { ...fake, FAKE_EXIT: '{"es": 3}' });
+        py([script('translate_run.py'), '--resume', '--chunk', '7'], fake);
+        const calls = recorded(record);
+        assert.equal(calls.length, 2);
+        assert.ok(argOf(calls[0], '--run-id'));
+        assert.equal(argOf(calls[1], '--run-id'), argOf(calls[0], '--run-id'));
+        assert.equal(argOf(calls[1], '--chunk'), '7', 'an option typed on the resume wins over the ledger');
+    } finally {
+        rmSync(tmp, { recursive: true, force: true });
+    }
+});
+
+test('a parked worker is halted, never done, and --resume runs it again', () => {
+    const tmp = fixture();
+    try {
+        const env = { CGA_I18N_ROOT: tmp };
+        mkdirSync(at(tmp, 'storage/app/i18n-run'), { recursive: true });
+        writeFileSync(at(tmp, 'storage/app/i18n-run/halt.request'), '1');
+        for (const tool of ['translate_catalog.py', 'second_pass.py']) {
+            const res = py([script(tool), '--locale', 'es', '--provider', 'stub'], env);
+            assert.equal(res.status, 75, `${tool} says by its exit code that it parked\n${res.stdout}${res.stderr}`);
+        }
+        const record = path.join(tmp, 'record.jsonl');
+        const fake = { ...env, CGA_TRANSLATE_WORKER: fakeWorker(tmp), FAKE_RECORD: record };
+        py([script('translate_run.py'), '--locales', 'es', '--provider', 'stub'], { ...fake, FAKE_EXIT: '{"es": 75}' });
+        assert.equal(json(at(tmp, 'storage/app/i18n-run/run.json')).status, 'halted');
+        assert.equal(json(at(tmp, 'storage/app/i18n-run/run.json')).languages.es.state, 'halted');
+        py([script('translate_run.py'), '--resume'], fake);
+        assert.equal(recorded(record).length, 2);
+        assert.equal(json(at(tmp, 'storage/app/i18n-run/run.json')).status, 'done');
+    } finally {
+        rmSync(tmp, { recursive: true, force: true });
+    }
+});
+
+test('one worker per language: a second is refused, and a run takes the language over', async () => {
+    const tmp = fixture();
+    // A left-over worker: it holds the language and does nothing.
+    const holder = spawn('python3', ['-c', [
+        'import sys, time',
+        `sys.path.insert(0, ${JSON.stringify(dir)})`,
+        'import translate_catalog as tc',
+        'lock = tc.RunLock("es")',
+        'print("HELD" if lock.acquire() else "NOT", flush=True)',
+        'time.sleep(120)',
+    ].join('\n')], { env: { ...process.env, CGA_I18N_ROOT: tmp } });
+    const ended = new Promise((resolve) => holder.on('exit', resolve));
+    try {
+        assert.match(String(await new Promise((resolve) => holder.stdout.once('data', resolve))), /HELD/);
+        const env = { CGA_I18N_ROOT: tmp };
+        for (const tool of ['translate_catalog.py', 'second_pass.py']) {
+            const res = py([script(tool), '--locale', 'es', '--provider', 'stub'], env);
+            assert.equal(res.status, 2, res.stdout + res.stderr);
+            assert.match(res.stdout, /another worker has \[es\]/);
+        }
+        const res = py([script('translate_run.py'), '--locales', 'es', '--provider', 'stub'], env);
+        assert.equal(res.status, 0, res.stdout + res.stderr);
+        assert.match(res.stdout, /ended an earlier process: es \(pid \d+\)/);
+        await ended;
+        assert.equal(Object.keys(json(at(tmp, 'lang/es.json'))).length, Object.keys(LANG).length);
+    } finally {
+        holder.kill();
+        await ended;
+        rmSync(tmp, { recursive: true, force: true });
+    }
+});
+
+test('a catalogue that does not read stops the language, and is not overwritten', () => {
+    const tmp = fixture();
+    try {
+        const file = at(tmp, 'resources/js/i18n/locales/es/auth.json');
+        writeFileSync(file, '{ "auth.log_in": "Inici');
+        const res = py([script('translate_catalog.py'), '--locale', 'es', '--provider', 'stub'], { CGA_I18N_ROOT: tmp });
+        assert.notEqual(res.status, 0);
+        assert.match(res.stdout + res.stderr, /auth\.json is not valid JSON/);
+        assert.equal(readFileSync(file, 'utf8'), '{ "auth.log_in": "Inici');
+    } finally {
+        rmSync(tmp, { recursive: true, force: true });
+    }
+});
+
+test('a commit keeps the old file whole when the write fails, and says so', () => {
+    const tmp = mkdtempSync(path.join(os.tmpdir(), 'i18n-commit-'));
+    try {
+        const code = [
+            'import json, os, sys, pathlib',
+            `sys.path.insert(0, ${JSON.stringify(dir)})`,
+            'import translate_catalog as tc',
+            'p = pathlib.Path(sys.argv[1]) / "es.json"',
+            'tc.dump(p, {"a": "one"})',
+            'def broken(*a): raise PermissionError("held")',
+            'tc.os.replace = broken',
+            'tc.time.sleep = lambda s: None',
+            'try:',
+            '    tc.dump(p, {"a": "two"}); raised = False',
+            'except PermissionError:',
+            '    raised = True',
+            'print(json.dumps({"raised": raised, "kept": json.loads(p.read_text()), "files": os.listdir(sys.argv[1])}))',
+        ].join('\n');
+        const res = py(['-c', code, tmp]);
+        assert.equal(res.status, 0, res.stderr);
+        assert.deepEqual(JSON.parse(res.stdout), { raised: true, kept: { a: 'one' }, files: ['es.json'] });
+        // Work is committed with the call that raises; the silent one is for progress only.
+        assert.equal(/_write_atomic/.test(readFileSync(script('second_pass.py'), 'utf8')), false);
+    } finally {
+        rmSync(tmp, { recursive: true, force: true });
+    }
+});
+
+test('the second pass splits a chunk with no usable reply, and its estimate counts both texts', () => {
+    const code = [
+        'import json, sys',
+        `sys.path.insert(0, ${JSON.stringify(dir)})`,
+        'import translate_catalog as tc, model_table as mt',
+        'class P(tc.Provider):',
+        '    calls = 0',
+        '    def review_batch(self, items, target):',
+        '        P.calls += 1',
+        '        if any(en == "poison" for en, _ in items): raise tc.ProviderReplyError("no reply")',
+        '        return [{"new": cur + "!", "reason": "r"} for _, cur in items]',
+        'rows = P().review([("a", "1"), ("b", "2"), ("poison", "3"), ("d", "4")], "es")',
+        't = mt.load()',
+        'size = dict(entries=1, script="Latn", chunk_chars=100, chunk_strings=40, second_pass=True)',
+        'print(json.dumps({"rows": rows, "short": mt.estimate_tokens(t, chars=100, **size)["requests"],',
+        '                  "both": mt.estimate_tokens(t, chars=100, current_chars=150, **size)["requests"]}))',
+    ].join('\n');
+    const res = py(['-c', code]);
+    assert.equal(res.status, 0, res.stderr);
+    const out = JSON.parse(res.stdout);
+    assert.deepEqual(out.rows.map((r) => r.new ?? r), ['1!', '2!', { unread: 'no reply' }, '4!']);
+    assert.equal(out.short, 1);
+    assert.equal(out.both, 3, 'a second-pass request carries the translation too');
+});
+
+test('a catalogue list that does not read is an error, never a run without the root dictionary', () => {
+    const tmp = mkdtempSync(path.join(os.tmpdir(), 'i18n-list-'));
+    try {
+        writeFileSync(path.join(tmp, 'run_catalogues.json'), '{ "catalogues": [');
+        const res = py(['-c', [
+            'import pathlib, sys',
+            `sys.path.insert(0, ${JSON.stringify(dir)})`,
+            'import translate_catalog as tc',
+            'tc.RUN_CATALOGUES = pathlib.Path(sys.argv[1]) / "run_catalogues.json"',
+            'print(tc.run_namespaces())',
+        ].join('\n'), tmp]);
+        assert.notEqual(res.status, 0, res.stdout);
+        assert.match(res.stderr, /JSONDecodeError/);
+    } finally {
+        rmSync(tmp, { recursive: true, force: true });
+    }
+});
+
+test('the paid path, end to end against a client double: the model of the language, and measured tokens that add up', () => {
+    const tmp = fixture();
+    try {
+        const go = (runId) => py(['-c', [
+            'import json, sys',
+            `sys.path.insert(0, ${JSON.stringify(dir)})`,
+            'import translate_catalog as tc',
+            'class Client:',
+            '    def __init__(self): self.messages = self',
+            '    def create(self, **k):',
+            '        assert k["model"] == "claude-sonnet-5-6", k["model"]',
+            '        texts = json.loads(k["messages"][0]["content"])',
+            '        block = type("B", (), {"type": "text", "text": json.dumps({"t": [t + "." for t in texts]})})()',
+            '        usage = type("U", (), {"input_tokens": 100, "output_tokens": 50})()',
+            '        return type("M", (), {"content": [block], "stop_reason": "end_turn", "usage": usage})()',
+            'tc.make_provider = lambda name, glossary, model=None, lang=None, effort=None: tc.ClaudeProvider(glossary, model=model, lang=lang, client=Client())',
+            `sys.argv = ["translate_catalog.py", "--locale", "es", "--provider", "claude", "--yes-spend", "--force", "--run-id", ${JSON.stringify(runId)}]`,
+            'sys.exit(tc.main())',
+        ].join('\n')], { CGA_I18N_ROOT: tmp, ANTHROPIC_API_KEY: '' });
+        const english = [...Object.values(UI).flatMap(Object.values), ...Object.values(LANG), ...Object.values(ROOT_EN).flatMap(Object.values)]
+            .reduce((n, t) => n + t.length, 0);
+        const usage = () => json(at(tmp, 'storage/app/i18n-run/usage/es.json'));
+        let res = go('a');
+        assert.equal(res.status, 0, res.stdout + res.stderr);
+        assert.equal(usage().source_chars, english, 'the ratio is set against the English that was finished');
+        assert.equal(usage().input_tokens, usage().requests * 100);
+        const once = usage().requests;
+        res = go('b');
+        assert.equal(res.status, 0, res.stdout + res.stderr);
+        assert.equal(usage().requests, once * 2, 'a later run adds to the measurement');
+        assert.equal(usage().source_chars, english * 2);
+        assert.equal(json(at(tmp, 'resources/js/i18n/meta/es/auth.json'))['auth.done'].provider, 'claude-sonnet-5-6');
+        const plan = JSON.parse(py([script('translate_plan.py'), '--json', '--force', '--locales', 'es'], { CGA_I18N_ROOT: tmp }).stdout);
+        assert.equal(plan.languages[0].first_pass.basis, 'measured');
+        assert.equal(plan.languages[0].first_pass.input_tokens, once * 100);
+    } finally {
+        rmSync(tmp, { recursive: true, force: true });
+    }
 });

@@ -87,6 +87,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import model_table  # noqa: E402
+import second_pass  # noqa: E402
 import translate_catalog as tc  # noqa: E402
 
 ROOT = tc.ROOT
@@ -154,8 +155,8 @@ def read_workers() -> list[dict]:
     return rows
 
 
-def latest_worker(locale: str, pid: int | None = None) -> dict:
-    rows = [w for w in read_workers() if w.get("locale") == locale and (pid is None or w.get("pid") == pid)]
+def latest_worker(locale: str) -> dict:
+    rows = [w for w in read_workers() if w.get("locale") == locale]
     return max(rows, key=lambda w: w.get("last_seen", 0)) if rows else {}
 
 
@@ -288,13 +289,13 @@ class Scheduler:
         return [loc for v in self.piles.values() for loc, _ in v]
 
 
-def outstanding(locale: str, which: str, force: bool) -> int:
+def outstanding(locale: str, which: str, force: bool, run_id: str | None = None) -> int:
     """Entries one language has left for a pass, over every catalogue of the
     run, by the worker's own rule."""
     total = 0
     for ns in tc.run_namespaces():
-        row = tc.survey(ns, locale, force)
-        total += len(row["second"] if which == "second" else row["pending"])
+        row = tc.survey(ns, locale, force, run_id)
+        total += len(second_pass.unread(locale, ns, row["second"]) if which == "second" else row["pending"])
     return total
 
 
@@ -306,7 +307,7 @@ def build_plan(locales: list[str], args, table: dict) -> dict:
     for i, loc in enumerate(locales, start=1):
         model = args.model if args.model else (
             model_table.chosen_for(loc, table) if args.provider == "claude" else None)
-        cost = outstanding(loc, args.which, args.force)
+        cost = outstanding(loc, args.which, args.force, args.run_id)
         languages[loc] = {"state": "queued", "model": model, "outstanding": cost}
         piles.setdefault(model or args.provider, []).append((loc, cost))
         print(f"\r  counting what is left: {i}/{len(locales)} languages", end="", flush=True)
@@ -372,7 +373,7 @@ def status(verbose: bool = False) -> int:
               f"{w.get('done', 0):>8,} {left:>8,} {w.get('review', 0):>7,} "
               f"{_clock(w.get('elapsed')) if w else '-':>8} {_clock(w.get('eta_secs')) if w else '-':>9}  "
               f"{w.get('namespace') or '-'}"
-              + (f"   exit {row['exit']}, see {row.get('log')}" if row.get("exit") else ""))
+              + (f"   exit {row['exit']}, see {row.get('log')}" if row.get("state") == "failed" else ""))
         if verbose and w:
             for ns, n in sorted((w.get("namespaces") or {}).items()):
                 print(f"      {ns:<28} done {n.get('done', 0):>6,}  left {n.get('left', 0):>6,}  "
@@ -393,7 +394,7 @@ def worker_command(locale: str, model: str | None, args) -> list[str]:
     if args.effort:
         cmd += ["--effort", args.effort]
     if args.force and args.which == "first":
-        cmd += ["--force"]
+        cmd += ["--force", "--run-id", args.run_id]
     # The consent to spend is the operator's flag on THIS command. Until
     # 2026-12-23 it was never passed on: each claude worker ended with code 2
     # into a discarded stream, and the run still reported done.
@@ -414,8 +415,10 @@ def run(args, table: dict) -> int:
             return 2
         # The ledger holds the pass and its options. The consent to spend is
         # never read from a file: it is given again on this command.
+        # An option typed on this command wins over the ledger.
         for key, value in (ledger.get("args") or {}).items():
-            setattr(args, key, value)
+            if key not in args.typed:
+                setattr(args, key, value)
         locales = [loc for loc, row in ledger["languages"].items() if row.get("state") != "done"]
         if not locales:
             print("every language of the last run is done — nothing to resume")
@@ -437,11 +440,31 @@ def run(args, table: dict) -> int:
               "Then re-run this command with --yes-spend if that is intended.")
         return 2
 
+    args.run_id = ledger.get("run_id") or f"run-{int(time.time())}"
     plan = build_plan(locales, args, table)
     print_plan(plan, args)
     if args.plan:
         print("\nplan only — nothing started")
         return 0
+
+    # THE ESCAPE-HATCH LAW: a start or a resume is never blocked by the run it
+    # replaces. A live orchestrator is ended first, then each worker it left on
+    # a language of this run or of its own ledger. A worker commits each chunk,
+    # so this costs one chunk per lane at most.
+    left_running = [loc for loc, row in (read_json(RUN_FILE).get("languages") or {}).items()
+                    if row.get("state") == "running"]
+    lock = tc.RunLock("_orchestrator")
+    try:
+        for name in ["_orchestrator", *sorted(set(locales) | set(left_running))]:
+            ended = tc.RunLock(name).seize()
+            if ended:
+                print(f"  ended an earlier process: {ended}")
+    except RuntimeError as exc:
+        print(exc)
+        return 2
+    if not lock.acquire():
+        print("another run started at the same moment — nothing started here")
+        return 2
 
     HALT_FILE.unlink(missing_ok=True)
     # A previous run's worker files are not this run's state. On a resume the
@@ -455,7 +478,7 @@ def run(args, table: dict) -> int:
     languages = dict(ledger.get("languages") or {})
     languages.update(plan["languages"])
     state = {
-        "run_id": ledger.get("run_id") or f"run-{int(time.time())}",
+        "run_id": args.run_id,
         "status": "running",
         "pass": args.which,
         "started_at": time.time(),
@@ -508,18 +531,15 @@ def run(args, table: dict) -> int:
             running.remove(entry)
             sched.finished(pile)
             log.close()
-            beat = latest_worker(locale, proc.pid)
-            if code != 0:
-                outcome = "failed"
-            elif beat.get("state") == "halted":
-                outcome = "halted"
-            else:
-                outcome = "done"
+            # By language, not by pid: a Python launcher gives its child another
+            # pid, and the earlier files of this language were removed above.
+            beat = latest_worker(locale)
+            outcome = {0: "done", tc.HALTED_EXIT: "halted"}.get(code, "failed")
             languages[locale].update({"state": outcome, "exit": code, "finished_at": time.time(),
                                       "done": beat.get("done"), "review": beat.get("review"),
                                       "left": beat.get("left")})
             print(f"  - lane {locale} {outcome} (exit {code})"
-                  + (f" — see {languages[locale]['log']}" if code else ""), flush=True)
+                  + (f" — see {languages[locale]['log']}" if outcome == "failed" else ""), flush=True)
 
     tick = float(os.environ.get("CGA_TRANSLATE_TICK") or 2.0)
     try:
@@ -662,6 +682,7 @@ def main() -> int:
     ap.add_argument("--status", action="store_true")
     ap.add_argument("--verbose", action="store_true")
     args = ap.parse_args()
+    args.typed = {k for k, v in vars(args).items() if v != ap.get_default(k)}
 
     if args.status:
         return status(args.verbose)

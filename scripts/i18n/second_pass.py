@@ -25,6 +25,8 @@ RESUMABLE. A chunk is committed (proposals and read marks) before the next
 one starts. A second run skips every pair whose hash is in the read file, so
 a kill costs one chunk. A string whose English or translation changed since
 is read again.
+  A reply that cannot be used splits the chunk. A pair that still gets no
+  usable reply alone goes to the "no_answer" list of the proposals file.
 
 APPLY IS A SEPARATE, EXPLICIT STEP
   --apply writes the proposals a reviewer accepted (accept: true), or with
@@ -80,11 +82,17 @@ def read_path(locale: str, ns: str) -> Path:
     return REVIEW_DIR / locale / f"{ns}.read.json"
 
 
-def unread(locale: str, ns: str) -> list[tuple[str, str, str]]:
-    """The pairs of one catalogue this pass has not read yet."""
-    seen = tc.load(read_path(locale, ns))
-    return [(k, en, cur) for k, en, cur in tc.second_pass_entries(ns, locale)
-            if seen.get(k) != pair_hash(en, cur)]
+def unread(locale: str, ns: str, pairs: list | None = None) -> list[tuple[str, str, str]]:
+    """The pairs of one catalogue this pass has not read yet. The run's counts
+    and the dry-run report call this too, so a read pair is counted once.
+    `pairs` saves a second read when the caller holds the survey."""
+    pairs = tc.second_pass_entries(ns, locale) if pairs is None else pairs
+    path = read_path(locale, ns)
+    if not pairs or not path.exists():
+        return pairs
+    tc.refuse_broken(path)
+    seen = tc.load(path)
+    return [(k, en, cur) for k, en, cur in pairs if seen.get(k) != pair_hash(en, cur)]
 
 
 def apply(args, script: str) -> int:
@@ -92,6 +100,7 @@ def apply(args, script: str) -> int:
     wrote = stale = refused = waiting = 0
     for ns in tc.run_namespaces(args.namespace):
         path = review_path(args.locale, ns)
+        tc.refuse_broken(path)
         doc = tc.load(path)
         entries = doc.get("entries") or {}
         if not entries:
@@ -133,7 +142,7 @@ def apply(args, script: str) -> int:
             tc.write_catalog(ns, tgt_path, target, english)
             tc.dump(meta_path, meta)
             doc["entries"] = entries
-            tc._write_atomic(path, doc)
+            tc.commit_json(path, doc)
     print(f"\n  {'would apply' if args.dry_run else 'applied'} {wrote}   "
           f"stale (string changed since) {stale}   refused {refused}   waiting for a reviewer {waiting}")
     if args.dry_run:
@@ -161,7 +170,11 @@ def main() -> int:
         print(f"[{args.locale}] is not in the locale registry — see config/locales.php")
         return 2
     script = reg[args.locale].get("script") or "Latn"
+    lock = tc.RunLock(args.locale)
     if args.apply:
+        if not args.dry_run and not lock.acquire():
+            print(f"a worker has [{args.locale}] — nothing applied. Apply after it ends, or --halt the run.")
+            return 2
         return apply(args, script)
     if args.provider == "claude" and not args.dry_run and not args.yes_spend:
         print("--provider claude spends money. Re-run with --yes-spend if that is intended.")
@@ -183,6 +196,10 @@ def main() -> int:
         print("  nothing to read — every held string was read before")
         return 0
 
+    if not lock.acquire():
+        print(f"another worker has [{args.locale}] — nothing started. "
+              "translate_run.py --resume takes it over; --halt parks it.")
+        return 2
     try:
         provider = tc.make_provider(args.provider, tc.glossary_terms(args.locale), model=args.model,
                                     lang=reg[args.locale], effort=args.effort)
@@ -193,7 +210,7 @@ def main() -> int:
     model = getattr(provider, "model", None)
     per_ns = {ns: {"total": len(rows), "done": 0, "review": 0, "left": len(rows)} for ns, rows in work.items()}
     beat = tc.Heartbeat(args.locale, script, f"second-pass:{args.provider}", outstanding, model)
-    read = proposed = errors = consecutive = 0
+    read = proposed = no_answer = errors = consecutive = 0
     started = time.time()
     # A pair carries the English and the translation, so it is about twice the
     # text of a first-pass entry: the chunk ends at the same character budget.
@@ -213,6 +230,7 @@ def main() -> int:
             if room <= 0:
                 break
             rows = rows[:room]
+        tc.refuse_broken(review_path(args.locale, ns))
         doc = tc.load(review_path(args.locale, ns))
         doc.update({"locale": args.locale, "namespace": ns, "provider": args.provider, "model": model})
         entries = doc.setdefault("entries", {})
@@ -225,10 +243,10 @@ def main() -> int:
             if tc.halted():
                 print("    halt requested — parking at a committed boundary")
                 beat.retire("halted")
-                return 0
+                return tc.HALTED_EXIT
             t0 = time.time()
             try:
-                verdicts = provider.review_batch([(en, cur) for _, en, cur in batch], args.locale)
+                verdicts = provider.review([(en, cur) for _, en, cur in batch], args.locale)
             except Exception as exc:  # noqa: BLE001
                 # Not recorded as read: the next run reads this chunk again.
                 errors += 1
@@ -244,6 +262,14 @@ def main() -> int:
             found = 0
             for (key, en, cur), verdict in zip(batch, verdicts):
                 seen[key] = pair_hash(en, cur)
+                doc.get("no_answer", {}).pop(key, None)
+                if verdict and "unread" in verdict:
+                    # Sent alone and still no usable reply. Kept in its own
+                    # list for a person, so it is neither lost nor paid for
+                    # again on every later run.
+                    doc.setdefault("no_answer", {})[key] = verdict["unread"]
+                    no_answer += 1
+                    continue
                 if verdict is None or verdict["new"].strip() == cur.strip():
                     entries.pop(key, None)       # an older proposal no longer stands
                     continue
@@ -255,8 +281,8 @@ def main() -> int:
                                 "accept": False if reason else None}
                 found += 1
             # commit the chunk before starting the next one
-            tc._write_atomic(review_path(args.locale, ns), doc)
-            tc._write_atomic(read_path(args.locale, ns), seen)
+            tc.commit_json(review_path(args.locale, ns), doc)
+            tc.commit_json(read_path(args.locale, ns), seen)
             read += len(batch)
             proposed += found
             done_here += len(batch)
@@ -268,7 +294,7 @@ def main() -> int:
             break
 
     usage = getattr(provider, "usage", None)
-    print(f"\n  read {read:,}   proposed changes {proposed:,}   provider errors {errors}   "
+    print(f"\n  read {read:,}   proposed changes {proposed:,}   no usable reply {no_answer:,}   provider errors {errors}   "
           f"in {time.time() - started:.1f}s")
     if usage and usage.get("requests"):
         print(f"  tokens: {usage['input_tokens']:,} in, {usage['output_tokens']:,} out, "
