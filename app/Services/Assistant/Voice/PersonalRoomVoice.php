@@ -54,25 +54,28 @@ class PersonalRoomVoice
     /** The page of a private room. "new" and "mine" are other pages. */
     public const PATH = '#^/civic/rooms/(?!new/?$|mine/?$)[A-Za-z0-9-]{8,36}/?$#';
 
-    /** The words that open the personal room, from any page. */
-    public const OPEN = '/^(start|start up|open|open up|launch|bring up|show|show me|go to|take me to) my (own |personal |private )?room( call)?$/';
+    /** The word list that opens the personal room, from any page (CommandWords, key spoken_words_live_open of c_spoken). */
+    public const OPEN = 'live_open';
 
-    /** The act of the page, the words that name it and the key of the words said back (c_flow). */
+    /**
+     * The act of the page, the word list that names it (CommandWords, key spoken_words_<list> of
+     * c_spoken) and the key of the words said back (c_flow). No word is written here.
+     */
     public const ACTS = [
-        'camera_on' => ['/^(turn on|start|enable|activate|switch on) (my|the) (camera|video|webcam)$|^(turn|switch) (my|the) (camera|video|webcam) on$|^(camera|video) on$/', 'spoken_live_camera_on'],
-        'camera_off' => ['/^(turn off|stop|disable|switch off|hide) (my|the) (camera|video|webcam)$|^(turn|switch) (my|the) (camera|video|webcam) off$|^(camera|video) off$/', 'spoken_live_camera_off'],
-        'mute' => ['/^(mute me|mute|mute my microphone|mute my mic|turn off my microphone|microphone off)$/', 'spoken_room_mute'],
-        'unmute' => ['/^(unmute me|unmute|unmute my microphone|unmute my mic|turn on my microphone|microphone on)$/', 'spoken_room_unmute'],
-        'start' => ['/^(join|start) (the|this) (call|room)$/', 'spoken_room_join'],
-        'leave' => ['/^(leave|hang up|end) (the|this) (call|room)$|^hang up$/', 'spoken_room_leave'],
-        'go_live' => ['/^(go live|go live now|start (the )?(broadcast|stream|live stream)|start (broadcasting|streaming)|broadcast (this|the|my) room|take (us|me|the room) live)$/', 'spoken_live_go'],
-        'stop_live' => ['/^((stop|end) (the )?(broadcast|stream|live stream)|stop (broadcasting|streaming)|go off( the)? air|go offline)$/', 'spoken_live_stop'],
-        'refuse_live' => ['/^(stop|end) (all )?(the )?(other|others|other persons|other peoples) (broadcast|broadcasts|stream|streams)$/', 'spoken_live_refuse'],
-        'allow_live' => ['/^(allow|let) (them|everyone|everybody|people|him|her) (to )?(broadcast|stream)( (the|this|my) room)?( again)?$/', 'spoken_live_allow'],
-        'invite' => ['/^(invite (a |some )?(guest|guests|someone|somebody|people)|(make|show|create) (a |an |the |me a |me an )?(guest|invite|invitation) link)$/', 'spoken_live_invite'],
-        'captions_on' => ['/^((turn on|show|start|enable|switch on) (the |live )?(captions|subtitles)|(turn|switch) (the |live )?(captions|subtitles) on|(captions|subtitles) on)$/', 'spoken_room_captions_on'],
-        'captions_off' => ['/^((turn off|hide|stop|disable|switch off) (the |live )?(captions|subtitles)|(turn|switch) (the |live )?(captions|subtitles) off|(captions|subtitles) off)$/', 'spoken_room_captions_off'],
-        'admit' => ['/^((admit|let in) (the |my )?(guest|guests|them|everyone)|let (them|him|her|the guest|the guests|everyone) in)$/', 'spoken_live_admit'],
+        'camera_on' => ['live_camera_on', 'spoken_live_camera_on'],
+        'camera_off' => ['live_camera_off', 'spoken_live_camera_off'],
+        'mute' => ['live_mute', 'spoken_room_mute'],
+        'unmute' => ['live_unmute', 'spoken_room_unmute'],
+        'start' => ['live_start', 'spoken_room_join'],
+        'leave' => ['live_leave', 'spoken_room_leave'],
+        'go_live' => ['live_go_live', 'spoken_live_go'],
+        'stop_live' => ['live_stop_live', 'spoken_live_stop'],
+        'refuse_live' => ['live_refuse_live', 'spoken_live_refuse'],
+        'allow_live' => ['live_allow_live', 'spoken_live_allow'],
+        'invite' => ['live_invite', 'spoken_live_invite'],
+        'captions_on' => ['room_captions_on', 'spoken_room_captions_on'],
+        'captions_off' => ['room_captions_off', 'spoken_room_captions_off'],
+        'admit' => ['live_admit', 'spoken_live_admit'],
     ];
 
     /**
@@ -87,11 +90,11 @@ class PersonalRoomVoice
     /** This box in the list of places of a broadcast. Every other place is the key of a stream account. */
     public const BOX = 'box';
 
-    /** The words for this box. */
-    private const BOX_WORDS = ['this box', 'the box', 'my box', 'this computer', 'this node', 'box'];
-
-    /** The words around the names of an answer. Any other word means the sentence is about something else. */
-    private const FILL = '/\b(yes|okay|ok|go|live|only|just|and|or|on|to|with|the|my|account|accounts|channel|page|please|but|not|all|everything|every|except|without|of|them|one)\b/';
+    /*
+     * The other word lists of an answer (CommandWords): live_box is the words for this box; live_fill
+     * is the words around the names of an answer (any other word means the sentence is about something
+     * else); live_all is "all of them"; live_except is "except" and "not"; live_go_on is "go live on {name}".
+     */
 
     public function __construct(
         private readonly SpokenWords $words,
@@ -102,23 +105,22 @@ class PersonalRoomVoice
     /** The words as VoiceCommands reads them: lower case, no marks, no "please". */
     public static function plain(string $words): string
     {
-        $t = trim((string) preg_replace('/\s+/', ' ', (string) preg_replace('/[^a-z0-9 ]+/', ' ', strtolower(str_replace("'", '', $words)))));
-
-        return trim((string) preg_replace('/^(please|can you|could you|would you) /', '', (string) preg_replace('/ (please|for me|now)$/', '', $t)));
+        return CommandWords::current()->heard($words, 'command_lead', 'room_tail');
     }
 
     /** True when the words ask for the personal room. */
     public static function opens(string $words): bool
     {
-        return preg_match(self::OPEN, self::plain($words)) === 1;
+        return CommandWords::current()->is(self::OPEN, self::plain($words));
     }
 
     /** The act the words name, or null. */
     public static function phrase(string $words): ?string
     {
         $t = self::plain($words);
-        foreach (self::ACTS as $act => [$pattern]) {
-            if (preg_match($pattern, $t) === 1) {
+        $lists = CommandWords::current();
+        foreach (self::ACTS as $act => [$list]) {
+            if ($lists->is($list, $t)) {
                 return $act;
             }
         }
@@ -146,8 +148,8 @@ class PersonalRoomVoice
         }
         $act = self::phrase($words);
         // "Go live on YouTube": the same question, for the named places. A name the person did not connect is no act.
-        $named = $act === null && preg_match('/^go live (?:on|to|with) (.+)$/', self::plain($words), $m) === 1
-            ? self::choice($m[1], $this->targets->accounts($uid)) : null;
+        $named = $act === null && ($place = CommandWords::current()->name('live_go_on', self::plain($words))) !== null
+            ? self::choice($place, $this->targets->accounts($uid)) : null;
         if ($named !== null) {
             $act = 'go_live';
         }
@@ -219,7 +221,8 @@ class PersonalRoomVoice
      */
     public static function choice(string $words, array $accounts): ?array
     {
-        $names = array_fill_keys(self::BOX_WORDS, [self::BOX]);
+        $lists = CommandWords::current();
+        $names = array_fill_keys($lists->words('live_box'), [self::BOX]);
         foreach ($accounts as $a) {
             $service = self::plain((string) preg_replace('/\(.*?\)/', '', (string) $a['service']));
             foreach (array_unique([self::plain((string) $a['name']), self::plain((string) $a['service']), $service, (string) strtok($service, ' ')]) as $name) {
@@ -233,20 +236,20 @@ class PersonalRoomVoice
         $left = $words;
         $found = [];
         foreach ($names as $name => $keys) {
-            $left = (string) preg_replace('/\b'.preg_quote((string) $name, '/').'\b/', ' ', $left, -1, $n);
+            $left = (string) preg_replace('/\b'.preg_quote((string) $name, '/').'\b/u', ' ', $left, -1, $n);
             if ($n > 0) {
                 array_push($found, ...$keys);
             }
         }
         $all = [self::BOX, ...array_map(fn ($a) => (string) $a['key'], $accounts)];
-        $rest = trim((string) preg_replace(self::FILL, ' ', $left));
+        $rest = trim((string) preg_replace('/\b'.$lists->part('live_fill').'\b/u', ' ', $left));
         if ($rest !== '') {
             return null;
         }
         if ($found === []) {
-            return preg_match('/^(yes )?(all|everything|all of them|every one|go live on (all of them|everything))$/', trim($words)) === 1 ? $all : null;
+            return $lists->is('live_all', trim($words)) ? $all : null;
         }
-        $without = preg_match('/\b(except|without|not|but)\b/', $left) === 1;
+        $without = preg_match('/\b'.$lists->part('live_except').'\b/u', $left) === 1;
 
         return array_values(array_filter($all, fn (string $k) => in_array($k, $found, true) !== $without));
     }
