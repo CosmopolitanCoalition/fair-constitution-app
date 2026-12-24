@@ -262,6 +262,7 @@ watch(thread, v => {
 
 /* Suggested starts by area, each a catalogue key and its English text. The first matching prefix wins. */
 const SUGGESTIONS = [
+    ['/workspace/tasks/', [['c_pagewords.ask_task_blocked', 'What is blocked on my list?'], ['c_pagewords.ask_task_mine', 'Which tasks are given to me?']]],
     ['/workspace/tasks', [['c_pagewords.ask_task_add', 'Add a task for tomorrow'], ['c_pagewords.ask_task_overdue', 'What is overdue?']]],
     ['/workspace/calendar', [['c_pagewords.ask_today', 'What is on today?'], ['c_pagewords.ask_free_hour', 'Find a free hour this week']]],
     ['/workspace/contacts', [['c_pagewords.ask_follow_up', 'Who needs a follow-up?'], ['c_pagewords.ask_find_contact', 'Find a contact']]],

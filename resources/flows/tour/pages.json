@@ -148,6 +148,7 @@
             "tours": [
                 "add-task",
                 "calendar-event",
+                "work-list",
                 "make-routine",
                 "voice-setup",
                 "invite-household",

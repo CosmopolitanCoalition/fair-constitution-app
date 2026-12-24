@@ -1,0 +1,231 @@
+{
+    "id": "work-list",
+    "version": 1,
+    "title": "wl_title",
+    "spoken_names": [
+        "make a task list",
+        "a task list",
+        "a work list",
+        "a numbered list"
+    ],
+    "keywords": [
+        "plan",
+        "sections",
+        "numbers",
+        "blocked"
+    ],
+    "catalogue": "c_flow_home",
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": [
+        "person"
+    ],
+    "audience": [
+        "person"
+    ],
+    "space": "personal",
+    "facts": [
+        "mode",
+        "signed_in"
+    ],
+    "extra_answers": [],
+    "modes": [
+        "real",
+        "practice"
+    ],
+    "practice": "sample-work-list",
+    "learn": "wl_learn",
+    "minutes": 5,
+    "group": "home",
+    "launch": [
+        {
+            "surface": "me.worklists.empty",
+            "label": "wl_launch"
+        }
+    ],
+    "offer": [
+        {
+            "empty": "task_list",
+            "reason": "wl_offer_empty"
+        }
+    ],
+    "done": "/workspace/tasks/lists",
+    "steps": [
+        {
+            "id": "name",
+            "kind": "input",
+            "chapter": "list",
+            "title": "wl_name_h",
+            "lede": "wl_name_lede",
+            "say": "wl_name_say",
+            "fields": [
+                {
+                    "name": "name",
+                    "type": "text",
+                    "label": "wl_name_field",
+                    "required": true,
+                    "max": 120
+                }
+            ],
+            "valid": {
+                "set": "answers.name.name"
+            },
+            "handsFree": true
+        },
+        {
+            "id": "numbers",
+            "kind": "choice",
+            "chapter": "list",
+            "title": "wl_numbers_h",
+            "lede": "wl_numbers_lede",
+            "say": "wl_numbers_say",
+            "options": [
+                {
+                    "value": "yes",
+                    "label": "wl_numbers_yes",
+                    "desc": "wl_numbers_yes_d"
+                },
+                {
+                    "value": "no",
+                    "label": "wl_numbers_no",
+                    "desc": "wl_numbers_no_d"
+                }
+            ],
+            "valid": {
+                "set": "answers.numbers.value"
+            },
+            "handsFree": true
+        },
+        {
+            "id": "first",
+            "kind": "input",
+            "chapter": "list",
+            "title": "wl_first_h",
+            "lede": "wl_first_lede",
+            "say": "wl_first_say",
+            "fields": [
+                {
+                    "name": "title",
+                    "type": "text",
+                    "label": "wl_first_field",
+                    "required": true,
+                    "max": 240
+                }
+            ],
+            "valid": {
+                "set": "answers.first.title"
+            },
+            "handsFree": true
+        },
+        {
+            "id": "save",
+            "kind": "act",
+            "chapter": "save",
+            "title": "wl_save_h",
+            "lede": "wl_save_lede",
+            "say": "wl_save_say",
+            "act": {
+                "service": "worklists.make",
+                "label": "wl_save_button",
+                "payload": {
+                    "name": "answers.name.name",
+                    "numbers": "answers.numbers.value",
+                    "title": "answers.first.title"
+                }
+            },
+            "cite": []
+        },
+        {
+            "id": "heard",
+            "kind": "info",
+            "chapter": "hear",
+            "title": "wl_heard_h",
+            "say": "wl_heard_say",
+            "when": {
+                "eq": [
+                    "answers.save.status",
+                    "accepted"
+                ]
+            },
+            "read": {
+                "service": "worklists.read"
+            },
+            "handsFree": true
+        },
+        {
+            "id": "next",
+            "kind": "info",
+            "chapter": "hear",
+            "title": "wl_next_h",
+            "lede": "wl_next_lede",
+            "say": "wl_next_say",
+            "when": {
+                "eq": [
+                    "answers.save.status",
+                    "accepted"
+                ]
+            },
+            "handsFree": true
+        },
+        {
+            "id": "not-saved",
+            "kind": "info",
+            "chapter": "hear",
+            "title": "wl_not_saved_h",
+            "lede": "wl_not_saved_lede",
+            "say": "wl_not_saved_say",
+            "when": {
+                "ne": [
+                    "answers.save.status",
+                    "accepted"
+                ]
+            }
+        },
+        {
+            "id": "check",
+            "kind": "check",
+            "chapter": "check",
+            "title": "wl_check_h",
+            "lede": "wl_check_lede",
+            "say": "wl_check_say",
+            "when": {
+                "eq": [
+                    "facts.mode",
+                    "practice"
+                ]
+            },
+            "questions": [
+                {
+                    "id": "history",
+                    "q": "wl_check_history_q",
+                    "answer": "who",
+                    "options": [
+                        {
+                            "value": "who",
+                            "label": "wl_check_history_who"
+                        },
+                        {
+                            "value": "none",
+                            "label": "wl_check_history_none"
+                        }
+                    ]
+                },
+                {
+                    "id": "practice",
+                    "q": "wl_check_practice_q",
+                    "answer": "nothing",
+                    "options": [
+                        {
+                            "value": "nothing",
+                            "label": "wl_check_practice_nothing"
+                        },
+                        {
+                            "value": "list",
+                            "label": "wl_check_practice_list"
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

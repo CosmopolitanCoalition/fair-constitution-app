@@ -750,5 +750,21 @@
   "spoken_words_connections_later": "remind me {day} to (connect|set up|link) [my|our|the] {name}; remind me to (connect|set up|link) [my|our|the] {name} {day}; (connect|set up|link) [my|our|the] {name} {day}; ask me {day} about [my|our|the] {name}; ask me about [my|our|the] {name} {day}",
   "spoken_words_connections_days": "(tonight|this evening|later today)=tonight; (tomorrow|tomorrow morning)=tomorrow; (at the weekend|on the weekend|this weekend|on saturday)=weekend; (next week|in a week|in one week)=week",
   "spoken_words_connections_no": "(do not|dont|never) (offer|suggest|show) [me] [my|our|the] {name} [again|any more|anymore]; (do not|dont|never) ask [me] about [my|our|the] {name} [again|any more|anymore]; i do not want [to connect] [my|our|the] {name}; i dont want [to connect] [my|our|the] {name}",
-  "spoken_words_connections_again": "(offer|suggest|show) [me] [my|our|the] {name} again; ask [me] about [my|our|the] {name} again"
+  "spoken_words_connections_again": "(offer|suggest|show) [me] [my|our|the] {name} again; ask [me] about [my|our|the] {name} again",
+  "spoken_words_tool_tsk_list": "Status of task; What is blocked; Which tasks are blocked; Which tasks are given to me",
+  "spoken_words_tool_tsk_change": "Set task; Give task; Note on task; Assign task",
+  "spoken_words_wl_show": "[what is|whats|what s|tell me|read|read me] [the] status of [the] task {name}; (tell me about|read|read me|show me|what is|whats|what s) [the] task {name}; how is task {name} [going]",
+  "spoken_words_wl_blocked": "(what is|whats|what s|what tasks are|which tasks are) blocked; (what is|whats|what s|what tasks are|which tasks are) blocked (in|on) [the] {name} [list]",
+  "spoken_words_wl_mine": "(which|what) tasks are (given|assigned) to me; what is (given|assigned) to me; which tasks are mine",
+  "spoken_words_wl_open": "(which|what) tasks are open; (which|what) tasks are open (in|on) [the] {name} [list]; open tasks (in|on) [the] {name} [list]",
+  "spoken_words_wl_set": "(set|change) [the] [status of] [task] {name} to {value}; mark [the] [task] {name} as {value}",
+  "spoken_words_wl_done": "(complete|finish|close|check off|tick off) [the] task {name}; i (finished|completed) task {name}",
+  "spoken_words_wl_give": "(give|assign|hand) [the] task {name} to {value}",
+  "spoken_words_wl_note": "[add|put|write] [a] note (on|to|for) [the] task {name} (that says|saying|which says) {value}; [add|put|write] [a] note (on|to|for) [the] task {name} {value}",
+  "spoken_words_wl_wait": "[the] task {name} (waits on|waits for|depends on|needs) [task] {value}",
+  "spoken_words_wl_states": "open=open; (doing|in progress|started|under way)=doing; (blocked|stuck)=blocked; (waiting|waiting for a go|waits for a go)=awaiting_go; (deferred|put off|on hold|later)=deferred; (done|finished|complete|completed|closed)=done; (moot|not needed|no longer needed|dropped)=moot",
+  "spoken_words_wl_me": "me; myself",
+  "spoken_words_wl_nobody": "nobody; no one; none",
+  "spoken_words_keywords_work_list": "plan; sections; numbers; blocked",
+  "spoken_words_names_work_list": "make a task list; a task list; a work list; a numbered list"
 }

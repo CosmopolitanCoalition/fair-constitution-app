@@ -33,6 +33,8 @@ export const PAGE_LEARN = {
     'workspace-voice': { controls: ['c_personal.voice_short', 'c_personal.voice_read', 'c_personal.say_title'], go: ['workspace-jarvis'] },
     'workspace-calendar': { controls: ['c_personal.cal_add', 'c_personal.ws_next', 'c_personal.cal_avail_add'], go: ['workspace-services'] },
     'workspace-tasks': { controls: ['c_personal.tasks_save', 'c_personal.tasks_show', 'c_personal.tasks_project_add'], go: ['workspace-timers', 'workspace-routines'] },
+    'workspace-task-lists': { controls: ['c_worklist.make_do', 'c_worklist.numbered', 'c_worklist.import'], go: ['workspace-tasks', 'workspace-task-import'] },
+    'workspace-task-import': { controls: ['c_worklist.imp_check', 'c_worklist.imp_result', 'c_worklist.imp_write'], go: ['workspace-task-lists'] },
     'workspace-contacts': { controls: ['c_personal.crm_save', 'c_personal.crm_search_go', 'c_personal.crm_followup_add'], go: ['workspace-messages'] },
     'workspace-pipelines': { controls: ['c_personal.pl_show', 'c_personal.svc_refresh', 'c_personal.plr_goto'], go: ['workspace-routines'] },
     'workspace-devices': { controls: ['c_personal.dev_on', 'c_personal.dev_vol_up', 'c_personal.svc_goto'], go: ['workspace-services'] },

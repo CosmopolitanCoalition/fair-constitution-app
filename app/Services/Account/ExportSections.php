@@ -45,7 +45,7 @@ class ExportSections
         'contacts/contacts.json' => 'Your contacts, with your notes and follow-ups about each one.',
         'calendar/calendar.ics' => 'Your events as iCalendar. Most calendar apps can import this file.',
         'calendar/calendar.json' => 'Your calendars, your events and your available hours.',
-        'tasks/tasks.json' => 'Your task lists and your tasks.',
+        'tasks/tasks.json' => 'Your task lists, your tasks, and the history of your tasks.',
         'messages/conversations.json' => 'The conversations you are in, with who is in each one.',
         'messages/<conversation>.json' => 'The messages of one conversation, oldest first.',
         'messages/mail.json' => 'The mail the box keeps for you, and your drafts.',
@@ -77,6 +77,8 @@ class ExportSections
             'tasks' => ['tasks/tasks.json' => self::json([
                 'lists' => $this->rows('task_projects', fn ($q) => $q->where('user_id', $userId)),
                 'tasks' => $this->rows('personal_tasks', fn ($q) => $q->where('user_id', $userId)),
+                'waits' => $this->rows('task_dependencies', fn ($q) => $q->whereIn('task_id', fn ($s) => $s->from('personal_tasks')->select('id')->where('user_id', $userId))),
+                'history' => $this->rows('task_history', fn ($q) => $q->whereIn('task_id', fn ($s) => $s->from('personal_tasks')->select('id')->where('user_id', $userId))),
             ])],
             'messages' => $this->messages($userId),
             'routines' => ['routines/routines.json' => self::json($this->routines($userId))],

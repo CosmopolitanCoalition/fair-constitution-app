@@ -1,0 +1,46 @@
+{
+    "id": "sample-work-list",
+    "version": 1,
+    "cast": [],
+    "world": [
+        {
+            "make": "task",
+            "as": "first",
+            "for": "holder",
+            "with": {
+                "title": "Sample task A"
+            }
+        }
+    ],
+    "moves": [],
+    "prove": [
+        {
+            "name": "numbers",
+            "answers": {
+                "name": {
+                    "name": "Sample list of the proof"
+                },
+                "numbers": {
+                    "value": "yes"
+                },
+                "first": {
+                    "title": "Sample task of the proof"
+                }
+            }
+        },
+        {
+            "name": "plain",
+            "answers": {
+                "name": {
+                    "name": "Sample list of the proof"
+                },
+                "numbers": {
+                    "value": "no"
+                },
+                "first": {
+                    "title": "Sample task of the proof"
+                }
+            }
+        }
+    ]
+}

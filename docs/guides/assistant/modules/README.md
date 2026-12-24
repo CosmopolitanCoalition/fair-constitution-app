@@ -9,7 +9,7 @@ The set-up guides of the ways to reach the assistant are one folder up: [app.md]
 |---|---|---|
 | [Calendar](calendar.md) | Reads your events and books new ones. | 2 |
 | [Mail](mail.md) | Reads your inbox and drafts replies. | 2 |
-| [Tasks](tasks.md) | Reads and adds tasks. | 1 |
+| [Tasks](tasks.md) | Reads, adds and changes tasks. | 3 |
 | [Contacts](people.md) | Finds people in your contacts. | 1 |
 | [Notes](notes.md) | Reads and saves notes. | 1 |
 | [Phone and texts](phone.md) | Calls and text messages. | 3 |

@@ -37,6 +37,7 @@ const ADDRESS = /^\/(?!\/)[A-Za-z0-9/_\-.?=&%]{0,190}$/;
  */
 export const COMMON_WORDS = {
     'workspace-tasks': ['to-do', 'to-dos', 'to do', 'to dos', 'todo', 'todos', 'to-do list', 'todo list', 'reminders', 'chores'],
+    'workspace-task-lists': ['work lists', 'my task lists', 'numbered lists'],
     'workspace-calendar': ['schedule', 'diary', 'events', 'appointments'],
     'workspace-contacts': ['address book', 'phone book'],
     'workspace-inbox': ['emails', 'e-mail', 'e mail'],

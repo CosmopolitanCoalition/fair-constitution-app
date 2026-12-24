@@ -82,7 +82,9 @@ class SecurityHiddenInstructionsTest extends TestCase
         // Work row W-0920: the backup status, read from the backup folders and the backup record.
         'bkp_status',
         // Lane follower-counts: the kept numbers of followers, from this box's own tables.
-        'flc_followers', 'tkr_queue'];
+        'flc_followers', 'tkr_queue',
+        // W-1109: the tasks of the person's lists, from this box's own tables.
+        'tsk_list'];
 
     /**
      * The tables a turn may change when the model only read: the card, the record of a refusal, the

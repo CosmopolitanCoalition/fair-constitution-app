@@ -79,6 +79,8 @@ class AssistantPermissionsTest extends TestCase
         'tkr_queue', 'tkr_act',
         // Work row W-1108.
         'cnl_connections',
+        // W-1109.
+        'tsk_list', 'tsk_change',
     ];
 
     protected function setUp(): void

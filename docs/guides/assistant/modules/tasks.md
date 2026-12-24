@@ -2,7 +2,7 @@
 
 Written by `php artisan assistant:module-docs` from the tool list of the assistant (`app/Services/Assistant/ToolCatalog.php`). Do not edit by hand.
 
-Reads and adds tasks.
+Reads, adds and changes tasks.
 
 ## Set up
 
@@ -24,6 +24,26 @@ Reads and adds tasks.
 - Guest: a guest at a shared display may use it to read only.
 - Routines: a routine step may run it with no card when the owner approved that step while building the routine.
 - State: Partly built.
+
+### Read a task list (`tsk_list`)
+
+- What it does: Read one task of a list by its number: its status, what blocks it, the tasks it waits on, who does it and its last change. Or read the open tasks, the blocked tasks, or the tasks given to the person.
+- Reads: Your task lists, and the lists of your households and organizations that you may see.
+- Writes: Nothing.
+- Approval: It reads only. It changes nothing.
+- Smallest device level: S2 (a device that speaks and shows what the owner shares).
+- Words that start it: "Status of task", "What is blocked", "Which tasks are blocked", "Which tasks are given to me".
+- State: Built.
+
+### Change a task of a list (`tsk_change`)
+
+- What it does: Change one task of a list by its number: its status, its note, what blocks it, who does it, its section, or a task it waits on. Or add a task to a list. The history of the task names the assistant and you.
+- Reads: The task and its list.
+- Writes: The task and one line of its history, on a list that you may change.
+- Approval: It makes a change that you can undo.
+- Smallest device level: S2 (a device that speaks and shows what the owner shares).
+- Words that start it: "Set task", "Give task", "Note on task", "Assign task".
+- State: Built.
 
 ## Limits
 

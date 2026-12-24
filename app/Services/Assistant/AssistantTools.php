@@ -66,6 +66,8 @@ class AssistantTools
         'tkr_queue', 'tkr_act',
         // Work row W-1108.
         'cnl_connections',
+        // W-1109: the tasks of a numbered list of work.
+        'tsk_list', 'tsk_change',
     ];
 
     /** Lane locked-assistant (W-0608): what the running call may know about the person's locked area. Set by run(). */
@@ -317,6 +319,8 @@ class AssistantTools
             'flc_followers' => app(\App\Services\Followers\SpokenFollowers::class)->tool($userId, $args),
             // W-1050: the toolkit requests of the sites the person edits, and one act from an approved card.
             'tkr_queue', 'tkr_act' => app(\App\Services\Sites\Toolkit\ToolkitTools::class)->run($userId, $permit->toolId, $args),
+            // W-1109: read or change a task of a list by its number. The history names the assistant and the person.
+            'tsk_list', 'tsk_change' => app(\App\Services\Tasks\SpokenWorkList::class)->tool($userId, $permit->toolId, $args),
             default => ['text' => __('That tool is not built yet.'), 'data' => []],
         });
     }
@@ -408,6 +412,7 @@ class AssistantTools
                 'id' => $id, 'user_id' => $userId, 'title' => Str::limit($title, 240, ''), 'status' => 'open',
                 'priority' => 3, 'created_at' => now(), 'updated_at' => now(),
             ]);
+            app(\App\Services\Tasks\TaskBook::class)->log($id, null, \App\Services\Tasks\TaskActor::assistant($userId), [['f' => 'added']], null);
             app(\App\Services\Personal\ChangeFeed::class)->record($userId, 'task', $id, 'added');
             // Lane wi-voice-state-card: the screen shows a card of the new task, with Open and Undo.
             app(TurnResult::class)->made('task', $id, Str::limit($title, 240, ''), __('Tasks'));

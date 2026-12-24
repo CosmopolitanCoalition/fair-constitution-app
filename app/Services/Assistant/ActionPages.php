@@ -16,6 +16,7 @@ class ActionPages
     public const TOOLS = [
         'tasks' => 'task', 'journal' => 'note', 'schedule' => 'event',
         \App\Services\Timers\SpokenTimers::TOOL => 'timer', 'wch_watches' => 'watch',
+        \App\Services\Tasks\SpokenWorkList::CHANGE => 'task',
     ];
 
     /** The plain name of each page. */

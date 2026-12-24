@@ -41,7 +41,7 @@ class ToolCatalog
     public const TOOLKITS = [
         'calendar' => ['name' => 'Calendar', 'note' => 'Reads your events and books new ones.'],
         'mail' => ['name' => 'Mail', 'note' => 'Reads your inbox and drafts replies.'],
-        'tasks' => ['name' => 'Tasks', 'note' => 'Reads and adds tasks.'],
+        'tasks' => ['name' => 'Tasks', 'note' => 'Reads, adds and changes tasks.'],
         'people' => ['name' => 'Contacts', 'note' => 'Finds people in your contacts.'],
         'notes' => ['name' => 'Notes', 'note' => 'Reads and saves notes.'],
         'phone' => ['name' => 'Phone and texts', 'note' => 'Calls and text messages.'],
@@ -96,6 +96,9 @@ class ToolCatalog
         ['id' => 'agenda', 'name' => 'Agenda', 'toolkit' => 'calendar', 'does' => 'Read today\'s and this week\'s events.', 'reads' => 'Your calendar and the calendars your household shares.', 'writes' => 'Nothing.', 'class' => 'R', 'min_surface' => 'S2', 'store' => 'calendar', 'state' => 'built'],
         ['id' => 'inbox_summary', 'name' => 'Inbox summary', 'toolkit' => 'mail', 'does' => 'Count unread and flagged mail and name the newest unread.', 'reads' => 'The sender and subject of your mail.', 'writes' => 'Nothing.', 'class' => 'R', 'min_surface' => 'S1', 'store' => 'inbox', 'state' => 'built'],
         ['id' => 'tasks', 'name' => 'Tasks and reminders', 'toolkit' => 'tasks', 'does' => 'List open tasks and add a task.', 'reads' => 'Your open tasks and the lists your household shares.', 'writes' => 'New tasks on your own list.', 'class' => 'W', 'min_surface' => 'S2', 'store' => 'tasks', 'state' => 'partial'],
+        // W-1109. The logic is in App\Services\Tasks\SpokenWorkList. A task is named by its number.
+        ['id' => 'tsk_list', 'name' => 'Read a task list', 'toolkit' => 'tasks', 'does' => 'Read one task of a list by its number: its status, what blocks it, the tasks it waits on, who does it and its last change. Or read the open tasks, the blocked tasks, or the tasks given to the person.', 'reads' => 'Your task lists, and the lists of your households and organizations that you may see.', 'writes' => 'Nothing.', 'class' => 'R', 'min_surface' => 'S2', 'store' => 'tasks', 'state' => 'built'],
+        ['id' => 'tsk_change', 'name' => 'Change a task of a list', 'toolkit' => 'tasks', 'does' => 'Change one task of a list by its number: its status, its note, what blocks it, who does it, its section, or a task it waits on. Or add a task to a list. The history of the task names the assistant and you.', 'reads' => 'The task and its list.', 'writes' => 'The task and one line of its history, on a list that you may change.', 'class' => 'W', 'min_surface' => 'S2', 'store' => 'tasks', 'state' => 'built'],
         ['id' => 'contacts', 'name' => 'Contact search', 'toolkit' => 'people', 'does' => 'Find a person and their lines.', 'reads' => 'Names, organizations, email addresses and phone numbers in your contacts.', 'writes' => 'Nothing.', 'class' => 'R', 'min_surface' => 'S2', 'store' => 'contacts', 'state' => 'built'],
         ['id' => 'schedule', 'name' => 'Scheduling', 'toolkit' => 'calendar', 'does' => 'Book an event on the calendar. Asks the owner first.', 'reads' => 'Nothing.', 'writes' => 'One new event on your own calendar, after you approve it.', 'class' => 'A', 'min_surface' => 'S1', 'store' => 'calendar', 'state' => 'built'],
         ['id' => 'draft_mail', 'name' => 'Draft and send mail', 'toolkit' => 'mail', 'does' => 'Write a mail to a contact or an address. It goes out only after you approve it.', 'reads' => 'The email address of the contact you name.', 'writes' => 'One mail in your outgoing mail, after you approve it.', 'class' => 'A', 'min_surface' => 'S1', 'store' => 'inbox', 'state' => 'built'],

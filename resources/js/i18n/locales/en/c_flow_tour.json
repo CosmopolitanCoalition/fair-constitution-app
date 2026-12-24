@@ -139,6 +139,8 @@
   "walk_bluetooth_speaker__headset": "A headset is paired",
   "walk_pair_screen__pages": "The screen shows pages",
   "walk_pair_screen__pages_and_voice": "The screen shows pages and has a voice",
+  "walk_work_list__numbers": "A list with numbers",
+  "walk_work_list__plain": "A list with no numbers",
   "walk_add_task__no_day": "A task with no day",
   "walk_add_task__tomorrow": "A task for tomorrow",
   "walk_become_resident__declare": "You declare your home",
