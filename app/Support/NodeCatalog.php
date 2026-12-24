@@ -106,26 +106,26 @@ class NodeCatalog
             'resources' => [
                 ['id' => 'storage', 'label' => __('Storage'), 'unit' => 'GB', 'note' => __('Disk others may use for encrypted copies.')],
                 ['id' => 'compute', 'label' => __('Compute'), 'unit' => 'hours per week', 'note' => __('Model or job time lent through a subkey.')],
-                ['id' => 'bandwidth', 'label' => __('Relay bandwidth'), 'unit' => 'GB per month', 'note' => __('Traffic this box may carry for peers.')],
+                ['id' => 'bandwidth', 'label' => __('Relay bandwidth'), 'unit' => __('GB per month'), 'note' => __('Traffic this box may carry for peers.')],
                 ['id' => 'hours', 'label' => __('People hours'), 'unit' => 'hours per month', 'note' => __('Time offered to the community.')],
             ],
-            'link_kinds' => ['Household to household', 'Household to organization', 'Organization to organization', 'Person to person'],
-            'grant_scopes' => ['Sync members', 'Share a calendar', 'Share a datastore', 'Direct messages and calls', 'Lend storage', 'Lend compute'],
+            'link_kinds' => [__('Household to household'), __('Household to organization'), __('Organization to organization'), __('Person to person')],
+            'grant_scopes' => [__('Sync members'), __('Share a calendar'), __('Share a datastore'), __('Direct messages and calls'), __('Lend storage'), __('Lend compute')],
         ];
     }
 
     public static function bundles(): array
     {
         return [
-            ['id' => 'home', 'name' => __('Home and devices'), 'status' => 'running', 'parts' => ['Home Assistant', 'Mosquitto (MQTT)', __('Wyoming voice: openWakeWord, Whisper, Piper')], 'ram_mb' => 1200, 'disk_gb' => 12, 'connects' => 'Tasks and notifications', 'note' => __('Devices, scenes, voice satellites.')],
-            ['id' => 'monitoring', 'name' => __('Monitoring'), 'status' => 'planned', 'parts' => [__('UniFi network controller (running)'), __('Zabbix with an agent on every box (planned)'), __('Central syslog (planned)')], 'ram_mb' => 1500, 'disk_gb' => 20, 'connects' => 'Tasks for the IT role', 'note' => __('The old Zabbix server has been stopped since June.')],
-            ['id' => 'automation', 'name' => __('Automation hub'), 'status' => 'running', 'parts' => [__('n8n (optional)')], 'ram_mb' => 600, 'disk_gb' => 3, 'connects' => 'Scoped keys and webhooks', 'note' => __('Optional. The box runs its routines, the tool catalog and the pipelines page itself. An outside workflow program adds a second list only.')],
-            ['id' => 'media', 'name' => __('Media'), 'status' => 'running', 'parts' => ['Kodi', 'Jellyfin', 'Deluge'], 'ram_mb' => 1200, 'disk_gb' => 500, 'connects' => 'Files and TV surface', 'note' => __('Shared library for the TV.')],
-            ['id' => 'brains', 'name' => __('AI brains'), 'status' => 'running', 'parts' => [__('Ollama gateway'), __('Coding assistant for long jobs'), __('Any OpenAI-compatible endpoint')], 'ram_mb' => 4000, 'disk_gb' => 30, 'connects' => 'Assistant keyset', 'note' => __('Local models need the most memory. Cloud endpoints need none.')],
-            ['id' => 'voice', 'name' => __('Voice and screens'), 'status' => 'running', 'parts' => [__('Standalone assistant app'), __('Softphone'), __('Voice satellites')], 'ram_mb' => 300, 'disk_gb' => 2, 'connects' => 'Assistant surfaces', 'note' => __('TV, speakers, phone.')],
-            ['id' => 'office', 'name' => __('Tasks, calendar and mail replacements'), 'status' => 'planned', 'parts' => ['Vikunja', 'Radicale', 'Stalwart'], 'ram_mb' => 700, 'disk_gb' => 10, 'connects' => 'Native tasks, calendar, inbox', 'note' => __('Only where the native tools are not enough.')],
-            ['id' => 'files', 'name' => __('Files and office'), 'status' => 'planned', 'parts' => ['Nextcloud', __('Collabora or OnlyOffice')], 'ram_mb' => 2000, 'disk_gb' => 100, 'connects' => 'Personal and household files', 'note' => __('Large. Fits a home server, not a Pi.')],
-            ['id' => 'chat', 'name' => __('Notifications and chat'), 'status' => 'planned', 'parts' => ['ntfy', __('Mattermost, Element or Zulip')], 'ram_mb' => 800, 'disk_gb' => 10, 'connects' => 'Rooms and push', 'note' => __('For teams that want more than Matrix rooms.')],
+            ['id' => 'home', 'name' => __('Home and devices'), 'status' => 'running', 'parts' => ['Home Assistant', 'Mosquitto (MQTT)', __('Wyoming voice: openWakeWord, Whisper, Piper')], 'ram_mb' => 1200, 'disk_gb' => 12, 'connects' => __('Tasks and notifications'), 'note' => __('Devices, scenes, voice satellites.')],
+            ['id' => 'monitoring', 'name' => __('Monitoring'), 'status' => 'planned', 'parts' => [__('UniFi network controller (running)'), __('Zabbix with an agent on every box (planned)'), __('Central syslog (planned)')], 'ram_mb' => 1500, 'disk_gb' => 20, 'connects' => __('Tasks for the IT role'), 'note' => __('The old Zabbix server has been stopped since June.')],
+            ['id' => 'automation', 'name' => __('Automation hub'), 'status' => 'running', 'parts' => [__('n8n (optional)')], 'ram_mb' => 600, 'disk_gb' => 3, 'connects' => __('Scoped keys and webhooks'), 'note' => __('Optional. The box runs its routines, the tool catalog and the pipelines page itself. An outside workflow program adds a second list only.')],
+            ['id' => 'media', 'name' => __('Media'), 'status' => 'running', 'parts' => ['Kodi', 'Jellyfin', 'Deluge'], 'ram_mb' => 1200, 'disk_gb' => 500, 'connects' => __('Files and TV surface'), 'note' => __('Shared library for the TV.')],
+            ['id' => 'brains', 'name' => __('AI brains'), 'status' => 'running', 'parts' => [__('Ollama gateway'), __('Coding assistant for long jobs'), __('Any OpenAI-compatible endpoint')], 'ram_mb' => 4000, 'disk_gb' => 30, 'connects' => __('Assistant keyset'), 'note' => __('Local models need the most memory. Cloud endpoints need none.')],
+            ['id' => 'voice', 'name' => __('Voice and screens'), 'status' => 'running', 'parts' => [__('Standalone assistant app'), __('Softphone'), __('Voice satellites')], 'ram_mb' => 300, 'disk_gb' => 2, 'connects' => __('Assistant surfaces'), 'note' => __('TV, speakers, phone.')],
+            ['id' => 'office', 'name' => __('Tasks, calendar and mail replacements'), 'status' => 'planned', 'parts' => ['Vikunja', 'Radicale', 'Stalwart'], 'ram_mb' => 700, 'disk_gb' => 10, 'connects' => __('Native tasks, calendar, inbox'), 'note' => __('Only where the native tools are not enough.')],
+            ['id' => 'files', 'name' => __('Files and office'), 'status' => 'planned', 'parts' => ['Nextcloud', __('Collabora or OnlyOffice')], 'ram_mb' => 2000, 'disk_gb' => 100, 'connects' => __('Personal and household files'), 'note' => __('Large. Fits a home server, not a Pi.')],
+            ['id' => 'chat', 'name' => __('Notifications and chat'), 'status' => 'planned', 'parts' => ['ntfy', __('Mattermost, Element or Zulip')], 'ram_mb' => 800, 'disk_gb' => 10, 'connects' => __('Rooms and push'), 'note' => __('For teams that want more than Matrix rooms.')],
         ];
     }
 
@@ -143,11 +143,11 @@ class NodeCatalog
         return [
             ['id' => 'google', 'name' => __('Google account'), 'kind' => __('Mail, calendar, contacts'), 'how' => __('Account sign-in. Token in the vault.'), 'status' => 'built', 'setups' => [$service('google')]],
             ['id' => 'microsoft', 'name' => __('Microsoft account'), 'kind' => __('Mail, calendar, Teams'), 'how' => __('Account sign-in. Token in the vault.'), 'status' => 'built', 'setups' => [$service('microsoft')]],
-            ['id' => 'twilio', 'name' => 'Twilio', 'kind' => __('Phone numbers and texts'), 'how' => __('API key in the vault.'), 'status' => 'built', 'setups' => [$service('texts', 'setup_texts'), $service('phone', 'setup_phone')]],
-            ['id' => 'alexa', 'name' => 'Alexa', 'kind' => __('Spoken phrases'), 'how' => __('A private skill calls this node with a key of its person. Surface level S2.'), 'status' => 'built', 'setups' => [['label' => 'setup', 'href' => '/connections/setup/alexa']]],
+            ['id' => 'twilio', 'name' => __('Twilio'), 'kind' => __('Phone numbers and texts'), 'how' => __('API key in the vault.'), 'status' => 'built', 'setups' => [$service('texts', 'setup_texts'), $service('phone', 'setup_phone')]],
+            ['id' => 'alexa', 'name' => __('Alexa'), 'kind' => __('Spoken phrases'), 'how' => __('A private skill calls this node with a key of its person. Surface level S2.'), 'status' => 'built', 'setups' => [['label' => 'setup', 'href' => '/connections/setup/alexa']]],
             ['id' => 'telegram', 'name' => __('Telegram bot'), 'kind' => __('Messages'), 'how' => __('Bot token in the vault.'), 'status' => 'built', 'setups' => [$service('telegram')]],
             ['id' => 'whatsapp', 'name' => __('WhatsApp Business'), 'kind' => __('Messages'), 'how' => __('Business account. Number stays private by default.'), 'status' => 'built', 'setups' => [$service('whatsapp')]],
-            ['id' => 'cloudflare', 'name' => 'Cloudflare', 'kind' => __('Tunnel and DNS'), 'how' => __('API token in the vault. The tunnel is set on the reach page.'), 'status' => 'built', 'setups' => [$service('cloudflare')]],
+            ['id' => 'cloudflare', 'name' => __('Cloudflare'), 'kind' => __('Tunnel and DNS'), 'how' => __('API token in the vault. The tunnel is set on the reach page.'), 'status' => 'built', 'setups' => [$service('cloudflare')]],
             ['id' => 'cloud_models', 'name' => __('Cloud model provider'), 'kind' => __('Assistant compute'), 'how' => __('Own key in the vault, or a subkey from a community.'), 'status' => 'built', 'setups' => [$service('model')]],
         ];
     }
@@ -183,12 +183,12 @@ class NodeCatalog
     public static function assistantSurfaces(): array
     {
         return [
-            ['id' => 'app_chat', 'name' => 'App chat and drawer', 'level' => 'S1', 'status' => 'partial', 'note' => __('Drawer on every page. Browser speech to text and voice capture.')],
-            ['id' => 'tv', 'name' => 'TV screen', 'level' => 'S1', 'status' => 'planned', 'note' => __('Standalone assistant app. Pages and answers routed to a screen on request.')],
-            ['id' => 'satellite', 'name' => 'Voice satellites', 'level' => 'S1', 'status' => 'planned', 'note' => __('Wake word, speech to text, speech back.')],
-            ['id' => 'alexa', 'name' => 'Alexa', 'level' => 'S2', 'status' => 'partial', 'note' => __('A private skill reaches the same tools as a room microphone.')],
-            ['id' => 'phone', 'name' => 'Phone line', 'level' => 'S3', 'status' => 'planned', 'note' => __('Callers get the tools their CRM class allows.')],
-            ['id' => 'telegram', 'name' => 'Messaging bots', 'level' => 'S2', 'status' => 'partial', 'note' => __('Telegram and WhatsApp: the box sends a message after your yes. It takes no messages in.')],
+            ['id' => 'app_chat', 'name' => __('App chat and drawer'), 'level' => 'S1', 'status' => 'partial', 'note' => __('Drawer on every page. Browser speech to text and voice capture.')],
+            ['id' => 'tv', 'name' => __('TV screen'), 'level' => 'S1', 'status' => 'planned', 'note' => __('Standalone assistant app. Pages and answers routed to a screen on request.')],
+            ['id' => 'satellite', 'name' => __('Voice satellites'), 'level' => 'S1', 'status' => 'planned', 'note' => __('Wake word, speech to text, speech back.')],
+            ['id' => 'alexa', 'name' => __('Alexa'), 'level' => 'S2', 'status' => 'partial', 'note' => __('A private skill reaches the same tools as a room microphone.')],
+            ['id' => 'phone', 'name' => __('Phone line'), 'level' => 'S3', 'status' => 'planned', 'note' => __('Callers get the tools their CRM class allows.')],
+            ['id' => 'telegram', 'name' => __('Messaging bots'), 'level' => 'S2', 'status' => 'partial', 'note' => __('Telegram and WhatsApp: the box sends a message after your yes. It takes no messages in.')],
         ];
     }
 
@@ -196,16 +196,16 @@ class NodeCatalog
     public static function jarvisInventory(): array
     {
         return [
-            ['id' => 'phone', 'name' => 'Phone', 'jarvis' => 'Softphone, pending call shared by voice and screen', 'here' => 'Calls through LiveKit and SIP', 'status' => 'planned', 'item' => 'W-0502'],
-            ['id' => 'texts', 'name' => 'Texts', 'jarvis' => 'Text inbox with dictated replies', 'here' => 'Messenger and carrier texts', 'status' => 'planned', 'item' => 'W-0509'],
-            ['id' => 'contacts', 'name' => 'Contacts', 'jarvis' => 'Search and call', 'here' => 'Contacts and CRM (built)', 'status' => 'partial', 'item' => 'W-0509'],
-            ['id' => 'calendar', 'name' => 'Calendar', 'jarvis' => 'Framed dashboard', 'here' => 'Calendar (built)', 'status' => 'partial', 'item' => 'W-0509'],
-            ['id' => 'projects', 'name' => 'Projects', 'jarvis' => 'Framed dashboard', 'here' => __('Tasks and projects (built)'), 'status' => 'partial', 'item' => 'W-0509'],
-            ['id' => 'comms', 'name' => 'Comms', 'jarvis' => 'Unified mail view', 'here' => __('Inbox and approval queue (built)'), 'status' => 'partial', 'item' => 'W-0509'],
-            ['id' => 'chat', 'name' => 'Chat', 'jarvis' => 'Assistant chat with swappable brains and per-turn usage', 'here' => 'Assistant drawer and assistant page', 'status' => 'partial', 'item' => 'W-0509'],
-            ['id' => 'apps', 'name' => 'Apps', 'jarvis' => 'Add an app to the tab list', 'here' => 'Bundles page', 'status' => 'partial', 'item' => 'W-0510'],
-            ['id' => 'display', 'name' => 'Display relay', 'jarvis' => 'One window at a time on the TV', 'here' => 'Screen routing from the assistant', 'status' => 'planned', 'item' => 'W-0520'],
-            ['id' => 'tabcontrol', 'name' => 'Tab control by voice', 'jarvis' => 'One bridge call per tab, spoken answer returned', 'here' => 'Tool catalog act and speech fields', 'status' => 'planned', 'item' => 'W-0520'],
+            ['id' => 'phone', 'name' => __('Phone'), 'jarvis' => __('Softphone, pending call shared by voice and screen'), 'here' => __('Calls through LiveKit and SIP'), 'status' => 'planned', 'item' => 'W-0502'],
+            ['id' => 'texts', 'name' => __('Texts'), 'jarvis' => __('Text inbox with dictated replies'), 'here' => __('Messenger and carrier texts'), 'status' => 'planned', 'item' => 'W-0509'],
+            ['id' => 'contacts', 'name' => __('Contacts'), 'jarvis' => __('Search and call'), 'here' => __('Contacts and CRM (built)'), 'status' => 'partial', 'item' => 'W-0509'],
+            ['id' => 'calendar', 'name' => __('Calendar'), 'jarvis' => __('Framed dashboard'), 'here' => __('Calendar (built)'), 'status' => 'partial', 'item' => 'W-0509'],
+            ['id' => 'projects', 'name' => __('Projects'), 'jarvis' => __('Framed dashboard'), 'here' => __('Tasks and projects (built)'), 'status' => 'partial', 'item' => 'W-0509'],
+            ['id' => 'comms', 'name' => __('Comms'), 'jarvis' => __('Unified mail view'), 'here' => __('Inbox and approval queue (built)'), 'status' => 'partial', 'item' => 'W-0509'],
+            ['id' => 'chat', 'name' => __('Chat'), 'jarvis' => __('Assistant chat with swappable brains and per-turn usage'), 'here' => __('Assistant drawer and assistant page'), 'status' => 'partial', 'item' => 'W-0509'],
+            ['id' => 'apps', 'name' => __('Apps'), 'jarvis' => __('Add an app to the tab list'), 'here' => __('Bundles page'), 'status' => 'partial', 'item' => 'W-0510'],
+            ['id' => 'display', 'name' => __('Display relay'), 'jarvis' => __('One window at a time on the TV'), 'here' => __('Screen routing from the assistant'), 'status' => 'planned', 'item' => 'W-0520'],
+            ['id' => 'tabcontrol', 'name' => __('Tab control by voice'), 'jarvis' => __('One bridge call per tab, spoken answer returned'), 'here' => __('Tool catalog act and speech fields'), 'status' => 'planned', 'item' => 'W-0520'],
         ];
     }
 }

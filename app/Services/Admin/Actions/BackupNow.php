@@ -14,7 +14,7 @@ class BackupNow extends AdminAction
 
     public function name(): string
     {
-        return 'Run a backup now';
+        return __('Run a backup now');
     }
 
     public function description(): string

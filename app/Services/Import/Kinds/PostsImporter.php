@@ -53,7 +53,7 @@ class PostsImporter implements FileImporter
     {
         $doc = json_decode($text, true);
         if (! is_array($doc) || ! isset($doc['orderedItems']) || ! is_array($doc['orderedItems'])) {
-            return 'this is not the outbox file of an account export (outbox.json).';
+            return __('this is not the outbox file of an account export (outbox.json).');
         }
         $audience = ($ctx->memo['audience'] ?? $this->audience) === 'public' ? 'public' : 'me';
         $bound = max(0, (int) ($ctx->memo['max_new'] ?? 0));
@@ -68,11 +68,11 @@ class PostsImporter implements FileImporter
 
                 continue;
             }
-            $label = $rel.' post '.$n;
+            $label = __(':file post :number', ['file' => $rel, 'number' => $n]);
             $body = self::plain((string) ($note['content'] ?? ''));
             $at = self::date($note['published'] ?? ($item['published'] ?? null));
             if ($body === '' || $at === null) {
-                $ctx->refuse($label.': '.($body === '' ? 'the post has no text.' : 'the post has no date that can be read.'));
+                $ctx->refuse($label.': '.($body === '' ? __('the post has no text.') : __('the post has no date that can be read.')));
 
                 continue;
             }
@@ -91,7 +91,7 @@ class PostsImporter implements FileImporter
             }
         }
 
-        return $n === 0 ? 'the file holds no post.' : null;
+        return $n === 0 ? __('the file holds no post.') : null;
     }
 
     /** The text of a post without its HTML: a line break stays a line break, a link stays its address or its words. */

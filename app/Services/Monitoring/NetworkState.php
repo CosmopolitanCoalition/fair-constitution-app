@@ -63,14 +63,14 @@ class NetworkState
             if ($changed !== 1) {
                 continue;
             }
-            $what = (self::KIND_WORDS[$d['kind']] ?? self::KIND_WORDS['other']).' '.$d['name'];
+            $what = fn () => \App\Support\Words::of(self::KIND_WORDS[$d['kind']] ?? self::KIND_WORDS['other']).' '.$d['name'];
             $level = $priorities[$d['kind'] === 'port' ? 'port_down' : 'device_offline'] ?? 2;
             if ($state === 'offline' && $old->state === 'online') {
                 $down++;
-                MonitorProblems::raise($this->notifier, $source, $level, mb_substr($what.' is offline', 0, 160),
+                MonitorProblems::raise($this->notifier, $source, $level, fn () => mb_substr(__(':what is offline', ['what' => $what()]), 0, 160),
                     fn () => $source->kind === 'snmp' ? ($d['kind'] === 'port' ? __('The device says the port has no link.') : __('This box asked it and got no answer.')) : __('The UniFi controller says it stopped answering.'), 'device:'.mb_substr($d['id'], 0, 100));
             } elseif ($state === 'online' && $old->state === 'offline') {
-                MonitorProblems::raise($this->notifier, $source, $level > 0 ? 3 : 0, mb_substr($what.' is back online', 0, 160),
+                MonitorProblems::raise($this->notifier, $source, $level > 0 ? 3 : 0, fn () => mb_substr(__(':what is back online', ['what' => $what()]), 0, 160),
                     '', 'device:'.mb_substr($d['id'], 0, 100));
             }
         }

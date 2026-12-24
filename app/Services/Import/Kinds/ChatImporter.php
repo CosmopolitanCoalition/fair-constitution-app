@@ -55,7 +55,7 @@ class ChatImporter implements FileImporter
     public function read(User $user, string $root, string $rel, string $text, ImportContext $ctx): ?string
     {
         if (! Schema::hasTable('assistant_conversations') || ! Schema::hasTable('assistant_messages')) {
-            return 'this box has no assistant conversations yet. Run: php artisan migrate';
+            return __('this box has no assistant conversations yet. Run: php artisan migrate');
         }
         // One schema read for the file, not one for each message.
         $hasChannel = Schema::hasColumn('assistant_messages', 'channel');
@@ -67,7 +67,7 @@ class ChatImporter implements FileImporter
             if ($line === '') {
                 continue;
             }
-            $label = $rel.' line '.($i + 1);
+            $label = __(':file line :number', ['file' => $rel, 'number' => $i + 1]);
             try {
                 $row = json_decode($line, true, 16, JSON_THROW_ON_ERROR);
             } catch (\JsonException) {
@@ -83,7 +83,7 @@ class ChatImporter implements FileImporter
                 continue;
             }
             $read++;
-            $title = mb_substr(trim(is_string($row['conversation'] ?? null) ? $row['conversation'] : ''), 0, 100) ?: 'Imported conversation';
+            $title = mb_substr(trim(is_string($row['conversation'] ?? null) ? $row['conversation'] : ''), 0, 100) ?: __('Imported conversation');
             $at = self::when($row['at'] ?? null);
             $n = $seen[$line] = ($seen[$line] ?? 0) + 1;
             $ctx->item(LocalSource::key($rel, $n.':'.$line), $label, function () use ($user, $rel, $title, $role, $body, $at, $ctx, $hasChannel) {
@@ -101,7 +101,7 @@ class ChatImporter implements FileImporter
             });
         }
 
-        return $read === 0 && $ctx->refused === 0 ? 'the file holds no message.' : null;
+        return $read === 0 && $ctx->refused === 0 ? __('the file holds no message.') : null;
     }
 
     /** The id of the conversation of this file and name. It is made the first time. */

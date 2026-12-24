@@ -164,7 +164,7 @@ class ScreenPages
     /** A few words a person can say, for the answer to an unknown page. */
     public static function examples(): string
     {
-        return 'calendar, tasks, notes, messages, home or media';
+        return __('calendar, tasks, notes, messages, home or media');
     }
 
     /** True when the address is one a screen may be sent to. */

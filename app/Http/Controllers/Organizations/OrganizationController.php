@@ -122,7 +122,7 @@ class OrganizationController extends Controller
             'createForm' => [
                 'types' => self::TYPES,
                 'structures' => array_map(fn (string $s) => [
-                    'value' => $s, 'label' => str_replace('_', ' ', $s),
+                    'value' => $s, 'label' => \App\Support\CodeWords::of($s),
                     'rule_gloss' => self::structureGloss()[$s] ?? null,
                 ], Organization::STRUCTURES),
                 // Observation of another place must never create action standing.

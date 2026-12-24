@@ -490,8 +490,8 @@ class BodyProceedings
         $motions = DB::table('body_motions')->where('meeting_id', $meeting->id)->orderBy('opened_at')->get();
         $names = $this->names(array_merge([(string) $meeting->opened_by, $closedBy], $motions->pluck('proposed_by')->all()));
         $lines = ['Meeting: '.$meeting->title];
-        $lines[] = __('Opened :when by :names.', ['when' => $this->when($meeting->opened_at), 'names' => ($names[(string) $meeting->opened_by] ?? 'a member')]);
-        $lines[] = __('Closed :to_date_time_string UTC by :names.', ['to_date_time_string' => $closedAt->toDateTimeString(), 'names' => $names[$closedBy] ?? 'a member']);
+        $lines[] = __('Opened :when by :names.', ['when' => $this->when($meeting->opened_at), 'names' => ($names[(string) $meeting->opened_by] ?? __('a member'))]);
+        $lines[] = __('Closed :to_date_time_string UTC by :names.', ['to_date_time_string' => $closedAt->toDateTimeString(), 'names' => $names[$closedBy] ?? __('a member')]);
         $agenda = (array) json_decode((string) $meeting->agenda, true);
         $lines[] = '';
         $lines[] = $agenda === [] ? __('Agenda: none was written.') : 'Agenda:';

@@ -225,7 +225,7 @@ class Appearance
             }
             $value = $values[$field];
             if ($value !== null && ! in_array($value, $options, true)) {
-                throw new \InvalidArgumentException("Unknown {$field}: ".(is_scalar($value) ? $value : gettype($value)));
+                throw new \InvalidArgumentException(__('Unknown :field: :value', ['field' => $field, 'value' => is_scalar($value) ? $value : gettype($value)]));
             }
             $out[$field] = $value;
         }

@@ -146,7 +146,7 @@ class S7_4 extends ConnectStepPage
             // This request reads the new values now. A cached config is built again, so later requests read them too.
             config(['folders.bind_address' => self::network()['bind_address'], 'folders.home_network' => self::network()['home_network']]);
             self::rebuildCachedConfig();
-            $summary[] = 'Home network saved';
+            $summary[] = __('Home network saved');
         }
         $programs = app(BundlePrograms::class);
         // A running file share takes a new home address only at a start: the host copies it into .env

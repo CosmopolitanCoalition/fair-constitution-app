@@ -55,8 +55,8 @@ class SupportReportController extends Controller
             'categories' => collect(SupportReport::CATEGORIES)
                 ->map(fn (string $id) => [
                     'id' => $id,
-                    'label' => self::CATEGORY_LABELS[$id],
-                    'routesTo' => self::ROUTE_LABELS[SupportReport::routeFor($id)],
+                    'label' => \App\Support\Words::of(self::CATEGORY_LABELS[$id]),
+                    'routesTo' => \App\Support\Words::of(self::ROUTE_LABELS[SupportReport::routeFor($id)]),
                     'target' => SupportReport::routeFor($id),
                 ])
                 ->values(),
@@ -177,7 +177,7 @@ class SupportReportController extends Controller
     private function categoryOptions(): array
     {
         return collect(SupportReport::CATEGORIES)
-            ->map(fn (string $id) => ['id' => $id, 'label' => self::CATEGORY_LABELS[$id]])
+            ->map(fn (string $id) => ['id' => $id, 'label' => \App\Support\Words::of(self::CATEGORY_LABELS[$id])])
             ->values()
             ->all();
     }
@@ -188,12 +188,12 @@ class SupportReportController extends Controller
         return [
             'public_id' => $r->public_id,
             'category' => $r->category,
-            'category_label' => self::CATEGORY_LABELS[$r->category] ?? $r->category,
+            'category_label' => \App\Support\Words::of(self::CATEGORY_LABELS[$r->category] ?? $r->category),
             'subject' => $r->subject,
             'status' => $r->status,
             'severity' => $r->severity,
             'route_target' => $r->route_target,
-            'route_label' => self::ROUTE_LABELS[$r->route_target] ?? $r->route_target,
+            'route_label' => \App\Support\Words::of(self::ROUTE_LABELS[$r->route_target] ?? $r->route_target),
             'off_queue' => $r->isOffQueue(),
             'ref' => $r->ref,
             'reporter' => $isOperator ? ($r->reporter?->display_name ?? $r->reporter?->name) : null,

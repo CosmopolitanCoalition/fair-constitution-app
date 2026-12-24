@@ -171,7 +171,7 @@ class ConnectionsController extends Controller
             'uses' => 'nullable|array|max:5', 'uses.*' => 'string|in:'.implode(',', CredentialAccess::USES)]);
         $uses = array_values(array_unique(array_merge(['connect'], $d['uses'] ?? CredentialAccess::USES)));
         app(\App\Services\Auth\TwoFactor::class)->demand((string) $request->user()->id, $request->input('code'));
-        [$type, $granteeId] = $this->party($d, 'share with');
+        [$type, $granteeId] = $this->party($d, __('Name a person or an organization to share with.'));
         abort_if($type === $row->owner_type && $granteeId === (string) $row->owner_id, 422, __('The owner already has full use.'));
         $where = ['credential_id' => $row->id, 'grantee_type' => $type, 'grantee_id' => $granteeId];
         abort_if(DB::table('credential_grants')->where('credential_id', $row->id)->whereNull('revoked_at')->count() >= 50
@@ -209,7 +209,7 @@ class ConnectionsController extends Controller
         $row = $this->owned($request, $id, $access);
         $d = $request->validate(['email' => 'nullable|string|email|max:255', 'organization_id' => 'nullable|uuid']);
         app(\App\Services\Auth\TwoFactor::class)->demand((string) $request->user()->id, $request->input('code'));
-        [$type, $newId] = $this->party($d, 'transfer to');
+        [$type, $newId] = $this->party($d, __('Name a person or an organization to transfer to.'));
         abort_if($type === $row->owner_type && $newId === (string) $row->owner_id, 422, __('That is the present owner.'));
         DB::table('user_secrets')->where('id', $row->id)->update(['pending_owner_type' => $type, 'pending_owner_id' => $newId, 'updated_at' => now()]);
         $access->log($row, (string) $request->user()->id, 'transfer_offer', 'ok', null, $type);
@@ -264,14 +264,14 @@ class ConnectionsController extends Controller
     }
 
     /** @return array{0: string, 1: string} the person (by the email of an account here) or the organization named in the request */
-    private function party(array $d, string $verb): array
+    private function party(array $d, string $askWho): array
     {
         if (! empty($d['organization_id'])) {
             abort_unless(DB::table('organizations')->where('id', $d['organization_id'])->whereNull('deleted_at')->exists(), 422, __('That organization is not on this box.'));
 
             return ['organization', (string) $d['organization_id']];
         }
-        abort_if(empty($d['email']), 422, __('Name a person or an organization to :verb.', ['verb' => $verb]));
+        abort_if(empty($d['email']), 422, $askWho);
         $userId = DB::table('users')->where('email', mb_strtolower(trim((string) $d['email'])))->whereNull('deleted_at')->value('id');
         abort_unless($userId, 422, __('No account on this box has that email.'));
 

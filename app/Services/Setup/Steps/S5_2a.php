@@ -84,7 +84,7 @@ class S5_2a extends ConnectStepPage
                 throw new HttpResponseException(response()->json(['error' => __('Only the head of the household answers this.')], 403));
             }
             BoxChoices::setScreenGuests($home['id'], (bool) $data['screen_guests']);
-            $summary[] = $data['screen_guests'] ? 'Screen guests yes' : 'Screen guests no';
+            $summary[] = $data['screen_guests'] ? __('Screen guests yes') : __('Screen guests no');
         }
 
         return ['next' => null, 'summary' => $summary === [] ? null : implode(', ', $summary), 'reload' => false];

@@ -34,7 +34,7 @@ class MonitorProblems
     public function seen(object $source, array $p, string $heardBy = 'poll'): bool
     {
         $priority = MonitorSources::priorities($source)[(string) $p['severity']] ?? 2;
-        $host = $p['host'] !== '' ? $p['host'] : 'Unknown machine';
+        $host = $p['host'] !== '' ? $p['host'] : __('Unknown machine');
         $name = $p['name'] !== '' ? $p['name'] : 'A problem';
         $id = (string) Str::uuid();
         $since = ($p['since'] ?? null) !== null && $p['since'] < now()->getTimestamp() ? Carbon::createFromTimestamp((int) $p['since'], 'UTC') : null;

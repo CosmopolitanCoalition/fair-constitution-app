@@ -115,7 +115,7 @@ class CertGrantLedger
                 'grant' => $minted['grant'], 'grant_signature' => $minted['grant_signature'],
             ]);
         } catch (Throwable $e) {
-            return 'Delivery failed: '.$e->getMessage();
+            return __('Delivery failed: :error', ['error' => $e->getMessage()]);
         }
         if (! $resp->successful()) {
             return __('Grantee refused the grant (HTTP :status): :body', ['status' => $resp->status(), 'body' => (string) $resp->body()]);

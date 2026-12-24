@@ -626,6 +626,6 @@ class Decks
     {
         $line = trim((string) strtok($text, "\n"));
 
-        return mb_substr($line !== '' ? $line : 'Deck', 0, DeckShape::TITLE_MAX);
+        return mb_substr($line !== '' ? $line : __('Deck'), 0, DeckShape::TITLE_MAX);
     }
 }

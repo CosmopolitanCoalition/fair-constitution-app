@@ -109,10 +109,10 @@ class AssetOwners
         if ($type === 'household') {
             $name = $this->hasHouseholds() ? DB::table('households')->where('id', $id)->value('name') : null;
 
-            return (string) ($name ?? 'Household');
+            return (string) ($name ?? __('Household'));
         }
         if ($type === 'community') {
-            return $this->reach->treeName() ?? 'This community';
+            return $this->reach->treeName() ?? __('This community');
         }
 
         return $this->access->ownerLabel($type, $id);

@@ -121,11 +121,11 @@ class CredentialAccess
     public function ownerLabel(string $type, string $id): string
     {
         if ($type === 'organization' && $this->hasOrganizations()) {
-            return (string) (DB::table('organizations')->where('id', $id)->value('name') ?? 'Organization');
+            return (string) (DB::table('organizations')->where('id', $id)->value('name') ?? __('Organization'));
         }
         $u = DB::table('users')->where('id', $id)->first();
 
-        return (string) ($u->display_name ?? $u->name ?? 'Person');
+        return (string) ($u->display_name ?? $u->name ?? __('Person'));
     }
 
     /** @return list<string> ids of organizations this person is the agent of */

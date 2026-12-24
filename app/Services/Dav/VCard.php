@@ -138,7 +138,7 @@ final class VCard
         }
 
         return [
-            'name' => mb_substr($name !== '' ? $name : self::NO_NAME, 0, 160),
+            'name' => mb_substr($name !== '' ? $name : \App\Support\Words::of(self::NO_NAME), 0, 160),
             'organization' => self::orNull($organization === null ? null : mb_substr($organization, 0, 160)),
             // The node keeps one email address that is valid. Any other stays in the kept card.
             'email' => $email !== null && strlen($email) <= 255 && filter_var($email, FILTER_VALIDATE_EMAIL) ? $email : null,

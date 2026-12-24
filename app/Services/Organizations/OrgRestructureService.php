@@ -175,9 +175,9 @@ class OrgRestructureService
         return [
             'rule'            => $rule,
             'needed'          => match ($rule) {
-                'unanimity'       => 'every holder',
-                'unit_majority'   => 'holders of a majority of units',
-                'holder_majority' => 'a majority of holders',
+                'unanimity'       => __('every holder'),
+                'unit_majority'   => __('holders of a majority of units'),
+                'holder_majority' => __('a majority of holders'),
             },
             'consented'       => count(array_intersect(array_keys($holders), $consentedIds)),
             'holders'         => count($holders),

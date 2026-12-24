@@ -616,12 +616,12 @@ class HouseholdRules
 
     private function chooseSentence(string $setting): string
     {
-        $what = [
+        $what = \App\Support\Words::of([
             'membership' => 'who joins and leaves the household', 'shared_spaces' => 'shared calendars and task lists',
             'succession' => 'who takes over as head', 'joining' => 'requests to join the household',
             'registration' => 'registration with a community', 'credentials' => 'the household\'s domains and keys',
             'site' => 'the household site', 'spending' => 'the household\'s payment handles', 'profile' => 'the household name and tools',
-        ][$setting] ?? 'this';
+        ])[$setting] ?? __('this');
 
         return __('Your household has not chosen who decides about :what yet. Choose one person or two people first. Then the act goes ahead.', ['what' => $what]);
     }

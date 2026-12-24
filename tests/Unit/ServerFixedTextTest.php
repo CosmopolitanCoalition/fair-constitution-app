@@ -67,7 +67,7 @@ class ServerFixedTextTest extends TestCase
                 $out['needed'][$text] ??= $path;
             }
             // The lines where a constant goes through the call.
-            if (preg_match_all('/(?:__|Words::of)\([^\n]*::[A-Z_]+[^\n]*/', $code, $m)) {
+            if (preg_match_all('/(?:__|Words::of|Words::word)\([^\n]*::[A-Z_]+[^\n]*/', $code, $m)) {
                 $out['code'] .= "\n@".$path."\n".implode("\n", $m[0]);
             }
         }
@@ -106,6 +106,118 @@ class ServerFixedTextTest extends TestCase
         $this->assertSame([], $fixed("return \$this->place(\$n, __('Sample town'));"));
         $static = $tool->scan("<?php class A { const NO = 'Only the owner does this.'; }");
         $this->assertSame(['static', 'NO'], [$static[0]['kind'], $static[0]['fn']]);
+    }
+
+    /**
+     * Wave R: the wide rules. A phrase with a capital, a one-word label in a list of labels by
+     * code or as the answer of a method, and words given as a value to a translated sentence are
+     * text for a person at every place.
+     */
+    public function test_the_scanner_finds_labels_and_words_inside_a_sentence(): void
+    {
+        $tool = new ServerText;
+        $texts = fn (string $code) => array_column($tool->scan('<?php class A { '.$code.' }'), 'text');
+        $fixed = fn (string $body) => $texts('function f($name, $n) { '.$body.' }');
+
+        // A phrase with a capital: in a return, in a list under any key, in a match.
+        $this->assertSame(['Exhausted ballots'], $fixed("return ['name' => 'Exhausted ballots'];"));
+        $this->assertSame(['The first chamber', 'The chamber'], $fixed("return match (\$n) { 1 => 'The first chamber', default => 'The chamber' };"));
+        $this->assertSame(['Something is broken', 'The courts'], $texts("const LABELS = ['broken' => 'Something is broken', 'court' => 'The courts'];"));
+        // One word with a capital: a list of labels by code, and the answer of a method.
+        $this->assertSame(['Draft', 'Closed'], $texts("const WORDS = ['draft' => 'Draft', 'closed' => 'Closed'];"));
+        $this->assertSame(['Candidate'], $fixed("return 'Candidate';"));
+        // The name shown when a record has none.
+        $this->assertSame(['Member'], $fixed("return ['name' => \$name ?? 'Member'];"));
+        $this->assertSame(['Organization'], $fixed("return \$name !== '' ? \$name : 'Organization';"));
+        // Words given as a value to a sentence in the call, also in lower case.
+        $this->assertSame(['its owner'], $fixed("return __(':who may not use it.', ['who' => \$name ?: 'its owner']);"));
+        $this->assertSame(['entry does', 'entries do'], $fixed("return __(':count :value not.', ['count' => \$n, 'value' => \$n === 1 ? 'entry does' : 'entries do']);"));
+        // Not text: a code, a class name in a list of classes, a rule list, a header, a date form, a path, a value that is a code.
+        foreach (["return ['status' => 'not_found', 'kind' => 'general'];", "return ['a' => 'Draft', 'b' => \$name];", "return ['title' => (\$n ? 'required' : 'sometimes').'|string|max:240'];",
+            "return ['Content-Type' => 'Application/json'];", "return \$name->format('D, d M Y H:i');", "return 'Storage/app/Mesh files';",
+            "return __(':kind election', ['kind' => 'general_election']);", "return Words::of(['name' => 'Exhausted ballots'], ['name']);", "return \App\Support\CodeWords::of('worker cooperative');"] as $body) {
+            $this->assertSame([], $fixed($body), $body);
+        }
+        // The command moves a value in the same run, so a second run changes nothing.
+        $before = '<?php class A { function f($who) { return \'Not allowed for \'.($who ?: \'its owner\').\'.\'; } }';
+        $after = $tool->rewrite('app/A.php', $before);
+        $this->assertStringContainsString("__('Not allowed for :value.', ['value' => (\$who ?: __('its owner'))])", $after);
+        $this->assertSame($after, $tool->rewrite('app/A.php', $after));
+        // A text that reaches the call through a parameter needs an entry and is not moved again.
+        $carried = '<?php class A { function f() { $link = fn (string $label, ?string $hint) => [__($label), $hint !== null ? __($hint) : null]; return $link(\'Boundary map\', $this->x ? \'the boundary\' : \'the places inside\'); } }';
+        $this->assertSame([], $tool->scan($carried));
+        $this->assertEqualsCanonicalizing(['Boundary map', 'the boundary', 'the places inside'], $tool->named($carried));
+        // A list written inside Words::of() names its texts; a code in it is no text.
+        $this->assertEqualsCanonicalizing(['who joins the household', 'Exhausted ballots'], $tool->named("<?php \$a = \\App\\Support\\Words::of(['m' => 'who joins the household', 'n' => 'Exhausted ballots', 'o' => 'not_ready']);"));
+        $this->assertSame(['failed'], $tool->named("<?php \$a = \\App\\Support\\Words::word(\$x[\$k] ?? 'failed');"));
+    }
+
+    /**
+     * Wave R: words outside the call that look like a code or a protocol answer: a phrase in lower
+     * case, a piece of a joined sentence. The list tests/Support/server_text_loose.php holds the
+     * number that stands in each method today. The number never grows: text for a person goes into __().
+     */
+    public function test_no_new_piece_of_english_stands_outside_the_call(): void
+    {
+        $tool = new ServerText;
+        $say = fn (string $body) => array_column($tool->loose('app/A.php', '<?php class A { const C = "no text yet"; function f($n, $x) { '.$body.' } }'), 'text');
+        $this->assertSame(['no backup yet'], $say("return \$n ? \$x : 'no backup yet';"));
+        $this->assertSame([' in ', ' on this screen'], $say("return \$n.(\$x ? ' in '.\$x : ' on this screen').'.';"));
+        $this->assertSame([' resident'], $say('return "a {$x} resident";'));
+        $this->assertSame(['worker', 'owner'], $say("return 'x: '.(\$n ? 'worker' : 'owner').'.';"));
+        foreach (["return __('no backup yet');", "return DB::table('users as u');", "return \$n->select('j.name as place');", "return \App\Support\Words::word('no backup yet');", "return 'not_ready';", "return \$x === 'on hold';", "return ['Cache-Control' => 'private, no-store'];"] as $body) {
+            $this->assertSame([], $say($body), $body);
+        }
+
+        $known = require base_path('tests/Support/server_text_loose.php');
+        $count = $where = [];
+        foreach (ServerText::files(base_path()) as $path => $file) {
+            foreach ($tool->loose($path, (string) file_get_contents($file)) as $f) {
+                $place = $path.'#'.$f['fn'];
+                $count[$place] = ($count[$place] ?? 0) + 1;
+                $where[$place][] = $path.':'.$f['line'].'  '.$f['text'];
+            }
+        }
+        $open = [];
+        foreach ($count as $place => $n) {
+            if ($n > ($known[$place] ?? 0)) {
+                $open[] = $place.' has '.$n.', the list says '.($known[$place] ?? 0).":\n  ".implode("\n  ", $where[$place]);
+            }
+        }
+        $this->assertGreaterThan(100, array_sum($count), 'The scan reads the server code.');
+        $this->assertSame([], $open, "Put text for a person through __(). A code or a protocol answer raises its number in tests/Support/server_text_loose.php:\n".implode("\n", $open));
+    }
+
+    /** Wave R: the folders of the other lanes keep the older rules until they join; each line names files that exist. */
+    public function test_the_wide_rules_wait_only_in_the_named_folders(): void
+    {
+        $paths = array_keys(ServerText::files(base_path()));
+        foreach (ServerText::WAITS as $pattern => $reason) {
+            $this->assertGreaterThan(20, strlen($reason), $pattern);
+            $this->assertNotEmpty(array_filter($paths, fn ($p) => preg_match($pattern, $p)), $pattern);
+        }
+        $tool = new ServerText;
+        $code = "<?php class A { function f() { return ['name' => 'Exhausted ballots']; } }";
+        $this->assertCount(1, $tool->findings('app/Http/Presenters/A.php', $code));
+        $this->assertSame([], $tool->findings('app/Services/Assistant/A.php', $code), 'A waiting folder keeps the older rules.');
+        $this->assertCount(1, $tool->findings('app/Services/Assistant/A.php', "<?php class A { function f() { return 'The box did not answer.'; } }"), 'The older rules hold in a waiting folder.');
+    }
+
+    /**
+     * Wave R: text that reaches the call from data (word lists in a constant, the shared
+     * exercises, the kinds of an election, the names of the powers, the words of stored codes)
+     * has an English entry. Without the entry the translation run never sees it.
+     */
+    public function test_every_text_from_data_has_an_english_entry(): void
+    {
+        $catalogue = $this->catalogue();
+        $texts = ServerText::dataTexts(base_path());
+        $this->assertGreaterThan(200, count($texts));
+        foreach (['filed', 'under appeal', 'Push-up', 'chest, shoulders, triceps', 'none', 'general election', 'General election', 'Declaration of war', 'the people backup', 'did not finish'] as $text) {
+            $this->assertContains($text, $texts);
+        }
+        $missing = array_values(array_filter($texts, fn ($t) => ! CatalogueValue::fits($t, $catalogue[$t] ?? null)));
+        $this->assertSame([], $missing, "Run: php scripts/i18n/server_text.php --write\n".implode("\n", $missing));
     }
 
     public function test_the_command_moves_a_text_into_the_call_once(): void
@@ -275,6 +387,18 @@ class ServerFixedTextTest extends TestCase
             $this->assertSame('Notes', Words::of($row, ['does'])['name']);
             $this->assertSame('Lee tu correo.', Words::of([$row], ['does'])[0]['does']);
             $this->assertSame('No entry for this one.', Words::of('No entry for this one.'));
+            // Wave R: of() takes one lower-case word for a code. word() translates it: a list of plain words holds no code.
+            file_put_contents($dir.'/es.json', json_encode(['filed' => 'presentado', 'under appeal' => 'en apelacion', 'worker cooperative' => 'cooperativa de trabajo', 'Ordinary bill' => 'Proyecto ordinario']));
+            Lang::setLoaded([]);
+            $this->assertSame('filed', Words::of('filed'));
+            $this->assertSame('presentado', Words::word('filed'));
+            $this->assertSame('en apelacion', Words::word('under appeal'));
+            $this->assertSame('validation', Words::word('validation'), 'The name of a language file gives no list.');
+            $this->assertSame('cooperativa de trabajo', \App\Support\CodeWords::of('worker_cooperative'));
+            $this->assertSame('Proyecto ordinario', \App\Support\CodeWords::of('ordinary_bill', true));
+            $this->assertSame('auth', \App\Support\CodeWords::of('auth'));
+            $this->assertSame('', \App\Support\CodeWords::of(null));
+            $this->assertSame(['presentado', 'en apelacion'], array_map(Words::word(...), ['filed', 'under appeal']));
         } finally {
             app()->setLocale('en');
             unlink($dir.'/es.json');

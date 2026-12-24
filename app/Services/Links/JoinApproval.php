@@ -322,7 +322,7 @@ class JoinApproval
         }
         $scopes = $this->links->scopesFrom(is_array($join['scopes'] ?? null) ? $join['scopes'] : []);
         $scopes = $scopes !== [] ? $scopes : self::NODE_SCOPES;
-        $name = mb_substr(trim($nodeName) !== '' ? trim($nodeName) : 'A new box', 0, 160);
+        $name = mb_substr(trim($nodeName) !== '' ? trim($nodeName) : __('A new box'), 0, 160);
         $message = mb_substr(trim((string) ($join['message'] ?? '')), 0, 500);
 
         // One waiting request per node. The same key again answers with the same request.

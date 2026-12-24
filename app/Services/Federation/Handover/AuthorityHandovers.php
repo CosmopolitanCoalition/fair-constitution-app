@@ -677,7 +677,7 @@ class AuthorityHandovers
             $name = null;
         }
 
-        return trim((string) $name) !== '' ? (string) $name : 'This node';
+        return trim((string) $name) !== '' ? (string) $name : __('This node');
     }
 
     public static function nameOf(FederationPeer $peer): string

@@ -204,7 +204,7 @@ class AdvocateController extends Controller
                 'id' => (string) $case->id,
                 'docket_no' => $case->docket_no,
                 'title' => $case->title,
-                'kind' => __(ucfirst(str_replace('_', ' ', (string) $case->kind))),
+                'kind' => \App\Support\CodeWords::of((string) $case->kind, true),
                 'court' => $case->judiciary?->court_name ?? '—',
                 'panel' => $this->panelSummary($case),
                 'state' => $stateLabel,

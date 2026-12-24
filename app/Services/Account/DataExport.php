@@ -186,7 +186,7 @@ class DataExport
             }
         } catch (\Throwable $e) {
             report($e);
-            DB::table('account_exports')->where('id', $id)->update(['status' => 'failed', 'error' => mb_substr('The export stopped: '.$e->getMessage(), 0, 300), 'updated_at' => now()]);
+            DB::table('account_exports')->where('id', $id)->update(['status' => 'failed', 'error' => mb_substr(__('The export stopped: :error', ['error' => $e->getMessage()]), 0, 300), 'updated_at' => now()]);
 
             return false;
         }
@@ -416,7 +416,7 @@ class DataExport
     private function readme(object $row, int $missing): string
     {
         $lines = [
-            'Your data from '.config('app.name', 'Statecraft'),
+            __('Your data from :value', ['value' => config('app.name', 'Statecraft')]),
             __('Made on :to_date_time_string UTC.', ['to_date_time_string' => now()->toDateTimeString()]),
             '',
             __('This archive holds your own data: what you wrote, what you keep, and your own copy of conversations you are in.'),
@@ -474,6 +474,6 @@ class DataExport
             }
         }
 
-        return $bytes.' bytes';
+        return trans_choice('{1} :count byte|[0,*] :count bytes', $bytes, ['count' => $bytes]);
     }
 }

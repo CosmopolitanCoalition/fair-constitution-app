@@ -51,7 +51,7 @@ class MeshRoleOrchestrator
             }
 
             if ($scopeJurisdictionId === null || $scopeJurisdictionId === '') {
-                $actions[] = $this->action($cap, $kind, 'needs_scope', 'a jurisdiction scope is required to request this governed channel');
+                $actions[] = $this->action($cap, $kind, 'needs_scope', __('a jurisdiction scope is required to request this governed channel'));
                 continue;
             }
 

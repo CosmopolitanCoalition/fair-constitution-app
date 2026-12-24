@@ -78,7 +78,7 @@ class FormBlock extends BaseBlock
         return ($toolkit ? ['toolkit' => true] : []) + [
             'title' => $this->line($input, 'title', 120, __('Give the form a title.')),
             'intro' => $this->line($input, 'intro', 300),
-            'button' => $this->line($input, 'button', 40) ?: 'Send',
+            'button' => $this->line($input, 'button', 40) ?: __('Send'),
             'thanks' => $this->line($input, 'thanks', 200) ?: __('Thank you. Your message was sent.'),
             'fields' => $fields,
         ];
@@ -96,7 +96,7 @@ class FormBlock extends BaseBlock
             // W-1050: the places of a place field: id and name of existing place rows.
             'places' => $hasPlace ? array_map(fn ($p) => ['id' => $p['id'], 'name' => $p['name']], app(\App\Services\Sites\SiteToolkits::class)->places()) : [],
             'title' => (string) ($data['title'] ?? ''), 'intro' => (string) ($data['intro'] ?? ''),
-            'button' => (string) ($data['button'] ?? 'Send'), 'thanks' => (string) ($data['thanks'] ?? ''),
+            'button' => (string) ($data['button'] ?? __('Send')), 'thanks' => (string) ($data['thanks'] ?? ''),
             'fields' => array_map(fn ($f) => [
                 'id' => (string) $f['id'], 'label' => (string) $f['label'], 'type' => in_array($f['type'] ?? '', self::TYPES, true) ? (string) $f['type'] : 'text',
                 'required' => ! empty($f['required']), 'options' => array_values(array_filter((array) ($f['options'] ?? []), 'is_string')),

@@ -80,12 +80,12 @@ class S7_5 extends ConnectStepPage
             if ($problem !== null) {
                 throw new HttpResponseException(response()->json(['error' => __($problem)], 422));
             }
-            $summary[] = 'Brief at '.$time;
+            $summary[] = __('Brief at :time', ['time' => $time]);
         }
         if (! empty($data['digest'])) {
             $time = (string) ($data['time'] ?? self::DEFAULT_TIME);
             app(NotifierSettings::class)->save($uid, ['digest_times' => [$time]]);
-            $summary[] = 'Digest at '.$time;
+            $summary[] = __('Digest at :time', ['time' => $time]);
         }
 
         return ['next' => null, 'summary' => $summary === [] ? __('Not now') : implode(', ', $summary), 'reload' => false];

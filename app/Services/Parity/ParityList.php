@@ -321,12 +321,14 @@ class ParityList
             }
             $lines[] = ucfirst($group);
             foreach ($mine as $r) {
-                $link = $r['link']['kind'] === 'none' ? 'no Statecraft page or tool' : $r['link']['kind'].' '.$r['link']['id'];
-                $mark = $r['mark'] === null ? 'not marked'
-                    : ($r['mark']['state'] === 'seen' ? 'seen' : 'not seen').($r['mark']['looked_on'] ? ' on '.$r['mark']['looked_on'] : '');
-                $line = '- '.$r['name'].' | rows '.implode(', ', $r['rows']).' | '.$link.' | '.($r['built'] ? 'built' : 'not built').' | '.$mark.' | work row '.$r['work_row'];
+                $link = $r['link']['kind'] === 'none' ? __('no Statecraft page or tool') : $r['link']['kind'].' '.$r['link']['id'];
+                $mark = $r['mark'] === null ? __('not marked')
+                    : ($r['mark']['looked_on']
+                        ? __($r['mark']['state'] === 'seen' ? 'seen on :date' : 'not seen on :date', ['date' => $r['mark']['looked_on']])
+                        : __($r['mark']['state'] === 'seen' ? 'seen' : 'not seen'));
+                $line = '- '.$r['name'].' | '.__('rows :rows', ['rows' => implode(', ', $r['rows'])]).' | '.$link.' | '.($r['built'] ? __('built') : __('not built')).' | '.$mark.' | '.__('work row :row', ['row' => $r['work_row']]);
                 if ($r['mark'] !== null && ($r['mark']['note'] ?? null)) {
-                    $line .= ' | note: '.$r['mark']['note'];
+                    $line .= ' | '.__('note: :note', ['note' => $r['mark']['note']]);
                 }
                 $lines[] = $line;
             }

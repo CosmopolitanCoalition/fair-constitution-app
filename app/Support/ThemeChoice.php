@@ -53,7 +53,7 @@ class ThemeChoice
     public static function save(string $userId, string $choice): void
     {
         if (! in_array($choice, self::OPTIONS, true)) {
-            throw new \InvalidArgumentException("Unknown theme: {$choice}");
+            throw new \InvalidArgumentException(__('Unknown theme: :choice', ['choice' => $choice]));
         }
         $choices = app(NodeChoices::class);
         $value = $choices->one($userId, self::CHOICE_KEY) ?? [];

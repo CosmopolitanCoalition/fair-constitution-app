@@ -133,7 +133,7 @@ class DomainAssets
         $out = [];
         foreach ($this->reach->pinnedPeers() as $id => $peer) {
             if ($peer['trusted']) {
-                $out[] = ['server_id' => (string) $id, 'name' => $peer['name'] ?? ((string) parse_url($peer['url'], PHP_URL_HOST) ?: 'Box')];
+                $out[] = ['server_id' => (string) $id, 'name' => $peer['name'] ?? ((string) parse_url($peer['url'], PHP_URL_HOST) ?: __('Box'))];
             }
         }
 

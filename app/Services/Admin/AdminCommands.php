@@ -281,7 +281,7 @@ class AdminCommands
         try {
             return [true, self::bound($action->run($args)) ?: 'Done.'];
         } catch (\Throwable $e) {
-            return [false, self::bound('The action failed: '.$e->getMessage())];
+            return [false, self::bound(__('The action failed: :error', ['error' => $e->getMessage()]))];
         }
     }
 

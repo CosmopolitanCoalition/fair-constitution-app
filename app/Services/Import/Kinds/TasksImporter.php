@@ -53,14 +53,14 @@ class TasksImporter implements FileImporter
     public function read(User $user, string $root, string $rel, string $text, ImportContext $ctx): ?string
     {
         if (! mb_check_encoding($text, 'UTF-8')) {
-            return 'the file is not UTF-8 text.';
+            return __('the file is not UTF-8 text.');
         }
         if (strtolower(pathinfo($rel, PATHINFO_EXTENSION)) === 'ics') {
             return $this->ics($user, $rel, $text, $ctx);
         }
         $tasks = self::parseList($text);
         if ($tasks === []) {
-            return 'the file holds no task.';
+            return __('the file holds no task.');
         }
         $list = mb_substr(trim(pathinfo($rel, PATHINFO_FILENAME)), 0, 120);
         $seen = [];
@@ -138,14 +138,14 @@ class TasksImporter implements FileImporter
     {
         $todos = Blocks::of($text, 'VTODO');
         if ($todos === []) {
-            return 'the file holds no task.';
+            return __('the file holds no task.');
         }
         $zone = (string) ($user->timezone ?: 'UTC');
         foreach ($todos as $n => $block) {
-            $label = $rel.' task '.($n + 1);
+            $label = __(':file task :number', ['file' => $rel, 'number' => $n + 1]);
             $parsed = DavText::parse($block);
             if (! $parsed['ok'] || count($parsed['items']) !== 1) {
-                $ctx->refuse($label.': '.($parsed['error'] ?? 'the task cannot be read.'));
+                $ctx->refuse($label.': '.($parsed['error'] ?? __('the task cannot be read.')));
 
                 continue;
             }
@@ -155,7 +155,7 @@ class TasksImporter implements FileImporter
             $status = strtoupper(trim((string) (DavText::first($todo, 'STATUS')['value'] ?? '')));
             $prio = (int) trim((string) (DavText::first($todo, 'PRIORITY')['value'] ?? '0'));
             $task = [
-                'title' => mb_substr($title !== '' ? $title : '(no title)', 0, 240),
+                'title' => mb_substr($title !== '' ? $title : __('(no title)'), 0, 240),
                 'notes' => $notes !== '' ? mb_substr($notes, 0, 5000) : null,
                 'status' => $status === 'COMPLETED' ? 'done' : ($status === 'CANCELLED' ? 'cancelled' : 'open'),
                 'priority' => $prio >= 1 && $prio <= 9 ? (int) ceil($prio / 2) : null,

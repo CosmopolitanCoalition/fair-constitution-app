@@ -58,10 +58,10 @@ final class ServerText
      * line here needs a reason of the same kind. Text for a person is not a reason.
      */
     public const ALLOWED = [
-        '#^app/Console/#' => 'The command line of the box. It speaks English to the person who runs the box.',
+        '#^(app/Console/|routes/console\.php)#' => 'The command line of the box. It speaks English to the person who runs the box.',
         '#^app/(Services/(Autoscale|Geodata|Districting)/|Services/(DistrictingService|InitialDistrictMapService|MapDataExportService|MapDataImportService)\.php|Support/(Autoscale\w*|WorldBuildVerifier)\.php|Jobs/(Autoscale|Geodata))#' => 'The map and seat engines. Their progress lines and faults go to the build pages of the box operator, which the page scan leaves out too (tests/js/i18nRawScan.test.mjs).',
         '#^app/Domain/(Counting|Ballots)/#' => 'The counting core and the ballot box. A refusal here is a fault of the code or the store.',
-        '#^app/(Services/(Demo|Dev)/|Http/Controllers/Dev/|Jobs/Sim|Support/SimWorldCounters)#' => 'The simulation and the developer tools of a demo box.',
+        '#^app/(Services/(Demo|Dev)/|Http/Controllers/Dev/|Jobs/(Sim|RunSim)|Support/SimWorldCounters)#' => 'The simulation and the developer tools of a demo box.',
         '#^app/Services/Flows/(FlowValidator\.php|Practice/(PracticeProver\.php|RehearsalScan\.php|Proof/))#' => 'The checkers of the guide files and of practice: messages for the writer of a guide and for the command line.',
         '#^app/Services/Flows/Practice/Scenarios\.php\#validate$#' => 'The faults of a scenario file, for the writer of a guide.',
         '#^app/Services/Flows/Practice/Worlds/SampleOffices\.php\#trained$#' => 'A note in an audit entry of a rehearsal. The entry is rolled back with the run; no page shows it.',
@@ -75,16 +75,54 @@ final class ServerText
         '#^app/Services/Assistant/ModuleDocs\.php#' => 'Writes the documents under docs/, which are in English.',
         '#^(config/(cga/education|constitution/vote_types)\.php|app/Services/Flows/Offers/OfferFacts\.php\#NO_PLACE|app/Services/Flows/Offers/OfferRules\.php\#NO_GUIDE|app/Services/DataReviewService\.php\#DECISION_VALUES)#' => 'Notes beside a rule, for the reader of the code or of the command line. No page shows them.',
         '#^app/Services/Node/TemplateOrganizations\.php\#ORGS$#' => 'The stored record of an organization: its own words.',
-        '#^app/Services/I18n/LanguagePackageCatalog\.php\#(readme|instructions|export|NAMESPACE_CONTEXT)$#' => 'The text for the translator in a language package. It is the English source by design.',
+        '#^app/Services/I18n/LanguagePackageCatalog\.php\#(readme|instructions|export|NAMESPACE_CONTEXT|qa)$#' => 'The text for the translator in a language package. It is the English source by design.',
+        // Wave R: the cases the wide rules found that are no text for a reader.
+        '#/SocialTopologyReconcilerService\.php\#reconcile\w+$#' => 'The names of stored rooms of an institution. Every member sees the same room, so its name keeps one language.',
+        '#^app/(Domain/Forms/Handlers/FundsTransfer\.php\#duesPayment|Services/Economy/ShareTradeService\.php\#buy|Services/Economy/Mesh/SharedLedger\.php\#reverse)$#' => 'A memo line stored on a ledger entry. The ledger is a permanent record and holds one language.',
+        '#^app/Services/Judiciary/(CaseService\.php\#recordAppealEffectOnOriginal|DoubleJeopardyClaims\.php\#decide)$#' => 'The title of a public record of a court. The record translation serves it in the language of the reader.',
+        '#^app/(Domain/Forms/Handlers/MotionEvidenceRuling\.php\#BODY|Services/Monitoring/MonitorTasks\.php\#LIST_NAME|Services/Setup/Steps/S7_5\.php\#NAME|Services/Mesh/Probes/SharedItemsProbe\.php\#TITLE|Services/Organizations/CoalitionSeedService\.php\#COALITION_NAME|Http/Controllers/Personal/Api/ConversationsApiController\.php\#store)$#' => 'A name or a mark stored on a row. The class finds its row by this text in a query, so the text is the same for every reader and every run.',
+        '#^app/(Http/Controllers/NodeMail/NodeMailInboundController\.php\#check|Http/Controllers/Oidc/OidcAuthorizationController\.php\#authorize|Services/Organizations/Discord/HttpDiscordRoleApi\.php\#REASON|Domain/Forms/NoopBallotBoxDelegate\.php\#commit)$#' => 'An answer in the protocol of another program (a mail server, a sign-in client, the Discord log) or a note of the code. No reader of a page sees it.',
+        '#^app/(Services/Auth/SessionRegistry\.php\#device|Services/Payments/Providers/\w+\.php\#name|Services/Watches/WatchWords\.php\#sayUnit)$#' => 'Names of products and units (Firefox, Windows, Stripe, Mbps). They are the same in every language.',
+        '#^app/Services/Legislature/MinutesDraftBuilder\.php\#(render|ADDENDUM_HEADING|build|memberNames|attendance)$#' => 'The draft of the minutes of a session. The minutes are a public record in one language, and the record translation serves them in the language of the reader.',
+        '#^app/(Services/Folders/ShareConfig\.php\#(generate|plain)|Services/I18n/LanguagePackageCatalog\.php\#(import|registryRow)|Services/Sites/SiteSearch\.php\#head)$#' => 'The name of a folder on the home network, the code of a script (Latn), or a type of schema.org for a search engine. One name for every reader.',
+        '#^config/cga/media\.php#' => 'The titles and file names of the recorded videos. A video has its title in its own language file.',
         '#^app/Services/Assistant/AssistantService\.php\#(viaModel|instructions|summarize|remembered|rightNow|guide|toolSchemas)$#' => 'Text for the language model.',
         '#^app/Support/ReaderLanguage\.php\#answerLine$#' => 'Text for the language model: the one line that names the answer language of the person.',
         '#^app/Services/Assistant/(SetupGuide\.php\#promptLines|ThisItem\.php\#line|Memories\.php\#promptBlock|Publish/PostDraftWriter\.php\#instructions|Brain/(AgentQuestionBrain|CodingAgentBrain)\.php\#(prompt|SPOKEN)|Brain/BrainSwitch\.php\#since|ReadContent\.php\#RULE)$#' => 'Text for the language model.',
         '#^app/Services/(Admin/Lab/LabAgentBrain\.php\#prompt|Media/(Decks/DeckDrafter|Translation/CaptionTranslator)\.php\#instructions|Messages/Translation/MessageTranslations\.php\#viaModel)$#' => 'Text for the language model.',
     ];
 
+    /**
+     * Wave R: places where the wide rules (a phrase with a capital, a one-word label) are not in
+     * force. Empty since the lanes joined: the wide rules hold in every folder.
+     *
+     * @var array<string, string>
+     */
+    public const WAITS = [];
+
     private Standard $printer;
 
     private string $code = '';
+
+    /** Do the wide rules hold for the file that is read now? */
+    private bool $wide = true;
+
+    /**
+     * Wave R: files of lists for a page, where more keys hold a label: path => keys. In other
+     * running code "name" is the name of a stored record, so the key counts only here.
+     */
+    private const LIST_FILES = [
+        'app/Support/NodeCatalog.php' => ['name', 'kind', 'unit', 'connects', 'jarvis', 'here'],
+    ];
+
+    /** @var list<string> the extra label keys of the file that is read now */
+    private array $listKeys = [];
+
+    /** The value of a sentence that is on its way into the call now: words in it are words of that sentence. */
+    private ?Node $valueRoot = null;
+
+    /** @var list<array{string, int}> the functions of the file that pass a parameter to the call */
+    private array $carried = [];
 
     /** @var list<array{line: int, fn: string, kind: string, text: string, from: int, to: int, new: string}> */
     private array $found = [];
@@ -134,6 +172,8 @@ final class ServerText
     public function findings(string $path, string $code): array
     {
         $out = [];
+        $this->wide = ! self::waits($path);
+        $this->listKeys = self::LIST_FILES[$path] ?? [];
         foreach ($this->scan($code) as $f) {
             if (str_starts_with($path, 'config/') || in_array($path, self::DATA_FILES, true)) {
                 $f['kind'] = 'static';
@@ -143,7 +183,22 @@ final class ServerText
             }
         }
 
+        $this->wide = true;
+        $this->listKeys = [];
+
         return $out;
+    }
+
+    /** Is the file in a folder where the wide rules wait? */
+    public static function waits(string $path): bool
+    {
+        foreach (array_keys(self::WAITS) as $pattern) {
+            if (preg_match($pattern, $path)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /** @return list<array{line: int, fn: string, kind: string, text: string, from: int, to: int, new: string}> */
@@ -153,6 +208,7 @@ final class ServerText
         $this->found = [];
         $tree = (new ParserFactory)->createForNewestSupportedVersion()->parse($code) ?? [];
         $tree = (new NodeTraverser(new ParentConnectingVisitor))->traverse($tree);
+        $this->carried = $this->carriers($tree);
         foreach ($tree as $node) {
             $this->visit($node);
         }
@@ -263,6 +319,120 @@ final class ServerText
         return array_values(array_unique($out));
     }
 
+    /**
+     * Wave R: lists of words in a constant that reach the call word by word (App\Support\Words::word),
+     * where the name of the constant is not on the line of the call: [class, constant].
+     */
+    public const WORD_LISTS = [
+        [\App\Services\Assistant\Community\MyCases::class, 'STEPS'],
+        [\App\Services\Backup\BackupAlerts::class, 'KIND_WORDS'],
+        [\App\Services\Backup\BackupAlerts::class, 'KIND_BARE'],
+        [\App\Services\Backup\BackupAlerts::class, 'ACTION_WORDS'],
+        [\App\Services\Sites\Import\HtmlToBlocks::class, 'UNMAPPED'],
+        [\App\Services\Sites\Import\LifterLmsImport::class, 'COURSE_EXTRAS'],
+        [\App\Services\Dav\ICalendar::class, 'NO_TITLE'],
+        [\App\Services\Dav\VCard::class, 'NO_NAME'],
+    ];
+
+    /**
+     * Wave R: the texts that reach the call from data and not from a literal on the line of the
+     * call: the word lists above, the shared exercises, the kinds of an election, the names of
+     * the powers and the words of the stored codes (App\Support\CodeWords).
+     * Each one needs an English entry, or the translation run never sees it.
+     *
+     * @return list<string>
+     */
+    public static function dataTexts(string $root): array
+    {
+        $out = [];
+        foreach (self::WORD_LISTS as [$class, $constant]) {
+            $list = (array) (new \ReflectionClassConstant($class, $constant))->getValue();
+            array_walk_recursive($list, function ($text) use (&$out) {
+                $out[] = $text;
+            });
+        }
+        foreach (\App\Services\Workouts\ExerciseCatalogue::all() as $row) {
+            array_push($out, $row['name'], $row['muscles'], $row['equipment']);
+        }
+        foreach ((new \ReflectionClass(\App\Models\Election::class))->getConstants() as $name => $kind) {
+            if (str_starts_with($name, 'KIND_')) {
+                array_push($out, \App\Models\Election::kindLabel($kind), ucfirst(\App\Models\Election::kindLabel($kind)));
+            }
+        }
+        foreach ((array) require $root.'/config/constitution/powers.php' as $power) {
+            $out[] = $power['name'] ?? '';
+        }
+        foreach (\App\Support\CodeWords::lists() as $name => $codes) {
+            foreach ($codes as $code) {
+                $words = str_replace('_', ' ', (string) $code);
+                $out[] = str_ends_with($name, '+') ? ucfirst($words) : $words;
+            }
+        }
+        // The title of a chamber vote is its type in words, with a capital.
+        foreach (array_keys((array) require $root.'/config/constitution/vote_types.php') as $type) {
+            $out[] = ucfirst(str_replace('_', ' ', (string) $type));
+        }
+
+        return array_values(array_unique(array_filter($out, fn ($t) => is_string($t) && preg_match('/[A-Za-z]{2,}/', $t))));
+    }
+
+    /**
+     * Wave R: the names of the fields that the code validates: the keys of a list of rules given to
+     * validate(), validateWithBag(), Validator::make() or validator(), or returned by rules(). A
+     * validation sentence names the field (":attribute"), so each name needs words in
+     * lang/en/validation.php under "attributes". A key with a dot (items.*.name) is left out: its
+     * message names the place in the list.
+     *
+     * @return list<string>
+     */
+    public static function ruleFields(string $code): array
+    {
+        if (! preg_match('/validate|Validator|rules\s*\(/', $code)) {
+            return [];
+        }
+        $tree = (new ParserFactory)->createForNewestSupportedVersion()->parse($code) ?? [];
+        $finder = new NodeFinder;
+        $lists = [];
+        foreach ($finder->find($tree, fn (Node $n) => $n instanceof Expr\MethodCall || $n instanceof Expr\StaticCall || $n instanceof Expr\FuncCall) as $call) {
+            $name = $call->name instanceof Node\Identifier ? $call->name->name : ($call->name instanceof Node\Name ? $call->name->getLast() : '');
+            $at = match (true) {
+                $call instanceof Expr\MethodCall && $name === 'validate' => 0,
+                $call instanceof Expr\MethodCall && $name === 'validateWithBag' => 1,
+                $call instanceof Expr\StaticCall && $name === 'make' && $call->class instanceof Node\Name && $call->class->getLast() === 'Validator' => 1,
+                $call instanceof Expr\FuncCall && $name === 'validator' => 1,
+                default => null,
+            };
+            if ($at !== null && ($call->args[$at] ?? null) instanceof Node\Arg && $call->args[$at]->value instanceof Expr\Array_) {
+                $lists[] = $call->args[$at]->value;
+            }
+        }
+        foreach ($finder->findInstanceOf($tree, Node\Stmt\ClassMethod::class) as $method) {
+            if ($method->name->name === 'rules') {
+                foreach ($finder->findInstanceOf($method->getStmts() ?? [], Node\Stmt\Return_::class) as $return) {
+                    if ($return->expr instanceof Expr\Array_) {
+                        $lists[] = $return->expr;
+                    }
+                }
+            }
+        }
+        $out = [];
+        foreach ($lists as $list) {
+            foreach ($list->items as $item) {
+                if ($item?->key instanceof Scalar\String_ && preg_match('/^[A-Za-z][A-Za-z0-9_]*$/', $item->key->value)) {
+                    $out[] = $item->key->value;
+                }
+            }
+        }
+
+        return array_values(array_unique($out));
+    }
+
+    /** The words Laravel shows for a field with no entry: first_name and firstName read "first name". */
+    public static function fieldWords(string $field): string
+    {
+        return str_replace('_', ' ', strtolower((string) preg_replace('/(?<=[a-z0-9])(?=[A-Z])/', '_', $field)));
+    }
+
     /** Every text that __() or trans_choice() names in the code. @return list<string> */
     public function named(string $code): array
     {
@@ -276,8 +446,170 @@ final class ServerText
                 $out[] = $text;
             }
         }
+        $finder = new NodeFinder;
+        // A list or a text written inside Words::of(...) or Words::word(...).
+        foreach ($finder->findInstanceOf($tree, Expr\StaticCall::class) as $call) {
+            if (! $this->isWords($call) || ! ($call->args[0] ?? null) instanceof Node\Arg) {
+                continue;
+            }
+            $keys = null;
+            if (($call->args[1] ?? null) instanceof Node\Arg && $call->args[1]->value instanceof Expr\Array_) {
+                $keys = [];
+                foreach ($call->args[1]->value->items as $item) {
+                    if ($item?->value instanceof Scalar\String_) {
+                        $keys[] = $item->value->value;
+                    }
+                }
+            }
+            $any = $call->name->name === 'word' || $call->class->getLast() === 'CodeWords';
+            foreach ($this->listed($call->args[0]->value, $keys) as $text) {
+                // The same rule as App\Support\Words::of: a code is no text.
+                if ($any || preg_match('/^[^a-z]*[A-Z]|\s/', $text)) {
+                    $out[] = $text;
+                }
+            }
+        }
+        // A text that reaches the call through a parameter: $link = fn ($label) => __($label); $link('Overview').
+        foreach ($this->carriers($tree) as [$name, $index]) {
+            foreach ($finder->find($tree, fn (Node $n) => ($n instanceof Expr\FuncCall && $n->name instanceof Expr\Variable && $n->name->name === $name)
+                || ($n instanceof Expr\MethodCall && $n->var instanceof Expr\Variable && $n->var->name === 'this' && $n->name instanceof Node\Identifier && $n->name->name === $name)
+                || ($n instanceof Expr\StaticCall && $n->class instanceof Node\Name && in_array($n->class->getLast(), ['self', 'static'], true) && $n->name instanceof Node\Identifier && $n->name->name === $name)) as $call) {
+                $arg = $call->args[$index] ?? null;
+                if ($arg instanceof Node\Arg && ! $arg->unpack && $arg->name === null) {
+                    array_push($out, ...array_filter($this->branches($arg->value), fn ($t) => preg_match('/[A-Za-z]{2,}/', $t) && ! preg_match('/^[a-z0-9_-]+(\.[A-Za-z0-9_-]+)+$/', $t)));
+                }
+            }
+        }
 
         return array_values(array_unique($out));
+    }
+
+    /**
+     * Wave R: English words outside the call that the rules above do not take for a text: a phrase
+     * in lower case ('no backup yet'), a piece of a joined sentence (' in '), or one word chosen by
+     * a condition inside a joined sentence. A code, a protocol answer or a note of the audit chain
+     * looks the same, so these finds are counted per method against
+     * tests/Support/server_text_loose.php and never moved by the command.
+     *
+     * @return list<array{line: int, fn: string, text: string}>
+     */
+    public function loose(string $path, string $code): array
+    {
+        if (! str_starts_with($path, 'app/') || self::waits($path)) {
+            return [];
+        }
+        $this->code = $code;
+        $tree = (new ParserFactory)->createForNewestSupportedVersion()->parse($code) ?? [];
+        $tree = (new NodeTraverser(new ParentConnectingVisitor))->traverse($tree);
+        $this->carried = $this->carriers($tree);
+        $out = [];
+        foreach ((new NodeFinder)->find($tree, fn (Node $n) => $n instanceof Scalar\String_ || $n instanceof Node\InterpolatedStringPart) as $piece) {
+            $t = $piece->value;
+            $parent = $piece->getAttribute('parent');
+            $chosen = false;
+            if ($parent instanceof Expr\Ternary && preg_match('/^[A-Za-z][a-z]+$/', $t)) {
+                for ($p = $parent; $p instanceof Expr\Ternary; $p = $p->getAttribute('parent'));
+                $chosen = $p instanceof BinaryOp\Concat;
+            }
+            if (! $chosen && ! preg_match('/[A-Za-z]{2,}[,:]? [a-z(:]{2,}|^ [a-z]{2,}|[a-z]{2,} $/', $t)) {
+                continue;
+            }
+            // SQL, markup, a header, a command line.
+            if (preg_match('/\b(SELECT|INSERT|UPDATE|DELETE|WHERE|JOIN|FROM|AND|OR|AS|IS NULL|IN|ON|ASC|DESC|NULL|DISTINCT|WHEN)\b|::|<\/?[a-z\/]|\$|=|\b(desc|asc)$|[{};|]|^\S* ?as \w+$|no-store|^(docker compose|php artisan|box_admin\.py)|https?:\/\//', $t)) {
+                continue;
+            }
+            $node = $piece instanceof Node\InterpolatedStringPart ? $parent : $piece;
+            $fn = $this->ownerOf($piece);
+            if ($this->isStatic($piece) || $this->silent($node) || $this->inCall($piece) || self::allowed($path, $fn)) {
+                continue;
+            }
+            $out[] = ['line' => $piece->getStartLine(), 'fn' => $fn, 'text' => $t];
+        }
+
+        return $out;
+    }
+
+    /** Is the node the text of a call, or the message of a fault in the code? */
+    private function inCall(Node $node): bool
+    {
+        for ($child = $node; ($p = $child->getAttribute('parent')) !== null && ! $p instanceof Node\Stmt; $child = $p) {
+            if ($p instanceof Expr\New_ && $p->class instanceof Node\Name && str_ends_with($p->class->getLast(), 'LogicException')) {
+                return true;
+            }
+            if (! $p instanceof Node\Arg) {
+                continue;
+            }
+            $call = $p->getAttribute('parent');
+            if (($call->args[0] ?? null) === $p && ($this->isWords($call) || ($call instanceof Expr\FuncCall && $call->name instanceof Node\Name && in_array($call->name->getLast(), ['__', 'trans_choice'], true)))) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** @param ?list<string> $keys @return list<string> the texts of a written list, under the keys when keys are given */
+    private function listed(Expr $e, ?array $keys): array
+    {
+        if (! $e instanceof Expr\Array_) {
+            return $keys === null ? $this->branches($e) : [];
+        }
+        $out = [];
+        foreach ($e->items as $item) {
+            if ($item === null) {
+                continue;
+            }
+            $key = $item->key instanceof Scalar\String_ ? $item->key->value : null;
+            $in = $keys === null || ($key !== null && in_array($key, $keys, true));
+            if ($item->value instanceof Expr\Array_) {
+                array_push($out, ...$this->listed($item->value, $in ? null : $keys));
+            } elseif ($in) {
+                array_push($out, ...$this->branches($item->value));
+            }
+        }
+
+        return $out;
+    }
+
+    /**
+     * The functions of the file that pass a parameter to the call: [name, place of the parameter].
+     * The name is the variable of a closure or the name of a method.
+     *
+     * @param  array<Node>  $tree
+     * @return list<array{string, int}>
+     */
+    private function carriers(array $tree): array
+    {
+        $finder = new NodeFinder;
+        $out = [];
+        $add = function (string $name, Node\FunctionLike $fn) use (&$out, $finder) {
+            $params = [];
+            foreach ($fn->getParams() as $i => $param) {
+                if ($param->var instanceof Expr\Variable && is_string($param->var->name)) {
+                    $params[$param->var->name] = $i;
+                }
+            }
+            $body = $fn instanceof Expr\ArrowFunction ? [$fn->expr] : ($fn->getStmts() ?? []);
+            foreach ($finder->find($body, fn (Node $n) => ($n instanceof Expr\FuncCall && $n->name instanceof Node\Name && $n->name->getLast() === '__') || $this->isWords($n)) as $call) {
+                $first = ($call->args[0] ?? null) instanceof Node\Arg ? $call->args[0]->value : null;
+                while ($first instanceof Expr\Cast || $first instanceof BinaryOp\Coalesce) {
+                    $first = $first instanceof Expr\Cast ? $first->expr : $first->left;
+                }
+                if ($first instanceof Expr\Variable && is_string($first->name) && isset($params[$first->name])) {
+                    $out[] = [$name, $params[$first->name]];
+                }
+            }
+        };
+        foreach ($finder->findInstanceOf($tree, Expr\Assign::class) as $assign) {
+            if ($assign->var instanceof Expr\Variable && is_string($assign->var->name) && ($assign->expr instanceof Expr\Closure || $assign->expr instanceof Expr\ArrowFunction)) {
+                $add($assign->var->name, $assign->expr);
+            }
+        }
+        foreach ($finder->findInstanceOf($tree, Node\Stmt\ClassMethod::class) as $method) {
+            $add($method->name->name, $method);
+        }
+
+        return array_values(array_unique($out, SORT_REGULAR));
     }
 
     /** @return list<string> the texts an argument can be: 'a', $x ? 'a' : 'b', $x ?? 'a' */
@@ -336,6 +668,10 @@ final class ServerText
 
             return;
         }
+        if ($this->isWords($node)) {
+            // App\Support\Words puts the text of its argument through the call.
+            return;
+        }
         foreach ($node->getSubNodeNames() as $name) {
             $sub = $node->$name;
             foreach (is_array($sub) ? $sub : [$sub] as $child) {
@@ -344,6 +680,13 @@ final class ServerText
                 }
             }
         }
+    }
+
+    /** Words::of(...), Words::word(...) or CodeWords::of(...): the call for text that stands in a list or under a code. */
+    private function isWords(Node $n): bool
+    {
+        return $n instanceof Expr\StaticCall && $n->class instanceof Node\Name && in_array($n->class->getLast(), ['Words', 'CodeWords'], true)
+            && $n->name instanceof Node\Identifier && in_array($n->name->name, ['of', 'word'], true);
     }
 
     private function isSprintf(Node $n): bool
@@ -479,10 +822,13 @@ final class ServerText
             return $this->printer->prettyPrintExpr($n);
         }
         $outer = $this->found;
+        $root = $this->valueRoot;
         $this->found = [];
+        $this->valueRoot = $n;
         $this->visit($n);
         $inner = array_filter($this->found, fn ($f) => $f['kind'] === 'fixed');
         $this->found = $outer;
+        $this->valueRoot = $root;
         usort($inner, fn ($a, $b) => $b['from'] <=> $a['from']);
         $src = substr($this->code, $from, $n->getEndFilePos() - $from + 1);
         foreach ($inner as $f) {
@@ -562,12 +908,19 @@ final class ServerText
         if (preg_match('/^Sample [a-z]/', $t)) {
             return true;
         }
+        // A list of validation rules (required|string|max:240).
+        if (preg_match('/[a-z0-9]\|[a-z]/', $t) && ! preg_match('/\s/', $t)) {
+            return false;
+        }
         $bare = preg_replace('/(?<![A-Za-z0-9])(:[a-z][a-z0-9_]*)+/', '', $t);
         // A citation names a law or a form. It is the same in every language.
         $cite = preg_replace('/\b(Art\.?|Arts\.?|Article|Articles)\s*[IVX]+|§+\s*[\d.–-]+|\b(F|WF|I|CLK|R|W)-[A-Z0-9-]+|CGA Forms Catalog|as implemented/', '', $bare);
         $words = preg_match_all('/[A-Za-z][a-z]+/', $cite);
         if ($words === 0 || ($cite !== $bare && $words < 3 && ! preg_match('/[.?!]$/', $t))) {
             return false;
+        }
+        if ($this->wide && $this->isCallValue($t, $node)) {
+            return true;
         }
         if (! preg_match('/^["\'“(]?([A-Z0-9]|:[a-z])/', $t)) {
             return false;
@@ -577,10 +930,87 @@ final class ServerText
         if ($sentence) {
             return true;
         }
+        if ($this->wide && ($this->isPhrase($t, (string) $bare, $words) || $this->isOneWordLabel($t, $node))) {
+            return true;
+        }
 
         // A short label: only where the place says that a person reads it.
         return ! preg_match('/^(:[a-z][a-z0-9_]*|[A-Z0-9_.:\/-]+)$/', $t) && ! preg_match('/^\S*[_\/@]\S*$/', $t)
             && preg_match('/[a-z]{2,}/', (string) $bare) && preg_match('/^["\'“(]?([A-Z]|:[a-z])/', $t) && $this->isLabelPlace($node);
+    }
+
+    /**
+     * Wave R: a phrase of two words or more that starts with a capital ('Exhausted ballots',
+     * 'The first chamber'). Code does not write such a string for a machine, so it counts at
+     * every place. A string with a mark of code in it (_ = | / $ and the like) is left out.
+     */
+    private function isPhrase(string $t, string $bare, int $words): bool
+    {
+        return $words >= 2 && ! preg_match('/[_=|\/$<>%{}\[\]\\\\@#;*]/', $bare)
+            && preg_match('/^["\'“(]?[A-Z][A-Za-z\'’-]*,? +\S/', $t) && preg_match('/\b[a-z]{2,}\b/', $bare);
+    }
+
+    /**
+     * Wave R: words given as a value to a sentence in the call: __(':who may not use it.', ['who' => 'its owner']).
+     * The sentence is translated and the value would stay English inside it.
+     */
+    private function isCallValue(string $t, Node $node): bool
+    {
+        if (! $node instanceof Scalar\String_ || ! preg_match('/[A-Za-z][a-z]+/', $t) || preg_match('/[_\/@=<>{}\\\\]|^[A-Z0-9.:-]+$|^\S+\.\S+$/', $t)) {
+            return false;
+        }
+        $child = $node;
+        $p = $node->getAttribute('parent');
+        while ($p instanceof Expr\Ternary || $p instanceof BinaryOp\Coalesce) {
+            $child = $p;
+            $p = $p->getAttribute('parent');
+        }
+        if ($child === $this->valueRoot) {
+            // The command writes this value into a call in the same run.
+            return true;
+        }
+        if (! $p instanceof Node\ArrayItem || $p->value !== $child) {
+            return false;
+        }
+        $arg = $p->getAttribute('parent')?->getAttribute('parent');
+        $call = $arg instanceof Node\Arg ? $arg->getAttribute('parent') : null;
+
+        return $call instanceof Expr\FuncCall && $call->name instanceof Node\Name && $call->name->getLast() === '__' && ($call->args[1] ?? null) === $arg;
+    }
+
+    /**
+     * Wave R: one word with a capital ('Draft', 'Absent') where the place shows that it is a
+     * label: a value in a list of labels by code (every value starts with a capital, every key is
+     * a code), or the value a method returns.
+     */
+    private function isOneWordLabel(string $t, Node $node): bool
+    {
+        if (! preg_match('/^[A-Z][a-z]{2,}$/', $t) || ! $node instanceof Scalar\String_) {
+            return false;
+        }
+        $p = $node->getAttribute('parent');
+        if ($p instanceof Node\MatchArm || $p instanceof Node\Stmt\Return_) {
+            return true;
+        }
+        // The name shown when a record has none: $row->name ?? 'Member', $name !== '' ? $name : 'Organization'.
+        if (($p instanceof BinaryOp\Coalesce && $p->right === $node) || ($p instanceof Expr\Ternary && $p->cond !== $node)) {
+            return true;
+        }
+        if (! $p instanceof Node\ArrayItem || $p->value !== $node || ! $p->key instanceof Scalar\String_) {
+            return false;
+        }
+        $list = $p->getAttribute('parent');
+        if (! $list instanceof Expr\Array_ || count($list->items) < 2) {
+            return false;
+        }
+        foreach ($list->items as $item) {
+            if ($item === null || ! $item->key instanceof Scalar\String_ || ! preg_match('/^[a-z0-9_.-]+$/', $item->key->value)
+                || ! $item->value instanceof Scalar\String_ || ! preg_match('/^[A-Z][a-z]/', $item->value->value)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private function isLabelPlace(Node $node): bool
@@ -594,7 +1024,7 @@ final class ServerText
         if ($p instanceof Node\ArrayItem) {
             // Under "name" running code also stores the names of records. In a constant it is the name of a part of the product.
             return $p->value === $child && $p->key instanceof Scalar\String_
-                && (in_array($p->key->value, self::LABEL_KEYS, true) || ($p->key->value === 'name' && $this->isStatic($node)));
+                && (in_array($p->key->value, self::LABEL_KEYS, true) || in_array($p->key->value, $this->listKeys, true) || ($p->key->value === 'name' && $this->isStatic($node)));
         }
         if ($p instanceof Node\Arg) {
             $call = $p->getAttribute('parent');
@@ -611,9 +1041,35 @@ final class ServerText
         return false;
     }
 
+    /** Is the node an argument that its function passes to the call ($link('Overview') with fn ($label) => __($label))? */
+    private function isCarried(Node $node): bool
+    {
+        $child = $node;
+        $p = $node->getAttribute('parent');
+        while ($p instanceof Expr\Ternary || $p instanceof BinaryOp\Coalesce) {
+            $child = $p;
+            $p = $p->getAttribute('parent');
+        }
+        $call = $p instanceof Node\Arg ? $p->getAttribute('parent') : null;
+        if ($call === null || $this->carried === []) {
+            return false;
+        }
+        $name = match (true) {
+            $call instanceof Expr\FuncCall && $call->name instanceof Expr\Variable && is_string($call->name->name) => $call->name->name,
+            $call instanceof Expr\MethodCall && $call->var instanceof Expr\Variable && $call->var->name === 'this' && $call->name instanceof Node\Identifier => $call->name->name,
+            $call instanceof Expr\StaticCall && $call->class instanceof Node\Name && in_array($call->class->getLast(), ['self', 'static'], true) && $call->name instanceof Node\Identifier => $call->name->name,
+            default => null,
+        };
+
+        return $name !== null && in_array([$name, array_search($p, $call->args, true)], $this->carried, true);
+    }
+
     /** A place whose text no person reads, or whose text is a key and not a value. */
     private function silent(Node $node): bool
     {
+        if ($this->isCarried($node)) {
+            return true;
+        }
         $child = $node;
         $label = true;
         while (($p = $child->getAttribute('parent')) !== null) {

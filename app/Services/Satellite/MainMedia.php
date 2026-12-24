@@ -54,7 +54,7 @@ class MainMedia
         }
         $link = app(OwnBox::class)->mainLink($by);
 
-        return $link === null ? null : ['name' => (string) ($link->peer_name ?: 'Main box')];
+        return $link === null ? null : ['name' => (string) ($link->peer_name ?: __('Main box'))];
     }
 
     /**

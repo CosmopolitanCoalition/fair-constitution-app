@@ -36,6 +36,9 @@ class BackupAlerts
 
     private const KIND_WORDS = ['people' => 'the people backup', 'matrix' => 'the messages backup', 'files' => 'the files backup', 'database' => 'the database backup'];
 
+    /** The same kinds without "the", for a sentence that says there is none. */
+    private const KIND_BARE = ['people' => 'people backup', 'matrix' => 'messages backup', 'files' => 'files backup', 'database' => 'database backup'];
+
     private const ACTION_WORDS = ['make' => 'did not finish', 'check' => 'failed its check', 'deliver' => 'did not reach the second place', 'restore' => 'did not pass its restore test'];
 
     public function __construct(private readonly BackupStore $store) {}
@@ -43,11 +46,11 @@ class BackupAlerts
     /** A backup, its check or its delivery failed. Returns the signal id, or null when nothing was sent. */
     public function failed(string $action, string $kind, string $backup = ''): ?string
     {
-        $what = self::KIND_WORDS[$kind] ?? 'a backup';
-        $how = self::ACTION_WORDS[$action] ?? 'failed';
+        $what = fn () => \App\Support\Words::word(self::KIND_WORDS[$kind] ?? 'a backup');
+        $how = fn () => \App\Support\Words::word(self::ACTION_WORDS[$action] ?? 'failed');
 
         return $this->raise('backup:failed:'.$action.':'.$kind.':'.$backup, fn () => __('A backup failed'),
-            fn () => __(':What :how. Open the Backups page to see why and to run it again.', ['What' => ucfirst($what), 'how' => $how]));
+            fn () => __(':What :how. Open the Backups page to see why and to run it again.', ['What' => ucfirst($what()), 'how' => $how()]));
     }
 
     /**
@@ -65,12 +68,12 @@ class BackupAlerts
         if (! Cache::add('backup-alert:'.sha1('backup:done:'.$kind.':'.$backup), 1, now()->addDays(2))) {
             return 0;
         }
-        $what = self::KIND_WORDS[$kind] ?? 'a backup';
+        $what = fn () => \App\Support\Words::word(self::KIND_WORDS[$kind] ?? 'a backup');
         $alerts = app(DisplayAlerts::class);
         foreach ($people as $userId) {
             // Lane reader-language: each operator reads the banner in their own language.
             ReaderLanguage::as($userId, fn () => $alerts->toPerson($userId, __('The backup finished'),
-                __(':What you asked for is complete and passed its check.', ['What' => ucfirst($what)]), 'info', 'banner', 'backup', self::DONE_MINUTES));
+                __(':What you asked for is complete and passed its check.', ['What' => ucfirst($what())]), 'info', 'banner', 'backup', self::DONE_MINUTES));
         }
 
         return count($people);
@@ -95,10 +98,10 @@ class BackupAlerts
             if ($made === null && (! in_array($kind, ['people', 'database'], true) || ! $this->runningLongerThan($hours))) {
                 continue;
             }
-            $what = self::KIND_WORDS[$kind];
+            $what = fn () => \App\Support\Words::word(self::KIND_WORDS[$kind]);
             $body = fn () => $made === null
-                ? __('There is no :what yet. A backup should have run by now. Open the Backups page to run one.', ['what' => substr($what, 4)])
-                : __(':What is from :when UTC. A newer one should have run by now. Open the Backups page to run one.', ['What' => ucfirst($what), 'when' => $made->utc()->format('Y-m-d H:i')]);
+                ? __('There is no :what yet. A backup should have run by now. Open the Backups page to run one.', ['what' => \App\Support\Words::word(self::KIND_BARE[$kind])])
+                : __(':What is from :when UTC. A newer one should have run by now. Open the Backups page to run one.', ['What' => ucfirst($what()), 'when' => $made->utc()->format('Y-m-d H:i')]);
             if ($this->raise('backup:missed:'.$kind.':'.($made?->format('YmdHis') ?? 'none'), fn () => __('A backup did not run'), $body) !== null) {
                 $reported[] = $kind;
             }

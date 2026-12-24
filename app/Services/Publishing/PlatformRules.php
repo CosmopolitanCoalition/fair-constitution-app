@@ -112,19 +112,25 @@ class PlatformRules
         $withFiles = $count > 0 && isset($rules['text_max_with_files']);
         $max = $withFiles ? (int) $rules['text_max_with_files'] : (isset($rules['text_max']) ? (int) $rules['text_max'] : null);
         if ($max !== null && $length > $max) {
-            $out[] = __('The text has :length characters. :name takes at most :max:value', ['length' => $length, 'name' => $name, 'max' => $max, 'value' => $withFiles ? ' when the post carries files.' : '.']);
+            $out[] = $withFiles
+                ? __('The text has :length characters. :name takes at most :max when the post carries files.', ['length' => $length, 'name' => $name, 'max' => $max])
+                : __('The text has :length characters. :name takes at most :max.', ['length' => $length, 'name' => $name, 'max' => $max]);
         }
 
         // The number of files.
         $min = (int) ($rules['files_min'] ?? 0);
         $most = isset($rules['files_max']) ? (int) $rules['files_max'] : null;
         if ($count < $min) {
-            $out[] = __(':name needs at least :min :value. This post has :count.', ['name' => $name, 'min' => $min, 'value' => $min === 1 ? 'file' : 'files', 'count' => $count]);
+            $out[] = $min === 1
+                ? __(':name needs at least :min file. This post has :count.', ['name' => $name, 'min' => $min, 'count' => $count])
+                : __(':name needs at least :min files. This post has :count.', ['name' => $name, 'min' => $min, 'count' => $count]);
         }
         if ($most !== null && $count > $most) {
             $out[] = $most === 0
                 ? __(':name takes no files. This post has :count.', ['name' => $name, 'count' => $count])
-                : __(':name takes at most :most :value. This post has :count.', ['name' => $name, 'most' => $most, 'value' => $most === 1 ? 'file' : 'files', 'count' => $count]);
+                : ($most === 1
+                    ? __(':name takes at most :most file. This post has :count.', ['name' => $name, 'most' => $most, 'count' => $count])
+                    : __(':name takes at most :most files. This post has :count.', ['name' => $name, 'most' => $most, 'count' => $count]));
         }
 
         // Each file: its kind, its format, its size and its length.
@@ -142,7 +148,7 @@ class PlatformRules
             if ($most !== 0 && $kinds !== [] && ! in_array($kind, $kinds, true)) {
                 $out[] = __(':name does not take this kind of file: :kind_word (:file_name).', ['name' => $name, 'kind_word' => $this->kindWord($kind), 'file_name' => $fileName]);
             } elseif ($most !== 0 && $formats !== [] && ! in_array($ext, $formats, true)) {
-                $out[] = __(':name does not take the file format :value (:file_name). It takes: :formats.', ['name' => $name, 'value' => ($ext === '' ? '(none)' : '.'.$ext), 'file_name' => $fileName, 'formats' => implode(', ', $formats)]);
+                $out[] = __(':name does not take the file format :value (:file_name). It takes: :formats.', ['name' => $name, 'value' => ($ext === '' ? __('(none)') : '.'.$ext), 'file_name' => $fileName, 'formats' => implode(', ', $formats)]);
             }
             $bytes = isset($f['bytes']) && is_numeric($f['bytes']) ? (int) $f['bytes'] : null;
             if ($bytes !== null) {

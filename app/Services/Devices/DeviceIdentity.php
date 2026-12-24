@@ -208,7 +208,7 @@ class DeviceIdentity
             if (array_key_exists('level', $d)) {
                 $level = self::level(is_string($d['level']) ? $d['level'] : null);
                 if ($level === null) {
-                    return 'Pick a level: S1, S2 or S3.';
+                    return __('Pick a level: S1, S2 or S3.');
                 }
                 // A household's S3 screen opens locked. Any other S3 screen opens as the person who paired it, so only that person sets S3.
                 if ($level === 'S3' && ! $pairer && ($row->owner_type ?? 'person') !== 'household') {

@@ -165,7 +165,7 @@ class SoundTools
     private function play(string $userId, ?array $speaker, string $what): array
     {
         if ($what === '') {
-            return $this->transport($userId, $speaker, 'play', 'Playing');
+            return $this->transport($userId, $speaker, 'play', __('Playing'));
         }
         if ($this->folder->root($userId) === null) {
             return $this->say(__('Your media folder is not connected. Connect it under Connected services.'));

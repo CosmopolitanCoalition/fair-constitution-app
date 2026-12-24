@@ -44,7 +44,7 @@ class ContactsImporter implements FileImporter
             $n++;
             $parsed = DavText::parse($block);
             if (! $parsed['ok'] || count($parsed['items']) !== 1) {
-                $ctx->refuse(__(':rel card :count: :error', ['rel' => $rel, 'count' => $n, 'error' => $parsed['error'] ?? 'the card cannot be read.']));
+                $ctx->refuse(__(':rel card :count: :error', ['rel' => $rel, 'count' => $n, 'error' => $parsed['error'] ?? __('the card cannot be read.')]));
 
                 continue;
             }
@@ -53,7 +53,7 @@ class ContactsImporter implements FileImporter
                 $card['items'][] = DavText::prop('UID', 'import-'.substr(hash('sha256', DavText::write($card)), 0, 40));
             }
             $one = DavText::write($card);
-            $label = $rel.' card '.$n;
+            $label = __(':file card :number', ['file' => $rel, 'number' => $n]);
             $read = VCard::read($one);
             if (! $read['ok']) {
                 $ctx->refuse($label.': '.$read['error']);
@@ -76,6 +76,6 @@ class ContactsImporter implements FileImporter
             });
         }
 
-        return $n === 0 ? 'the file holds no contact card.' : null;
+        return $n === 0 ? __('the file holds no contact card.') : null;
     }
 }

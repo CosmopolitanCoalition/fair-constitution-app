@@ -243,7 +243,7 @@ class LiveRoomController extends Controller
         if ($action === 'lower') {
             $this->floor->lowerHand($key, $identity->matrix_user_id);
         } else {
-            $this->floor->raiseHand($key, $identity->matrix_user_id, 'To speak');
+            $this->floor->raiseHand($key, $identity->matrix_user_id, __('To speak'));
         }
 
         return back()->with('status', $action === 'lower' ? __('Your hand is lowered.') : __('Your hand is raised. The chair recognizes speakers in turn.'));
