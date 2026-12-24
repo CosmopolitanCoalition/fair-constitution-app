@@ -1,10 +1,10 @@
 {
- "updated_at": "2026-12-23 14:29 Eastern",
+ "updated_at": "2026-12-24 06:30 Eastern",
  "updated_by": "desk",
  "rule": "The desk writes this file at every wave start, every merge and every wave close, then updates the page on every box. A page older than the last change on GitHub main is out of date.",
  "now": {
-  "name": "Wave P joined; real connections on Voyager",
-  "what": "Wave P: 4 rows closed, 1 not needed, 1 deferred. Next: real keys on Voyager and the real tests of the connection rows."
+  "name": "Translation: Spanish is done, the next languages are in preparation",
+  "what": "Spanish: every text translated and read a second time, on every box. Fleet control (W-0795) is closed. Now: the last wave R texts are joined and texts that no page uses are removed. Then Portuguese, French and Italian."
  },
  "last_closed": {
   "name": "Wave S (reduced)",
@@ -20,8 +20,8 @@
    ]
   },
   {
-   "name": "Wave Y: the desk does these as the user on a box: 10 rows open",
-   "what": "First start, installers and websites 4. Your device 3. Your step or your ruling 2. Home, monitoring and single box 1.",
+   "name": "Wave Y: the desk does these as the user on a box: 9 rows open",
+   "what": "First start, installers and websites 4. Your device 3. Your step or your ruling 1. Home, monitoring and single box 1.",
    "rows": [
     "W-0548",
     "W-0554",
@@ -29,7 +29,6 @@
     "W-0730",
     "W-0779",
     "W-0793",
-    "W-0795",
     "W-0813",
     "W-1025",
     "W-1026"
@@ -105,25 +104,25 @@
   {
    "name": "Voyager",
    "role": "PC class",
-   "code": "378cfc29b",
+   "code": "d622b9fe1",
    "page": "this file"
   },
   {
    "name": "Vinculum",
    "role": "Raspberry Pi 5, test bench",
-   "code": "378cfc29b",
+   "code": "d622b9fe1",
    "page": "this file"
   },
   {
    "name": "Discovery",
    "role": "small Raspberry Pi",
-   "code": "378cfc29b",
+   "code": "d622b9fe1",
    "page": "repository only"
   },
   {
    "name": "Defiant",
    "role": "demo",
-   "code": "69d465c0e",
+   "code": "d622b9fe1",
    "page": "this file"
   },
   {

@@ -40436,11 +40436,11 @@
   {
    "id": "W-0795",
    "title": "Fleet control from the desk: push an update to every box and read each box's state",
-   "phase": "F20",
-   "order": 419,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
-   "blocker": "operator_run",
+   "status": "done",
+   "blocker": "none",
    "detail": "One command on the development machine. For each box in a list it pulls the code, builds or fetches the interface assets, migrates, restarts what changed, and checks that the site answers. It prints the version and health of each box in one table. A box that fails stays on its former version. Uses SSH with the desk key. Builds on W-0650.",
    "done_when": "One run updates every listed box and prints one line per box with version, health and elapsed time. A forced failure on one box leaves that box on its former version.",
    "depends_on": [
@@ -40454,7 +40454,9 @@
      "wave": "F20"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "2026-12-24, 06:20 to 06:26 Eastern: one run of scripts/ops/fleet/fleet.py from Enterprise to voyager, vinculum, discovery and defiant printed one line per box with version, health and time. With --fail-box discovery --fail-step health, Discovery went back to 648186e26c02 and stayed healthy (153.8 s) while the other three took d622b9fe1. The next run brought Discovery to d622b9fe1 (45.5 s). State after it: 4 of 4 boxes healthy and current."
+   ],
    "history": [
     {
      "date": "2026-12-16",
@@ -40483,10 +40485,12 @@
     {
      "date": "2026-12-20",
      "note": "Moved from wave X-1 to wave Y on the operator's order of 2026-12-20 (X: the desk builds; Y: the desk acts as the user on a box; Z: needs the operator): the desk does it as the user on a box."
+    },
+    {
+     "date": "2026-12-24",
+     "note": "Closed on a real run. 2026-12-24, 06:20 to 06:26 Eastern: one run of scripts/ops/fleet/fleet.py from Enterprise to voyager, vinculum, discovery and defiant printed one line per box with version, health and time. With --fail-box discovery --fail-step health, Discovery went back to 648186e26c02 and stayed healthy (153.8 s) while the other three took d622b9fe1. The next run brought Discovery to d622b9fe1 (45.5 s). State after it: 4 of 4 boxes healthy and current."
     }
-   ],
-   "wave": "Y",
-   "lane": "Your step or your ruling"
+   ]
   },
   {
    "id": "W-0796",
@@ -41029,6 +41033,10 @@
     {
      "date": "2026-12-20",
      "note": "Moved from wave X-3 to wave Z on the operator's order of 2026-12-20 (X: the desk builds; Y: the desk acts as the user on a box; Z: needs the operator): it needs the operator, or waits on a row that does."
+    },
+    {
+     "date": "2026-12-24",
+     "note": "The memory part passes on the present Discovery: 24 hours with the screen and the voice loop on, lowest available memory 326 MB, no program stopped for memory (scripts/ops/memory_record.sh report: PASS). The row waits for the operator's start from the installer card."
     }
    ],
    "wave": "Z",
