@@ -19,6 +19,14 @@
   ],
   "api": "https://www.googleapis.com/youtube/v3",
   "ping": "/channels?part=snippet&mine=true",
+  "followers": {
+    "noun": "subscribers",
+    "path": "/channels?part=statistics&mine=true",
+    "count": "items.0.statistics.subscriberCount",
+    "hidden": "items.0.statistics.hiddenSubscriberCount",
+    "scope": "https://www.googleapis.com/auth/youtube.readonly",
+    "note": "YouTube rounds this number down to three figures."
+  },
   "oauth": {
     "authorize": "https://accounts.google.com/o/oauth2/v2/auth",
     "token": "https://oauth2.googleapis.com/token",

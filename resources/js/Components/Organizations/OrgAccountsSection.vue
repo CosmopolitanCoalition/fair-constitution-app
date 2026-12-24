@@ -12,6 +12,7 @@ import SortTh from '@/Components/Ui/SortTh.vue';
 import { computed, onMounted, reactive, ref } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
+import FollowerLine from '@/Components/Followers/FollowerLine.vue'; // lane follower-counts
 import FrameCard from '@/Components/Frame/FrameCard.vue';
 import Field from '@/Components/Ui/Field.vue';
 import Icon from '@/Components/Ui/Icon.vue';
@@ -108,6 +109,7 @@ onMounted(() => call('', { method: 'GET', headers: { Accept: 'application/json' 
                         <template v-else>{{ t('c_personal.oac_nothing_allowed') }}</template>
                     </p>
                     <p v-if="settingsOf(a).length" class="muted">{{ t('c_connectguide.org_chosen', { what: settingsOf(a).join(', ') }) }}</p>
+                    <FollowerLine v-if="a.followers" :row="a.followers" />
                     <p v-if="a.note" class="muted">{{ a.note }}</p>
                     <div v-if="results[a.id]" role="status" class="settings-notice" :class="{ 'settings-notice--error': !results[a.id].ok }">
                         <p>{{ results[a.id].ok ? t('c_personal.oac_check_ok', { name: a.name }) : t('c_personal.oac_check_failed', { name: a.name, why: results[a.id].message || '' }) }}</p>

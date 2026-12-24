@@ -17,6 +17,8 @@ const props = defineProps({
     calendars: { type: Array, default: () => [] }, subjects: { type: Array, default: () => [] },
     // W-1046: the donation buttons of the owner.
     gifts: { type: Array, default: () => [] },
+    // Lane follower-counts: the accounts of the owner a site may show.
+    followers: { type: Array, default: () => [] },
 });
 const { t } = useI18n();
 const d = computed(() => block.value.data);
@@ -50,6 +52,14 @@ function toggleSubject(sid, on) {
     const list = (d.value.subjects || []).filter((v) => v !== sid);
     if (on) list.push(sid);
     d.value.subjects = list;
+}
+
+/* Lane follower-counts: the chosen accounts of the followers block. */
+const hasAccount = (aid) => (d.value.accounts || []).includes(aid);
+function toggleAccount(aid, on) {
+    const list = (d.value.accounts || []).filter((v) => v !== aid);
+    if (on) list.push(aid);
+    d.value.accounts = list;
 }
 </script>
 
@@ -189,6 +199,16 @@ function toggleSubject(sid, on) {
             <fieldset v-else>
                 <legend>{{ t('c_personal.sit5_f_subjects') }}</legend>
                 <CheckboxField v-for="s in subjects" :key="s.id" :model-value="hasSubject(s.id)" @update:model-value="toggleSubject(s.id, $event)">{{ s.name }}</CheckboxField>
+            </fieldset>
+        </template>
+
+        <template v-else-if="block.kind === 'followers'">
+            <p class="muted">{{ t('c_followers.block_note') }}</p>
+            <Field :id="id('followers-title')" :label="t('c_personal.sit_f_block_title')"><template #control="{ id: fid }"><input :id="fid" v-model="d.title" type="text" maxlength="120" class="field-input"></template></Field>
+            <p v-if="followers.length === 0" class="muted">{{ t('c_followers.block_none') }}</p>
+            <fieldset v-else>
+                <legend>{{ t('c_followers.block_accounts') }}</legend>
+                <CheckboxField v-for="a in followers" :key="a.id" :model-value="hasAccount(a.id)" @update:model-value="toggleAccount(a.id, $event)">{{ a.name ? `${a.service_name}, ${a.name}` : a.service_name }}</CheckboxField>
             </fieldset>
         </template>
 

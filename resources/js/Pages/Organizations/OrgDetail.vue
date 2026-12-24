@@ -34,6 +34,7 @@ import OwnershipPanel from '@/Components/Organizations/OwnershipPanel.vue';
 import JoinLevels from '@/Components/Organizations/JoinLevels.vue'; // Wave W (W-1099): the levels and their cost, beside the button to join
 import OrganizationNav from '@/Components/Organizations/OrganizationNav.vue';
 import OrgAssetsSection from '@/Components/Organizations/OrgAssetsSection.vue'; // lane org-assets (W-0603)
+import ReachSection from '@/Components/Followers/ReachSection.vue'; // lane follower-counts
 import OrgAccountsSection from '@/Components/Organizations/OrgAccountsSection.vue'; // lane org-accounts (W-0641)
 import OrgCredentialGrantsSection from '@/Components/Organizations/OrgCredentialGrantsSection.vue'; // household-rules lane (W-0720)
 import OrgMembers from '@/Components/Bodies/OrgMembers.vue'; // lane body-homes (W-0624)
@@ -811,6 +812,8 @@ function contractStatusBadge(contract) {
             <OrgAssetsSection v-if="page.props.auth?.user" :key="organization.id" :organization-id="organization.id" />
             <!-- Lane org-accounts (W-0641): outside accounts connected in the name of the organization. -->
             <OrgAccountsSection v-if="page.props.auth?.user" :key="'accounts-' + organization.id" :organization-id="organization.id" />
+            <!-- Lane follower-counts: the number of followers of each account, and the total. -->
+            <ReachSection v-if="page.props.auth?.user" :key="'reach-' + organization.id" :organization-id="organization.id" />
             <!-- household-rules lane (W-0720): the agent and holders of the credentials task grant use of the organization's credentials. -->
             <OrgCredentialGrantsSection v-if="page.props.auth?.user" :key="'cred-grants-' + organization.id" :organization-id="organization.id" />
             <!-- Lane pay-connections (W-0750): the organization's payment handles and pay buttons this viewer may see. Signed-out visitors see the public ones. -->

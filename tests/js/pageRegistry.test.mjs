@@ -165,6 +165,8 @@ const NOT_PAGES = new Set([
     '/settings/articles/followers', '/settings/articles/following',
     // Lane pay-connections (W-0750): the state of the Payments section for one holder, as data.
     '/connections/payments/data', '/connections/mailboxes',
+    // Lane follower-counts: the numbers of a person's own accounts. "My reach" on /connections/services shows them.
+    '/connections/reach',
     // Lane display-box (W-0740, W-0741): the touch settings, the drive list, a drive's folder and the Bluetooth list. Data reads of the display box page.
     '/display/box/touch', '/display/box/drives', '/display/box/drives/files', '/display/box/bluetooth',
     // Lane box-files (W-0741): a page of a drive's folder, the byte stream of one file, the copies and a PIN pairing. Data reads of the display box page.

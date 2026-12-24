@@ -75,7 +75,7 @@ class OAuthAccounts
 
         return $spec['authorize'].(str_contains($spec['authorize'], '?') ? '&' : '?').http_build_query(($spec['extra'] ?? []) + [
             'response_type' => 'code', ($spec['client_id_param'] ?? 'client_id') => $config['client_id'], 'redirect_uri' => self::redirectUri($provider),
-            'scope' => $spec['scopes'], 'state' => $state,
+            'scope' => \App\Services\Followers\FollowerCounts::scopes($provider, (string) $spec['scopes'], $request->query('more') === 'followers', 'connection_id', (string) $row->id), 'state' => $state,
         ] + (($spec['pkce'] ?? true) ? ['code_challenge' => OidcClient::b64url(hash('sha256', $verifier, true)), 'code_challenge_method' => 'S256'] : []));
     }
 

@@ -582,6 +582,22 @@ Route::middleware('auth')->prefix('organizations/{organization}/accounts')->grou
     // Lane guide-core: the lists of the guided setup (Pages, channels), read through the organization's own account.
     Route::get('/{account}/choices', [$oac, 'choices'])->whereUuid(['organization', 'account'])->middleware('throttle:60,1,oac-choices')->name('organizations.accounts.choices');
 });
+// Lane follower-counts: "Our reach" of an organization, and "My reach" of the signed-in person.
+Route::middleware('auth')->group(function () {
+    $flc = \App\Http\Controllers\Followers\FollowerCountsController::class;
+    Route::prefix('organizations/{organization}/reach')->whereUuid('organization')->group(function () use ($flc) {
+        Route::get('/', [$flc, 'index'])->middleware('throttle:60,1,flc-list')->name('organizations.reach');
+        Route::post('/', [$flc, 'store'])->middleware('throttle:10,1,flc-read')->name('organizations.reach.follow');
+        Route::post('/{id}/read', [$flc, 'read'])->whereUuid('id')->middleware('throttle:10,1,flc-read')->name('organizations.reach.read');
+        Route::patch('/{id}', [$flc, 'update'])->whereUuid('id')->middleware('throttle:30,1,flc-save')->name('organizations.reach.update');
+        Route::delete('/{id}', [$flc, 'destroy'])->whereUuid('id')->middleware('throttle:30,1,flc-save')->name('organizations.reach.stop');
+    });
+    Route::prefix('connections/reach')->group(function () use ($flc) {
+        Route::get('/', [$flc, 'index'])->middleware('throttle:60,1,flc-list')->name('connections.reach');
+        Route::post('/{id}/read', [$flc, 'read'])->whereUuid('id')->middleware('throttle:10,1,flc-read')->name('connections.reach.read');
+        Route::patch('/{id}', [$flc, 'update'])->whereUuid('id')->middleware('throttle:30,1,flc-save')->name('connections.reach.update');
+    });
+});
 // Lane body-homes (W-0624): the menu entries of a person's households and organizations, and the parts their home pages add.
 Route::middleware('auth')->group(function () {
     $bh = \App\Http\Controllers\Bodies\BodyHomeController::class;
