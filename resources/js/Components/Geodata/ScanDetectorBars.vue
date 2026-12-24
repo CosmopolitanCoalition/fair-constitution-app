@@ -60,7 +60,7 @@ function natureChip(key) {
                  :style="{ width: donePct + '%' }" />
         </div>
 
-        <ul class="space-y-1 pl-4 border-l border-gray-800">
+        <ul class="space-y-1 ps-4 border-s border-gray-800">
             <li v-for="d in detectors" :key="d.key"
                 class="relative group text-xs bg-gray-800/50 rounded px-2.5 py-1.5">
                 <div class="flex items-center justify-between mb-1">
@@ -82,7 +82,7 @@ function natureChip(key) {
                               :class="natureChip(d.key)">
                             {{ natureBadge(d.key).text }}
                         </span>
-                        <HelpBox mark-class="text-gray-600 text-[9px]" box-class="pointer-events-none absolute left-4 top-full mt-0.5 z-50 w-72 rounded bg-gray-700 border border-gray-600 p-2 text-[10px] text-gray-300 leading-snug shadow-lg space-y-1">
+                        <HelpBox mark-class="text-gray-600 text-[9px]" box-class="pointer-events-none absolute start-4 top-full mt-0.5 z-50 w-72 rounded bg-gray-700 border border-gray-600 p-2 text-[10px] text-gray-300 leading-snug shadow-lg space-y-1">
                             <div><span class="text-gray-400 font-semibold">{{ t('c_shell_components.scan_detector_bars.measures_label', 'Measures.') }}</span> {{ describeCheck(d.key).measures }}</div>
                             <div><span class="text-gray-400 font-semibold">{{ t('c_shell_components.scan_detector_bars.why_label', 'Why it matters.') }}</span> {{ describeCheck(d.key).why }}</div>
                             <div><span class="text-gray-400 font-semibold">{{ t('c_shell_components.scan_detector_bars.reading_label', 'How to read it.') }}</span> {{ describeCheck(d.key).reading }}</div>
@@ -94,7 +94,7 @@ function natureChip(key) {
                             </div>
                         </HelpBox>
                     </span>
-                    <span class="tabular-nums shrink-0 ml-3"
+                    <span class="tabular-nums shrink-0 ms-3"
                           :class="d.state === 'error' ? 'text-red-400'
                                 : d.state === 'stalled' ? 'text-amber-400' : 'text-gray-500'">
                         <template v-if="d.state === 'done'">{{ d.flags === 1 ? t('c_shell_components.scan_detector_bars.flag_one', { count: localeFmt.number(d.flags) }) : t('c_shell_components.scan_detector_bars.flag_other', { count: localeFmt.number(d.flags) }) }}</template>

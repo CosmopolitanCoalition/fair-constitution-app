@@ -514,7 +514,7 @@ onBeforeUnmount(() => {
             <div class="flex items-start justify-between gap-4 flex-wrap">
                 <div class="text-sm text-amber-100">
                     <span class="font-semibold text-base">{{ t('c_shell_components.geodata_pull_panel.hold_paused', '⏸ RUN PAUSED — waiting on you') }}</span>
-                    <span v-if="run.review_hold.since" class="ml-2 font-mono text-amber-300">
+                    <span v-if="run.review_hold.since" class="ms-2 font-mono text-amber-300">
                         {{ t('c_shell_components.geodata_pull_panel.hold_counting', { elapsed: elapsedSince(run.review_hold.since) }) }}
                     </span>
                     <span class="block mt-1">
@@ -665,23 +665,23 @@ onBeforeUnmount(() => {
                      still a real place — it is not a row we failed to reach. -->
                 <thead>
                     <tr class="border-b border-gray-700 text-[10px] uppercase tracking-wide text-gray-500">
-                        <SortTh :sort="tableSort" col="adm_level" class="py-1 text-left font-semibold">{{ t('c_shell_components.geodata_pull_panel.col_level', 'Level') }}</SortTh>
-                        <SortTh :sort="tableSort" col="with_pop" :value="(l) => Number(l.with_pop)" :label="t('c_shell_components.geodata_pull_panel.col_populated', 'Populated / Jurisdictions')" class="py-1 text-right font-semibold">
+                        <SortTh :sort="tableSort" col="adm_level" class="py-1 text-start font-semibold">{{ t('c_shell_components.geodata_pull_panel.col_level', 'Level') }}</SortTh>
+                        <SortTh :sort="tableSort" col="with_pop" :value="(l) => Number(l.with_pop)" :label="t('c_shell_components.geodata_pull_panel.col_populated', 'Populated / Jurisdictions')" class="py-1 text-end font-semibold">
                             <span class="relative group inline-flex items-center gap-1 cursor-help">
                                 {{ t('c_shell_components.geodata_pull_panel.col_populated', 'Populated / Jurisdictions') }}
-                                <HelpBox inside mark-class="text-gray-600 text-[9px]" box-class="pointer-events-none absolute right-0 top-full mt-0.5 z-50 w-64 rounded bg-gray-700 border border-gray-600 p-2 text-[10px] text-gray-300 normal-case tracking-normal font-normal text-left leading-snug shadow-lg">
+                                <HelpBox inside mark-class="text-gray-600 text-[9px]" box-class="pointer-events-none absolute end-0 top-full mt-0.5 z-50 w-64 rounded bg-gray-700 border border-gray-600 p-2 text-[10px] text-gray-300 normal-case tracking-normal font-normal text-start leading-snug shadow-lg">
                                     {{ t('c_shell_components.geodata_pull_panel.col_populated_hint', 'Right-hand number is how many jurisdictions exist at this level. Left is how many carry a population. A jurisdiction can legitimately hold zero — a neighbourhood smaller than a 100 m raster pixel that falls between populated pixels reads zero and is still a real place.') }}
                                 </HelpBox>
                             </span>
                         </SortTh>
-                        <SortTh :sort="tableSort" col="pop_sum" :value="(l) => Number(l.pop_sum)" class="py-1 text-right font-semibold">{{ t('c_shell_components.geodata_pull_panel.col_population', 'Population') }}</SortTh>
+                        <SortTh :sort="tableSort" col="pop_sum" :value="(l) => Number(l.pop_sum)" class="py-1 text-end font-semibold">{{ t('c_shell_components.geodata_pull_panel.col_population', 'Population') }}</SortTh>
                     </tr>
                 </thead>
                 <tbody>
                     <tr v-for="l in sortedRows" :key="l.adm_level" class="border-b border-gray-800/60">
                         <td class="py-1 text-gray-400">L{{ l.adm_level }} {{ levelName(l.adm_level) }}</td>
-                        <td class="py-1 text-right text-gray-300">{{ localeFmt.number(Number(l.with_pop)) }} / {{ localeFmt.number(Number(l.rows)) }}</td>
-                        <td class="py-1 text-right" :class="Number(l.pop_sum) > 0 ? 'text-emerald-300' : 'text-gray-600'">
+                        <td class="py-1 text-end text-gray-300">{{ localeFmt.number(Number(l.with_pop)) }} / {{ localeFmt.number(Number(l.rows)) }}</td>
+                        <td class="py-1 text-end" :class="Number(l.pop_sum) > 0 ? 'text-emerald-300' : 'text-gray-600'">
                             {{ localeFmt.number(Number(l.pop_sum)) }}
                         </td>
                     </tr>
@@ -701,17 +701,17 @@ onBeforeUnmount(() => {
                          belongs here. -->
                     <tr class="border-t-2 border-gray-700">
                         <td class="py-1.5 text-gray-200 font-semibold">{{ t('c_shell_components.geodata_pull_panel.total', 'Total') }}</td>
-                        <td class="py-1.5 text-right text-gray-200 font-semibold">
+                        <td class="py-1.5 text-end text-gray-200 font-semibold">
                             {{ localeFmt.number(levelTotals.with_pop) }} / {{ localeFmt.number(levelTotals.rows) }}
                             <span v-if="world && world.expected" class="text-gray-500 font-normal">
                                 {{ t('c_shell_components.geodata_pull_panel.pct_loaded', { pct: Math.round(levelTotals.rows / world.expected * 100) }) }}
                             </span>
                         </td>
-                        <td class="py-1.5 text-right font-semibold"
+                        <td class="py-1.5 text-end font-semibold"
                             :class="earthPopulation > 0 ? 'text-emerald-300' : 'text-gray-600'">
                             <span class="relative group inline-flex items-center gap-1 cursor-help">
                                 {{ localeFmt.number(earthPopulation) }}
-                                <HelpBox mark-class="text-gray-600 text-[9px] font-normal" box-class="pointer-events-none absolute right-0 bottom-full mb-0.5 z-50 w-64 rounded bg-gray-700 border border-gray-600 p-2 text-[10px] text-gray-300 font-normal text-left leading-snug shadow-lg">
+                                <HelpBox mark-class="text-gray-600 text-[9px] font-normal" box-class="pointer-events-none absolute end-0 bottom-full mb-0.5 z-50 w-64 rounded bg-gray-700 border border-gray-600 p-2 text-[10px] text-gray-300 font-normal text-start leading-snug shadow-lg">
                                     {{ t('c_shell_components.geodata_pull_panel.earth_rollup', { level: rollupLevel }) }}
                                 </HelpBox>
                             </span>
@@ -744,11 +744,11 @@ onBeforeUnmount(() => {
                 </div>
 
                 <!-- The lanes working THIS assignment, indented beneath it -->
-                <ul v-if="row.lanes.length" class="mt-1.5 space-y-1 pl-4 border-l border-gray-800">
+                <ul v-if="row.lanes.length" class="mt-1.5 space-y-1 ps-4 border-s border-gray-800">
                     <li v-for="g in row.lanes" :key="g.lane.id">
                         <LaneStrip :it="g.lane" />
                         <!-- the coordinator's own slices, one level deeper -->
-                        <ul v-if="g.kids.length" class="mt-1 space-y-1 pl-4 border-l border-gray-800/70">
+                        <ul v-if="g.kids.length" class="mt-1 space-y-1 ps-4 border-s border-gray-800/70">
                             <li v-for="k in g.kids" :key="k.id"><LaneStrip :it="k" /></li>
                         </ul>
                     </li>
@@ -782,7 +782,7 @@ onBeforeUnmount(() => {
                             <span class="text-gray-200 font-medium">{{ itemLabel(it) }}</span>
                             <span v-if="it.live" class="text-gray-400 truncate">{{ it.live.label }}</span>
                         </span>
-                        <span class="text-gray-500 tabular-nums shrink-0 ml-3">
+                        <span class="text-gray-500 tabular-nums shrink-0 ms-3">
                             <template v-if="it.live && it.live.total">
                                 {{ localeFmt.number(it.live.current) }} / {{ localeFmt.number(it.live.total) }} {{ it.live.unit }} ·
                             </template>
@@ -816,7 +816,7 @@ onBeforeUnmount(() => {
             <h3 class="text-amber-300 text-xs font-semibold uppercase tracking-wide mb-2">
                 {{ t('c_shell_components.geodata_pull_panel.needs_review', { count: review.length }) }}
             </h3>
-            <ul class="space-y-1 max-h-48 overflow-y-auto pr-1">
+            <ul class="space-y-1 max-h-48 overflow-y-auto pe-1">
                 <li v-for="(r, i) in review" :key="i" class="text-xs text-gray-400">
                     <span class="text-gray-300">{{ r.kind }}</span>
                     <span v-if="r.iso_code"> · {{ r.iso_code }}</span><span v-if="r.adm_level !== null"> L{{ r.adm_level }}</span>

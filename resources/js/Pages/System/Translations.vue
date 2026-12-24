@@ -1010,7 +1010,7 @@ onUnmounted(() => { if (pkgTimer) clearInterval(pkgTimer); });
     color: inherit;
 }
 .pkg-table { width: 100%; border-collapse: collapse; margin-block: var(--space-3, 0.75rem); }
-.pkg-table th, .pkg-table td { text-align: left; padding: 0.4rem 0.5rem; vertical-align: top; }
+.pkg-table th, .pkg-table td { text-align: start; padding: 0.4rem 0.5rem; vertical-align: top; }
 .pkg-actions { display: flex; flex-wrap: wrap; gap: var(--space-2, 0.5rem); }
 .pkg-error { display: block; overflow-wrap: anywhere; }
 .lpk-block { display: block; }

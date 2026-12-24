@@ -119,7 +119,7 @@ function clockText(seconds) {
                 </p>
                 <div v-if="entry.card.choice_keys.length" class="mt-3">
                     <h2 class="font-semibold">{{ t('c_rehearsal.card_choices') }}</h2>
-                    <ul class="ml-5 list-disc">
+                    <ul class="ms-5 list-disc">
                         <li v-for="k in entry.card.choice_keys" :key="k">{{ t(k) }}</li>
                     </ul>
                 </div>
@@ -133,7 +133,7 @@ function clockText(seconds) {
 
             <div v-if="stageOpen(entry.id, task) && typedLines(entry.id).length" class="mt-3 rounded border border-gov-border-strong bg-gov-surface p-4 text-gov-fg" data-typed-answers>
                 <h2 class="font-semibold">{{ t('c_rehearsal.typed_title') }}</h2>
-                <ul class="ml-5 list-disc text-sm">
+                <ul class="ms-5 list-disc text-sm">
                     <li v-for="line in typedLines(entry.id)" :key="line.key">{{ t('c_rehearsal.typed_line', { key: line.label, value: line.value }) }}</li>
                 </ul>
             </div>

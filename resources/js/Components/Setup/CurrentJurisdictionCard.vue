@@ -292,7 +292,7 @@ const eta = computed(() => {
                 <div v-if="progress && !compact" class="space-y-1">
                     <div class="relative h-2 bg-gray-800 rounded overflow-hidden">
                         <div
-                            class="absolute inset-y-0 left-0 bg-emerald-500/70 transition-[width] duration-150 ease-out"
+                            class="absolute inset-y-0 start-0 bg-emerald-500/70 transition-[width] duration-150 ease-out"
                             :style="{ width: progress.pct + '%' }"
                         />
                     </div>

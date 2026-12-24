@@ -292,7 +292,7 @@ async function onSubmit() {
                         :disabled="gameModeSaving"
                         @click="selectGameMode(mode.id)"
                         :class="[
-                            'text-left rounded-lg border p-4 transition-colors disabled:opacity-60 disabled:cursor-not-allowed',
+                            'text-start rounded-lg border p-4 transition-colors disabled:opacity-60 disabled:cursor-not-allowed',
                             gameMode === mode.id
                                 ? 'border-status-info bg-status-info/15 ring-1 ring-blue-500'
                                 : 'border-gov-border-strong bg-gov-surface-2 hover:border-gov-border-strong',
@@ -485,7 +485,7 @@ async function onSubmit() {
                                     min="2"
                                     class="w-16 bg-gov-surface-2 border border-gov-border-strong rounded-md px-2 py-2 text-gov-fg text-center"
                                 />
-                                <span class="text-xs text-gov-fg-muted ml-2">= {{ supermajorityRatio }}</span>
+                                <span class="text-xs text-gov-fg-muted ms-2">= {{ supermajorityRatio }}</span>
                             </div>
                             <p
                                 :class="[

@@ -149,7 +149,7 @@ watch(() => props.modelValue, (v) => {
 
 <template>
     <div class="space-y-3">
-        <div class="text-xs text-gray-400 pl-1">{{ t('c_shell_components.cosmic_address_picker.multiverse', 'Multiverse ▸') }}</div>
+        <div class="text-xs text-gray-400 ps-1">{{ t('c_shell_components.cosmic_address_picker.multiverse', 'Multiverse ▸') }}</div>
 
         <div v-if="loadingPath" class="text-sm text-gray-400">{{ t('c_shell_components.cosmic_address_picker.loading', 'Loading cosmic address…') }}</div>
         <div v-else-if="error" class="text-sm text-red-400">{{ error }}</div>

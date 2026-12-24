@@ -151,7 +151,7 @@ onBeforeUnmount(() => clearInterval(poll));
                 <span class="tabular-nums text-gray-300" role="timer">{{ clock }}</span>
                 <span class="text-gray-300">{{ [...broadcast.info.targets.map((x) => x.name), ...(broadcast.info.on_node ? [tx('this_node', 'This node')] : [])].join(' · ') }}</span>
                 <Btn variant="danger" class="ms-auto" :disabled="broadcast.phase !== 'live'" @click="stop">
-                    <Square :size="14" class="mr-1.5 inline" aria-hidden="true" />{{ tx('stop', 'Stop broadcast') }}
+                    <Square :size="14" class="me-1.5 inline" aria-hidden="true" />{{ tx('stop', 'Stop broadcast') }}
                 </Btn>
             </div>
             <PlaceStates :broadcast="mineNow" />
@@ -182,7 +182,7 @@ onBeforeUnmount(() => clearInterval(poll));
             <p v-if="others.length && ready" class="text-xs text-gray-300">{{ t('c_personal.coh_also') }}</p>
             <div class="flex flex-wrap items-center gap-2">
                 <Btn variant="secondary" :pressed="open" :disabled="!ready || refused" @click="open = !open">
-                    <Radio :size="16" class="mr-1.5 inline" aria-hidden="true" />{{ tx('button', 'Broadcast this room') }}
+                    <Radio :size="16" class="me-1.5 inline" aria-hidden="true" />{{ tx('button', 'Broadcast this room') }}
                 </Btn>
                 <span v-if="!ready" class="text-xs text-gray-300">{{ tx('not_ready', 'Broadcasting is not set up on this node.') }}</span>
             </div>

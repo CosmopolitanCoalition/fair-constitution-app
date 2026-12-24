@@ -106,7 +106,7 @@ onBeforeUnmount(() => { if (timer) clearTimeout(timer); });
     color: inherit;
     font: inherit;
     cursor: pointer;
-    text-align: left;
+    text-align: start;
 }
 .bgjobs-dot {
     width: 0.5rem;
@@ -118,7 +118,7 @@ onBeforeUnmount(() => { if (timer) clearTimeout(timer); });
 @keyframes bgjobs-pulse {
     50% { opacity: 0.35; }
 }
-.bgjobs-chev { margin-left: auto; opacity: 0.7; }
+.bgjobs-chev { margin-inline-start: auto; opacity: 0.7; }
 .bgjobs-list {
     list-style: none;
     margin: 0;

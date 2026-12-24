@@ -446,17 +446,17 @@ const hasAny = computed(() =>
                     <div v-if="b.status === 'running' && activeSubPhase"
                          class="mt-1 text-[10px] text-gov-fg-muted tabular-nums">
                         <span class="text-gov-fg-muted">{{ t('c_setup_components.stacked_progress_bars.currently', 'currently') }}</span>
-                        <span class="text-gov-fg-strong ml-1">{{ activeIso }}</span>
-                        <span class="text-gov-fg-muted ml-1">·</span>
+                        <span class="text-gov-fg-strong ms-1">{{ activeIso }}</span>
+                        <span class="text-gov-fg-muted ms-1">·</span>
                         <template v-if="activeProgressCurrent != null && activeProgressTotal != null">
-                            <span class="ml-1 capitalize">{{ activeProgressUnit || t('c_setup_components.stacked_progress_bars.features', 'features') }}</span>
-                            <span class="ml-1">{{ fmtNum(_tweened['current:progress'] ?? activeProgressCurrent) }}</span>
-                            <span class="text-gov-fg-muted ml-1">{{ t('c_setup_components.stacked_progress_bars.of', 'of') }}</span>
-                            <span class="ml-1">{{ fmtNum(activeProgressTotal) }}</span>
-                            <span class="text-gov-fg-muted ml-1">({{ activeProgressPct }}%)</span>
+                            <span class="ms-1 capitalize">{{ activeProgressUnit || t('c_setup_components.stacked_progress_bars.features', 'features') }}</span>
+                            <span class="ms-1">{{ fmtNum(_tweened['current:progress'] ?? activeProgressCurrent) }}</span>
+                            <span class="text-gov-fg-muted ms-1">{{ t('c_setup_components.stacked_progress_bars.of', 'of') }}</span>
+                            <span class="ms-1">{{ fmtNum(activeProgressTotal) }}</span>
+                            <span class="text-gov-fg-muted ms-1">({{ activeProgressPct }}%)</span>
                         </template>
                         <template v-else>
-                            <span class="ml-1">{{ activeSubPhase }}</span>
+                            <span class="ms-1">{{ activeSubPhase }}</span>
                         </template>
                     </div>
                     <div class="flex items-baseline justify-between mt-1 text-[10px] tabular-nums"
@@ -494,7 +494,7 @@ const hasAny = computed(() =>
                 <div class="flex items-baseline justify-between mb-1 gap-2">
                     <div class="text-sm text-gov-fg-strong">
                         {{ t('c_setup_components.stacked_progress_bars.countries', 'Countries') }}
-                        <span v-if="wpSummary.current_iso" class="text-gov-fg-muted ml-2 text-xs">
+                        <span v-if="wpSummary.current_iso" class="text-gov-fg-muted ms-2 text-xs">
                             {{ t('c_setup_components.stacked_progress_bars.currently', 'currently') }} {{ wpSummary.current_iso }}
                         </span>
                     </div>
@@ -514,7 +514,7 @@ const hasAny = computed(() =>
             </div>
 
             <!-- Current country's per-step bars (load + per-ADM) -->
-            <div v-if="wpCountryBars.length" class="space-y-1.5 ml-3 border-l-2 border-gov-border pl-3">
+            <div v-if="wpCountryBars.length" class="space-y-1.5 ms-3 border-s-2 border-gov-border ps-3">
                 <div v-for="b in visibleWpCountryBars" :key="b.key"
                      class="rounded border border-gov-border px-3 py-2"
                      :class="trackColor(b)">
@@ -600,9 +600,9 @@ const hasAny = computed(() =>
                     <div v-if="b.status === 'running' && b.key === 'cleanup:t3_correction' && activeIso"
                          class="mt-1 text-[10px] text-gov-fg-muted tabular-nums">
                         <span class="text-gov-fg-muted">{{ t('c_setup_components.stacked_progress_bars.currently', 'currently') }}</span>
-                        <span class="text-gov-fg-strong ml-1">{{ activeIso }}</span>
-                        <span v-if="activeSubPhase" class="text-gov-fg-muted ml-1">·</span>
-                        <span v-if="activeSubPhase" class="ml-1">{{ activeSubPhase }}</span>
+                        <span class="text-gov-fg-strong ms-1">{{ activeIso }}</span>
+                        <span v-if="activeSubPhase" class="text-gov-fg-muted ms-1">·</span>
+                        <span v-if="activeSubPhase" class="ms-1">{{ activeSubPhase }}</span>
                     </div>
                     <div class="flex items-baseline justify-between mt-1 text-[10px] tabular-nums"
                          :class="b.status === 'pending' ? 'text-gov-fg-subtle' : 'text-gov-fg-muted'">

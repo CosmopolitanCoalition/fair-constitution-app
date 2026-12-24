@@ -82,7 +82,7 @@ function clear() {
 
         <fieldset class="mb-2">
             <legend class="mb-1">{{ t('c_rehearsal.nt_verdict') }}</legend>
-            <label v-for="v in VERDICTS" :key="v" class="mr-3 inline-flex items-center gap-1">
+            <label v-for="v in VERDICTS" :key="v" class="me-3 inline-flex items-center gap-1">
                 <input v-model="verdict" type="radio" name="srh-verdict" :value="v" />
                 <span>{{ t('c_rehearsal.vd_' + v) }}</span>
             </label>

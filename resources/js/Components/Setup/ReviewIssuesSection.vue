@@ -333,7 +333,7 @@ function admLabel(lvl) {
                 <button
                     type="button"
                     @click="toggleExpand(cat)"
-                    class="w-full text-left p-3 flex items-center justify-between gap-3 hover:bg-gov-surface/50 transition-colors"
+                    class="w-full text-start p-3 flex items-center justify-between gap-3 hover:bg-gov-surface/50 transition-colors"
                     :disabled="acknowledged[cat.key]"
                 >
                     <div class="flex items-center gap-3 min-w-0">
@@ -481,16 +481,16 @@ function admLabel(lvl) {
                             <thead class="text-gov-fg-muted text-[10px] uppercase">
                                 <tr>
                                     <th class="w-6 px-1 py-1.5"></th>
-                                    <SortTh v-if="sorts(cat, 'name')" :sort="tableSort" col="name" class="text-left px-2 py-1.5">{{ t('c_setup_components.review_issues_section.col_name', 'Name') }}</SortTh>
-                                    <th v-else class="text-left px-2 py-1.5">{{ t('c_setup_components.review_issues_section.col_name', 'Name') }}</th>
-                                    <SortTh v-if="sorts(cat, 'iso_code')" :sort="tableSort" col="iso_code" class="text-left px-2 py-1.5">{{ t('c_setup_components.review_issues_section.col_iso', 'ISO') }}</SortTh>
-                                    <th v-else class="text-left px-2 py-1.5">{{ t('c_setup_components.review_issues_section.col_iso', 'ISO') }}</th>
-                                    <SortTh v-if="sorts(cat, 'adm_level')" :sort="tableSort" col="adm_level" class="text-left px-2 py-1.5">{{ t('c_setup_components.review_issues_section.col_level', 'Level') }}</SortTh>
-                                    <th v-else class="text-left px-2 py-1.5">{{ t('c_setup_components.review_issues_section.col_level', 'Level') }}</th>
-                                    <th class="text-right px-2 py-1.5" v-if="cat.key === 'aggregation_discrepancies'">Δ</th>
-                                    <th class="text-right px-2 py-1.5" v-if="cat.key === 'aggregation_discrepancies'">Δ %</th>
-                                    <th class="text-right px-2 py-1.5" v-if="cat.key !== 'aggregation_discrepancies'">{{ t('c_setup_components.review_issues_section.col_population', 'Population') }}</th>
-                                    <th class="text-right px-2 py-1.5" v-if="cat.key !== 'aggregation_discrepancies'">{{ t('c_setup_components.review_issues_section.col_area_km2', 'Area km²') }}</th>
+                                    <SortTh v-if="sorts(cat, 'name')" :sort="tableSort" col="name" class="text-start px-2 py-1.5">{{ t('c_setup_components.review_issues_section.col_name', 'Name') }}</SortTh>
+                                    <th v-else class="text-start px-2 py-1.5">{{ t('c_setup_components.review_issues_section.col_name', 'Name') }}</th>
+                                    <SortTh v-if="sorts(cat, 'iso_code')" :sort="tableSort" col="iso_code" class="text-start px-2 py-1.5">{{ t('c_setup_components.review_issues_section.col_iso', 'ISO') }}</SortTh>
+                                    <th v-else class="text-start px-2 py-1.5">{{ t('c_setup_components.review_issues_section.col_iso', 'ISO') }}</th>
+                                    <SortTh v-if="sorts(cat, 'adm_level')" :sort="tableSort" col="adm_level" class="text-start px-2 py-1.5">{{ t('c_setup_components.review_issues_section.col_level', 'Level') }}</SortTh>
+                                    <th v-else class="text-start px-2 py-1.5">{{ t('c_setup_components.review_issues_section.col_level', 'Level') }}</th>
+                                    <th class="text-end px-2 py-1.5" v-if="cat.key === 'aggregation_discrepancies'">Δ</th>
+                                    <th class="text-end px-2 py-1.5" v-if="cat.key === 'aggregation_discrepancies'">Δ %</th>
+                                    <th class="text-end px-2 py-1.5" v-if="cat.key !== 'aggregation_discrepancies'">{{ t('c_setup_components.review_issues_section.col_population', 'Population') }}</th>
+                                    <th class="text-end px-2 py-1.5" v-if="cat.key !== 'aggregation_discrepancies'">{{ t('c_setup_components.review_issues_section.col_area_km2', 'Area km²') }}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -511,26 +511,26 @@ function admLabel(lvl) {
                                             {{ row.name }}
                                             <span
                                                 v-if="isRowDecided(cat.key, row.id)"
-                                                class="text-status-success text-[10px] ml-1"
+                                                class="text-status-success text-[10px] ms-1"
                                                 :title="t('c_setup_components.review_issues_section.decision_saved_title', 'Decision saved this session')"
                                             >✓</span>
                                         </td>
                                         <td class="px-2 py-1 text-gov-fg-muted">{{ row.iso_code }}</td>
                                         <td class="px-2 py-1 text-gov-fg-muted">{{ admLabel(row.adm_level) }}</td>
-                                        <td class="px-2 py-1 text-right" v-if="cat.key === 'aggregation_discrepancies'">
+                                        <td class="px-2 py-1 text-end" v-if="cat.key === 'aggregation_discrepancies'">
                                             {{ fmtInt(row.delta) }}
                                         </td>
                                         <td
-                                            class="px-2 py-1 text-right"
+                                            class="px-2 py-1 text-end"
                                             :class="(row.delta_pct ?? 0) < 0 ? 'text-status-danger' : 'text-status-warning'"
                                             v-if="cat.key === 'aggregation_discrepancies'"
                                         >
                                             {{ row.delta_pct }}%
                                         </td>
-                                        <td class="px-2 py-1 text-right text-gov-fg-muted" v-if="cat.key !== 'aggregation_discrepancies'">
+                                        <td class="px-2 py-1 text-end text-gov-fg-muted" v-if="cat.key !== 'aggregation_discrepancies'">
                                             {{ row.population != null ? fmtInt(row.population) : noneWord() }}
                                         </td>
-                                        <td class="px-2 py-1 text-right text-gov-fg-muted" v-if="cat.key !== 'aggregation_discrepancies'">
+                                        <td class="px-2 py-1 text-end text-gov-fg-muted" v-if="cat.key !== 'aggregation_discrepancies'">
                                             {{ row.area_km2 != null ? fmtInt(row.area_km2) : noneWord() }}
                                         </td>
                                     </tr>

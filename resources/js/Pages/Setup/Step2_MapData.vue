@@ -1378,7 +1378,7 @@ onBeforeUnmount(() => {
                                                :disabled="runOptionsDisabled" class="mt-0.5" />
                                         <span v-html="t('c_setup.step2_map_data.dl_geoboundaries', 'Jurisdiction boundaries — <strong>geoBoundaries</strong> <span class=&quot;block text-gov-fg-muted&quot;>github.com/wmgeolab/geoBoundaries (CC BY 4.0)</span>')"></span>
                                     </label>
-                                    <div v-if="downloadGeoboundaries" class="mt-2 ml-6">
+                                    <div v-if="downloadGeoboundaries" class="mt-2 ms-6">
                                         <label class="block">
                                             <span class="text-gov-fg-muted text-[11px]">{{ t('c_setup.step2_map_data.release_product', 'Release product') }}</span>
                                             <select
@@ -1401,7 +1401,7 @@ onBeforeUnmount(() => {
                                                :disabled="runOptionsDisabled" class="mt-0.5" />
                                         <span v-html="t('c_setup.step2_map_data.dl_worldpop', 'Population — <strong>WorldPop</strong> <span class=&quot;block text-gov-fg-muted&quot;>data.worldpop.org (CC BY 4.0) · pulls boundaries too (needed to attribute population)</span>')"></span>
                                     </label>
-                                    <div v-if="downloadWorldpop" class="mt-2 ml-6 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                    <div v-if="downloadWorldpop" class="mt-2 ms-6 grid grid-cols-1 sm:grid-cols-2 gap-2">
                                         <label class="block">
                                             <span class="text-gov-fg-muted text-[11px]">{{ t('c_setup.step2_map_data.wp_year', 'Year') }}</span>
                                             <select
@@ -1452,7 +1452,7 @@ onBeforeUnmount(() => {
                                         <span v-html="t('c_setup.step2_map_data.dl_protomaps', 'Basemap tiles — <strong>Protomaps</strong> <span class=&quot;block text-gov-fg-muted&quot;>maps.protomaps.com · vector planet basemap for the map background</span>')"></span>
                                     </label>
                                     <div v-if="downloadProtomaps"
-                                         class="mt-2 ml-6 rounded border border-status-warning/70 bg-status-warning/15 px-2.5 py-1.5 text-[var(--status-warning-fg)] text-[11px]"
+                                         class="mt-2 ms-6 rounded border border-status-warning/70 bg-status-warning/15 px-2.5 py-1.5 text-[var(--status-warning-fg)] text-[11px]"
                                          v-html="t('c_setup.step2_map_data.protomaps_warning', 'Heads up: the Protomaps planet build is <strong>~100&nbsp;GB</strong> and takes a long time to download. Only fetch it if you want the full-world basemap.')"></div>
                                 </div>
 
@@ -1708,9 +1708,9 @@ onBeforeUnmount(() => {
                         <ul v-if="mediaCheckOpen.length" class="mt-2 space-y-1 max-h-64 overflow-y-auto">
                             <li v-for="f in mediaCheckOpen" :key="f.subject" class="text-[11px] text-gov-fg-strong border border-gov-border rounded px-2 py-1">
                                 <span class="text-gov-fg font-semibold">{{ f.title }}</span>
-                                <span class="ml-2">{{ t('c_personal.vin_check_video', { state: mediaFileStateLabel(f.master) }) }}</span>
-                                <span class="ml-2">{{ t('c_personal.vin_check_audio', { present: f.audio.present, total: f.audio.expected }) }}</span>
-                                <span class="ml-2">{{ t('c_personal.vin_check_captions', { present: f.captions.present, total: f.captions.expected }) }}</span>
+                                <span class="ms-2">{{ t('c_personal.vin_check_video', { state: mediaFileStateLabel(f.master) }) }}</span>
+                                <span class="ms-2">{{ t('c_personal.vin_check_audio', { present: f.audio.present, total: f.audio.expected }) }}</span>
+                                <span class="ms-2">{{ t('c_personal.vin_check_captions', { present: f.captions.present, total: f.captions.expected }) }}</span>
                                 <p v-if="f.audio.missing.length" class="text-gov-fg-muted break-words">
                                     {{ t('c_personal.vin_check_audio_missing', { names: f.audio.missing.join(', ') }) }}
                                 </p>
@@ -1880,7 +1880,7 @@ onBeforeUnmount(() => {
                      :class="worldBuildView.complete ? 'border-status-success/60 bg-status-success/15' : 'border-status-info/60 bg-status-info/15'">
                     <div class="flex items-baseline justify-between mb-2 gap-3 flex-wrap">
                         <span class="text-gov-fg text-sm font-semibold">
-                            <span v-if="worldBuildView.building" class="inline-block w-2 h-2 rounded-full bg-sky-400 animate-pulse mr-1.5 align-middle"></span>
+                            <span v-if="worldBuildView.building" class="inline-block w-2 h-2 rounded-full bg-sky-400 animate-pulse me-1.5 align-middle"></span>
                             {{ worldBuildView.complete
                                 ? t('c_setup.step2_map_data.wb_complete', 'World build complete — click Continue')
                                 : t('c_setup.step2_map_data.wb_building', 'Building the world — sizing legislatures, drawing maps') }}
@@ -1925,7 +1925,7 @@ onBeforeUnmount(() => {
                                  which it almost never means. At world scale most of
                                  these describe real geography — see lib/mapHealth.js
                                  for the per-check prose this summarises. -->
-                            <HelpBox mark-class="text-status-warning/70 text-[10px]" box-class="pointer-events-none absolute left-0 top-full mt-1 z-50 w-80 rounded bg-gray-700 border border-gray-600 p-2 text-[10px] text-gray-300 leading-snug shadow-lg space-y-1 normal-case font-normal">
+                            <HelpBox mark-class="text-status-warning/70 text-[10px]" box-class="pointer-events-none absolute start-0 top-full mt-1 z-50 w-80 rounded bg-gray-700 border border-gray-600 p-2 text-[10px] text-gray-300 leading-snug shadow-lg space-y-1 normal-case font-normal">
                                 <!-- The box is dark in both themes: this ground keeps its pale text. -->
                                 <div class="bg-gray-700 space-y-1">
                                     <div class="text-gray-200 font-semibold">{{ t('c_setup.step2_map_data.tooltip_title', 'These are statistics, not failures.') }}</div>
@@ -1988,7 +1988,7 @@ onBeforeUnmount(() => {
                                 class="bg-gov-border border border-gov-border-strong rounded px-3 py-1.5 text-xs text-gov-fg focus:outline-none focus:border-emerald-500">
                             <option v-for="o in MODE_OPTS" :key="o.v" :value="o.v">{{ o.t }}</option>
                         </select>
-                        <span class="text-[11px] text-gov-fg-muted max-w-md text-right">
+                        <span class="text-[11px] text-gov-fg-muted max-w-md text-end">
                             {{ scaleMode === 'eager'
                                 ? t('c_setup.step2_map_data.mode_desc_eager', 'PREBUILD only: every legislature sized, every map drawn, institution shells provisioned. Simulated people, orgs & bills is the separate Dev option at the end of Step 4.')
                                 : scaleMode === 'population'
@@ -2024,7 +2024,7 @@ onBeforeUnmount(() => {
                     <!-- Map-acceptance gate 422: guidance, not failure — the
                          operator just hasn't accepted the map data yet. -->
                     <div v-if="acceptanceRequired"
-                         class="rounded-md border border-status-warning/70 bg-status-warning/15 px-3 py-2 text-xs text-[var(--status-warning-fg)] max-w-sm text-right">
+                         class="rounded-md border border-status-warning/70 bg-status-warning/15 px-3 py-2 text-xs text-[var(--status-warning-fg)] max-w-sm text-end">
                         <p>{{ advanceError }}</p>
                         <!-- No duplicate Accept here any more: the button
                              directly above IS the accept-then-continue control
@@ -2034,7 +2034,7 @@ onBeforeUnmount(() => {
                             {{ t('c_setup.step2_map_data.review_first', 'Review first ↗') }}
                         </a>
                     </div>
-                    <span v-else-if="advanceError" class="text-xs text-status-danger max-w-sm text-right">
+                    <span v-else-if="advanceError" class="text-xs text-status-danger max-w-sm text-end">
                         {{ advanceError }}
                     </span>
                 </div>

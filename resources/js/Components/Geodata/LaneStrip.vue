@@ -63,7 +63,7 @@ const pct = computed(() => {
                 <span class="text-gray-200 font-medium">{{ label }}</span>
                 <span v-if="it.live" class="text-gray-400 truncate">{{ it.live.label }}</span>
             </span>
-            <span class="text-gray-500 tabular-nums shrink-0 ml-3">
+            <span class="text-gray-500 tabular-nums shrink-0 ms-3">
                 <template v-if="it.live && it.live.total">
                     {{ localeFmt.number(it.live.current) }} / {{ localeFmt.number(it.live.total) }} {{ it.live.unit }} ·
                 </template>
