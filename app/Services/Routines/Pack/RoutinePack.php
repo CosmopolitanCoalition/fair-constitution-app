@@ -25,6 +25,9 @@ use Illuminate\Support\Str;
  * No step of a template is approved in advance: a step that changes something asks the person
  * each time, until the person changes that in the editor.
  *
+ * The files hold English. A template is shown, and copied into a routine, in the language of the
+ * person who picks it (see worded()). From then on the words are the person's own.
+ *
  * A person adds a template in two steps on the routines page: pick it, then fill its placeholders
  * and its name. The routine is saved through Routines::store, with the same checks as a routine
  * built by hand.
@@ -99,6 +102,74 @@ class RoutinePack
         return is_array($data) ? $data : null;
     }
 
+    /** The keys of a step that hold text a person reads or hears. */
+    private const WORDS = ['label', 'text', 'question', 'choices'];
+
+    /**
+     * Every text of one template file that a person reads or hears: the name, the words that start
+     * it, and the labels, spoken lines, questions and choices of its steps. The values a tool gets
+     * (args) are for the tool and are not in the list.
+     *
+     * @param  array<string, mixed>  $file
+     * @return list<string>
+     */
+    public static function texts(array $file): array
+    {
+        $out = [$file['name'] ?? '', $file['phrase'] ?? ''];
+        foreach ((array) ($file['steps'] ?? []) as $step) {
+            foreach (self::WORDS as $key) {
+                array_push($out, ...array_values((array) ($step[$key] ?? [])));
+            }
+        }
+
+        return array_values(array_unique(array_filter($out, fn ($t) => is_string($t) && trim($t) !== '')));
+    }
+
+    /**
+     * The template with its text in the language of the person. A test step compares an answer with a
+     * choice, so its test names the choice in the same language. Where two choices of one question
+     * read the same in a language, that question keeps its English choices.
+     *
+     * @param  array<string, mixed>  $file
+     * @return array<string, mixed>
+     */
+    public static function worded(array $file): array
+    {
+        $file = array_merge($file, array_map(fn ($t) => is_string($t) ? self::say($t) : $t, array_intersect_key($file, ['name' => 1, 'phrase' => 1])));
+        $answers = [];
+        foreach ((array) ($file['steps'] ?? []) as $i => $step) {
+            foreach (['label', 'text', 'question'] as $key) {
+                if (is_string($step[$key] ?? null)) {
+                    $step[$key] = self::say($step[$key]);
+                }
+            }
+            if (is_array($step['choices'] ?? null)) {
+                // A quote mark or a backslash would end the text inside the test, so a choice holds none. An ask step keeps 60 letters.
+                $said = array_map(fn ($c) => trim(mb_substr(trim((string) preg_replace(['/["\\\\]/', '/\s+/u'], ['', ' '], self::say((string) $c))), 0, 60)), $step['choices']);
+                if (count(array_unique(array_map(mb_strtolower(...), $said))) === count($said) && ! in_array('', $said, true)) {
+                    $answers['steps.'.($step['id'] ?? '').'.answer'] = array_combine($step['choices'], $said);
+                    $step['choices'] = $said;
+                }
+            }
+            $file['steps'][$i] = $step;
+        }
+        foreach ((array) ($file['steps'] ?? []) as $i => $step) {
+            if (is_string($step['test'] ?? null)) {
+                $file['steps'][$i]['test'] = (string) preg_replace_callback('/(steps\.[a-z0-9_]+\.answer) == "([^"]*)"/',
+                    fn ($m) => $m[1].' == "'.($answers[$m[1]][$m[2]] ?? $m[2]).'"', $step['test']);
+            }
+        }
+
+        return $file;
+    }
+
+    private static function say(string $text): string
+    {
+        $line = $text === '' ? '' : __($text);
+
+        return is_string($line) ? $line : $text;
+    }
+
     /**
      * The templates for the page: id, name, the steps in plain words, the trigger, and the
      * placeholders with their kind and default.
@@ -114,6 +185,7 @@ class RoutinePack
             if ($file === null) {
                 continue;
             }
+            $file = self::worded($file);
             $out[] = [
                 'id' => $id, 'needs' => isset(self::NEEDS[$id], $open[self::NEEDS[$id]]) ? self::NEEDS[$id] : null,
                 'name' => (string) ($file['name'] ?? $id), 'phrase' => $file['phrase'] ?? null,
@@ -243,12 +315,12 @@ class RoutinePack
                 }
                 $args = app(RoutineTools::class)->checkArgs((string) $s['tool'], $given);
                 if (is_string($args)) {
-                    return 'Step '.$n.': '.$args;
+                    return __('Step :count: :problem', ['count' => $n, 'problem' => $args]);
                 }
             } else {
                 $own = $handler->clean('', $s);
                 if (is_string($own)) {
-                    return 'Step '.$n.': '.$own;
+                    return __('Step :count: :problem', ['count' => $n, 'problem' => $own]);
                 }
             }
             foreach (['next', 'then', 'else'] as $way) {
@@ -304,7 +376,7 @@ class RoutinePack
             return $fills;
         }
 
-        return Placeholders::fill($file, $fills);
+        return Placeholders::fill(self::worded($file), $fills);
     }
 
     /**

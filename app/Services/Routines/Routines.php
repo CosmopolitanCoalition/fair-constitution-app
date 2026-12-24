@@ -120,7 +120,7 @@ class Routines
     public function store(string $userId, ?string $id, array $d): array|string
     {
         $name = trim((string) ($d['name'] ?? ''));
-        if (SpokenTasks::words($name) === '') {
+        if (self::nameKey($name) === '') {
             return __('Give the routine a name with letters or numbers.');
         }
         $owners = app(RoutineOwners::class);
@@ -168,7 +168,7 @@ class Routines
         if ($id === null && $others->count() >= self::MAX_PER_PERSON) {
             return __('You have the most routines this box keeps for one owner.');
         }
-        if ($others->contains(fn ($o) => self::spokenName((string) $o->name) === self::spokenName($name))) {
+        if ($others->contains(fn ($o) => self::nameKey((string) $o->name) === self::nameKey($name))) {
             return __('You already have a routine with that name.');
         }
         if ($phrase !== '' && $others->contains(fn ($o) => (string) $o->phrase === $phrase)) {
@@ -758,6 +758,15 @@ class Routines
         }
 
         return $out;
+    }
+
+    /**
+     * The name for "is this the same name". Spoken words keep the letters a to z only, so a name in
+     * another script (a template in the language of the person) is compared by its own letters.
+     */
+    private static function nameKey(string $name): string
+    {
+        return preg_match('/[^\x00-\x7F]/', $name) === 1 ? trim((string) preg_replace('/[^\p{L}\p{M}\p{N}]+/u', ' ', mb_strtolower($name))) : self::spokenName($name);
     }
 
     /** A routine name as spoken: lower case, no punctuation, and no "my", "the" or "routine" around it. */
