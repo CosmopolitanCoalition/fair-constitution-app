@@ -2,7 +2,7 @@
   "note": "Made by scripts/i18n/awaiting.mjs. English text that waits for a translation; it renders as the English fallback until then. \"finished\" names each finished language and what it lacks since then. \"waiting\" names what the other languages lack. Do not edit by hand.",
   "finished": {
     "es": {
-      "texts": 205,
+      "texts": 210,
       "namespaces": [],
       "keys": {
         "c_flow_keys.json": [
@@ -220,11 +220,16 @@
         "You have no site on this box.",
         "payment account :name",
         "search figures",
+        "validation.attributes.bytes",
+        "validation.attributes.entries",
+        "validation.attributes.list",
+        "validation.attributes.piece",
+        "validation.attributes.site",
         "visitor figures"
       ]
     },
     "fr": {
-      "texts": 205,
+      "texts": 210,
       "namespaces": [],
       "keys": {
         "c_flow_keys.json": [
@@ -442,11 +447,16 @@
         "You have no site on this box.",
         "payment account :name",
         "search figures",
+        "validation.attributes.bytes",
+        "validation.attributes.entries",
+        "validation.attributes.list",
+        "validation.attributes.piece",
+        "validation.attributes.site",
         "visitor figures"
       ]
     },
     "it": {
-      "texts": 205,
+      "texts": 210,
       "namespaces": [],
       "keys": {
         "c_flow_keys.json": [
@@ -664,11 +674,16 @@
         "You have no site on this box.",
         "payment account :name",
         "search figures",
+        "validation.attributes.bytes",
+        "validation.attributes.entries",
+        "validation.attributes.list",
+        "validation.attributes.piece",
+        "validation.attributes.site",
         "visitor figures"
       ]
     },
     "pt": {
-      "texts": 205,
+      "texts": 210,
       "namespaces": [],
       "keys": {
         "c_flow_keys.json": [
@@ -886,6 +901,11 @@
         "You have no site on this box.",
         "payment account :name",
         "search figures",
+        "validation.attributes.bytes",
+        "validation.attributes.entries",
+        "validation.attributes.list",
+        "validation.attributes.piece",
+        "validation.attributes.site",
         "visitor figures"
       ]
     }
@@ -966,7 +986,7 @@
     ],
     "page_texts": 25280,
     "root_texts": 3,
-    "server_texts": 13270,
+    "server_texts": 13275,
     "groups": [
       {
         "languages": "all",
@@ -14074,6 +14094,7 @@
           "validation.attributes.budget",
           "validation.attributes.bundle",
           "validation.attributes.by",
+          "validation.attributes.bytes",
           "validation.attributes.calendar_id",
           "validation.attributes.call",
           "validation.attributes.calls",
@@ -14207,6 +14228,7 @@
           "validation.attributes.ends_at",
           "validation.attributes.ends_on",
           "validation.attributes.entity_id",
+          "validation.attributes.entries",
           "validation.attributes.equipment",
           "validation.attributes.event",
           "validation.attributes.event_id",
@@ -14359,6 +14381,7 @@
           "validation.attributes.link_id",
           "validation.attributes.link_ids",
           "validation.attributes.linked",
+          "validation.attributes.list",
           "validation.attributes.listed",
           "validation.attributes.lng",
           "validation.attributes.locale",
@@ -14496,6 +14519,7 @@
           "validation.attributes.picks",
           "validation.attributes.picture",
           "validation.attributes.picture_path",
+          "validation.attributes.piece",
           "validation.attributes.pin",
           "validation.attributes.ping_consent",
           "validation.attributes.pinned",
@@ -14680,6 +14704,7 @@
           "validation.attributes.signing",
           "validation.attributes.signing_secret_id",
           "validation.attributes.since",
+          "validation.attributes.site",
           "validation.attributes.size",
           "validation.attributes.skew_tolerated",
           "validation.attributes.skip",
