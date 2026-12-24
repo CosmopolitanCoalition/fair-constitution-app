@@ -122,9 +122,37 @@ class MailDomainClaims
         if ($kept !== null) {
             return $kept === 'yes';
         }
+        $ok = $this->verdict($entry, $serverId) === true;
+        Cache::put($key, $ok ? 'yes' : 'no', $ok ? self::GOOD_SECONDS : self::BAD_SECONDS);
+
+        return $ok;
+    }
+
+    /**
+     * W-0501: the entry of one domain of this box, also for the name of the box itself, which stands in no
+     * reach document. MailPath sends it to the box that carries the mail. Null when the domain has no key.
+     *
+     * @return array{domain: string, selector: string, proof: string}|null
+     */
+    public function entryFor(string $domain, string $serverId): ?array
+    {
+        $domain = strtolower(trim($domain, '. '));
+        $row = $serverId === '' ? null : $this->keys->row($domain);
+        $proof = $row === null ? null : $this->sign((string) $row->credential_id, $domain, $serverId);
+
+        return $proof === null ? null : ['domain' => $domain, 'selector' => (string) ($row->issuer ?: $this->settings->selector()), 'proof' => $proof];
+    }
+
+    /**
+     * Reads the DNS of the domain now, with no kept answer. Null when the DNS does not answer.
+     *
+     * @param  array{domain: string, selector: string, proof: string}  $entry
+     */
+    public function verdict(array $entry, string $serverId): ?bool
+    {
         $dns = app()->bound(MailDnsLookup::class) ? app(MailDnsLookup::class) : new SystemMailDnsLookup;
-        $ok = false;
-        foreach ($dns->records($entry['selector'].'._domainkey.'.$entry['domain'], 'TXT') ?? [] as $text) {
+        $texts = $dns->records($entry['selector'].'._domainkey.'.$entry['domain'], 'TXT');
+        foreach ($texts ?? [] as $text) {
             // A key with an empty "p=" is a key its holder took back.
             if (preg_match('/(?:^|;)\s*p\s*=\s*([A-Za-z0-9+\/=\s]+)/', $text, $m) !== 1) {
                 continue;
@@ -132,13 +160,11 @@ class MailDomainClaims
             $pem = "-----BEGIN PUBLIC KEY-----\n".chunk_split((string) preg_replace('/\s+/', '', $m[1]), 64, "\n").'-----END PUBLIC KEY-----';
             $public = @openssl_pkey_get_public($pem);
             if ($public !== false && openssl_verify(self::text($entry['domain'], $serverId), (string) base64_decode($entry['proof'], true), $public, OPENSSL_ALGO_SHA256) === 1) {
-                $ok = true;
-                break;
+                return true;
             }
         }
-        Cache::put($key, $ok ? 'yes' : 'no', $ok ? self::GOOD_SECONDS : self::BAD_SECONDS);
 
-        return $ok;
+        return $texts === null ? null : false;
     }
 
     /** The proof, or null when the key cannot be opened now. A null is not kept, so the next document tries again. */

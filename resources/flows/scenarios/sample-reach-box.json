@@ -42,6 +42,17 @@
                     "host": "box.sample-domain.example"
                 }
             }
+        },
+        {
+            "name": "the-box-makes-the-tunnel",
+            "answers": {
+                "way": {
+                    "value": "auto"
+                },
+                "host": {
+                    "host": "box.sample-domain.example"
+                }
+            }
         }
     ]
 }

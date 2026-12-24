@@ -20,6 +20,7 @@ import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import Field from '@/Components/Ui/Field.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
+import MailLine from '@/Components/Mail/MailLine.vue';
 import { Link } from '@inertiajs/vue3';
 
 const props = defineProps({ view: Object });
@@ -73,6 +74,12 @@ async function changeAddress() {
 }
 const saveSettings = () => call('', { enabled: !!limits.value.enabled, ...Object.fromEntries(LIMIT_KEYS.map(k => [k, limits.value[k] === '' ? null : limits.value[k]])), ...(state.value.relays ? { relay_secret_id: limits.value.relay_secret_id || null } : {}) }, t('c_personal.nml_saved'));
 const server = action => call('/server', { action }, t('c_personal.nml_server_asked'));
+// W-0501: the acts of the mail line, and the DNS records this box may write itself.
+const lineAct = (data, done) => call('/line', data, done);
+async function publish(d) {
+    const j = await call('/line', { action: 'publish', domain: d.domain });
+    if (j) notice.value = j.said || t('c_personal.mln_published');
+}
 const makeKey = d => call('/keys', { domain: d.domain }, t('c_personal.nml_key_made'));
 async function check(d) {
     const j = await call('/check', { domain: d.domain });
@@ -182,6 +189,8 @@ async function copy(text) {
             </ul>
         </section>
 
+        <MailLine v-if="state.line" :line="state.line" :busy="busy" @act="lineAct" />
+
         <section v-for="d in state.domains" :key="d.domain" class="frame-card" :aria-labelledby="`nml-d-${d.domain}`">
             <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="globe" size="sm" /></span><h2 :id="`nml-d-${d.domain}`">{{ t('c_personal.nml_domain_title', { domain: d.domain }) }}</h2></div>
             <p class="frame-row-s">{{ t('c_personal.nml_records_note') }}</p>
@@ -201,6 +210,7 @@ async function copy(text) {
             </ul>
             <div class="frame-card-foot">
                 <Btn variant="secondary" :disabled="busy" @click="check(d)"><Icon name="refresh-cw" size="sm" />{{ t('c_personal.nml_check') }}</Btn>
+                <Btn v-if="d.can_publish" variant="secondary" :disabled="busy" @click="publish(d)"><Icon name="globe" size="sm" />{{ t('c_personal.mln_publish') }}</Btn>
                 <Btn v-if="d.can_key" variant="secondary" :disabled="busy" @click="makeKey(d)"><Icon name="key" size="sm" />{{ d.has_key ? t('c_personal.nml_key_renew') : t('c_personal.nml_key_make') }}</Btn>
             </div>
             <p class="frame-row-s">{{ t('c_personal.nml_check_note') }}</p>

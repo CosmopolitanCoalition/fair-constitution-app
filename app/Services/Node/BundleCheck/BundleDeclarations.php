@@ -96,7 +96,7 @@ class BundleDeclarations
         'mail_server' => [
             'kind' => 'container',
             'image' => '${CONTAINER_PREFIX:-fc}_mail',
-            'ports' => ['${MAIL_SMTP_PORT:-25}:25'],
+            'ports' => ['${MAIL_SMTP_PORT:-25}:25', '${MAIL_SERVICE_PORT:-2525}:2525', '${MAIL_PATH_PORT:-2465}:2465'],
             'volumes' => ['./storage/app/mail:/etc/cga:ro'],
             'environment' => [],
             'needs' => ['nginx'],

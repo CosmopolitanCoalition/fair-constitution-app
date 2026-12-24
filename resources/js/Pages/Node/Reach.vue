@@ -31,6 +31,8 @@ const props = defineProps({
     stated_address: String,
     // W-0673: the direct path at home (DirectPath::state).
     direct: { type: Object, default: null },
+    // W-0539: the domains this box keeps a DNS key for. With one, the box makes the tunnel by itself.
+    key_domains: { type: Array, default: () => [] },
     // Operator order 2026-12-23: the three ways from outside and where each stands (ReachGuide::ways).
     ways: { type: Array, default: () => [] },
     // Lane S2 (wn-reach-check): the newest network check run.
@@ -57,6 +59,13 @@ async function call(method, path, data, done) {
 }
 // The typed token is cleared from the page as soon as it is saved.
 const save = () => call('POST', '', form.value, t('c_personal.tun_saved')).then(ok => { if (ok) form.value.token = ''; });
+/* W-0539: the box makes the tunnel at the provider. The typed key is used one time and cleared from the page at once. */
+const maker = ref({ host: props.host || '', key: '' });
+async function makeTunnel() {
+    const data = { ...maker.value };
+    maker.value.key = '';
+    if (await call('POST', '/make', data, '')) { notice.value = state.value.said || ''; form.value = { method: 'tunnel', host: state.value.host || '', token: '' }; }
+}
 const remove = () => call('DELETE', '', null, t('c_personal.tun_removed')).then(ok => { if (ok) form.value = { method: 'tunnel', host: '', token: '' }; });
 const check = () => call('POST', '/address-check', null, '');
 /* W-0616: the box starts the tunnel by itself. The page reads the state again, and the operator can ask again. */
@@ -189,6 +198,7 @@ const saveStep = () => send(step.choice === 'later' ? { choice: 'later' } : { ch
                     <p class="muted">{{ t('c_personal.dp_router_note') }}</p>
                     <CopyValue :label="t('c_personal.dp_name')" :value="state.direct.router.name" />
                     <CopyValue :label="t('c_personal.dp_home_address')" :value="state.direct.router.address" />
+                    <p><a href="/node/local-names">{{ t('c_personal.lcn_link') }}</a></p>
                     <details>
                         <summary>{{ t('c_personal.dp_router_lines') }}</summary>
                         <CopyValue :label="t('c_personal.dp_router_hosts')" :value="state.direct.router.hosts" />
@@ -226,6 +236,21 @@ const saveStep = () => send(step.choice === 'later' ? { choice: 'later' } : { ch
                     <li><strong>{{ t('c_personal.tun_way_address') }}.</strong> {{ t('c_personal.tun_way_address_note') }}</li>
                 </ul>
                 <p class="muted">{{ t('c_personal.tun_login_note') }}</p>
+            </section>
+
+            <!-- W-0539: the short way. The box makes the tunnel, the DNS record and the token by itself. -->
+            <section v-if="state.ready" class="app-setting-card" aria-labelledby="tmk-title" data-tunnel-maker>
+                <h2 id="tmk-title">{{ t('c_personal.tmk_title') }}</h2>
+                <p class="muted">{{ t('c_personal.tmk_note') }}</p>
+                <p v-if="(state.key_domains || []).length">{{ t('c_personal.tmk_has_key') }} <strong data-no-i18n>{{ state.key_domains.join(', ') }}</strong></p>
+                <form class="tun-form" @submit.prevent="makeTunnel">
+                    <Field :label="t('c_personal.tun_host_label')">
+                        <template #control="{ id }"><input :id="id" v-model="maker.host" class="field-input" type="text" required maxlength="300" autocomplete="off" spellcheck="false" data-no-i18n placeholder="home.example.org"></template>
+                    </Field>
+                    <SecretInput v-model="maker.key" :label="t('c_personal.tmk_key')" :hint="t('c_personal.tmk_key_note')" name="reach-make-key" />
+                    <div class="cluster"><Btn type="submit" variant="primary" :disabled="busy">{{ busy ? t('c_personal.tmk_making') : t('c_personal.tmk_make') }}</Btn></div>
+                </form>
+                <p class="muted">{{ t('c_personal.tmk_by_hand') }}</p>
             </section>
 
             <section class="app-setting-card" aria-labelledby="tun-step1">

@@ -20,6 +20,18 @@ return [
     // The mailer in config/mail.php that reaches the node's own mail server.
     'mailer' => env('NODE_MAIL_MAILER', 'node'),
 
+    // W-0501: the mail server inside the box network, as the port test finds it.
+    'host' => env('NODE_MAIL_HOST', 'mail'),
+
+    // The mail servers the test of port 25 opens to see if the line lets mail out. It reads their greeting and sends no mail.
+    'port_test_hosts' => array_values(array_filter(array_map('trim', explode(',', (string) env('NODE_MAIL_PORT_TEST_HOSTS', 'gmail-smtp-in.l.google.com,mta5.am0.yahoodns.net'))))),
+
+    // The port two boxes use between them when one carries the mail of the other. It is not the port a mail program uses.
+    'path_port' => (int) env('MAIL_PATH_PORT', 2465),
+
+    // The second port for mail from outside, for a relay service that delivers on another port than 25.
+    'service_port' => (int) env('MAIL_SERVICE_PORT', 2525),
+
     // The name in the DNS record of the signing key.
     'dkim_selector' => env('NODE_MAIL_DKIM_SELECTOR', 'cga1'),
 

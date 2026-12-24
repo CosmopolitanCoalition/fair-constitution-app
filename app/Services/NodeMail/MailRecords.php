@@ -29,6 +29,7 @@ class MailRecords
         private readonly NodeMailDomains $domains,
         private readonly NodeMailKeys $keys,
         private readonly ZoneData $zone,
+        private readonly MailWay $way,
     ) {}
 
     /**
@@ -38,8 +39,13 @@ class MailRecords
     {
         $domain = strtolower(trim($domain, '. '));
         $host = $this->domains->mailHost() ?? 'mail.'.$domain;
-        $out = [['about' => 'mx', 'type' => 'MX', 'host' => $domain, 'value' => '10 '.$host]];
-        if ($host === 'mail.'.$domain) {
+        // W-0501: another box or a relay service can take the mail of this box. Then its hosts stand here.
+        $others = $this->way->mxHosts();
+        $out = [];
+        foreach ($others ?? [$host] as $i => $mx) {
+            $out[] = ['about' => 'mx', 'type' => 'MX', 'host' => $domain, 'value' => (10 * ($i + 1)).' '.$mx];
+        }
+        if ($others === null && $host === 'mail.'.$domain) {
             $v4 = $this->zone->ipv4();
             $v6 = $this->zone->ipv6();
             if ($v4 !== null) {
@@ -49,7 +55,7 @@ class MailRecords
                 $out[] = ['about' => 'a', 'type' => 'AAAA', 'host' => $host, 'value' => $v6];
             }
         }
-        $out[] = ['about' => 'spf', 'type' => 'TXT', 'host' => $domain, 'value' => self::SPF];
+        $out[] = ['about' => 'spf', 'type' => 'TXT', 'host' => $domain, 'value' => $this->way->spf()];
         $dkim = $this->keys->record($domain);
         if ($dkim !== null) {
             $out[] = ['about' => 'dkim', 'type' => 'TXT', 'host' => $dkim['host'].'.'.$domain, 'value' => $dkim['value']];
@@ -95,7 +101,7 @@ class MailRecords
             $ok = match ($record['about']) {
                 'mx' => rtrim(substr($have, (int) strpos($have, ' ') + 1), '.') === rtrim(substr($want, (int) strpos($want, ' ') + 1), '.'),
                 // A record that names the MX servers passes, also when it names other senders too.
-                'spf' => str_starts_with($have, 'v=spf1') && str_contains($have, ' mx'),
+                'spf' => str_starts_with($have, 'v=spf1') && str_contains($have, ' mx') && (preg_match('/ include:\S+/', $want, $m) !== 1 || str_contains($have, $m[0])),
                 'dmarc' => str_starts_with($have, 'v=dmarc1'),
                 default => $have === $want,
             };

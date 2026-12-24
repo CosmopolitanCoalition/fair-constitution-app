@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Services\NodeMail\MailPath;
 use App\Services\NodeMail\NodeMailConfig;
 use App\Services\NodeMail\NodeMailKeys;
 use Illuminate\Console\Command;
@@ -18,7 +19,7 @@ class NodeMailConfigCommand extends Command
 
     protected $description = 'Write the configuration of the node mail server';
 
-    public function handle(NodeMailConfig $config, NodeMailKeys $keys): int
+    public function handle(NodeMailConfig $config, NodeMailKeys $keys, MailPath $paths): int
     {
         if ($this->option('print')) {
             foreach ($config->files() as $name => $text) {
@@ -28,6 +29,8 @@ class NodeMailConfigCommand extends Command
 
             return self::SUCCESS;
         }
+        // W-0501: the mail paths first, so a change on either box is in the files of this run.
+        rescue(fn () => $paths->refresh());
         try {
             $written = $config->write();
         } catch (\RuntimeException $e) {

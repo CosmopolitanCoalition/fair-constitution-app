@@ -38,7 +38,7 @@ class FlowSetupTest extends TestCase
     use RefusalWords, SpokenWalk;
 
     /** The flows this test walks end to end. FlowPracticeProofTest walks every other flow file. */
-    public const WALKS = ['own-domain', 'manage-domain', 'box-certificates', 'reach-box', 'set-up-bundle'];
+    public const WALKS = ['own-domain', 'manage-domain', 'box-certificates', 'reach-box', 'set-up-bundle', 'own-mail', 'home-names'];
 
     private const MIGRATIONS = [
         '2026_11_02_120000_create_personal_workspace_tables', '2026_11_04_200000_create_node_choices_table', '2026_12_03_120000_create_personal_notes_table',
@@ -240,9 +240,13 @@ class FlowSetupTest extends TestCase
             // Wave Q: every act of the two guides is done by voice. Only the DNS key needs a screen, because it is a secret.
             'manage-domain' => ['finishes', 'finishes', 'finishes', 'finishes', 'finishes'],
             'box-certificates' => ['finishes', 'finishes', 'finishes', 'stops at key-make', 'finishes', 'finishes', 'finishes'],
-            'reach-box' => ['stops at make', 'stops at router', 'finishes'],
+            // Row W-0539: with a stored DNS key the box makes the tunnel, so no screen is needed.
+            'reach-box' => ['stops at make', 'stops at router', 'finishes', 'finishes'],
             // The spoken walk takes the first set of the list, Mail and calendar, both times. Its account needs a screen.
             'set-up-bundle' => ['stops at first', 'stops at first'],
+            // Rows W-0501, W-0673: long values to copy need a screen. A box that carries the mail of another one has none.
+            'own-mail' => ['stops at records', 'stops at records', 'stops at records', 'stops at records', 'finishes'],
+            'home-names' => ['stops at entries'],
         ], $ends);
     }
 

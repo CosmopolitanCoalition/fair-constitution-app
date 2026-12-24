@@ -136,6 +136,24 @@ class NodeMailSettings
         if (array_key_exists('relay_secret_id', $d) && $this->relayReady()) {
             $values['relay_secret_id'] = $d['relay_secret_id'] ?: null;
         }
+        $this->put($values);
+    }
+
+    /**
+     * W-0501: writes the values the mail line keeps (the last port test, the relay service, the address other
+     * boxes find this one at). A box before its database update keeps nothing.
+     *
+     * @param  array<string, ?string>  $values
+     */
+    public function keep(?string $userId, array $values): void
+    {
+        if ($this->ready() && Schema::hasColumn('node_mail_settings', (string) array_key_first($values))) {
+            $this->put($values + ['updated_by' => $userId, 'updated_at' => now()]);
+        }
+    }
+
+    private function put(array $values): void
+    {
         $row = $this->row();
         if ($row) {
             DB::table('node_mail_settings')->where('id', $row->id)->update($values);

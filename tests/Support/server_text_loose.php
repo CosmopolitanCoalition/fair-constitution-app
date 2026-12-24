@@ -229,11 +229,13 @@ return [
     'app/Services/Monitoring/SnmpDevice.php#read' => 1,
     'app/Services/Node/ReachDocument.php#inputStamp' => 1,
     'app/Services/Node/RelayPlan.php#configFor' => 1,
-    'app/Services/Node/RelayPlan.php#passthroughConfig' => 34,
+    'app/Services/Node/RelayPlan.php#passthroughConfig' => 42, // names-mail: the mail streams of the generated HAProxy file
     'app/Services/Node/TlsSites.php#conf' => 6,
     'app/Services/Node/ZoneData.php#internalFile' => 2,
     'app/Services/Node/ZoneData.php#zoneFile' => 1,
     'app/Services/NodeCare/NodeWatches.php#answerCheck' => 1,
+    'app/Services/NodeMail/MailPath.php#files' => 3, // names-mail: lines of the generated Postfix maps
+    'app/Services/NodeMail/MailWay.php#spf' => 1, // names-mail: a word of the SPF record
     'app/Services/NodeMail/NodeMailConfig.php#writeRelay' => 2,
     'app/Services/Notifier/Notifier.php#releaseDigestIn' => 1,
     'app/Services/Notifier/Notifier.php#releaseSummaryIn' => 1,

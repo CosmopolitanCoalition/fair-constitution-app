@@ -9,6 +9,7 @@ use App\Services\Node\BundlePrograms;
 use App\Services\Node\DirectPath;
 use App\Services\Node\PublicAccess;
 use App\Services\Node\SelfAddress;
+use App\Services\Node\TunnelMaker;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -19,6 +20,7 @@ use Illuminate\Validation\ValidationException;
  *   reach.console       (read) the address of the tunnel page, the value it asks for, the help document
  *   reach.tunnel        saves the name and the tunnel token and asks the box to start the tunnel. The token is a
  *                       sealed value of the step: it goes to the vault, never into the run or an answer.
+ *   reach.make          makes the tunnel at the provider with the DNS key this box keeps, and starts it
  *   reach.address       saves a name that points at the box's own outside address
  *   reach.check         asks the outside address one time
  *   reach.router        (read) the entry the home router needs
@@ -49,6 +51,7 @@ final class ReachGuide
             'reach.console' => ['status' => 'read', 'service' => 'tunnel', 'console' => self::CONSOLE, 'help' => SetupHelp::href('tunnel'), 'video' => SetupHelp::video('tunnel'),
                 'records' => [['about' => 'service', 'value' => PublicAccess::SERVICE_URL]], 'lines' => []],
             'reach.tunnel' => $this->save($holder, 'tunnel', $payload),
+            'reach.make' => $this->make($holder, (string) ($payload['host'] ?? '')),
             'reach.address' => $this->save($holder, 'address', $payload),
             'reach.check' => $this->check(),
             'reach.router' => $this->router(),
@@ -99,6 +102,21 @@ final class ReachGuide
         return ['status' => 'accepted', 'words' => $method === 'tunnel'
             ? __('The name and the tunnel token are saved. The box starts the tunnel now. This can take a minute.')
             : __('The name is saved.')];
+    }
+
+    private function make(FlowHolder $holder, string $host): array
+    {
+        if (Rehearsal::open()) {
+            return ['status' => 'accepted', 'words' => __('Practice: a sample tunnel for :name is made. Nothing was asked.', ['name' => $host])];
+        }
+        $before = SelfAddress::url();
+        $r = app(TunnelMaker::class)->make((string) $holder->userId(), $host);
+        if (! $r['ok']) {
+            return ['status' => 'refused', 'reason' => $r['words']];
+        }
+        TellPeersNewAddressJob::ifMoved($before);
+
+        return ['status' => 'accepted', 'words' => $r['words']];
     }
 
     private function check(): array

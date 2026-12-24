@@ -83,6 +83,8 @@ class SecurityHiddenInstructionsTest extends TestCase
         'bkp_status',
         // Rows W-0779, W-0793: the state of the map data files, read from this box only.
         'mbd_status',
+        // Rows W-0501, W-0673: the last test of the mail line and of the names at home, from this box's own rows.
+        'nbx_status',
         // Lane follower-counts: the kept numbers of followers, from this box's own tables.
         'flc_followers', 'tkr_queue',
         // W-1109: the tasks of the person's lists, from this box's own tables.

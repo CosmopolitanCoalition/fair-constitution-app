@@ -123,7 +123,8 @@
                 "connect-account",
                 "reach-box",
                 "set-up-bundle",
-                "map-data"
+                "map-data",
+                "home-names"
             ]
         },
         "Operator": {
@@ -162,7 +163,8 @@
                 "phone-assistant",
                 "site-search",
                 "toolkit-printing",
-                "first-broadcast"
+                "first-broadcast",
+                "own-mail"
             ]
         },
         "Help": {

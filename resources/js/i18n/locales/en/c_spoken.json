@@ -730,7 +730,7 @@
   "spoken_words_names_pair_screen": "pair a screen; pair a tv; add a screen; pair screen",
   "spoken_words_names_propose_bill": "propose a bill; introduce a bill; write a bill",
   "spoken_words_names_ranked_ballot": "vote; voting; ballot; cast a ballot",
-  "spoken_words_names_reach_box": "reach this box from outside; reach my box from away; open my box from outside; reach my box at home; use the direct path at home",
+  "spoken_words_names_reach_box": "reach this box from outside; reach my box from away; open my box from outside; reach my box at home; use the direct path at home; make a tunnel for me",
   "spoken_words_names_schedule_election": "schedule an election; set the election dates; election dates",
   "spoken_words_names_second_account": "add a second account; connect my work account; add another google account; add another microsoft account",
   "spoken_words_names_set_up_bundle": "set up a tool; add a tool step by step; set up a set of tools",
@@ -782,5 +782,14 @@
   "spoken_words_code_status": "how is (my|the) code change [going|doing|coming along]; (what is|whats) the (state|status) of (my|the) code change; is (my|the) code change (ready|done|finished); where is (my|the) code change",
   "spoken_words_code_show": "(show|open) [me] [my|the] code changes; (show|open) [me] (my|the) code change; go to [my|the] code changes",
   "spoken_words_code_decide": "(approve|accept|join|apply|reject|refuse|roll back) (my|the|that|this) code change; roll (my|the|that|this) code change back",
-  "spoken_words_tool_cdw_change": "Change the code; Make a code change; Ask the coding agent; How is my code change going; Show my code changes"
+  "spoken_words_tool_cdw_change": "Change the code; Make a code change; Ask the coding agent; How is my code change going; Show my code changes",
+  "spoken_words_tool_nbx_status": "How is the mail line; Mail line status; Is the mail port open; Is port 25 open; How are the names at home",
+  "spoken_words_tool_nbx_mail_test": "Test the mail line; Test my mail line; Test the mail port; Test port 25",
+  "spoken_words_tool_nbx_records": "Write the mail records; Publish the mail records; Put the mail records in place",
+  "spoken_words_tool_nbx_names_test": "Test the names at home; Check the names at home; Test the local names",
+  "spoken_words_tool_nbx_tunnel": "Make a tunnel for; Make the tunnel for; Make me a tunnel for; Open a tunnel for",
+  "spoken_words_keywords_home_names": "pfsense; firewall; host override; dns resolver; home network; local name",
+  "spoken_words_keywords_own_mail": "mail; mail server; port 25; relay; own domain; mail line",
+  "spoken_words_names_home_names": "set up the names at home; local names on the firewall; host overrides on pfsense; let the boxes find each other",
+  "spoken_words_names_own_mail": "set up mail on this box; set up my own mail server; mail on my own domain; test the mail port; send mail through another box"
 }

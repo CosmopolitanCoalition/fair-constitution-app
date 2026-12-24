@@ -167,5 +167,12 @@
   "walk_first_broadcast__youtube": "A room goes to YouTube",
   "walk_first_broadcast__another_service": "A room goes to another service",
   "walk_second_account__microsoft": "A second Microsoft account",
-  "walk_second_account__google": "A second Google account"
+  "walk_second_account__google": "A second Google account",
+  "walk_own_mail__this_box_itself": "This box takes and sends its own mail",
+  "walk_own_mail__a_linked_box_by_tunnel": "A linked box carries the mail through the relay tunnel",
+  "walk_own_mail__a_linked_box_over_the_internet": "A linked box carries the mail over the internet",
+  "walk_own_mail__a_relay_service": "A relay service carries the mail",
+  "walk_own_mail__carry_another_box": "This box carries the mail of another box",
+  "walk_home_names__the_entries_and_the_test": "The entries for the firewall, and the test",
+  "walk_reach_box__the_box_makes_the_tunnel": "The box makes the tunnel by itself"
 }

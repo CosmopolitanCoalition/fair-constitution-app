@@ -18,6 +18,7 @@ The set-up guides of the ways to reach the assistant are one folder up: [app.md]
 | [Organizations](organizations.md) | Lists the organizations you belong to. | 1 |
 | [This box](node.md) | Health of this box and outside accounts. | 4 |
 | [This box](node.md) | Health of this box and outside accounts. | 6 |
+| [This box](node.md) | Health of this box and outside accounts. | 8 |
 | [Screens](screens.md) | Opens a page on this screen or on one of your paired screens. | 7 |
 | [Offices you hold](offices.md) | Reads the seats you hold now. These tools are there only while you hold the seat. | 1 |
 | [Forms](forms.md) | Lists the forms your roles allow and files one after you approve it. | 2 |

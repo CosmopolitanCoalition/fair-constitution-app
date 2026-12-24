@@ -10,6 +10,6 @@ COPY policy.sh /usr/local/bin/cga-policy
 COPY deliver.sh /usr/local/bin/cga-deliver
 RUN chmod 0755 /usr/local/bin/cga-mail-entrypoint /usr/local/bin/cga-policy /usr/local/bin/cga-deliver
 
-EXPOSE 25
+EXPOSE 25 2525 2465
 HEALTHCHECK --interval=60s --timeout=5s --retries=3 CMD postfix status || exit 1
 ENTRYPOINT ["/sbin/tini", "--", "/usr/local/bin/cga-mail-entrypoint"]

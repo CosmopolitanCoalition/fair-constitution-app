@@ -273,7 +273,8 @@ class PublicAccess
             return $v;
         }
 
-        return preg_match('/^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{0,61}[a-z0-9]$/', $v) ? $v : null;
+        // /D: the end is the end of the text. Without it a name with a line break after it passes, and the name goes into files of the mail server.
+        return preg_match('/^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{0,61}[a-z0-9]$/D', $v) ? $v : null;
     }
 
     /**

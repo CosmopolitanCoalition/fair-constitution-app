@@ -533,6 +533,8 @@ class AssistantService
             'tsk_list', 'tsk_change' => ['text' => $message],
             // The phone assistant (W-0622): on or off is read from the person's own words.
             'pha_switch' => ['text' => $message],
+            // Row W-0539: the name of the tunnel is read from the person's own words.
+            'nbx_tunnel' => Network\BoxNameTools::words($best['tool'], $message),
             // Lane network-voice (W-0738): the network tools read the problem, the measure, the range and the device from the person's own words.
             'nvc_problems', 'nvc_ack', 'nvc_graph', 'nvc_ap' => ['text' => $message],
             // Lane voice-join: the screen tools read the layout, the tile, the page and the mode from the person's own words.
@@ -1171,6 +1173,8 @@ When the person tells you a lasting fact about themselves that will help later, 
                 'section' => ['type' => 'string', 'description' => 'The section of the list']],
             // The phone assistant (W-0622).
             'pha_switch' => ['state' => ['type' => 'string', 'enum' => ['on', 'off']], 'text' => ['type' => 'string', 'description' => 'The person\'s own words, when the state is not clear']],
+            // Row W-0539.
+            'nbx_tunnel' => ['host' => ['type' => 'string', 'description' => 'The full name people use for this box, for example home.example.org']],
             // Lane network-voice (W-0738).
             'nvc_ack' => ['problem' => ['type' => 'string', 'description' => 'Words from the name of the open problem or of its machine, for example disk']],
             'nvc_graph' => ['measure' => ['type' => 'string', 'description' => 'Words from the name of the Zabbix measure, for example WAN'], 'range' => ['type' => 'string', 'enum' => array_keys(Network\NetworkTools::RANGES)]],

@@ -33,7 +33,7 @@ class InMeshBrokerService
     {
         $config = $this->config();
 
-        return (new Broker($config, $this->store($config), $this->acme($config)))->issue($body);
+        return (new Broker($config, $this->storeFor($config), $this->acme($config)))->issue($body);
     }
 
     /**
@@ -100,7 +100,8 @@ class InMeshBrokerService
         return sprintf('pgsql:host=%s;port=%s;dbname=%s', $pg['host'] ?? 'postgres', $pg['port'] ?? '5432', $pg['database'] ?? 'fair_constitution');
     }
 
-    private function store(Config $config): Store
+    /** The nonce and issuance store. NodeRecords uses the same one, so a signed request counts one time. */
+    public function storeFor(Config $config): Store
     {
         $pg = (array) config('database.connections.pgsql');
         $user = str_starts_with($config->storeDsn(), 'pgsql') ? ($pg['username'] ?? null) : $config->storeUser();

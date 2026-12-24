@@ -69,6 +69,54 @@ Health of this box and outside accounts.
 - Approval: It makes a change that you can undo.
 - Smallest device level: S2 (a device that speaks and shows what the owner shares).
 - Words that start it: "Stop the map data download", "Stop downloading the map", "Halt the map data".
+### Mail line and names at home (`nbx_status`)
+
+- What it does: Say how the mail line of this box and its names at home stood at the last test.
+- Reads: The last test of the mail line and of the names at home.
+- Writes: Nothing.
+- Approval: It reads only. It changes nothing.
+- Smallest device level: S2 (a device that speaks and shows what the owner shares).
+- Words that start it: "How is the mail line", "Mail line status", "Is the mail port open", "Is port 25 open", "How are the names at home".
+- State: Built.
+
+### Test the mail line (`nbx_mail_test`)
+
+- What it does: Test if this box can send mail to other mail servers, and if mail from outside reaches it.
+- Reads: The answer of two mail servers and of one linked box.
+- Writes: The result of the test, after you approve it.
+- Approval: It asks you first. It acts only after you approve the card.
+- Smallest device level: S1 (a device that only speaks).
+- Words that start it: "Test the mail line", "Test my mail line", "Test the mail port", "Test port 25".
+- State: Built.
+
+### Write the mail records (`nbx_records`)
+
+- What it does: Put the DNS records of the mail names of this box in place, where this box may write them.
+- Reads: The mail names of this box and their DNS records.
+- Writes: The mail records in the DNS, after you approve it. A record a person made stays.
+- Approval: It asks you first. It acts only after you approve the card.
+- Smallest device level: S1 (a device that only speaks).
+- Words that start it: "Write the mail records", "Publish the mail records", "Put the mail records in place".
+- State: Built.
+
+### Test the names at home (`nbx_names_test`)
+
+- What it does: Look if each name of your boxes goes straight to its box on the home network.
+- Reads: The answer of the DNS server at home, and of each linked box.
+- Writes: The result of the test, after you approve it.
+- Approval: It asks you first. It acts only after you approve the card.
+- Smallest device level: S1 (a device that only speaks).
+- Words that start it: "Test the names at home", "Check the names at home", "Test the local names".
+- State: Built.
+
+### Make a tunnel (`nbx_tunnel`)
+
+- What it does: Make a tunnel so that people reach this box from outside at one name. This box must keep the DNS key of the domain. Give the full name.
+- Reads: The domain and the tunnels of your account at the DNS provider.
+- Writes: One tunnel and one DNS record at the provider, and the outside address of this box, after you approve it.
+- Approval: It asks you first. It acts only after you approve the card.
+- Smallest device level: S1 (a device that only speaks).
+- Words that start it: "Make a tunnel for", "Make the tunnel for", "Make me a tunnel for", "Open a tunnel for".
 - State: Built.
 
 ### Server status (`server_status`)

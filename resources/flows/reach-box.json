@@ -7,7 +7,8 @@
         "reach my box from away",
         "open my box from outside",
         "reach my box at home",
-        "use the direct path at home"
+        "use the direct path at home",
+        "make a tunnel for me"
     ],
     "keywords": [
         "tunnel",
@@ -39,7 +40,7 @@
     ],
     "practice": "sample-reach-box",
     "learn": "rb_learn",
-    "minutes": 10,
+    "minutes": 11,
     "group": "box",
     "launch": [
         {
@@ -78,6 +79,11 @@
             "say": "rb_way_say",
             "options": [
                 {
+                    "value": "auto",
+                    "label": "rb_pick_auto",
+                    "desc": "rb_pick_auto_d"
+                },
+                {
                     "value": "tunnel",
                     "label": "rb_pick_tunnel",
                     "desc": "rb_pick_tunnel_d"
@@ -108,6 +114,7 @@
                 "in": [
                     "answers.way.value",
                     [
+                        "auto",
                         "tunnel",
                         "name"
                     ]
@@ -124,6 +131,27 @@
             ],
             "valid": {
                 "set": "answers.host.host"
+            }
+        },
+        {
+            "id": "auto",
+            "kind": "act",
+            "chapter": "make",
+            "title": "rb_auto_h",
+            "lede": "rb_auto_lede",
+            "say": "rb_auto_say",
+            "act": {
+                "service": "reach.make",
+                "label": "rb_auto_button",
+                "payload": {
+                    "host": "answers.host.host"
+                }
+            },
+            "when": {
+                "eq": [
+                    "answers.way.value",
+                    "auto"
+                ]
             }
         },
         {
@@ -257,6 +285,7 @@
                 "in": [
                     "answers.way.value",
                     [
+                        "auto",
                         "tunnel",
                         "name"
                     ]

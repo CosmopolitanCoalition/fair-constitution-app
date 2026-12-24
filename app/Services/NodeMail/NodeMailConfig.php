@@ -26,6 +26,9 @@ use Illuminate\Support\Str;
  *   tls.crt, tls.key  the certificate of the mail host, when the domain has an issued one (DomainAssets).
  *                   Without one the container makes its own certificate.
  *
+ *   path.env, path_*, path.crt, path.key  the box that carries the mail of this one, or the boxes this one
+ *                   carries mail for (MailPath). Without them there is no path.
+ *
  * Recipients are not listed in a file. The container asks the app for each recipient while the
  * sender is still connected (NodeMailInbox::check), so a new address works at once.
  */
@@ -34,6 +37,7 @@ class NodeMailConfig
     public function __construct(
         private readonly NodeMailDomains $domains,
         private readonly NodeMailSettings $settings,
+        private readonly MailPath $paths,
     ) {}
 
     public function dir(): string
@@ -107,7 +111,8 @@ class NodeMailConfig
             $written[] = 'inbound.secret';
         }
 
-        return array_merge($written, $this->writeRelay($dir), $this->writeCertificate($dir));
+        // path.env comes last, so the container never reads it without the files it needs.
+        return array_merge($written, $this->writeRelay($dir), $this->writeCertificate($dir), $this->writeKept($dir, array_reverse($this->paths->files(), true)));
     }
 
     /**

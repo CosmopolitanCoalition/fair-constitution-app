@@ -623,6 +623,11 @@ services:
       - nginx
     ports:
       - "${MAIL_SMTP_PORT:-25}:25"
+      # W-0501: mail from a relay service that delivers on another port than 25, with the same rules as port 25.
+      - "${MAIL_SERVICE_PORT:-2525}:2525"
+      # W-0501: mail between two linked boxes, when one carries the mail of the other. Only the certificate of
+      # that box is let in (MailPath). With no path this port does not answer.
+      - "${MAIL_PATH_PORT:-2465}:2465"
     volumes:
       - ./storage/app/mail:/etc/cga:ro
       - mail_spool:/var/spool/postfix

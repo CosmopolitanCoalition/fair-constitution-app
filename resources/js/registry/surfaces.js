@@ -199,6 +199,7 @@ const PAGE_ROWS = [
     { id: 'node-code-work', label: 'Code changes', icon: 'sliders', href: '/node/code', area: 'mynode', labelKey: 'c_personal.cdw_title' },
     { id: 'node-reach', label: 'Reach from outside', icon: 'globe', href: '/node/reach', area: 'mynode', labelKey: 'c_personal.tun_nav' },
     { id: 'node-zone', label: 'Names of this box', icon: 'globe', href: '/node/zone', area: 'mynode', labelKey: 'c_personal.znr_nav' },
+    { id: 'node-local-names', label: 'Names at home', icon: 'globe', href: '/node/local-names', area: 'mynode', labelKey: 'c_personal.lcn_title' },
     /* ---- Screens and broadcasts */
     { id: 'display-picker', label: 'Who is using this display', icon: 'users', href: '/display', area: 'screens', labelKey: 'c_personal.prg_display_picker' },
     { id: 'display-home', label: 'Display home', icon: 'home', href: '/workspace?part=display', area: 'screens', labelKey: 'c_personal.prg_display_home' },
@@ -496,6 +497,7 @@ const SETTINGS_MENU = [
     ['backups', 'node-backups', 'set_nav_backups', 'operator'],
     ['reach', 'node-reach', 'tun_nav', 'operator'],
     ['zone', 'node-zone', 'znr_nav', 'operator'],
+    ['local_names', 'node-local-names', 'lcn_title', 'operator'],
     ['assistant_shared', 'node-assistant-shared', 'afl_nav', 'operator'],
     ['agent', 'node-assistant-agent', 'cab_nav', 'operator'],
     ['commands', 'node-commands', 'acl_nav_commands', 'operator'],
@@ -627,7 +629,7 @@ const SETTINGS_GROUP_OF = {
     'household': 'share', 'sharing': 'share', 'join-approval': 'share', 'folders': 'share', 'own-sync': 'share', 'copies': 'share', 'post-copies': 'share',
     'posts': 'posts', 'sites': 'posts', 'toolkits': 'posts', 'articles': 'posts', 'outside': 'posts', 'mail': 'posts',
     'boxes': 'box', 'domains': 'box', 'runs-where': 'box', 'mesh-health': 'box', 'two-node-check': 'box', 'node-care': 'box', 'record-translation': 'box',
-    'people': 'box', 'backups': 'box', 'reach': 'box', 'zone': 'box', 'assistant_shared': 'box', 'agent': 'box', 'commands': 'box', 'lab': 'box',
+    'people': 'box', 'backups': 'box', 'reach': 'box', 'local_names': 'box', 'zone': 'box', 'assistant_shared': 'box', 'agent': 'box', 'commands': 'box', 'lab': 'box',
 };
 
 export const SETTINGS_NAV = SETTINGS_MENU.map(([key, page, text, who]) => ({
