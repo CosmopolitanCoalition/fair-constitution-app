@@ -593,7 +593,14 @@ class VoiceCommands
     {
         $d = \Illuminate\Support\Carbon::parse($utc)->setTimezone($this->tz);
 
-        return ($d->isSameDay(now($this->tz)) ? 'today' : ($d->isSameDay(now($this->tz)->addDay()) ? 'tomorrow' : 'on '.$d->format('l F j'))).' at '.$d->format('g:i A');
+        // Lane reader-language: whole sentences, with the day and month names of the language of the person.
+        $time = \App\Support\ReaderLanguage::date($d, 'g:i A');
+        if ($d->isSameDay(now($this->tz))) {
+            return __('today at :time', ['time' => $time]);
+        }
+
+        return $d->isSameDay(now($this->tz)->addDay()) ? __('tomorrow at :time', ['time' => $time])
+            : __('on :day at :time', ['day' => \App\Support\ReaderLanguage::date($d, 'l F j'), 'time' => $time]);
     }
 
     private function player(string $uid, string $t): ?string

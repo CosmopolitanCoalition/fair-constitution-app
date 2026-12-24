@@ -1048,7 +1048,8 @@ class PublishTools
     {
         $local = $at->setTimezone($tz);
 
-        return $local->format('D j M Y').' at '.$local->format('H:i').' ('.$tz.')';
+        // Lane reader-language: one whole sentence, with the day and month names of the language of the person.
+        return __(':date at :time (:zone)', ['date' => \App\Support\ReaderLanguage::date($local, 'D j M Y'), 'time' => $local->format('H:i'), 'zone' => $tz]);
     }
 
     /** The person's time zone, or UTC. */

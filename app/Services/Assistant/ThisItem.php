@@ -649,7 +649,7 @@ class ThisItem
 
         return [
             'title' => (string) $j->name, 'state' => $j->is_civic_active ? 'Civic life is active here' : 'Civic life is not active here yet',
-            'lines' => array_merge($parent !== '' ? ['Part of: '.$parent] : [], $j->population ? ['People: '.number_format((int) $j->population)] : []),
+            'lines' => array_merge($parent !== '' ? ['Part of: '.$parent] : [], $j->population ? ['People: '.\App\Support\ReaderLanguage::number((int) $j->population)] : []),
             'acts' => $resident
                 ? [__('You are a resident here. You can vote, stand for office and sign petitions here.')]
                 : [__('You can read everything here. To vote or to stand here, confirm your residency in this place.')],
@@ -699,7 +699,7 @@ class ThisItem
                 continue;
             }
             try {
-                $out[] = $label.': '.Carbon::parse((string) $value)->utc()->format('j M Y');
+                $out[] = $label.': '.\App\Support\ReaderLanguage::date(Carbon::parse((string) $value)->utc(), 'j M Y');
             } catch (\Throwable) {
                 // A value that is not a date is left out.
             }

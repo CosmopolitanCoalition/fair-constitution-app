@@ -119,7 +119,7 @@ final class PersonPlaces
         try {
             $time = $at instanceof \DateTimeInterface ? CarbonImmutable::instance($at) : CarbonImmutable::parse((string) $at, 'UTC');
 
-            return $time->setTimezone($zone)->format('D j M Y, H:i T');
+            return \App\Support\ReaderLanguage::date($time->setTimezone($zone), 'D j M Y, H:i T');
         } catch (\Throwable) {
             return null;
         }

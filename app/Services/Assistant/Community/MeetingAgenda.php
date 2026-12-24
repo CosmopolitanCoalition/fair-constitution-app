@@ -74,7 +74,7 @@ final class MeetingAgenda
             // The date by which the constitution's meeting clock requires the next session.
             $due = PersonPlaces::iso($first['next_meeting_due_by']);
 
-            return ['text' => __('No session of the :place legislature is scheduled.:value Page: :href', ['place' => $first['place'], 'value' => ($due !== null ? ' '.__('It must meet by :date.', ['date' => Carbon::parse($due)->format('D j M Y')]) : ''), 'href' => $href]),
+            return ['text' => __('No session of the :place legislature is scheduled.:value Page: :href', ['place' => $first['place'], 'value' => ($due !== null ? ' '.__('It must meet by :date.', ['date' => \App\Support\ReaderLanguage::date(Carbon::parse($due), 'D j M Y')]) : ''), 'href' => $href]),
                 'data' => ['meeting' => null, 'href' => $href]];
         }
 

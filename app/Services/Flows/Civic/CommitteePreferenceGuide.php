@@ -94,7 +94,7 @@ final class CommitteePreferenceGuide
         $seat = GuideChamber::seat($leg, $holder);
         $lines[] = self::line($seat === null ? 'cp_you_no_seat' : ($seat->status === LegislatureMember::STATUS_ELECTED ? 'cp_you_elected' : 'cp_you_member'));
         if ($seat !== null && $seat->vote_share_norm !== null) {
-            $lines[] = self::line('cp_share', ['share' => rtrim(rtrim(number_format((float) $seat->vote_share_norm, 4, '.', ''), '0'), '.')]);
+            $lines[] = self::line('cp_share', ['share' => \App\Support\ReaderLanguage::number((float) $seat->vote_share_norm, 4, false, true)]);
         }
         if ($seat !== null && CommitteePreference::query()->where('legislature_id', $leg->id)->where('member_id', $seat->id)->exists()) {
             $lines[] = self::line('cp_you_filed');

@@ -2,6 +2,7 @@
 
 namespace App\Services\Assistant;
 
+use App\Support\ReaderLanguage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -161,9 +162,9 @@ class AssistantTools
         ]);
 
         // Lane wi-voice-state-card: the screen shows a card of the booked event, with Open and Undo.
-        app(TurnResult::class)->made('event', $eventId, $title.', '.$start->format('D j M H:i'), (string) (DB::table('personal_calendars')->where('id', $cal)->value('name') ?: 'Calendar'));
+        app(TurnResult::class)->made('event', $eventId, $title.', '.ReaderLanguage::date($start, 'D j M H:i'), (string) (DB::table('personal_calendars')->where('id', $cal)->value('name') ?: 'Calendar'));
 
-        return ['text' => __('Booked: :title on :date at :date_2.', ['title' => $title, 'date' => $start->format('D j M'), 'date_2' => $start->format('H:i')]), 'data' => ['event_id' => $eventId]];
+        return ['text' => __('Booked: :title on :date at :date_2.', ['title' => $title, 'date' => ReaderLanguage::date($start, 'D j M'), 'date_2' => $start->format('H:i')]), 'data' => ['event_id' => $eventId]];
     }
 
     /**

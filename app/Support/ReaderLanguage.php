@@ -120,28 +120,36 @@ final class ReaderLanguage
      * A date with the day and month names of the language in use. The format is a PHP date format.
      * The moment and its time zone stay as given.
      */
-    public static function date(CarbonInterface|string $when, string $format, ?string $locale = null): string
+    public static function date(\DateTimeInterface|string $when, string $format, ?string $locale = null): string
     {
-        $when = $when instanceof CarbonInterface ? $when->copy() : Carbon::parse($when);
+        $when = $when instanceof CarbonInterface ? $when->copy() : ($when instanceof \DateTimeInterface ? Carbon::instance($when) : Carbon::parse($when));
 
         return $when->locale(self::carbon($locale ?? (string) app()->getLocale()))->translatedFormat($format);
     }
 
-    /** A number a person reads, with the separators of the language in use. */
-    public static function number(int|float $value, int $decimals = 0, ?string $locale = null): string
+    /**
+     * A number a person reads or hears, with the separators of the language in use. $group false
+     * leaves out the separator of thousands. $trim true leaves out zeros at the end of the fraction.
+     * English is written as PHP number_format writes it; every other language by the rules of that
+     * language. Never use it for a number that a program reads back.
+     */
+    public static function number(int|float $value, int $decimals = 0, bool $group = true, bool $trim = false, ?string $locale = null): string
     {
         $locale = $locale ?? (string) app()->getLocale();
-        if (class_exists(NumberFormatter::class)) {
+        if (self::speechCode($locale) !== 'en' && class_exists(NumberFormatter::class)) {
             $f = new NumberFormatter(str_replace('-', '_', $locale), NumberFormatter::DECIMAL);
-            $f->setAttribute(NumberFormatter::MIN_FRACTION_DIGITS, $decimals);
+            $f->setAttribute(NumberFormatter::MIN_FRACTION_DIGITS, $trim ? 0 : $decimals);
             $f->setAttribute(NumberFormatter::MAX_FRACTION_DIGITS, $decimals);
+            $f->setAttribute(NumberFormatter::GROUPING_USED, $group ? 1 : 0);
+            $f->setAttribute(NumberFormatter::ROUNDING_MODE, NumberFormatter::ROUND_HALFUP);
             $out = $f->format($value);
             if (is_string($out)) {
                 return $out;
             }
         }
+        $out = number_format($value, $decimals, '.', $group ? ',' : '');
 
-        return number_format($value, $decimals);
+        return $trim && str_contains($out, '.') ? rtrim(rtrim($out, '0'), '.') : $out;
     }
 
     /**

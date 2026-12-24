@@ -977,7 +977,7 @@ class CaseController extends Controller
             'alternates' => (int) $jury->alternates,
             'pool_size' => (int) $jury->pool_size,
             'pool_label' => __(':count eligible jurisdictionally associated residents of :jurisdiction', [
-                'count' => number_format((int) $jury->pool_size),
+                'count' => \App\Support\ReaderLanguage::number((int) $jury->pool_size),
                 'jurisdiction' => $jury->eligibleJurisdiction?->name ?? __('the jurisdiction'),
             ]),
             'seed_audit_href' => '/audit-chain',

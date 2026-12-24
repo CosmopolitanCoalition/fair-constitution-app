@@ -588,9 +588,7 @@ class NetworkTools
     {
         $abs = abs($v);
         $decimals = $abs >= 100 ? 0 : ($abs >= 10 ? 1 : 2);
-        $s = number_format(round($v, $decimals), $decimals, '.', '');
-
-        return str_contains($s, '.') ? rtrim(rtrim($s, '0'), '.') : $s;
+        return \App\Support\ReaderLanguage::number(round($v, $decimals), $decimals, false, true);
     }
 
     /** The unit in plain words, or the unit as Zabbix writes it when it is not known here. */
@@ -830,7 +828,7 @@ class NetworkTools
             return __('an unknown time');
         }
 
-        return $t->isSameDay(now()->setTimezone($tz)) ? $t->format('H:i') : $t->format('D j M H:i');
+        return $t->isSameDay(now()->setTimezone($tz)) ? $t->format('H:i') : \App\Support\ReaderLanguage::date($t, 'D j M H:i');
     }
 
     /** Are the acknowledgement columns there? Only a yes is kept; a no is read again. */

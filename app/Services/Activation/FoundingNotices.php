@@ -300,7 +300,7 @@ class FoundingNotices
 
     private function text(object $n): string
     {
-        $values = ['people' => number_format((int) $n->people_at_notice), 'seats' => number_format((int) $n->seats_for_people)];
+        $values = ['people' => \App\Support\ReaderLanguage::number((int) $n->people_at_notice), 'seats' => \App\Support\ReaderLanguage::number((int) $n->seats_for_people)];
 
         return match ((string) $n->need) {
             self::NEED_SEATS => __('With :people people on the mesh here, the seat rule gives :seats representatives. A suggested founding map from the real-world map is ready.', $values),
