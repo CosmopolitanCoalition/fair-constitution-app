@@ -28,7 +28,7 @@ The root dictionary was outside the run before wave R. It is now a row of `scrip
 A new English JSON catalogue joins the run with one more row in that file. The row gives the name, the English file, the file of a language, and the shape (`flat` or `nested`).
 A text that is in no catalogue file is not in the run. The run reads catalogue files, not code.
 
-Measured on 2026-12-24 with the dry-run report: 136 catalogues, 56,305 English entries, 75 target languages, 2,798,518 entries to translate.
+Measured on 2026-12-24 with the dry-run report: 137 catalogues, 57,159 English entries, 75 target languages, 2,862,268 entries to translate.
 
 A text is open when the language does not hold it, or when its English changed after its translation (section 7, source marks).
 
@@ -60,7 +60,7 @@ Example: Spanish, every text new. Run from the repository root.
 
 ### The files
 
-A full Spanish export was measured on 2026-12-24: 56,305 texts, 284 work files, 4,956 bytes of instructions. 99 texts hold only codes and signs. `take` copies them and no translator sees them.
+A full Spanish export was measured on 2026-12-24: 57,060 texts, 288 work files (0002 to 0289), about 5 KB of instructions. 99 texts hold only codes and signs. `take` copies them and no translator sees them.
 
 - A work file holds at most 200 texts and at most a number of characters. The number comes from the script of the language and the token estimates in `model_table.json`, for an answer of about 8,000 tokens. `--chunk` and `--chars` change both.
 - A work line is `17kf Text ## place`. An answer line is `17kf Translated text`. The last line is `END`. The two letters of an id come from the text, so an answer on the wrong line is refused.
@@ -214,13 +214,13 @@ The dry-run report (`translate_plan.py`) gave these totals on 2026-12-24. They h
 
 | Pass | Entries | Requests | Tokens in | Tokens out | Standard price | Batch price |
 |---|---|---|---|---|---|---|
-| First pass, open texts | 2,798,518 | 69,979 | 70,788,135 | 120,246,967 | 2,630.77 | 1,315.24 |
-| Second pass, on what the languages hold today | 1,408,565 | 35,251 | 83,524,409 | 10,216,819 | 526.16 | 263.01 |
+| First pass, open texts | 2,862,268 | 71,620 | 72,676,012 | 123,764,186 | 2,706.75 | 1,353.45 |
+| Second pass, on what the languages hold today | 1,408,865 | 35,256 | 83,547,990 | 10,220,038 | 526.27 | 263.19 |
 
 | Model | Languages | First pass, standard price |
 |---|---|---|
-| Claude Opus 5.6 | 71 | 2,573.34 |
-| Claude Sonnet 5.6 | 4 | 57.43 |
+| Claude Opus 5.6 | 71 | 2,647.64 |
+| Claude Sonnet 5.6 | 4 | 59.11 |
 
 The entry counts are exact. The token counts and the costs are estimates.
 The factors of the estimate are in the `estimate` block of `model_table.json`. They are assumptions, and the block says so:
@@ -259,7 +259,7 @@ The same page says a new organization can start in an Evaluation tier with lower
 
 ## 7. Chunked, resumable, visible
 
-**Source marks.** `resources/js/i18n/source/<code>/<catalogue>.txt` keeps one line of 10 characters for each text a tool wrote: a short hash of the key, of the English and of the translation. The lines are sorted, so a change in git shows only the changed texts. When the English of a text changes later, the text is open again without `--force`. A reviewed or locked one is reported and not opened. A text a person wrote since then is left alone. The server text needs no mark, because its key is the English. Translations made before the marks existed have no mark, so a change of their English is not seen until they are translated once more. An import on the translation board of the app writes no mark.
+**Source marks.** `resources/js/i18n/source/<code>/<catalogue>.txt` keeps one line of 12 characters for each text a tool wrote: a short hash of the key, of the English and of the translation. The lines are sorted, so a change in git shows only the changed texts. When the English of a text changes later, the text is open again without `--force`. A reviewed or locked one is reported and not opened. A text a person wrote since then is left alone. The server text needs no mark, because its key is the English. Translations made before the marks existed have no mark, so a change of their English is not seen until they are translated once more. An import on the translation board of the app writes no mark.
 
 The points below describe the paid road.
 

@@ -250,13 +250,15 @@ def forced_path(run_id: str, locale: str, ns: str) -> Path:
 # ─── The source mark of a translation ─────────────────────────────────────────
 # A catalogue holds the translation and not the English it was made from. The
 # mark keeps that: resources/js/i18n/source/<locale>/<namespace>.txt, one line
-# for each text, sorted, ten characters: 4 of the key's hash, 3 of the English,
-# 3 of the translation. A change of one text changes one line.
+# for each text, sorted, twelve characters: 6 of the key's hash (4 gave two keys of one
+# catalogue the same mark), 3 of the English, 3 of the translation. A change of
+# one text changes one line.
 #   the translation differs from the mark   another hand wrote it since: no claim
 #   the English differs from the mark       the English changed: the text is open
 # A text without a mark has no claim either. The server catalogue has no marks:
 # its key is the English text, so a changed text is a new key.
 SOURCE_DIR = I18N / "source"
+KEY_CHARS = 6
 
 
 def _short_hash(text: str, n: int) -> str:
@@ -272,12 +274,12 @@ def read_marks(ns: str, locale: str, root: Path | None = None) -> dict[str, str]
     if ns == LANG_NS or not path.exists():
         return {}
     lines = path.read_text(encoding="ascii", errors="replace").split()
-    return {line[:4]: line[4:] for line in lines if len(line) == 10}
+    return {line[:KEY_CHARS]: line[KEY_CHARS:] for line in lines if len(line) == KEY_CHARS + 6}
 
 
 def english_changed(marks: dict[str, str], key: str, english: str, current: str) -> bool:
     """True when the held translation was made from another English text."""
-    mark = marks.get(_short_hash(key, 4)) if marks else None
+    mark = marks.get(_short_hash(key, KEY_CHARS)) if marks else None
     return bool(mark) and mark[3:] == _short_hash(current, 3) and mark[:3] != _short_hash(english, 3)
 
 
@@ -287,7 +289,7 @@ def mark_source(ns: str, locale: str, written: dict[str, tuple[str, str]],
     if ns == LANG_NS or not written:
         return
     marks = read_marks(ns, locale, root)
-    marks.update({_short_hash(key, 4): _short_hash(en, 3) + _short_hash(new, 3)
+    marks.update({_short_hash(key, KEY_CHARS): _short_hash(en, 3) + _short_hash(new, 3)
                   for key, (en, new) in written.items()})
     commit_text(source_path(ns, locale, root), "".join(f"{k}{v}\n" for k, v in sorted(marks.items())))
 
@@ -1895,7 +1897,10 @@ def self_test() -> int:
     check("an inflected term is no note",
           kinds("The Judges sit", "Los jueces se reúnen", glossary={"Judge": "Juez"}) == [])
     check("a long button is a note", kinds("Halt run", "Detener la ejecución", place="button") == ["button"])
-    marks = {_short_hash("k", 4): _short_hash("Old", 3) + _short_hash("Viejo", 3)}
+    marks = {_short_hash("k", KEY_CHARS): _short_hash("Old", 3) + _short_hash("Viejo", 3)}
+    keys = {ns: list(english_catalog(ns)) for ns in run_namespaces() if ns != LANG_NS}
+    check("no two keys of a catalogue share a mark",
+          all(len({_short_hash(k, KEY_CHARS) for k in ks}) == len(ks) for ks in keys.values()))
     check("a changed English text is seen", english_changed(marks, "k", "New", "Viejo"))
     check("a text another hand wrote since is left alone", not english_changed(marks, "k", "New", "Nuevo"))
     check("a text without a mark is left alone", not english_changed({}, "k", "New", "Viejo"))

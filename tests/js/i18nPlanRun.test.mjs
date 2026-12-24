@@ -427,7 +427,7 @@ test('a text whose English changed is open without --force; a reviewed one is on
         f.plan('take');
         const marks = readFileSync(f.file('source/es/demo.txt'), 'utf8').trim().split('\n');
         assert.equal(marks.length, 8);
-        assert.ok(marks.every((l) => l.length === 10));
+        assert.ok(marks.every((l) => l.length === 12));
         assert.deepEqual(marks, [...marks].sort());
 
         const meta = json(f.file('meta/es/demo.json'));
