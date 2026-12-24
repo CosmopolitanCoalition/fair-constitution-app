@@ -208,7 +208,7 @@ function toggleAccount(aid, on) {
             <p v-if="followers.length === 0" class="muted">{{ t('c_followers.block_none') }}</p>
             <fieldset v-else>
                 <legend>{{ t('c_followers.block_accounts') }}</legend>
-                <CheckboxField v-for="a in followers" :key="a.id" :model-value="hasAccount(a.id)" @update:model-value="toggleAccount(a.id, $event)">{{ a.name ? `${a.service_name}, ${a.name}` : a.service_name }}</CheckboxField>
+                <div class="cluster"><CheckboxField v-for="a in followers" :key="a.id" :model-value="hasAccount(a.id)" @update:model-value="toggleAccount(a.id, $event)">{{ a.name ? `${a.service_name}, ${a.name}` : a.service_name }}</CheckboxField></div>
             </fieldset>
         </template>
 
