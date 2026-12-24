@@ -215,9 +215,9 @@ class FlowKeysTest extends TestCase
         $this->assertSame([
             'discord-roles' => ['stops at bot'],
             'first-broadcast' => ['stops at key', 'stops at key'],
+            'move-site' => ['stops at file', 'stops at arrive'],
             // W-0622: no step of this guide needs a screen, so both walks finish by voice.
             'phone-assistant' => ['finishes', 'finishes'],
-            'move-site' => ['stops at file', 'stops at arrive'],
             'second-account' => ['stops at second', 'stops at second'],
             'site-search' => ['stops at mark'],
             'take-payments' => ['stops at provider', 'stops at provider', 'stops at provider', 'stops at provider'],

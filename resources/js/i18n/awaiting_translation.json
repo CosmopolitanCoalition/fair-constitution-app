@@ -2,7 +2,7 @@
   "note": "Made by scripts/i18n/awaiting.mjs. English text that waits for a translation; it renders as the English fallback until then. \"finished\" names each finished language and what it lacks since then. \"waiting\" names what the other languages lack. Do not edit by hand.",
   "finished": {
     "es": {
-      "texts": 2281,
+      "texts": 2287,
       "namespaces": [
         "c_connlist.json",
         "c_worklist.json"
@@ -901,6 +901,14 @@
           "lcn_title",
           "lcn_title_hint",
           "lcn_unknown",
+          "lrn_broadcast_other_box_learn",
+          "lrn_broadcast_other_box_not",
+          "lrn_broadcast_other_box_s1_detail",
+          "lrn_broadcast_other_box_s1_do",
+          "lrn_broadcast_other_box_s2_detail",
+          "lrn_broadcast_other_box_s2_do",
+          "lrn_broadcast_other_box_s3_detail",
+          "lrn_broadcast_other_box_s3_do",
           "lrn_node_code_work_learn",
           "lrn_node_code_work_not",
           "lrn_node_code_work_s1_detail",
@@ -1020,9 +1028,7 @@
           "mln_way_tunnel",
           "olc_call_placed",
           "olc_loading",
-          "olc_need_channel",
           "olc_need_setup",
-          "olc_new_address",
           "olc_new_mail",
           "olc_new_number",
           "olc_new_number_hint",
@@ -2082,7 +2088,7 @@
       ]
     },
     "fr": {
-      "texts": 2281,
+      "texts": 2287,
       "namespaces": [
         "c_connlist.json",
         "c_worklist.json"
@@ -2981,6 +2987,14 @@
           "lcn_title",
           "lcn_title_hint",
           "lcn_unknown",
+          "lrn_broadcast_other_box_learn",
+          "lrn_broadcast_other_box_not",
+          "lrn_broadcast_other_box_s1_detail",
+          "lrn_broadcast_other_box_s1_do",
+          "lrn_broadcast_other_box_s2_detail",
+          "lrn_broadcast_other_box_s2_do",
+          "lrn_broadcast_other_box_s3_detail",
+          "lrn_broadcast_other_box_s3_do",
           "lrn_node_code_work_learn",
           "lrn_node_code_work_not",
           "lrn_node_code_work_s1_detail",
@@ -3100,9 +3114,7 @@
           "mln_way_tunnel",
           "olc_call_placed",
           "olc_loading",
-          "olc_need_channel",
           "olc_need_setup",
-          "olc_new_address",
           "olc_new_mail",
           "olc_new_number",
           "olc_new_number_hint",
@@ -4162,7 +4174,7 @@
       ]
     },
     "it": {
-      "texts": 2281,
+      "texts": 2287,
       "namespaces": [
         "c_connlist.json",
         "c_worklist.json"
@@ -5061,6 +5073,14 @@
           "lcn_title",
           "lcn_title_hint",
           "lcn_unknown",
+          "lrn_broadcast_other_box_learn",
+          "lrn_broadcast_other_box_not",
+          "lrn_broadcast_other_box_s1_detail",
+          "lrn_broadcast_other_box_s1_do",
+          "lrn_broadcast_other_box_s2_detail",
+          "lrn_broadcast_other_box_s2_do",
+          "lrn_broadcast_other_box_s3_detail",
+          "lrn_broadcast_other_box_s3_do",
           "lrn_node_code_work_learn",
           "lrn_node_code_work_not",
           "lrn_node_code_work_s1_detail",
@@ -5180,9 +5200,7 @@
           "mln_way_tunnel",
           "olc_call_placed",
           "olc_loading",
-          "olc_need_channel",
           "olc_need_setup",
-          "olc_new_address",
           "olc_new_mail",
           "olc_new_number",
           "olc_new_number_hint",
@@ -6242,7 +6260,7 @@
       ]
     },
     "pt": {
-      "texts": 2281,
+      "texts": 2287,
       "namespaces": [
         "c_connlist.json",
         "c_worklist.json"
@@ -7141,6 +7159,14 @@
           "lcn_title",
           "lcn_title_hint",
           "lcn_unknown",
+          "lrn_broadcast_other_box_learn",
+          "lrn_broadcast_other_box_not",
+          "lrn_broadcast_other_box_s1_detail",
+          "lrn_broadcast_other_box_s1_do",
+          "lrn_broadcast_other_box_s2_detail",
+          "lrn_broadcast_other_box_s2_do",
+          "lrn_broadcast_other_box_s3_detail",
+          "lrn_broadcast_other_box_s3_do",
           "lrn_node_code_work_learn",
           "lrn_node_code_work_not",
           "lrn_node_code_work_s1_detail",
@@ -7260,9 +7286,7 @@
           "mln_way_tunnel",
           "olc_call_placed",
           "olc_loading",
-          "olc_need_channel",
           "olc_need_setup",
-          "olc_new_address",
           "olc_new_mail",
           "olc_new_number",
           "olc_new_number_hint",
@@ -8396,7 +8420,7 @@
       "zh-Hans",
       "zu"
     ],
-    "page_texts": 26724,
+    "page_texts": 26730,
     "root_texts": 3,
     "server_texts": 13891,
     "groups": [

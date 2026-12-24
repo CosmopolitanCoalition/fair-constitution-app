@@ -114,6 +114,7 @@ export const PAGE_LEARN = {
     'display-picker': { controls: ['c_personal.gst_unlock', 'c_personal.gst_guest', 'c_personal.gst_other_person'], go: ['workspace-security', 'household'], guide: 'assistant-tv' },
     'display-home': { controls: ['c_personal.scp_launcher_title', 'c_personal.scp_group_add', 'c_personal.scp_alert_full'], go: ['settings-tools', 'settings-interfaces'], guide: 'assistant-tv' },
     'display-guest': { controls: ['c_personal.gst_ask_send', 'c_personal.gst_leave'], go: ['display-picker'], guide: 'assistant-tv' },
+    'broadcast-other-box': { controls: ['c_personal.awr_address', 'c_personal.coh_ask', 'c_personal.awr_open'], go: ['broadcast-send'] },
     'broadcast-send': { controls: ['c_personal.pbr_start', 'c_personal.pbr_paste_title', 'c_personal.pbr_running_title'], go: ['workspace-services'] },
     'setup-rehearsal': { controls: ['c_personal.srh_exit'], go: ['settings-home'] },
     // Setup flow wave V2 (W-0790): the pages of the setup flow.

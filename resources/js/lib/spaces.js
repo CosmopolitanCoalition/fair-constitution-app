@@ -53,6 +53,8 @@ export const SPACE_RULES = [
     ['/_matrix', 'none'],
     ['/dav', 'none'],
     ['/oauth', 'none'],
+    // Work row W-1108: the one step a phone does for the screen. The phone is signed in for that step only.
+    ['/phone-step', 'none'],
     ['/auth', 'none'],
     ['/up', 'none'],
     ['/storage', 'none'],
