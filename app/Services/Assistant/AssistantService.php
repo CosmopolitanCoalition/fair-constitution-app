@@ -454,6 +454,10 @@ class AssistantService
         if ($best === null && ($screenAct = \App\Services\Display\DisplayActs::routed($userId, Network\NetworkTools::normal($message))) !== null) {
             $best = ['tool' => $screenAct, 'p' => ''];
         }
+        // Lane display (W-0741, W-0730): words about a USB drive or a Bluetooth device of the display run the box tools.
+        if ($best === null && ($boxAct = \App\Services\Display\BoxTools::words(Network\NetworkTools::normal($message))) !== null && $boxAct[1]['sure']) {
+            $best = ['tool' => $boxAct[0], 'p' => ''];
+        }
         // Work row W-0930: "search for housing" opens the search page of the frame. No other tool took the words.
         if ($best === null && $this->guest === null && \App\Services\Devices\ScreenActs::searchWords($norm) !== null) {
             $best = ['tool' => 'show_page', 'p' => ''];
@@ -520,6 +524,8 @@ class AssistantService
             'nvc_problems', 'nvc_ack', 'nvc_graph', 'nvc_ap' => ['text' => $message],
             // Lane voice-join: the screen tools read the layout, the tile, the page and the mode from the person's own words.
             'vcj_layout', 'vcj_place', 'vcj_close', 'vcj_back', 'vcj_undo', 'vcj_mode' => ['text' => $message],
+            // Lane display: the box tools read the act, the name and the kind from the person's own words.
+            'box_drives', 'box_bluetooth' => ['text' => $message],
             // Work row W-0915: the person, the subject and the words, with capital letters kept.
             'draft_mail', 'texts', 'phone' => CommsTools::words($best['tool'], $message) ?? [],
             default => [],
@@ -1127,6 +1133,10 @@ When the person tells you a lasting fact about themselves that will help later, 
             'vcj_place' => ['tile' => ['type' => 'integer', 'description' => 'The tile number, from 1 to 8'], 'what' => ['type' => 'string', 'description' => 'What to show: a page such as calendar or tasks, a connected service by its name, or assistant']],
             'vcj_close' => ['tile' => ['type' => 'integer', 'description' => 'The tile number, from 1 to 8']],
             'vcj_mode' => ['mode' => ['type' => 'string', 'description' => 'The name of the mode, for example home, network, media or dictation']],
+            // Lane display (W-0741, W-0730).
+            'box_drives' => ['action' => ['type' => 'string', 'enum' => \App\Services\Display\BoxTools::ACTIONS['box_drives']], 'name' => ['type' => 'string', 'description' => 'The name of the drive. Leave out when one drive is plugged in']],
+            'box_bluetooth' => ['action' => ['type' => 'string', 'enum' => \App\Services\Display\BoxTools::ACTIONS['box_bluetooth'], 'description' => 'pair opens the pairing screen; a person picks the device there'], 'name' => ['type' => 'string', 'description' => 'Words from the name of the device'],
+                'kind' => ['type' => 'string', 'enum' => \App\Services\Display\BoxTools::KINDS]],
             // Lane routine-pack (W-0677).
             'rpk_routines' => ['action' => ['type' => 'string', 'enum' => ['list', 'start']], 'name' => ['type' => 'string', 'description' => 'The name of one of the person\'s routines, needed when the action is start']],
             // Work row W-0677.

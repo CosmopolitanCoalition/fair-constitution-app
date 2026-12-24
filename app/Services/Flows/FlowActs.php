@@ -134,6 +134,9 @@ class FlowActs
         'screens.where' => ['writes' => false, 'fields' => [], 'class' => Home\ScreenPairGuide::class],
         'screens.pair' => ['writes' => true, 'fields' => ['code', 'allowed', 'room'], 'class' => Home\ScreenPairGuide::class],
         'screens.read' => ['writes' => false, 'fields' => [], 'class' => Home\ScreenPairGuide::class],
+        // Lane display (W-0741, W-0730): the Bluetooth devices of the display the guide runs on. Practice shows sample devices.
+        'bluetooth.look' => ['writes' => false, 'fields' => [], 'class' => Home\BluetoothGuide::class],
+        'bluetooth.pair' => ['writes' => true, 'fields' => ['address'], 'class' => Home\BluetoothGuide::class],
         'household.invite' => ['writes' => true, 'fields' => ['name', 'email', 'role'], 'class' => Home\HouseholdInviteGuide::class],
         'household.link' => ['writes' => false, 'fields' => [], 'class' => Home\HouseholdInviteGuide::class],
         'calendar.add' => ['writes' => true, 'fields' => ['title', 'day', 'time', 'minutes'], 'class' => Home\CalendarGuide::class],

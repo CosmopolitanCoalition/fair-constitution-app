@@ -43,7 +43,7 @@ async function eject() {
 
 onMounted(async () => {
     try { const saved = JSON.parse(sessionStorage.getItem(KEY) || 'null'); if (Array.isArray(saved)) known = saved; } catch { /* Start fresh. */ }
-    let seconds = 10;
+    let seconds = 5;
     try {
         const s = await (await fetch('/display/box/touch', { credentials: 'same-origin', headers: { Accept: 'application/json' } })).json();
         if (Number(s.drive_poll_seconds) >= 3) seconds = Number(s.drive_poll_seconds);

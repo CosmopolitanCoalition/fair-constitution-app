@@ -5,9 +5,14 @@ namespace Tests\Feature;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\RedirectIfSetupIncomplete;
 use App\Models\User;
+use App\Services\Display\BoxHelper;
+use App\Services\Display\BoxTools;
+use App\Services\Flows\FlowHolder;
+use App\Services\Flows\Home\BluetoothGuide;
 use App\Services\Household\Households;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Http\Client\Request as HttpRequest;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
@@ -231,6 +236,94 @@ class DisplayBoxTest extends TestCase
         $this->onDisplay($cy, $key, $h)->getJson('/display/box')->assertOk();
         $this->onDisplay($bo, $key, $h)->get('/display/box')->assertOk()
             ->assertInertia(fn (Assert $p) => $p->component('Personal/DisplayBox')->where('level', 'manager')->where('display_key', $key));
+    }
+
+    // ── Lane display (W-0741, W-0730): words, the assistant and the guide ─────────────────────────
+
+    /** A request at the display, as a typed or spoken command has it. */
+    private function at(User $u, string $key, string $household, array $more = []): BoxTools
+    {
+        $session = app('session')->driver();
+        $session->flush();
+        $session->put(['kiosk' => true, 'display' => ['device' => $key, 'household' => $household] + $more]);
+        $request = \Illuminate\Http\Request::create('/assistant');
+        $request->setLaravelSession($session);
+        $this->actingAs($u);
+        $this->app->instance('request', $request); // the request takes its person from the sign-in
+
+        return app(BoxTools::class);
+    }
+
+    public function test_words_list_open_and_eject_a_drive(): void
+    {
+        $this->fakeBox();
+        $ann = $this->person('ann@example.test');
+        $h = (string) app(Households::class)->home($ann->id)->id;
+        $box = $this->at($ann, $this->displayKey($ann), $h);
+        $this->assertSame('One USB drive is plugged in: STICK.', $box->handle($ann->id, 'what usb drives are plugged in'));
+        $this->assertSame('I open the drive STICK on the screen. It is read only.', $box->handle($ann->id, 'open the usb drive'));
+        $this->assertSame(['nav', '/display/box?open=sdb1'], [Cache::get('jarvis:act:'.$ann->id)['act'], Cache::get('jarvis:act:'.$ann->id)['arg']]);
+        Http::assertNotSent(fn (HttpRequest $r) => in_array($r['action'] ?? '', ['mount', 'files'], true));
+        $this->assertSame('No drive with the name photos is plugged in. I see: STICK.', $box->handle($ann->id, 'eject the usb drive called photos'));
+        $this->assertSame('It is safe to pull out the drive STICK.', $box->handle($ann->id, 'eject the usb drive'));
+        Http::assertSent(fn (HttpRequest $r) => ($r['action'] ?? '') === 'eject' && $r['id'] === 'sdb1');
+        $this->assertNull($box->handle($ann->id, 'open the garage'));
+    }
+
+    public function test_words_connect_a_paired_speaker_and_a_new_device_is_paired_on_the_screen_only(): void
+    {
+        $this->fakeBox();
+        $ann = $this->person('ann@example.test');
+        $h = (string) app(Households::class)->home($ann->id)->id;
+        $key = $this->displayKey($ann);
+        $box = $this->at($ann, $key, $h);
+        $this->assertSame('Speaker is connected.', $box->handle($ann->id, 'connect the speaker'));
+        $this->assertNull($box->handle($ann->id, 'connect my headset'), 'A device nobody paired goes on to the assistant.');
+        $this->assertSame('No paired Bluetooth device has that name. Say: pair a Bluetooth speaker.', $box->handle($ann->id, 'connect my bluetooth headset'));
+        $this->assertStringStartsWith('Put the device in pairing mode.', (string) $box->handle($ann->id, 'pair a bluetooth headset'));
+        Http::assertNotSent(fn (HttpRequest $r) => in_array($r['action'] ?? '', ['pair', 'scan'], true));
+        // The page of that display gets the wish once.
+        $this->onDisplay($ann, $key, $h)->get('/display/box')->assertInertia(fn (Assert $p) => $p->where('look_for.kind', 'headset'));
+        $this->onDisplay($ann, $key, $h)->get('/display/box')->assertInertia(fn (Assert $p) => $p->where('look_for', null));
+        // A guest may not pair by words either.
+        $guest = $this->at($ann, $key, $h, ['mode' => 'guest']);
+        $this->assertSame('The household has not allowed guests to pair new devices.', $guest->handle($ann->id, 'pair a bluetooth headset'));
+        $this->assertNull(Cache::get(BoxTools::wantKey($key)));
+    }
+
+    public function test_the_guide_pairs_trusts_and_connects_and_says_where_the_sound_plays(): void
+    {
+        $paired = false;
+        Http::fake(function (HttpRequest $r) use (&$paired) {
+            $d = ['address' => 'AA:BB:CC:DD:EE:02', 'name' => 'Kitchen', 'kind' => 'speaker', 'paired' => $paired, 'connected' => false];
+
+            return match ($r['action'] ?? '') {
+                'list', 'scan' => Http::response(['adapter' => ['present' => true, 'powered' => true], 'devices' => [$d]]),
+                'connect' => Http::response(['sound' => true, 'connected' => true] + $d),
+                default => Http::response($d),
+            };
+        });
+        $ann = $this->person('ann@example.test');
+        $h = (string) app(Households::class)->home($ann->id)->id;
+        $this->at($ann, $this->displayKey($ann), $h);
+        $guide = app(BluetoothGuide::class);
+        $holder = FlowHolder::person($ann);
+        $this->assertSame('AA:BB:CC:DD:EE:02', $guide->run('bluetooth.look', $holder, [])['items'][0]['id']);
+        $this->assertSame(['status' => 'accepted', 'words' => 'Kitchen is connected. The sound plays on it.'], $guide->run('bluetooth.pair', $holder, ['address' => 'aa:bb:cc:dd:ee:02']));
+        $done = Http::recorded()->map(fn ($p) => $p[0]['action'])->all();
+        $this->assertSame(['scan', 'list', 'pair', 'trust', 'connect'], array_values($done));
+        $this->assertSame('refused', $guide->run('bluetooth.pair', $holder, ['address' => '; reboot'])['status']);
+    }
+
+    /** The box writes English. Each sentence it can say stands in the list that carries the translation. */
+    public function test_every_sentence_of_the_box_has_a_translation_key(): void
+    {
+        $known = BoxHelper::sentences();
+        foreach (['removable.py', 'drive_files.py'] as $file) {
+            preg_match_all('/(?:Refused\(\d+, |PathRefused\(\d+, |"error": | else )"([^"]+\.)"/', (string) file_get_contents(base_path("device-control/$file")), $m);
+            $this->assertNotEmpty($m[1]);
+            $this->assertSame([], array_values(array_diff($m[1], $known)), $file);
+        }
     }
 
     public function test_a_box_with_no_device_service_says_so(): void

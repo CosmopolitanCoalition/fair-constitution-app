@@ -166,6 +166,8 @@ class VoiceCommands
             // Lane guide-core: "connect my Facebook page", "set up Twilio": the guide of that service opens on the screen.
             'connect' => fn () => $this->connect($uid, $raw),
             'navigate' => fn () => $this->navigate($uid, $t),
+            // Lane display (W-0741, W-0730): "eject the USB drive", "pair a Bluetooth speaker", "connect my headset". A device nobody paired goes on.
+            'box' => fn () => app(\App\Services\Display\BoxTools::class)->handle($uid, $t),
             // Lane V1 (W-0973): the controls of the page in front by their names ("press save", "go to the members tab",
             // "set name to Ann"). Only a name the page reported acts; other words go on.
             'page' => fn () => app(Voice\PageVoice::class)->handle($uid, $raw),

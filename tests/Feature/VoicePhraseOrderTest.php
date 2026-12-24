@@ -16,6 +16,7 @@ use App\Services\Display\ScreenLayouts;
 use App\Services\Watches\Watches;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use Tests\Support\SpokenCommandBox;
 use Tests\TestCase;
@@ -49,6 +50,18 @@ class VoicePhraseOrderTest extends TestCase
     private function say(array $headers, string $words): array
     {
         return $this->postJson('/api/v1/assistant/voice', ['message' => $words, 'session' => 'sess-one'], $headers)->assertOk()->json();
+    }
+
+    /** Lane display (W-0741): the room loop has no page session. Its key names the display, and the person of the key manages it. */
+    public function test_a_drive_is_ejected_through_the_voice_key_of_the_display(): void
+    {
+        config(['services.device.url' => 'http://device.test', 'services.device.token' => 'test-device-token']);
+        Http::swap(new \Illuminate\Http\Client\Factory); // the fixture has a fake of its own
+        Http::fake(fn (\Illuminate\Http\Client\Request $r) => Http::response(($r['action'] ?? '') === 'list' ? ['drives' => [['id' => 'sdb1', 'disk' => 'sdb', 'label' => 'STICK']]] : ['id' => 'sdb1', 'ejected' => true]));
+        $ann = $this->person('ann@example.test');
+        [$headers, $keyId] = $this->voiceKey($ann);
+        $this->assertStringContainsString('It is safe to pull out the drive STICK.', json_encode($this->say($headers, 'eject the usb drive')));
+        Http::assertSent(fn (\Illuminate\Http\Client\Request $r) => ($r['action'] ?? '') === 'eject' && $r['display'] === $keyId && $r['caller']['level'] === 'manager');
     }
 
     // ── Part 3: the phrase table ──────────────────────────────────────────────────────────────
@@ -138,6 +151,16 @@ class VoicePhraseOrderTest extends TestCase
             'set up twilio' => 'connect',
             'link our instagram account' => 'connect',
             'connect my shoes' => null,
+            // Lane display (W-0741, W-0730): drives and Bluetooth of the display box. A device that is not paired goes on.
+            'eject the usb drive' => 'box',
+            'what usb drives are plugged in' => 'box',
+            'open the usb stick' => 'box',
+            'show the files on the usb drive' => 'box',
+            'pair a bluetooth speaker' => 'box',
+            'pair my new headset' => 'box',
+            'open the bluetooth settings' => 'box',
+            'connect to the bluetooth speaker' => 'box',
+            'connect my headset' => null,
             // Work row W-0545: the person's own room. With no private room in front only these two are taken;
             // "turn the camera off" and "mute the microphone" above stay with the room devices.
             'start my personal room' => 'room',
