@@ -714,7 +714,8 @@ def container_argv(docker, image, tree, packages):
          "-e", "APP_KEY=base64:" + base64.b64encode(b"a key for tests, it opens nothing"[:32]).decode()]
     if hasattr(os, "getuid"):
         w += ["--user", "%d:%d" % (os.getuid(), os.getgid())]
-    w += ["-v", tree + ":/work", "-v", packages + ":/work/vendor:ro"]
+    # The .git file is read-only: git of the box reads it after the tests, and it must not lead to a folder that a test made.
+    w += ["-v", tree + ":/work", "-v", os.path.join(tree, ".git") + ":/work/.git:ro", "-v", packages + ":/work/vendor:ro"]
     return w + [image, "-d", "memory_limit=2G"]
 
 

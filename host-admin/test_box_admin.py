@@ -409,6 +409,7 @@ class WorkTreesTest(TreeLabTest):
         text = " ".join(b.container_argv("docker", "a" * 64, tree, "box_vendor"))
         self.assertIn("--network none", text)
         self.assertIn(tree + ":/work ", text)
+        self.assertIn(os.path.join(tree, ".git") + ":/work/.git:ro", text)
         self.assertIn("-v box_vendor:/work/vendor:ro", text)
         self.assertNotIn("docker.sock", text)
         # The image and the packages are the ones of the app container. The packages stand in a volume, not in the live folder.
