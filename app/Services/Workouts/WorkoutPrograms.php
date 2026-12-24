@@ -138,7 +138,7 @@ class WorkoutPrograms
                 'exercises' => ($items[(string) $d->id] ?? collect())->map(fn ($e) => [
                     'id' => (string) $e->id,
                     'exercise_id' => $e->exercise_id !== null ? (string) $e->exercise_id : null,
-                    'name' => (string) $e->exercise_name,
+                    'name' => ExerciseCatalogue::shown((string) $e->exercise_name),
                     'sets' => (int) $e->sets,
                     'reps' => $e->reps !== null ? (int) $e->reps : null,
                     'weight_kg' => $e->weight_kg !== null ? (float) $e->weight_kg : null,
@@ -189,7 +189,7 @@ class WorkoutPrograms
         if ($program === null) {
             return ['id' => null, 'error' => __('That program was not found.')];
         }
-        $program['name'] = mb_substr($program['name'].' (copy)', 0, 120);
+        $program['name'] = mb_substr(__(':name (copy)', ['name' => $program['name']]), 0, 120);
         // An entry the copier cannot read (the owner's own entry) is kept by its name only.
         foreach ($program['days'] as $d => $day) {
             foreach ($day['exercises'] as $i => $e) {
@@ -292,7 +292,8 @@ class WorkoutPrograms
                         $fact = $e['exercise_id'] !== null ? ($facts[$e['exercise_id']] ?? null) : null;
 
                         return [
-                            'name' => $e['name'],
+                            // The file holds the library's own name, so any box in any language finds the entry.
+                            'name' => ExerciseCatalogue::stored($e['name']),
                             'muscles' => $fact !== null ? (string) $fact->muscles : '',
                             'equipment' => $fact !== null ? (string) $fact->equipment : '',
                             'measure' => $fact !== null ? (string) $fact->measure : 'reps',
@@ -407,7 +408,7 @@ class WorkoutPrograms
                 if (! $fromFile && isset($e['exercise_id']) && is_string($e['exercise_id']) && $e['exercise_id'] !== '') {
                     $entry = $this->library->row($userId, $e['exercise_id']);
                 }
-                $exName = $entry !== null ? (string) $entry->name : $text($e['name'] ?? '', 120);
+                $exName = $entry !== null ? (string) $entry->name : ExerciseCatalogue::stored($text($e['name'] ?? '', 120));
                 if ($exName === '') {
                     return [[], __('Each exercise of ":day_name" needs a name.', ['day_name' => $dayName])];
                 }
@@ -418,7 +419,7 @@ class WorkoutPrograms
                 [$rest, $e5] = self::number($e['rest_seconds'] ?? null, 0, 3600, true, 'rest time');
                 $bad = $e1 ?? $e2 ?? $e3 ?? $e4 ?? $e5;
                 if ($bad !== null) {
-                    return [[], $exName.': '.$bad];
+                    return [[], ExerciseCatalogue::shown($exName).': '.$bad];
                 }
                 if ($entry === null) {
                     $entry = $this->library->findByName($userId, $exName);

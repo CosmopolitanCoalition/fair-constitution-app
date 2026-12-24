@@ -125,7 +125,7 @@ class WorkoutSessions
                 return ['id' => null, 'error' => __('That exercise is not in your library.')];
             }
         }
-        $name = $entry !== null ? (string) $entry->name : mb_substr(trim(is_string($data['name'] ?? null) ? $data['name'] : ''), 0, 120);
+        $name = $entry !== null ? (string) $entry->name : ExerciseCatalogue::stored(mb_substr(trim(is_string($data['name'] ?? null) ? $data['name'] : ''), 0, 120));
         if ($name === '') {
             return ['id' => null, 'error' => __('Name the exercise.')];
         }
@@ -217,7 +217,7 @@ class WorkoutSessions
         return $this->shape($session) + ['sets' => $sets->map(fn ($x) => [
             'id' => (string) $x->id,
             'exercise_id' => $x->exercise_id !== null ? (string) $x->exercise_id : null,
-            'name' => (string) $x->exercise_name,
+            'name' => ExerciseCatalogue::shown((string) $x->exercise_name),
             'set_number' => (int) $x->set_number,
             'reps' => $x->reps !== null ? (int) $x->reps : null,
             'weight_kg' => $x->weight_kg !== null ? (float) $x->weight_kg : null,

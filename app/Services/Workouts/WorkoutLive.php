@@ -347,7 +347,9 @@ class WorkoutLive
             return ['error' => null, 'said' => __('That was the last exercise. Say end workout when you are ready.')];
         }
 
-        return ['error' => null, 'said' => ($by > 0 ? 'Next: ' : 'Back to ').self::entry($plan, $rounds, $to)['name'].'.'];
+        return ['error' => null, 'said' => $by > 0
+            ? __('Next: :name.', ['name' => self::entry($plan, $rounds, $to)['name']])
+            : __('Back to :name.', ['name' => self::entry($plan, $rounds, $to)['name']])];
     }
 
     /** @return array{error: ?string, said: string} */
@@ -618,7 +620,7 @@ class WorkoutLive
         return DB::table('workout_day_exercises')->where('day_id', $row->day_id)->orderBy('position')
             ->limit(WorkoutPrograms::MAX_EXERCISES_PER_DAY)->get()->map(fn ($e) => [
                 'exercise_id' => $e->exercise_id !== null ? (string) $e->exercise_id : null,
-                'name' => (string) $e->exercise_name,
+                'name' => ExerciseCatalogue::shown((string) $e->exercise_name),
                 'sets' => max(1, (int) $e->sets),
                 'reps' => $e->reps !== null ? (int) $e->reps : null,
                 'weight_kg' => $e->weight_kg !== null ? (float) $e->weight_kg : null,
