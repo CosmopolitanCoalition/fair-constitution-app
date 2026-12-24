@@ -54,6 +54,9 @@ script says so and stops, and the same command goes on after it.
 7. The script ends with the address of the first start screen: `http://localhost:8080/first-start`.
    Open it in the browser. The first start asks for your language, your account and your choices.
 
+At the end the browser opens with the first page. A run nobody watches opens no window when
+`$env:CGA_NO_BROWSER = '1'` is set first.
+
 The time of each step is in the file `<folder name>-install-steps.tsv` beside the install folder
 (for the default folder: `statecraft-install-steps.tsv`; the script prints the path).
 

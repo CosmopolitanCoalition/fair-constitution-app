@@ -1565,7 +1565,9 @@ $deadline = (Get-Date).AddMinutes(40)
 $up = $false
 while ((Get-Date) -lt $deadline) {
     try {
-        $resp = Invoke-WebRequest -UseBasicParsing -Uri $url -TimeoutSec 5
+        # The first page of a slow or busy PC takes long (45 seconds, measured 2026-12-24). A short
+        # limit cuts every try, and the wait then runs to its end.
+        $resp = Invoke-WebRequest -UseBasicParsing -Uri $url -TimeoutSec 90
         if ($resp.StatusCode -eq 200) { $up = $true; break }
     } catch { }
     Start-Sleep -Seconds 10

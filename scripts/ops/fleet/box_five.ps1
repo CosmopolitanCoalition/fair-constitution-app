@@ -158,7 +158,7 @@ function Get-Image {
 function Test-Up {
     $url = "http://localhost:$(Get-EnvPort)/up"
     if ($env:BOX_FIVE_UP_URL) { $url = $env:BOX_FIVE_UP_URL }
-    try { return ([int](Invoke-WebRequest -UseBasicParsing -Uri $url -TimeoutSec 10).StatusCode -eq 200) } catch { return $false }
+    try { return ([int](Invoke-WebRequest -UseBasicParsing -Uri $url -TimeoutSec 60).StatusCode -eq 200) } catch { return $false }
 }
 function Get-Version {
     $r = Run docker compose exec -T app php artisan node:version --json

@@ -378,14 +378,14 @@ Step 10 'screen' (Txt 'S0_1_windows_waiting_first_start_screen' 'Waiting for the
     if ($env:CGA_WIN_SCREEN_URL) { $url = $env:CGA_WIN_SCREEN_URL }
     $limit = 2400; if ($env:CGA_WIN_SCREEN_SECONDS -match '^\d+$') { $limit = [int]$env:CGA_WIN_SCREEN_SECONDS }
     $step = 10; if ($env:CGA_WIN_SCREEN_STEP -match '^\d+$') { $step = [int]$env:CGA_WIN_SCREEN_STEP }
-    $waited = 0
+    $since = Get-Date
     while ($true) {
         try {
-            $r = Invoke-WebRequest -UseBasicParsing -Uri $url -TimeoutSec 15
+            $r = Invoke-WebRequest -UseBasicParsing -Uri $url -TimeoutSec 90
             if ([int]$r.StatusCode -eq 200) { return ("{0} answers" -f $url) }
         } catch { }
-        if ($waited -ge $limit) { Stop-Run 6 (Txt 'S0_1_windows_did_not_answer_seconds' '{ADDRESS} did not answer in {SECONDS} seconds. To see what the parts do:  docker compose logs --tail 40   in {FOLDER}' @{ ADDRESS = $url; SECONDS = $limit; FOLDER = $Folder }) }
-        Start-Sleep -Seconds $step; $waited += [Math]::Max(1, $step)
+        if (((Get-Date) - $since).TotalSeconds -ge $limit) { Stop-Run 6 (Txt 'S0_1_windows_did_not_answer_seconds' '{ADDRESS} did not answer in {SECONDS} seconds. To see what the parts do:  docker compose logs --tail 40   in {FOLDER}' @{ ADDRESS = $url; SECONDS = $limit; FOLDER = $Folder }) }
+        Start-Sleep -Seconds ([Math]::Max(1, $step))
     }
 }
 $all = [int]((Get-Date) - $script:T0).TotalSeconds

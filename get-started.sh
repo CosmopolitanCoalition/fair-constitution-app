@@ -2510,7 +2510,7 @@ BOX_URL="${LAN_URL:-$URL}"; BOX_URL="${BOX_URL%/setup}"
 say "$(txt S0_1_waiting "Waiting for {URL} to come up (this is the long part on a first run)...")"
 up=0
 for _ in $(seq 1 240); do
-  if curl -fsS -o /dev/null --max-time 5 "$URL" 2>/dev/null; then up=1; break; fi
+  if curl -fsS -o /dev/null --max-time 90 "$URL" 2>/dev/null; then up=1; break; fi
   sleep 10
   printf '.'
 done

@@ -19,6 +19,7 @@
 #   (7) a database change that is applied and has the word "pending" in its name is not counted
 #   (8) a database with no migrations table gets the schema load, also when the settings file was
 #       there before the first run (install-windows.ps1 with another prefix) or an earlier run stopped
+#   (10) the wait for the first page gives a slow PC a minute or more for one answer
 #   (9) a program that writes a line to its error output (a missing table, a warning of docker) still
 #       gives its answer: the memory and the facts of the database are read
 #
@@ -146,6 +147,10 @@ if (-not $mis) { Fail 'get-started.ps1 has the function Test-SchemaMissing' } el
 }
 $ask = $text.IndexOf('$firstRun = Test-SchemaMissing')
 if ($ask -gt $up -and $ask -lt $schema) { Pass 'the database is asked after the parts start and before the schema load' } else { Fail 'the database is asked before the schema load' }
+
+Write-Host '(10) the wait for the page'
+$wait = [regex]::Match($text, 'Invoke-WebRequest -UseBasicParsing -Uri \$url -TimeoutSec (\d+)')
+if ($wait.Success -and [int]$wait.Groups[1].Value -ge 60) { Pass 'a first page that takes 45 seconds is not cut off' } else { Fail 'a first page that takes 45 seconds is not cut off' }
 
 Write-Host '(9) an answer beside a warning'
 Remove-Item function:docker
