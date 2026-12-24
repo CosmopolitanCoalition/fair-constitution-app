@@ -2,6 +2,7 @@
 
 namespace App\Services\Assistant;
 
+use App\Services\Assistant\Voice\CommandWords;
 use App\Services\Household\Households;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
@@ -15,8 +16,6 @@ use Illuminate\Support\Str;
  */
 class SpokenTasks
 {
-    private const DAYS = 'today|tomorrow|next week|monday|tuesday|wednesday|thursday|friday|saturday|sunday';
-
     /** How many titles one answer reads out. */
     private const READ = 8;
 
@@ -28,28 +27,22 @@ class SpokenTasks
         if (($title = self::addTitle($t)) !== null) {
             return $this->refused($uid) ?? $this->add($uid, $title, $tz);
         }
-        if (preg_match('/^(?:move|push|put off|postpone|reschedule) (?:the |my )?(?:task )?(.+?) (?:to|until|till|for) ('.self::DAYS.')$/', $t, $m)) {
-            return $this->move($uid, $m[1], $m[2], $tz, self::named($t));
+        $lex = CommandWords::current();
+        if (($m = $lex->match('task_move', $t, ['day' => 'task_days'])) !== null) {
+            return $this->move($uid, $m['name'], (string) $lex->value('task_days', $m['day']), $tz, self::named($t));
         }
-        if (preg_match('/^(?:mark|check off|tick off|complete|finish) (?:the |my )?(?:task )?(.+?) (?:as |is )?(?:done|complete|completed|finished)$/', $t, $m)
-            || preg_match('/^(?:complete|finish|check off|tick off) (?:the |my )?(?:task )?(.+)$/', $t, $m)
-            || preg_match('/^i (?:finished|completed) (?:the |my )?(?:task )?(.+)$/', $t, $m)) {
-            return $this->complete($uid, $m[1], self::named($t));
+        if (($m = $lex->match('task_complete', $t)) !== null) {
+            return $this->complete($uid, $m['name'], self::named($t));
         }
-        if (preg_match('/^(?:what is|whats|what s|what tasks are|which tasks are|what are my tasks) due(?: (today|tomorrow|this week))?$/', $t, $m)
-            || preg_match('/^what do i (?:need|have) to do(?: (today|tomorrow|this week))?$/', $t, $m)) {
-            return $this->refused($uid) ?? $this->due($uid, $m[1] ?? 'today', $tz);
+        if (($m = $lex->match('task_due', $t, ['span' => 'task_spans'])) !== null) {
+            return $this->refused($uid) ?? $this->due($uid, $lex->value('task_spans', $m['span'] ?? '') ?? 'today', $tz);
         }
-        if (preg_match('/^(?:what are|read|read me|list|tell me) my (?:open )?(?:tasks|to dos|todos|to do list)$/', $t)
-            || preg_match('/^(?:what is|whats|what s|what do i have) on '.self::LIST.'$/', $t)) {
+        if ($lex->match('task_read_list', $t, ['list' => 'task_list_names']) !== null) {
             return $this->refused($uid) ?? $this->due($uid, 'all', $tz);
         }
 
         return null;
     }
-
-    /** The words that name the person's task list. */
-    private const LIST = '(?:my |the )?(?:tasks|task list|to do list|todo list|to dos|todos|list|shopping list|grocery list|errands list)';
 
     /**
      * Lane wl-assistant-faults: the title of a task the words ask to add, or null when the words do not ask to add one.
@@ -60,29 +53,18 @@ class SpokenTasks
      *  - "put a task on my list that says buy milk", "add a task to my list called buy milk"
      *  - "remind me to buy milk"
      *  - "i need to buy milk add it to my tasks"
+     * These are the entries of the list task_add. {list} is a name of the task list (task_list_names).
      * A closing request to be told ("and tell me when it is done") is not part of the title.
      */
     public static function addTitle(string $t): ?string
     {
         $t = self::words($t);
-        $t = trim((string) preg_replace('/^(?:(?:please|can you|could you|would you|will you|kindly) )+/', '', $t));
-        $t = trim((string) preg_replace('/(?: (?:please|for me|thanks|thank you))+$/', '', $t));
-        $t = trim((string) preg_replace('/ (?:and )?(?:tell me|let me know|confirm)(?: (?:when|once|if|that) (?:it is|its|it s|that is|thats|it has been|it was|you have|youve|you did|you are) ?(?:done|added|finished|in|on it|it)?)?$/', '', $t));
-        $tries = [
-            // "put a task on my list that says X", "add a task to my list called X": the list words come before the title.
-            '/^(?:add|put|write|make|create) (?:a |an |another )?(?:new )?(?:task|to do|todo|reminder|item) (?:on|to|onto|in|into) '.self::LIST.' (?:that says|which says|that reads|saying|called|named|reading|for|to) (.+)$/',
-            '/^(?:add|create|make|new) (?:a |another )?(?:new )?(?:task|to do|todo)(?: to| called| named| that says| saying)? (.+)$/',
-            '/^(?:add|put|write) (.+?) (?:to|on|onto|in|into) '.self::LIST.'$/',
-            '/^remind me to (.+)$/',
-            '/^(?:i need to|i have to|i must|i should|i want to|i ought to|i gotta|i got to|dont let me forget to) (.+?) (?:and )?(?:add|put|write) (?:it|that|this) (?:to|on|onto|in|into) '.self::LIST.'$/',
-        ];
-        foreach ($tries as $re) {
-            if (preg_match($re, $t, $m) && trim($m[1]) !== '') {
-                return trim($m[1]);
-            }
-        }
+        $lex = CommandWords::current();
+        $t = $lex->withoutTail('task_tail', $lex->withoutLead('task_lead', $t, true), true);
+        $t = $lex->withoutTail('task_tell_me', $t);
+        $title = trim((string) ($lex->match('task_add', $t, ['list' => 'task_list_names'])['name'] ?? ''));
 
-        return null;
+        return $title === '' ? null : $title;
     }
 
     /**
@@ -128,8 +110,9 @@ class SpokenTasks
     {
         $due = null;
         $day = null;
-        if (preg_match('/^(.+?) (?:due |for |by |on )?('.self::DAYS.')$/', $words, $m)) {
-            [$words, $day] = [$m[1], $m[2]];
+        $lex = CommandWords::current();
+        if (($m = $lex->match('task_title_day', $words, ['day' => 'task_days'])) !== null) {
+            [$words, $day] = [$m['name'], (string) $lex->value('task_days', $m['day'])];
             $due = $this->day($day, $tz);
         }
         $title = Str::limit(ucfirst(trim($words)), 240, '');
@@ -197,7 +180,7 @@ class SpokenTasks
     private function pick(string $uid, string $name, bool $named): object|string|null
     {
         $name = trim($name);
-        if (in_array($name, ['it', 'that', 'this', 'that one', 'this one', 'that task', 'this task'], true)) {
+        if (CommandWords::current()->is('task_it', $name)) {
             $id = Cache::get('jarvis:task:'.$uid);
             $task = $id ? $this->mine($uid, true)->where('id', $id)->where('status', 'open')->first(['id', 'title']) : null;
 
@@ -265,7 +248,7 @@ class SpokenTasks
     /** True when the word "task" was said, so the words are about a task even when no title matches. */
     private static function named(string $t): bool
     {
-        return (bool) preg_match('/(^| )tasks?( |$)/', $t);
+        return CommandWords::current()->holds('task_words', $t);
     }
 
     private function refused(string $uid): ?string
@@ -277,6 +260,6 @@ class SpokenTasks
     /** Lower case words with no punctuation, the same shape the voice loop gives a command. */
     public static function words(string $s): string
     {
-        return trim((string) preg_replace('/\s+/', ' ', (string) preg_replace('/[^a-z0-9 ]+/', ' ', strtolower(str_replace("'", '', $s)))));
+        return CommandWords::norm($s);
     }
 }

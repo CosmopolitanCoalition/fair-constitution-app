@@ -18,6 +18,9 @@ use App\Services\Flows\Spoken\SpokenWords;
  *   [a|b c]            one of these may be said, or none
  *   {name}             the free words of the command (a name, a title), in lists that take them
  *   {value}            a second place for free words, in lists that take two ("{name} volume to {value}")
+ *   {day}, {list}      any other place. The code says which words fit it (match(), $slots)
+ *   {name}timer        a place that touches a word: the words before it may be empty or grown
+ *                      together with it ("timer", "egg timer", "eggtimer")
  *   words=value        in a table list: the words on the left mean the value on the right. The
  *                      value is a code or a number of the program and is the same in every language.
  *
@@ -63,6 +66,9 @@ final class CommandWords
 
     /** @var array<string, list<string>> */
     private array $pairs = [];
+
+    /** @var array<string, list<string>> */
+    private array $matchers = [];
 
     private function __construct(public readonly string $locale, private readonly SpokenWords $words) {}
 
@@ -174,6 +180,12 @@ final class CommandWords
         return preg_match('/^'.$this->part($list).'$/u', $norm) === 1;
     }
 
+    /** is() in this language or in English: a word a model or an old record may give in English. */
+    public function isEither(string $list, string $norm): bool
+    {
+        return $this->is($list, $norm) || self::for('en', $this->words)->is($list, $norm);
+    }
+
     /** True when the plain words begin with an entry of the list, as whole words. */
     public function starts(string $list, string $norm): bool
     {
@@ -205,22 +217,19 @@ final class CommandWords
      */
     public function heard(string $said, string $lead, string $tail): string
     {
-        $t = (string) preg_replace('/[^\p{L}\p{M}\p{N} ]+/u', ' ', mb_strtolower(str_replace("'", '', $said)));
-        $t = trim((string) preg_replace('/\s+/u', ' ', $t));
-
-        return $this->withoutLead($lead, $this->withoutTail($tail, $t));
+        return $this->withoutLead($lead, $this->withoutTail($tail, self::norm($said)));
     }
 
-    /** The plain words with an entry of the list taken off the start ("please open it" with "please"). */
-    public function withoutLead(string $list, string $norm): string
+    /** The plain words with an entry of the list taken off the start ("please open it" with "please"). $all takes off every one that follows. */
+    public function withoutLead(string $list, string $norm, bool $all = false): string
     {
-        return trim((string) preg_replace('/^'.$this->part($list).' (?=\S)/u', '', $norm));
+        return trim((string) preg_replace('/^(?:'.$this->part($list).' )'.($all ? '+' : '').'(?=\S)/u', '', $norm));
     }
 
-    /** The plain words with an entry of the list taken off the end ("open it please"). */
-    public function withoutTail(string $list, string $norm): string
+    /** The plain words with an entry of the list taken off the end ("open it please"). $all takes off every one before it. */
+    public function withoutTail(string $list, string $norm, bool $all = false): string
     {
-        return trim((string) preg_replace('/(?<=\S) '.$this->part($list).'$/u', '', $norm));
+        return trim((string) preg_replace('/(?<=\S)(?: '.$this->part($list).')'.($all ? '+' : '').'$/u', '', $norm));
     }
 
     /**
@@ -270,6 +279,172 @@ final class CommandWords
         }
 
         return null;
+    }
+
+    /**
+     * The words said in the places of the first entry that the words are, by the name of the place.
+     * An entry with no place gives an empty array. Null when no entry fits.
+     *
+     * $slots says what fits a place: the name of a list or a table ("day" => "task_days"), or a list
+     * name and a pattern of the program for digits (["approve_numbers", "[1-6]"]). A place that is not
+     * named takes any words.
+     *
+     * $raw reads the words as a person typed or said them, with capital letters, marks and spaces kept:
+     * a comma or a colon may stand beside a place, and an apostrophe may stand in a word ("don't" is
+     * "dont" in the list). $greedy lets the first free place take as many words as it can. $anywhere
+     * lets other words stand before the entry.
+     *
+     * @param  array<string, string|array{0: ?string, 1: string}>  $slots
+     * @return array<string, string>|null
+     */
+    public function match(string $list, string $said, array $slots = [], bool $raw = false, bool $greedy = false, bool $anywhere = false): ?array
+    {
+        foreach ($this->patterns($list, $slots, $raw, $greedy, $anywhere, false) as $pattern) {
+            if (preg_match($pattern, $said, $m)) {
+                return self::heardIn($m);
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * match() for every entry that fits, in the order of the list. For words whose first fit can be
+     * refused by the caller ("pasta" in "set a pasta timer" is not a length of time).
+     *
+     * @param  array<string, string|array{0: ?string, 1: string}>  $slots
+     * @return list<array<string, string>>
+     */
+    public function matches(string $list, string $said, array $slots = []): array
+    {
+        $out = [];
+        foreach ($this->patterns($list, $slots, false, false, false, false) as $pattern) {
+            if (preg_match($pattern, $said, $m)) {
+                $out[] = self::heardIn($m);
+            }
+        }
+
+        return $out;
+    }
+
+    /**
+     * An entry at the start of the plain words, with its places, and under "rest" the words after
+     * it (empty when there are none). Null when no entry stands there.
+     *
+     * @param  array<string, string|array{0: ?string, 1: string}>  $slots
+     * @return array<string, string>|null
+     */
+    public function after(string $list, string $norm, array $slots = []): ?array
+    {
+        foreach ($this->patterns($list, $slots, false, false, false, true) as $pattern) {
+            if (preg_match($pattern, $norm, $m)) {
+                return self::heardIn($m) + ['rest' => ''];
+            }
+        }
+
+        return null;
+    }
+
+    /** The plain words with every entry of the list replaced ("7 in the morning" with "#am"). An empty string takes them out. */
+    public function swap(string $list, string $norm, string $with = ''): string
+    {
+        $t = (string) preg_replace('/(?<![^ ])'.$this->part($list).'(?![^ ])/u', $with, $norm);
+
+        return trim((string) preg_replace('/ +/', ' ', $t));
+    }
+
+    /** @return list<string> the patterns of the entries of a list, read once */
+    private function patterns(string $list, array $slots, bool $raw, bool $greedy, bool $anywhere, bool $open): array
+    {
+        $id = $list.'|'.json_encode([$slots, $raw, $greedy, $anywhere, $open]);
+        if (! isset($this->matchers[$id])) {
+            $this->matchers[$id] = [];
+            foreach ($this->entries($list) as $entry) {
+                if (! str_contains($entry, '=') && ($p = $this->places($entry, $slots, $raw, $greedy)) !== null) {
+                    $this->matchers[$id][] = '/'.($anywhere ? '(?<![\p{L}\p{M}\p{N}])' : '^').$p.($open ? '(?: (?<rest>.*))?' : '').'$/u'.($raw ? 'is' : '');
+                }
+            }
+        }
+
+        return $this->matchers[$id];
+    }
+
+    /** @return array<string, string> the words of the named places of a match */
+    private static function heardIn(array $m): array
+    {
+        return array_map(fn ($v) => trim((string) $v), array_filter($m, 'is_string', ARRAY_FILTER_USE_KEY));
+    }
+
+    /** One entry with its places, as a pattern with no anchors. Null for an entry that holds nothing. */
+    private function places(string $entry, array $slots, bool $raw, bool $greedy): ?string
+    {
+        preg_match_all('/(\s*)(\([^()\[\]{}]*\)|\[[^()\[\]{}]*\]|\{[a-z]+\}|[^\s()\[\]{}]+)/u', trim($entry), $tokens, PREG_SET_ORDER);
+        $word = fn (string $w): string => ! $raw ? $w : implode('\s+', array_map(
+            fn ($one) => implode("['’]?", mb_str_split($one)), explode(' ', $w)));
+        $out = '';
+        $started = false;
+        $before = '';
+        $seen = [];
+        foreach ($tokens as [, $space, $tok]) {
+            $optional = false;
+            $place = $tok[0] === '{';
+            $glued = $space === '' && $before !== '' && ($place || $before === '{') && $tok[0] !== '[';
+            if ($place) {
+                $key = trim($tok, '{}');
+                if (isset($seen[$key])) {
+                    return null;
+                }
+                $any = '.+'.($greedy && ! array_diff_key($seen, $slots) ? '' : '?');
+                $fit = $slots[$key] ?? null;
+                if ($fit !== null) {
+                    [$list, $digits] = is_array($fit) ? $fit : [$fit, null];
+                    $of = $list === null ? [] : ($this->table($list) !== []
+                        ? self::longest(array_map('strval', array_keys($this->table($list))))
+                        : null);
+                    // A table gives its words. A list gives its entries, groups included.
+                    $alts = $of ?? array_values(array_filter(array_map(
+                        fn ($e) => str_contains($e, '=') ? null : $this->places($e, [], $raw, false), $this->entries((string) $list))));
+                    if ($of !== null) {
+                        $alts = array_map($word, $alts);
+                    }
+                    if ($digits !== null) {
+                        $alts[] = $digits;
+                    }
+                    $any = $alts === [] ? '(?!)' : '(?:'.implode('|', $alts).')';
+                }
+                $part = '(?<'.$key.'>'.$any.')';
+                $seen[$key] = true;
+            } elseif ($tok[0] === '(' || $tok[0] === '[') {
+                $alts = array_values(array_unique(array_filter(array_map([SpokenLexicon::class, 'plain'], explode('|', substr($tok, 1, -1))), fn ($a) => $a !== '')));
+                if ($alts === []) {
+                    continue;
+                }
+                $part = '(?:'.implode('|', array_map($word, $alts)).')';
+                $optional = $tok[0] === '[';
+            } else {
+                $part = SpokenLexicon::plain($tok);
+                if ($part === '') {
+                    continue;
+                }
+                $part = $word($part);
+            }
+            // Between two words stands a space. In raw words a comma or a colon may stand beside a place.
+            $sep = ! $raw ? ' ' : ($place || $before === '{' ? '\s*[,:]?\s+' : '\s+');
+            if ($glued) {
+                // The place before the word may be empty, or end with its space.
+                $out = $place ? $out : (string) preg_replace('/\.\+\??\)$/', '.*?)', $out);
+                $out .= $place && ! isset($slots[trim($tok, '{}')]) ? str_replace(['.+?', '.+'], '.*?', $part) : $part;
+                $started = true;
+            } elseif ($optional) {
+                $out .= $started ? '(?:'.$sep.$part.')?' : '(?:'.$part.$sep.')?';
+            } else {
+                $out .= ($started ? $sep : '').$part;
+                $started = true;
+            }
+            $before = $optional ? $before : $tok[0];
+        }
+
+        return $started ? $out : null;
     }
 
     /**
@@ -352,7 +527,7 @@ final class CommandWords
      */
     public static function expand(string $entry): array
     {
-        preg_match_all('/\([^()\[\]{}]*\)|\[[^()\[\]{}]*\]|\{name\}|[^\s()\[\]{}]+/u', $entry, $m);
+        preg_match_all('/\([^()\[\]{}]*\)|\[[^()\[\]{}]*\]|\{[a-z]+\}|[^\s()\[\]{}]+/u', $entry, $m);
         $out = [''];
         foreach ($m[0] as $tok) {
             if ($tok[0] === '(' || $tok[0] === '[') {
@@ -419,6 +594,25 @@ final class CommandWords
         }
 
         return $started && count($seen) === 2 ? $out : null;
+    }
+
+    /** @return list<string> the words, the longest first, so "twenty five" is read before "twenty" */
+    private static function longest(array $words): array
+    {
+        usort($words, fn ($a, $b) => strlen($b) <=> strlen($a));
+
+        return $words;
+    }
+
+    /**
+     * The words in the plain form the spoken commands use: lower case, no apostrophe, every other
+     * mark a space, letters and digits of any language.
+     */
+    public static function norm(string $said): string
+    {
+        $t = (string) preg_replace('/[^\p{L}\p{M}\p{N} ]+/u', ' ', mb_strtolower(str_replace("'", '', $said)));
+
+        return trim((string) preg_replace('/\s+/u', ' ', $t));
     }
 
     private static function valid(string $locale): string

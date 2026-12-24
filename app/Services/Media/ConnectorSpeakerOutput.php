@@ -249,10 +249,9 @@ class ConnectorSpeakerOutput implements SpeakerOutput
     /** A name as it is compared: lower case, no marks, without "the" and without the word speaker. */
     public static function clean(string $name): string
     {
-        $s = trim((string) preg_replace('/[^a-z0-9 ]+/', ' ', strtolower($name)));
-        $s = (string) preg_replace('/^(the|my) /', '', $s);
-        $s = (string) preg_replace('/ (speakers?|group)$/', '', $s);
+        $lex = \App\Services\Assistant\Voice\CommandWords::current();
+        $s = trim((string) preg_replace('/\s+/u', ' ', (string) preg_replace('/[^\p{L}\p{M}\p{N} ]+/u', ' ', mb_strtolower($name))));
 
-        return trim((string) preg_replace('/\s+/', ' ', $s));
+        return $lex->withoutTail('media_speaker_words', $lex->withoutLead('the_my', $s));
     }
 }

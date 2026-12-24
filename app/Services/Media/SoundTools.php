@@ -2,6 +2,7 @@
 
 namespace App\Services\Media;
 
+use App\Services\Assistant\Voice\CommandWords;
 use App\Services\Assistant\AssistantAccess;
 use App\Services\Assistant\AssistantTools;
 use App\Services\Assistant\RoomDevices;
@@ -23,7 +24,7 @@ class SoundTools
     public const TOOLS = ['play', 'pause', 'next', 'volume'];
 
     /** Words that mean the display the person is at. */
-    private const SCREEN_WORDS = ['here', 'screen', 'this screen', 'the screen', 'display', 'this display', 'the display'];
+    private const SCREEN_WORDS = 'media_here';
 
     /** The most files one "play" sends to a speaker. */
     private const QUEUE_FILES = 25;
@@ -93,31 +94,30 @@ class SoundTools
      */
     public function parse(string $userId, string $t): ?array
     {
-        if (preg_match('/^play (.+) (?:on|in) (?:the |my )?(.+)$/', $t, $m) && $this->isPlace($userId, $m[2])) {
-            $what = in_array($m[1], ['music', 'the music', 'it', 'something', 'that'], true) ? '' : $m[1];
+        $lex = CommandWords::current();
+        if (($m = $lex->match('media_play_in', $t, greedy: true)) !== null && $this->isPlace($userId, $m['place'])) {
+            return ['play', ['what' => $lex->is('media_it', $m['name']) ? '' : $m['name'], 'where' => $m['place']]];
+        }
+        if (($m = $lex->match('media_skip_in', $t, ['act' => 'media_steps'])) !== null && $this->isSpeaker($userId, $m['place'])) {
+            return ['next', ['where' => $m['place'], 'direction' => (string) $lex->value('media_steps', $m['act'])]];
+        }
+        if (($m = $lex->match('media_volume_set', $t, ['level' => [null, '\d{1,3}']])) !== null && $this->isSpeaker($userId, $m['place'])) {
+            return ['volume', ['where' => $m['place'], 'level' => (int) $m['level']]];
+        }
+        if (($m = $lex->match('media_volume_step', $t, ['way' => 'media_ways'])) !== null && $this->isSpeaker($userId, $m['place'])) {
+            return ['volume', ['where' => $m['place'], 'direction' => (string) $lex->value('media_ways', $m['way'])]];
+        }
+        if (($m = $lex->match('media_volume_step_in', $t, ['way' => 'media_ways'])) !== null && $this->isSpeaker($userId, $m['place'])) {
+            return ['volume', ['where' => $m['place'], 'direction' => (string) $lex->value('media_ways', $m['way'])]];
+        }
+        if (($m = $lex->match('media_act', $t, ['act' => 'media_acts'])) !== null && $this->isSpeaker($userId, $m['place'])) {
+            $act = $lex->value('media_acts', $m['act']);
 
-            return ['play', ['what' => $what, 'where' => $m[2]]];
-        }
-        if (preg_match('/^(next|skip|previous)(?: song| track)? (?:on|in) (?:the |my )?(.+)$/', $t, $m) && $this->isSpeaker($userId, $m[2])) {
-            return ['next', ['where' => $m[2], 'direction' => $m[1] === 'previous' ? 'previous' : 'next']];
-        }
-        if (preg_match('/^(?:set )?(?:the |my )?(.+?) volume (?:to )?(\d{1,3})(?: percent)?$/', $t, $m) && $this->isSpeaker($userId, $m[1])) {
-            return ['volume', ['where' => $m[1], 'level' => (int) $m[2]]];
-        }
-        if ((preg_match('/^(?:the |my )?(.+?) volume (up|down)$/', $t, $m) || preg_match('/^turn (?:the |my )?(.+?) (up|down)$/', $t, $m)) && $this->isSpeaker($userId, $m[1])) {
-            return ['volume', ['where' => $m[1], 'direction' => $m[2]]];
-        }
-        if (preg_match('/^(?:turn |switch )?(?:the )?volume (up|down) (?:on|in) (?:the |my )?(.+)$/', $t, $m) && $this->isSpeaker($userId, $m[2])) {
-            return ['volume', ['where' => $m[2], 'direction' => $m[1]]];
-        }
-        if (preg_match('/^(pause|stop|resume|play) (?:the |my )?(.+)$/', $t, $m) && $this->isSpeaker($userId, $m[2])) {
-            return in_array($m[1], ['pause', 'stop'], true)
-                ? ['pause', ['where' => $m[2], 'stop' => $m[1] === 'stop']]
-                : ['play', ['what' => '', 'where' => $m[2]]];
+            return $act === 'play' ? ['play', ['what' => '', 'where' => $m['place']]] : ['pause', ['where' => $m['place'], 'stop' => $act === 'stop']];
         }
         // "Play a title" with no place: only when the person's media folder holds that title.
-        if (preg_match('/^play (.+)$/', $t, $m) && $this->folder->find($userId, $m[1]) !== []) {
-            return ['play', ['what' => $m[1], 'where' => '']];
+        if (($name = $lex->name('media_play', $t)) !== null && $this->folder->find($userId, $name) !== []) {
+            return ['play', ['what' => $name, 'where' => '']];
         }
 
         return null;
@@ -130,7 +130,7 @@ class SoundTools
      */
     private function target(string $userId, string $where): ?array
     {
-        if ($where !== '' && ! in_array(ConnectorSpeakerOutput::clean($where), self::SCREEN_WORDS, true) && ! in_array(strtolower($where), self::SCREEN_WORDS, true)) {
+        if ($where !== '' && ! CommandWords::current()->isEither(self::SCREEN_WORDS, ConnectorSpeakerOutput::clean($where)) && ! CommandWords::current()->isEither(self::SCREEN_WORDS, mb_strtolower($where))) {
             $speaker = $this->output->find($userId, $where);
 
             return $speaker === null ? null : ['speaker' => $speaker];
@@ -153,7 +153,7 @@ class SoundTools
 
     private function isPlace(string $userId, string $name): bool
     {
-        return in_array($name, self::SCREEN_WORDS, true) || $this->isSpeaker($userId, $name);
+        return CommandWords::current()->isEither(self::SCREEN_WORDS, $name) || $this->isSpeaker($userId, $name);
     }
 
     /**

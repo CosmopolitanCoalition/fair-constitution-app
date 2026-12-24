@@ -52,7 +52,7 @@ class ModeVoice
         }
 
         $t = self::norm($message);
-        if (preg_match('/^(?:(?:please )?(?:leave|exit|quit|end) (?:this|the) mode|back to (?:the )?default mode|default mode)$/', $t)) {
+        if (\App\Services\Assistant\Voice\CommandWords::current()->is('mode_leave', $t)) {
             $default = (string) $mode['default'];
             $this->modes->change($display, $userId, $default, 'voice');
             $now = $this->modes->current($display, $userId);
@@ -158,7 +158,7 @@ class ModeVoice
     /** Lower case letters and digits with single spaces. */
     public static function norm(string $s): string
     {
-        return trim((string) preg_replace('/\s+/', ' ', preg_replace('/[^a-z0-9 ]+/', ' ', strtolower(str_replace("'", '', $s)))));
+        return \App\Services\Assistant\Voice\CommandWords::norm($s);
     }
 
     /**
