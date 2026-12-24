@@ -21,8 +21,9 @@
        on the next regeneration. That contract is documented for lane 6/15 in
        docs/archive/2026-07/plans/i18n/waves/flows.md (--wave writes it).
 
-   next/prev are deliberately NOT extracted: each is a neighbouring step's
-   `action`, so it is already captured and would only add duplicate instances.
+   The page shows the `prev` of the first step and the `next` of the last step of
+   a flow (LearnFlyout.vue). The neighbour can be a step no page lists, so these
+   two are taken. Any other next/prev is the `action` of a step beside it.
 
    Usage:
      node scripts/i18n/extract_flows.mjs                 # report only
@@ -51,7 +52,7 @@ const OUT_META = join(ROOT, 'resources', 'js', 'i18n', 'meta', 'en', 'flows.json
 const NAMESPACE = 'flows';
 
 /* ── The fields that hold player-facing prose. Everything else in flows.js is
-   structure (n, total, minStep), an id token (wf), or a duplicate (next/prev). */
+   structure (n, total, minStep), an id token (wf), or a duplicate (next/prev inside a flow). */
 const WF_FIELDS   = ['wfName', 'familyLabel', 'trigger', 'terminal'];
 const STEP_FIELD  = 'action';
 const LIST_FIELD  = 'branches';
@@ -160,6 +161,12 @@ function collect() {
                     take(step[STEP_FIELD], STEP_FIELD, surface);
                     for (const b of step[LIST_FIELD] || []) take(b, LIST_FIELD, surface);
                 }
+            }
+        }
+        for (const surface of Object.keys(F)) {
+            for (const wf of F[surface] || []) {
+                take(wf.steps?.[0]?.prev, 'prev', surface);
+                take(wf.steps?.at(-1)?.next, 'next', surface);
             }
         }
         return { byText, fieldCounts };

@@ -230,7 +230,7 @@ final class MoreWorlds
         SampleOffices::trained($holder, 'F-EXE-001');
         SampleOffices::forget($holder);
         $law = $key('charter');
-        DB::table('laws')->insert(['id' => $law, 'jurisdiction_id' => $place, 'legislature_id' => $legislature, 'act_number' => 'Act '.$now->year.'-1',
+        DB::table('laws')->insert(['id' => $law, 'jurisdiction_id' => $place, 'legislature_id' => $legislature, 'act_number' => __('Act :number', ['number' => $now->year.'-1']),
             'title' => __('Sample charter of the sample parks department'), 'kind' => 'charter', 'scale' => json_encode([$place]), 'origin' => 'bill',
             'status' => 'in_force', 'current_version_no' => 1, 'effective_at' => $now, 'enacted_at' => $now, 'created_at' => $now, 'updated_at' => $now]);
         $department = $key('department');

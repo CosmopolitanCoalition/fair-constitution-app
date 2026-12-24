@@ -431,6 +431,12 @@
     "file": "registry/flows.js",
     "status": "source"
   },
+  "build_campaign_profile_positions_stated__f9c42449": {
+    "source_hash": "f9c42449a68eb51fc63726ac7f61f8361be10fa32be94d8ecd8ec504dc4f66bb",
+    "shape": "flows:next",
+    "file": "registry/flows.js",
+    "status": "source"
+  },
   "call_committee_meeting_set_agenda_bf49fb44": {
     "source_hash": "bf49fb447d3cc63e7bcdd407905ad55059c6ac5a6994ed20ac696d1de2ea2981",
     "shape": "flows:action",
@@ -1331,6 +1337,12 @@
     "file": "registry/flows.js",
     "status": "source"
   },
+  "endorsement_requested_or_offered_during__86fa0fac": {
+    "source_hash": "86fa0facba41b4614fc3e5978229c2f4e6f343e64ee71d4cf08519015f976e56",
+    "shape": "flows:prev",
+    "file": "registry/flows.js",
+    "status": "source"
+  },
   "enter_judgement_verdict_43a3698e": {
     "source_hash": "43a3698e179cac0e416d20f5408c89047ae2f37287e5498ae83e21fd5178118e",
     "shape": "flows:action",
@@ -1676,6 +1688,12 @@
   "gate_same_term_passed_by_population_supe_9aefed64": {
     "source_hash": "9aefed6484f4d1aa13daaf3e9d823085497f8cbc2f33156e1c2ba5f6ce2f3abd",
     "shape": "flows:action",
+    "file": "registry/flows.js",
+    "status": "source"
+  },
+  "gather_endorsements_organizations_and_in_ebca5314": {
+    "source_hash": "ebca5314935ae1c0f581dd86ed9934fff5ad101c2335a71a2786c65d2e6f7fec",
+    "shape": "flows:prev",
     "file": "registry/flows.js",
     "status": "source"
   },
@@ -2342,6 +2360,12 @@
   "operate_nominations_policy_proposals_ord_674fd8f4": {
     "source_hash": "674fd8f4f859ed45afbdc62688724619f99f40f9257d32bb92e77fd40ad39860",
     "shape": "flows:action",
+    "file": "registry/flows.js",
+    "status": "source"
+  },
+  "optional_withdrawal_before_ballot_lock_6d16c771": {
+    "source_hash": "6d16c77104f874e9d89815a4cbb4d163402f01f5c2e889962b19a40d88ac64fb",
+    "shape": "flows:next",
     "file": "registry/flows.js",
     "status": "source"
   },

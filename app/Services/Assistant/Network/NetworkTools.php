@@ -576,13 +576,14 @@ class NetworkTools
     public static function amount(float $v): string
     {
         $abs = abs($v);
-        foreach ([[1e12, ' trillion'], [1e9, ' billion'], [1e6, ' million'], [1e3, ' thousand']] as [$div, $word]) {
-            if ($abs >= $div) {
-                return self::figures($v / $div).$word;
-            }
-        }
 
-        return self::figures($v);
+        return match (true) {
+            $abs >= 1e12 => __(':number trillion', ['number' => self::figures($v / 1e12)]),
+            $abs >= 1e9 => __(':number billion', ['number' => self::figures($v / 1e9)]),
+            $abs >= 1e6 => __(':number million', ['number' => self::figures($v / 1e6)]),
+            $abs >= 1e3 => __(':number thousand', ['number' => self::figures($v / 1e3)]),
+            default => self::figures($v),
+        };
     }
 
     private static function figures(float $v): string

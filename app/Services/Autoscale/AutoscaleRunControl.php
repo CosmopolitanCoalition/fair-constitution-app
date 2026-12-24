@@ -343,8 +343,9 @@ class AutoscaleRunControl
         $minutes = $lease->claim_started_at !== null
             ? (int) floor(max(0, now()->getTimestamp() - \Illuminate\Support\Carbon::parse($lease->claim_started_at)->getTimestamp()) / 60)
             : 0;
-        $reason = $reasonPrefix.' after '.$minutes.' min'
-            .($limitMinutes !== null ? ' (limit '.$limitMinutes.')' : '');
+        $reason = $limitMinutes !== null
+            ? $reasonPrefix.' after '.$minutes.' min (limit '.$limitMinutes.')'
+            : $reasonPrefix.' after '.$minutes.' min';
 
         $terminated = false;
         if ($lease->pg_backend_pid !== null) {

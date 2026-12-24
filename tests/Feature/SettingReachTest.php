@@ -195,6 +195,8 @@ class SettingReachTest extends TestCase
 
     public function test_the_residency_window_of_a_child_follows_the_root(): void
     {
+        // The answer of 2026-12-20: a declared home is confirmed at once. The window counts where the box asks for a proof.
+        config(['cga.residency_verification' => 'owner']);
         $this->amend(self::ROOT, 'residency_confirmation_days', 14);
 
         $service = (new \ReflectionClass(ResidencyService::class))->newInstanceWithoutConstructor();

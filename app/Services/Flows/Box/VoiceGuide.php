@@ -41,7 +41,7 @@ final class VoiceGuide
         $mine = $this->style->person((string) $holder->userId())['voice'];
         $items = [];
         foreach (SpeechStyle::VOICES as $v) {
-            $items[] = ['id' => $v['name'], 'name' => self::ABOUT[$v['about']] ?? $v['name'], 'about' => $v['about'], 'mine' => $v['name'] === $mine];
+            $items[] = ['id' => $v['name'], 'name' => isset(self::ABOUT[$v['about']]) ? __(self::ABOUT[$v['about']]) : $v['name'], 'about' => $v['about'], 'mine' => $v['name'] === $mine];
         }
 
         return ['status' => 'read', 'items' => $items, 'mine' => $mine];

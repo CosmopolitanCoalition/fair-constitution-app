@@ -131,7 +131,7 @@ class BundleDeclarations
         foreach ((array) ($program['bundles'] ?? []) as $bundleId) {
             $bundle = Bundles::find((string) $bundleId);
             if ($bundle !== null) {
-                $out[] = 'the bundle '.$bundle['name'];
+                $out[] = __('the bundle :name', ['name' => $bundle['name']]);
             }
         }
         $services = (array) ($program['services'] ?? []);
@@ -140,7 +140,7 @@ class BundleDeclarations
                 continue;
             }
             if (in_array($programId, $other['needs'], true) || array_intersect($services, $other['needs']) !== []) {
-                $out[] = 'the program '.BundlePrograms::PROGRAMS[$otherId]['name'];
+                $out[] = __('the program :name', ['name' => BundlePrograms::PROGRAMS[$otherId]['name']]);
             }
         }
 

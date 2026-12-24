@@ -195,7 +195,7 @@ final class WorkerSeatGuide
             }
         }
 
-        return ['status' => 'read', 'workers' => $workers, 'worker_seats' => $seats, 'owner_seats' => $owners, 'first_worker_seat_at' => $min,
+        return ['status' => 'read', 'workers' => $workers, 'worker_side_seats' => $seats, 'owner_seats' => $owners, 'first_worker_seat_at' => $min,
             'election_open' => $election, 'lines' => $lines];
     }
 
@@ -216,7 +216,7 @@ final class WorkerSeatGuide
         // The protected Art. III section 6 service counts the workers and adds the seats: called, never changed.
         $snap = app(CoDeterminationService::class)->recompute(OrgWorker::EMPLOYER_ORGANIZATIONS, (string) $o->id);
 
-        return ['status' => 'accepted', 'workers' => (int) $snap['active_workers'], 'worker_seats' => (int) ($snap['required_worker_seats'] ?? 0)];
+        return ['status' => 'accepted', 'workers' => (int) $snap['active_workers'], 'worker_side_seats' => (int) ($snap['required_worker_seats'] ?? 0)];
     }
 
     private function election(string $org): array

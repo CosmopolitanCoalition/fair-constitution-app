@@ -75,6 +75,8 @@ final class ServerText
         '#^app/Services/Mesh/TwoNodeCheck\.php\#exportFor$#' => 'The block for the work list. The program docs/plans/ui/tools/apply_work_changes.py reads it, and the work list is in English. The page shows the same results in the language of the reader beside it.',
         '#^app/Services/Assistant/ModuleDocs\.php#' => 'Writes the documents under docs/, which are in English.',
         '#^(config/(cga/education|constitution/vote_types)\.php|app/Services/Flows/Offers/OfferFacts\.php\#NO_PLACE|app/Services/Flows/Offers/OfferRules\.php\#NO_GUIDE|app/Services/DataReviewService\.php\#DECISION_VALUES)#' => 'Notes beside a rule, for the reader of the code or of the command line. No page shows them.',
+        '#^app/Services/(Assistant/NodeAssistant\.php\#SECRET_NAME|Node/PublicAccess\.php\#SECRET_NAME|Node/RelayPlan\.php\#SECRET_NAMES)$#' => 'The name of a stored key. PersonalSecrets::keep finds the key of the same name and replaces it, so the name is the same for every reader and every run.',
+        '#^app/Services/Display/BoxCopies\.php\#FOLDER$#' => 'The name of a folder on the disk. A second copy must find the same folder, so the name is the same for every reader.',
         '#^app/Services/Node/TemplateOrganizations\.php\#ORGS$#' => 'The stored record of an organization: its own words.',
         '#^app/Services/I18n/LanguagePackageCatalog\.php\#(readme|instructions|export|NAMESPACE_CONTEXT|qa)$#' => 'The text for the translator in a language package. It is the English source by design.',
         // Wave R: the cases the wide rules found that are no text for a reader.
@@ -514,7 +516,8 @@ final class ServerText
      */
     public function loose(string $path, string $code): array
     {
-        if (! str_starts_with($path, 'app/') || self::waits($path)) {
+        // The words of the data files go through Words or CodeWords where they are read (App\Support\CodeWords::lists).
+        if (! str_starts_with($path, 'app/') || self::waits($path) || in_array($path, self::DATA_FILES, true)) {
             return [];
         }
         $this->code = $code;

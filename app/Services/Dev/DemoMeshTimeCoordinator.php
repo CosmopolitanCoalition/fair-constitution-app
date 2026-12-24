@@ -363,7 +363,7 @@ class DemoMeshTimeCoordinator
             'coordinator' => [
                 'is_self' => $coordinatorId === null,
                 'server_id' => $coordinatorId,
-                'label' => $coordinatorId === null ? 'this node' : $this->coordinatorLabel(),
+                'label' => $coordinatorId === null ? __('this node') : $this->coordinatorLabel(),
             ],
             'demo_peers' => $this->demoPeerCount(),
             'skew_tolerated' => $this->skewTolerated(),
@@ -400,7 +400,7 @@ class DemoMeshTimeCoordinator
     {
         $id = $this->coordinatorServerId();
         if ($id === null) {
-            return 'this node';
+            return __('this node');
         }
 
         if (Schema::hasTable('federation_peers')) {

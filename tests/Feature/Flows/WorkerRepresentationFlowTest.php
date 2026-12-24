@@ -102,7 +102,7 @@ class WorkerRepresentationFlowTest extends TestCase
 
         // Below the first threshold (the fixture's resolver answers the default, 100): no worker seat.
         $small = $walk['reads']['small'];
-        $this->assertSame([99, 0, 3, 100], [$small['workers'], $small['worker_seats'], $small['owner_seats'], $small['first_worker_seat_at']], json_encode($small));
+        $this->assertSame([99, 0, 3, 100], [$small['workers'], $small['worker_side_seats'], $small['owner_seats'], $small['first_worker_seat_at']], json_encode($small));
         $this->assertFalse($small['election_open']);
         $this->assertSame(['org' => 'Sample small workshop', 'n' => 99], $this->line($small, 'wr_small_now')['args']);
         $this->assertSame(['owners' => 3], $this->line($small, 'wr_small_no_seat')['args']);
@@ -111,11 +111,11 @@ class WorkerRepresentationFlowTest extends TestCase
         // The sample employer hires one worker: the box counts again and the rule gives the first seat.
         $act = $walk['acts']['grow'];
         $this->assertSame('accepted', $act['status'], $this->told($act));
-        $this->assertSame([100, 1], [$act['workers'], $act['worker_seats']]);
+        $this->assertSame([100, 1], [$act['workers'], $act['worker_side_seats']]);
 
         // At the threshold: one worker seat on the board, and the worker-side election is open.
         $grown = $walk['reads']['grown'];
-        $this->assertSame([100, 1, 3], [$grown['workers'], $grown['worker_seats'], $grown['owner_seats']], json_encode($grown));
+        $this->assertSame([100, 1, 3], [$grown['workers'], $grown['worker_side_seats'], $grown['owner_seats']], json_encode($grown));
         $this->assertTrue($grown['election_open'], 'the box opened the worker-side election by itself');
         $this->assertSame(['org' => 'Sample small workshop', 'n' => 100], $this->line($grown, 'wr_small_now')['args']);
         $this->assertSame(['seats' => 1, 'owners' => 3], $this->line($grown, 'wr_small_seats')['args']);
@@ -139,9 +139,9 @@ class WorkerRepresentationFlowTest extends TestCase
         });
         $this->actingAs($this->person('Ann'));
         $walk = $this->walkMore('worker-representation', self::P, ['employer' => $this->employer()], 'election');
-        $this->assertSame([19, 0], [$walk['reads']['small']['workers'], $walk['reads']['small']['worker_seats']]);
+        $this->assertSame([19, 0], [$walk['reads']['small']['workers'], $walk['reads']['small']['worker_side_seats']]);
         $this->assertSame(['min' => 20], $this->line($walk['reads']['small'], 'wr_small_first')['args']);
-        $this->assertSame([20, 1], [$walk['reads']['grown']['workers'], $walk['reads']['grown']['worker_seats']]);
+        $this->assertSame([20, 1], [$walk['reads']['grown']['workers'], $walk['reads']['grown']['worker_side_seats']]);
     }
 
     public function test_the_step_that_hires_is_a_practice_step_only(): void
