@@ -149,7 +149,7 @@ const cardClass = (on) => (on ? 'border-emerald-600 bg-status-success/15' : 'bor
             <div class="grid gap-3" role="radiogroup" :aria-label="t('c_setupdata.where_title')">
                 <button v-for="c in toolCards" :key="c.id" type="button" role="radio" :data-card="c.id"
                     :aria-checked="tools === c.id ? 'true' : 'false'" @click="tools = c.id"
-                    class="text-left border rounded-xl px-4 py-3" :class="cardClass(tools === c.id)">
+                    class="text-start border rounded-xl px-4 py-3" :class="cardClass(tools === c.id)">
                     <span class="block text-lg text-gov-fg">{{ t('c_setupdata.where_' + c.id) }}</span>
                     <span class="block text-sm text-gov-fg-muted">{{ t('c_setupdata.where_' + c.id + '_note', { box: linked[0]?.name || '' }) }}</span>
                     <span v-if="recommended === c.id" class="block text-xs text-status-success mt-1">{{ t('c_setupdata.recommended') }}</span>
@@ -178,7 +178,7 @@ const cardClass = (on) => (on ? 'border-emerald-600 bg-status-success/15' : 'bor
             <div class="grid gap-3" role="radiogroup" :aria-label="t('c_setupdata.data_title')">
                 <button v-for="c in dataCards" :key="c.id" type="button" role="radio" :data-card="c.id"
                     :aria-checked="data === c.id ? 'true' : 'false'" @click="data = c.id"
-                    class="text-left border rounded-xl px-4 py-3" :class="cardClass(data === c.id)">
+                    class="text-start border rounded-xl px-4 py-3" :class="cardClass(data === c.id)">
                     <span class="block text-lg text-gov-fg">{{ t('c_setupdata.data_' + c.id) }}</span>
                     <span class="block text-sm text-gov-fg-muted">{{ t('c_setupdata.data_' + c.id + '_note') }}</span>
                     <span v-if="c.id === 'download'" class="block text-xs text-gov-fg-subtle mt-1">
@@ -224,7 +224,7 @@ const cardClass = (on) => (on ? 'border-emerald-600 bg-status-success/15' : 'bor
             <div class="grid gap-3" role="radiogroup" :aria-label="t('c_setupdata.bg_title')">
                 <button v-for="c in ['file', 'service', 'both', 'none']" :key="c" type="button" role="radio" :data-card="c"
                     :aria-checked="background === c ? 'true' : 'false'" @click="background = c"
-                    class="text-left border rounded-xl px-4 py-3" :class="cardClass(background === c)">
+                    class="text-start border rounded-xl px-4 py-3" :class="cardClass(background === c)">
                     <span class="block text-lg text-gov-fg">{{ t('c_setupdata.bg_' + c) }}</span>
                     <span class="block text-sm text-gov-fg-muted">{{ t('c_setupdata.bg_' + c + '_note') }}</span>
                 </button>
@@ -263,7 +263,7 @@ const cardClass = (on) => (on ? 'border-emerald-600 bg-status-success/15' : 'bor
             <div class="grid gap-3" role="radiogroup" :aria-label="t('c_setupdata.films_title')">
                 <button v-for="c in ['stream', 'copy', 'skip']" :key="c" type="button" role="radio" :data-card="c"
                     :aria-checked="filmChoice === c ? 'true' : 'false'" @click="filmChoice = c"
-                    class="text-left border rounded-xl px-4 py-3" :class="cardClass(filmChoice === c)">
+                    class="text-start border rounded-xl px-4 py-3" :class="cardClass(filmChoice === c)">
                     <span class="block text-lg text-gov-fg">{{ t('c_setupdata.films_' + c) }}</span>
                     <span class="block text-sm text-gov-fg-muted">{{ t('c_setupdata.films_' + c + '_note') }}</span>
                 </button>

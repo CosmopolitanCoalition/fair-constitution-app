@@ -60,7 +60,7 @@ function toggle(key, event) {
 
             <button type="button" class="rounded border border-gov-border-strong px-2 py-1" :aria-expanded="pickerOpen" @click="pickerOpen = !pickerOpen">
                 {{ t('c_rehearsal.bar_steps') }}
-                <span v-if="rehearsal.step" class="ml-1 text-gov-fg-muted">{{ t('c_rehearsal.bar_step', { id: rehearsal.step }) }}</span>
+                <span v-if="rehearsal.step" class="ms-1 text-gov-fg-muted">{{ t('c_rehearsal.bar_step', { id: rehearsal.step }) }}</span>
             </button>
 
             <Link v-if="rehearsal.back_url" :href="rehearsal.back_url" class="rounded border border-gov-border-strong px-2 py-1">{{ t('c_rehearsal.bar_back') }}</Link>
@@ -136,12 +136,12 @@ function toggle(key, event) {
         <nav v-if="pickerOpen" class="mt-2 max-h-[60vh] overflow-y-auto rounded border border-gov-border-strong bg-gov-surface p-2" :aria-label="t('c_rehearsal.bar_steps')">
             <div v-for="group in stages" :key="group.stage" class="mb-2">
                 <h2 class="font-semibold text-gov-fg-strong">{{ t('c_setupflow.stage_' + group.stage) }}</h2>
-                <ul class="ml-2">
+                <ul class="ms-2">
                     <li v-for="s in group.steps" :key="s.id" :class="s.visible ? '' : 'opacity-50'">
                         <Link :href="stepHref(s.id)" :aria-current="s.id === rehearsal.step ? 'step' : undefined" :class="s.id === rehearsal.step ? 'font-semibold text-status-success' : 'text-gov-fg'">
                             {{ s.id }} {{ t('c_setupflow.' + s.id.replace('.', '_') + '_title') }}
                         </Link>
-                        <span v-if="!s.visible" class="ml-2 text-xs text-gov-fg-muted">{{ t('c_rehearsal.rsn_' + s.reason) }}</span>
+                        <span v-if="!s.visible" class="ms-2 text-xs text-gov-fg-muted">{{ t('c_rehearsal.rsn_' + s.reason) }}</span>
                     </li>
                 </ul>
             </div>

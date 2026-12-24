@@ -39,6 +39,9 @@ if [ -r "$conf/gate-off" ] && tr -d '\r' < "$conf/gate-off" | grep -qxF -- "$nam
 if [ -e "$conf/camera" ]; then camera_names=$(tr -d '\r' < "$conf/camera"); else camera_names=statecraft; fi
 if printf '%s\n' "$camera_names" | grep -qxF -- "$name"; then KIOSK_CAMERA=on; else KIOSK_CAMERA=off; fi
 . "$here/screen-wait.sh"
+# The start page speaks the language of this box (CGA_SETUP_LANG in .env); none = English.
+words_lang=$(sed -n 's/^CGA_SETUP_LANG=\([A-Za-z-]*\).*/\1/p' "$here/../.env" 2>/dev/null | tail -n 1)
+SCREEN_WORDS="$here/../scripts/install/setup_text.${words_lang:-en}.env"
 # The desk driver port: the name "statecraft" only (two browsers cannot share one port).
 drive_flags=""
 if [ "$name" = statecraft ]; then

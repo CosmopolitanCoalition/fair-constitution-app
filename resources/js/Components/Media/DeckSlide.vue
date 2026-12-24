@@ -95,11 +95,11 @@ const columns = computed(() => deckColumns(props.slide.body));
 .dck-slide__statement { font-size: 1.4em; }
 .dck-slide--ask .dck-slide__body { margin-top: 0.8em !important; font-size: 1.3em; }
 .dck-slide__cols { display: grid; grid-template-columns: 1fr 1fr; gap: 6%; }
-.dck-slide__cols ul, .dck-slide__numbers { padding-left: 1.2em; }
-.dck-slide__numbers { list-style: none; padding-left: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(30%, 1fr)); gap: 0.6em; }
+.dck-slide__cols ul, .dck-slide__numbers { padding-inline-start: 1.2em; }
+.dck-slide__numbers { list-style: none; padding-inline-start: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(30%, 1fr)); gap: 0.6em; }
 .dck-slide__numbers li { font-size: 1.5em; font-weight: 700; }
 .dck-slide__pic { display: grid; grid-template-columns: 45% 1fr; gap: 5%; flex: 1; min-height: 0; }
 .dck-slide__pic img, .dck-slide__nopic { width: 100%; height: 100%; object-fit: cover; min-height: 0; }
 .dck-slide__nopic { background: #eeeeee; }
-.dck-slide__corner { position: absolute; right: 4%; bottom: 6%; width: 22%; max-height: 35%; object-fit: contain; }
+.dck-slide__corner { position: absolute; inset-inline-end: 4%; bottom: 6%; width: 22%; max-height: 35%; object-fit: contain; }
 </style>

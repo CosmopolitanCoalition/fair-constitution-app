@@ -34,8 +34,8 @@ watch(() => [props.run?.id, props.run?.phase, props.run?.status, props.allowed],
         <h2 class="font-semibold text-white">{{ t('c_pagewords.world_repair.title') }}</h2>
         <p class="text-sm text-gray-300">{{ t('c_pagewords.world_repair.body') }}</p>
         <p v-if="report?.pilot" class="text-sm text-amber-200">{{ t('c_pagewords.world_repair.pilot') }}</p>
-        <SortedRows v-if="report?.summary?.complete" :rows="Object.entries(report.summary.categories).map(([category, count]) => ({ category, count }))" :pick="false" v-slot="{ rows: sortedRows, sort: tableSort }"><table class="text-sm w-full text-left">
-            <caption class="text-left pb-2">{{ t('c_pagewords.world_repair.inspected', { n: report.summary.scopes }) }}</caption>
+        <SortedRows v-if="report?.summary?.complete" :rows="Object.entries(report.summary.categories).map(([category, count]) => ({ category, count }))" :pick="false" v-slot="{ rows: sortedRows, sort: tableSort }"><table class="text-sm w-full text-start">
+            <caption class="text-start pb-2">{{ t('c_pagewords.world_repair.inspected', { n: report.summary.scopes }) }}</caption>
             <thead><tr><SortTh :sort="tableSort" col="category" scope="col">{{ t('c_pagewords.world_repair.col_category') }}</SortTh><SortTh :sort="tableSort" col="count" scope="col">{{ t('c_pagewords.world_repair.col_scopes') }}</SortTh></tr></thead>
             <tbody><tr v-for="row in sortedRows" :key="row.category"><th scope="row" class="font-normal">{{ row.category.replaceAll('_', ' ') }}</th><td>{{ row.count }}</td></tr></tbody>
         </table></SortedRows>

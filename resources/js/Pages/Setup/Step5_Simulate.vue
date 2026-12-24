@@ -420,24 +420,24 @@ onBeforeUnmount(() => { if (timer) clearInterval(timer); if (clock) clearInterva
                          :class="p.status === 'current' ? 'bg-status-info/15 ring-1 ring-blue-700/40 px-2 py-2' : 'px-2 py-1'">
                         <div class="flex items-center gap-2 text-sm"
                              :class="p.status === 'done' ? 'text-status-success' : p.status === 'current' ? 'text-[var(--status-info-fg)]' : 'text-gov-fg-muted'">
-                            <span class="tabular-nums text-xs text-gov-fg-muted w-4 text-right">{{ p.n }}</span>
+                            <span class="tabular-nums text-xs text-gov-fg-muted w-4 text-end">{{ p.n }}</span>
                             <span v-if="p.status === 'done'" class="text-status-success">✓</span>
                             <span v-else-if="p.status === 'current'" class="inline-block w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse"></span>
                             <span v-else class="inline-block w-1.5 h-1.5 rounded-full border border-gov-border-strong"></span>
                             <span class="font-medium">{{ p.label }}</span>
                             <span v-if="p.status === 'current' && p.total" class="text-status-info tabular-nums text-xs">{{ n(p.done) }} / {{ n(p.total) }}</span>
-                            <div v-if="p.status === 'current' && p.total" class="flex-1 h-1 bg-gov-border rounded overflow-hidden ml-1" style="max-width:35%">
+                            <div v-if="p.status === 'current' && p.total" class="flex-1 h-1 bg-gov-border rounded overflow-hidden ms-1" style="max-width:35%">
                                 <div class="h-full bg-emerald-500 transition-all duration-700" :style="{ width: pct(p.done, p.total) + '%' }"></div>
                             </div>
                         </div>
-                        <div v-if="p.status === 'current'" class="mt-2 pl-6 space-y-1.5">
+                        <div v-if="p.status === 'current'" class="mt-2 ps-6 space-y-1.5">
                             <div v-if="!layers.length" class="text-gov-fg-muted text-xs">{{ t('c_setup.step5_simulate.enumerating', 'Enumerating this phase\'s work-list…') }}</div>
                             <div v-for="l in layers" :key="l.key">
                                 <div class="flex justify-between text-[11px] mb-0.5" :class="l.status === 'done' ? 'text-gov-fg-muted' : 'text-gov-fg-muted'">
                                     <span>
-                                        <span v-if="l.status === 'done'" class="text-emerald-500 mr-1">✓</span>
+                                        <span v-if="l.status === 'done'" class="text-emerald-500 me-1">✓</span>
                                         {{ l.label }}
-                                        <span v-if="l.review" class="text-status-warning ml-1">· {{ t('c_setup.step5_simulate.n_review', { n: n(l.review) }) }}</span>
+                                        <span v-if="l.review" class="text-status-warning ms-1">· {{ t('c_setup.step5_simulate.n_review', { n: n(l.review) }) }}</span>
                                     </span>
                                     <span class="tabular-nums">{{ layerHeadline(l) }}</span>
                                 </div>
@@ -545,13 +545,13 @@ onBeforeUnmount(() => { if (timer) clearInterval(timer); if (clock) clearInterva
             <div class="space-y-1 text-xs overflow-x-auto" tabindex="0" role="region" :aria-label="t('c_setup.step5_simulate.timings_region', 'Timings (scrollable)')">
                 <div v-for="tm in timings" :key="tm.part" class="flex items-center gap-3 min-w-[20rem]">
                     <span class="w-56 shrink-0 truncate" :class="timingTone(tm.part)">{{ timingLabel(tm.part) }}</span>
-                    <span class="w-20 text-right tabular-nums text-gov-fg-strong">{{ t('c_setup.step5_simulate.ms_value', '{n} ms', { named: { n: tm.avg_ms } }) }}</span>
-                    <span class="w-24 text-right tabular-nums text-gov-fg-muted hidden md:inline">{{ t('c_setup.step5_simulate.max_ms', 'max {n} ms', { named: { n: tm.max_ms } }) }}</span>
-                    <span class="w-20 text-right tabular-nums text-gov-fg-muted hidden md:inline">{{ n(tm.count) }}×</span>
+                    <span class="w-20 text-end tabular-nums text-gov-fg-strong">{{ t('c_setup.step5_simulate.ms_value', '{n} ms', { named: { n: tm.avg_ms } }) }}</span>
+                    <span class="w-24 text-end tabular-nums text-gov-fg-muted hidden md:inline">{{ t('c_setup.step5_simulate.max_ms', 'max {n} ms', { named: { n: tm.max_ms } }) }}</span>
+                    <span class="w-20 text-end tabular-nums text-gov-fg-muted hidden md:inline">{{ n(tm.count) }}×</span>
                     <div class="flex-1 h-2 bg-gov-border rounded overflow-hidden">
                         <div class="h-full transition-all duration-700" :class="timingBar(tm.part)" :style="{ width: pct(tm.total_s, timingMax) + '%' }"></div>
                     </div>
-                    <span class="w-16 text-right tabular-nums text-gov-fg-muted">{{ n(tm.total_s) }}s</span>
+                    <span class="w-16 text-end tabular-nums text-gov-fg-muted">{{ n(tm.total_s) }}s</span>
                 </div>
             </div>
         </section>

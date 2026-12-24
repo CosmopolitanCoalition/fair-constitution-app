@@ -33,9 +33,11 @@ class CleanInstallTest extends TestCase
     {
         $text = (string) file_get_contents(base_path('get-started.sh'));
 
-        // The one place that asks is system_change_ok: a yes or no for a change of the system.
+        // Two places ask. system_change_ok: a yes or no for a change of the system. choose_language: the
+        // language of the lines, on a first install that has them in more than one language.
         preg_match_all('/\$\(ask "/', $text, $asks);
-        $this->assertCount(1, $asks[0]);
+        $this->assertCount(2, $asks[0]);
+        $this->assertSame(1, substr_count($text, '$(ask "$(txt S0_1_language_ask "'));
         $this->assertStringContainsString('ans="$(ask "$1 [Y/n] " "${CGA_SYSTEM_CHANGES:-yes}")"', $text);
 
         // And no text a person reads there names a size or a kind to choose.

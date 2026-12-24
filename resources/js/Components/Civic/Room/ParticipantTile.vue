@@ -76,7 +76,7 @@ onBeforeUnmount(() => {
             <MicOff v-else-if="muted()" :size="14" class="shrink-0 opacity-90" :aria-label="text('muted', 'Muted')" />
             <span class="truncate" :title="label">{{ label }}{{ presenting ? ' · ' + text('screen', 'screen') : '' }}</span>
             <span v-if="guest" class="rounded bg-white/20 px-1 text-[0.625rem] uppercase tracking-wide">{{ t('c_guestcall.tag_guest') }}</span>
-            <span v-if="isLocal" class="ml-auto rounded bg-white/20 px-1 text-[0.625rem] uppercase tracking-wide">{{ text('you', 'you') }}</span>
+            <span v-if="isLocal" class="ms-auto rounded bg-white/20 px-1 text-[0.625rem] uppercase tracking-wide">{{ text('you', 'you') }}</span>
         </div>
     </div>
 </template>

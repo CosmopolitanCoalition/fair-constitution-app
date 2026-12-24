@@ -47,13 +47,23 @@ fail() { printf '\n%s\n' "$*" >&2; exit 1; }
 # The terminal text of the setup flow (W-0770): the same function as in get-started.sh.
 # txt KEY "fallback" prints the line KEY of setup_text.env, or the fallback when the file is
 # missing. {URL}, {LAN_URL} and {APP_DIR} are filled in from the variables of the same names.
+# The language is CGA_SETUP_LANG (get-started.sh asks for it and keeps it in .env); its lines are in
+# setup_text.<language>.env. A plain text console does not use a file that says "# console=no".
+SETUP_LANG="${CGA_SETUP_LANG:-$(sed -n 's/^CGA_SETUP_LANG=\([A-Za-z-]*\).*/\1/p' "$HERE/../../.env" 2>/dev/null | tail -n 1 || true)}"
+TEXT_OWN=""
+case "$SETUP_LANG" in
+  ""|en|*[!A-Za-z-]*) ;;
+  *) [ ! -f "$HERE/setup_text.$SETUP_LANG.env" ] || TEXT_OWN="$HERE/setup_text.$SETUP_LANG.env" ;;
+esac
+if [ -n "$TEXT_OWN" ] && [ "${TERM:-}" = linux ] && grep -q '^# console=no' "$TEXT_OWN"; then TEXT_OWN=""; fi
 txt() {
-  local key="$1" text="$2" file="$HERE/setup_text.env" line
+  local key="$1" text="$2" file line
   shift 2
-  if [ -f "$file" ]; then
+  for file in "$TEXT_OWN" "$HERE/setup_text.env"; do
+    [ -n "$file" ] && [ -f "$file" ] || continue
     line="$(grep -m1 -E "^$key=" "$file" 2>/dev/null | tr -d '\r' || true)"
-    [ -n "$line" ] && text="${line#*=}"
-  fi
+    [ -n "$line" ] && { text="${line#*=}"; break; }
+  done
   text="$(fill_in "$text" '{URL}' "${URL:-}")"
   text="$(fill_in "$text" '{LAN_URL}' "${LAN_URL:-}")"
   text="$(fill_in "$text" '{APP_DIR}' "${APP_DIR:-}")"
@@ -81,7 +91,7 @@ step() { STEP=$((STEP + 1)); say ""; say "$(txt S0_1_light_step "Step {N}." '{N}
 act() {
   local words="$1"; shift
   if [ "$DRY" = "1" ]; then
-    say "  [dry run] would $words"
+    say "  $(txt S0_1_light_dry_run_step "[dry run] This step is not run: {WORDS}." '{WORDS}' "$words")"
     say "    \$ $*"
     return 0
   fi
@@ -93,7 +103,7 @@ ENV_FILE="$APP_DIR/.env"
 get_env() { [ -f "$ENV_FILE" ] && grep -E "^[[:space:]]*$1=" "$ENV_FILE" | tail -1 | cut -d= -f2- | tr -d '"' || true; }
 # set_env KEY VALUE: one line per key in .env. In a dry run it prints the line.
 set_env() {
-  if [ "$DRY" = "1" ]; then say "  [dry run] would set $1=$2 in .env"; return 0; fi
+  if [ "$DRY" = "1" ]; then say "  $(txt S0_1_light_dry_run_would_set "[dry run] would set {NAME}={NAME_2} in .env" '{NAME}' "$1" '{NAME_2}' "$2")"; return 0; fi
   if grep -qE "^[[:space:]]*$1=" "$ENV_FILE" 2>/dev/null; then
     awk -v k="$1" -v v="$2" 'BEGIN{d=0} $0 ~ "^[[:space:]]*"k"=" && !d {print k"="v; d=1; next} {print}' "$ENV_FILE" > "$ENV_FILE.tmp" && mv "$ENV_FILE.tmp" "$ENV_FILE"
   else
@@ -104,26 +114,26 @@ set_env() {
 # download <url> <target>: one file, no build. In a dry run it prints the address only.
 download() {
   if [ "$DRY" = "1" ]; then
-    say "  [dry run] would download $1"
+    say "  $(txt S0_1_light_dry_run_would_download "[dry run] would download {NAME}" '{NAME}' "$1")"
     say "    to $2"
     return 0
   fi
   # With no network, a file that an earlier run put here is used. verify checks it again.
-  if [ "${CGA_OFFLINE:-0}" = "1" ] && [ -f "$2" ] && ! curl -fsSL -o /dev/null "$1" 2>/dev/null; then say "  Using the file that is here: $2"; return 0; fi
-  say "  Downloading $1"
-  curl -fsSL --retry 3 -o "$2.part" "$1" || { rm -f "$2.part"; fail "The download failed: $1. Check the network and run this again."; }
+  if [ "${CGA_OFFLINE:-0}" = "1" ] && [ -f "$2" ] && ! curl -fsSL -o /dev/null "$1" 2>/dev/null; then say "  $(txt S0_1_light_using_file_here "Using the file that is here: {NAME}" '{NAME}' "$2")"; return 0; fi
+  say "  $(txt S0_1_light_downloading "Downloading {NAME}" '{NAME}' "$1")"
+  curl -fsSL --retry 3 -o "$2.part" "$1" || { rm -f "$2.part"; fail "$(txt S0_1_light_download_failed_check_network "The download failed: {NAME}. Check the network and run this again." '{NAME}' "$1")"; }
   mv "$2.part" "$2"
 }
 
 # verify <file> <sums file> <name>: refuses a file whose checksum is not the listed one.
 verify() {
-  if [ "$DRY" = "1" ]; then say "  [dry run] would check $3 against the checksum list"; return 0; fi
+  if [ "$DRY" = "1" ]; then say "  $(txt S0_1_light_dry_run_would_check "[dry run] would check {NAME} against the checksum list" '{NAME}' "$3")"; return 0; fi
   if cga_verify_file "$1" "$2" "$3"; then
-    say "  Checked: $3 matches the checksum list."
+    say "  $(txt S0_1_light_checked_matches_checksum_list "Checked: {NAME} matches the checksum list." '{NAME}' "$3")"
     return 0
   fi
   rm -f "$1"
-  fail "REFUSED: $3 does not match the checksum list of release $VERSION. The file was deleted and nothing was installed. Run this again; if it fails again, the download is damaged or changed."
+  fail "$(txt S0_1_light_refused_does_not_match "REFUSED: {NAME} does not match the checksum list of release {VERSION}. The file was deleted and nothing was installed. Run this again; if it fails again, the download is damaged or changed." '{NAME}' "$3" '{VERSION}' "$VERSION")"
 }
 
 cd "$APP_DIR"
@@ -131,14 +141,14 @@ cd "$APP_DIR"
 # ---------------------------------------------------------------------------
 step "$(txt S0_1_light_step_measure "Measure this computer.")"
 HOST_MB="$(cga_host_mb)"
-[ "${HOST_MB:-0}" -gt 0 ] || fail "Could not read the memory of this computer. Set CGA_HOST_MB and run this again."
+[ "${HOST_MB:-0}" -gt 0 ] || fail "$(txt S0_1_light_could_not_read_memory "Could not read the memory of this computer. Set CGA_HOST_MB and run this again.")"
 ARCH="$(cga_arch)"
-case "$ARCH" in arm64|amd64) ;; *) fail "This computer is $ARCH. The prebuilt images are for arm64 and amd64 only." ;; esac
+case "$ARCH" in arm64|amd64) ;; *) fail "$(txt S0_1_light_computer_prebuilt_images_for "This computer is {ARCH}. The prebuilt images are for arm64 and amd64 only." '{ARCH}' "$ARCH")" ;; esac
 BUDGET_PCT="$(get_env HOST_BUDGET_PCT)"; [ -n "$BUDGET_PCT" ] || BUDGET_PCT=80
 BOUND_MB="$(cga_light_bound_mb "$HOST_MB" "$BUDGET_PCT" "$(cga_count_supervisors)" "$(cga_count_background)")"
-say "  Memory: $HOST_MB MB. Processor type: $ARCH."
-say "  The full install needs about $BOUND_MB MB. This computer gets the light install:"
-say "  your own tools and your household work here. Hosting a community is dormant on this computer."
+say "  $(txt S0_1_light_memory_mb_processor_type "Memory: {HOST_MB} MB. Processor type: {ARCH}." '{HOST_MB}' "$HOST_MB" '{ARCH}' "$ARCH")"
+say "  $(txt S0_1_light_full_install_needs_about "The full install needs about {BOUND_MB} MB. This computer gets the light install:" '{BOUND_MB}' "$BOUND_MB")"
+say "  $(txt S0_1_light_your_own_tools_and "your own tools and your household work here. Hosting a community is dormant on this computer.")"
 
 # ---------------------------------------------------------------------------
 step "$(txt S0_1_light_step_disk "Check the disk.")"
@@ -147,11 +157,11 @@ DISK_SOURCE="${CGA_DISK_SOURCE:-$(cga_disk_source "$DOCKER_ROOT")}"
 ON_SD=0
 if cga_disk_is_sd "$DISK_SOURCE"; then
   ON_SD=1
-  say "  The data is on an SD card ($DISK_SOURCE). An SD card wears out from many writes."
-  say "  The database and the logs are set to write less. A power cut can lose the last second of changes."
-  say "  A USB disk or an SSD lasts longer. You can move the data there later."
+  say "  $(txt S0_1_light_data_on_sd_card "The data is on an SD card ({DISK_SOURCE}). An SD card wears out from many writes." '{DISK_SOURCE}' "$DISK_SOURCE")"
+  say "  $(txt S0_1_light_database_and_logs_set "The database and the logs are set to write less. A power cut can lose the last second of changes.")"
+  say "  $(txt S0_1_light_usb_disk_or_ssd "A USB disk or an SSD lasts longer. You can move the data there later.")"
 else
-  say "  The data is on ${DISK_SOURCE:-a disk that is not an SD card}. The normal write settings stay."
+  say "  $(txt S0_1_light_data_on_normal_write "The data is on {DISK_SOURCE}. The normal write settings stay." '{DISK_SOURCE}' "${DISK_SOURCE:-a disk that is not an SD card}")"
 fi
 
 # ---------------------------------------------------------------------------
@@ -160,11 +170,11 @@ fi
 if [ "$DRY" != "1" ] && [ -z "${CGA_VERSION:-}" ] && [ -z "$(get_env CGA_VERSION 2>/dev/null | tr -d '[:space:]')" ]; then
   _rel="${CGA_RELEASE_BASE:-https://github.com/$REPO/releases}"
   curl -fsSL --retry 3 -o /dev/null "$_rel/latest/download/VERSION" \
-    || fail "No release could be read from $_rel. Nothing was changed. Set CGA_VERSION, or run:  ./get-started.sh --full"
+    || fail "$(txt S0_1_light_no_release_could_read "No release could be read from {ADDRESS}. Nothing was changed. Set CGA_VERSION, or run:  ./get-started.sh --full" '{ADDRESS}' "$_rel")"
 fi
 step "$(txt S0_1_light_step_settings "Write the light settings to .env.")"
 if [ ! -f "$ENV_FILE" ]; then
-  act "create .env from the defaults" cp "$APP_DIR/.env.example" "$ENV_FILE"
+  act "$(txt S0_1_light_act_create_env_from_the "Create .env from the defaults")" cp "$APP_DIR/.env.example" "$ENV_FILE"
 fi
 set_env COMPOSE_FILE docker-compose.light.yml
 set_env COMPOSE_PROFILES light
@@ -181,19 +191,19 @@ set_env HOST_BUDGET_PCT "$BUDGET_PCT"
 # password is never changed (the database volume was made with it).
 if [ -z "$(get_env DB_PASSWORD | sed 's/#.*//' | tr -d '[:space:]')" ]; then
   if [ "$DRY" = "1" ]; then
-    say "  [dry run] would choose a random database password and set DB_PASSWORD in .env"
+    say "  $(txt S0_1_light_dry_run_would_choose "[dry run] would choose a random database password and set DB_PASSWORD in .env")"
   else
     set_env DB_PASSWORD "$(od -An -N24 -tx1 /dev/urandom | tr -d ' \n')"
-    say "  Chose a random database password (DB_PASSWORD in .env)."
+    say "  $(txt S0_1_db_password "Chose a random database password (DB_PASSWORD in .env).")"
   fi
 fi
 SWAP_FACTOR=1
 while IFS='=' read -r k v; do
   [ -n "$k" ] || continue
   case "$k" in
-    LIGHT_BUDGET_MB) say "  Memory budget for the app: $v MB." ;;
+    LIGHT_BUDGET_MB) say "  $(txt S0_1_light_memory_budget_for_app "Memory budget for the app: {MB} MB." '{MB}' "$v")" ;;
     LIGHT_NEEDS_MB) : ;;
-    LIGHT_BELOW_MINIMUM) say "  This computer is below the smallest size the light install is planned for ($v MB). It runs, slowly." ;;
+    LIGHT_BELOW_MINIMUM) say "  $(txt S0_1_light_computer_below_smallest_size "This computer is below the smallest size the light install is planned for ({MB} MB). It runs, slowly." '{MB}' "$v")" ;;
     *) set_env "$k" "$v" ;;
   esac
 done < <(cga_light_caps "$HOST_MB" "$BUDGET_PCT")
@@ -220,17 +230,17 @@ BASE="${CGA_RELEASE_BASE:-https://github.com/$REPO/releases}"
 VERSION="${CGA_VERSION:-}"
 if [ -z "$VERSION" ]; then
   if [ "$DRY" = "1" ]; then
-    say "  [dry run] would read the latest version from $BASE/latest/download/VERSION"
+    say "  $(txt S0_1_light_dry_run_would_read "[dry run] would read the latest version from {PATH}/latest/download/VERSION" '{PATH}' "$BASE")"
     VERSION="(latest)"
   else
-    VERSION="$(curl -fsSL --retry 3 "$BASE/latest/download/VERSION" | tr -d '[:space:]')" || fail "Could not read the latest version from $BASE. Set CGA_VERSION and run this again."
+    VERSION="$(curl -fsSL --retry 3 "$BASE/latest/download/VERSION" | tr -d '[:space:]')" || fail "$(txt S0_1_light_could_not_read_latest "Could not read the latest version from {PATH}. Set CGA_VERSION and run this again." '{PATH}' "$BASE")"
   fi
 fi
-case "$VERSION" in (*/*|*..*) fail "The version '$VERSION' is not a version name." ;; esac
-say "  Release: $VERSION"
+case "$VERSION" in (*/*|*..*) fail "$(txt S0_1_light_version_not_version_name "The version '{VERSION}' is not a version name." '{VERSION}' "$VERSION")" ;; esac
+say "  $(txt S0_1_light_release "Release: {VERSION}" '{VERSION}' "$VERSION")"
 if [ "$VERSION" = "(latest)" ]; then REL_URL="$BASE/latest/download"; else REL_URL="$BASE/download/v$VERSION"; fi
 REL_DIR="$APP_DIR/release/$VERSION"
-act "make the release folder $REL_DIR" mkdir -p "$REL_DIR"
+act "$(txt S0_1_light_act_make_release_folder "Make the release folder {FOLDER}" '{FOLDER}' "$REL_DIR")" mkdir -p "$REL_DIR"
 
 # ---------------------------------------------------------------------------
 step "$(txt S0_1_light_step_download "Download the release files and check each one.")"
@@ -242,9 +252,9 @@ done
 
 # ---------------------------------------------------------------------------
 step "$(txt S0_1_light_step_unpack "Unpack the interface files (they were built once for every computer).")"
-act "unpack the interface files into $REL_DIR/public" tar -xzf "$REL_DIR/cga-assets-$VERSION.tar.gz" -C "$REL_DIR"
+act "$(txt S0_1_light_act_unpack_interface "Unpack the interface files into {FOLDER}" '{FOLDER}' "$REL_DIR/public")" tar -xzf "$REL_DIR/cga-assets-$VERSION.tar.gz" -C "$REL_DIR"
 if [ "$DRY" != "1" ] && [ ! -f "$REL_DIR/public/build/manifest.json" ]; then
-  fail "The interface files of $VERSION have no manifest. Nothing was started."
+  fail "$(txt S0_1_light_interface_files_have_no "The interface files of {VERSION} have no manifest. Nothing was started." '{VERSION}' "$VERSION")"
 fi
 # The web server puts the media folder of this box at public/media/Subjects. It cannot make that
 # folder itself, because it opens the interface files read-only.
@@ -255,17 +265,17 @@ set_env CGA_RELEASE_DIR "./release/$VERSION"
 # ---------------------------------------------------------------------------
 step "$(txt S0_1_light_step_image "Choose the app image by its checksum.")"
 if [ "$DRY" = "1" ]; then
-  say "  [dry run] would read the app image name and checksum from images-$VERSION.txt"
+  say "  $(txt S0_1_light_dry_run_would_read_app "[dry run] would read the app image name and checksum from images-{VERSION}.txt" '{VERSION}' "$VERSION")"
 else
   APP_IMAGE="$(awk -F= '$1=="app"{print $2; exit}' "$REL_DIR/images-$VERSION.txt")"
   APP_ID=""
   if [ "${CGA_OFFLINE:-0}" = "1" ]; then
     APP_ID="$(awk -F= '$1=="app_id"{print $2; exit}' "$REL_DIR/images-$VERSION.txt")"
-    case "$APP_ID" in sha256:*) ;; *) fail "images-$VERSION.txt does not give the checksum of the app image. Nothing was started." ;; esac
+    case "$APP_ID" in sha256:*) ;; *) fail "$(txt S0_1_light_images_txt_does_not "images-{VERSION}.txt does not give the checksum of the app image. Nothing was started." '{VERSION}' "$VERSION")" ;; esac
     [ "$(docker image inspect -f '{{.Id}}' "$APP_IMAGE" 2>/dev/null | tr -d '\r')" = "$APP_ID" ] \
-      || fail "REFUSED: the app image $APP_IMAGE on this box is not the image of release $VERSION. Nothing was started."
+      || fail "$(txt S0_1_light_refused_app_image_on "REFUSED: the app image {APP_IMAGE} on this box is not the image of release {VERSION}. Nothing was started." '{APP_IMAGE}' "$APP_IMAGE" '{VERSION}' "$VERSION")"
   fi
-  case "$APP_IMAGE$APP_ID" in *sha256:*) ;; *) fail "images-$VERSION.txt does not name the app image by its checksum. Nothing was started." ;; esac
+  case "$APP_IMAGE$APP_ID" in *sha256:*) ;; *) fail "$(txt S0_1_light_images_txt_does_not_name "images-{VERSION}.txt does not name the app image by its checksum. Nothing was started." '{VERSION}' "$VERSION")" ;; esac
   set_env CGA_APP_IMAGE "$APP_IMAGE"
   # The stick for amd64 carries the database image of the full install, which has another name than the
   # light one. With no network the image that is on this box is the one that starts (W-0813).
@@ -273,28 +283,28 @@ else
     && ! docker image inspect imresamu/postgis:17-3.5 >/dev/null 2>&1 && docker image inspect postgis/postgis:17-3.5 >/dev/null 2>&1; then
     set_env POSTGIS_IMAGE postgis/postgis:17-3.5
   fi
-  say "  App image: $APP_IMAGE"
-  if [ -n "$APP_ID" ]; then say "  Checked: the image on this box has the checksum of the release."
-  else say "  Docker checks the image against this checksum when it downloads it."; fi
+  say "  $(txt S0_1_light_app_image "App image: {APP_IMAGE}" '{APP_IMAGE}' "$APP_IMAGE")"
+  if [ -n "$APP_ID" ]; then say "  $(txt S0_1_light_checked_image_on_box "Checked: the image on this box has the checksum of the release.")"
+  else say "  $(txt S0_1_light_docker_checks_image_against "Docker checks the image against this checksum when it downloads it.")"; fi
 fi
 
 # ---------------------------------------------------------------------------
 step "$(txt S0_1_light_step_swap "Swap memory.")"
 if [ "$ON_SD" = "1" ] && [ "${CGA_NO_ZRAM:-0}" != "1" ] && [ "${CGA_OFFLINE:-0}" != "1" ] && command -v apt-get >/dev/null 2>&1; then
   if command -v zramctl >/dev/null 2>&1 && zramctl 2>/dev/null | grep -q zram; then
-    say "  Compressed memory swap is already on. It does not write to the SD card."
+    say "  $(txt S0_1_light_compressed_memory_swap_already "Compressed memory swap is already on. It does not write to the SD card.")"
     SWAP_FACTOR=2
   else
-    say "  Swap on an SD card wears it out. Compressed memory swap (zram) keeps it in memory instead."
+    say "  $(txt S0_1_light_swap_on_sd_card "Swap on an SD card wears it out. Compressed memory swap (zram) keeps it in memory instead.")"
     # A failed install (no network, no sudo) does not stop the node: it runs without swap.
-    if act "install compressed memory swap" sudo apt-get install -y zram-tools; then
+    if act "$(txt S0_1_light_act_install_compressed_memory_swap "Install compressed memory swap")" sudo apt-get install -y zram-tools; then
       SWAP_FACTOR=2
     else
-      say "  Compressed memory swap could not be installed. The install goes on without swap."
+      say "  $(txt S0_1_light_compressed_memory_swap_could "Compressed memory swap could not be installed. The install goes on without swap.")"
     fi
   fi
 else
-  say "  No change to swap."
+  say "  $(txt S0_1_light_no_change_swap "No change to swap.")"
 fi
 # With compressed swap each service may use as much again in swap; without it, none.
 for k in POSTGRES_MEM_LIMIT MEM_APP MEM_WORKER MEM_SCHEDULER MEM_REDIS_CACHE MEM_NGINX; do
@@ -304,27 +314,27 @@ done
 
 # ---------------------------------------------------------------------------
 step "$(txt S0_1_light_step_start "Start the light node.")"
-[ "${CGA_OFFLINE:-0}" = "1" ] || act "download the images (no build)" docker compose --env-file "$ENV_FILE" pull
+[ "${CGA_OFFLINE:-0}" = "1" ] || act "$(txt S0_1_light_act_download_the_images_no "Download the images (no build)")" docker compose --env-file "$ENV_FILE" pull
 # The app key is made here, as get-started.sh makes it: the web app cannot write the settings file.
 if [ "$DRY" != "1" ] && [ -z "$(get_env APP_KEY | sed 's/#.*//' | tr -d '[:space:]')" ]; then
   set_env APP_KEY "base64:$(head -c 32 /dev/urandom | base64 | tr -d '\n')"
 fi
 # --remove-orphans stops the services of a full install (etl, horizon, matrix and
 # the others) when a box changes to the light install.
-act "start the six light services (no build)" docker compose --env-file "$ENV_FILE" up -d --no-build --remove-orphans
-act "load or update the database" docker compose exec -T app php artisan migrate --force
-act "store the settings for fast start" docker compose exec -T app php artisan config:cache
+act "$(txt S0_1_light_act_start_the_six_light "Start the six light services (no build)")" docker compose --env-file "$ENV_FILE" up -d --no-build --remove-orphans
+act "$(txt S0_1_light_act_load_or_update_the "Load or update the database")" docker compose exec -T app php artisan migrate --force
+act "$(txt S0_1_light_act_store_the_settings_for "Store the settings for fast start")" docker compose exec -T app php artisan config:cache
 # On the disk now (W-0794): a power cut some seconds later left this file empty.
 [ "$DRY" = "1" ] || docker compose exec -T app sync bootstrap/cache/config.php bootstrap/cache >/dev/null 2>&1 || true
-act "restart the worker and the scheduler with the new settings" docker compose restart worker scheduler
+act "$(txt S0_1_light_act_restart_the_worker_and "Restart the worker and the scheduler with the new settings")" docker compose restart worker scheduler
 
 # ---------------------------------------------------------------------------
 step "$(txt S0_1_light_step_done "Done.")"
 if [ "$DRY" = "1" ]; then
-  say "  [dry run] nothing was changed. The node would answer at $URL"
-  if [ -n "$LAN_URL" ]; then say "  [dry run] and from another device on this network at $LAN_URL"; fi
+  say "  $(txt S0_1_light_dry_run_nothing_was "[dry run] nothing was changed. The node would answer at {URL}" '{URL}' "$URL")"
+  if [ -n "$LAN_URL" ]; then say "  $(txt S0_1_light_dry_run_and_from "[dry run] and from another device on this network at {LAN_URL}" '{LAN_URL}' "$LAN_URL")"; fi
 else
   say "  $(txt S0_1_light_ready "The node answers. Open {URL}")"
   if [ -n "$LAN_URL" ]; then say "  $(txt S0_1_lan "From another device on this network: {LAN_URL}")"; fi
-  say "  To host a community, install on a computer with at least $BOUND_MB MB of memory."
+  say "  $(txt S0_1_light_host_community_install_on "To host a community, install on a computer with at least {BOUND_MB} MB of memory." '{BOUND_MB}' "$BOUND_MB")"
 fi
