@@ -62,7 +62,7 @@ import unicodedata
 import urllib.error
 import urllib.request
 
-from . import failures
+from . import failures, lines
 from .config import api_key, settings
 
 # The place in the flow: the token of the node, when it came, and what the node said about the next words.
@@ -123,6 +123,7 @@ def compile_words(served):
 def use_words(served, now=None):
     """Keeps the words the node served (also for tests)."""
     WORDS.update(w=compile_words(served), t=now if now is not None else time.time())
+    lines.take((WORDS["w"] or {}).get("say"), served.get("clock") if isinstance(served, dict) else None)
     return WORDS["w"]
 
 

@@ -30,9 +30,8 @@ import time
 import uuid
 import urllib.error
 import urllib.request
-from datetime import datetime
 
-from . import apps, audio, failures, listening, modes, rooms, screen, sounds, speaker, speechout, voices, wakewords, wyoming
+from . import apps, audio, failures, lines, listening, modes, rooms, screen, sounds, speaker, speechout, voices, wakewords, wyoming
 from .config import STATE_DIR, api_key, asset, settings
 from . import notices  # lane notifier (W-0736)
 from . import satellite  # lane voice-satellite (W-0726)
@@ -55,7 +54,6 @@ HISTORY = collections.deque(maxlen=8)
 ROOM = {"turn": None}
 PENDING = {"turn": None, "status": "done"}
 RECENT = collections.deque(maxlen=8)
-MISS = "I did not catch that. Please say it again."
 LEARN = re.compile(r"^(learn my voice|learn who i am|teach you my voice|enrol my voice|enroll my voice)$")
 
 JUNK = re.compile(r"^(thank you|thanks|bye|you|okay|ok|um|uh|hmm|yeah)[.! ]*$", re.I)
@@ -522,7 +520,7 @@ DICTATE_END = re.compile(r"[\s,.]*\b(stop listening|end dictation|stop dictating
 
 def dictate(mic):
     """Each pause is written down. A stop phrase or two long quiets end it. The text becomes a scratch note."""
-    cue("dictation_start", "I am listening. Say end dictation when you are done.")
+    cue("dictation_start", lines.line("dictate_start"))
     while quiet_zone():
         time.sleep(0.2)
     mic.drain()
@@ -548,23 +546,23 @@ def dictate(mic):
     publish("idle", full)
     cue("dictation_end")
     if not full:
-        say("I heard nothing to write down.")
+        say(lines.line("dictate_empty"))
         return
     try:
         where = screen.post("dictation", {"text": full}).get("where")
-        say("It is in the message box." if where == "message" else "Saved to your scratch notes.")
+        say(lines.line("dictate_message" if where == "message" else "dictate_notes"))
     except Exception as e:
         log("dictation not saved:", type(e).__name__)
-        say("I could not save that. It is still on the screen.")
+        say(lines.line("dictate_failed"))
 
 
 # ---------------------------------------------------------------- route
 def local_intent(norm):
     """Exact commands that need no model. Returns a spoken reply or None."""
     if re.fullmatch(r"(what )?(time is it|is the time|s the time)( now)?|what time is it|tell me the time|the time", norm):
-        return datetime.now().strftime("It is %-I:%M %p.").replace("AM", "A M").replace("PM", "P M")
+        return lines.time_line()
     if re.fullmatch(r"(what )?(is today|s today|day is it|is the date|s the date)|what day is it|what is the date|todays date|the date", norm):
-        return datetime.now().strftime("Today is %A, %B %-d.")
+        return lines.date_line()
     return None
 
 
@@ -672,7 +670,7 @@ def turn(mic, first, window=0):
         if not first and not window and flows.active():   # lane F29-W4: a step of a guided flow got no answer
             return flow_silence(done)
         if heard and first and cfg["miss_say"]:
-            say(MISS)
+            say(lines.line("miss"))
         publish("idle")
         log("turn: nothing heard")
         return done

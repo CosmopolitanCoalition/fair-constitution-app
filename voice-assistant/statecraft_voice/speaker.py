@@ -16,14 +16,10 @@ A person enrols by their own choice: they press "Teach my voice" on their settin
 import json
 import urllib.request
 
+from . import lines
 from .config import api_key, settings
 
 RATE = 16000
-PHRASES = [
-    "The quick brown fox jumps over the lazy dog.",
-    "I would like a cup of tea and some toast.",
-    "Please turn on the lights in the kitchen.",
-]
 _MODEL = {"enc": None, "tried": False}
 
 
@@ -113,21 +109,21 @@ def enrol(say, listen):
     """The enrolment of the person who pressed "Teach my voice". say(text) speaks. listen() returns the
     audio of one phrase. Returns the sentence to say at the end."""
     if encoder() is None:
-        return "This room speaker cannot learn voices. Its operator can install the speaker model."
+        return lines.line("learn_no_model")
     try:
         pending = _call("speaker/enrol")
     except Exception:
-        return "I could not reach Statecraft."
+        return lines.line("learn_no_node")
     if not pending.get("pending"):
-        return "First press Teach my voice on your settings page. Then ask me again."
+        return lines.line("learn_press")
     samples = []
-    for phrase in PHRASES:
-        say("Please say: " + phrase)
+    for phrase in lines.phrases():
+        say(lines.line("learn_say", phrase=phrase))
         vector = embed(listen())
         if vector is None:
-            return "I did not hear that well. Start again from your settings page."
+            return lines.line("learn_unheard")
         samples.append(vector)
     try:
-        return _call("speaker/enrol", {"samples": samples, "model": model_name()}).get("say") or "Done."
+        return _call("speaker/enrol", {"samples": samples, "model": model_name()}).get("say") or lines.line("learn_done")
     except Exception:
-        return "I could not save your voice. Nothing was kept."
+        return lines.line("learn_failed")
