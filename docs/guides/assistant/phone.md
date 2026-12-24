@@ -16,8 +16,8 @@ Your phone reaches the assistant in several ways: the installed app, its notific
 1. Install the app. Open Settings, then Apps and devices, and select Install the app. On iPhone or iPad, use Share and then Add to Home Screen.
 2. Open Settings, then Notifications, and select Turn on notifications here. Choose what to tell you about.
 3. To send something from another app, use the share sheet of the phone and pick this app. Keep it as a note or send it as a message.
-4. For texts and email from people with no box, open People outside the mesh and set up the Channels.
-5. Give your telephone service the Address for incoming texts that the page shows.
+4. For texts and email from people with no box, open People outside the mesh and set up the Channels. Their messages then stand in Messages, between your other conversations.
+5. Give your telephone service the Address for incoming texts that the page shows. A text, a mail from a contact, a missed call and a voicemail then give a notification.
 
 ## Check that it works
 

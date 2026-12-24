@@ -22,7 +22,7 @@
     { "src": "/app-icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
   ],
   "shortcuts": [
-    { "name": "Messages and calls", "short_name": "Messages", "url": "/civic/rooms", "icons": [{ "src": "/app-icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Messages and calls", "short_name": "Messages", "url": "/messages", "icons": [{ "src": "/app-icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
     { "name": "Calendar", "url": "/workspace/calendar", "icons": [{ "src": "/app-icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
     { "name": "Tasks", "url": "/workspace/tasks", "icons": [{ "src": "/app-icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
     { "name": "Notes", "url": "/workspace/notes", "icons": [{ "src": "/app-icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] },

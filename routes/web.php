@@ -925,6 +925,10 @@ Route::middleware('auth')->prefix('outside')->group(function () {
     $oc = \App\Http\Controllers\Personal\OutsideController::class;
     Route::get('/', [$oc, 'show'])->name('outside.show');
     Route::get('/list', [$oc, 'list'])->middleware('throttle:60,1,olc-list')->name('outside.list');
+    // W-0547, W-0548: the ways to reach somebody, a call to a typed number, and the recent calls. The messages page and the phone page use them.
+    Route::get('/ways', [$oc, 'ways'])->middleware('throttle:60,1,olc-ways')->name('outside.ways');
+    Route::get('/calls', [$oc, 'calls'])->middleware('throttle:60,1,olc-calls')->name('outside.calls');
+    Route::post('/call', [$oc, 'callNumber'])->middleware('throttle:20,1,olc-call-number')->name('outside.call-number');
     Route::get('/threads/{id}', [$oc, 'thread'])->whereUuid('id')->middleware('throttle:120,1,olc-thread')->name('outside.thread');
     Route::post('/threads', [$oc, 'begin'])->middleware('throttle:30,1,olc-begin')->name('outside.begin');
     Route::post('/threads/{id}/reply', [$oc, 'reply'])->whereUuid('id')->middleware('throttle:30,1,olc-reply')->name('outside.reply');
@@ -994,6 +998,14 @@ Route::middleware('auth')->prefix('connections')->group(function () {
     $ma = \App\Http\Controllers\Personal\AccountsController::class;
     Route::get('/services/list', [$ma, 'names'])->middleware('throttle:120,1,jv-mac-names')->name('connections.accounts.names');
     Route::post('/accounts', [$ma, 'store'])->middleware('throttle:20,1,jv-mac-add')->name('connections.accounts.store');
+});
+// W-0568: a person changes or deletes a draft of their own, and opens the files of a mail. A key does not reach these.
+Route::middleware('auth')->prefix('connections')->group(function () {
+    $mi = \App\Http\Controllers\Personal\MailItemsController::class;
+    Route::patch('/drafts/{id}', [$mi, 'updateDraft'])->whereUuid('id')->middleware('throttle:60,1,mbx-draft')->name('connections.drafts.update');
+    Route::delete('/drafts/{id}', [$mi, 'deleteDraft'])->whereUuid('id')->middleware('throttle:60,1,mbx-draft-delete')->name('connections.drafts.delete');
+    Route::get('/mail/{id}/files', [$mi, 'files'])->whereUuid('id')->middleware('throttle:60,1,mbx-files')->name('connections.mail.files');
+    Route::get('/mail/{id}/files/{place}', [$mi, 'file'])->whereUuid('id')->whereNumber('place')->middleware('throttle:20,1,mbx-file')->name('connections.mail.file');
 });
 // W-0568, W-0547: the plain mailboxes (IMAP and SMTP) of the signed-in person.
 Route::middleware('auth')->prefix('connections/mailboxes')->group(function () {

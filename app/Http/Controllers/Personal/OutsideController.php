@@ -52,6 +52,35 @@ class OutsideController extends Controller
         return response()->json($this->threadView($uid, (string) $held->thread_id));
     }
 
+    /** W-0548: the ways this person can reach somebody outside: the accounts a mail goes out from, a text service, and a line that places calls. */
+    public function ways(Request $request)
+    {
+        $uid = (string) $request->user()->id;
+
+        return response()->json([
+            'senders' => app(\App\Services\Mailboxes\Mailboxes::class)->senders($uid),
+            'telephone' => $this->threads->has($uid, 'telephone'),
+            'call' => app(\App\Services\Outside\PhoneLine::class)->ready($uid) || app(\App\Services\Outside\Softphone::class)->connected($uid),
+        ]);
+    }
+
+    /** W-0548: the newest calls of the person, for the phone page. */
+    public function calls(Request $request)
+    {
+        return response()->json(['calls' => $this->threads->recentCalls((string) $request->user()->id)]);
+    }
+
+    /** W-0547: calls a number the person typed. The call stands in the conversation with that number. */
+    public function callNumber(Request $request)
+    {
+        $d = $request->validate(['number' => 'required|string|max:40']);
+        $uid = (string) $request->user()->id;
+        $asked = $this->threads->callNumber($uid, $d['number']);
+        abort_if(is_string($asked), 422, is_string($asked) ? $asked : '');
+
+        return response()->json($this->threadView($uid, (string) $asked->thread_id) + ['call' => $asked->status]);
+    }
+
     /** Holds a reply. Nothing is sent until the person presses Send. */
     public function reply(Request $request, string $id)
     {
@@ -141,7 +170,9 @@ class OutsideController extends Controller
         $messages = $this->threads->messages($uid, $threadId);
         $threads = $this->threads->threads($uid);
 
-        return ['thread' => $threads->firstWhere('id', $threadId), 'messages' => $messages, 'threads' => $threads];
+        $thread = $threads->firstWhere('id', $threadId);
+
+        return ['thread' => $thread, 'messages' => $messages, 'threads' => $threads, 'can_reply' => $thread !== null && $this->threads->has($uid, $thread['kind'])];
     }
 
     /** @return array<string, mixed> everything the page shows. A credential is a name and an id, never its secret. */

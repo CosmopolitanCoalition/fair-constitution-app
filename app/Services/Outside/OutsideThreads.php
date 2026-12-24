@@ -238,8 +238,9 @@ class OutsideThreads
             if ($external !== null && DB::table('outside_messages')->where('thread_id', $thread->id)->where('direction', 'in')->where('external_id', $external)->exists()) {
                 continue;
             }
+            $id = (string) Str::uuid();
             $n = DB::table('outside_messages')->insertOrIgnore([
-                'id' => (string) Str::uuid(), 'thread_id' => $thread->id, 'user_id' => $uid, 'channel_id' => $channel->id,
+                'id' => $id, 'thread_id' => $thread->id, 'user_id' => $uid, 'channel_id' => $channel->id,
                 'direction' => 'in', 'kind' => 'message', 'subject' => isset($m['subject']) ? mb_substr((string) $m['subject'], 0, 400) : null,
                 'body' => $body, 'external_id' => $external,
                 'status' => 'received', 'created_at' => $at, 'updated_at' => now(),
@@ -251,6 +252,8 @@ class OutsideThreads
                 'last_at' => $at, 'last_preview' => self::preview($body), 'unread' => DB::raw('unread + 1'), 'updated_at' => now(),
             ]);
             $stored++;
+            // The person is told on their devices, as for a message inside the mesh.
+            app(OutsideNotice::class)->raise($uid, (string) $thread->id, $id, $at);
         }
 
         return $stored;
@@ -418,7 +421,7 @@ class OutsideThreads
                 return $channel;
             }
             $channel->reply_from = $from;
-        } elseif (! DB::table('outside_channels')->where('user_id', $uid)->where('kind', $kind)->where('enabled', true)->exists()) {
+        } elseif (! $this->has($uid, $kind)) {
             return __('Set up this channel first.');
         }
         $card = $this->contact($uid, $kind, $clean);
@@ -427,6 +430,27 @@ class OutsideThreads
         }
 
         return $this->reply($uid, (string) $this->open($uid, $kind, $clean, null, $card)->id, $body, $channel);
+    }
+
+    /** Does this person have a channel of this kind that is on? */
+    public function has(string $uid, string $kind): bool
+    {
+        return DB::table('outside_channels')->where('user_id', $uid)->where('kind', $kind)->where('enabled', true)->exists();
+    }
+
+    /** W-0547: calls a number the person typed. Returns the line of the call, or a plain sentence when it cannot be tried. */
+    public function callNumber(string $uid, string $number): object|string
+    {
+        $address = TwilioChannel::e164($number);
+        if ($address === null) {
+            return __('Enter a telephone number with its country code, for example +15555550100.');
+        }
+        $card = $this->contact($uid, 'telephone', $address);
+        if ($card !== null && $card->contact_class === 'blocked') {
+            return __('You blocked this person. Change that on the contact card first.');
+        }
+
+        return $this->askCall($uid, (string) $this->open($uid, 'telephone', $address, null, $card)->id);
     }
 
     /** The owner's no. A message that waits, or that failed, is dropped. */
@@ -451,8 +475,8 @@ class OutsideThreads
 
     /**
      * Asks for a voice call on a telephone thread. The adapter's answer is kept on the thread. A Twilio
-     * number places the call (state "calling"). The generic adapter places none and says that a
-     * telephone service is needed.
+     * number places the call (state "calling"). When no number of the person can place it, the person's
+     * own softphone does (state "placed"). With neither, the answer says what is missing.
      */
     public function askCall(string $uid, string $threadId): object|string
     {
@@ -465,16 +489,70 @@ class OutsideThreads
         }
         $channel = $this->channelFor($thread);
         $result = $channel ? $this->adapter('telephone', $channel)->call($channel, $thread) : ['state' => 'needs_service'];
+        if (in_array($result['state'] ?? '', ['needs_service', 'needs_device'], true)) {
+            $result = $this->bySoftphone($uid, (string) $thread->address) ?? $result;
+        }
+
+        return $this->noteCall($uid, $thread, $channel->id ?? null, $result);
+    }
+
+    /** Dials through the person's softphone. Null when none is connected. */
+    private function bySoftphone(string $uid, string $address): ?array
+    {
+        $phone = app(Softphone::class);
+        if (! $phone->connected($uid)) {
+            return null;
+        }
+
+        return match ($phone->dial($uid, $address, null, false)) {
+            'ok' => ['state' => 'placed'],
+            'setup' => ['state' => 'failed', 'note' => __('The phone is not fully set up. Set the SIP domain under Connected services.')],
+            'silent' => ['state' => 'failed', 'note' => __('The phone service did not answer.')],
+            default => ['state' => 'failed', 'note' => __('The phone service refused the call.')],
+        };
+    }
+
+    /**
+     * Writes a call the person placed in its conversation. Used by askCall and by the softphone.
+     *
+     * @param  array{state?: string, note?: string, external_id?: ?string}  $result
+     */
+    public function noteCall(string $uid, object $thread, ?string $channelId, array $result): object
+    {
         $state = (string) ($result['state'] ?? 'needs_service');
         $id = (string) Str::uuid();
         DB::table('outside_messages')->insert([
-            'id' => $id, 'thread_id' => $thread->id, 'user_id' => $uid, 'channel_id' => $channel->id ?? null, 'direction' => 'out', 'kind' => 'call',
+            'id' => $id, 'thread_id' => $thread->id, 'user_id' => $uid, 'channel_id' => $channelId, 'direction' => 'out', 'kind' => 'call',
             // Lane twilio-calls: a placed call keeps the provider's id, so its final state can be written later.
             'body' => mb_substr((string) ($result['note'] ?? ''), 0, 500), 'external_id' => empty($result['external_id']) ? null : (string) $result['external_id'],
             'status' => mb_substr($state, 0, 16), 'created_at' => now(), 'updated_at' => now(),
         ]);
+        DB::table('outside_threads')->where('id', $thread->id)->whereNull('last_at')->update(['last_at' => now(), 'updated_at' => now()]);
 
         return DB::table('outside_messages')->where('id', $id)->first();
+    }
+
+    /**
+     * W-0548: the newest calls of a person, in and out, for the phone page. A call of a hidden number has
+     * no conversation. "voicemail" is the id the voicemail is played by.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function recentCalls(string $uid, int $limit = 20): array
+    {
+        if (! Schema::hasTable('outside_messages')) {
+            return [];
+        }
+        $rows = DB::table('outside_messages as m')->join('outside_threads as t', 't.id', '=', 'm.thread_id')->where('m.user_id', $uid)->where('m.kind', 'call')
+            ->orderByDesc('m.created_at')->limit($limit)->get(['m.id', 'm.direction', 'm.status', 'm.created_at', 't.id as thread_id', 't.name', 't.address']);
+        $hidden = Schema::hasTable('telephone_calls') ? DB::table('telephone_calls')->where('user_id', $uid)->whereNull('thread_id')
+            ->orderByDesc('created_at')->limit($limit)->get(['id', 'direction', 'status', 'created_at']) : collect();
+
+        return $rows->concat($hidden)->sortByDesc(fn ($c) => (string) $c->created_at)->take($limit)->map(fn ($c) => [
+            'id' => (string) $c->id, 'direction' => (string) $c->direction, 'status' => (string) $c->status, 'at' => $c->created_at,
+            'thread_id' => $c->thread_id ?? null, 'name' => $c->name ?? null, 'number' => $c->address ?? null,
+            'voicemail' => $c->status === 'voicemail' ? (string) $c->id : null,
+        ])->values()->all();
     }
 
     /** The person's channel for a thread: the named one when it still exists, else their first one of the thread's kind that is on. */

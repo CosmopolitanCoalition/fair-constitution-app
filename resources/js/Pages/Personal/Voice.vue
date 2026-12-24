@@ -25,7 +25,7 @@ async function run(action) { busy.value = true; error.value = ''; notice.value =
 onMounted(() => run(load));
 const save = () => run(async () => { prefs.value = await wapi('/voice/settings', 'PUT', prefs.value); notice.value = t('c_personal.ws_saved'); });
 // Mail read aloud, the dictated reply, and the contact and calendar questions.
-const MAIL_HINTS = ['mail', 'reply', 'people'];
+const MAIL_HINTS = ['mail', 'reply', 'drafts', 'people'];
 const HINTS = ['nav', 'cal', 'lists', 'media', 'room', 'call', 'phone', 'home', 'screen', 'tools', 'notes', 'ask', 'style', 'dictate', 'approve'];
 const when = m => parseTs(m.created_at).toLocaleString(locale.value, { dateStyle: 'short', timeStyle: 'short' });
 </script>

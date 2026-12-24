@@ -152,10 +152,54 @@ final class MimeReader
                 continue;
             }
             $key = strtolower(trim(substr($piece, 0, $eq)));
-            $params[rtrim($key, '*')] = trim(trim(substr($piece, $eq + 1)), '"');
+            $params[$key] = trim(trim(substr($piece, $eq + 1)), '"');
         }
 
-        return [$type, $params];
+        return [$type, self::joined($params)];
+    }
+
+    /**
+     * RFC 2231: a long or a non-English value comes as filename*=UTF-8''na%C3%AFve.pdf or in parts
+     * (filename*0*=..., filename*1=...). The parts are joined and the characters decoded. The value
+     * written this way counts before the plain one, which older programs read.
+     *
+     * @param  array<string, string>  $params
+     * @return array<string, string>
+     */
+    private static function joined(array $params): array
+    {
+        $plain = [];
+        $parts = [];
+        foreach ($params as $key => $value) {
+            if (preg_match('/^([^*]+)\*(?:(\d{1,2})(\*)?)?$/D', $key, $m)) {
+                $parts[$m[1]][(int) ($m[2] ?? 0)] = [$value, ($m[2] ?? '') === '' || ($m[3] ?? '') === '*'];
+            } else {
+                $plain[$key] = $value;
+            }
+        }
+        foreach ($parts as $name => $pieces) {
+            ksort($pieces);
+            $charset = 'UTF-8';
+            $out = '';
+            $first = true;
+            foreach ($pieces as [$value, $coded]) {
+                if ($first && $coded && preg_match("/^([^']*)'[^']*'(.*)$/s", $value, $m)) {
+                    [$charset, $value] = [$m[1] !== '' ? $m[1] : 'UTF-8', $m[2]];
+                }
+                $first = false;
+                $out .= $coded ? rawurldecode($value) : $value;
+            }
+            if (strcasecmp($charset, 'UTF-8') !== 0) {
+                try {
+                    $out = (string) (@mb_convert_encoding($out, 'UTF-8', $charset) ?: $out);
+                } catch (\ValueError) {
+                    // An unknown character set: the name stays as it came.
+                }
+            }
+            $plain[$name] = $out;
+        }
+
+        return $plain;
     }
 
     private static function decodeBody(string $body, string $encoding): string

@@ -51,6 +51,8 @@ class DirectMessagesController extends Controller
             'file_max_mb' => DirectMessages::maxFileMb(),
             // Only the id of a conversation is passed on to the page.
             'open' => is_string($open) && Str::isUuid($open) ? strtolower($open) : null,
+            // W-0547: a conversation with a person who has no node opens inside this page too.
+            'outside' => is_string($r->query('outside')) && Str::isUuid($r->query('outside')) ? strtolower($r->query('outside')) : null,
             // W-0579: the private rooms are part of this page. The id of a room just made opens its share step.
             'created_room' => is_string($r->query('created')) && Str::isUuid($r->query('created')) ? strtolower($r->query('created')) : null,
         ]);

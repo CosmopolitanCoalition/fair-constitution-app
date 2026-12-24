@@ -115,13 +115,100 @@ class ImapReader
         }
     }
 
+    /** How much of one message is read when the person opens a file of it. */
+    public const MAX_WHOLE = 26214400;
+
+    /**
+     * Reads one message again, whole, by the id it was copied under: the id the sender gave, or the place
+     * in the numbering of the server. The inbox is opened read only, as for a copy.
+     *
+     * @return array{ok: true, raw: string}|array{ok: false, message: string}
+     */
+    public function one(string $host, int $port, string $user, string $password, string $externalId): array
+    {
+        $gone = ['ok' => false, 'message' => __('The mailbox does not hold this mail any more.')];
+        $place = preg_match('/^uid:(\d+):(\d+)$/D', $externalId, $m) ? [(int) $m[1], (int) $m[2]] : null;
+        // The id goes into a command between quotes. An id with a quote, a backslash or a control character is not asked for.
+        if ($place === null && ! preg_match('/^[\x21\x23-\x5B\x5D-\x7E]{1,200}$/D', $externalId)) {
+            return $gone;
+        }
+        [$line, $answer] = $this->servers->imapLine($host, $port, $user, $password);
+        if (! $line instanceof MailDataLine) {
+            $line?->close();
+
+            return ['ok' => false, 'message' => $line === null ? $answer['message'] : self::failed()['message']];
+        }
+        try {
+            $line->patience(self::PATIENCE);
+            $line->send('b1 EXAMINE INBOX');
+            [$ok, $lines] = $this->answer($line, 'b1');
+            if (! $ok) {
+                return ['ok' => false, 'message' => __('The mail server did not open the inbox.')];
+            }
+            if ($place !== null) {
+                $validity = 0;
+                foreach ($lines as $l) {
+                    $validity = preg_match('/\[UIDVALIDITY (\d+)\]/i', $l['text'], $m) ? (int) $m[1] : $validity;
+                }
+                if ($validity !== $place[0]) {
+                    return $gone;
+                }
+                $uid = $place[1];
+            } else {
+                $line->send('b2 UID SEARCH HEADER Message-ID "'.$externalId.'"');
+                [$ok, $lines] = $this->answer($line, 'b2');
+                $uid = 0;
+                foreach ($lines as $l) {
+                    if (preg_match('/^\* SEARCH((?: \d+)+)/i', $l['text'], $m)) {
+                        // The first one that came was copied. A later mail that carries the same id is another mail.
+                        $found = array_map('intval', explode(' ', trim($m[1])));
+                        $uid = min($uid === 0 ? PHP_INT_MAX : $uid, ...$found);
+                    }
+                }
+                if (! $ok) {
+                    return ['ok' => false, 'message' => self::failed()['message']];
+                }
+                if ($uid === 0) {
+                    return $gone;
+                }
+            }
+            // One byte more than the limit is asked for, so a message over it is known and never given on cut.
+            $most = self::whole();
+            $line->send('b3 UID FETCH '.$uid.' (BODY.PEEK[]<0.'.($most + 1).'>)');
+            [$ok, $lines] = $this->answer($line, 'b3', $most + 1);
+            if (! $ok) {
+                return ['ok' => false, 'message' => self::failed()['message']];
+            }
+            foreach ($lines as $l) {
+                if (preg_match('/^\* \d+ FETCH .*BODY\[\]/i', $l['text']) && $l['data'] !== null) {
+                    $line->send('z1 LOGOUT');
+
+                    return strlen($l['data']) > $most
+                        ? ['ok' => false, 'message' => __('This mail is too large to open here. Open it in your mail program.')] : ['ok' => true, 'raw' => $l['data']];
+                }
+            }
+
+            return $gone;
+        } finally {
+            $line->close();
+        }
+    }
+
+    /** The largest message this box opens: MAX_WHOLE, or less on a small box. Reading and decoding take a few copies in memory. */
+    private static function whole(): int
+    {
+        $limit = ini_parse_quantity((string) ini_get('memory_limit'));
+
+        return $limit > 0 ? max(self::MAX_BYTES, min(self::MAX_WHOLE, intdiv($limit, 8))) : self::MAX_WHOLE;
+    }
+
     /**
      * Reads one whole answer. A line that ends with a byte count is followed by that many bytes, which
      * belong to the message ("data"). The text after them continues the same line.
      *
      * @return array{0: bool, 1: list<array{text: string, data: ?string}>}
      */
-    private function answer(MailDataLine $line, string $tag): array
+    private function answer(MailDataLine $line, string $tag, int $most = self::MAX_BYTES): array
     {
         $out = [];
         for ($i = 0; $i < self::MAX_LINES; $i++) {
@@ -134,7 +221,7 @@ class ImapReader
             }
             $data = null;
             while (preg_match('/\{(\d{1,10})\}$/', $text, $m)) {
-                if ((int) $m[1] > self::MAX_BYTES) {
+                if ((int) $m[1] > $most) {
                     return [false, $out];
                 }
                 $bytes = (int) $m[1] === 0 ? '' : $line->readBytes((int) $m[1]);

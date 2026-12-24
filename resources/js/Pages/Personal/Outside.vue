@@ -8,7 +8,7 @@
  * Lane R1 (redesign): the threads and the open thread side by side on a wide screen, one column
  * on a phone; every state in a chip with an icon and a word.
  */
-import { computed, onMounted, ref } from 'vue';
+import { onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import MePage from '@/Components/Me/MePage.vue';
 import { csrfFetch } from '@/lib/csrf';
@@ -18,6 +18,8 @@ import Field from '@/Components/Ui/Field.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
 import { useAccountNames } from '@/composables/useAccountNames.js';
+import OutsideStart from '@/Components/Outside/OutsideStart.vue';
+import OutsideThread from '@/Components/Outside/OutsideThread.vue';
 import PhoneNumbers from '@/Components/Outside/PhoneNumbers.vue';
 
 const props = defineProps({ threads: Array, channels: Array, credentials: Array, accounts: Array, senders: Array, choices: Object, phone: Object });
@@ -25,9 +27,8 @@ const { t } = useI18n();
 const localeFmt = useLocaleFormat();
 const { accountName } = useAccountNames();
 const state = ref({ threads: props.threads || [], channels: props.channels || [], credentials: props.credentials || [], accounts: props.accounts || [], senders: props.senders || [] });
-const open = ref(null); // { thread, messages }
+const openId = ref(''); // the open conversation; OutsideThread reads it
 const busy = ref(false), error = ref(''), notice = ref('');
-const reply = ref('');
 const mail = ref({ account: '' });
 const blankPhone = () => ({ id: null, label: '', secret_id: '', signing_secret_id: '', config: { ...(props.choices?.defaults || {}) } });
 const phone = ref(blankPhone());
@@ -44,56 +45,35 @@ async function call(path, method, data, done) {
         if (j.credentials) state.value.credentials = j.credentials;
         if (j.accounts) state.value.accounts = j.accounts;
         if (j.senders) state.value.senders = j.senders;
-        if (j.messages) open.value = { thread: j.thread, messages: j.messages };
         if (done) notice.value = done;
         return j;
     } catch (e) { error.value = e.message; return null; } finally { busy.value = false; }
 }
-const show = th => call(`/threads/${th.id}`, 'GET');
-const hold = () => call(`/threads/${open.value.thread.id}/reply`, 'POST', { body: reply.value }, t('c_personal.olc_held')).then(j => { if (j) reply.value = ''; });
-// W-0547: begins a conversation with someone new. The first message is held, as a reply is.
-const blankNew = () => ({ kind: hasMail() || !hasKind('telephone') ? 'email' : 'telephone', address: '', body: '', from: state.value.senders[0]?.account || '' });
-const hasMail = () => state.value.senders.length > 0;
-const hasKind = kind => state.value.channels.some(c => c.kind === kind && c.enabled);
-const fresh = ref(blankNew());
-const begin = () => call('/threads', 'POST', { ...fresh.value, from: fresh.value.kind === 'email' ? fresh.value.from || null : null }, t('c_personal.olc_held')).then(j => { if (j) fresh.value = blankNew(); });
-const send = m => call(`/messages/${m.id}/send`, 'POST', null, t('c_personal.olc_sent_note'));
-const discard = m => call(`/messages/${m.id}/discard`, 'POST', null, t('c_personal.olc_discarded'));
-// Lane twilio-calls: a Twilio number places the call. The notice follows the state the server gave.
-const ring = () => call(`/threads/${open.value.thread.id}/call`, 'POST', null).then(j => { if (j) notice.value = callText({ kind: 'call', direction: 'out', status: j.call }); });
-const callText = m => {
-    const known = ['calling', 'needs_device', 'needs_service', 'failed', 'completed', 'busy', 'no_answer', 'canceled', 'ringing', 'answered', 'missed', 'recording', 'voicemail'];
-    if (m.status === 'needs_service') return t('c_personal.olc_call_needs');
-    return known.includes(m.status) ? t(`c_personal.twl_call_${m.status}`) : t('c_personal.twl_call_other');
-};
+// W-0547: the conversation and the form for someone new are shared with the messages page.
+const show = th => { openId.value = th.id; };
+const onThreads = list => { if (list.length) state.value.threads = list; };
+const onStarted = j => { onThreads(j.threads || []); openId.value = j.thread?.id || ''; };
+const waysVersion = ref(0); // a channel changed: the form for someone new reads the ways again
 const senderName = account => state.value.senders.find(s => s.account === account)?.address || accountName(account);
 const isTwilio = c => c.adapter === 'twilio';
 // A Twilio number changed: the channel list above is read again.
-const reload = () => call('/list', 'GET', null);
+const reload = () => call('/list', 'GET', null).then(() => { waysVersion.value++; });
 // A link from the one list of conversations names the thread to open.
 onMounted(() => {
     const id = new URLSearchParams(window.location.search).get('open');
     const th = id && state.value.threads.find(x => x.id === id);
     if (th) show(th);
 });
-const addMail = () => call('/channels', 'POST', { kind: 'email', account: mail.value.account }, t('c_personal.olc_channel_saved'));
-const savePhone = () => call('/channels', 'POST', { kind: 'telephone', ...phone.value, signing_secret_id: phone.value.signing_secret_id || null }, t('c_personal.olc_channel_saved')).then(j => { if (j) phone.value = blankPhone(); });
+const addMail = () => call('/channels', 'POST', { kind: 'email', account: mail.value.account }, t('c_personal.olc_channel_saved')).then(() => { waysVersion.value++; });
+const savePhone = () => call('/channels', 'POST', { kind: 'telephone', ...phone.value, signing_secret_id: phone.value.signing_secret_id || null }, t('c_personal.olc_channel_saved')).then(j => { if (j) { phone.value = blankPhone(); waysVersion.value++; } });
 const editPhone = c => {
     phone.value = { id: c.id, label: c.label, secret_id: c.secret_id || '', signing_secret_id: c.signing_secret_id || '', config: { ...c.settings } };
     document.getElementById('olc-phone')?.scrollIntoView?.({ block: 'start' });
 };
-const remove = c => call(`/channels/${c.id}`, 'DELETE', null, t('c_personal.olc_channel_removed'));
+const remove = c => call(`/channels/${c.id}`, 'DELETE', null, t('c_personal.olc_channel_removed')).then(() => { waysVersion.value++; });
 const when = iso => { const d = new Date(iso); return iso && !Number.isNaN(d.getTime()) ? localeFmt.dateTime(d) : ''; };
 const who = th => th.name || th.address;
-const openIsPhone = computed(() => open.value?.thread?.kind === 'telephone');
 const kindIcon = kind => (kind === 'telephone' ? 'phone' : 'mail');
-// The look of a message state: a chip class and an icon. The word comes from the catalogue.
-const STATUS_LOOK = {
-    pending: ['warn', 'clock'], failed: ['warn', 'alert-triangle'], needs_service: ['warn', 'alert-triangle'],
-    sent: ['ok', 'check'], approved: ['info', 'check'], rejected: ['muted', 'x'], received: ['muted', 'mail'],
-};
-const statusChip = s => `frame-chip--${(STATUS_LOOK[s] || ['muted'])[0]}`;
-const statusIcon = s => (STATUS_LOOK[s] || ['muted', 'info'])[1];
 const channelReady = c => c.state === 'ready';
 </script>
 
@@ -107,7 +87,7 @@ const channelReady = c => c.state === 'ready';
         <p v-if="notice" role="status" class="frame-chip frame-chip--ok olc-note"><Icon name="check" size="sm" />{{ notice }}</p>
         <p v-if="error" role="alert" class="field-error">{{ error }}</p>
 
-        <div class="olc-layout" :class="{ 'olc-layout--open': open }">
+        <div class="olc-layout" :class="{ 'olc-layout--open': openId }">
             <section class="frame-card" aria-labelledby="olc-threads">
                 <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="message-square" size="sm" /></span><h2 id="olc-threads">{{ t('c_personal.olc_threads') }}</h2></div>
                 <EmptyState v-if="!state.threads.length" icon="message-square" :title="t('c_me_posts.olc_none_t')" :body="t('c_personal.olc_none')">
@@ -115,7 +95,7 @@ const channelReady = c => c.state === 'ready';
                 </EmptyState>
                 <ul v-else class="frame-list">
                     <li v-for="th in state.threads" :key="th.id" class="frame-row olc-row">
-                        <Btn variant="row" class="olc-open" :disabled="busy" :aria-current="open?.thread?.id === th.id ? 'true' : undefined" @click="show(th)">
+                        <Btn variant="row" class="olc-open" :disabled="busy" :aria-current="openId === th.id ? 'true' : undefined" @click="show(th)">
                             <span class="frame-row-main">
                                 <span class="frame-row-t">{{ who(th) }}</span>
                                 <span v-if="th.last_preview || th.last_at" class="frame-row-s">{{ th.last_preview }}<template v-if="th.last_preview && th.last_at"> · </template>{{ th.last_at ? when(th.last_at) : '' }}</span>
@@ -131,69 +111,12 @@ const channelReady = c => c.state === 'ready';
                 </ul>
             </section>
 
-            <section v-if="open" class="frame-card" aria-labelledby="olc-open" aria-live="polite">
-                <div class="frame-card-head">
-                    <span class="frame-mk sp-me" aria-hidden="true"><Icon :name="kindIcon(open.thread.kind)" size="sm" /></span>
-                    <h2 id="olc-open">{{ who(open.thread) }}</h2>
-                </div>
-                <p class="muted">{{ open.thread.address }}
-                    <template v-if="open.thread.contact_id"> · <a href="/workspace/contacts">{{ t('c_personal.olc_open_contact') }}</a></template>
-                    <template v-else> · {{ t('c_personal.olc_no_contact') }}</template>
-                </p>
-                <ul class="frame-list">
-                    <li v-for="m in open.messages" :key="m.id" class="frame-row olc-msg" :class="{ 'olc-msg--out': m.direction === 'out' }">
-                        <span class="frame-row-main">
-                            <span class="frame-row-s">{{ m.direction === 'out' ? t('c_personal.olc_you') : who(open.thread) }} · {{ when(m.created_at) }}</span>
-                            <template v-if="m.kind === 'call'">
-                                <span>{{ callText(m) }}</span>
-                                <audio v-if="m.status === 'voicemail'" controls preload="none" :src="`/outside/phone/voicemail/${m.id}`" :aria-label="t('c_personal.twl_voicemail_play')"></audio>
-                            </template>
-                            <template v-else>
-                                <span v-if="m.subject" class="frame-row-t">{{ m.subject }}</span>
-                                <span class="me-prose">{{ m.body }}</span>
-                                <span v-if="m.error" class="frame-row-s">{{ m.error }}</span>
-                            </template>
-                        </span>
-                        <span v-if="m.kind !== 'call' && m.direction === 'out'" class="frame-row-end">
-                            <span class="frame-chip" :class="statusChip(m.status)"><Icon :name="statusIcon(m.status)" size="sm" />{{ t(`c_personal.olc_status_${m.status}`) }}</span>
-                            <template v-if="m.status === 'pending' || m.status === 'failed'">
-                                <Btn variant="primary" size="sm" :disabled="busy" @click="send(m)">{{ m.status === 'failed' ? t('c_personal.olc_send_again') : t('c_personal.olc_send') }}</Btn>
-                                <Btn variant="ghost" size="sm" :disabled="busy" @click="discard(m)">{{ t('c_personal.olc_discard') }}</Btn>
-                            </template>
-                        </span>
-                    </li>
-                </ul>
-                <form class="me-form olc-reply" @submit.prevent="hold">
-                    <Field :label="t('c_personal.olc_reply')" :hint="t('c_personal.olc_reply_note')">
-                        <template #control="{ id, describedBy }"><textarea :id="id" class="field-input" v-model="reply" required maxlength="5000" rows="3" :aria-describedby="describedBy"></textarea></template>
-                    </Field>
-                    <p v-if="!hasKind(open.thread.kind)" class="muted">{{ t('c_personal.olc_need_channel') }} <a href="#olc-channels">{{ t('c_personal.olc_channels') }}</a></p>
-                    <div class="frame-card-foot">
-                        <Btn type="submit" variant="primary" :disabled="busy || !hasKind(open.thread.kind)">{{ t('c_personal.olc_hold') }}</Btn>
-                        <Btn v-if="openIsPhone" variant="secondary" :disabled="busy" @click="ring"><Icon name="phone" size="sm" />{{ t('c_personal.olc_call') }}</Btn>
-                    </div>
-                </form>
-            </section>
+            <OutsideThread v-if="openId" :id="openId" @changed="onThreads" />
         </div>
 
-        <section v-if="hasMail() || hasKind('email') || hasKind('telephone')" class="frame-card" aria-labelledby="olc-new">
+        <section class="frame-card" aria-labelledby="olc-new">
             <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="plus" size="sm" /></span><h2 id="olc-new">{{ t('c_personal.olc_new') }}</h2></div>
-            <form class="me-form" @submit.prevent="begin">
-                <Field :label="t('c_personal.olc_new_kind')">
-                    <template #control="{ id }"><select :id="id" v-model="fresh.kind" class="select"><option value="email">{{ t('c_personal.olc_kind_email') }}</option><option value="telephone">{{ t('c_personal.olc_kind_telephone') }}</option></select></template>
-                </Field>
-                <Field v-if="fresh.kind === 'email' && state.senders.length" :label="t('c_personal.mbx_from')">
-                    <template #control="{ id }"><select :id="id" v-model="fresh.from" class="select"><option v-for="s in state.senders" :key="s.account" :value="s.account">{{ s.address }}</option></select></template>
-                </Field>
-                <p v-else-if="fresh.kind === 'email'" class="muted">{{ t('c_personal.olc_no_sender') }} <a href="/workspace/inbox#mbx-h">{{ t('c_personal.mbx_add') }}</a></p>
-                <Field :label="t('c_personal.olc_new_address')">
-                    <template #control="{ id }"><input :id="id" v-model="fresh.address" class="field-input" :type="fresh.kind === 'telephone' ? 'tel' : 'email'" required maxlength="255" autocomplete="off" :placeholder="fresh.kind === 'telephone' ? '+15555550100' : 'name@example.org'"></template>
-                </Field>
-                <Field :label="t('c_personal.olc_new_body')" :hint="t('c_personal.olc_new_note')">
-                    <template #control="{ id, describedBy }"><textarea :id="id" v-model="fresh.body" class="field-input" required maxlength="5000" rows="3" :aria-describedby="describedBy"></textarea></template>
-                </Field>
-                <div><Btn type="submit" variant="primary" :disabled="busy">{{ t('c_personal.olc_new_hold') }}</Btn></div>
-            </form>
+            <OutsideStart :version="waysVersion" @started="onStarted" />
         </section>
 
         <section class="frame-card" aria-labelledby="olc-channels">
@@ -349,11 +272,8 @@ const channelReady = c => c.state === 'ready';
 .olc-note { justify-self: start; }
 .olc-layout { display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 1fr); align-items: start; }
 @media (min-width: 64rem) { .olc-layout--open { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); } }
-.olc-row, .olc-msg, .olc-chan { flex-wrap: wrap; align-items: flex-start; }
+.olc-row, .olc-chan { flex-wrap: wrap; align-items: flex-start; }
 .olc-open { flex: 1 1 16rem; min-inline-size: 0; display: flex; text-align: start; min-block-size: var(--frame-target, 2.75rem); }
 .olc-open[aria-current] .frame-row-t { text-decoration: underline; }
 .olc-chan .frame-row-main { flex: 1 1 16rem; gap: var(--space-2); }
-.olc-msg .frame-row-main { flex: 1 1 16rem; gap: var(--space-1); }
-.olc-msg--out { padding-inline-start: var(--space-4); border-inline-start: 3px solid var(--gov-border); }
-.olc-reply { margin-block-start: var(--space-4); }
 </style>

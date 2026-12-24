@@ -180,7 +180,7 @@ class TwilioCallsTest extends TestCase
         $source = collect(iterator_to_array(app()->tagged('messages.thread_sources')))->first(fn ($s) => $s instanceof OutsideThreadSource);
         $this->assertNotNull($source);
         $rows = $source->threads($a, 20);
-        $this->assertSame('/outside?open='.$thread->id, $rows[0]['href']);
+        $this->assertSame('/messages?outside='.$thread->id, $rows[0]['href']);
         $this->assertSame('Phone', $rows[0]['channel']);
 
         // A reply is held, then sent on the owner's yes.

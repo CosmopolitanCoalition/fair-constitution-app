@@ -414,6 +414,7 @@ class TwilioVoice
         $this->mark(DB::table('telephone_calls')->where('id', $call->id)->first(), 'voicemail', $body, ! $counted);
         if ($counted && $call->thread_id) {
             DB::table('outside_threads')->where('id', $call->thread_id)->update(['last_at' => now(), 'last_preview' => $body, 'updated_at' => now()]);
+            app(OutsideNotice::class)->raise((string) $call->user_id, (string) $call->thread_id, (string) $call->message_id, null, 'voicemail');
         }
         try {
             // The copy at Twilio is removed, so the recording is kept for the owner only.
@@ -551,6 +552,8 @@ class TwilioVoice
             DB::table('outside_threads')->where('id', $call->thread_id)->update([
                 'last_at' => now(), 'last_preview' => mb_substr($body, 0, 200), 'unread' => DB::raw('unread + 1'), 'updated_at' => now(),
             ]);
+            // W-0548: a missed call or a voicemail is told on the owner's devices, one time for each call.
+            app(OutsideNotice::class)->raise((string) $call->user_id, (string) $call->thread_id, (string) $call->message_id);
         }
     }
 }

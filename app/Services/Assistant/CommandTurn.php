@@ -33,7 +33,8 @@ class CommandTurn
      */
     // Work row W-0629: "done", "next" and "pause" typed in the drawer act on the person's own live workout. With no live
     // workout the step passes and the words go on as before.
-    public const TYPED_STEPS = ['workout', 'watches', 'timers', 'tasks'];
+    // Work row W-0568: "change my mail draft to ..." and "delete my mail draft" change the person's own draft, after a yes.
+    public const TYPED_STEPS = ['workout', 'drafts', 'watches', 'timers', 'tasks'];
 
     /**
      * Runs the commands on the words. Null when no command knows them: the turn then goes on to a brain.

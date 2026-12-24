@@ -8,8 +8,7 @@ use Illuminate\Support\Carbon;
 
 /**
  * Phone and email threads with people who have no node, in the one list of conversations
- * (W-0547). A row opens the thread on the page People outside the mesh. Reads the person's own
- * threads only.
+ * (W-0547). A row opens the thread inside the messages page. Reads the person's own threads only.
  */
 class OutsideThreadSource implements ThreadSource
 {
@@ -28,11 +27,12 @@ class OutsideThreadSource implements ThreadSource
             return [
                 'key' => 'outside:'.$t['id'],
                 'channel' => $t['kind'] === 'telephone' ? __('Phone') : __('Email'),
+                'kind' => $t['kind'],
                 'title' => (string) ($t['name'] ?: $t['address']),
                 'preview' => $t['last_preview'],
                 'at_ms' => $at,
                 'unread' => (int) $t['unread'],
-                'href' => '/outside?open='.$t['id'],
+                'href' => OutsideNotice::path($t['id']),
             ];
         })->values()->all();
     }

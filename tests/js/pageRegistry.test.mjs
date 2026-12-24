@@ -75,6 +75,8 @@ const laneRoutes = readdirSync(path.join(root, 'routes/setup_v2')).filter((f) =>
 /* GET routes of routes/web.php that are NOT pages. Keep this list short and
    exact: every entry is one full address with the reason for its group. */
 const NOT_PAGES = new Set([
+    // W-0548: data reads of the phone page and the messages page: the recent calls, and the ways to reach somebody outside.
+    '/outside/calls', '/outside/ways',
     // Sign-in steps, redirects and one-time links. They send the person on and show no page of their own.
     '/oauth/authorize', '/continue', '/kiosk/enter', '/learn/guides', '/operator/console',
     // W-0666 (one sign-in): the old operator sign-in address. It sends a guest to /login and a signed-in person to /operator.

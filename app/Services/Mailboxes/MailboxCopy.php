@@ -14,7 +14,8 @@ use Illuminate\Support\Str;
  *
  * Each message is saved on its own with the place reached, so a run that stops costs at most one
  * message. A message that is here already is left as it is: read and flagged are the person's own marks
- * once it is stored. The files of a message stay in the mailbox and are named in the text.
+ * once it is stored. The files of a message stay in the mailbox. They are named in the text and in the list
+ * of the mail (MailFiles opens them).
  */
 class MailboxCopy
 {
@@ -96,12 +97,17 @@ class MailboxCopy
             $text .= "\n\n".__('Files in the mailbox: :value.', ['value' => implode(', ', array_map(fn ($f) => mb_substr($f['name'], 0, 120), array_slice($mail['files'], 0, 20)))]);
         }
 
+        // The files are named for the mail page. A message that was cut can have more files, so its list is left open and the page asks the mailbox.
+        $files = Schema::hasColumn('mail_messages', 'files')
+            ? ['files' => strlen($m['raw']) < ImapReader::MAX_BYTES ? json_encode(MailFiles::shape($mail['files'])) : null] : [];
+
         return DB::table('mail_messages')->insertOrIgnore([
             // The id the sender gave names the message, so a reply can answer it and a new numbering at the provider makes no second copy.
             'id' => (string) Str::uuid(), 'user_id' => $uid, 'account' => $account, 'external_id' => $mail['message_id'] ?? 'uid:'.$validity.':'.$m['uid'],
             'from_name' => $mail['from_name'], 'from_email' => $mail['from_email'], 'subject' => $mail['subject'] === '' ? null : $mail['subject'],
             'preview' => mb_substr((string) preg_replace('/\s+/u', ' ', $mail['text']), 0, 280), 'body' => mb_substr($text, 0, 200000),
-            'received_at' => $m['received_at'], 'is_read' => $m['is_read'], 'is_flagged' => $m['is_flagged'], 'created_at' => now(), 'updated_at' => now(),
+            'received_at' => $m['received_at'],
+        ] + $files + ['is_read' => $m['is_read'], 'is_flagged' => $m['is_flagged'], 'created_at' => now(), 'updated_at' => now(),
         ]);
     }
 }

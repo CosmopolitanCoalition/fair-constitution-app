@@ -207,18 +207,13 @@ class CommsTools
 
             return ['text' => $say, 'data' => $placed ? ['dialled' => true] : []];
         }
-        $domain = $this->sipDomain($userId);
-        $client = $this->integrations->client($userId, 'phone');
-        if ($client === null || $domain === '') {
-            return ['text' => __('The phone is not fully set up.'), 'data' => []];
-        }
-        try {
-            $ok = $client->post('/dial', ['uri' => 'sip:'.ltrim($number, '+').'@'.$domain])->successful();
-        } catch (\Throwable) {
-            return ['text' => __('The phone service did not answer.'), 'data' => []];
-        }
 
-        return $ok ? ['text' => __('Calling :name.', ['name' => $name]), 'data' => ['dialled' => true]] : ['text' => __('The phone service refused the call.'), 'data' => []];
+        return match (app(\App\Services\Outside\Softphone::class)->dial($userId, $number, $name)) {
+            'ok' => ['text' => __('Calling :name.', ['name' => $name]), 'data' => ['dialled' => true]],
+            'setup' => ['text' => __('The phone is not fully set up.'), 'data' => []],
+            'silent' => ['text' => __('The phone service did not answer.'), 'data' => []],
+            default => ['text' => __('The phone service refused the call.'), 'data' => []],
+        };
     }
 
     // ------------------------------------------------------------------ the person and the line
@@ -283,9 +278,7 @@ class CommsTools
 
     private function sipDomain(string $userId): string
     {
-        $cfg = \App\Services\Credentials\ServiceUses::within(\App\Services\Credentials\ServiceUses::ASSISTANT_TOOLS, fn () => $this->integrations->load($userId, 'phone'), $no);
-
-        return (string) preg_replace('/[^A-Za-z0-9.\-]/', '', (string) (is_array($cfg) ? ($cfg['config']['sip_domain'] ?? '') : ''));
+        return \App\Services\Credentials\ServiceUses::within(\App\Services\Credentials\ServiceUses::ASSISTANT_TOOLS, fn () => app(\App\Services\Outside\Softphone::class)->domain($userId), $no);
     }
 
     /** The subject the person gave, or the first words of the mail. */
