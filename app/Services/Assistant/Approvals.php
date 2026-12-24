@@ -207,13 +207,13 @@ class Approvals
                 }
                 $this->decide($uid, $a->id, true, 'voice');
 
-                return 'Approved.';
+                return __('Approved.');
             }
             if (preg_match('/^(no )?(reject|rejected|reject it|reject that|deny|deny it|decline)$/', $t) || ($read && $t === 'no')) {
                 $confirm->forget($uid);
                 $this->decide($uid, $a->id, false, 'voice');
 
-                return 'Rejected.';
+                return __('Rejected.');
             }
         }
         if (preg_match('/^(?:option|answer|number) (one|two|to|three|four|five|six|[1-6])$/', $t, $m)) {
@@ -226,7 +226,7 @@ class Approvals
             }
             $this->answer($uid, $q, $options[$n - 1]);
 
-            return 'Answered: '.$options[$n - 1].'.';
+            return __('Answered: :answer.', ['answer' => $options[$n - 1]]);
         }
 
         return null;

@@ -4,6 +4,7 @@ namespace App\Services\Assistant\Community;
 
 use App\Models\CaseParty;
 use App\Models\CourtCase;
+use App\Support\SpokenCodes;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -43,7 +44,7 @@ final class MyCases
     /** Where a case stands and its next step. @return array{0: string, 1: string} */
     public static function step(string $status): array
     {
-        return isset(self::STEPS[$status]) ? \App\Support\Words::of(self::STEPS[$status]) : [str_replace('_', ' ', $status), __('The case page shows the next step.')];
+        return isset(self::STEPS[$status]) ? [__(self::STEPS[$status][0]), __(self::STEPS[$status][1])] : [str_replace('_', ' ', $status), __('The case page shows the next step.')];
     }
 
     /** @return array{text: string, data: array<string, mixed>} */
@@ -83,7 +84,8 @@ final class MyCases
             // A constitutional challenge is shown on the challenge tracker of its court. Every other case has its own page.
             $href = (string) $c->kind === CourtCase::KIND_CONSTITUTIONAL ? '/judiciaries/'.$c->judiciary_id.'/challenges' : '/cases/'.$c->id;
             $role = $roles[(string) $c->id];
-            $lines[] = '- '.$c->docket_no.' '.Str::limit((string) $c->title, 80).'. You are the '.$role.'. It is '.$stands.'. Next: '.$next.' Page: '.$href;
+            $lines[] = '- '.__(':docket :title. You are the :role. It is :state. Next: :next Page: :href', ['docket' => $c->docket_no, 'title' => Str::limit((string) $c->title, 80),
+                'role' => SpokenCodes::word('party_role', $role), 'state' => $stands, 'next' => $next, 'href' => $href]);
             $data[] = ['id' => (string) $c->id, 'docket_no' => (string) $c->docket_no, 'status' => (string) $c->status, 'party_role' => $role, 'next' => $next, 'href' => $href];
         }
         $more = $rows->count() - count($lines);

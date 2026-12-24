@@ -492,7 +492,7 @@ class Memories
                     return $everything ? __('I have no memories about you yet. Say "remember that" and then the fact.') : __('I have no memory about that.');
                 }
 
-                return "I remember:\n".implode("\n", array_map(fn ($m) => '- '.$m['text'], $found));
+                return __("I remember:\n:list", ['list' => implode("\n", array_map(fn ($m) => '- '.$m['text'], $found))]);
         }
     }
 

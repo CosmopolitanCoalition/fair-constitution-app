@@ -110,12 +110,12 @@ class ApprovalWindow
             return ['said' => __('That request is no longer waiting.'), 'tool' => null];
         }
         if (! $yes) {
-            return ['said' => 'Rejected.', 'tool' => null];
+            return ['said' => __('Rejected.'), 'tool' => null];
         }
         // The request just approved may stand for an assistant tool. It runs now, after its access check.
         $ran = $a->tool ? app(AssistantService::class)->runApproved($userId, (string) $a->id) : null;
 
-        return ['said' => $ran !== null ? 'Approved. '.$ran : 'Approved.', 'tool' => $ran !== null ? (string) $a->tool : null];
+        return ['said' => $ran !== null ? __('Approved.').' '.$ran : __('Approved.'), 'tool' => $ran !== null ? (string) $a->tool : null];
     }
 
     /** @return array{session: string, key: string, approval: string, until: int}|null */

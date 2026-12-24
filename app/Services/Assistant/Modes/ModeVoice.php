@@ -57,7 +57,7 @@ class ModeVoice
             $this->modes->change($display, $userId, $default, 'voice');
             $now = $this->modes->current($display, $userId);
 
-            return ['reply' => self::reply('command', $now['name'].' mode.', $now), 'message' => $message, 'mode' => $now];
+            return ['reply' => self::reply('command', __(':name mode.', ['name' => $now['name']]), $now), 'message' => $message, 'mode' => $now];
         }
         // A mode name is one to three words. A longer sentence that ends in "mode" is a question for the assistant.
         // Lane voice-join: the words are read and the mode is changed by DisplayActs, the same code the mode tool of the

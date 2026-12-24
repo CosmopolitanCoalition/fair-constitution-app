@@ -77,17 +77,18 @@ class RoutineStarter
     /** How a routine starts, in plain words. */
     private static function words(array $r): string
     {
-        $parts = ['by button'];
+        // Each way to start puts the words so far into a new sentence, so a language orders them as it needs.
+        $said = __('starts by button');
         if (in_array('time', $r['starts'], true)) {
-            $parts[] = 'at '.$r['run_at'];
+            $said = __(':said, at :time', ['said' => $said, 'time' => $r['run_at']]);
         }
         if (in_array('repeat', $r['starts'], true)) {
-            $parts[] = 'by repeat';
+            $said = __(':said, by repeat', ['said' => $said]);
         }
         if (in_array('voice', $r['starts'], true)) {
-            $parts[] = 'by its words';
+            $said = __(':said, by its words', ['said' => $said]);
         }
 
-        return 'starts '.implode(', ', $parts).($r['enabled'] ? '.' : '. It is switched off.');
+        return $said.'.'.($r['enabled'] ? '' : ' '.__('It is switched off.'));
     }
 }

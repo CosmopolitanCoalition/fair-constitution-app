@@ -860,14 +860,14 @@ class AssistantService
                 $lines = app(\App\Services\Assistant\Forms\FormTools::class)->cardLines($args);
                 // W-0598: a filing about the item in front names that item, on every brain and by voice.
                 if (($about = rescue(fn () => app(ThisItem::class)->sheet($userId, $args['about'] ?? null), null, false)) !== null) {
-                    $lines[] = 'This '.$about['word'].': '.$about['title'];
+                    $lines[] = ThisItem::thisLine($about);
                 }
             }
             // Lane sec-injection (W-0657): the card says that the request came after outside text was read.
             if ($outside) {
                 $lines[] = __(ReadContent::CARD_LINE);
             }
-            $a = app(Approvals::class)->create($userId, ['kind' => 'tool', 'tool' => $toolId, 'title' => mb_substr('Run: '.$name, 0, 200),
+            $a = app(Approvals::class)->create($userId, ['kind' => 'tool', 'tool' => $toolId, 'title' => mb_substr(__('Run: :name', ['name' => $name]), 0, 200),
                 'detail' => trim((string) ($tool['does'] ?? '')."\n".implode("\n", $lines)) ?: null, 'risk' => ($tool['class'] ?? 'W') === 'X' || $toolId === 'frm_file_form' ? 'high' : 'normal']);
             DB::table('assistant_approvals')->where('id', $a->id)->update(['tool' => $toolId, 'tool_args' => json_encode($args)]);
         } elseif ($outside && ! str_contains((string) $a->detail, __(ReadContent::CARD_LINE))) {
@@ -921,7 +921,7 @@ class AssistantService
             $text = $level !== null ? \App\Domain\Engine\ConfirmedBy::by($level, $run) : $run();
             $this->audit($userId, (string) $a->tool);
         }
-        DB::table('assistant_approvals')->where('id', $approvalId)->update(['result' => mb_substr($text, 0, 4000) ?: 'Done.', 'updated_at' => now()]);
+        DB::table('assistant_approvals')->where('id', $approvalId)->update(['result' => mb_substr($text, 0, 4000) ?: __('Done.'), 'updated_at' => now()]);
 
         return $text;
     }

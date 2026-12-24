@@ -2,6 +2,8 @@
 
 namespace App\Services\Assistant;
 
+use App\Support\SpokenTime;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -30,10 +32,11 @@ class RoleRailTools
         $seats = [];
         $lines = [];
         foreach ($rows as $r) {
-            $place = trim((string) ($r->place ?? '')) !== '' ? (string) $r->place : 'a legislature';
-            $ends = $r->term_ends_on !== null ? date('j M Y', strtotime((string) $r->term_ends_on)) : null;
+            $place = trim((string) ($r->place ?? '')) !== '' ? (string) $r->place : __('a legislature');
+            $ends = $r->term_ends_on !== null ? SpokenTime::date(Carbon::parse((string) $r->term_ends_on), 'j M Y') : null;
             $seats[] = ['place' => $place, 'seat_type' => strtolower(trim((string) $r->seat_type)), 'status' => (string) $r->status, 'term_ends_on' => $r->term_ends_on];
-            $lines[] = '- '.$place.($ends !== null ? ', term ends '.$ends : '').($r->status === 'elected' ? ' (elected, not seated yet)' : '');
+            $line = $ends !== null ? __(':place, term ends :date', ['place' => $place, 'date' => $ends]) : $place;
+            $lines[] = '- '.($r->status === 'elected' ? __(':seat (elected, not seated yet)', ['seat' => $line]) : $line);
         }
 
         return ['text' => __("You hold these seats now:\n:lines", ['lines' => implode("\n", $lines)]), 'data' => ['seats' => $seats]];

@@ -13,7 +13,7 @@ class HostHealth
         $load = array_map('floatval', explode(' ', trim((string) @file_get_contents('/proc/loadavg')))) + [0, 0, 0];
         $up = (float) explode(' ', trim((string) @file_get_contents('/proc/uptime')))[0];
         $disks = [];
-        foreach (['/' => 'System', base_path('storage') => 'App storage'] as $path => $label) {
+        foreach (['/' => __('System'), base_path('storage') => __('App storage')] as $path => $label) {
             $total = @disk_total_space($path);
             $free = @disk_free_space($path);
             if ($total && $free !== false) {
@@ -36,8 +36,8 @@ class HostHealth
     {
         $s = $this->snapshot();
         $d = $s['uptime_seconds'];
-        $up = intdiv($d, 86400).' days '.intdiv($d % 86400, 3600).' hours';
-        $disk = collect($s['disks'])->map(fn ($x) => $x['label'].' disk '.$x['pct'].' percent full')->implode(', ');
+        $up = __(':days days :hours hours', ['days' => intdiv($d, 86400), 'hours' => intdiv($d % 86400, 3600)]);
+        $disk = collect($s['disks'])->map(fn ($x) => __(':label disk :pct percent full', ['label' => $x['label'], 'pct' => $x['pct']]))->implode(', ');
 
         return __('Load is :load on :cores cores. Memory is :pct percent used. Swap is :pct_2 percent used. :disk. Up for :up.', ['load' => $s['load'][0], 'cores' => $s['cores'], 'pct' => $s['memory']['pct'], 'pct_2' => $s['swap']['pct'], 'disk' => $disk, 'up' => $up]);
     }

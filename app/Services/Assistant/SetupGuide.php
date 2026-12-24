@@ -104,7 +104,7 @@ final class SetupGuide
         }
         $more = count($open) - count($lines);
 
-        return __("Here is what is next in your setup. Start with the first one.\n:lines:value\nSay \"help me set up\" again when you are done with one.", ['lines' => implode("\n", $lines), 'value' => ($more > 0 ? __("\n:value on the Finish setting up list.", ['value' => $more === 1 ? '1 more step is' : $more.' more steps are']) : '')]);
+        return __("Here is what is next in your setup. Start with the first one.\n:lines:value\nSay \"help me set up\" again when you are done with one.", ['lines' => implode("\n", $lines), 'value' => ($more > 0 ? "\n".trans_choice('{1} :count more step is on the Finish setting up list.|[2,*] :count more steps are on the Finish setting up list.', $more, ['count' => $more]) : '')]);
     }
 
     /** The lines the model gets with a question about setup. Empty when nothing is open. */

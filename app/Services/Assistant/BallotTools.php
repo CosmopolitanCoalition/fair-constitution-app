@@ -621,7 +621,7 @@ class BallotTools
         // High risk: the room voice does not approve it. The words of the request name the race and no candidate.
         $card = $this->approvals->create($userId, [
             'kind' => 'ballot', 'risk' => 'high', 'minutes' => self::MINUTES, 'tool' => $toolId,
-            'title' => mb_substr(($toolId === self::CAST ? 'Cast your ballot: ' : __('Approve on the open ballot:').' ').$race['label'], 0, 200),
+            'title' => mb_substr($toolId === self::CAST ? __('Cast your ballot: :race', ['race' => $race['label']]) : __('Approve on the open ballot:').' '.$race['label'], 0, 200),
             'detail' => __('Your choices are not shown here. Open the assistant on your own signed-in screen. The ballot card there shows every choice in order. Approve it there. A yes given here casts nothing.'),
         ]);
         $id = (string) $card->id;

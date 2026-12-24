@@ -305,7 +305,8 @@ class PersonalActs
             return ['problem' => __('Who is the message for? For example: send a message to Sam: I am on my way.')];
         }
         $text = trim(self::str($args, 'text'));
-        if (($problem = self::textProblem($text, 'What should the message say?', 'message', 'Messages')) !== null) {
+        if (($problem = self::textProblem($text, __('What should the message say?'),
+            __('That message is too long for me. Keep it under :max_text characters, or write it on the Messages page.', ['max_text' => self::MAX_TEXT]))) !== null) {
             return ['problem' => $problem];
         }
         $me = User::query()->find($userId);
@@ -325,7 +326,8 @@ class PersonalActs
             return ['problem' => __('This box is not ready for posts yet.')];
         }
         $text = trim(self::str($args, 'text'));
-        if (($problem = self::textProblem($text, 'What should the post say? For example: write a post for my household: dinner is at seven.', 'post', 'Posts')) !== null) {
+        if (($problem = self::textProblem($text, __('What should the post say? For example: write a post for my household: dinner is at seven.'),
+            __('That post is too long for me. Keep it under :max_text characters, or write it on the Posts page.', ['max_text' => self::MAX_TEXT]))) !== null) {
             return ['problem' => $problem];
         }
         $rows = $this->audienceRows($userId);
@@ -600,7 +602,7 @@ class PersonalActs
     {
         $rows = [['label' => __('Only me'), 'scope' => 'me', 'ref' => null], ['label' => __('Public'), 'scope' => 'public', 'ref' => null]];
         $mine = app(Posts::class)->audiences($userId);
-        foreach (['households' => ['Household', 'household'], 'circles' => ['Circle', 'circle'], 'organizations' => ['Organization', 'organization'], 'communities' => ['Community', 'community']] as $list => [$word, $scope]) {
+        foreach (['households' => [__('Household'), 'household'], 'circles' => [__('Circle'), 'circle'], 'organizations' => [__('Organization'), 'organization'], 'communities' => [__('Community'), 'community']] as $list => [$word, $scope]) {
             foreach (array_slice($mine[$list] ?? [], 0, 20) as $one) {
                 $rows[] = ['label' => $word.': '.$one['name'], 'scope' => $scope, 'ref' => (string) $one['id']];
             }
@@ -614,10 +616,10 @@ class PersonalActs
     {
         $want = self::plain((string) preg_replace('/^(?:my|the)\s+/iu', '', trim($raw)));
         if (in_array($want, ['me', 'only me', 'myself', 'just me'], true)) {
-            return 'Only me';
+            return __('Only me');
         }
         if (in_array($want, ['public', 'everyone', 'everybody', 'anyone'], true)) {
-            return 'Public';
+            return __('Public');
         }
         $rows = $this->audienceRows($userId);
         $one = self::pick($rows, $want)['one'];
@@ -807,18 +809,18 @@ class PersonalActs
     {
         $names = array_map(fn ($r) => (string) $r['label'], array_slice($rows, 0, 8));
 
-        return implode(', ', $names).(count($rows) > 8 ? ' and more' : '');
+        $list = implode(', ', $names);
+
+        return count($rows) > 8 ? __(':list and more', ['list' => $list]) : $list;
     }
 
     /** The reason a text cannot be sent as it is, or null. The card shows a text of this length in full. */
-    private static function textProblem(string $text, string $empty, string $what, string $page): ?string
+    private static function textProblem(string $text, string $empty, string $long): ?string
     {
         if ($text === '') {
             return $empty;
         }
 
-        return mb_strlen($text) > self::MAX_TEXT
-            ? __('That :what is too long for me. Keep it under :max_text characters, or write it on the :page page.', ['what' => $what, 'max_text' => self::MAX_TEXT, 'page' => $page])
-            : null;
+        return mb_strlen($text) > self::MAX_TEXT ? $long : null;
     }
 }

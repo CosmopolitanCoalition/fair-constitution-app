@@ -111,10 +111,10 @@ class BrainRoster
             return ! empty($c['endpoint']) && ! empty($c['model']) && ($provider !== 'model' || $row->secret_id) ? $c : null;
         };
         if (($local = $cfg('local_model')) !== null) {
-            $add(self::LOCAL, 'the local model', ['local', 'local model', 'ollama', 'home model'], true, (string) $local['model']);
+            $add(self::LOCAL, __('the local model'), ['local', 'local model', 'ollama', 'home model'], true, (string) $local['model']);
         }
         if (($own = $cfg('model')) !== null) {
-            $add(self::OWN, 'the main model', ['main', 'main model', 'cloud', 'cloud model', 'my model', 'own model', 'my own model', 'paid model'], true, (string) $own['model']);
+            $add(self::OWN, __('the main model'), ['main', 'main model', 'cloud', 'cloud model', 'my model', 'own model', 'my own model', 'paid model'], true, (string) $own['model']);
         }
         if (self::table('assistant_subkeys')) {
             $keys = DB::table('assistant_subkeys')->where('receiver_id', $userId)->whereNull('revoked_at')
@@ -128,16 +128,16 @@ class BrainRoster
         // Lane wb-agent: the owner's agent program, when the owner let it answer their questions. With no key of
         // the person's own, it is the main model: "use claude" and "switch to the main model" reach it.
         if (rescue(fn () => app(CodingAgent::class)->questionRefusal($userId), 'off', false) === null) {
-            $words = ['claude', 'claude code', 'program', 'agent program', 'box program', 'subscription', 'my subscription', 'claude subscription'];
+            $words = ['claude', 'claude code', 'program', 'agent program', 'box program', 'subscription', 'my subscription', 'claude subscription', 'program on this box'];
             if ($own === null) {
                 $words = array_merge($words, ['main', 'main model', 'cloud', 'cloud model', 'my model']);
             }
-            $add(self::PROGRAM, $own === null ? 'the main model' : 'the program on this box', $words, true, null);
+            $add(self::PROGRAM, $own === null ? __('the main model') : __('the program on this box'), $words, true, null);
         }
         if (rescue(fn () => app(NodeModelKey::class)->model(), null, false) !== null) {
-            $add(self::NODE, 'the model this box shares', ['box model', 'node model', 'shared model', 'node'], false, null);
+            $add(self::NODE, __('the model this box shares'), ['box model', 'node model', 'shared model', 'node', 'model this box shares'], false, null);
         }
-        $add(self::RULES, 'the built-in rules', ['rules', 'built in rules', 'builtin rules', 'no model', 'offline'], true, null);
+        $add(self::RULES, __('the built-in rules'), ['rules', 'built in rules', 'builtin rules', 'no model', 'offline'], true, null);
 
         return $out;
     }

@@ -199,7 +199,7 @@ class BrainSwitch
             DB::table('assistant_brain_switches')->insert($values + ['id' => (string) Str::uuid(), 'conversation_id' => $conversation, 'user_id' => $userId, 'created_at' => now()]);
         }
 
-        return $this->line('Switched to '.$brains[$to]['name'].($brief !== null ? ', with a short brief of what we said.' : '.'), null, $to);
+        return $this->line($brief !== null ? __('Switched to :name, with a short brief of what we said.', ['name' => $brains[$to]['name']]) : __('Switched to :name.', ['name' => $brains[$to]['name']]), null, $to);
     }
 
     /**

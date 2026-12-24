@@ -75,7 +75,7 @@ class WorkoutSessions
             $dayId = (string) $day->id;
         } else {
             $dayId = null;
-            $dayName = $dayName === '' ? 'Workout' : $dayName;
+            $dayName = $dayName === '' ? __('Workout') : $dayName;
         }
         $now = now();
         $id = (string) Str::uuid();

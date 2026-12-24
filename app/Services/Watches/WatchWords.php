@@ -257,7 +257,8 @@ class WatchWords
     {
         return match ($unit) {
             null, '' => '',
-            's' => 'seconds', 'min' => 'minutes', '%' => 'percent', 'mbps' => 'Mbps', 'kbps' => 'kbps', 'gbps' => 'Gbps',
+            's' => __('seconds'), 'min' => __('minutes'), '%' => __('percent'), 'mbps' => 'Mbps', 'kbps' => 'kbps', 'gbps' => 'Gbps',
+            'degrees' => __('degrees'),
             default => $unit,
         };
     }

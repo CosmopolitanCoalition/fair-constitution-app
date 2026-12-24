@@ -66,11 +66,12 @@ class SpokenUndo
         if ($said === null) {
             return false;
         }
-        if ($said === '' || in_array($said, ['Done.', 'Sound on.', 'Camera on.', 'Camera off.', 'Using the local model.', 'Using the main model.'], true)) {
+        if ($said === '' || in_array($said, [__('Done.'), __('Sound on.'), __('Camera on.'), __('Camera off.'), __('Using the local model.'), __('Using the main model.')], true)) {
             return true;
         }
 
-        return (bool) preg_match('/^Volume \d+\.$/', $said);
+        // The volume answer in the language it was said in, with any number in the place of the value.
+        return (bool) preg_match('/^'.str_replace('0000', '\d+', preg_quote(__('Volume :value.', ['value' => '0000']), '/')).'$/u', $said);
     }
 
     /**

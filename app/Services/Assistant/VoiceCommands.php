@@ -4,6 +4,7 @@ namespace App\Services\Assistant;
 
 use App\Services\Integrations\Integrations;
 use App\Services\Node\NodeChoices;
+use App\Support\SpokenTime;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -256,7 +257,7 @@ class VoiceCommands
             }
             Cache::put('jarvis:ask:'.$uid, 1, 600);
             $options = json_decode($q->options ?? 'null', true) ?: [];
-            $list = collect($options)->values()->map(fn ($o, $i) => 'Option '.($i + 1).', '.$o.'.')->implode(' ');
+            $list = collect($options)->values()->map(fn ($o, $i) => __('Option :number, :option.', ['number' => $i + 1, 'option' => $o]))->implode(' ');
 
             return trim($q->question.' '.$list);
         }
@@ -285,7 +286,7 @@ class VoiceCommands
             }
             Cache::put('jarvis:ask:'.$uid, 1, 600);
 
-            return __(':count saved :value brought back.', ['count' => $n, 'value' => Str::plural('question', $n)]).' '.(string) $this->questions($uid, 'ask me my questions', '');
+            return trans_choice('{1} :count saved question brought back.|[2,*] :count saved questions brought back.', $n, ['count' => $n]).' '.(string) $this->questions($uid, 'ask me my questions', '');
         }
         if (preg_match('/^\W*(?:my answer is|the answer is|answer with)\W+(.{2,})$/i', trim($raw), $m)) {
             $q = $open();
@@ -489,7 +490,7 @@ class VoiceCommands
             }
             $domain = explode('.', $hit['entity_id'])[0];
 
-            return $client->post("/api/services/{$domain}/turn_{$on}", ['entity_id' => $hit['entity_id']])->successful() ? 'Done.' : __('Home Assistant refused that.');
+            return $client->post("/api/services/{$domain}/turn_{$on}", ['entity_id' => $hit['entity_id']])->successful() ? __('Done.') : __('Home Assistant refused that.');
         } catch (\Throwable) {
             return __('Home Assistant did not answer.');
         }
@@ -564,7 +565,12 @@ class VoiceCommands
                 ->where('status', '!=', 'cancelled')
                 ->where('starts_at', '>=', now())->orderBy('starts_at')->first(['title', 'starts_at', 'location']);
 
-            return $e ? __('Next is :title, :when:value.', ['title' => $e->title, 'when' => $this->when((string) $e->starts_at), 'value' => $e->location ? ', at '.$e->location : '']) : __('Nothing else is on your calendar.');
+            if (! $e) {
+                return __('Nothing else is on your calendar.');
+            }
+            $facts = ['title' => $e->title, 'when' => $this->when((string) $e->starts_at), 'place' => $e->location];
+
+            return $e->location ? __('Next is :title, :when, at :place.', $facts) : __('Next is :title, :when.', $facts);
         }
         if (preg_match('/^(what is|whats|what s) (on|happening) (my calendar |the calendar )?tomorrow$|^what do i have (on )?tomorrow$/', $t)) {
             // Tomorrow runs from midnight to midnight in the person's own time zone. The rows are stored in UTC.
@@ -581,9 +587,9 @@ class VoiceCommands
             if ($rows->isEmpty()) {
                 return __('Nothing is on your calendar tomorrow.');
             }
-            $said = $rows->map(fn ($e) => $e->title.' at '.\Illuminate\Support\Carbon::parse((string) $e->starts_at)->setTimezone($this->tz)->format('g:i A'))->implode(', ');
+            $said = $rows->map(fn ($e) => __(':title at :time', ['title' => $e->title, 'time' => SpokenTime::time(\Illuminate\Support\Carbon::parse((string) $e->starts_at)->setTimezone($this->tz))]))->implode(', ');
 
-            return __('Tomorrow you have :count :value: :said.', ['count' => $rows->count(), 'value' => Str::plural('thing', $rows->count()), 'said' => $said]);
+            return trans_choice('{1} Tomorrow you have :count thing: :said.|[2,*] Tomorrow you have :count things: :said.', $rows->count(), ['count' => $rows->count(), 'said' => $said]);
         }
 
         return null;
@@ -593,7 +599,13 @@ class VoiceCommands
     {
         $d = \Illuminate\Support\Carbon::parse($utc)->setTimezone($this->tz);
 
-        return ($d->isSameDay(now($this->tz)) ? 'today' : ($d->isSameDay(now($this->tz)->addDay()) ? 'tomorrow' : 'on '.$d->format('l F j'))).' at '.$d->format('g:i A');
+        $time = SpokenTime::time($d);
+
+        return match (true) {
+            $d->isSameDay(now($this->tz)) => __('today at :time', ['time' => $time]),
+            $d->isSameDay(now($this->tz)->addDay()) => __('tomorrow at :time', ['time' => $time]),
+            default => __('on :day at :time', ['day' => SpokenTime::day($d), 'time' => $time]),
+        };
     }
 
     private function player(string $uid, string $t): ?string
@@ -696,7 +708,7 @@ class VoiceCommands
         }
 
         return match ($action) {
-            'volume' => 'Volume '.$value.'.',
+            'volume' => __('Volume :value.', ['value' => $value]),
             'mic_mute' => __('Microphone off. Press the Mic button on the screen to turn me back on.'),
             'camera' => $value ? __('Camera on.') : __('Camera off.'),
             default => $value ? '' : __('Sound on.'),
@@ -750,7 +762,7 @@ class VoiceCommands
         $v = $set + ($this->choices->get($uid, 'voice') ?? []) + ['short' => false, 'read_aloud' => true];
         $this->choices->put($uid, 'voice', $v);
 
-        return 'Done.';
+        return __('Done.');
     }
 
     /**
@@ -812,7 +824,7 @@ class VoiceCommands
             }
             $this->mailAt($uid, $m);
 
-            return __('You have :count unread :value.', ['count' => $n, 'value' => Str::plural('message', $n)]).' '.$this->mailWords($m);
+            return trans_choice('{1} You have :count unread message.|[2,*] You have :count unread messages.', $n, ['count' => $n]).' '.$this->mailWords($m);
         }
         if (preg_match('/^read( me)?( the)? next( one| mail| email| message)?$/', $t)) {
             if (($no = $this->refused($uid, 'inbox')) !== null) {
@@ -988,7 +1000,7 @@ class VoiceCommands
         }
         $digits = implode(' ', str_split((string) preg_replace('/[^0-9]/', '', (string) $c->phone)));
 
-        return __(':name\'s number is :value:digits.', ['name' => $c->name, 'value' => (str_starts_with(trim((string) $c->phone), '+') ? 'plus ' : ''), 'digits' => $digits]);
+        return str_starts_with(trim((string) $c->phone), '+') ? __(':name\'s number is plus :digits.', ['name' => $c->name, 'digits' => $digits]) : __(':name\'s number is :digits.', ['name' => $c->name, 'digits' => $digits]);
     }
 
     private function readOut(string $uid, string $t): ?string
@@ -1007,7 +1019,7 @@ class VoiceCommands
             $this->mailAt($uid, $m);
             $body = trim((string) preg_replace('/\s+/', ' ', strip_tags((string) ($m->body ?: $m->preview ?: ''))));
 
-            return 'From '.($m->from_name ?: 'an unknown sender').'. '.($m->subject ?: 'No subject').'. '.Str::limit($body, 600, '');
+            return __('From :sender. :subject.', ['sender' => $m->from_name ?: __('an unknown sender'), 'subject' => $m->subject ?: __('No subject')]).' '.Str::limit($body, 600, '');
         }
 
         return null;

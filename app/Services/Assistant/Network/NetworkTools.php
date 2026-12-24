@@ -10,6 +10,7 @@ use App\Services\Integrations\Integrations;
 use App\Services\Monitoring\MonitorReadFailed;
 use App\Services\Monitoring\MonitorSources;
 use App\Services\Monitoring\UniFiAdapter;
+use App\Support\SpokenTime;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -289,7 +290,7 @@ class NetworkTools
             ->update(['status' => 'rejected', 'decided_via' => 'replaced', 'decided_at' => now(), 'updated_at' => now()]);
         $card = $this->approvals->create($userId, [
             'kind' => 'tool', 'risk' => 'normal', 'minutes' => max(1, (int) config('network_voice.card_minutes', 10)), 'tool' => self::ACK,
-            'title' => mb_substr('Acknowledge in Zabbix: '.self::clean((string) $p->host).': '.self::clean((string) $p->name), 0, 200),
+            'title' => mb_substr(__('Acknowledge in Zabbix: :host: :name', ['host' => self::clean((string) $p->host), 'name' => self::clean((string) $p->name)]), 0, 200),
             'detail' => __('The box tells Zabbix that this problem is acknowledged, with the note: ":note" Nothing else changes in Zabbix.', ['note' => $this->note($userId)]),
         ]);
         $id = (string) $card->id;
@@ -830,7 +831,7 @@ class NetworkTools
             return __('an unknown time');
         }
 
-        return $t->isSameDay(now()->setTimezone($tz)) ? $t->format('H:i') : $t->format('D j M H:i');
+        return $t->isSameDay(now()->setTimezone($tz)) ? $t->format('H:i') : SpokenTime::date($t, 'D j M H:i');
     }
 
     /** Are the acknowledgement columns there? Only a yes is kept; a no is read again. */

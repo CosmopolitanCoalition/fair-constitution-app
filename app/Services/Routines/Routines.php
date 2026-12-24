@@ -256,7 +256,7 @@ class Routines
         $start = ['via' => $via] + $trigger;
         $flow = new FlowRun($userId, $r, $tz, FlowRun::fresh($start), false, RoutineOwners::householdOf($r), $runId);
         $out = $this->walk($flow, $steps, 0, 0);
-        $text = $out['said'] === [] ? 'Done.' : implode(' ', $out['said']);
+        $text = $out['said'] === [] ? __('Done.') : implode(' ', $out['said']);
         DB::table('routine_runs')->insert(['id' => $runId, 'routine_id' => $r->id, 'user_id' => $userId, 'via' => mb_substr($via, 0, 12), 'said' => $text, 'created_at' => now()]
             + $this->runState($out, $steps, 0)
             + (RoutineFlow::ready() ? ['trigger_data' => json_encode(RoutineFlow::bound($start), JSON_UNESCAPED_UNICODE)] : []));
@@ -284,7 +284,7 @@ class Routines
         $flow = new FlowRun($userId, $r, $tz, FlowRun::fresh(['via' => 'test']), true, RoutineOwners::householdOf($r), null, 0, 0, $answers);
         $out = $this->walk($flow, $this->steps($r), 0, 0);
 
-        return ['said' => $out['said'] === [] ? 'Done.' : implode(' ', $out['said']), 'status' => (string) $out['status'],
+        return ['said' => $out['said'] === [] ? __('Done.') : implode(' ', $out['said']), 'status' => (string) $out['status'],
             'steps' => array_map(fn ($x) => [
                 'position' => (int) $x['position'], 'step_id' => $x['step_id'] ?? null, 'kind' => (string) $x['kind'], 'tool' => $x['tool'] ?? null,
                 'tool_name' => ! empty($x['tool']) ? RoutineTools::name((string) $x['tool']) : null, 'outcome' => (string) $x['outcome'],
@@ -822,9 +822,9 @@ class Routines
         if ($rows->isEmpty()) {
             return __('Nothing else is on your calendar today.');
         }
-        $list = $rows->map(fn ($e) => $e->title.' at '.Carbon::parse((string) $e->starts_at, 'UTC')->setTimezone($tz)->format('g:i A'))->implode(', ');
+        $list = $rows->map(fn ($e) => __(':title at :time', ['title' => $e->title, 'time' => \App\Support\SpokenTime::time(Carbon::parse((string) $e->starts_at, 'UTC')->setTimezone($tz))]))->implode(', ');
 
-        return __('Today you have :count :value on your calendar: :list.', ['count' => $rows->count(), 'value' => Str::plural('thing', $rows->count()), 'list' => $list]);
+        return trans_choice('{1} Today you have :count thing on your calendar: :list.|[2,*] Today you have :count things on your calendar: :list.', $rows->count(), ['count' => $rows->count(), 'list' => $list]);
     }
 
     private function mail(string $userId): string
@@ -834,7 +834,7 @@ class Routines
         }
         $n = DB::table('mail_messages')->where('user_id', $userId)->whereNull('deleted_at')->where('is_read', false)->count();
 
-        return $n === 0 ? __('You have no unread mail.') : __('You have :count unread :value.', ['count' => $n, 'value' => Str::plural('message', $n)]);
+        return $n === 0 ? __('You have no unread mail.') : trans_choice('{1} You have :count unread message.|[2,*] You have :count unread messages.', $n, ['count' => $n]);
     }
 
     /** Starts one scene by its name in the person's own Home Assistant. Nothing else in the home is touched. */
