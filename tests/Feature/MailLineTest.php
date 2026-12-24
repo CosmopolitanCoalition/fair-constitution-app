@@ -15,6 +15,7 @@ use App\Services\Node\ZoneData;
 use App\Services\NodeMail\Dns\MailDnsLookup;
 use App\Services\NodeMail\MailPath;
 use App\Services\NodeMail\MailPortTest;
+use App\Services\NodeMail\MailPublish;
 use App\Services\NodeMail\MailRecords;
 use App\Services\NodeMail\MailWay;
 use App\Services\NodeMail\NodeMailDomains;
@@ -358,6 +359,71 @@ class MailLineTest extends TestCase
         $this->answer = fn () => Http::response(['state' => 'ended']);
         $paths->refresh();
         $this->assertSame(0, DB::table('node_mail_paths')->where('owed', true)->count());
+    }
+
+    public function test_the_mail_records_follow_the_way_when_a_path_starts_stops_or_ends(): void
+    {
+        $op = $this->person('op@example.test', true);
+        $this->mailOn($op);
+        $cedar = $this->cedar();
+        $this->assertNull(app(NodeMailKeys::class)->make($op, self::ORIGIN));
+        // Counts each time the box writes its mail records, and keeps which mail server they name then.
+        $writes = new class extends MailPublish
+        {
+            /** @var list<string> */
+            public array $kinds = [];
+
+            public function __construct() {}
+
+            public function all(?string $only = null): array
+            {
+                $this->kinds[] = app(MailWay::class)->kind();
+
+                return ['ok' => true, 'message' => ''];
+            }
+        };
+        $this->app->instance(MailPublish::class, $writes);
+        $paths = app(MailPath::class);
+        $active = fn () => Http::response(['state' => 'active', 'host' => 'mail.cedar.example', 'mail_host' => 'mail.cedar.example', 'port' => 2465, 'fingerprint' => $this->certPrint(), 'domains' => [self::ORIGIN]]);
+        $ask = fn () => $paths->ask((string) $op->id, $cedar['server_id'], 'tls', 'elm.example.net');
+
+        $this->answer = $active;
+        $this->assertNull($ask());
+        $this->assertSame(['box'], $writes->kinds, 'the records name the other box when the path starts');
+        $paths->refresh();
+        $this->assertSame(['box'], $writes->kinds, 'nothing changed, so nothing is written again');
+
+        // The other box ends the path. The world must not send the mail there any longer.
+        $this->signed($cedar, MailPath::WIRE_PATH, ['type' => 'end'])->assertOk();
+        $this->assertSame(['box', 'own'], $writes->kinds, 'the records name this box again');
+
+        // The owner ends the path on this box.
+        $this->assertNull($ask());
+        $this->assertNull($paths->end((string) $paths->state()['paths'][0]['id']));
+        $this->assertSame(['box', 'own', 'box', 'own'], $writes->kinds);
+
+        // The other box takes its permission back: the next ask stops the path.
+        $this->assertNull($ask());
+        $this->answer = fn () => Http::response(['state' => 'not_offered'], 409);
+        $this->assertNotNull($ask());
+        $this->assertSame(['box', 'own', 'box', 'own', 'box', 'own'], $writes->kinds);
+    }
+
+    public function test_a_name_with_a_line_break_goes_into_no_file_of_the_mail_server(): void
+    {
+        $this->assertNull(\App\Services\Node\PublicAccess::host("mail.cedar.example\n."));
+        $this->assertNull(\App\Services\Node\PublicAccess::host("mail.cedar.example\n"."x"));
+        $this->assertSame('mail.cedar.example', \App\Services\Node\PublicAccess::host(" Mail.Cedar.Example.\n"));
+
+        $op = $this->person('op@example.test', true);
+        $this->mailOn($op);
+        $cedar = $this->cedar();
+        $this->assertNull(app(NodeMailKeys::class)->make($op, self::ORIGIN));
+        $this->answer = fn () => Http::response(['state' => 'active', 'host' => "mail.cedar.example\n.", 'mail_host' => "mail.cedar.example\n.", 'port' => 2465, 'fingerprint' => $this->certPrint(), 'domains' => [self::ORIGIN]]);
+        $paths = app(MailPath::class);
+        $this->assertSame(MailPath::noteWords('refused'), $paths->ask((string) $op->id, $cedar['server_id'], 'tls', 'elm.example.net'));
+        $this->assertSame('own', app(MailWay::class)->kind());
+        $this->assertNull($paths->files()['path.env']);
     }
 
     public function test_the_relay_tunnel_hands_the_mail_streams_on(): void

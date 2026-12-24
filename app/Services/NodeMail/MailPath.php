@@ -130,8 +130,11 @@ class MailPath
         $old = $this->row('client', $serverId);
         $this->keep('client', $serverId, ['peer_name' => $peer->name, 'way' => $way, 'created_by' => $userId, 'owed' => false, 'ended_at' => null,
             'status' => $old !== null && $old->status === 'active' ? 'active' : 'asked', 'local_port' => $old->local_port ?? $this->freePort()]);
+        $before = $this->way->mxHosts();
+        $said = $this->send($this->row('client', $serverId));
+        $this->follow($before);
 
-        return $this->send($this->row('client', $serverId));
+        return $said;
     }
 
     /** Sends the request of this box again. Null when the path is active after it. */
@@ -174,12 +177,22 @@ class MailPath
         }
         $this->keep('client', (string) $row->peer_server_id, ['status' => 'active', 'note' => null, 'domains' => json_encode($taken), 'peer_host' => $host, 'peer_port' => $port,
             'peer_fingerprint' => $fingerprint, 'peer_mail_host' => $mailHost, 'sent_hash' => $this->sentHash($payload), 'checked_at' => now()]);
-        if ($row->status !== 'active' || $row->peer_mail_host !== $mailHost) {
-            // Mail from the world goes to the other box from now on. The records say so when this box may write them.
-            rescue(fn () => app(MailPublish::class)->all());
-        }
 
         return null;
+    }
+
+    /**
+     * The mail records follow the way of the mail. When the server that takes the mail of this box is another
+     * one than before (a path became active, ended, or stopped), the records are written again where this box
+     * may write them. So the world does not send mail to a box that carries it no more.
+     *
+     * @param  list<string>|null  $before  MailWay::mxHosts() before the act
+     */
+    private function follow(?array $before): void
+    {
+        if ($before !== $this->way->mxHosts()) {
+            rescue(fn () => app(MailPublish::class)->all());
+        }
     }
 
     /** The words for why a path is not active yet. */
@@ -206,7 +219,9 @@ class MailPath
         if ($row === null || ! in_array($row->status, self::LIVE, true)) {
             return __('This path has already ended.');
         }
+        $before = $this->way->mxHosts();
         $this->close($row, $row->status !== 'offered');
+        $this->follow($before);
         $this->deliverEnds();
 
         return null;
@@ -241,9 +256,11 @@ class MailPath
         }
         $server = (string) $peer->server_id;
         if (($body['type'] ?? null) === 'end') {
+            $before = $this->way->mxHosts();
             foreach (DB::table('node_mail_paths')->where('peer_server_id', $server)->whereIn('status', self::LIVE)->get() as $row) {
                 $this->close($row, false);
             }
+            $this->follow($before);
 
             return [200, ['state' => 'ended']];
         }
@@ -330,6 +347,7 @@ class MailPath
             return;
         }
         $this->deliverEnds();
+        $before = $this->way->mxHosts();
         foreach ($this->live('client')->get() as $row) {
             if ($this->peer((string) $row->peer_server_id) === null) {
                 $this->close($row, false);
@@ -341,6 +359,7 @@ class MailPath
                 $this->send($row);
             }
         }
+        $this->follow($before);
         foreach ($this->live('carrier')->where('status', 'active')->get() as $row) {
             if ($this->peer((string) $row->peer_server_id) === null) {
                 $this->close($row, false);
