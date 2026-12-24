@@ -258,8 +258,15 @@ class BrainRoster
     public function forDisplay(string $userId, string $keyId, ?string $conversationId = null): array
     {
         $brain = $this->current($userId, $conversationId);
+        $voices = $this->installedVoices($userId, $keyId);
+        // Lane reader-language: a person whose language is not English hears the voice of that language, when
+        // this display holds it. Without that voice the roster of the brains stays, as before.
+        $own = \App\Services\Assistant\Voice\LanguageVoices::voiceFor(\App\Support\ReaderLanguage::of($userId));
+        if ($own !== null && in_array($own, $voices, true)) {
+            return ['voice' => $own, 'voice_brain' => $brain];
+        }
 
-        return ['voice' => $this->voiceFor($userId, $brain, $this->installedVoices($userId, $keyId)), 'voice_brain' => $brain];
+        return ['voice' => $this->voiceFor($userId, $brain, $voices), 'voice_brain' => $brain];
     }
 
     /**

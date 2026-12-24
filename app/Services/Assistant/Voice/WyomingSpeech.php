@@ -2,6 +2,7 @@
 
 namespace App\Services\Assistant\Voice;
 
+use App\Support\ReaderLanguage;
 use RuntimeException;
 
 /**
@@ -20,12 +21,33 @@ class WyomingSpeech implements Synthesizer, Transcriber
         return 'whisper at '.($this->sttHost ?? config('assistant.voice.whisper_host')).':'.($this->sttPort ?? config('assistant.voice.whisper_port'));
     }
 
+    /**
+     * Lane reader-language: the languages the speech to text of the box (Whisper) hears, by the first
+     * part of the language code.
+     */
+    public const HEARS = ['af', 'am', 'ar', 'az', 'be', 'bg', 'bn', 'bs', 'ca', 'cs', 'cy', 'da', 'de', 'el', 'en', 'es', 'et', 'eu', 'fa', 'fi',
+        'fr', 'gl', 'gu', 'ha', 'he', 'hi', 'hr', 'hu', 'hy', 'id', 'is', 'it', 'ja', 'jv', 'ka', 'kk', 'km', 'kn', 'ko', 'lo', 'lt', 'lv', 'mk',
+        'ml', 'mn', 'mr', 'ms', 'my', 'ne', 'nl', 'no', 'pa', 'pl', 'ps', 'pt', 'ro', 'ru', 'sd', 'si', 'sk', 'sl', 'so', 'sq', 'sr', 'sv', 'sw',
+        'ta', 'te', 'tg', 'th', 'tk', 'tl', 'tr', 'uk', 'ur', 'uz', 'vi', 'yo', 'zh'];
+
+    /**
+     * The language sent to speech to text: the language in use (of the person who speaks) when the
+     * engine hears it, else the VOICE_LANGUAGE setting of the box. The setting is the fallback only.
+     */
+    public static function hearingLanguage(?string $locale = null): string
+    {
+        $code = ReaderLanguage::speechCode($locale);
+        $code = ['nb' => 'no', 'nn' => 'no', 'fil' => 'tl'][$code] ?? $code;
+
+        return in_array($code, self::HEARS, true) ? $code : (string) config('assistant.voice.language', 'en');
+    }
+
     public function transcribe(string $pcm, int $rate, int $width, int $channels): string
     {
         $s = $this->open($this->sttHost ?? (string) config('assistant.voice.whisper_host'), $this->sttPort ?? (int) config('assistant.voice.whisper_port'));
         try {
             $format = ['rate' => $rate, 'width' => $width, 'channels' => $channels];
-            $this->send($s, 'transcribe', ['language' => (string) config('assistant.voice.language', 'en')]);
+            $this->send($s, 'transcribe', ['language' => $this->sttHost === null ? self::hearingLanguage() : (string) config('assistant.voice.language', 'en')]);
             $this->send($s, 'audio-start', $format);
             // One second of audio in each chunk.
             $step = max(1, $rate * $width * $channels);
