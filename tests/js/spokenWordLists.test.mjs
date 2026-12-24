@@ -160,6 +160,7 @@ const READERS = [
     ['app/Services/Integrations/ConnectGuides.php', 0],
     ['app/Services/Integrations/ConnectGuideDesk.php', 0],
     ['app/Services/Followers/SpokenFollowers.php', 0],
+    ['app/Services/Sites/Toolkit/ToolkitTools.php', 0],
     ['app/Services/Assistant/Voice/SpokenConfirmation.php', 1], // the title of an approval card: written by the box
     ['app/Services/Broadcast/SpokenRepeater.php', 0],
     ['app/Services/Devices/ScreenActs.php', 0],

@@ -41,15 +41,15 @@ class TrepStar implements ToolkitFulfilment
     /**
      * What the public document does not settle, in one place. Nobody has made a call with a real key
      * yet. The first test order of the owner proves or corrects each line.
+     *
+     *   country_name: The document prefers the two-letter code. A place with no code is sent by its name.
+     *   empty_email: An example of the document sends an empty email. This box leaves the field empty when the person gets no mail.
+     *   status_root: The name of the outer XML element. The reader takes each StatusN section wherever it is.
+     *   tracking: TrackingID is read as a plain code. Its form is not described.
+     *   test_status: A test order is read as state ERROR with the number 20.
+     *   key_check: The key test asks for an order number that does not exist. The answer 300 counts as a right key.
      */
-    public const UNVERIFIED = [
-        'country_name' => 'The document prefers the two-letter code. A place with no code is sent by its name.',
-        'empty_email' => 'An example of the document sends an empty email. This box leaves the field empty when the person gets no mail.',
-        'status_root' => 'The name of the outer XML element. The reader takes each StatusN section wherever it is.',
-        'tracking' => 'TrackingID is read as a plain code. Its form is not described.',
-        'test_status' => 'A test order is read as state ERROR with the number 20.',
-        'key_check' => 'The key test asks for an order number that does not exist and takes the answer 300 as "the key is right".',
-    ];
+    public const UNVERIFIED = ['country_name', 'empty_email', 'status_root', 'tracking', 'test_status', 'key_check'];
 
     /**
      * @param  list<array{id: string, quantity: int}>  $products
