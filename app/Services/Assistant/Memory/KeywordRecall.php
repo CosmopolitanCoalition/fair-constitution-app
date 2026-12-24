@@ -3,6 +3,7 @@
 namespace App\Services\Assistant\Memory;
 
 use App\Services\Assistant\Voice\CommandWords;
+use App\Services\Flows\Spoken\SpokenLexicon;
 
 /**
  * Recall by shared words and recency. No outside service is used.
@@ -47,7 +48,7 @@ class KeywordRecall implements MemoryRecall
      */
     public static function words(string $text): array
     {
-        preg_match_all('/[\p{L}\p{M}\p{N}]+/u', mb_strtolower(str_replace(["'", '’'], '', $text)), $found);
+        preg_match_all('/[\p{L}\p{M}\p{N}]+/u', SpokenLexicon::plain($text), $found);
         $out = [];
         $lex = CommandWords::current();
         foreach ($found[0] as $w) {

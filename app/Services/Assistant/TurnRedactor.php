@@ -40,8 +40,8 @@ class TurnRedactor
         $lex = \App\Services\Assistant\Voice\CommandWords::current();
         if ($lex->locale !== 'en') {
             $edge = '(?![\p{L}\p{M}\p{N}])';
-            $part = fn (string $list): string => '(?<![\p{L}\p{M}\p{N}])('.str_replace(' ', '\s+', $lex->part($list)).')'.$edge;
-            $is = '(?:'.str_replace(' ', '\s+', $lex->part('secret_is')).$edge.'|:|=)';
+            $part = fn (string $list): string => '(?<![\p{L}\p{M}\p{N}])('.$lex->rawPart($list).')'.$edge;
+            $is = '(?:'.$lex->rawPart('secret_is').$edge.'|:|=)';
             $text = (string) preg_replace('/'.$part('secret_names').'(\s*'.$is.'?\s*)'.$value.'/iu', '$1$2'.$mark, $text);
             $text = (string) preg_replace('/'.$part('secret_names_common').'(\s*'.$is.'\s*)'.$value.'/iu', '$1$2'.$mark, $text);
         }

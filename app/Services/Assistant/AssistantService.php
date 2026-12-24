@@ -416,7 +416,9 @@ class AssistantService
             }
         }
         // The words of another tool that start earlier keep their tool: "remind me to send a message to Sam" adds a task.
-        if ($act !== null && ($best === null || $act['at'] < (int) strpos($norm, $best['p']))) {
+        // From the same place in the words the longer phrase counts: "ouvre la lumière" is a light, not the page "la lumière".
+        $from = $best === null ? null : (int) strpos($norm, $best['p']);
+        if ($act !== null && ($from === null || $act['at'] < $from || ($act['at'] === $from && strlen($act['p']) > strlen($best['p'])))) {
             $best = ['tool' => $act['tool'], 'p' => $act['p']];
         }
         // Lane publish-tools (W-0647): "schedule the ..." sets the time of a post only when the words name a post ("reschedule the meeting" is not one).

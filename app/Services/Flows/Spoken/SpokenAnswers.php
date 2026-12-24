@@ -378,7 +378,7 @@ final class SpokenAnswers
     public static function time(string $said): ?string
     {
         $w = self::lists();
-        $t = (string) preg_replace('/^'.$w->part('time_lead').' /u', '', self::norm($said));
+        $t = (string) preg_replace('/^'.$w->part('time_lead').' /u', '', self::hoursApart(self::norm($said)));
         if ($w->is('time_noon', $t)) {
             return '12:00';
         }
@@ -395,11 +395,13 @@ final class SpokenAnswers
         }
         $t = trim($t);
         $half = '';
+        $night = false;
         if (preg_match('/^(.+?) '.$w->part('time_am').'$/u', $t, $m)) {
-            [$half, $t] = ['am', $m[1]];
+            [$half, $night, $t] = ['am', $w->is('time_pm', trim(mb_substr($t, mb_strlen($m[1])))), $m[1]];
         } elseif (preg_match('/^(.+?) '.$w->part('time_pm').'$/u', $t, $m)) {
             [$half, $t] = ['pm', $m[1]];
         }
+        $half = self::atNight($t, $half, $night);
         $t = trim((string) preg_replace('/ '.$w->part('time_oclock').'$/u', '', $t));
         if (preg_match('/^(\d{1,2})(?: (\d{2}))?(?: 00)?$/', $t, $m)) {
             return FlowClock::of((int) $m[1], isset($m[2]) ? (int) $m[2] : 0, $half);
@@ -414,7 +416,7 @@ final class SpokenAnswers
         }
         // Words: the hour, then the minutes. The longest hour that leaves good minutes ("twenty one fifteen" is 21:15).
         $words = explode(' ', $t);
-        for ($k = min(2, count($words)); $k >= 1; $k--) {
+        for ($k = min(4, count($words)); $k >= 1; $k--) {
             $h = self::clockNumber(array_slice($words, 0, $k));
             $rest = array_slice($words, $k);
             $min = $rest === [] ? 0 : self::clockNumber($rest, true);
@@ -424,6 +426,32 @@ final class SpokenAnswers
         }
 
         return null;
+    }
+
+    /** The mark of an hour that stands on the digits comes off: "7h30" is "7 30", "19h" is "19". Its words are in the list time_oclock. */
+    public static function hoursApart(string $t): string
+    {
+        $marks = array_filter(self::lists()->words('time_oclock'), fn ($x) => ! str_contains($x, ' '));
+
+        return $marks === [] ? $t : trim((string) preg_replace('/(?<![^ ])(\d{1,2})(?:'.implode('|', array_map(fn ($x) => preg_quote($x, '/'), $marks)).')(\d{2})?(?![^ ])/u', '$1 $2', $t));
+    }
+
+    /**
+     * The half of the day of an hour of the night. Words that stand in both lists, time_am and time_pm ("di notte"), are
+     * the evening from six to eleven and the morning before that. $both: the words that were said stand in both lists.
+     */
+    public static function atNight(string $t, ?string $half, bool $both): ?string
+    {
+        if (! $both || $half !== 'am') {
+            return $half;
+        }
+        $words = explode(' ', $t);
+        $h = null;
+        for ($k = min(4, count($words)); $k >= 1 && $h === null; $k--) {
+            $h = self::clockNumber(array_slice($words, 0, $k));
+        }
+
+        return $h !== null && $h >= 6 && $h < 12 ? 'pm' : 'am';
     }
 
     /**
@@ -436,8 +464,14 @@ final class SpokenAnswers
     public static function besideHour(string $t): ?array
     {
         $w = self::lists();
+        // "Vinte e uma" is the hour 21, not 20 hours and one minute.
+        if ($w->number('time_numbers', $t) !== null) {
+            return null;
+        }
+        // An hour of the table is read whole first: "vinte e uma e trinta" is 21:30.
+        $hour = ['hour' => ['time_numbers', '\d{1,2}']];
         foreach (['time_after_hour' => true, 'time_before_hour' => false] as $list => $after) {
-            foreach ($w->matches($list, $t) as $m) {
+            foreach ([...$w->matches($list, $t, $hour), ...$w->matches($list, $t)] as $m) {
                 $isHalf = $w->is('time_half', $m['minutes']);
                 $min = match (true) {
                     $isHalf => 30,

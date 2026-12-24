@@ -54,11 +54,11 @@
   "number": "^(?:10ª|10º|1ª|1º|2ª|2º|3ª|3º|4ª|4º|5ª|5º|6ª|6º|7ª|7º|8ª|8º|9ª|9º|catorce|cinco|cuarta|cuarto|cuatro|cuatros|diecinueve|dieciocho|diecisiete|dieciséis|diez|doce|dos|décima|décimo|novena|noveno|nueve|ocho|ochos|octava|octavo|once|primer|primera|primero|quince|quinta|quinto|segunda|segundo|seis|sexta|sexto|siete|séptima|séptimo|tercer|tercera|tercero|tos|trece|tres|un|una|uno|veinte|\\d{1,3})$",
   "lead": "^(?:por favor|ok|okay|vale|eh|este|bueno|bien|pues|entonces|a ver) (?=\\S)",
   "tail": " (?:por favor|gracias|muchas gracias)$",
-  "list": "^(?:qué puedo (?:practicar|aprender|probar|ensayar)(?: (?:aquí|ahora))?|qué (?:guías|lecciones|prácticas) (?:hay|tienes|tiene|puedo hacer|puedo empezar|puedo probar)|(?:lista|liste|listar|di|diga|dime|dígame|léeme|léame|leer)(?: (?:las|mis|todas las))? (?:guías|lecciones|prácticas)|cuáles (?:guías|lecciones|prácticas) (?:hay|tienes|tiene)|cuáles son las (?:guías|lecciones|prácticas)|qué me puedes enseñar|qué me puede enseñar|qué puedes enseñarme|qué puede enseñarme)$",
-  "resume": "^(?:(?:continúa|continúe|continuar|reanuda|reanude|reanudar|retoma|retome|retomar|abre|abra|abrir)(?: (?:con))?(?: (?:la|mi))? (?:guía|práctica|lección)(?: (?:otra vez|de nuevo))?|(?:sigue|siga|seguir) con(?: (?:la|mi))? (?:guía|práctica|lección)|(?:vuelve|vuelva|volver) a(?: (?:la|mi))? (?:guía|práctica|lección)|(?:continúa|continúe|continuar|sigue|siga|seguir) donde (?:estaba|me quedé|lo dejé|paré))$",
+  "list": "^(?:qué puedo (?:practicar|aprender|probar|ensayar)(?: (?:aquí|ahora))?|qué (?:guías|lecciones|prácticas) (?:puedo hacer|puedo empezar|puedo probar|hay|tienes|tiene)|(?:lista|liste|listar|di|diga|dime|dígame|léeme|léame|leer)(?: (?:todas las|las|mis))? (?:guías|lecciones|prácticas)|cuáles (?:guías|lecciones|prácticas) (?:hay|tienes|tiene)|cuáles son las (?:guías|lecciones|prácticas)|qué me puedes enseñar|qué me puede enseñar|qué puedes enseñarme|qué puede enseñarme)$",
+  "resume": "^(?:(?:continúa|continúe|continuar|reanuda|reanude|reanudar|retoma|retome|retomar|abre|abra|abrir)(?: (?:con))?(?: (?:la|mi))? (?:guía|práctica|lección)(?: (?:otra vez|de nuevo))?|(?:sigue|siga|seguir) con(?: (?:la|mi))? (?:guía|práctica|lección)|(?:vuelve|vuelva|volver) a(?: (?:la|mi))? (?:guía|práctica|lección)|(?:continúa|continúe|continuar|sigue|siga|seguir) donde (?:me quedé|lo dejé|estaba|paré))$",
   "start": [
     [
-      "^(?:(?:vamos a|quiero|quisiera|me gustaría|puedo|ayúdame a|ayúdeme a) )?(?:practicar|ensayar)(?: (?:cómo|a))? (.+?)$",
+      "^(?:(?:vamos a|me gustaría|ayúdame a|ayúdeme a|quiero|quisiera|puedo) )?(?:practicar|ensayar)(?: (?:cómo|a))? (.+?)$",
       "practice"
     ],
     [
@@ -74,7 +74,7 @@
       "practice"
     ],
     [
-      "^(?:aprender|quiero aprender|déjame aprender|déjeme aprender)(?: (?:a|cómo))? (.+?)$",
+      "^(?:quiero aprender|déjame aprender|déjeme aprender|aprender)(?: (?:a|cómo))? (.+?)$",
       "practice"
     ],
     [
@@ -100,11 +100,11 @@
   ],
   "loose": [
     [
-      "^(?:cómo puedo|cómo podría|cómo se puede|cómo hago para|cómo se hace para|cómo) (.+?)$",
+      "^(?:cómo se hace para|cómo se puede|cómo hago para|cómo puedo|cómo podría|cómo) (.+?)$",
       "practice"
     ],
     [
-      "^(?:ayúdame|ayúdeme|me ayudas|me ayuda|puedes ayudarme|puede ayudarme|me puedes ayudar|me puede ayudar)(?: (?:a|con))? (.+?)$",
+      "^(?:me puedes ayudar|me puede ayudar|me ayudas|me ayuda|puedes ayudarme|puede ayudarme|ayúdame|ayúdeme)(?: (?:a|con))? (.+?)$",
       "practice"
     ],
     [
@@ -174,15 +174,15 @@
   },
   "acts": [
     [
-      "^(?:(?:(?:quiero|quisiera|me gustaría|estoy listo para|estoy lista para|déjame|déjeme) )?votar (?:en|sobre) (?:el|la|un|una|mi) (?:referéndum|medida|consulta)(?: (?:ahora|hoy))?|(?:(?:quiero|quisiera|me gustaría|déjame|déjeme) )?(?:aprobar|rechazar) (?:el|la|un|una) (?:medida|consulta|referéndum)|(?:muéstrame|muéstreme|muestra|muestre|mostrar|abre|abra|abrir)(?: (?:la página del|la papeleta del|la boleta del))?(?: (?:mi|el))? referéndum)$",
+      "^(?:(?:(?:estoy listo para|estoy lista para|me gustaría|quiero|quisiera|déjame|déjeme) )?votar (?:en|sobre) (?:el|la|un|una|mi) (?:referéndum|medida|consulta)(?: (?:ahora|hoy))?|(?:(?:me gustaría|quiero|quisiera|déjame|déjeme) )?(?:aprobar|rechazar) (?:el|la|un|una) (?:medida|consulta|referéndum)|(?:muéstrame|muéstreme|muestra|muestre|mostrar|abre|abra|abrir)(?: (?:la página del|la papeleta del|la boleta del))?(?: (?:mi|el))? referéndum)$",
       "vote-referendum"
     ],
     [
-      "^(?:(?:(?:quiero|quisiera|me gustaría|déjame|déjeme) )?(?:respaldar|apoyar)(?: (?:a))?(?: (?:un|una|el|la|mi))? (?:candidato|candidata|alguien)(?: (?:ahora|hoy))?|quiero respaldar|quiero dar mi respaldo|(?:muéstrame|muéstreme|muestra|muestre|mostrar|abre|abra|abrir)(?: (?:la página de))?(?: (?:mi|mis|el|los))? (?:respaldo|respaldos))$",
+      "^(?:(?:(?:me gustaría|quiero|quisiera|déjame|déjeme) )?(?:respaldar|apoyar)(?: (?:a))?(?: (?:un|una|el|la|mi))? (?:candidato|candidata|alguien)(?: (?:ahora|hoy))?|quiero respaldar|quiero dar mi respaldo|(?:muéstrame|muéstreme|muestra|muestre|mostrar|abre|abra|abrir)(?: (?:la página de))?(?: (?:mi|mis|el|los))? (?:respaldo|respaldos))$",
       "endorse-candidate"
     ],
     [
-      "^(?:(?:(?:quiero|quisiera|me gustaría|estoy listo para|estoy lista para|déjame|déjeme) )?(?:votar|emitir mi voto|emitir mi papeleta|emitir un voto|ordenar mi papeleta|marcar mi papeleta|marcar mi boleta|rellenar mi papeleta|llenar mi boleta)(?: (?:en la elección|en las elecciones|en mi elección|en la contienda|en mi contienda))?(?: (?:ahora|hoy))?|(?:muéstrame|muéstreme|muestra|muestre|mostrar|abre|abra|abrir|trae|traiga|traer)(?: (?:la página de))?(?: (?:mi|la))? (?:papeleta|boleta)(?: (?:de voto))?)$",
+      "^(?:(?:(?:estoy listo para|estoy lista para|me gustaría|quiero|quisiera|déjame|déjeme) )?(?:emitir mi voto|emitir mi papeleta|emitir un voto|ordenar mi papeleta|marcar mi papeleta|marcar mi boleta|rellenar mi papeleta|llenar mi boleta|votar)(?: (?:en la elección|en las elecciones|en mi elección|en la contienda|en mi contienda))?(?: (?:ahora|hoy))?|(?:muéstrame|muéstreme|muestra|muestre|mostrar|abre|abra|abrir|trae|traiga|traer)(?: (?:la página de))?(?: (?:mi|la))? (?:papeleta|boleta)(?: (?:de voto))?)$",
       "ranked-ballot"
     ]
   ],
@@ -196,19 +196,19 @@
       "help"
     ],
     [
-      "^qué puedo (?:pulsar|presionar|tocar|hacer|usar) (?:aquí|en esta página|en esta pantalla)$",
+      "^qué puedo (?:pulsar|presionar|tocar|hacer|usar) (?:en esta página|en esta pantalla|aquí)$",
       "help"
     ],
     [
-      "^cuáles son los (?:botones|controles|comandos)(?: (?:aquí|de esta página|de esta pantalla))?$",
+      "^cuáles son los (?:botones|controles|comandos)(?: (?:de esta página|de esta pantalla|aquí))?$",
       "help"
     ],
     [
-      "^qué (?:botones|controles|comandos) hay(?: (?:aquí|en esta página|en esta pantalla))?$",
+      "^qué (?:botones|controles|comandos) hay(?: (?:en esta página|en esta pantalla|aquí))?$",
       "help"
     ],
     [
-      "^(?:lista|liste|listar|lee|lea|leer|di|diga|decir) los (?:botones|controles|comandos)(?: (?:de aquí|de esta página|de esta pantalla))?$",
+      "^(?:lista|liste|listar|lee|lea|leer|di|diga|decir) los (?:botones|controles|comandos)(?: (?:de esta página|de esta pantalla|de aquí))?$",
       "help"
     ],
     [
@@ -240,7 +240,7 @@
       "tab"
     ],
     [
-      "^(?:pulsa|pulse|pulsar|presiona|presione|presionar|toca|toque|tocar|haz clic en|haga clic en|hacer clic en|activa|active|activar|elige|elija|elegir|selecciona|seleccione|seleccionar|escoge|escoja|escoger)(?: (?:en))?(?: (?:el|la|los|las))?(?: (?:botón|enlace|fila|opción|elemento))? (.+?)$",
+      "^(?:haz clic en|haga clic en|hacer clic en|pulsa|pulse|pulsar|presiona|presione|presionar|toca|toque|tocar|activa|active|activar|elige|elija|elegir|selecciona|seleccione|seleccionar|escoge|escoja|escoger)(?: (?:en))?(?: (?:el|la|los|las))?(?: (?:botón|enlace|fila|opción|elemento))? (.+?)$",
       "press"
     ],
     [
@@ -252,13 +252,13 @@
       "set"
     ],
     [
-      "^(?:enfoca|enfoque|enfocar|salta a|salte a|saltar a|ve a|vaya a|ir a)(?: (?:el|la|los|las))?(?: (?:campo|casilla|botón))? (.+?)$",
+      "^(?:salta a|salte a|saltar a|ve a|vaya a|ir a|enfoca|enfoque|enfocar)(?: (?:el|la|los|las))?(?: (?:campo|casilla|botón))? (.+?)$",
       "focus"
     ]
   ],
   "ballot": [
     [
-      "^(?:(?:yo) )?(?:ordeno|clasifico|pongo en orden) (.+?)$",
+      "^(?:(?:yo) )?(?:pongo en orden|ordeno|clasifico) (.+?)$",
       "rank"
     ],
     [
@@ -283,10 +283,10 @@
     ]
   ],
   "loop": {
-    "workout": "^(?:hecho|listo|lista|serie hecha|serie terminada|ya terminé|terminé|he terminado|terminé (?:la|esa|esta) serie|terminado|ya hice (?:la|esa|esta) serie|siguiente|el siguiente|siguiente ejercicio|ejercicio siguiente|próximo ejercicio|salta|salte|saltar|sáltalo|sáltelo|saltarlo|salta este|salte este|saltar este|omite|omita|omitir|(?:salta|salte|saltar|omite|omita|omitir) (?:este|el) ejercicio|pausa|pause|pausar|(?:pausa|pause|pausar)(?: (?:el|mi))? (?:entrenamiento|ejercicio)|reanuda|reanude|reanudar|continúa|continúe|continuar|sigue|siga|seguir|(?:reanuda|reanude|reanudar|continúa|continúe|continuar|sigue con|siga con|seguir con)(?: (?:el|mi))? entrenamiento)$",
+    "workout": "^(?:hecho|listo|lista|serie hecha|serie terminada|ya terminé|terminé|he terminado|terminé (?:la|esa|esta) serie|terminado|ya hice (?:la|esa|esta) serie|siguiente|el siguiente|siguiente ejercicio|ejercicio siguiente|próximo ejercicio|salta|salte|saltar|sáltalo|sáltelo|saltarlo|salta este|salte este|saltar este|omite|omita|omitir|(?:salta|salte|saltar|omite|omita|omitir) (?:este|el) ejercicio|pausa|pause|pausar|(?:pausa|pause|pausar)(?: (?:el|mi))? (?:entrenamiento|ejercicio)|reanuda|reanude|reanudar|continúa|continúe|continuar|sigue|siga|seguir|(?:sigue con|siga con|seguir con|reanuda|reanude|reanudar|continúa|continúe|continuar)(?: (?:el|mi))? entrenamiento)$",
     "cancel": "^(?:para|pare|parar|ya para|para ya|para eso|páralo|párelo|detente|deténgase|alto|deja de hablar|deje de hablar|deja de leer|deje de leer|cállate|cállese|silencio|cancela|cancele|cancelar|cancela eso|cancele eso|cancélalo|cancélelo|basta|ya basta|suficiente|es suficiente|olvídalo|olvídelo|déjalo|déjelo|no importa|nada más|eso es todo|gracias|muchas gracias)$",
     "learn": "^(?:(?:aprende|aprenda|aprender) mi voz|(?:aprende|aprenda|aprender) quién soy|(?:aprende|aprenda|aprender) a reconocer mi voz|(?:registra|registre|registrar) mi voz|(?:reconoce|reconozca|reconocer) mi voz|enseñarte mi voz|(?:guarda|guarde|guardar) mi voz)$",
-    "dictate": "^(?:(?:empieza|empiece|empezar|comienza|comience|comenzar|inicia|inicie|iniciar) (?:el dictado|a dictar|un dictado)|(?:toma|tome|tomar)(?: (?:un))? dictado|(?:toma|tome|tomar) nota de lo que digo|(?:quiero|voy a|déjame|déjeme) dictar|dictado)$",
+    "dictate": "^(?:(?:empieza|empiece|empezar|comienza|comience|comenzar|inicia|inicie|iniciar) (?:el dictado|a dictar|un dictado)|(?:toma|tome|tomar)(?: (?:un))? dictado|(?:toma|tome|tomar) nota de lo que digo|(?:voy a|quiero|déjame|déjeme) dictar|dictado)$",
     "dictate_end": "^(?:(?:termina|termine|terminar|finaliza|finalice|finalizar|para|pare|parar|detén|detenga|detener|acaba|acabe|acabar)(?: (?:el))? dictado|fin del dictado|fin de dictado|(?:deja|deje|dejar) de (?:escuchar|dictar)|(?:termina|termine|terminar) de dictar)$",
     "time": "^(?:qué hora es(?: (?:ahora))?|qué horas son(?: (?:ahora))?|qué hora tienes|qué hora tiene|me (?:dices|dice|das|da) la hora|(?:dime|dígame|decirme|dame|deme) la hora|(?:dime|dígame) qué hora es|la hora|sabes qué hora es|sabe qué hora es|tienes hora|tiene hora)$",
     "date": "^(?:qué día es(?: (?:hoy))?|qué fecha es(?: (?:hoy))?|a qué (?:día|fecha) estamos(?: (?:hoy))?|a cuánto estamos(?: (?:hoy))?|a cuántos estamos(?: (?:hoy))?|en qué (?:día|fecha) estamos|cuál es la fecha(?: (?:de hoy))?|(?:dime|dígame|decirme|dame|deme) la fecha(?: (?:de hoy))?|(?:dime|dígame) qué día es(?: (?:hoy))?|la fecha|la fecha de hoy|hoy qué día es)$"

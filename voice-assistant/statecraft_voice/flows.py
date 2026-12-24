@@ -74,9 +74,14 @@ NAMES = {"names": None, "t": 0.0}
 WORDS = {"w": None, "t": 0.0}
 
 
+# Two words that an apostrophe joins are two words: "l'agenda" is "l agenda". Every other apostrophe is inside
+# one word ("don't", "c'è"). The same rule as SpokenLexicon::apart on the node.
+APART = re.compile(r"(?:(?<=[bcdfghjklmnpqrstvwxz])|(?<=qu))['’ʼ](?=[aeiouhà-æè-öø-ÿœ][^\W\d_]|\d)")
+
+
 def plain(text):
-    """Lower case, no apostrophe, every other mark a space: the words only (SpokenLexicon::plain)."""
-    t = re.sub(r"[’']", "", (text or "").lower())
+    """Lower case, every mark a space, and no apostrophe inside a word: the words only (SpokenLexicon::plain)."""
+    t = re.sub(r"['’ʼ]", "", APART.sub(" ", (text or "").lower()))
     t = "".join(ch if unicodedata.category(ch)[0] in "LMN" else " " for ch in t)
     return re.sub(r"\s+", " ", t).strip()
 

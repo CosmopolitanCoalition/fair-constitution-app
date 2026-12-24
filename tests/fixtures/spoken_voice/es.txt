@@ -1,4 +1,4 @@
-# What a Spanish speaker says, and the command that answers (SpanishVoiceTest).
+# What a Spanish speaker says, and the command that answers (SpokenLanguagesTest).
 #   words | command | act of the display
 #   words | -> tool
 # A line that starts with "!" keeps the timers, questions and modes of the line before it.

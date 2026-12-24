@@ -742,7 +742,7 @@ class PersonalActs
     /** The words of a list for a pattern over typed words, where any space may stand between two words. */
     private static function part(string $list): string
     {
-        return str_replace(' ', '\s+', \App\Services\Assistant\Voice\CommandWords::current()->part($list));
+        return \App\Services\Assistant\Voice\CommandWords::current()->rawPart($list);
     }
 
     private static function plain(string $s): string

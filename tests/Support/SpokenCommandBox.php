@@ -30,7 +30,7 @@ use Illuminate\Support\Str;
 /**
  * One box with the tables the spoken commands read, on the sqlite fixture connection, with a
  * person and a voice key. Every outside service is faked. The tests of the order of the commands
- * (VoicePhraseOrderTest) and of the Spanish sentences (SpanishVoiceTest) use it.
+ * (VoicePhraseOrderTest) and of the sentences of other languages (SpokenLanguagesTest) use it.
  */
 trait SpokenCommandBox
 {

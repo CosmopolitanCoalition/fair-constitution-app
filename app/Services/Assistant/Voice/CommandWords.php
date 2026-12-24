@@ -50,6 +50,9 @@ final class CommandWords
 
     private const SPACE_BEFORE = '(?: |(?=['.SpokenLexicon::NO_SPACE.']))';
 
+    /** Between two words as they were typed: a space, or the apostrophe that joins them ("sull'orto"). For a pattern beside rawPart(). */
+    public const TYPED_GAP = "(?:\\s+|['’ʼ]\\s?)";
+
     /** The most ways one entry is written out (said()). An entry with more groups than this holds is cut. */
     private const MAX_FORMS = 256;
 
@@ -419,10 +422,14 @@ final class CommandWords
         $out = '';
         $started = false;
         $before = '';
+        $elided = false;
         $seen = [];
         foreach ($tokens as [, $space, $tok]) {
             $optional = false;
             $place = $tok[0] === '{';
+            // "l'{name}" is said as "l {name}": the place does not grow together with the word.
+            $space = $elided ? ' ' : $space;
+            $elided = SpokenLexicon::elided($tok);
             $glued = $space === '' && $before !== '' && ($place || $before === '{') && $tok[0] !== '[';
             if ($place) {
                 $key = trim($tok, '{}');
@@ -450,7 +457,7 @@ final class CommandWords
                 $part = '(?<'.$key.'>'.$any.')';
                 $seen[$key] = true;
             } elseif ($tok[0] === '(' || $tok[0] === '[') {
-                $alts = array_values(array_unique(array_filter(array_map($form, explode('|', substr($tok, 1, -1))), fn ($a) => $a !== '')));
+                $alts = SpokenLexicon::longestFirst(array_values(array_unique(array_filter(array_map($form, explode('|', substr($tok, 1, -1))), fn ($a) => $a !== ''))));
                 if ($alts === []) {
                     continue;
                 }
@@ -464,7 +471,7 @@ final class CommandWords
                 $part = $word($part);
             }
             // Between two words stands a space. In raw words a comma or a colon may stand beside a place.
-            $sep = ! $raw ? ($space === '' ? ' ?' : ' ') : ($space === '' ? '\s*' : ($place || $before === '{' ? '\s*[,:]?\s+' : '\s+'));
+            $sep = ! $raw ? ($space === '' ? ' ?' : ' ') : ($space === '' ? '\s*' : ($place || $before === '{' ? "(?:\\s*[,:]?\\s+|['’ʼ]\\s?)" : self::TYPED_GAP));
             if ($glued) {
                 // The place before the word may be empty, or end with its space.
                 $out = $place ? $out : (string) preg_replace('/\.\+\??\)$/', '.*?)', $out);
@@ -472,7 +479,7 @@ final class CommandWords
                 $started = true;
             } elseif ($optional) {
                 // At the start the space stands after the words, before the part that follows them.
-                $end = SpokenLexicon::noSpace($tok) ? ($raw ? '\s*' : ' ?') : ($raw ? '\s+' : ' ');
+                $end = SpokenLexicon::noSpace($tok) ? ($raw ? '\s*' : ' ?') : ($raw ? self::TYPED_GAP : ' ');
                 $out .= $started ? '(?:'.$sep.$part.')?' : '(?:'.$part.$end.')?';
             } else {
                 $out .= ($started ? $sep : '').$part;
@@ -518,7 +525,7 @@ final class CommandWords
                 }
                 foreach (self::expand(substr($entry, 0, $at)) as $form) {
                     // A word with an apostrophe is heard with and without a space at the mark.
-                    foreach (array_unique([SpokenLexicon::plain($form), SpokenLexicon::plain((string) preg_replace("/['’ʼ]/u", ' ', $form))]) as $w) {
+                    foreach (array_unique([SpokenLexicon::plain($form), SpokenLexicon::plain((string) preg_replace("/['’ʼ]/u", ' ', $form)), SpokenLexicon::plain((string) preg_replace("/['’ʼ]/u", '', $form))]) as $w) {
                         if ($w !== '') {
                             $out[$w] ??= $value;
                         }
@@ -630,10 +637,10 @@ final class CommandWords
         }, $said);
     }
 
-    /** Plain words as a pattern over words as they were typed: an apostrophe may stand in a word, a hyphen between two. */
+    /** Plain words as a pattern over words as they were typed: an apostrophe may stand in a word or between two, a hyphen between two. */
     private static function typed(string $words): string
     {
-        return implode('(?:\s+|-)', array_map(fn ($one) => implode("['’ʼ]?", mb_str_split($one)), explode(' ', $words)));
+        return implode("(?:\\s+|-|['’ʼ]\\s?)", array_map(fn ($one) => implode("['’ʼ]?", mb_str_split($one)), explode(' ', $words)));
     }
 
     /** @param list<?string> $patterns */
@@ -688,10 +695,12 @@ final class CommandWords
         preg_match_all('/(\s*)(\([^()\[\]{}]*\)|\[[^()\[\]{}]*\]|\{name\}|\{value\}|[^\s()\[\]{}]+)/u', $entry, $m, PREG_SET_ORDER);
         $out = '';
         $started = false;
+        $elided = false;
         $seen = [];
         foreach ($m as [, $space, $tok]) {
             $optional = false;
-            $sep = $space === '' ? ' ?' : ' ';
+            $sep = $space === '' && ! $elided ? ' ?' : ' ';
+            $elided = SpokenLexicon::elided($tok);
             if ($tok === '{name}' || $tok === '{value}') {
                 $key = trim($tok, '{}');
                 if (isset($seen[$key])) {
@@ -732,14 +741,12 @@ final class CommandWords
     }
 
     /**
-     * The words in the plain form the spoken commands use: lower case, no apostrophe, every other
-     * mark a space, letters and digits of any language.
+     * The words in the plain form the spoken commands use (SpokenLexicon::plain): lower case, no apostrophe
+     * inside a word, every other mark a space, letters and digits of any language.
      */
     public static function norm(string $said): string
     {
-        $t = (string) preg_replace('/[^\p{L}\p{M}\p{N} ]+/u', ' ', mb_strtolower(str_replace(["'", '’', 'ʼ'], '', $said)));
-
-        return trim((string) preg_replace('/\s+/u', ' ', $t));
+        return SpokenLexicon::plain($said);
     }
 
     private static function valid(string $locale): string

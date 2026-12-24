@@ -312,7 +312,7 @@ class VoiceCommands
 
             return trans_choice('{1} :count saved question brought back.|[2,*] :count saved questions brought back.', $n, ['count' => $n]).' '.(string) $this->questions($uid, $this->lex()->words('questions_ask')[0] ?? '', '');
         }
-        if (preg_match('/^\W*'.$this->lex()->part('questions_answer_lead').'\W+(.{2,})$/iu', trim($raw), $m)) {
+        if (preg_match('/^\W*'.$this->lex()->rawPart('questions_answer_lead').'\W+(.{2,})$/iu', trim($raw), $m)) {
             $q = $open();
             if (! $q) {
                 return null;
@@ -446,7 +446,7 @@ class VoiceCommands
                 $role = $act;
             }
         }
-        if ($role === null || $name === null) {
+        if ($role === null || $name === null || $this->noThing($t, $name)) {
             return null;
         }
 
@@ -459,6 +459,20 @@ class VoiceCommands
         // Lane music-library (W-0621): rooms, playlists and the music library first. Words they do not know go on to the speaker tools.
         return rescue(fn () => app(\App\Services\Music\MusicTools::class)->phrase($uid, $t), null, false)
             ?? rescue(fn () => app(\App\Services\Media\SoundTools::class)->phrase($uid, $t), null, false);
+    }
+
+    /**
+     * True when the words name no device. In some languages one word is "turn on" and "call" ("liga para Ana"), or
+     * "turn off" and "hang up" ("desliga a chamada") or "delete" ("apaga a tarefa"): the list that takes more of the
+     * words has them, and a call or a task is no device.
+     */
+    private function noThing(string $t, string $name): bool
+    {
+        $lex = $this->lex();
+        $who = $lex->name('dial_name', $t);
+
+        return $lex->is('call_hangup', $t) || ($who !== null && mb_strlen($who) < mb_strlen($name))
+            || ($lex->withoutLead('task_words', $name) !== $name && $lex->withoutTail('home_light', $name) === $name);
     }
 
     private function home(string $uid, string $t): ?string
@@ -483,7 +497,7 @@ class VoiceCommands
                 $on = $way;
             }
         }
-        if ($tv === null && $name === null) {
+        if ($tv === null && ($name === null || $this->noThing($t, $name))) {
             return null;
         }
         $client = $this->integrations->client($uid, 'home_assistant');
@@ -842,7 +856,7 @@ class VoiceCommands
             if ($draft['body'] === null) {
                 return $this->refused($uid, 'inbox') ?? $this->heardReply($uid, $draft, $raw);
             }
-            if (preg_match('/^\W*'.$this->lex()->part('mail_reply_change_lead').'\W+(.+)$/isu', trim($raw), $m)) {
+            if (preg_match('/^\W*'.$this->lex()->rawPart('mail_reply_change_lead').'\W+(.+)$/isu', trim($raw), $m)) {
                 return $this->refused($uid, 'inbox') ?? $this->heardReply($uid, $draft, $m[1]);
             }
             if ($this->lex()->is('mail_reply_read', $t)) {
@@ -907,9 +921,13 @@ class VoiceCommands
         };
         // The reply is read from the words as they were said, so its own marks are kept. The lists: mail_reply ("reply"),
         // mail_reply_to ("to it"), mail_reply_saying ("saying", "with") and the polite start (command_lead).
-        $part = fn (string $list): string => str_replace(' ', '\s+', $this->lex()->part($list));
+        $part = fn (string $list): string => $this->lex()->rawPart($list);
         $reply = preg_match('/^'.$this->lex()->part('mail_reply').'\b/u', $t)
-            && preg_match('/^\W*(?:'.$this->lex()->part('command_lead').'\W+)?'.$part('mail_reply').'\b(?:\s+'.$part('mail_reply_to').')?[\s,.:]*(?:'.$part('mail_reply_saying').'\b[\s,.:]*)?(.*)$/isu', trim($raw), $r) ? trim($r[1]) : null;
+            && preg_match('/^\W*(?:'.$this->lex()->rawPart('command_lead').'\W+)?'.$part('mail_reply').'\b(?:\s+'.$part('mail_reply_to').')?[\s,.:]*(?:'.$part('mail_reply_saying').'\b[\s,.:]*)?(.*)$/isu', trim($raw), $r) ? trim($r[1]) : null;
+        // "Rispondi al telefono" takes a call. The word alone ("rispondi") is the reply to the message that was read.
+        if ($reply !== null && $this->lex()->is('call_answer', $t) && ! $this->lex()->is('mail_reply', $t)) {
+            $reply = null;
+        }
         if (! $again && $mark === null && $reply === null) {
             return null;
         }

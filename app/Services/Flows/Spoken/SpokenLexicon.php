@@ -459,10 +459,12 @@ final class SpokenLexicon
         $out = '';
         $started = false;
         $named = false;
+        $elided = false;
         foreach ($m as [, $space, $tok]) {
             $optional = false;
-            // Two parts with no space between them in the list are said with or without one.
-            $sep = $space === '' ? ' ?' : ' ';
+            // Two parts with no space between them in the list are said with or without one. After an apostrophe a space stands.
+            $sep = $space === '' && ! $elided ? ' ?' : ' ';
+            $elided = self::elided($tok);
             if ($tok === '{name}') {
                 $part = '(.+?)';
                 $named = true;
@@ -513,17 +515,38 @@ final class SpokenLexicon
      */
     public static function patterns(string $group): array
     {
-        return array_values(array_unique(array_filter(array_map([self::class, 'pattern'], explode('|', substr(trim($group), 1, -1))), fn ($a) => $a !== '')));
+        return self::longestFirst(array_values(array_unique(array_filter(array_map([self::class, 'pattern'], explode('|', substr(trim($group), 1, -1))), fn ($a) => $a !== ''))));
+    }
+
+    /**
+     * The choices of a group with more words before those with fewer: "[o|o meu] {name}" takes "o meu calendário" as "calendário".
+     * Choices of the same number of words keep the order of the list.
+     *
+     * @param  list<string>  $choices
+     * @return list<string>
+     */
+    public static function longestFirst(array $choices): array
+    {
+        usort($choices, fn ($a, $b) => substr_count($b, ' ') <=> substr_count($a, ' '));
+
+        return $choices;
     }
 
     /**
      * Words of a list as a pattern: the plain form. At an apostrophe a space may stand, because
      * one reader of what was heard drops the mark and another writes a space for it: "l'écran" is
-     * heard as "lécran" and as "l écran".
+     * heard as "lécran" and as "l écran". An apostrophe before a place ("l'{name}", "[la|l'] {name}")
+     * is read as a space (apart()).
      */
     public static function pattern(string $words): string
     {
         return implode(' ?', array_filter(array_map([self::class, 'plain'], preg_split("/['’ʼ]/u", $words) ?: []), fn ($w) => $w !== ''));
+    }
+
+    /** True when a part of an entry ends with an apostrophe: "l'" in "l'{name}". */
+    public static function elided(string $tok): bool
+    {
+        return preg_match("/['’ʼ]$/u", $tok) === 1;
     }
 
     /** True when the words end in a letter of a script that writes no space between two words. */
@@ -532,10 +555,21 @@ final class SpokenLexicon
         return preg_match('/['.self::NO_SPACE.'][^\p{L}\p{M}\p{N}]*$/u', $words) === 1;
     }
 
-    /** Lower case, no apostrophe, every other mark a space: the words only. */
+    /**
+     * Two words that an apostrophe joins are two words: "l'agenda" is "l agenda", "dell'una" is "dell una",
+     * "d'accord" is "d accord". So the name in "éteins l'imprimante" is "imprimante". The mark stands after a
+     * consonant or "qu" and before a vowel or a number. Every other mark is inside one word ("don't", "o'clock",
+     * "c'è") and goes out. The voice loop reads the same rule (flows.py, apart()).
+     */
+    public static function apart(string $text): string
+    {
+        return (string) preg_replace("/(?<=[bcdfghjklmnpqrstvwxz]|qu)['’ʼ](?=[aeiouhà-æè-öø-ÿœ][\p{L}\p{M}]|\d)/iu", ' ', $text);
+    }
+
+    /** Lower case, every mark a space, and no apostrophe inside a word: the words only. */
     public static function plain(string $text): string
     {
-        $t = mb_strtolower(str_replace(['’', "'", 'ʼ'], '', $text));
+        $t = mb_strtolower(str_replace(['’', "'", 'ʼ'], '', self::apart($text)));
         $t = (string) preg_replace('/[^\p{L}\p{M}\p{N}]+/u', ' ', $t);
 
         return trim((string) preg_replace('/\s+/u', ' ', $t));
