@@ -361,7 +361,7 @@ final class ConnectGuides
 
     public static function plain(string $words): string
     {
-        return trim((string) preg_replace('/\s+/u', ' ', (string) preg_replace('/[^\p{L}\p{N} ]+/u', ' ', mb_strtolower(str_replace("'", '', $words)))));
+        return CommandWords::norm($words);
     }
 
     /** What the assistant says when it opens a guide. */

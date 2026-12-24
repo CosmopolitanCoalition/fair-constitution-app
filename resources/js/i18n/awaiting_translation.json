@@ -2,9 +2,39 @@
   "note": "Made by scripts/i18n/awaiting.mjs. English text that waits for a translation; it renders as the English fallback until then. \"finished\" names each finished language and what it lacks since then. \"waiting\" names what the other languages lack. Do not edit by hand.",
   "finished": {
     "es": {
-      "texts": 43,
+      "texts": 70,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_spoken.json": [
+          "spoken_words_ballot_not_a_name",
+          "spoken_words_clip_numbers",
+          "spoken_words_clip_shapes",
+          "spoken_words_clip_shapes_alone",
+          "spoken_words_clip_sides",
+          "spoken_words_clip_time_words",
+          "spoken_words_find_small_words",
+          "spoken_words_memory_small_words",
+          "spoken_words_network_percent",
+          "spoken_words_network_small_words",
+          "spoken_words_phone_goodbye",
+          "spoken_words_project_says_this",
+          "spoken_words_project_this",
+          "spoken_words_project_transcript",
+          "spoken_words_publish_deck_about",
+          "spoken_words_publish_from_note",
+          "spoken_words_publish_in_project",
+          "spoken_words_publish_note",
+          "spoken_words_publish_post_at",
+          "spoken_words_publish_post_word",
+          "spoken_words_publish_posts_for",
+          "spoken_words_publish_project_lead",
+          "spoken_words_publish_this_note",
+          "spoken_words_publish_when_words",
+          "spoken_words_referendum_no",
+          "spoken_words_referendum_yes",
+          "spoken_words_translate_into"
+        ]
+      },
       "root": [],
       "server": [
         "(a file name or a binary change that cannot be read)",
@@ -130,7 +160,7 @@
       "zh-Hans",
       "zu"
     ],
-    "page_texts": 25414,
+    "page_texts": 25441,
     "root_texts": 11,
     "server_texts": 13195,
     "groups": [

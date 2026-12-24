@@ -58,8 +58,7 @@ final class FlowFind
     public const MINE = 1;
 
     /** Question words that name no guide. Only the finder skips them; the spoken path is unchanged. */
-    public const STOP = ['what', 'can', 'do', 'does', 'i', 'me', 'is', 'are', 'where', 'when', 'who', 'why', 'which',
-        'help', 'want', 'need', 'show', 'find', 'should', 'would', 'could', 'about', 'this', 'that', 'there', 'get', 'please'];
+    public const STOP = 'find_small_words';
 
     public function __construct(
         private readonly FlowRegistry $flows,
@@ -136,7 +135,7 @@ final class FlowFind
     {
         $said = array_flip($this->said($text, $defs));
         $norm = SpokenAnswers::norm($text);
-        $terms = array_values(array_diff(FlowMatch::words($norm), self::STOP));
+        $terms = array_values(array_filter(FlowMatch::words($norm), fn ($w) => ! \App\Services\Assistant\Voice\CommandWords::current()->is(self::STOP, $w)));
         $out = [];
         foreach ($defs as $id => $def) {
             $id = (string) $id;

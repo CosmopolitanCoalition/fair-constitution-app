@@ -363,6 +363,120 @@ class CommandWordsTest extends TestCase
         $this->assertSame('fact', \App\Services\Assistant\Memories::guessKind('The box is blue'));
     }
 
+    public function test_a_yes_a_no_a_clip_a_post_and_a_service_match_a_temporary_spanish_list(): void
+    {
+        $window = \App\Services\Assistant\Voice\ApprovalWindow::class;
+        $content = \App\Services\Assistant\Content\ContentTools::class;
+        $publish = \App\Services\Assistant\Publish\PublishTools::class;
+        $guides = \App\Services\Integrations\ConnectGuides::class;
+        $ballot = \App\Services\Assistant\BallotTools::class;
+        // English reads as it did.
+        $this->assertTrue($window::yesNo('Yes, please.'));
+        $this->assertFalse($window::yesNo('Don’t do it!'));
+        $this->assertNull($window::yesNo('yes and no'));
+        $this->assertSame([0.0, 30.0], $content::range('cut the first 30 seconds of it'));
+        $this->assertSame([60.0, 90.0], $content::range('from 1:00 to 1:30'));
+        $this->assertSame([10.0, 70.0], $content::range('the closing words are the final minute', 70.0));
+        $this->assertSame('vertical', $content::shape('a portrait clip', true));
+        $this->assertSame('es', $content::languageIn('translate it into Spanish')['code']);
+        $this->assertSame('12:00', $publish::readTime('tomorrow at noon', 'UTC')->format('H:i'));
+        $this->assertSame('09:00', $publish::readTime("Friday 9 o'clock", 'UTC')->format('H:i'));
+        $this->assertSame('facebook', $guides::asked('Can you please connect our Facebook page for me'));
+        $this->assertSame('stripe', $guides::asked('help me to connect Stripe'));
+        $this->assertSame(['stripe', 'riverside choir'], $guides::askedFor('connect Stripe for Riverside Choir please'));
+        $this->assertSame('yes', $ballot::yesOrNo('', 'I say yes'));
+        $this->assertNull($ballot::yesOrNo('', 'I say nothing'));
+
+        $this->spanish([
+            'window_yes' => 'sí; si; claro; (adelante|hazlo)', 'window_no' => 'no; no gracias; cancela',
+            'clip_time_words' => '(primer|primeros)=first; (último|últimos)=last; (segundo|segundos)=seconds; (minuto|minutos)=minutes; (hora|horas)=hours; (de|desde)=from; (a|hasta)=to; y=and',
+            'clip_numbers' => 'dos=2; treinta=30', 'clip_shapes' => '(corto|breve)=short; vertical=vertical; cuadrado=square; clip=clip', 'clip_shapes_alone' => 'original=clip',
+            'translate_into' => 'al; a', 'project_this' => 'esto; este proyecto',
+            'publish_when_words' => 'hoy=today; mañana=tomorrow; lunes=monday; martes=tuesday; miércoles=wednesday; jueves=thursday; viernes=friday; sábado=saturday; domingo=sunday; enero=january; febrero=february; marzo=march; abril=april; mayo=may; junio=june; julio=july; agosto=august; septiembre=september; octubre=october; noviembre=november; diciembre=december; próximo=next; de la mañana=am; de la tarde=pm; mediodía=12:00; medianoche=00:00; (a las|al|el|de|a la)=-',
+            'connect_lead' => 'por favor; quiero; por favor ayúdame a', 'connect_ask' => '(conecta|conectar|vincula) [mi|la|el] {name}', 'connect_tail' => 'por favor', 'connect_services' => '(página|cuenta) de facebook=facebook',
+            'referendum_yes' => 'sí', 'referendum_no' => 'no', 'phone_goodbye' => 'adiós',
+        ]);
+        $this->assertTrue($window::yesNo('¡Sí!'));
+        $this->assertTrue($window::yesNo('Adelante'));
+        $this->assertFalse($window::yesNo('No, gracias.'));
+        $this->assertNull($window::yesNo('yes'), 'Spanish holds its own words of a yes');
+        $this->assertSame([0.0, 30.0], $content::range('corta los primeros 30 segundos'));
+        $this->assertSame([40.0, 70.0], $content::range('los últimos treinta segundos', 70.0));
+        $this->assertSame([60.0, 90.0], $content::range('desde 1:00 hasta 1:30'));
+        $this->assertSame([60.0, 90.0], $content::range('from 1:00 to 1:30'), 'a model gives its words in English');
+        $this->assertSame(120.0, $content::timeOf('2 minutos'));
+        $this->assertSame('short', $content::shape('un vídeo breve', false));
+        $this->assertSame('vertical', $content::shape('portrait', false), 'a value of a model');
+        $this->assertSame('fr', $content::languageIn('traduce los subtítulos al francés')['code']);
+        $this->assertSame('fr', $content::language('Francés')['code']);
+        $tomorrow = now('UTC')->addDay()->toDateString();
+        $this->assertSame($tomorrow.' 09:00', $publish::readTime('mañana a las 9 de la mañana', 'UTC')->format('Y-m-d H:i'));
+        $this->assertSame($tomorrow.' 12:00', $publish::readTime('mañana al mediodía', 'UTC')->format('Y-m-d H:i'));
+        $this->assertSame('Friday 19:30', $publish::readTime('el viernes a las 7:30 de la tarde', 'UTC')->format('l H:i'));
+        $this->assertSame($tomorrow.' 09:00', $publish::readTime('tomorrow at 9', 'UTC')->format('Y-m-d H:i'), 'a model gives its words in English');
+        $this->assertNull($publish::readTime('pronto', 'UTC'));
+        $this->assertSame('facebook', $guides::asked('Por favor conecta mi página de Facebook'));
+        $this->assertSame('stripe', $guides::asked('conecta stripe'), 'the English name of a service that the Spanish list does not hold');
+        $this->assertSame('facebook', $guides::asked('por favor ayúdame a conectar la página de Facebook'), 'the longest entry is taken off first');
+        $this->assertNull($guides::asked('conecta mis zapatos'));
+        $this->assertSame('yes', $ballot::yesOrNo('', 'digo que sí'));
+        $this->assertSame('no', $ballot::yesOrNo('no', ''));
+    }
+
+    /** One reader of what was heard drops an apostrophe and another writes a space for it. A list with one is matched in both. */
+    public function test_a_word_with_an_apostrophe_is_matched_with_and_without_a_space(): void
+    {
+        $this->spanish([
+            'thing_screen' => "(éteins|coupe) l'écran", 'thing_named' => "allume l'{name}", 'thing_days' => "aujourd'hui=today", 'thing_pair' => "mets l'écran {name} à {value}",
+        ]);
+        $es = CommandWords::current();
+        foreach (["Éteins l'écran", 'éteins l’écran', 'éteins l écran', 'éteins lécran'] as $said) {
+            $this->assertTrue($es->is('thing_screen', CommandWords::norm($said)), $said);
+        }
+        $this->assertSame('ampoule', $es->name('thing_named', 'allume l ampoule'));
+        foreach (['aujourdhui', 'aujourd hui'] as $said) {
+            $this->assertSame('today', $es->value('thing_days', $said));
+        }
+        $this->assertSame(['name' => 'gauche', 'value' => 'dix'], $es->pair('thing_pair', 'mets l écran gauche à dix'));
+        $this->assertSame('today 9', $es->canonical('thing_days', "aujourd’hui 9"));
+    }
+
+    /** Japanese, Chinese and Thai write no space between words, and Hindi and Thai write vowel signs. */
+    public function test_a_language_with_no_space_between_words_is_matched(): void
+    {
+        $this->spanish([
+            'thing_on' => '{name}を(つけて|オンにして)', 'thing_agenda' => '今日の予定[を](教えて|見せて)', 'thing_lead' => 'ねえ', 'thing_tail' => 'ください',
+            'thing_volume_set' => '{name}の音量を{value}にして', 'thing_days' => '明日=tomorrow', 'thing_hindi' => 'मेरी सूची दिखाओ', 'thing_hold' => 'เปิดไฟ',
+            'tool_agenda' => '今日の予定[を](教えて|見せて)', 'window_yes' => 'はい; да',
+        ]);
+        $w = CommandWords::current();
+        $this->assertSame('台所の電気', $w->name('thing_on', '台所の電気をつけて'));
+        $this->assertSame('電気', $w->name('thing_on', '電気を オンにして'), 'speech to text may write a space');
+        $this->assertTrue($w->is('thing_agenda', '今日の予定教えて'));
+        $this->assertSame(['今日の予定を教えて', '今日の予定を見せて', '今日の予定教えて', '今日の予定見せて'], $w->said('thing_agenda'));
+        $this->assertSame(['name' => '居間', 'value' => '四十'], $w->pair('thing_volume_set', '居間の音量を四十にして'));
+        $this->assertSame('今日の予定教えて', $w->withoutTail('thing_tail', $w->withoutLead('thing_lead', 'ねえ今日の予定教えてください')));
+        $this->assertTrue($w->holds('thing_hold', 'ช่วยเปิดไฟหน่อย'));
+        $this->assertSame('tomorrow', $w->heldValue('thing_days', 'これは明日です'));
+        $this->assertStringContainsString('tomorrow 9', (string) preg_replace('/ +/', ' ', $w->canonical('thing_days', '明日9')));
+        // The router of the typed and the spoken words keeps the vowel signs.
+        $normalize = new \ReflectionMethod(\App\Services\Assistant\AssistantService::class, 'normalize');
+        $service = (new \ReflectionClass(\App\Services\Assistant\AssistantService::class))->newInstanceWithoutConstructor();
+        $this->assertTrue($w->is('thing_hindi', $normalize->invoke($service, 'मेरी सूची दिखाओ!')));
+        $this->assertSame('whats on', CommandWords::norm("What's on?"));
+        // The box does not take its own voice for a yes, in any script.
+        $own = \App\Services\Assistant\Voice\OwnSpeech::class;
+        $this->assertTrue(\App\Services\Assistant\Voice\ApprovalWindow::yesNo('Да.'));
+        $own::remember('u-1', 'Скажите да или нет');
+        $this->assertTrue($own::echoes('u-1', 'да'));
+        $this->assertFalse($own::echoes('u-1', 'конечно'));
+        $own::remember('u-1', '「はい」と言ってください');
+        $this->assertTrue($own::echoes('u-1', 'はい'));
+        $this->assertSame(4, $own::count('Скажите да или нет'));
+        // The name of a device keeps its letters.
+        $this->assertSame('lámpara del salón', \App\Services\Integrations\DeviceActions::plainName('Lámpara del Salón'));
+    }
+
     public function test_the_sentence_that_takes_an_act_back_is_read_by_the_command_list_of_the_language(): void
     {
         $check = function (CommandWords $lists): int {

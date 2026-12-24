@@ -62,10 +62,20 @@ final class OwnSpeech
         return (int) ceil($words / 2) + max(0, min(30, (int) config('assistant.voice.own_speech_margin_s', 4)));
     }
 
-    /** @return list<string> the words in lower case, letters and digits only */
+    /** How many words a text has, in any language. It gives the time the text takes to say. */
+    public static function count(string $text): int
+    {
+        return count(self::words($text));
+    }
+
+    /**
+     * @return list<string> the words in lower case, letters and digits only. In a script that writes
+     *                      no space between words each letter is one, so a word is found inside a sentence.
+     */
     private static function words(string $text): array
     {
-        preg_match_all('/[a-z0-9]+/', strtolower(str_replace("'", '', $text)), $m);
+        $letter = '['.\App\Services\Flows\Spoken\SpokenLexicon::NO_SPACE.']\p{M}*';
+        preg_match_all('/'.$letter.'|(?:(?!'.$letter.')[\p{L}\p{M}\p{N}])+/u', mb_strtolower(str_replace(["'", '’', 'ʼ'], '', $text)), $m);
 
         return $m[0];
     }

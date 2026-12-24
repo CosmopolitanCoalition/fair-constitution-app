@@ -499,7 +499,7 @@ class VoiceCommands
                 [$service, $data] = $tv;
                 if ($service === 'select_source') {
                     $sources = $client->get('/api/states/'.$entity)->json('attributes.source_list') ?? [];
-                    $match = collect($sources)->first(fn ($s) => str_replace(' ', '', strtolower($s)) === str_replace(' ', '', $data['source']));
+                    $match = collect($sources)->first(fn ($s) => str_replace(' ', '', mb_strtolower($s)) === str_replace(' ', '', $data['source']));
                     if (! $match) {
                         return __('The TV has no input or app called :source.', ['source' => $data['source']]);
                     }
@@ -513,7 +513,7 @@ class VoiceCommands
             $hit = collect($client->get('/api/states')->json() ?? [])
                 ->filter(fn ($s) => in_array(explode('.', (string) ($s['entity_id'] ?? ''))[0], ['light', 'switch', 'fan', 'scene'], true))
                 ->first(function ($s) use ($name, $want, $light) {
-                    $n = strtolower((string) ($s['attributes']['friendly_name'] ?? ''));
+                    $n = mb_strtolower((string) ($s['attributes']['friendly_name'] ?? ''));
 
                     return $n === $name || $n === $want || $n === $light;
                 });
@@ -1062,7 +1062,7 @@ class VoiceCommands
         if ($found->isEmpty()) {
             return __('I have no contact called :names.', ['names' => end($names)]);
         }
-        $exact = $found->filter(fn ($c) => strtolower((string) $c->name) === $name)->values();
+        $exact = $found->filter(fn ($c) => mb_strtolower((string) $c->name) === $name)->values();
         if ($found->count() > 1 && $exact->count() !== 1) {
             return __('I found more than one: :list. Say the full name.', ['list' => $found->pluck('name')->implode(', ')]);
         }

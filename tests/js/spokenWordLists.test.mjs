@@ -182,18 +182,44 @@ const READERS = [
     ['app/Services/Watches/WatchSources.php', 0],
     ['app/Services/Watches/WatchWords.php', 0],
     ['app/Services/Workouts/SpokenWorkout.php', 0],
-    // Left for a later step: the times of a clip and of a post, and the names of a deck and a note.
-    ['app/Services/Assistant/Content/ContentTools.php', 8],
-    ['app/Services/Assistant/Publish/PublishTools.php', 14],
+    // Review: the words of a clip, a post, a vote on a question, a goodbye, and the small words that name nothing.
+    ['app/Services/Assistant/Content/ContentTools.php', 4], // a page address, and the units and the words "from", "to", "first" that the table clip_time_words gives
+    ['app/Services/Assistant/Publish/PublishTools.php', 3], // a page address, and the day names that the table publish_when_words gives
+    ['app/Services/Assistant/BallotTools.php', 1], // a part of an engine message
+    ['app/Services/Assistant/Memory/KeywordRecall.php', 0],
+    ['app/Services/Flows/Find/FlowFind.php', 1], // the English ending -ing, as in FlowMatch
+    ['app/Services/Integrations/DeviceActions.php', 0],
+    ['app/Services/Outside/TwilioVoice.php', 3], // codes of the telephone service
 ];
-const CALLS = 'is|name|pair|begins|starts|ends|holds|words|said|part|value|number|table|wordsFor|withoutLead|withoutTail|entries|sentence|owns|isEither|match|matches|after|swap|heldValue|afterSmall';
+
+// The folders where a person's words are read. A file with a word in a pattern stands above, or here with the reason.
+const SPOKEN_DIRS = ['Assistant', 'Display', 'Devices', 'Timers', 'Watches', 'Music', 'Workouts', 'Followers', 'Outside', 'Broadcast', 'Flows/Spoken', 'Flows/Find'];
+const OTHER_PATTERNS = {
+    'Assistant/Brain/LocalKeepLoaded.php': 1, // endings of a host name
+    'Assistant/Forms/FormFields.php': 1, // names of columns
+    'Assistant/HostHealth.php': 1, // a line of /proc/meminfo
+    'Assistant/Publish/PostDraftShape.php': 1, // the marks around the answer of a model
+    'Assistant/ReadContent.php': 2, // the mark of a tool result
+    'Assistant/Voice/CommandWords.php': 2, // the places {name} and {value}
+    'Assistant/Voice/VoiceConfirm.php': 2, // answer texts of the box, not words a person says
+    'Devices/DeviceDisplay.php': 3, // web addresses
+    'Devices/Discovery/DeviceDiscovery.php': 1, // web addresses
+    'Devices/Discovery/NetworkProbe.php': 2, // a network protocol
+    'Display/BoxAccess.php': 1, // names of drives
+    'Followers/FollowerCounts.php': 4, // web addresses and codes of a service
+    'Outside/EmailChannel.php': 1, // the mark "re:" of a mail subject
+    'Outside/TwilioChannel.php': 2, // a telephone address and a code
+    'Outside/TwilioSetup.php': 1, // a code
+    'Broadcast/StreamTargets.php': 1, // web addresses
+};
+const CALLS = 'is|name|pair|begins|starts|ends|holds|words|said|part|value|number|table|wordsFor|withoutLead|withoutTail|entries|sentence|owns|isEither|match|matches|after|swap|heldValue|afterSmall|valueEither|canonicalEither|canonical|holdsRaw|rawPart';
 // Lists whose name the code builds from an id: 'tool_'.$id, the names and keywords of a guide, 'undo_'.$list.
 const BUILT = ['tool_', 'names_', 'keywords_', 'undo_'];
 
-/** The lines of a PHP file whose pattern holds a word of two letters or more. */
+/** The lines of a PHP file whose pattern holds a word of two letters or more. A pattern kept in a constant counts too; the address of a page does not. */
 function wordPatterns(src) {
     return src.split('\n').filter((line) => {
-        if (!/preg_[a-z_]+\(|\bconst [A-Z_]+ = '[/~#]\^?\(/.test(line)) return false;
+        if (!/preg_[a-z_]+\(/.test(line) && !/const [A-Z_]+ = '(?![/#^]*\/[a-z])[/~#][^']*[|^(]/.test(line)) return false;
         return [...line.matchAll(/'((?:[^'\\]|\\.)*)'/g)].some(([, lit]) => {
             if (!/^[/~#]/.test(lit)) return false;
             const bare = lit
@@ -209,6 +235,9 @@ function wordPatterns(src) {
 
 test('the word pattern scan catches a command word', () => {
     assert.equal(wordPatterns("if (preg_match('/^(open|show) (?<name>.+)$/', $t)) {").length, 1);
+    assert.equal(wordPatterns("    private const YES = '/^(yes|yes please|yeah)$/';").length, 1, 'a pattern in a constant');
+    assert.equal(wordPatterns("    public const PAGE = '/workspace/posts';").length, 0);
+    assert.equal(wordPatterns("    public const PATH = '#^/rooms/committee/[0-9a-f]{8}/?$#i';").length, 0);
     assert.equal(wordPatterns("$t = preg_replace('/[^\\p{L}\\p{M}\\p{N} ]+/u', ' ', $t);").length, 0);
     assert.equal(wordPatterns("private const YES = '/^(yes|sure|ok)$/';").length, 1);
     assert.equal(wordPatterns("if (preg_match('/^[0-9 ]+$/', $t)) {").length, 0);
@@ -252,4 +281,43 @@ test('every list the code names is in the catalogue, every list of the catalogue
         assert.ok(`${PREFIX}${list}` in spoken, `${key} has no command list ${list}`);
         assert.equal(spoken[key].split(';').length, 1, `${key} is one sentence`);
     }
+});
+
+/** Every PHP file under app/Services/<dir>, as a path from app/Services. */
+function phpUnder(dir) {
+    return readdirSync(path.join(root, 'app/Services', dir), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? phpUnder(`${dir}/${e.name}`) : e.name.endsWith('.php') ? [`${dir}/${e.name}`] : []));
+}
+
+test('no other file of the folders that read what a person says holds a word in a pattern', () => {
+    const known = new Set(READERS.map(([f]) => f.replace('app/Services/', '')));
+    for (const file of SPOKEN_DIRS.flatMap(phpUnder)) {
+        if (known.has(file)) continue;
+        const left = wordPatterns(read(`app/Services/${file}`));
+        assert.ok(left.length <= (OTHER_PATTERNS[file] ?? 0), `${file}: a word stands in a pattern. A word a person says goes in a list of c_spoken.json; for anything else name the file in OTHER_PATTERNS with the reason:\n${left.join('\n')}`);
+    }
+});
+
+test('no reader of spoken words drops the letters or the vowel signs of another script', () => {
+    const files = [...new Set([...SPOKEN_DIRS.flatMap(phpUnder).map((f) => `app/Services/${f}`), ...READERS.map(([f]) => f), 'app/Services/Media/ConnectorSpeakerOutput.php'])];
+    // Not a sentence of a person: a tool id, the test phrases of the English speech check, and the stored search column of the music library.
+    const other = ['Assistant/ReadContent.php', 'Assistant/Voice/SpeechAccuracy.php', 'Music/MusicLibrary.php'].map((f) => `app/Services/${f}`);
+    for (const file of files) {
+        if (other.includes(file)) continue;
+        for (const line of read(file).split('\n')) {
+            assert.ok(!(/preg_replace/.test(line) && /strtolower/.test(line) && /\[\^a-z/.test(line)), `${file}: only the letters a to z are kept: ${line.trim()}`);
+            assert.ok(!/\[\^\\p\{L\}\\p\{N\}/.test(line), `${file}: \\p{M} is missing, so a vowel sign of Hindi or Thai is dropped: ${line.trim()}`);
+            assert.ok(!/str_word_count\(/.test(line), `${file}: str_word_count counts the letters a to z only: ${line.trim()}`);
+        }
+    }
+});
+
+test('the table of the services a person can connect gives each service words of its own', () => {
+    const rows = spoken[`${PREFIX}connect_services`].split(';').map((e) => e.trim().split('='));
+    const ids = rows.map(([, id]) => id);
+    assert.ok(new Set(ids).size > 50);
+    assert.equal(new Set(ids).size, ids.length, 'one entry for each service');
+    const words = rows.flatMap(([w]) => w.replace(/^\(|\)$/g, '').split('|'));
+    assert.equal(new Set(words).size, words.length, 'a word names one service only');
+    // One list for each meaning: a service has no second list of names.
+    assert.deepEqual(Object.keys(spoken).filter((k) => k.startsWith(`${PREFIX}connect_name_`)), []);
 });

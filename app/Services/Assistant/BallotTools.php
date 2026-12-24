@@ -20,6 +20,7 @@ use App\Models\Organization;
 use App\Models\ReferendumQuestion;
 use App\Models\User;
 use App\Services\ApprovalService;
+use App\Services\Assistant\Voice\CommandWords;
 use App\Services\Flows\Civic\BoardFlow;
 use App\Support\CommunityMode;
 use Illuminate\Support\Carbon;
@@ -130,8 +131,7 @@ class BallotTools
     private const CANDIDATE_CAP = 300;
 
     /** Words of a request that are never read as a part of a name. */
-    private const NOT_A_NAME = ['cast', 'ballot', 'rank', 'ranking', 'first', 'second', 'third', 'fourth', 'fifth', 'then', 'and', 'the', 'for', 'vote',
-        'choice', 'open', 'approve', 'approval', 'number', 'place', 'race', 'mark', 'with', 'last', 'next'];
+    private const NOT_A_NAME = 'ballot_not_a_name';
 
     public function __construct(
         private readonly Approvals $approvals,
@@ -411,7 +411,7 @@ class BallotTools
             }
             $first = null;
             foreach (explode(' ', self::plain((string) $c['name'])) as $word) {
-                if (strlen($word) < 3 || ($shared[$word] ?? 0) !== 1 || in_array($word, self::NOT_A_NAME, true)) {
+                if (strlen($word) < 3 || ($shared[$word] ?? 0) !== 1 || CommandWords::current()->isEither(self::NOT_A_NAME, $word)) {
                     continue;
                 }
                 $pos = strpos($hay, ' '.$word.' ');
@@ -747,9 +747,10 @@ class BallotTools
         if (in_array($given, ['yes', 'no'], true)) {
             return $given;
         }
-        $words = explode(' ', self::plain($text));
-        $yes = in_array('yes', $words, true);
-        $no = in_array('no', $words, true);
+        // Only the language of the person is read here: "no" is another word in some languages.
+        $words = self::plain($text);
+        $yes = CommandWords::current()->holds('referendum_yes', $words);
+        $no = CommandWords::current()->holds('referendum_no', $words);
 
         return $yes === $no ? null : ($yes ? 'yes' : 'no');
     }
@@ -962,7 +963,7 @@ class BallotTools
     /** Lower case words with one space between them. Marks and signs become spaces. */
     private static function plain(string $s): string
     {
-        return trim((string) preg_replace('/\s+/u', ' ', (string) preg_replace('/[^\p{L}\p{N}\s]/u', ' ', mb_strtolower($s))));
+        return trim((string) preg_replace('/\s+/u', ' ', (string) preg_replace('/[^\p{L}\p{M}\p{N}\s]/u', ' ', mb_strtolower($s))));
     }
 
     /** @return array{text: string, data: array<string, mixed>} */

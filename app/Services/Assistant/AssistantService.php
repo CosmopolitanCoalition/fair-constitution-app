@@ -388,8 +388,8 @@ class AssistantService
                 }
                 if ($acts) {
                     // A phrase of these tools must be whole words: "invited" is not "invite".
-                    if (preg_match('/(?<![\p{L}\p{N}])'.preg_quote($p, '/').'(?![\p{L}\p{N}])/u', $norm, $m, PREG_OFFSET_CAPTURE) && ($act === null || strlen($p) > strlen($act['p']))) {
-                        $act = ['tool' => $tool['id'], 'p' => $p, 'at' => (int) $m[0][1]];
+                    if (Voice\CommandWords::foundAt($p, $norm) !== null && ($act === null || strlen($p) > strlen($act['p']))) {
+                        $act = ['tool' => $tool['id'], 'p' => $p, 'at' => (int) Voice\CommandWords::foundAt($p, $norm)];
                     }
 
                     continue;
@@ -1180,7 +1180,7 @@ When the person tells you a lasting fact about themselves that will help later, 
 
     private function normalize(string $s): string
     {
-        return trim(preg_replace('/\s+/', ' ', preg_replace('/[^\p{L}\p{N}\s]/u', ' ', mb_strtolower($s))));
+        return trim(preg_replace('/\s+/', ' ', preg_replace('/[^\p{L}\p{M}\p{N}\s]/u', ' ', mb_strtolower($s))));
     }
 
     /** @return array{text: string, mode: string, tool: ?string, denied: ?string} */
