@@ -381,6 +381,9 @@ class CommandWordsTest extends TestCase
         $this->assertSame('es', $content::languageIn('translate it into Spanish')['code']);
         $this->assertSame('12:00', $publish::readTime('tomorrow at noon', 'UTC')->format('H:i'));
         $this->assertSame('09:00', $publish::readTime("Friday 9 o'clock", 'UTC')->format('H:i'));
+        $this->assertSame(now('UTC')->addDays(2)->toDateString().' 09:00', $publish::readTime('the day after tomorrow at 9', 'UTC')->format('Y-m-d H:i'));
+        $this->assertSame('20 January 09:00', $publish::readTime('January 20 at 9', 'UTC')->format('j F H:i'));
+        $this->assertSame([60.0, 120.0], $content::range('from minute 1 to minute 2'));
         $this->assertSame('facebook', $guides::asked('Can you please connect our Facebook page for me'));
         $this->assertSame('stripe', $guides::asked('help me to connect Stripe'));
         $this->assertSame(['stripe', 'riverside choir'], $guides::askedFor('connect Stripe for Riverside Choir please'));

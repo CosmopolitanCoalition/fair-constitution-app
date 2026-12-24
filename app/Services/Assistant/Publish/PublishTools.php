@@ -1095,12 +1095,13 @@ class PublishTools
         }
         $w = trim((string) preg_replace('/\s+/u', ' ', $w));
         // A bare number after a day is an hour: "tomorrow 9" is tomorrow at 9:00.
-        $w = (string) preg_replace('/\b(today|tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday|\+\d days)\s+(\d{1,2})$/u', '$1 $2:00', $w);
-        // The same after a date: "20 january 9" is 9:00 on that day, not the year 2009.
+        $w = (string) preg_replace('/(?<![\p{L}\p{N}])(today|tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday|\+\d days)\s+(\d{1,2})$/u', '$1 $2:00', $w);
+        // The same after a date. The month goes first: the date reader takes the 9 of "20 january 9:00" for a year.
         $month = '(?:'.self::MONTHS.')';
+        $w = (string) preg_replace('/\b(\d{1,2}) ('.$month.')\b(?! \d{4})/u', '$2 $1', $w);
         $w = (string) preg_replace('/\b(\d{1,2} '.$month.'(?: \d{4})?|'.$month.' \d{1,2}(?: \d{4})?) ([01]?\d|2[0-3])$/u', '$1 $2:00', $w);
         // "tomorrow pm 5" ("mañana por la tarde a las 5") is tomorrow at 5 pm.
-        $w = (string) preg_replace('/\b(am|pm) (\d{1,2}(?::\d{2})?)$/u', '$2 $1', $w);
+        $w = (string) preg_replace('/\b([ap]m) (\d{1,2}(?::\d{2})?)$/u', '$2 $1', $w);
         try {
             return CarbonImmutable::parse($w, $tz)->second(0);
         } catch (\Throwable) {

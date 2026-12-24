@@ -223,6 +223,7 @@ class SpanishVoiceTest extends TestCase
         }
         $this->assertSame('Friday 19:30', $publish::readTime('el viernes que viene a las 7:30 de la tarde', 'UTC')?->format('l H:i'));
         $this->assertSame('20 January 09:00', $publish::readTime('el 20 de enero a las 9', 'UTC')?->format('j F H:i'));
+        $this->assertSame('5 March 16:30', $publish::readTime('5 de marzo a las 4:30 de la tarde', 'UTC')?->format('j F H:i'));
         $this->assertNull($publish::readTime('mañana a las 7 y media', 'UTC'), 'a time that is not read is asked again');
         // The name of the platform stands between the post and its time.
         $after = new \ReflectionMethod($publish, 'timeAfter');

@@ -74,6 +74,13 @@ class ContentTools
     /** Words that mean the project in front of the person. */
     private const THIS = 'project_this';
 
+    /** The words the table clip_time_words gives for a unit and for the two ends of a range, the same in every language. */
+    private const UNIT = '(seconds?|secs?|minutes?|mins?|hours?)';
+
+    private const FROM = 'from|between';
+
+    private const TO = 'to|until|till';
+
     /** The most projects the status tool names. */
     private const STATUS_LINES = 12;
 
@@ -820,7 +827,7 @@ class ContentTools
         $words = array_map('strval', array_keys(CommandWords::current()->table('clip_numbers') + CommandWords::for('en')->table('clip_numbers')));
         usort($words, fn ($a, $b) => strlen($b) <=> strlen($a));
         $num = '(\d+(?:[.,]\d+)?|'.implode('|', array_map(fn ($w) => preg_quote($w, '/'), $words)).')';
-        $unit = '(seconds?|secs?|minutes?|mins?|hours?)';
+        $unit = self::UNIT;
         if (CommandWords::current()->locale !== 'en') {
             // The number before the word, and the word after the unit, go in the order of the pattern below.
             $t = (string) preg_replace('/(?<![\p{L}\p{M}\p{N}:.,])'.$num.'\s+(first|last)\s+'.$unit.'\b/u', '$2 $1 $3', $t, 1);
@@ -840,11 +847,11 @@ class ContentTools
         }
         // A unit before its number: "from minute 1 to 2" is 1 minute to 2 minutes. The end takes the unit of the start when it has none.
         $at = '(\d{1,3}(?::\d{1,2}){0,2}(?:[.,]\d{1,3})?)(?![\d:])';
-        $t = (string) preg_replace_callback('/\b(from|between)\s+'.$unit.'\s+'.$at.'\s*(to|until|till|and|-)\s*(?:'.$unit.'\s+)?'.$at.'(?!\s*'.$unit.')/u',
+        $t = (string) preg_replace_callback('/\b('.self::FROM.')\s+'.$unit.'\s+'.$at.'\s*('.self::TO.'|and|-)\s*(?:'.$unit.'\s+)?'.$at.'(?!\s*'.$unit.')/u',
             fn (array $m) => $m[1].' '.$m[3].' '.$m[2].' '.$m[4].' '.$m[6].' '.($m[5] !== '' ? $m[5] : $m[2]).' ', $t);
         $time = '(\d{1,3}(?::\d{1,2}){0,2}(?:[.,]\d{1,3})?)\s*(seconds?|secs?|s|minutes?|mins?|m)?';
-        if (preg_match('/\b(?:from|between)\s+'.$time.'\s*(?:to|until|till|and|-)\s*'.$time.'(?![\p{L}\p{N}])/u', $t, $m)
-            || (preg_match('/\b'.$time.'\s*(?:to|until|till|-)\s*'.$time.'(?![\p{L}\p{N}])/u', $t, $m) && (str_contains($m[1], ':') || str_contains($m[3] ?? '', ':')))) {
+        if (preg_match('/\b(?:'.self::FROM.')\s+'.$time.'\s*(?:'.self::TO.'|and|-)\s*'.$time.'(?![\p{L}\p{N}])/u', $t, $m)
+            || (preg_match('/\b'.$time.'\s*(?:'.self::TO.'|-)\s*'.$time.'(?![\p{L}\p{N}])/u', $t, $m) && (str_contains($m[1], ':') || str_contains($m[3] ?? '', ':')))) {
             $start = self::timeOf($m[1].' '.($m[2] ?? ''));
             $end = self::timeOf(($m[3] ?? '').' '.($m[4] ?? ''));
 
@@ -862,7 +869,7 @@ class ContentTools
             return null;
         }
         // "minute 2" is 2 minutes.
-        $v = (string) preg_replace('/^(seconds?|minutes?|hours?)\s+(\d\S*)$/u', '$2 $1', $v);
+        $v = (string) preg_replace('/^'.self::UNIT.'\s+(\d\S*)$/u', '$2 $1', $v);
         if (! preg_match('/^(\d{1,3}(?::\d{1,2}){0,2}(?:[.,]\d{1,3})?|\d+(?:[.,]\d+)?)\s*(seconds?|secs?|s|minutes?|mins?|m|hours?|h)?$/u', $v, $m)) {
             return null;
         }
