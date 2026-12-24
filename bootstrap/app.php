@@ -221,14 +221,15 @@ return Application::configure(basePath: dirname(__DIR__))
                 // The MACHINE value stays exact — audit chain, logs, API
                 // consumers and the pins that assert on it all read this.
                 return response()->json([
-                    'message' => $e->getMessage(),
+                    // A refusal of a marked file enters the call here. Any other message is worded already and passes unchanged.
+                    'message' => \App\Support\MarkedText::of($e->getMessage()),
                     'citation' => $e->citation,
                 ], 422);
             }
 
             return back()->withErrors([
-                // The approval service is a marked file, so its text enters the call here.
-                'constitution' => __($e->getMessage()).' ('.$e->citationForAPerson().')',
+                // The hardened files have a marked text, so their refusals enter the call here.
+                'constitution' => __(\App\Support\MarkedText::of($e->getMessage())).' ('.$e->citationForAPerson().')',
             ]);
         });
 

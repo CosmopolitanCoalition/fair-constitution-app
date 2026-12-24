@@ -114,9 +114,9 @@ class BallotSubmission implements FormHandler
 
             if (! $eligible) {
                 throw new ConstitutionalViolation(
-                    'no_class_membership: this board race belongs to the '
-                    . ($race->electorate_type === ElectionRace::ELECTORATE_WORKERS ? 'worker' : 'owner')
-                    . ' class (Art. III §6).',
+                    $race->electorate_type === ElectionRace::ELECTORATE_WORKERS
+                        ? __('This board race belongs to the worker class (Art. III §6).')
+                        : __('This board race belongs to the owner class (Art. III §6).'),
                     'Art. III §6'
                 );
             }

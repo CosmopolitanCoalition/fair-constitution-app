@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\ConstitutionalDefaults;
+use App\Support\MarkedText;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -1813,7 +1814,7 @@ class LegislatureController extends Controller
 
         } catch (\Throwable $e) {
             DB::rollBack();
-            return response()->json(['error' => __('Failed to create district: :error', ['error' => $e->getMessage()])], 500);
+            return response()->json(['error' => __('Failed to create district: :error', ['error' => MarkedText::of($e->getMessage())])], 500);
         }
     }
 
@@ -2046,7 +2047,7 @@ class LegislatureController extends Controller
 
         } catch (\Throwable $e) {
             DB::rollBack();
-            return response()->json(['error' => __('Failed to update district: :error', ['error' => $e->getMessage()])], 500);
+            return response()->json(['error' => __('Failed to update district: :error', ['error' => MarkedText::of($e->getMessage())])], 500);
         }
     }
 
@@ -2110,7 +2111,7 @@ class LegislatureController extends Controller
             DB::commit();
         } catch (\Throwable $e) {
             DB::rollBack();
-            return response()->json(['error' => __('Failed to delete district: :error', ['error' => $e->getMessage()])], 500);
+            return response()->json(['error' => __('Failed to delete district: :error', ['error' => MarkedText::of($e->getMessage())])], 500);
         }
 
         $this->flushRevealedCache($legislature_id, $distMapId, $scopeId);
@@ -2821,14 +2822,14 @@ class LegislatureController extends Controller
                 DB::rollBack();
                 Cache::forget("legislature.{$legislature_id}.mass_running");
                 Cache::forget("legislature.{$legislature_id}.mass_progress");
-                return response()->json(['error' => $result['error']], 422);
+                return response()->json(['error' => MarkedText::of((string) $result['error'])], 422);
             }
             DB::commit();
         } catch (\Throwable $e) {
             DB::rollBack();
             Cache::forget("legislature.{$legislature_id}.mass_running");
             Cache::forget("legislature.{$legislature_id}.mass_progress");
-            return response()->json(['error' => __('Auto-composite failed: :error', ['error' => $e->getMessage()])], 500);
+            return response()->json(['error' => __('Auto-composite failed: :error', ['error' => MarkedText::of($e->getMessage())])], 500);
         }
 
         $this->publishMassProgress($legislature_id, [
@@ -3246,10 +3247,10 @@ class LegislatureController extends Controller
                     if ($leafScopeTx) {
                         DB::rollBack();
                     }
-                    $errors[] = ($scopeNames[$sid] ?? $sid) . ": " . $e->getMessage();
+                    $errors[] = ($scopeNames[$sid] ?? $sid) . ": " . MarkedText::of($e->getMessage());
                     $this->publishMassProgress($legislature_id, [
                         'phase'       => 'scope_failed',
-                        'phase_label' => __('Scope failed: :name (:error)', ['name' => $scopeNames[$sid] ?? $sid, 'error' => $e->getMessage()]),
+                        'phase_label' => __('Scope failed: :name (:error)', ['name' => $scopeNames[$sid] ?? $sid, 'error' => MarkedText::of($e->getMessage())]),
                     ]);
                 }
                 continue;
@@ -3309,16 +3310,16 @@ class LegislatureController extends Controller
                     $legislature_id, $leg, $sid, $clearExisting, $seatBudget, $mapId
                 );
                 if ($result['error'] !== null) {
-                    $errors[] = ($scopeNames[$sid] ?? $sid) . ": " . $result['error'];
+                    $errors[] = ($scopeNames[$sid] ?? $sid) . ": " . MarkedText::of((string) $result['error']);
                 } else {
                     $totalCreated    += $result['districts_created'];
                     $scopesProcessed++;
                 }
             } catch (\Throwable $e) {
-                $errors[] = ($scopeNames[$sid] ?? $sid) . ": " . $e->getMessage();
+                $errors[] = ($scopeNames[$sid] ?? $sid) . ": " . MarkedText::of($e->getMessage());
                 $this->publishMassProgress($legislature_id, [
                     'phase'       => 'scope_failed',
-                    'phase_label' => __('Scope failed: :name (:error)', ['name' => $scopeNames[$sid] ?? $sid, 'error' => $e->getMessage()]),
+                    'phase_label' => __('Scope failed: :name (:error)', ['name' => $scopeNames[$sid] ?? $sid, 'error' => MarkedText::of($e->getMessage())]),
                 ]);
             }
         }
@@ -3668,7 +3669,7 @@ class LegislatureController extends Controller
             DB::rollBack();
             Cache::forget("legislature.{$legislature_id}.mass_running");
             Cache::forget("legislature.{$legislature_id}.mass_progress");
-            return response()->json(['error' => __('Mass disband failed: :error', ['error' => $e->getMessage()])], 500);
+            return response()->json(['error' => __('Mass disband failed: :error', ['error' => MarkedText::of($e->getMessage())])], 500);
         }
 
         Cache::forget("legislature.{$legislature_id}.mass_running");
@@ -4008,7 +4009,7 @@ class LegislatureController extends Controller
         } catch (\Throwable $e) {
             // Surface the real reason as JSON — an uncaught throw here rendered
             // as a bare 500 the mapper could only report as "network error".
-            return response()->json(['error' => __('Failed to copy map: :error', ['error' => $e->getMessage()])], 500);
+            return response()->json(['error' => __('Failed to copy map: :error', ['error' => MarkedText::of($e->getMessage())])], 500);
         }
 
         return response()->json([

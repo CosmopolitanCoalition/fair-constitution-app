@@ -140,7 +140,7 @@ class JuryService
     {
         if (! in_array($reason, [JuryMember::EXCUSAL_CONFLICT, JuryMember::EXCUSAL_HARDSHIP], true)) {
             throw new ConstitutionalViolation(
-                'voir dire removes CONFLICTS only. A juror is never excused for opinion, demographics, or politics (Art. IV §4).',
+                __('voir dire removes CONFLICTS only. A juror is never excused for opinion, demographics, or politics (Art. IV §4).'),
                 'Art. IV §4'
             );
         }
