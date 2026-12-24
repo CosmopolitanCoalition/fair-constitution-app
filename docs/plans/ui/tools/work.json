@@ -23021,6 +23021,10 @@
     {
      "date": "2026-12-24",
      "note": "Operator, 2026-12-24: yes, the same as W-0498. Mail from outside also needs port 25 from the internet provider. Moved to section 1."
+    },
+    {
+     "date": "2026-12-24",
+     "note": "Operator, 2026-12-24: test port 25 on the home line now. If it is closed, the settings need a relay path: mail leaves and arrives by another port through a tunnel to a line that can carry it."
     }
    ],
    "build": "built_outside",
@@ -30903,20 +30907,19 @@
     {
      "date": "2026-12-24",
      "note": "Operator, 2026-12-24: the Google client is connected on Demo under his own name (checked: one account signed in). The proof needs a second account."
+    },
+    {
+     "date": "2026-12-24",
+     "note": "Operator, 2026-12-24: the second Google account belongs to the organization and is connected (checked). Moved to section 1."
     }
    ],
    "build": "built_outside",
    "built_text": "A person can hold several named accounts of one provider. Each copied item shows its account. Removing one account leaves the other working. Four tests passed on the demo box.",
    "remains": "Two real test accounts of one provider have not been connected. Accounts owned by an organization are not built, but that is outside this row.",
    "operator_step": "At /connections/services on Defiant, connect two test accounts of the same provider and check mail, calendar and contacts show which account each item came from.",
-   "wave": "2",
+   "wave": "1",
    "lane": "Your account or key",
-   "op_desk_first": "The desk proves two accounts with a test provider first; the same app registration as W-0568 is used.",
-   "op_rank": 5,
-   "op_group": "google",
-   "op_step": "Sign in with a second Google account at the same page. The first one is connected.",
-   "op_link": "/connections/services/google/setup",
-   "op_ready": true
+   "op_desk_first": "The desk proves two accounts with a test provider first; the same app registration as W-0568 is used."
   },
   {
    "id": "W-0607",
@@ -31857,6 +31860,10 @@
     {
      "date": "2026-12-24",
      "note": "Operator, 2026-12-24: yes to real calls, at the end of the wave when he meets the desk again."
+    },
+    {
+     "date": "2026-12-24",
+     "note": "Operator, 2026-12-24: the test number is the 646 number that ends in 98. Build also the phone assistant: a caller reaches the assistant of the person, or the receptionist of the organization that owns the number, with written instructions for how it speaks, and it uses the connections of the owner. The old one was an n8n flow on the archive on the big drive."
     }
    ],
    "build": "built_outside",
@@ -31868,7 +31875,7 @@
    "op_desk_first": "Incoming calls need the outside address of the box first (W-0539).",
    "op_rank": 6,
    "op_group": "yes",
-   "op_step": "Be there for real test calls and texts, after the build. Bring your phone number and a second number for the route.",
+   "op_step": "Be there for real test calls and texts, after the build. The test number is the 646 number that ends in 98. Bring your own phone and a second number for the route.",
    "op_link": "/outside",
    "op_ready": false
   },
@@ -37747,7 +37754,7 @@
    "phase": "F12",
    "order": 497,
    "kind": "build",
-   "status": "open",
+   "status": "deferred",
    "blocker": "none",
    "detail": "Seen on the box vinculum (read over SSH 2026-12-13, structure only): Train an openWakeWord model for the box name. Keep 'Hey Jarvis' as a legacy alias. Where: plan-vinculum-rename.md. Order of 2026-12-20: the operator wants to say 'computer' as on his other devices, and no name. The wake word model is made or taken with no outside account; the word is a setting of the box.",
    "done_when": "Say 'computer': the chime plays. Say 'Hey Jarvis': it still works. The word is a setting of the box.",
@@ -37789,13 +37796,17 @@
     {
      "date": "2026-12-24",
      "note": "Moved to section 1 (Last build wave: waits on nothing) on the operator's order of 2026-12-24: the open rows stand in nine sections, from the last build wave to other households."
+    },
+    {
+     "date": "2026-12-24",
+     "note": "Operator, 2026-12-24: hold the row if it needs model training; it is not needed. Desk: the one ready-made model found (fwartner/home-assistant-wakewords-collection, en/computer) states a recall of 57 percent and about 5 false wakes an hour. Put off. \"Hey Jarvis\" stays."
     }
    ],
    "build": "built_outside",
    "built_text": "The voice program takes a wake word model for the box name and a list of aliases; each model that loads wakes the box. A missing model is reported and the program keeps running. A guide tells how to train a model.",
    "remains": "No model for a box name exists; training is your step. Hey Jarvis keeps working as the alias.",
    "operator_step": "Train a wake word model with the guide in the voice-assistant folder and place the file on the box.",
-   "wave": "1",
+   "wave": "later",
    "lane": "Every device and voice acts"
   },
   {
@@ -38121,19 +38132,18 @@
     {
      "date": "2026-12-24",
      "note": "Desk 2026-12-24: the operator connected Stripe on Demo under his own name. Demo reads the key as a live key, so the desk runs no payment test with it. It waits for the sandbox key."
+    },
+    {
+     "date": "2026-12-24",
+     "note": "Operator, 2026-12-24: the sandbox key is in (checked: Demo reads it as a test key). Moved to section 1; the desk runs the payment tests."
     }
    ],
    "build": "built_outside",
    "built_text": "Payment handles with an audience, and Stripe and PayPal accounts with the owner's own key at /connections/payments. A pay button opens the provider's own checkout page. A signed notice from the provider records a payment report. No money passes through the node. PaymentConnectionsTest passes (4 tests).",
    "remains": "No real provider test account has been used; every address and field is unverified. Connection is by the owner's own key, not by an approval on the provider page, because that would make the node a middle party. Not built: PayPal recurring buttons, a paid subscription for writers, handles on a community page.",
    "operator_step": "Add one payment handle. With a Stripe test account, enter its test key and make one pay button.",
-   "wave": "2",
-   "lane": "Your account or key",
-   "op_rank": 1,
-   "op_group": "stripe",
-   "op_step": "Replace the Stripe key: the saved key is a live key (sk_live_ or rk_live_). Paste the key of the sandbox (it starts with sk_test_ or rk_test_), then the signing secret of the sandbox webhook.",
-   "op_link": "/connections/payments",
-   "op_ready": true
+   "wave": "1",
+   "lane": "Your account or key"
   },
   {
    "id": "W-0751",
@@ -41421,6 +41431,10 @@
     {
      "date": "2026-12-24",
      "note": "Moved to section 1 (Last build wave: waits on nothing) on the operator's order of 2026-12-24: the open rows stand in nine sections, from the last build wave to other households."
+    },
+    {
+     "date": "2026-12-24",
+     "note": "Operator, 2026-12-24: every installer holds the map data and the communities of Earth. It is not a game; the governments are dormant until people arrive. The map data stays available, in step and updatable over the mesh."
     }
    ],
    "wave": "1",
@@ -51292,15 +51306,14 @@
     {
      "date": "2026-12-24",
      "note": "Desk 2026-12-24: the operator connected Stripe on Demo under his own name. Demo reads the key as a live key, so the desk runs no payment test with it. It waits for the sandbox key."
+    },
+    {
+     "date": "2026-12-24",
+     "note": "Operator, 2026-12-24: the sandbox key is in (checked: Demo reads it as a test key). Moved to section 1; the desk runs the payment tests."
     }
    ],
-   "wave": "2",
-   "lane": "Your account or key",
-   "op_rank": 2,
-   "op_group": "stripe",
-   "op_step": "Nothing more: the same sandbox key.",
-   "op_link": "/connections/payments",
-   "op_ready": true
+   "wave": "1",
+   "lane": "Your account or key"
   },
   {
    "id": "W-1047",
@@ -53290,15 +53303,14 @@
     {
      "date": "2026-12-24",
      "note": "Desk 2026-12-24: the operator connected Stripe on Demo under his own name. Demo reads the key as a live key, so the desk runs no payment test with it. It waits for the sandbox key."
+    },
+    {
+     "date": "2026-12-24",
+     "note": "Operator, 2026-12-24: the sandbox key is in (checked: Demo reads it as a test key). Moved to section 1; the desk runs the payment tests."
     }
    ],
-   "wave": "2",
-   "lane": "Your step or your ruling",
-   "op_rank": 3,
-   "op_group": "stripe",
-   "op_step": "Nothing more: the same sandbox key.",
-   "op_link": "/connections/payments",
-   "op_ready": true
+   "wave": "1",
+   "lane": "Your step or your ruling"
   },
   {
    "id": "W-1105",
@@ -53339,15 +53351,14 @@
     {
      "date": "2026-12-24",
      "note": "Desk 2026-12-24: the operator connected Stripe on Demo under his own name. Demo reads the key as a live key, so the desk runs no payment test with it. It waits for the sandbox key."
+    },
+    {
+     "date": "2026-12-24",
+     "note": "Operator, 2026-12-24: the sandbox key is in (checked: Demo reads it as a test key). Moved to section 1; the desk runs the payment tests."
     }
    ],
-   "wave": "2",
-   "lane": "Your step or your ruling",
-   "op_rank": 4,
-   "op_group": "stripe",
-   "op_step": "Nothing more: the same sandbox key.",
-   "op_link": "/connections/payments",
-   "op_ready": true
+   "wave": "1",
+   "lane": "Your step or your ruling"
   },
   {
    "id": "W-1106",
@@ -53430,6 +53441,98 @@
    "wave": "1",
    "lane": "Your step or your ruling",
    "op_desk_first": "The desk builds the field in the site editor first; the row waits for the sites (W-1037)."
+  },
+  {
+   "id": "W-1108",
+   "title": "Setup offers every connection, now or later with a reminder, also from the phone",
+   "phase": "F33",
+   "order": 498,
+   "kind": "build",
+   "status": "open",
+   "blocker": "none",
+   "detail": "The first start names every connection that has a guide. For each one the person connects it now, or picks later with a time for the reminder, or says no. A code on the screen opens the same step on the phone, so a key is pasted there.",
+   "done_when": "A new person goes through the setup on a box: every connection with a guide is offered; one put off gives a reminder with a link at the chosen time; one is entered from a phone by the code on the screen.",
+   "depends_on": [],
+   "sources": [
+    "operator"
+   ],
+   "evidence": [],
+   "history": [
+    {
+     "date": "2026-12-24",
+     "note": "Row made with the permission of the operator of 2026-12-24."
+    }
+   ],
+   "wave": "1"
+  },
+  {
+   "id": "W-1109",
+   "title": "The tasks of Statecraft hold this list",
+   "phase": "F33",
+   "order": 499,
+   "kind": "build",
+   "status": "open",
+   "blocker": "none",
+   "detail": "A task holds a number, a section, a blocker, a done-when text, links to tasks it waits on, a dated history and the name of who changed it. A program reads and changes tasks by the API. The list of work.json is imported once.",
+   "done_when": "The list is imported on a test box with every row, section, dependency and history line. A person and an agent each change one row, and the history names both.",
+   "depends_on": [],
+   "sources": [
+    "operator"
+   ],
+   "evidence": [],
+   "history": [
+    {
+     "date": "2026-12-24",
+     "note": "Row made with the permission of the operator of 2026-12-24."
+    }
+   ],
+   "wave": "1"
+  },
+  {
+   "id": "W-1110",
+   "title": "Accessibility and internationalization of everything added since September 2026",
+   "phase": "F33",
+   "order": 500,
+   "kind": "build",
+   "status": "open",
+   "blocker": "none",
+   "detail": "The standards of September 2026 for each page, guide, theme, text size, writing direction and device added since.",
+   "done_when": "Each page of the address list is swept on phone and desktop width, in both themes, in large text and right to left, with TV and car views, with no open fault. No text on a page is outside the word lists.",
+   "depends_on": [],
+   "sources": [
+    "operator"
+   ],
+   "evidence": [],
+   "history": [
+    {
+     "date": "2026-12-24",
+     "note": "Row made with the permission of the operator of 2026-12-24."
+    }
+   ],
+   "wave": "3"
+  },
+  {
+   "id": "W-1111",
+   "title": "Developers and agents of other households work on one code together",
+   "phase": "F33",
+   "order": 501,
+   "kind": "build",
+   "status": "open",
+   "blocker": "second_node",
+   "detail": "A person speaks or types a change to the assistant of the own node. The node builds it on its own branch with its own agent, tests it, and offers it to the others. The owners approve; every box takes the update. The part that needs one household is built in section 1.",
+   "done_when": "A change asked by voice on one box is built, tested, approved and running on the other boxes. Then a developer of a second household does the same with an own agent.",
+   "depends_on": [],
+   "sources": [
+    "operator"
+   ],
+   "evidence": [],
+   "history": [
+    {
+     "date": "2026-12-24",
+     "note": "Row made with the permission of the operator of 2026-12-24."
+    }
+   ],
+   "wave": "9"
   }
  ],
  "stages": [
