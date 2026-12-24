@@ -516,6 +516,8 @@ class AssistantService
             'wch_watches' => ['text' => $message],
             // Lane follower-counts: the service and whose accounts are read from the person's own words.
             'flc_followers' => ['text' => $message],
+            // W-1109: the number of the task and the change are read from the person's own words.
+            'tsk_list', 'tsk_change' => ['text' => $message],
             // Lane network-voice (W-0738): the network tools read the problem, the measure, the range and the device from the person's own words.
             'nvc_problems', 'nvc_ack', 'nvc_graph', 'nvc_ap' => ['text' => $message],
             // Lane voice-join: the screen tools read the layout, the tile, the page and the mode from the person's own words.
@@ -1118,6 +1120,19 @@ When the person tells you a lasting fact about themselves that will help later, 
             'wch_watches' => ['text' => ['type' => 'string', 'description' => 'The person\'s words about the watch, for example: tell me if WAN latency goes above 80 ms, tell me when the front door opens, list my watches, cancel that watch']],
             // Lane follower-counts.
             'flc_followers' => ['text' => ['type' => 'string', 'description' => 'The person\'s own words, for example: how many people follow us on Instagram, how many followers do I have']],
+            // W-1109.
+            'tsk_list' => ['task' => ['type' => 'string', 'description' => 'The number of one task, for example W-12. Leave it out to read more than one.'],
+                'list' => ['type' => 'string', 'description' => 'The name of one task list'],
+                'show' => ['type' => 'string', 'enum' => ['open', 'blocked', 'mine'], 'description' => 'The open tasks, the blocked tasks, or the open tasks given to the person']],
+            'tsk_change' => ['task' => ['type' => 'string', 'description' => 'The number of the task, for example W-12. Leave it out to add a new task to a list.'],
+                'list' => ['type' => 'string', 'description' => 'The name of the list a new task goes to'],
+                'title' => ['type' => 'string', 'description' => 'The title of a new task, or a new title'],
+                'status' => ['type' => 'string', 'description' => 'A status of the list, for example open, doing, blocked, deferred, done'],
+                'note' => ['type' => 'string', 'description' => 'What was done or found. It becomes a line of the history'],
+                'blocker' => ['type' => 'string', 'description' => 'What stops the task, in one or two words, or none'],
+                'give_to' => ['type' => 'string', 'description' => 'The name of the person who does it, me, or nobody'],
+                'waits_on' => ['type' => 'string', 'description' => 'The number of a task that must be finished first'],
+                'section' => ['type' => 'string', 'description' => 'The section of the list']],
             // Lane network-voice (W-0738).
             'nvc_ack' => ['problem' => ['type' => 'string', 'description' => 'Words from the name of the open problem or of its machine, for example disk']],
             'nvc_graph' => ['measure' => ['type' => 'string', 'description' => 'Words from the name of the Zabbix measure, for example WAN'], 'range' => ['type' => 'string', 'enum' => array_keys(Network\NetworkTools::RANGES)]],

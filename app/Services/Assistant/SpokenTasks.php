@@ -2,8 +2,12 @@
 
 namespace App\Services\Assistant;
 
+use App\Models\User;
 use App\Services\Assistant\Voice\CommandWords;
 use App\Services\Household\Households;
+use App\Services\Tasks\SpokenWorkList;
+use App\Services\Tasks\TaskActor;
+use App\Services\Tasks\TaskBook;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -24,6 +28,10 @@ class SpokenTasks
     /** What to say back, or null when the words are not a task command. $t is lower case with no punctuation. */
     public function handle(string $uid, string $t, string $tz): ?string
     {
+        // W-1109: words that name a task of a list by its number ("set task W-12 to done") are read first.
+        if (($said = app(SpokenWorkList::class)->handle($uid, self::words($t))) !== null) {
+            return $said;
+        }
         if (($title = self::addTitle($t)) !== null) {
             return $this->refused($uid) ?? $this->add($uid, $title, $tz);
         }
@@ -131,6 +139,7 @@ class SpokenTasks
             'id' => $id, 'user_id' => $uid, 'title' => $title, 'status' => 'open', 'priority' => 3,
             'due_at' => $due, 'created_at' => now(), 'updated_at' => now(),
         ]);
+        app(TaskBook::class)->log($id, null, TaskActor::assistant($uid), [['f' => 'added']], null);
         app(\App\Services\Personal\ChangeFeed::class)->record($uid, 'task', $id, 'added');
         $this->remember($uid, $id);
         // Lane wi-voice-state-card: the screen shows a card of the new task, with Open and Undo.
@@ -152,8 +161,9 @@ class SpokenTasks
         if (is_string($task)) {
             return $task;
         }
-        DB::table('personal_tasks')->where('id', $task->id)->update(['status' => 'done', 'completed_at' => now(), 'updated_at' => now()]);
-        app(\App\Services\Personal\ChangeFeed::class)->recordFor([$uid, $task->user_id ?? null], 'task', (string) $task->id, 'changed');
+        if (($no = $this->change($uid, (string) $task->id, ['status' => 'done'])) !== null) {
+            return $no;
+        }
         $this->remember($uid, (string) $task->id);
 
         return __('Done: :title.', ['title' => rtrim((string) $task->title, '.!? ')]);
@@ -172,11 +182,29 @@ class SpokenTasks
         if (is_string($task)) {
             return $task;
         }
-        DB::table('personal_tasks')->where('id', $task->id)->update(['due_at' => $this->day($day, $tz), 'updated_at' => now()]);
-        app(\App\Services\Personal\ChangeFeed::class)->recordFor([$uid, $task->user_id ?? null], 'task', (string) $task->id, 'changed');
+        if (($no = $this->change($uid, (string) $task->id, ['due_at' => $this->day($day, $tz)])) !== null) {
+            return $no;
+        }
         $this->remember($uid, (string) $task->id);
 
         return __('Moved :title to :day_words.', ['title' => rtrim((string) $task->title, '.!? '), 'day_words' => $this->dayWords($day)]);
+    }
+
+    /** Changes one task for the speaker. On a box with the lists of work (W-1109) the history names the assistant. Null when it is done. */
+    private function change(string $uid, string $taskId, array $set): ?string
+    {
+        $user = TaskBook::ready() ? User::query()->find($uid) : null;
+        if ($user !== null) {
+            $book = app(TaskBook::class);
+            $task = $book->find($uid, $taskId);
+            $done = $task === null ? __('That task was not found.') : $book->change($user, $task, $set, TaskActor::assistant($uid));
+
+            return is_string($done) ? $done : null;
+        }
+        DB::table('personal_tasks')->where('id', $taskId)->update($set + (($set['status'] ?? null) === 'done' ? ['completed_at' => now()] : []) + ['updated_at' => now()]);
+        app(\App\Services\Personal\ChangeFeed::class)->recordFor([$uid], 'task', $taskId, 'changed');
+
+        return null;
     }
 
     /**

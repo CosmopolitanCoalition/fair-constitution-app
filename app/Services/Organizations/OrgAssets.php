@@ -6,6 +6,8 @@ use App\Domain\Organizations\StaffTask;
 use App\Models\User;
 use App\Services\Household\HouseholdFiles;
 use App\Services\Media\PersonalMediaFolder;
+use App\Services\Tasks\TaskActor;
+use App\Services\Tasks\TaskBook;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\UploadedFile;
@@ -313,8 +315,12 @@ class OrgAssets
         $now = now();
         if ($kind === 'task_list') {
             $due = $this->stamp($d['due_at'] ?? null);
-            DB::table('personal_tasks')->insert(['id' => (string) Str::uuid(), 'user_id' => null, 'project_id' => $parentId, 'title' => mb_substr($title, 0, 240),
+            $task = (string) Str::uuid();
+            DB::table('personal_tasks')->insert(['id' => $task, 'user_id' => null, 'project_id' => $parentId, 'title' => mb_substr($title, 0, 240),
                 'due_at' => $due, 'created_at' => $now, 'updated_at' => $now]);
+            // W-1109: the task takes the next number of its list, and its history names who added it.
+            app(TaskBook::class)->number($parentId, $task);
+            app(TaskBook::class)->log($task, $parentId, TaskActor::person((string) $user->getKey()), [['f' => 'added']], null);
 
             return null;
         }

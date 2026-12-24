@@ -137,7 +137,7 @@ class TasksApiController extends Controller
     /** W-1109: one task with its sources, the tasks it waits on, the tasks that wait on it, and its history. The id, or a number with ?project_id=. */
     public function show(Request $r, string $id)
     {
-        $task = $this->book()->find((string) $r->user()->id, $id, $r->query('project_id'));
+        $task = $this->book()->find((string) $r->user()->id, $id, $this->listOf($r));
         abort_unless($task, 404);
 
         return ['data' => $this->book()->detail($r->user(), $task)];
@@ -147,7 +147,7 @@ class TasksApiController extends Controller
     public function history(Request $r, string $id)
     {
         $d = $r->validate(['page' => 'nullable|integer|min:1', 'per_page' => 'nullable|integer|min:1|max:'.TaskBook::HISTORY]);
-        abort_unless($task = $this->book()->find((string) $r->user()->id, $id, $r->query('project_id')), 404);
+        abort_unless($task = $this->book()->find((string) $r->user()->id, $id, $this->listOf($r)), 404);
 
         return $this->book()->history((string) $task->id, (int) ($d['page'] ?? 1), (int) ($d['per_page'] ?? 50));
     }
@@ -173,7 +173,7 @@ class TasksApiController extends Controller
     public function update(Request $r, string $id)
     {
         if (TaskBook::ready()) {
-            abort_unless($task = $this->book()->find((string) $r->user()->id, $id, $r->query('list')), 404);
+            abort_unless($task = $this->book()->find((string) $r->user()->id, $id, $this->listOf($r)), 404);
             // A task the person sees and may not change: 404, as before for a list that is not theirs to change.
             abort_unless($this->book()->mayChange($r->user(), $task), 404);
             $done = $this->book()->change($r->user(), $task, $this->rules($r, false), TaskActor::of($r));
@@ -199,7 +199,7 @@ class TasksApiController extends Controller
     public function destroy(Request $r, string $id)
     {
         if (TaskBook::ready()) {
-            abort_unless(($task = $this->book()->find((string) $r->user()->id, $id)) && $this->book()->remove($r->user(), $task, TaskActor::of($r)) === null, 404);
+            abort_unless(($task = $this->book()->find((string) $r->user()->id, $id, $this->listOf($r))) && $this->book()->remove($r->user(), $task, TaskActor::of($r)) === null, 404);
 
             return response()->noContent();
         }
@@ -273,6 +273,14 @@ class TasksApiController extends Controller
             'statuses.*.is' => 'required|in:open,done,cancelled', 'statuses.*.name' => 'nullable|string|max:60',
             'sections' => 'nullable|array|max:300', 'sections.*.id' => 'required|string|max:80', 'sections.*.name' => 'nullable|string|max:200',
         ];
+    }
+
+    /** The list that a number in the address belongs to: ?list= or ?project_id=. Never from the body, where project_id moves the task. */
+    private function listOf(Request $r): ?string
+    {
+        $list = $r->query('list') ?? $r->query('project_id');
+
+        return is_string($list) ? $list : null;
     }
 
     private function book(): TaskBook

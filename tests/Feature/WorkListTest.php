@@ -5,6 +5,11 @@ namespace Tests\Feature;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\RedirectIfSetupIncomplete;
 use App\Models\User;
+use App\Services\Account\ExportSections;
+use App\Services\Assistant\SpokenTasks;
+use App\Services\Organizations\OrgAssets;
+use App\Services\Replication\ReplicationStores;
+use App\Services\Tasks\SpokenWorkList;
 use App\Services\Tasks\TaskActor;
 use App\Services\Tasks\TaskBook;
 use App\Services\Tasks\WorkListFile;
@@ -48,10 +53,6 @@ class WorkListTest extends TestCase
             $t->timestampsTz();
             $t->softDeletesTz();
         });
-        foreach (['2026_11_02_120000_create_personal_workspace_tables', '2026_12_13_120000_create_households', '2026_12_22_120000_create_person_change_feed',
-            '2026_12_24_100000_organizations_own_assets', '2026_12_24_110000_create_labels', '2027_02_01_130000_tasks_hold_a_work_list'] as $m) {
-            (require base_path("database/migrations/$m.php"))->up();
-        }
         Schema::create('organizations', function ($t) {
             $t->uuid('id')->primary();
             $t->string('name');
@@ -60,6 +61,10 @@ class WorkListTest extends TestCase
             $t->timestampsTz();
             $t->softDeletesTz();
         });
+        foreach (['2026_11_02_120000_create_personal_workspace_tables', '2026_12_03_120000_create_personal_notes_table', '2026_12_13_120000_create_households', '2026_12_22_120000_create_person_change_feed',
+            '2026_12_24_100000_organizations_own_assets', '2026_12_24_110000_create_labels', '2027_02_01_130000_tasks_hold_a_work_list'] as $m) {
+            (require base_path("database/migrations/$m.php"))->up();
+        }
         Schema::create('org_memberships', function ($t) {
             $t->uuid('id')->primary();
             $t->uuid('organization_id');
@@ -331,6 +336,7 @@ class WorkListTest extends TestCase
         $list = $this->postJson('/workspace/api/projects', ['name' => 'Garden'])->assertCreated()->json('data.id');
         foreach (['Dig', 'Plant'] as $title) {
             $this->postJson('/workspace/api/tasks', ['title' => $title, 'project_id' => $list])->assertCreated()->assertJsonPath('data.number', null);
+            $this->travel(5)->seconds(); // numbers follow the day and time a task was made
         }
         $this->patchJson("/workspace/api/projects/$list", ['number_prefix' => 'G-', 'sections' => [['id' => 'spring', 'name' => 'Spring']],
             'statuses' => [['key' => 'idea', 'is' => 'open', 'name' => 'Idea'], ['key' => 'planted', 'is' => 'done', 'name' => 'Planted']]])->assertOk();
@@ -347,6 +353,75 @@ class WorkListTest extends TestCase
         $this->assertSame(2, $this->bring($file, $list)['counts']['same']);
         $copy = $this->bring($file, null, ['name' => 'Copy'])['project_id'];
         $this->assertTrue($file === app(WorkListFile::class)->export(DB::table('task_projects')->where('id', $copy)->first()));
+    }
+
+    public function test_a_person_reads_and_changes_a_task_by_voice_and_the_history_names_the_assistant(): void
+    {
+        $ann = $this->person('ann@example.test');
+        $list = $this->actingAs($ann)->bring($this->sample(), null, ['name' => 'House plan'])['project_id'];
+        $say = fn (string $words, ?User $u = null) => app(SpokenTasks::class)->handle((string) ($u ?? $ann)->id, SpokenTasks::words($words), 'UTC');
+
+        $this->assertSame('W-0011: Row W-0011. Status: Open. It waits on: W-0010.', $say('What is the status of task W-0011?'));
+        $this->assertSame('W-0012: Row W-0012. Status: Open. Blocked by: device.', $say('Tell me about task 12'));
+        $this->assertStringStartsWith('2 tasks are blocked. W-0011: Row W-0011.', $say('What is blocked?'));
+        $this->assertStringStartsWith('3 tasks are open. List: House plan.', $say('Which tasks are open in the house plan list'));
+        $this->assertSame('No open task is given to you.', $say('Which tasks are given to me?'));
+
+        $this->assertStringContainsString('Status: In progress. Last change: '.now()->format('Y-m-d').', by Assistant.', $say('Set task W-0010 to in progress'));
+        $this->assertStringContainsString('Given to Ann.', $say('Give task W-0010 to me'));
+        $this->assertStringStartsWith('Changed.', $say('Add a note to task W-0010 that says the part came'));
+        $this->assertStringContainsString('waits on: W-0010', $say('Task W-0012 waits on W-0010'));
+        $this->assertStringContainsString('Status: Done.', $say('Mark W-0010 as done'));
+        $this->assertStringContainsString('wait on each other', $say('Task W-0009 needs W-0011'));
+        $history = $this->getJson("/workspace/api/tasks/W-0010?list=$list")->json('data.history');
+        $this->assertSame([['agent', 'Assistant', 'Ann', null], ['agent', 'Assistant', 'Ann', 'The part came']],
+            array_map(fn ($h) => [$h['by']['kind'], $h['by']['name'], $h['by']['for'], $h['note']], array_slice($history, 0, 2)));
+
+        // Words about something else go on, and nobody hears or changes the list of another person.
+        foreach (['Set 2 to 50', 'Set the timer to 10', 'Set task W-0500 to done', 'Status of task milk', 'Which tasks are blocked in the garden list'] as $words) {
+            $this->assertNull(app(SpokenWorkList::class)->handle((string) $ann->id, SpokenTasks::words($words)), $words);
+        }
+        $eve = $this->person('eve@example.test');
+        $this->assertNull(app(SpokenWorkList::class)->handle((string) $eve->id, 'set task w 0011 to done'));
+        $this->assertSame('Nothing is blocked.', $say('What is blocked?', $eve));
+
+        // The older words for a task by its name write a line of history too.
+        $this->assertSame('Done: Row W-0011.', $say('Finish row w 0011'));
+        $this->assertSame('agent', $this->getJson("/workspace/api/tasks/W-0011?list=$list")->json('data.history.0.by.kind'));
+
+        // The tools of the assistant do the same with named values.
+        $tool = fn (string $id, array $args) => app(SpokenWorkList::class)->tool((string) $ann->id, $id, $args)['text'];
+        $this->assertStringContainsString('Status: Put off.', $tool('tsk_change', ['task' => 'W-0012', 'status' => 'deferred', 'note' => 'Next year.', 'blocker' => 'none']));
+        $this->assertSame('Added the task: W-0013 Paint.', $tool('tsk_change', ['list' => 'House plan', 'title' => 'Paint', 'section' => 'Second']));
+        $this->assertSame('F2', DB::table('personal_tasks')->where('number', 'W-0013')->value('section'));
+        $this->assertStringContainsString('has no status "gone"', $tool('tsk_change', ['task' => 'W-0013', 'status' => 'gone']));
+        $this->assertSame('I found no list like Garden.', $tool('tsk_list', ['list' => 'Garden']));
+        $this->assertStringStartsWith('2 tasks are open.', $tool('tsk_list', ['show' => 'open']));
+    }
+
+    public function test_a_task_an_organization_adds_on_its_page_takes_a_number_and_names_who_added_it(): void
+    {
+        $ann = $this->person('ann@example.test');
+        $org = (string) Str::uuid();
+        DB::table('organizations')->insert(['id' => $org, 'name' => 'Club', 'agent_user_id' => $ann->id, 'created_at' => now(), 'updated_at' => now()]);
+        $list = $this->actingAs($ann)->postJson('/workspace/api/projects', ['name' => 'Plan', 'organization_id' => $org, 'number_prefix' => 'P-'])->json('data.id');
+        $this->assertNull(app(OrgAssets::class)->addItem($ann, $org, 'task_list', $list, ['title' => 'Book the hall']));
+        $task = $this->getJson("/workspace/api/tasks/P-1?list=$list")->assertOk()->json('data');
+        $this->assertSame(['Book the hall', 'Ann'], [$task['title'], $task['history'][0]['by']['name']]);
+    }
+
+    public function test_a_copy_and_the_archive_of_the_person_hold_the_links_and_the_history(): void
+    {
+        $ann = $this->person('ann@example.test');
+        $this->actingAs($ann)->bring($this->sample());
+        $file = json_decode(app(ExportSections::class)->build('tasks', (string) $ann->id)['tasks/tasks.json'], true);
+        $this->assertSame([4, 3, 4], [count($file['tasks']), count($file['waits']), count($file['history'])]);
+        $units = iterator_to_array(app(ReplicationStores::class)->units('person', (string) $ann->id, 'tasks', 1 << 20, 100), false);
+        $this->assertSame(['task_projects', 'personal_tasks', 'task_dependencies', 'task_history'], array_column($units, 'unit'));
+        // A task that leaves for good takes its links and its history with it.
+        DB::statement('PRAGMA foreign_keys = ON');
+        DB::table('personal_tasks')->delete();
+        $this->assertSame([0, 0], [DB::table('task_dependencies')->count(), DB::table('task_history')->count()]);
     }
 
     public function test_the_history_line_of_a_task_that_moves_and_the_actor_of_a_paired_device(): void

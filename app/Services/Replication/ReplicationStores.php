@@ -26,12 +26,14 @@ class ReplicationStores
     private const STORES = [
         'notes' => ['owner' => 'person', 'tables' => [['personal_notes']]],
         'calendar' => ['owner' => 'person', 'tables' => [['personal_calendars'], ['personal_events'], ['availability_rules']]],
-        'tasks' => ['owner' => 'person', 'tables' => [['task_projects'], ['personal_tasks']]],
+        'tasks' => ['owner' => 'person', 'tables' => [['task_projects'], ['personal_tasks'],
+            ['task_dependencies', 'personal_tasks', 'task_id'], ['task_history', 'personal_tasks', 'task_id']]],
         'contacts' => ['owner' => 'person', 'tables' => [['crm_contacts'], ['crm_notes'], ['crm_followups']]],
         'mail' => ['owner' => 'person', 'tables' => [['mail_messages'], ['mail_drafts']]],
         'household_shared' => ['owner' => 'household', 'tables' => [
             ['personal_calendars'], ['personal_events', 'personal_calendars', 'calendar_id'],
-            ['task_projects'], ['personal_tasks', 'task_projects', 'project_id'], ['personal_notes'],
+            ['task_projects'], ['personal_tasks', 'task_projects', 'project_id'],
+            ['task_dependencies', 'task_projects', 'project_id'], ['task_history', 'task_projects', 'project_id'], ['personal_notes'],
         ]],
         'household_files' => ['owner' => 'household', 'tables' => [['household_files']], 'files' => true],
     ];
