@@ -1,8 +1,1 @@
-{
-  "shell_appheader.world_of_statecraft": "عالم فن الحكم",
-  "shell_devbar.dev_controls_not_part_of_the_application": "عناصر تحكم المطور — ليست جزءاً من التطبيق",
-  "shell_devbar.impersonating": "{label} — انتحال شخصية {name}",
-  "shell_devbar.residency_tool_civic_residency": "أداة الإقامة ← /civic/residency",
-  "shell_emergencybanner.judicial_review_pending_f_jdg_007": "المراجعة القضائية قيد الانتظار · F-JDG-007",
-  "shell_emergencybanner.open_the_emergency_powers_dashboard": "افتح لوحة تحكم سلطة الطوارئ"
-}
+{}

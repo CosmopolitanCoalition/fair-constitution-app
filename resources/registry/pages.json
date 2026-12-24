@@ -170,7 +170,7 @@
     {"id":"org-mine","href":"/organizations/mine","label":"My organizations","area":"organizations","kit":"organization","operator":false,"sandbox":false,"spoken":["org mine"]},
     {"id":"atlas","href":"/atlas","label":"The Atlas","area":"places","kit":"community","operator":false,"sandbox":false,"spoken":["map","world map"]},
     {"id":"jurisdiction-browser","href":"/jurisdictions","label":"Places","area":"places","kit":"community","operator":false,"sandbox":false,"spoken":["jurisdictions","places","jurisdiction browser"]},
-    {"id":"legislatures","href":"/legislatures","label":"Legislatures & districts","area":"places","kit":"community","operator":false,"sandbox":false,"spoken":["legislatures districts","legislatures and districts"]},
+    {"id":"legislatures","href":"/legislatures","label":"Legislative maps","area":"places","kit":"community","operator":false,"sandbox":false,"spoken":["legislatures and districts","legislatures districts","legislative maps"]},
     {"id":"reach","href":"/reach","label":"Reach","area":"places","kit":"community","operator":false,"sandbox":false,"spoken":[]},
     {"id":"bootstrap","href":"/jurisdictions/bootstrap","label":"Wake a place up","area":"places","kit":"community","operator":false,"sandbox":false,"spoken":["wake a place up"]},
     {"id":"union-formation","href":"/jurisdictions/union-formation","label":"Merge places into a union","area":"places","kit":"community","operator":false,"sandbox":false,"spoken":["merge places into a union","union formation"]},

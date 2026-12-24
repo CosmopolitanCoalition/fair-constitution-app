@@ -65,7 +65,6 @@
   "scope_none": "Brak głównej jurysdykcji — wskaźniki zostaną przypisane do zakresu po zainicjowaniu świata.",
   "signed_in": "Zalogowano jako",
   "signin_body": "Konsola sieci jest widoczna tylko dla zalogowanego operatora. Konta operatorów znajdują się na własnej płaszczyźnie — nie są użytkownikami-obywatelami, a zalogowanie się tutaj nie nadaje uprawnień obywatelskich.",
-  "signin_cta": "Zaloguj się jako operator",
   "signin_title": "Wymagane logowanie operatora",
   "state.established": "Aktywny",
   "state.lapsed": "Zatrzymany",

@@ -343,10 +343,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "room_navigation": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "room_open": {
     "status": "machine",
     "provider": "ollama"

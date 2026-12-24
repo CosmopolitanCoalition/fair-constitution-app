@@ -65,7 +65,6 @@
   "scope_none": "Nenhuma jurisdição raiz ainda — os medidores se anexam a um escopo assim que o mundo for semeado.",
   "signed_in": "Conectado como",
   "signin_body": "O console da malha é exibido apenas para um operador conectado. Contas de operador ficam em seu próprio plano — não são usuários cidadãos, e conectar-se aqui não concede poder de cidadão.",
-  "signin_cta": "Conectar como operador",
   "signin_title": "Conexão de operador necessária",
   "state.established": "Ativo",
   "state.lapsed": "Parado",

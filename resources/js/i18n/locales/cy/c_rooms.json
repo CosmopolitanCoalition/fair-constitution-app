@@ -85,7 +85,6 @@
   "reconnecting": "Yn ailgyne pretty",
   "retry_room": "Ailgyrbu y stafell",
   "room_discussion": "Trafodaeth y stafell",
-  "room_navigation": "Nawigasyon y stafell",
   "room_open": "Mae'r stafell yn aros yn agored.",
   "room_unavailable_retry": "Nid yw'r stafell galw ar gael eto. Mae ei seddau a'i weithle swyddogol yn aros ar gael.",
   "roster_preview": "Mae'r weledigaeth hon yn dangos hyd yn oed {count} o seddau wedi'u neilltu. Agorwch y weithle swyddogol am yr aelodaeth lawn. Mae calleriaid eraill yn ymddangos wrth iddynt ymuno.",

@@ -85,7 +85,6 @@
   "reconnecting": "Yhdistetään uudelleen",
   "retry_room": "Yritä huonetta uudelleen",
   "room_discussion": "Huoneen keskustelu",
-  "room_navigation": "Huoneen navigointi",
   "room_open": "Huone pysyy avoinna.",
   "room_unavailable_retry": "Puheluhuone ei ole vielä käytettävissä. Sen paikat ja virallinen työtila ovat käytettävissä.",
   "roster_preview": "Tässä näkymässä näkyy enintään {count} määritettyä paikkaa. Avaa virallinen työtila nähdäksesi koko jäsenistön. Muut soittajat ilmestyvät liittyessään.",

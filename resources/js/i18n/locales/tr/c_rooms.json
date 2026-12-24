@@ -85,7 +85,6 @@
   "reconnecting": "Yeniden bağlanıyor",
   "retry_room": "Odayı yeniden dene",
   "room_discussion": "Oda tartışması",
-  "room_navigation": "Oda navigasyonu",
   "room_open": "Oda açık kalmaya devam ediyor.",
   "room_unavailable_retry": "Arama odası henüz mevcut değil. Sandalyeler ve resmi çalışma alanı erişilebilir durumda.",
   "roster_preview": "Bu görünüm atanmış en fazla {count} sandalyeyi gösterir. Tüm üyeler için resmi çalışma alanını açın. Diğer katılımcılar katıldıkça görünür.",

@@ -27,7 +27,6 @@ const GLUED = /[A-Za-z]\{\w+\}/;
 /* A value after a letter that is not the end of a word. */
 const GLUED_OK = [
     [/^c_institutions\.org_detail\.version_prefix$/, 'v{version}: the number of a version'],
-    [/^legislature\.legislature_billdetail\.amended_v_v$/, 'v{from_version}: the number of a version'],
     [/^c_shell_components\.geodata_pull_panel\.earth_rollup$/, 'L{level}: the number of a level'],
     [/^c_installer\./, 'the value starts with a space: programs{PACKAGES}, up -d{PARTS}'],
     [/^c_spoken\./, 'patterns of spoken words, no text for a reader'],

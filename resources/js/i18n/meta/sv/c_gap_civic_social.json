@@ -1,61 +1,5 @@
 {
-  "achievements.browsing_public": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "achievements.earned": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "achievements.fence_body": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "achievements.fence_lead": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "achievements.intro": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "achievements.journeys_gloss": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "achievements.journeys_title": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "achievements.jurisdiction_gloss": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "achievements.jurisdiction_title": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "achievements.ledger_note": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "achievements.not_earnable": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "achievements.not_earned": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "achievements.not_reached": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "achievements.not_reached_published": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "achievements.proof": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -67,15 +11,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "achievements.signin_tail": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "achievements.start_journey": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "achievements.system_title": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -84,22 +20,6 @@
     "provider": "ollama"
   },
   "achievements.title": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "achievements.verified_badge": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "achievements.verified_gloss": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "achievements.verified_title": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "achievements.walkthrough_badge": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -135,18 +55,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "person_profile.approvals_secret": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "person_profile.ask_org_hint": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "person_profile.ask_org_label": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "person_profile.at_a_glance": {
     "status": "machine",
     "provider": "ollama"
@@ -156,18 +64,6 @@
     "provider": "ollama"
   },
   "person_profile.audit_receipt": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "person_profile.audit_receipt_arrow": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "person_profile.awaiting_validation": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "person_profile.ballot_locked_title": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -211,15 +107,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "person_profile.col_organization": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "person_profile.col_requested": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "person_profile.col_status": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -244,10 +132,6 @@
     "provider": "ollama"
   },
   "person_profile.edit_card_title": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "person_profile.edit_gloss": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -307,43 +191,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "person_profile.filing_endorse": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "person_profile.filing_rejected_title": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "person_profile.filing_request": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "person_profile.filing_statement": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "person_profile.filing_withdraw": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "person_profile.finalist_places": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "person_profile.follow": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "person_profile.followers_count": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "person_profile.following": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "person_profile.following_count": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -352,10 +200,6 @@
     "provider": "ollama"
   },
   "person_profile.full_race_rank": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "person_profile.grants_r07": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -371,19 +215,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "person_profile.holds_office": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "person_profile.incumbent": {
     "status": "machine",
     "provider": "ollama"
   },
   "person_profile.keep_running": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "person_profile.list_never_score": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -407,15 +243,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "person_profile.natural_first": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "person_profile.no_civic_activity": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "person_profile.no_public_bio": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -443,19 +271,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "person_profile.nothing_earned_lead": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "person_profile.nothing_shown": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "person_profile.office_note_lead": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "person_profile.office_note_tail": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -473,10 +289,6 @@
     "provider": "ollama"
   },
   "person_profile.overview_self": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "person_profile.participation_public": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -501,14 +313,6 @@
     "provider": "ollama"
   },
   "person_profile.public_endorsement": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "person_profile.public_record_lead": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "person_profile.public_record_tail": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -588,22 +392,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "person_profile.save_statement": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "person_profile.saving_profile": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "person_profile.see_candidacy_tab": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "person_profile.see_office_tab": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "person_profile.see_race_standings": {
     "status": "machine",
     "provider": "ollama"
@@ -629,10 +417,6 @@
     "provider": "ollama"
   },
   "person_profile.signin_to_message": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "person_profile.standing_in_election": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -668,14 +452,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "person_profile.the_record_tab": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "person_profile.visibility_hint": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "person_profile.visibility_jurisdiction": {
     "status": "machine",
     "provider": "ollama"
@@ -704,10 +480,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "person_profile.withdraw_candidacy_heading": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "person_profile.withdraw_confirm": {
     "status": "machine",
     "provider": "ollama"
@@ -729,10 +501,6 @@
     "provider": "ollama"
   },
   "person_profile.withdrawn_recorded": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "person_profile.yes_withdraw": {
     "status": "machine",
     "provider": "ollama"
   },

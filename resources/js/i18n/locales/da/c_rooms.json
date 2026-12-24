@@ -85,7 +85,6 @@
   "reconnecting": "Genopretter forbindelse",
   "retry_room": "Prøv rummet igen",
   "room_discussion": "Rumsdiskussion",
-  "room_navigation": "Rumnavigation",
   "room_open": "Rummet forbliver åbent.",
   "room_unavailable_retry": "Opkaldsrummet er ikke tilgængeligt endnu. Sæder og officielt arbejdsområde er stadig tilgængelige.",
   "roster_preview": "Denne visning viser op til {count} tildelte sæder. Åbn det officielle arbejdsområde for det fulde medlemskab. Andre deltagere vises, når de tilslutter sig.",

@@ -65,7 +65,6 @@
   "scope_none": "Chưa có khu vực quản hạt gốc — các chỉ số sẽ gắn vào một phạm vi sau khi thế giới được khởi tạo.",
   "signed_in": "Đăng nhập với tư cách",
   "signin_body": "Bảng điều khiển mesh chỉ hiển thị cho người vận hành đã đăng nhập. Tài khoản vận hành nằm trên một mặt phẳng riêng — họ không phải là người dùng công dân, và việc đăng nhập tại đây không cấp quyền công dân.",
-  "signin_cta": "Đăng nhập với tư cách người vận hành",
   "signin_title": "Yêu cầu đăng nhập người vận hành",
   "state.established": "Đang hoạt động",
   "state.lapsed": "Đã dừng",

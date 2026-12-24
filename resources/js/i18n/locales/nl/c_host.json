@@ -65,7 +65,6 @@
   "scope_none": "Nog geen hoofd-rechtsgebied — de meters worden gekoppeld aan een reikwijdte zodra de wereld is geïnitieerd.",
   "signed_in": "Ingelogd als",
   "signin_body": "De mesh-console is alleen zichtbaar voor een ingelogde operator. Operator-accounts bevinden zich op een eigen vlak — zij zijn geen burgergebruikers, en inloggen hier geeft geen burgerrechten.",
-  "signin_cta": "Inloggen als operator",
   "signin_title": "Inloggen als operator vereist",
   "state.established": "Actief",
   "state.lapsed": "Gestopt",

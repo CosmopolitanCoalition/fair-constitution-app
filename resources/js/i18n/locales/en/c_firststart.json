@@ -1,7 +1,6 @@
 {
   "page_title": "Welcome and first start",
   "brand": "Statecraft",
-  "logo": "Statecraft",
   "tile_title": "Run the first start again",
   "tile_body": "Language, light or dark, colours, text size, sound, your assistant and its voice. Each screen shows your earlier choice.",
   "progress": "Setup progress",
@@ -294,7 +293,6 @@
   "where_coords_need": "Type a latitude from -90 to 90 and a longitude from -180 to 180.",
   "where_check_button": "Show this place",
   "where_move_note": "The box follows along as you go. You can add a fixed place later.",
-  "where_found": "Found: {place}",
   "where_not_found": "No place on this box holds that point.",
   "where_use_place": "Use this place",
   "places_title": "Your places",

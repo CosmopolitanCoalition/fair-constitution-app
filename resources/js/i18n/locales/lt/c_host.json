@@ -65,7 +65,6 @@
   "scope_none": "Šaknies jurisdikcijos dar nėra – matavikai prisiriša prie apimties, kai pasaulis bus sukurties.",
   "signed_in": "Prisijungta kaip",
   "signin_body": "Tinklo konsolė rodoma tik prisijungusiam operatoriui. Operatorių paskyros veikia savo ploksnoje – jie nėra piliečiai vartotojai, o prisijungimas čia nesuteikia piliečio teigiamų galių.",
-  "signin_cta": "Prisijungti kaip operatorius",
   "signin_title": "Reikia operatoriaus prisijungimo",
   "state.established": "Aktyvus",
   "state.lapsed": "Sustabdytas",

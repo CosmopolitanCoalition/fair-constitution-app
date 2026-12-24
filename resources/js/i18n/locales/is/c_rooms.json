@@ -85,7 +85,6 @@
   "reconnecting": "Tengist aftur",
   "retry_room": "Prófa herbergi aftur",
   "room_discussion": "Umræður í herbergi",
-  "room_navigation": "Siglingar í herbergi",
   "room_open": "Herbergið er enn opið.",
   "room_unavailable_retry": "Símtalsherbergið er ekki enn aðgengilegt. Sæti og opinber vinnustöð eru samt aðgengileg.",
   "roster_preview": "Þetta sýnir allt að {count} útilánuð sæti. Opnaðu opinbera vinnustöðina til að sjá alla meðlimi. Aðrir þátttakendur birtast þegar þeir tengjast.",

@@ -65,7 +65,6 @@
   "scope_none": "Dim awdurdodaeth wraidd eto — mae'r mesurau yn cysylltu i ystod unwaith y mae'r byd wedi'i hadeiladu.",
   "signed_in": "Loged in fel",
   "signin_body": "Mae'r consol mesh yn cael ei dangos i operator sydd wedi loged in yn unig. Mae cyfrifau operator ar eu plawn eu hunain — nid defnyddwyr dinas yw nhw, ac nid yw loged in yma yn rhoi pwerau dinas.",
-  "signin_cta": "Log in fel operator",
   "signin_title": "Mae log-in operator yn ofynnol",
   "state.established": "Active",
   "state.lapsed": "Stopped",

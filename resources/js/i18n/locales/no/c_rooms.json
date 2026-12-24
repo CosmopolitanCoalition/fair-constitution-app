@@ -85,7 +85,6 @@
   "reconnecting": "Kobler til på nytt",
   "retry_room": "Prøv rommet på nytt",
   "room_discussion": "Romdiskusjon",
-  "room_navigation": "Romnavigasjon",
   "room_open": "Rommet forblir åpent.",
   "room_unavailable_retry": "Samtalerommet er ikke tilgjengelig ennå. Seter og offisielt arbeidsområde er fortsatt tilgjengelige.",
   "roster_preview": "Dette bildet viser opptil {count} tildelte seter. Åpne det offisielle arbeidsområdet for fullstendig medlemsliste. Andre deltakere vises når de kobler seg til.",

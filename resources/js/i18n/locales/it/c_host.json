@@ -65,7 +65,6 @@
   "scope_none": "Nessuna giurisdizione radice ancora: gli indicatori si collegano a un ambito una volta che il mondo è stato inizializzato.",
   "signed_in": "Accesso come",
   "signin_body": "La console mesh è visibile solo a un operatore autenticato. Gli account operatore risiedono su un piano separato: non sono utenti cittadini e l'accesso qui non conferisce poteri di cittadino.",
-  "signin_cta": "Accedi come operatore",
   "signin_title": "Accesso operatore richiesto",
   "state.established": "Attivo",
   "state.lapsed": "Fermato",

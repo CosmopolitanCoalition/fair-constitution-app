@@ -322,10 +322,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "voice_controls.camera": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "voice_controls.camera_device": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -414,10 +410,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "voice_controls.microphone": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "voice_controls.microphone_device": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -431,10 +423,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "voice_controls.screen_updating": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "voice_controls.speaker": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },

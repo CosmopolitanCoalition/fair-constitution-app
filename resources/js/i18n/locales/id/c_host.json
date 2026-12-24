@@ -65,7 +65,6 @@
   "scope_none": "Belum ada yurisdiksi akar — meter akan terhubung ke cakupan setelah dunia dimulai.",
   "signed_in": "Masuk sebagai",
   "signin_body": "Konsol mesh hanya ditampilkan kepada operator yang masuk. Akun operator berada di bidang tersendiri — mereka bukan pengguna warga negara, dan masuk di sini tidak memberikan kewenangan warga negara.",
-  "signin_cta": "Masuk sebagai operator",
   "signin_title": "Masuk operator diperlukan",
   "state.established": "Aktif",
   "state.lapsed": "Berhenti",

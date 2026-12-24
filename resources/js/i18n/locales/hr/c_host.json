@@ -65,7 +65,6 @@
   "scope_none": "Još nema korijenske jurisdikcije — mjerači se povezuju s opsegom nakon što svijet bude inicijaliziran.",
   "signed_in": "Prijavljeni kao",
   "signin_body": "Konzola mreže prikazuje se samo prijavljenom operatoru. Operaterski računi nalaze se u vlastitoj ravnini — oni nisu korisnici građani i prijava ovdje ne daje građanska ovlaštenja.",
-  "signin_cta": "Prijavite se kao operator",
   "signin_title": "Potrebna prijava operatora",
   "state.established": "Aktivno",
   "state.lapsed": "Zaustavljeno",

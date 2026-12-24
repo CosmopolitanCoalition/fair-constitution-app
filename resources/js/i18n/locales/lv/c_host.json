@@ -65,7 +65,6 @@
   "scope_none": "Saknes jurisdikcija vēl nav definēta — mērītāji tiek pievienoti pie omikra, kad pasaule ir izveidota.",
   "signed_in": "Pieteikts kā",
   "signin_body": "Tīkla konsole redzama tikai pieteiktam operatoram. Operatoru konti atrodas savā līmenī — tie nav pilsoņu lietotāji, un šeit pieteikšanās nedod pilsoņa pilnvaras.",
-  "signin_cta": "Pieteikties kā operators",
   "signin_title": "Nepieciešama operatora pieteikšanās",
   "state.established": "Aktīvs",
   "state.lapsed": "Kārtā",

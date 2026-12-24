@@ -65,7 +65,6 @@
   "scope_none": "Encara no hi ha jurisdicció arrel; els mesuradors s'adjunten a un àmbit un cop el món estigui semitzat.",
   "signed_in": "Sesió iniciada com a",
   "signin_body": "La consola de malla només s'està mostrant a un operador amb la sessió iniciada. Els comptes d'operador estan en el seu propi pla: no són usuaris ciutadans, i iniciar la sessió aquí no concedeix cap poder de ciutadà.",
-  "signin_cta": "Inicia la sessió com a operador",
   "signin_title": "Cal iniciar la sessió d'operador",
   "state.established": "Actiu",
   "state.lapsed": "Aturat",

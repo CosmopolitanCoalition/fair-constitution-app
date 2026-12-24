@@ -184,11 +184,6 @@
     "reason": "provider returned nothing",
     "provider": "ollama"
   },
-  "message_new.eyebrow": {
-    "status": "machine",
-    "reason": "provider returned nothing",
-    "provider": "ollama"
-  },
   "message_new.intro": {
     "status": "machine",
     "reason": "provider returned nothing",
@@ -376,10 +371,6 @@
     "provider": "ollama"
   },
   "pagination": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "panels_map": {
     "status": "machine",
     "provider": "ollama"
   },

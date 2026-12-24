@@ -80,8 +80,6 @@
   "dns_not_built_title": "Aún sin construir",
   "dns_save": "Guardar la clave",
   "dns_signed": "Firmado",
-  "dns_signin_body": "Las claves de dominio, los certificados y la lista de certificados emitidos solo se muestran a un operador de este equipo que haya iniciado sesión.",
-  "dns_signin_title": "Iniciar sesión como operador",
   "dns_source_here": "Fijada en este equipo",
   "dns_source_mesh": "Una copia de reserva del equipo principal de claves, guardada por si este falla",
   "dns_svc_body": "Una autoridad certificadora da a este equipo sus certificados. Elija primero el servicio de prueba. Sus certificados hacen que el navegador muestre un aviso y no cuentan para el límite de la autoridad. Elija el servicio real cuando la prueba funcione.",

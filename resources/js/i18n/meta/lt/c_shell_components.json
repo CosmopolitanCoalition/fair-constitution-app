@@ -139,18 +139,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "dev_bar.impersonating": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "dev_bar.residency_tool": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "dev_bar.return_to": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "dev_chamber_cast.abstain": {
     "status": "machine",
     "provider": "ollama"

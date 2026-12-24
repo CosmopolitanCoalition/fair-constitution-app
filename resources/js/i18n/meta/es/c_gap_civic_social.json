@@ -1,63 +1,5 @@
 {
-  "achievements.browsing_public": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "achievements.earned": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "achievements.fence_body": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "achievements.fence_lead": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "achievements.intro": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "Journey is \"viaje\" in the headings of this page; \"recorrido\" is the walkthrough."
-  },
-  "achievements.journeys_gloss": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "Journey is \"viaje\" in the headings of this page; \"recorridos rotulados como recorridos\" says nothing."
-  },
-  "achievements.journeys_title": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "achievements.jurisdiction_gloss": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "achievements.jurisdiction_title": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "achievements.ledger_note": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "achievements.not_earnable": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "achievements.not_earned": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "achievements.not_reached": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "achievements.not_reached_published": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "achievements.proof": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -70,40 +12,16 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "achievements.signin_tail": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "achievements.start_journey": {
     "status": "machine",
     "provider": "second-pass:claude-sonnet-5-6",
     "second_pass_reason": "Journey is \"viaje\" in the headings of this page; \"recorrido\" is the walkthrough."
-  },
-  "achievements.system_title": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
   },
   "achievements.the_guided_journeys": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
   "achievements.title": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "achievements.verified_badge": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "achievements.verified_gloss": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "achievements.verified_title": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "achievements.walkthrough_badge": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -140,18 +58,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "person_profile.approvals_secret": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "person_profile.ask_org_hint": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "person_profile.ask_org_label": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "person_profile.at_a_glance": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -161,18 +67,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "person_profile.audit_receipt": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "person_profile.audit_receipt_arrow": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "person_profile.awaiting_validation": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "person_profile.ballot_locked_title": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -216,15 +110,7 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "person_profile.col_organization": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "person_profile.col_requested": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "person_profile.col_status": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -249,10 +135,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "person_profile.edit_card_title": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "person_profile.edit_gloss": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -316,43 +198,7 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "person_profile.filing_endorse": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "person_profile.filing_rejected_title": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "person_profile.filing_request": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "person_profile.filing_statement": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "person_profile.filing_withdraw": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "person_profile.finalist_places": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "person_profile.follow": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "person_profile.followers_count": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "person_profile.following": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "person_profile.following_count": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -361,10 +207,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "person_profile.full_race_rank": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "person_profile.grants_r07": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -380,19 +222,11 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "person_profile.holds_office": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "person_profile.incumbent": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
   "person_profile.keep_running": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "person_profile.list_never_score": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -416,16 +250,7 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "person_profile.natural_first": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "\"es el primero natural\" is not idiomatic Spanish."
-  },
   "person_profile.no_civic_activity": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "person_profile.no_public_bio": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -453,19 +278,7 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "person_profile.nothing_earned_lead": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "person_profile.nothing_shown": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "person_profile.office_note_lead": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "person_profile.office_note_tail": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -484,11 +297,6 @@
   "person_profile.overview_self": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
-  },
-  "person_profile.participation_public": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "\"las opciones de la papeleta\" are the options printed on it, which are not secret; the choice of the voter is."
   },
   "person_profile.platform_statement": {
     "status": "machine",
@@ -511,14 +319,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "person_profile.public_endorsement": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "person_profile.public_record_lead": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "person_profile.public_record_tail": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -598,22 +398,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "person_profile.save_statement": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "person_profile.saving_profile": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "person_profile.see_candidacy_tab": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "person_profile.see_office_tab": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "person_profile.see_race_standings": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -642,10 +426,6 @@
     "status": "machine",
     "provider": "second-pass:claude-sonnet-5-6",
     "second_pass_reason": "\"para escribir\" does not say that it is about a message; the other button says \"Enviar mensaje\"."
-  },
-  "person_profile.standing_in_election": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
   },
   "person_profile.statement_citation": {
     "status": "machine",
@@ -676,14 +456,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "person_profile.tablist_label": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "person_profile.the_record_tab": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "person_profile.visibility_hint": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -719,10 +491,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "person_profile.withdraw_candidacy_heading": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "person_profile.withdraw_confirm": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -744,10 +512,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "person_profile.withdrawn_recorded": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "person_profile.yes_withdraw": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },

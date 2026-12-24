@@ -65,7 +65,6 @@
   "scope_none": "Zatiaľ žiadna koreňová jurisdikcia — meradlá sa pripoja k rozsahu po vyseedovaní sveta.",
   "signed_in": "Prihlásený ako",
   "signin_body": "Konzola siete je zobrazená len prihlásenému operátorovi. Účty operátorov sú vo vlastnej vrstve — nie sú to občania a prihlásenie sem neudeluje žiadne občianske právomoci.",
-  "signin_cta": "Prihlásiť sa ako operátor",
   "signin_title": "Vyžaduje sa prihlásenie operátora",
   "state.established": "Aktívny",
   "state.lapsed": "Zastavený",

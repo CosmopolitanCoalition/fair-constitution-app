@@ -1,9 +1,7 @@
 {
   "association_scope": "Se muestran los debates de sus asociaciones de residencia.",
   "governance": "Debates de gobierno",
-  "live_halls": "Salones en vivo",
   "live_rooms": "Salas en vivo",
-  "live_square": "Plaza en vivo",
   "messages": "Mensajes",
   "person_picker.change": "Cambiar",
   "person_picker.chosen": "Elegidas",

@@ -85,7 +85,6 @@
   "reconnecting": "Újraszerecszelés",
   "retry_room": "Szoba újrapróbálása",
   "room_discussion": "Szobai beszélgetés",
-  "room_navigation": "Szobai navigáció",
   "room_open": "A szoba nyitva marad.",
   "room_unavailable_retry": "A hívószoba még nem érhető el. A mandátumok és a hivatalos munkaterület továbbra is elérhetőek.",
   "roster_preview": "Ez a nézet legfeljebb {count} kiosztott mandátumot mutat. A teljes tagságért nyissa meg a hivatalos munkaterületet. A többi hívó csatlakozáskor jelenik meg.",

@@ -85,7 +85,6 @@
   "scope_none": "Todavía no hay jurisdicción raíz. Los indicadores se vinculan a un ámbito cuando se carga el mundo inicial.",
   "signed_in": "Sesión iniciada como",
   "signin_body": "La consola de la malla solo se muestra a un operador con sesión iniciada. Las cuentas de operador están en su propio plano: no son usuarios ciudadanos, e iniciar sesión aquí no otorga ningún poder ciudadano.",
-  "signin_cta": "Iniciar sesión como operador",
   "signin_title": "Se requiere iniciar sesión como operador",
   "state.established": "Activo",
   "state.lapsed": "Detenido",

@@ -1,273 +1,9 @@
 {
-  "dns.about_after": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "dns.about_before": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "dns.about_link": {
     "status": "machine",
     "provider": "ollama"
   },
-  "dns.about_mid": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "dns.budget_body": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "dns.budget_title": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "dns.certs_title": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "dns.col_authority": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "dns.col_broker": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "dns.col_domain": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "dns.col_expires": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "dns.col_for_peer": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "dns.col_issued": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "dns.col_name": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "dns.col_name_issued": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "dns.col_provider": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "dns.col_source": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "dns.col_state": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "dns.col_status": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "dns.col_write_token": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "dns.col_zone": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "dns.cred_domain_label": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "dns.cred_domain_ph": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "dns.cred_token_label": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "dns.cred_token_ph": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "dns.cred_zone_label": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "dns.cred_zone_ph": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "dns.ddns_body": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "dns.ddns_title": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "dns.default_ungated": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "dns.domains_title": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "dns.drop_cred": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "dns.drop_cred_body": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "dns.forget": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "dns.future_not_enforced": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "dns.future_not_impl": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "dns.how_1": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "dns.how_2": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "dns.how_3": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "dns.how_4": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "dns.how_title": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "dns.intro": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "dns.ledger_cite": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "dns.ledger_title": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "dns.no_authz": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "dns.no_creds": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "dns.no_creds_after": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "dns.page_title": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "dns.pername_body": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "dns.pername_title": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "dns.providers_title": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "dns.routing_body": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "dns.routing_title": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "dns.set": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "dns.signin_body": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "dns.signin_btn": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "dns.signin_title": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "dns.stat_installed": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "dns.stat_received": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "dns.state_expired": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "dns.state_expiring": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "dns.state_valid": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "dns.status_live": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "dns.status_stub": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "dns.token_not_set": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "dns.token_set": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "dns.wildcard_body": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "dns.wildcard_title": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1004,18 +740,6 @@
     "provider": "ollama"
   },
   "identity.server_id": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "identity.signin_body": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "identity.signin_btn": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "identity.signin_title": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1863,18 +1587,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "mesh.signin_body": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "mesh.signin_btn": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "mesh.signin_title": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "mesh.stat_ledger": {
     "status": "machine",
     "provider": "ollama"
@@ -2167,18 +1879,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "moderation.signin_body": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "moderation.signin_btn": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "moderation.signin_title": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "moderation.stat_seated": {
     "status": "machine",
     "provider": "ollama"
@@ -2299,10 +1999,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "operations.head_title": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "operations.installed_certs": {
     "status": "machine",
     "provider": "ollama"
@@ -2368,18 +2064,6 @@
     "provider": "ollama"
   },
   "operations.signed_in_as": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "operations.signin_body": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "operations.signin_link": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "operations.signin_title": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -2923,18 +2607,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "roles.signin_body": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "roles.signin_btn": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "roles.signin_title": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "roles.stat_active": {
     "status": "machine",
     "provider": "ollama"
@@ -3032,15 +2704,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "sim_console.chamber": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "sim_console.chamber_note": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "sim_console.chambers": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -3104,10 +2768,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "sim_console.idle": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "sim_console.instance_class": {
     "status": "machine",
     "provider": "ollama"
@@ -3137,10 +2797,6 @@
     "provider": "ollama"
   },
   "sim_console.over_bound_body_before": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "sim_console.over_bound_title": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -3188,10 +2844,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "sim_console.seat_gap_title": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "sim_console.seated": {
     "status": "machine",
     "provider": "ollama"
@@ -3225,10 +2877,6 @@
     "provider": "ollama"
   },
   "sim_console.status": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "sim_console.subtitle": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -3465,18 +3113,6 @@
     "provider": "ollama"
   },
   "versioning.screened_title": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "versioning.signin_body": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "versioning.signin_btn": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "versioning.signin_title": {
     "status": "machine",
     "provider": "ollama"
   },

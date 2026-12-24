@@ -85,7 +85,6 @@
   "reconnecting": "Reconectando",
   "retry_room": "Tentar entrar na sala",
   "room_discussion": "Discussão da sala",
-  "room_navigation": "Navegação da sala",
   "room_open": "A sala permanece aberta.",
   "room_unavailable_retry": "A sala de chamada ainda não está disponível. Seus assentos e espaço de trabalho oficial permanecem disponíveis.",
   "roster_preview": "Esta visualização mostra até {count} assentos atribuídos. Abra o espaço de trabalho oficial para a composição completa. Outros participantes aparecem ao entrar.",

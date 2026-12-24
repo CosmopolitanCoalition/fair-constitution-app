@@ -65,7 +65,6 @@
   "scope_none": "Ingen rotjurisdiktion ännu — mätarna kopplas till en omfattning när världen är initierad.",
   "signed_in": "Inloggad som",
   "signin_body": "Mesh-konsolen visas endast för en inloggad operatör. Operatörskonton finns på ett eget plan — de är inte medborgaranvändare, och inloggning här ger ingen medborgarmakt.",
-  "signin_cta": "Logga in som operatör",
   "signin_title": "Operatörsinloggning krävs",
   "state.established": "Aktiv",
   "state.lapsed": "Stoppad",

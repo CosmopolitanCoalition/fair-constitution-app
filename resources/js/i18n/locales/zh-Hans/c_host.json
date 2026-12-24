@@ -65,7 +65,6 @@
   "scope_none": "尚无根辖区 —— 世界种子生成后，指标将关联至某个范围。",
   "signed_in": "登录账号",
   "signin_body": "网格控制台仅向已登录的操作员显示。操作员账号处于独立平面 —— 他们不是公民用户，在此登录不授予任何公民权力。",
-  "signin_cta": "以操作员身份登录",
   "signin_title": "需要操作员登录",
   "state.established": "活跃",
   "state.lapsed": "已停止",

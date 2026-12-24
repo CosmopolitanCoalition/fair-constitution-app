@@ -85,7 +85,6 @@
   "reconnecting": "재연결 중",
   "retry_room": "방 재시도",
   "room_discussion": "방 토론",
-  "room_navigation": "방 탐색",
   "room_open": "방이 계속 열려 있습니다.",
   "room_unavailable_retry": "통화 방을 아직 사용할 수 없습니다. 의석과 공식 작업 공간은 계속 사용할 수 있습니다.",
   "roster_preview": "이 보기에는 최대 {count}개의 할당된 의석이 표시됩니다. 전체 멤버십을 확인하려면 공식 작업 공간을 여십시오. 다른 통화 참여자는 접속 시 표시됩니다.",

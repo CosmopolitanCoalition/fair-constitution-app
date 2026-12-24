@@ -264,10 +264,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "signin_cta": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "signin_title": {
     "status": "machine",
     "provider": "ollama"

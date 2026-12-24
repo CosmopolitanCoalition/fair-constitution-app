@@ -95,14 +95,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "art4_section5_tracker.active_challenge": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "art4_section5_tracker.amendment_bill_committee": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "art4_section5_tracker.applied_body": {
     "status": "machine",
     "provider": "ollama"
@@ -131,10 +123,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "art4_section5_tracker.challenge_esm": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "art4_section5_tracker.determination": {
     "status": "machine",
     "provider": "ollama"
@@ -151,14 +139,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "art4_section5_tracker.empty_body": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "art4_section5_tracker.empty_title": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "art4_section5_tracker.enforce_body": {
     "status": "machine",
     "provider": "ollama"
@@ -171,14 +151,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "art4_section5_tracker.filed": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "art4_section5_tracker.filed_by": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "art4_section5_tracker.finding_gate": {
     "status": "machine",
     "provider": "ollama"
@@ -187,19 +159,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "art4_section5_tracker.full_court": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "art4_section5_tracker.heard_by": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "art4_section5_tracker.heard_full_court": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "art4_section5_tracker.law_challenged": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -235,10 +195,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "art4_section5_tracker.override_gate": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "art4_section5_tracker.override_gloss": {
     "status": "machine",
     "provider": "ollama"
@@ -259,51 +215,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "art4_section5_tracker.panel_court": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "art4_section5_tracker.path_a_aria": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "art4_section5_tracker.path_a_body": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "art4_section5_tracker.path_a_cite": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "art4_section5_tracker.path_a_h": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "art4_section5_tracker.path_b_aria": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "art4_section5_tracker.path_b_h": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "art4_section5_tracker.path_c_aria": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "art4_section5_tracker.path_c_body": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "art4_section5_tracker.path_c_cite": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "art4_section5_tracker.path_c_h": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "art4_section5_tracker.paths_group_aria": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -339,23 +251,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "art4_section5_tracker.remedial_bill_gate": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "art4_section5_tracker.remedy": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "art4_section5_tracker.remedy_gate": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "art4_section5_tracker.remedy_timeframe": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "art4_section5_tracker.remedy_timeframe_label": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -363,39 +259,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "art4_section5_tracker.right_to_challenge": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "art4_section5_tracker.stage_gloss": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "art4_section5_tracker.step_finding_remedy": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "art4_section5_tracker.step_legislative_window": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "art4_section5_tracker.step_resolved": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "art4_section5_tracker.version_link": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "art4_section5_tracker.veto_window_label": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "art4_section5_tracker.window_banner_body": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "art4_section5_tracker.window_banner_title": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1212,18 +1076,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "order_scope_card.emergency_scope": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "order_scope_card.judicially_reviewable": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "order_scope_card.rejected_citation": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "order_scope_card.rejected_never_took_effect": {
     "status": "machine",
     "provider": "ollama"
@@ -1233,10 +1085,6 @@
     "provider": "ollama"
   },
   "order_scope_card.status_issued": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "order_scope_card.status_rejected_pre_issuance": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1257,10 +1105,6 @@
     "provider": "ollama"
   },
   "order_scope_card.status_under_review": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "organization_nav.all_organizations": {
     "status": "machine",
     "provider": "ollama"
   },

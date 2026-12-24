@@ -1653,10 +1653,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "sp_question_text": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "sp_quorum_h": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"

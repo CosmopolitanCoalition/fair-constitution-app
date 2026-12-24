@@ -87,7 +87,6 @@
   "scope_none": "No root jurisdiction yet. The meters attach to a scope once the world is seeded.",
   "signed_in": "Signed in as",
   "signin_body": "The mesh console is shown only to a signed-in operator. Operator accounts live on their own plane: they are not citizen users, and signing in here grants no citizen power.",
-  "signin_cta": "Sign in as an operator",
   "signin_title": "Operator sign-in required",
   "state.established": "Active",
   "state.lapsed": "Stopped",

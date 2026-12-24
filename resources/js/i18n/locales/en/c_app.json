@@ -10,7 +10,6 @@
   "online": "An internet connection is needed for live records, messages and civic actions.",
   "location_title": "Location for residency",
   "location_body": "Share your location when finding your home on the map or checking in. You still choose and confirm your home. There is no continuous or background location tracking. You can also select your home manually.",
-  "browser_permission": "Browser permission:",
   "permission_unknown": "Check in browser settings",
   "permission_prompt": "Ask when needed",
   "permission_default": "Not requested",

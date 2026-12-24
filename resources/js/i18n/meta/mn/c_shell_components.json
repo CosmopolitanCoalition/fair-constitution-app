@@ -174,21 +174,6 @@
     "reason": "provider returned nothing",
     "provider": "ollama"
   },
-  "dev_bar.impersonating": {
-    "status": "machine",
-    "reason": "provider returned nothing",
-    "provider": "ollama"
-  },
-  "dev_bar.residency_tool": {
-    "status": "machine",
-    "reason": "provider returned nothing",
-    "provider": "ollama"
-  },
-  "dev_bar.return_to": {
-    "status": "machine",
-    "reason": "provider returned nothing",
-    "provider": "ollama"
-  },
   "dev_chamber_cast.abstain": {
     "status": "machine",
     "provider": "ollama"

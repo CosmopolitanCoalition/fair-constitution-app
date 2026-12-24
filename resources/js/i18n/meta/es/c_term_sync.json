@@ -75,26 +75,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "jurisdiction_rail.about_people": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "jurisdiction_rail.group_its_government": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "jurisdiction_rail.group_take_part": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "jurisdiction_rail.group_this_place": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "jurisdiction_rail.nav_label": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "legislature_navigation": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"

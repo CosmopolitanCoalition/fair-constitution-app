@@ -85,7 +85,6 @@
   "reconnecting": "Ponovna povezava",
   "retry_room": "Ponovi vstop v prostor",
   "room_discussion": "Razprava v prostoru",
-  "room_navigation": "Navigacija po prostoru",
   "room_open": "Prostor ostaja odprt.",
   "room_unavailable_retry": "Klicni prostor še ni na voljo. Sedeži in uradni delovni prostor ostajata na voljo.",
   "roster_preview": "Ta pogled prikazuje do {count} dodeljenih sedežev. Za celoten seznam članov odprite uradni delovni prostor. Drugi klicatelji se pojavijo ob vstopu.",

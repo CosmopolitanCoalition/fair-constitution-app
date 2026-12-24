@@ -119,7 +119,6 @@
   "reconnecting": "Reconnecting",
   "retry_room": "Retry room",
   "room_discussion": "Room discussion",
-  "room_navigation": "Room navigation",
   "room_open": "The room remains open.",
   "room_unavailable_retry": "The call room is not available yet. Its seats and official workspace remain available.",
   "roster_preview": "This view shows up to {count} assigned seats. Open the official workspace for the full membership. Other callers appear as they join.",

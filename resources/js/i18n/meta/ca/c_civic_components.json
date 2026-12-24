@@ -327,10 +327,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "voice_controls.camera": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "voice_controls.camera_device": {
     "status": "machine",
     "provider": "ollama"
@@ -419,10 +415,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "voice_controls.microphone": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "voice_controls.microphone_device": {
     "status": "machine",
     "provider": "ollama"
@@ -436,10 +428,6 @@
     "provider": "ollama"
   },
   "voice_controls.screen_updating": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "voice_controls.speaker": {
     "status": "machine",
     "provider": "ollama"
   },

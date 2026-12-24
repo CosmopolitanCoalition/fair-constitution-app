@@ -259,28 +259,7 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "oversight.about": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "oversight.adm_hardened": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "oversight.adm_title": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "oversight.awaiting_designation": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "\"sujeto\" is not used for the person in a proceeding"
-  },
   "oversight.begin_investigating": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "oversight.choose": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -292,47 +271,7 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "oversight.consent_vote_suffix": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "oversight.countback_record": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "oversight.creation_vote_heading": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "oversight.declare_vacancy": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "oversight.declarer_rule": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "oversight.designate_btn": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "oversight.designate_option": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "oversight.designate_presider_aria": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "oversight.disposition": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "oversight.docket_complaint": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "oversight.docket_empty": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -348,68 +287,12 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "oversight.findings_link": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "oversight.gallery": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "oversight.intake_gloss": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "oversight.intake_heading": {
     "status": "machine",
     "provider": "second-pass:claude-sonnet-5-6",
     "second_pass_reason": "what is received is complaints, not the misconduct"
   },
-  "oversight.intake_requires": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "oversight.intro": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "oversight.kind_label": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "oversight.member_label": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "oversight.needs_supermajority": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "oversight.no_office": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "oversight.no_proceedings": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "oversight.no_vacancies": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "oversight.nominee_hint": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "oversight.nominee_label": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "oversight.office_form_citation": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "oversight.office_form_name": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -417,43 +300,11 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "oversight.open_removal_vote": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "oversight.opt_censure": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "oversight.opt_expulsion": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "oversight.opt_impeachment": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "oversight.page_title": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "oversight.presiding_label": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "oversight.proceeding_kind": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "oversight.proceeding_state_aria": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "oversight.publish_findings": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "oversight.publish_findings_open": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -490,10 +341,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "oversight.removal_gloss": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "oversight.removal_title": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -502,32 +349,7 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "oversight.seat_vacated": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "oversight.speaker_owncase_suffix": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "\"presidente designado\" confused the presider with the Speaker"
-  },
   "oversight.speaker_suffix": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "oversight.special_election": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "oversight.spk_form_citation": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "oversight.spk_form_name": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "oversight.staff_label": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -535,32 +357,7 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "oversight.staffing_consents_heading": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "oversight.subject_label": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "\"sujeto\" is not used for the person in a proceeding"
-  },
-  "oversight.supermajority_note": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "oversight.system_filed": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "oversight.vacancies_title": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "oversight.vacancy_countback_link": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "oversight.vacancy_state_aria": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -568,59 +365,7 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "referendums.about": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "referendums.act_ordinary": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "referendums.act_setting_change": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "referendums.act_supermajority": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "referendums.act_type_label": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "referendums.blocked_note": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "referendums.convert_note": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "referendums.delegate_card_title": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "referendums.delegate_gloss_before": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "referendums.delegate_submit": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "referendums.failed_badge": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "referendums.file_modification": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "referendums.intro": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "referendums.lapsed_badge": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -632,19 +377,7 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "referendums.majority_badge": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "referendums.no_resolved": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "referendums.nothing_queued": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "referendums.on_the_ballot": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -660,27 +393,7 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "referendums.pending_title": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "referendums.petition_link": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "referendums.petition_path": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "referendums.pop_threshold_label": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "referendums.propose_modification": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "referendums.proposed_value_hint": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -700,85 +413,11 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "referendums.queue_cite": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "referendums.queue_title": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "referendums.queued_badge": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "referendums.replacement_label": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "referendums.requires_supermajority": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "referendums.results_title": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "referendums.scheduled": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "agrees with \"pregunta\", the referendum question"
-  },
-  "referendums.setting_key_label": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "referendums.shield_lapses": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "referendums.shielded_badge": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "referendums.shielded_chip": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "referendums.state_machine_aria": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "referendums.this_jurisdiction": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "referendums.this_term_note": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "referendums.threshold_majority": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "referendums.threshold_meta": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "referendums.threshold_note": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "referendums.threshold_supermajority": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "referendums.yes_summary": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "\"habitantes cívicos\" is unnatural and differs from \"población cívica\" in the next text"
-  },
-  "referendums.yes_votes_label": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -1212,14 +851,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "type_b_districts.cut": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "type_b_districts.cuts": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "type_b_districts.deep_overage": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -1483,14 +1114,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "type_b_districts.issues": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "type_b_districts.jurisdiction": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "type_b_districts.jurisdictions": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -1803,10 +1426,6 @@
     "provider": "second-pass:claude-sonnet-5-6",
     "second_pass_reason": "constituents here are places"
   },
-  "type_b_districts.seat": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "type_b_districts.seat_me": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -1816,10 +1435,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "type_b_districts.seating": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "type_b_districts.seats": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -2090,11 +1705,6 @@
   "type_b_districts.ud_tooltip": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
-  },
-  "type_b_districts.unassigned": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "the noun must follow the number"
   },
   "type_b_districts.unassigned_count": {
     "status": "machine",

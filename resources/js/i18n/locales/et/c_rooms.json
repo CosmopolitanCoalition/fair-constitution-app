@@ -85,7 +85,6 @@
   "reconnecting": "Uuesti ühendamine",
   "retry_room": "Korda ruumi",
   "room_discussion": "Ruumi arutelu",
-  "room_navigation": "Ruumi navigeerimine",
   "room_open": "Ruum jääb avatud.",
   "room_unavailable_retry": "Kõneruum ei ole veel saadaval. Selle kohad ja ametlik tööpind on saadaval.",
   "roster_preview": "Selles vaates on näha kuni {count} määratud kohta. Täieliku liikmesuse nägemiseks avage ametlik tööpind. Teised osalejad ilmuvad liitumisel.",

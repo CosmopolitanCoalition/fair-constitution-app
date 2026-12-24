@@ -65,7 +65,6 @@
   "scope_none": "Kořenová jurisdikce zatím neexistuje — měřidla se připojí k rozsahu poté, co bude svět vyseedován.",
   "signed_in": "Přihlášeno jako",
   "signin_body": "Konzole sítě je zobrazena pouze přihlášenému operátorovi. Účty operátorů existují ve vlastní rovině — nejsou to uživatelé-občané a přihlášení zde neuděluje žádná občanská pravomoc.",
-  "signin_cta": "Přihlásit se jako operátor",
   "signin_title": "Vyžadován přihlášení operátora",
   "state.established": "Aktivní",
   "state.lapsed": "Zastaveno",

@@ -13,7 +13,6 @@
   "state_parked": "Not now",
   "state_running": "Running",
   "state_not_started": "Not started",
-  "stage_page_title": "Run this stage again",
   "stage_state": "State: {state}",
   "stage_value": "Your answer: {value}",
   "stage_set_once": "This is set once. It cannot change here.",

@@ -65,7 +65,6 @@
   "scope_none": "Belum ada bidang kuasa akar — meter akan disambungkan ke skop setelah dunia disediakan.",
   "signed_in": "Log masuk sebagai",
   "signin_body": "Konsol mesh hanya dipaparkan kepada pengendali yang log masuk. Akaun pengendali berada pada satah mereka sendiri — mereka bukan pengguna warganegara, dan log masuk di sini tidak memberi kuasa warganegara.",
-  "signin_cta": "Log masuk sebagai pengendali",
   "signin_title": "Log masuk pengendali diperlukan",
   "state.established": "Aktif",
   "state.lapsed": "Berhenti",
