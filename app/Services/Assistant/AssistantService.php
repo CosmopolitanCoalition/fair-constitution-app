@@ -518,6 +518,8 @@ class AssistantService
             'ptl_deck', 'ptl_drafts', 'ptl_schedule', 'ptl_queue' => ['text' => $message],
             // Lane watches (W-0737): the watch commands read the person's whole words.
             'wch_watches' => ['text' => $message],
+            // Work row W-1111: the code change commands read the person's whole words.
+            'cdw_change' => ['text' => $message],
             // Lane follower-counts: the service and whose accounts are read from the person's own words.
             'flc_followers' => ['text' => $message],
             // Rows W-0511, W-0513: the act, the kind and how often are read from the person's own words.
@@ -1139,6 +1141,9 @@ When the person tells you a lasting fact about themselves that will help later, 
             'ptl_deck' => ['concept' => ['type' => 'string', 'description' => 'What the deck is about, in the person\'s own words. Leave out when the deck is built from a note'], 'note' => ['type' => 'string', 'description' => 'The title of one of the person\'s notes to build from, or "this" for the note in front'], 'project' => ['type' => 'string', 'description' => 'The full name of the content project, or "this" for the project page in front. Leave out to make a new project named from the concept']],
             'ptl_drafts' => ['project' => ['type' => 'string', 'description' => 'The full name of the content project, or "this" for the project page in front. Leave out when the person has one project']],
             'ptl_schedule' => ['platform' => ['type' => 'string', 'description' => 'The platform of the post, for example Mastodon or YouTube'], 'time' => ['type' => 'string', 'description' => 'When to publish, as YYYY-MM-DD HH:MM in the person\'s own time zone'], 'post' => ['type' => 'string', 'description' => 'A few words of the text of the post. Needed only when there is more than one draft for that platform']],
+            // Work row W-1111.
+            'cdw_change' => ['text' => ['type' => 'string', 'description' => 'The person\'s words about a change of the code of this box, for example: change the code so that the task page shows the due day, how is my code change going, show my code changes'],
+                'request' => ['type' => 'string', 'description' => 'The change to make, in plain words, when the person asked for a change in words of another form. Leave out for a question about a change']],
             // Lane watches (W-0737).
             'wch_watches' => ['text' => ['type' => 'string', 'description' => 'The person\'s words about the watch, for example: tell me if WAN latency goes above 80 ms, tell me when the front door opens, list my watches, cancel that watch']],
             // Rows W-0511, W-0513.

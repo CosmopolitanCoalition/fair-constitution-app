@@ -115,6 +115,8 @@ Schedule::command('own-sync:catch-up')->everyMinute()->withoutOverlapping(5)->ru
 Schedule::command('consent:resend')->everyFiveMinutes()->withoutOverlapping(5)->runInBackground()->onOneServer();
 // resource-offers lane (W-0506): offers, answers and endings that a linked node has not received yet are sent again. Nothing owed means one small query.
 Schedule::command('offers:resend')->everyFiveMinutes()->withoutOverlapping(5)->runInBackground()->onOneServer();
+// W-1111: offers of a code change, and answers to one, that a linked node has not received yet are sent again. Nothing owed means two small queries.
+Schedule::command('code:resend-offers')->everyFiveMinutes()->withoutOverlapping(5)->runInBackground()->onOneServer();
 // Work row W-0967: pieces of meeting audio whose queue message was lost are queued again, and the transcripts of ended meetings close. Nothing waiting means two small queries.
 Schedule::command('transcripts:pump')->everyMinute()->withoutOverlapping(5)->runInBackground()->onOneServer();
 // Work row W-0936: the files of docket attachments that left with a demo session are removed from the disk. Nothing to remove means one small query.

@@ -772,5 +772,10 @@
   "spoken_words_pha_on": "turn on; switch on; turn the phone assistant on; start; answer my calls; take my calls",
   "spoken_words_pha_off": "turn off; switch off; turn the phone assistant off; stop",
   "spoken_words_keywords_phone_assistant": "phone; telephone; call; caller; receptionist; answer; message; voicemail",
-  "spoken_words_names_phone_assistant": "set up the phone assistant; set up my phone assistant; phone assistant setup; let the assistant answer my phone; answer my calls with the assistant"
+  "spoken_words_names_phone_assistant": "set up the phone assistant; set up my phone assistant; phone assistant setup; let the assistant answer my phone; answer my calls with the assistant",
+  "spoken_words_code_ask": "(change|fix|improve) (the|this|your|my) (code|app|program|box|page|screen) so [that] {name}; (ask|tell) (the|my) (coding agent|code agent|builder) to {name}; (make|start|file) a code change [that|to|so that] {name}; code change {name}",
+  "spoken_words_code_status": "how is (my|the) code change [going|doing|coming along]; (what is|whats) the (state|status) of (my|the) code change; is (my|the) code change (ready|done|finished); where is (my|the) code change",
+  "spoken_words_code_show": "(show|open) [me] [my|the] code changes; (show|open) [me] (my|the) code change; go to [my|the] code changes",
+  "spoken_words_code_decide": "(approve|accept|join|apply|reject|refuse|roll back) (my|the|that|this) code change; roll (my|the|that|this) code change back",
+  "spoken_words_tool_cdw_change": "Change the code; Make a code change; Ask the coding agent; How is my code change going; Show my code changes"
 }

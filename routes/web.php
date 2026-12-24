@@ -1541,6 +1541,25 @@ Route::middleware('auth')->prefix('node/lab/changes')->group(function () {
     Route::post('/{id}/approve', [$cl, 'approve'])->whereUuid('id')->middleware('throttle:10,1,iml-approve')->name('node.changelab.approve');
     Route::post('/{id}/reject', [$cl, 'reject'])->whereUuid('id')->middleware('throttle:20,1,iml-reject')->name('node.changelab.reject');
 });
+// W-1111 - code changes by several developers and agents: a change request with its own working copy and branch, live progress, reviews,
+// approval of the exact diff, the join queue, the offer to linked boxes and the rollback. Node owner or operator only.
+Route::middleware('auth')->prefix('node/code')->group(function () {
+    $cw = \App\Http\Controllers\Node\CodeWorkController::class;
+    Route::get('/', [$cw, 'page'])->name('node.code');
+    Route::get('/data', [$cw, 'data'])->middleware('throttle:60,1,cdw-data')->name('node.code.data');
+    Route::post('/ask', [$cw, 'ask'])->middleware('throttle:10,1,cdw-ask')->name('node.code.ask');
+    Route::post('/tell', [$cw, 'tell'])->middleware('throttle:20,1,cdw-tell')->name('node.code.tell');
+    Route::post('/settings', [$cw, 'settings'])->middleware('throttle:10,1,cdw-settings')->name('node.code.settings');
+    Route::post('/agent', [$cw, 'agent'])->middleware('throttle:20,1,cdw-agent')->name('node.code.agent');
+    Route::post('/rollback', [$cw, 'rollback'])->middleware('throttle:6,1,cdw-rollback')->name('node.code.rollback');
+    Route::get('/{id}/progress', [$cw, 'progress'])->whereUuid('id')->middleware('throttle:120,1,cdw-progress')->name('node.code.progress');
+    Route::post('/{id}/more', [$cw, 'more'])->whereUuid('id')->middleware('throttle:10,1,cdw-more')->name('node.code.more');
+    Route::post('/{id}/review', [$cw, 'review'])->whereUuid('id')->middleware('throttle:10,1,cdw-review')->name('node.code.review');
+    Route::post('/{id}/approve', [$cw, 'approve'])->whereUuid('id')->middleware('throttle:10,1,cdw-approve')->name('node.code.approve');
+    Route::post('/{id}/reject', [$cw, 'reject'])->whereUuid('id')->middleware('throttle:20,1,cdw-reject')->name('node.code.reject');
+    Route::post('/{id}/offer', [$cw, 'offer'])->whereUuid('id')->middleware('throttle:10,1,cdw-offer')->name('node.code.offer');
+    Route::post('/{id}/take', [$cw, 'take'])->whereUuid('id')->middleware('throttle:10,1,cdw-take')->name('node.code.take');
+});
 // Lane node-update (W-0650) - update and roll back this node from a page. Node owner only; Update and Roll back ask for the password or the second factor again.
 Route::middleware('auth')->prefix('node/update')->group(function () {
     $nu = \App\Http\Controllers\Node\NodeUpdateController::class;

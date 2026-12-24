@@ -13,6 +13,16 @@ Health of this box and outside accounts.
 
 ## Tools
 
+### Code changes (`cdw_change`)
+
+- What it does: Ask the coding agent of this box for a change of its code, or say where the newest change request stands. Give the person's words in text, for example: change the code so that the task page shows the due day, how is my code change going, show my code changes. To file a change whose words have another form, give the change in request. Only an owner of the box can ask. The owner reads and approves each change on the code changes page; this tool cannot approve one.
+- Reads: The change requests of this box and what the coding agent printed.
+- Writes: One new change request. No code of the box changes before the owner approves it on the page.
+- Approval: It makes a change that you can undo.
+- Smallest device level: S2 (a device that speaks and shows what the owner shares).
+- Words that start it: "Change the code", "Make a code change", "Ask the coding agent", "How is my code change going", "Show my code changes".
+- State: Built.
+
 ### Backup status (`bkp_status`)
 
 - What it does: Say whether the backups of this box ran and passed their checks.

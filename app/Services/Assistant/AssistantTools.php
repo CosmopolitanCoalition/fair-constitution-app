@@ -60,6 +60,8 @@ class AssistantTools
         'bkp_status',
         // Rows W-0511, W-0513.
         'bkp_act',
+        // Work row W-1111: ask for a change of the code of this box, and hear where it stands.
+        'cdw_change',
         // Lane follower-counts.
         'flc_followers',
         // W-1050: the toolkit requests. An act runs only after its approval card.
@@ -267,6 +269,8 @@ class AssistantTools
             // Work row W-1108: the list of connections, and the answer later or no for one of them.
             'cnl_connections' => app(\App\Services\Integrations\SpokenConnections::class)->tool($userId, $args),
             // Work row W-0920: the backup status in words. Only the owner of the box hears it (BackupGuide::owns).
+            // Work row W-1111: file a change request for the coding agent, or say where one stands. It approves and joins nothing.
+            'cdw_change' => app(\App\Services\Admin\Code\SpokenCodeWork::class)->tool($userId, $args),
             'bkp_status' => ['text' => \App\Services\Flows\Box\BackupGuide::owns($userId)
                 ? app(\App\Services\Flows\Box\BackupGuide::class)->words() : __(\App\Services\Flows\Box\BackupGuide::NOT_OWNER), 'data' => []],
             // Rows W-0511, W-0513: a backup now, its plan, a restore test, and the backup drive.

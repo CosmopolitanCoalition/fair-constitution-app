@@ -187,6 +187,7 @@ const READERS = [
     ['app/Services/Timers/SpokenTimers.php', 0],
     ['app/Services/Timers/TimerWords.php', 0],
     ['app/Services/Watches/SpokenWatches.php', 0],
+    ['app/Services/Admin/Code/SpokenCodeWork.php', 0], // work row W-1111
     ['app/Services/Watches/WatchSources.php', 0],
     ['app/Services/Watches/WatchWords.php', 0],
     ['app/Services/Workouts/SpokenWorkout.php', 0],

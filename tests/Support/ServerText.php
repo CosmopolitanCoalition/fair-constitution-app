@@ -92,6 +92,8 @@ final class ServerText
         '#^app/Services/Assistant/AssistantService\.php\#(viaModel|instructions|summarize|remembered|rightNow|guide|toolSchemas)$#' => 'Text for the language model.',
         '#^app/Support/ReaderLanguage\.php\#answerLine$#' => 'Text for the language model: the one line that names the answer language of the person.',
         '#^app/Services/Assistant/(SetupGuide\.php\#promptLines|ThisItem\.php\#line|Memories\.php\#promptBlock|Publish/PostDraftWriter\.php\#instructions|Brain/(AgentQuestionBrain|CodingAgentBrain)\.php\#(prompt|SPOKEN)|Brain/BrainSwitch\.php\#since|ReadContent\.php\#(RULE|toolResult))$#' => 'Text for the language model.',
+        // W-1111: the words the node gives to a coding agent of the box. No person reads them on a page.
+        '#^app/Services/Admin/Code/AgentWords\.php\#(build|review|notes|sender)$#' => 'Text for the coding agent program.',
         '#^app/Services/(Admin/Lab/LabAgentBrain\.php\#prompt|Media/(Decks/DeckDrafter|Translation/CaptionTranslator)\.php\#instructions|Messages/Translation/MessageTranslations\.php\#viaModel)$#' => 'Text for the language model.',
         '#^app/Services/Outside/PhoneAttendantBrain\.php\#(instructions|tools|lines|summaryPrompt)$#' => 'Text for the language model: the standing text, the tool list and the summary order of a telephone call (W-0622).',
     ];

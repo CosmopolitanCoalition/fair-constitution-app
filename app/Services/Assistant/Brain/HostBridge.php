@@ -24,7 +24,9 @@ class HostBridge
     public const CODE = 'code';
 
     /** Work row W-0553: the verbs of the change lab the box service runs (device-control/host_lab.py, VERBS). */
-    public const LAB_VERBS = ['tree-status', 'tree-open', 'tree-diff', 'tree-check', 'tree-agent', 'tree-apply', 'tree-rollback'];
+    public const LAB_VERBS = ['tree-status', 'tree-open', 'tree-diff', 'tree-check', 'tree-agent', 'tree-apply', 'tree-rollback',
+        // W-1111: the same steps for the working copy of one change request.
+        'work-status', 'work-open', 'work-take', 'work-diff', 'work-check', 'work-agent', 'work-review', 'work-progress', 'work-stop', 'work-join', 'work-close'];
 
     /** True when the app runs in a container and the box service is set. */
     public function available(): bool

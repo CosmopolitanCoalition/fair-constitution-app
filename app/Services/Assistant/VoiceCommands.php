@@ -169,6 +169,9 @@ class VoiceCommands
             'tasks' => fn () => app(SpokenTasks::class)->handle($uid, $t, $this->tz),
             'routines' => fn () => app(SpokenRoutines::class)->handle($uid, $t, $this->tz),
             'texts' => fn () => app(SpokenTexts::class)->handle($uid, $t),
+            // Work row W-1111: "change the code so that ...", "how is my code change going", "show my code changes". The request goes to the
+            // coding agent of the box. An approval is never spoken: "approve the code change" opens the page.
+            'code' => fn () => app(\App\Services\Admin\Code\SpokenCodeWork::class)->handle($uid, $t, $raw),
             'screen_words' => fn () => $this->screenWords($uid, $t),
             // Lane guide-core: "connect my Facebook page", "set up Twilio": the guide of that service opens on the screen.
             'connect' => fn () => $this->connect($uid, $raw),

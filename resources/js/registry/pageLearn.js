@@ -160,6 +160,7 @@ export const PAGE_LEARN = {
     'settings-folders': { controls: ['c_personal.hsh_make', 'c_personal.hsh_save', 'c_personal.hsh_revoke'], go: ['household', 'settings-calendar-sync'] },
     'settings-own-sync': { controls: ['c_personal.hsh_allow', 'c_personal.hsh_sync_now', 'c_personal.hsh_keep_here'], go: ['settings-sharing', 'workspace-calendar'] },
     'node-change-lab': { controls: ['c_personal.lab_switch_on', 'c_personal.lab_copy_open', 'c_personal.lab_rollback'], go: ['node-lab', 'node-backups'] },
+    'node-code-work': { controls: ['c_personal.cdw_ask_send', 'c_personal.cdw_approve', 'c_personal.cdw_offer'], go: ['node-change-lab', 'node-backups'] },
     // W-0667: the home cut-over list.
     'household-cutover': { controls: ['c_zo_sites.hc_add', 'c_zo_sites.hc_seen', 'c_zo_sites.hc_moved'], go: ['workspace-devices', 'household'] },
     'settings-voice-sounds': { controls: ['c_personal.vsn_save', 'c_personal.vsn_save_room', 'c_personal.vsn_refresh'], go: ['household', 'settings-sound'] },

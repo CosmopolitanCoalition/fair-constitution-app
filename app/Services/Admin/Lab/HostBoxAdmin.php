@@ -115,17 +115,19 @@ class HostBoxAdmin implements BoxAdmin
      * Runs one verb of box_admin and reads its JSON document. ok is true only when the program
      * ended well and said ok.
      *
+     * W-1111: the work verbs of a change request (Code\HostCodeBox) go the same way.
+     *
      * @param  list<string>  $verb
      * @return array<string, mixed>
      */
-    private function call(array $verb, string $input = '', ?int $seconds = null): array
+    public function call(array $verb, string $input = '', ?int $seconds = null): array
     {
         $limit = max(5, $seconds ?? (int) config('change_lab.call_seconds', 120));
         if ($this->bridged()) {
             // The app runs in a container: the box service starts the program on the host.
             $r = $this->bridge->lab($verb, $input, $limit, self::OUTPUT_BYTES);
             if ($r['reason'] !== null) {
-                return ['ok' => false, 'error' => __(self::BRIDGE_REASONS[$r['reason']] ?? 'The box service refused the lab step.')];
+                return ['ok' => false, 'busy' => $r['reason'] === 'busy', 'error' => __(self::BRIDGE_REASONS[$r['reason']] ?? 'The box service refused the lab step.')];
             }
         } else {
             $script = base_path('host-admin/box_admin.py');

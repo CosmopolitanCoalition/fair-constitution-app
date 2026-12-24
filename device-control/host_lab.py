@@ -23,6 +23,13 @@ before a deploy, the hash of the approved diff and the rollback. This service ad
 none. One lab verb runs at a time: a second call while one runs gets "busy". The exception is
 tree-status: the open page reads it every few seconds and it changes nothing, so it never holds up a
 deploy or a rollback, and it answers while one runs.
+
+Code changes by several agents (W-1111). The work verbs are the tree verbs for the working copy of one
+change request, named by its id. A step that changes the live code (tree-apply, tree-rollback, work-join)
+holds the one lock of the lab, as before, and no working copy is opened or checked while it runs. The
+other work verbs hold only their own change request, so two agents work at the same time in two working
+copies, and a second step on the same change request gets "busy".
+work-status and work-progress change nothing and always answer. work-stop always runs too, because it ends a run.
 """
 import json
 import os
@@ -39,13 +46,48 @@ HEX64 = re.compile(r"^[0-9a-f]{64}$")
 TEST_FILE = re.compile(r"^tests/[A-Za-z0-9_/]+Test\.php$")
 DIGITS = re.compile(r"^[0-9]{1,7}$")
 
-VERBS = ("tree-status", "tree-open", "tree-diff", "tree-check", "tree-agent", "tree-apply", "tree-rollback")
+VERBS = ("tree-status", "tree-open", "tree-diff", "tree-check", "tree-agent", "tree-apply", "tree-rollback", "work-status", "work-open", "work-take", "work-diff", "work-check", "work-agent", "work-review", "work-progress", "work-stop", "work-join", "work-close")
+BRANCH = re.compile(r"^change/[a-z0-9][a-z0-9-]{0,39}/[0-9a-f]{8}$")
+READS = ("tree-status", "work-status", "work-progress", "work-stop")   # they never wait: reads, and the step that ends an agent run
+DEPLOYS = ("tree-apply", "tree-rollback", "work-join")    # they change the live code: one at a time, and no other step beside them
 TESTS_MAX = 50
 SECONDS_MIN, SECONDS_MAX = 5, 7200
 BYTES_MIN, BYTES_MAX = 4096, 16 * 1024 * 1024
 INPUT_MAX = 4 * 1024 * 1024
 
 _LOCK = threading.Lock()
+_GUARD = threading.Lock()
+_BUSY = set()   # the change requests that have a step running now, and "deploy" while the live code changes
+
+
+def take(verb, args):
+    """Holds what this verb needs, or returns None when another step holds it. Give the answer to free()."""
+    if verb in READS:
+        return ()
+    with _GUARD:
+        if verb.startswith("work-") and verb not in DEPLOYS:
+            key = args[0]
+            if key in _BUSY or "deploy" in _BUSY or _LOCK.locked():
+                return None
+            _BUSY.add(key)
+            return (key,)
+        # A tree verb or a deploy holds the one lock of the lab. An agent that works in the working copy of
+        # another change request does not hold up a deploy; a step on the same change request does.
+        deploy = verb in DEPLOYS
+        if (verb == "work-join" and args[0] in _BUSY) or not _LOCK.acquire(blocking=False):
+            return None
+        if deploy:
+            _BUSY.add("deploy")
+        return ("deploy", _LOCK) if deploy else (_LOCK,)
+
+
+def free(held):
+    with _GUARD:
+        for h in held:
+            if h is _LOCK:
+                _LOCK.release()
+            else:
+                _BUSY.discard(h)
 
 
 def program():
@@ -79,6 +121,23 @@ def arguments(verb, args):
         return list(args) if ok else None
     if verb == "tree-rollback":
         return list(args) if len(args) == 1 and CHANGE_ID.match(args[0]) else None
+    if verb == "work-status":
+        return [] if args == [] else None
+    # W-1111: every other work verb names its change request first.
+    if not verb.startswith("work-") or not args or not CHANGE_ID.match(args[0]):
+        return None
+    rest = args[1:]
+    if verb in ("work-open", "work-take"):
+        return list(args) if len(rest) == 1 and BRANCH.match(rest[0]) else None
+    if verb in ("work-diff", "work-progress", "work-stop", "work-close"):
+        return list(args) if rest == [] else None
+    if verb == "work-check":
+        return list(args) if len(rest) <= TESTS_MAX and all(TEST_FILE.match(a) and ".." not in a for a in rest) else None
+    if verb in ("work-agent", "work-review"):
+        ok = len(rest) == 4 and rest[0] == "--seconds" and DIGITS.match(rest[1]) and rest[2] == "--bytes" and DIGITS.match(rest[3])
+        return list(args) if ok else None
+    if verb == "work-join":
+        return list(args) if len(rest) == 2 and rest[0] == "--hash" and HEX64.match(rest[1]) else None
     return None
 
 
@@ -112,14 +171,13 @@ def handle(body):
     script = program()
     if not os.path.isfile(script):
         return 409, {"error": "The lab program is not on this box.", "reason": "no-program"}
-    alone = body["verb"] != "tree-status"
-    if alone and not _LOCK.acquire(blocking=False):
+    held = take(body["verb"], args)
+    if held is None:
         return 429, {"error": "The lab already runs another step.", "reason": "busy"}
     try:
         out = host_agent.run([sys.executable or "python3", script, "lab", body["verb"]] + args, REPO, text, seconds, nbytes, environment())
     finally:
-        if alone:
-            _LOCK.release()
+        free(held)
     # The service log names the verb and how it ended. It never holds the diff, the request or the output.
     print("lab %s: exit %s, timed out %s, cut %s" % (body["verb"], out["exit"], out["timed_out"], out["cut"]), flush=True)
     return 200, out
