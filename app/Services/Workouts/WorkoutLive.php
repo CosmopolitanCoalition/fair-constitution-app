@@ -347,7 +347,7 @@ class WorkoutLive
             return ['error' => null, 'said' => __('That was the last exercise. Say end workout when you are ready.')];
         }
 
-        return ['error' => null, 'said' => ($by > 0 ? 'Next: ' : 'Back to ').self::entry($plan, $rounds, $to)['name'].'.'];
+        return ['error' => null, 'said' => $by > 0 ? __('Next: :name.', ['name' => self::entry($plan, $rounds, $to)['name']]) : __('Back to :name.', ['name' => self::entry($plan, $rounds, $to)['name']])];
     }
 
     /** @return array{error: ?string, said: string} */
@@ -417,7 +417,7 @@ class WorkoutLive
         }
         $count = DB::table('workout_sets')->where('session_id', $row->id)->count();
 
-        return ['error' => null, 'said' => __('Workout ended. :count :value recorded.', ['count' => $count, 'value' => $count === 1 ? 'set' : 'sets'])];
+        return ['error' => null, 'said' => ($count === 1 ? __('Workout ended. :count set recorded.', ['count' => $count]) : __('Workout ended. :count sets recorded.', ['count' => $count]))];
     }
 
     // ── Helpers ──────────────────────────────────────────────────────────────────────────────

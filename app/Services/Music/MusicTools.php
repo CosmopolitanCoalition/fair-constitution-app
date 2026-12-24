@@ -91,7 +91,7 @@ class MusicTools
         $this->remember($userId, array_column($found, 'id'));
         $names = array_map(fn ($t) => $t['title'].($t['artist'] ? ' by '.$t['artist'] : ''), array_slice($found, 0, 5));
 
-        return ['text' => __('I found :count :value: :names.', ['count' => count($found), 'value' => (count($found) === 1 ? 'track' : 'tracks'), 'names' => implode('; ', $names)]), 'data' => ['tracks' => $found]];
+        return ['text' => count($found) === 1 ? __('I found :count track: :names.', ['count' => count($found), 'names' => implode('; ', $names)]) : __('I found :count tracks: :names.', ['count' => count($found), 'names' => implode('; ', $names)]), 'data' => ['tracks' => $found]];
     }
 
     /**

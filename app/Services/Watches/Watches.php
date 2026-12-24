@@ -121,13 +121,13 @@ class Watches
             'above' => __('I tell you if it goes above :threshold', ['threshold' => WatchWords::sayValue((float) $w->threshold, $w->unit)]),
             'below' => __('I tell you if it goes below :threshold', ['threshold' => WatchWords::sayValue((float) $w->threshold, $w->unit)]),
             'becomes' => __('I tell you when it is :value', ['value' => self::stateWords($w)]),
-            'changes' => 'I tell you when it changes',
-            'ends' => 'I tell you when it ends',
-            'starts' => (int) $w->lead_seconds > 0 ? 'I tell you '.TimerWords::say((int) $w->lead_seconds).' before it starts' : 'I tell you when it starts',
-            default => 'I watch it',
+            'changes' => __('I tell you when it changes'),
+            'ends' => __('I tell you when it ends'),
+            'starts' => (int) $w->lead_seconds > 0 ? __('I tell you :lead_seconds before it starts', ['lead_seconds' => TimerWords::say((int) $w->lead_seconds)]) : __('I tell you when it starts'),
+            default => __('I watch it'),
         };
         if ((int) $w->hold_seconds > 0) {
-            $what .= ' and stays that way for '.TimerWords::say((int) $w->hold_seconds);
+            $what = __(':what and stays that way for :time', ['what' => $what, 'time' => TimerWords::say((int) $w->hold_seconds)]);
         }
         if ($w->every_time) {
             $what .= ', every time';
@@ -211,7 +211,7 @@ class Watches
             // The source went away: the watch ends, and one signal says so.
             // Lane notifier-join: the end is claimed first. Only the check that ended it raises the signal.
             if ($this->end($w, 'gone', (string) $read['gone']) === 1) {
-                $this->signal($w, 'The '.$w->name.' watch ended', (string) $read['gone']);
+                $this->signal($w, __('The :name watch ended', ['name' => $w->name]), (string) $read['gone']);
             }
 
             return true;

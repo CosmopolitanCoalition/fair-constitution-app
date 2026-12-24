@@ -143,7 +143,7 @@ class StvRoundPresenter
         if ($exhaustedMicro > 0) {
             $rows[] = [
                 'candidacy_id' => null,
-                'name'         => 'Exhausted ballots',
+                'name'         => __('Exhausted ballots'),
                 'votes'        => self::votes($exhaustedMicro),
                 'removed'      => false,
                 'elected'      => false,
@@ -226,7 +226,7 @@ class StvRoundPresenter
         if (! is_array($transfer)) {
             return $round->action === TabulationRound::ACTION_ELECT
                 ? __(':from elected: fills a remaining seat (no quota transfer)', ['from' => $from])
-                : "{$from} eliminated";
+                : __(':from eliminated', ['from' => $from]);
         }
 
         $toMicro = array_sum(array_map(fn (array $pair) => (int) $pair[1], $transfer['to'] ?? []));
@@ -242,7 +242,7 @@ class StvRoundPresenter
 
         $moved = number_format(round(($toMicro + $exhaustedMicro) / self::MICRO));
 
-        return "{$from} eliminated: {$moved} votes transfer at current value";
+        return __(':from eliminated: :moved votes transfer at current value', ['from' => $from, 'moved' => $moved]);
     }
 
     /** @param array<string, array{name: string, write_in: bool}> $names */
@@ -308,7 +308,7 @@ class StvRoundPresenter
                 : $candidacy->status === Candidacy::STATUS_FINALIST;
 
             $refs[$id] = [
-                'name'     => $candidacy->user?->display_name ?: ($candidacy->user?->name ?? 'Unknown candidate'),
+                'name'     => $candidacy->user?->display_name ?: ($candidacy->user?->name ?? __('Unknown candidate')),
                 'write_in' => ! $isFinalist,
             ];
         }

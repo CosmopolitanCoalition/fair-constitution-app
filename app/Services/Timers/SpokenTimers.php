@@ -151,7 +151,7 @@ class SpokenTimers
         // Lane wi-voice-state-card: the screen shows a card of the new timer, with Open and Undo.
         app(\App\Services\Assistant\TurnResult::class)->made('timer', (string) ($r['id'] ?? ''), ($name !== '' ? ucfirst($name).', ' : '').TimerWords::say($seconds), 'Timers');
 
-        return ($name !== '' ? 'Timer '.$name.' set for ' : 'Timer set for ').TimerWords::say($seconds).'.'.($room ? ' '.__('It shows on the shared screen.') : '');
+        return ($name !== '' ? __('Timer :name set for :time.', ['name' => $name, 'time' => TimerWords::say($seconds)]) : __('Timer set for :time.', ['time' => TimerWords::say($seconds)])).($room ? ' '.__('It shows on the shared screen.') : '');
     }
 
     private function alarm(string $uid, \Illuminate\Support\Carbon $at, string $name, bool $room, string $tz): string

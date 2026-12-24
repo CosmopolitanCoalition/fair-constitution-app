@@ -104,10 +104,12 @@ class HouseholdApprovalProbe implements TwoNodeProbe
         if ($status === 404 && $state === 'not_found') {
             $open = (int) DB::table('household_proposals')->where('household_id', $householdId)->where('status', 'open')->count();
 
-            return $this->ok(__('The other node took a signed household message for the adult member :clean and gave a valid answer. :open proposal:value of the household :value_2 open here.', ['clean' => $this->clean((string) $member->name), 'open' => $open, 'value' => $open === 1 ? '' : 's', 'value_2' => $open === 1 ? 'is' : 'are']));
+            return $this->ok($open === 1
+                ? __('The other node took a signed household message for the adult member :clean and gave a valid answer. :open proposal of the household is open here.', ['clean' => $this->clean((string) $member->name), 'open' => $open])
+                : __('The other node took a signed household message for the adult member :clean and gave a valid answer. :open proposals of the household are open here.', ['clean' => $this->clean((string) $member->name), 'open' => $open]));
         }
         if ($status >= 200 && $status < 300) {
-            return $this->fault(__('The other node said it holds a proposal that does not exist (its state: :value). Its household records do not match this node.', ['value' => ($this->clean($state) ?: 'none')]));
+            return $this->fault(__('The other node said it holds a proposal that does not exist (its state: :value). Its household records do not match this node.', ['value' => ($this->clean($state) ?: __('none'))]));
         }
         if ($state === 'not_ready') {
             return $this->fault(__('The other node is not ready for households across nodes yet. It needs its database update.'));
