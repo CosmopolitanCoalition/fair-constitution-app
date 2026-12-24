@@ -449,7 +449,7 @@ class FoundationDrainService
             $query['from_key'] = json_encode(array_values($fromKey));
         }
 
-        $last = 'no attempt';
+        $last = __('no attempt');
         for ($attempt = 1; $attempt <= $attempts; $attempt++) {
             try {
                 $response = $this->multiplex->reach((string) $host->server_id, 'GET', '/api/federation/foundation/page', $query);
@@ -465,7 +465,7 @@ class FoundationDrainService
                 if ($e->undialable) {
                     throw new RuntimeException(__('Foundation page fetch: :error', ['error' => $e->getMessage()]));
                 }
-                $last = 'no surviving transport: '.$e->getMessage();
+                $last = __('no surviving transport: :error', ['error' => $e->getMessage()]);
             }
 
             if ($attempt < $attempts && $backoffMs > 0) {

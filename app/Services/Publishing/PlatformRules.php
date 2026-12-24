@@ -137,7 +137,7 @@ class PlatformRules
         $perKind = [];
         $total = 0;
         foreach ($files as $f) {
-            $fileName = (string) ($f['name'] ?? 'file');
+            $fileName = (string) ($f['name'] ?? __('file'));
             $ext = strtolower((string) ($f['ext'] ?? pathinfo($fileName, PATHINFO_EXTENSION)));
             $kind = (string) ($f['kind'] ?? self::kindOf($ext));
             $perKind[$kind] = ($perKind[$kind] ?? 0) + 1;
@@ -297,7 +297,7 @@ class PlatformRules
             $parts[] = trans_choice('{1} :count minute|[2,*] :count minutes', $m, ['count' => $m]);
         }
         if ($r > 0 || $parts === []) {
-            $parts[] = trans_choice('{1} :count second|[2,*] :count seconds', $r, ['count' => $r]);
+            $parts[] = trans_choice('{1} :count second|[0,*] :count seconds', $r, ['count' => $r]);
         }
 
         return implode(' ', $parts);

@@ -535,7 +535,8 @@ final class ServerText
                 for ($p = $parent; $p instanceof Expr\Ternary; $p = $p->getAttribute('parent'));
                 $chosen = $p instanceof BinaryOp\Concat;
             }
-            if (! $chosen && ! preg_match('/[A-Za-z]{2,}[,:]? [a-z(:]{2,}|^ [a-z]{2,}|[a-z]{2,} $/', $t)) {
+            // The last form is a heading before a joined value: 'Fix: '.$name, 'Agenda:'.
+            if (! $chosen && ! preg_match('/[A-Za-z]{2,}[,:]? [a-z(:]{2,}|^ [a-z]{2,}|[a-z]{2,} $|^\W*[A-Z][a-z]+: ?$|^[a-z]{2,}: $/', $t)) {
                 continue;
             }
             // SQL, markup, a header, a command line.
@@ -548,6 +549,103 @@ final class ServerText
                 continue;
             }
             $out[] = ['line' => $piece->getStartLine(), 'fn' => $fn, 'text' => $t];
+        }
+
+        return $out;
+    }
+
+    /** Calls whose words are no text for a reader: the value they give is data, a date, a number or a path. */
+    private const DATA_CALLS = ['implode', 'sprintf', 'mb_substr', 'ucfirst', 'array_map', 'mb_strtolower', 'strtolower', 'array_filter', 'array_unique', 'array_values', 'array_slice', 'max', 'min', 'array_reduce'];
+
+    /**
+     * Wave R: English that enters a translated sentence as one of its values, so the sentence is in the
+     * language of the reader and the value is not: __('takes :time.', ['time' => $this->length($s)]). The
+     * words are followed through a local variable, a method of the same class, a condition and a join.
+     * The finds that are codes, paths and names stand in tests/Support/server_text_values.php.
+     *
+     * @return list<array{line: int, fn: string, text: string}>
+     */
+    public function insideValues(string $path, string $code): array
+    {
+        if (! str_starts_with($path, 'app/')) {
+            return [];
+        }
+        $tree = (new ParserFactory)->createForNewestSupportedVersion()->parse($code) ?? [];
+        $tree = (new NodeTraverser(new ParentConnectingVisitor))->traverse($tree);
+        $finder = new NodeFinder;
+        $methods = [];
+        foreach ($finder->findInstanceOf($tree, Node\Stmt\ClassMethod::class) as $m) {
+            $methods[$m->name->name] = $m;
+        }
+        $out = [];
+        foreach ($finder->find($tree, fn (Node $n) => $this->isCall($n)) as $call) {
+            $fn = $this->ownerOf($call);
+            if (self::allowed($path, $fn)) {
+                continue;
+            }
+            foreach (array_slice($call->args, 1) as $arg) {
+                if ($arg instanceof Node\Arg && $arg->value instanceof Expr\Array_) {
+                    $seen = [];
+                    foreach ($this->englishIn($arg->value, $methods[$fn] ?? null, $methods, $seen) as [$line, $text]) {
+                        $out[$fn."\0".$text] = ['line' => $line, 'fn' => $fn, 'text' => $text];
+                    }
+                }
+            }
+        }
+
+        return array_values($out);
+    }
+
+    /**
+     * @param  array<string, Node\Stmt\ClassMethod>  $methods
+     * @param  array<string, true>  $seen
+     * @param  ?string  $key  only the item of an array under this key is read: $state['name']
+     * @return list<array{int, string}> the words an expression can give, outside the call
+     */
+    private function englishIn(?Node $e, ?Node $in, array $methods, array &$seen, ?string $key = null): array
+    {
+        $next = [];
+        $name = $e instanceof Expr\FuncCall && $e->name instanceof Node\Name ? $e->name->getLast()
+            : (($e instanceof Expr\MethodCall || $e instanceof Expr\StaticCall) && $e->name instanceof Node\Identifier ? $e->name->name : '');
+        if ($e instanceof Scalar\String_ || $e instanceof Node\InterpolatedStringPart) {
+            return preg_match('/[A-Za-z]{2,}/', $e->value) ? [[$e->getStartLine(), $e->value]] : [];
+        }
+        if ($e === null || $this->isCall($e) || $this->isWords($e)) {
+            return [];
+        }
+        if ($e instanceof Scalar\InterpolatedString) {
+            $next = $e->parts;
+        } elseif ($e instanceof Expr\Ternary) {
+            $next = [$e->if ?? $e->cond, $e->else];
+        } elseif ($e instanceof Expr\Match_) {
+            $next = array_map(fn ($a) => $a->body, $e->arms);
+        } elseif ($e instanceof BinaryOp\Concat || $e instanceof BinaryOp\Coalesce) {
+            $next = [$e->left, $e->right];
+        } elseif ($e instanceof Expr\Cast\String_ || $e instanceof Expr\ArrowFunction) {
+            $next = [$e->expr];
+        } elseif ($e instanceof Expr\Array_) {
+            $named = array_filter($e->items, fn ($i) => $i?->key instanceof Scalar\String_ && $i->key->value === $key);
+            $next = array_map(fn ($i) => $i?->value, $key !== null && $named !== [] ? $named : $e->items);
+            $key = null;
+        } elseif ($e instanceof Expr\ArrayDimFetch) {
+            $next = [$e->var];
+            $key = $e->dim instanceof Scalar\String_ ? $e->dim->value : null;
+        } elseif ($e instanceof Expr\FuncCall && in_array($name, self::DATA_CALLS, true)) {
+            $next = array_map(fn ($a) => $a instanceof Node\Arg ? $a->value : null, $e->args);
+        } elseif (isset($methods[$name]) && ! isset($seen[$name]) && (($e instanceof Expr\MethodCall && $e->var instanceof Expr\Variable && $e->var->name === 'this')
+            || ($e instanceof Expr\StaticCall && $e->class instanceof Node\Name && in_array($e->class->getLast(), ['self', 'static'], true)))) {
+            $seen[$name] = true;
+            $in = $methods[$name];
+            $next = array_map(fn ($r) => $r->expr, (new NodeFinder)->findInstanceOf($in->stmts ?? [], Node\Stmt\Return_::class));
+        } elseif ($e instanceof Expr\Variable && is_string($e->name) && $in !== null && ! isset($seen[$in->name->name.'$'.$e->name])) {
+            $seen[$in->name->name.'$'.$e->name] = true;
+            $is = fn (Node $v) => $v instanceof Expr\Variable && $v->name === $e->name;
+            $next = array_map(fn ($a) => $a->expr, (new NodeFinder)->find($in, fn (Node $n) => ($n instanceof Expr\Assign || $n instanceof Expr\AssignOp)
+                && ($is($n->var) || ($n->var instanceof Expr\ArrayDimFetch && $n->var->dim === null && $is($n->var->var)))));
+        }
+        $out = [];
+        foreach ($next as $n) {
+            array_push($out, ...$this->englishIn($n, $in, $methods, $seen, $key));
         }
 
         return $out;

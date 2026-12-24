@@ -128,7 +128,7 @@ class ColdSyncService
     {
         $attempts = max(1, (int) config('cga.federation_cold_retry_attempts', 3));
         $backoffMs = max(0, (int) config('cga.federation_cold_retry_backoff_ms', 500));
-        $last = 'no attempt';
+        $last = __('no attempt');
 
         for ($attempt = 1; $attempt <= $attempts; $attempt++) {
             try {
@@ -155,7 +155,7 @@ class ColdSyncService
                 if ($e->undialable) {
                     throw new RuntimeException(__('Cold-sync page fetch: :error', ['error' => $e->getMessage()]));
                 }
-                $last = 'no surviving transport: '.$e->getMessage();
+                $last = __('no surviving transport: :error', ['error' => $e->getMessage()]);
             }
 
             if ($attempt < $attempts && $backoffMs > 0) {

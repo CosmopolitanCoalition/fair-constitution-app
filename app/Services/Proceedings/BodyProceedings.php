@@ -489,20 +489,21 @@ class BodyProceedings
     {
         $motions = DB::table('body_motions')->where('meeting_id', $meeting->id)->orderBy('opened_at')->get();
         $names = $this->names(array_merge([(string) $meeting->opened_by, $closedBy], $motions->pluck('proposed_by')->all()));
-        $lines = ['Meeting: '.$meeting->title];
+        $lines = [__('Meeting: :title', ['title' => $meeting->title])];
         $lines[] = __('Opened :when by :names.', ['when' => $this->when($meeting->opened_at), 'names' => ($names[(string) $meeting->opened_by] ?? __('a member'))]);
         $lines[] = __('Closed :to_date_time_string UTC by :names.', ['to_date_time_string' => $closedAt->toDateTimeString(), 'names' => $names[$closedBy] ?? __('a member')]);
         $agenda = (array) json_decode((string) $meeting->agenda, true);
         $lines[] = '';
-        $lines[] = $agenda === [] ? __('Agenda: none was written.') : 'Agenda:';
+        $lines[] = $agenda === [] ? __('Agenda: none was written.') : __('Agenda:');
         foreach ($agenda as $i => $item) {
             $lines[] = ($i + 1).'. '.$item;
         }
         $lines[] = '';
-        $lines[] = $motions->isEmpty() ? __('Motions: none.') : 'Motions:';
+        $lines[] = $motions->isEmpty() ? __('Motions: none.') : __('Motions:');
         foreach ($motions as $m) {
-            $lines[] = sprintf('- "%s", proposed by %s. Result: %s. Yes %d, no %d, abstain %d. Rule: %s, %d yes of %d members needed.',
-                $m->text, $names[(string) $m->proposed_by] ?? 'a member', $m->status, $m->yes, $m->no, $m->abstain, $m->rule, $m->required_yes, $m->serving);
+            $lines[] = __('- ":text", proposed by :name. Result: :result. Yes :yes, no :no, abstain :abstain. Rule: :rule, :required yes of :serving members needed.', [
+                'text' => $m->text, 'name' => $names[(string) $m->proposed_by] ?? __('a member'), 'result' => \App\Support\CodeWords::of((string) $m->status), 'yes' => (int) $m->yes, 'no' => (int) $m->no, 'abstain' => (int) $m->abstain,
+                'rule' => \App\Support\CodeWords::of((string) $m->rule), 'required' => (int) $m->required_yes, 'serving' => (int) $m->serving]);
         }
 
         return implode("\n", $lines);

@@ -127,7 +127,7 @@ class MessengerService
                 $unread = count(array_filter($messages, fn ($m) => ($m['sender'] ?? '') !== $me && (int) ($m['at'] ?? 0) > $mark));
                 $rows[] = [
                     'key' => $key, 'kind' => $c['kind'], 'title' => $c['title'], 'href' => $c['href'],
-                    'preview' => $last ? mb_strimwidth(($last['sender'] === $me ? 'You: ' : '').$last['body'], 0, 90, '…') : null,
+                    'preview' => $last ? mb_strimwidth(($last['sender'] === $me ? __('You: ') : '').$last['body'], 0, 90, '…') : null,
                     'last_at' => $last['at'] ?? null, 'unread' => $unread,
                 ];
             }
