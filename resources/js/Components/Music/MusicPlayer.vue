@@ -11,6 +11,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import Btn from '@/Components/Ui/Btn.vue';
+import { setSessionState, showOnSession, wireMediaSession } from '@/lib/mediaSession';
 
 const props = defineProps({
     tracks: { type: Array, default: () => [] },
@@ -52,6 +53,23 @@ function setLevel(v, keep = true) {
     if (el.value) el.value.volume = level.value;
     if (keep) report(playing.value ? 'playing' : 'paused');
 }
+/* Lane display (W-0730): the play and pause buttons of a headset, and the media controls of the system.
+   They act on the player that started last, so this player takes them each time it starts. */
+let unwire = null;
+function onPlay() {
+    playing.value = true;
+    const hands = { play: start, pause: () => el.value?.pause(), stop: () => el.value?.pause(), next: () => go(1), previous: () => go(-1),
+        seekBy: s => { if (el.value) el.value.currentTime = Math.max(0, el.value.currentTime + s); }, seekTo: s => { if (el.value) el.value.currentTime = s; } };
+    if (unwire) unwire.take(); else unwire = wireMediaSession(navigator, hands);
+    showOnSession(navigator, window.MediaMetadata, now.value);
+    setSessionState(navigator, true);
+    report('playing');
+}
+function onPause() {
+    playing.value = false;
+    if (unwire?.holds()) setSessionState(navigator, false);
+    report('paused');
+}
 function report(state) { if (props.canChange) emit('report', { position: at.value, state }); }
 const ended = () => { if (at.value + 1 < props.tracks.length) go(1); else { playing.value = false; report('stopped'); } };
 
@@ -84,9 +102,11 @@ function setFull(on) {
 }
 const onFullChange = () => { if (!document.fullscreenElement && full.value) full.value = false; };
 function onKey(e) {
-    if (!full.value && !['MediaPlayPause', 'MediaTrackNext', 'MediaTrackPrevious'].includes(e.key)) return;
+    if (e.defaultPrevented) return;
+    // A media key acts on one player: the one that started last. Before its first start, this player takes a key only while no other player shows an item.
+    if (e.key.startsWith('Media') ? (unwire ? !unwire.holds() : !!navigator.mediaSession?.metadata) : !full.value) return;
     const keys = {
-        ' ': toggle, MediaPlayPause: toggle, MediaTrackNext: () => go(1), MediaTrackPrevious: () => go(-1),
+        ' ': toggle, MediaPlayPause: toggle, MediaPlay: start, MediaPause: () => el.value?.pause(), MediaStop: () => el.value?.pause(), MediaTrackNext: () => go(1), MediaTrackPrevious: () => go(-1),
         ArrowRight: () => go(1), ArrowLeft: () => go(-1), ArrowUp: () => setLevel(level.value + 0.1), ArrowDown: () => setLevel(level.value - 0.1),
         Escape: () => setFull(false), BrowserBack: () => setFull(false),
     };
@@ -94,8 +114,8 @@ function onKey(e) {
     e.preventDefault();
     keys[e.key]();
 }
-onMounted(() => { document.addEventListener('fullscreenchange', onFullChange); window.addEventListener('keydown', onKey); });
-onBeforeUnmount(() => { document.removeEventListener('fullscreenchange', onFullChange); window.removeEventListener('keydown', onKey); });
+onMounted(() => { document.addEventListener('fullscreenchange', onFullChange); window.addEventListener('keydown', onKey, true); });
+onBeforeUnmount(() => { document.removeEventListener('fullscreenchange', onFullChange); window.removeEventListener('keydown', onKey, true); unwire?.(); });
 defineExpose({ setFull });
 </script>
 
@@ -109,7 +129,7 @@ defineExpose({ setFull });
                 <p class="muted">{{ t('c_personal.mus_of', { n: at + 1, total: tracks.length }) }}<template v-if="audible && now.duration"> · {{ fmt(now.duration) }}</template></p>
             </div>
             <audio v-if="audible" ref="el" :key="now.id" :src="now.src" :aria-label="now.title" :controls="!full" preload="auto"
-                @loadedmetadata="readInside" @ended="ended" @play="playing = true; report('playing')" @pause="playing = false; report('paused')"></audio>
+                @loadedmetadata="readInside" @ended="ended" @play="onPlay" @pause="onPause"></audio>
             <div class="mus-controls cluster">
                 <Btn variant="secondary" :disabled="at === 0" @click="go(-1)">{{ t('c_personal.mus_prev') }}</Btn>
                 <Btn ref="playBtn" variant="primary" :disabled="!audible" @click="toggle">{{ playing ? t('c_personal.mus_pause') : t('c_personal.mus_play') }}</Btn>

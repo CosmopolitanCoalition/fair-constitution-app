@@ -247,6 +247,9 @@ function onPlay() {
     // W-0730: Chromium keeps telling the system "Playing" after the second pause of an element that still has autoplay.
     // A headset toggle then pauses for ever and never plays again. The item has started, so the mark is no longer needed.
     if (el.value) el.value.autoplay = false;
+    // Lane display (W-0730): another player of the page may hold the headset buttons. The one that started last has them.
+    unwireSession.take?.();
+    if (player.item) showOnSession(navigator, window.MediaMetadata, player.item, path => mediaSrc({ path }));
     setSessionState(navigator, true); sessionPosition();
     // The person pressed play and did not answer the offer: the item goes on from where it is now.
     if (offer.value && stoodStill) { offer.value = null; held = false; stoodStill = false; gate = saveGate(Date.now()); }
@@ -319,7 +322,7 @@ watch(() => player.startAt, start => {
 
 /* Keys of a keyboard and of a remote. Media keys work in every size. The other keys work in full screen. */
 function onKey(e) {
-    if (!player.item || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (!player.item || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
     const tag = e.target?.tagName;
     if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || e.target?.isContentEditable) return;
     const media = { MediaPlayPause: toggle, MediaPlay: resume, MediaPause: pause, MediaStop: closePlayer, MediaTrackNext: () => stepItem(1), MediaTrackPrevious: () => stepItem(-1), MediaFastForward: () => seek(30), MediaRewind: () => seek(-30) };

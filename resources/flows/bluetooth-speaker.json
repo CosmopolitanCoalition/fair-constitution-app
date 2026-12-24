@@ -1,0 +1,185 @@
+{
+    "id": "bluetooth-speaker",
+    "version": 1,
+    "title": "bs_title",
+    "spoken_names": [
+        "use a bluetooth speaker",
+        "set up a bluetooth speaker",
+        "set up a headset",
+        "bluetooth speaker guide"
+    ],
+    "keywords": [
+        "bluetooth",
+        "headset",
+        "headphones",
+        "speaker",
+        "gamepad",
+        "usb"
+    ],
+    "catalogue": "c_flow_home",
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": [
+        "person"
+    ],
+    "audience": [
+        "person"
+    ],
+    "space": "household",
+    "facts": [
+        "mode",
+        "signed_in"
+    ],
+    "extra_answers": [],
+    "modes": [
+        "real",
+        "practice"
+    ],
+    "practice": "sample-bluetooth",
+    "learn": "bs_learn",
+    "minutes": 5,
+    "group": "home",
+    "launch": [
+        {
+            "surface": "display.box.bluetooth",
+            "label": "bs_launch"
+        }
+    ],
+    "done": "/display/box",
+    "steps": [
+        {
+            "id": "what",
+            "kind": "info",
+            "chapter": "device",
+            "title": "bs_what_h",
+            "lede": "bs_what_lede",
+            "say": "bs_what_say",
+            "handsFree": true
+        },
+        {
+            "id": "ready",
+            "kind": "info",
+            "chapter": "device",
+            "title": "bs_ready_h",
+            "lede": "bs_ready_lede",
+            "say": "bs_ready_say",
+            "handsFree": true
+        },
+        {
+            "id": "pick",
+            "kind": "own",
+            "screen": "Org2Pick",
+            "spoken": "org-pick",
+            "chapter": "device",
+            "title": "bs_pick_h",
+            "lede": "bs_pick_lede",
+            "say": "bs_pick_say",
+            "read": {
+                "service": "bluetooth.look"
+            },
+            "valid": {
+                "set": "answers.pick.id"
+            }
+        },
+        {
+            "id": "pair",
+            "kind": "act",
+            "chapter": "pair",
+            "title": "bs_pair_h",
+            "lede": "bs_pair_lede",
+            "say": "bs_pair_say",
+            "act": {
+                "service": "bluetooth.pair",
+                "label": "bs_pair_button",
+                "payload": {
+                    "address": "answers.pick.id"
+                }
+            },
+            "cite": []
+        },
+        {
+            "id": "paired",
+            "kind": "info",
+            "chapter": "pair",
+            "title": "bs_paired_h",
+            "lede": "bs_paired_lede",
+            "say": "bs_paired_say",
+            "when": {
+                "eq": [
+                    "answers.pair.status",
+                    "accepted"
+                ]
+            },
+            "handsFree": true
+        },
+        {
+            "id": "not-paired",
+            "kind": "info",
+            "chapter": "pair",
+            "title": "bs_not_paired_h",
+            "lede": "bs_not_paired_lede",
+            "say": "bs_not_paired_say",
+            "when": {
+                "ne": [
+                    "answers.pair.status",
+                    "accepted"
+                ]
+            }
+        },
+        {
+            "id": "drive",
+            "kind": "info",
+            "chapter": "drive",
+            "title": "bs_drive_h",
+            "lede": "bs_drive_lede",
+            "say": "bs_drive_say",
+            "handsFree": true
+        },
+        {
+            "id": "check",
+            "kind": "check",
+            "chapter": "check",
+            "title": "bs_check_h",
+            "lede": "bs_check_lede",
+            "say": "bs_check_say",
+            "when": {
+                "eq": [
+                    "facts.mode",
+                    "practice"
+                ]
+            },
+            "questions": [
+                {
+                    "id": "again",
+                    "q": "bs_check_again_q",
+                    "answer": "no",
+                    "options": [
+                        {
+                            "value": "no",
+                            "label": "bs_check_again_no"
+                        },
+                        {
+                            "value": "yes",
+                            "label": "bs_check_again_yes"
+                        }
+                    ]
+                },
+                {
+                    "id": "drive",
+                    "q": "bs_check_drive_q",
+                    "answer": "eject",
+                    "options": [
+                        {
+                            "value": "eject",
+                            "label": "bs_check_drive_eject"
+                        },
+                        {
+                            "value": "pull",
+                            "label": "bs_check_drive_pull"
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

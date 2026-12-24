@@ -697,6 +697,12 @@ write_unit() {
   write_text "$UNIT_DIR/$(basename "$1")" "$(basename "$1")" "$(basename "$1")" "# Written by scripts/install/room-headless.sh for $USER_NAME. Run the script again after a move of the code folder.
 $(fill "$1")"
 }
+# USB drives, Bluetooth and the headset buttons of the box, for this account (W-0741, W-0730). It says
+# what it did, and what it could not do. The voice works without them.
+if [ -r "$APP_DIR/scripts/install/box-devices.sh" ]; then
+  as_root env BOXDEV_INSTALL_PACKAGES="$INSTALL_PACKAGES" sh "$APP_DIR/scripts/install/box-devices.sh" --user "$USER_NAME" \
+    || not_done "$(txt S0_1_kiosk_box_devices "USB drives, Bluetooth or the headset buttons are not ready. The lines above say why.")"
+fi
 voice_ok=0; device_ok=0
 write_unit "$VOICE_DIR/statecraft-voice.service" && voice_ok=1
 write_unit "$APP_DIR/device-control/statecraft-device.service" && device_ok=1

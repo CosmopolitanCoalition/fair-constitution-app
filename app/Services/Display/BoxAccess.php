@@ -34,14 +34,45 @@ class BoxAccess
      */
     public function caller(Request $request): array
     {
-        $none = fn (string $why) => ['level' => null, 'display' => '', 'household' => null, 'guest_pair' => false, 'why' => $why];
+        $none = self::none(...);
         if (! DisplaySession::isKiosk($request) || $request->user() === null) {
             return $none(__('These controls work on the display itself.'));
         }
         if (DisplaySession::mode($request) === 'locked') {
             return $none(__('This display is locked. Pick a person to go on.'));
         }
-        $device = (string) $request->session()->get('display.device', '');
+
+        return $this->levelOf((string) $request->session()->get('display.device', ''), (string) $request->user()->id,
+            (string) $request->session()->get('display.household', ''), DisplaySession::isGuest($request));
+    }
+
+    /**
+     * Lane display: the level of a person who asks in words. A request of a page is read as caller() reads it.
+     * The room loop has no page session: its device key names the display it speaks through (DisplayKey), and
+     * the person is the one the key signs in.
+     *
+     * @return array{level: ?string, display: string, household: ?string, guest_pair: bool, why: ?string}
+     */
+    public function asking(Request $request, string $userId): array
+    {
+        if ($request->hasSession()) {
+            return $this->caller($request);
+        }
+        $key = DisplayKey::of($request);
+
+        return str_starts_with($key, 'key:') ? $this->levelOf(substr($key, 4), $userId, '', false) : self::none(__('These controls work on the display itself.'));
+    }
+
+    /** @return array{level: null, display: string, household: null, guest_pair: false, why: string} */
+    private static function none(string $why): array
+    {
+        return ['level' => null, 'display' => '', 'household' => null, 'guest_pair' => false, 'why' => $why];
+    }
+
+    /** @return array{level: ?string, display: string, household: ?string, guest_pair: bool, why: ?string} */
+    private function levelOf(string $device, string $me, string $inSession, bool $guest): array
+    {
+        $none = self::none(...);
         if (! preg_match('/^[A-Za-z0-9\-]{1,60}$/', $device)) {
             return $none(__('This display has no device key. Pair it again.'));
         }
@@ -49,12 +80,11 @@ class BoxAccess
         if ($owner === '') {
             return $none(__('The key of this display was removed. Pair it again.'));
         }
-        $me = (string) $request->user()->id;
-        $household = $this->household($request, $owner);
+        $household = $this->household($inSession, $owner);
         $guestPair = $household !== null && $this->guestPairAllowed($household);
         $base = ['display' => $device, 'household' => $household, 'guest_pair' => $guestPair, 'why' => null];
 
-        if (DisplaySession::isGuest($request)) {
+        if ($guest) {
             return ['level' => 'limited'] + $base;
         }
         if ($me === $owner || ($household !== null && $this->role($household, $me) === 'head')) {
@@ -68,9 +98,8 @@ class BoxAccess
     }
 
     /** The display's household: the one in its session, else the owner's first household. Null when there is none. */
-    private function household(Request $request, string $owner): ?string
+    private function household(string $id, string $owner): ?string
     {
-        $id = (string) $request->session()->get('display.household', '');
         if ($id !== '') {
             return $id;
         }

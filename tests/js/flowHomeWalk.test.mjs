@@ -20,7 +20,7 @@ import { englishCatalogue } from './lib/enI18nStub.mjs';
 
 const read = (rel) => readFileSync(new URL('../../' + rel, import.meta.url), 'utf8');
 const json = (rel) => JSON.parse(read(rel));
-const FLOWS = ['make-routine', 'pair-screen', 'invite-household', 'calendar-event'];
+const FLOWS = ['make-routine', 'pair-screen', 'invite-household', 'calendar-event', 'bluetooth-speaker'];
 const CAT = englishCatalogue();
 const HOME = Object.fromEntries(Object.entries(CAT).filter(([k]) => k.startsWith('c_flow_home.')).map(([k, v]) => [k.slice(12), v]));
 
@@ -32,6 +32,9 @@ function reply(service, mode) {
         case 'screens.where': return { service, status: 'read', address: 'http://box.local/pair', note: null,
             ...(mode === 'practice' ? { practice: true, sample_name: 'Sample screen', sample_code: 'SAMP-LE22' } : {}) };
         case 'screens.read': return { service, status: 'read', words: 'Your screens: Sample screen (signing in).' };
+        case 'bluetooth.look': return { service, status: 'read', lines: [], items: [
+            { id: '02:00:00:00:00:01', name: 'Sample speaker', line: { key: 'bs_pick_item', args: { name: 'Sample speaker' } }, lines: [{ key: 'bs_pick_kind', args: { kind: 'speaker' } }] },
+            { id: '02:00:00:00:00:02', name: 'Sample headset', line: { key: 'bs_pick_item', args: { name: 'Sample headset' } }, lines: [{ key: 'bs_pick_kind', args: { kind: 'headset' } }] }] };
         case 'household.link': return { service, status: 'read', found: true, url: 'http://box.local/i/abc123', name: 'Sample guest', role: 'adult',
             expires_at: '2026-12-25T12:00:00Z', note: 'lan', household: 'Sample home', ...tag };
         case 'calendar.day': return { service, status: 'read', words: 'Your calendar:\n- Fri 18 Dec 17:00  Sample event A' };
@@ -100,6 +103,7 @@ function rawKeys(text) {
 const ALL = {
     'make-routine': { steps: { values: ['say', 'events'] }, start: { value: 'voice' }, save: { status: 'accepted' }, run: { status: 'accepted' } },
     'pair-screen': { pair: { status: 'accepted' } },
+    'bluetooth-speaker': { pick: { id: '02:00:00:00:00:01', name: 'Sample speaker' }, pair: { status: 'accepted' } },
     'invite-household': { invite: { status: 'accepted' } },
     'calendar-event': { book: { status: 'accepted' } },
 };

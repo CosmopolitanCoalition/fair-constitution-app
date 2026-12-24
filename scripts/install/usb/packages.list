@@ -20,6 +20,13 @@ xdg-desktop-portal
 xdg-desktop-portal-wlr
 pipewire
 wireplumber
+# USB drives, Bluetooth and the headset buttons of the screen (scripts/install/box-devices.sh).
+udisks2
+bluez
+polkitd
+rfkill
+ntfs-3g
+libspa-0.2-bluetooth
 # Packages the ones above only recommend. The stick installs no recommended package, so each one
 # the box needs is named: the docker command, the session of the screen account, and fonts for the
 # languages of the interface.

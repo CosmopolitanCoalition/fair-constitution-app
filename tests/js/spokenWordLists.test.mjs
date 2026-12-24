@@ -166,6 +166,7 @@ const READERS = [
     ['app/Services/Devices/ScreenPages.php', 1], // a line of the page registry file
     ['app/Services/Devices/NamedItems.php', 0],
     ['app/Services/Display/DisplayActs.php', 0],
+    ['app/Services/Display/BoxTools.php', 0], // lane display: USB drives and Bluetooth of the display box
     ['app/Services/Display/Launcher.php', 0],
     ['app/Services/Display/ScreenLayouts.php', 2], // web addresses
     ['app/Services/Display/SpokenLayouts.php', 0],
@@ -214,7 +215,7 @@ const OTHER_PATTERNS = {
 };
 const CALLS = 'is|name|pair|begins|starts|ends|holds|words|said|part|value|number|table|wordsFor|withoutLead|withoutTail|entries|sentence|owns|isEither|match|matches|after|swap|heldValue|afterSmall|valueEither|canonicalEither|canonical|holdsRaw|rawPart';
 // Lists whose name the code builds from an id: 'tool_'.$id, the names and keywords of a guide, 'undo_'.$list.
-const BUILT = ['tool_', 'names_', 'keywords_', 'undo_'];
+const BUILT = ['tool_', 'names_', 'keywords_', 'undo_', 'box_drive_', 'box_bt_']; // box_drive_ and box_bt_: BoxTools adds the act
 
 /** The lines of a PHP file whose pattern holds a word of two letters or more. A pattern kept in a constant counts too; the address of a page does not. */
 function wordPatterns(src) {

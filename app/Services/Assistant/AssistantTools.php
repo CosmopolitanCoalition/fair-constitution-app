@@ -46,6 +46,8 @@ class AssistantTools
         'nvc_problems', 'nvc_ack', 'nvc_graph', 'nvc_ap',
         // Lane voice-join: screen layouts, tiles, back, undo and the mode.
         'vcj_layout', 'vcj_place', 'vcj_close', 'vcj_back', 'vcj_undo', 'vcj_mode',
+        // Lane display (W-0741, W-0730): the USB drives and Bluetooth of the display box.
+        'box_drives', 'box_bluetooth',
         // Lane routine-pack (W-0677).
         'rpk_routines',
         // Work row W-0915: mail, a text and a phone call. Each runs only after its approval card.
@@ -283,6 +285,8 @@ class AssistantTools
             'nvc_problems', 'nvc_ack', 'nvc_graph', 'nvc_ap' => app(Network\NetworkTools::class)->run($userId, $permit->toolId, $args),
             // Lane voice-join: the screen acts of the spoken commands, run by the same code (DisplayActs).
             'vcj_layout', 'vcj_place', 'vcj_close', 'vcj_back', 'vcj_undo', 'vcj_mode' => app(\App\Services\Display\DisplayActs::class)->run($userId, $permit->toolId, $args),
+            // Lane display (W-0741, W-0730): the USB drives and Bluetooth of the display box, run by the code of the spoken commands (BoxTools).
+            'box_drives', 'box_bluetooth' => app(\App\Services\Display\BoxTools::class)->run($userId, $permit->toolId, $args),
             // Lane routine-pack (W-0677): list the person's routines with how each one starts, or start one by its name.
             'rpk_routines' => app(\App\Services\Routines\Pack\RoutineStarter::class)->tool($userId, $args),
             // Work row W-0915: an approved mail goes to the outgoing mail, an approved text is sent, an approved call is dialled.

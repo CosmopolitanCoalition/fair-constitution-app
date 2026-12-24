@@ -13,13 +13,16 @@ the display's device key) and the caller's level. The service checks both again 
 
 Every command is a fixed list of arguments to a standard tool (lsblk, udisksctl, bluetoothctl).
 No shell runs and no input becomes a command line: a drive id and a device address must match a
-strict form first. A drive mounts read only unless a manager asks for writing.
+strict form first. A drive mounts read only unless a manager asks for writing, and no program starts
+from it. A drive that the desktop of the box opened by itself is closed and opened again with those rules.
+A speaker or a headset that connects becomes the sound output of the box.
 Sizes and times (scan seconds, the number of entries listed) are settings with a floor and a ceiling.
 """
 import json
 import os
 import re
 import subprocess
+import time
 
 import drive_files   # lane box-files (W-0741): paged folders, the copy list and the byte reads of a drive
 import pairing       # lane box-files (W-0741): the PIN pairing agent
@@ -32,10 +35,12 @@ BT_ADDRESS = re.compile(r"^[0-9A-Fa-f]{2}(:[0-9A-Fa-f]{2}){5}$")
 DEFAULTS = {"scan_seconds": 10, "list_entries": 500, "bt_devices": 40,
             # Lane box-files (W-0741): entries on one page of a folder, files in one copy, bytes in one stream answer,
             # seconds a PIN pairing waits, and the network prefix of the node's own address beside the bind address.
-            "page_entries": 50, "copy_max_files": 5000, "stream_max_bytes": 8 * 1024 * 1024, "pair_seconds": 60, "local_prefix": 16}
+            "page_entries": 50, "copy_max_files": 5000, "stream_max_bytes": 8 * 1024 * 1024, "pair_seconds": 60, "local_prefix": 16,
+            # Lane display: seconds to wait until the sound session shows a speaker that has just connected.
+            "sound_wait_seconds": 8}
 LIMITS = {"scan_seconds": (3, 60), "list_entries": (20, 5000), "bt_devices": (5, 200),
           "page_entries": (10, 500), "copy_max_files": (10, 50000), "stream_max_bytes": (256 * 1024, 64 * 1024 * 1024),
-          "pair_seconds": (10, 180), "local_prefix": (8, 32)}
+          "pair_seconds": (10, 180), "local_prefix": (8, 32), "sound_wait_seconds": (0, 30)}
 
 # The kind of a Bluetooth device, read from the icon name BlueZ gives it.
 KINDS = [("audio-headset", "headset"), ("audio-headphones", "headset"), ("audio-card", "speaker"), ("audio", "speaker"),
@@ -66,6 +71,28 @@ def _run(args, timeout=15):
 
 # The runner. A test puts a fake here.
 RUN = _run
+
+
+def mount_options(device):
+    """The options a block device is mounted with, from the kernel's own list. None when that is not known."""
+    try:
+        with open("/proc/self/mounts", encoding="utf-8", errors="replace") as f:
+            for line in f:
+                part = line.split()
+                if len(part) > 3 and part[0] == device:
+                    return part[3].split(",")
+    except OSError:
+        pass
+    return None
+
+
+# The reader of the mount options. A test puts a fake here.
+OPTIONS = mount_options
+
+# The rules every drive opens with. No program on the drive runs and no file on it gets rights.
+SAFE = ("nosuid", "nodev", "noexec")
+# A drive that is locked with a password. This display has no place to type that password.
+LOCKED = ("crypto_LUKS", "BitLocker")
 
 
 def bounded(conf, name):
@@ -128,10 +155,12 @@ def list_drives():
             name = str(node.get("name") or "")
             if not node.get("fstype") or not DRIVE_ID.match(name):
                 continue
+            opts = (OPTIONS("/dev/" + name) or []) if node.get("mountpoint") else []
             out.append({"id": name, "disk": str(disk.get("name")), "label": str(node.get("label") or ""),
                         "size": int(node.get("size") or 0), "fstype": str(node.get("fstype")),
                         "mounted": bool(node.get("mountpoint")), "mountpoint": node.get("mountpoint") or None,
-                        "read_only": _flag(node.get("ro"))})
+                        "read_only": _flag(node.get("ro")) or "ro" in opts,
+                        "locked": str(node.get("fstype")) in LOCKED})
     return out
 
 
@@ -142,14 +171,29 @@ def _find(did):
     raise Refused(404, "That drive is not plugged in.")
 
 
+def _unmount(d):
+    return RUN(["udisksctl", "unmount", "--no-user-interaction", "--block-device", "/dev/" + d["id"]]).returncode == 0
+
+
 def mount(did, write=False):
     d = _find(drive_id(did))
+    if d["locked"]:
+        raise Refused(422, "This drive is locked with a password. Unlock it on a computer first.")
     if d["mounted"]:
-        return d
+        opts = OPTIONS("/dev/" + d["id"]) or []
+        if all(o in opts for o in SAFE) and ("rw" if write else "ro") in opts:
+            return d
+        # The desktop of this box, or a person, opened the drive with other rules, or the owner now asks for writing or for
+        # reading only. Close it, then open it with the rules asked for. Rules that are not known count as other rules.
+        if not _unmount(d):
+            raise Refused(409, "Another program on this box has the drive open. Close it there, then open the drive again.")
     # Read only by default. A drive mounted for writing still runs no program from it.
-    opts = "nosuid,nodev,noexec" if write else "ro,nosuid,nodev,noexec"
+    opts = ",".join((("rw",) if write else ("ro",)) + SAFE)
     res = RUN(["udisksctl", "mount", "--no-user-interaction", "--block-device", "/dev/" + d["id"], "--options", opts])
     if res.returncode != 0:
+        said = (res.stderr or "").lower()
+        if "notauthorized" in said.replace(" ", "") or "not authorized" in said:
+            raise Refused(502, "This box does not let the display open drives. Run the install of the screen again on the box.")
         raise Refused(502, "The drive did not open. It may use a file system this box cannot read.")
     d = _find(d["id"])
     d["read_only"] = d["read_only"] or not write
@@ -157,15 +201,16 @@ def mount(did, write=False):
 
 
 def eject(did):
+    """Closes every part of the drive, then stops it. It is safe to pull out only when all its parts are closed."""
     d = _find(drive_id(did))
-    if d["mounted"]:
-        res = RUN(["udisksctl", "unmount", "--no-user-interaction", "--block-device", "/dev/" + d["id"]])
-        if res.returncode != 0:
+    parts = [p for p in list_drives() if p["disk"] == d["disk"]]
+    for p in parts:
+        if p["mounted"] and not _unmount(p):
             raise Refused(409, "The drive is still in use. Close its files and try again.")
     disk = d["disk"] if DRIVE_ID.match(d["disk"]) else d["id"]
     # Power off stops the drive so it can be pulled out. A card reader may not support it; the drive is already safe.
     RUN(["udisksctl", "power-off", "--no-user-interaction", "--block-device", "/dev/" + disk])
-    return {"id": d["id"], "ejected": True}
+    return {"id": d["id"], "ejected": True, "ids": [p["id"] for p in parts]}
 
 
 def mounted(did):
@@ -229,6 +274,56 @@ def _ctl(*args, timeout=20):
     return RUN(["bluetoothctl", *args], timeout=timeout)
 
 
+def adapter():
+    """The Bluetooth radio of the box: is there one, and is it on."""
+    try:
+        out = _ctl("show", timeout=8).stdout or ""
+    except (OSError, subprocess.TimeoutExpired):
+        return {"present": False, "powered": False}
+    return {"present": bool(re.search(r"^\s*Controller\s+\S+", out, re.M)), "powered": bool(re.search(r"^\s*Powered:\s*yes", out, re.M))}
+
+
+def radio_on():
+    """Turns the radio on when it is off. Refused in plain words when the box has none."""
+    a = adapter()
+    if not a["present"]:
+        raise Refused(503, "This box has no Bluetooth, or its Bluetooth service does not run.")
+    if not a["powered"] and _ctl("power", "on", timeout=10).returncode != 0:
+        raise Refused(503, "The Bluetooth of this box is off and did not turn on.")
+
+
+def sink_of(address):
+    """The number of the sound output of a Bluetooth device in the sound session, or None."""
+    try:
+        objects = json.loads(RUN(["pw-dump"], timeout=8).stdout or "[]")
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        return None
+    for o in objects if isinstance(objects, list) else []:
+        info_ = o.get("info") if isinstance(o, dict) else None
+        props = (info_ or {}).get("props") or {}
+        if props.get("media.class") == "Audio/Sink" and str(props.get("api.bluez5.address") or "").upper() == address:
+            return o.get("id")
+    return None
+
+
+def play_on(address, conf):
+    """Makes a connected speaker or headset the sound output of the box. True when it is."""
+    wait = bounded(conf, "sound_wait_seconds")
+    for i in range(wait + 1):
+        node = sink_of(address)
+        if isinstance(node, int):
+            try:
+                return RUN(["wpctl", "set-default", str(node)], timeout=8).returncode == 0
+            except (OSError, subprocess.TimeoutExpired):
+                return False
+        if i < wait:
+            SLEEP(1)
+    return False
+
+
+SLEEP = time.sleep
+
+
 def kind_of(icon):
     icon = str(icon or "")
     for prefix, kind in KINDS:
@@ -254,6 +349,7 @@ def bt_list(conf):
 
 
 def bt_scan(conf):
+    radio_on()
     secs = bounded(conf, "scan_seconds")
     _ctl("--timeout", str(secs), "scan", "on", timeout=secs + 10)
     return bt_list(conf)
@@ -262,17 +358,36 @@ def bt_scan(conf):
 VERBS = {"pair": "pair", "trust": "trust", "connect": "connect", "disconnect": "disconnect", "forget": "remove"}
 
 
-def bt_act(action, address):
+def bt_act(action, address, conf=None):
+    if action in ("pair", "connect"):
+        radio_on()
+    if action == "pair":
+        nearby(address, conf or {})
     res = _ctl(VERBS[action], address, timeout=40)
     if res.returncode != 0:
         raise Refused(502, "The device did not answer. Put it in pairing mode and try again." if action == "pair" else "The device did not answer.")
-    return info(address)
+    d = info(address)
+    if action == "connect" and d["connected"] and d["kind"] in AUDIO_KINDS:
+        d["sound"] = play_on(address, conf or {})
+    return d
+
+
+def nearby(address, conf):
+    """Looks again for a device that is to be paired. BlueZ drops a new device about 30 seconds after a search, and a
+    person takes longer than that to read a list. Without this the pairing ends with "not available"."""
+    if re.search(r"^\s*(Name|Alias):", _ctl("info", address, timeout=8).stdout or "", re.M):
+        return
+    secs = min(10, bounded(conf, "scan_seconds"))
+    _ctl("--timeout", str(secs), "scan", "on", timeout=secs + 10)
 
 
 def pin(act, body, conf):
     """The PIN pairing (lane box-files): start, read the state, answer, or stop."""
     if act == "pin_pair":
-        return pairing.start(bt_address(body.get("address")), bounded(conf, "pair_seconds"))
+        address = bt_address(body.get("address"))
+        radio_on()
+        nearby(address, conf)
+        return pairing.start(address, bounded(conf, "pair_seconds"))
     s = pairing.find(body.get("session"))
     if s is None:
         raise Refused(404, "That pairing has ended. Start it again.")
@@ -329,11 +444,11 @@ def handle(kind, body, conf):
             if act not in BT_ACTIONS:
                 raise Refused(400, "Unknown action.")
             if act == "list":
-                return 200, {"devices": bt_list(conf)}
+                return 200, {"devices": bt_list(conf), "adapter": adapter()}
             if act == "scan":
                 if not guest_pair:
                     raise Refused(403, "The household has not allowed guests to pair new devices.")
-                return 200, {"devices": bt_scan(conf)}
+                return 200, {"devices": bt_scan(conf), "adapter": adapter()}
             # Lane box-files (W-0741): a pairing with a PIN or a yes or no question runs in the pairing agent.
             if act in ("pin_pair", "pin_state", "pin_answer", "pin_stop"):
                 if not guest_pair:
@@ -351,11 +466,13 @@ def handle(kind, body, conf):
                 d = info(address)
                 if not d["paired"] or d["kind"] not in AUDIO_KINDS:
                     raise Refused(403, "A guest can connect a paired speaker or headset only.")
-            return 200, bt_act(act, address)
+            return 200, bt_act(act, address, conf)
         raise Refused(404, "not found")
     except Refused as r:
         return r.code, {"error": r.message}
     except subprocess.TimeoutExpired:
         return 504, {"error": "The box took too long to answer."}
+    except FileNotFoundError:
+        return 503, {"error": "This box does not have the programs for drives and Bluetooth yet. Run the install of the screen again on the box."}
     except (OSError, ValueError):
         return 502, {"error": "The box could not do that."}

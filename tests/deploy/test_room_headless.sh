@@ -103,6 +103,9 @@ make_workspace() {
   cp "$REPO/voice-assistant/requirements.txt" "$ws/app/voice-assistant/requirements.txt"
   cp "$REPO/voice-assistant/statecraft-voice.service" "$ws/app/voice-assistant/statecraft-voice.service"
   cp "$REPO/device-control/statecraft-device.service" "$ws/app/device-control/statecraft-device.service"
+  # The part for USB drives and Bluetooth has its own test (test_box_devices.sh). Here it only logs its call.
+  mkdir -p "$ws/app/scripts/install"
+  printf '#!/bin/sh\necho "box-devices $* packages=$BOXDEV_INSTALL_PACKAGES" >> "$STUB_LOG"\n' > "$ws/app/scripts/install/box-devices.sh"
   printf 'APP_KEY=base64:test\nASSISTANT_ENDPOINT=\nASSISTANT_MODEL=\nASSISTANT_API_KEY=\n' > "$ws/app/.env"
   : > "$ws/snd/pcmC1D0c"   # a microphone
   : > "$ws/snd/pcmC0D3p"   # a speaker (the TV)
@@ -288,6 +291,7 @@ assert_contains "the speech services start"             "$WS/stub.log" "docker c
 assert_contains "no model: by phrase only, in one line" "$WS/out.log" "With no model in either place, the assistant answers by phrase only."
 assert_contains "it says the check cannot see a model saved in the app" "$WS/out.log" "This check cannot see a model saved on the node settings page."
 assert_contains "each step shows its time"              "$WS/out.log" "s] 1. Programs"
+assert_contains "USB drives, Bluetooth and the headset buttons are set up for the room account" "$WS/stub.log" "box-devices --user $ROOM packages=yes"
 assert_absent   "nothing is installed when all is there" "$WS/stub.log" "apt-get"
 
 echo "(2) a second run changes nothing"

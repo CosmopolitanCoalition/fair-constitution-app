@@ -5,10 +5,12 @@ namespace App\Http\Controllers\Personal;
 use App\Http\Controllers\Controller;
 use App\Services\Display\BoxAccess;
 use App\Services\Display\BoxHelper;
+use App\Services\Display\BoxTools;
 use App\Services\Display\TouchSettings;
 use App\Support\DisplaySession;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Inertia\Inertia;
 
 /**
@@ -38,6 +40,8 @@ class DisplayBoxController extends Controller
             'display_key' => $c['level'] === 'manager' ? $c['display'] : null,
             'touch' => $this->touch->get(),
             'touch_limits' => TouchSettings::LIMITS,
+            // Lane display: a pairing the person asked for in words ("pair a Bluetooth speaker"). Read once, by the display it was asked at.
+            'look_for' => $c['level'] === 'manager' || ($c['level'] !== null && $c['guest_pair']) ? Cache::pull(BoxTools::wantKey($c['display'])) : null,
             'can_set_touch' => DisplaySession::operator($r),
         ]);
     }
@@ -104,7 +108,8 @@ class DisplayBoxController extends Controller
             default => 'limited',
         };
 
-        return $this->send($r, $need, 'bluetooth', ['action' => $d['action'], 'address' => strtoupper($d['address'])], $d['action'] === 'pair');
+        return $this->send($r, $need, 'bluetooth', ['action' => $d['action'], 'address' => strtoupper($d['address'])],
+            in_array($d['action'], ['pair', 'connect'], true)); // a connect also waits for the sound output
     }
 
     public function guestPairing(Request $r): JsonResponse
@@ -146,7 +151,7 @@ class DisplayBoxController extends Controller
         if ($status < 200 || $status >= 300) {
             // The box refusing the node's token (401) is a setup fault of the box, not a signed-out person: it is 502 here.
             $lawful = $status >= 400 && $status < 600 && ! in_array($status, [401, 419], true);
-            $message = $status === 401 ? __('The device service of this box refused the box\'s token.') : (string) ($out['error'] ?? __('The box could not do that.'));
+            $message = $status === 401 ? __('The device service of this box refused the box\'s token.') : BoxHelper::sentence($out);
 
             return response()->json(['message' => $message], $lawful ? $status : 502);
         }

@@ -32,6 +32,7 @@ KEYWORDS = {
     'judge-verdict': ['judgement', 'ruling', 'decide', 'sentence'],
     'jury-service': ['jury', 'summons', 'trial'],
     'make-routine': ['automation', 'morning', 'every day'],
+    'bluetooth-speaker': ['bluetooth', 'headset', 'headphones', 'speaker', 'gamepad', 'usb'],
     'pair-screen': ['tv', 'display', 'tablet', 'monitor'],
     'propose-bill': ['law', 'legislation', 'draft'],
     'ranked-ballot': ['election', 'rank', 'candidates', 'stv'],
