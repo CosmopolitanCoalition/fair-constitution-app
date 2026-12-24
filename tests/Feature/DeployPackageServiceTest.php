@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Services\Setup\DeployPackageService;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Lang;
 use RuntimeException;
 use Tests\Concerns\LivePgConnection;
 use Tests\TestCase;
@@ -73,6 +74,42 @@ class DeployPackageServiceTest extends TestCase
             preg_match('/[^\x09\x0A\x0D\x20-\x7E]/', $body),
             'a .ps1 must be pure-ASCII — a stray multibyte byte breaks PowerShell 5.1 parsing'
         );
+    }
+
+    /**
+     * The scripts speak the language of the operator who made them. A translation is data: it can
+     * hold no command, and a letter outside ASCII reaches the person from a pure-ASCII .ps1.
+     */
+    public function test_the_scripts_speak_the_language_of_the_operator_and_a_translation_runs_nothing(): void
+    {
+        $start = 'Starting the app. The FIRST run downloads and builds everything (10-30 min); later starts take seconds...';
+        // Set in memory: the entries of lang/es.json would win over a file.
+        Lang::setLoaded(['*' => ['*' => ['es' => [
+            'Found the app at :dir' => 'La aplicación está en :dir',
+            $start => "Inicio \"; touch bad; \$(touch bad) `touch bad` 'x'\ntouch bad",
+            'Downloads the app, starts it in Docker, and opens your own setup page so you found your own world.' => "Descarga\ntouch bad",
+        ]]]]);
+        try {
+            app()->setLocale('es');
+            $svc = app(DeployPackageService::class);
+            $unix = $svc->render('unix', 'solo')['body'];
+            $this->assertStringContainsString('say "La aplicación está en $APP_DIR"', $unix);
+            $this->assertStringContainsString('say "Inicio \\"; touch bad; \\$(touch bad) \\`touch bad\\` \'x\' touch bad"', $unix);
+            $this->assertStringContainsString('# Descarga touch bad', $unix);
+
+            $windows = $svc->render('windows', 'solo')['body'];
+            $this->assertSame(0, preg_match('/[^\x09\x0A\x0D\x20-\x7E]/', $windows));
+            $this->assertStringContainsString("Say (([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('".base64_encode('La aplicación está en :dir')."'))).Replace(':dir', \$AppDir))", $windows);
+            $this->assertStringContainsString("Say ('Inicio \"; touch bad; \$(touch bad) `touch bad` ''x'' touch bad')", $windows);
+            $this->assertStringContainsString('# Downloads the app, starts it in Docker', $windows, 'A comment with a line break gives way to the English text.');
+        } finally {
+            app()->setLocale('en');
+            Lang::setLoaded([]);
+        }
+
+        // No message stands as a literal in the scripts of the source file.
+        $source = (string) file_get_contents(app_path('Services/Setup/DeployPackageService.php'));
+        $this->assertSame(0, preg_match_all('/^\s*(?:.*\|\| )?(?:say|fail|Say|throw) ["\'](?! )/m', $source));
     }
 
     public function test_a_join_render_with_no_self_url_throws_a_clear_message(): void
