@@ -16,23 +16,27 @@ use Illuminate\Support\Str;
  */
 class VoiceCommands
 {
+    /*
+     * Wave R: the words of these commands are word lists of the person's language (Voice\CommandWords,
+     * keys spoken_words_* of the catalogue c_spoken). This file names a list and matches against it.
+     * A language with no list of its own reads the English list.
+     */
+
+    /**
+     * The pages a person names, by the code of the table list nav_pages ("(mail|email|inbox)=inbox").
+     * The words are in the list. The code and the address are here.
+     */
     private const PAGES = [
         'home' => '/workspace', 'phone' => '/workspace/phone', 'receptionist' => '/workspace/receptionist', 'calendar' => '/workspace/calendar',
-        'texts' => '/workspace/texts', 'messages' => '/workspace/texts', 'contacts' => '/workspace/contacts',
-        'mail' => '/workspace/inbox', 'email' => '/workspace/inbox', 'inbox' => '/workspace/inbox',
-        'jarvis' => '/workspace/jarvis', 'chats' => '/workspace/jarvis', 'voice' => '/workspace/voice',
-        'workflows' => '/workspace/pipelines', 'pipelines' => '/workspace/pipelines',
-        'media' => '/workspace/media', 'videos' => '/workspace/media', 'music' => '/workspace/music',
-        'notes' => '/workspace/notes', 'tasks' => '/workspace/tasks', 'system' => '/node/health', 'health' => '/node/health',
+        'texts' => '/workspace/texts', 'contacts' => '/workspace/contacts', 'inbox' => '/workspace/inbox',
+        'jarvis' => '/workspace/jarvis', 'voice' => '/workspace/voice', 'pipelines' => '/workspace/pipelines',
+        'media' => '/workspace/media', 'music' => '/workspace/music',
+        'notes' => '/workspace/notes', 'tasks' => '/workspace/tasks', 'health' => '/node/health',
         'devices' => '/workspace/devices', 'questions' => '/workspace/questions', 'routines' => '/workspace/routines',
-        'settings' => '/connections/services', 'services' => '/connections/services',
+        'services' => '/connections/services',
         // Lane timers (W-0623).
-        'timers' => '/workspace/timers', 'alarms' => '/workspace/timers',
+        'timers' => '/workspace/timers',
     ];
-
-    private const NUMBERS = ['zero' => 0, 'one' => 1, 'two' => 2, 'three' => 3, 'four' => 4, 'five' => 5, 'six' => 6, 'seven' => 7, 'eight' => 8,
-        'nine' => 9, 'ten' => 10, 'fifteen' => 15, 'twenty' => 20, 'twenty five' => 25, 'thirty' => 30, 'forty' => 40, 'fifty' => 50,
-        'sixty' => 60, 'seventy' => 70, 'seventy five' => 75, 'eighty' => 80, 'ninety' => 90, 'hundred' => 100, 'one hundred' => 100];
 
     private string $tz = 'UTC';
 
@@ -47,6 +51,12 @@ class VoiceCommands
         private readonly NodeChoices $choices,
         private readonly Integrations $integrations,
     ) {}
+
+    /** Wave R: the word lists of the language of this turn. */
+    private function lex(): Voice\CommandWords
+    {
+        return Voice\CommandWords::current();
+    }
 
     /** The last screen action asked for, with its age in seconds. */
     public static function screenAct(string $uid): ?array
@@ -89,8 +99,8 @@ class VoiceCommands
     public function handle(string $uid, string $text, ?string $tz = null, ?array $only = null): ?string
     {
         $this->tz = $tz && in_array($tz, \DateTimeZone::listIdentifiers(), true) ? $tz : (string) config('app.timezone');
-        $t = trim((string) preg_replace('/\s+/', ' ', preg_replace('/[^a-z0-9 ]+/', ' ', strtolower(str_replace("'", '', $text)))));
-        $t = trim((string) preg_replace('/^(please|can you|could you|would you) /', '', preg_replace('/ (please|for me)$/', '', $t)));
+        // Wave R: lower case, no marks, letters of any language; then "please" and "can you" are taken off (lists command_lead, command_tail).
+        $t = $this->lex()->heard($text, 'command_lead', 'command_tail');
         $this->by = null;
         if ($t === '') {
             return null;
@@ -198,40 +208,42 @@ class VoiceCommands
 
     private function navigate(string $uid, string $t): ?string
     {
-        if (preg_match('/^(go )?(back)$/', $t)) {
+        if ($this->lex()->is('nav_back', $t)) {
             $this->screen($uid, 'back');
 
             return '';
         }
-        if (preg_match('/^(?:show|open|go to|switch to|bring up|take me to)(?: me)?(?: my| the)? ([a-z]+)(?: page| tab| screen)?$/', $t, $m) && isset(self::PAGES[$m[1]])) {
-            $this->screen($uid, 'nav', self::PAGES[$m[1]]);
+        if (($page = $this->lex()->name('nav_open', $t)) !== null && ($code = $this->lex()->value('nav_pages', $page)) !== null && isset(self::PAGES[$code])) {
+            $this->screen($uid, 'nav', self::PAGES[$code]);
 
             return '';
         }
         // Lane voice-join: the launcher pages by their spoken names ("open machines and network", "open the display box").
-        if (preg_match('/^(?:show|open|go to|switch to|bring up|take me to)(?: me)? (.+?)(?: page| tab| screen)?$/', $t, $m)
-            && ($href = app(\App\Services\Display\Launcher::class)->spoken($m[1])) !== null) {
+        if (($page = $this->lex()->name('nav_open_any', $t)) !== null
+            && ($href = app(\App\Services\Display\Launcher::class)->spoken($page)) !== null) {
             $this->screen($uid, 'nav', $href);
 
             return '';
         }
-        if (preg_match('/^(go home|home screen)$/', $t)) {
+        if ($this->lex()->is('nav_home', $t)) {
             $this->open = 'close';
             $this->screen($uid, 'nav', '/workspace');
 
             return '';
         }
-        if (preg_match('/^(?:scroll|page) (up|down)$/', $t, $m)) {
-            $this->screen($uid, 'scroll', $m[1]);
+        foreach (['up', 'down'] as $way) {
+            if ($this->lex()->is('nav_scroll_'.$way, $t)) {
+                $this->screen($uid, 'scroll', $way);
 
-            return '';
+                return '';
+            }
         }
-        if (preg_match('/^(hide|close|dismiss)( that| this| the panel| the card)?$/', $t)) {
+        if ($this->lex()->is('nav_hide', $t)) {
             $this->screen($uid, 'hide');
 
             return '';
         }
-        if (preg_match('/^(what can i say|what can you do|voice commands|show the commands)$/', $t)) {
+        if ($this->lex()->is('nav_commands', $t)) {
             $this->screen($uid, 'nav', '/workspace/voice');
 
             return __('You can say things like: show my calendar, next week, volume up, pause, take a note, or what is next. The list is on the screen.');
@@ -244,12 +256,12 @@ class VoiceCommands
     private function questions(string $uid, string $t, string $raw): ?string
     {
         $open = fn () => DB::table('assistant_questions')->where('user_id', $uid)->where('status', 'open')->orderByDesc('created_at')->first();
-        if (preg_match('/^(new chat|start a new chat|new conversation)$/', $t)) {
+        if ($this->lex()->is('chat_new', $t)) {
             $this->screen($uid, 'chat', 'new');
 
             return '';
         }
-        if (preg_match('/^(ask me my questions|ask me the questions|what do you need from me|any questions for me)$/', $t)) {
+        if ($this->lex()->is('questions_ask', $t)) {
             $q = $open();
             if (! $q) {
                 return __('I have no questions for you.');
@@ -260,7 +272,7 @@ class VoiceCommands
 
             return trim($q->question.' '.$list);
         }
-        if (preg_match('/^(save (it |that )?for later|decide later|ask me later|skip (that |this )?question)/', $t)) {
+        if ($this->lex()->begins('questions_later', $t)) {
             $q = $open();
             if (! $q) {
                 return null;
@@ -269,7 +281,7 @@ class VoiceCommands
 
             return __('Saved for later.');
         }
-        if (preg_match('/^(need more detail|i need more detail|elaborate later|more detail later)$/', $t)) {
+        if ($this->lex()->is('questions_detail', $t)) {
             $q = $open();
             if (! $q) {
                 return null;
@@ -278,16 +290,16 @@ class VoiceCommands
 
             return __('Saved until there is more detail.');
         }
-        if (preg_match('/^(ask me the saved questions|bring back (the )?saved questions|ask me the questions i saved( for later)?)$/', $t)) {
+        if ($this->lex()->is('questions_saved', $t)) {
             $n = DB::table('assistant_questions')->where('user_id', $uid)->whereIn('status', ['deferred', 'later_detail'])->update(['status' => 'open', 'updated_at' => now()]);
             if (! $n) {
                 return __('There are no saved questions.');
             }
             Cache::put('jarvis:ask:'.$uid, 1, 600);
 
-            return __(':count saved :value brought back.', ['count' => $n, 'value' => Str::plural('question', $n)]).' '.(string) $this->questions($uid, 'ask me my questions', '');
+            return __(':count saved :value brought back.', ['count' => $n, 'value' => Str::plural('question', $n)]).' '.(string) $this->questions($uid, $this->lex()->words('questions_ask')[0] ?? '', '');
         }
-        if (preg_match('/^\W*(?:my answer is|the answer is|answer with)\W+(.{2,})$/i', trim($raw), $m)) {
+        if (preg_match('/^\W*'.$this->lex()->part('questions_answer_lead').'\W+(.{2,})$/iu', trim($raw), $m)) {
             $q = $open();
             if (! $q) {
                 return null;
@@ -302,7 +314,8 @@ class VoiceCommands
 
     private function screenWords(string $uid, string $t): ?string
     {
-        if (! preg_match('/^(what is on (my|the) screen|whats on (my|the) screen|what am i looking at|read (this|the screen|it|this page)( to me| aloud)?)$/', $t)) {
+        $read = $this->lex()->is('screen_read', $t);
+        if (! $read && ! $this->lex()->is('screen_what', $t)) {
             return null;
         }
         $ui = Cache::get('jarvis:ui:'.$uid);
@@ -315,15 +328,15 @@ class VoiceCommands
         }
         $title = trim(Str::before((string) ($ui['title'] ?? ''), ' - '));
 
-        return trim(($title !== '' ? $title.'. ' : '').Str::limit((string) $ui['text'], str_starts_with($t, 'read') ? 900 : 300, ''));
+        return trim(($title !== '' ? $title.'. ' : '').Str::limit((string) $ui['text'], $read ? 900 : 300, ''));
     }
 
     private function brain(string $uid, string $t): ?string
     {
-        if (! preg_match('/^(?:use|switch to) (?:the )?(local model|local|ollama|claude|main model|cloud model)$/', $t, $m)) {
+        $local = $this->lex()->is('brain_local', $t);
+        if (! $local && ! $this->lex()->is('brain_main', $t)) {
             return null;
         }
-        $local = in_array($m[1], ['local model', 'local', 'ollama'], true);
         if ($local && ! $this->integrations->load($uid, 'local_model')) {
             return __('No local model is connected. Connect it under Connected services.');
         }
@@ -335,10 +348,10 @@ class VoiceCommands
     /** "Call Ann" reads the name back and waits for a spoken yes before anything is dialled. */
     private function dialByName(string $uid, string $t): ?string
     {
-        if (! preg_match('/^(?:call|dial|phone) (?!me$)(.{2,60})$/', $t, $m)) {
+        $who = $this->lex()->name('dial_name', $t);
+        if ($who === null || $this->lex()->is('dial_self', $who) || strlen($who) < 2 || strlen($who) > 60) {
             return null;
         }
-        $who = trim($m[1]);
         $digits = preg_replace('/[^0-9]/', '', $who);
         if (strlen($digits) >= 7 && preg_match('/^[0-9 ]+$/', $who)) {
             [$name, $number] = [implode(' ', str_split($digits)), $digits];
@@ -370,11 +383,12 @@ class VoiceCommands
     private function confirm(string $uid, string $t): ?string
     {
         $c = Cache::get('jarvis:confirm:'.$uid);
-        if (! $c || ! preg_match('/^(yes|yes please|yeah|do it|call|go ahead|no|no thanks|dont)$/', $t)) {
+        $no = $this->lex()->is('confirm_no', $t);
+        if (! $c || (! $no && ! $this->lex()->is('confirm_yes', $t))) {
             return null;
         }
         Cache::forget('jarvis:confirm:'.$uid);
-        if (str_starts_with($t, 'no') || $t === 'dont') {
+        if ($no) {
             return empty($c['act']) ? __('Not calling.') : __('Your calls stay as they are.');
         }
         $line = app(\App\Services\Outside\PhoneLine::class);
@@ -402,22 +416,24 @@ class VoiceCommands
     /** A device the person connected directly, by the name they gave it. Null when no device has that name, so other commands can take the words. */
     private function things(string $uid, string $t): ?string
     {
-        $n = null;
-        if (preg_match('/^(pause|play|resume|stop|mute|unmute) (?:the |my )?(.+)$/', $t, $m)) {
-            [$role, $name] = [$m[1] === 'resume' ? 'play' : $m[1], $m[2]];
-        } elseif (preg_match('/^(next|skip|previous)(?: song| track)? on (?:the |my )?(.+)$/', $t, $m)) {
-            [$role, $name] = [$m[1] === 'previous' ? 'previous' : 'next', $m[2]];
-        } elseif (preg_match('/^(?:set )?(?:the |my )?(.+?) volume (?:to )?([a-z0-9 ]+?)(?: percent)?$/', $t, $m) && ! in_array($m[2], ['up', 'down'], true) && ($n = $this->number($m[2])) !== null) {
-            [$role, $name] = ['set_volume', $m[1]];
-        } elseif (preg_match('/^(?:the |my )?(.+?) volume (up|down)$/', $t, $m) || preg_match('/^turn (?:the |my )?(.+?) (up|down)$/', $t, $m)) {
-            [$role, $name] = ['volume_'.$m[2], $m[1]];
-        } elseif (preg_match('/^(?:turn |switch )?(?:the )?volume (up|down) on (?:the |my )?(.+)$/', $t, $m)) {
-            [$role, $name] = ['volume_'.$m[1], $m[2]];
-        } elseif (preg_match('/^(?:turn|switch) (on|off) (?:the |my )?(.+)$/', $t, $m)) {
-            [$role, $name] = ['power_'.$m[1], $m[2]];
-        } elseif (preg_match('/^(?:turn|switch) (?:the |my )?(.+) (on|off)$/', $t, $m)) {
-            [$role, $name] = ['power_'.$m[2], $m[1]];
-        } else {
+        $lex = $this->lex();
+        $n = $role = $name = null;
+        // The lists are tried in this order. The first list that the words are gives the act and the name of the device.
+        foreach (['pause', 'play', 'stop', 'mute', 'unmute', 'next', 'previous'] as $act) {
+            if ($role === null && ($name = $lex->name('thing_'.$act, $t)) !== null) {
+                $role = $act;
+            }
+        }
+        if ($role === null && ($set = $lex->pair('thing_volume_set', $t)) !== null && ($n = $this->number($set['value'])) !== null) {
+            [$role, $name] = ['set_volume', $set['name']];
+        }
+        foreach (['volume_up' => 'volume_up', 'volume_down' => 'volume_down', 'volume_up_on' => 'volume_up', 'volume_down_on' => 'volume_down',
+            'on' => 'power_on', 'off' => 'power_off', 'on_after' => 'power_on', 'off_after' => 'power_off'] as $list => $act) {
+            if ($role === null && ($name = $lex->name('thing_'.$list, $t)) !== null) {
+                $role = $act;
+            }
+        }
+        if ($role === null || $name === null) {
             return null;
         }
 
@@ -436,20 +452,23 @@ class VoiceCommands
     {
         $tv = null;
         $name = null;
-        if (preg_match('/^(?:turn (on|off) (?:the )?(?:tv|television)|turn (?:the )?(?:tv|television) (on|off))$/', $t, $m)) {
-            $tv = [($m[1] ?: ($m[2] ?? '')) === 'on' ? 'turn_on' : 'turn_off', []];
-        } elseif (preg_match('/^(?:(?:tv|television) volume (up|down)|turn (?:the )?(?:tv|television) (up|down))$/', $t, $m)) {
-            $tv = [($m[1] ?: ($m[2] ?? '')) === 'up' ? 'volume_up' : 'volume_down', []];
-        } elseif (preg_match('/^(pause|play|resume) (?:the )?(?:tv|television)$/', $t, $m)) {
-            $tv = [$m[1] === 'pause' ? 'media_pause' : 'media_play', []];
-        } elseif (preg_match('/^(mute|unmute) (?:the )?(?:tv|television)$/', $t, $m)) {
-            $tv = ['volume_mute', ['is_volume_muted' => $m[1] === 'mute']];
-        } elseif (preg_match('/^(?:switch|set) (?:the )?(?:tv|television) to (.+)$/', $t, $m) || preg_match('/^(?:open|launch|put on) (.+) on (?:the )?(?:tv|television)$/', $t, $m)) {
-            $tv = ['select_source', ['source' => $m[1]]];
-        } elseif (preg_match('/^(?:turn|switch) (on|off) (?:the |my )?(.+)$/', $t, $m)) {
-            [$on, $name] = [$m[1], $m[2]];
-        } elseif (preg_match('/^(?:turn|switch) (?:the |my )?(.+) (on|off)$/', $t, $m)) {
-            [$on, $name] = [$m[2], $m[1]];
+        $lex = $this->lex();
+        $on = null;
+        foreach (['on' => ['turn_on', []], 'off' => ['turn_off', []], 'volume_up' => ['volume_up', []], 'volume_down' => ['volume_down', []],
+            'pause' => ['media_pause', []], 'play' => ['media_play', []],
+            'mute' => ['volume_mute', ['is_volume_muted' => true]], 'unmute' => ['volume_mute', ['is_volume_muted' => false]]] as $list => $act) {
+            if ($tv === null && $lex->is('tv_'.$list, $t)) {
+                $tv = $act;
+            }
+        }
+        if ($tv === null && ($source = $lex->name('tv_source', $t)) !== null) {
+            $tv = ['select_source', ['source' => $source]];
+        }
+        // A light or a switch by its name. The lists are tried in this order.
+        foreach (['on' => 'on', 'off' => 'off', 'on_after' => 'on', 'off_after' => 'off'] as $list => $way) {
+            if ($tv === null && $name === null && ($name = $lex->name('thing_'.$list, $t)) !== null) {
+                $on = $way;
+            }
         }
         if ($tv === null && $name === null) {
             return null;
@@ -476,13 +495,14 @@ class VoiceCommands
 
                 return $client->post('/api/services/media_player/'.$service, ['entity_id' => $entity] + $data)->successful() ? '' : __('The TV refused that.');
             }
-            $want = preg_replace('/ lights?$/', '', $name);
+            $want = $lex->withoutTail('home_light', $name);
+            $light = $want.' '.($lex->words('home_light')[0] ?? '');
             $hit = collect($client->get('/api/states')->json() ?? [])
                 ->filter(fn ($s) => in_array(explode('.', (string) ($s['entity_id'] ?? ''))[0], ['light', 'switch', 'fan', 'scene'], true))
-                ->first(function ($s) use ($name, $want) {
+                ->first(function ($s) use ($name, $want, $light) {
                     $n = strtolower((string) ($s['attributes']['friendly_name'] ?? ''));
 
-                    return $n === $name || $n === $want || $n === $want.' light';
+                    return $n === $name || $n === $want || $n === $light;
                 });
             if (! $hit) {
                 return __('I do not know a device called :name.', ['name' => $name]);
@@ -498,42 +518,48 @@ class VoiceCommands
     /** Search, filter and pick inside a list page. An empty page path means the page in front. */
     private function lists(string $uid, string $t): ?string
     {
-        $page = ['mail' => '/workspace/inbox', 'email' => '/workspace/inbox', 'inbox' => '/workspace/inbox', 'contacts' => '/workspace/contacts',
-            'notes' => '/workspace/notes', 'texts' => '/workspace/texts', 'messages' => '/workspace/texts'];
-        $ordinal = ['first' => 1, 'second' => 2, 'third' => 3, 'fourth' => 4, 'fifth' => 5, 'sixth' => 6, 'seventh' => 7, 'eighth' => 8, 'ninth' => 9, 'tenth' => 10, 'last' => 0];
+        $lex = $this->lex();
         $send = function (string $path, string $what) use ($uid): string {
             $this->screen($uid, 'list', $path.'|'.$what);
 
             return '';
         };
-        if (preg_match('/^search (?:my )?(mail|email|inbox|contacts|notes|texts|messages) for (.+)$/', $t, $m)) {
-            return $send($page[$m[1]], 'search:'.$m[2]);
+        foreach (['inbox' => '/workspace/inbox', 'contacts' => '/workspace/contacts', 'notes' => '/workspace/notes', 'texts' => '/workspace/texts'] as $place => $path) {
+            if (($query = $lex->name('lists_search_'.$place, $t)) !== null) {
+                return $send($path, 'search:'.$query);
+            }
         }
-        if (preg_match('/^(?:find|look up) (?:a |the )?contact (.+)$/', $t, $m)) {
-            return $send('/workspace/contacts', 'search:'.$m[1]);
+        if (($query = $lex->name('lists_find_contact', $t)) !== null) {
+            return $send('/workspace/contacts', 'search:'.$query);
         }
-        if (preg_match('/^search for (.+)$/', $t, $m)) {
-            return $send('', 'search:'.$m[1]);
+        if (($query = $lex->name('lists_search_here', $t)) !== null) {
+            return $send('', 'search:'.$query);
         }
-        if (preg_match('/^(?:show )?(?:me )?(?:my )?(unread|flagged|all) (?:mail|email|messages)$/', $t, $m)) {
-            return $send('/workspace/inbox', 'filter:'.$m[1]);
+        foreach (['unread', 'flagged', 'all'] as $filter) {
+            if ($lex->is('lists_mail_'.$filter, $t)) {
+                return $send('/workspace/inbox', 'filter:'.$filter);
+            }
         }
-        if (preg_match('/^(?:show|open) (?:me )?(?:my |the )?(backlog|ideas|scratch pad|scratch|decisions|guide|all notes)$/', $t, $m)) {
-            $section = ['backlog' => 'backlog', 'ideas' => 'idea', 'scratch pad' => 'scratch', 'scratch' => 'scratch', 'decisions' => 'decision', 'guide' => 'guide', 'all notes' => 'all'][$m[1]];
-
-            return $send('/workspace/notes', 'section:'.$section);
+        foreach (['backlog', 'idea', 'scratch', 'decision', 'guide', 'all'] as $section) {
+            if ($lex->is('lists_notes_'.$section, $t)) {
+                return $send('/workspace/notes', 'section:'.$section);
+            }
         }
-        if (preg_match('/^show (?:my )?(done|open|finished) tasks$/', $t, $m)) {
-            return $send('/workspace/tasks', 'filter:'.($m[1] === 'open' ? 'open' : 'done'));
+        foreach (['open', 'done'] as $filter) {
+            if ($lex->is('lists_tasks_'.$filter, $t)) {
+                return $send('/workspace/tasks', 'filter:'.$filter);
+            }
         }
-        if (preg_match('/^(?:open|read|show) (?:the )?(first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth)(?: one| message| email| contact| thread)?$/', $t, $m)) {
-            return $send('', 'open:'.$ordinal[$m[1]]);
-        }
-        if (preg_match('/^(?:open|read|show) number ([a-z0-9]+)$/', $t, $m) && ($n = $this->number($m[1])) !== null) {
+        if (($nth = $lex->name('lists_open_nth', $t)) !== null && ($n = $lex->number('lists_ordinals', $nth)) !== null) {
             return $send('', 'open:'.$n);
         }
-        if (preg_match('/^(next|previous) (?:message|email|mail)$/', $t, $m)) {
-            return $send('/workspace/inbox', 'step:'.($m[1] === 'next' ? 1 : -1));
+        if (($nth = $lex->name('lists_open_number', $t)) !== null && ! str_contains($nth, ' ') && ($n = $this->number($nth)) !== null) {
+            return $send('', 'open:'.$n);
+        }
+        foreach (['next' => 1, 'previous' => -1] as $way => $step) {
+            if ($lex->is('lists_mail_'.$way, $t)) {
+                return $send('/workspace/inbox', 'step:'.$step);
+            }
         }
 
         return null;
@@ -542,11 +568,14 @@ class VoiceCommands
     private function calendar(string $uid, string $t): ?string
     {
         $act = null;
-        if (preg_match('/^(next|previous|last) (week|month|day)$/', $t, $m)) {
-            $act = [$m[1] === 'next' ? 'next' : 'prev', $m[2]];
-        } elseif (preg_match('/^(?:show )?(?:the )?(day|week|month) view$/', $t, $m)) {
-            $act = ['view', $m[1]];
-        } elseif (preg_match('/^(show today|go to today)$/', $t)) {
+        foreach (['next', 'prev', 'view'] as $way) {
+            foreach (['week', 'month', 'day'] as $unit) {
+                if ($act === null && $this->lex()->is('calendar_'.$way.'_'.$unit, $t)) {
+                    $act = [$way, $unit];
+                }
+            }
+        }
+        if ($act === null && $this->lex()->is('calendar_today', $t)) {
             $act = ['today', 'day'];
         }
         if ($act) {
@@ -554,7 +583,7 @@ class VoiceCommands
 
             return '';
         }
-        if (preg_match('/^(what is next|whats next|what s next|next meeting|next appointment|when is my next (meeting|appointment))$/', $t)) {
+        if ($this->lex()->is('calendar_next', $t)) {
             if (($no = $this->refused($uid, 'calendar')) !== null) {
                 return $no;
             }
@@ -566,7 +595,7 @@ class VoiceCommands
 
             return $e ? __('Next is :title, :when:value.', ['title' => $e->title, 'when' => $this->when((string) $e->starts_at), 'value' => $e->location ? ', at '.$e->location : '']) : __('Nothing else is on your calendar.');
         }
-        if (preg_match('/^(what is|whats|what s) (on|happening) (my calendar |the calendar )?tomorrow$|^what do i have (on )?tomorrow$/', $t)) {
+        if ($this->lex()->is('calendar_tomorrow', $t)) {
             // Tomorrow runs from midnight to midnight in the person's own time zone. The rows are stored in UTC.
             $from = now($this->tz)->addDay()->startOfDay();
             $to = $from->copy()->addDay();
@@ -599,26 +628,28 @@ class VoiceCommands
     private function player(string $uid, string $t): ?string
     {
         $act = match (true) {
-            (bool) preg_match('/^pause( the)?( video| music| song| movie)?$/', $t) => 'pause',
-            (bool) preg_match('/^(resume|play|continue)( the)?( video| music| song| movie)?$/', $t) => 'resume',
-            (bool) preg_match('/^(stop|close) (the )?(video|music|song|movie|player)$/', $t) => 'close',
-            (bool) preg_match('/^(next|skip)( video| song| track| episode| one)?$/', $t) => 'next',
-            (bool) preg_match('/^(previous|last)( video| song| track| episode| one)$/', $t) => 'prev',
-            (bool) preg_match('/^(make it small|small player|minimize( the)?( video| player)?|picture in picture)$/', $t) => 'small',
+            $this->lex()->is('player_pause', $t) => 'pause',
+            $this->lex()->is('player_resume', $t) => 'resume',
+            $this->lex()->is('player_close', $t) => 'close',
+            $this->lex()->is('player_next', $t) => 'next',
+            $this->lex()->is('player_prev', $t) => 'prev',
+            $this->lex()->is('player_small', $t) => 'small',
             // W-0554: "full screen" fills the display with a video. A sound file goes to the large size.
-            (bool) preg_match('/^((go |make it |play it )?full ?screen|fill the screen|maximize( the)?( video| player)?)$/', $t) => 'full',
-            (bool) preg_match('/^(make it big|big player|(leave|exit|close|stop) full ?screen)$/', $t) => 'big',
-            (bool) preg_match('/^(subtitles?( on)?|show (the )?subtitles|turn on (the )?subtitles)$/', $t) => 'subson',
-            (bool) preg_match('/^(subtitles? off|hide (the )?subtitles|turn off (the )?subtitles|no subtitles)$/', $t) => 'subsoff',
-            (bool) preg_match('/^(skip forward|fast forward|forward thirty seconds)$/', $t) => 'forward',
-            (bool) preg_match('/^(skip back|rewind|go back thirty seconds)$/', $t) => 'rewind',
+            $this->lex()->is('player_full', $t) => 'full',
+            $this->lex()->is('player_big', $t) => 'big',
+            $this->lex()->is('player_subson', $t) => 'subson',
+            $this->lex()->is('player_subsoff', $t) => 'subsoff',
+            $this->lex()->is('player_forward', $t) => 'forward',
+            $this->lex()->is('player_rewind', $t) => 'rewind',
             default => null,
         };
-        if ($act === null && preg_match('/^(?:go to|jump to|skip to) ([a-z0-9 ]+?) minutes?(?: in)?$/', $t, $m) && ($n = $this->number($m[1])) !== null) {
+        if ($act === null && ($at = $this->lex()->name('player_goto', $t)) !== null && ($n = $this->number($at)) !== null) {
             $act = 'goto:'.($n * 60);
         }
-        if ($act === null && preg_match('/^(show|hide)( me)?( the)? (playlist|up next)$/', $t, $m)) {
-            $act = $m[1] === 'show' ? 'playlist' : 'noplaylist';
+        foreach (['playlist', 'noplaylist'] as $list) {
+            if ($act === null && $this->lex()->is('player_'.$list, $t)) {
+                $act = $list;
+            }
         }
         if ($act === null) {
             return null;
@@ -631,18 +662,18 @@ class VoiceCommands
     /** Other tools a person connected open over Statecraft, and close again. */
     private function apps(string $uid, string $t): ?string
     {
-        if (preg_match('/^(close|exit|leave) (home assistant|zabbix|the app)$/', $t)) {
+        if ($this->lex()->is('apps_close', $t)) {
             $this->open = 'close';
 
             return '';
         }
-        if (! preg_match('/^(?:open|show|go to|launch) (home assistant|zabbix)$/', $t, $m)) {
+        $id = $this->lex()->is('apps_open_zabbix', $t) ? 'zabbix' : ($this->lex()->is('apps_open_home_assistant', $t) ? 'home_assistant' : null);
+        if ($id === null) {
             return null;
         }
-        $id = $m[1] === 'zabbix' ? 'zabbix' : 'home_assistant';
         $url = (string) ($this->integrations->load($uid, $id)['config']['base_url'] ?? '');
         if ($url === '') {
-            return __(':value is not connected.', ['value' => ucfirst($m[1])]);
+            return __(':value is not connected.', ['value' => ucfirst(str_replace('_', ' ', $id))]);
         }
         $this->open = $url;
 
@@ -652,9 +683,15 @@ class VoiceCommands
     /** Where the words panel sits and how solid it is. */
     private function panel(string $uid, string $t): ?string
     {
-        if (preg_match('/^(?:move )?(?:the )?panel (?:to )?(?:the )?(left|right|top|bottom)$/', $t, $m)) {
-            $this->screen($uid, 'panel', 'pos:'.$m[1]);
-        } elseif (preg_match('/^(?:set )?(?:the )?panel opacity (?:to )?([a-z0-9 ]+?)(?: percent)?$/', $t, $m) && ($n = $this->number($m[1])) !== null) {
+        $pos = null;
+        foreach (['left', 'right', 'top', 'bottom'] as $side) {
+            if ($this->lex()->is('panel_'.$side, $t)) {
+                $pos = $side;
+            }
+        }
+        if ($pos !== null) {
+            $this->screen($uid, 'panel', 'pos:'.$pos);
+        } elseif (($much = $this->lex()->name('panel_opacity', $t)) !== null && ($n = $this->number($much)) !== null) {
             $this->screen($uid, 'panel', 'opacity:'.max(30, $n));
         } else {
             return null;
@@ -668,18 +705,28 @@ class VoiceCommands
         $action = null;
         $value = null;
         $step = 0;
-        if (preg_match('/^(?:turn )?(?:the )?volume (up|down)(?: by ([a-z0-9 ]+?))?$/', $t, $m) || preg_match('/^turn (?:it |the volume )?(up|down)$/', $t, $m)) {
-            $step = (isset($m[2]) ? ($this->number($m[2]) ?? 10) : 10) * ($m[1] === 'up' ? 1 : -1);
-        } elseif (preg_match('/^(louder|quieter)$/', $t, $m)) {
-            $step = $m[1] === 'louder' ? 10 : -10;
-        } elseif (preg_match('/^(?:set )?(?:the )?volume (?:to )?([a-z0-9 ]+?)(?: percent)?$/', $t, $m) && ($n = $this->number($m[1])) !== null) {
+        $lex = $this->lex();
+        foreach (['up' => 1, 'down' => -1] as $way => $sign) {
+            if ($step === 0 && $lex->is('sound_'.$way, $t)) {
+                $step = 10 * $sign;
+            } elseif ($step === 0 && ($by = $lex->name('sound_'.$way.'_by', $t)) !== null) {
+                $step = ($this->number($by) ?? 10) * $sign;
+            }
+        }
+        if ($step !== 0) {
+            // The volume goes up or down by the step.
+        } elseif ($lex->is('sound_louder', $t)) {
+            $step = 10;
+        } elseif ($lex->is('sound_quieter', $t)) {
+            $step = -10;
+        } elseif (($much = $lex->name('sound_set', $t)) !== null && ($n = $this->number($much)) !== null) {
             [$action, $value] = ['volume', $n];
-        } elseif (preg_match('/^(mute|unmute)( the)?( speaker| sound| volume)?$/', $t, $m)) {
-            [$action, $value] = ['speaker_mute', $m[1] === 'mute'];
-        } elseif (preg_match('/^(mute (the )?(mic|microphone)|stop listening)$/', $t)) {
+        } elseif ($lex->is('sound_mute', $t) || $lex->is('sound_unmute', $t)) {
+            [$action, $value] = ['speaker_mute', $lex->is('sound_mute', $t)];
+        } elseif ($lex->is('sound_mic_mute', $t)) {
             [$action, $value] = ['mic_mute', true];
-        } elseif (preg_match('/^(?:turn )?(?:the )?camera (on|off)$|^turn (on|off) (?:the )?camera$/', $t, $m)) {
-            [$action, $value] = ['camera', ($m[1] ?: ($m[2] ?? '')) === 'on'];
+        } elseif ($lex->is('sound_camera_on', $t) || $lex->is('sound_camera_off', $t)) {
+            [$action, $value] = ['camera', $lex->is('sound_camera_on', $t)];
         }
         if ($action === null && $step === 0) {
             return null;
@@ -706,7 +753,7 @@ class VoiceCommands
     private function number(string $s): ?int
     {
         $s = trim($s);
-        $n = ctype_digit($s) ? (int) $s : (self::NUMBERS[$s] ?? null);
+        $n = ctype_digit($s) ? (int) $s : $this->lex()->number('command_numbers', $s);
 
         return $n === null ? null : max(0, min(100, $n));
     }
@@ -714,11 +761,11 @@ class VoiceCommands
     private function call(string $uid, string $t): ?string
     {
         $action = match (true) {
-            (bool) preg_match('/^(hang up|end (the )?call)$/', $t) => 'hangup',
-            (bool) preg_match('/^(hold( the call)?|put (them|it) on hold)$/', $t) => 'hold',
-            (bool) preg_match('/^(resume( the)? call|take (them )?off hold)$/', $t) => 'resume',
-            (bool) preg_match('/^(mute me|mute my microphone on the call)$/', $t) => 'mute',
-            (bool) preg_match('/^answer( the (call|phone))?$/', $t) => 'answer',
+            $this->lex()->is('call_hangup', $t) => 'hangup',
+            $this->lex()->is('call_hold', $t) => 'hold',
+            $this->lex()->is('call_resume', $t) => 'resume',
+            $this->lex()->is('call_mute', $t) => 'mute',
+            $this->lex()->is('call_answer', $t) => 'answer',
             default => null,
         };
         if ($action === null) {
@@ -738,10 +785,10 @@ class VoiceCommands
     private function style(string $uid, string $t): ?string
     {
         $set = match (true) {
-            (bool) preg_match('/^(short answers|keep it short|be brief|shorter answers)$/', $t) => ['short' => true],
-            (bool) preg_match('/^(long answers|full answers|longer answers)$/', $t) => ['short' => false],
-            (bool) preg_match('/^(read( your)? answers aloud|speak your answers|talk to me)$/', $t) => ['read_aloud' => true],
-            (bool) preg_match('/^(stop reading( your)? answers( aloud)?|do not read( your)? answers( aloud)?|dont read( your)? answers( aloud)?|text only)$/', $t) => ['read_aloud' => false],
+            $this->lex()->is('style_short', $t) => ['short' => true],
+            $this->lex()->is('style_long', $t) => ['short' => false],
+            $this->lex()->is('style_aloud', $t) => ['read_aloud' => true],
+            $this->lex()->is('style_silent', $t) => ['read_aloud' => false],
             default => null,
         };
         if ($set === null) {
@@ -762,7 +809,7 @@ class VoiceCommands
         $key = 'jarvis:reply:'.$uid;
         $draft = Cache::get($key);
         if ($draft) {
-            if (preg_match('/^(cancel|cancel it|cancel that|cancel the reply|never mind|nevermind|discard it|drop it|forget it)$/', $t)) {
+            if ($this->lex()->is('mail_reply_cancel', $t)) {
                 Cache::forget($key);
 
                 return __('Reply dropped. Nothing was sent.');
@@ -771,24 +818,24 @@ class VoiceCommands
             if ($draft['body'] === null) {
                 return $this->refused($uid, 'inbox') ?? $this->heardReply($uid, $draft, $raw);
             }
-            if (preg_match('/^\W*(?:change it to|make it say|instead say)\W+(.+)$/isu', trim($raw), $m)) {
+            if (preg_match('/^\W*'.$this->lex()->part('mail_reply_change_lead').'\W+(.+)$/isu', trim($raw), $m)) {
                 return $this->refused($uid, 'inbox') ?? $this->heardReply($uid, $draft, $m[1]);
             }
-            if (preg_match('/^(read it back|read that back|read the reply|read the reply back|read back the reply|read my reply)$/', $t)) {
+            if ($this->lex()->is('mail_reply_read', $t)) {
                 return $this->refused($uid, 'inbox') ?? $this->heardReply($uid, $draft, (string) $draft['body']);
             }
             // The read-back ends with a question, so a plain yes or no is an answer to it.
-            if (preg_match('/^(send|send it|send that|send the reply|yes|yes please|yeah|yes send it|ok send it|okay send it)$/', $t)) {
+            if ($this->lex()->is('mail_reply_send', $t)) {
                 return $this->refused($uid, 'inbox') ?? $this->fileReply($uid, $draft);
             }
-            if (preg_match('/^(no|no thanks|dont|dont send it|do not send it)$/', $t)) {
+            if ($this->lex()->is('mail_reply_no', $t)) {
                 Cache::forget($key);
 
                 return __('Reply dropped. Nothing was sent.');
             }
         }
         // W-0568: copies the connected mailboxes now. The copy runs apart, so the answer comes at once.
-        if (preg_match('/^(get|fetch|copy|check for)( me)?( my| the| any)?( new)? (mail|email|emails)( now)?$/', $t)) {
+        if ($this->lex()->is('mail_get', $t)) {
             if (($no = $this->refused($uid, 'inbox')) !== null) {
                 return $no;
             }
@@ -797,7 +844,7 @@ class VoiceCommands
 
             return $n === 0 ? __('You have no connected mailbox. Connect one on the mail page.') : __('I am getting your new mail. Say read my mail in a moment.');
         }
-        if (preg_match('/^(read|check)( me)?( my| the)?( unread| new)? (mail|email|emails|inbox)$/', $t)) {
+        if ($this->lex()->is('mail_read', $t)) {
             if (($no = $this->refused($uid, 'inbox')) !== null) {
                 return $no;
             }
@@ -814,7 +861,7 @@ class VoiceCommands
 
             return __('You have :count unread :value.', ['count' => $n, 'value' => Str::plural('message', $n)]).' '.$this->mailWords($m);
         }
-        if (preg_match('/^read( me)?( the)? next( one| mail| email| message)?$/', $t)) {
+        if ($this->lex()->is('mail_next', $t)) {
             if (($no = $this->refused($uid, 'inbox')) !== null) {
                 return $no;
             }
@@ -826,9 +873,19 @@ class VoiceCommands
 
             return $this->mailWords($m);
         }
-        $again = (bool) preg_match('/^(read (it|that)( one)? again|repeat (it|that)|say (it|that) again)$/', $t);
-        $mark = preg_match('/^(?:mark (?:(?:it|that|this)(?: one)? )?(?:as )?(read|unread)|(flag|unflag) (?:it|that|this)(?: one)?)$/', $t, $k) ? $k : null;
-        $reply = preg_match('/^reply\b/', $t) && preg_match('/^\W*(?:(?:please|can you|could you|would you)\W+)?reply\b(?:\s+to\s+(?:it|that|this|him|her|them))?[\s,.:]*(?:(?:saying|with)\b[\s,.:]*)?(.*)$/isu', trim($raw), $r) ? trim($r[1]) : null;
+        $again = $this->lex()->is('mail_again', $t);
+        $mark = match (true) {
+            $this->lex()->is('mail_mark_read', $t) => ['is_read' => true],
+            $this->lex()->is('mail_mark_unread', $t) => ['is_read' => false],
+            $this->lex()->is('mail_flag', $t) => ['is_flagged' => true],
+            $this->lex()->is('mail_unflag', $t) => ['is_flagged' => false],
+            default => null,
+        };
+        // The reply is read from the words as they were said, so its own marks are kept. The lists: mail_reply ("reply"),
+        // mail_reply_to ("to it"), mail_reply_saying ("saying", "with") and the polite start (command_lead).
+        $part = fn (string $list): string => str_replace(' ', '\s+', $this->lex()->part($list));
+        $reply = preg_match('/^'.$this->lex()->part('mail_reply').'\b/u', $t)
+            && preg_match('/^\W*(?:'.$this->lex()->part('command_lead').'\W+)?'.$part('mail_reply').'\b(?:\s+'.$part('mail_reply_to').')?[\s,.:]*(?:'.$part('mail_reply_saying').'\b[\s,.:]*)?(.*)$/isu', trim($raw), $r) ? trim($r[1]) : null;
         if (! $again && $mark === null && $reply === null) {
             return null;
         }
@@ -847,7 +904,7 @@ class VoiceCommands
             return $this->mailWords($m);
         }
         if ($mark !== null) {
-            $set = ($mark[1] ?? '') !== '' ? ['is_read' => $mark[1] === 'read'] : ['is_flagged' => $mark[2] === 'flag'];
+            $set = $mark;
             DB::table('mail_messages')->where('id', $m->id)->where('user_id', $uid)->update($set + ['updated_at' => now()]);
 
             return isset($set['is_read']) ? ($set['is_read'] ? __('Marked as read.') : __('Marked as unread.')) : ($set['is_flagged'] ? __('Flagged.') : __('Flag removed.'));
@@ -948,14 +1005,16 @@ class VoiceCommands
     /** "What is Ann's number" and "what is Ann's email", from the person's own contacts. */
     private function people(string $uid, string $t): ?string
     {
-        if (! preg_match('/^(?:what is|whats|what s) (.{2,60}?) (phone number|cell number|mobile number|number|phone|email address|email|mail address)$/', $t, $m)
-            || preg_match('/^(my|your|our|the|a|an|that|this|his|her|their|its)( |$)/', $m[1])) {
+        // The lists people_phone and people_mail hold the question with the place of the name.
+        $who = $this->lex()->name('people_phone', $t);
+        $mail = $who === null;
+        $who ??= $this->lex()->name('people_mail', $t);
+        if ($who === null || mb_strlen($who) < 2 || mb_strlen($who) > 60 || $this->lex()->starts('people_not', $who)) {
             // "What is the best phone" is a question for the assistant, not a contact.
             return null;
         }
-        $mail = str_contains($m[2], 'mail');
         // The apostrophe is gone by now, so "anns" is tried as said and then as "ann".
-        $names = array_unique([$m[1], preg_replace('/ ?s$/', '', $m[1])]);
+        $names = array_unique([$who, preg_replace('/ ?s$/', '', $who)]);
         if (($no = $this->refused($uid, 'contacts')) !== null) {
             return $no;
         }
@@ -993,7 +1052,7 @@ class VoiceCommands
 
     private function readOut(string $uid, string $t): ?string
     {
-        if (preg_match('/^read( me)?( my| the)? (newest|latest|last)( unread)? (mail|email|message)$/', $t)) {
+        if ($this->lex()->is('mail_newest', $t)) {
             if (($no = $this->refused($uid, 'inbox')) !== null) {
                 return $no;
             }
