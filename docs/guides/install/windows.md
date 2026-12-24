@@ -67,7 +67,8 @@ Run the same command again after a stop, a restart of the PC or a lost network. 
 - A download that was cut off starts again. The code comes in the folder `<folder name>.download`
   first and is moved when it is complete.
 - The prefix and the ports of the first run stay, also when the command does not name them. Another
-  prefix is refused: it would start a second, empty database.
+  prefix is refused: it would start a second, empty database. Another `-Port` moves the same install to
+  that port, and its database stays.
 - The settings file, the passwords and the database stay. Only what is missing is done.
 - The steps file keeps the lines of every run. The columns are `step`, `name`, `result`, `seconds`,
   `note`, `run` and `started`. The result is `ok`, `stopped`, `running` or `cut off` (the PC or
@@ -84,7 +85,8 @@ powershell -ExecutionPolicy Bypass -File .\install-windows.ps1 -Folder D:\statec
 
 The database port and the interface port move by the same distance as the web port. This is the
 run the desk does on the laptop to record the step times. The prefix holds small letters, digits and
-hyphens. The script stops when the web port or the database port is in use.
+hyphens. The script stops when the web port or the database port is in use, and when the PC already has a
+Statecraft with the same prefix, also a stopped one.
 
 To take a second install away, with its database, run these two lines. The first line works on the
 folder you are in, so check the folder first:
@@ -162,7 +164,7 @@ database did not answer"; the wait for the first page ended each try after 5 sec
 |---|---|
 | 0 | Done. The first start screen answers. |
 | 2 | The PC lacks a part. The line names it and the command that installs it. Also: the folder of `-InterfaceFrom` holds no built interface. |
-| 3 | The folder holds other files, a port is in use, or the install in the folder has another prefix. |
+| 3 | The folder holds other files, a port is in use, the PC has another Statecraft with this prefix, or the install in the folder has another prefix. |
 | 4 | The code could not be put in the folder. |
 | 5 | The app did not start. The lines of `get-started.ps1` are above the stop line. |
 | 6 | The first start screen did not answer in time. |

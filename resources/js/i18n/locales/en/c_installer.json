@@ -927,6 +927,7 @@
   "S0_1_windows_folder_holds_files_not": "The folder holds files and is not an install this script started. Give an empty folder with -Folder.",
   "S0_1_windows_port_use_pc_another": "The port {PORT} is in use on this PC (another Statecraft, or another program). Give a free port with -Port and another name with -Prefix.",
   "S0_1_windows_install_script_started_run": "an install this script started: the run goes on",
+  "S0_1_windows_name_in_use": "This PC has another Statecraft with the prefix {PREFIX}. Give another name with -Prefix and a free port with -Port.",
   "S0_1_windows_other_prefix": "The install in this folder has the prefix {OLD}. Run the script again with no -Prefix, or give an empty folder with -Folder.",
   "S0_1_windows_pc_has_every_part": "This PC has every part the install needs. Nothing was installed, downloaded or started.",
   "S0_1_windows_putting_code_folder": "Putting the code in the folder",

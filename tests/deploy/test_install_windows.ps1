@@ -27,6 +27,11 @@
 #        the files moved moves the rest; a .download folder of something else is refused
 #   (16) a second run with no -Prefix and no -Port keeps the names of the first run; another prefix is
 #        refused; a database port in use is refused
+#   (18) a port another program holds on every address of the PC (as Docker does) is refused
+#   (19) a run that was cut off before the settings file was written goes on with its own names
+#   (20) a prefix another Statecraft of this PC has is refused, also when that one is stopped
+#   (21) another -Port on an install moves the ports and keeps the project, the key and hand-set lines
+#   (22) a low web port gives a database port that exists
 #   (17) the steps file keeps the lines of the run before, each with its run number
 #   (13) -InterfaceFrom: the built interface is in the folder before get-started.ps1 runs, and
 #        get-started.ps1 is told to build none; a folder with no built interface is refused (exit 2)
@@ -56,7 +61,7 @@ $name = $args[0]; $a = @($args | Select-Object -Skip 1); $full = ($a -join ' ')
 Add-Content -LiteralPath $env:STUB_LOG -Value ("$name $full")
 switch ($name) {
   'wsl'    { if ($a[0] -eq '--install') { exit 0 }; if ($env:STUB_WSL_RC) { exit [int]$env:STUB_WSL_RC }; exit 0 }
-  'docker' { if ($env:STUB_DOCKER_RC) { exit [int]$env:STUB_DOCKER_RC }; exit 0 }
+  'docker' { if ($full -like 'container inspect*') { if ($full -eq "container inspect $($env:STUB_CONTAINER)") { exit 0 }; exit 1 }; if ($env:STUB_DOCKER_RC) { exit [int]$env:STUB_DOCKER_RC }; exit 0 }
   'winget' { exit 0 }
   'git' {
     if ($a[0] -eq 'clone') {
@@ -106,7 +111,7 @@ function Run-Case([string]$name, [string]$bin, [hashtable]$envs, [string[]]$more
     if (-not (Test-Path $script:log)) { Set-Content -LiteralPath $script:log -Value '' }
     $keep = @{}
     $all = @{ STUB_LOG = $script:log; CGA_WIN_FACTS = (Facts 26100 200); PATH = "$bin;$env:SystemRoot\System32;$env:SystemRoot"
-        STUB_WSL_RC = ''; STUB_DOCKER_RC = ''; STUB_GS_RC = ''; STUB_CLONE_RC = ''; CGA_WIN_TEST = '1'; CGA_WIN_SCREEN_URL = $script:screenUrl; CGA_WIN_SCREEN_SECONDS = '20'; CGA_WIN_SCREEN_STEP = '1'; CGA_WIN_DOCKER_SECONDS = '0' }
+        STUB_WSL_RC = ''; STUB_DOCKER_RC = ''; STUB_GS_RC = ''; STUB_CLONE_RC = ''; STUB_CONTAINER = ''; CGA_WIN_TEST = '1'; CGA_WIN_SCREEN_URL = $script:screenUrl; CGA_WIN_SCREEN_SECONDS = '20'; CGA_WIN_SCREEN_STEP = '1'; CGA_WIN_DOCKER_SECONDS = '0' }
     foreach ($k in $envs.Keys) { $all[$k] = $envs[$k] }
     foreach ($k in $all.Keys) { $keep[$k] = [Environment]::GetEnvironmentVariable($k); [Environment]::SetEnvironmentVariable($k, $all[$k]) }
     try {
@@ -264,11 +269,55 @@ try {
     Has 'the settings file is as it was' $envFile 'CONTAINER_PREFIX=fct'
     Run-Case 'hyphen' $binAll @{} @('-Folder', (Join-Path $T 'hyphen\app'), '-Prefix', 'lane-one', '-Port', '18090')
     Eq 'a prefix with a hyphen is taken' $rc 0
-    $busy = New-Object System.Net.Sockets.TcpListener([System.Net.IPAddress]::Loopback, 0); $busy.Start(); $taken = $busy.LocalEndpoint.Port
+    # The web port of this case is 2648 above the taken port, so the taken port is one that leaves room.
+    foreach ($taken in 41000..41400) { try { $busy = New-Object System.Net.Sockets.TcpListener([System.Net.IPAddress]::Loopback, $taken); $busy.Start(); break } catch { } }
     Run-Case 'dbport' $binAll @{} @('-Folder', (Join-Path $T 'dbport\app'), '-Prefix', 'dbp', '-Port', ($taken - 5432 + 8080))
     $busy.Stop()
     Eq 'a database port in use is refused (exit 3)' $rc 3
     Has 'the line names the database port' $out "The port $taken is in use"
+
+    Write-Host '(18) a port in use on every address'
+    $busy = New-Object System.Net.Sockets.TcpListener([System.Net.IPAddress]::Any, 0); $busy.Start(); $taken = $busy.LocalEndpoint.Port
+    Run-Case 'anyport' $binAll @{} @('-Folder', (Join-Path $T 'anyport\app'), '-Prefix', 'anyp', '-Port', $taken)
+    $busy.Stop()
+    Eq 'a web port held on every address is refused (exit 3)' $rc 3
+    HasNot 'nothing is downloaded then' $log 'git clone'
+
+    Write-Host '(19) cut off before the settings file'
+    $app19 = Join-Path $T 'early\app'
+    Run-Case 'early' $binAll @{ STUB_CLONE_RC = '1' } @('-Folder', $app19, '-Prefix', 'early', '-Port', '18190')
+    Eq 'the first run stops in the download' $rc 4
+    Run-Case 'early' $binAll @{} @('-Folder', $app19)
+    Eq 'the next run with no names ends well' $rc 0
+    Has 'it has the prefix of the first run' (Join-Path $app19 '.env') 'CONTAINER_PREFIX=early'
+    Has 'it has the port of the first run' (Join-Path $app19 '.env') 'NGINX_HOST_PORT=18190'
+    Remove-Item -LiteralPath (Join-Path $app19 '.env')
+    Run-Case 'early' $binAll @{} @('-Folder', $app19)
+    Has 'also when the code was there and the settings file was not' (Join-Path $app19 '.env') 'CONTAINER_PREFIX=early'
+
+    Write-Host '(20) a prefix in use'
+    Run-Case 'taken' $binAll @{ STUB_CONTAINER = 'fcx_app' } @('-Folder', (Join-Path $T 'taken\app'), '-Prefix', 'fcx', '-Port', '18290')
+    Eq 'the prefix of another Statecraft is refused (exit 3)' $rc 3
+    Has 'the line names the prefix' $out 'the prefix fcx'
+    HasNot 'nothing is downloaded then' $log 'git clone'
+    Run-Case 'early' $binAll @{ STUB_CONTAINER = 'early_app' } @('-Folder', $app19)
+    Eq 'an install with its own containers goes on' $rc 0
+
+    Write-Host '(21) another port on an install'
+    $env21 = Join-Path $app10 '.env'   # the default names: get-started.ps1 wrote this file, with no project name
+    Set-Content -LiteralPath $env21 -Value "APP_KEY=stub`r`nNGINX_HOST_PORT=8080`r`nPOSTGRES_HOST_PORT=127.0.0.1:6000"
+    Run-Case 'retry' $binAll @{} @('-Folder', $app10)
+    Has 'a port set by hand stays when the web port does not change' $env21 'POSTGRES_HOST_PORT=127.0.0.1:6000'
+    Run-Case 'retry' $binAll @{} @('-Folder', $app10, '-Port', '18390')
+    Eq 'the run with another port ends well' $rc 0
+    Has 'the web port moves' $env21 'NGINX_HOST_PORT=18390'
+    Has 'the key stays' $env21 'APP_KEY=stub'
+    HasNot 'no project name is added: it would start an empty database' $env21 'COMPOSE_PROJECT_NAME'
+
+    Write-Host '(22) a low port'
+    Run-Case 'low' $binAll @{} @('-Folder', (Join-Path $T 'low\app'), '-Prefix', 'low', '-Port', '1999')
+    Eq 'a low web port is taken' $rc 0
+    Has 'its database port exists' (Join-Path $T 'low\app\.env') 'POSTGRES_HOST_PORT=127.0.0.1:7431'
 
     Write-Host '(11) the first start screen never answers'
     $free = New-Object System.Net.Sockets.TcpListener([System.Net.IPAddress]::Loopback, 0); $free.Start(); $dead = $free.LocalEndpoint.Port; $free.Stop()

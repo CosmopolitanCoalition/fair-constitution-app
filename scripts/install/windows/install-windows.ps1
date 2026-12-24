@@ -202,8 +202,17 @@ function Get-Facts {
     }
 }
 function Test-PortFree([int]$p) {
+    # Docker listens on every address of the PC, and Windows then still allows a second listener on
+    # 127.0.0.1: the list of the listeners is read first (2026-12-24).
+    if (@([System.Net.NetworkInformation.IPGlobalProperties]::GetIPGlobalProperties().GetActiveTcpListeners() | Where-Object { $_.Port -eq $p }).Count) { return $false }
     try { $l = New-Object System.Net.Sockets.TcpListener([System.Net.IPAddress]::Loopback, $p); $l.Start(); $l.Stop(); return $true } catch { return $false }
 }
+# Get-Distance: the database port and the interface port are 5432 and 5173 plus this number. With a low
+# web port the distance to 8080 would give a port below zero, so the port itself is the number.
+function Get-Distance { if ($Port -lt 4000) { return $Port }; return ($Port - 8080) }
+# Write-Mark: the file that says "this script made this folder". It holds the names of the run, so a run
+# that was cut off before the settings file was there goes on with them.
+function Write-Mark([string]$dir) { [System.IO.File]::WriteAllText((Join-Path $dir $Mark), ("started {0}`r`nprefix={1}`r`nport={2}`r`n" -f (Get-Date -Format s), $Prefix, $Port)) }
 
 # Get-Setting KEY: a value of the settings file of the folder, or nothing.
 function Get-Setting([string]$key) {
@@ -215,15 +224,26 @@ function Get-Setting([string]$key) {
 
 $facts = Get-Facts
 $resume = Test-Path -LiteralPath (Join-Path $Folder $Mark)
-$keptPrefix = ''
-if ($resume) {
+$hasSettings = $resume -and (Test-Path -LiteralPath (Join-Path $Folder '.env'))
+$keptPrefix = ''; $keptPort = ''
+if ($hasSettings) {
     # The names and the web port of the first run stay, also when the command names none.
-    $keptPrefix = Get-Setting 'CONTAINER_PREFIX'
-    if ($keptPrefix -eq '' -and (Test-Path -LiteralPath (Join-Path $Folder '.env'))) { $keptPrefix = 'fc' }
-    $keptPort = Get-Setting 'NGINX_HOST_PORT'
-    if ($keptPrefix -ne '' -and -not $PSBoundParameters.ContainsKey('Prefix')) { $Prefix = $keptPrefix }
-    if ($keptPort -match '(\d+)$' -and -not $PSBoundParameters.ContainsKey('Port')) { $Port = [int]$Matches[1] }
+    $keptPrefix = Get-Setting 'CONTAINER_PREFIX'; if ($keptPrefix -eq '') { $keptPrefix = 'fc' }
+    $keptPort = if ((Get-Setting 'NGINX_HOST_PORT') -match '(\d+)$') { $Matches[1] } else { '8080' }
+} else {
+    # Cut off before the settings file was written: the names stand in the mark file.
+    foreach ($dir in $Folder, $Coming) {
+        $file = Join-Path $dir $Mark
+        if (-not (Test-Path -LiteralPath $file)) { continue }
+        foreach ($l in [System.IO.File]::ReadAllLines($file)) {
+            if ($l -match '^prefix=([a-z][a-z0-9-]{0,15})$') { $keptPrefix = $Matches[1] }
+            if ($l -match '^port=(\d{4,5})$') { $keptPort = $Matches[1] }
+        }
+        break
+    }
 }
+if ($keptPrefix -ne '' -and -not $PSBoundParameters.ContainsKey('Prefix')) { $Prefix = $keptPrefix }
+if ($keptPort -ne '' -and -not $PSBoundParameters.ContainsKey('Port')) { $Port = [int]$keptPort }
 
 Step 1 'windows' (Txt 'S0_1_windows_checking_windows_pc' 'Checking the Windows of this PC') {
     if (-not $facts.bits64) { Stop-Run 2 (Txt 'S0_1_windows_windows_32_bit_docker' 'This Windows is 32 bit. Docker Desktop needs a 64 bit Windows.') }
@@ -291,10 +311,14 @@ Step 6 'folder' (Txt 'S0_1_windows_checking_install_folder' 'Checking the instal
         if ($items.Count -gt 0 -and -not $resume) { Stop-Run 3 (Txt 'S0_1_windows_folder_holds_files_not' 'The folder holds files and is not an install this script started. Give an empty folder with -Folder.') }
     }
     # An install that has its names keeps them: other names would start a second, empty database.
-    if ($resume -and $keptPrefix -ne '' -and $keptPrefix -ne $Prefix) { Stop-Run 3 (Txt 'S0_1_windows_other_prefix' 'The install in this folder has the prefix {OLD}. Run the script again with no -Prefix, or give an empty folder with -Folder.' @{ OLD = $keptPrefix }) }
+    if ($hasSettings -and $keptPrefix -ne $Prefix) { Stop-Run 3 (Txt 'S0_1_windows_other_prefix' 'The install in this folder has the prefix {OLD}. Run the script again with no -Prefix, or give an empty folder with -Folder.' @{ OLD = $keptPrefix }) }
+    # A new install never takes the containers of another one, also when that one is stopped.
+    if (-not $hasSettings -and -not $CheckOnly -and (Run-Quiet docker container inspect "${Prefix}_app") -eq 0) {
+        Stop-Run 3 (Txt 'S0_1_windows_name_in_use' 'This PC has another Statecraft with the prefix {PREFIX}. Give another name with -Prefix and a free port with -Port.' @{ PREFIX = $Prefix })
+    }
     # The web port and the database port (it moves by the same distance).
-    if (-not $resume -and -not $CheckOnly) {
-        foreach ($p in $Port, (5432 + $Port - 8080)) {
+    if (-not $CheckOnly -and (-not $hasSettings -or $keptPort -ne "$Port")) {
+        foreach ($p in $Port, (5432 + (Get-Distance))) {
             if (-not (Test-PortFree $p)) { Stop-Run 3 (Txt 'S0_1_windows_port_use_pc_another' 'The port {PORT} is in use on this PC (another Statecraft, or another program). Give a free port with -Port and another name with -Prefix.' @{ PORT = $p }) }
         }
     }
@@ -319,7 +343,7 @@ Step 7 'code' (Txt 'S0_1_windows_putting_code_folder' 'Putting the code in the f
             Remove-Item -LiteralPath $Coming -Recurse -Force
         }
         New-Item -ItemType Directory -Force -Path $Coming | Out-Null
-        [System.IO.File]::WriteAllText((Join-Path $Coming $Mark), ("started {0}`r`n" -f (Get-Date -Format s)))
+        Write-Mark $Coming
         if ((Run-Quiet git clone --config core.longpaths=true --depth 1 -b $Branch -- $from $code) -ne 0) { Stop-Run 4 (Txt 'S0_1_windows_code_could_not_be' 'The code could not be put in the folder with git. Check the network of this PC (a proxy or a VPN can block the download), then run this script again.') }
         if (-not (Test-Path -LiteralPath (Join-Path $code 'get-started.ps1'))) { Stop-Run 4 (Txt 'S0_1_windows_folder_holds_no_get' 'The folder holds no get-started.ps1 after the download.') }
         [System.IO.File]::WriteAllText($complete, '')
@@ -332,20 +356,26 @@ Step 7 'code' (Txt 'S0_1_windows_putting_code_folder' 'Putting the code in the f
 }
 Step 8 'settings' (Txt 'S0_1_windows_writing_container_prefix_ports' 'Writing the container prefix and the ports') {
     $envFile = Join-Path $Folder '.env'
-    if ($Prefix -eq 'fc' -and $Port -eq 8080) { return (Txt 'S0_1_windows_default_names_ports_nothing' 'the default names and ports: nothing to write') }
-    if (-not (Test-Path -LiteralPath $envFile)) { Copy-Item -LiteralPath (Join-Path $Folder '.env.example') -Destination $envFile }
-    # The other ports keep the same distance from the web port as the default set (8080, 5432, 5173).
-    $off = $Port - 8080
-    $set = [ordered]@{ CONTAINER_PREFIX = $Prefix; COMPOSE_PROJECT_NAME = $Prefix; NGINX_HOST_PORT = "$Port"
-        POSTGRES_HOST_PORT = ("127.0.0.1:{0}" -f (5432 + $off)); VITE_HOST_PORT = "$(5173 + $off)" }
-    $lines = New-Object System.Collections.Generic.List[string]
-    foreach ($l in [System.IO.File]::ReadAllLines($envFile)) {
-        $keep = $true
-        foreach ($k in $set.Keys) { if ($l -match ("^\s*" + [regex]::Escape($k) + "\s*=")) { $keep = $false } }
-        if ($keep) { $lines.Add($l) }
+    if (-not $hasSettings) { Write-Mark $Folder }
+    if (-not $hasSettings -and $Prefix -eq 'fc' -and $Port -eq 8080) { return (Txt 'S0_1_windows_default_names_ports_nothing' 'the default names and ports: nothing to write') }
+    if (-not $hasSettings -or $keptPort -ne "$Port") {
+        # The other ports keep the same distance from the web port as the default set (8080, 5432, 5173).
+        $off = Get-Distance
+        $set = [ordered]@{ NGINX_HOST_PORT = "$Port"; POSTGRES_HOST_PORT = ("127.0.0.1:{0}" -f (5432 + $off)); VITE_HOST_PORT = "$(5173 + $off)" }
+        # The project name is written one time only: another name on an install that has its database
+        # would start a second, empty one.
+        if (-not $hasSettings) { $set['CONTAINER_PREFIX'] = $Prefix; $set['COMPOSE_PROJECT_NAME'] = $Prefix }
+        $lines = New-Object System.Collections.Generic.List[string]
+        foreach ($l in [System.IO.File]::ReadAllLines($(if ($hasSettings) { $envFile } else { Join-Path $Folder '.env.example' }))) {
+            $keep = $true
+            foreach ($k in $set.Keys) { if ($l -match ("^\s*" + [regex]::Escape($k) + "\s*=")) { $keep = $false } }
+            if ($keep) { $lines.Add($l) }
+        }
+        foreach ($k in $set.Keys) { $lines.Add(("{0}={1}" -f $k, $set[$k])) }
+        # Written beside and moved: a cut-off leaves the old file whole. It holds the only database password.
+        [System.IO.File]::WriteAllLines("$envFile.new", $lines)
+        Move-Item -LiteralPath "$envFile.new" -Destination $envFile -Force
     }
-    foreach ($k in $set.Keys) { $lines.Add(("{0}={1}" -f $k, $set[$k])) }
-    [System.IO.File]::WriteAllLines($envFile, $lines)
     return (Txt 'S0_1_windows_prefix_web_port' 'prefix {PREFIX}, web port {PORT}' @{ PREFIX = $Prefix; PORT = $Port })
 }
 Step 9 'start' (Txt 'S0_1_windows_starting_app_get_started' 'Starting the app with get-started.ps1 (the first run downloads and builds every part)') {
