@@ -73,11 +73,9 @@ async function loadDrives() {
 async function openDrive(d) {
     driveErr.value = ''; driveMsg.value = ''; driveBusy.value = true;
     try {
-        let mounted = d;
-        if (!d.mounted) {
-            mounted = await call('/display/box/drives/mount', 'POST', { id: d.id, write: write.value });
-            driveMsg.value = mounted.read_only ? t('c_personal.dbx_drive_open_ro', { name: driveName(d) }) : t('c_personal.dbx_drive_open_rw', { name: driveName(d) });
-        }
+        // Also for a drive that is open already: the box opens it again when another program opened it with weaker rules.
+        const mounted = await call('/display/box/drives/mount', 'POST', { id: d.id, write: write.value });
+        driveMsg.value = mounted.read_only ? t('c_personal.dbx_drive_open_ro', { name: driveName(d) }) : t('c_personal.dbx_drive_open_rw', { name: driveName(d) });
         open.value = { id: d.id, label: driveName(d), read_only: !!mounted.read_only };
         await loadDrives();
     } catch (e) { driveErr.value = e.message; } finally { driveBusy.value = false; }

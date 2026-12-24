@@ -262,12 +262,64 @@ class DisplayBoxTest extends TestCase
         $box = $this->at($ann, $this->displayKey($ann), $h);
         $this->assertSame('One USB drive is plugged in: STICK.', $box->handle($ann->id, 'what usb drives are plugged in'));
         $this->assertSame('I open the drive STICK on the screen. It is read only.', $box->handle($ann->id, 'open the usb drive'));
-        $this->assertSame(['nav', '/display/box?open=sdb1'], [Cache::get('jarvis:act:'.$ann->id)['act'], Cache::get('jarvis:act:'.$ann->id)['arg']]);
+        $this->assertSame('nav', Cache::get('jarvis:act:'.$ann->id)['act']);
+        $this->assertMatchesRegularExpression('#^/display/box\?open=sdb1&at=\d+$#', Cache::get('jarvis:act:'.$ann->id)['arg']);
         Http::assertNotSent(fn (HttpRequest $r) => in_array($r['action'] ?? '', ['mount', 'files'], true));
         $this->assertSame('No drive with the name photos is plugged in. I see: STICK.', $box->handle($ann->id, 'eject the usb drive called photos'));
         $this->assertSame('It is safe to pull out the drive STICK.', $box->handle($ann->id, 'eject the usb drive'));
         Http::assertSent(fn (HttpRequest $r) => ($r['action'] ?? '') === 'eject' && $r['id'] === 'sdb1');
         $this->assertNull($box->handle($ann->id, 'open the garage'));
+    }
+
+    public function test_words_do_not_say_that_a_drive_opens_when_it_does_not(): void
+    {
+        $locked = false;
+        Http::fake(function () use (&$locked) {
+            return Http::response(['drives' => [['id' => 'sdb1', 'disk' => 'sdb', 'label' => 'STICK', 'locked' => $locked]]]);
+        });
+        $ann = $this->person('ann@example.test');
+        $h = (string) app(Households::class)->home($ann->id)->id;
+        $key = $this->displayKey($ann);
+        $this->assertSame('Only the display\'s owner or a household officer opens a drive.', $this->at($ann, $key, $h, ['mode' => 'guest'])->handle($ann->id, 'open the usb drive'));
+        $locked = true;
+        $this->assertStringStartsWith('This drive is locked with a password.', (string) $this->at($ann, $key, $h)->handle($ann->id, 'open the usb drive'));
+        $this->assertNull(Cache::get('jarvis:act:'.$ann->id), 'The screen stays where it is.');
+    }
+
+    /** A controller connects while it pairs, and a guest may not connect one by hand. The guide does not call that a failure. */
+    public function test_the_guide_pairs_a_game_controller_for_a_guest_the_household_allowed(): void
+    {
+        $asked = [];
+        Http::fake(function (HttpRequest $r) use (&$asked) {
+            $asked[] = $r['action'];
+            $d = ['address' => 'AA:BB:CC:DD:EE:02', 'name' => 'Pad', 'kind' => 'gamepad', 'paired' => in_array('pair', $asked, true), 'connected' => in_array('pair', $asked, true)];
+
+            return $r['action'] === 'connect' ? Http::response(['error' => 'A guest can connect a paired speaker or headset only.'], 403)
+                : Http::response($r['action'] === 'list' ? ['devices' => [$d]] : $d);
+        });
+        $ann = $this->person('ann@example.test');
+        $h = (string) app(Households::class)->home($ann->id)->id;
+        app(\App\Services\Display\BoxAccess::class)->setGuestPair($h, true, $ann->id);
+        $this->at($ann, $this->displayKey($ann), $h, ['mode' => 'guest']);
+        $this->assertSame(['status' => 'accepted', 'words' => 'Pad is connected.'], app(BluetoothGuide::class)->run('bluetooth.pair', FlowHolder::person($ann), ['address' => 'AA:BB:CC:DD:EE:02']));
+    }
+
+    /** A connect waits for the sound output of the box, so the page gives it the long time, as the words do. */
+    public function test_the_page_waits_long_enough_for_a_connect(): void
+    {
+        $waited = null;
+        $this->mock(BoxHelper::class, function ($m) use (&$waited) {
+            $m->shouldReceive('available')->andReturn(true);
+            $m->shouldReceive('call')->andReturnUsing(function ($part, $body, $seconds) use (&$waited) {
+                $waited = $seconds;
+
+                return [200, ['connected' => true]];
+            });
+        });
+        $ann = $this->person('ann@example.test');
+        $h = (string) app(Households::class)->home($ann->id)->id;
+        $this->onDisplay($ann, $this->displayKey($ann), $h)->postJson('/display/box/bluetooth/act', ['action' => 'connect', 'address' => 'AA:BB:CC:DD:EE:01'])->assertOk();
+        $this->assertSame((int) config('display.box_long_seconds'), $waited);
     }
 
     public function test_words_connect_a_paired_speaker_and_a_new_device_is_paired_on_the_screen_only(): void

@@ -49,6 +49,7 @@ class FakeBox:
         self.busy = False           # a program has a file of the drive open
         self.radio, self.powered = True, True
         self.connected = set()
+        self.forgotten = set()      # new devices the radio no longer knows, until the next search
         self.sink_after = 0         # how many reads of the sound session pass before the speaker shows
         self.paired = {"AA:BB:CC:DD:EE:01": ("Kitchen speaker", "audio-card", True), "AA:BB:CC:DD:EE:02": ("Pad", "input-gaming", True),
                        "AA:BB:CC:DD:EE:03": ("New speaker", "audio-card", False)}
@@ -85,6 +86,10 @@ class FakeBox:
                 self.connected.add(args[2])
             if args[1] == "devices":
                 return Done("".join("Device %s %s\n" % (a, v[0]) for a, v in self.paired.items()))
+            if args[1] == "--timeout":
+                self.forgotten.clear()
+            if args[1] in ("info", "pair") and args[2] in self.forgotten:
+                return Done("Device %s not available\n" % args[2], 1)
             if args[1] == "info":
                 name, icon, paired = self.paired.get(args[2], ("?", "", False))
                 return Done("Device %s\n\tName: %s\n\tIcon: %s\n\tPaired: %s\n\tTrusted: no\n\tConnected: %s\n"
@@ -179,6 +184,35 @@ class RemovableTest(unittest.TestCase):
         code, out = self.call("drives", dict(MANAGER, action="mount", id="sdb1"))
         self.assertEqual(code, 409)
         self.assertIn("Another program", out["error"])
+
+    def test_a_drive_that_is_open_already_opens_again_as_it_was_asked_for(self):
+        self.box.mounted, self.box.opts = self.folder, "ro,nosuid,nodev,noexec"
+        code, out = self.call("drives", dict(MANAGER, action="mount", id="sdb1", write=True))
+        self.assertEqual((code, out["read_only"], self.box.opts), (200, False, "rw,nosuid,nodev,noexec"), out)
+        # Without the wish to write it goes back to read only.
+        code, out = self.call("drives", dict(MANAGER, action="mount", id="sdb1"))
+        self.assertEqual((code, out["read_only"], self.box.opts), (200, True, "ro,nosuid,nodev,noexec"), out)
+        # Rules that cannot be read are not trusted.
+        self.box.opts = None
+        self.call("drives", dict(MANAGER, action="mount", id="sdb1"))
+        self.assertEqual(self.box.opts, "ro,nosuid,nodev,noexec")
+
+    def test_a_new_device_is_looked_for_again_when_the_person_took_long_to_press_pair(self):
+        new = "AA:BB:CC:DD:EE:03"
+        self.box.forgotten.add(new)
+        self.assertEqual(self.call("bluetooth", dict(MANAGER, action="pair", address=new))[0], 200)
+        self.box.forgotten.add(new)
+        self.box.calls.clear()
+        start, removable.pairing.start = removable.pairing.start, lambda address, seconds: {"address": address, "known": address not in self.box.forgotten}
+        try:
+            code, out = self.call("bluetooth", dict(MANAGER, action="pin_pair", address=new))
+        finally:
+            removable.pairing.start = start
+        self.assertEqual((code, out), (200, {"address": new, "known": True}))
+        # A device the radio still knows is paired at once.
+        self.box.calls.clear()
+        self.call("bluetooth", dict(MANAGER, action="pair", address=new))
+        self.assertFalse(any("scan" in c for c in self.box.calls))
 
     def test_every_part_of_a_drive_is_closed_before_it_is_stopped(self):
         self.box.mounted, self.box.second = self.folder, "/media/anna/MORE"

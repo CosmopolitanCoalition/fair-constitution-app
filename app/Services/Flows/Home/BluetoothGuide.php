@@ -92,8 +92,13 @@ final class BluetoothGuide
             return ['status' => 'refused', 'reason' => $no];
         }
         $paired = array_filter($known, fn ($d) => strtoupper((string) ($d['address'] ?? '')) === $address && ! empty($d['paired'])) !== [];
+        $d = null;
         // A trusted device connects again by itself when it is turned on.
         foreach ($paired ? ['connect'] : ['pair', 'trust', 'connect'] as $action) {
+            // A game controller or a keyboard connects while it pairs. Only a speaker or a headset is connected again, for its sound.
+            if ($action === 'connect' && ! empty($d['connected']) && ! in_array($d['kind'] ?? '', ['speaker', 'headset'], true)) {
+                break;
+            }
             [$d, $no] = $this->box->act($uid, $action, $address);
             if ($no !== null) {
                 return ['status' => 'refused', 'reason' => $no];

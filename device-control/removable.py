@@ -180,10 +180,11 @@ def mount(did, write=False):
     if d["locked"]:
         raise Refused(422, "This drive is locked with a password. Unlock it on a computer first.")
     if d["mounted"]:
-        opts = OPTIONS("/dev/" + d["id"])
-        if opts is None or all(o in opts for o in SAFE):
+        opts = OPTIONS("/dev/" + d["id"]) or []
+        if all(o in opts for o in SAFE) and ("rw" if write else "ro") in opts:
             return d
-        # The desktop of this box, or a person, opened the drive with weaker rules. Close it, then open it with the rules of the display.
+        # The desktop of this box, or a person, opened the drive with other rules, or the owner now asks for writing or for
+        # reading only. Close it, then open it with the rules asked for. Rules that are not known count as other rules.
         if not _unmount(d):
             raise Refused(409, "Another program on this box has the drive open. Close it there, then open the drive again.")
     # Read only by default. A drive mounted for writing still runs no program from it.
@@ -360,6 +361,8 @@ VERBS = {"pair": "pair", "trust": "trust", "connect": "connect", "disconnect": "
 def bt_act(action, address, conf=None):
     if action in ("pair", "connect"):
         radio_on()
+    if action == "pair":
+        nearby(address, conf or {})
     res = _ctl(VERBS[action], address, timeout=40)
     if res.returncode != 0:
         raise Refused(502, "The device did not answer. Put it in pairing mode and try again." if action == "pair" else "The device did not answer.")
@@ -369,11 +372,22 @@ def bt_act(action, address, conf=None):
     return d
 
 
+def nearby(address, conf):
+    """Looks again for a device that is to be paired. BlueZ drops a new device about 30 seconds after a search, and a
+    person takes longer than that to read a list. Without this the pairing ends with "not available"."""
+    if re.search(r"^\s*(Name|Alias):", _ctl("info", address, timeout=8).stdout or "", re.M):
+        return
+    secs = min(10, bounded(conf, "scan_seconds"))
+    _ctl("--timeout", str(secs), "scan", "on", timeout=secs + 10)
+
+
 def pin(act, body, conf):
     """The PIN pairing (lane box-files): start, read the state, answer, or stop."""
     if act == "pin_pair":
+        address = bt_address(body.get("address"))
         radio_on()
-        return pairing.start(bt_address(body.get("address")), bounded(conf, "pair_seconds"))
+        nearby(address, conf)
+        return pairing.start(address, bounded(conf, "pair_seconds"))
     s = pairing.find(body.get("session"))
     if s is None:
         raise Refused(404, "That pairing has ended. Start it again.")

@@ -45,9 +45,23 @@ export function wireMediaSession(nav, handlers) {
         seekto: d => { if (Number.isFinite(Number(d?.seekTime))) handlers.seekTo?.(Number(d.seekTime)); },
     };
     const others = () => (HOLDERS.get(ms) || []).filter(h => h !== map);
-    const take = () => { HOLDERS.set(ms, [...others(), map]); apply(ms); };
+    const holds = () => (HOLDERS.get(ms) || []).at(-1) === map;
+    const take = () => {
+        const before = (HOLDERS.get(ms) || []).at(-1);
+        // What the player before showed is kept, for the moment it gets the buttons back.
+        if (before && before !== map) before.shown = { metadata: ms.metadata, playbackState: ms.playbackState };
+        HOLDERS.set(ms, [...others(), map]); apply(ms);
+    };
     take();
-    return Object.assign(() => { HOLDERS.set(ms, others()); apply(ms); }, { take, holds: () => (HOLDERS.get(ms) || []).at(-1) === map });
+    return Object.assign(() => {
+        const held = holds();
+        HOLDERS.set(ms, others()); apply(ms);
+        if (!held) return;
+        // The title of a player that has left does not stay in the system controls.
+        const shown = (HOLDERS.get(ms) || []).at(-1)?.shown;
+        ms.metadata = shown?.metadata || null;
+        ms.playbackState = shown?.playbackState || 'none';
+    }, { take, holds });
 }
 
 /** The title of an item: its name without the file ending. */

@@ -131,7 +131,15 @@ class BoxTools
         }
         $d = $found[0];
         if ($action === 'open') {
-            $this->show($uid, self::PAGE.'?open='.rawurlencode((string) $d['id']));
+            // The page opens a drive for a manager only, so another person hears that here.
+            if ($this->box->caller($uid)['level'] !== 'manager') {
+                return self::say(__('Only the display\'s owner or a household officer opens a drive.'));
+            }
+            if (! empty($d['locked'])) {
+                return self::say(__('This drive is locked with a password. Unlock it on a computer first.'));
+            }
+            // The time makes a second "open the drive" a new address, so an open page acts on it again.
+            $this->show($uid, self::PAGE.'?open='.rawurlencode((string) $d['id']).'&at='.time());
 
             return self::say(__('I open the drive :name on the screen. It is read only.', ['name' => BoxDevices::driveName($d)]));
         }

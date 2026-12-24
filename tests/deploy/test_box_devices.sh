@@ -95,6 +95,9 @@ assert_contains "the rules are read again" "$B/log" "udevadm control --reload-ru
 assert_contains "the radio is on" "$B/log" "rfkill unblock bluetooth"
 assert_contains "the Bluetooth service runs" "$B/log" "systemctl enable --now bluetooth.service"
 assert_contains "the account is in the group bluetooth" "$B/log" "usermod -aG bluetooth anna"
+grep -E '^runuser -u anna -- sh ' "$B/log" >/dev/null && [[ -s "$B/fs/home/anna/.config/wireplumber/wireplumber.conf.d/52-statecraft-bluetooth.conf" ]] \
+  && pass "the account writes the file in its own home, not root" || fail "root writes in the home of the account"
+assert_absent "root gives no file of the home away" "$B/log" "chown"
 assert_contains "the headset buttons start" "$B/log" "systemctl --user restart statecraft-headset.service"
 : > "$B/log"; run_box "$B"; assert_eq "a second run ends with 0" "$?" 0
 for no in "apt-get" "udevadm" "usermod" "restart"; do assert_absent "the second run has no $no" "$B/log" "$no"; done

@@ -108,7 +108,8 @@ class DisplayBoxController extends Controller
             default => 'limited',
         };
 
-        return $this->send($r, $need, 'bluetooth', ['action' => $d['action'], 'address' => strtoupper($d['address'])], $d['action'] === 'pair');
+        return $this->send($r, $need, 'bluetooth', ['action' => $d['action'], 'address' => strtoupper($d['address'])],
+            in_array($d['action'], ['pair', 'connect'], true)); // a connect also waits for the sound output
     }
 
     public function guestPairing(Request $r): JsonResponse

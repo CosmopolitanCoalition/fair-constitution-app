@@ -49,7 +49,13 @@ onMounted(async () => {
         if (Number(s.drive_poll_seconds) >= 3) seconds = Number(s.drive_poll_seconds);
     } catch { /* The default stays. */ }
     if (!(await look())) return;
-    timer = setInterval(async () => { if (!(await look())) clearInterval(timer); }, seconds * 1000);
+    // One question at a time: a box that answers slowly does not get a second one beside the first.
+    let asking = false;
+    timer = setInterval(async () => {
+        if (asking) return;
+        asking = true;
+        try { if (!(await look())) clearInterval(timer); } finally { asking = false; }
+    }, seconds * 1000);
 });
 onBeforeUnmount(() => clearInterval(timer));
 </script>

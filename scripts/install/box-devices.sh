@@ -77,6 +77,17 @@ put_file() {
   else mv -f "$_new" "$root$1"; CHANGED="$CHANGED$1 "; fi
   chmod 644 "$root$1"
 }
+# put_home_file PATH < text: the same for a file in the home of the account. The account can put a link
+# at any place in its home, so root writes nothing there: the account itself writes the file.
+put_home_file() {
+  # shellcheck disable=SC2016
+  set -- "$1" sh -c 'umask 022; mkdir -p "$(dirname "$1")" && cat > "$1.statecraft-new" || exit 1
+    if [ -f "$1" ] && cmp -s "$1.statecraft-new" "$1"; then rm -f "$1.statecraft-new"; else mv -f "$1.statecraft-new" "$1" && echo changed; fi' sh "$root$1"
+  _path="$1"; shift
+  if [ -n "$stage" ]; then _said=$("$@" 2>/dev/null); else _said=$(cd / && runuser -u "$account" -- "$@" 2>/dev/null); fi \
+    || { not_done "$(txt S0_1_boxdev_file_not_written "{FILE} could not be written." '{FILE}' "$_path")"; return 1; }
+  [ "$_said" != changed ] || CHANGED="$CHANGED$_path "
+}
 changed() { case "$CHANGED" in *" $1 "*) return 0 ;; *) return 1 ;; esac; }
 # as_user COMMAND...: a command in the session of the account. No session (nobody signed in) = 1.
 as_user() {
@@ -91,7 +102,8 @@ reload_rules() {
 
 if [ "$mode" = remove ]; then
   if [ -z "$stage" ]; then as_user systemctl --user stop statecraft-headset.service >/dev/null 2>&1 || true; fi
-  rm -f "$root$UDEV_RULE" "$root$POLKIT_RULE" "$root$HEADSET_LINK" "$root$HEADSET_UNIT" "$root$home/$SOUND_CONF"
+  rm -f "$root$UDEV_RULE" "$root$POLKIT_RULE" "$root$HEADSET_LINK" "$root$HEADSET_UNIT"
+  if [ -n "$stage" ]; then rm -f "$root$home/$SOUND_CONF"; else runuser -u "$account" -- rm -f "$root$home/$SOUND_CONF" >/dev/null 2>&1 || true; fi
   [ -n "$stage" ] || reload_rules
   say "$(txt S0_1_boxdev_removed "The rules for USB drives, Bluetooth and headset buttons are removed. The programs are kept.")"
   exit 0
@@ -179,7 +191,7 @@ RestartSec=10
 [Install]
 WantedBy=default.target
 UNIT
-put_file "$home/$SOUND_CONF" <<'CONF'
+put_home_file "$home/$SOUND_CONF" <<'CONF'
 # Written by scripts/install/box-devices.sh. A Bluetooth speaker works also when no person is signed
 # in at the box, and it does not go to sleep between two sounds.
 wireplumber.profiles = {
@@ -206,8 +218,6 @@ if [ -n "$stage" ]; then
 fi
 
 # 4. The box takes the new files.
-# The folders this script made in the home of the account belong to the account.
-for d in .config .config/wireplumber .config/wireplumber/wireplumber.conf.d "$SOUND_CONF"; do chown "$account:" "$root$home/$d" 2>/dev/null || true; done
 if changed "$UDEV_RULE"; then reload_rules; fi
 if changed "$POLKIT_RULE"; then systemctl try-restart polkit.service >/dev/null 2>&1 || true; fi
 if getent group bluetooth >/dev/null 2>&1; then

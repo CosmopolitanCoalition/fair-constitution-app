@@ -63,6 +63,18 @@ test('a drive opens read only from the notice, and a drive with a password has n
     assert.deepEqual([p.button('Open').length, locked.button('Open').length, locked.button('Eject').length], [1, 0, 1]);
 });
 
+test('a drive that another program opened goes through the box again before its files show', async () => {
+    const p = await page({ 'GET /display/box/drives': { drives: [{ ...STICK, mounted: true }] }, 'POST /display/box/drives/mount': { id: 'sdb1', mounted: true, read_only: true } });
+    p.button('Open')[0].props.onClick();
+    await settle();
+    assert.ok(p.log.includes('POST /display/box/drives/mount {"id":"sdb1","write":false}'), p.log.join('\n'));
+    assert.match(p.m.text(), /files of STICK/);
+    const busy = await page({ 'GET /display/box/drives': { drives: [{ ...STICK, mounted: true }] } }); // the box refuses
+    busy.button('Open')[0].props.onClick();
+    await settle();
+    assert.doesNotMatch(busy.m.text(), /files of STICK/);
+});
+
 test('a box with no Bluetooth says so', async () => {
     const p = await page({ 'GET /display/box/bluetooth': { devices: [], adapter: { present: false, powered: false } } });
     assert.match(p.m.text(), /This box has no Bluetooth/);
@@ -102,4 +114,7 @@ test('the notice shows when a drive is plugged in, not for one that was there be
     await b.ticks[0].fn();
     await settle();
     assert.equal(m.find((n) => n.props.role === 'status').length, 0, 'the notice goes when the drive goes');
+    const asked = () => b.log.filter((l) => l === 'GET /display/box/drives').length, before = asked();
+    await Promise.all([b.ticks[0].fn(), b.ticks[0].fn(), b.ticks[0].fn()]);
+    assert.equal(asked(), before + 1, 'a slow box gets one question at a time');
 });
