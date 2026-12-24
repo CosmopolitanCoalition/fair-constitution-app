@@ -2,6 +2,7 @@
 
 namespace App\Services\Mesh;
 
+use App\Support\ReaderLanguage;
 use App\Models\FederationPeer;
 use App\Models\User;
 use App\Services\AuditService;
@@ -320,13 +321,15 @@ class PeerBlocks
         if ($people === []) {
             return;
         }
-        $title = mb_substr(__('A linked node is blocked: :name', ['name' => $name]), 0, 160);
-        $body = __('The operator of this node blocked :name. Your links with it, the things it shares with you, and the things you share with it stop working until the block ends. Nothing is sent to it and nothing from it is taken.', ['name' => $name]);
+        // Lane reader-language: each person reads the notice in their own language.
+        $words = fn () => [mb_substr(__('A linked node is blocked: :name', ['name' => $name]), 0, 160),
+            __('The operator of this node blocked :name. Your links with it, the things it shares with you, and the things you share with it stop working until the block ends. Nothing is sent to it and nothing from it is taken.', ['name' => $name])];
         foreach (array_slice(array_keys($people), 0, self::PEOPLE_LIMIT) as $uid) {
             if (! Str::isUuid($uid)) {
                 continue;
             }
             try {
+                [$title, $body] = ReaderLanguage::as($uid, $words);
                 app(Notifier::class)->toPerson($uid, 'mesh', 2, $title, $body, 'peer-block:'.$serverId);
             } catch (\Throwable $e) {
                 // One notice that fails never stops the block or the other notices.

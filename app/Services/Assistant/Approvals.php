@@ -46,8 +46,8 @@ class Approvals
     private function tell(string $uid, string $id, string $kind, ?string $tool): void
     {
         $name = $tool !== null ? (string) (ToolCatalog::find($tool)['name'] ?? $tool) : (self::KIND_NAMES[$kind] ?? self::KIND_NAMES['action']);
-        app(\App\Services\Notifier\Notifier::class)->toPerson($uid, 'assistant', 2, __('A request waits for your approval'),
-            __('Tool: :tool. Open the assistant to approve or reject it.', ['tool' => $name]), 'approval:'.$id,
+        app(\App\Services\Notifier\Notifier::class)->toPerson($uid, 'assistant', 2, fn () => __('A request waits for your approval'),
+            fn () => __('Tool: :tool. Open the assistant to approve or reject it.', ['tool' => $name]), 'approval:'.$id,
             // The card waits on the phone too: the person's own P2 channels, and the phone. Quiet hours still apply.
             ['open' => self::cardPath($id), 'channels' => array_values(array_unique([...app(\App\Services\Notifier\NotifierSettings::class)->channels($uid, 2), 'push']))]);
     }

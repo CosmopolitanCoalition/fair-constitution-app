@@ -2,6 +2,7 @@
 
 namespace App\Services\NodeMail;
 
+use App\Support\ReaderLanguage;
 use App\Jobs\SendPasswordLink;
 use App\Support\RealPeople;
 use Illuminate\Support\Facades\DB;
@@ -88,8 +89,10 @@ class PasswordResetByMail
                 'clears_second_factor' => false, 'expires_at' => now()->addMinutes($minutes), 'created_at' => now(), 'updated_at' => now(),
             ]);
         });
-        $text = __("Someone asked to set a new password for your account on this box.\n\nOpen this link to set a new password. It works once, for :minutes minutes:\n:value\n\nSetting a new password signs you out everywhere.\nIf you did not ask for this, do nothing. Your password stays the same.", ['minutes' => $minutes, 'value' => url('/reset/'.$token)])."\n";
-        if ($this->out->system((string) $person->email, 'Set a new password', $text)) {
+        // Lane reader-language: a queue worker sends this mail. It is written in the language of the person, not of the worker.
+        [$subject, $text] = ReaderLanguage::as($person, fn () => [__('Set a new password'),
+            __("Someone asked to set a new password for your account on this box.\n\nOpen this link to set a new password. It works once, for :minutes minutes:\n:value\n\nSetting a new password signs you out everywhere.\nIf you did not ask for this, do nothing. Your password stays the same.", ['minutes' => $minutes, 'value' => url('/reset/'.$token)])."\n"]);
+        if ($this->out->system((string) $person->email, $subject, $text)) {
             DB::table('account_reset_requests')->where('id', $requestId)->update(['sent' => true]);
         }
     }

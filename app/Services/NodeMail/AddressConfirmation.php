@@ -82,7 +82,7 @@ class AddressConfirmation
         });
         $text = __("Open this link to confirm that this mail address is yours:\n:value\n\nThe link works once, for :hours hours.\nIf you did not ask for this, do nothing.", ['value' => url('/mail-confirm/'.$token), 'hours' => $hours])."\n";
 
-        return $this->out->system($email, 'Confirm your mail address', $text) ? null : __('The mail could not be sent. Try again later.');
+        return $this->out->system($email, __('Confirm your mail address'), $text) ? null : __('The mail could not be sent. Try again later.');
     }
 
     /**

@@ -56,7 +56,7 @@ class MonitorProblems
             return true;
         }
         $title = mb_substr($host.': '.$name, 0, 160);
-        $signal = self::raise($this->notifier, $source, $priority, $title, __('Zabbix reports a problem on :host.', ['host' => $host]), 'host:'.mb_substr($host, 0, 100));
+        $signal = self::raise($this->notifier, $source, $priority, $title, fn () => __('Zabbix reports a problem on :host.', ['host' => $host]), 'host:'.mb_substr($host, 0, 100));
         $task = $this->tasks->open($source, 'Fix: '.$name.' on '.$host, __('Zabbix reported this problem. The task closes when Zabbix says it is resolved.'), $priority);
         DB::table('monitor_problems')->where('id', $id)->update(['task_id' => $task, 'signal_id' => $signal, 'updated_at' => now()]);
 
@@ -119,9 +119,10 @@ class MonitorProblems
      * Raises one signal to the owner of a source. Lane notifier-join: a household's signal reaches its
      * adults, and an organization's signal reaches its officers, through the notifier's audience rules.
      * When that body has nobody to reach, the signal goes to the person who made the connection.
-     * A person's source signals that person.
+     * A person's source signals that person. Lane reader-language: a title or body given as a function
+     * is made in the language of each person who gets the signal.
      */
-    public static function raise(Notifier $notifier, object $source, int $priority, string $title, string $body, string $key): ?string
+    public static function raise(Notifier $notifier, object $source, int $priority, string|\Closure $title, string|\Closure $body, string $key): ?string
     {
         if ($priority < 1 || $priority > 3) {
             return null;

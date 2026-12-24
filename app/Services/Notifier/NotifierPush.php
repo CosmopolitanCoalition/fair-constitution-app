@@ -43,8 +43,11 @@ class NotifierPush
             return app(AppNotificationService::class)->payload($inner, $device);
         }
 
+        // Lane reader-language: the words of the signal in the language of the owner of the phone.
+        [$title, $body] = Notifier::textOf(DB::table('notifier_signals')->where('id', $row->signal_id)->first() ?? $row, (string) $device->user_id);
+
         return [
-            'title' => Str::limit((string) $row->title, 120), 'body' => Str::limit((string) ($row->body ?? ''), 240),
+            'title' => Str::limit($title, 120), 'body' => Str::limit($body, 240),
             'url' => $open ?? '/settings/notifier', 'tag' => 'wos-'.$delivery->event_key,
             'kind' => 'notifier', 'urgent' => (int) $row->priority === 1,
         ];

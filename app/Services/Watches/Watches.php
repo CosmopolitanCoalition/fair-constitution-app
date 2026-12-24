@@ -273,7 +273,8 @@ class Watches
      */
     private function fire(object $w, string $value, array $set): void
     {
-        [$title, $body] = $this->words($w, $value);
+        // Lane reader-language: the words are made in the language of the owner of the watch, not of the check that runs.
+        [$title, $body] = [fn () => $this->words($w, $value)[0], fn () => $this->words($w, $value)[1]];
         if ($w->every_time) {
             $claimed = DB::table(self::TABLE)->where('id', $w->id)->where('status', self::ACTIVE)->where('armed', true)->update($set + [
                 'armed' => false, 'met_since' => null, 'fired_count' => (int) $w->fired_count + 1, 'fired_at' => now(),
@@ -342,7 +343,7 @@ class Watches
     }
 
     /** Raises one signal to the watch's owner through the one notifier. */
-    private function signal(object $w, string $title, string $body): void
+    private function signal(object $w, string|\Closure $title, string|\Closure $body): void
     {
         rescue(fn () => app(Notifier::class)->toPerson((string) $w->user_id, 'watch', (int) $w->priority ?: 2, $title, $body, 'watch:'.$w->id), null, true);
     }
