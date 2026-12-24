@@ -85,7 +85,6 @@
   "reconnecting": "Opätovné pripojenie",
   "retry_room": "Zopakovať vstup do miestnosti",
   "room_discussion": "Diskusia v miestnosti",
-  "room_navigation": "Navigácia v miestnosti",
   "room_open": "Miestnosť zostáva otvorená.",
   "room_unavailable_retry": "Hovorová miestnosť ešte nie je k dispozícii. Jej kreslá a oficiálny pracovný priestor zostávajú k dispozícii.",
   "roster_preview": "Tento zobrazenie ukazuje až {count} pridelených kresiel. Pre úplný zoznam členov otvorte oficiálny pracovný priestor. Ostatní účastníci sa zobrazia po pripojení.",

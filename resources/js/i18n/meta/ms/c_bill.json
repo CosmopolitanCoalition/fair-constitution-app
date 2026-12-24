@@ -7,31 +7,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "bill_detail.about_lead": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "bill_detail.about_rest": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "bill_detail.clocks_rederived": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "bill_detail.committee_detail_link": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "bill_detail.committee_label": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "bill_detail.committee_majority": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "bill_detail.committee_per_kind": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -43,19 +19,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "bill_detail.effective": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "bill_detail.enacted_title": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "bill_detail.failed_body": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "bill_detail.failed_title": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -67,19 +31,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "bill_detail.move_by_motion": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "bill_detail.move_it": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "bill_detail.no_committee_vote": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "bill_detail.opt_direct_floor": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -99,27 +51,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "bill_detail.public_record_link": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "bill_detail.published_casts": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "bill_detail.refer_enabled_note": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "bill_detail.refer_floor": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "bill_detail.rejected_title": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "bill_detail.requires_session": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -127,31 +59,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "bill_detail.scale_scope_note": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "bill_detail.scale_scope_title": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "bill_detail.scope_eyebrow": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "bill_detail.sealed_link": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "bill_detail.session_open": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "bill_detail.settings_register_link": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "bill_detail.versioned_note": {
     "status": "machine",
     "provider": "ollama"
   },

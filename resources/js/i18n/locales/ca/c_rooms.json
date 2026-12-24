@@ -85,7 +85,6 @@
   "reconnecting": "Reconnectant",
   "retry_room": "Reintentar entrar a la sala",
   "room_discussion": "Discussió de la sala",
-  "room_navigation": "Navegació per la sala",
   "room_open": "La sala roman oberta.",
   "room_unavailable_retry": "La sala de trucades encara no està disponible. Els seus escocs i l'espai de treball oficial romanen disponibles.",
   "roster_preview": "Aquesta vista mostra fins a {count} escocs assignats. Obriu l'espai de treball oficial per veure tots els membres. Els altres participants apareixeran quan s'hi uneixin.",

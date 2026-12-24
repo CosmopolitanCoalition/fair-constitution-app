@@ -73,7 +73,6 @@
   "translated": "a translation",
   "error": "The transcript did not answer. Try again.",
   "waiting": "{count} pieces of audio wait for speech to text.",
-  "page_area": "Records",
   "page_intro": "The words of the meeting as text. Made by speech to text. It may hold errors. A correction is marked and the first line stays.",
   "page_public": "This is the transcript of a public body. It is part of its public record. Anyone may read it.",
   "page_private": "This is the transcript of a private room. Only the members of the room read it. The owner of the room may delete it. The lines are then removed.",

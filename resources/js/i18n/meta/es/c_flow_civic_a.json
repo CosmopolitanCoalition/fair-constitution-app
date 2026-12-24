@@ -766,10 +766,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "leg_branch_lede": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "leg_branch_lede_split": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -787,10 +783,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "leg_branch_quorum_d": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "leg_branch_say": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },

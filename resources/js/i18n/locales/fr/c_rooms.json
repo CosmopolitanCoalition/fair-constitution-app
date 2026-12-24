@@ -85,7 +85,6 @@
   "reconnecting": "Reconnexion",
   "retry_room": "Réessayer la salle",
   "room_discussion": "Discussion de la salle",
-  "room_navigation": "Navigation dans la salle",
   "room_open": "La salle reste ouverte.",
   "room_unavailable_retry": "La salle d'appel n'est pas encore disponible. Ses sièges et l'espace de travail officiel restent disponibles.",
   "roster_preview": "Cette vue affiche jusqu'à {count} sièges assignés. Ouvrez l'espace de travail officiel pour voir tous les membres. Les autres participants apparaissent lorsqu'ils se joignent.",

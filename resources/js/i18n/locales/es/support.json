@@ -1,11 +1,1 @@
-{
-  "support_report.conduct_and_legal_reports_are_routed_for_r": "Los reportes sobre conducta y asuntos legales se envían a revisión. Presentarlos aquí no elimina nada. La eliminación de contenido sigue las excepciones constitucionales (el mecanismo F-SOC-003), nunca este formulario.",
-  "support_report.file_a_report": "Presentar un reporte",
-  "support_report.file_report": "Presentar reporte",
-  "support_report.filed_from": "Presentado desde: {ref}",
-  "support_report.plain_words_are_fine_include_what_you_expe": "Basta con palabras sencillas. Incluya lo que esperaba y lo que vio en su lugar.",
-  "support_report.reports_land_in_the_operator_s_support_inb": "Los reportes llegan a la bandeja de soporte del operador y se distribuyen por categoría. Este formulario de entrada nunca edita ni elimina contenido por sí mismo.",
-  "support_report.what_happened": "¿Qué ocurrió?",
-  "support_report.what_kind_of_report_is_this": "¿Qué tipo de reporte es este?",
-  "support_report.you_need_to_be_signed_in_to_file_a_report_": "Debe iniciar sesión para presentar un reporte. Inicie sesión y vuelva a esta página."
-}
+{}

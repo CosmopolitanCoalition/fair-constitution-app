@@ -28,8 +28,6 @@
   "st_checklist": "Back to the setup list",
   "dns_title": "Names and certificates",
   "dns_intro": "Boxes in the mesh get a real name and a real certificate. A box that holds the key of a domain writes the name record and proves it. Then the box that asked serves on that certificate. The key is kept sealed on the box that holds it. Nobody sees it again.",
-  "dns_signin_title": "Sign in as an operator",
-  "dns_signin_body": "The domain keys, the certificates and the list of issued certificates show only to a signed-in operator of this box.",
   "dns_how_title": "How a name gets a certificate",
   "dns_how_1": "A box asks for one name under a domain. The domain's own box agrees.",
   "dns_how_2": "The box with the domain key writes the name record first.",

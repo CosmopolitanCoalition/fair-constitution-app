@@ -1,20 +1,4 @@
 {
-  "card.bundles": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "card.data": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "card.ngs_sharing?part=links": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "card.ngs_tools": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "data.after": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"

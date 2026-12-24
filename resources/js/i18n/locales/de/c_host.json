@@ -65,7 +65,6 @@
   "scope_none": "Noch keine übergeordnete Gebietskörperschaft — die Zähler werden einem Bereich zugeordnet, sobald die Welt initialisiert ist.",
   "signed_in": "Angemeldet als",
   "signin_body": "Die Mesh-Konsole wird nur einem angemeldeten Operator angezeigt. Operator-Konten befinden sich auf einer eigenen Ebene — sie sind keine Bürger-Nutzer, und die Anmeldung hier gewährt keine Bürgerrechte.",
-  "signin_cta": "Als Operator anmelden",
   "signin_title": "Operator-Anmeldung erforderlich",
   "state.established": "Aktiv",
   "state.lapsed": "Gestoppt",

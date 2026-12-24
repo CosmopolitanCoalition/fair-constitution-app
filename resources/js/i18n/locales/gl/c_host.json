@@ -65,7 +65,6 @@
   "scope_none": "Aínda non hai xurisdición raíz; os medidores engádanse a un ambito unha vez que o mundo estea iniciado.",
   "signed_in": "Sesión iniciada como",
   "signin_body": "A consola da malla só se amosa a un operador coa sesión iniciada. As contas de operador están no seu propio plano: non son usuarios cidadáns, e iniciar sesión aquí non concede poder de cidadanía.",
-  "signin_cta": "Iniciar sesión como operador",
   "signin_title": "Requírese iniciar sesión como operador",
   "state.established": "Activo",
   "state.lapsed": "Detido",

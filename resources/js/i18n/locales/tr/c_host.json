@@ -65,7 +65,6 @@
   "scope_none": "Henüz kök yetki alanı yok — dünya tohumlandığında ölçerler bir kapsama bağlanır.",
   "signed_in": "Giriş yapan",
   "signin_body": "Ağ konsolu yalnızca giriş yapmış bir operatöre gösterilir. Operatör hesapları kendi düzleminde yer alır; bunlar vatandaş kullanıcı değildir ve buraya giriş yapmak vatandaş yetkisi vermez.",
-  "signin_cta": "Operatör olarak giriş yap",
   "signin_title": "Operatör girişi gerekli",
   "state.established": "Aktif",
   "state.lapsed": "Durduruldu",

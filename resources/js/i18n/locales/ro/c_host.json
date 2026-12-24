@@ -65,7 +65,6 @@
   "scope_none": "Nu există încă o jurisdicție rădăcină — indicatorii se atașează la un domeniu odată ce lumea este inițializată.",
   "signed_in": "Autentificat ca",
   "signin_body": "Consola mesh este afișată doar unui operator autentificat. Conturile de operator se află pe propriul plan — nu sunt utilizatori cetățeni, iar autentificarea aici nu acordă puteri de cetățean.",
-  "signin_cta": "Autentifică-te ca operator",
   "signin_title": "Este necesară autentificarea operatorului",
   "state.established": "Activ",
   "state.lapsed": "Oprit",

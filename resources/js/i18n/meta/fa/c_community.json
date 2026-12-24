@@ -7,14 +7,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "live_halls": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "live_square": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "messages": {
     "status": "machine",
     "provider": "ollama"

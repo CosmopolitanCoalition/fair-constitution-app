@@ -119,7 +119,6 @@
   "reconnecting": "Reconectando",
   "retry_room": "Reintentar la sala",
   "room_discussion": "Conversación de la sala",
-  "room_navigation": "Navegación de la sala",
   "room_open": "La sala sigue abierta.",
   "room_unavailable_retry": "La sala de la llamada aún no está disponible. Sus escaños y su espacio de trabajo oficial siguen disponibles.",
   "roster_preview": "Esta vista muestra hasta {count} escaños asignados. Abra el espacio de trabajo oficial para ver todos los miembros. Las demás personas en la llamada aparecen al unirse.",

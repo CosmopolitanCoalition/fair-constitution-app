@@ -23,63 +23,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "chamber_page.browse_lead": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "chamber_page.browse_link": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "chamber_page.col_endorsements": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "chamber_page.col_member": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "chamber_page.col_seat": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "chamber_page.col_share": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "chamber_page.col_status": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "chamber_page.countback_gloss": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "chamber_page.countback_record": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "chamber_page.days_remaining": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "chamber_page.declared_via": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "chamber_page.empty_note": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "chamber_page.first_sessions": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "chamber_page.forming_body": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "chamber_page.forming_title": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -87,47 +31,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "chamber_page.next_election": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "chamber_page.next_session_due": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "chamber_page.no_active": {
     "status": "machine",
     "provider": "ollama"
   },
-  "chamber_page.no_active_chain": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "chamber_page.no_endorsements": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "chamber_page.no_vacancies": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "chamber_page.norm_share_note": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "chamber_page.not_certified": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "chamber_page.open_session_console": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "chamber_page.open_successor": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "chamber_page.seat_map_note": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -155,15 +63,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "chamber_page.step_record": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "chamber_page.take_oath": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "chamber_page.term_lockstep": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -179,31 +79,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "chamber_page.type_a_chip": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "chamber_page.type_a_serving": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "chamber_page.type_b_chip": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "chamber_page.type_b_serving": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "chamber_page.vac_seat": {
     "status": "machine",
     "provider": "ollama"
   },
   "chamber_page.vacancies": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "chamber_page.via_system": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -455,10 +335,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "record_open": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "referendums": {
     "status": "machine",
     "provider": "ollama"
@@ -507,14 +383,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "session_console.about": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "session_console.adjourn_gloss": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "session_console.adjourn_submit": {
     "status": "machine",
     "provider": "ollama"
@@ -527,19 +395,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "session_console.agenda_note": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "session_console.agenda_title": {
     "status": "machine",
     "provider": "ollama"
   },
   "session_console.all_sessions": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "session_console.attendance_note": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -552,10 +412,6 @@
     "provider": "ollama"
   },
   "session_console.attendance_title": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "session_console.audit_chain_entry": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -579,14 +435,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "session_console.bill_link": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "session_console.break_tie": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "session_console.browse_full": {
     "status": "machine",
     "provider": "ollama"
@@ -603,10 +451,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "session_console.called_by_speaker": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "session_console.calling": {
     "status": "machine",
     "provider": "ollama"
@@ -615,68 +459,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "session_console.col_attendance": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "session_console.col_member": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "session_console.day": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "session_console.days": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "session_console.due_banner": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "session_console.file_ranking": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "session_console.history_aria": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "session_console.i_am_present": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "session_console.issue_compulsion": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "session_console.kind_label": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "session_console.kind_type_a": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "session_console.kind_type_b": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "session_console.last_balloting": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "session_console.minutes_hint": {
-    "status": "machine",
-    "reason": "ID token altered",
-    "provider": "ollama"
-  },
-  "session_console.minutes_label": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "session_console.minutes_sealed": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -716,15 +499,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "session_console.no_session_ever": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "session_console.open_balloting": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "session_console.opened_line": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -736,23 +511,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "session_console.peg_quorum_kind_note": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "session_console.peg_quorum_note": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "session_console.present_of": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "session_console.public_rankings": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "session_console.publish_quorum": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -776,31 +535,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "session_console.quorum_failed_body": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "session_console.quorum_failed_note": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "session_console.quorum_failed_title": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "session_console.quorum_kind_label": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "session_console.quorum_label": {
     "status": "machine",
     "provider": "ollama"
   },
   "session_console.quorum_met": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "session_console.quorum_not_met": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -816,23 +555,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "session_console.round_record": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "session_console.session_no": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "session_console.speaker_presides": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "session_console.speaker_vote_name": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "session_console.statement_hint": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -860,18 +583,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "session_console.type_a_chip": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "session_console.type_b_chip": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "session_console.winner": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "session_console.your_ranking": {
     "status": "machine",
     "provider": "ollama"
@@ -888,79 +599,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "settings_page.about": {
-    "status": "machine",
-    "reason": "ID token altered",
-    "provider": "ollama"
-  },
-  "settings_page.bounds_allowed": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "settings_page.bounds_engine": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "settings_page.bounds_range": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "settings_page.clocks_rederived": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "settings_page.col_act": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "settings_page.col_bounds": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "settings_page.col_change": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "settings_page.col_change_setting": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "settings_page.col_effective": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "settings_page.col_set_by": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "settings_page.col_setting": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "settings_page.col_value": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "settings_page.current_value": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "settings_page.draft_full_bill": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "settings_page.floor_supermajority": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "settings_page.floor_title": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "settings_page.floor_voting_method": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "settings_page.history_caption": {
     "status": "machine",
     "provider": "ollama"
@@ -969,91 +607,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "settings_page.history_title": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "settings_page.in_range_body": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "settings_page.in_range_title": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "settings_page.intro": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "settings_page.lockstep_note": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "settings_page.no_changes": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "settings_page.pretargeted_at": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "settings_page.propose_amendment": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "settings_page.propose_change": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "settings_page.propose_hint": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "settings_page.propose_title": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "settings_page.proposed_value": {
     "status": "machine",
     "provider": "ollama"
   },
-  "settings_page.prov_default": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "settings_page.prov_inherited": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "settings_page.prov_set_by": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "settings_page.register_caption": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "settings_page.register_title": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "settings_page.rejected_prevote_body": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "settings_page.rejected_prevote_title": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "settings_page.rejected_title": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "settings_page.title": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "settings_page.val_default": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1101,10 +659,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "speaker_destination": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "speaker_election": {
     "status": "machine",
     "provider": "ollama"
@@ -1117,60 +671,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "speaker_read_only": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "speaker_tools.about": {
-    "status": "machine",
-    "reason": "ID token altered",
-    "provider": "ollama"
-  },
   "speaker_tools.add_agenda": {
     "status": "machine",
     "provider": "ollama"
   },
   "speaker_tools.chamber_roster": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "speaker_tools.choose_member": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "speaker_tools.col_member": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "speaker_tools.col_outcome": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "speaker_tools.col_priority": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "speaker_tools.col_session": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "speaker_tools.col_speaker_cast": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "speaker_tools.col_status": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "speaker_tools.col_tied_at": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "speaker_tools.col_vote": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "speaker_tools.col_when": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1182,10 +687,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "speaker_tools.facilitation_none": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "speaker_tools.field_member": {
     "status": "machine",
     "provider": "ollama"
@@ -1194,43 +695,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "speaker_tools.find_speaker": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "speaker_tools.follow_work": {
     "status": "machine",
     "provider": "ollama"
   },
-  "speaker_tools.link_chamber": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "speaker_tools.link_committees": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "speaker_tools.link_oversight": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "speaker_tools.link_records": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "speaker_tools.link_session": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "speaker_tools.neutral_chair": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "speaker_tools.neutral_chip": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "speaker_tools.neutral_gloss": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1246,43 +715,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "speaker_tools.preside_oversight": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "speaker_tools.presiding_gloss": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "speaker_tools.priorities_caption": {
     "status": "machine",
     "provider": "ollama"
   },
-  "speaker_tools.priorities_gloss": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "speaker_tools.priorities_title": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "speaker_tools.read_only_title": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "speaker_tools.removal_presiding": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "speaker_tools.session_console_link": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "speaker_tools.speaker_label": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "speaker_tools.subject_blocked": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1296,11 +733,6 @@
   },
   "speaker_tools.tiebreak_caption": {
     "status": "machine",
-    "provider": "ollama"
-  },
-  "speaker_tools.tiebreak_gloss": {
-    "status": "machine",
-    "reason": "ID token altered",
     "provider": "ollama"
   },
   "speaker_tools.tiebreak_record": {

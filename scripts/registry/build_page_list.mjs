@@ -64,6 +64,7 @@ export const COMMON_WORDS = {
     'elections': ['voting', 'vote'],
     'ranked-ballot': ['ballot'],
     'results': ['election results'],
+    'legislatures': ['legislatures and districts', 'legislatures districts'],
     'legislature-home': ['legislature', 'parliament', 'council'],
     'bills': ['laws', 'legislation'],
     'judiciary-home': ['judiciary', 'court'],

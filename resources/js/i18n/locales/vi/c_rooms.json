@@ -85,7 +85,6 @@
   "reconnecting": "Đang kết nối lại",
   "retry_room": "Thử lại phòng",
   "room_discussion": "Thảo luận trong phòng",
-  "room_navigation": "Điều hướng phòng",
   "room_open": "Phòng vẫn mở.",
   "room_unavailable_retry": "Phòng gọi hiện chưa khả dụng. Các ghế và không gian làm việc chính thức vẫn khả dụng.",
   "roster_preview": "Chế độ xem này hiển thị tối đa {count} ghế được chỉ định. Mở không gian làm việc chính thức để xem toàn bộ thành viên. Những người gọi khác sẽ xuất hiện khi họ tham gia.",

@@ -65,7 +65,6 @@
   "scope_none": "Ei vielä juurihallintoaluetta — mittarit liitetään laajuuteen, kun maailma on alustettu.",
   "signed_in": "Kirjautunut nimellä",
   "signin_body": "Verkkokonsoli näkyy vain kirjautuneelle operaattorille. Operaattoritilit ovat omalla tasollaan — he eivät ole kansalaiskäyttäjiä, eikä kirjautuminen täällä anna kansalaisvaltaa.",
-  "signin_cta": "Kirjaudu operaattorina",
   "signin_title": "Operaattorin kirjautuminen vaaditaan",
   "state.established": "Aktiivinen",
   "state.lapsed": "Pysäytetty",

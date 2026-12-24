@@ -235,27 +235,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "oversight.about": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "oversight.adm_hardened": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "oversight.adm_title": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "oversight.awaiting_designation": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "oversight.begin_investigating": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "oversight.choose": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -267,47 +247,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "oversight.consent_vote_suffix": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "oversight.countback_record": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "oversight.creation_vote_heading": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "oversight.declare_vacancy": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "oversight.declarer_rule": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "oversight.designate_btn": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "oversight.designate_option": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "oversight.designate_presider_aria": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "oversight.disposition": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "oversight.docket_complaint": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "oversight.docket_empty": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -323,31 +263,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "oversight.findings_link": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "oversight.gallery": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "oversight.intake_gloss": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "oversight.intake_heading": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "oversight.intake_requires": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "oversight.intro": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "oversight.kind_label": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -355,55 +271,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "oversight.needs_supermajority": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "oversight.no_office": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "oversight.no_proceedings": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "oversight.no_vacancies": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "oversight.nominee_hint": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "oversight.nominee_label": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "oversight.office_form_citation": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "oversight.office_form_name": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "oversight.open_proceeding": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "oversight.open_removal_vote": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "oversight.opt_censure": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "oversight.opt_expulsion": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "oversight.opt_impeachment": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -411,26 +279,9 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "oversight.presiding_label": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "oversight.proceeding_kind": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "oversight.proceeding_state_aria": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "oversight.publish_findings": {
     "status": "machine",
     "provider": "ollama"
-  },
-  "oversight.publish_findings_open": {
-    "status": "machine",
-    "provider": "review-fix",
-    "source": "spotcheck 2026-09-16 (reader+skeptic)"
   },
   "oversight.published_casts": {
     "status": "machine",
@@ -464,10 +315,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "oversight.removal_gloss": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "oversight.removal_title": {
     "status": "machine",
     "provider": "ollama"
@@ -476,31 +323,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "oversight.seat_vacated": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "oversight.speaker_owncase_suffix": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "oversight.speaker_suffix": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "oversight.special_election": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "oversight.spk_form_citation": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "oversight.spk_form_name": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "oversight.staff_label": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -508,31 +331,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "oversight.staffing_consents_heading": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "oversight.subject_label": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "oversight.supermajority_note": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "oversight.system_filed": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "oversight.vacancies_title": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "oversight.vacancy_countback_link": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "oversight.vacancy_state_aria": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -540,59 +339,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "referendums.about": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "referendums.act_ordinary": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "referendums.act_setting_change": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "referendums.act_supermajority": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "referendums.act_type_label": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "referendums.blocked_note": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "referendums.convert_note": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "referendums.delegate_card_title": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "referendums.delegate_gloss_before": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "referendums.delegate_submit": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "referendums.failed_badge": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "referendums.file_modification": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "referendums.intro": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "referendums.lapsed_badge": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -604,19 +351,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "referendums.majority_badge": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "referendums.no_resolved": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "referendums.nothing_queued": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "referendums.on_the_ballot": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -632,27 +367,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "referendums.pending_title": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "referendums.petition_link": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "referendums.petition_path": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "referendums.pop_threshold_label": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "referendums.propose_modification": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "referendums.proposed_value_hint": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -672,83 +387,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "referendums.queue_cite": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "referendums.queue_title": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "referendums.queued_badge": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "referendums.replacement_label": {
     "status": "machine",
     "provider": "ollama"
   },
-  "referendums.requires_supermajority": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "referendums.results_title": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "referendums.scheduled": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "referendums.setting_key_label": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "referendums.shield_lapses": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "referendums.shielded_badge": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "referendums.shielded_chip": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "referendums.state_machine_aria": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "referendums.this_jurisdiction": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "referendums.this_term_note": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "referendums.threshold_majority": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "referendums.threshold_meta": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "referendums.threshold_note": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "referendums.threshold_supermajority": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "referendums.yes_summary": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "referendums.yes_votes_label": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1180,14 +823,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "type_b_districts.cut": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "type_b_districts.cuts": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "type_b_districts.deep_overage": {
     "status": "machine",
     "provider": "ollama"
@@ -1449,14 +1084,6 @@
     "provider": "ollama"
   },
   "type_b_districts.issues": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "type_b_districts.jurisdiction": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "type_b_districts.jurisdictions": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1768,10 +1395,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "type_b_districts.seat": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "type_b_districts.seat_me": {
     "status": "machine",
     "provider": "ollama"
@@ -1781,10 +1404,6 @@
     "provider": "ollama"
   },
   "type_b_districts.seating": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "type_b_districts.seats": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -2053,10 +1672,6 @@
     "provider": "ollama"
   },
   "type_b_districts.ud_tooltip": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "type_b_districts.unassigned": {
     "status": "machine",
     "provider": "ollama"
   },

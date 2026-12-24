@@ -85,7 +85,6 @@
   "reconnecting": "Muling kumokonekta",
   "retry_room": "Subukang muli ang silid",
   "room_discussion": "Diskusyon sa silid",
-  "room_navigation": "Nabigasyon sa silid",
   "room_open": "Nanatiling bukas ang silid.",
   "room_unavailable_retry": "Hindi pa available ang call room. Ang mga puwesto at opisyal na workspace nito ay nananatiling available.",
   "roster_preview": "Ang view na ito ay nagpapakita ng hanggang {count} na nakatalagang puwesto. Buksan ang opisyal na workspace para sa buong membership. Lalabas ang ibang tumatawag habang sumasali sila.",

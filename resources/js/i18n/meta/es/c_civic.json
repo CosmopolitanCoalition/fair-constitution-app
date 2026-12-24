@@ -1,36 +1,4 @@
 {
-  "civic_room_chamberstage.in_the_chamber": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "civic_room_chamberstage.no_one_is_on_the_floor_yet_join_the_voice_": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "civic_room_liveroom.no_voice_host_is_reachable_from_here_right": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "civic_room_liveroom.you_can_still_take_part_in_text_below": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "civic_room_participanttile.screen_share": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "civic_signaturemeter.needed": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "civic_signaturemeter.threshold_of_population_clk_17": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "civic_signaturemeter.threshold_reached": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "directory.boards_note": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -39,15 +7,7 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "directory.head_title": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "directory.lede": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "directory.live_rooms_term": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -72,18 +32,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "directory.open_room": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "directory.open_room_arrow": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "directory.pick_place_a": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "directory.pick_place_b": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -139,14 +87,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "halls.filing_uses": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "halls.filing_uses_after": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "halls.intro_after": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -171,15 +111,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "halls.posting_body": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "halls.posting_title": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "This is the title of a form, not an action in progress."
-  },
   "halls.sealed_as_testimony": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -192,23 +123,11 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "home.about": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "home.calendar_empty": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "home.calendar_lede": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
   "home.calendar_title": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "home.candidacy_locked": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -228,10 +147,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "home.declared_boundary": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "home.feed_loading": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -248,26 +163,13 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "home.my_record_lede": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "home.my_record_title": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "home.no_claim_body": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
   "home.nothing_live": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
-  },
-  "home.open": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "This opens a live item from the list; it is an action, not a state."
   },
   "home.open_my_record": {
     "status": "machine",
@@ -293,10 +195,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "home.page_title_count": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "home.page_title_count_n": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -309,14 +207,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "home.rail": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "home.record_empty": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "home.record_title": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -325,23 +215,7 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "home.residency_cite": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "home.rights_cite": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "home.rights_nonvoter": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "home.rights_title": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "home.rights_voter": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -361,19 +235,7 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "home.thing": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "home.things": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "home.verified_associated_n": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "home.voting_locked": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -381,35 +243,7 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "identity_verification.about": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "identity_verification.attestation_pending": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "identity_verification.auto_before": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "identity_verification.auto_bridge": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "identity_verification.auto_check_title": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "identity_verification.auto_none_yet": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "identity_verification.auto_phase_f": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "identity_verification.auto_until": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -425,35 +259,11 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "identity_verification.filing": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "identity_verification.hardened": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "identity_verification.hardened_cite": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "identity_verification.identity_verified": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "identity_verification.intro_after": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "identity_verification.intro_before": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "identity_verification.intro_link": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "identity_verification.intro_never": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -473,26 +283,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "identity_verification.manual_path": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "identity_verification.not_verified": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "identity_verification.office_of": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "identity_verification.office_unscoped": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "identity_verification.officer_records": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "identity_verification.page_title": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -501,44 +291,11 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "identity_verification.rejected_after": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "identity_verification.rejected_title": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "identity_verification.request_again": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
   "identity_verification.request_appointment": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "identity_verification.status_cite": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "identity_verification.step_account": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "identity_verification.step_link_id": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "identity_verification.step_live": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "identity_verification.to_direct": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "It refers to \"la solicitud\", which is feminine."
-  },
-  "identity_verification.via": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -558,23 +315,11 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "journey.coming": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "journey.coming_soon": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "journey.complete": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
   "journey.done": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "journey.done_undo": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -602,35 +347,7 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "journey.head_start": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "journey.intro": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "journey.intro_flow": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "journey.learn_library": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "journey.lesson_colon": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "journey.mark_done": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "journey.marked_done": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "journey.marked_not_done": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -639,15 +356,7 @@
     "provider": "second-pass:claude-sonnet-5-6",
     "second_pass_reason": "The sentence goes on with \"sus logros\", so the preposition is needed."
   },
-  "journey.medal_label": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "journey.medal_never": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "journey.new_to_this": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -675,15 +384,7 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "journey.read_lesson": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "journey.read_without_account": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "journey.reading_never_gates": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -707,23 +408,11 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "journey.stipend_bonus": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "journey.when_economy": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "journey.your_achievements": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
   "journey.your_part_label": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "my_record.about": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -735,76 +424,7 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "my_record.associations_caption": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "my_record.associations_title": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "my_record.ballots_tail": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "my_record.cand_defeated": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "my_record.cand_elected": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "my_record.cand_finalist": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "\"Papeleta ordenada\" means a tidy ballot, not a ranked one."
-  },
-  "my_record.cand_in_pool": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "my_record.cand_non_finalist": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "my_record.cand_registered": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "my_record.cand_rejected": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "my_record.cand_validated": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "my_record.cand_withdrawn": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "my_record.candidacy_not_separate": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "my_record.chamber": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "my_record.col_confirmed_on": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "my_record.col_days_confirmed": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "my_record.col_jurisdiction": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "my_record.declare_residency": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -816,27 +436,7 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "my_record.filing_rejected_title": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "my_record.filing_settings": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "my_record.interface_language": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "my_record.intro": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "my_record.journey": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "my_record.languages_hint": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -844,35 +444,11 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "my_record.live": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "my_record.made_by_command_line": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "my_record.multiwinner": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "my_record.never_contains": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "my_record.newer": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "my_record.no_associations_lead": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "my_record.no_entries": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "my_record.no_reps": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -884,35 +460,7 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "my_record.nothing_yet_lead": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "my_record.office_elected": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "my_record.office_note_lead": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "my_record.office_note_tail": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "my_record.office_seated": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "my_record.office_term_ends": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "my_record.older": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "my_record.one_residency": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -920,15 +468,7 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "my_record.open_kind_page": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "my_record.open_wallet": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "my_record.page_of": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -936,39 +476,7 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "my_record.participation_secret": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "my_record.record_entries_title": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "my_record.record_is_chain": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "my_record.record_meta_lead": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "my_record.record_meta_tail": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "my_record.record_rides": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "my_record.record_tab": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "my_record.rejected": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "my_record.rejection_audit": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -977,10 +485,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "my_record.reps_chamber_link": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "my_record.reps_gloss": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -996,44 +500,11 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "my_record.right_now": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "my_record.rights_derive": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "my_record.roles_held": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
   "my_record.save_settings": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "my_record.seat_label": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "my_record.seat_type_a": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "The label names a kind of seat; \"representado\" names a represented person."
-  },
-  "my_record.seat_type_b": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "my_record.settings_note": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "my_record.speaker": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "my_record.stat_associations": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -1085,23 +556,7 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "my_record.term_ends": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "my_record.timezone_hint": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "my_record.timezone_label": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "my_record.to_begin": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "my_record.to_earn": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -1121,149 +576,11 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "petition_detail.adopted_scale": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "petition_detail.all_petitions": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "petition_detail.an_associated_resident": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "petition_detail.appended": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "petition_detail.audit_below": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "petition_detail.audit_cite": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "petition_detail.audit_cite_empty": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "petition_detail.audit_completed": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "petition_detail.audit_confirmed": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "petition_detail.audit_counts": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "petition_detail.audit_empty": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "petition_detail.audit_h": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "petition_detail.audit_invalidated": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "petition_detail.audit_still_above": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "petition_detail.awaiting_judiciary": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "petition_detail.ballot_after": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "A vote is held \"con\" a threshold, not \"al umbral\"."
-  },
-  "petition_detail.ballot_before": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "\"Rides the\" means that it goes on that ballot, not that it is based on something."
-  },
-  "petition_detail.frozen_title": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "petition_detail.intro": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "petition_detail.law_text_note": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "petition_detail.law_text_title": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "petition_detail.lifecycle": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "petition_detail.lifecycle_cite": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "petition_detail.on_ballot_title": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "petition_detail.review_cite": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "petition_detail.review_empty": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "petition_detail.review_h": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "petition_detail.review_stub_advanced": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "petition_detail.review_stub_pending": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "petition_detail.scale": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "petition_detail.scope": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "petition_detail.scope_cite": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "petition_detail.sealed_record": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "petition_detail.sig_cite": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "petition_detail.sig_form": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "petition_detail.sig_form_after": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -1275,67 +592,7 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "petition_detail.signed": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "petition_detail.threshold_line": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "petitions.about": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "petitions.avail_cite": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "petitions.created_em": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "petitions.creation_body": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "petitions.creation_title": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "petitions.declare_residency": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "petitions.frozen_title": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "petitions.intro": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "petitions.law_text_hint": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "petitions.law_text_label": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "petitions.lifecycle_aria": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "petitions.lifecycle_cite": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "petitions.lifecycle_title": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "petitions.of_population": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -1343,59 +600,7 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "petitions.option": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "petitions.register": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "petitions.scale_hint": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "petitions.scale_hint_default": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "petitions.scale_label": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "petitions.scale_scope": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "petitions.scale_scope_a": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "petitions.scale_scope_b": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "petitions.sign": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "petitions.sign_toggles": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "petitions.sign_toggles_after": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "petitions.signed": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "petitions.stat_signatures": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "petitions.stat_threshold": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -1404,10 +609,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "petitions.title_placeholder": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "petitions.two_kill_paths": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -1429,10 +630,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "private_room.conversation": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "private_room.eyebrow": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -1488,19 +685,11 @@
     "status": "machine",
     "provider": "hand:claude-opus-5-6"
   },
-  "private_room.owner": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "private_room.people_n": {
     "status": "machine",
     "provider": "hand:claude-opus-5-6"
   },
   "private_room.send": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "private_room.text_voice_note": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -1540,15 +729,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "public_square.posting_body": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "public_square.posting_title": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "This is the title of a form, not an action in progress."
-  },
   "public_square.recent_threads": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -1562,10 +742,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "public_square.title_placeholder": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "public_square.uncensorable": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -1685,31 +861,7 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "relocation.about_a": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "relocation.about_b": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "relocation.active": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "relocation.actor_system": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "relocation.actor_you": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "relocation.another_jurisdiction": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "relocation.away_banner_body": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -1726,22 +878,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "relocation.away_note": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "relocation.declared_at": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "relocation.detect_empty_a": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "relocation.detect_empty_b": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "relocation.detect_not_built": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -1766,10 +902,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "relocation.held_offices_title": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "relocation.home_residency": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -1809,31 +941,11 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "relocation.lifecycle_aria": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "relocation.lifecycle_body": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "relocation.lifecycle_title": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
   "relocation.move_in_progress": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "relocation.moving_note": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "relocation.never_gap": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "relocation.new_claim": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -1845,10 +957,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "relocation.new_claim_note": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "relocation.no_move": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -1857,47 +965,11 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "relocation.phase_6": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "relocation.r09_rep": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "relocation.reassoc_note": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "relocation.residency_screen": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "relocation.seat_vacates": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "relocation.stays_active_a": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "relocation.stays_active_b": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "relocation.step1_action": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "relocation.step1_outcome_a": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "relocation.step1_outcome_b": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "relocation.step2_action": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -1906,14 +978,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "relocation.step3_action": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "relocation.step3_outcome": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "relocation.threshold_note": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -1938,32 +1002,11 @@
     "provider": "second-pass:claude-sonnet-5-6",
     "second_pass_reason": "\"Las dos\" has the wrong gender for \"viaje\" and \"mudanza\"."
   },
-  "relocation.travelling_detection": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "relocation.travelling_none": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "\"Un viaje futuro es un viaje\" says nothing."
-  },
-  "relocation.vacancy_cite": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "relocation.your_home": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
   "relocation.zero_gap_body": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "relocation.zero_gap_title": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "residency.about": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -2023,10 +1066,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "residency.checkin_word": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "residency.choose_first": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -2044,10 +1083,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "residency.confirm_my_home": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "residency.confirm_word": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -2072,10 +1107,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "residency.days_value": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "residency.decl_word": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -2140,14 +1171,6 @@
     "provider": "second-pass:claude-sonnet-5-6",
     "second_pass_reason": "\"Buscándolo\" reads as looking for a thing and has a fixed gender."
   },
-  "residency.geo_failed_coords": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "residency.geo_failed_map": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "residency.grant_already": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -2165,10 +1188,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "residency.grant_ok": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "residency.grant_targets": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -2264,10 +1283,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "residency.pings_cite": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "residency.place_name": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -2293,10 +1308,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "residency.recording": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "residency.roles_cite": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -2344,10 +1355,6 @@
     "status": "machine",
     "provider": "second-pass:claude-sonnet-5-6",
     "second_pass_reason": "\"Registros\" alone means records; the file calls a check-in \"registro de presencia\"."
-  },
-  "residency.simulate_cite": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
   },
   "residency.simulating": {
     "status": "machine",

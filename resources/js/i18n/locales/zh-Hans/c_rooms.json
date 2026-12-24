@@ -85,7 +85,6 @@
   "reconnecting": "重新连接",
   "retry_room": "重试进入房间",
   "room_discussion": "房间讨论",
-  "room_navigation": "房间导航",
   "room_open": "房间保持开放。",
   "room_unavailable_retry": "通话房间暂不可用。其席位和官方工作区仍可使用。",
   "roster_preview": "此视图最多显示 {count} 个分配席位。请打开官方工作区查看完整成员名单。其他通话者在加入时显示。",

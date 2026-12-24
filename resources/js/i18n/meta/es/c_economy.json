@@ -47,11 +47,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "agreement_detail.history_note": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "\"Es historia\" is a literal phrase that sounds like a joke in Spanish."
-  },
   "agreement_detail.in_force_since": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -89,10 +84,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "agreement_detail.negotiation_title": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "agreement_detail.not_yet_signed": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -312,10 +303,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "exchange.cgc_same_terms": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "exchange.choose_holding": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -325,10 +312,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "exchange.intro": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "exchange.market_pointer_mid": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -485,10 +468,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "help.requests_fallback": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "help.responding_hint": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -881,10 +860,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "joint_ledgers.intro": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "joint_ledgers.majority_of_signers": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -990,10 +965,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "joint_ledgers.rail_3_body": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "joint_ledgers.rail_3_strong": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -1003,10 +974,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "joint_ledgers.rail_4_strong": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "joint_ledgers.rail_5_body": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -1107,10 +1074,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "listing.cant_order_own": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "listing.cgc_badge_note": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -1320,14 +1283,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "market.listing_progress": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "market.manage_help": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "market.manage_work": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -1553,10 +1508,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "org_settings.dues_desc": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "org_settings.dues_title": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -1570,10 +1521,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "org_settings.first_page": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "org_settings.intro": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -1803,28 +1750,11 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "org_settings.th_amount": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "org_settings.th_assessed": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "org_settings.th_base_rate": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "org_settings.th_basis": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "The column says how the fair-market value was calculated; \"Base\" alone reads as the tax base."
-  },
   "org_settings.th_declared": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "org_settings.th_direction": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -1833,51 +1763,11 @@
     "provider": "second-pass:claude-sonnet-5-6",
     "second_pass_reason": "\"Mínimo de mercado justo\" says \"minimum of a fair market\"; the page already uses this term."
   },
-  "org_settings.th_holder": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "org_settings.th_in_out": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "org_settings.th_kind": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "org_settings.th_levy": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "org_settings.th_other_account": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "org_settings.th_period": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "org_settings.th_share": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "org_settings.th_status": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "org_settings.th_units": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "org_settings.th_via": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "org_settings.th_when": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "org_settings.title": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -2316,10 +2206,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "stipend.propose_note": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "stipend.public_aggregate": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -2357,19 +2243,11 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "stipend.th_amount": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "stipend.th_base_bump": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
   "stipend.th_duties": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "stipend.th_situation": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -2454,10 +2332,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "treasury.col_amount": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "treasury.col_balance": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -2961,10 +2835,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "wallet.account_id_placeholder": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "wallet.activity_title": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -2985,10 +2855,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "wallet.col_amount": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "wallet.col_base": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -2997,47 +2863,7 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "wallet.col_how_many": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "wallet.col_in_out": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "wallet.col_kind": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "wallet.col_note": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "wallet.col_origin": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "wallet.col_other_account": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "wallet.col_paid": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "wallet.col_physical_digital": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "wallet.col_registered": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "wallet.col_what": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "wallet.col_when": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -3053,14 +2879,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "wallet.divides_after": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "wallet.divides_into": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "wallet.find_item_label": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -3073,19 +2891,11 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "wallet.intro": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "wallet.item_pages": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
   "wallet.items_on_page": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "wallet.make_note": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -3098,10 +2908,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "wallet.next_receipts": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "wallet.no_currency_body": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -3121,15 +2927,7 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "wallet.no_subdivisions": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "wallet.no_transactions": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "wallet.no_wallet_body": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -3233,10 +3031,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "wallet.stat_account": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "wallet.stat_available": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -3249,10 +3043,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "wallet.to_account_label": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "wallet.tx_history_label": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -3261,26 +3051,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "wallet.what_is_it_placeholder": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "wallet.worth_basis": {
     "status": "machine",
     "provider": "second-pass:claude-sonnet-5-6",
     "second_pass_reason": "The gender of the name in {name} is not known, so \"un {name}\" can be wrong."
-  },
-  "wallet.you_hold": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "wallet.your_account_after": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "wallet.your_account_before": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
   },
   "work.accept_sign": {
     "status": "machine",

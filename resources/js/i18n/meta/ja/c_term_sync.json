@@ -75,26 +75,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "jurisdiction_rail.about_people": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "jurisdiction_rail.group_its_government": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "jurisdiction_rail.group_take_part": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "jurisdiction_rail.group_this_place": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "jurisdiction_rail.nav_label": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "legislature_navigation": {
     "status": "machine",
     "provider": "ollama"

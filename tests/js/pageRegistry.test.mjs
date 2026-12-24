@@ -278,8 +278,6 @@ test('the label keys in the catalogs this app ships hold the English label', () 
     const bad = [];
     for (const page of PAGES) {
         const found = value(page.labelKey);
-        // 'legislatures' shares its key with another screen that names it 'Legislative maps'.
-        if (page.id === 'legislatures') { if (!found) bad.push(page.labelKey); continue; }
         if (found !== null && found !== page.label) bad.push(page.labelKey + ' is "' + found + '", the row says "' + page.label + '"');
     }
     for (const item of SETTINGS_NAV) {

@@ -410,7 +410,6 @@
   "sp_question_h": "La pregunta",
   "sp_question_lede": "Usted es el árbitro del procedimiento. Usted no escribe la pregunta.",
   "sp_question_say": "Cada pregunta la propone un miembro. Esta es la pregunta que le espera.",
-  "sp_question_text": "La pregunta",
   "sp_quorum_h": "¿Hay cuórum?",
   "sp_quorum_lede": "Cuando hay cuórum, la cámara puede tratar una pregunta.",
   "sp_quorum_rule": "El cuórum es {q} de {n}: la mayoría de todos los miembros en funciones, no de los miembros presentes en la sala.",

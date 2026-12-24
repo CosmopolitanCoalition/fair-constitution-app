@@ -1,6 +1,1 @@
-{
-  "federation_syncprogress.joining_the_cluster": "क्लस्टर से जुड़ रहे हैं",
-  "federation_syncprogress.of_left": "{fmtValue} में से {fmtValue2}~{fmtDuration} शेष",
-  "federation_syncprogress.records_pagesimporting_the_foundation_into": "{fmtNum} रिकॉर्ड · {fmtNum2} पेज डेटाबेस में फाउंडेशन इम्पोर्ट कर रहे हैं…इम्पोर्ट हो गया इंतज़ार करें…{fmtNum3}/s",
-  "federation_syncprogress.you_can_leave_this_page_the_sync_runs_in_t": "आप इस पेज को छोड़ सकते हैं — सिंक बैकग्राउंड में चलता है और बाधित होने पर फिर से शुरू हो जाता है।"
-}
+{}

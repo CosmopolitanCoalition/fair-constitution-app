@@ -64,7 +64,6 @@
     "sp_question_h": "The question",
     "sp_question_say": "A member moves each question. Here is the question that waits for you.",
     "sp_question_lede": "You are the referee of the procedure. You do not write the question.",
-    "sp_question_text": "The question",
     "sp_w_none": "No question waits for you now.",
     "sp_w_one": "This question waits: {text}",
     "sp_w_by": "{by} moved it.",

@@ -1,16 +1,4 @@
 {
-  "board.about": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "board.after_cert": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "board.below_threshold": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "board.board_label": {
     "status": "machine",
     "provider": "ollama"
@@ -31,20 +19,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "board.cause_required": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "board.cert_cite": {
-    "status": "machine",
-    "reason": "ID token altered",
-    "provider": "ollama"
-  },
   "board.cert_empty": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "board.cert_form_cite": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -64,38 +39,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "board.cite_establish": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "board.col_decision": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "board.col_districts": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "board.col_office": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "board.col_plan": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "board.col_registrant": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "board.col_residency": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "board.col_status": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "board.console_title": {
     "status": "machine",
     "provider": "ollama"
@@ -104,48 +47,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "board.contiguous_cite": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "board.court_appeal": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "board.cutoff_hint": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "board.cutoff_hint_sel": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "board.dec_rejected": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "board.dec_validated": {
     "status": "machine",
     "provider": "ollama"
   },
   "board.district_caption": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "board.district_cite": {
-    "status": "machine",
-    "reason": "ID token altered",
-    "provider": "ollama"
-  },
-  "board.district_empty": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "board.district_form_cite": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "board.district_seats": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -185,14 +91,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "board.needs_cert": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "board.no_board": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "board.open_countback": {
     "status": "machine",
     "provider": "ollama"
@@ -213,16 +111,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "board.queue_cite": {
-    "status": "machine",
-    "reason": "ID token altered",
-    "provider": "ollama"
-  },
   "board.queue_empty": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "board.queue_form_cite": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -254,31 +143,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "board.recount_form_cite": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "board.recount_open": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "board.recount_opens_tail": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "board.recount_title": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "board.reject_btn": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "board.res_dup": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "board.res_found": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -290,24 +155,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "board.run_sig_audit": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "board.sig_cite": {
-    "status": "machine",
-    "reason": "ID token altered",
-    "provider": "ollama"
-  },
   "board.sig_counts": {
     "status": "machine",
     "provider": "ollama"
   },
   "board.sig_empty": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "board.sig_form_cite": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -335,14 +187,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "board.status_active": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "board.status_draft": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "board.still_above": {
     "status": "machine",
     "provider": "ollama"
@@ -352,10 +196,6 @@
     "provider": "ollama"
   },
   "board.tab_progress": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "board.vac_cite": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -371,35 +211,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "board.viewing": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "candidacy.about_after": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "candidacy.about_before": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "candidacy.attest": {
     "status": "machine",
     "provider": "ollama"
   },
   "candidacy.attest_strong": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "candidacy.cite_right": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "candidacy.cite_window": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "candidacy.closes_note": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -411,47 +227,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "candidacy.establish_cite": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "candidacy.establish_title": {
     "status": "machine",
     "provider": "ollama"
   },
-  "candidacy.in_pool_badge": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "candidacy.intro": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "candidacy.manage_profile": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "candidacy.next_1_after": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "candidacy.next_1_before": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "candidacy.next_1_strong": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "candidacy.next_2": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "candidacy.next_3": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "candidacy.next_cite": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -483,35 +263,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "candidacy.platform_hint": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "candidacy.platform_label": {
     "status": "machine",
     "provider": "ollama"
   },
   "candidacy.pool_title": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "candidacy.recorded_ground": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "candidacy.registered_body": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "candidacy.registered_cite": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "candidacy.registered_title": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "candidacy.rejected_appendonly": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -527,14 +283,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "candidacy.rejected_pool_title": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "candidacy.rejected_title": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "candidacy.result_title": {
     "status": "machine",
     "provider": "ollama"
@@ -547,19 +295,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "candidacy.status_title": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "candidacy.submit_closed": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "candidacy.submit_open": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "candidacy.submit_processing": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -568,58 +304,6 @@
     "provider": "ollama"
   },
   "candidacy.withdrawn_body": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "candidacy.withdrawn_cite": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "candidacy.withdrawn_title": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "countback.about_devseed": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "countback.about_machine": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "countback.active_branch": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "countback.branch_exhausted": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "countback.branch_found": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "countback.catalog_alias": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "countback.cert_auto": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "countback.cert_cite": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "countback.cert_form": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "countback.certified_badge": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "countback.certifies": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -639,43 +323,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "countback.cite_method": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "countback.committed_at": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "countback.declare_body": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "countback.declare_cite": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "countback.declared_by": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "countback.droop_quota_sr": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "countback.exhausted_body": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "countback.failed_exhausted": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "countback.found_body": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "countback.gold_tick": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -691,47 +339,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "countback.not_taken": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "countback.opens_forms": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "countback.pending": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "countback.planned_c": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "countback.prop_pending": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "countback.prop_pending_cite": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "countback.prop_recheck": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "countback.rerun_cite": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "countback.rerun_source_body": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "countback.rerun_title": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "countback.resigned": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -755,27 +363,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "countback.special_date_hint": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "countback.special_date_label": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "countback.special_scheduled": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "countback.special_window": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "countback.term_inherit": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "countback.term_inherit_cite": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -791,27 +379,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "countback.trigger_title": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "countback.vacancy_declaration": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "countback.vacancy_machine": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "countback.was_reason": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "countback.winner_found": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "countback.winner_found_named": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1123,14 +691,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "ranked.cite_form": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "ranked.cite_stv": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "ranked.clear_btn": {
     "status": "machine",
     "provider": "ollama"
@@ -1152,10 +712,6 @@
     "provider": "ollama"
   },
   "ranked.commit_btn": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "ranked.commit_cite": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1183,14 +739,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "ranked.custody_cite": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "ranked.finalists_cite": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "ranked.finalists_title": {
     "status": "machine",
     "provider": "ollama"
@@ -1203,19 +751,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "ranked.hardened_chip": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "ranked.how_body": {
     "status": "machine",
     "provider": "ollama"
   },
   "ranked.how_gloss": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "ranked.how_title": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1239,19 +779,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "ranked.machine_note": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "ranked.no_match": {
     "status": "machine",
     "provider": "ollama"
   },
   "ranked.profile_title": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "ranked.proj_before": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1268,18 +800,6 @@
     "provider": "ollama"
   },
   "ranked.ranked_hash": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "ranked.ref_cite": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "ranked.ref_delegated": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "ranked.ref_phase_c": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1327,23 +847,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "ranked.window_closed": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "ranked.window_closes": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "ranked.writein_body": {
     "status": "machine",
     "provider": "ollama"
   },
   "ranked.writein_chip": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "ranked.writein_cite": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1367,27 +875,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "results.about": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "results.attested": {
     "status": "machine",
     "provider": "ollama"
   },
-  "results.audit_cause": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "results.audit_gloss": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "results.audit_kind": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "results.audit_outcome": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1407,24 +899,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "results.cert_done": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "results.cert_observe_cite": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "results.cert_pending": {
-    "status": "machine",
-    "reason": "ID token altered",
-    "provider": "ollama"
-  },
   "results.cert_title": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "results.certify_btn": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1432,35 +907,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "results.cite_votecounting": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "results.cite_writein": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "results.col_attestation": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "results.col_observer": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "results.col_standing": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "results.count_gloss": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "results.count_title": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "results.csv_note": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1480,14 +927,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "results.formchip_cert": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "results.formchip_recount": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "results.intro": {
     "status": "machine",
     "provider": "ollama"
@@ -1501,10 +940,6 @@
     "provider": "ollama"
   },
   "results.observing": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "results.order_recount_btn": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1524,27 +959,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "results.profile_link": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "results.race_label": {
     "status": "machine",
     "provider": "ollama"
   },
   "results.rcv_body": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "results.rcv_cite": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "results.rcv_title": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "results.recount_cause_hint": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1568,10 +987,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "results.stat_quota": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "results.stat_rounds": {
     "status": "machine",
     "provider": "ollama"
@@ -1589,10 +1004,6 @@
     "provider": "ollama"
   },
   "results.tab_none_title": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "results.tab_running_body": {
     "status": "machine",
     "provider": "ollama"
   },

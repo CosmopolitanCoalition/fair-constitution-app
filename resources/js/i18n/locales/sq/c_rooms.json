@@ -85,7 +85,6 @@
   "reconnecting": "Rilidhja",
   "retry_room": "Riprovo dhomën",
   "room_discussion": "Diskutimi i dhomës",
-  "room_navigation": "Navigimi në dhomë",
   "room_open": "Dhoma mbetet e hapur.",
   "room_unavailable_retry": "Dhoma e thirrjes nuk është ende e disponueshme. Vendet dhe hapësira zyrtare e punës mbeten të disponueshme.",
   "roster_preview": "Kjo pamje tregon deri në {count} vende të caktuara. Hapni hapësirën zyrtare të punës për anëtarësimin e plotë. Thirrësit e tjerë shfaqen sapo të bashkohen.",

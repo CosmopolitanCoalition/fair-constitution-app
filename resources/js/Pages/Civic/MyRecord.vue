@@ -16,6 +16,7 @@ import { computed, nextTick, ref } from 'vue';
 import { noneWord } from '@/lib/emptyValue.js';
 import { Link, useForm, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
+import { ALL_LOCALES } from '@/i18n/index.js';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
 import CivicPage from '@/Components/Community/CivicPage.vue';
 import CivicChip from '@/Components/Community/CivicChip.vue';
@@ -233,13 +234,8 @@ const OFFICE_STATUS = computed(() => ({
 
 /* ───────────────────────────────── the profile settings panel */
 
-const LANGUAGE_LABELS = {
-    en: 'English (en)',
-    es: 'Español (es)',
-    ar: 'العربية (ar)',
-    'zh-Hans': '中文 — 简体 (zh-Hans)',
-    hi: 'हिन्दी (hi)',
-};
+/* Each language by its own name, from the registry of the languages. */
+const LANGUAGE_LABELS = Object.fromEntries(ALL_LOCALES.map((l) => [l.code, `${l.endonym} (${l.code})`]));
 
 const timezones =
     typeof Intl.supportedValuesOf === 'function' ? Intl.supportedValuesOf('timeZone') : null;

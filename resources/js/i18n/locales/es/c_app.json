@@ -1,7 +1,6 @@
 {
   "android_install": "En Chrome y Edge para Android o computadora, abra el menú del navegador y elija Instalar aplicación. Si ya está instalada, elija Abrir en la aplicación.",
   "browser_controls": "Estos controles de la aplicación no pueden anular los permisos del navegador ni del sistema operativo. Use los controles del sitio junto a la dirección, o los ajustes del sistema de la aplicación instalada, para revocar un permiso del navegador. Al cerrar sesión se desactivan las notificaciones registradas en esa sesión.",
-  "browser_permission": "Permiso del navegador:",
   "clock_lead": "Recordarme antes",
   "clock_place": "Lugar",
   "clock_residency": "Confirme su hogar para elegir un lugar para los recordatorios de plazos.",

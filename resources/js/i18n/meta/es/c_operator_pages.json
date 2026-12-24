@@ -1,276 +1,11 @@
 {
-  "dns.about_after": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "dns.about_before": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "dns.about_link": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "dns.about_mid": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "dns.budget_body": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "dns.budget_title": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "dns.certs_title": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "dns.col_authority": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "dns.col_broker": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "dns.col_domain": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "dns.col_expires": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "dns.col_for_peer": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "dns.col_issued": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "dns.col_name": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "dns.col_name_issued": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "dns.col_provider": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "dns.col_source": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "dns.col_state": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "dns.col_status": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "dns.col_write_token": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "dns.col_zone": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "dns.cred_domain_label": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
   "dns.cred_domain_ph": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
-  },
-  "dns.cred_token_label": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "dns.cred_token_ph": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "dns.cred_zone_label": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "dns.cred_zone_ph": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "dns.ddns_body": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "dns.ddns_title": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "dns.default_ungated": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "dns.domains_title": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "dns.drop_cred": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "dns.drop_cred_body": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "dns.forget": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "dns.future_not_enforced": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "dns.future_not_impl": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "dns.how_1": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "dns.how_2": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "dns.how_3": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "dns.how_4": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "dns.how_title": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "dns.intro": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "dns.ledger_cite": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "dns.ledger_title": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "dns.no_authz": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "dns.no_creds": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "dns.no_creds_after": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "dns.page_title": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "dns.pername_body": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "dns.pername_title": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "dns.providers_title": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "dns.routing_body": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "dns.routing_title": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "dns.set": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "dns.signin_body": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "dns.signin_btn": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "dns.signin_title": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "dns.stat_installed": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "dns.stat_received": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "dns.state_expired": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "dns.state_expiring": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "dns.state_valid": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "dns.status_live": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "dns.status_stub": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "dns.token_not_set": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "dns.token_set": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "dns.wildcard_body": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "dns.wildcard_title": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "\"Respaldo\" is the app word for an endorsement, and \"respaldo comodín\" is not understandable"
   },
   "electoral_kit.active_approvals_label": {
     "status": "machine",
@@ -1023,18 +758,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "identity.server_id": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "identity.signin_body": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "identity.signin_btn": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "identity.signin_title": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -1900,18 +1623,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "mesh.signin_body": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "mesh.signin_btn": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "mesh.signin_title": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "mesh.stat_ledger": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -2205,18 +1916,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "moderation.signin_body": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "moderation.signin_btn": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "moderation.signin_title": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "moderation.stat_seated": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -2337,10 +2036,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "operations.head_title": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "operations.installed_certs": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -2406,18 +2101,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "operations.signed_in_as": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "operations.signin_body": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "operations.signin_link": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "operations.signin_title": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -2965,18 +2648,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "roles.signin_body": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "roles.signin_btn": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "roles.signin_title": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "roles.stat_active": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -3073,15 +2744,7 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "sim_console.chamber": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "sim_console.chamber_note": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "sim_console.chambers": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -3146,10 +2809,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "sim_console.idle": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "sim_console.instance_class": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -3184,10 +2843,6 @@
     "second_pass_reason": "the constituent here is a place, not a represented person"
   },
   "sim_console.over_bound_n": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "sim_console.over_bound_title": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -3239,10 +2894,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "sim_console.seat_gap_title": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "sim_console.seated": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -3276,10 +2927,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "sim_console.status": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "sim_console.subtitle": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -3525,18 +3172,6 @@
     "second_pass_reason": "a settled term inside a sentence takes a small first letter"
   },
   "versioning.screened_title": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "versioning.signin_body": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "versioning.signin_btn": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "versioning.signin_title": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },

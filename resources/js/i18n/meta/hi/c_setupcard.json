@@ -71,10 +71,6 @@
     "status": "machine",
     "provider": "nllb"
   },
-  "stage_page_title": {
-    "status": "machine",
-    "provider": "nllb"
-  },
   "stage_resume": {
     "status": "machine",
     "provider": "nllb"

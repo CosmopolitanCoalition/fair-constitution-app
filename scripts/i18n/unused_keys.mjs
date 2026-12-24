@@ -69,6 +69,7 @@ export const WHOLE = new Map([
     ['c_learn', 'c_education.learn.* of a stored lesson reads it (i18n/index.js)'],
     ['c_setuphelp', 'lib/setupHelp.json gives only the number of steps (Pages/Help/Setup.vue)'],
     ['c_spoken', 'the voice lists are read by kind (CommandWords.php, spoken_lists.mjs)'],
+    ['c_states', 'the words of every state machine of config/cga/esm.php; a state strip names its machine (Ui/StateStrip.vue)'],
     ['flows', 'the English sentence gives the key (LearnFlyout.vue); extract_flows.mjs writes the catalogue'],
 ]);
 
@@ -89,7 +90,6 @@ function corpus(spaces) {
     const ends = new Set(); // 'Hint', '_say': the code adds it
     const helpers = new Set(); // 'c_x.', 'c_x.group.': the code adds the key
     const shapes = []; // [start, fixed part after the open part]
-    const machines = new Set(); // machine="case"
     const inFile = []; // the words of each file, for the common words
     for (const path of [...files(), ...READERS.map((f) => `scripts/i18n/${f}`)]) {
         const source = readFileSync(join(ROOT, path), 'utf8');
@@ -101,7 +101,6 @@ function corpus(spaces) {
             if (/[_.-]$/.test(w) && w.length > 2) starts.add(w);
         }
         for (const m of source.matchAll(/['"`]([._-]?[A-Za-z0-9_.-]{1,30})['"`]|\}([._-]?[A-Za-z0-9_.-]{1,30})[`"]/g)) if (/^[._A-Z-]/.test(m[1] ?? m[2])) ends.add(m[1] ?? m[2]);
-        for (const m of source.matchAll(/machine="(\w+)"/g)) machines.add(m[1]);
         inFile.push(own);
         if (LISTS.has(path)) continue;
         // 'c_x.' + key, `c_x.group.${key}`, "c_x.{$key}", "catalogue": "c_x"
@@ -117,13 +116,13 @@ function corpus(spaces) {
             if (spaces.has(m[1].split('.')[0])) shapes.push([m[1], m[2]]);
         }
     }
-    return { words, starts, ends, inFile, helpers, shapes, machines };
+    return { words, starts, ends, inFile, helpers, shapes };
 }
 
 /** Tells for a key "<namespace>.<key>" what can read it: a word for the way, or null for a dead text. */
 export function aliveTest(keys = englishKeys()) {
     const read = readTest(keys);
-    const { words, starts, ends, inFile, helpers, shapes, machines } = corpus(new Set([...keys].map((k) => k.split('.')[0])));
+    const { words, starts, ends, inFile, helpers, shapes } = corpus(new Set([...keys].map((k) => k.split('.')[0])));
     const spaces = new Map(); // namespace -> every word of the files that name it
     const near = (ns) => {
         if (!spaces.has(ns)) {
@@ -143,8 +142,6 @@ export function aliveTest(keys = englishKeys()) {
     return (key) => {
         const ns = key.slice(0, key.indexOf('.'));
         if (WHOLE.has(ns)) return 'whole catalogue';
-        // The machine of a state strip is written in the page: <StateStrip machine="case">.
-        if (ns === 'c_states') return machines.has(key.split('.')[1]) || words.has(key) ? 'state' : null;
         if (read(key)) return 'page_keys';
         if (named(key)) return 'whole key';
         for (let i = ns.length + 2; i < key.length; i++) {

@@ -85,7 +85,6 @@
   "reconnecting": "Ponowne łączenie",
   "retry_room": "Ponów wejście do pokoju",
   "room_discussion": "Dyskusja w pokoju",
-  "room_navigation": "Nawigacja po pokoju",
   "room_open": "Pokój pozostaje otwarty.",
   "room_unavailable_retry": "Pokój rozmów nie jest jeszcze dostępny. Mandaty i oficjalna przestrzeń robocza pozostają dostępne.",
   "roster_preview": "Ten widok pokazuje do {count} przypisanych mandatów. Otwórz oficjalną przestrzeń roboczą, aby zobaczyć pełny skład. Inni uczestnicy pojawią się po dołączeniu.",

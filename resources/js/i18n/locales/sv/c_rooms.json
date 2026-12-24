@@ -85,7 +85,6 @@
   "reconnecting": "Återansluter",
   "retry_room": "Försök öppna rummet igen",
   "room_discussion": "Rumsdiskussion",
-  "room_navigation": "Rumsnavigering",
   "room_open": "Rummet förblir öppet.",
   "room_unavailable_retry": "Sammanslutningsrummet är inte tillgängligt än. Dess platser och officiella arbetsyta är fortfarande tillgängliga.",
   "roster_preview": "Denna vy visar upp till {count} tilldelade platser. Öppna den officiella arbetsytan för fullständig medlemslista. Andra deltagare visas när de ansluter.",

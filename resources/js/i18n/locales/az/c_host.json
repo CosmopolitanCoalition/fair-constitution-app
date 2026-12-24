@@ -65,7 +65,6 @@
   "scope_none": "Hələ kök yurisdiksiya yoxdur — dünya qurulduqdan sonra göstəricilər kapsama bağlanacaq.",
   "signed_in": "Daxil olan",
   "signin_body": "Mesh konsolu yalnız daxil olmuş operatora göstərilir. Operator hesabları öz müstəvisində yerləşir — onlar vətəndaş istifadəçilər deyil və bura daxil olmaq vətəndaş səlahiyyəti vermir.",
-  "signin_cta": "Operator kimi daxil olun",
   "signin_title": "Operator giriş tələb olunur",
   "state.established": "Aktiv",
   "state.lapsed": "Dayandırılıb",

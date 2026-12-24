@@ -67,15 +67,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "between_governments.col_change": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "between_governments.col_required": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "between_governments.col_status": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -104,10 +96,6 @@
     "provider": "ollama"
   },
   "between_governments.jurisdiction_b": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "between_governments.move_forward": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -243,15 +231,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "bootstrap.no_focus_before": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "bootstrap.no_focus_link": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "bootstrap.no_focus_mid": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -276,10 +256,6 @@
     "provider": "ollama"
   },
   "bootstrap.threshold_before": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "bootstrap.threshold_label": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -335,23 +311,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "disintermediation.col_act": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "disintermediation.col_constituent": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "disintermediation.col_inherited": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "disintermediation.col_resolution": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "disintermediation.col_status": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -416,14 +376,6 @@
     "provider": "ollama"
   },
   "disintermediation.move_forward": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "disintermediation.none_after": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "disintermediation.none_before": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -497,10 +449,6 @@
     "provider": "ollama"
   },
   "disintermediation.unanimity_label": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "disintermediation.unanimity_note": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -768,10 +716,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "federation.console_signin_link": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "federation.console_title": {
     "status": "machine",
     "provider": "ollama"
@@ -825,10 +769,6 @@
     "provider": "ollama"
   },
   "federation.geo_skip": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "federation.head_title": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -944,10 +884,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "federation.mesh_terminal_1": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "federation.mesh_terminal_2": {
     "status": "machine",
     "provider": "ollama"
@@ -993,10 +929,6 @@
     "provider": "ollama"
   },
   "federation.mirror_ro": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "federation.mirror_state": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1049,22 +981,6 @@
     "provider": "ollama"
   },
   "federation.peer_id_or_url_ph": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "federation.peer_name": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "federation.peer_server": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "federation.peer_status": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "federation.peer_url": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1220,10 +1136,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "federation.signin_operator": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "federation.step1_body_1": {
     "status": "machine",
     "provider": "ollama"
@@ -1268,14 +1180,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "federation.sync_direction": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "federation.sync_result": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "federation.sync_seqs": {
     "status": "machine",
     "provider": "ollama"
@@ -1284,23 +1188,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "federation.sync_when": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "federation.tag_mirror": {
     "status": "machine",
     "provider": "ollama"
   },
   "federation.th_expires": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "federation.th_handle": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "federation.th_state": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1440,14 +1332,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "index.continue_title": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "index.districts_link": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "index.f_activated": {
     "status": "machine",
     "provider": "ollama"
@@ -1481,34 +1365,6 @@
     "provider": "ollama"
   },
   "index.finish_row_title": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "index.l_adm0": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "index.l_adm1": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "index.l_adm2": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "index.l_adm3": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "index.l_adm4": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "index.l_adm5": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "index.l_adm6": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1613,26 +1469,6 @@
     "provider": "ollama"
   },
   "index.subtree_title": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "index.th_legislature": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "index.th_level": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "index.th_name": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "index.th_population": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "index.th_slug": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1745,22 +1581,6 @@
     "provider": "ollama"
   },
   "restoration.case_ph": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "restoration.col_condition": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "restoration.col_place": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "restoration.col_review": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "restoration.col_status": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1897,10 +1717,6 @@
     "provider": "ollama"
   },
   "restoration.mark_restored": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "restoration.move_forward": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -2348,10 +2164,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "union_formation.applicant_body": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "union_formation.applicant_label": {
     "status": "machine",
     "provider": "ollama"
@@ -2360,23 +2172,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "union_formation.col_constituent": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "union_formation.col_decision": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "union_formation.col_setting": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "union_formation.col_status": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "union_formation.col_values": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -2445,14 +2241,6 @@
     "provider": "ollama"
   },
   "union_formation.no_siblings": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "union_formation.none_after": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "union_formation.none_before": {
     "status": "machine",
     "provider": "ollama"
   },

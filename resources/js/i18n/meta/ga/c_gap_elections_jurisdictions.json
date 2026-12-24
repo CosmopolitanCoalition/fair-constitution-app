@@ -19,39 +19,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "home.all_places": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "home.at_a_glance": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "home.courts": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "home.districts": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "home.districts_drawn": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "home.districts_seats": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "home.election_under_way": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "home.elections": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "home.executive": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -87,10 +55,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "home.forming": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "home.gov_title": {
     "status": "machine",
     "provider": "ollama"
@@ -103,39 +67,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "home.its_parent": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "home.largest_inside": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "home.last_election": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "home.leaf_repr": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "home.legislature": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "home.live_rooms": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "home.live_rooms_gloss": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "home.none_scheduled": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "home.none_yet": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -151,22 +83,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "home.people_live_year": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "home.petitions": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "home.petitions_gloss": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "home.places_inside_n": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "home.places_inside_title": {
     "status": "machine",
     "provider": "ollama"
@@ -175,23 +91,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "home.public_square": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "home.public_square_gloss": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "home.region_dataset": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "home.seated": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "home.seated_seats": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -220,26 +120,6 @@
     "provider": "ollama"
   },
   "home.take_part": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "home.the_boundary": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "home.the_chamber": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "home.the_courts": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "home.the_executive": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "home.the_map": {
     "status": "machine",
     "provider": "ollama"
   }

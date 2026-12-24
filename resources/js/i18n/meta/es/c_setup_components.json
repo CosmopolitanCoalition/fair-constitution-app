@@ -441,10 +441,6 @@
     "provider": "second-pass:claude-sonnet-5-6",
     "second_pass_reason": "The word follows the title of one card, so the plural is wrong."
   },
-  "review_issues_section.across": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "review_issues_section.adm_0": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -490,15 +486,7 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "review_issues_section.categories": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "review_issues_section.categories_n": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "review_issues_section.category": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -542,10 +530,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "review_issues_section.etl_surfaced": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "review_issues_section.fixed_order_area": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -582,10 +566,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "review_issues_section.no": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "review_issues_section.orphans_title": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -618,19 +598,7 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "review_issues_section.potential_issue": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "review_issues_section.review_them": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "review_issues_section.row": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "review_issues_section.rows": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },

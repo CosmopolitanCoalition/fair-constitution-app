@@ -65,7 +65,6 @@
   "scope_none": "Hali asosiy yurisdiksiya yo'q — dunyo yaratilgach, ko'rsatkichlar qamrovga biriktiriladi.",
   "signed_in": "Tizimga kirgan foydalanuvchi",
   "signin_body": "Mesh konsoli faqat tizimga kirgan operatorga ko'rsatiladi. Operator hisoblari alohida tekislikda joylashgan — ular fuqaro foydalanuvchilar emas va bu yerda tizimga kirish fuqaro vakolatlarini bermaydi.",
-  "signin_cta": "Operator sifatida tizimga kiring",
   "signin_title": "Operator tizimga kirishi talab qilinadi",
   "state.established": "Faol",
   "state.lapsed": "To'xtatilgan",

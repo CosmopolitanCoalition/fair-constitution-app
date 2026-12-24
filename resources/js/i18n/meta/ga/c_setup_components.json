@@ -449,11 +449,6 @@
     "reason": "provider returned nothing",
     "provider": "ollama"
   },
-  "review_issues_section.across": {
-    "status": "machine",
-    "reason": "provider returned nothing",
-    "provider": "ollama"
-  },
   "review_issues_section.adm_0": {
     "status": "machine",
     "reason": "provider returned nothing",
@@ -509,16 +504,6 @@
     "reason": "provider returned nothing",
     "provider": "ollama"
   },
-  "review_issues_section.categories": {
-    "status": "machine",
-    "reason": "provider returned nothing",
-    "provider": "ollama"
-  },
-  "review_issues_section.category": {
-    "status": "machine",
-    "reason": "provider returned nothing",
-    "provider": "ollama"
-  },
   "review_issues_section.click_source": {
     "status": "machine",
     "provider": "ollama"
@@ -559,10 +544,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "review_issues_section.etl_surfaced": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "review_issues_section.heading": {
     "status": "machine",
     "provider": "ollama"
@@ -580,10 +561,6 @@
     "provider": "ollama"
   },
   "review_issues_section.mark_reviewed_title": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "review_issues_section.no": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -619,19 +596,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "review_issues_section.potential_issue": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "review_issues_section.review_them": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "review_issues_section.row": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "review_issues_section.rows": {
     "status": "machine",
     "provider": "ollama"
   },

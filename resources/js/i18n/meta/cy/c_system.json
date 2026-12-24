@@ -15,23 +15,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "accessibility.feedback_after": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "accessibility.feedback_before": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "accessibility.feedback_cite": {
     "status": "machine",
     "provider": "ollama"
   },
   "accessibility.feedback_coalition": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "accessibility.feedback_mid": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -51,15 +39,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "accessibility.i18n_body": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "accessibility.i18n_label": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "accessibility.intro": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -68,22 +48,6 @@
     "provider": "ollama"
   },
   "accessibility.keyboard_label": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "accessibility.limit_copy": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "accessibility.limit_demo": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "accessibility.limit_map": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "accessibility.limit_testing": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -119,23 +83,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "accessibility.review_line": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "accessibility.structure_body": {
     "status": "machine",
     "provider": "ollama"
   },
   "accessibility.structure_label": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "accessibility.timeouts_body": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "accessibility.timeouts_label": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -168,42 +120,6 @@
     "provider": "ollama"
   },
   "amendments.check_out_range": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "amendments.col_act": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "amendments.col_basis": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "amendments.col_change": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "amendments.col_old_new": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "amendments.col_setting": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "amendments.col_threshold": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "amendments.col_when": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "amendments.col_where": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "amendments.current_body_a": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -315,10 +231,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "amendments.ratify_caption": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "amendments.ratify_hardened_basis": {
     "status": "machine",
     "provider": "ollama"
@@ -376,18 +288,6 @@
     "provider": "ollama"
   },
   "amendments.settings_register_link": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "amendments.template_link_a": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "amendments.template_link_b": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "amendments.template_link_title": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -543,10 +443,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "atlas.health_label": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "atlas.hero_candidates": {
     "status": "machine",
     "provider": "ollama"
@@ -604,10 +500,6 @@
     "provider": "ollama"
   },
   "atlas.land_note": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "atlas.last_compared": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -751,14 +643,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "atlas.optin_on": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "atlas.optin_said": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "atlas.org_businesses": {
     "status": "machine",
     "provider": "ollama"
@@ -828,10 +712,6 @@
     "provider": "ollama"
   },
   "atlas.people_verified": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "atlas.planned": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1116,10 +996,6 @@
     "provider": "ollama"
   },
   "audit_chain.reconcile_label": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "audit_chain.reconcile_note": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1455,11 +1331,6 @@
     "provider": "ollama"
   },
   "constitutional_questions.candidate_next_draft": {
-    "status": "machine",
-    "reason": "provider returned nothing",
-    "provider": "ollama"
-  },
-  "constitutional_questions.cross_links": {
     "status": "machine",
     "reason": "provider returned nothing",
     "provider": "ollama"
@@ -1943,14 +1814,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "public_records.composer_cite": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "public_records.cursor_note": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "public_records.field_attach": {
     "status": "machine",
     "provider": "ollama"
@@ -1972,10 +1835,6 @@
     "provider": "ollama"
   },
   "public_records.filter_label": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "public_records.hardened_chip": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -2055,27 +1914,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "public_records.mt_pipeline": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "public_records.no_records": {
     "status": "machine",
     "provider": "ollama"
   },
-  "public_records.no_records_empty": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "public_records.no_records_filtered": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "public_records.older_entries": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "public_records.original": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -2152,10 +1995,6 @@
     "provider": "ollama"
   },
   "public_records.vs_body_b": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "public_records.vs_title": {
     "status": "machine",
     "provider": "ollama"
   },

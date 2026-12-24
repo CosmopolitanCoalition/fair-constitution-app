@@ -3,19 +3,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "index.eyebrow": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "index.first_visit_body": {
     "status": "machine",
     "provider": "ollama"
   },
   "index.first_visit_h": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "index.head_title": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -31,15 +23,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "index.intro_cite": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "index.lr_note": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "index.pick_step": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -315,27 +299,7 @@
     "reason": "provider returned nothing",
     "provider": "ollama"
   },
-  "material_edit.gloss": {
-    "status": "machine",
-    "reason": "provider returned nothing",
-    "provider": "ollama"
-  },
-  "material_edit.intro": {
-    "status": "machine",
-    "reason": "provider returned nothing",
-    "provider": "ollama"
-  },
-  "material_edit.ip_label": {
-    "status": "machine",
-    "reason": "provider returned nothing",
-    "provider": "ollama"
-  },
   "material_edit.minutes_label": {
-    "status": "machine",
-    "reason": "provider returned nothing",
-    "provider": "ollama"
-  },
-  "material_edit.module_key_label": {
     "status": "machine",
     "reason": "provider returned nothing",
     "provider": "ollama"
@@ -345,24 +309,7 @@
     "reason": "provider returned nothing",
     "provider": "ollama"
   },
-  "material_edit.opt_publish": {
-    "status": "machine",
-    "reason": "provider returned nothing",
-    "provider": "ollama"
-  },
-  "material_edit.opt_revise": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "material_edit.page_title": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "material_edit.preview": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "material_edit.select_surface": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -370,15 +317,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "material_edit.status_draft": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "material_edit.status_label": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "material_edit.status_live": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -387,10 +326,6 @@
     "provider": "ollama"
   },
   "material_edit.submit_revise": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "material_edit.surface_label": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -418,23 +353,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "material_manager.gloss": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "material_manager.intro": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "material_manager.ip_label": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "material_manager.minutes_label": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "material_manager.module_key_label": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -466,10 +385,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "material_manager.preview": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "material_manager.published_by": {
     "status": "machine",
     "provider": "ollama"
@@ -478,23 +393,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "material_manager.select_surface": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "material_manager.select_track": {
     "status": "machine",
     "provider": "ollama"
   },
-  "material_manager.status_draft": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "material_manager.status_label": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "material_manager.status_live": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -506,55 +409,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "material_manager.surface_label": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "material_manager.title_label": {
     "status": "machine",
     "provider": "ollama"
   },
   "material_manager.track_label": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "operator_login.account": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "operator_login.back_link": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "operator_login.eyebrow": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "operator_login.field_password": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "operator_login.field_username": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "operator_login.head_title": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "operator_login.intro": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "operator_login.sign_in_btn": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "operator_login.signing_in": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "operator_login.title": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -579,18 +438,6 @@
     "provider": "ollama"
   },
   "register.eyebrow": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "register.field_confirm": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "register.field_email": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "register.field_password": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -623,10 +470,6 @@
     "provider": "ollama"
   },
   "register.land_after": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "register.lang_hint": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -682,19 +525,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "register.tz_hint": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "register.tz_label": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "report.about": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "report.abuse_note": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -726,27 +557,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "report.guest_after": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "report.guest_before": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "report.intro": {
     "status": "machine",
     "provider": "ollama"
   },
-  "report.log_in": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "report.page_title": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "report.see_filed": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -759,14 +574,6 @@
     "provider": "ollama"
   },
   "report.submit": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "ticket.back_to_queue": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "ticket.back_to_reports": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -799,10 +606,6 @@
     "provider": "ollama"
   },
   "ticket.route_moderation_label": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "ticket.route_moderation_text": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -842,34 +645,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "tickets.col_kind": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "tickets.col_ref": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "tickets.col_routed": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "tickets.col_status": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "tickets.col_subject": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "tickets.col_updated": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "tickets.file_one": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "tickets.filter": {
     "status": "machine",
     "provider": "ollama"
@@ -890,19 +665,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "tickets.new_report": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "tickets.no_match": {
     "status": "machine",
     "provider": "ollama"
   },
   "tickets.no_subject": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "tickets.of_total": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -919,10 +686,6 @@
     "provider": "ollama"
   },
   "tickets.status_open": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "tickets.still_open": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -950,10 +713,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "video_library.count_line": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "video_library.empty": {
     "status": "machine",
     "provider": "ollama"
@@ -962,19 +721,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "video_library.head_title": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "video_library.intro": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "video_library.sample_banner": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "video_library.sample_banner_title": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -986,15 +733,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "video_library.unavailable": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "video_library.unavailable_hint": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "video_manager.assign_button": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1006,19 +745,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "video_manager.assign_h": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "video_manager.assign_save": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "video_manager.assigned_h": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "video_manager.assigned_none": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1050,10 +777,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "video_manager.demo_note": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "video_manager.error_generic": {
     "status": "machine",
     "provider": "ollama"
@@ -1063,10 +786,6 @@
     "provider": "ollama"
   },
   "video_manager.films_h": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "video_manager.intro": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1086,23 +805,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "video_manager.no_surfaces_match": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "video_manager.notice_assigned": {
     "status": "machine",
     "provider": "ollama"
   },
-  "video_manager.notice_saved": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "video_manager.page_title": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "video_manager.preview": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1115,10 +822,6 @@
     "provider": "ollama"
   },
   "video_manager.select_language": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "video_manager.source_registry": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1139,18 +842,6 @@
     "provider": "ollama"
   },
   "video_manager.summary_label": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "video_manager.surfaces_label": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "video_manager.surfaces_search_label": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "video_manager.surfaces_search_placeholder": {
     "status": "machine",
     "provider": "ollama"
   },

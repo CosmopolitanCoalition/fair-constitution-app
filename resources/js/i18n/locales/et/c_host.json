@@ -65,7 +65,6 @@
   "scope_none": "Juurjurisdiktsiooni pole veel — mõõtmed seotakse ulatusega pärast maailma alglaadimist.",
   "signed_in": "Sisse logitud kui",
   "signin_body": "Võrgukonsol on nähtav ainult sisse logitud operaatorile. Operaatori kontod asuvad oma tasandil — nad ei ole kodanikud ja siia sisse logimine ei anna kodaniku volitusi.",
-  "signin_cta": "Logi sisse kui operaator",
   "signin_title": "Vajalik operaatori sisselogimine",
   "state.established": "Aktiivne",
   "state.lapsed": "Peatatud",

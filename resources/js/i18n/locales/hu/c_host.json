@@ -65,7 +65,6 @@
   "scope_none": "Még nincs gyökér joghatóság — a mértékek a határhoz csatlakoznak, miután a világ alapozása megtörtént.",
   "signed_in": "Bejelentkezve mint",
   "signin_body": "A mesh konzol csak bejelentkezett operátorok számára látható. Az operátorkontók külön síkon vannak — nem polgári felhasználók, és az itt történő bejelentkezés nem konferál polgári jogköröt.",
-  "signin_cta": "Bejelentkezés operátorként",
   "signin_title": "Operátori bejelentkezés szükséges",
   "state.established": "Aktív",
   "state.lapsed": "Leállítva",

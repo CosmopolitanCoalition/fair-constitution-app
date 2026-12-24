@@ -85,7 +85,6 @@
   "reconnecting": "Opnieuw verbinden",
   "retry_room": "Kamer opnieuw proberen",
   "room_discussion": "Kamerdiscussie",
-  "room_navigation": "Kamernavigatie",
   "room_open": "De kamer blijft open.",
   "room_unavailable_retry": "De callkamer is nog niet beschikbaar. De zetels en de officiële werkruimte blijven wel beschikbaar.",
   "roster_preview": "Dit overzicht toont maximaal {count} toegewezen zetels. Open de officiële werkruimte voor het volledige lidmaatschap. Andere bellers verschijnen zodra ze deelnemen.",

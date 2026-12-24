@@ -1,10 +1,1 @@
-{
-  "home.fair_constitution_app": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "home.redirecting_to_setup": {
-    "status": "machine",
-    "provider": "ollama"
-  }
-}
+{}

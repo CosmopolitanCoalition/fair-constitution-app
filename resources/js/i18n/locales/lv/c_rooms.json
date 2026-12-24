@@ -85,7 +85,6 @@
   "reconnecting": "Atvienošana",
   "retry_room": "Mēģināt ienākt telpā",
   "room_discussion": "Telpas diskusija",
-  "room_navigation": "Telpas navigācija",
   "room_open": "Telpa joprojām ir atvērta.",
   "room_unavailable_retry": "Zvanu telpa vēl nav pieejama. Tās vietas un oficiālais darba alanı joprojām ir pieejamas.",
   "roster_preview": "Šajā skatjumā redzamas līdz pat {count} piešķirtām vietām. Pilnīgu locekļu sarakstu skatiet oficiālajā darba alanī. Citi zvānējošie parādīsies, kad pievienosies.",

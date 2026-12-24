@@ -677,10 +677,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "logo": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "look_lede": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -1651,10 +1647,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "where_coords_need": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "where_found": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },

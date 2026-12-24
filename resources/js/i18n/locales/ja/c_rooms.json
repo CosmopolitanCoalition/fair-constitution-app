@@ -85,7 +85,6 @@
   "reconnecting": "再接続中",
   "retry_room": "ルームを再試行",
   "room_discussion": "ルーム内議論",
-  "room_navigation": "ルームナビゲーション",
   "room_open": "ルームは開いたままです。",
   "room_unavailable_retry": "通話ルームはまだ利用できません。議席と公式ワークスペースは引き続き利用可能です。",
   "roster_preview": "このビューには最大 {count} の割り当て済み議席が表示されます。全メンバーを確認するには公式ワークスペースを開いてください。他の参加者は参加時に表示されます。",

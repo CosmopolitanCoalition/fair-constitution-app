@@ -85,7 +85,6 @@
   "reconnecting": "Reconnectování",
   "retry_room": "Zkusit místnost znovu",
   "room_discussion": "Diskuse v místnosti",
-  "room_navigation": "Navigace v místnosti",
   "room_open": "Místnost zůstává otevřená.",
   "room_unavailable_retry": "Hovory v místnosti nejsou zatím k dispozici. Její křesla a oficiální pracovní prostor zůstávají k dispozici.",
   "roster_preview": "Tento zobrazení ukazuje až {count} přidělených křesel. Pro úplný seznam členů otevřete oficiální pracovní prostor. Ostatní účastníci se objeví při připojení.",

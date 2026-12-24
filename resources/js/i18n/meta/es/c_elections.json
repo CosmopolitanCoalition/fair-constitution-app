@@ -1,17 +1,4 @@
 {
-  "board.about": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "This is the election board, not a board of directors."
-  },
-  "board.after_cert": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "board.below_threshold": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "board.board_label": {
     "status": "machine",
     "provider": "second-pass:claude-sonnet-5-6",
@@ -34,19 +21,7 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "board.cause_required": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "board.cert_cite": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "board.cert_empty": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "board.cert_form_cite": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -66,38 +41,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "board.cite_establish": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "board.col_decision": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "board.col_districts": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "board.col_office": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "board.col_plan": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "board.col_registrant": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "board.col_residency": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "board.col_status": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "board.console_title": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -106,50 +49,12 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "board.contiguous_cite": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "board.court_appeal": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "board.cutoff_hint": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "board.cutoff_hint_sel": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "board.dec_rejected": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "The word refers to the registration (inscripción), which is feminine."
-  },
   "board.dec_validated": {
     "status": "machine",
     "provider": "second-pass:claude-sonnet-5-6",
     "second_pass_reason": "The word refers to the registration (inscripción), which is feminine."
   },
   "board.district_caption": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "board.district_cite": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "board.district_empty": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "\"en bloque\" is block voting, a different voting method."
-  },
-  "board.district_form_cite": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "board.district_seats": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -193,14 +98,6 @@
     "provider": "second-pass:claude-sonnet-5-6",
     "second_pass_reason": "This is the election board, not a board of directors."
   },
-  "board.needs_cert": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "board.no_board": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "board.open_countback": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -221,15 +118,7 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "board.queue_cite": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "board.queue_empty": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "board.queue_form_cite": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -261,31 +150,7 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "board.recount_form_cite": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "board.recount_open": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "board.recount_opens_tail": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "board.recount_title": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "board.reject_btn": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "board.res_dup": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "board.res_found": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -297,23 +162,11 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "board.run_sig_audit": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "board.sig_cite": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "board.sig_counts": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
   "board.sig_empty": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "board.sig_form_cite": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -341,14 +194,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "board.status_active": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "board.status_draft": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "board.still_above": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -358,10 +203,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "board.tab_progress": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "board.vac_cite": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -377,37 +218,11 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "board.viewing": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "This is the election board, not a board of directors."
-  },
-  "candidacy.about_after": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "This is the election board, not a board of directors."
-  },
-  "candidacy.about_before": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "candidacy.attest": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
   "candidacy.attest_strong": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "candidacy.cite_right": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "candidacy.cite_window": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "candidacy.closes_note": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -419,47 +234,11 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "candidacy.establish_cite": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "candidacy.establish_title": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "candidacy.in_pool_badge": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "candidacy.intro": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "candidacy.manage_profile": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "candidacy.next_1_after": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "candidacy.next_1_before": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "candidacy.next_1_strong": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "candidacy.next_2": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "candidacy.next_3": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "candidacy.next_cite": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -492,10 +271,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "candidacy.platform_hint": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "candidacy.platform_label": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -504,28 +279,6 @@
     "status": "machine",
     "provider": "second-pass:claude-sonnet-5-6",
     "second_pass_reason": "The word refers to the candidacy, as \"Presentada\" does in the same block."
-  },
-  "candidacy.recorded_ground": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "candidacy.registered_body": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "This is the election board, not a board of directors."
-  },
-  "candidacy.registered_cite": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "candidacy.registered_title": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "This is the election board, not a board of directors."
-  },
-  "candidacy.rejected_appendonly": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
   },
   "candidacy.rejected_pool_after": {
     "status": "machine",
@@ -537,14 +290,6 @@
     "second_pass_reason": "The article \"el\" was missing before the citation."
   },
   "candidacy.rejected_pool_link": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "candidacy.rejected_pool_title": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "candidacy.rejected_title": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -560,19 +305,7 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "candidacy.status_title": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "candidacy.submit_closed": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "candidacy.submit_open": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "candidacy.submit_processing": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -581,58 +314,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "candidacy.withdrawn_body": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "candidacy.withdrawn_cite": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "candidacy.withdrawn_title": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "countback.about_devseed": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "countback.about_machine": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "countback.active_branch": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "countback.branch_exhausted": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "countback.branch_found": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "countback.catalog_alias": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "countback.cert_auto": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "countback.cert_cite": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "countback.cert_form": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "countback.certified_badge": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "countback.certifies": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -652,43 +333,7 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "countback.cite_method": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "countback.committed_at": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "countback.declare_body": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "countback.declare_cite": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "countback.declared_by": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "countback.droop_quota_sr": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "countback.exhausted_body": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "countback.failed_exhausted": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "countback.found_body": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "countback.gold_tick": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -704,48 +349,7 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "countback.not_taken": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "The word refers to a branch (rama), which is feminine."
-  },
-  "countback.opens_forms": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "countback.pending": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "countback.planned_c": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "countback.prop_pending": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "countback.prop_pending_cite": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "countback.prop_recheck": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "countback.rerun_cite": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "countback.rerun_source_body": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "countback.rerun_title": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "countback.resigned": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -769,27 +373,7 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "countback.special_date_hint": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "countback.special_date_label": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "countback.special_scheduled": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "countback.special_window": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "countback.term_inherit": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "countback.term_inherit_cite": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -805,28 +389,7 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "countback.trigger_title": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "countback.vacancy_declaration": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "countback.vacancy_machine": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "countback.was_reason": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "\"era\" does not fit before a reason such as \"renunció\"."
-  },
-  "countback.winner_found": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "countback.winner_found_named": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -1138,14 +701,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "ranked.cite_form": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "ranked.cite_stv": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "ranked.clear_btn": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -1167,10 +722,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "ranked.commit_btn": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "ranked.commit_cite": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -1198,14 +749,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "ranked.custody_cite": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "ranked.finalists_cite": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "ranked.finalists_title": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -1220,19 +763,11 @@
     "provider": "second-pass:claude-sonnet-5-6",
     "second_pass_reason": "\"registre\" needs its object."
   },
-  "ranked.hardened_chip": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "ranked.how_body": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
   "ranked.how_gloss": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "ranked.how_title": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -1260,19 +795,11 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "ranked.machine_note": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "ranked.no_match": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
   "ranked.profile_title": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "ranked.proj_before": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -1289,18 +816,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "ranked.ranked_hash": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "ranked.ref_cite": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "ranked.ref_delegated": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "ranked.ref_phase_c": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -1349,23 +864,11 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "ranked.window_closed": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "ranked.window_closes": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "ranked.writein_body": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
   "ranked.writein_chip": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "ranked.writein_cite": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -1389,27 +892,11 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "results.about": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "results.attested": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "results.audit_cause": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "results.audit_gloss": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "results.audit_kind": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "results.audit_outcome": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -1429,24 +916,7 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "results.cert_done": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "results.cert_observe_cite": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "\"as implemented\" describes how the software works, not a past application."
-  },
-  "results.cert_pending": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "results.cert_title": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "results.certify_btn": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -1454,35 +924,7 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "results.cite_votecounting": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "results.cite_writein": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "results.col_attestation": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "results.col_observer": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "results.col_standing": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "results.count_gloss": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "results.count_title": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "results.csv_note": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -1506,14 +948,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "results.formchip_cert": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "results.formchip_recount": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "results.intro": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -1527,10 +961,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "results.observing": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "results.order_recount_btn": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -1550,27 +980,11 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "results.profile_link": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "results.race_label": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
   "results.rcv_body": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "results.rcv_cite": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "results.rcv_title": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "results.recount_cause_hint": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -1599,10 +1013,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "results.stat_quota": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "results.stat_rounds": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -1620,10 +1030,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "results.tab_none_title": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "results.tab_running_body": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },

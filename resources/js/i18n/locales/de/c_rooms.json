@@ -85,7 +85,6 @@
   "reconnecting": "Neuverbindung",
   "retry_room": "Raum erneut versuchen",
   "room_discussion": "Raumdiskussion",
-  "room_navigation": "Raumnavigation",
   "room_open": "Der Raum bleibt offen.",
   "room_unavailable_retry": "Der Anrufraum ist noch nicht verfügbar. Die Sitze und der offizielle Arbeitsbereich bleiben verfügbar.",
   "roster_preview": "Diese Ansicht zeigt bis zu {count} zugewiesene Sitze. Öffnen Sie den offiziellen Arbeitsbereich für die vollständige Mitgliedschaft. Andere Teilnehmer erscheinen beim Beitreten.",

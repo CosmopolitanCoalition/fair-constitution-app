@@ -65,7 +65,6 @@
   "scope_none": "Ingen rot-jurisdiksjon ennå — målerne knyttes til et omfang når verden er sådd.",
   "signed_in": "Logget inn som",
   "signin_body": "Mesh-konsollen vises kun for en pålogget operatør. Operatørkontoer eksisterer på sitt eget plan — de er ikke borger-brukere, og pålogging her gir ingen borger-myndighet.",
-  "signin_cta": "Logg inn som operatør",
   "signin_title": "Operatør-pålogging kreves",
   "state.established": "Aktiv",
   "state.lapsed": "Stoppet",

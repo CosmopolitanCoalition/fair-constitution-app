@@ -292,7 +292,7 @@ const PAGE_ROWS = [
     /* ---- Places & their processes */
     { id: 'atlas', label: 'The Atlas', icon: 'globe', href: '/atlas', area: 'places', contract: 'atlas.html', phase: 7 },
     { id: 'jurisdiction-browser', label: 'Places', icon: 'globe', href: '/jurisdictions', area: 'places', contract: 'jurisdictions/jurisdiction-browser.html', phase: 5 },
-    { id: 'legislatures', label: 'Legislatures & districts', icon: 'map', href: '/legislatures', area: 'places', contract: 'jurisdictions/district-mapper.html', phase: 5 },
+    { id: 'legislatures', label: 'Legislative maps', icon: 'map', href: '/legislatures', area: 'places', contract: 'jurisdictions/district-mapper.html', phase: 5 },
     { id: 'reach', label: 'Reach', icon: 'bar-chart', href: '/reach', area: 'places', contract: 'social/legitimacy.html', phase: 7 },
     { id: 'bootstrap', label: 'Wake a place up', icon: 'globe', href: '/jurisdictions/bootstrap', area: 'places', contract: 'jurisdictions/bootstrap.html' },
     { id: 'union-formation', label: 'Merge places into a union', icon: 'users', href: '/jurisdictions/union-formation', area: 'places', contract: 'jurisdictions/union-formation.html' },

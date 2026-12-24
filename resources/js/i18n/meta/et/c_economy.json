@@ -47,10 +47,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "agreement_detail.history_note": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "agreement_detail.in_force_since": {
     "status": "machine",
     "provider": "ollama"
@@ -88,10 +84,6 @@
     "provider": "ollama"
   },
   "agreement_detail.negotiation_title": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "agreement_detail.not_yet_signed": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -307,10 +299,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "exchange.cgc_same_terms": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "exchange.choose_holding": {
     "status": "machine",
     "provider": "ollama"
@@ -320,10 +308,6 @@
     "provider": "ollama"
   },
   "exchange.intro": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "exchange.market_pointer_mid": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -480,10 +464,6 @@
     "provider": "ollama"
   },
   "help.requests_fallback": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "help.responding_hint": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -875,10 +855,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "joint_ledgers.intro": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "joint_ledgers.majority_of_signers": {
     "status": "machine",
     "provider": "ollama"
@@ -983,10 +959,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "joint_ledgers.rail_3_body": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "joint_ledgers.rail_3_strong": {
     "status": "machine",
     "provider": "ollama"
@@ -996,10 +968,6 @@
     "provider": "ollama"
   },
   "joint_ledgers.rail_4_strong": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "joint_ledgers.rail_5_body": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1100,10 +1068,6 @@
     "provider": "ollama"
   },
   "listing.cant_order_own": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "listing.cgc_badge_note": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1312,14 +1276,6 @@
     "provider": "ollama"
   },
   "market.listing_progress": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "market.manage_help": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "market.manage_work": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1543,10 +1499,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "org_settings.dues_desc": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "org_settings.dues_title": {
     "status": "machine",
     "provider": "ollama"
@@ -1560,10 +1512,6 @@
     "provider": "ollama"
   },
   "org_settings.first_page": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "org_settings.intro": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1791,19 +1739,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "org_settings.th_amount": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "org_settings.th_assessed": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "org_settings.th_base_rate": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "org_settings.th_basis": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1811,23 +1747,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "org_settings.th_direction": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "org_settings.th_fair_market_floor": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "org_settings.th_holder": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "org_settings.th_in_out": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "org_settings.th_kind": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1835,35 +1755,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "org_settings.th_other_account": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "org_settings.th_period": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "org_settings.th_share": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "org_settings.th_status": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "org_settings.th_units": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "org_settings.th_via": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "org_settings.th_when": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "org_settings.title": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -2299,10 +2191,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "stipend.propose_note": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "stipend.public_aggregate": {
     "status": "machine",
     "provider": "ollama"
@@ -2339,19 +2227,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "stipend.th_amount": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "stipend.th_base_bump": {
     "status": "machine",
     "provider": "ollama"
   },
   "stipend.th_duties": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "stipend.th_situation": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -2436,10 +2316,6 @@
     "provider": "ollama"
   },
   "treasury.col_amount": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "treasury.col_balance": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -2939,10 +2815,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "wallet.account_id_placeholder": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "wallet.activity_title": {
     "status": "machine",
     "provider": "ollama"
@@ -2963,10 +2835,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "wallet.col_amount": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "wallet.col_base": {
     "status": "machine",
     "provider": "ollama"
@@ -2975,59 +2843,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "wallet.col_how_many": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "wallet.col_in_out": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "wallet.col_kind": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "wallet.col_note": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "wallet.col_origin": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "wallet.col_other_account": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "wallet.col_paid": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "wallet.col_physical_digital": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "wallet.col_registered": {
     "status": "machine",
     "provider": "ollama"
   },
-  "wallet.col_what": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "wallet.col_when": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "wallet.describe_label": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "wallet.divides_after": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "wallet.divides_into": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -3043,19 +2863,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "wallet.intro": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "wallet.item_pages": {
     "status": "machine",
     "provider": "ollama"
   },
   "wallet.items_on_page": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "wallet.make_note": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -3068,10 +2880,6 @@
     "provider": "ollama"
   },
   "wallet.next_receipts": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "wallet.no_currency_body": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -3091,15 +2899,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "wallet.no_subdivisions": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "wallet.no_transactions": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "wallet.no_wallet_body": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -3191,10 +2991,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "wallet.stat_account": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "wallet.stat_available": {
     "status": "machine",
     "provider": "ollama"
@@ -3207,10 +3003,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "wallet.to_account_label": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "wallet.tx_history_label": {
     "status": "machine",
     "provider": "ollama"
@@ -3219,23 +3011,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "wallet.what_is_it_placeholder": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "wallet.worth_basis": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "wallet.you_hold": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "wallet.your_account_after": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "wallet.your_account_before": {
     "status": "machine",
     "provider": "ollama"
   },

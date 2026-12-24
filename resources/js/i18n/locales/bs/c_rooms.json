@@ -85,7 +85,6 @@
   "reconnecting": "Ponovno povezivanje",
   "retry_room": "Ponovi ulazak u prostoriju",
   "room_discussion": "Diskusija u prostoriji",
-  "room_navigation": "Navigacija po prostoriji",
   "room_open": "Prostorija ostaje otvorena.",
   "room_unavailable_retry": "Soba za poziv još nije dostupna. Njena mjesta i zvanični radni prostor ostaju dostupni.",
   "roster_preview": "Ovaj prikaz pokazuje do {count} dodijeljenih mjesta. Otvorite zvanični radni prostor za kompletan sastav. Ostali učesnici se pojavljuju kada se pridruže.",

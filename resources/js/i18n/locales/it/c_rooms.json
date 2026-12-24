@@ -85,7 +85,6 @@
   "reconnecting": "Riconnessione",
   "retry_room": "Riprova stanza",
   "room_discussion": "Discussione della stanza",
-  "room_navigation": "Navigazione della stanza",
   "room_open": "La stanza rimane aperta.",
   "room_unavailable_retry": "La stanza della chiamata non è ancora disponibile. I seggi e lo spazio di lavoro ufficiale rimangono disponibili.",
   "roster_preview": "Questa vista mostra fino a {count} seggi assegnati. Apri lo spazio di lavoro ufficiale per l'elenco completo dei membri. Gli altri partecipanti appaiono quando si uniscono.",

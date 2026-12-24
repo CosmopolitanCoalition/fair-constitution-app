@@ -164,12 +164,6 @@ test('call shapes — each consumer wires its registry/content fields', () => {
 test('registry equality — c_navigation covers every nav id + section', async () => {
   const s = await import(pathToFileURL(abs('registry/surfaces.js')).href);
   const cat = readCat('c_navigation');
-  // Ids whose c_navigation key predates this lane, seeded by another consumer
-  // with a different English (a legitimate cross-consumer key). Their on-screen
-  // value is that consumer's, not the SITEMAP fallback, so only presence is
-  // this lane's business. 'legislatures': DemoFlyout seeds 'Legislative maps';
-  // the SITEMAP item reuses the id and already renders that value.
-  const CROSS_CONSUMER = new Set(['legislatures']);
   const labels = new Map(); // id -> Set of labels
   const add = (id, label) => { if (!labels.has(id)) labels.set(id, new Set()); labels.get(id).add(label); };
   const bad = [];
@@ -189,7 +183,6 @@ test('registry equality — c_navigation covers every nav id + section', async (
   for (const [id, set] of labels) {
     if (!(id in cat)) { bad.push(`missing id: ${id}`); continue; }
     if (typeof cat[id] !== 'string' || cat[id].length === 0) { bad.push(`empty id: ${id}`); continue; }
-    if (CROSS_CONSUMER.has(id)) continue; // presence-only, value owned elsewhere
     if (set.size === 1) {
       const only = [...set][0];
       if (cat[id] !== only) bad.push(`id ${id}: '${cat[id]}' != '${only}'`);

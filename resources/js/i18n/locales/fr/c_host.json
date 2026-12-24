@@ -65,7 +65,6 @@
   "scope_none": "Pas encore de collectivité racine — les compteurs s'attachent à une portée une fois le monde initialisé.",
   "signed_in": "Connecté en tant que",
   "signin_body": "La console mesh n'est affichée qu'à un opérateur connecté. Les comptes opérateurs existent sur leur propre plan — ils ne sont pas des utilisateurs citoyens, et la connexion ici n'accorde aucun pouvoir citoyen.",
-  "signin_cta": "Se connecter en tant qu'opérateur",
   "signin_title": "Connexion opérateur requise",
   "state.established": "Actif",
   "state.lapsed": "Arrêté",

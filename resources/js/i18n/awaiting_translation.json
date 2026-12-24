@@ -86,8 +86,8 @@
       "zh-Hans",
       "zu"
     ],
-    "page_texts": 25414,
-    "root_texts": 11,
+    "page_texts": 25119,
+    "root_texts": 3,
     "server_texts": 13153,
     "groups": [
       {
@@ -14340,7 +14340,6 @@
             "stage_no_page",
             "stage_no_page_later",
             "stage_not_saved",
-            "stage_page_title",
             "stage_resume",
             "stage_saved",
             "stage_set_once",
@@ -14864,51 +14863,11 @@
       },
       {
         "languages": [
-          "ar",
-          "hi",
-          "zh-Hans"
-        ],
-        "namespaces": [],
-        "keys": {},
-        "root": [
-          "nav.commons",
-          "nav.federation",
-          "nav.halls",
-          "nav.liveHalls",
-          "nav.liveSquare",
-          "nav.operatorOps",
-          "nav.publicSquare",
-          "nav.rooms"
-        ],
-        "server": []
-      },
-      {
-        "languages": [
-          "eu",
-          "is"
-        ],
-        "namespaces": [],
-        "keys": {
-          "c_federation.json": [
-            "federation_syncprogress.records_pagesimporting_the_foundation_into"
-          ]
-        },
-        "root": [],
-        "server": []
-      },
-      {
-        "languages": [
           "fi",
           "sv"
         ],
         "namespaces": [],
         "keys": {
-          "c_civic.json": [
-            "petitions.scale_hint"
-          ],
-          "c_electoral.json": [
-            "electoral_stvround.where_s_votes_went_votes"
-          ],
           "c_gap_civic_social.json": [
             "person_profile.overview_other"
           ],
@@ -14924,9 +14883,6 @@
           ],
           "c_legislature_pages_b.json": [
             "type_b_districts.trimmed_to"
-          ],
-          "legislature.json": [
-            "legislature_districts.trimmed_to_s_boundary"
           ]
         },
         "root": [],
@@ -14941,9 +14897,6 @@
         "keys": {
           "c_legislature_pages.json": [
             "emergency_powers.methods_placeholder"
-          ],
-          "legislature.json": [
-            "legislature_emergencypowers.e_g_evacuation_orders_shelter_requisition_"
           ]
         },
         "root": [],
@@ -14960,9 +14913,6 @@
           ],
           "c_elections.json": [
             "map.boundary_unavailable"
-          ],
-          "c_institutions.json": [
-            "org_detail.f_key_hint"
           ],
           "c_journeys.json": [
             "start-org.step.0.you"
@@ -14984,38 +14934,7 @@
           "de"
         ],
         "namespaces": [],
-        "keys": {
-          "c_civic.json": [
-            "petition_detail.audit_cite"
-          ],
-          "c_front.json": [
-            "report.abuse_note"
-          ],
-          "c_institution_components.json": [
-            "art4_section5_tracker.remedy_gate"
-          ],
-          "c_institutions.json": [
-            "constitutional_challenge.about_entity",
-            "constitutional_challenge.about_workflows"
-          ],
-          "c_legislature_pages_b.json": [
-            "referendums.about"
-          ],
-          "c_legislature_workspace.json": [
-            "session_console.quorum_failed_body"
-          ],
-          "judiciary.json": [
-            "judiciary_constitutionalchallenge.the_challenge_is_its_own_durable_entity_di",
-            "judiciary_constitutionalchallenge.workflows_constitutional_challenge_law_rem"
-          ],
-          "legislature.json": [
-            "legislature_referendums.the_clk_19_shield_is_a_validator_gate_not_",
-            "legislature_sessionconsole.compel_attendance_then_re_publish_the_coun"
-          ],
-          "support.json": [
-            "support_report.conduct_and_legal_reports_are_routed_for_r"
-          ]
-        },
+        "keys": {},
         "root": [],
         "server": [
           "Unknown F-EXE-004 action [:action].",
@@ -15049,35 +14968,18 @@
         ],
         "namespaces": [],
         "keys": {
-          "auth.json": [
-            "auth_login.invited_you_to"
-          ],
           "c_civic.json": [
-            "identity_verification.pending_note",
-            "my_record.office_elected"
+            "identity_verification.pending_note"
           ],
           "c_civic_components.json": [
             "candidacy_endorsements.other_by_name"
           ],
-          "c_front.json": [
-            "tickets.of_total"
-          ],
-          "c_gap_shell_operator.json": [
-            "app_shell_v2.back_home"
-          ],
           "c_institutions.json": [
-            "advocate_console.jud_exists",
             "co_determination.no_board_focus"
-          ],
-          "c_judiciary.json": [
-            "judiciary_art4section5tracker.a_severity_scaled_panel_of_the_writing"
           ],
           "c_jurisdictions.json": [
             "federation.review_2",
             "index.queued_n"
-          ],
-          "c_legislature_pages.json": [
-            "districts.accept_retires_a"
           ],
           "c_legislature_workspace.json": [
             "index.showing_largest"
@@ -15091,29 +14993,6 @@
           ],
           "c_shell_components.json": [
             "emergency_banner.active"
-          ],
-          "c_surface.json": [
-            "surface_formcard.available_to"
-          ],
-          "civic.json": [
-            "civic_journey.this_journey_passes_through_the_the_live_r",
-            "civic_matrixcommons.share_a_link_to_this_and_its_live_call_the",
-            "civic_petitiondetail.the_question_rides_the_at_the_threshold_ma"
-          ],
-          "dev.json": [
-            "dev_judiciarykit.12_jurors_2_alternates_drawn_at_random_fro"
-          ],
-          "judiciary.json": [
-            "judiciary_casedocket.available_to"
-          ],
-          "jurisdictions.json": [
-            "jurisdictions_federation.you_will_become_a_read_only_mirror_of_pull"
-          ],
-          "legislature.json": [
-            "legislature_index.showing_the_largest_chambers_of_reach_any_"
-          ],
-          "organizations.json": [
-            "organizations_codetermination.available_to"
           ]
         },
         "root": [],
@@ -15171,32 +15050,6 @@
       },
       {
         "languages": [
-          "mn"
-        ],
-        "namespaces": [],
-        "keys": {
-          "civic.json": [
-            "civic_myrecord.one_verified_residency_associations_at_eve"
-          ]
-        },
-        "root": [],
-        "server": []
-      },
-      {
-        "languages": [
-          "mt"
-        ],
-        "namespaces": [],
-        "keys": {
-          "executive.json": [
-            "executive_home.elected_committee_pr_stv_winners_with_equa"
-          ]
-        },
-        "root": [],
-        "server": []
-      },
-      {
-        "languages": [
           "ps"
         ],
         "namespaces": [],
@@ -15206,19 +15059,6 @@
           "This filing requires standing on the election's board.",
           "This filing requires standing on the petition jurisdiction's board."
         ]
-      },
-      {
-        "languages": [
-          "sk"
-        ],
-        "namespaces": [],
-        "keys": {
-          "elections.json": [
-            "elections_boardconsole.rounds_seats"
-          ]
-        },
-        "root": [],
-        "server": []
       },
       {
         "languages": [
@@ -15276,9 +15116,6 @@
         ],
         "namespaces": [],
         "keys": {
-          "c_gap_civic_social.json": [
-            "person_profile.awaiting_validation"
-          ],
           "c_operator_pages.json": [
             "operations.applyable_node_ip"
           ],
@@ -15286,28 +15123,11 @@
             "step2_map_data.etl_reads_from",
             "step2_media.folder_help"
           ],
-          "c_setup_components.json": [
-            "review_issues_section.etl_surfaced"
-          ],
           "c_system.json": [
             "constitutional_questions.q1_surfaced"
           ],
           "flows.json": [
             "cgc_reorganized_dissolved_or_sold_to_pri_a6929c35"
-          ],
-          "jurisdictions.json": [
-            "jurisdictions_federation.server_id"
-          ],
-          "operator.json": [
-            "operator_identity.mesh_operator_id_not_linked_to_a_mesh_iden",
-            "operator_identity.server_id_not_minted_yet",
-            "operator_operations.livekit_ice_node_ip"
-          ],
-          "organizations.json": [
-            "organizations_transfersconversions.a_conversion_request_routes_to_the_legisla"
-          ],
-          "setup.json": [
-            "setup_step2_mapdata.the_etl_reads_from_the_container_path_whic"
           ]
         },
         "root": [],

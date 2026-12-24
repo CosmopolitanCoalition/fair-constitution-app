@@ -159,10 +159,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "message_new.eyebrow": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "message_new.intro": {
     "status": "machine",
     "provider": "ollama"
@@ -340,10 +336,6 @@
     "provider": "ollama"
   },
   "pagination": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "panels_map": {
     "status": "machine",
     "provider": "ollama"
   },
