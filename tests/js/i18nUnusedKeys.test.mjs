@@ -12,6 +12,8 @@ const read = (rel) => readFileSync(new URL('../../' + rel, import.meta.url), 'ut
 const KEYS = englishKeys();
 // Keys that nobody asks for. The names are built here, so that no file holds them.
 const madeUp = (ns, ...parts) => `${ns}.${parts.join('_')}`;
+const ID = ['zz', 'server', 'id'].join('');
+const why = aliveTest(new Set([...KEYS, `c_map_health.nature.${ID}`, `c_map_health.${ID}`]));
 
 test('every English text of the pages can be read by code', () => {
     assert.ok(KEYS.size > 30000);
@@ -20,7 +22,6 @@ test('every English text of the pages can be read by code', () => {
 });
 
 test('a dead text is told from each way to read a text', () => {
-    const why = aliveTest(KEYS);
     for (const [key, way] of [
         ['c_civic.private_room.no_messages_yet', 'a literal key of a page'],
         ['c_host.not_in_play', 'a short key through a helper'],
@@ -38,6 +39,12 @@ test('a dead text is told from each way to read a text', () => {
     for (const key of [madeUp('c_civic.my_record', 'zz', 'nobody', 'asks'), madeUp('c_host', 'zz', 'nobody', 'asks'), madeUp('elections.elections_index', 'zz', 'nobody')]) {
         assert.equal(why(key), null, key);
     }
+});
+
+test('every text of a group counts when the code adds the id, also an id that no file names', () => {
+    // Components/Geodata/GeodataFlagQueue.vue: t(`c_map_health.nature.${id}`), and the id comes from the server.
+    assert.notEqual(why(`c_map_health.nature.${ID}`), null);
+    assert.equal(why(`c_map_health.${ID}`), null, 'only the group is open, not the whole namespace');
 });
 
 test('the exceptions are few, exist and say why', () => {
