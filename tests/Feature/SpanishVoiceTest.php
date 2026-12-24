@@ -201,7 +201,7 @@ class SpanishVoiceTest extends TestCase
             'los últimos dos minutos' => [480.0, 600.0], 'los dos últimos minutos' => [480.0, 600.0], 'el último minuto' => [540.0, 600.0], 'los 30 segundos finales' => [570.0, 600.0], 'el minuto final' => [540.0, 600.0],
             'haz un clip de 1:00 a 1:30' => [60.0, 90.0], 'desde 1:00 hasta 1:30' => [60.0, 90.0], 'entre 1:00 y 1:30' => [60.0, 90.0],
             'desde el segundo 10 hasta el segundo 40' => [10.0, 40.0], 'del segundo 10 al 40' => [10.0, 40.0], 'del minuto 1 al 2' => [60.0, 120.0], 'entre el minuto uno y el minuto dos' => [60.0, 120.0],
-            'del segundo 30 al minuto 2' => [30.0, 120.0], 'del minuto 1:20 al 1:40' => [80.0, 100.0], 'de 10 a 40 segundos' => [10.0, 40.0],
+            'del segundo 30 al minuto 2' => [30.0, 120.0], 'del segundo 30 a 2 minutos' => [30.0, 120.0], 'del minuto 1 a 90s' => [60.0, 90.0], 'del minuto 1:20 al 1:40' => [80.0, 100.0], 'de 10 a 40 segundos' => [10.0, 40.0],
         ] as $said => $range) {
             $this->assertSame($range, $content::range($said, 600.0), $said);
         }
@@ -224,7 +224,14 @@ class SpanishVoiceTest extends TestCase
         $this->assertSame('Friday 19:30', $publish::readTime('el viernes que viene a las 7:30 de la tarde', 'UTC')?->format('l H:i'));
         $this->assertSame('20 January 09:00', $publish::readTime('el 20 de enero a las 9', 'UTC')?->format('j F H:i'));
         $this->assertSame('5 March 16:30', $publish::readTime('5 de marzo a las 4:30 de la tarde', 'UTC')?->format('j F H:i'));
-        $this->assertNull($publish::readTime('mañana a las 7 y media', 'UTC'), 'a time that is not read is asked again');
+        $this->assertSame($day(1).' 07:30', $publish::readTime('mañana a las 7 y media', 'UTC')?->format('Y-m-d H:i'));
+        $this->assertSame($day(1).' 20:45', $publish::readTime('mañana a las nueve menos cuarto de la noche', 'UTC')?->format('Y-m-d H:i'));
+        $this->assertSame($day(0).' 21:00', $publish::readTime('hoy a las 9 p. m.', 'UTC')?->format('Y-m-d H:i'));
+        $this->assertSame('20 January 21:00', $publish::readTime('el 20 de enero a las 9 de la noche', 'UTC')?->format('j F H:i'));
+        $this->assertSame('20 January 09:30', $publish::readTime('a las 9 y media del 20 de enero', 'UTC')?->format('j F H:i'));
+        foreach (['mañana de 9 a 10', 'mañana a las 9 o a las 10', 'dentro de 2 horas', 'el viernes por la noche'] as $said) {
+            $this->assertNull($publish::readTime($said, 'UTC'), $said.': a time that is not read is asked again');
+        }
         // The name of the platform stands between the post and its time.
         $after = new \ReflectionMethod($publish, 'timeAfter');
         $tools = app($publish);
@@ -236,6 +243,11 @@ class SpanishVoiceTest extends TestCase
         foreach (['voto que sí' => 'yes', 'voto a favor' => 'yes', 'vota no' => 'no', 'voto en contra' => 'no', 'no voto a favor' => null, 'si puedes' => null] as $said => $vote) {
             $this->assertSame($vote, $ballot::yesOrNo('', $said), $said);
         }
+        // What is read as a vote is not kept in the conversation, with or without the accent.
+        foreach (['Voto a favor en el referéndum', 'en el referéndum voto en contra', 'vota sí en el referendum'] as $said) {
+            $this->assertTrue(\App\Services\Assistant\TurnRedactor::isBallot($said), $said);
+        }
+        $this->assertFalse(\App\Services\Assistant\TurnRedactor::isBallot('¿Cuándo es el referéndum?'));
         $ana = [['id' => 'a', 'name' => 'Ana Primero'], ['id' => 'b', 'name' => 'Luis Vega']];
         $this->assertSame(['b'], $ballot::inOrder('primero pon a Vega', $ana), 'a word of a request is not a part of a name');
 

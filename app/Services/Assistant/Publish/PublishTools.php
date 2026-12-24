@@ -4,6 +4,8 @@ namespace App\Services\Assistant\Publish;
 
 use App\Models\User;
 use App\Services\Assistant\Voice\CommandWords;
+use App\Services\Flows\FlowClock;
+use App\Services\Flows\Spoken\SpokenAnswers;
 use App\Services\Media\Decks\Decks;
 use App\Services\Media\Decks\DeckShape;
 use App\Services\Media\Projects\ContentProjects;
@@ -74,6 +76,9 @@ class PublishTools
 
     /** The month names the date reader knows. The words of a person become these (publish_when_words). */
     private const MONTHS = 'january|february|march|april|may|june|july|august|september|october|november|december';
+
+    /** The day names the date reader knows. */
+    private const DAYS = 'today|tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday|\+\d days';
 
     /** The states of a post that a schedule may change. */
     private const OPEN = ['draft', 'waiting', 'approved', 'failed'];
@@ -1084,29 +1089,104 @@ class PublishTools
         if ($w === '' || mb_strlen($w) > 80) {
             return null;
         }
+        // "9 p. m.", the way Spanish writes it, is "9 pm".
+        $w = (string) preg_replace('/\b([ap])\s?\.\s?m\b\.?/u', '$1m', $w);
         // Only American English writes the month before the day: "5/1/2027" is the 5th of January in every other language.
         if (CommandWords::current()->locale !== 'en') {
             $w = (string) preg_replace('/\b(\d{1,2})\/(\d{1,2})\/(\d{4})\b/', '$1-$2-$3', $w);
         }
+        // A date with its hour is read in two parts: the date reader takes the 9 of "20 january 9" for a year.
+        if (($at = self::dayAndHour($w, $tz, false)) !== null) {
+            return $at;
+        }
+        $said = $w;
         // The words of the person's language become the day names and the times that the date reader knows. Small words go out.
-        $w = CommandWords::current()->canonicalEither('publish_when_words', $w);
-        if (! preg_match('/\d|today|tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday|next/u', $w)) {
+        $w = self::plainWhen($w);
+        if (! preg_match('/\d|'.self::DAYS.'|next/u', $w)) {
             return null;
         }
-        $w = trim((string) preg_replace('/\s+/u', ' ', $w));
         // A bare number after a day is an hour: "tomorrow 9" is tomorrow at 9:00.
-        $w = (string) preg_replace('/(?<![\p{L}\p{N}])(today|tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday|\+\d days)\s+(\d{1,2})$/u', '$1 $2:00', $w);
-        // The same after a date. The month goes first: the date reader takes the 9 of "20 january 9:00" for a year.
-        $month = '(?:'.self::MONTHS.')';
-        $w = (string) preg_replace('/\b(\d{1,2}) ('.$month.')\b(?! \d{4})/u', '$2 $1', $w);
-        $w = (string) preg_replace('/\b(\d{1,2} '.$month.'(?: \d{4})?|'.$month.' \d{1,2}(?: \d{4})?) ([01]?\d|2[0-3])$/u', '$1 $2:00', $w);
+        $w = (string) preg_replace('/(?<![\p{L}\p{N}])('.self::DAYS.')\s+(\d{1,2})$/u', '$1 $2:00', $w);
         // "tomorrow pm 5" ("mañana por la tarde a las 5") is tomorrow at 5 pm.
         $w = (string) preg_replace('/\b([ap]m) (\d{1,2}(?::\d{2})?)$/u', '$2 $1', $w);
         try {
             return CarbonImmutable::parse($w, $tz)->second(0);
         } catch (\Throwable) {
+            // "Tomorrow at half past seven", "mañana a las 7 y media": the hour is read by the clock words.
+            return self::dayAndHour($said, $tz, true);
+        }
+    }
+
+    /** The words of a time in the words of the date reader, with one space between them. */
+    private static function plainWhen(string $words): string
+    {
+        return trim((string) preg_replace('/\s+/u', ' ', CommandWords::current()->canonicalEither('publish_when_words', $words)));
+    }
+
+    /**
+     * A day and an hour said one after the other, in either order, or null. $named: a day name
+     * ("tomorrow", "Friday") is a day too, not only a date. "20 January at 9", "at 9 on January 20"
+     * and "9 January at 20" differ only in the small word before the hour, so that word decides. With
+     * no such word the day stands first. Words that are a day alone ("January 20 2028") hold no hour.
+     */
+    private static function dayAndHour(string $said, string $tz, bool $named): ?CarbonImmutable
+    {
+        if (self::dayWords($said, $named) !== null) {
             return null;
         }
+        $words = preg_split('/\s+/u', $said, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+        $found = [];
+        $dayFirst = false;
+        for ($k = 1; $k < count($words); $k++) {
+            $parts = [implode(' ', array_slice($words, 0, $k)), implode(' ', array_slice($words, $k))];
+            foreach ([0, 1] as $first) {
+                $day = self::dayWords($parts[$first], $named);
+                $dayFirst = $dayFirst || ($first === 0 && $day !== null);
+                $hour = $day === null ? null : self::hourWords($parts[1 - $first]);
+                if ($hour !== null) {
+                    $found[$first + ($hour[1] ? 0 : 2)] ??= $day.' '.$hour[0];
+                }
+            }
+        }
+        if ($dayFirst) {
+            // "20 January 25" is no hour before "January 25".
+            unset($found[3]);
+        }
+        if ($found === []) {
+            return null;
+        }
+        try {
+            return CarbonImmutable::parse($found[min(array_keys($found))], $tz)->second(0);
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+
+    /** Words that are a day and nothing else, in the order the date reader takes them, or null. */
+    private static function dayWords(string $said, bool $named): ?string
+    {
+        $w = self::plainWhen($said);
+        if (preg_match('/^(?:\d{4}-\d{1,2}-\d{1,2}|\d{1,2}[-\/]\d{1,2}[-\/]\d{4})$/', $w) || ($named && preg_match('/^(?:next )?(?:'.self::DAYS.')$/u', $w))) {
+            return $w;
+        }
+        // "20th". The ending of "9am" is no ending of a day.
+        $day = '(\d{1,2})(?:(?![ap]m)\p{L}{2})?';
+        if (! preg_match('/^(?:('.self::DAYS.'),? )?(?:'.$day.' ('.self::MONTHS.')|('.self::MONTHS.') '.$day.'),?(?: (\d{4}))?$/u', $w, $m)) {
+            return null;
+        }
+
+        return trim(implode(' ', array_filter([$m[1], $m[3].($m[4] ?? ''), $m[2].($m[5] ?? ''), $m[6] ?? ''], fn (string $p) => $p !== '')));
+    }
+
+    /** @return array{0: string, 1: bool}|null the hour as HH:MM, and true when a small word such as "at" stands before it */
+    private static function hourWords(string $said): ?array
+    {
+        $w = CommandWords::current()->canonicalEither('publish_when_words', $said);
+        $hour = preg_match('/^(?:([ap]m) )?(\d{1,2})(?::(\d{2}))? ?([ap]m)?$/u', self::plainWhen($said), $m) === 1
+            ? FlowClock::of((int) $m[2], (int) ($m[3] ?? 0), ($m[1] !== '' ? $m[1] : ($m[4] ?? '')))
+            : SpokenAnswers::time($said);
+
+        return $hour === null ? null : [$hour, str_starts_with($w, ' ')];
     }
 
     /** A time for a person to hear, in their time zone. */

@@ -89,7 +89,7 @@
   },
   "spoken_words_ballot_question_words": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "hand:claude-opus-5-6"
   },
   "spoken_words_ballot_rank_words": {
     "status": "machine",

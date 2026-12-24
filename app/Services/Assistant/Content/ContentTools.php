@@ -845,10 +845,10 @@ class ContentTools
 
             return $length === null ? null : [round(max(0.0, $length - $span), 3), round($length, 3)];
         }
-        // A unit before its number: "from minute 1 to 2" is 1 minute to 2 minutes. The end takes the unit of the start when it has none.
+        // A unit before its number: "from minute 1 to 2" is 1 minute to 2 minutes. The end takes the unit of the start when it has none of its own.
         $at = '(\d{1,3}(?::\d{1,2}){0,2}(?:[.,]\d{1,3})?)(?![\d:])';
-        $t = (string) preg_replace_callback('/\b('.self::FROM.')\s+'.$unit.'\s+'.$at.'\s*('.self::TO.'|and|-)\s*(?:'.$unit.'\s+)?'.$at.'(?!\s*'.$unit.')/u',
-            fn (array $m) => $m[1].' '.$m[3].' '.$m[2].' '.$m[4].' '.$m[6].' '.($m[5] !== '' ? $m[5] : $m[2]).' ', $t);
+        $t = (string) preg_replace_callback('/\b('.self::FROM.')\s+'.$unit.'\s+'.$at.'\s*('.self::TO.'|and|-)\s*(?:'.$unit.'\s+)?'.$at.'(?:\s*(?:'.$unit.'|([sm]))\b)?/u',
+            fn (array $m) => $m[1].' '.$m[3].' '.$m[2].' '.$m[4].' '.$m[6].' '.(($m[5] !== '' ? $m[5] : ($m[7] ?? '')) ?: (($m[8] ?? '') ?: $m[2])).' ', $t);
         $time = '(\d{1,3}(?::\d{1,2}){0,2}(?:[.,]\d{1,3})?)\s*(seconds?|secs?|s|minutes?|mins?|m)?';
         if (preg_match('/\b(?:'.self::FROM.')\s+'.$time.'\s*(?:'.self::TO.'|and|-)\s*'.$time.'(?![\p{L}\p{N}])/u', $t, $m)
             || (preg_match('/\b'.$time.'\s*(?:'.self::TO.'|-)\s*'.$time.'(?![\p{L}\p{N}])/u', $t, $m) && (str_contains($m[1], ':') || str_contains($m[3] ?? '', ':')))) {

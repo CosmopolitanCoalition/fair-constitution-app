@@ -1,5 +1,5 @@
 {
-  "   :label: yes :yes, no :no, abstain :abstain. Needed :required_yes yes of :serving serving.": "   :label: sí :yes, no :no, abstención :abstain. Se necesitaban :required_yes votos a favor de :serving miembros en funciones.",
+  "   :label: yes :yes, no :no, abstain :abstain. Needed :required_yes yes of :serving serving.": "   :label: sí :yes, no :no, abstención :abstain. Se necesitaban :required_yes votos a favor entre :serving miembros en funciones.",
   " :stays will stay with :box.": " :stays se quedará con :box.",
   " Track it at /vacancies/:id.": " Siga el caso en /vacancies/:id.",
   "\":count\": say \":use\"": "«:count»: diga «:use»",
@@ -29,7 +29,7 @@
   "(required)": "(obligatorio)",
   ", acknowledged": ", confirmado",
   ", in :unit": ", en :unit",
-  "- \":text\", proposed by :name. Result: :result. Yes :yes, no :no, abstain :abstain. Rule: :rule, :required yes of :serving members needed.": "- «:text», propuesta de :name. Resultado: :result. Sí :yes, no :no, abstenciones :abstain. Regla: :rule, hacen falta :required votos a favor de :serving miembros en funciones.",
+  "- \":text\", proposed by :name. Result: :result. Yes :yes, no :no, abstain :abstain. Rule: :rule, :required yes of :serving members needed.": "- «:text», propuesta de :name. Resultado: :result. Sí :yes, no :no, abstenciones :abstain. Regla: :rule, hacen falta :required votos a favor entre :serving miembros en funciones.",
   "- :docket :title. :party :stands Next: :next Page: :page": "- :docket :title. :party :stands Siguiente: :next Página: :page",
   "... (:count more characters are not shown here)": "... (no se muestran aquí :count caracteres más)",
   "2: the Speaker ends or moves an open floor vote, the default · 1: moves its closing time only · 0: no power": "2: el presidente de la cámara termina o mueve una votación abierta del pleno, el valor predeterminado · 1: solo mueve su hora de cierre · 0: sin poder",

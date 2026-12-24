@@ -21,7 +21,7 @@
   "spoken_words_assistant_tile": "asistente; panel del asistente; jarvis; chat; panel; el asistente",
   "spoken_words_ballot_not_a_name": "vota; vote; votar; voto; papeleta; boleta; ordena; ordene; ordenar; orden; primero; primera; primer; segundo; segunda; tercero; tercera; tercer; cuarto; cuarta; quinto; quinta; luego; después; entonces; el; la; los; las; de; del; para; por; opción; elección; abierta; abre; abra; abrir; aprueba; apruebe; aprobar; apruebo; aprobación; número; lugar; puesto; cargo; contienda; marca; marque; marcar; con; último; última; siguiente; próximo; próxima",
   "spoken_words_ballot_place_words": "primero; primera; segundo; segunda; tercero; tercera; número (uno|dos|tres)",
-  "spoken_words_ballot_question_words": "referéndum",
+  "spoken_words_ballot_question_words": "referéndum; referendum",
   "spoken_words_ballot_rank_words": "ordena; ordene; ordenar; ordeno; ordenado; ordenada; orden de preferencia; clasificación; mi papeleta; mi boleta; emitir un voto; emitir una papeleta; marcar la papeleta; marca la papeleta; marque la papeleta",
   "spoken_words_ballot_words": "(primera|segunda|tercera|última) (opción|preferencia|elección); [yo] (voto|voté|votaré|votamos|votaremos) por; (emite|emita|emitir|ordena|ordene|ordenar|marca|marque|marcar|rellena|rellene|rellenar|llena|llene|llenar) (mi|una|la) (papeleta|boleta); (aprueba|apruebe|aprobar) [en] la papeleta abierta; (emite|emita|emitir) mi voto; (ordena|ordene|ordenar|marca|marque|marcar|vota por|vote por|votar por) (mi|un|una|el|la) (presidente|presidenta); (ordena|ordene|ordenar|marca|marque|marcar|vota por|vote por|votar por) (mi|un|una|el|la) (presidente|presidenta) de la junta",
   "spoken_words_ballot_yes_no": "sí; no",

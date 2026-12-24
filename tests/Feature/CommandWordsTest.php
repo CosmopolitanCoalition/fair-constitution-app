@@ -383,7 +383,20 @@ class CommandWordsTest extends TestCase
         $this->assertSame('09:00', $publish::readTime("Friday 9 o'clock", 'UTC')->format('H:i'));
         $this->assertSame(now('UTC')->addDays(2)->toDateString().' 09:00', $publish::readTime('the day after tomorrow at 9', 'UTC')->format('Y-m-d H:i'));
         $this->assertSame('20 January 09:00', $publish::readTime('January 20 at 9', 'UTC')->format('j F H:i'));
+        // The day and the hour in either order. The small word before the hour tells "9 January at 20" from "at 9 on January 20".
+        foreach (['noon january 20', 'at noon on 20 january', '20 january at noon'] as $said) {
+            $this->assertSame('20 January 12:00', $publish::readTime($said, 'UTC')?->format('j F H:i'), $said);
+        }
+        $this->assertSame('20 January 09:30', $publish::readTime('9:30 on January 20th', 'UTC')?->format('j F H:i'));
+        $this->assertSame('20 January 21:00', $publish::readTime('20 January 9pm', 'UTC')?->format('j F H:i'));
+        $this->assertSame('20 January 09:00', $publish::readTime('at 9 january 20', 'UTC')?->format('j F H:i'));
+        $this->assertSame('20 January 09:00', $publish::readTime('9am January 20', 'UTC')?->format('j F H:i'));
+        $this->assertSame('2030-01-20', $publish::readTime('January 20 2030', 'UTC')?->format('Y-m-d'), 'a year is no hour');
+        $this->assertSame('9 January 20:00', $publish::readTime('9 January at 20', 'UTC')?->format('j F H:i'));
+        $this->assertSame('2030-01-20 15:00', $publish::readTime('January 20, 2030 at 15:00', 'UTC')?->format('Y-m-d H:i'));
         $this->assertSame([60.0, 120.0], $content::range('from minute 1 to minute 2'));
+        $this->assertSame([60.0, 90.0], $content::range('from minute 1 to 90s'));
+        $this->assertSame([60.0, 120.0], $content::range('from minute 1 to 2m'));
         $this->assertSame('facebook', $guides::asked('Can you please connect our Facebook page for me'));
         $this->assertSame('stripe', $guides::asked('help me to connect Stripe'));
         $this->assertSame(['stripe', 'riverside choir'], $guides::askedFor('connect Stripe for Riverside Choir please'));
