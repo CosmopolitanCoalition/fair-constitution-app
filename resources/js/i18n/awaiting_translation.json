@@ -2,7 +2,7 @@
   "note": "Made by scripts/i18n/awaiting.mjs. English text that waits for a translation; it renders as the English fallback until then. \"finished\" names each finished language and what it lacks since then. \"waiting\" names what the other languages lack. Do not edit by hand.",
   "finished": {
     "es": {
-      "texts": 203,
+      "texts": 205,
       "namespaces": [],
       "keys": {
         "c_flow_keys.json": [
@@ -54,6 +54,10 @@
           "ms_what_h",
           "ms_what_lede",
           "ms_what_say"
+        ],
+        "c_flow_tour.json": [
+          "walk_move_site__to_another_box",
+          "walk_move_site__to_this_box"
         ],
         "c_spoken.json": [
           "spoken_words_keywords_move_site",
@@ -220,7 +224,7 @@
       ]
     },
     "fr": {
-      "texts": 203,
+      "texts": 205,
       "namespaces": [],
       "keys": {
         "c_flow_keys.json": [
@@ -272,6 +276,10 @@
           "ms_what_h",
           "ms_what_lede",
           "ms_what_say"
+        ],
+        "c_flow_tour.json": [
+          "walk_move_site__to_another_box",
+          "walk_move_site__to_this_box"
         ],
         "c_spoken.json": [
           "spoken_words_keywords_move_site",
@@ -438,7 +446,7 @@
       ]
     },
     "it": {
-      "texts": 203,
+      "texts": 205,
       "namespaces": [],
       "keys": {
         "c_flow_keys.json": [
@@ -490,6 +498,10 @@
           "ms_what_h",
           "ms_what_lede",
           "ms_what_say"
+        ],
+        "c_flow_tour.json": [
+          "walk_move_site__to_another_box",
+          "walk_move_site__to_this_box"
         ],
         "c_spoken.json": [
           "spoken_words_keywords_move_site",
@@ -656,7 +668,7 @@
       ]
     },
     "pt": {
-      "texts": 203,
+      "texts": 205,
       "namespaces": [],
       "keys": {
         "c_flow_keys.json": [
@@ -708,6 +720,10 @@
           "ms_what_h",
           "ms_what_lede",
           "ms_what_say"
+        ],
+        "c_flow_tour.json": [
+          "walk_move_site__to_another_box",
+          "walk_move_site__to_this_box"
         ],
         "c_spoken.json": [
           "spoken_words_keywords_move_site",
@@ -948,7 +964,7 @@
       "zh-Hans",
       "zu"
     ],
-    "page_texts": 25278,
+    "page_texts": 25280,
     "root_texts": 3,
     "server_texts": 13270,
     "groups": [

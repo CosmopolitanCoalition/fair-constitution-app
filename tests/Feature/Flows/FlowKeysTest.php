@@ -226,7 +226,7 @@ class FlowKeysTest extends TestCase
     {
         $flows = app(SpokenFlows::class)->spokenFlows();
         foreach (['link levels to Discord roles' => 'discord-roles', 'set up the search figures' => 'site-search', 'take payments' => 'take-payments', 'set up donations' => 'take-payments',
-            'broadcast my room' => 'first-broadcast', 'add a second account' => 'second-account', 'move my site' => 'move-site', 'bring in a site from another box' => 'move-site'] as $phrase => $id) {
+            'broadcast my room' => 'first-broadcast', 'add a second account' => 'second-account', 'move my site' => 'move-site', 'bring in a moved site' => 'move-site'] as $phrase => $id) {
             $this->assertSame(['one', [$id]], SpokenIntents::resolve($phrase, $flows, app(SpokenWords::class)), $phrase);
         }
         $this->actingAs($this->person('Ann'));

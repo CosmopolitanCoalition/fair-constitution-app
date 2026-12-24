@@ -158,5 +158,7 @@
   "walk_first_broadcast__youtube": "A room goes to YouTube",
   "walk_first_broadcast__another_service": "A room goes to another service",
   "walk_second_account__microsoft": "A second Microsoft account",
-  "walk_second_account__google": "A second Google account"
+  "walk_second_account__google": "A second Google account",
+  "walk_move_site__to_another_box": "A site leaves this box",
+  "walk_move_site__to_this_box": "A site comes to this box"
 }

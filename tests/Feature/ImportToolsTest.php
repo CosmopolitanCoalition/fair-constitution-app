@@ -756,7 +756,7 @@ class ImportToolsTest extends TestCase
         $this->assertSame(0, DB::table('media_jobs')->count());
 
         [, $out] = $this->importLine('import:media', ['email' => 'ann@example.test', 'source' => $src, '--organization' => $org, '--dry-run' => true]);
-        $this->assertStringContainsString('2 new files', $out);
+        $this->assertStringContainsString('Dry run: 2 files', $out);
         $this->assertSame(0, DB::table('organization_files')->count());
 
         // Stopped after two steps, then the same line goes on. Ann needs no media folder of her own.

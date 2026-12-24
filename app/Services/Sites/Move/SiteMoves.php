@@ -194,7 +194,7 @@ class SiteMoves
         $path = self::path((string) $row->id);
 
         return (string) $row->direction === 'out' && (string) $row->state === 'done' && is_file($path)
-            ? (object) ['path' => $path, 'name' => 'site-'.(Str::slug((string) $row->title) ?: 'moved').'.tar'] : null;
+            ? (object) ['path' => $path, 'name' => rtrim('site-'.Str::slug((string) $row->title), '-').'.tar'] : null;
     }
 
     /** The files of moves of a removed site leave with it. */
