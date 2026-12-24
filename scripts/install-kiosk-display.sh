@@ -18,6 +18,8 @@
 #   - a Linux account for the display (KIOSK_USER, default statecraft-kiosk)
 #   - a start program that opens <NODE_URL>/pair in a full-screen browser
 #   - a system service that runs the start program on the first screen at every start of the box
+#   - USB drives, Bluetooth and the headset buttons (scripts/install/box-devices.sh): their programs
+#     and the rules that let this account, and no other, use them
 #
 # The first start shows a short code. A person types the code on the node under Settings, Apps and
 # devices. From then on the same address signs the box in by itself, because the node keeps the
@@ -79,6 +81,15 @@ NOT_DONE=""
 not_done() { NOT_DONE="$NOT_DONE
   - $*"; }
 
+# box_devices ACCOUNT [--remove]: the USB drives, Bluetooth and headset buttons of the box (W-0741, W-0730).
+# The screen works without them, so a failure there is reported and does not stop this install.
+box_devices() {
+  _bd="$SETUP_TXT_DIR/box-devices.sh"; _bd_user="$1"; shift
+  [ -r "$_bd" ] || return 0
+  if [ -n "$stage" ]; then sh "$_bd" --user "$_bd_user" --stage "$stage" "$@"
+  else BOXDEV_FS_ROOT="$root" sh "$_bd" --user "$_bd_user" "$@"; fi
+}
+
 yes_mode="${KIOSK_YES:-0}"
 
 mode=install
@@ -108,6 +119,9 @@ if [ "$mode" = remove ]; then
   fi
   rm -f "$root$UNIT" "$root$PAM" "$root$LAUNCHER" "$root$LIB" "$root$WORDS" "$root$POLICY_LIB"
   for d in $POLICY_DIRS; do rm -f "$root$d/$POLICY_NAME"; done
+  # The rules for USB drives, Bluetooth and headset buttons of the account in the settings file.
+  rm_user=$(sed -n 's/^[[:space:]]*KIOSK_USER[[:space:]]*=[[:space:]]*//p' "$root$ETC_DIR/$CONF_NAME" 2>/dev/null | tail -n 1 | tr -d "\r\"' ")
+  box_devices "${rm_user:-statecraft-kiosk}" --remove || true
   if [ -z "$stage" ] && command -v systemctl >/dev/null 2>&1; then systemctl daemon-reload || true; fi
   say "$(txt S0_1_kiosk_display_session_removed_settings "The display session is removed. The settings file and the display account are kept.")"
   say "$(txt S0_1_kiosk_remove_device_on_node "Remove the device on the node too: Settings, Apps and devices.")"
@@ -361,6 +375,9 @@ account  required pam_unix.so
 session  required pam_unix.so
 session  required pam_systemd.so
 PAMFILE
+
+# 5b. USB drives, Bluetooth and the headset buttons, for the account of the screen.
+box_devices "$kiosk_user" || not_done "$(txt S0_1_kiosk_box_devices "USB drives, Bluetooth or the headset buttons are not ready. The lines above say why.")"
 
 cage_bin=/usr/bin/cage
 if [ -z "$stage" ]; then cage_bin=$(command -v cage); fi

@@ -28,6 +28,12 @@ INSTALL_PACKAGES=yes
 # no  = no browser rules. Use no on a box that is also a desktop computer.
 LOCK_BROWSER=yes
 
+# yes = every program of this box opens a USB drive read only. Nothing on the drive can change.
+#       On the display, the owner can still open one drive for writing when he asks for it.
+# no  = the other programs of this box open a USB drive for writing. Use no on a box that is also a
+#       desktop computer. No program on a drive starts, with yes or with no.
+USB_READ_ONLY=yes
+
 # yes = switch off the desktop login screen of the box, so the display owns the screen.
 # no  = leave it. Use no on a box that is also a desktop computer.
 REPLACE_DISPLAY_MANAGER=no
