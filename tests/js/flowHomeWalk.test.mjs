@@ -35,7 +35,7 @@ function reply(service, mode) {
         case 'household.link': return { service, status: 'read', found: true, url: 'http://box.local/i/abc123', name: 'Sample guest', role: 'adult',
             expires_at: '2026-12-25T12:00:00Z', note: 'lan', household: 'Sample home', ...tag };
         case 'calendar.day': return { service, status: 'read', words: 'Your calendar:\n- Fri 18 Dec 17:00  Sample event A' };
-        case 'tasks.list.read': return { service, status: 'read', words: 'Garden: 1 open task. G-1 Dig the bed.' };
+        case 'worklists.read': return { service, status: 'read', words: 'Garden: 1 open task. G-1 Dig the bed.' };
         default: throw new Error('no shape for ' + service);
     }
 }

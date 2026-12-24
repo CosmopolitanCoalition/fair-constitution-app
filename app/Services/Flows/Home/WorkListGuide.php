@@ -10,10 +10,10 @@ use Illuminate\Support\Facades\DB;
 /**
  * W-1109: the services of the work-list flow (resources/flows/work-list.json).
  *
- *   tasks.list.make  makes one task list of the person and its first task through TaskBook, the one
+ *   worklists.make  makes one task list of the person and its first task through TaskBook, the one
  *                    write path of the Task lists page. With numbers, the letters are the first
  *                    letter of the name and a dash.
- *   tasks.list.read  (read) the list made last by that name: how many tasks are open, and their titles.
+ *   worklists.read  (read) the list made last by that name: how many tasks are open, and their titles.
  */
 final class WorkListGuide
 {
@@ -23,8 +23,8 @@ final class WorkListGuide
     public function run(string $id, FlowHolder $holder, array $payload): array
     {
         return match ($id) {
-            'tasks.list.make' => $this->make($holder, $payload),
-            'tasks.list.read' => $this->read($holder, $payload),
+            'worklists.make' => $this->make($holder, $payload),
+            'worklists.read' => $this->read($holder, $payload),
         };
     }
 

@@ -35,7 +35,7 @@
     ],
     "practice": "sample-work-list",
     "learn": "wl_learn",
-    "minutes": 4,
+    "minutes": 5,
     "group": "home",
     "launch": [
         {
@@ -125,7 +125,7 @@
             "lede": "wl_save_lede",
             "say": "wl_save_say",
             "act": {
-                "service": "tasks.list.make",
+                "service": "worklists.make",
                 "label": "wl_save_button",
                 "payload": {
                     "name": "answers.name.name",
@@ -148,7 +148,7 @@
                 ]
             },
             "read": {
-                "service": "tasks.list.read"
+                "service": "worklists.read"
             },
             "handsFree": true
         },
