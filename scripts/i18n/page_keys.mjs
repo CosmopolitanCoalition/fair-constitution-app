@@ -28,6 +28,12 @@
                             ("node.mode" and "node.mode.real"). vue-i18n shows only
                             the first one, so the second one can never be read.
 
+     7. a server key:       the server hands some keys to a page as data, and the page
+                            calls t() with them (lesson questions, guide offers). Every
+                            text of the form 'c_<namespace>.<key>' in a PHP file under app,
+                            config, routes, database/seeders and resources/views must be a
+                            key, or the start of a key when it ends with a dot.
+
    Usage:
      node scripts/i18n/page_keys.mjs        # list what is missing; exit 1 when a key is
    The pin is tests/js/i18nKeysResolve.test.mjs.
@@ -400,10 +406,32 @@ export function scan(keys = englishKeys()) {
     return { misses, seen, hidden: hiddenKeys(keys) };
 }
 
+/** The keys that the server names in PHP and the catalogue does not hold. */
+export function serverScan(keys = englishKeys(), folders = ['app', 'config', 'routes', 'database/seeders', 'resources/views']) {
+    const list = [...keys];
+    const spaces = new Set(list.map((k) => k.split('.')[0]));
+    const php = (dir) => (existsSync(dir) ? readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? php(join(dir, e.name)) : e.name.endsWith('.php') ? [join(dir, e.name)] : [])) : []);
+    const misses = [];
+    let seen = 0;
+    for (const path of folders.flatMap((f) => php(join(ROOT, f)))) {
+        const source = readFileSync(path, 'utf8');
+        for (const m of source.matchAll(/(['"])(c_[a-z0-9_]+)\.([\w.·-]*)\1/g)) {
+            if (!spaces.has(m[2])) continue;
+            seen++;
+            const key = `${m[2]}.${m[3]}`;
+            if (keys.has(key) || (/[._]$/.test(key) && list.some((k) => k.startsWith(key)))) continue;
+            misses.push({ file: relative(ROOT, path).replaceAll('\\', '/'), kind: 'server', key, line: source.slice(0, m.index).split('\n').length });
+        }
+    }
+    return { misses, seen };
+}
+
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     const { misses, seen, hidden } = scan();
+    const server = serverScan();
+    for (const m of server.misses) console.log(`${m.file}:${m.line}: server ${m.key}`);
     for (const m of misses) console.log(`${m.file}: ${m.kind} ${m.key}`);
     for (const k of hidden) console.log(`hidden key: ${k}`);
-    console.log(`${seen.files} files, ${seen.literal} literal keys, ${seen.built} built keys, ${seen.written} written keys, ${seen.guide} guide keys: ${misses.length} without an English entry, ${hidden.length} hidden.`);
-    process.exit(misses.length || hidden.length ? 1 : 0);
+    console.log(`${seen.files} files, ${seen.literal} literal keys, ${seen.built} built keys, ${seen.written} written keys, ${seen.guide} guide keys, ${server.seen} server keys: ${misses.length + server.misses.length} without an English entry, ${hidden.length} hidden.`);
+    process.exit(misses.length || server.misses.length || hidden.length ? 1 : 0);
 }

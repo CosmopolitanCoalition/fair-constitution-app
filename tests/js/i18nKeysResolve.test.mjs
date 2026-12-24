@@ -108,3 +108,20 @@ test('the list of text that waits names every key of the root dictionary that a 
     assert.equal(all.groups.reduce((n, g) => n + g.root.length, 0), all.root_texts);
     assert.ok(total >= all.root_texts);
 });
+
+// The server hands some keys to a page as data (lesson questions, guide offers), and the page
+// calls t() with them. A key that the catalogue does not hold is shown to the reader as the raw key.
+test('every key that the server names in PHP is in the English catalogue', async () => {
+    const { serverScan } = await import('../../scripts/i18n/page_keys.mjs');
+    const { misses: missing, seen } = serverScan();
+    assert.ok(seen > 150, `the scan read ${seen} server keys`);
+    // OPEN, outside the lane of this pin (found 2026-12-23): GradingService::explainKeyFor builds
+    // 'c_education.learn.q.<module>.<question>.explain'. The texts are at 'c_learn.q.<module>.<question>.explain'
+    // (config/cga/education.php names them so), so a missed lesson question shows the raw key.
+    // Correct the start of the key in GradingService to 'c_learn.q.', then empty this list.
+    const open = ['app/Services/Education/GradingService.php: c_education.learn.q.'];
+    assert.deepEqual(missing.map((m) => `${m.file}: ${m.key}`), open, 'add the English text, or correct the key in the PHP file');
+    // The scan finds a seeded gap: a namespace with one key, asked for two.
+    const probe = serverScan(new Set(['c_learn.modules.advocacy_basics.title']), ['config/cga']);
+    assert.ok(probe.misses.some((m) => m.key === 'c_learn.q.advocacy_basics.q1.prompt'));
+});
