@@ -1,0 +1,23 @@
+{
+  "cpo_circle_empty": "Todavía no hay nadie en este círculo. Añada una persona por su dirección de correo electrónico.",
+  "cpo_empty_body": "Escriba arriba una publicación y elija quién la lee. Las publicaciones de las personas y los grupos a los que pertenece también aparecen aquí.",
+  "cpo_empty_sources_body": "Elija Todas las fuentes, u otra fuente, para ver más publicaciones.",
+  "lpo_following_none_body": "Abra un artículo de un escritor que le guste y pulse Seguir en su página. Sus artículos nuevos aparecerán entonces aquí.",
+  "lpo_none_body": "Empiece un artículo con un título. Sigue siendo un borrador que solo usted lee hasta que lo publique.",
+  "lpo_not_ready_t": "Los artículos no están listos",
+  "mdc_empty_uses": "Déjelo vacío para usar {n}.",
+  "mdc_held_none_body": "Un equipo aparece aquí después de obtener una imagen o un vídeo de una de sus publicaciones.",
+  "olc_channels_none_b": "Añada abajo una cuenta de correo o un servicio de teléfono. Entonces los mensajes de personas de fuera de la malla llegan aquí.",
+  "olc_channels_none_t": "Todavía no hay canales",
+  "olc_no_account_b": "Conecte una cuenta de correo en Servicios. Después añádala aquí como canal.",
+  "olc_none_t": "Todavía no hay hilos",
+  "opq_add": "Añadir",
+  "opq_no_posts_body": "Escriba arriba una publicación y guárdela. Espera aquí su aprobación y su hora.",
+  "share_none_body": "Una conversación empieza cuando usted escribe a una persona o a una sala en Mensajes.",
+  "sit_analytics_none_t": "No hay ninguna analítica conectada",
+  "sit_no_pictures_b": "Añada abajo una imagen. Entonces un bloque de imagen puede mostrarla.",
+  "sit_no_pictures_t": "Todavía no hay imágenes",
+  "sites_no_owner_b": "No tiene ningún perfil, hogar ni organización que pueda tener un sitio aquí.",
+  "sites_no_owner_t": "No hay ningún sitio que crear",
+  "sites_not_ready_t": "Los sitios no están listos"
+}

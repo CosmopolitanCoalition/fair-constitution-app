@@ -1,20 +1,18 @@
 {
   "executive_departmentcard.below_threshold": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "executive_orderscopecard.emergency_methods_widen_the_delegated_scop": {
     "status": "machine",
-    "reason": "placeholder mismatch",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "executive_orderscopecard.judicially_reviewable_art_iv_5": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "executive_orderscopecard.rejected_pre_issuance_the_order_never_took": {
     "status": "machine",
-    "reason": "placeholder mismatch",
-    "provider": "ollama"
+    "provider": "plan:claude-sonnet-5-6"
   }
 }

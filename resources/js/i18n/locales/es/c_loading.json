@@ -1,8 +1,10 @@
 {
   "dismiss": "Descartar",
   "failed": "No se pudo completar la solicitud. Inténtelo de nuevo.",
+  "go_back": "Volver",
+  "home": "Inicio",
   "loading": "Cargando…",
-  "refresh": "Actualice para intentar de nuevo",
-  "slow": "Sigue cargando…",
+  "refresh": "Actualice para volver a intentarlo",
+  "slow": "Todavía cargando…",
   "start_failed": "No se pudo abrir la página."
 }

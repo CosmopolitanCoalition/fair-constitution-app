@@ -1,0 +1,18 @@
+{
+  "back_home": "Ir a la página de inicio",
+  "back_to": "Volver a {name}",
+  "broken_body": "Es culpa del equipo, no suya.",
+  "broken_title": "Algo salió mal en este equipo",
+  "busy_body": "Es culpa del equipo, no suya. Volverá pronto.",
+  "busy_title": "Este equipo está ocupado o actualizándose",
+  "closed_body": "Puede ver que existe, pero no puede abrirla.",
+  "closed_title": "Esta página está cerrada para usted",
+  "closed_who": "Solo pueden abrirla las personas para quienes es: por ejemplo, el propietario de este equipo, un miembro del hogar u organización a la que pertenece o quien ocupa un cargo. Pida a alguna de ellas que le añada.",
+  "go_back": "Volver",
+  "missing_body": "La dirección puede ser antigua o tener un error de escritura.",
+  "missing_next": "Vuelva al inicio de este espacio y abra la página desde su menú.",
+  "missing_title": "Esta página no está aquí",
+  "sign_in": "Iniciar sesión",
+  "try_again": "Reintentar",
+  "try_again_note": "Inténtelo de nuevo en un minuto. Si sigue ocurriendo, avise al propietario de este equipo."
+}
