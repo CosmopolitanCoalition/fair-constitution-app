@@ -702,7 +702,7 @@ class FormTools
     private static function hint(array $f): string
     {
         return match (true) {
-            $f['type'] === 'choice' => '. '.__('Choose one: :choices.', ['choices' => implode(', ', array_map(fn ($c) => \App\Support\CodeWords::of((string) $c), array_values(array_filter((array) $f['choices'], 'strlen'))))]),
+            $f['type'] === 'choice' => '. '.__('Choose one: :choices.', ['choices' => implode(', ', array_map(fn ($c) => \App\Support\CodeWords::of((string) $c), array_values(array_filter((array) $f['choices'], fn ($c) => (string) $c !== ''))))]),
             $f['type'] === 'boolean' => '. '.__('Say yes or no.'),
             $f['type'] === 'number' => '. '.__('Say a number.'),
             $f['source'] === 'in_front' => '. '.__('Open its page and ask again, so I can see which one you mean.'),

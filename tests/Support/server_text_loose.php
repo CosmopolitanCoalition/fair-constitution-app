@@ -74,6 +74,7 @@ return [
     'app/Services/Admin/Lab/LabAgentBrain.php#answer' => 2,
     'app/Services/Articles/ArticleMail.php#step' => 2,
     'app/Services/Assistant/Brain/BrainRoster.php#brains' => 25,
+    'app/Services/Assistant/Brain/BrainSwitch.php#nameOf' => 2,
     'app/Services/Assistant/Brain/CodingAgentBrain.php#requests' => 1,
     'app/Services/Assistant/Brain/CodingAgentBrain.php#words' => 1,
     'app/Services/Assistant/Modes/ModeBook.php#clean' => 1,

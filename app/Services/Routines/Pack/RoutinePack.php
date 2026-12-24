@@ -202,7 +202,7 @@ class RoutinePack
     {
         $out = [];
         $open = $userId === null ? [] : array_fill_keys($this->openNeeds($userId, array_values(array_unique(self::NEEDS))), true);
-        foreach (self::TEMPLATES as $id => $defaults) {
+        foreach (array_keys(self::TEMPLATES) as $id) {
             $file = self::file($id);
             if ($file === null) {
                 continue;
