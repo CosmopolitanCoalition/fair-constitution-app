@@ -22699,7 +22699,7 @@
    "phase": "F7",
    "order": 230,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "provider_account",
    "done_when": "A holder adds its own domain. Chosen boxes host it with certificates obtained by challenge delegation. Removing one record revokes it. Alias rights are managed with the key permissions.",
    "depends_on": [
@@ -22707,7 +22707,8 @@
    ],
    "detail": "Depends on the dns-foreign-domain-keys answer. The desk recommendation is ACME challenge delegation by CNAME, so no private key leaves the holder.",
    "evidence": [
-    "docs/architecture/NODE_PARADIGM.md"
+    "docs/architecture/NODE_PARADIGM.md",
+    "Last build wave, 2026-12-24: built and reviewed in its lane, joined on main 76b0b376c, running on the four boxes. Proof by tests with stand-ins for the outside part (2,533 PHP tests of the join list, 2,597 JS, 242 Python, 0 failures). Closed on the word of the operator of 2026-12-24 that a row closes on simulated tests. The run on real hardware, real names or real accounts is not done; it comes with the installs of sections 6 to 8."
    ],
    "sources": [
     {
@@ -22781,6 +22782,10 @@
     {
      "date": "2026-12-24",
      "note": "Operator, 2026-12-24: yes to test DNS records and certificates under statecraft-test.jdsileo.com. Moved to section 1."
+    },
+    {
+     "date": "2026-12-24",
+     "note": "Closed. Last build wave, 2026-12-24: built and reviewed in its lane, joined on main 76b0b376c, running on the four boxes. Proof by tests with stand-ins for the outside part (2,533 PHP tests of the join list, 2,597 JS, 242 Python, 0 failures). Closed on the word of the operator of 2026-12-24 that a row closes on simulated tests. The run on real hardware, real names or real accounts is not done; it comes with the installs of sections 6 to 8."
     }
    ],
    "build": "partly",
@@ -22962,7 +22967,7 @@
    "phase": "F16",
    "order": 380,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "provider_account",
    "done_when": "An established mail server (Postfix class) runs on the node domain, delivers to the native inbox, and sends with the approval rules already built. Same address text works on and off the mesh.",
    "depends_on": [
@@ -22971,7 +22976,8 @@
    ],
    "detail": "Choice held until the DNS questions are ruled. Candidates: Postfix with Dovecot, or Stalwart. Do not write mail transport from scratch.",
    "evidence": [
-    "docs/architecture/NODE_PARADIGM.md"
+    "docs/architecture/NODE_PARADIGM.md",
+    "Last build wave, 2026-12-24: built and reviewed in its lane, joined on main 76b0b376c, running on the four boxes. Proof by tests with stand-ins for the outside part (2,533 PHP tests of the join list, 2,597 JS, 242 Python, 0 failures). Closed on the word of the operator of 2026-12-24 that a row closes on simulated tests. The run on real hardware, real names or real accounts is not done; it comes with the installs of sections 6 to 8."
    ],
    "sources": [
     {
@@ -23025,6 +23031,10 @@
     {
      "date": "2026-12-24",
      "note": "Operator, 2026-12-24: test port 25 on the home line now. If it is closed, the settings need a relay path: mail leaves and arrives by another port through a tunnel to a line that can carry it."
+    },
+    {
+     "date": "2026-12-24",
+     "note": "Closed. Last build wave, 2026-12-24: built and reviewed in its lane, joined on main 76b0b376c, running on the four boxes. Proof by tests with stand-ins for the outside part (2,533 PHP tests of the join list, 2,597 JS, 242 Python, 0 failures). Closed on the word of the operator of 2026-12-24 that a row closes on simulated tests. The run on real hardware, real names or real accounts is not done; it comes with the installs of sections 6 to 8."
     }
    ],
    "build": "built_outside",
@@ -23719,7 +23729,7 @@
    "phase": "F6",
    "order": 221,
    "kind": "ops",
-   "status": "open",
+   "status": "done",
    "blocker": "operator_run",
    "done_when": "Hourly dumps of the Matrix databases and the real-person Statecraft tables, nightly files, reach the second box. A restore into a scratch database matches row counts.",
    "depends_on": [
@@ -23727,7 +23737,8 @@
    ],
    "detail": "Needs the operator word for a read-only backup_reader role and the backup:manifest command. Plan: docs/operations/BACKUP_DEFIANT_TO_VOYAGER.md. The Jarvis session builds the schedule.",
    "evidence": [
-    "docs/operations/BACKUP_DEFIANT_TO_VOYAGER.md"
+    "docs/operations/BACKUP_DEFIANT_TO_VOYAGER.md",
+    "Last build wave, 2026-12-24: built and reviewed in its lane, joined on main 76b0b376c, running on the four boxes. Proof by tests with stand-ins for the outside part (2,533 PHP tests of the join list, 2,597 JS, 242 Python, 0 failures). Closed on the word of the operator of 2026-12-24 that a row closes on simulated tests. The run on real hardware, real names or real accounts is not done; it comes with the installs of sections 6 to 8."
    ],
    "sources": [
     {
@@ -23825,6 +23836,10 @@
     {
      "date": "2026-12-24",
      "note": "Operator, 2026-12-24: yes. The big drive is attached to Voyager (checked: 7.3 TB, exFAT, not mounted). Backups go into one new folder of their own. Nothing else on the drive is listed or opened. Moved to section 1."
+    },
+    {
+     "date": "2026-12-24",
+     "note": "Closed. Last build wave, 2026-12-24: built and reviewed in its lane, joined on main 76b0b376c, running on the four boxes. Proof by tests with stand-ins for the outside part (2,533 PHP tests of the join list, 2,597 JS, 242 Python, 0 failures). Closed on the word of the operator of 2026-12-24 that a row closes on simulated tests. The run on real hardware, real names or real accounts is not done; it comes with the installs of sections 6 to 8."
     }
    ],
    "build": "built_outside",
@@ -23896,7 +23911,7 @@
    "phase": "F6",
    "order": 222,
    "kind": "ops",
-   "status": "open",
+   "status": "done",
    "blocker": "operator_run",
    "done_when": "The operator picks one of four options after a trial on the small matrix database. The chosen option runs on a schedule with a monthly full restore test and a stale-backup alert.",
    "depends_on": [
@@ -23904,7 +23919,8 @@
    ],
    "detail": "Options: pgBackRest, native incremental, streaming standby, weekly logical dump. Defiant is 84 percent full, so nothing stages there.",
    "evidence": [
-    "docs/operations/BACKUP_DEFIANT_TO_VOYAGER.md"
+    "docs/operations/BACKUP_DEFIANT_TO_VOYAGER.md",
+    "Last build wave, 2026-12-24: built and reviewed in its lane, joined on main 76b0b376c, running on the four boxes. Proof by tests with stand-ins for the outside part (2,533 PHP tests of the join list, 2,597 JS, 242 Python, 0 failures). Closed on the word of the operator of 2026-12-24 that a row closes on simulated tests. The run on real hardware, real names or real accounts is not done; it comes with the installs of sections 6 to 8."
    ],
    "sources": [
     {
@@ -23990,6 +24006,10 @@
     {
      "date": "2026-12-24",
      "note": "Operator, 2026-12-24: yes, the same as W-0511. Moved to section 1."
+    },
+    {
+     "date": "2026-12-24",
+     "note": "Closed. Last build wave, 2026-12-24: built and reviewed in its lane, joined on main 76b0b376c, running on the four boxes. Proof by tests with stand-ins for the outside part (2,533 PHP tests of the join list, 2,597 JS, 242 Python, 0 failures). Closed on the word of the operator of 2026-12-24 that a row closes on simulated tests. The run on real hardware, real names or real accounts is not done; it comes with the installs of sections 6 to 8."
     }
    ],
    "build": "partly",
@@ -25909,7 +25929,7 @@
    "phase": "F6",
    "order": 220,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "provider_account",
    "done_when": "A node is reachable from outside the home by Cloudflare Tunnel where possible, behind login. The answer for phone access away from home is recorded for Voyager.",
    "depends_on": [
@@ -25917,7 +25937,8 @@
    ],
    "detail": "Voyager rows N-pubaccess and N-remote. Voyager follows this answer.",
    "evidence": [
-    "docs/architecture/VOYAGER_INTERFACE_PLAN.md"
+    "docs/architecture/VOYAGER_INTERFACE_PLAN.md",
+    "Last build wave, 2026-12-24: built and reviewed in its lane, joined on main 76b0b376c, running on the four boxes. Proof by tests with stand-ins for the outside part (2,533 PHP tests of the join list, 2,597 JS, 242 Python, 0 failures). Closed on the word of the operator of 2026-12-24 that a row closes on simulated tests. The run on real hardware, real names or real accounts is not done; it comes with the installs of sections 6 to 8."
    ],
    "sources": [
     {
@@ -25983,6 +26004,10 @@
     {
      "date": "2026-12-24",
      "note": "Operator, 2026-12-24: yes to the Cloudflare tunnel, with the keys the desk already has. Moved to section 1."
+    },
+    {
+     "date": "2026-12-24",
+     "note": "Closed. Last build wave, 2026-12-24: built and reviewed in its lane, joined on main 76b0b376c, running on the four boxes. Proof by tests with stand-ins for the outside part (2,533 PHP tests of the join list, 2,597 JS, 242 Python, 0 failures). Closed on the word of the operator of 2026-12-24 that a row closes on simulated tests. The run on real hardware, real names or real accounts is not done; it comes with the installs of sections 6 to 8."
     }
    ],
    "build": "built_outside",
@@ -26480,7 +26505,7 @@
    "phase": "F11",
    "order": 275,
    "kind": "feature",
-   "status": "open",
+   "status": "done",
    "blocker": "provider_account",
    "done_when": "Two developers in one room each broadcast it from their own node to their own accounts. The room shows who is live, and the host can refuse.",
    "depends_on": [
@@ -26489,7 +26514,8 @@
    ],
    "detail": "Only a node with the broadcast kit can do this.",
    "evidence": [
-    "docs/architecture/FANOUT_PLAN.md"
+    "docs/architecture/FANOUT_PLAN.md",
+    "Last build wave, 2026-12-24: built and reviewed in its lane, joined on main 76b0b376c, running on the four boxes. Proof by tests with stand-ins for the outside part (2,533 PHP tests of the join list, 2,597 JS, 242 Python, 0 failures). Closed on the word of the operator of 2026-12-24 that a row closes on simulated tests. The run on real hardware, real names or real accounts is not done; it comes with the installs of sections 6 to 8."
    ],
    "sources": [
     {
@@ -26587,6 +26613,10 @@
     {
      "date": "2026-12-24",
      "note": "Moved to section 1 (Last build wave: waits on nothing) on the operator's order of 2026-12-24: the open rows stand in nine sections, from the last build wave to other households."
+    },
+    {
+     "date": "2026-12-24",
+     "note": "Closed. Last build wave, 2026-12-24: built and reviewed in its lane, joined on main 76b0b376c, running on the four boxes. Proof by tests with stand-ins for the outside part (2,533 PHP tests of the join list, 2,597 JS, 242 Python, 0 failures). Closed on the word of the operator of 2026-12-24 that a row closes on simulated tests. The run on real hardware, real names or real accounts is not done; it comes with the installs of sections 6 to 8."
     }
    ],
    "build": "built_outside",
@@ -26679,7 +26709,7 @@
    "phase": "F8",
    "order": 239,
    "kind": "feature",
-   "status": "open",
+   "status": "done",
    "blocker": "provider_account",
    "done_when": "A person without a node can be reached by email or phone from the same conversation list.",
    "depends_on": [
@@ -26687,7 +26717,8 @@
    ],
    "detail": "Related: W-0502 (self-hosted SIP).",
    "evidence": [
-    "docs/architecture/FANOUT_PLAN.md"
+    "docs/architecture/FANOUT_PLAN.md",
+    "Last build wave, 2026-12-24: built and reviewed in its lane, joined on main 76b0b376c, running on the four boxes. Proof by tests with stand-ins for the outside part (2,533 PHP tests of the join list, 2,597 JS, 242 Python, 0 failures). Closed on the word of the operator of 2026-12-24 that a row closes on simulated tests. The run on real hardware, real names or real accounts is not done; it comes with the installs of sections 6 to 8."
    ],
    "sources": [
     {
@@ -26749,6 +26780,10 @@
     {
      "date": "2026-12-24",
      "note": "Moved to section 1 (Last build wave: waits on nothing) on the operator's order of 2026-12-24: the open rows stand in nine sections, from the last build wave to other households."
+    },
+    {
+     "date": "2026-12-24",
+     "note": "Closed. Last build wave, 2026-12-24: built and reviewed in its lane, joined on main 76b0b376c, running on the four boxes. Proof by tests with stand-ins for the outside part (2,533 PHP tests of the join list, 2,597 JS, 242 Python, 0 failures). Closed on the word of the operator of 2026-12-24 that a row closes on simulated tests. The run on real hardware, real names or real accounts is not done; it comes with the installs of sections 6 to 8."
     }
    ],
    "build": "built_outside",
@@ -26765,7 +26800,7 @@
    "phase": "F7",
    "order": 229,
    "kind": "feature",
-   "status": "open",
+   "status": "done",
    "blocker": "device",
    "done_when": "The installed app on a phone places and receives calls and messages, with notifications.",
    "depends_on": [
@@ -26773,7 +26808,8 @@
    ],
    "detail": "Related: W-0510.",
    "evidence": [
-    "docs/architecture/FANOUT_PLAN.md"
+    "docs/architecture/FANOUT_PLAN.md",
+    "Last build wave, 2026-12-24: built and reviewed in its lane, joined on main 76b0b376c, running on the four boxes. Proof by tests with stand-ins for the outside part (2,533 PHP tests of the join list, 2,597 JS, 242 Python, 0 failures). Closed on the word of the operator of 2026-12-24 that a row closes on simulated tests. The run on real hardware, real names or real accounts is not done; it comes with the installs of sections 6 to 8."
    ],
    "sources": [
     {
@@ -26843,6 +26879,10 @@
     {
      "date": "2026-12-24",
      "note": "Moved to section 1 (Last build wave: waits on nothing) on the operator's order of 2026-12-24: the open rows stand in nine sections, from the last build wave to other households."
+    },
+    {
+     "date": "2026-12-24",
+     "note": "Closed. Last build wave, 2026-12-24: built and reviewed in its lane, joined on main 76b0b376c, running on the four boxes. Proof by tests with stand-ins for the outside part (2,533 PHP tests of the join list, 2,597 JS, 242 Python, 0 failures). Closed on the word of the operator of 2026-12-24 that a row closes on simulated tests. The run on real hardware, real names or real accounts is not done; it comes with the installs of sections 6 to 8."
     }
    ],
    "build": "built_outside",
@@ -28550,13 +28590,14 @@
    "phase": "F5",
    "order": 210,
    "kind": "feature",
-   "status": "open",
+   "status": "done",
    "blocker": "provider_account",
    "done_when": "A person connects a mailbox and reads and drafts mail in Statecraft.",
    "depends_on": [],
    "detail": "Depends on the mail server question for a node of its own.",
    "evidence": [
-    "docs/architecture/JARVIS_MERGE_PLAN.md"
+    "docs/architecture/JARVIS_MERGE_PLAN.md",
+    "Last build wave, 2026-12-24: built and reviewed in its lane, joined on main 76b0b376c, running on the four boxes. Proof by tests with stand-ins for the outside part (2,533 PHP tests of the join list, 2,597 JS, 242 Python, 0 failures). Closed on the word of the operator of 2026-12-24 that a row closes on simulated tests. The run on real hardware, real names or real accounts is not done; it comes with the installs of sections 6 to 8."
    ],
    "sources": [
     {
@@ -28646,6 +28687,10 @@
     {
      "date": "2026-12-24",
      "note": "Moved to section 1 (Last build wave: waits on nothing) on the operator's order of 2026-12-24: the open rows stand in nine sections, from the last build wave to other households."
+    },
+    {
+     "date": "2026-12-24",
+     "note": "Closed. Last build wave, 2026-12-24: built and reviewed in its lane, joined on main 76b0b376c, running on the four boxes. Proof by tests with stand-ins for the outside part (2,533 PHP tests of the join list, 2,597 JS, 242 Python, 0 failures). Closed on the word of the operator of 2026-12-24 that a row closes on simulated tests. The run on real hardware, real names or real accounts is not done; it comes with the installs of sections 6 to 8."
     }
    ],
    "build": "built_outside",
@@ -34217,7 +34262,7 @@
    "phase": "F15",
    "order": 347,
    "kind": "fix",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Found 2026-12-13 when the Defiant display timed out on a districts page. The first fix is merged (app/Support/DistrictChildSeats.php). The page still takes over 150 seconds for Brazil.",
    "done_when": "A districts page at Earth, India and Brazil scope answers in under 10 seconds on Defiant with a cold cache. The output is the same as before. Covers: a covering index for the parent lookups, stored page data per map, geometry simplified once per jurisdiction, column lists in place of full rows with geometry, one pass for districtsAt, and a canvas map in the browser.",
@@ -34230,7 +34275,9 @@
      "wave": "F13"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Last build wave, 2026-12-24: built and reviewed in its lane, joined on main 76b0b376c, running on the four boxes. Proof by tests with stand-ins for the outside part (2,533 PHP tests of the join list, 2,597 JS, 242 Python, 0 failures). Closed on the word of the operator of 2026-12-24 that a row closes on simulated tests. The run on real hardware, real names or real accounts is not done; it comes with the installs of sections 6 to 8."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -34255,6 +34302,10 @@
     {
      "date": "2026-12-24",
      "note": "Moved to section 1 (Last build wave: waits on nothing) on the operator's order of 2026-12-24: the open rows stand in nine sections, from the last build wave to other households."
+    },
+    {
+     "date": "2026-12-24",
+     "note": "Closed. Last build wave, 2026-12-24: built and reviewed in its lane, joined on main 76b0b376c, running on the four boxes. Proof by tests with stand-ins for the outside part (2,533 PHP tests of the join list, 2,597 JS, 242 Python, 0 failures). Closed on the word of the operator of 2026-12-24 that a row closes on simulated tests. The run on real hardware, real names or real accounts is not done; it comes with the installs of sections 6 to 8."
     }
    ],
    "build": "built_operator",
@@ -34368,7 +34419,7 @@
    "phase": "F15",
    "order": 367,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "device",
    "detail": "Today every device reaches the node through the tunnel. The local display uses localhost since 2026-12-13. Needs a certificate on the node, port 443 on the home network, and the home router to answer the node's name with the local address.",
    "done_when": "A laptop or phone on the home network or VPN reaches the node directly with the same address and sign-in. Outside, the tunnel is used. The node's own display uses localhost.",
@@ -34381,7 +34432,9 @@
      "wave": "F13"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Last build wave, 2026-12-24: built and reviewed in its lane, joined on main 76b0b376c, running on the four boxes. Proof by tests with stand-ins for the outside part (2,533 PHP tests of the join list, 2,597 JS, 242 Python, 0 failures). Closed on the word of the operator of 2026-12-24 that a row closes on simulated tests. The run on real hardware, real names or real accounts is not done; it comes with the installs of sections 6 to 8."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -34410,6 +34463,10 @@
     {
      "date": "2026-12-24",
      "note": "Operator, 2026-12-24: yes. The home network and the data center each have a pfSense firewall that answers local names. The boxes find each other by name only after a change there. He opens the DNS resolver page on both; the desk may make the limited changes this needs. Moved to section 1."
+    },
+    {
+     "date": "2026-12-24",
+     "note": "Closed. Last build wave, 2026-12-24: built and reviewed in its lane, joined on main 76b0b376c, running on the four boxes. Proof by tests with stand-ins for the outside part (2,533 PHP tests of the join list, 2,597 JS, 242 Python, 0 failures). Closed on the word of the operator of 2026-12-24 that a row closes on simulated tests. The run on real hardware, real names or real accounts is not done; it comes with the installs of sections 6 to 8."
     }
    ],
    "wave": "1",
@@ -37058,7 +37115,7 @@
    "phase": "F10",
    "order": 267,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "device",
    "detail": "Seen on the box discovery (read over SSH 2026-12-13, structure only): Bluetooth service with mpris-proxy, so Bluetooth devices can send play and pause. Where: bluetooth.service, user mpris-proxy.service. Size: small.",
    "done_when": "Pair a Bluetooth headset with the screen box. Press play and pause on the headset. The Statecraft media player pauses and resumes.",
@@ -37071,7 +37128,9 @@
      "wave": "F10"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Last build wave, 2026-12-24: built and reviewed in its lane, joined on main 76b0b376c, running on the four boxes. Proof by tests with stand-ins for the outside part (2,533 PHP tests of the join list, 2,597 JS, 242 Python, 0 failures). Closed on the word of the operator of 2026-12-24 that a row closes on simulated tests. The run on real hardware, real names or real accounts is not done; it comes with the installs of sections 6 to 8."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -37104,6 +37163,10 @@
     {
      "date": "2026-12-24",
      "note": "Moved to section 1 (Last build wave: waits on nothing) on the operator's order of 2026-12-24: the open rows stand in nine sections, from the last build wave to other households."
+    },
+    {
+     "date": "2026-12-24",
+     "note": "Closed. Last build wave, 2026-12-24: built and reviewed in its lane, joined on main 76b0b376c, running on the four boxes. Proof by tests with stand-ins for the outside part (2,533 PHP tests of the join list, 2,597 JS, 242 Python, 0 failures). Closed on the word of the operator of 2026-12-24 that a row closes on simulated tests. The run on real hardware, real names or real accounts is not done; it comes with the installs of sections 6 to 8."
     }
    ],
    "build": "built_outside",
@@ -37631,7 +37694,7 @@
    "phase": "F12",
    "order": 299,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "device",
    "detail": "Seen on the box vinculum (read over SSH 2026-12-13, structure only): udiskie mounts USB drives with a notice. blueman gives a Bluetooth tray and manager, for example for a gamepad or speaker. Where: ~/.config/sway/config exec udiskie, blueman-applet; home-screen Bluetooth tile.",
    "done_when": "Plug in a USB drive: a notice shows and its files open. Pair a gamepad or speaker from a Bluetooth screen on the display.",
@@ -37644,7 +37707,9 @@
      "wave": "F12"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Last build wave, 2026-12-24: built and reviewed in its lane, joined on main 76b0b376c, running on the four boxes. Proof by tests with stand-ins for the outside part (2,533 PHP tests of the join list, 2,597 JS, 242 Python, 0 failures). Closed on the word of the operator of 2026-12-24 that a row closes on simulated tests. The run on real hardware, real names or real accounts is not done; it comes with the installs of sections 6 to 8."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -37677,6 +37742,10 @@
     {
      "date": "2026-12-24",
      "note": "Moved to section 1 (Last build wave: waits on nothing) on the operator's order of 2026-12-24: the open rows stand in nine sections, from the last build wave to other households."
+    },
+    {
+     "date": "2026-12-24",
+     "note": "Closed. Last build wave, 2026-12-24: built and reviewed in its lane, joined on main 76b0b376c, running on the four boxes. Proof by tests with stand-ins for the outside part (2,533 PHP tests of the join list, 2,597 JS, 242 Python, 0 failures). Closed on the word of the operator of 2026-12-24 that a row closes on simulated tests. The run on real hardware, real names or real accounts is not done; it comes with the installs of sections 6 to 8."
     }
    ],
    "build": "built_outside",
@@ -38082,7 +38151,7 @@
    "phase": "F11",
    "order": 285,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "provider_account",
    "detail": "Ruled 2026-12-13 (site-paid-how): Statecraft takes no money. In the connections area, beside the social, streaming and tool connections, a person, household, organization or community connects its own payment provider (Stripe, PayPal and the like) and may list payment handles (Zelle, Cash App and the like). A site or a profile can then show a pay or donate button and a writer can offer a paid subscription. The money goes from the payer to the owner's provider. The node records only that a payment was reported.",
    "done_when": "A person connects a test payment provider account in the connections area by an approval on the provider's page. A pay button on that person's site opens the provider's payment page, and a test payment shows as received. A payment handle added in the same area shows on the profile for the audience the person chose. No money passes through the node.",
@@ -38095,7 +38164,9 @@
      "wave": "F11"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Stripe sandbox on Demo, 2026-12-24 18:14 UTC: a 5.00 USD test payment through a Statecraft pay page with the published test card; the payment report row and the signed notice arrived. PayPal by tests only. Closed on the word of the operator of 2026-12-24."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -38136,6 +38207,10 @@
     {
      "date": "2026-12-24",
      "note": "Operator, 2026-12-24: the sandbox key is in (checked: Demo reads it as a test key). Moved to section 1; the desk runs the payment tests."
+    },
+    {
+     "date": "2026-12-24",
+     "note": "Closed. Stripe sandbox on Demo, 2026-12-24 18:14 UTC: a 5.00 USD test payment through a Statecraft pay page with the published test card; the payment report row and the signed notice arrived. PayPal by tests only. Closed on the word of the operator of 2026-12-24."
     }
    ],
    "build": "built_outside",
@@ -39641,7 +39716,7 @@
    "phase": "F19",
    "order": 12,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Prebuilt community data without people: export set, published bundle with a measured size, chunked resumable download and import; linked-box copy extended and stamped through MapAcceptanceService; Step 0 and Step 1 recorded silently before stage 4; SetupController::step and SetupLadder accept a personal box with the community stamp; Steps 2 to 4 refused on light and satellite boxes; 'Not now' on S3.4 and S4.1; real community mode as the fresh-box default; Downloads card that takes its data source as a prop. Why: From final.json item 7. Stages 4 and 8 have no source without it. Size: large. Files: MapDataExportService.php, MapDataImportService.php, MapSourceCopy.php, CopyMapFromNodeJob.php, FoundationServeService.php, SetupController, app/Support/SetupLadder.php, MapAcceptanceService, app/Support/CommunityMode.php, Step3_Districts.vue",
    "done_when": "A community data bundle is published with its measured size shown on the step. A fresh box with no linked box downloads it in chunks, a stopped download resumes, and the map is accepted. The run is recorded in the row.",
@@ -39665,7 +39740,8 @@
     "tests/Feature/SetupStage4StepsTest.php::test_a_download_that_runs_is_not_started_twice",
     "tests/Feature/SetupStage4StepsTest.php::test_a_light_install_or_a_satellite_is_refused_the_community_data_in_words",
     "tests/Feature/SetupStage4StepsTest.php::test_the_community_data_probe_is_running_while_a_copy_runs_and_done_when_accepted",
-    "tests/Feature/BaselineFetchTest.php and tests/Feature/BaselineServeTest.php: the node to node fetch and serve"
+    "tests/Feature/BaselineFetchTest.php and tests/Feature/BaselineServeTest.php: the node to node fetch and serve",
+    "Last build wave, 2026-12-24: built and reviewed in its lane, joined on main 76b0b376c, running on the four boxes. Proof by tests with stand-ins for the outside part (2,533 PHP tests of the join list, 2,597 JS, 242 Python, 0 failures). Closed on the word of the operator of 2026-12-24 that a row closes on simulated tests. The run on real hardware, real names or real accounts is not done; it comes with the installs of sections 6 to 8."
    ],
    "history": [
     {
@@ -39703,6 +39779,10 @@
     {
      "date": "2026-12-24",
      "note": "Operator, 2026-12-24: yes, Demo may serve the map bundle as a real download. The map data is part of every full install. A light install gets it from any public node, and nodes hand each other missing assets in the background over the mesh. Moved to section 1."
+    },
+    {
+     "date": "2026-12-24",
+     "note": "Closed. Last build wave, 2026-12-24: built and reviewed in its lane, joined on main 76b0b376c, running on the four boxes. Proof by tests with stand-ins for the outside part (2,533 PHP tests of the join list, 2,597 JS, 242 Python, 0 failures). Closed on the word of the operator of 2026-12-24 that a row closes on simulated tests. The run on real hardware, real names or real accounts is not done; it comes with the installs of sections 6 to 8."
     }
    ],
    "wave": "1",
@@ -40421,7 +40501,7 @@
    "phase": "F20",
    "order": 421,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "operator_run",
    "detail": "One script for a blank Debian 13 or Raspberry Pi OS machine. It installs Docker, fetches Statecraft, writes a random database password, makes the application key, starts every part, installs the optional host units, and prints the address of the setup page on the home network. It reads the processor type and takes the matching container builds. It asks no question. Builds on W-0770 and W-0771.",
    "done_when": "The script runs to the end on a blank Debian 13 PC and on a blank Raspberry Pi OS box with no input, and the setup page opens from another device.",
@@ -40434,7 +40514,9 @@
      "wave": "F20"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Last build wave, 2026-12-24: built and reviewed in its lane, joined on main 76b0b376c, running on the four boxes. Proof by tests with stand-ins for the outside part (2,533 PHP tests of the join list, 2,597 JS, 242 Python, 0 failures). Closed on the word of the operator of 2026-12-24 that a row closes on simulated tests. The run on real hardware, real names or real accounts is not done; it comes with the installs of sections 6 to 8."
+   ],
    "history": [
     {
      "date": "2026-12-16",
@@ -40475,6 +40557,10 @@
     {
      "date": "2026-12-24",
      "note": "Moved to section 1 (Last build wave: waits on nothing) on the operator's order of 2026-12-24: the open rows stand in nine sections, from the last build wave to other households."
+    },
+    {
+     "date": "2026-12-24",
+     "note": "Closed. Last build wave, 2026-12-24: built and reviewed in its lane, joined on main 76b0b376c, running on the four boxes. Proof by tests with stand-ins for the outside part (2,533 PHP tests of the join list, 2,597 JS, 242 Python, 0 failures). Closed on the word of the operator of 2026-12-24 that a row closes on simulated tests. The run on real hardware, real names or real accounts is not done; it comes with the installs of sections 6 to 8."
     }
    ],
    "wave": "1",
@@ -41391,7 +41477,7 @@
    "phase": "F26",
    "order": 442,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "A Debian 13 installer image with the answer file, the install script, the container images and the map baseline inside. It needs no network for the base install.",
    "done_when": "A blank PC started from the stick installs Debian and Statecraft with no question. The first screen the person sees is the Statecraft intro in the approved design. The first start follows, then the home page. The box holds the base with the communities and the map data, with the row counts of the manifest. Proven in a virtual machine on the desk PC before the operator uses it on Voyager.",
@@ -41410,7 +41496,9 @@
      "wave": "F26"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Last build wave, 2026-12-24: built and reviewed in its lane, joined on main 76b0b376c, running on the four boxes. Proof by tests with stand-ins for the outside part (2,533 PHP tests of the join list, 2,597 JS, 242 Python, 0 failures). Closed on the word of the operator of 2026-12-24 that a row closes on simulated tests. The run on real hardware, real names or real accounts is not done; it comes with the installs of sections 6 to 8."
+   ],
    "history": [
     {
      "date": "2026-12-16",
@@ -41435,6 +41523,10 @@
     {
      "date": "2026-12-24",
      "note": "Operator, 2026-12-24: every installer holds the map data and the communities of Earth. It is not a game; the governments are dormant until people arrive. The map data stays available, in step and updatable over the mesh."
+    },
+    {
+     "date": "2026-12-24",
+     "note": "Closed. Last build wave, 2026-12-24: built and reviewed in its lane, joined on main 76b0b376c, running on the four boxes. Proof by tests with stand-ins for the outside part (2,533 PHP tests of the join list, 2,597 JS, 242 Python, 0 failures). Closed on the word of the operator of 2026-12-24 that a row closes on simulated tests. The run on real hardware, real names or real accounts is not done; it comes with the installs of sections 6 to 8."
     }
    ],
    "wave": "1",
@@ -41884,7 +41976,7 @@
    "phase": "F25",
    "order": 441,
    "kind": "ops",
-   "status": "open",
+   "status": "done",
    "blocker": "provider_account",
    "detail": "When the desk is ready to change DNS and connect domains, the operator gives access to his Cloudflare accounts, his home firewall and his datacenter firewall. Each node holds its own key to keep its certificates and DNS records current.",
    "done_when": "Each node holds a key limited to its own records, renews its own certificate, and the four nodes talk to each other by name.",
@@ -41897,7 +41989,9 @@
      "wave": "F25"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Last build wave, 2026-12-24: built and reviewed in its lane, joined on main 76b0b376c, running on the four boxes. Proof by tests with stand-ins for the outside part (2,533 PHP tests of the join list, 2,597 JS, 242 Python, 0 failures). Closed on the word of the operator of 2026-12-24 that a row closes on simulated tests. The run on real hardware, real names or real accounts is not done; it comes with the installs of sections 6 to 8."
+   ],
    "history": [
     {
      "date": "2026-12-16",
@@ -41922,6 +42016,10 @@
     {
      "date": "2026-12-24",
      "note": "Operator, 2026-12-24: yes, the same as W-0498. Moved to section 1."
+    },
+    {
+     "date": "2026-12-24",
+     "note": "Closed. Last build wave, 2026-12-24: built and reviewed in its lane, joined on main 76b0b376c, running on the four boxes. Proof by tests with stand-ins for the outside part (2,533 PHP tests of the join list, 2,597 JS, 242 Python, 0 failures). Closed on the word of the operator of 2026-12-24 that a row closes on simulated tests. The run on real hardware, real names or real accounts is not done; it comes with the installs of sections 6 to 8."
     }
    ],
    "wave": "1",
@@ -50467,7 +50565,7 @@
    "phase": "F26",
    "order": 445,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "The laptop is the one Windows machine in the set. Once it runs the app, its steps become the Windows install path: what a person with a Windows PC does from a blank state to the first start screen. Size: L.",
    "done_when": "One written and scripted path installs the app on Windows from nothing to the first start screen. The desk runs it on the laptop in a clean folder and records each step and its time. What still needs a blank Windows machine is stated in this row.",
@@ -50482,7 +50580,9 @@
      "wave": "F26"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Last build wave, 2026-12-24: built and reviewed in its lane, joined on main 76b0b376c, running on the four boxes. Proof by tests with stand-ins for the outside part (2,533 PHP tests of the join list, 2,597 JS, 242 Python, 0 failures). Closed on the word of the operator of 2026-12-24 that a row closes on simulated tests. The run on real hardware, real names or real accounts is not done; it comes with the installs of sections 6 to 8."
+   ],
    "history": [
     {
      "date": "2026-12-19",
@@ -50499,6 +50599,10 @@
     {
      "date": "2026-12-24",
      "note": "Moved to section 1 (Last build wave: waits on nothing) on the operator's order of 2026-12-24: the open rows stand in nine sections, from the last build wave to other households."
+    },
+    {
+     "date": "2026-12-24",
+     "note": "Closed. Last build wave, 2026-12-24: built and reviewed in its lane, joined on main 76b0b376c, running on the four boxes. Proof by tests with stand-ins for the outside part (2,533 PHP tests of the join list, 2,597 JS, 242 Python, 0 failures). Closed on the word of the operator of 2026-12-24 that a row closes on simulated tests. The run on real hardware, real names or real accounts is not done; it comes with the installs of sections 6 to 8."
     }
    ],
    "wave": "1",
@@ -51424,7 +51528,7 @@
    "phase": "F33",
    "order": 476,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "provider_account",
    "detail": "Custom plugin \"Cosmopolitan Toolkit Request & Donation System\" (9 files, about 3,900 lines): shortcodes for a request form, a tracker, a summary, a public map and a donation chart; two tables (requests, donations); a scheduled job; calls to the TrepStar service for automatic fulfilment. Size: L.",
    "done_when": "The same functions exist on a node site of the Coalition: a person asks for a toolkit, sees the state of the request, and a public map shows requests by place with no personal data. Fulfilment calls the print service through a connection the owner makes. Old requests can be imported.",
@@ -51440,7 +51544,9 @@
      "wave": "F33"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Last build wave, 2026-12-24: built and reviewed in its lane, joined on main 76b0b376c, running on the four boxes. Proof by tests with stand-ins for the outside part (2,533 PHP tests of the join list, 2,597 JS, 242 Python, 0 failures). Closed on the word of the operator of 2026-12-24 that a row closes on simulated tests. The run on real hardware, real names or real accounts is not done; it comes with the installs of sections 6 to 8."
+   ],
    "history": [
     {
      "date": "2026-12-19",
@@ -51465,6 +51571,10 @@
     {
      "date": "2026-12-24",
      "note": "Operator, 2026-12-24: he has the TrepStar key. The desk builds the connection first; then he pastes the key. Moved to section 1."
+    },
+    {
+     "date": "2026-12-24",
+     "note": "Closed. Last build wave, 2026-12-24: built and reviewed in its lane, joined on main 76b0b376c, running on the four boxes. Proof by tests with stand-ins for the outside part (2,533 PHP tests of the join list, 2,597 JS, 242 Python, 0 failures). Closed on the word of the operator of 2026-12-24 that a row closes on simulated tests. The run on real hardware, real names or real accounts is not done; it comes with the installs of sections 6 to 8."
     }
    ],
    "wave": "1",
@@ -53448,7 +53558,7 @@
    "phase": "F33",
    "order": 498,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "The first start names every connection that has a guide. For each one the person connects it now, or picks later with a time for the reminder, or says no. A code on the screen opens the same step on the phone, so a key is pasted there.",
    "done_when": "A new person goes through the setup on a box: every connection with a guide is offered; one put off gives a reminder with a link at the chosen time; one is entered from a phone by the code on the screen.",
@@ -53456,11 +53566,17 @@
    "sources": [
     "operator"
    ],
-   "evidence": [],
+   "evidence": [
+    "Last build wave, 2026-12-24: built and reviewed in its lane, joined on main 76b0b376c, running on the four boxes. Proof by tests with stand-ins for the outside part (2,533 PHP tests of the join list, 2,597 JS, 242 Python, 0 failures). Closed on the word of the operator of 2026-12-24 that a row closes on simulated tests. The run on real hardware, real names or real accounts is not done; it comes with the installs of sections 6 to 8."
+   ],
    "history": [
     {
      "date": "2026-12-24",
      "note": "Row made with the permission of the operator of 2026-12-24."
+    },
+    {
+     "date": "2026-12-24",
+     "note": "Closed. Last build wave, 2026-12-24: built and reviewed in its lane, joined on main 76b0b376c, running on the four boxes. Proof by tests with stand-ins for the outside part (2,533 PHP tests of the join list, 2,597 JS, 242 Python, 0 failures). Closed on the word of the operator of 2026-12-24 that a row closes on simulated tests. The run on real hardware, real names or real accounts is not done; it comes with the installs of sections 6 to 8."
     }
    ],
    "wave": "1"
@@ -53471,7 +53587,7 @@
    "phase": "F33",
    "order": 499,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "A task holds a number, a section, a blocker, a done-when text, links to tasks it waits on, a dated history and the name of who changed it. A program reads and changes tasks by the API. The list of work.json is imported once.",
    "done_when": "The list is imported on a test box with every row, section, dependency and history line. A person and an agent each change one row, and the history names both.",
@@ -53479,11 +53595,17 @@
    "sources": [
     "operator"
    ],
-   "evidence": [],
+   "evidence": [
+    "Last build wave, 2026-12-24: built and reviewed in its lane, joined on main 76b0b376c, running on the four boxes. Proof by tests with stand-ins for the outside part (2,533 PHP tests of the join list, 2,597 JS, 242 Python, 0 failures). Closed on the word of the operator of 2026-12-24 that a row closes on simulated tests. The run on real hardware, real names or real accounts is not done; it comes with the installs of sections 6 to 8."
+   ],
    "history": [
     {
      "date": "2026-12-24",
      "note": "Row made with the permission of the operator of 2026-12-24."
+    },
+    {
+     "date": "2026-12-24",
+     "note": "Closed. Last build wave, 2026-12-24: built and reviewed in its lane, joined on main 76b0b376c, running on the four boxes. Proof by tests with stand-ins for the outside part (2,533 PHP tests of the join list, 2,597 JS, 242 Python, 0 failures). Closed on the word of the operator of 2026-12-24 that a row closes on simulated tests. The run on real hardware, real names or real accounts is not done; it comes with the installs of sections 6 to 8."
     }
    ],
    "wave": "1"
@@ -53747,7 +53869,7 @@
    "phase": "F33",
    "order": 511,
    "kind": "build",
-   "status": "open",
+   "status": "deferred",
    "blocker": "none",
    "detail": "Plan: (1) Add a 'Reach my node from anywhere' step to the pair page and the phone setup page: it uses the public name of the node when there is one, and offers the private network when there is none. (2) Add device enrollment: the owner approves a phone or car box, the node asks the network service for a single-use key that ends after a short time, and removing the device in the device list also removes it from the private network. (3) Give each device the least access: a phone or a car screen reaches only the web, call and media ports of its own household's nodes, and never the database, SSH or another household. (4) Keep one name and one valid certificate for the node on the home network, the private network and the public internet, because the microphone, notifications and the installed app need a secure address. (5) Install the network client on the car box from the Pi installer, start it at boot, register the private address beside the present address of each linked node, and test sync, voice, calls and media over it. (6) Add a small read-only OBD reader program on the car box, with a simulated car for tests: it reads speed, engine speed, fuel level, coolant temperature, battery voltage and fault codes, and it never clears a code or writes to the car. (7) Add a vehicle record and a readings store on the car box: the vehicle belongs to a person or a household, readings are thinned and kept 90 days by default, and trips and fault codes are kept until the owner deletes them. (8) Send readings one way to the main node over the existing own-box link in small numbered batches, so that a lost signal causes no gap and no double entry. (9) Use the car's speed as the first source of the driving rule, add a car card for fuel, battery and faults with spoken answers, and turn a new fault code into one alert and one task. (10) Prove it first with the car box and a phone on a mobile connection away from the home network, then in the car, and close W-0549 with the same visit. You supply: The Pi 5 car box (Vinculum) installed in the car, with a touch screen, microphone and speaker; An ELM327-type OBD adapter; a USB one is the default because Bluetooth adapters can have connection problems on a Raspberry Pi; The make, model and year of the car, to check which readings it gives; A car power supply that shuts the Pi down cleanly when the ignition is off; His phone, with the Tailscale app installed by him if the node has no public name; One short drive or a parked test with the engine on, with a passenger to work the screen. Size: Large, 4 build lanes: device enrollment and access rules; phone and car box reach with one name and certificate; OBD reader with vehicle store and sync; car screen, voice and alerts. The OBD lane and the car screen lane can start before the private network exists.",
    "done_when": "With the home network out of reach and only a phone hotspot, the car box opens its car screen, answers one spoken request through the home node, plays one media file, and shows a real speed and fuel reading that also appears on the home node. A phone on mobile data opens the same node by the same name, a 10-minute loss of signal loses no reading, and a removed device can no longer connect.",
@@ -53760,9 +53882,13 @@
     {
      "date": "2026-12-24",
      "note": "Row made from the idea the operator spoke on 2026-12-24, with his word to add it. Planned by the desk the same day; no code yet. Questions: idea-car-clients-1, idea-car-clients-2."
+    },
+    {
+     "date": "2026-12-24",
+     "note": "The operator: no build for the car now; later."
     }
    ],
-   "wave": "10"
+   "wave": "later"
   }
  ],
  "stages": [
