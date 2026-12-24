@@ -328,6 +328,33 @@ class CommandWordsTest extends TestCase
         $this->assertFalse(\App\Services\Assistant\Voice\SpokenConfirmation::clearYes('tal vez'));
     }
 
+    public function test_a_ballot_choice_and_a_secret_in_another_language_are_not_kept(): void
+    {
+        $redact = \App\Services\Assistant\TurnRedactor::class;
+        $this->assertFalse($redact::isBallot('voto por Ana'), 'English lists only');
+        $this->spanish([
+            'ballot_words' => '(voto|votaré) por; (primera|segunda) opción', 'ballot_rank_words' => 'ordeno; mi papeleta', 'ballot_place_words' => 'primero; segundo',
+            'ballot_question_words' => 'referéndum; referendo', 'ballot_yes_no' => 'sí; no',
+            'secret_names' => 'contraseña', 'secret_names_common' => 'clave; código', 'secret_is' => 'es',
+            'item_kinds' => '(proyecto de ley|ley)=bill; caso=case; (elección|elecciones)=election; organización=organization; comunidad=community', 'item_of' => 'de; llamada', 'page_article' => 'el; la; mi', 'the_my_our' => 'el; la; mi',
+        ]);
+        foreach (['Voto por Ana', 'Ana es mi primera opción', 'Ordeno Ana primero', 'En el referéndum digo que sí'] as $said) {
+            $this->assertTrue($redact::isBallot($said), $said);
+        }
+        // The English rules run in every language. Other words are kept.
+        $this->assertTrue($redact::isBallot('I vote for Ana'));
+        $this->assertFalse($redact::isBallot('¿Cuándo es la votación?'));
+        $this->assertSame('mi contraseña es '.$redact::MARK, $redact::text('mi contraseña es Secreto9'));
+        $this->assertSame('la clave es '.$redact::MARK, $redact::text('la clave es 1234'));
+        $this->assertSame('una clave de lectura', $redact::text('una clave de lectura'));
+        $this->assertSame('my password is '.$redact::MARK, $redact::text('my password is Hunter2'));
+        $this->assertSame('esclavel es una flor', $redact::text('esclavel es una flor'));
+        // An item by its kind: a kind of more than one word is read.
+        $items = \App\Services\Devices\NamedItems::class;
+        $this->assertSame(['kind' => 'bill', 'name' => 'vivienda', 'full' => 'vivienda'], $items::parse('el proyecto de ley de vivienda'));
+        $this->assertSame('community', $items::parse('la comunidad de Riverton')['kind']);
+    }
+
     public function test_english_text_with_an_owner_ending_keeps_its_kind(): void
     {
         $this->assertSame('person', \App\Services\Assistant\Memories::guessKind("My wife's birthday is in May"));

@@ -36,17 +36,11 @@ class NamedItems
 
     private const DEPTH = 16;
 
-    /** The word of each kind, as a person says it at the start or at the end of the name. */
-    private const KIND_WORDS = [
-        'bill' => 'bill', 'bills' => 'bill', 'act' => 'bill',
-        'case' => 'case', 'lawsuit' => 'case', 'trial' => 'case',
-        'election' => 'election', 'elections' => 'election',
-        'organization' => 'organization', 'organisation' => 'organization', 'company' => 'organization', 'party' => 'organization', 'club' => 'organization',
-        'community' => 'community', 'jurisdiction' => 'community', 'town' => 'community', 'city' => 'community', 'place' => 'community',
-    ];
+    /** The table of the words of each kind, as a person says them at the start or at the end of the name. */
+    private const KIND_WORDS = 'item_kinds';
 
     /** Kind words that are often a part of the name itself ("Park Act", "Green Party"). The lookup tries the name with and without them. */
-    private const PART_OF_NAME = ['act', 'party', 'club', 'company', 'town', 'city'];
+    private const PART_OF_NAME = 'item_kinds_in_name';
 
     /**
      * The kind and the name in the words, or null when the words hold no kind.
@@ -64,23 +58,26 @@ class NamedItems
         if (count($parts) < 2) {
             return null;
         }
-        $last = $parts[count($parts) - 1];
-        $first = $parts[0];
-        if (isset(self::KIND_WORDS[$last])) {
-            $name = implode(' ', array_slice($parts, 0, -1));
-            $kindWord = $last;
-        } elseif (isset(self::KIND_WORDS[$first])) {
-            $name = (string) preg_replace('/^(?:of|called|named) /', '', implode(' ', array_slice($parts, 1)));
-            $kindWord = $first;
-        } else {
+        $lex = \App\Services\Assistant\Voice\CommandWords::current();
+        // The word of a kind is one word in English. Another language can use up to four ("proyecto de ley").
+        $name = $kindWord = $kind = null;
+        foreach ([true, false] as $atEnd) {
+            for ($n = min(4, count($parts) - 1); $n > 0 && $kind === null; $n--) {
+                $kindWord = implode(' ', $atEnd ? array_slice($parts, -$n) : array_slice($parts, 0, $n));
+                $kind = $lex->value(self::KIND_WORDS, $kindWord);
+                $name = implode(' ', $atEnd ? array_slice($parts, 0, -$n) : array_slice($parts, $n));
+                $name = $atEnd ? $name : $lex->withoutLead('item_of', $name);
+            }
+        }
+        if ($kind === null) {
             return null;
         }
-        $name = trim((string) preg_replace('/^(?:the|my|our) /', '', $name));
+        $name = $lex->withoutLead('the_my_our', $name);
         if (mb_strlen($name) < 2) {
             return null;
         }
 
-        return ['kind' => self::KIND_WORDS[$kindWord], 'name' => $name, 'full' => in_array($kindWord, self::PART_OF_NAME, true) ? $words : $name];
+        return ['kind' => $kind, 'name' => $name, 'full' => $lex->is(self::PART_OF_NAME, $kindWord) ? $words : $name];
     }
 
     /**

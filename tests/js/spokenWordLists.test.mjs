@@ -136,6 +136,7 @@ const READERS = [
     ['app/Services/Flows/Find/FlowMatch.php', 1], // the English ending -ing of a guide name: a rule of English grammar, not a word
     // Class 5: the other files that read what a person says.
     ['app/Services/Assistant/Approvals.php', 0],
+    ['app/Services/Assistant/TurnRedactor.php', 14], // the English rules of what is never kept: they run in every language, and the lists add to them
     ['app/Services/Assistant/AssistantService.php', 0],
     ['app/Services/Assistant/Brain/BrainRoster.php', 0],
     ['app/Services/Assistant/Brain/BrainSwitch.php', 0],
@@ -159,6 +160,7 @@ const READERS = [
     ['app/Services/Broadcast/SpokenRepeater.php', 0],
     ['app/Services/Devices/ScreenActs.php', 0],
     ['app/Services/Devices/ScreenPages.php', 1], // a line of the page registry file
+    ['app/Services/Devices/NamedItems.php', 0],
     ['app/Services/Display/DisplayActs.php', 0],
     ['app/Services/Display/Launcher.php', 0],
     ['app/Services/Display/ScreenLayouts.php', 2], // web addresses
@@ -167,6 +169,7 @@ const READERS = [
     ['app/Services/Media/SoundTools.php', 0],
     ['app/Services/Music/MusicRooms.php', 0],
     ['app/Services/Music/MusicTools.php', 0],
+    ['app/Services/Music/Playlists.php', 0],
     ['app/Services/Outside/PhoneLine.php', 0],
     ['app/Services/Routines/Routines.php', 0],
     ['app/Services/Timers/SpokenTimers.php', 0],
@@ -175,6 +178,9 @@ const READERS = [
     ['app/Services/Watches/WatchSources.php', 0],
     ['app/Services/Watches/WatchWords.php', 0],
     ['app/Services/Workouts/SpokenWorkout.php', 0],
+    // Left for a later step: the times of a clip and of a post, and the names of a deck and a note.
+    ['app/Services/Assistant/Content/ContentTools.php', 8],
+    ['app/Services/Assistant/Publish/PublishTools.php', 14],
 ];
 const CALLS = 'is|name|pair|begins|starts|ends|holds|words|said|part|value|number|table|wordsFor|withoutLead|withoutTail|entries|sentence|owns|isEither|match|matches|after|swap|heldValue|afterSmall';
 // Lists whose name the code builds from an id: 'tool_'.$id, the names and keywords of a guide, 'undo_'.$list.
