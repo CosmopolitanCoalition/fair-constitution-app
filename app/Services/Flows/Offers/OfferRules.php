@@ -36,6 +36,7 @@ final class OfferRules
     /** The tools a rule may name as not used yet. */
     public const EMPTY = [
         'task' => 'no task yet',
+        'task_list' => 'no task list yet',
         'calendar' => 'no calendar event yet',
         'routine' => 'no routine yet',
         'screen' => 'no paired screen',

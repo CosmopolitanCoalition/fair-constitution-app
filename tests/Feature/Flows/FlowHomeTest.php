@@ -27,7 +27,7 @@ use Tests\TestCase;
 
 /**
  * Lane GF5-C - the home and personal flows (resources/flows/make-routine.json, pair-screen.json,
- * invite-household.json, calendar-event.json).
+ * invite-household.json, calendar-event.json, work-list.json).
  *
  * One test per flow. Each walks practice end to end through the flow API, as the page does: every
  * read, every act through the real service (Routines, Devices\PairApproval, Households,
@@ -45,7 +45,7 @@ class FlowHomeTest extends TestCase
     use RefusalWords, SpokenWalk;
 
     /** The flows this test walks end to end. FlowPracticeProofTest walks every other flow file. */
-    public const WALKS = ['calendar-event', 'invite-household', 'make-routine', 'pair-screen'];
+    public const WALKS = ['calendar-event', 'invite-household', 'make-routine', 'pair-screen', 'work-list'];
 
     private const MIGRATIONS = [
         '2026_11_02_120000_create_personal_workspace_tables', '2026_11_04_200000_create_node_choices_table', '2026_12_03_120000_create_personal_notes_table',
@@ -56,6 +56,7 @@ class FlowHomeTest extends TestCase
         '2026_12_16_110000_create_assistant_refusals_table', '2026_12_16_120000_create_assistant_tool_switches',
         '2026_12_17_120000_create_device_pairings', '2026_12_19_130000_add_layout_to_device_pairings', '2026_12_22_130000_create_screen_acts',
         '2026_12_27_180000_device_owner_room_level', '2027_01_05_100000_create_sign_in_tries',
+        '2027_02_01_130000_tasks_hold_a_work_list',
     ];
 
     protected function setUp(): void
@@ -377,6 +378,40 @@ class FlowHomeTest extends TestCase
         $this->assertSame(now('UTC')->addDay()->format('Y-m-d').' 09:00:00', (string) $e->starts_at);
     }
 
+    /** W-1109: the guide that makes a task list. */
+    public function test_work_list_practice_makes_a_list_and_reads_it_and_leaves_nothing_then_real_mode_makes_it(): void
+    {
+        $ann = $this->person('Ann');
+        $this->actingAs($ann);
+        $f = 'work-list';
+        $walk = function (string $q, string $name, string $numbers, string $first) use ($f) {
+            $this->answer($f, $q, 'name', ['name' => $name]);
+            $this->next($f, $q, 'name', 'numbers');
+            $this->answer($f, $q, 'numbers', ['value' => $numbers]);
+            $this->next($f, $q, 'numbers', 'first');
+            $this->answer($f, $q, 'first', ['title' => $first]);
+            $this->next($f, $q, 'first', 'save');
+        };
+        $q = '?mode=practice';
+        $walk($q, 'Garden', 'yes', 'Dig the bed');
+        $before = $this->rows();
+        $this->postJson('/api/flows/'.$f.'/acts/save'.$q)->assertOk()->assertJsonPath('act.status', 'accepted')->assertJsonPath('act.words', 'The list Garden is made. First task: G-1 Dig the bed.');
+        $this->assertSame($before, $this->rows(), 'the practice list leaves nothing');
+        $this->next($f, $q, 'save', 'heard');
+        $this->assertSame('Garden: 1 open task. G-1 Dig the bed.', $this->getJson('/api/flows/'.$f.'/steps/heard'.$q)->assertOk()->json('words'));
+        $this->next($f, $q, 'heard', 'next');
+        $this->finishPractice($f, 'next', ['history' => 'who', 'practice' => 'nothing']);
+        $this->assertSame($before, $this->rows());
+
+        $walk('', 'House', 'no', 'Paint the door');
+        $this->postJson('/api/flows/'.$f.'/acts/save')->assertOk()->assertJsonPath('act.words', 'The list House is made. First task: Paint the door.');
+        $list = DB::table('task_projects')->sole();
+        $task = DB::table('personal_tasks')->sole();
+        $this->assertSame([(string) $ann->id, 'House', null], [(string) $list->user_id, $list->name, $list->number_prefix]);
+        $this->assertSame(['Paint the door', (string) $list->id], [$task->title, (string) $task->project_id]);
+        $this->assertSame('person', DB::table('task_history')->sole()->by_kind);
+    }
+
     public function test_the_proof_walks_of_the_four_scenarios_run_and_leave_nothing(): void
     {
         $ann = $this->person('Ann');
@@ -409,7 +444,7 @@ class FlowHomeTest extends TestCase
         foreach ($walked as $id => $walks) {
             $ends[$id] = array_values(array_unique(array_map(fn ($w) => $w['end'] === 'finished' ? 'finishes' : 'stops at '.$w['at'], $walks)));
         }
-        $this->assertSame(['calendar-event' => ['finishes'], 'invite-household' => ['stops at link'], 'make-routine' => ['finishes'], 'pair-screen' => ['stops at where']], $ends);
+        $this->assertSame(['calendar-event' => ['finishes'], 'invite-household' => ['stops at link'], 'make-routine' => ['finishes'], 'pair-screen' => ['stops at where'], 'work-list' => ['finishes']], $ends);
         // The time by voice is kept as a time field keeps it.
         $run = DB::table('flow_runs')->where('flow_id', 'calendar-event')->first();
         $this->assertSame(['time' => '09:00'], json_decode((string) $run->answers, true)['time'], 'the last walk said "9 am"');

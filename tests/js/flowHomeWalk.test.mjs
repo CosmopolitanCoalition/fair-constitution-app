@@ -20,7 +20,7 @@ import { englishCatalogue } from './lib/enI18nStub.mjs';
 
 const read = (rel) => readFileSync(new URL('../../' + rel, import.meta.url), 'utf8');
 const json = (rel) => JSON.parse(read(rel));
-const FLOWS = ['make-routine', 'pair-screen', 'invite-household', 'calendar-event'];
+const FLOWS = ['make-routine', 'pair-screen', 'invite-household', 'calendar-event', 'work-list'];
 const CAT = englishCatalogue();
 const HOME = Object.fromEntries(Object.entries(CAT).filter(([k]) => k.startsWith('c_flow_home.')).map(([k, v]) => [k.slice(12), v]));
 
@@ -35,6 +35,7 @@ function reply(service, mode) {
         case 'household.link': return { service, status: 'read', found: true, url: 'http://box.local/i/abc123', name: 'Sample guest', role: 'adult',
             expires_at: '2026-12-25T12:00:00Z', note: 'lan', household: 'Sample home', ...tag };
         case 'calendar.day': return { service, status: 'read', words: 'Your calendar:\n- Fri 18 Dec 17:00  Sample event A' };
+        case 'tasks.list.read': return { service, status: 'read', words: 'Garden: 1 open task. G-1 Dig the bed.' };
         default: throw new Error('no shape for ' + service);
     }
 }
@@ -102,6 +103,7 @@ const ALL = {
     'pair-screen': { pair: { status: 'accepted' } },
     'invite-household': { invite: { status: 'accepted' } },
     'calendar-event': { book: { status: 'accepted' } },
+    'work-list': { save: { status: 'accepted' } },
 };
 
 async function show(id, at, mode, answers = ALL[id]) {

@@ -137,6 +137,9 @@ class FlowActs
         'household.invite' => ['writes' => true, 'fields' => ['name', 'email', 'role'], 'class' => Home\HouseholdInviteGuide::class],
         'household.link' => ['writes' => false, 'fields' => [], 'class' => Home\HouseholdInviteGuide::class],
         'calendar.add' => ['writes' => true, 'fields' => ['title', 'day', 'time', 'minutes'], 'class' => Home\CalendarGuide::class],
+        // W-1109: the guide that makes a task list (resources/flows/work-list.json).
+        'tasks.list.make' => ['writes' => true, 'fields' => ['name', 'numbers', 'title'], 'class' => Home\WorkListGuide::class],
+        'tasks.list.read' => ['writes' => false, 'fields' => [], 'class' => Home\WorkListGuide::class],
         'calendar.day' => ['writes' => false, 'fields' => [], 'class' => Home\CalendarGuide::class],
         // Work row W-0967: the caption language of a person, for the meeting-transcript guide.
         'transcript.captions' => ['writes' => true, 'fields' => ['choice'], 'class' => Home\TranscriptGuide::class],
