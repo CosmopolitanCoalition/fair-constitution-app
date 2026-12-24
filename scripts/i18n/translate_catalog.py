@@ -1260,6 +1260,75 @@ def self_test() -> int:
     check("en-dash citation range masks whole",
           "§" not in m2 and unmask(m2, k2) == cite, m2)
 
+    # --- the Claude provider, against a client double: no SDK, no network ---
+    class _Block:
+        def __init__(self, text):
+            self.type, self.text = "text", text
+
+    class _Reply:
+        def __init__(self, text, stop="end_turn"):
+            self.content = [_Block(text)]
+            self.stop_reason = stop
+            self.usage = type("U", (), {"input_tokens": 100, "output_tokens": 40})()
+
+    class _Client:
+        def __init__(self, answer):
+            self.calls = []
+            self.messages = self
+            self._answer = answer
+
+        def create(self, **kwargs):
+            self.calls.append(kwargs)
+            return self._answer(kwargs)
+
+    def _echo(kwargs):
+        texts = json.loads(kwargs["messages"][0]["content"])
+        return _Reply(json.dumps({"t": [f"ES {t}" for t in texts]}))
+
+    client = _Client(_echo)
+    cp = ClaudeProvider({"ballot": "papeleta"}, model="claude-sonnet-5-6",
+                        lang={"code": "es", "name": "Spanish"}, effort="low", client=client)
+    got = cp.translate_batch(["Hello {name}", "See Art. II \u00a72"], "es")
+    check("claude provider restores masked tokens", got == ["ES Hello {name}", "ES See Art. II \u00a72"], str(got))
+    sent = client.calls[0]
+    check("claude provider sends the model of the language", sent["model"] == "claude-sonnet-5-6")
+    check("claude provider never shows the model a placeholder", "{name}" not in sent["messages"][0]["content"])
+    check("claude provider sends the effort only when one is set", sent.get("output_config") == {"effort": "low"})
+    check("claude provider sends no sampling or thinking setting",
+          not {"temperature", "top_p", "top_k", "thinking"} & set(sent))
+    check("claude provider names the language and the glossary",
+          "Spanish" in sent["system"] and "papeleta" in sent["system"])
+    check("claude provider counts its tokens",
+          cp.usage["requests"] == 1 and cp.usage["input_tokens"] == 100 and cp.usage["output_tokens"] == 40)
+    check("the meta records the model id", cp.name == "claude-sonnet-5-6")
+    refused = ClaudeProvider(model="claude-fable-5-2", lang={"code": "sw"},
+                             client=_Client(lambda k: _Reply("", stop="refusal")))
+    check("a refusal is a failed batch, never a written string", refused.translate_batch(["One"], "sw") == [None])
+    check("no effort set means no output_config", "output_config" not in refused.client.calls[0])
+    cut_short = ClaudeProvider(model="claude-fable-5-2", lang={"code": "sw"},
+                               client=_Client(lambda k: _Reply('{"t": ["Moja"', stop="max_tokens")))
+    check("a reply cut at the token cap is a failed batch", cut_short.translate_batch(["One"], "sw") == [None])
+    reviewer = ClaudeProvider(model="claude-opus-5-6", lang={"code": "de", "name": "German"}, client=_Client(
+        lambda k: _Reply('{"changes": [{"i": 1, "new": "Zur\u00fcck", "reason": "Left in English."}]}')))
+    verdicts = reviewer.review_batch([("Home", "Start"), ("Back", "Back ")], "de")
+    check("the second pass returns only what it would change",
+          verdicts == [None, {"new": "Zur\u00fcck", "reason": "Left in English."}], str(verdicts))
+    check("the default model of a language comes from the model table",
+          ClaudeProvider(lang={"code": "es"}, client=client).model == "claude-sonnet-5-6"
+          and ClaudeProvider(lang={"code": "af"}, client=client).model == "claude-fable-5-2")
+
+    # --- the catalogue join and the chunk budget ---
+    nested = {"app": {"name": "A"}, "nav": {"home": "H", "deep": {"x": "X"}}}
+    flat = flatten(nested)
+    check("a nested catalogue flattens to dotted keys",
+          flat == {"app.name": "A", "nav.home": "H", "nav.deep.x": "X"}, str(flat))
+    check("and is written back in the same shape and order", unflatten(flat, list(flat)) == nested)
+    sized = list(chunks([("a", "x" * 50), ("b", "y" * 50), ("c", "z" * 50)], 40, 100))
+    check("a chunk ends at the character budget", [len(c) for c in sized] == [2, 1], str(sized))
+    check("a chunk ends at the string count", [len(c) for c in chunks([("k", "v")] * 5, 2, 10_000)] == [2, 2, 1])
+    check("one long entry is a chunk alone", [len(c) for c in chunks([("a", "x" * 500), ("b", "y")], 40, 100)] == [1, 1])
+    check("the root dictionary is a catalogue of the run", "_root" in extra_catalogues())
+
     failed = [c for c in cases if not c[1]]
     for label, ok, detail in cases:
         print(f"  {'ok  ' if ok else 'FAIL'}  {label}" + (f"   [{detail}]" if not ok and detail else ""))
