@@ -226,11 +226,12 @@ The phone assistant answers a telephone call for a person or an organization. It
 
 The bridge uses the Python standard library only. It keeps no sound.
 
-1. Start the bridge: `python -m statecraft_voice.phone_stream`. The file `statecraft-phone-stream.service` is the system service for it.
-2. Let the web server of the box pass one `wss://` address on to the bridge (`PHONE_STREAM_BIND`, `PHONE_STREAM_PORT`, default `127.0.0.1:8766`).
-3. Set that `wss://` address in the box setting `PHONE_STREAM_URL`.
-4. On the page People outside the mesh, part Phone numbers, open the phone assistant of the number and choose "This box hears and speaks".
+1. Start the bridge on the box: `docker compose --profile phone up -d phone_stream`. The web server of the box passes the address `/phone-stream` on to it. No port is opened.
+2. Set `PHONE_STREAM_URL=wss://<the outside address of the box>/phone-stream` in the settings file of the box.
+3. On the page People outside the mesh, part Phone numbers, open the phone assistant of the number and choose "This box hears and speaks".
 
-The bridge posts each piece of sound only to the node address it was started with (`PHONE_STREAM_NODE`, default `http://127.0.0.1:8080`). The node checks the one-call mark on every piece. When a speech service does not answer, the stream closes and the call goes on in turns.
+The bridge posts each piece of sound only to the node address it was started with (`PHONE_STREAM_NODE`, default `http://127.0.0.1:8080`). The node checks the one-call mark on every piece. When the bridge or a speech service does not answer, the call goes on in turns.
+
+On a box where the bridge runs outside Docker, start `python -m statecraft_voice.phone_stream` or fill in the system service file `statecraft-phone-stream.service`. Then pass a `wss://` address on to it in the web server (`PHONE_STREAM_BIND`, `PHONE_STREAM_PORT`, default `127.0.0.1:8766`).
 
 Test, with a pretend provider and a pretend node on this machine: `python -m unittest tests.test_phone_stream`.

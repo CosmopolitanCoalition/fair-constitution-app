@@ -394,6 +394,36 @@ services:
     networks:
       - fc_network
 
+  # ─── The stream bridge of the phone assistant (W-0622) ──────────────────
+  # OPT-IN via the `phone` profile: `docker compose --profile phone up -d phone_stream`. The telephone
+  # provider sends the sound of a call to wss://<outside address of the box>/phone-stream; nginx passes it on
+  # to this program, and the program posts each piece to the node. It publishes no port, keeps no sound and
+  # needs no package. Set PHONE_STREAM_URL to that wss address, or a call is answered in turns.
+  phone_stream:
+    # Lane sec-box (W-0659): no program in the container can gain rights it did not start with.
+    security_opt:
+      - no-new-privileges:true
+    image: ${PHONE_STREAM_IMAGE:-python:3.12-slim}
+    container_name: ${CONTAINER_PREFIX:-fc}_phone_stream
+    profiles: ["phone"]
+    mem_limit: ${MEM_PHONE_STREAM:-128m}
+    memswap_limit: ${CGA_MEMSWAP:-${MEM_PHONE_STREAM:-128m}}
+    restart: unless-stopped
+    init: true
+    user: "65534:65534"
+    read_only: true
+    working_dir: /bridge
+    command: ["python", "-B", "-u", "-m", "statecraft_voice.phone_stream"]
+    environment:
+      PHONE_STREAM_BIND: 0.0.0.0
+      PHONE_STREAM_PORT: "8766"
+      PHONE_STREAM_NODE: http://nginx
+    volumes:
+      - ./voice-assistant/statecraft_voice/__init__.py:/bridge/statecraft_voice/__init__.py:ro
+      - ./voice-assistant/statecraft_voice/phone_stream.py:/bridge/statecraft_voice/phone_stream.py:ro
+    networks:
+      - fc_network
+
   # ─── LiveKit (Element Call SFU — Phase K-3 K3-J, voice/video) ───────────
   # OPT-IN via the `voice` profile: `docker compose --profile voice up -d livekit` (the default stack
   # stays lean; media needs UDP ports). The appservice mints residency-gated, room-scoped HS256 join

@@ -211,6 +211,43 @@ class PhoneStreamTest(unittest.TestCase):
         self.assertEqual([s["bytes"] for s in FakeNode.seen], [0, 0])
         p.close()
 
+    def test_a_stream_that_names_no_call_is_closed_and_the_streams_are_counted(self):
+        p = Provider(self.port)
+        self.assertEqual(p.heard()[0], 0xA)
+        self.now[0] = ps.START_SECONDS + 1
+        closed = p.heard()
+        self.assertTrue(closed is None or closed[0] == 0x8, "a stream with no call does not stay open")
+        p.close()
+
+        most, ps.MAX_STREAMS = ps.MAX_STREAMS, 1
+        self.addCleanup(setattr, ps, "MAX_STREAMS", most)
+        small = ps.Bridge(("127.0.0.1", 0), self.bridge.node)
+        self.addCleanup(small.server_close)
+        self.addCleanup(small.shutdown)
+        threading.Thread(target=small.serve_forever, daemon=True).start()
+        q = Provider(small.server_address[1])
+        self.assertIn("101", q.status)
+        s = socket.create_connection(("127.0.0.1", small.server_address[1]), timeout=10)
+        try:
+            refused = s.recv(10)
+        except OSError:
+            refused = b""
+        self.assertEqual(refused, b"", "a stream above the most streams is closed at once")
+        s.close()
+        q.close()
+
+    def test_a_short_time_left_is_kept(self):
+        FakeNode.answers = [{"next": "close", "audio": "", "rate": 8000}]
+        p = Provider(self.port)
+        p.start(seconds="10")
+        self.assertEqual(p.heard()[0], 0xA)
+        self.now[0] = 11
+        p.sound(b"\x00\x00" * 160)
+        closed = p.read()
+        self.assertTrue(closed is None or closed[0] == 0x8)
+        self.assertEqual([s["bytes"] for s in FakeNode.seen], [0])
+        p.close()
+
     def test_a_plain_web_request_gets_no_stream(self):
         s = socket.create_connection(("127.0.0.1", self.port), timeout=10)
         s.sendall(b"GET / HTTP/1.1\r\nHost: box\r\n\r\n")

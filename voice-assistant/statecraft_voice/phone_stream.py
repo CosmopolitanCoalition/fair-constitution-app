@@ -26,6 +26,7 @@ import os
 import re
 import socketserver
 import struct
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -46,6 +47,10 @@ MAX_SECONDS = 30
 QUIET_SECONDS = 20
 # The longest call the bridge holds, whatever the stream says.
 LONGEST_CALL = 1800
+# The most streams at one time, and the seconds a new stream has to name its call. The address is
+# open to the outside, so a stranger can open streams; one that names no call is closed.
+MAX_STREAMS = int(os.environ.get("PHONE_STREAM_MAX", "20"))
+START_SECONDS = 15
 MAX_MESSAGE = 1 << 16
 
 
@@ -211,14 +216,25 @@ class Call(socketserver.StreamRequestHandler):
         self.ends = None
         self.deaf_until = 0.0
         self.last_word = 0.0
+        self.opened = self.clock()
         self.ear = Ear()
 
     def handle(self):
+        try:
+            self.serve()
+        except (OSError, ValueError, struct.error):
+            return  # the other side is gone, or what it sent is not a stream
+
+    def serve(self):
+        self.connection.settimeout(START_SECONDS)
         if not self.handshake():
             return
         while True:
             got = read_frame(self.rfile)
             if got is None:
+                return
+            if self.call is None and self.clock() - self.opened > START_SECONDS:
+                self.leave()
                 return
             opcode, payload = got
             if opcode == 0x8:
@@ -292,8 +308,9 @@ class Call(socketserver.StreamRequestHandler):
                 seconds = LONGEST_CALL
             self.stream = str(start.get("streamSid") or msg.get("streamSid") or "")
             self.call, self.mark = call, mark
+            self.connection.settimeout(self.timeout)
             now = self.clock()
-            self.ends = now + max(30, min(LONGEST_CALL, seconds))
+            self.ends = now + max(5, min(LONGEST_CALL, seconds))
             self.last_word = now
             return True
         if event == "stop":
@@ -348,6 +365,23 @@ class Bridge(socketserver.ThreadingTCPServer):
     def __init__(self, address, node):
         super().__init__(address, Call)
         self.node = node
+        self.places = threading.BoundedSemaphore(MAX_STREAMS)
+
+    def process_request(self, request, client_address):
+        if not self.places.acquire(blocking=False):
+            self.shutdown_request(request)  # the provider goes on with the call in turns
+            return
+        try:
+            super().process_request(request, client_address)
+        except Exception:
+            self.places.release()
+            raise
+
+    def process_request_thread(self, request, client_address):
+        try:
+            super().process_request_thread(request, client_address)
+        finally:
+            self.places.release()
 
 
 def main():
