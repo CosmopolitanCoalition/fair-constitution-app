@@ -40,7 +40,7 @@ test('the step stands before the steps at the provider, and only for a person wh
 test('each of the four choices gives its own link and its own sentence, and is kept', async () => {
     const { m, calls, radios } = await step({ offer: offer() });
     assert.equal(link(m).props.href, 'https://restream.io/join/found-1');
-    assert.equal(link(m).props.rel, 'noopener noreferrer sponsored');
+    assert.equal(link(m).props.rel, 'noopener noreferrer');
     assert.equal(radios().filter((r) => r.props.checked).length, 1, 'a receiver is already selected');
     const says = () => m.find((n) => n.props?.id === 'cg-credit-says')[0];
     assert.ok(textOf(says()).includes('may pay The Foundation'));
@@ -49,7 +49,6 @@ test('each of the four choices gives its own link and its own sentence, and is k
         await radios()[at].props.onChange({}); await settle();
         assert.equal(link(m).props.href, 'https://restream.io/' + href);
         assert.ok(textOf(says()).includes(words), words);
-        assert.equal(link(m).props.rel.includes('sponsored'), at !== 3);
     }
     assert.deepEqual(calls.map((c) => c[2].receiver), ['node', 'organization:o1', 'nobody', 'default']);
     assert.ok(calls.every((c) => c[0] === 'PUT' && c[1] === '/settings/sign-up-credits/choice'));
@@ -81,7 +80,7 @@ test('a person sees the own choice and no form of the owner of the box', async (
     const { m, calls } = await mounted(PAGE, { credits: view() }, () => [true, view({ choice: 'nobody' })]);
     assert.equal(m.find((n) => n.tag === 'form').length, 1);
     assert.ok(m.text().includes('The default of this box. Now: The Foundation'));
-    m.find((n) => n.tag === 'input' && n.props.value === 'nobody')[0].props['onUpdate:modelValue']('nobody');
+    m.find((n) => n.tag === 'input' && n.props.value === 'nobody')[0].props.onChange({});
     await settle();
     await submit(m.find((n) => n.tag === 'form')[0]);
     assert.deepEqual(calls, [['PUT', '/settings/sign-up-credits/choice', { receiver: 'nobody' }]]);
@@ -93,7 +92,7 @@ test('the owner of the box shows an organization, sets the default and reads a r
     const full = view({ owner });
     const { m, calls, buttons } = await mounted(PAGE, { credits: full }, ([, url]) => (url.endsWith('/code') ? [false, { message: 'Write only the code.' }] : [true, full]));
     await buttons('Show River Choir to everybody')[0].props.onClick({}); await settle();
-    m.find((n) => n.tag === 'input' && n.props.name === 'suc-box' && n.props.value === 'node')[0].props['onUpdate:modelValue']('node'); await settle();
+    m.find((n) => n.tag === 'input' && n.props.name === 'suc-box' && n.props.value === 'node')[0].props.onChange({}); await settle();
     await submit(m.find((n) => n.tag === 'form')[1]);
     await submit(m.find((n) => n.tag === 'form')[2]);
     assert.deepEqual(calls, [['PUT', '/settings/sign-up-credits/organizations/o1', { everybody: true }], ['PUT', '/settings/sign-up-credits/default', { receiver: 'node' }],

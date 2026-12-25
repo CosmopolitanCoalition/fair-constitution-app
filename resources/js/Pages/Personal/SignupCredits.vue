@@ -10,6 +10,7 @@ import SettingsShell from '@/Components/Settings/SettingsShell.vue';
 import SignupCodes from '@/Components/Settings/SignupCodes.vue';
 import FrameCard from '@/Components/Frame/FrameCard.vue';
 import Btn from '@/Components/Ui/Btn.vue';
+import RadioGroup from '@/Components/Ui/RadioGroup.vue';
 import { csrfFetch } from '@/lib/csrf';
 
 const props = defineProps({ credits: { type: Object, required: true } });
@@ -19,7 +20,8 @@ const mine = ref(props.credits.choice ?? '');
 const box = ref(props.credits.owner?.default ?? '');
 const busy = ref(false), error = ref(''), notice = ref('');
 /** The software names its own receiver, so "no choice of the box" is the same as that one. */
-const boxChoices = computed(() => (view.value.owner?.defaults || []).map((r) => (r.key === 'default' ? { ...r, key: '' } : r)));
+const boxChoices = computed(() => (view.value.owner?.defaults || []).map((r) => ({ value: r.key === 'default' ? '' : r.key, label: r.label })));
+const myChoices = computed(() => [{ value: '', label: t('c_personal.suc_box_default', { receiver: view.value.default_label }) }, ...view.value.receivers.map((r) => ({ value: r.key, label: r.label }))]);
 
 async function send(path, data, done) {
     busy.value = true; error.value = ''; notice.value = '';
@@ -52,11 +54,8 @@ const show = (o, on) => send('organizations/' + o.id, { everybody: on }, t('c_pe
             <form class="suc-form" @submit.prevent="saveMine">
                 <p>{{ t('c_personal.suc_mine_body') }}</p>
                 <p v-if="view.receivers.length < 2">{{ t('c_personal.suc_no_code_yet') }}</p>
-                <fieldset class="suc-choices">
-                    <legend>{{ t('c_personal.suc_mine_q') }}</legend>
-                    <label class="suc-choice"><input v-model="mine" type="radio" name="suc-mine" value=""><span>{{ t('c_personal.suc_box_default', { receiver: view.default_label }) }}</span></label>
-                    <label v-for="r in view.receivers" :key="r.key" class="suc-choice"><input v-model="mine" type="radio" name="suc-mine" :value="r.key"><span class="suc-name">{{ r.label }}</span></label>
-                </fieldset>
+                <p class="suc-q" aria-hidden="true">{{ t('c_personal.suc_mine_q') }}</p>
+                <RadioGroup v-model="mine" class="suc-choices" name="suc-mine" :label="t('c_personal.suc_mine_q')" :options="myChoices" />
                 <div><Btn type="submit" variant="primary" :disabled="busy || !view.ready">{{ t('c_personal.suc_save') }}</Btn></div>
                 <p>{{ t('c_personal.suc_no_record') }}</p>
             </form>
@@ -79,10 +78,8 @@ const show = (o, on) => send('organizations/' + o.id, { everybody: on }, t('c_pe
             <FrameCard :title="t('c_personal.suc_box')">
                 <form class="suc-form" @submit.prevent="saveBox">
                     <p>{{ t('c_personal.suc_box_body') }}</p>
-                    <fieldset class="suc-choices">
-                        <legend>{{ t('c_personal.suc_box_q') }}</legend>
-                        <label v-for="r in boxChoices" :key="r.key" class="suc-choice"><input v-model="box" type="radio" name="suc-box" :value="r.key"><span class="suc-name">{{ r.label }}</span></label>
-                    </fieldset>
+                    <p class="suc-q" aria-hidden="true">{{ t('c_personal.suc_box_q') }}</p>
+                    <RadioGroup v-model="box" class="suc-choices" name="suc-box" :label="t('c_personal.suc_box_q')" :options="boxChoices" />
                     <div><Btn type="submit" variant="primary" :disabled="busy || !view.ready">{{ t('c_personal.suc_save') }}</Btn></div>
                 </form>
             </FrameCard>
@@ -110,12 +107,12 @@ const show = (o, on) => send('organizations/' + o.id, { everybody: on }, t('c_pe
 <style scoped>
 .suc-form { display: grid; gap: var(--space-3); min-inline-size: 0; }
 .suc-form p { margin: 0; }
-.suc-choices { border: 0; margin: 0; padding: 0; min-inline-size: 0; display: grid; gap: var(--space-2); }
-.suc-choices legend { padding: 0; margin-block-end: var(--space-2); font-weight: 700; }
-.suc-choice { display: flex; gap: var(--space-3); align-items: center; min-block-size: var(--frame-target, 2.75rem); padding: var(--space-2) var(--space-3); border: 1px solid var(--gov-border-strong); border-radius: var(--radius-lg); cursor: pointer; overflow-wrap: anywhere; }
-.suc-choice:has(input:checked) { border-color: var(--gov-gold); box-shadow: inset 0 0 0 1px var(--gov-gold); }
-.suc-choice > span { display: block; min-inline-size: 0; }
-.suc-name::first-letter { text-transform: uppercase; }
+.suc-q { font-weight: 700; }
+.suc-choices :deep(.radio) { inline-size: 100%; min-block-size: var(--frame-target, 2.75rem); padding: var(--space-2) var(--space-3); gap: var(--space-3); font-size: inherit; border: 1px solid var(--gov-border-strong); border-radius: var(--radius-lg); cursor: pointer; overflow-wrap: anywhere; }
+.suc-choices :deep(.radio:has(input:checked)) { border-color: var(--gov-gold); box-shadow: inset 0 0 0 1px var(--gov-gold); }
+.suc-choices :deep(.radio input) { flex: none; }
+.suc-choices :deep(.radio > span) { display: block; min-inline-size: 0; }
+.suc-choices :deep(.radio > span)::first-letter { text-transform: uppercase; }
 .suc-org { flex-wrap: wrap; gap: var(--space-2); }
 .suc-org .btn { max-inline-size: 100%; white-space: normal; }
 .suc-link { display: inline-flex; align-items: center; min-block-size: var(--frame-target, 2.75rem); }

@@ -49,7 +49,7 @@ async function choose(key) {
     <p v-if="kept" role="status">{{ kept }}</p>
     <p v-if="failed" role="alert">{{ failed }}</p>
     <div class="wz-actions">
-        <a class="btn btn--secondary" :href="now.href" target="_blank" :rel="now.paid ? 'noopener noreferrer sponsored' : 'noopener noreferrer'" :aria-describedby="now.says.length ? 'cg-credit-says' : undefined">{{ t('c_connectguide.signup_open', { name: offer.name }) }}<Icon name="external-link" size="sm" /><span class="visually-hidden">{{ t('c_connectguide.new_tab') }}</span></a>
+        <a class="btn btn--secondary" :href="now.href" target="_blank" rel="noopener noreferrer" :aria-describedby="now.says.length ? 'cg-credit-says' : undefined">{{ t('c_connectguide.signup_open', { name: offer.name }) }}<Icon name="external-link" size="sm" /><span class="visually-hidden">{{ t('c_connectguide.new_tab') }}</span></a>
         <Btn variant="primary" @click="$emit('next')">{{ t('c_connectguide.signup_have') }}</Btn>
     </div>
     <p v-if="receivers.length" class="cg-more">

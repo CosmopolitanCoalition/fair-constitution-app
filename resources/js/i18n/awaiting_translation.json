@@ -2,7 +2,7 @@
   "note": "Made by scripts/i18n/awaiting.mjs. English text that waits for a translation; it renders as the English fallback until then. \"finished\" names each finished language and what it lacks since then. \"waiting\" names what the other languages lack. Do not edit by hand.",
   "finished": {
     "es": {
-      "texts": 2626,
+      "texts": 2628,
       "namespaces": [
         "c_connlist.json",
         "c_worklist.json"
@@ -2382,6 +2382,7 @@
         "validation.attributes.ends",
         "validation.attributes.entries",
         "validation.attributes.every",
+        "validation.attributes.everybody",
         "validation.attributes.facets",
         "validation.attributes.hour",
         "validation.attributes.instructions",
@@ -2400,6 +2401,7 @@
         "validation.attributes.per_page",
         "validation.attributes.piece",
         "validation.attributes.products",
+        "validation.attributes.receiver",
         "validation.attributes.rest",
         "validation.attributes.review_needed",
         "validation.attributes.reviews",
@@ -2431,7 +2433,7 @@
       ]
     },
     "fr": {
-      "texts": 2626,
+      "texts": 2628,
       "namespaces": [
         "c_connlist.json",
         "c_worklist.json"
@@ -4811,6 +4813,7 @@
         "validation.attributes.ends",
         "validation.attributes.entries",
         "validation.attributes.every",
+        "validation.attributes.everybody",
         "validation.attributes.facets",
         "validation.attributes.hour",
         "validation.attributes.instructions",
@@ -4829,6 +4832,7 @@
         "validation.attributes.per_page",
         "validation.attributes.piece",
         "validation.attributes.products",
+        "validation.attributes.receiver",
         "validation.attributes.rest",
         "validation.attributes.review_needed",
         "validation.attributes.reviews",
@@ -4860,7 +4864,7 @@
       ]
     },
     "it": {
-      "texts": 2626,
+      "texts": 2628,
       "namespaces": [
         "c_connlist.json",
         "c_worklist.json"
@@ -7240,6 +7244,7 @@
         "validation.attributes.ends",
         "validation.attributes.entries",
         "validation.attributes.every",
+        "validation.attributes.everybody",
         "validation.attributes.facets",
         "validation.attributes.hour",
         "validation.attributes.instructions",
@@ -7258,6 +7263,7 @@
         "validation.attributes.per_page",
         "validation.attributes.piece",
         "validation.attributes.products",
+        "validation.attributes.receiver",
         "validation.attributes.rest",
         "validation.attributes.review_needed",
         "validation.attributes.reviews",
@@ -7289,7 +7295,7 @@
       ]
     },
     "pt": {
-      "texts": 2626,
+      "texts": 2628,
       "namespaces": [
         "c_connlist.json",
         "c_worklist.json"
@@ -9669,6 +9675,7 @@
         "validation.attributes.ends",
         "validation.attributes.entries",
         "validation.attributes.every",
+        "validation.attributes.everybody",
         "validation.attributes.facets",
         "validation.attributes.hour",
         "validation.attributes.instructions",
@@ -9687,6 +9694,7 @@
         "validation.attributes.per_page",
         "validation.attributes.piece",
         "validation.attributes.products",
+        "validation.attributes.receiver",
         "validation.attributes.rest",
         "validation.attributes.review_needed",
         "validation.attributes.reviews",
@@ -9794,7 +9802,7 @@
     ],
     "page_texts": 26900,
     "root_texts": 3,
-    "server_texts": 14060,
+    "server_texts": 14062,
     "groups": [
       {
         "languages": "all",
@@ -23789,6 +23797,7 @@
           "validation.attributes.every_hours",
           "validation.attributes.every_minutes",
           "validation.attributes.every_turn",
+          "validation.attributes.everybody",
           "validation.attributes.evidence",
           "validation.attributes.exercise_id",
           "validation.attributes.expires_in_days",
@@ -24153,6 +24162,7 @@
           "validation.attributes.reason",
           "validation.attributes.reasons",
           "validation.attributes.receipts_cursor",
+          "validation.attributes.receiver",
           "validation.attributes.recheck_minutes",
           "validation.attributes.recipient_cursor",
           "validation.attributes.recipient_q",
