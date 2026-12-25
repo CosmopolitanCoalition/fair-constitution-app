@@ -17,7 +17,7 @@ The set-up guides of the ways to reach the assistant are one folder up: [app.md]
 | [Daily summary](daily.md) | One summary of your day. | 1 |
 | [Organizations](organizations.md) | Lists the organizations you belong to. | 1 |
 | [This box](node.md) | Health of this box and outside accounts. | 14 |
-| [Screens](screens.md) | Opens a page on this screen or on one of your paired screens. | 9 |
+| [Screens](screens.md) | Opens a page on this screen or on one of your paired screens. | 10 |
 | [Offices you hold](offices.md) | Reads the seats you hold now. These tools are there only while you hold the seat. | 1 |
 | [Forms](forms.md) | Lists the forms your roles allow and files one after you approve it. | 2 |
 | [The item in front of you](this.md) | Tells you about the election, bill, petition, court case, organization or place you have open. | 2 |

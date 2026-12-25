@@ -90,6 +90,7 @@ class ExportSections
                 'summaries' => $this->rows('assistant_conversation_summaries', fn ($q) => $q->where('user_id', $userId)->whereIn('conversation_id', fn ($s) => $s->from('assistant_conversations')->select('id')->where('user_id', $userId))),
                 'assistants' => $this->rows('assistants', fn ($q) => $q->where('owner_kind', 'person')->where('owner_id', $userId)),
                 'assistant_memories' => $this->assistantMemories($userId),
+                'assistant_marks' => $this->rows('assistant_marks', fn ($q) => $q->where('user_id', $userId)),
                 'questions' => $this->rows('assistant_questions', fn ($q) => $q->where('user_id', $userId)),
                 'memories' => $this->rows('assistant_memories', fn ($q) => $q->where('user_id', $userId)),
             ])],

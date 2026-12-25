@@ -125,25 +125,11 @@ class SharedSessions
         if (! $this->ready()) {
             return [];
         }
-        $q = DB::table('assistants')->whereNull('deleted_at');
-        if ($ownerKind !== null && $ownerId !== null) {
-            $q->where('owner_kind', $ownerKind)->where('owner_id', $ownerId);
-        } elseif ($userId === null) {
+        if ($ownerKind === null && $userId === null) {
             return [];
-        } else {
-            $q->where(function ($w) use ($userId) {
-                $w->where(fn ($p) => $p->where('owner_kind', AssistantBook::PERSON)->where('owner_id', $userId)->whereNotNull('name'));
-                foreach (StorePolicy::OWNER_KINDS as $kind) {
-                    $owners = $this->policy->owners($userId, $kind);
-                    if ($owners !== []) {
-                        $w->orWhere(fn ($o) => $o->where('owner_kind', $kind)->whereIn('owner_id', $owners));
-                    }
-                }
-            });
         }
-
         $out = [];
-        foreach ($q->orderByDesc('last_used_at')->orderBy('id')->limit(self::LIST)->get() as $a) {
+        foreach ($this->rowsFor($userId, $ownerKind, $ownerId)->orderByDesc('last_used_at')->orderBy('id')->limit(self::LIST)->get() as $a) {
             $r = $this->rights->of($a, $userId);
             if ($r['read']) {
                 $out[] = $this->present($a, $r);
@@ -151,6 +137,29 @@ class SharedSessions
         }
 
         return $out;
+    }
+
+    /**
+     * The rows behind a list: the assistants of one owner, or the ones of the person and of every owner
+     * the person belongs to now. The caller asks the rights for each row. $unnamed adds the personal ones
+     * with no name, which are the saved chats.
+     */
+    public function rowsFor(?string $userId, ?string $ownerKind = null, ?string $ownerId = null, bool $unnamed = false): \Illuminate\Database\Query\Builder
+    {
+        $q = DB::table('assistants')->whereNull('deleted_at');
+        if ($ownerKind !== null && $ownerId !== null) {
+            return $q->where('owner_kind', $ownerKind)->where('owner_id', $ownerId);
+        }
+
+        return $q->where(function ($w) use ($userId, $unnamed) {
+            $w->where(fn ($p) => $p->where('owner_kind', AssistantBook::PERSON)->where('owner_id', $userId)->when(! $unnamed, fn ($n) => $n->whereNotNull('name')));
+            foreach (StorePolicy::OWNER_KINDS as $kind) {
+                $owners = $this->policy->owners((string) $userId, $kind);
+                if ($owners !== []) {
+                    $w->orWhere(fn ($o) => $o->where('owner_kind', $kind)->whereIn('owner_id', $owners));
+                }
+            }
+        });
     }
 
     /** One assistant with the rights of this reader, or null when they may not read it. @return array{0: object, 1: array<string, mixed>}|null */
@@ -212,6 +221,14 @@ class SharedSessions
         if (($groups = array_intersect_key($values, ['may_read' => 1, 'may_talk' => 1])) !== []) {
             DB::table('assistants')->where('id', $assistant->id)->update($groups);
         }
+        if ($assistant->owner_kind === AssistantBook::PERSON && array_key_exists('brain', $values)) {
+            // A personal conversation carries its own model choice, and a switch said in it would win over the new one.
+            $of = DB::table('assistant_conversations')->where('assistant_id', $assistant->id)->where('user_id', $userId);
+            if (\Illuminate\Support\Facades\Schema::hasTable('assistant_brain_switches')) {
+                DB::table('assistant_brain_switches')->where('user_id', $userId)->whereIn('conversation_id', (clone $of)->select('id'))->delete();
+            }
+            $of->update(['brain' => $values['brain'] ?: null]);
+        }
         $this->audit($assistant, 'assistant.changed', $userId, ['fields' => array_keys($values)]);
     }
 
@@ -231,6 +248,9 @@ class SharedSessions
         DB::transaction(function () use ($assistant) {
             DB::table('assistant_conversations')->where('assistant_id', $assistant->id)->whereNull('deleted_at')->update(['deleted_at' => now()]);
             $this->memories->clear((string) $assistant->id);
+            if (\Illuminate\Support\Facades\Schema::hasTable('assistant_marks')) {
+                DB::table('assistant_marks')->where('assistant_id', $assistant->id)->delete();
+            }
             DB::table('assistants')->where('id', $assistant->id)->update(['deleted_at' => now()]);
         });
         $this->audit($assistant, 'assistant.deleted', $userId, []);
@@ -393,6 +413,17 @@ class SharedSessions
         $this->audit($assistant, 'assistant.matter_handed_on', $userId, ['conversation_id' => (string) $c->id, 'charged' => $person]);
     }
 
+    /** Give a conversation another title. The person who started it does this, and whoever manages the assistant. @throws \DomainException */
+    public function rename(object $assistant, object $conversation, string $userId, string $title): void
+    {
+        $r = $this->rights->in($assistant, $conversation, $userId);
+        if (! $r['read'] || ! ($r['manage'] || ($r['talk'] && (string) ($conversation->started_by ?? '') === $userId))) {
+            throw new \DomainException(__('Only the person who started this conversation, or somebody who manages the assistant, renames it.'));
+        }
+        DB::table('assistant_conversations')->where('id', $conversation->id)->update(['title' => Str::limit(TurnRedactor::text(trim($title)), 120, '')]);
+        $this->audit($assistant, 'assistant.conversation_renamed', $userId, ['conversation_id' => (string) $conversation->id]);
+    }
+
     /** Delete one conversation. The conversations of a community stay. @throws \DomainException */
     public function remove(object $assistant, object $conversation, string $userId): void
     {
@@ -439,7 +470,7 @@ class SharedSessions
         if (! $r['read']) {
             return ['id' => (string) $conversation->id, 'sensitive' => $sensitive, 'can_read' => false];
         }
-        $out = ['id' => (string) $conversation->id, 'title' => (string) $conversation->title, 'updated_at' => (string) $conversation->updated_at, 'sensitive' => $sensitive,
+        $out = ['id' => (string) $conversation->id, 'started_by_me' => $userId !== null && in_array($userId, [(string) ($conversation->started_by ?? ''), (string) ($conversation->user_id ?? '')], true), 'title' => (string) $conversation->title, 'updated_at' => (string) $conversation->updated_at, 'sensitive' => $sensitive,
             'can_read' => true, 'can_talk' => $r['talk'], 'can_manage' => $r['manage'], 'part' => $r['part']];
         if ($sensitive) {
             $rows = DB::table('assistant_conversation_people')->where('conversation_id', $conversation->id)->orderBy('created_at')->get(['person_id', 'part']);
@@ -461,7 +492,7 @@ class SharedSessions
     {
         return ['id' => (string) $a->id, 'name' => $a->name, 'subject' => $a->subject, 'directive' => $a->directive,
             'owner' => ['kind' => (string) $a->owner_kind, 'id' => (string) $a->owner_id, 'name' => $a->owner_kind === AssistantBook::PERSON ? null : $this->ownerName((string) $a->owner_kind, (string) $a->owner_id)],
-            'tool_groups' => AssistantBook::toolGroups($a), 'brain' => $a->brain, 'keep' => (string) $a->keep, 'may_read' => (string) $a->may_read, 'may_talk' => (string) $a->may_talk, 'may_manage' => (string) $a->may_manage,
+            'tool_groups' => AssistantBook::toolGroups($a), 'brain' => $a->brain, 'keep' => (string) $a->keep, 'template' => $a->template ?? null, 'may_read' => (string) $a->may_read, 'may_talk' => (string) $a->may_talk, 'may_manage' => (string) $a->may_manage,
             'can_talk' => $rights['talk'], 'can_manage' => $rights['manage'], 'public_record' => $a->owner_kind === 'community', 'last_used_at' => $a->last_used_at !== null ? (string) $a->last_used_at : null];
     }
 

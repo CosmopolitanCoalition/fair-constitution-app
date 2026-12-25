@@ -49,6 +49,9 @@ class VoiceCommands
     /** Lane voice-join: the name of the command that answered the last words, or null when none did and the words go on to the assistant. */
     public ?string $by = null;
 
+    /** W-1113: the page a typed answer links to, { title, link }, or null. @var array{title: string, link: string}|null */
+    public ?array $page = null;
+
     public function __construct(
         private readonly RoomDevices $room,
         private readonly NodeChoices $choices,
@@ -104,7 +107,7 @@ class VoiceCommands
         $this->tz = $tz && in_array($tz, \DateTimeZone::listIdentifiers(), true) ? $tz : (string) config('app.timezone');
         // Wave R: lower case, no marks, letters of any language; then "please" and "can you" are taken off (lists command_lead, command_tail).
         $t = $this->lex()->heard($text, 'command_lead', 'command_tail');
-        $this->by = null;
+        $this->by = $this->page = null;
         if ($t === '') {
             return null;
         }
@@ -176,6 +179,15 @@ class VoiceCommands
             // Lane guide-core: "connect my Facebook page", "set up Twilio": the guide of that service opens on the screen.
             'connect' => fn () => $this->connect($uid, $raw),
             'navigate' => fn () => $this->navigate($uid, $t),
+            // W-1113: "talk to the network administrator", "list my assistants", "make a writer assistant". It stands after the
+            // pages, so "open the calendar" is the calendar, and only the name of an assistant the person can read acts.
+            'assistants' => function () use ($uid, $t): ?string {
+                $spoken = app(Sessions\SpokenAssistants::class);
+                $said = $spoken->handle($uid, $t);
+                $this->page = $said !== null ? $spoken->page : null;
+
+                return $said;
+            },
             // Lane display (W-0741, W-0730): "eject the USB drive", "pair a Bluetooth speaker", "connect my headset". A device nobody paired goes on.
             'box' => fn () => app(\App\Services\Display\BoxTools::class)->handle($uid, $t),
             // Lane V1 (W-0973): the controls of the page in front by their names ("press save", "go to the members tab",

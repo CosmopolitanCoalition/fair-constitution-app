@@ -194,15 +194,27 @@ class VoiceAssistantApiController extends Controller
 
             return response()->json(['mode' => 'decision', 'text' => $said, 'speech' => $said, 'follow' => false, 'approval_window' => $open, 'answered_by' => self::RULES] + $voice());
         }
+        // W-1113: the assistant this voice key talks to now ("talk to the network administrator"). Its own turn takes the words
+        // that are no command of the room. When the person lost the right to talk to it, they hear that and the voice is free again.
+        $assistants = app(\App\Services\Assistant\Sessions\SpokenAssistants::class);
+        $with = $one->ready() ? $assistants->at($uid) : null;
+        $said = $with['said'] ?? ($with !== null ? $assistants->fresh($with, $uid, $data['message']) : null);
+        if ($said !== null) {
+            $keep($said = $sealed($said));
+
+            return response()->json(['mode' => 'command', 'text' => $said, 'speech' => $said, 'follow' => false, 'answered_by' => self::RULES] + $voice());
+        }
         // Lane wj-typed-acts: the fixed commands run through their one owner, the same one a typed turn uses.
-        $command = app(\App\Services\Assistant\CommandTurn::class)->run($uid, $data['message'], $data['tz'] ?? null);
+        $command = app(\App\Services\Assistant\CommandTurn::class)->run($uid, $data['message'], $data['tz'] ?? null, $with !== null ? $assistants::STEPS : null);
         if ($command !== null) {
             $done = $command['said'];
             $keep($done);
 
             return response()->json(['mode' => 'command', 'text' => $done, 'speech' => $done, 'follow' => str_contains($done, '?'), 'open' => $command['open'], 'answered_by' => self::RULES] + $voice());
         }
-        if ($one->ready()) {
+        if ($with !== null) {
+            $reply = $assistants->turn($with, $uid, $data['message'], $device);
+        } elseif ($one->ready()) {
             $reply = $one->turn($assistant, $uid, $data['message'], 'spoken', $device);
         } else {
             // A box before its database update keeps the older voice conversation.

@@ -7,23 +7,26 @@ use App\Services\Assistant\Conversations;
 use App\Services\Assistant\OneConversation;
 use App\Services\Assistant\Sessions\AssistantBook;
 use App\Services\Assistant\Sessions\AssistantRights;
+use App\Services\Assistant\Sessions\AssistantShelf;
+use App\Services\Assistant\Sessions\AssistantTemplates;
 use App\Services\Assistant\Sessions\ConversationRows;
 use App\Services\Assistant\Sessions\SessionMemories;
 use App\Services\Assistant\Sessions\SharedSessions;
 use App\Services\Assistant\ToolCatalog;
+use App\Services\Assistant\Upkeep\ConversationUpkeep;
 use App\Services\Household\SharedDisplay;
 use App\Support\DisplaySession;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
 /**
- * W-1113, lane 2 - the named assistants of a person and the shared ones of a household, an
+ * W-1113 - the named assistants of a person and the shared ones of a household, an
  * organization or a community. SharedSessions and AssistantRights decide. This class checks the form
  * of what was sent. A thing the person may not read answers 404, as a thing that does not exist.
  */
 class AssistantsApiController extends Controller
 {
-    public function __construct(private readonly SharedSessions $sessions, private readonly SessionMemories $memories) {}
+    public function __construct(private readonly SharedSessions $sessions, private readonly SessionMemories $memories, private readonly AssistantShelf $shelf) {}
 
     /** The assistants this person can use. With owner_kind and owner_id, the ones of that owner the person may read. */
     public function index(Request $r)
@@ -34,12 +37,48 @@ class AssistantsApiController extends Controller
             'tool_groups' => array_keys(ToolCatalog::TOOLKITS), 'shared_brains' => SharedSessions::BRAINS];
     }
 
+    /** The list of the Assistants page: pinned first, searched on request, with everything the form of a new one needs. */
+    public function shelf(Request $r, AssistantTemplates $templates, Conversations $conversations, OneConversation $one)
+    {
+        $d = $r->validate(['q' => ['nullable', 'string', 'max:120'], 'archived' => ['nullable', 'boolean']]);
+        $uid = $this->uid($r);
+        $main = $one->current($uid);
+
+        return $this->shelf->list($uid, (string) ($d['q'] ?? ''), (bool) ($d['archived'] ?? false)) + [
+            // The conversation of the assistant drawer. It has no assistant of its own.
+            'main' => $main === null ? null : ['id' => (string) $main->id, 'title' => (string) $main->title, 'updated_at' => (string) $main->updated_at],
+            'ready' => $this->sessions->ready(), 'owners' => $this->shelf->owners($uid), 'templates' => $templates->all(),
+            'toolkits' => array_map(fn ($id, $k) => ['id' => $id, 'name' => __($k['name']), 'note' => __($k['note'])], array_keys(ToolCatalog::TOOLKITS), ToolCatalog::TOOLKITS),
+            'brains' => $conversations->brains($uid), 'shared_brains' => SharedSessions::BRAINS,
+            'groups' => collect(AssistantBook::OWNER_KINDS)->mapWithKeys(fn ($k) => [$k => AssistantRights::choices($k)])->all(),
+        ];
+    }
+
+    /** Pin an assistant or put it away. The mark is of this person alone, so reading it is enough. */
+    public function mark(Request $r, string $id)
+    {
+        DisplaySession::refuseGuestWrite($r);
+        [$a] = $this->open($r, $id);
+        $d = $r->validate(['pinned' => ['sometimes', 'boolean'], 'archived' => ['sometimes', 'boolean']]);
+        $this->shelf->mark($this->uid($r), (string) $a->id, isset($d['pinned']) ? (bool) $d['pinned'] : null, isset($d['archived']) ? (bool) $d['archived'] : null);
+
+        return $this->shown($r, $id);
+    }
+
+    public function people(Request $r, string $id)
+    {
+        [$a] = $this->open($r, $id);
+
+        return ['data' => $this->shelf->people($a, $this->uid($r))];
+    }
+
     public function store(Request $r)
     {
         DisplaySession::refuseGuestWrite($r);
         $this->needsStorage();
         $personal = in_array($r->input('owner_kind'), [null, AssistantBook::PERSON], true);
         $d = $r->validate(['owner_kind' => ['nullable', Rule::in(AssistantBook::OWNER_KINDS)], 'owner_id' => [$personal ? 'nullable' : 'required', 'uuid'], 'name' => ['required', 'string', 'max:120'],
+            'template' => ['sometimes', 'nullable', Rule::in(array_column(app(AssistantTemplates::class)->all(), 'id'))],
             'keep' => ['sometimes', Rule::in([AssistantBook::KEPT, AssistantBook::THROWAWAY])]] + $this->rules($r, $personal ? AssistantBook::PERSON : (string) $r->string('owner_kind')));
         $kind = $d['owner_kind'] ?? AssistantBook::PERSON;
         $owner = $kind === AssistantBook::PERSON ? $this->uid($r) : (string) ($d['owner_id'] ?? '');
@@ -114,6 +153,28 @@ class AssistantsApiController extends Controller
         $reply = $conversations->turn($c, $this->uid($r), $d['message'], ! ConversationRows::shared($c), $device, ['display_household' => $household]);
 
         return ['reply' => $reply] + $this->conversation($r, $id);
+    }
+
+    public function rename(Request $r, string $id)
+    {
+        DisplaySession::refuseGuestWrite($r);
+        [$a, $c] = $this->openConversation($r, $id);
+        $d = $r->validate(['title' => ['required', 'string', 'max:120']]);
+        $this->say(fn () => $this->sessions->rename($a, $c, $this->uid($r), $d['title']));
+
+        return $this->conversation($r, $id);
+    }
+
+    /** Fold the older messages into a summary now. The messages stay. */
+    public function compact(Request $r, string $id, Conversations $conversations)
+    {
+        DisplaySession::refuseGuestWrite($r);
+        [, $c, $rights] = $this->openConversation($r, $id);
+        abort_unless($rights['talk'], 403, __('You can read this assistant. You cannot write to it.'));
+        $refused = $conversations->compact($c, $this->uid($r));
+        abort_if($refused !== null, 422, (string) $refused);
+
+        return $this->conversation($r, $id);
     }
 
     public function remove(Request $r, string $id)
@@ -249,17 +310,25 @@ class AssistantsApiController extends Controller
     {
         [$a, $rights] = $this->open($r, $id);
 
-        return ['data' => $this->sessions->present($a, $rights)];
+        return ['data' => $this->sessions->present($a, $rights) + $this->shelf->marked($this->uid($r), $id)];
     }
 
     /** @return array<string, mixed> */
     private function conversation(Request $r, string $id, ?string $before = null): array
     {
         [$a, $c, $rights] = $this->openConversation($r, $id);
+        $uid = $this->uid($r);
         $page = app(Conversations::class)->page($c, $before);
+        $messages = ['messages' => $this->sessions->shownMessages($page['messages']), 'older' => $page['older']];
+        if ($before !== null) {
+            return $messages;
+        }
+        // The size and the summaries are for the people who write here. A reader of a public record reads the messages.
+        $meter = $rights['talk'] || $rights['manage'] ? app(ConversationUpkeep::class)->meter($uid, $c) : null;
 
-        return ['data' => $this->sessions->line($a, $c, $this->uid($r)), 'assistant' => $this->sessions->present($a, $rights),
-            'messages' => $this->sessions->shownMessages($page['messages']), 'older' => $page['older']];
+        return ['data' => $this->sessions->line($a, $c, $uid), 'assistant' => $this->sessions->present($a, $rights) + $this->shelf->marked($uid, (string) $a->id)] + $messages + ['meter' => $meter]
+            // The model that answers a personal conversation now. A switch said in it comes before the saved choice.
+            + ($a->owner_kind === AssistantBook::PERSON ? ['brain' => app(Conversations::class)->shown($c, $uid)->brain] : []);
     }
 
     /** @return array<string, mixed> */

@@ -56,11 +56,12 @@ class Conversations
             $chat['session'] = app(SharedSessions::class)->scope($assistant, $conversation, $userId);
         }
         $device ??= $this->one->device(null);
-        $turn = $this->one->begin($userId, $message, 'typed', $device, [], $conversation);
+        $channel = ($chat['channel'] ?? null) === 'spoken' ? 'spoken' : 'typed';
+        $turn = $this->one->begin($userId, $message, $channel, $device, [], $conversation);
         $earlier = $turn['ballot'] ? [] : rescue(fn () => app(EarlierTurns::class)->lines($conversation, $message), [], false);
         $carried = ['role' => $assistant !== null ? $assistant->directive : ($conversation->role_text ?? null)] + $this->one->carried($turn);
         $reply = $this->assistant->reply($userId, $message, $turn['history'], ['commands' => $commands, 'earlier' => $earlier] + $chat + $carried);
-        $reply = $this->one->finish($turn, $userId, $reply, 'typed', $device);
+        $reply = $this->one->finish($turn, $userId, $reply, $channel, $device);
         if ($assistant !== null) {
             $this->book->touch((string) $assistant->id);
         }

@@ -83,7 +83,8 @@ class OverlayController extends Controller
 
     public function decide(Request $r, Approvals $approvals)
     {
-        $d = $r->validate(['id' => 'required|uuid', 'approve' => 'required|boolean']);
+        // "conversation" is the conversation of a named or shared assistant whose card this is (W-1113).
+        $d = $r->validate(['id' => 'required|uuid', 'approve' => 'required|boolean', 'conversation' => 'nullable|uuid']);
 
         return $this->decided($r, $approvals, $d['id'], (bool) $d['approve'], 'screen');
     }
@@ -130,7 +131,7 @@ class OverlayController extends Controller
             rescue(function () use ($r, $d, $ran) {
                 $tool = \Illuminate\Support\Facades\Schema::hasColumn('assistant_approvals', 'tool')
                     ? \Illuminate\Support\Facades\DB::table('assistant_approvals')->where('id', $d['id'])->where('user_id', $r->user()->id)->value('tool') : null;
-                app(\App\Services\Assistant\OneConversation::class)->noteRan((string) $r->user()->id, $ran, is_string($tool) ? $tool : null);
+                app(\App\Services\Assistant\OneConversation::class)->noteRan((string) $r->user()->id, $ran, is_string($tool) ? $tool : null, $d['id'], $r->input('conversation') === null ? null : (string) $r->input('conversation'));
             }, null, false);
         }
 

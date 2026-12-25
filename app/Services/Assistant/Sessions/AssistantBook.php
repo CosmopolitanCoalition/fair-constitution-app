@@ -201,6 +201,9 @@ class AssistantBook
                 }
 
                 app(SessionMemories::class)->clear((string) $id);
+                if (Schema::hasTable('assistant_marks')) {
+                    DB::table('assistant_marks')->where('assistant_id', $id)->delete();
+                }
 
                 return DB::table('assistants')->where('id', $id)->delete();
             });

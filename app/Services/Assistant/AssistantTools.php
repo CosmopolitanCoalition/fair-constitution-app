@@ -62,6 +62,8 @@ class AssistantTools
         'bkp_act',
         // Work row W-1111: ask for a change of the code of this box, and hear where it stands.
         'cdw_change',
+        // W-1113: open, list, make and mark the named assistants.
+        'ast_assistants',
         // Rows W-0779, W-0793.
         'mbd_status', 'mbd_get', 'mbd_stop',
         // Rows W-0501, W-0539, W-0673: the mail line, the mail records, the names at home and the tunnel of this box.
@@ -283,6 +285,7 @@ class AssistantTools
             'cnl_connections' => app(\App\Services\Integrations\SpokenConnections::class)->tool($userId, $args),
             // Work row W-0920: the backup status in words. Only the owner of the box hears it (BackupGuide::owns).
             // Work row W-1111: file a change request for the coding agent, or say where one stands. It approves and joins nothing.
+            'ast_assistants' => app(Sessions\SpokenAssistants::class)->tool($userId, $args), // W-1113
             'cdw_change' => app(\App\Services\Admin\Code\SpokenCodeWork::class)->tool($userId, $args),
             'bkp_status' => ['text' => \App\Services\Flows\Box\BackupGuide::owns($userId)
                 ? app(\App\Services\Flows\Box\BackupGuide::class)->words() : __(\App\Services\Flows\Box\BackupGuide::NOT_OWNER), 'data' => []],

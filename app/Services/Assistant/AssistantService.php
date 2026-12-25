@@ -544,6 +544,8 @@ class AssistantService
             'wch_watches' => ['text' => $message],
             // Work row W-1111: the code change commands read the person's whole words.
             'cdw_change' => ['text' => $message],
+            // W-1113: the name of the assistant and the act are read from the person's own words.
+            'ast_assistants' => ['text' => $message],
             // Lane follower-counts: the service and whose accounts are read from the person's own words.
             'flc_followers' => ['text' => $message],
             // Rows W-0511, W-0513: the act, the kind and how often are read from the person's own words.
@@ -1300,6 +1302,9 @@ When the person tells you a lasting fact about themselves that will help later, 
             // Work row W-1111.
             'cdw_change' => ['text' => ['type' => 'string', 'description' => 'The person\'s words about a change of the code of this box, for example: change the code so that the task page shows the due day, how is my code change going, show my code changes'],
                 'request' => ['type' => 'string', 'description' => 'The change to make, in plain words, when the person asked for a change in words of another form. Leave out for a question about a change']],
+            // W-1113.
+            'ast_assistants' => ['text' => ['type' => 'string', 'description' => 'The person\'s words about their named assistants, for example: talk to the network administrator, list my assistants, make a writer assistant, pin the writer assistant'],
+                'name' => ['type' => 'string', 'description' => 'The name of the assistant to open, when the person asked for it in words of another form']],
             // Lane watches (W-0737).
             'wch_watches' => ['text' => ['type' => 'string', 'description' => 'The person\'s words about the watch, for example: tell me if WAN latency goes above 80 ms, tell me when the front door opens, list my watches, cancel that watch']],
             // Rows W-0511, W-0513.

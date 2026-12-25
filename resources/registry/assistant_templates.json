@@ -1,0 +1,10 @@
+{
+  "note": "Starting templates for a new assistant (W-1113). The texts are in the word list c_assistants, keys tpl_<id>_name, _about, _subject, _directive and _spoken. tools are toolkits of App\\Services\\Assistant\\ToolCatalog. owners are the kinds of owner the template is offered for.",
+  "templates": [
+    { "id": "network", "icon": "globe", "tools": ["network", "node", "watches", "tasks"], "owners": ["person", "household", "organization"] },
+    { "id": "writer", "icon": "pencil", "tools": ["notes", "publishing", "messages_posts"], "owners": ["person", "organization"] },
+    { "id": "researcher", "icon": "search", "tools": ["notes", "community", "this"], "owners": ["person", "organization", "community"] },
+    { "id": "household", "icon": "home", "tools": ["calendar", "tasks", "notes", "timers", "home_devices", "household_acts"], "owners": ["person", "household"] },
+    { "id": "secretary", "icon": "building", "tools": ["organizations", "tasks", "calendar", "notes", "forms", "community"], "owners": ["person", "organization"] }
+  ]
+}

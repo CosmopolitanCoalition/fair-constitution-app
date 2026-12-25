@@ -75,7 +75,10 @@ Route::middleware('api.key:assistant:chat')->group(function () {
     $ast = \App\Http\Controllers\Personal\Api\AssistantsApiController::class;
     Route::middleware('throttle:120,1,ast-api')->group(function () use ($ast) {
         Route::get('/assistants', [$ast, 'index']);
+        Route::get('/assistants/shelf', [$ast, 'shelf']);
         Route::post('/assistants', [$ast, 'store'])->middleware('throttle:30,1,ast-api-make');
+        Route::put('/assistants/{id}/mark', [$ast, 'mark'])->whereUuid('id');
+        Route::get('/assistants/{id}/people', [$ast, 'people'])->whereUuid('id');
         Route::get('/assistants/{id}', [$ast, 'show'])->whereUuid('id');
         Route::patch('/assistants/{id}', [$ast, 'update'])->whereUuid('id');
         Route::delete('/assistants/{id}', [$ast, 'destroy'])->whereUuid('id');
@@ -88,6 +91,8 @@ Route::middleware('api.key:assistant:chat')->group(function () {
         Route::delete('/assistants/{id}/memories/{memory}', [$ast, 'forget'])->whereUuid(['id', 'memory']);
         Route::get('/assistant-conversations/{id}', [$ast, 'read'])->whereUuid('id');
         Route::post('/assistant-conversations/{id}/messages', [$ast, 'send'])->whereUuid('id')->middleware('throttle:30,1,ast-api-send');
+        Route::patch('/assistant-conversations/{id}', [$ast, 'rename'])->whereUuid('id');
+        Route::post('/assistant-conversations/{id}/compact', [$ast, 'compact'])->whereUuid('id')->middleware('throttle:6,1,ast-api-fold');
         Route::delete('/assistant-conversations/{id}', [$ast, 'remove'])->whereUuid('id');
         Route::post('/assistant-conversations/{id}/sensitive', [$ast, 'declare'])->whereUuid('id');
         Route::post('/assistant-conversations/{id}/people', [$ast, 'involve'])->whereUuid('id');

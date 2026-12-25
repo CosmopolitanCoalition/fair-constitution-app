@@ -75,6 +75,8 @@ class AssistantPermissionsTest extends TestCase
         'bkp_act',
         // Work row W-1111.
         'cdw_change',
+        // Work row W-1113.
+        'ast_assistants',
         // Rows W-0779, W-0793.
         'mbd_status', 'mbd_get', 'mbd_stop',
         // Rows W-0501, W-0539, W-0673.

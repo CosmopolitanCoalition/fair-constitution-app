@@ -155,6 +155,7 @@ class AccountPurge
             ['assistant_conversation_people', fn (Builder $q, string $uid) => $q->where('person_id', $uid)],
             ['assistants', fn (Builder $q, string $uid, array $dead) => $q->where(fn ($w) => $w->where('owner_kind', 'person')->where('owner_id', $uid))
                 ->orWhere(fn ($w) => $w->where('owner_kind', 'household')->whereIn('owner_id', $dead))],
+            ['assistant_marks', $own], // what the person pinned or put away in their own list
         ];
     }
 

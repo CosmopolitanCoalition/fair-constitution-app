@@ -296,9 +296,20 @@ class OneConversation
     /**
      * Add the answer of a tool that ran after the person approved it. It joins the current
      * conversation, so every screen of the person shows it. With no current conversation nothing is kept.
+     * W-1113: with the id of a conversation of a named or shared assistant that asked for this approval, it joins that one.
      */
-    public function noteRan(string $userId, string $text, ?string $tool = null): void
+    public function noteRan(string $userId, string $text, ?string $tool = null, ?string $approvalId = null, ?string $conversationId = null): void
     {
+        $asked = $approvalId !== null && $conversationId !== null ? Sessions\ConversationRows::find($conversationId, $userId) : null;
+        if ($asked !== null && ($asked->deleted_at ?? null) === null && $asked->channel !== self::MAIN
+            // The card was made in one of the newest answers there. The id is a uuid, so it has no mark of a pattern.
+            && DB::table('assistant_messages')->where('conversation_id', $asked->id)->where('user_id', $userId)->where('role', 'assistant')->where('created_at', '>=', now()->subDay())
+                ->where('meta', 'like', '%'.preg_replace('/[^a-f0-9-]/i', '', $approvalId).'%')->exists()) {
+            $ballot = TurnRedactor::isBallot('', $tool);
+            $this->insert($asked, $userId, 'assistant', $ballot ? __(TurnRedactor::BALLOT) : $text, 'typed', $this->device(null), ['ran' => true], null, $tool);
+
+            return;
+        }
         if ($this->current($userId) !== null) {
             $this->append($userId, 'assistant', $text, 'typed', $this->device(null), ['ran' => true], $tool);
         }
