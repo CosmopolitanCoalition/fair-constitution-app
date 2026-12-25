@@ -155,7 +155,7 @@ class PersonTimersTest extends TestCase
         $this->assertSame('running', $this->timer($a)->status);
 
         $this->travel(4)->minutes();
-        $this->assertSame('6 minutes left on your 10 minute timer.', $this->say($a, 'How long is left?'));
+        $this->assertSame('Time left for your 10 minute timer: 6 minutes.', $this->say($a, 'How long is left?'));
 
         // The assistant's phrase router reaches the same commands through the timers tool.
         $reply = $this->actingAs($a)->postJson('/node/assistant/chat', ['message' => 'Set a timer for 5 minutes called eggs'])->assertOk()->json();
@@ -325,7 +325,7 @@ class PersonTimersTest extends TestCase
 
         // Bo's own timer is his alone.
         $this->say($b, 'set a five minute timer');
-        $this->assertSame('1 minute left on the Pasta timer.', $this->say($a, 'how long is left'));
+        $this->assertSame('Time left for the Pasta timer: 1 minute.', $this->say($a, 'how long is left'));
 
         // The ring of Ann's timer goes to Ann's phone only.
         $this->travel(61)->seconds();
