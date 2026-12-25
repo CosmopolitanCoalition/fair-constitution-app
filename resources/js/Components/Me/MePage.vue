@@ -10,7 +10,7 @@
  * Slots: #intro (one line), #actions (buttons at the end of the head), #tabs (the one local row of
  * tabs or filters a page may keep), #about (the Learn flyout of the frame) and the page body.
  *
- * `compact` gives the short head (the intro wraps to two lines at most): a page whose working card must fit the first screen uses it.
+ * `compact` gives the short head (a smaller title and tight gaps): a page whose working card must fit the first screen uses it.
  *
  * `settings` keeps the shared form look of the Settings pages (.settings scope of settings.css and
  * surface.css) in one column, so a settings page reads the same as before without its side list.
@@ -35,7 +35,7 @@ const props = defineProps({
     settings: { type: Boolean, default: false },
     /** The registry SurfaceMeta, when a page passes one by hand. */
     surface: { type: Object, default: null },
-    /** A short head (a smaller h1, an intro of at most two lines, tight gaps), for a page whose working card must
+    /** A short head (a smaller h1, a smaller intro, tight gaps), for a page whose working card must
         start high, such as a step of the provider wizard on a TV-class screen. */
     compact: { type: Boolean, default: false },
 });
@@ -91,14 +91,14 @@ const hasActions = computed(() => backToSettings.value || !!slots.actions);
 /* A quiet line on any Me page: the muted text colour. */
 .me-page .muted { color: var(--gov-fg-muted); }
 
-/* The short head (prop compact): one row, a smaller h1, an intro of at most two lines and tight gaps, so the
+/* The short head (prop compact): one row, a smaller h1, a smaller intro and tight gaps, so the
    working card starts high on every screen class, a TV with a large root font included. */
 .me-page--compact { gap: var(--space-3); }
 .me-page--compact .frame-page-head { align-items: center; gap: var(--space-2) var(--space-4); }
 .me-page--compact .frame-eyebrow { margin: 0; }
 .me-page--compact .frame-page-head h1, [data-screen="tv"] .me-page--compact .frame-page-head h1 { font-size: var(--text-2xl); }
-/* The intro wraps to two lines before it is cut, so a sentence is read whole on a monitor. */
-.me-page--compact .frame-intro { font-size: var(--text-base); margin: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+/* The intro is read whole at every width: it wraps and is never cut. */
+.me-page--compact .frame-intro { font-size: var(--text-base); margin: 0; }
 .me-page--compact .settings.me-page-settings, .me-page--compact .settings-body { gap: var(--space-3); }
 
 /* One column: the settings look without the side list (settings.css gives .settings two columns). */
@@ -124,6 +124,8 @@ const hasActions = computed(() => backToSettings.value || !!slots.actions);
 .me-table thead th { border-block-start: 0; color: var(--gov-fg-muted); font-size: var(--text-sm); }
 @media (max-width: 40rem) {
   .me-table thead { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+  /* The "Sort" list above the rows does the work of these buttons, so an unseen one takes no focus. */
+  .me-table thead .table-sort { visibility: hidden; }
   .me-table, .me-table tbody, .me-table tr, .me-table td, .me-table th { display: block; inline-size: 100%; }
   .me-table tr { border-block-start: 1px solid var(--gov-border); padding-block: var(--space-2); }
   .me-table :is(td, th) { border: 0; padding: var(--space-1) 0; }

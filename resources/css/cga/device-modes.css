@@ -16,13 +16,13 @@
 /* ------------------------------------------------------------ 1. SIZE AND SCALE
    --target-min   the smallest side of a thing a finger or a remote selects.
    --ui-scale     one multiplier for the whole screen.
-   --shell-rail-w the width the side rail takes. It is 0 where there is no rail. */
+   --shell-rail-w the width the side rail takes: room for the longest word of an entry. It is 0 where there is no rail. */
 :root {
   --shell-rail-w: 0rem;
 }
 /* A mouse on a desk: the default target, the rail at the side. */
 [data-device="desktop"] {
-  --shell-rail-w: 5rem;
+  --shell-rail-w: 7rem;
 }
 /* A finger: 48 pixels at the default text size. */
 [data-device="phone"] {
@@ -32,7 +32,7 @@
 [data-device="tablet"] {
   --target-min: 3rem;
   --ui-scale: 1;
-  --shell-rail-w: 5.5rem;
+  --shell-rail-w: 7rem;
 }
 /* Read from three metres: text one and a half times as large, targets 72 pixels. */
 [data-device="tv"] {
@@ -104,7 +104,8 @@ html[data-device] {
 .shell-menu-item--disabled { color: var(--gov-fg-subtle); cursor: not-allowed; }
 .shell-menu-item--disabled:hover { color: var(--gov-fg-subtle); background: none; }
 .shell-menu-glyph { font-size: var(--text-lg); line-height: 1; }
-.shell-menu-lbl { max-inline-size: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* The words of an entry are read whole: an entry of the bar is as wide as its words, and in the rail they wrap. */
+.shell-menu-lbl { white-space: nowrap; }
 
 /* The rail: tablet and desktop. The menu, Learn and Demo buttons keep their bar
    along the bottom, as before. The rail ends above that bar. */
@@ -117,9 +118,8 @@ html[data-device] {
   background: var(--gov-surface); border-inline-end: 1px solid var(--gov-border);
 }
 .app-shell--rail .shell-menu-items { flex-direction: column; }
-.app-shell--rail .shell-menu-lbl {
-  white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2;
-}
+.app-shell--rail .shell-menu-item { padding-inline: 2px; }
+.app-shell--rail .shell-menu-lbl { max-inline-size: 100%; white-space: normal; hyphens: auto; overflow-wrap: break-word; }
 
 /* The bar: phone, television and car. The entries are in one row that moves
    sideways when it is longer than the screen. The menu, Learn and Demo buttons
@@ -141,7 +141,7 @@ html[data-device] {
 }
 .app-shell--bar .shell-menu::-webkit-scrollbar { display: none; }
 .app-shell--bar .shell-menu-items { block-size: 100%; }
-.app-shell--bar .shell-menu-item { flex: 1 0 auto; min-inline-size: 4rem; max-inline-size: 9rem; scroll-snap-align: center; }
+.app-shell--bar .shell-menu-item { flex: 1 0 auto; min-inline-size: 4rem; scroll-snap-align: center; }
 /* The three buttons take their place in the row and lose their own bar. */
 .app-shell--bar .shell-dock .cmdbar {
   position: static; flex: 0 0 auto; min-block-size: 0; padding: 0;

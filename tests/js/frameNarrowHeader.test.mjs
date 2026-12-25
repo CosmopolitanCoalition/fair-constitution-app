@@ -4,11 +4,12 @@
 // letter per line. The header row was crowded: the controls kept their full width and the title
 // had what was left, which was almost nothing, and it was allowed to break anywhere.
 //
-//   - on a phone the title is ONE line, cut with an ellipsis, never broken inside a word;
+//   - on a phone the title is a row of its own under the buttons (accessibility run 1, W-1110): it is
+//     read whole, in whole words. Before, it was one line beside the buttons, cut with an ellipsis;
 //   - the least important controls give way first (the bell, Learn and Demo at 30rem, the
 //     space mark at 24rem); the back button, the assistant and the person menu always stay;
 //   - each control that gives way is in the person menu then, so nothing is out of reach;
-//   - the room the title keeps at 360 pixels, read from the rules of frame.css (no browser).
+//   - the buttons fit the row at 320 pixels, also with the largest text (no browser).
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -65,15 +66,19 @@ const CONTROLS = [
     { name: 'person', sel: null, px: TARGET + 0.4 * REM },
 ];
 
-test('on a phone the page title is one line with an ellipsis, never a letter per line', () => {
+test('on a phone the page title is a row of its own, read whole and in whole words', () => {
     for (const w of [320, 360, 390, 412, 600]) {
-        assert.equal(value('.frame-page-name', 'white-space', w), 'nowrap', w + 'px: one line');
-        assert.equal(value('.frame-page-name', 'text-overflow', w), 'ellipsis', w + 'px: cut with an ellipsis');
-        assert.equal(value('.frame-page-name', 'overflow', w), 'hidden', w + 'px');
-        assert.equal(value('.frame-page-name', 'overflow-wrap', w), 'normal', w + 'px: never broken inside a word');
+        assert.equal(value('.frame-head .hdr-row', 'flex-wrap', w), 'wrap', w + 'px: the title may take its own row');
+        assert.equal(value('.frame-head .frame-crumb', 'order', w), '1', w + 'px: after the buttons');
+        assert.equal(value('.frame-head .frame-crumb', 'flex', w), '1 1 100%', w + 'px: the whole row');
+        assert.equal(value('.frame-page-name', 'white-space', w), null, w + 'px: a long title takes a second line');
+        assert.equal(value('.frame-page-name', 'text-overflow', w), null, w + 'px: never cut');
+        assert.equal(value('.frame-page-name', 'overflow', w), 'visible', w + 'px');
+        assert.equal(value('.frame-page-name', '-webkit-line-clamp', w), 'none', w + 'px');
+        assert.equal(value('.frame-page-name', 'overflow-wrap', w), 'break-word', w + 'px: a word breaks only when it is longer than the row');
         assert.equal(value('.frame-page-name', 'display', w), 'block', w + 'px: no line clamp box');
-        assert.equal(value('.frame-head .frame-crumb', 'min-inline-size', w), '0', w + 'px: the crumb may shrink, the title cuts');
     }
+    assert.match(shell, /class="frame-page-name" :title="pageTitle"/, 'on a wide screen a long title is read whole on the pointer');
     // A wide screen keeps the two-line title of the frame design.
     assert.equal(value('.frame-page-name', '-webkit-line-clamp', 1280), '2');
     assert.equal(value('.frame-page-name', 'white-space', 1280), null);
@@ -93,17 +98,22 @@ test('the least important controls give way first; back, the assistant and the p
     }
 });
 
-test('the title keeps room at 360 pixels', () => {
-    const room = (w) => {
+test('the buttons fit the row at 320 pixels, also with the largest text', () => {
+    const need = (w, text) => {
+        const shown = CONTROLS.filter((c) => c.name !== 'space mark' && !(c.sel && hidden(c.sel, w))); // the mark is in the row of the title
         const pad = 2 * 0.5 * REM; // .frame-head .hdr-row padding-inline: var(--space-2)
-        const shown = CONTROLS.filter((c) => !(c.sel && hidden(c.sel, w)));
-        const gaps = (shown.length + 1) * 0.5 * REM; // the row gap and the tools gap, at most var(--space-2)
-        return w - pad - gaps - shown.reduce((n, c) => n + c.px, 0);
+        const gaps = 0.5 * REM + (shown.length - 2) * 0.25 * REM; // the row gap after back, var(--space-1) between the tools
+        return text * (pad + gaps + shown.reduce((n, c) => n + c.px, 0));
     };
-    assert.ok(room(360) >= 6 * REM, 'at 360 px the title has ' + room(360) + ' px, at least 6rem');
-    assert.ok(room(390) >= 5 * REM, 'at 390 px the title has ' + room(390) + ' px');
-    assert.ok(room(320) >= 3.5 * REM, 'at 320 px the title has ' + room(320) + ' px');
+    for (const text of [1, 1.15, 1.3]) assert.ok(need(320, text) <= 320, `text ${text}: the buttons take ${need(320, text)} px of 320`);
     assert.equal(value('.frame-head .hdr-row', 'padding-inline', 360), 'var(--space-2)');
+});
+
+test('the "served by" chip obeys the header: its own style sets no display', () => {
+    const chip = read('resources/js/Components/Node/WhichBox.vue');
+    const root = /^\.which-box \{([^}]*)\}/m.exec(chip);
+    assert.ok(root && !/display/.test(root[1]), 'a scoped rule has no layer and would win over frame.css');
+    assert.equal(value('.frame-tools .which-box', 'display', 1280), 'inline-block');
 });
 
 test('W-0548: the row is as wide as the phone, and the empty part of it does not take the room of the title', () => {

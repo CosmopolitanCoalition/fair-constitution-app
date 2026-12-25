@@ -27,6 +27,8 @@
   --timer-strip-h: 0rem;
 }
 [data-screen="touch"] { --frame-target: 3rem; --frame-foot-h: calc(var(--frame-target) * 1.5 + 0.5rem + env(safe-area-inset-bottom, 0px)); }
+/* On a phone the page title is a row of its own in the header. */
+@media (max-width: 40rem) { :root { --frame-head-h: calc(var(--frame-target) + var(--space-2) + 3rem); } }
 [data-screen="tv"] { --frame-target: 3.5rem; --frame-head-h: calc(var(--frame-target) * 2 + 4rem); }
 
 .sp-me { --sp: var(--sp-me); }
@@ -66,6 +68,7 @@
 .frame-where { display: flex; flex-direction: column; min-inline-size: 0; line-height: 1.25; }
 .frame-space-name { font-size: var(--text-xs); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--gov-fg-muted); }
 /* The page title wraps to two lines before it is cut; it is never cut to a few letters. */
+.frame-tools .which-box { display: inline-block; }
 .frame-page-name { font-size: var(--text-lg); font-weight: 600; color: var(--gov-fg); overflow-wrap: anywhere;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .frame-tools { display: flex; align-items: center; gap: var(--space-2); flex: none; }
@@ -111,7 +114,6 @@
 .frame-bell-list li:first-child { border-block-start: 0; }
 .frame-bell-list li.is-closed { color: var(--gov-fg-muted); }
 .frame-bell-title { font-weight: 600; }
-.frame-bell-src { font-size: var(--text-sm); color: var(--gov-fg-muted); }
 .frame-bell-needs { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2); border-radius: var(--radius-md);
   color: var(--status-warning-fg); background: color-mix(in oklch, var(--status-warning) 16%, var(--gov-surface)); text-decoration: none; }
 
@@ -152,23 +154,25 @@
   .frame-head .popover > summary.frame-person { padding: .2rem; min-inline-size: var(--frame-target); justify-content: center; }
   .frame-space-name { display: none; }
   /* Lane F2: on a phone the header keeps the page title. Messages and Accounts and keys are in the
-     person menu. The logo is left out on every narrow page (the space mark stays), so the title has
-     the room; the logo is the way home, and the space navigation holds the same way home. */
+     person menu. The logo is left out; it stands only where there is no back button, at the home of a
+     space, and the space navigation holds the same way home. */
   .frame-messages, .frame-keys, .frame-head .wordmark { display: none; }
-  .frame-head .frame-crumb { flex: 1 1 0; min-inline-size: 0; }
-  /* The title is the part that grows, so the empty part of the row does not take half of its room. */
+  .frame-head .hdr-row:not(:has(> .frame-back)) > .wordmark { display: inline-flex; flex: none; }
   .frame-head .header-spacer { display: none; }
-  .frame-head .hdr-row { gap: var(--space-2); padding-inline: var(--space-2); }
-  /* Lane F29-W1: on a phone the page title is ONE line, cut with an ellipsis. It never breaks to a
-     letter per line: the controls give way first (below), the title keeps the rest of the row. */
+  /* The page title is a row of its own under the buttons. Beside them it had 56 pixels at 320, so nearly
+     every title was cut. Here it is read whole, in whole words, in every language and text size: a
+     long title takes a second line, and a word breaks only when it is longer than the screen. */
+  .frame-head .hdr-row { flex-wrap: wrap; gap: 0 var(--space-2); padding-inline: var(--space-2); padding-block: var(--space-1); }
+  .frame-head .frame-tools { margin-inline-start: auto; }
+  .frame-head .frame-crumb { order: 1; flex: 1 1 100%; min-inline-size: 0; }
+  .frame-head .frame-mk { inline-size: 1.5rem; block-size: 1.5rem; }
   .frame-where { flex: 1 1 auto; }
-  .frame-page-name { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; -webkit-line-clamp: none; }
+  .frame-page-name { display: block; font-size: var(--text-base); overflow: visible; overflow-wrap: break-word; -webkit-line-clamp: none; }
   .frame-head .frame-tools { gap: var(--space-1); }
   .frame-head .cmdbar-caret { display: none; }
   .frame-head .cmdbar-btn { min-inline-size: var(--frame-target); justify-content: center; padding-inline: 0; }
   /* The language of a guest is a round button like the others. The list of the browser lies over it, unseen, so a
      touch and a key open it, and a screen reader reads its name and its value. */
-  .hdr-row--guest .frame-crumb { flex: 1 1 8rem; }
   .frame-guest-lang {
     position: relative; flex: none; justify-content: center; inline-size: var(--frame-target); block-size: var(--frame-target);
     border: 1px solid var(--gov-border-strong); border-radius: var(--radius-full); background: var(--gov-surface-2, var(--gov-surface)); color: var(--gov-fg);
@@ -422,7 +426,7 @@ a.frame-row:hover .frame-row-t { text-decoration: underline; }
   background: var(--gov-surface-2, var(--gov-surface)); }
 .frame-empty-art { inline-size: 3rem; block-size: 3rem; border-radius: var(--radius-full); display: grid; place-items: center; flex: none;
   background: color-mix(in oklch, var(--gov-gold) 18%, var(--gov-surface)); color: var(--gov-gold); }
-.frame-empty h3 { margin: 0 0 .2rem; font-size: var(--text-base); }
+.frame-empty .frame-empty-title { line-height: 1.4; margin: 0 0 .2rem; font-size: var(--text-base); }
 .frame-empty p { margin: 0; color: var(--gov-fg-muted); }
 
 /* All pages of a space. */
@@ -453,7 +457,7 @@ a.frame-row:hover .frame-row-t { text-decoration: underline; }
   .finish-progress { flex-wrap: wrap; }
   .frame-card { padding: var(--space-3); }
 }
-.frame-card-head h2, .frame-row-s, .frame-empty p, .frame-empty h3 { overflow-wrap: anywhere; }
+.frame-card-head h2, .frame-row-s, .frame-empty p, .frame-empty-title { overflow-wrap: anywhere; }
 /* The page ends above every fixed part: on a monitor the floating parts stand on the page's bottom
    padding, never on the last card. The microphone line and the count downs of the corner name
    their own height (composables/useCornerStack.js), so the last control scrolls clear of them. */

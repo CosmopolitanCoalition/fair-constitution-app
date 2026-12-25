@@ -91,7 +91,9 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <div ref="rootEl" class="cmdbar" :aria-label="learnOnly ? t('c_shell_components.cmd_bar.aria_learn', 'Learn') : t('c_shell_components.cmd_bar.aria_nav_learn', 'Navigation and learn')" @toggle.capture="onToggle">
+    <!-- A name needs a role. Inside the header of the frame the bar is a group. On the sign-in pages it stands outside every
+         landmark, so there it is a region of its own. Without the menu there is no navigation in it. -->
+    <div ref="rootEl" class="cmdbar" :role="learnOnly ? 'region' : 'group'" :aria-label="learnOnly || !menu ? t('c_shell_components.cmd_bar.aria_learn', 'Learn') : t('c_shell_components.cmd_bar.aria_nav_learn', 'Navigation and learn')" @toggle.capture="onToggle">
         <div class="cmdbar-flies">
             <details v-if="!learnOnly && menu" class="cmdbar-fly" id="cmd-menu">
                 <summary class="cmdbar-btn">

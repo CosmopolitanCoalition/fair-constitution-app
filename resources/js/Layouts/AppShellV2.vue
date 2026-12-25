@@ -418,7 +418,7 @@ onBeforeUnmount(() => {
                     <span class="frame-mk" aria-hidden="true"><Icon :name="space.icon" size="sm" /></span>
                     <span class="frame-where">
                         <span class="frame-space-name">{{ t(space.labelKey, space.label) }}</span>
-                        <span class="frame-page-name">{{ pageTitle }}</span>
+                        <span class="frame-page-name" :title="pageTitle">{{ pageTitle }}</span>
                     </span>
                 </div>
 
@@ -461,7 +461,6 @@ onBeforeUnmount(() => {
                                 <ul v-if="noticeItems.length" class="frame-bell-list">
                                     <li v-for="item in noticeItems" :key="item.id" :class="{ 'is-closed': item.closed }">
                                         <span class="frame-bell-title">{{ item.title }}</span>
-                                        <span class="frame-bell-src">{{ item.source }}</span>
                                     </li>
                                 </ul>
                                 <p v-else-if="noticeNeeds === 0" class="citation">{{ t('c_frame.bell_empty') }}</p>
