@@ -66,7 +66,7 @@ const when = v => (v ? lf.dateTime(v) : '');
         <p v-if="!state.ready" role="status" class="settings-notice">{{ t('c_personal.cab_not_ready') }}</p>
 
         <section class="app-setting-card" aria-labelledby="cab-what">
-            <h3 id="cab-what">{{ t('c_personal.cab_what_title') }}</h3>
+            <h2 id="cab-what">{{ t('c_personal.cab_what_title') }}</h2>
             <p>{{ t('c_personal.cab_what_1') }}</p>
             <p>{{ t('c_personal.cab_what_2') }}</p>
             <ul class="cab-rules">
@@ -80,7 +80,7 @@ const when = v => (v ? lf.dateTime(v) : '');
         </section>
 
         <section v-if="state.can_manage" class="app-setting-card" aria-labelledby="cab-settings">
-            <h3 id="cab-settings">{{ t('c_personal.cab_settings_title') }}</h3>
+            <h2 id="cab-settings">{{ t('c_personal.cab_settings_title') }}</h2>
             <p>
                 <span class="settings-pill">{{ state.on ? t('c_personal.cab_on') : t('c_personal.cab_off') }}</span>
                 <span v-if="state.problem" class="field-error"> {{ t(`c_personal.cab_problem_${state.problem.replaceAll('-', '_')}`) }}</span>
@@ -120,7 +120,7 @@ const when = v => (v ? lf.dateTime(v) : '');
         </section>
 
         <section v-if="state.can_manage" class="app-setting-card" aria-labelledby="cab-runs">
-            <h3 id="cab-runs">{{ t('c_personal.cab_runs_title') }}</h3>
+            <h2 id="cab-runs">{{ t('c_personal.cab_runs_title') }}</h2>
             <p class="muted">{{ t('c_personal.cab_runs_note') }}</p>
             <p v-if="!state.runs.length">{{ t('c_personal.cab_runs_none') }}</p>
             <article v-for="run in state.runs" :key="run.id" class="cab-run">

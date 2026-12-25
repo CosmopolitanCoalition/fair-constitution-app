@@ -67,7 +67,7 @@ function when(v) {
         <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
 
         <section v-if="waiting" class="app-setting-card acl-approval" aria-labelledby="acl-approval">
-            <h3 id="acl-approval">{{ t('c_personal.acl_approve_title') }}</h3>
+            <h2 id="acl-approval">{{ t('c_personal.acl_approve_title') }}</h2>
             <p><strong>{{ waiting.title }}</strong></p>
             <pre class="acl-out">{{ waiting.detail }}</pre>
             <p class="muted">{{ t('c_personal.acl_approve_note') }}</p>
@@ -78,12 +78,12 @@ function when(v) {
         </section>
 
         <section v-if="result" class="app-setting-card" aria-labelledby="acl-result" role="status">
-            <h3 id="acl-result">{{ t('c_personal.acl_result_fmt', { name: result.name }) }}</h3>
+            <h2 id="acl-result">{{ t('c_personal.acl_result_fmt', { name: result.name }) }}</h2>
             <pre class="acl-out" :class="{ 'field-error': result.failed }">{{ result.text }}</pre>
         </section>
 
         <section v-for="a in actions" :key="a.id" class="app-setting-card" :aria-labelledby="`acl-${a.id}`">
-            <h3 :id="`acl-${a.id}`">{{ a.name }} <span class="settings-pill">{{ a.changes ? t('c_personal.acl_mark_change') : t('c_personal.acl_mark_read') }}</span></h3>
+            <h2 :id="`acl-${a.id}`">{{ a.name }} <span class="settings-pill">{{ a.changes ? t('c_personal.acl_mark_change') : t('c_personal.acl_mark_read') }}</span></h2>
             <p class="muted">{{ a.description }}</p>
             <template v-if="can_use && ready">
                 <Field v-for="(label, key) in a.fields" :key="key" class="acl-field" :label="label">
@@ -94,7 +94,7 @@ function when(v) {
         </section>
 
         <section v-if="can_use" class="app-setting-card" aria-labelledby="acl-record">
-            <h3 id="acl-record">{{ t('c_personal.acl_record_title') }}</h3>
+            <h2 id="acl-record">{{ t('c_personal.acl_record_title') }}</h2>
             <p class="muted">{{ t('c_personal.acl_record_note') }}</p>
             <p v-if="!runs.length">{{ t('c_personal.acl_record_empty') }}</p>
             <ul v-else class="acl-list">

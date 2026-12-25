@@ -95,29 +95,30 @@ function isSettled(s) {
             v-for="s in stages"
             :key="s.kind"
             class="rounded-lg border p-3"
-            :class="s.is_current
-                ? 'border-emerald-800/60 bg-emerald-950/20'
-                : 'border-gray-700/50 bg-gray-900/30'"
+            :style="s.is_current
+                ? 'border-color: var(--status-success); background: var(--gov-surface)'
+                : 'border-color: var(--gov-border); background: var(--gov-surface)'"
         >
-            <div class="flex items-baseline justify-between gap-3">
-                <div class="flex items-baseline gap-2">
-                    <span v-if="isSettled(s)" class="text-emerald-500" aria-hidden="true">✓</span>
+            <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                <div class="flex min-w-0 flex-wrap items-baseline gap-x-2">
+                    <span v-if="isSettled(s)" style="color: var(--status-success)" aria-hidden="true">✓</span>
                     <span
                         v-else-if="s.running"
-                        class="inline-flex h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400"
+                        class="inline-flex h-1.5 w-1.5 animate-pulse rounded-full"
+                        style="background: var(--status-success)"
                         aria-hidden="true"
                     />
-                    <span class="text-sm text-gray-200">{{ s.label }}</span>
-                    <span class="font-mono text-xs" style="color: var(--gov-fg-subtle)">{{ s.kind }}</span>
+                    <span class="min-w-0 text-sm wrap-anywhere" style="color: var(--gov-fg-strong)">{{ s.label }}</span>
+                    <span class="min-w-0 font-mono text-xs wrap-anywhere" style="color: var(--gov-fg-subtle)">{{ s.kind }}</span>
                 </div>
-                <div class="font-mono text-xs text-gray-400 tabular-nums">
+                <div class="min-w-0 font-mono text-xs tabular-nums wrap-anywhere" style="color: var(--gov-fg-muted)">
                     {{ fmt(shown[s.kind] ?? s.done) }}/{{ fmt(s.total) }}
-                    <span v-if="s.review" class="ms-2 text-amber-400">{{ t('c_civic_components.stage_bars.to_review', { count: fmt(s.review) }) }}</span>
+                    <span v-if="s.review" class="ms-2" style="color: var(--status-warning)">{{ t('c_civic_components.stage_bars.to_review', { count: fmt(s.review) }) }}</span>
                 </div>
             </div>
 
             <div
-                class="mt-2 h-1.5 overflow-hidden rounded bg-gray-800"
+                class="meter mt-2"
                 role="meter"
                 :aria-valuenow="Math.round(pct(s.done, s.total))"
                 aria-valuemin="0"
@@ -125,9 +126,8 @@ function isSettled(s) {
                 :aria-label="s.label"
             >
                 <div
-                    class="h-full rounded transition-[width] duration-700 ease-out"
-                    :class="s.review && s.done + s.review >= s.total ? 'bg-amber-500' : 'bg-emerald-500'"
-                    :style="{ width: pct(s.done, s.total) + '%' }"
+                    class="meter-fill transition-[width] duration-700 ease-out"
+                    :style="{ width: pct(s.done, s.total) + '%', background: s.review && s.done + s.review >= s.total ? 'var(--status-warning)' : 'var(--status-success)' }"
                 />
             </div>
 

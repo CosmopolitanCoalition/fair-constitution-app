@@ -76,7 +76,7 @@ const hasApplied = () => state.value.proposals.some(p => p.status === 'applied')
         <p v-if="!state.ready" role="status" class="settings-notice">{{ t('c_personal.lab_not_ready') }}</p>
 
         <section class="app-setting-card" aria-labelledby="lab-what">
-            <h3 id="lab-what">{{ t('c_personal.lab_what_title') }}</h3>
+            <h2 id="lab-what">{{ t('c_personal.lab_what_title') }}</h2>
             <p>{{ t('c_personal.lab_what_1') }}</p>
             <ul class="lab-list">
                 <li>{{ t('c_personal.lab_rule_copy') }}</li>
@@ -92,7 +92,7 @@ const hasApplied = () => state.value.proposals.some(p => p.status === 'applied')
         </section>
 
         <section v-if="state.ready" class="app-setting-card" aria-labelledby="lab-switch">
-            <h3 id="lab-switch">{{ t('c_personal.lab_switch_title') }}</h3>
+            <h2 id="lab-switch">{{ t('c_personal.lab_switch_title') }}</h2>
             <p><span class="settings-pill">{{ state.enabled ? t('c_personal.lab_on') : t('c_personal.lab_off') }}</span></p>
             <Field v-if="state.two_factor_on" :label="t('c_personal.lab_code')" :hint="t('c_personal.lab_code_hint')">
                 <template #control="{ id }"><input :id="id" v-model="code" class="field-input" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="20"></template>
@@ -105,7 +105,7 @@ const hasApplied = () => state.value.proposals.some(p => p.status === 'applied')
 
         <template v-if="state.ready && state.enabled">
             <section class="app-setting-card" aria-labelledby="lab-copy">
-                <h3 id="lab-copy">{{ t('c_personal.lab_copy_title') }}</h3>
+                <h2 id="lab-copy">{{ t('c_personal.lab_copy_title') }}</h2>
                 <p v-if="!state.box.reached" class="field-error">{{ t('c_personal.lab_box_unreached') }} {{ state.box.error }}</p>
                 <p v-else-if="state.box.tree">{{ t('c_personal.lab_copy_at', { base: (state.box.base || '').slice(0, 12) }) }}</p>
                 <p v-else>{{ t('c_personal.lab_copy_none') }}</p>
@@ -123,7 +123,7 @@ const hasApplied = () => state.value.proposals.some(p => p.status === 'applied')
             </section>
 
             <section class="app-setting-card" aria-labelledby="lab-agent">
-                <h3 id="lab-agent">{{ t('c_personal.lab_agent_title') }}</h3>
+                <h2 id="lab-agent">{{ t('c_personal.lab_agent_title') }}</h2>
                 <template v-if="state.agent.offered">
                     <p>{{ t('c_personal.lab_agent_body', { program: state.agent.program || '' }) }}</p>
                     <form class="lab-form" @submit.prevent="askAgent">
@@ -151,7 +151,7 @@ const hasApplied = () => state.value.proposals.some(p => p.status === 'applied')
         </template>
 
         <section v-if="state.ready" class="app-setting-card" aria-labelledby="lab-proposals">
-            <h3 id="lab-proposals">{{ t('c_personal.lab_proposals_title') }}</h3>
+            <h2 id="lab-proposals">{{ t('c_personal.lab_proposals_title') }}</h2>
             <p v-if="state.busy" role="status">{{ t('c_personal.lab_busy') }}</p>
             <div v-if="state.enabled && hasApplied()" class="cluster">
                 <Btn variant="danger" :disabled="busy || state.busy" @click="rollback">{{ t('c_personal.lab_rollback') }}</Btn>
@@ -190,7 +190,7 @@ const hasApplied = () => state.value.proposals.some(p => p.status === 'applied')
         </section>
 
         <section v-if="state.ready && state.steps.length" class="app-setting-card" aria-labelledby="lab-steps">
-            <h3 id="lab-steps">{{ t('c_personal.lab_steps_title') }}</h3>
+            <h2 id="lab-steps">{{ t('c_personal.lab_steps_title') }}</h2>
             <ul class="lab-list">
                 <li v-for="(s, i) in state.steps" :key="i">{{ when(s.at) }} · {{ s.step }} · {{ s.ok ? t('c_personal.lab_step_ok') : t('c_personal.lab_step_not_ok') }}<span v-if="s.detail" class="muted"> · {{ s.detail }}</span></li>
             </ul>

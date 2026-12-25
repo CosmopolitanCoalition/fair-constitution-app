@@ -48,7 +48,7 @@ onMounted(fill);
         <p v-if="!state.ready" role="status" class="settings-notice">{{ t('c_personal.afl_not_ready') }}</p>
 
         <section class="app-setting-card" aria-labelledby="afl-now">
-            <h3 id="afl-now">{{ t('c_personal.afl_now_title') }}</h3>
+            <h2 id="afl-now">{{ t('c_personal.afl_now_title') }}</h2>
             <p v-if="!state.model_set">{{ t('c_personal.afl_now_none') }}</p>
             <p v-else-if="!state.enabled">{{ t('c_personal.afl_now_off') }}</p>
             <p v-else-if="state.daily_requests > 0">{{ t('c_personal.afl_now_on_fmt', { n: state.daily_requests }) }}</p>
@@ -58,7 +58,7 @@ onMounted(fill);
         </section>
 
         <section class="app-setting-card" aria-labelledby="afl-set">
-            <h3 id="afl-set">{{ t('c_personal.afl_set_title') }}</h3>
+            <h2 id="afl-set">{{ t('c_personal.afl_set_title') }}</h2>
             <form v-if="state.can_manage && state.ready" class="afl-form" @submit.prevent="save">
                 <CheckboxField v-model="form.enabled"><span>{{ t('c_personal.afl_enabled') }}</span></CheckboxField>
                 <p class="muted">{{ t('c_personal.afl_enabled_note') }}</p>

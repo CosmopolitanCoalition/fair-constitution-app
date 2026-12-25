@@ -151,7 +151,7 @@ async function ask(text) {
 
         <!-- S1.5 getting to know you -->
         <section v-if="interview" class="app-setting-card" aria-labelledby="gtk-title">
-            <h3 id="gtk-title">{{ t('c_setuppersonal.gtk_title') }}</h3>
+            <h2 id="gtk-title">{{ t('c_setuppersonal.gtk_title') }}</h2>
             <p v-if="!interview.assistant_set_up" class="settings-notice" role="status">{{ t('c_setuppersonal.gtk_not_set_up') }}</p>
 
             <!-- The last screen: what the assistant knows. -->
@@ -219,7 +219,7 @@ async function ask(text) {
         </section>
 
         <section class="app-setting-card" aria-labelledby="afl-what">
-            <h3 id="afl-what">{{ t('c_personal.afl_what_title') }}</h3>
+            <h2 id="afl-what">{{ t('c_personal.afl_what_title') }}</h2>
             <p>{{ t('c_personal.afl_what_1') }}</p>
             <p>{{ t('c_personal.afl_what_2') }}</p>
             <p v-if="status" class="settings-notice" role="status">
@@ -232,7 +232,7 @@ async function ask(text) {
         </section>
 
         <section v-if="!rehearsal" class="app-setting-card" aria-labelledby="afl-try">
-            <h3 id="afl-try">{{ t('c_personal.afl_try_title') }}</h3>
+            <h2 id="afl-try">{{ t('c_personal.afl_try_title') }}</h2>
             <p class="muted">{{ t('c_personal.afl_try_note') }}</p>
             <p v-if="tryError" role="alert" class="settings-notice settings-notice--error">{{ tryError }}</p>
             <div class="cluster">
@@ -252,7 +252,7 @@ async function ask(text) {
         </section>
 
         <section class="app-setting-card" aria-labelledby="afl-own">
-            <h3 id="afl-own">{{ t('c_personal.afl_own_title') }}</h3>
+            <h2 id="afl-own">{{ t('c_personal.afl_own_title') }}</h2>
             <p>{{ t('c_personal.afl_own_body') }}</p>
             <p><Link href="/connections/services">{{ t('c_personal.afl_own_link') }}</Link></p>
             <p class="muted">{{ t('c_personal.afl_own_anytime') }}</p>

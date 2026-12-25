@@ -449,7 +449,7 @@ onUnmounted(() => { if (pkgTimer) clearInterval(pkgTimer); });
                         <tr>
                             <SortTh :sort="tableSort" col="code" scope="col">{{ t('c_system.translations.th_language', 'Language') }}</SortTh>
                             <SortTh :sort="tableSort" :col="'m_' + m.id" :value="(r) => (r.cells[m.id].state === 'none' ? null : r.cells[m.id].pct)" :label="m.label" v-for="m in modalities" :key="m.id" scope="col">
-                                <Hint v-if="m.basis" :text="m.basis" :label="m.label">{{ m.label }}</Hint><template v-else>{{ m.label }}</template>
+                                {{ m.label }}<template v-if="m.basis" #beside><Hint :text="m.basis" :label="m.label" /></template>
                             </SortTh>
                             <SortTh :sort="tableSort" col="overall" scope="col">{{ t('c_system.translations.th_overall', 'Overall') }}</SortTh>
                         </tr>

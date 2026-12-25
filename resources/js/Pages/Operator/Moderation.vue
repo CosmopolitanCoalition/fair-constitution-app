@@ -68,14 +68,14 @@ const legalBases = [
                 </div>
                 <div class="grid-2">
                     <div>
-                        <h4>{{ t('c_operator_pages.moderation.below_flip', 'Below the flip') }}</h4>
+                        <h3>{{ t('c_operator_pages.moderation.below_flip', 'Below the flip') }}</h3>
                         <StatusBadge tone="neutral">{{ t('c_operator_pages.moderation.no_seated_gov', 'No seated government') }}</StatusBadge>
                         <p>
                             {{ t('c_operator_pages.moderation.below_body_before', 'The operator may relay a rights-protection removal, logged with basis') }} <span data-no-i18n>operator_relay</span>{{ t('c_operator_pages.moderation.below_body_after', ", so it can never be mistaken for a judge's ruling.") }}
                         </p>
                     </div>
                     <div>
-                        <h4>{{ t('c_operator_pages.moderation.above_flip', 'Above the flip') }}</h4>
+                        <h3>{{ t('c_operator_pages.moderation.above_flip', 'Above the flip') }}</h3>
                         <StatusBadge tone="success" icon="check">{{ t('c_operator_pages.moderation.leg_seated', 'A legislature is seated') }}</StatusBadge>
                         <p>
                             {{ t('c_operator_pages.moderation.above_body', 'Only a live, key-pinned judicial attestation (R-19/R-20) removes anything. The operator is no longer honoured, by code, not policy.') }}

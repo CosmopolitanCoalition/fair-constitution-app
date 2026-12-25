@@ -91,9 +91,7 @@ const fmt = (n) => localeFmt.number(Number(n ?? 0));
 <template>
     <PageScaffold :surface="surface" :title="t('c_jurisdictions.progress.title', 'Building the world')">
         <template #intro>
-            <p class="text-sm text-gray-400">
-                {{ t('c_jurisdictions.progress.intro', 'Every place gets the same institutions before anyone arrives: a chamber, an executive, a court, an election board, and somewhere to talk. This is how far along that is.') }}
-            </p>
+            {{ t('c_jurisdictions.progress.intro', 'Every place gets the same institutions before anyone arrives: a chamber, an executive, a court, an election board, and somewhere to talk. This is how far along that is.') }}
         </template>
 
         <Banner v-if="flash" tone="info" class="mb-4">{{ flash }}</Banner>
@@ -101,7 +99,7 @@ const fmt = (n) => localeFmt.number(Number(n ?? 0));
         <!-- Operator door — the UI twin of institutions:provision. -->
         <Card v-if="canProvision" class="mb-4">
             <h2 class="text-sm font-semibold mb-1">{{ t('c_jurisdictions.progress.provision_title', 'Provision missing institutions') }}</h2>
-            <p class="text-sm text-gray-400 mb-3">
+            <p class="text-sm mb-3" style="color: var(--gov-fg-muted)">
                 {{ t('c_jurisdictions.progress.provision_body_before', 'Fill every jurisdiction\'s executive, court, election board and civic spaces (the ') }}<code data-no-i18n>institutions:provision</code>{{ tail(t('c_jurisdictions.progress.provision_body_after', ' twin). It is set-based and chunked, so a real run is queued and the bars above fill as it goes — preview first to see what is missing.')) }}
             </p>
             <div class="flex gap-2">

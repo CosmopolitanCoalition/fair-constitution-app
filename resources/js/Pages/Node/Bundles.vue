@@ -314,10 +314,13 @@ async function checkProgram(p) {
                 </p>
                 <p>{{ p.note }}</p>
                 <p v-if="p.bundles.length" class="frame-row-s">{{ t('c_personal.bnd_prog_used_by', { names: p.bundles.map(x => x.name).join(', ') }) }}</p>
-                <ul role="status" class="bx-marks">
+                <!-- The live region is the parent: a role on the list itself takes the list away from a screen reader. -->
+                <div role="status">
+                <ul class="bx-marks">
                     <li v-for="(line, i) in healthOf(p).lines" :key="'h' + i"><Icon name="info" size="sm" />{{ line }}</li>
                     <li v-if="healthOf(p).reported_at" class="frame-row-s"><Icon name="clock" size="sm" />{{ t('c_personal.bnd_prog_reported_at', { when: when(healthOf(p).reported_at) }) }}</li>
                 </ul>
+                </div>
                 <p class="frame-row-s">
                     <template v-if="p.figures.memory_kind === 'measured'">{{ t('c_personal.bnd_prog_memory_measured', { n: mb(p.figures.memory_bytes) }) }} {{ t('c_personal.bnd_prog_measured_at', { when: when(p.figures.memory_at) }) }}</template>
                     <template v-else>{{ t('c_personal.bnd_prog_memory_estimate', { n: mb(p.figures.memory_bytes) }) }}</template>
@@ -371,7 +374,7 @@ async function checkProgram(p) {
             <FrameCard :title="t('c_personal.bnd_external')" mark="globe" space="box" more="/connections/services" :more-label="t('c_personal.bnd_external_link')">
                 <p class="frame-row-s">{{ t('c_personal.bnd_external_note') }}</p>
                 <ul class="frame-list">
-                    <li v-for="e in external" :key="e.id" class="frame-row">
+                    <li v-for="e in external" :key="e.id" class="frame-row bx-row-wrap">
                         <span class="frame-row-main"><span class="frame-row-t">{{ e.name }}</span><span class="frame-row-s">{{ e.kind }}</span></span>
                         <span class="frame-row-s"><template v-for="(s, i) in e.setups" :key="s.href"><template v-if="i"> · </template><Link :href="s.href">{{ t(`c_personal.bnd_external_${s.label}`, { name: e.name }) }}</Link></template></span>
                     </li>
