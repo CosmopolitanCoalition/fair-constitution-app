@@ -319,6 +319,14 @@ function move(e, dir, doc, win) {
         const at = pickInDirection(pressFrom(active, dir, win), others.map(el => (sideways ? shownBox(el, active) : plainBox(el.getBoundingClientRect()))), dir,
             sideways ? others.map(el => partBeside(el, active, layer)) : null);
         target = at >= 0 ? others[at] : null;
+        // Nothing on the screen on that side: then a control that is scrolled out of sight in a column of its own.
+        // Say it again under a long line of the assistant had no other way in (W-1110).
+        if (!target && sideways) {
+            const from = plainBox(active.getBoundingClientRect()), mid = (from.left + from.right) / 2;
+            const beside = others.filter(el => { const p = partBeside(el, active, layer); return p && (dir === 'left' ? p.right <= mid : p.left >= mid); });
+            const next = pickInDirection(from, beside.map(el => plainBox(el.getBoundingClientRect())), dir, beside.map(el => partBeside(el, active, layer)));
+            target = next >= 0 ? beside[next] : null;
+        }
     } else {
         // Nothing has the focus yet: start at the first control on the screen, in the page body when it has one.
         const onScreen = all.filter(el => {

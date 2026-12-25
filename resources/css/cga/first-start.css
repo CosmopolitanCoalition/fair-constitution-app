@@ -235,6 +235,11 @@ html.fs-on, html.fs-on body { height: 100%; overflow: hidden; overflow: clip; ov
 :root[data-screen='tv'] .fs.fs-hero .fs-cap { max-width: 40ch; }
 :root[data-screen='tv'] .fs.fs-hero .fs-orb { width: min(10rem, 20vh); height: min(10rem, 20vh); }
 :root[data-screen='tv'] .fs-screen { max-width: 52rem; }
+/* A television of 720 lines (W-1110): the ball gives its room to the words and to Say it again. */
+@media (max-height: 50rem) {
+  :root[data-screen='tv'] .fs-orb { width: 4.5rem; height: 4.5rem; }
+  :root[data-screen='tv'] .fs-asst { gap: .75rem; }
+}
 :root[data-screen='tv'] .fs-hint-tv { display: inline; }
 :root[data-screen='tv'] .fs :focus-visible { outline: 5px solid var(--gov-focus); outline-offset: 5px; }
 :root[data-screen='tv'] .fs-opt:focus-visible, :root[data-screen='tv'] .fs-switch:focus-visible { transform: scale(1.03); border-color: var(--gov-focus); }
@@ -316,6 +321,13 @@ html.fs-on, html.fs-on body { height: 100%; overflow: hidden; overflow: clip; ov
    stay; the brand words and the TV hint go. */
 :root[data-device='car'] .fs { --fs-target: var(--target-min, 4.5rem); }
 :root[data-device='car'] .fs-btn { font-size: 1.25rem; }
+/* The screen of a car is low (W-1110): on the opening page the ball stands beside the words, so the step under it
+   has room to be read. */
+@media (max-height: 50rem) {
+  :root[data-device='car'] .fs.fs-hero .fs-asst { flex-direction: row; justify-content: center; gap: 1rem; padding-top: .5rem; }
+  :root[data-device='car'] .fs.fs-hero .fs-orb { width: 4rem; height: 4rem; }
+  :root[data-device='car'] .fs.fs-hero .fs-cap-who { display: none; }
+}
 :root[data-device='car'] .fs-brand span, :root[data-device='car'] .fs-hint-tv { display: none; }
 :root[data-device='car'] .fs-stage :is(textarea, input:not([type='checkbox'], [type='radio'], [type='range'], [type='hidden'], [type='button'], [type='submit'])) { display: none !important; }
 :root[data-device='car'] .fs-stage :is(.fs-field, label):has(> :is(textarea, input:not([type='checkbox'], [type='radio'], [type='range'], [type='hidden'], [type='button'], [type='submit']))) { display: none !important; }

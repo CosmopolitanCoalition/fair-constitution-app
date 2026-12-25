@@ -91,8 +91,8 @@ function newRun(def, q) {
     const stops = stopsOf(def);
     const stop = stops.find((s) => s.step === q.get('at')) || stops[0];
     const facts = { mode: 'practice', variant: q.get('variant') || stop.variant, signed_in: true, subject: { named: true } };
-    // Opened at a step: the answers before it stand. Opened at the start (at=start): none do.
-    const fresh = q.get('at') === 'start';
+    // Opened at a step: the answers before it stand. Opened new (fresh=1): none do. A step can be named "start".
+    const fresh = Boolean(q.get('fresh'));
     const answers = fresh ? {} : structuredClone(stop.answers);
     // open=1: the step on screen has no answer yet, as a person first sees it.
     if (q.get('open')) delete answers[stop.step];

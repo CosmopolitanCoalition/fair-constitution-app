@@ -141,7 +141,7 @@ for (const form of FORMS) {
 test('Next pressed on the keyboard changes the step and tells it to a screen reader', async () => {
     const app = await pageIn('tablet');
     try {
-        await app.open('/flows/invite-household?at=start', '#fs-next');
+        await app.open('/flows/invite-household?fresh=1', '#fs-next');
         const said = () => app.page.evaluate(() => document.querySelector('[data-fs-live]')?.textContent.trim());
         const live = await app.page.evaluate(() => { const e = document.querySelector('[data-fs-live]'); return e?.getAttribute('aria-live') || e?.getAttribute('role'); });
         assert.match(live || '', /polite|status|assertive/);

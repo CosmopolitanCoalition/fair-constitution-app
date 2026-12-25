@@ -90,6 +90,14 @@ export async function arrowWalk(page, root = 'body', { presses = 12 } = {}) {
             }
         }
     }
+    // A control not found yet: where an arrow goes depends on how far the page is scrolled, and the walk above set
+    // the focus itself. Now as a person does it: the same arrow again and again from each control that was reached.
+    for (const k of seen.size < n ? [...seen] : []) {
+        for (const dir of ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']) {
+            await page.evaluate((key) => document.querySelector('[data-k="' + key + '"]')?.focus(), k);
+            for (let i = 0; i < presses && seen.size < n; i++) { await page.keyboard.press(dir); note(await page.evaluate(probe)); }
+        }
+    }
     return result(page, n, seen, bad);
 }
 

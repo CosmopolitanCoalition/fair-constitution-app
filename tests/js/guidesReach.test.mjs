@@ -139,6 +139,30 @@ test('Right from Back goes to Next, never to a choice that is scrolled out of si
     assert.equal(p.doc.activeElement, next);
 });
 
+test('Left from Back reaches Say it again, also when a long line of the assistant pushed it out of sight', () => {
+    const p = page();
+    const view = { getComputedStyle: () => ({ overflowY: 'auto' }) };
+    const made = (rect, parent) => ({ ...p.menu, parentElement: parent, getBoundingClientRect: () => rect, focus() { p.doc.activeElement = this; } });
+    const column = { tagName: 'ASIDE', parentElement: null, ownerDocument: { defaultView: view }, scrollHeight: 900, clientHeight: 640, contains: (n) => n === again, getBoundingClientRect: () => box(0, 80, 380, 640) };
+    const back = made(box(440, 620), null), again = made(box(90, 760), column);
+    // A choice behind the button bar is in the part above, not beside: Right from Back still goes nowhere here.
+    p.main.ownerDocument = { defaultView: view };
+    const choice = made(box(500, 640, 600, 80), p.main);
+    p.main.kids = [choice];
+    p.doc.all = [back, again, choice];
+    p.doc.activeElement = back;
+    p.press('ArrowRight');
+    assert.equal(p.doc.activeElement, back);
+    assert.equal(p.press('ArrowLeft'), 'move');
+    assert.equal(p.doc.activeElement, again);
+});
+
+test('low screens: the opening page of a car leaves room for the step, the ball of a small television for the words', () => {
+    const css = read('resources/css/cga/first-start.css');
+    assert.match(css, /@media \(max-height: 50rem\) \{\s*:root\[data-device='car'\] \.fs\.fs-hero \.fs-asst \{ flex-direction: row/);
+    assert.match(css, /@media \(max-height: 50rem\) \{\s*:root\[data-screen='tv'\] \.fs-orb \{ width: 4\.5rem/);
+});
+
 test('a person who asked for less motion gets no glide', () => {
     for (const calm of [true, false]) {
         const p = page({ calm });

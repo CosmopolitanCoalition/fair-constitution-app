@@ -151,8 +151,15 @@ test('W-1110: a television of 1280 pixels gives its header the room of a small t
     for (const sel of ['.frame-head .frame-tools .which-box', '.frame-messages', '.frame-keys']) {
         assert.ok(hidden('[data-screen="tv"] ' + sel, 1280), sel);
         assert.ok(!hidden('[data-screen="tv"] ' + sel, 1920), sel + ' stays on a wide television');
+        assert.ok(hidden('[data-device="car"] ' + sel, 1024), sel + ' in a car');
     }
     assert.equal(value('[data-screen="tv"] .frame-narrow-dot', 'display', 1280), 'grid');
+    // The name on the person button ran out of the side; a reader still hears it (not display: none).
+    for (const on of ['[data-screen="tv"]', '[data-device="car"]']) {
+        assert.equal(value(on + ' .frame-pname', 'position', 1280), 'absolute', on);
+        assert.ok(hidden(on + ' .frame-head .wordmark', 1024), on);
+        assert.ok(!hidden(on + ' .frame-head .wordmark', 1280), on);
+    }
     // A rule in the component has no cascade layer and wins over frame.css, so the chip must not set its display there.
     const chip = read('resources/js/Components/Node/WhichBox.vue');
     assert.doesNotMatch(chip.slice(chip.indexOf('<style')), /\.which-box \{[^}]*display/);
