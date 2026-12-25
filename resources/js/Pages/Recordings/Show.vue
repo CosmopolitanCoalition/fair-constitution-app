@@ -96,7 +96,7 @@ const remove = () => act(base, 'DELETE', () => router.visit('/recordings'));
         <p v-else>{{ t('c_recording.no_file') }}</p>
 
         <p class="rec-links">
-            <a v-for="(f, i) in files" :key="'d' + f.n" :href="f.url + '?download=1'" download>{{ files.length > 1 ? t('c_recording.download_part', { n: i + 1 }) : t('c_recording.download') }}</a>
+            <a v-for="(f, i) in files" :key="'d' + f.n" :href="f.url + '?download=1'" download>{{ t('c_recording.download') }}<template v-if="files.length > 1"> · {{ t('c_recording.part', { n: i + 1, all: files.length }) }}</template></a>
             <Link v-for="path in recording.transcripts" :key="path" :href="path">{{ t('c_recording.transcript') }}</Link>
             <Link v-if="recording.room" :href="recording.room">{{ t('c_recording.to_room') }}</Link>
             <Link href="/recordings">{{ t('c_recording.all') }}</Link>

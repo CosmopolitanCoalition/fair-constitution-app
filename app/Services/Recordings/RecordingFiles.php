@@ -81,39 +81,42 @@ class RecordingFiles
         }
         try {
             flock($handle, LOCK_EX);
-            // The row is read again under the lock, so two requests never write the same bytes.
-            $fresh = DB::table(MeetingRecordings::TABLE)->where('id', $r->id)->first();
-            if ($fresh === null || $fresh->status !== MeetingRecordings::ON) {
-                throw new RecordingRefused(__('This recording has ended.'), 410);
-            }
-            $parts = MeetingRecordings::parts($fresh);
-            $i = array_search($n, array_column($parts, 'n'), true);
-            $have = $parts[$i]['bytes'];
-            if ($at + strlen($bytes) <= $have) {
-                return $have;
-            }
-            if ($at !== $have) {
-                throw new RecordingRefused(__('The box waits for another part of the file.'), 409, ['received_bytes' => $have]);
-            }
-            // A piece that was half written before a crash is cut off here.
-            ftruncate($handle, $have);
-            fseek($handle, $have);
-            if (fwrite($handle, $bytes) !== strlen($bytes) || ! fflush($handle)) {
-                ftruncate($handle, $have);
-                throw new RecordingRefused(__('The box could not write the file.'), 500);
-            }
-            $have += strlen($bytes);
-            $now = now();
-            // The first piece holds the seconds before it arrived.
-            $start = $parts[$i]['spans'][0][0] ?? $now->copy()->subSeconds(RecordingSizing::PIECE_SECONDS)->format('Y-m-d\TH:i:s.vP');
-            $parts[$i]['bytes'] = $have;
-            $parts[$i]['spans'] = [[$start, round(Carbon::parse($start)->diffInMilliseconds($now, true) / 1000, 3)]];
-            DB::table(MeetingRecordings::TABLE)->where('id', $r->id)->where('status', MeetingRecordings::ON)->update([
-                'parts' => json_encode($parts), 'bytes' => array_sum(array_column($parts, 'bytes')),
-                'seconds' => (int) round(array_sum(array_map(MeetingRecordings::length(...), $parts))), 'last_piece_at' => $now, 'updated_at' => $now,
-            ]);
 
-            return $have;
+            return DB::transaction(function () use ($handle, $r, $n, $at, $bytes) {
+                // The row is read again under a lock: two requests never write the same bytes, and a part that begins now is kept.
+                $fresh = DB::table(MeetingRecordings::TABLE)->where('id', $r->id)->lockForUpdate()->first();
+                if ($fresh === null || $fresh->status !== MeetingRecordings::ON) {
+                    throw new RecordingRefused(__('This recording has ended.'), 410);
+                }
+                $parts = MeetingRecordings::parts($fresh);
+                $i = array_search($n, array_column($parts, 'n'), true);
+                $have = $parts[$i]['bytes'];
+                if ($at + strlen($bytes) <= $have) {
+                    return $have;
+                }
+                if ($at !== $have) {
+                    throw new RecordingRefused(__('The box waits for another part of the file.'), 409, ['received_bytes' => $have]);
+                }
+                // A piece that was half written before a crash is cut off here.
+                ftruncate($handle, $have);
+                fseek($handle, $have);
+                if (fwrite($handle, $bytes) !== strlen($bytes) || ! fflush($handle)) {
+                    ftruncate($handle, $have);
+                    throw new RecordingRefused(__('The box could not write the file.'), 500);
+                }
+                $have += strlen($bytes);
+                $now = now();
+                // The first piece holds the seconds before it arrived.
+                $start = $parts[$i]['spans'][0][0] ?? $now->copy()->subSeconds(RecordingSizing::PIECE_SECONDS)->format('Y-m-d\TH:i:s.vP');
+                $parts[$i]['bytes'] = $have;
+                $parts[$i]['spans'] = [[$start, round(Carbon::parse($start)->diffInMilliseconds($now, true) / 1000, 3)]];
+                DB::table(MeetingRecordings::TABLE)->where('id', $r->id)->where('status', MeetingRecordings::ON)->update([
+                    'parts' => json_encode($parts), 'bytes' => array_sum(array_column($parts, 'bytes')),
+                    'seconds' => (int) round(array_sum(array_map(MeetingRecordings::length(...), $parts))), 'last_piece_at' => $now, 'updated_at' => $now,
+                ]);
+
+                return $have;
+            });
         } finally {
             flock($handle, LOCK_UN);
             fclose($handle);

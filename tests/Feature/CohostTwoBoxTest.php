@@ -559,6 +559,13 @@ class CohostTwoBoxTest extends TestCase
         $this->asks($ben, 'box-a.example.test/civic/rooms/fairroom22')->assertOk()->assertJson(['state' => 'allowed', 'id' => $id]);
         $this->assertSame([1, 1], [DB::table('room_cohosts')->count(), $this->on('a', fn () => DB::table('room_cohosts')->count())]);
 
+        // Work row W-1119: the room is recorded on box A. Ben is told on box B, before the entry too.
+        $this->assertFalse(app(Cohosts::class)->awayView($ben, self::ROOM)['recorded']);
+        $this->mock(\App\Services\Rooms\MeetingState::class, fn ($m) => $m->shouldReceive('recorded')->with(self::ROOM)->andReturn(true));
+        $this->travel(Cohosts::FRESH_SECONDS + 1)->seconds();
+        $this->assertTrue(app(Cohosts::class)->awayView($ben, self::ROOM)['recorded']);
+        $this->app->forgetInstance(\App\Services\Rooms\MeetingState::class);
+
         // Hana takes the yes back before Ben is live: no pass, no start, and Ben leaves the call.
         $this->on('a', fn () => $this->actingAs($host)->postJson("/broadcasts/cohosts/$asked/refuse")->assertOk());
         $this->assertSame([[self::ROOM, '@u-ben:box-b.example.test']], $taken);

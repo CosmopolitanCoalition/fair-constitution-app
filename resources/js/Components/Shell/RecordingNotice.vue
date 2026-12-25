@@ -77,7 +77,7 @@ onBeforeUnmount(() => { clearTimeout(shut); call.askBeforeEntry(null); closeEntr
 </template>
 
 <style scoped>
-.rec-ask { position: fixed; inset: 0; z-index: 6000; display: grid; place-items: center; padding: 1rem; background: rgb(0 0 0 / .6); }
+.rec-ask { position: fixed; inset: 0; z-index: 6000; display: grid; place-items: center; padding: 1rem; background: color-mix(in oklch, var(--cc-black) 60%, transparent); }
 .rec-ask__box { background: var(--gov-surface); color: var(--gov-fg); border: 1px solid var(--gov-border); border-radius: .75rem; box-shadow: var(--shadow-lg); padding: 1.25rem; display: grid; gap: .85rem;
     inline-size: min(30rem, 100%); max-block-size: calc(100dvh - 2rem); overflow: auto; }
 .rec-ask h2 { margin: 0; font-size: 1.25rem; overflow-wrap: anywhere; }

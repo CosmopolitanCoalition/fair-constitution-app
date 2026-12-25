@@ -186,6 +186,11 @@
                 "budget-act"
             ]
         },
+        "Recordings": {
+            "tours": [
+                "first-live-room"
+            ]
+        },
         "Rooms": {
             "tours": [
                 "first-live-room",
