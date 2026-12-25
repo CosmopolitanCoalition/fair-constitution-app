@@ -110,6 +110,8 @@ const NOT_PAGES = new Set([
     '/settings/sound/now', '/settings/runs-where/communities',
     // map-sources lane (W-0610): the map data section of the "What runs where" page reads these.
     '/settings/map-sources/data', '/settings/map-sources/linked',
+    // Work row W-1116: the map entries of one part of the map, as JSON. The Atlas page reads it.
+    '/atlas/entries',
     // Lane atlas-boot (W-0693): the state of the Map settings page as JSON.
     '/settings/map/data',
     '/people/card', '/settings/profile-card/data', '/settings/post-copies/data', '/connections/homes/data', '/economy/linked/data', // fleet 17: data reads
