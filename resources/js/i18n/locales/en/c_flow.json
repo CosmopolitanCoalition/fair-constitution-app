@@ -337,5 +337,10 @@
   "spoken_call_top": "The call goes in a small window on top. If a button shows, press it once.",
   "spoken_call_top_off": "The call is back in the app.",
   "spoken_stream_top": "The stream goes in a small window on top. If a button shows, press it once.",
-  "spoken_stream_close": "The stream is closed."
+  "spoken_stream_close": "The stream is closed.",
+  "spoken_call_transcript_on": "The transcript is on. Every person in the call sees it.",
+  "spoken_call_transcript_off": "The transcript is off.",
+  "spoken_call_broadcast_on": "Choose in the call window where the broadcast goes.",
+  "spoken_call_broadcast_off": "The broadcast ends.",
+  "spoken_call_meeting_state": "The call window shows what is on."
 }

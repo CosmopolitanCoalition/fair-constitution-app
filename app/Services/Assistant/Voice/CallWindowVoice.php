@@ -2,6 +2,7 @@
 
 namespace App\Services\Assistant\Voice;
 
+use App\Services\Assistant\MeetingTools;
 use App\Services\Assistant\VoiceCommands;
 use App\Services\Flows\Spoken\SpokenWords;
 use Illuminate\Support\Facades\Cache;
@@ -17,6 +18,8 @@ use Illuminate\Support\Facades\DB;
  *   keep the call on top       the small window above other programs, or a button for it
  *   take the call off the top  that window closes; the call goes on in the app
  *   mute me, unmute me, turn my camera on or off, leave the call
+ *   turn the transcript on or off, turn captions on or off, broadcast this call, stop the
+ *   broadcast, what is on in this call       the parts of the meeting (MEETING, MeetingTools)
  * While a stream of this box plays:
  *   keep the stream on top, close the stream
  *
@@ -53,12 +56,22 @@ class CallWindowVoice
         'camera_on' => ['live_camera_on', 'spoken_live_camera_on'],
         'camera_off' => ['live_camera_off', 'spoken_live_camera_off'],
         'leave' => ['live_leave', 'spoken_room_leave'],
+        'transcript_on' => ['call_transcript_on', 'spoken_call_transcript_on'],
+        'transcript_off' => ['call_transcript_off', 'spoken_call_transcript_off'],
+        'captions_on' => ['room_captions_on', 'spoken_room_captions_on'],
+        'captions_off' => ['room_captions_off', 'spoken_room_captions_off'],
+        'broadcast_on' => ['call_broadcast_on', 'spoken_call_broadcast_on'],
+        'broadcast_off' => ['call_broadcast_off', 'spoken_call_broadcast_off'],
+        'meeting_state' => ['call_meeting_state', 'spoken_call_meeting_state'],
     ];
+
+    /** The acts on the running parts of the meeting. The answer comes from the state of the room, so it is never a guess. */
+    public const MEETING = ['transcript_on', 'transcript_off', 'captions_on', 'captions_off', 'broadcast_on', 'broadcast_off', 'meeting_state'];
 
     /** The acts of a stream. Every other act needs the call. */
     private const OF_STREAM = ['stream_top', 'stream_close'];
 
-    public function __construct(private readonly SpokenWords $words) {}
+    public function __construct(private readonly SpokenWords $words, private readonly MeetingTools $meeting) {}
 
     /** The act the words name in the language of the request, or null. */
     public static function phrase(string $words): ?string
@@ -82,9 +95,10 @@ class CallWindowVoice
         if ($act === null) {
             return null;
         }
+        $text = $this->said($uid, $act);
         VoiceCommands::sendToScreen($uid, self::ACT, $act);
 
-        return $this->said($uid, $act);
+        return $text;
     }
 
     /**
@@ -110,6 +124,11 @@ class CallWindowVoice
 
     private function said(string $uid, string $act): string
     {
+        // The box does what it can do itself, then says what is true. The app does the rest: a choice of places, a written reason.
+        $text = in_array($act, self::MEETING, true) ? $this->meeting->act($uid, $act) : null;
+        if ($text !== null) {
+            return $text;
+        }
         $locale = rescue(fn () => DB::table('users')->where('id', $uid)->value('locale'), null, false);
         $locale = is_string($locale) && preg_match('/^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/', $locale) ? $locale : 'en';
 

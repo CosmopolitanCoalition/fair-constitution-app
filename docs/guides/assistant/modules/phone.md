@@ -53,6 +53,26 @@ Calls and text messages.
 - Words that start it: "Turn on the phone assistant", "Turn off the phone assistant", "Switch on the phone assistant", "Switch off the phone assistant", "Turn the phone assistant on", "Turn the phone assistant off", "Start the phone assistant", "Stop the phone assistant", "Let the phone assistant answer my calls".
 - State: Built.
 
+### What runs in my call (`mtg_state`)
+
+- What it does: Say what runs in the call you are in now: the transcript, the captions and the broadcast, who turned each one on, and what you may change.
+- Reads: The call you are in, and the state of its room.
+- Writes: Nothing.
+- Approval: It reads only. It changes nothing.
+- Smallest device level: S1 (a device that only speaks).
+- Words that start it: "What is on in my call", "What is on in my meeting", "What runs in my call", "What runs in my meeting", "Is my call transcribed", "Is my call broadcast".
+- State: Built.
+
+### Turn a part of my call on or off (`mtg_turn`)
+
+- What it does: Turn the transcript or the captions of the call you are in on or off, or stop a broadcast. Give item and state, or the person's words in text. To stop the transcript of a public body, give the reason. A broadcast starts in the call window, where the person chooses the places.
+- Reads: The call you are in, and the state of its room.
+- Writes: The transcript, your captions or the broadcast of the room, as far as the rules of the room let you.
+- Approval: It makes a change that you can undo.
+- Smallest device level: S1 (a device that only speaks).
+- Words that start it: "Turn on the transcript of my call", "Turn off the transcript of my call", "Turn on the transcript", "Turn off the transcript", "Start the transcript", "Stop the transcript".
+- State: Built.
+
 ### Send on a messaging channel (`chn_send`)
 
 - What it does: Send one text through your own Telegram bot or WhatsApp Business number. Give the channel (telegram or whatsapp), the receiver and the full text. It is sent only after you approve it.

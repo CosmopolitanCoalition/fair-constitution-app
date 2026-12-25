@@ -78,6 +78,8 @@ class AssistantTools
         'pha_calls', 'pha_switch',
         // W-1037.
         'sit_status', 'sit_move',
+        // Work row W-1119: the running parts of the call this person is in.
+        'mtg_state', 'mtg_turn',
     ];
 
     /** Lane locked-assistant (W-0608): what the running call may know about the person's locked area. Set by run(). */
@@ -347,6 +349,7 @@ class AssistantTools
             'pha_calls', 'pha_switch' => app(\App\Services\Outside\SpokenPhoneAssistant::class)->tool($userId, $permit->toolId, $args),
             // W-1037: the state of the person's sites, or the file that moves one to another box (after approval).
             'sit_status', 'sit_move' => app(SiteTools::class)->run($userId, $permit->toolId, $args),
+            'mtg_state', 'mtg_turn' => app(MeetingTools::class)->run($userId, $permit->toolId, $args),
             default => ['text' => __('That tool is not built yet.'), 'data' => []],
         });
     }

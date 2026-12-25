@@ -12,7 +12,7 @@ The set-up guides of the ways to reach the assistant are one folder up: [app.md]
 | [Tasks](tasks.md) | Reads, adds and changes tasks. | 3 |
 | [Contacts](people.md) | Finds people in your contacts. | 1 |
 | [Notes](notes.md) | Reads and saves notes. | 1 |
-| [Phone and texts](phone.md) | Calls and text messages. | 5 |
+| [Phone and texts](phone.md) | Calls and text messages. | 7 |
 | [Media](media.md) | Plays music and video. | 7 |
 | [Daily summary](daily.md) | One summary of your day. | 1 |
 | [Organizations](organizations.md) | Lists the organizations you belong to. | 1 |

@@ -543,6 +543,8 @@ class AssistantService
             'nbx_tunnel' => Network\BoxNameTools::words($best['tool'], $message),
             // W-1037.
             'sit_status', 'sit_move' => ['text' => $message],
+            // Work row W-1119.
+            'mtg_state', 'mtg_turn' => ['text' => $message],
             // Lane network-voice (W-0738): the network tools read the problem, the measure, the range and the device from the person's own words.
             'nvc_problems', 'nvc_ack', 'nvc_graph', 'nvc_ap' => ['text' => $message],
             // Lane voice-join: the screen tools read the layout, the tile, the page and the mode from the person's own words.
@@ -1185,6 +1187,10 @@ When the person tells you a lasting fact about themselves that will help later, 
                 'section' => ['type' => 'string', 'description' => 'The section of the list']],
             // The phone assistant (W-0622).
             'pha_switch' => ['state' => ['type' => 'string', 'enum' => ['on', 'off']], 'text' => ['type' => 'string', 'description' => 'The person\'s own words, when the state is not clear']],
+            // Work row W-1119.
+            'mtg_turn' => ['item' => ['type' => 'string', 'enum' => \App\Services\Rooms\MeetingState::KEYS], 'state' => ['type' => 'string', 'enum' => ['on', 'off']],
+                'reason' => ['type' => 'string', 'description' => 'Why the transcript of a public body stops, in the person\'s own words. Never make one up'],
+                'text' => ['type' => 'string', 'description' => 'The person\'s own words, when the item or the state is not clear']],
             // Row W-0539.
             'nbx_tunnel' => ['host' => ['type' => 'string', 'description' => 'The full name people use for this box, for example home.example.org']],
             // W-1037.
