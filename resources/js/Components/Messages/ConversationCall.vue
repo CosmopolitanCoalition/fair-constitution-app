@@ -10,7 +10,7 @@ import { useI18n } from 'vue-i18n';
 import Btn from '@/Components/Ui/Btn.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 import ParticipantTile from '@/Components/Civic/Room/ParticipantTile.vue';
-import { personLabel } from '@/Components/Civic/Room/roomPresentation.js';
+import { peopleOf, personLabel } from '@/Components/Civic/Room/roomPresentation.js';
 import MeetingControls from '@/Components/Shell/MeetingControls.vue'; // W-1119
 import { useCall } from '@/lib/callSession.js';
 import { closeTop, openTop, top, topMeans } from '@/lib/keepOnTop.js'; // W-1119
@@ -39,7 +39,7 @@ onBeforeUnmount(() => { if (call.shownHere.value === props.room) call.shownHere.
     <section ref="bar" class="conv-call" :aria-label="t('c_dock.call_region')">
         <p class="conv-call-state" role="status">
             <Icon name="call" size="sm" />
-            <strong>{{ status === 'lost' ? t('c_dock.lost') : status === 'reconnecting' ? t('c_dock.reconnecting') : status === 'connecting' ? t('c_dock.connecting') : t('c_dock.people', { count: v.participants.value.length }) }}</strong>
+            <strong>{{ status === 'lost' ? t('c_dock.lost') : status === 'reconnecting' ? t('c_dock.reconnecting') : status === 'connecting' ? t('c_dock.connecting') : t('c_dock.people', { count: peopleOf(v.participants.value).length }) }}</strong>
         </p>
         <div v-if="pictures.length" class="conv-call-tiles">
             <ParticipantTile v-for="x in pictures" :key="x.key" :identity="x.p.identity" :display-name="personLabel(x.p)" :is-local="x.p.isLocal"

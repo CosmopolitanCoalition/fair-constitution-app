@@ -211,6 +211,25 @@ class StreamsInTest extends TestCase
         $this->act($host, $id, 'admit')->assertStatus(422)->assertJson(['error' => 'This stream has ended.']);
     }
 
+    public function test_the_stream_of_a_person_who_left_the_room_goes_too(): void
+    {
+        [$host, $member] = [$this->person('Host'), $this->person('Member')];
+        $ref = $this->room('private', [$host], [$host, $member]);
+        $made = $this->offer($member, $ref);
+        [$id, $key] = [$made->json('id'), $made->json('key')];
+        $this->beat($id);
+        $this->act($host, $id, 'admit')->assertOk();
+        $this->assertSame('go', $this->beat($id));
+
+        // The host takes the person out of the room: the let-in stream must not stay behind.
+        $this->calls->members['private:'.$ref['id']] = [(string) $host->id];
+        $this->assertSame('stop', $this->beat($id));
+        $this->assertSame(401, $this->publish($key));
+        $this->assertCount(1, $this->asked('DeleteIngress'));
+        $this->assertSame('left', DB::table('room_streams_in')->value('end_reason'));
+        $this->assertSame([], $this->state($host, $ref)['by_key']['streams']['streams']);
+    }
+
     public function test_a_fault_of_the_call_server_is_shown_and_tried_again_later(): void
     {
         $host = $this->person('Host');

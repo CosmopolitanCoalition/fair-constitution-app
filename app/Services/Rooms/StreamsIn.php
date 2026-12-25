@@ -34,6 +34,7 @@ use Throwable;
  * THE RULES
  *   Who offers    a signed-in person who may enter the room (the rule of a transcript: MeetingTranscripts::mayRead)
  *   The host      the presiding person or the owner of the room (MeetingTranscripts::mayTurn). Nobody else lets a stream in
+ *   Leaving       a person who may not enter the room any more sends nothing into it: the stream ends too (beat)
  *   Not here      an encrypted room, a closed meeting, and a room with no host (a public square)
  *
  * A tool that loses its connection and comes back is in the call again by itself: the host let it in.
@@ -309,6 +310,12 @@ class StreamsIn
         $ref = $this->rooms->room((string) $s->room_kind, (string) $s->room_id);
         if ($ref === null || ! $ref['open'] || $ref['encrypted']) {
             $this->close($s, 'closed');
+
+            return false;
+        }
+        if (! $this->mayOffer(User::query()->find($s->user_id), $ref)) {
+            // The person who sends it left the room or was taken out of it. The stream goes too, also when the host let it in.
+            $this->close($s, 'left');
 
             return false;
         }

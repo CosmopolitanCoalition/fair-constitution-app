@@ -126,6 +126,7 @@ class MeetingSpeakersTest extends TestCase
         Schema::create('social_memberships', function ($t) {
             $t->uuid('space_id');
             $t->uuid('user_id');
+            $t->softDeletesTz();
         });
         DB::table('social_memberships')->insert(array_map(fn (User $u) => ['space_id' => $ref['id'], 'user_id' => (string) $u->id], $people));
         $this->turn($people[0], $ref, 'transcript', true)->assertOk();
@@ -194,6 +195,21 @@ class MeetingSpeakersTest extends TestCase
         $this->assertSame(['Ben', 'Now you know me.'], $this->lines($cleo)[4]);
         $this->assertSame('Speaker 1', $this->lines($cleo)[1][0], 'a yes does not reach back');
         $this->assertSame([], Storage::disk('local')->allFiles('meeting-transcripts'), 'no piece of sound stays');
+    }
+
+    public function test_a_person_who_left_the_private_room_is_not_named_in_it(): void
+    {
+        [[$ann, $ben], $ref] = $this->aCall('Ann', 'Ben');
+        $this->enrol($ann, 0, true);
+        $this->enrol($ben, 1, true);
+        $this->say($ann, $ref, [[0, 0, 4, 'Welcome to the call.'], [1, 4.5, 9, 'Thank you for the tea.']]);
+        $this->assertSame(['Ann', 'Ben'], array_column($this->lines($ann), 0), 'a member who agreed gets the own name');
+
+        DB::table('social_memberships')->where('user_id', (string) $ben->id)->update(['deleted_at' => now()]);
+        $this->travel(20)->seconds();
+        $this->say($ann, $ref, [[0, 0, 4, 'The garden is wet today.'], [1, 4.5, 9, 'Somebody else speaks now.']]);
+        $this->assertSame(['Ann', 'Speaker 1'], array_slice(array_column($this->lines($ann), 0), 2));
+        $this->assertSame(1, DB::table('meeting_transcript_segments')->where('speaker_user_id', (string) $ben->id)->count());
     }
 
     public function test_a_device_with_one_voice_keeps_the_name_of_its_account_and_a_stranger_at_it_gets_a_number(): void

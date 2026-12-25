@@ -204,6 +204,16 @@ class MeetingRecordingTest extends TestCase
         $this->assertCount(2, $files[0]['spans'], 'one file knows the two times it covers');
         $this->assertSame('abcdefghijkl', file_get_contents(app(RecordingFiles::class)->path($r, $files[0]['n'])));
         $this->assertSame([$files[0]['name']], array_values(array_diff(scandir(dirname($path)), ['.', '..'])), 'the parts go when the one file is in place');
+
+        // A piece is what a browser sent. The program reads local pictures and sound only, never a playlist with addresses.
+        $argv = collect($this->runner->calls)->first(fn ($c) => $c['argv'][0] === 'ffmpeg')['argv'];
+        $input = array_search('-i', $argv, true);
+        foreach (['-protocol_whitelist' => 'file', '-format_whitelist' => 'concat,matroska,webm,mov,mp4'] as $option => $value) {
+            $at = array_search($option, $argv, true);
+            $this->assertNotFalse($at, $option);
+            $this->assertLessThan($input, $at, 'the rule is for what is read');
+            $this->assertSame($value, $argv[$at + 1]);
+        }
     }
 
     public function test_with_no_program_for_the_files_the_parts_are_kept_and_play(): void

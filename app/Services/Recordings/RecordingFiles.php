@@ -175,7 +175,10 @@ class RecordingFiles
             file_put_contents($dir.'/list.txt', implode('', array_map(fn (array $p) => "file '".basename($p['name'])."'\n", $parts)));
             $in = ['-f', 'concat', '-safe', '0', '-i', 'list.txt'];
         }
-        $done = $this->runner->run(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-fflags', '+genpts', ...$in, '-map', '0', '-c', 'copy',
+        // The pieces come from a browser. A playlist or a list of files sent as a piece must not make the program read
+        // another file of the box or an address, so it reads local files of these kinds only.
+        $only = ['-protocol_whitelist', 'file', '-format_whitelist', (count($parts) > 1 ? 'concat,' : '').'matroska,webm,mov,mp4'];
+        $done = $this->runner->run(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-fflags', '+genpts', ...$only, ...$in, '-map', '0', '-c', 'copy',
             ...($ext === 'mp4' ? ['-movflags', '+faststart'] : []), $name], $dir, self::WORK_SECONDS);
         clearstatcache();
         $bytes = is_file($dir.'/'.$name) ? (int) filesize($dir.'/'.$name) : 0;

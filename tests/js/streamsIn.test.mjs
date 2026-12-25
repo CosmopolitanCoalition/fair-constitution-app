@@ -84,6 +84,14 @@ test('a stream is a picture of the call and never a person in a seat', () => {
     assert.deepEqual(seated, ['@u-ana:box']);
 });
 
+test('no window of a call counts or names a stream as a person', async () => {
+    for (const file of ['Components/Shell/DockWindow.vue', 'Components/Shell/TopWindow.vue', 'Components/Messages/ConversationCall.vue']) {
+        const source = await read(file);
+        assert.match(source, /peopleOf\(v\.participants\.value\)/, file);
+        assert.doesNotMatch(source, /v\.participants\.value\.(length|map\(\(p\) => personLabel)/, file);
+    }
+});
+
 test('a broadcast draws the shared screen of a person before a stream, and gives a stream no tile of a person', async () => {
     const source = await read('lib/roomBroadcast.js');
     assert.match(source, /seated\.find\(\(p\) => p\.screenTrack\) \?\? people\.find/);

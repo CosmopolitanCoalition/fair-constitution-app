@@ -190,7 +190,7 @@ class MeetingSpeakers
         $home = rescue(fn () => DB::table('household_members')->where('status', 'active')
             ->whereIn('household_id', fn ($q) => $q->from('household_members')->where('user_id', $device)->where('status', 'active')->select('household_id'))->limit(100)->pluck('user_id')->all(), [], false);
         $members = $t->room_kind === 'private'
-            ? rescue(fn () => DB::table('social_memberships')->where('space_id', $t->room_id)->limit(500)->pluck('user_id')->all(), [], false)
+            ? rescue(fn () => DB::table('social_memberships')->where('space_id', $t->room_id)->whereNull('deleted_at')->limit(500)->pluck('user_id')->all(), [], false)
             : $this->calls->officers(['kind' => (string) $t->room_kind, 'id' => (string) $t->room_id]);
 
         return array_values(array_unique(array_map('strval', array_merge([$device], $speaking, $home, $members))));

@@ -12,7 +12,7 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { router } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import ParticipantTile from '@/Components/Civic/Room/ParticipantTile.vue';
-import { personLabel } from '@/Components/Civic/Room/roomPresentation.js';
+import { peopleOf, personLabel } from '@/Components/Civic/Room/roomPresentation.js';
 import CallButtons from '@/Components/Shell/CallButtons.vue';
 import MeetingControls from '@/Components/Shell/MeetingControls.vue';
 import ShareChoice from '@/Components/Shell/ShareChoice.vue';
@@ -33,7 +33,7 @@ const status = computed(() => {
 const screens = computed(() => v.participants.value.filter((p) => p.screenTrack));
 // The person who speaks comes first: the window is small.
 const cameras = computed(() => v.participants.value.filter((p) => p.videoTrack).sort((a, b) => Number(b.isSpeaking) - Number(a.isSpeaking)).slice(0, screens.value.length ? 2 : 4));
-const names = computed(() => v.participants.value.map((p) => personLabel(p)).join(', '));
+const names = computed(() => peopleOf(v.participants.value).map((p) => personLabel(p)).join(', '));
 
 // What was on top ended: the window closes.
 watch(() => (top.kind === 'call' && !call.session.value) || (top.kind === 'stream' && !stream.item), (gone) => { if (gone) closeTop(); });
@@ -72,7 +72,7 @@ onBeforeUnmount(() => { if (bound && oneVideo.value) bound.detach(oneVideo.value
             <template v-if="top.kind === 'call'">
                 <p class="top-win__line" role="status">
                     <strong>{{ call.session.value?.title || t('c_dock.call_default') }}</strong>
-                    <span>{{ status === 'lost' ? t('c_dock.lost') : status === 'reconnecting' ? t('c_dock.reconnecting') : status === 'connecting' ? t('c_dock.connecting') : t('c_dock.people', { count: v.participants.value.length }) }}</span>
+                    <span>{{ status === 'lost' ? t('c_dock.lost') : status === 'reconnecting' ? t('c_dock.reconnecting') : status === 'connecting' ? t('c_dock.connecting') : t('c_dock.people', { count: peopleOf(v.participants.value).length }) }}</span>
                     <span v-if="sending === 'sending'">{{ t('c_dock.words_sent') }}</span>
                 </p>
                 <div v-if="screens.length || cameras.length" class="top-win__tiles" :class="{ 'top-win__tiles--one': screens.length + cameras.length === 1 }">
