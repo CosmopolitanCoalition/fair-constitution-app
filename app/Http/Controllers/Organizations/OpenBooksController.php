@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Organizations;
 
 use App\Http\Controllers\Controller;
+use App\Models\Organization;
 use App\Services\Organizations\Books\CostReader;
 use App\Services\Organizations\Books\OpenBooks;
 use Illuminate\Http\JsonResponse;
@@ -68,6 +69,12 @@ class OpenBooksController extends Controller
     {
         $number = fn (string $key) => ctype_digit((string) $r->query($key)) && strlen((string) $r->query($key)) < 6 ? (int) $r->query($key) : null;
 
-        return $this->books->view($r->user(), $organization, $number('year'), ['receipts' => $number('receipts') ?? 1, 'costs' => $number('costs') ?? 1]);
+        $view = $this->books->view($r->user(), $organization, $number('year'), ['receipts' => $number('receipts') ?? 1, 'costs' => $number('costs') ?? 1]);
+        if ($view !== null) {
+            // The row of sections (OrganizationNav) links a common good corporation to its own home.
+            $view['organization']['is_cgc'] = (bool) Organization::query()->whereKey($view['organization']['id'])->value('is_cgc');
+        }
+
+        return $view;
     }
 }

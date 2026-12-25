@@ -76,6 +76,7 @@ class OpenBooksTest extends TestCase
         $this->getJson($this->url($org))->assertJsonPath('intro', 'Every cent, for everybody.')->assertJsonPath('costs.lines.0.title', 'Google Cloud')->assertJsonPath('can_manage', false)->assertJsonPath('settings', null);
         $this->get($this->url($org))->assertOk();
         $this->getJson($this->url('00000000-0000-4000-8000-000000000000'))->assertNotFound();
+        $this->getJson($this->url($org))->assertJsonPath('organization.is_cgc', false);
 
         DB::table('organizations')->where('id', $org)->update(['carried_by' => 'template']);
         DB::table('org_open_books')->delete();

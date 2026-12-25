@@ -33,6 +33,16 @@ Lists the organizations you belong to.
 - Words that start it: "Our accounts", "Our open accounts", "Open accounts", "What did our organization pay", "What did our organization receive", "What did we pay this year", "Running costs", "Our running costs".
 - State: Built.
 
+### Write in the open accounts (`obk_write`)
+
+- What it does: Write one cost or one receipt in the open accounts of an organization whose money you manage, or read the costs of its connected services now. A card shows every value. Nothing happens before you approve the card.
+- Reads: The names of the organizations whose money you manage.
+- Writes: One line in the accounts of the organization, or the costs its connected services report, after you approve it.
+- Approval: It asks you first. It acts only after you approve the card.
+- Smallest device level: S1 (a device that only speaks).
+- Words that start it: "Write down a cost", "Write down a receipt", "Write down the cost", "Write a cost", "Write a receipt", "Add a cost", "Add a receipt", "Read our running costs", "Read the running costs".
+- State: Built.
+
 ## Limits
 
 1. The assistant acts as the person who speaks or types. It reads and changes only what that person may read and change.

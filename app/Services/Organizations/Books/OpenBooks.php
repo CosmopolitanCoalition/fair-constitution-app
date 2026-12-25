@@ -94,7 +94,7 @@ class OpenBooks
         $row = DB::table('org_open_books')->where('organization_id', $id)->first();
         $now = (int) now('UTC')->format('Y');
         $year = $year === null ? $now : max(2000, min($now, $year));
-        $out = ['organization' => ['id' => $id, 'name' => (string) $org->name, 'is_cgc' => (bool) ($org->is_cgc ?? false), 'purpose' => $org->purpose ?? null],
+        $out = ['organization' => ['id' => $id, 'name' => (string) $org->name, 'purpose' => $org->purpose ?? null],
             'open' => $open, 'can_manage' => $may, 'year' => $year, 'years' => [], 'intro' => (string) ($row->intro ?? ''), 'sums' => [], 'by_service' => [],
             'receipts' => null, 'costs' => null, 'log' => [], 'donate' => null, 'settings' => null, 'today' => now('UTC')->toDateString()];
         if (! $open && ! $may) {
