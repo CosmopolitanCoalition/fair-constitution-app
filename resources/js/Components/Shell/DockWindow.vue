@@ -198,7 +198,7 @@ onMounted(() => { void store.start(); });
                 <div ref="threadEl" class="dock-win__thread" aria-live="polite">
                     <p v-if="!messages.length" class="dock-win__note">{{ t('c_dock.empty_thread', 'No messages yet.') }}</p>
                     <div v-for="m in messages" :key="m.event_id" class="dock-win__bubble" :class="{ 'dock-win__bubble--mine': mine(m) }">
-                        <span v-if="!mine(m)" class="dock-win__from">{{ label(m.sender) }}</span>
+                        <span v-if="!mine(m)" class="dock-win__from">{{ m.assistant ? `${m.assistant} (${t('c_assistants.room_chip')})` : label(m.sender) }}</span>
                         <span class="dock-win__text">{{ m.body }}</span>
                         <TranslateControl v-if="dockRoom && m.body && !mine(m)" kind="room" :source="dockRoom" :message="m.event_id" :text="m.body" />
                         <span class="dock-win__when">{{ when(m.at) }}</span>

@@ -37,6 +37,9 @@ import TranslateControl from '@/Components/Messages/TranslateControl.vue';
 import TranslateNote from '@/Components/Messages/TranslateNote.vue';
 // W-0504: the rules of the room: who reads the earlier messages, and who the admins are.
 import RoomRulesPanel from '@/Components/Messages/RoomRulesPanel.vue';
+// W-1113: the assistants of the room, and who runs the model of each one.
+import RoomAssistantsPanel from '@/Components/Messages/RoomAssistantsPanel.vue';
+import { callOut } from '@/lib/roomAssistants.js';
 
 /* Phase-2 restyle wave: the v3 player chrome (MASTER_PLAN). */
 defineOptions({ layout: AppShellV2 });
@@ -58,6 +61,8 @@ const props = defineProps({
     guestCall: { type: Object, default: null },
     // W-0504: { history, admins, admin_members, can_set, url }.
     rules: { type: Object, default: null },
+    // W-1113: RoomAssistants::view. Null on a box before its database update.
+    assistants: { type: Object, default: null },
 });
 
 // Lane qr-short-links: the full address of this room. It opens for members only. W-0777: the server builds it
@@ -86,6 +91,11 @@ function submit() {
     compose.post(`/civic/rooms/${props.room.id}/post`, { preserveScroll: true, onSuccess: () => compose.reset('body') });
 }
 
+// W-1113: "Ask <name>" puts the name into the message field and goes there.
+function ask(name) {
+    compose.body = callOut(name, compose.body);
+    nextTick(() => document.getElementById('pr-compose')?.querySelector('textarea')?.focus());
+}
 function senderLabel(sender) {
     if (!sender) return t('c_civic.private_room.member', 'member');
     return String(sender).replace(/^@/, '').split(':')[0];
@@ -187,7 +197,8 @@ useLiveRoom({
                         class="msg-bubble"
                         :class="{ 'msg-bubble--mine': mine(m) }"
                     >
-                        <span v-if="isGroup && !mine(m)" class="msg-from">{{ senderLabel(m.sender) }}</span>
+                        <span v-if="m.assistant" class="msg-from"><Icon name="sparkles" size="sm" /> {{ m.assistant }} <span class="frame-chip">{{ t('c_assistants.room_chip') }}</span></span>
+                        <span v-else-if="isGroup && !mine(m)" class="msg-from">{{ senderLabel(m.sender) }}</span>
                         <span class="msg-text">{{ m.body }}</span>
                         <TranslateControl v-if="m.body && !mine(m)" kind="room" :source="roomId" :message="m.event_id" :text="m.body" />
                         <span class="msg-when">{{ msgWhen(m) }}</span>
@@ -195,7 +206,7 @@ useLiveRoom({
                 </div>
                 <EmptyState v-else icon="refresh-cw" :title="t('c_civic.private_room.channel_not_up', 'The live channel for this room isn’t up yet. Try again shortly.')" />
 
-                <div v-if="roomId" class="msg-composer">
+                <div v-if="roomId" id="pr-compose" class="msg-composer">
                     <form class="civ-form" @submit.prevent="submit">
                         <Field :label="t('c_civic.private_room.message_label', 'Message')" :error="compose.errors.body">
                             <template #control="{ id, invalid, describedBy }">
@@ -239,6 +250,10 @@ useLiveRoom({
                         <Icon name="building" size="sm" /> {{ t('c_civic.private_room.make_organization', 'Make this a standing organization') }}
                     </Link>
                 </div>
+            </FrameCard>
+
+            <FrameCard v-if="assistants && roomId" :title="t('c_assistants.room_title')">
+                <RoomAssistantsPanel :assistants="assistants" @ask="ask" @changed="router.reload({ only: ['messages'] })" />
             </FrameCard>
 
             <!-- Lane qr-short-links (W-0702): the room's own short address as a QR code. -->
