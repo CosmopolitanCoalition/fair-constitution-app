@@ -71,7 +71,8 @@ class RoomTurns
         $seats = $space === null ? [] : $this->seats->seats((string) $space->id);
         $seat = self::named((string) $event['content']['body'], $seats);
         $asker = $seat === null ? null : $this->person((string) $event['sender']);
-        if ($asker === null || ! $this->rooms->isMember($space, $asker)) {
+        if ($asker === null || ! $this->rooms->isMember($space, $asker) || $this->saidNo($seat, $asker)) {
+            // It stays silent for a member who said no: an answer in the room would tell the others.
             return;
         }
         $id = (string) Str::uuid();
@@ -101,7 +102,7 @@ class RoomTurns
         $space = $seat === null ? null : SocialSpace::query()->find($seat->space_id);
         $room = $space === null ? null : $this->rooms->roomFor($space);
         $asker = User::query()->find($turn->user_id);
-        if ($room === null || $asker === null || ! $this->rooms->isMember($space, $asker)) {
+        if ($room === null || $asker === null || ! $this->rooms->isMember($space, $asker) || $this->saidNo($seat, $asker)) {
             $this->close($turnId, 'refused');
 
             return;
@@ -134,7 +135,7 @@ class RoomTurns
             ['session' => $scope, 'role' => $a->directive, 'commands' => false]));
 
         // The model can take a minute. The assistant can be removed, or the person can leave, in that time.
-        if (DB::table('room_assistants')->where('id', $seat->id)->whereNull('removed_at')->doesntExist() || ! $this->rooms->isMember($space, $asker) || $this->stateOf($seat, $space, true) !== 'ready') {
+        if (DB::table('room_assistants')->where('id', $seat->id)->whereNull('removed_at')->doesntExist() || ! $this->rooms->isMember($space, $asker) || $this->saidNo($seat, $asker) || $this->stateOf($seat, $space, true) !== 'ready') {
             $this->close($turnId, 'refused');
 
             return;
@@ -207,6 +208,12 @@ class RoomTurns
         $id = MatrixIdentity::query()->where('matrix_user_id', $mxid)->value('user_id');
 
         return $id === null ? null : User::query()->find($id);
+    }
+
+    /** Did this member say no to the assistant? Then the model never gets their words, also when they name it. */
+    private function saidNo(object $seat, User $who): bool
+    {
+        return DB::table('room_assistant_agreements')->where('room_assistant_id', $seat->id)->where('user_id', (string) $who->getKey())->where('agreed', false)->exists();
     }
 
     /** The state of the seat. $running leaves the request that runs now out of the daily count. */

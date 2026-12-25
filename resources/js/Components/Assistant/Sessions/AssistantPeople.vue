@@ -10,7 +10,8 @@ import Btn from '@/Components/Ui/Btn.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import Field from '@/Components/Ui/Field.vue';
 import Icon from '@/Components/Ui/Icon.vue';
-import { wapi } from '@/lib/workspaceApi';
+import { useLocaleFormat } from '@/composables/useLocaleFormat';
+import { parseTs, wapi } from '@/lib/workspaceApi';
 
 const props = defineProps({ thread: { type: Object, required: true } });
 const emit = defineEmits(['changed', 'open']);
@@ -18,6 +19,9 @@ const { t } = useI18n();
 const people = ref([]), loaded = ref(false), busy = ref(false), error = ref('');
 const matter = ref({ charged: '', involved: [] });
 const next = ref(''), hand = ref('');
+/* Sensitive matters whose person in charge no longer manages the assistant. A manager names the next one. */
+const vacant = ref([]), heir = ref({});
+const fmt = useLocaleFormat();
 const a = computed(() => props.thread.assistant);
 const c = computed(() => props.thread.conversation);
 const community = computed(() => a.value.public_record);
@@ -32,7 +36,9 @@ async function run(action) {
     busy.value = true; error.value = '';
     try { await action(); } catch (e) { error.value = e.message; } finally { busy.value = false; }
 }
-onMounted(() => run(async () => { people.value = (await wapi(`/assistants/${a.value.id}/people`)).data; loaded.value = true; }));
+async function findVacant() { vacant.value = a.value.can_manage ? (await wapi(`/assistants/${a.value.id}/conversations`)).data.filter((x) => x.charge_open) : []; }
+const nameNext = (x) => run(async () => { await wapi(`/assistants/${a.value.id}/conversations/${x.id}/charge`, 'POST', { person: heir.value[x.id] }); await findVacant(); emit('changed'); });
+onMounted(() => run(async () => { people.value = (await wapi(`/assistants/${a.value.id}/people`)).data; loaded.value = true; await findVacant(); }));
 const pick = (id, on) => { matter.value.involved = on ? [...matter.value.involved, id] : matter.value.involved.filter((x) => x !== id); };
 const body = () => ({ ...(matter.value.charged ? { charged: matter.value.charged } : {}), involved: matter.value.involved.filter((id) => id !== matter.value.charged) });
 const clear = () => { matter.value = { charged: '', involved: [] }; };
@@ -72,6 +78,15 @@ const handOn = () => run(async () => { await wapi(`/assistants/${a.value.id}/con
                     <div><Btn variant="secondary" size="sm" type="submit" :disabled="busy || !hand">{{ t('c_assistants.matter_hand_do') }}</Btn></div>
                 </form>
             </template>
+        </section>
+
+        <section v-if="vacant.length && managers.length" aria-labelledby="ast-mv">
+            <h3 id="ast-mv">{{ t('c_assistants.matter_vacant') }}</h3>
+            <p class="muted">{{ t('c_assistants.matter_vacant_note') }}</p>
+            <form v-for="x in vacant" :key="x.id" class="me-form" @submit.prevent="nameNext(x)">
+                <Field :label="t('c_assistants.matter_vacant_one', { when: fmt.date(parseTs(x.since), { dateStyle: 'medium' }) })"><template #control="{ id }"><select :id="id" v-model="heir[x.id]" required class="select"><option :value="undefined">{{ t('c_assistants.matter_choose') }}</option><option v-for="p in managers" :key="p.id" :value="p.id">{{ p.name }}</option></select></template></Field>
+                <div><Btn variant="secondary" size="sm" type="submit" :disabled="busy || !heir[x.id]">{{ t('c_assistants.matter_vacant_do') }}</Btn></div>
+            </form>
         </section>
 
         <details v-if="a.can_talk && people.length">

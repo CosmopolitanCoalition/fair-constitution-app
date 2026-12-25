@@ -81,7 +81,7 @@ async function add() {
                     </div>
                 </div>
                 <form v-if="view.can_set" class="room-ast-limit" @submit.prevent="send('PATCH', `/${s.id}`, { limit: Number(limits[s.id]) })">
-                    <Field :label="t('c_assistants.room_limit')"><template #control="{ id }"><input :id="id" v-model="limits[s.id]" type="number" min="1" max="200" required class="field-input"></template></Field>
+                    <Field :label="t('c_assistants.room_limit')" :hint="s.mine ? '' : t('c_assistants.room_limit_lower')"><template #control="{ id, describedBy }"><input :id="id" v-model="limits[s.id]" type="number" min="1" :max="s.mine ? 200 : s.limit" required class="field-input" :aria-describedby="describedBy"></template></Field>
                     <Btn variant="secondary" size="sm" type="submit" :disabled="busy || Number(limits[s.id]) === s.limit">{{ t('c_assistants.room_limit_save') }}</Btn>
                 </form>
             </li>

@@ -2,7 +2,7 @@
   "note": "Made by scripts/i18n/awaiting.mjs. English text that waits for a translation; it renders as the English fallback until then. \"finished\" names each finished language and what it lacks since then. \"waiting\" names what the other languages lack. Do not edit by hand.",
   "finished": {
     "es": {
-      "texts": 2757,
+      "texts": 2773,
       "namespaces": [
         "c_assistants.json",
         "c_connlist.json",
@@ -1624,6 +1624,7 @@
         "I found no list like :name.",
         "I found no task with the number :number.",
         "I have given all my answers for today in this room. I answer again tomorrow.",
+        "I keep no memory of a sensitive matter, because every reader of this assistant could read it.",
         "I noted it: \":text\". I use it after somebody who manages this assistant says yes.",
         "I open the drive :name on the screen. It is read only.",
         "I put you through now.",
@@ -1736,6 +1737,7 @@
         "Only the person charged with this matter does that.",
         "Only the person charged with this matter hands it on.",
         "Only the person who started this conversation, or somebody who manages the assistant, renames it.",
+        "Only the person whose model answers raises this number. You can lower it.",
         "Only this box's own display can do that.",
         "Only you read your own assistant. There is nothing to declare.",
         "Open TrepStar",
@@ -2286,7 +2288,7 @@
       ]
     },
     "fr": {
-      "texts": 2757,
+      "texts": 2773,
       "namespaces": [
         "c_assistants.json",
         "c_connlist.json",
@@ -3908,6 +3910,7 @@
         "I found no list like :name.",
         "I found no task with the number :number.",
         "I have given all my answers for today in this room. I answer again tomorrow.",
+        "I keep no memory of a sensitive matter, because every reader of this assistant could read it.",
         "I noted it: \":text\". I use it after somebody who manages this assistant says yes.",
         "I open the drive :name on the screen. It is read only.",
         "I put you through now.",
@@ -4020,6 +4023,7 @@
         "Only the person charged with this matter does that.",
         "Only the person charged with this matter hands it on.",
         "Only the person who started this conversation, or somebody who manages the assistant, renames it.",
+        "Only the person whose model answers raises this number. You can lower it.",
         "Only this box's own display can do that.",
         "Only you read your own assistant. There is nothing to declare.",
         "Open TrepStar",
@@ -4570,7 +4574,7 @@
       ]
     },
     "it": {
-      "texts": 2757,
+      "texts": 2773,
       "namespaces": [
         "c_assistants.json",
         "c_connlist.json",
@@ -6192,6 +6196,7 @@
         "I found no list like :name.",
         "I found no task with the number :number.",
         "I have given all my answers for today in this room. I answer again tomorrow.",
+        "I keep no memory of a sensitive matter, because every reader of this assistant could read it.",
         "I noted it: \":text\". I use it after somebody who manages this assistant says yes.",
         "I open the drive :name on the screen. It is read only.",
         "I put you through now.",
@@ -6304,6 +6309,7 @@
         "Only the person charged with this matter does that.",
         "Only the person charged with this matter hands it on.",
         "Only the person who started this conversation, or somebody who manages the assistant, renames it.",
+        "Only the person whose model answers raises this number. You can lower it.",
         "Only this box's own display can do that.",
         "Only you read your own assistant. There is nothing to declare.",
         "Open TrepStar",
@@ -6854,7 +6860,7 @@
       ]
     },
     "pt": {
-      "texts": 2757,
+      "texts": 2773,
       "namespaces": [
         "c_assistants.json",
         "c_connlist.json",
@@ -8476,6 +8482,7 @@
         "I found no list like :name.",
         "I found no task with the number :number.",
         "I have given all my answers for today in this room. I answer again tomorrow.",
+        "I keep no memory of a sensitive matter, because every reader of this assistant could read it.",
         "I noted it: \":text\". I use it after somebody who manages this assistant says yes.",
         "I open the drive :name on the screen. It is read only.",
         "I put you through now.",
@@ -8588,6 +8595,7 @@
         "Only the person charged with this matter does that.",
         "Only the person charged with this matter hands it on.",
         "Only the person who started this conversation, or somebody who manages the assistant, renames it.",
+        "Only the person whose model answers raises this number. You can lower it.",
         "Only this box's own display can do that.",
         "Only you read your own assistant. There is nothing to declare.",
         "Open TrepStar",
@@ -9212,9 +9220,9 @@
       "zh-Hans",
       "zu"
     ],
-    "page_texts": 27076,
+    "page_texts": 27090,
     "root_texts": 3,
-    "server_texts": 14001,
+    "server_texts": 14003,
     "groups": [
       {
         "languages": "all",
@@ -13482,6 +13490,7 @@
           "I have no questions for you.",
           "I have nothing to add.",
           "I heard my own voice, so nothing was decided. Answer again when I have finished speaking.",
+          "I keep no memory of a sensitive matter, because every reader of this assistant could read it.",
           "I kept nothing in the last half hour. To forget an older memory, say \"forget that\" and its words, or delete it under Settings, Memory.",
           "I live with :people.",
           "I may not use that tool for you, so check the tool switches under This box, Assistant.",
@@ -15218,6 +15227,7 @@
           "Only the person who placed it, the head or an adult takes it out.",
           "Only the person who ran the check, or the box operator, decides on it.",
           "Only the person who started this conversation, or somebody who manages the assistant, renames it.",
+          "Only the person whose model answers raises this number. You can lower it.",
           "Only the presiding judge of a seated panel of the case orders this for the court.",
           "Only the presiding role of this body or the owner of this room turns the transcript off.",
           "Only the presiding role of this body or the owner of this room turns the transcript on.",

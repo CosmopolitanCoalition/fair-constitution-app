@@ -66,6 +66,15 @@ final class SessionScope
     }
 
     /**
+     * May this conversation add a memory to the assistant? The memories are read by every reader of the
+     * assistant, so nothing that is said in a sensitive matter goes in.
+     */
+    public function mayAddMemory(): bool
+    {
+        return $this->remembers() && ! $this->sensitive;
+    }
+
+    /**
      * Why this tool is not used here, or null when this assistant leaves it to the rest of the check.
      *
      * @param  array<string, mixed>  $tool  a row of the tool catalog

@@ -1131,6 +1131,9 @@ class AssistantService
         if (! $this->session->remembers()) {
             return ! $this->session->kept && Memories::phrase($message)['act'] === 'remember' ? $said(__('This assistant is a throwaway one. It keeps no memories.')) : null;
         }
+        if (! $this->session->mayAddMemory() && Memories::phrase($message)['act'] === 'remember') {
+            return $said(__('I keep no memory of a sensitive matter, because every reader of this assistant could read it.'));
+        }
         $assistant = app(Sessions\AssistantBook::class)->find($this->session->assistantId);
 
         return $assistant === null ? null : $said(rescue(fn () => app(Sessions\SessionMemories::class)
@@ -1144,7 +1147,7 @@ class AssistantService
         $rule = "\n\nWhen the person tells you a lasting fact that belongs to the purpose of this assistant, you may call ".self::PROPOSE_MEMORY.'. Somebody who manages the assistant decides whether it is kept. Propose only what the person said in their message.';
         $own = $this->session?->remembers() && ($this->session->shared() || rescue(fn () => app(Memories::class)->enabled($userId), false, false)) ? (string) rescue(fn () => app(Sessions\SessionMemories::class)->promptBlock($this->session->assistantId, $message), '', false) : '';
         if ($this->session?->shared()) {
-            return $own.($this->session->remembers() && $this->display === null ? $rule : '');
+            return $own.($this->session->mayAddMemory() && $this->display === null ? $rule : '');
         }
         if ($this->session !== null && ! $this->session->kept) {
             // A throwaway assistant reads the memories of its person and adds none.
@@ -1180,6 +1183,9 @@ When the person tells you a lasting fact about themselves that will help later, 
         }
         if ($this->session !== null && ! $this->session->kept) {
             return ['text' => __('This assistant is a throwaway one. It keeps no memories.'), 'mode' => $mode, 'tool' => self::PROPOSE_MEMORY, 'denied' => 'memory-refused'];
+        }
+        if ($this->session?->sensitive) {
+            return ['text' => __('I keep no memory of a sensitive matter, because every reader of this assistant could read it.'), 'mode' => $mode, 'tool' => self::PROPOSE_MEMORY, 'denied' => 'memory-refused'];
         }
         if ($this->session?->remembers()) {
             return $this->proposeSessionMemory($userId, trim((string) ($args['text'] ?? '')), is_string($args['kind'] ?? null) ? $args['kind'] : null, $mode);
@@ -1418,7 +1424,7 @@ When the person tells you a lasting fact about themselves that will help later, 
         // The memory proposal tool is offered to the person's own assistant only, and only while memory is on.
         // Lane context-memory (W-0558): a turn on a shared display is not offered the tool either.
         // W-1113: a shared assistant has memories of its own, whatever the person chose for theirs. A throwaway one has none.
-        if ($this->guest === null && $this->display === null && $this->session?->room === null && ($this->session?->kept ?? true)
+        if ($this->guest === null && $this->display === null && $this->session?->room === null && ! ($this->session?->sensitive ?? false) && ($this->session?->kept ?? true)
             && ($this->session?->shared() || rescue(fn () => app(Memories::class)->enabled($userId), false, false))) {
             $out[] = ['type' => 'function', 'function' => [
                 'name' => self::PROPOSE_MEMORY, 'description' => 'Propose one lasting fact about the person to remember. The person confirms it before it is kept.',

@@ -312,6 +312,74 @@ class SharedAssistantsTest extends TestCase
         $this->actingAs($eve)->getJson("/workspace/api/assistant-conversations/$c")->assertOk();
     }
 
+    public function test_nothing_of_a_sensitive_matter_becomes_a_memory_that_every_reader_sees(): void
+    {
+        foreach (['community' => $this->community(), 'organization' => $this->org()] as $kind => $owner) {
+            $a = $this->make($kind, $owner);
+            $c = $this->chat($a, $this->ann, ['sensitive' => true]);
+            // The manager says it, and the model proposes it.
+            $this->assertStringContainsString('no memory of a sensitive matter', (string) $this->say($c, $this->ann, 'remember that the case is about the mill')->assertOk()->json('reply.text'));
+            $this->model = [self::wants('propose_memory', ['text' => 'The mill is the case'])];
+            $this->say($c, $this->ann, 'The mill is the case.')->assertOk();
+            $this->assertSame(0, DB::table('assistant_session_memories')->count(), $kind);
+            $this->say($c, $this->ann, 'Good morning')->assertOk();
+            $this->assertNotContains('propose_memory', $this->offered());
+            $this->assertStringNotContainsString('propose_memory', $this->sent());
+            // What everybody may read is still known there, and an open conversation still adds to it.
+            $this->say($this->chat($a, $this->ann), $this->ann, 'remember that the bridge is red')->assertOk();
+            $this->say($c, $this->ann, 'Which colour has the bridge?')->assertOk();
+            $this->assertStringContainsString('bridge is red', $this->sent());
+            DB::table('assistant_session_memories')->delete();
+        }
+    }
+
+    public function test_a_manager_sees_a_matter_with_nobody_in_charge_and_names_the_next_person(): void
+    {
+        $org = $this->org();
+        $grant = $this->row('org_staff_grants', ['organization_id' => $org, 'grantee_user_id' => $this->bo->id, 'task' => 'assistants', 'status' => 'active', 'granted_by_user_id' => $this->ann->id, 'granted_at' => now()]);
+        $a = $this->make('organization', $org);
+        $c = $this->chat($a, $this->bo, ['sensitive' => true, 'title' => 'The mill']);
+        $line = fn () => $this->actingAs($this->ann)->getJson("/workspace/api/assistants/$a/conversations")->assertOk()->json('data.0');
+        $this->assertSame(['id' => $c, 'sensitive' => true, 'can_read' => false], $line());
+        DB::table('org_staff_grants')->where('id', $grant)->update(['revoked_at' => now(), 'status' => 'revoked']);
+        $this->assertTrue($line()['charge_open']);
+        $this->assertArrayNotHasKey('title', $line());
+        // A member who does not manage learns nothing of the vacancy.
+        $this->assertArrayNotHasKey('charge_open', $this->actingAs($this->bo)->getJson("/workspace/api/assistants/$a/conversations")->json('data.0'));
+        $this->actingAs($this->ann)->postJson("/workspace/api/assistants/$a/conversations/$c/charge", ['person' => (string) $this->ann->id])->assertOk();
+        $this->assertArrayNotHasKey('charge_open', $line());
+        $this->assertSame('charged', $line()['part']);
+    }
+
+    public function test_the_public_record_of_a_community_is_read_with_no_account_and_shows_no_sensitive_matter(): void
+    {
+        Schema::table('jurisdictions', fn ($t) => $t->string('slug')->nullable());
+        $this->withoutVite();
+        $this->withoutMiddleware(\App\Http\Middleware\HandleInertiaRequests::class);
+        $j = $this->community();
+        DB::table('jurisdictions')->where('id', $j)->update(['slug' => 'riverton']);
+        $a = $this->make('community', $j, ['subject' => 'Bridges']);
+        $c = $this->chat($a, $this->bo, ['title' => 'The bridge']);
+        $this->say($c, $this->bo, 'When does the bridge open?')->assertOk();
+        $hidden = $this->chat($a, $this->ann, ['sensitive' => true, 'title' => 'SECRETTITLE']);
+        $this->say($hidden, $this->ann, 'SECRETWORDS')->assertOk();
+        $other = $this->make('organization', $this->org());
+        $theirs = $this->chat($other, $this->bo);
+        $url = '/jurisdictions/riverton/assistants';
+
+        // Signed out, and signed in as the person in charge: the page is the same record for everybody.
+        foreach ([fn () => $this->app['auth']->forgetGuards(), fn () => $this->actingAs($this->ann)] as $as) {
+            $as();
+            $this->get($url)->assertOk()->assertInertia(fn (\Inertia\Testing\AssertableInertia $p) => $p->component('Jurisdictions/AssistantRecord')->has('assistants', 1)->where('open', null));
+            $this->get("$url?assistant=$a&conversation=$c")->assertOk()->assertInertia(fn (\Inertia\Testing\AssertableInertia $p) => $p->has('conversation.messages', 2)
+                ->where('conversation.messages.0.text', 'When does the bridge open?')->where('conversation.messages.0.speaker', 'Bo')->has('open.conversations', 2));
+            $this->assertStringNotContainsString('SECRET', (string) $this->get("$url?assistant=$a")->assertOk()->getContent());
+            foreach (["$url?assistant=$a&conversation=$hidden", "$url?assistant=$other", "$url?assistant=$other&conversation=$theirs", "$url?assistant=$a&conversation=$theirs", '/jurisdictions/nowhere/assistants'] as $no) {
+                $this->get($no)->assertNotFound();
+            }
+        }
+    }
+
     public function test_what_was_said_in_public_is_not_hidden_afterwards(): void
     {
         $a = $this->make('community', $this->community());

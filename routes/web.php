@@ -503,6 +503,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/household/{id}/ages/{user}', [\App\Http\Controllers\Personal\HouseholdAgeController::class, 'update'])
         ->whereUuid(['id', 'user'])->middleware('throttle:30,1,pwa-age-save')->name('household.ages.update');
 });
+// W-1113: the public record of the assistants of a community. Anyone reads it.
+Route::get('/jurisdictions/{slug}/assistants', [\App\Http\Controllers\Jurisdictions\AssistantRecordController::class, 'show'])
+    ->middleware('throttle:60,1,ast-record')->name('jurisdictions.assistants');
 // authority-handover lane (W-0690): the handover page of a place (public), and the ask, vote, board, complete and undo actions.
 Route::get('/jurisdictions/{slug}/handover', [\App\Http\Controllers\Jurisdictions\AuthorityHandoverController::class, 'show'])
     ->middleware('throttle:60,1,ahv-page')->name('jurisdictions.handover');

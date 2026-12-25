@@ -497,6 +497,42 @@ class RoomAssistantsTest extends TestCase
         $this->assertSame(3, $this->asked());
     }
 
+    public function test_the_words_of_a_member_who_said_no_never_reach_the_model_also_when_they_name_it(): void
+    {
+        $seat = $this->seat($this->make($this->ann));
+        $no = ['yes' => false, 'terms' => (string) DB::table('room_assistants')->value('terms_hash')];
+        $this->actingAs($this->bo)->postJson($this->url("/$seat/answer"), $no)->assertOk();
+        $this->write($this->bo, '@Writer hello');
+        $this->assertSame([0, []], [$this->asked(), $this->answers()]);
+        $this->assertSame(0, DB::table('room_assistant_turns')->count());
+
+        // A no that comes while the request waits, and one that comes while the model thinks.
+        $this->actingAs($this->bo)->postJson($this->url("/$seat/answer"), ['yes' => true] + $no)->assertOk();
+        Bus::fake();
+        $this->write($this->bo, '@Writer hello again');
+        $this->actingAs($this->bo)->postJson($this->url("/$seat/answer"), $no)->assertOk();
+        app(RoomTurns::class)->answer((string) DB::table('room_assistant_turns')->value('id'));
+        $this->assertSame(0, $this->asked());
+        $this->actingAs($this->bo)->postJson($this->url("/$seat/answer"), ['yes' => true] + $no)->assertOk();
+        $this->write($this->bo, '@Writer one more');
+        $this->during = fn () => DB::table('room_assistant_agreements')->where('user_id', $this->bo->id)->update(['agreed' => false]);
+        app(RoomTurns::class)->answer((string) DB::table('room_assistant_turns')->where('status', 'queued')->value('id'));
+        $this->assertSame([1, []], [$this->asked(), $this->answers()]);
+        $this->assertSame(['refused'], DB::table('room_assistant_turns')->distinct()->pluck('status')->all());
+    }
+
+    public function test_another_admin_lowers_the_answers_a_day_and_only_the_person_who_runs_the_model_raises_them(): void
+    {
+        $seat = $this->seat($this->make($this->ann), ['limit' => 10]);
+        DB::table('room_rules')->updateOrInsert(['room_kind' => 'private_room', 'room_id' => $this->space], ['id' => (string) Str::uuid(), 'admins' => 'everyone']);
+        $set = fn (User $who, int $n) => $this->actingAs($who)->patchJson($this->url("/$seat"), ['limit' => $n]);
+        $this->assertStringContainsString('Only the person whose model answers', (string) $set($this->bo, 11)->assertStatus(422)->getContent());
+        $this->assertSame(10, (int) DB::table('room_assistants')->value('daily_limit'));
+        $set($this->bo, 5)->assertOk();
+        $set($this->ann, 40)->assertOk();
+        $this->assertSame(40, (int) DB::table('room_assistants')->value('daily_limit'));
+    }
+
     public function test_a_fault_of_the_model_shows_the_room_no_word_of_it(): void
     {
         $this->seat($this->make($this->ann));

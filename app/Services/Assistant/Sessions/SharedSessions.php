@@ -399,8 +399,7 @@ class SharedSessions
         if ($c === null || ! $this->rights->of($assistant, $userId)['manage']) {
             throw new \DomainException(__('Only the person charged with this matter hands it on.'));
         }
-        $now = DB::table('assistant_conversation_people')->where('conversation_id', $c->id)->where('part', AssistantRights::CHARGED)->pluck('person_id')->map(fn ($v) => (string) $v)->all();
-        $held = array_values(array_filter($now, fn ($id) => $this->rights->of($assistant, $id)['manage']));
+        $held = $this->inChargeNow($assistant, (string) $c->id);
         if ($held !== [] && ! in_array($userId, $held, true)) {
             throw new \DomainException(__('Only the person charged with this matter hands it on.'));
         }
@@ -467,11 +466,14 @@ class SharedSessions
     {
         $r = $this->rights->in($assistant, $conversation, $userId);
         $sensitive = ($conversation->sensitive_at ?? null) !== null;
+        // The person in charge no longer manages the assistant. A manager then names the next one, and reads nothing by that.
+        $vacant = $sensitive && $r['manage'] && $this->inChargeNow($assistant, (string) $conversation->id) === []
+            ? ['charge_open' => true, 'since' => (string) $conversation->sensitive_at] : [];
         if (! $r['read']) {
-            return ['id' => (string) $conversation->id, 'sensitive' => $sensitive, 'can_read' => false];
+            return ['id' => (string) $conversation->id, 'sensitive' => $sensitive, 'can_read' => false] + $vacant;
         }
         $out = ['id' => (string) $conversation->id, 'started_by_me' => $userId !== null && in_array($userId, [(string) ($conversation->started_by ?? ''), (string) ($conversation->user_id ?? '')], true), 'title' => (string) $conversation->title, 'updated_at' => (string) $conversation->updated_at, 'sensitive' => $sensitive,
-            'can_read' => true, 'can_talk' => $r['talk'], 'can_manage' => $r['manage'], 'part' => $r['part']];
+            'can_read' => true, 'can_talk' => $r['talk'], 'can_manage' => $r['manage'], 'part' => $r['part']] + $vacant;
         if ($sensitive) {
             $rows = DB::table('assistant_conversation_people')->where('conversation_id', $conversation->id)->orderBy('created_at')->get(['person_id', 'part']);
             $names = ConversationRows::people($rows->pluck('person_id')->map(fn ($v) => (string) $v)->all());
@@ -506,6 +508,14 @@ class SharedSessions
     }
 
     // -- Inside ---------------------------------------------------------------------------------
+
+    /** The people charged with a matter who still manage the assistant. @return list<string> */
+    private function inChargeNow(object $assistant, string $conversationId): array
+    {
+        $ids = DB::table('assistant_conversation_people')->where('conversation_id', $conversationId)->where('part', AssistantRights::CHARGED)->pluck('person_id')->map(fn ($v) => (string) $v)->all();
+
+        return array_values(array_filter($ids, fn ($id) => $this->rights->of($assistant, $id)['manage']));
+    }
 
     /**
      * @param  array<string, mixed>  $values

@@ -338,10 +338,19 @@ class RoomAssistants
         $this->sessions->audit($a, 'assistant.room_confirmed', $uid, ['seat_id' => (string) $seat->id]);
     }
 
-    /** @throws \DomainException with a plain sentence */
+    /**
+     * An admin lowers the number of answers a day. Only the admin whose model answers raises it, because
+     * each answer uses that person's machine or account.
+     *
+     * @throws \DomainException with a plain sentence
+     */
     public function setLimit(SocialSpace $space, User $user, object $seat, int $limit): void
     {
-        $this->admin($space, (string) $user->getKey());
+        $uid = (string) $user->getKey();
+        $this->admin($space, $uid);
+        if ((string) $seat->user_id !== $uid && self::limited($limit) > (int) $seat->daily_limit) {
+            throw new \DomainException(__('Only the person whose model answers raises this number. You can lower it.'));
+        }
         DB::table('room_assistants')->where('id', $seat->id)->update(['daily_limit' => self::limited($limit), 'updated_at' => now()]);
     }
 
