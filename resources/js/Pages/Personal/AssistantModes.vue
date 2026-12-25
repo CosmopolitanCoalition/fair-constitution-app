@@ -19,7 +19,7 @@ import Field from '@/Components/Ui/Field.vue';
 import { csrfFetch } from '@/lib/csrf';
 // Lane voice-join: the default mode of each room.
 import RoomDefaultModes from '@/Components/Modes/RoomDefaultModes.vue';
-import { apart } from '@/lib/bidi';
+import { apart } from '@/lib/bidi.js';
 
 const props = defineProps({
     modes: Array, households: Array, toolkits: Array, display: Object,

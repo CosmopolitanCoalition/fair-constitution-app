@@ -15,7 +15,7 @@ import { router } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import { useDeviceMode } from '@/lib/deviceMode.js';
 import Icon from '@/Components/Ui/Icon.vue';
-import { apart } from '@/lib/bidi';
+import { apart } from '@/lib/bidi.js';
 
 defineProps({
     /** An example of what to say on this page ("add a task: buy milk"). */

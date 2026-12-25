@@ -23,7 +23,7 @@ import { csrfFetch } from '@/lib/csrf';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
-import { apart } from '@/lib/bidi';
+import { apart } from '@/lib/bidi.js';
 
 const { t } = useI18n();
 const busy = ref(false), error = ref(''), notice = ref('');

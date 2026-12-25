@@ -21,7 +21,7 @@ import { useDisplayShell } from '@/composables/useDisplayShell';
 import Btn from '@/Components/Ui/Btn.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import Field from '@/Components/Ui/Field.vue';
-import { apart } from '@/lib/bidi';
+import { apart } from '@/lib/bidi.js';
 
 const props = defineProps({
     kiosk: Boolean, guest: Boolean, display_key: String,

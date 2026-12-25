@@ -23,7 +23,7 @@ import Field from '@/Components/Ui/Field.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import MusicPlayer from '@/Components/Music/MusicPlayer.vue';
 import { csrfFetch } from '@/lib/csrf';
-import { apart } from '@/lib/bidi';
+import { apart } from '@/lib/bidi.js';
 
 const { t } = useI18n();
 const st = ref({ library: { state: 'none', tracks: 0, files_seen: 0, folder: false }, shared_with: [], households: [], playlists: [], rooms: [], speakers: [], can_change: true });

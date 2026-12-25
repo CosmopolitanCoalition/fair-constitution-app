@@ -21,7 +21,7 @@ import Btn from '@/Components/Ui/Btn.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 import Field from '@/Components/Ui/Field.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
-import { apart } from '@/lib/bidi';
+import { apart } from '@/lib/bidi.js';
 
 const props = defineProps({ routines: Array, kinds: Array, max_steps: Number, home_assistant: Boolean, timezone: String, tools: { type: Array, default: () => [] }, tool_values_max: { type: Number, default: 8 } });
 const { t, locale } = useI18n();
