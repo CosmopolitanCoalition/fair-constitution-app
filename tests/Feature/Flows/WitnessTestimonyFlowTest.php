@@ -85,7 +85,7 @@ class WitnessTestimonyFlowTest extends TestCase
         $f = 'first-live-room';
         $def = app(\App\Services\Flows\FlowRegistry::class)->get($f);
         $this->assertSame([], app(\App\Services\Flows\FlowValidator::class)->validate($def), 'the flow file is sound');
-        $this->assertSame(['what', 'hand', 'floor', 'stand', 'kept', 'check'], array_column($def['steps'], 'id'));
+        $this->assertSame(['what', 'hand', 'floor', 'follows', 'stand', 'kept', 'check'], array_column($def['steps'], 'id'));
         $acts = array_values(array_filter($def['steps'], fn ($s) => $s['kind'] === 'act'));
         $this->assertSame([['witness.hand', null]], array_map(fn ($s) => [$s['act']['service'] ?? null, $s['act']['form'] ?? null], $acts), 'no form is filed');
 
@@ -100,7 +100,7 @@ class WitnessTestimonyFlowTest extends TestCase
         $act = $this->postJson('/api/flows/'.$f.'/acts/hand'.self::P)->assertOk()->json('act');
         $this->assertSame('accepted', $act['status'], $this->told($act));
         $this->assertSame([['Sample judge A', 'accepted', 'witness.stand']], array_map(fn ($o) => [$o['by'], $o['status'], $o['service']], $act['others']));
-        $this->walk($f, ['hand', 'floor', 'stand', 'kept']);
+        $this->walk($f, ['hand', 'floor', 'follows', 'stand', 'kept']);
         $this->passCheck($f, 'kept');
         $this->assertSame($before, $this->everything(), 'the practice leaves no row');
         $this->assertSame($head, $this->chainHead());

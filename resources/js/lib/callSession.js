@@ -249,7 +249,9 @@ async function startCall(descriptor) {
     if (session.value && session.value.room !== descriptor.room) void endCall();
     clearRetry();
     takeLease();
-    session.value = { ...descriptor };
+    // Work row W-1119: a page that joins its room again names no record. The record the call has for this room stays.
+    const record = session.value?.transcript;
+    session.value = { ...(record ? { transcript: record } : {}), ...descriptor };
     phase.value = 'active';
     recovering.value = false;
     persist();
