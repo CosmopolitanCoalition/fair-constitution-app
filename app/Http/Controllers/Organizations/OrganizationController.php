@@ -313,6 +313,7 @@ class OrganizationController extends Controller
                 'name' => $organization->name,
                 'type' => $organization->type,
                 'structure' => $organization->structure,
+                'takes_members' => $organization->membershipKind() !== null, // without a structure every application is refused
                 'status' => $organization->status,
                 'jurisdiction' => $organization->jurisdiction !== null ? [
                     'id' => (string) $organization->jurisdiction->id,

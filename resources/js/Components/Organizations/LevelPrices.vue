@@ -32,9 +32,13 @@ async function call(url, method = 'GET', body = undefined) {
     failed.value = true;
     return null;
 }
+const intervalsOf = (provider) => (setup.value.providers.find((p) => p.id === provider)?.recurring ? setup.value.intervals : ['once']);
+/* A provider that takes no repeat payment offers one choice only. The form always holds a choice that the list shows. */
+const fitting = (interval, provider) => (intervalsOf(provider).includes(interval) ? interval : intervalsOf(provider)[0]);
 function form(level) {
     const p = setup.value.prices[level.id];
-    return { id: level.id, name: level.name, has: Boolean(p), open: Boolean(p && !p.amount), provider: p?.provider || setup.value.providers[0]?.id || '', currency: p?.currency || 'USD', interval: p?.interval || 'year',
+    const provider = p?.provider || setup.value.providers[0]?.id || '';
+    return { id: level.id, name: level.name, has: Boolean(p), open: Boolean(p && !p.amount), provider, currency: p?.currency || 'USD', interval: fitting(p?.interval || 'year', provider),
         amount: p?.amount || '', minimum: p?.minimum || '', suggested: (p?.suggested || []).join(' '), places: (p?.places || []).map((x) => ({ ...x })) };
 }
 onMounted(async () => {
@@ -45,7 +49,6 @@ onMounted(async () => {
     setup.value = s;
     rows.value = l.levels.map(form);
 });
-const intervals = (row) => (setup.value.providers.find((p) => p.id === row.provider)?.recurring ? setup.value.intervals : ['once']);
 async function save(row) {
     const j = await call(`${base}/levels/${row.id}/price`, 'PUT', { provider: row.provider, currency: row.currency, interval: row.interval,
         amount: row.open ? null : row.amount, minimum: row.open ? row.minimum || null : null, suggested: row.open ? row.suggested.split(/[\s;]+/).filter(Boolean) : [],
@@ -88,7 +91,7 @@ function add(row, p) {
                 <p class="muted">{{ t('c_zq_connect.pr_running') }}</p>
                 <fieldset v-for="row in rows" :key="row.id" class="level-price">
                     <legend>{{ row.name }}</legend>
-                    <Field v-if="setup.providers.length > 1" :label="t('c_orgspace.mem_price_provider')"><template #control="{ id }"><select :id="id" v-model="row.provider" class="select">
+                    <Field v-if="setup.providers.length > 1" :label="t('c_orgspace.mem_price_provider')"><template #control="{ id }"><select :id="id" v-model="row.provider" class="select" @change="row.interval = fitting(row.interval, row.provider)">
                         <option v-for="p in setup.providers" :key="p.id" :value="p.id">{{ p.name }}</option>
                     </select></template></Field>
                     <CheckboxField v-model="row.open">{{ t('c_orgspace.mem_price_choose') }}</CheckboxField>
@@ -101,7 +104,7 @@ function add(row, p) {
                         <option v-for="c in setup.currencies" :key="c" :value="c">{{ c }}</option>
                     </select></template></Field>
                     <Field :label="t('c_orgspace.mem_price_interval')"><template #control="{ id }"><select :id="id" v-model="row.interval" class="select">
-                        <option v-for="i in intervals(row)" :key="i" :value="i">{{ t(`c_orgspace.mem_every_${i}`) }}</option>
+                        <option v-for="i in intervalsOf(row.provider)" :key="i" :value="i">{{ t(`c_orgspace.mem_every_${i}`) }}</option>
                     </select></template></Field>
                     <ul v-if="row.places.length" class="frame-list">
                         <li v-for="p in row.places" :key="p.id" class="frame-row">

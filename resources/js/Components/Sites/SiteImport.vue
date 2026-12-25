@@ -148,7 +148,7 @@ const columns = computed(() => [
             <template #control="{ id, describedBy }"><input :id="id" class="field-input" type="file" webkitdirectory multiple :aria-describedby="describedBy" @change="pickFolder"></template>
         </Field>
         <Field v-if="withSlug" :id="`${uid}-slug`" :label="t('c_personal.sit_f_slug')" :hint="t('c_personal.sit_slug_hint')">
-            <template #control="{ id, describedBy }"><input :id="id" v-model="slug" class="field-input" type="text" maxlength="40" pattern="[a-z0-9][a-z0-9-]{1,38}[a-z0-9]" autocomplete="off" spellcheck="false" :aria-describedby="describedBy"></template>
+            <template #control="{ id, describedBy }"><input :id="id" v-model="slug" class="field-input" type="text" maxlength="40" pattern="[a-z0-9][a-z0-9\-]{1,38}[a-z0-9]" autocomplete="off" spellcheck="false" :aria-describedby="describedBy"></template>
         </Field>
         <div><Btn variant="primary" type="submit" :disabled="busy">{{ t('c_personal.imp_start') }}</Btn></div>
         <p v-if="error" role="alert" class="field-error">{{ error }}</p>

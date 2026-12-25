@@ -2,7 +2,7 @@
   "note": "Made by scripts/i18n/awaiting.mjs. English text that waits for a translation; it renders as the English fallback until then. \"finished\" names each finished language and what it lacks since then. \"waiting\" names what the other languages lack. Do not edit by hand.",
   "finished": {
     "es": {
-      "texts": 7353,
+      "texts": 7356,
       "namespaces": [
         "c_assistants.json",
         "c_connlist.json",
@@ -110,7 +110,8 @@
           "own_note_money_household",
           "own_note_money_organization",
           "own_note_money_user",
-          "pay_server"
+          "pay_server",
+          "pay_state_key"
         ],
         "c_civic.json": [
           "home.qualifying_days",
@@ -1655,6 +1656,8 @@
           "mesh.open_status"
         ],
         "c_orgspace.json": [
+          "join_no_members",
+          "join_no_members_body",
           "mem_seats_used",
           "obk_add",
           "obk_add_title",
@@ -6207,7 +6210,7 @@
       ]
     },
     "fr": {
-      "texts": 7353,
+      "texts": 7356,
       "namespaces": [
         "c_assistants.json",
         "c_connlist.json",
@@ -6315,7 +6318,8 @@
           "own_note_money_household",
           "own_note_money_organization",
           "own_note_money_user",
-          "pay_server"
+          "pay_server",
+          "pay_state_key"
         ],
         "c_civic.json": [
           "home.qualifying_days",
@@ -7860,6 +7864,8 @@
           "mesh.open_status"
         ],
         "c_orgspace.json": [
+          "join_no_members",
+          "join_no_members_body",
           "mem_seats_used",
           "obk_add",
           "obk_add_title",
@@ -12412,7 +12418,7 @@
       ]
     },
     "it": {
-      "texts": 7353,
+      "texts": 7356,
       "namespaces": [
         "c_assistants.json",
         "c_connlist.json",
@@ -12520,7 +12526,8 @@
           "own_note_money_household",
           "own_note_money_organization",
           "own_note_money_user",
-          "pay_server"
+          "pay_server",
+          "pay_state_key"
         ],
         "c_civic.json": [
           "home.qualifying_days",
@@ -14065,6 +14072,8 @@
           "mesh.open_status"
         ],
         "c_orgspace.json": [
+          "join_no_members",
+          "join_no_members_body",
           "mem_seats_used",
           "obk_add",
           "obk_add_title",
@@ -18617,7 +18626,7 @@
       ]
     },
     "pt": {
-      "texts": 7353,
+      "texts": 7356,
       "namespaces": [
         "c_assistants.json",
         "c_connlist.json",
@@ -18725,7 +18734,8 @@
           "own_note_money_household",
           "own_note_money_organization",
           "own_note_money_user",
-          "pay_server"
+          "pay_server",
+          "pay_state_key"
         ],
         "c_civic.json": [
           "home.qualifying_days",
@@ -20270,6 +20280,8 @@
           "mesh.open_status"
         ],
         "c_orgspace.json": [
+          "join_no_members",
+          "join_no_members_body",
           "mem_seats_used",
           "obk_add",
           "obk_add_title",
@@ -24896,7 +24908,7 @@
       "zh-Hans",
       "zu"
     ],
-    "page_texts": 29859,
+    "page_texts": 29862,
     "root_texts": 3,
     "server_texts": 15606,
     "groups": [

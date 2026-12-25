@@ -332,7 +332,7 @@ const deleteProvider = id => run(async () => { await call(`/providers/${id}`, 'D
                         <template #control="{ id }"><input :id="id" class="field-input" v-model="prov.name" required maxlength="80"></template>
                     </Field>
                     <Field :label="t('c_me.sec_prov_short')" :hint="t('c_me.sec_prov_short_hint')">
-                        <template #control="{ id, describedBy }"><input :id="id" :aria-describedby="describedBy" class="field-input" v-model="prov.slug" required maxlength="40" pattern="[a-z0-9][a-z0-9-]*" autocapitalize="off" spellcheck="false"></template>
+                        <template #control="{ id, describedBy }"><input :id="id" :aria-describedby="describedBy" class="field-input" v-model="prov.slug" required maxlength="40" pattern="[a-z0-9][a-z0-9\-]*" autocapitalize="off" spellcheck="false"></template>
                     </Field>
                 </div>
                 <Field :label="t('c_me.sec_prov_issuer')" :hint="t('c_me.sec_prov_issuer_hint')">
