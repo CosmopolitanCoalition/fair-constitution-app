@@ -85,6 +85,8 @@ const NOT_PAGES = new Set([
     '/phone-step', '/phone-step/over',
     // Work row W-1115: the one-time door to DocuSeal, and what the web server asks at the name of DocuSeal. Redirects, yes-or-no answers and two notices with no shell.
     '/node/signing/open', '/signing/door', '/signing/pass', '/signing/closed', '/signing/off',
+    // Work row W-1115: the state of a document that is out for signature (JSON), its PDF files, and the empty signature sheet. The pages of the agreements show them.
+    '/signatures/waiting', '/signatures/sheet.pdf',
     // Work row W-0545: the person's own personal room. The address makes the room on the first open and sends the person to its page.
     '/civic/rooms/mine',
     // Merged pages. The old address sends the person to the page that now does the job.
