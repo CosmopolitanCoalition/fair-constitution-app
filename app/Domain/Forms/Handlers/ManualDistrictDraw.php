@@ -8,6 +8,7 @@ use App\Domain\Forms\Support\BoardProvenance;
 use App\Models\User;
 use App\Services\ConstitutionalDefaults;
 use App\Services\Districting\PopulationRaster;
+use App\Support\ReaderLanguage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -289,7 +290,7 @@ class ManualDistrictDraw implements FormHandler
         // composite side's sub-floor bins record, seated by nearest rounding
         // with no total-forcing).
         if ($seats < 1 || $seats > $ceiling || ($seats < $floor && ! $floorPosture)) {
-            throw new ConstitutionalViolation(__('The drawn district holds :pop people (:fractional of the local quota :quota) — :seats seats, outside the resolved band [:floor, :ceiling]. Redraw it larger or smaller.', ['pop' => number_format($pop), 'fractional' => sprintf('%.2f', $fractional), 'quota' => sprintf('%.1f', $quota), 'seats' => (int) ($seats), 'floor' => (int) ($floor), 'ceiling' => (int) ($ceiling)]),
+            throw new ConstitutionalViolation(__('The drawn district holds :pop people (:fractional of the local quota :quota) — :seats seats, outside the resolved band [:floor, :ceiling]. Redraw it larger or smaller.', ['pop' => ReaderLanguage::number($pop), 'fractional' => ReaderLanguage::number((float) $fractional, 2), 'quota' => ReaderLanguage::number((float) $quota, 1), 'seats' => (int) ($seats), 'floor' => (int) ($floor), 'ceiling' => (int) ($ceiling)]),
                 'Art. II §2'
             );
         }

@@ -10,6 +10,7 @@ use App\Models\EmergencyPower;
 use App\Models\EmergencyPowerRenewal;
 use App\Models\Legislature;
 use App\Models\LegislatureMember;
+use App\Support\CountedWords;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -224,12 +225,12 @@ class EmergencyPowerService
             kind: 'act',
             title: "Emergency powers invoked: {$power->label}",
             body: sprintf(
-                'Cause: %s. Duration: %d day(s). Auto-expires %s; nothing rolls over silently (CLK-03). '
+                'Cause: %s. Duration: %s. Auto-expires %s; nothing rolls over silently (CLK-03). '
                 ."Area: within this legislature's authority. Methods: %s\n\n"
                 .'Elections, sessions, courts, residency, petitions, and records cannot be disrupted: '
                 .'enforced in code (Art. II §7).',
                 $power->cause,
-                $power->declared_duration_days,
+                CountedWords::of((int) $power->declared_duration_days, 'day'),
                 $expiresAt->toDateString(),
                 $power->methods
             ),
@@ -377,9 +378,9 @@ class EmergencyPowerService
             kind: 'act',
             title: "Emergency powers renewed: {$power->label}",
             body: sprintf(
-                'Fresh supermajority extends the power by %d day(s): %s → %s. The end reaches at most '
+                'Fresh supermajority extends the power by %s: %s → %s. The end reaches at most '
                 .'%d days past the day of the vote; nothing rolls over silently (Art. II §7 · CLK-03).',
-                $extension,
+                CountedWords::of((int) $extension, 'day'),
                 $previous->toDateString(),
                 $new->toDateString(),
                 EmergencyPower::HARD_MAX_DAYS

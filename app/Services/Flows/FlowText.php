@@ -33,7 +33,10 @@ final class FlowText
 
     private static function bare(?string $text): string
     {
-        return (string) preg_replace('/\{[a-z_][a-z0-9_]*\}/i', ' ', (string) $text);
+        // A counted text is read in its last form: a person gets one form only.
+        $forms = explode(' | ', (string) $text);
+
+        return (string) preg_replace('/\{[a-z_][a-z0-9_]*\}/i', ' ', end($forms));
     }
 
     public static function wordCount(?string $text): int

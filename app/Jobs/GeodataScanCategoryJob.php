@@ -288,7 +288,7 @@ class GeodataScanCategoryJob implements ShouldQueue
                 [
                     $errors === [] ? 'done' : 'review',
                     $errors === [] ? null
-                        : ('scan detector(s) errored: ' . implode(', ', array_keys($errors))),
+                        : ('scan detectors errored: ' . implode(', ', array_keys($errors))),
                     json_encode(['elapsed' => $elapsed, 'parallel' => true]),
                     $this->runId,
                 ],

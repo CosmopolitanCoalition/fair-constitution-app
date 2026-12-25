@@ -7,7 +7,8 @@
    language, not whatever the viewer's browser reports.
 
    Return shape: { number(n, opts), date(d, opts), dateTime(d, opts),
-   time(d, opts), relative(d, base) }. Every method delegates to the native
+   time(d, opts), relative(d, base), day(iso) }. Lists, money, percent and the names of
+   persons: lib/listText.js, lib/money.js, lib/numberText.js, lib/textFormats.js. Every method delegates to the native
    Intl / toLocale* path with the same options, so output is byte-identical
    to the prior bare call for a viewer whose locale matches the browser
    default (the English viewer: en-US grouping and date formats are
@@ -63,6 +64,12 @@ export function localeFormat(locale) {
         date(d, opts) {
             return toDate(d).toLocaleDateString(loc, opts);
         },
+        /** A calendar day that the server wrote ("2026-12-24", or a time that starts with it). The time zone of the reader does not move it. */
+        day(iso) {
+            const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso ?? ''));
+            if (!m) return String(iso ?? '');
+            return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])).toLocaleDateString(loc, { year: 'numeric', month: 'short', day: 'numeric' });
+        },
         /** Date-and-time format (delegates to toLocaleString). */
         dateTime(d, opts) {
             return toDate(d).toLocaleString(loc, opts);
@@ -105,6 +112,7 @@ export function useLocaleFormat() {
     return {
         number: (n, opts) => localeFormat(active()).number(n, opts),
         date: (d, opts) => localeFormat(active()).date(d, opts),
+        day: (iso) => localeFormat(active()).day(iso),
         dateTime: (d, opts) => localeFormat(active()).dateTime(d, opts),
         time: (d, opts) => localeFormat(active()).time(d, opts),
         relative: (d, base) => localeFormat(active()).relative(d, base),

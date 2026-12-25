@@ -287,7 +287,7 @@ class SimRunControl
             if ($liveLanes > 0) {
                 return [
                     'ok' => false,
-                    'error' => "{$liveLanes} lane(s) still live — wait for them to park (≤2 min), or force.",
+                    'error' => trans_choice('{1} :count lane is still live. Wait until it parks (at most 2 minutes), or force.|[2,*] :count lanes are still live. Wait until they park (at most 2 minutes), or force.', $liveLanes, ['count' => $liveLanes]),
                     'deleted' => ['sim_worker_leases' => $leasesCulled],
                 ];
             }

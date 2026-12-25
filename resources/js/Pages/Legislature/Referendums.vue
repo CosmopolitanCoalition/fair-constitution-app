@@ -28,6 +28,7 @@ import VoteCastList from '@/Components/Legislature/VoteCastList.vue';
 import CivicEndorsements from '@/Components/Civic/CivicEndorsements.vue';
 import { legWords } from '@/Components/Community/legWords.js';
 import { settingLabel } from '@/lib/referenceLabels.js';
+import { writtenText } from '@/lib/numberText.js';
 
 defineOptions({ layout: AppShellV2 });
 const { t } = useI18n();
@@ -266,7 +267,7 @@ function resultChip(row) {
                         <span class="frame-row-t">{{ row.title }}</span>
                         <span class="rf-chips"><CivicChip :tone="resultChip(row).tone" :icon="resultChip(row).icon">{{ resultChip(row).label }}</CivicChip></span>
                         <ThresholdMeter :value="row.yes" :max="row.cast" :threshold="null" :label="t('c_civic_leg.rf_yes_label', { title: row.title })">
-                            {{ t('c_civic_leg.rf_yes_summary', { pct: row.yes_pct, yes: localeFmt.number(row.yes), cast: localeFmt.number(row.cast) }) }}
+                            {{ t('c_civic_leg.rf_yes_summary', { pct: writtenText(row.yes_pct), yes: localeFmt.number(row.yes), cast: localeFmt.number(row.cast) }) }}
                             <template #note>{{ t('c_civic_leg.rf_needed', { need: thresholdWord(row.threshold) }) }}</template>
                         </ThresholdMeter>
                         <span v-if="row.law && can.modify && !row.modifiable" class="frame-row-s">

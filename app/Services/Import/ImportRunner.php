@@ -3,6 +3,7 @@
 namespace App\Services\Import;
 
 use App\Models\User;
+use App\Support\ReaderLanguage;
 
 /**
  * Lane import-tools (W-0665). Runs one import of text files for one person.
@@ -174,7 +175,7 @@ class ImportRunner
         $elapsed = microtime(true) - $began;
         $left = $done > 0 && $of > $done ? $elapsed / $done * ($of - $done) : 0.0;
 
-        return __('Files :done of :of. :value :written, before :skipped, refused :refused. :elapsed s, about :left s left.', ['done' => $done, 'of' => $of, 'value' => $dry ? __('Would write') : __('Written'), 'written' => $ctx->written, 'skipped' => $ctx->skipped, 'refused' => $ctx->refused, 'elapsed' => sprintf('%.1f', $elapsed), 'left' => sprintf('%.0f', $left)]);
+        return __('Files :done of :of. :value :written, before :skipped, refused :refused. :elapsed s, about :left s left.', ['done' => $done, 'of' => $of, 'value' => $dry ? __('Would write') : __('Written'), 'written' => $ctx->written, 'skipped' => $ctx->skipped, 'refused' => $ctx->refused, 'elapsed' => ReaderLanguage::number((float) $elapsed, 1), 'left' => ReaderLanguage::number((float) $left)]);
     }
 
     public static function size(int $bytes): string

@@ -23,7 +23,7 @@ import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
 import SignatureMeter from '@/Components/Civic/SignatureMeter.vue';
 import { civicWords } from '@/Components/Community/civicWords.js';
-import { percentText } from '@/lib/numberText.js';
+import { percentText, writtenText } from '@/lib/numberText.js';
 
 defineOptions({ layout: AppShellV2 });
 const { t } = useI18n();
@@ -108,7 +108,7 @@ function submitCreate() {
             <Btn v-if="isAssociated && formMeta('F-IND-009')" variant="secondary" :aria-expanded="createOpen ? 'true' : 'false'" aria-controls="pt-create" @click="createOpen = !createOpen">{{ t('c_civic_leg.pt_start') }}</Btn>
         </template>
         <template #about>
-            <p>{{ t('c_civic_leg.pt_about', { pct: thresholdSetting.pct }) }}</p>
+            <p>{{ t('c_civic_leg.pt_about', { pct: writtenText(thresholdSetting.pct) }) }}</p>
         </template>
 
         <Banner v-if="flashStatus" tone="info" role="status">{{ flashStatus }}</Banner>
@@ -123,7 +123,7 @@ function submitCreate() {
                 <div><dt>{{ t('c_civic_leg.pt_needed') }}</dt><dd>{{ percentText(thresholdSetting.pct) }}</dd></div>
                 <div><dt>{{ t('c_civic_leg.pt_mine') }}</dt><dd>{{ localeFmt.number(mySignatures) }}</dd></div>
             </dl>
-            <p class="civ-note">{{ t('c_civic_leg.pt_needed_note', { pct: thresholdSetting.pct }) }}</p>
+            <p class="civ-note">{{ t('c_civic_leg.pt_needed_note', { pct: writtenText(thresholdSetting.pct) }) }}</p>
         </FrameCard>
 
         <!-- Lane GF9: start a petition with a guide, or practise it on a sample first. -->
@@ -143,7 +143,7 @@ function submitCreate() {
                     </template>
                 </Field>
                 <Field :label="t('c_civic_leg.pt_where')"
-                       :hint="selectedScale ? t('c_civic_leg.pt_where_hint', { count: localeFmt.number(selectedScale.threshold_preview), name: selectedScale.name, population: localeFmt.number(selectedScale.population), pct: selectedScale.threshold_pct }) : null"
+                       :hint="selectedScale ? t('c_civic_leg.pt_where_hint', { count: localeFmt.number(selectedScale.threshold_preview), name: selectedScale.name, population: localeFmt.number(selectedScale.population), pct: writtenText(selectedScale.threshold_pct) }) : null"
                        :error="create.errors.jurisdiction_id">
                     <template #control="{ id }">
                         <select :id="id" v-model="create.jurisdiction_id" class="select">

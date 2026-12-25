@@ -674,7 +674,7 @@ class PublishTools
             return ['problem' => $id !== '' ? __('That post was not found, or it can no longer be changed.') : __('You have no :name draft to schedule. Ask me to draft posts for a project first.', ['name' => $name])];
         }
         if (count($found) > 1) {
-            return ['problem' => __('Which :name post? Say a few of its first words in quotes. Your :name drafts: :value.', ['name' => $name, 'value' => implode(', ', array_map(fn ($r) => '"'.self::snippet((string) ($r->body ?? ''), 40).'"', array_slice($found, 0, 5)))])];
+            return ['problem' => __('Which :name post? Say a few of its first words in quotes. Your :name drafts: :value.', ['name' => $name, 'value' => ReaderLanguage::list(array_map(fn ($r) => '"'.self::snippet((string) ($r->body ?? ''), 40).'"', array_slice($found, 0, 5)))])];
         }
         $time = trim(self::str($args, 'time'));
         if ($time === '') {

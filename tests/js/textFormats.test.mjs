@@ -9,7 +9,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { registerViteAlias } from './lib/viteAlias.mjs';
-import { FAMILY_FIRST, formatList, formatMoneyText, formatNumberText, joinPersonName, personInitials } from '../../resources/js/lib/textFormats.js';
+import { FAMILY_FIRST, formatList, formatMoneyText, formatNumberText, joinPersonName, listJoint, personInitials } from '../../resources/js/lib/textFormats.js';
 import { build, joints, languages } from '../../scripts/i18n/list_patterns.mjs';
 
 registerViteAlias();
@@ -42,6 +42,11 @@ test('a list takes the marks and the words of the language', () => {
     assert.equal(formatList(abc, 'mn'), 'A, B, C');
     assert.equal(formatList([], 'de'), '');
     assert.equal(formatList([null, 'A', '', undefined], 'de'), 'A');
+    // A list of links takes the same marks, one before each part.
+    for (const loc of ['en', 'de', 'ja', 'ar', 'mn']) for (const n of [1, 2, 3, 5]) {
+        const parts = Array.from({ length: n }, (_, i) => `x${i}`);
+        assert.equal(parts.map((p, i) => listJoint(i, n, loc) + p).join(''), formatList(parts, loc), `${loc} ${n}`);
+    }
     assert.equal(formatList([0, 5], 'en'), '0, 5');
     assert.equal(inLanguage('de', () => listText(abc)), 'A, B und C');
     assert.equal(inLanguage('en', () => andText(['A', 'B']) + ' / ' + orText(['A', 'B'])), 'A and B / A or B');

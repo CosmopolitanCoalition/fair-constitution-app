@@ -4,6 +4,7 @@ namespace App\Services\Admin\Actions;
 
 use App\Services\Admin\AdminAction;
 use App\Services\Assistant\HostHealth;
+use App\Support\ReaderLanguage;
 
 /** Reads how full the disks of the box are. */
 class DiskUse extends AdminAction
@@ -42,7 +43,7 @@ class DiskUse extends AdminAction
     {
         $lines = [];
         foreach (app(HostHealth::class)->snapshot()['disks'] as $d) {
-            $lines[] = __(':label: :used GB used of :total GB (:pct percent).', ['label' => $d['label'], 'used' => sprintf('%.1f', $d['used'] / 1073741824), 'total' => sprintf('%.1f', $d['total'] / 1073741824), 'pct' => $d['pct']]);
+            $lines[] = __(':label: :used GB used of :total GB (:pct percent).', ['label' => $d['label'], 'used' => ReaderLanguage::number((float) ($d['used'] / 1073741824), 1), 'total' => ReaderLanguage::number((float) ($d['total'] / 1073741824), 1), 'pct' => $d['pct']]);
         }
 
         return $lines === [] ? __('The disks could not be read on this box.') : implode("\n", $lines);

@@ -12,6 +12,7 @@ use App\Services\AuditService;
 use App\Services\ChamberVoteService;
 use App\Services\PublicRecordService;
 use App\Services\RoleService;
+use App\Support\CountedWords;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -187,10 +188,10 @@ class OrgBoardService
                 kind: 'act',
                 title: 'Board composition invalid: worker representation required (Art. III §6)',
                 body: sprintf(
-                    'Board %s requires %d worker-elected seat(s) (headcount %d); seated: %d. '
+                    'Board %s requires %s (headcount %d); seated: %d. '
                     . 'The board cannot act until the worker seats are filled; the curing election is open.',
                     (string) $board->id,
-                    $required,
+                    CountedWords::of((int) $required, 'worker-elected seat'),
                     (int) $board->worker_headcount,
                     $seatedWorkers
                 ),

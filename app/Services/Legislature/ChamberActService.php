@@ -18,6 +18,7 @@ use App\Services\EnactmentService;
 use App\Services\PublicRecordService;
 use App\Services\RoleService;
 use App\Services\SettingsResolver;
+use App\Support\CountedWords;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
@@ -658,11 +659,11 @@ class ChamberActService
                     kind: 'act',
                     title: $named !== null ? 'Members named for the forming election board' : 'Proper election board constituted (forming)',
                     body: sprintf(
-                        'Board %s constituted by supermajority act of legislature %s; %d nominee(s) await '
+                        'Board %s constituted by supermajority act of legislature %s; %s '
                         .'consent. The bootstrap board retires when the proper board seats (WF-ELE-10).',
                         (string) $board->id,
                         (string) $legislature->id,
-                        count($appointments)
+                        CountedWords::of(count($appointments), 'nominee awaits', 'nominees await')
                     ),
                     attrs: [
                         'jurisdiction_id' => (string) $payload['jurisdiction_id'],
@@ -696,9 +697,9 @@ class ChamberActService
                     kind: 'act',
                     title: 'Administrative office created',
                     body: sprintf(
-                        'Office %s created by majority act; %d staff nominee(s) await consent.',
+                        'Office %s created by majority act; %s consent.',
                         (string) $office->id,
-                        count($appointments)
+                        CountedWords::of(count($appointments), 'staff nominee awaits', 'staff nominees await')
                     ),
                     attrs: [
                         'jurisdiction_id' => (string) $legislature->jurisdiction_id,

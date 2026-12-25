@@ -43,7 +43,7 @@ import FrameCard from '@/Components/Frame/FrameCard.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
 import Banner from '@/Components/Ui/Banner.vue';
 import Icon from '@/Components/Ui/Icon.vue';
-import { compactText, percentText } from '@/lib/numberText.js';
+import { compactText, percentText, writtenText } from '@/lib/numberText.js';
 
 defineOptions({ layout: AppShellV2 });
 
@@ -216,7 +216,7 @@ function nodeTitle(n) {
         n.label,
         n.operator ? t('c_system.atlas.node_operator', 'operator {name}', { named: { name: n.operator } }) : null,
         t('c_system.atlas.node_residents', '{n} resident | {n} residents', { named: { n: dash(n.residents) } }),
-        n.uptimePct == null ? null : t('c_system.atlas.node_up', '{pct}% up', { named: { pct: n.uptimePct } }),
+        n.uptimePct == null ? null : t('c_system.atlas.node_up', '{pct}% up', { named: { pct: writtenText(n.uptimePct) } }),
     ]
         .filter(Boolean)
         .join(' · ');

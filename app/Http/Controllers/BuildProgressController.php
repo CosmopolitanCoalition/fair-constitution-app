@@ -77,7 +77,7 @@ class BuildProgressController extends Controller
             $steps = $step !== null ? [$step] : InstitutionProvisionService::STEPS;
             $missing = [];
             foreach ($steps as $s) {
-                $missing[] = $s.': '.number_format($service->pendingTotal($s));
+                $missing[] = $s.': '.ReaderLanguage::number((int) $service->pendingTotal($s));
             }
 
             return back()->with(

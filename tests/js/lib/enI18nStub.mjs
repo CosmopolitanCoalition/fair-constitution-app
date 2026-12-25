@@ -53,6 +53,7 @@ const formats = await import(new URL('../../../resources/js/lib/textFormats.js',
 const lists = {
     activeLocale: () => 'en',
     listText: (items) => formats.formatList(items, 'en', 'list'),
+    jointText: (i, n) => formats.listJoint(i, n, 'en'),
     andText: (items) => formats.formatList(items, 'en', 'and'),
     orText: (items) => formats.formatList(items, 'en', 'or'),
 };
@@ -60,6 +61,7 @@ const shownNumber = (n, digits, more) => Number(n).toLocaleString('en', { minimu
 const numbers = {
     fixedText: (n, digits = 0) => shownNumber(n, digits),
     percentText: (n, digits = null) => (Number.isFinite(Number(n)) ? shownNumber(Number(n) / 100, digits ?? (String(n).split('.')[1] ?? '').length, { style: 'percent' }) : `${n}%`),
+    writtenText: (v) => String(v ?? ''),
     compactText: (n, digits = 0) => shownNumber(n, digits, { notation: 'compact' }),
 };
 const money = {
@@ -93,7 +95,7 @@ export function stubFor(name) {
     if (name.replace(/\.js$/, '').endsWith('/lib/emptyValue')) return emptyValueStub();
     if (name.endsWith('/lib/csrf') || name === '@/lib/csrf') return { csrfFetch: async () => ({ ok: true, json: async () => ({}) }) };
     if (name.endsWith('useLocaleFormat')) {
-        const localeFormat = () => ({ date: (d) => String(d), dateTime: (d) => String(d), number: (v) => String(v), time: (d) => String(d) });
+        const localeFormat = () => ({ date: (d) => String(d), day: (d) => String(d ?? '').slice(0, 10), dateTime: (d) => String(d), number: (v) => String(v), time: (d) => String(d) });
         return { localeFormat, useLocaleFormat: localeFormat };
     }
     return null;

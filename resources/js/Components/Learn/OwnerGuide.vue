@@ -9,6 +9,7 @@ import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import Card from '@/Components/Ui/Card.vue';
 import { OWNER_GUIDE_COMMANDS, OWNER_GUIDE_STEPS, stepPages } from '@/lib/ownerGuide.js';
+import { jointText } from '@/lib/listText.js';
 
 const { t } = useI18n({ useScope: 'global' });
 
@@ -58,7 +59,7 @@ async function copy(cmd) {
                     <p class="ogd-uses">
                         <span>{{ t('c_personal.ogd_uses') }}</span>
                         <template v-for="(page, i) in step.links" :key="page.id">
-                            <span v-if="i > 0">, </span>
+                            <span v-if="i > 0">{{ jointText(i, step.links.length) }}</span>
                             <Link :href="page.href">{{ t(page.labelKey, page.label) }}</Link>
                         </template>
                     </p>

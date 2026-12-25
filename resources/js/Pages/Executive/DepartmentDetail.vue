@@ -1,4 +1,5 @@
 <script setup>
+import { jointText } from '@/lib/listText.js';
 /**
  * Executive/DepartmentDetail — one department, in the one frame (lane R4c).
  *
@@ -238,7 +239,7 @@ function longDate(value) {
                 <dt>{{ t('c_civic_courts.dd_oversees') }}</dt>
                 <dd>
                     <template v-if="department.oversees_cgcs.length">
-                        <template v-for="(cgc, i) in department.oversees_cgcs" :key="cgc.name"><template v-if="i > 0">, </template><Link :href="cgc.href">{{ cgc.name }}</Link></template>
+                        <template v-for="(cgc, i) in department.oversees_cgcs" :key="cgc.name"><template v-if="i > 0">{{ jointText(i, department.oversees_cgcs.length) }}</template><Link :href="cgc.href">{{ cgc.name }}</Link></template>
                     </template>
                     <template v-else>{{ t('c_civic_courts.dd_no_cgcs') }}</template>
                 </dd>

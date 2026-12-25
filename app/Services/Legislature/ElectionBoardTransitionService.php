@@ -10,6 +10,7 @@ use App\Services\PublicRecordService;
 use App\Services\Institutions\InstitutionBreakpoints;
 use App\Services\RoleService;
 use App\Services\SettingsResolver;
+use App\Support\CountedWords;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -156,11 +157,11 @@ class ElectionBoardTransitionService
                 kind: 'certification',
                 title: 'Bootstrap election board retired: proper board authoritative',
                 body: sprintf(
-                    'The bootstrap (system-as-board) posture has ended%s. Custody of %d in-flight '
-                    . 'election(s) transferred; the proper board is authoritative for all future '
+                    'The bootstrap (system-as-board) posture has ended%s. Custody of %s '
+                    . 'transferred; the proper board is authoritative for all future '
                     . 'elections in this jurisdiction (WF-ELE-10).',
                     $bootstrap !== null ? sprintf(' (board %s retired)', (string) $bootstrap->id) : '',
-                    count($transferred)
+                    CountedWords::of(count($transferred), 'in-flight election')
                 ),
                 attrs: [
                     'jurisdiction_id' => (string) $proper->jurisdiction_id,

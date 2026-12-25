@@ -28,7 +28,7 @@ import RankList from '@/Components/Electoral/RankList.vue';
 import VoteTally from '@/Components/Legislature/VoteTally.vue';
 import VoteCastList from '@/Components/Legislature/VoteCastList.vue';
 import { legWords } from '@/Components/Community/legWords.js';
-import { listText } from '@/lib/listText.js';
+import { jointText, listText } from '@/lib/listText.js';
 
 defineOptions({ layout: AppShellV2 });
 const { t } = useI18n();
@@ -259,7 +259,7 @@ function launchChairBallot(committee) {
                         <span class="frame-row-s">
                             <template v-if="committee.members.length">
                                 {{ t('c_civic_leg.cm_members') }}
-                                <template v-for="(member, mi) in committee.members" :key="mi"><template v-if="mi > 0">, </template>{{ member.name }}<template v-if="member.seat_kind"> ({{ seatKindWord(member.seat_kind) }})</template></template>
+                                <template v-for="(member, mi) in committee.members" :key="mi"><template v-if="mi > 0">{{ jointText(mi, committee.members.length) }}</template>{{ member.name }}<template v-if="member.seat_kind"> ({{ seatKindWord(member.seat_kind) }})</template></template>
                             </template>
                             <template v-else>{{ t('c_civic_leg.cm_not_seated') }}</template>
                         </span>

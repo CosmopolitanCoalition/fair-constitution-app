@@ -32,6 +32,7 @@ import Banner from '@/Components/Ui/Banner.vue';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
 import FlowLaunchCards from '@/Components/Flows/FlowLaunchCards.vue';
+import { writtenText } from '@/lib/numberText.js';
 
 /* Phase-2 restyle wave: the v3 player chrome (MASTER_PLAN). */
 defineOptions({ layout: AppShellV2 });
@@ -370,7 +371,7 @@ function runPetitionAudit(row) {
                         <a :href="row.href" class="frame-row-t">{{ row.title }}</a>
                         <span class="frame-row-s">{{ t('c_elections.board.sig_counts', '{live, count: live} live signature · threshold {threshold} | {live} live signatures · threshold {threshold}', { named: { live: localeFmt.number(row.signatures), threshold: localeFmt.number(row.threshold_count) } }) }}</span>
                         <span v-if="row.result" class="frame-row-s">
-                            {{ t('c_elections.board.sig_result', '{valid} of {checked} valid ({pct}%)', { named: { valid: localeFmt.number(row.result.valid), checked: localeFmt.number(row.result.checked), pct: row.result.pct_valid } }) }} ·
+                            {{ t('c_elections.board.sig_result', '{valid} of {checked} valid ({pct}%)', { named: { valid: localeFmt.number(row.result.valid), checked: localeFmt.number(row.result.checked), pct: writtenText(row.result.pct_valid) } }) }} ·
                             {{ row.result.still_above ? t('c_elections.board.still_above', 'still above threshold') : t('c_civic_frame.bc_below') }}
                         </span>
                     </span>

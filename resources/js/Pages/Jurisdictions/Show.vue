@@ -132,7 +132,7 @@
                             </span>
                             <span v-if="review.is_aggregation_discrepancy"
                                   class="px-2 py-0.5 rounded text-xs bg-amber-900 text-amber-200 border border-amber-700"
-                                  :title="t('c_jurisdictions.show.discrepancy_title', { pct: review.rollup_delta_pct })">
+                                  :title="t('c_jurisdictions.show.discrepancy_title', { pct: writtenText(review.rollup_delta_pct) })">
                                 {{ t('c_jurisdictions.show.badge_pop_discrepancy', 'pop discrepancy') }}
                             </span>
                             <span v-if="review.is_sovereign_territory"
@@ -582,7 +582,7 @@ import { csrfFetch } from '@/lib/csrf'
 import { webBackgroundInsteadOfLocal, webBackgroundForMissingLocal } from '@/lib/protomapsBasemap.js'
 import L from 'leaflet'
 import { attachMapRemote, mapRemoteWords } from '@/lib/mapRemote'
-import { compactText } from '@/lib/numberText.js';
+import { compactText, writtenText } from '@/lib/numberText.js';
 import 'leaflet/dist/leaflet.css'
 
 // Desktop keeps the sidebar beside the map. Narrow screens switch between

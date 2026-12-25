@@ -8,6 +8,7 @@ use App\Services\Labels\Labels;
 use App\Services\Organizations\OrgAssets;
 use App\Services\Personal\ChangeFeed;
 use App\Services\Sharing\Audience;
+use App\Support\ReaderLanguage;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -688,7 +689,7 @@ class TaskBook
         if (($d['state'] ?? null) !== null) {
             $is = $states->firstWhere('key', $d['state'])['is'] ?? null;
             if ($is === null) {
-                return __('This list has no status ":status". It has: :list.', ['status' => $d['state'], 'list' => $states->pluck('key')->implode(', ')]);
+                return __('This list has no status ":status". It has: :list.', ['status' => $d['state'], 'list' => ReaderLanguage::list($states->pluck('key'))]);
             }
             $set += ['state' => $d['state'], 'status' => $is];
         } elseif (($d['status'] ?? null) !== null) {

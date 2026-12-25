@@ -387,11 +387,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "chair_alternate_s_per_committee_via_whol_a962a43f": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "\"voto de classificação única\" is a wrong name for ranked-choice voting"
-  },
   "chair_calls_meeting_bill_referred_8085efb3": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -448,10 +443,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "committee_creation_act_s_scope_seat_coun_4a107b4f": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "committee_establishment_seat_assignment_b3876c60": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -491,11 +482,6 @@
   "committee_vacancy_or_new_committee_detec_228e65b2": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
-  },
-  "committee_vote_s_a75cbd8c": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "a vote as an event is \"votação\""
   },
   "committee_vote_tallied_separately_per_se_1279dbe3": {
     "status": "machine",
@@ -1576,10 +1562,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "notify_org_open_worker_track_election_fo_0f2fb2cf": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "office_altered_only_on_supermajority_of__b57a46df": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -2304,10 +2286,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "supermajority_committee_creation_act_s_p_23f53714": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "supermajority_delegation_act_5b9668bf": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -2585,15 +2563,6 @@
   "voting_closes_instant_multi_winner_pr_st_3e42bb2f": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
-  },
-  "whole_legislature_rcv_for_the_seat_s_7d6063e6": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "whole_legislature_votes_chair_alternate__6236aa86": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "\"vota o presidente\" is not correct for electing a person"
   },
   "winner_r_10_seated_politically_neutral_v_a37e241b": {
     "status": "machine",

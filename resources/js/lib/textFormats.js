@@ -54,6 +54,13 @@ export function formatList(items, loc, kind = 'list') {
     return f ? f.format(parts) : parts.join(', ');
 }
 
+/** The text that stands before part i of a list of n parts, for a list whose parts are links. */
+export function listJoint(i, n, loc, kind = 'list') {
+    if (i < 1 || i >= n) return '';
+    const text = formatList(Array.from({ length: n }, () => '\u{1}'), loc, kind);
+    return text.split('\u{1}')[i] ?? '';
+}
+
 /* ── Numbers that stay text ────────────────────────────────────────────────────────────────── */
 
 const AMOUNT = /^-?\d+(\.\d+)?$/;

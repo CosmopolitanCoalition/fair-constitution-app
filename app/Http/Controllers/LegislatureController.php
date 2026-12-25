@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Services\ConstitutionalDefaults;
 use App\Support\MarkedText;
+use App\Support\ReaderLanguage;
 use App\Support\StoredText;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -1572,8 +1573,8 @@ class LegislatureController extends Controller
                 return response()->json([
                     'error' => __(':name has :frac fractional seats (≥ :threshold). Giant jurisdictions cannot be assigned to a district at this level — drill down instead.', [
                         'name' => $jRow->name,
-                        'frac' => sprintf('%.2f', $memberFrac),
-                        'threshold' => sprintf('%.1f', $giantThreshold),
+                        'frac' => ReaderLanguage::number((float) $memberFrac, 2),
+                        'threshold' => ReaderLanguage::number((float) $giantThreshold, 1),
                     ]),
                 ], 422);
             }
@@ -1629,8 +1630,8 @@ class LegislatureController extends Controller
         if ($fractional >= $giantThreshold) {
             return response()->json([
                 'error' => __('Composite fractional seats (:frac) ≥ :threshold — would round to > :ceiling, exceeding the constitutional district maximum of :max. Remove a jurisdiction.', [
-                    'frac' => sprintf('%.2f', $fractional),
-                    'threshold' => sprintf('%.1f', $giantThreshold),
+                    'frac' => ReaderLanguage::number((float) $fractional, 2),
+                    'threshold' => ReaderLanguage::number((float) $giantThreshold, 1),
                     'ceiling' => $ceiling,
                     'max' => $ceiling,
                 ]),
@@ -1871,7 +1872,7 @@ class LegislatureController extends Controller
                 $frac = (int) $aRow->population / max($localQuota, 1);
                 if ($frac >= $giantThreshold) {
                     return response()->json([
-                        'error' => __(':name has :frac fractional seats (≥ :threshold). Giant jurisdictions cannot be composited — drill down instead.', ['name' => $aRow->name, 'frac' => number_format($frac, 2), 'threshold' => number_format($giantThreshold, 1)]),
+                        'error' => __(':name has :frac fractional seats (≥ :threshold). Giant jurisdictions cannot be composited — drill down instead.', ['name' => $aRow->name, 'frac' => ReaderLanguage::number((float) $frac, 2), 'threshold' => ReaderLanguage::number((float) $giantThreshold, 1)]),
                     ], 422);
                 }
             }
@@ -1906,8 +1907,8 @@ class LegislatureController extends Controller
             if ($projectedFrac >= $giantThreshold) {
                 return response()->json([
                     'error' => __('Projected composite fractional seats (:frac) ≥ :threshold — would round to > :ceiling, exceeding the constitutional district maximum of :max.', [
-                        'frac' => sprintf('%.2f', $projectedFrac),
-                        'threshold' => sprintf('%.1f', $giantThreshold),
+                        'frac' => ReaderLanguage::number((float) $projectedFrac, 2),
+                        'threshold' => ReaderLanguage::number((float) $giantThreshold, 1),
                         'ceiling' => $ceiling,
                         'max' => $ceiling,
                     ]),

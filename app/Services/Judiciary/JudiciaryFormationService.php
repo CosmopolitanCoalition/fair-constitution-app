@@ -17,6 +17,7 @@ use App\Services\EnactmentService;
 use App\Services\MultiJurisdictionVoteService;
 use App\Services\PublicRecordService;
 use App\Services\RoleService;
+use App\Support\CountedWords;
 use App\Support\ReaderLanguage;
 use Illuminate\Support\Facades\DB;
 
@@ -244,12 +245,11 @@ class JudiciaryFormationService
             kind: 'act',
             title: 'Appointed judiciary created (creating: bench awaiting consent)',
             body: sprintf(
-                'Judiciary %s created by supermajority act %s (Art. IV §1). %d %s seat(s) allocated; '
+                'Judiciary %s created by supermajority act %s (Art. IV §1). %s allocated; '
                 .'mode: %s (Art. IV §2). The court is appointed once every seat is consented.',
                 (string) $judiciary->id,
                 $law->act_number,
-                $judgeCount,
-                $mode,
+                CountedWords::of((int) $judgeCount, $mode.' seat'),
                 $mode === Judiciary::NOMINATION_CONSTITUENT
                     ? 'equal per constituent'
                     : 'judicial committee',
@@ -375,15 +375,15 @@ class JudiciaryFormationService
             kind: 'act',
             title: 'Judiciary conversion adopted: constituent consent requested',
             body: sprintf(
-                'Act %s: dual-supermajority process %s opened across %d constituent legislature(s); '
+                'Act %s: dual-supermajority process %s opened across %s; '
                 .'required: %d (Art. IV §3 · Art. VII).%s',
                 $law->act_number,
                 (string) $process->id,
-                count($constituents),
+                CountedWords::of(count($constituents), 'constituent legislature'),
                 (int) $process->required,
                 $childless === [] ? '' : sprintf(
-                    ' %d direct child jurisdiction(s) hold no legislature and cannot consent: %s.',
-                    count($childless),
+                    ' %s no legislature and cannot consent: %s.',
+                    CountedWords::of(count($childless), 'direct child jurisdiction holds', 'direct child jurisdictions hold'),
                     ReaderLanguage::list($childless)
                 )
             ),

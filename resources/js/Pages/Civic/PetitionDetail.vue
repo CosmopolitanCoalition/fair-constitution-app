@@ -25,6 +25,7 @@ import CivicEndorsements from '@/Components/Civic/CivicEndorsements.vue';
 import FlowLaunchCards from '@/Components/Flows/FlowLaunchCards.vue';
 import { civicWords } from '@/Components/Community/civicWords.js';
 import { listText } from '@/lib/listText.js';
+import { writtenText } from '@/lib/numberText.js';
 
 defineOptions({ layout: AppShellV2 });
 const { t } = useI18n();
@@ -145,7 +146,7 @@ function signersPage(n, sort = props.signers.sort ?? '', force = false) {
         <!-- ==================================== signatures =============== -->
         <FrameCard :title="t('c_civic.petition_detail.signatures', 'Signatures')">
             <SignatureMeter :signatures="petition.signatures" :threshold="petition.threshold_count" :pct="petition.pct" compact />
-            <p class="civ-note">{{ t('c_civic_leg.pd_threshold', { count: localeFmt.number(petition.threshold_count), pct: petition.pct, basis: localeFmt.number(petition.population_basis) }) }}</p>
+            <p class="civ-note">{{ t('c_civic_leg.pd_threshold', { count: localeFmt.number(petition.threshold_count), pct: writtenText(petition.pct), basis: localeFmt.number(petition.population_basis) }) }}</p>
             <div class="civ-actions frame-card-foot">
                 <Btn v-if="signedIn"
                      :variant="petition.signed_by_me ? 'secondary' : 'primary'"
@@ -194,7 +195,7 @@ function signersPage(n, sort = props.signers.sort ?? '', force = false) {
                             {{ audit.result.still_above ? t('c_civic_leg.pd_audit_ok') : t('c_civic_leg.pd_audit_failed') }}
                         </CivicChip>
                     </p>
-                    <p>{{ t('c_civic_leg.pd_audit_counts', { valid: localeFmt.number(audit.result.valid), checked: localeFmt.number(audit.result.checked), pct: audit.result.pct_valid, threshold: localeFmt.number(petition.threshold_count) }) }}</p>
+                    <p>{{ t('c_civic_leg.pd_audit_counts', { valid: localeFmt.number(audit.result.valid), checked: localeFmt.number(audit.result.checked), pct: writtenText(audit.result.pct_valid), threshold: localeFmt.number(petition.threshold_count) }) }}</p>
                     <p v-if="audit.completed_at" class="civ-note">{{ t('c_civic_leg.pd_audit_when', { when: audit.completed_at, board: audit.board_name }) }}</p>
                     <div v-if="audit.record_href" class="civ-actions"><a :href="audit.record_href" class="btn btn--ghost btn--sm">{{ t('c_civic_leg.cd_record') }}</a></div>
                 </template>

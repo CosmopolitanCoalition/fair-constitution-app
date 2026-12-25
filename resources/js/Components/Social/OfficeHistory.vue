@@ -2,9 +2,11 @@
 import { computed } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
+import { useLocaleFormat } from '@/composables/useLocaleFormat';
 import HistoryPager from '@/Components/Ui/HistoryPager.vue';
 
 const { t } = useI18n();
+const localeFmt = useLocaleFormat();
 
 defineProps({ history: { type: Object, required: true } });
 const statuses = computed(() => ({
@@ -31,10 +33,10 @@ const statuses = computed(() => ({
             <h3>{{ office.title }}<template v-if="office.jurisdiction"> · {{ office.jurisdiction }}</template></h3>
             <p>{{ statuses[office.status] || office.status.replaceAll('_', ' ') }}</p>
             <p>
-                <template v-if="office.starts !== '0001-01-01'">{{ t('c_civic_components.office_history.started', { date: office.starts }) }}</template>
+                <template v-if="office.starts !== '0001-01-01'">{{ t('c_civic_components.office_history.started', { date: localeFmt.day(office.starts) }) }}</template>
                 <template v-else>{{ t('c_civic_components.office_history.no_start', 'Start date not recorded') }}</template>
-                <template v-if="office.scheduled_end"> {{ t('c_civic_components.office_history.scheduled_end', { date: office.scheduled_end }) }}</template>
-                <template v-if="office.left_on"> {{ t('c_civic_components.office_history.left_office', { date: office.left_on.slice(0, 10) }) }}</template>
+                <template v-if="office.scheduled_end"> {{ t('c_civic_components.office_history.scheduled_end', { date: localeFmt.day(office.scheduled_end) }) }}</template>
+                <template v-if="office.left_on"> {{ t('c_civic_components.office_history.left_office', { date: localeFmt.day(office.left_on) }) }}</template>
             </p>
             <Link v-if="office.href" :href="office.href">{{ t('c_civic_components.office_history.open_link', 'Open institution or jurisdiction →') }}</Link>
         </article>

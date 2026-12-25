@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Jobs\PrewarmGeojsonCachesJob;
 use App\Jobs\PrewarmRasterTilesJob;
+use App\Support\ReaderLanguage;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -437,7 +438,7 @@ class MapDataImportService
             }
             if (! $progressed) {
                 throw new \RuntimeException(
-                    __('Could not clear foundation tables (unresolvable foreign-key order or protected ledger): :stuck', ['stuck' => implode(', ', $stuck)])
+                    __('Could not clear foundation tables (unresolvable foreign-key order or protected ledger): :stuck', ['stuck' => ReaderLanguage::list($stuck)])
                 );
             }
             $remaining = $stuck;

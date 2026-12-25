@@ -14,6 +14,7 @@
 import { computed } from 'vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
+import { useLocaleFormat } from '@/composables/useLocaleFormat';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
 import CivicPage from '@/Components/Community/CivicPage.vue';
 import CivicSteps from '@/Components/Community/CivicSteps.vue';
@@ -27,6 +28,7 @@ import { JOURNEYS_BY_ID } from '@/registry/journeys.js';
 
 defineOptions({ layout: AppShellV2 });
 const { t } = useI18n();
+const localeFmt = useLocaleFormat();
 
 const props = defineProps({
     surface: { type: Object, required: true },
@@ -195,7 +197,7 @@ function checkRecord() {
                 <dd>{{ earnLine }}.</dd>
             </dl>
             <p class="civ-note ra-gap">{{ t('c_civic.journey.medal_never', 'A medal never changes a vote, a seat, or what you are allowed to do.') }}</p>
-            <p v-if="achievement" class="ra-gap"><CivicChip tone="ok" icon="award">{{ t('c_civic.journey.earned', { date: achievement.earned_at?.slice(0, 10) }) }}</CivicChip></p>
+            <p v-if="achievement" class="ra-gap"><CivicChip tone="ok" icon="award">{{ t('c_civic.journey.earned', { date: localeFmt.day(achievement.earned_at) }) }}</CivicChip></p>
         </FrameCard>
     </CivicPage>
 </template>

@@ -19,6 +19,7 @@ use App\Services\AuditService;
 use App\Services\ChamberVoteService;
 use App\Services\EnactmentService;
 use App\Services\PublicRecordService;
+use App\Support\CountedWords;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -203,12 +204,12 @@ class DepartmentService
             title: "Department chartered at founding: {$department->name}",
             body: sprintf(
                 'Department %s (%s) chartered by %s at the founding of this jurisdiction; oversight assigned to '
-                . 'executive %s; %d governor seat(s) await nomination and consent (F-EXE-001 → F-LEG-020).',
+                . 'executive %s; %s nomination and consent (F-EXE-001 → F-LEG-020).',
                 $department->name,
                 $department->kind,
                 $law->act_number,
                 (string) $department->executive_id,
-                (int) $payload['owner_seats']
+                CountedWords::of((int) $payload['owner_seats'], 'governor seat awaits', 'governor seats await')
             ),
             attrs: [
                 'jurisdiction_id' => (string) $legislature->jurisdiction_id,
@@ -420,12 +421,12 @@ class DepartmentService
                     'title'           => "Department chartered at founding: {$d['name']}",
                     'body'            => sprintf(
                         'Department %s (%s) chartered by %s at the founding of this jurisdiction; oversight assigned to '
-                        . 'executive %s; %d governor seat(s) await nomination and consent (F-EXE-001 → F-LEG-020).',
+                        . 'executive %s; %s nomination and consent (F-EXE-001 → F-LEG-020).',
                         $d['name'],
                         $d['kind'],
                         $actNo,
                         $executiveId,
-                        $d['owner_seats']
+                        CountedWords::of((int) $d['owner_seats'], 'governor seat awaits', 'governor seats await')
                     ),
                     'jurisdiction_id' => $jurisdictionId,
                     'legislature_id'  => $legislatureId,
@@ -540,13 +541,13 @@ class DepartmentService
             kind: 'act',
             title: "Department chartered: {$department->name}",
             body: sprintf(
-                'Department %s (%s) chartered by %s; oversight assigned to executive %s; %d governor '
-                . 'seat(s) await nomination and consent (F-EXE-001 → F-LEG-020).',
+                'Department %s (%s) chartered by %s; oversight assigned to executive %s; %s '
+                . 'nomination and consent (F-EXE-001 → F-LEG-020).',
                 $department->name,
                 $department->kind,
                 $law->act_number,
                 (string) $department->executive_id,
-                (int) $payload['owner_seats']
+                CountedWords::of((int) $payload['owner_seats'], 'governor seat awaits', 'governor seats await')
             ),
             attrs: [
                 'jurisdiction_id' => (string) $legislature->jurisdiction_id,

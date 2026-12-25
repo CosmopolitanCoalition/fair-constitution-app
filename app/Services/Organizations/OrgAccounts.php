@@ -18,6 +18,7 @@ use App\Services\Integrations\ProviderWords;
 use App\Services\Integrations\SetupRecipes;
 use App\Services\Publishing\Platforms\LongLivedTokens;
 use App\Support\CredentialVault;
+use App\Support\ReaderLanguage;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
 use Illuminate\Http\RedirectResponse;
@@ -524,7 +525,7 @@ class OrgAccounts
                 $this->reseal($this->credential($row), $seal);
             }
         });
-        $this->note((string) $row->credential_id, $by, 'settings', 'ok', $uses !== null ? __('Uses: :uses', ['uses' => implode(', ', self::cleanUses($uses)) ?: __('none')]) : null);
+        $this->note((string) $row->credential_id, $by, 'settings', 'ok', $uses !== null ? __('Uses: :uses', ['uses' => ReaderLanguage::list(self::cleanUses($uses)) ?: __('none')]) : null);
 
         return ['ok' => true, 'sign_in' => $again];
     }

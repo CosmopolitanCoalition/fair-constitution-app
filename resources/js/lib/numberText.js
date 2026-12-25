@@ -8,6 +8,7 @@
  * Never use it for a number that a program reads: a style, a drawing, a field or a request keeps toFixed().
  */
 import { activeLocale } from '@/lib/listText.js';
+import { formatNumberText } from '@/lib/textFormats.js';
 
 const show = (n, digits, more) => Number(n).toLocaleString(activeLocale(), { minimumFractionDigits: digits, maximumFractionDigits: digits, ...more });
 
@@ -19,4 +20,6 @@ export function percentText(n, digits = null) {
     return show(Number(n) / 100, digits ?? Math.min((String(n).split('.')[1] ?? '').length, 6), { style: 'percent' });
 }
 
+/** A number the server wrote ("5.00"), with its own digits, for a text that holds the percent sign or the unit. */
+export const writtenText = (v) => formatNumberText(v ?? '', activeLocale(), (String(v ?? '').split('.')[1] ?? '').length) ?? String(v ?? '');
 export const compactText = (n, digits = 0) => show(n, digits, { notation: 'compact' });

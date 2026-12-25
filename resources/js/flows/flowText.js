@@ -24,8 +24,8 @@ import RULES from './flowTextRules.json' with { type: 'json' };
 
 export { RULES };
 
-/** The text with its {name} places taken out. */
-const bare = (text) => String(text ?? '').replace(/\{[a-z_][a-z0-9_]*\}/gi, ' ');
+/** The text with its {name} places taken out. A counted text is read in its last form: a person gets one form only. */
+const bare = (text) => String(text ?? '').split(' | ').at(-1).replace(/\{[a-z_][a-z0-9_]*\}/gi, ' ');
 
 /** The words of a text. */
 export function wordCount(text) {
