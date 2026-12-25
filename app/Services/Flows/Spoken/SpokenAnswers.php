@@ -653,11 +653,9 @@ final class SpokenAnswers
     {
         $out = [];
         $small = $dropSmall ? self::lists()->words('answer_small') : [];
-        if ($small !== [] && SpokenScript::unspaced($norm)) {
-            // With no spaces the small words are taken out where they stand, the longest first.
-            $cut = array_values(array_filter($small, [SpokenScript::class, 'unspaced']));
-            usort($cut, fn ($a, $b) => mb_strlen($b) <=> mb_strlen($a));
-            $norm = trim($cut === [] ? $norm : (string) preg_replace('/'.implode('|', array_map(fn ($x) => preg_quote($x, '/'), $cut)).'/u', ' ', $norm));
+        if ($small !== []) {
+            // With no spaces the small words are taken out where they stand.
+            $norm = self::lists()->without('answer_small', $norm);
         }
         foreach (SpokenScript::pieces($norm, ! $dropSmall) as $w) {
             if ($w === '' || ($dropSmall && in_array($w, $small, true))) {

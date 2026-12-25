@@ -191,6 +191,24 @@ final class CommandWords
     }
 
     /**
+     * The plain words with a space where a word ends in a script that writes none: the entries of the list are
+     * taken out where they stand, the longest first, and a letter of another script stands apart. With the small
+     * word "的" in the list, "我的nas的硬盘" is "我 nas 硬盘". Words of every other script are not changed.
+     */
+    public function without(string $list, string $norm): string
+    {
+        if (! SpokenScript::unspaced($norm)) {
+            return $norm;
+        }
+        $small = array_map(fn ($w) => preg_quote($w, '/'), array_filter(self::longest($this->words($list)), [SpokenScript::class, 'unspaced']));
+        $t = $small === [] ? $norm : (string) preg_replace('/'.implode('|', $small).'/u', ' ', $norm);
+        $all = '['.SpokenLexicon::NO_SPACE.']';
+        $t = (string) preg_replace('/(?<='.$all.')(?!'.$all.')(?=[\p{L}\p{N}])|(?<=[\p{L}\p{N}])(?<!'.$all.')(?='.$all.')/u', ' ', $t);
+
+        return trim((string) preg_replace('/ +/', ' ', $t));
+    }
+
+    /**
      * The list as one group for a pattern, with no anchors: "(?:a|b c)". A list with no entry
      * matches nothing. The words are in the plain form, so the pattern is read with the u mark.
      */

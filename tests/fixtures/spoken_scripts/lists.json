@@ -45,6 +45,7 @@
   "answer_not": "不",
   "answer_order_small": "先; 然后; 再; 最后; 是",
   "thing_on": "打开 {name}; 把 {name} 打开; {name} 开",
+  "network_small_words": "的; 我的; 问题; 设备",
   "thing_off": "(关掉|关上) {name}; 把 {name} (关掉|关上)",
   "command_lead": "请; 麻烦你",
   "secret_names": "密码; 口令",

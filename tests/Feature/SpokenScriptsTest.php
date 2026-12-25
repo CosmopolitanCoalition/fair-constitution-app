@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Services\Assistant\BallotTools;
 use App\Services\Assistant\Content\ContentTools;
 use App\Services\Assistant\Modes\ModeVoice;
+use App\Services\Assistant\Network\NetworkTools;
 use App\Services\Assistant\Publish\PublishTools;
 use App\Services\Assistant\TurnRedactor;
 use App\Services\Assistant\Voice\CommandWords;
@@ -322,6 +323,22 @@ class SpokenScriptsTest extends TestCase
         $this->assertSame(['value' => -5.0, 'unit' => 'degrees'], WatchWords::number('零下五度'));
         // The vowel signs of Hindi are a part of the word.
         $this->assertSame(['मेरी', 'सूची'], MusicLibrary::words('मेरी सूची'));
+    }
+
+    public function test_a_device_and_a_measure_are_found_where_no_space_stands(): void
+    {
+        $call = fn (string $method, mixed ...$args) => (new \ReflectionMethod(NetworkTools::class, $method))->invoke(null, ...$args);
+        $this->speak('zh-Hans');
+        $this->assertSame(['客厅', '电视'], $call('tokens', '我的客厅的电视'));
+        $this->assertSame(['nas', '硬盘'], $call('tokens', '我的NAS的硬盘问题'));
+        $this->assertSame(['nas2'], $call('tokens', 'NAS２'));
+        $this->assertSame(['硬盘', 'nas'], $call('nameWords', '硬盘的NAS'));
+        $this->assertTrue($call('covers', NetworkTools::normal('NAS 硬盘空间不足'), $call('tokens', '我的NAS的硬盘问题')));
+        $this->assertFalse($call('covers', NetworkTools::normal('网关 硬盘空间不足'), $call('tokens', '我的NAS的硬盘问题')));
+        // Words with spaces are read as before.
+        $this->speak('en');
+        $this->assertSame(['living', 'room', 'tv'], $call('tokens', 'the living room TV'));
+        $this->assertSame(['bits', 'received'], $call('nameWords', 'the bits received'));
     }
 
     public function test_the_room_loop_knows_the_same_scripts_with_no_spaces(): void

@@ -7,6 +7,7 @@ use App\Services\Assistant\Approvals;
 use App\Services\Assistant\AssistantAccess;
 use App\Services\Assistant\AssistantTools;
 use App\Services\Assistant\VoiceCommands;
+use App\Services\Flows\Spoken\SpokenScript;
 use App\Services\Integrations\Integrations;
 use App\Services\Monitoring\MonitorReadFailed;
 use App\Services\Monitoring\MonitorSources;
@@ -514,7 +515,7 @@ class NetworkTools
      */
     private static function nameWords(string $said): array
     {
-        $all = preg_split('/[^\p{L}\p{M}\p{N}]+/u', mb_strtolower($said), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+        $all = preg_split('/[^\p{L}\p{M}\p{N}]+/u', CommandWords::current()->without(self::STOP, mb_strtolower(SpokenScript::letters($said))), -1, PREG_SPLIT_NO_EMPTY) ?: [];
 
         return array_values(array_unique(array_filter($all, fn ($w) => ! self::small('network_percent', $w) && ! self::small(self::STOP, $w)))) ?: array_slice($all, 0, 1);
     }
@@ -779,7 +780,7 @@ class NetworkTools
     private static function tokens(string $said): array
     {
         $out = [];
-        foreach (explode(' ', self::normal($said)) as $w) {
+        foreach (explode(' ', CommandWords::current()->without(self::STOP, self::normal($said))) as $w) {
             if ($w !== '' && ! self::small(self::STOP, $w)) {
                 $out[] = $w;
             }
