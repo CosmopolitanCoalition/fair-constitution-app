@@ -923,6 +923,7 @@ return [
         'seo_description' => 'seo description',
         'seo_title' => 'seo title',
         'seq' => 'seq',
+        'server' => 'address of the server',
         'server_id' => 'server id',
         'service' => 'service',
         'services' => 'services',

@@ -15784,6 +15784,7 @@
     "validation.attributes.seo_description": "seo description",
     "validation.attributes.seo_title": "seo title",
     "validation.attributes.seq": "seq",
+    "validation.attributes.server": "address of the server",
     "validation.attributes.server_id": "server id",
     "validation.attributes.service": "service",
     "validation.attributes.services": "services",

@@ -2,7 +2,7 @@
   "note": "Made by scripts/i18n/awaiting.mjs. English text that waits for a translation; it renders as the English fallback until then. \"finished\" names each finished language and what it lacks since then. \"waiting\" names what the other languages lack. Do not edit by hand.",
   "finished": {
     "es": {
-      "texts": 2427,
+      "texts": 2428,
       "namespaces": [
         "c_connlist.json",
         "c_worklist.json"
@@ -2205,6 +2205,7 @@
         "validation.attributes.review_needed",
         "validation.attributes.reviews",
         "validation.attributes.seen",
+        "validation.attributes.server",
         "validation.attributes.sha256",
         "validation.attributes.site",
         "validation.attributes.sort",
@@ -2232,7 +2233,7 @@
       ]
     },
     "fr": {
-      "texts": 2427,
+      "texts": 2428,
       "namespaces": [
         "c_connlist.json",
         "c_worklist.json"
@@ -4435,6 +4436,7 @@
         "validation.attributes.review_needed",
         "validation.attributes.reviews",
         "validation.attributes.seen",
+        "validation.attributes.server",
         "validation.attributes.sha256",
         "validation.attributes.site",
         "validation.attributes.sort",
@@ -4462,7 +4464,7 @@
       ]
     },
     "it": {
-      "texts": 2427,
+      "texts": 2428,
       "namespaces": [
         "c_connlist.json",
         "c_worklist.json"
@@ -6665,6 +6667,7 @@
         "validation.attributes.review_needed",
         "validation.attributes.reviews",
         "validation.attributes.seen",
+        "validation.attributes.server",
         "validation.attributes.sha256",
         "validation.attributes.site",
         "validation.attributes.sort",
@@ -6692,7 +6695,7 @@
       ]
     },
     "pt": {
-      "texts": 2427,
+      "texts": 2428,
       "namespaces": [
         "c_connlist.json",
         "c_worklist.json"
@@ -8895,6 +8898,7 @@
         "validation.attributes.review_needed",
         "validation.attributes.reviews",
         "validation.attributes.seen",
+        "validation.attributes.server",
         "validation.attributes.sha256",
         "validation.attributes.site",
         "validation.attributes.sort",
@@ -8998,7 +9002,7 @@
     ],
     "page_texts": 26745,
     "root_texts": 3,
-    "server_texts": 14011,
+    "server_texts": 14012,
     "groups": [
       {
         "languages": "all",
@@ -23406,6 +23410,7 @@
           "validation.attributes.seo_description",
           "validation.attributes.seo_title",
           "validation.attributes.seq",
+          "validation.attributes.server",
           "validation.attributes.server_id",
           "validation.attributes.service",
           "validation.attributes.services",
