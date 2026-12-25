@@ -127,6 +127,7 @@
   "review_issues_section.col_level": "Niveau",
   "review_issues_section.col_name": "Nom",
   "review_issues_section.col_population": "Population",
+  "review_issues_section.coverage_line": "{withPop} collectivité sur {total} a une population | {withPop} collectivités sur {total} ont une population",
   "review_issues_section.decision_saved_title": "Décision enregistrée pendant cette session",
   "review_issues_section.empty_state": "Aucun problème de qualité des données détecté. Vous pouvez terminer la configuration.",
   "review_issues_section.fixed_order_area": "Cette liste suit un seul ordre : la plus grande superficie d'abord. Le serveur calcule la superficie de chaque ligne et aucun index ne sert cet ordre : les colonnes ne peuvent pas être triées.",

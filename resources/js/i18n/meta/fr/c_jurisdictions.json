@@ -149,7 +149,7 @@
   },
   "between_governments.settlement_closed": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"Ses portes sont fermées\" is a literal image that French does not use for a process."
   },
   "between_governments.signin_hint": {
@@ -281,6 +281,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "bootstrap.verified_of": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "bootstrap.world_title": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -401,7 +405,7 @@
   },
   "disintermediation.process_closed": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"Ses portes sont closes\" is a literal image that French does not use for a process."
   },
   "disintermediation.process_title": {
@@ -1485,11 +1489,19 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "index.subtree_title": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "index.toolbar_title": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
   "index.total_count": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "progress.awaiting_banner": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -2302,7 +2314,7 @@
   },
   "union_formation.process_closed": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "An inserted state word may not agree after 'est'; a colon is safe."
   },
   "union_formation.proposing_1": {

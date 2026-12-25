@@ -306,7 +306,7 @@
   },
   "education_civic_live_room.s2_detail": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "'suas próprias regras' reads as the reader's rules"
   },
   "education_civic_live_room.s2_do": {
@@ -551,7 +551,7 @@
   },
   "education_civic_rooms.s2_detail": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "'uma pessoa forma uma mensagem direta' is an unnatural literal phrase"
   },
   "education_civic_rooms.s2_do": {
@@ -1161,7 +1161,7 @@
   },
   "education_economy_wallet.s2_detail": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "the civic stipend is 'auxílio cívico'"
   },
   "education_economy_wallet.s2_do": {
@@ -1662,7 +1662,7 @@
   },
   "education_groups_create.s3_detail": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "'não cabem ao governo registrar' has wrong agreement, and 'é o ponto' is a literal phrase"
   },
   "education_groups_create.s3_do": {
@@ -1744,7 +1744,7 @@
   },
   "education_invite_landing.why": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "'leva a autoria' does not say that the invite records who sent it"
   },
   "education_judiciary_advocate_console.learn": {
@@ -2349,7 +2349,7 @@
   },
   "education_learn_home.s3_detail": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "a stipend is 'auxílio' in the app; 'bolsa' is the share exchange"
   },
   "education_learn_home.s3_do": {
@@ -2390,7 +2390,7 @@
   },
   "education_learn_lesson.s3_detail": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "a stipend is 'auxílio', and 'apresentação' is a slide deck in the app"
   },
   "education_learn_lesson.s3_do": {
@@ -3317,7 +3317,7 @@
   },
   "education_organizations_org_detail.s2_do": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "'Aperto de mãos do apoio' is a literal phrase that does not describe the request and grant."
   },
   "education_organizations_org_detail.s3_detail": {

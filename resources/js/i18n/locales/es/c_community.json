@@ -5,7 +5,7 @@
   "messages": "Mensajes",
   "person_picker.change": "Cambiar",
   "person_picker.chosen": "Elegidas",
-  "person_picker.count": "Se encontraron {count} personas",
+  "person_picker.count": "{count} persona encontrada | {count} personas encontradas",
   "person_picker.failed": "La búsqueda no se cargó. Inténtelo de nuevo.",
   "person_picker.label": "Buscar una persona",
   "person_picker.more": "Hay más personas que coinciden. Escriba más del nombre.",

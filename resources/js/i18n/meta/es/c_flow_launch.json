@@ -45,7 +45,7 @@
   },
   "find_count": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"encajan\" is a literal rendering of \"fit\"; the line for no result says \"coincide\"."
   },
   "find_hint": {
@@ -385,6 +385,10 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "why_join_organization_not_resident": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "why_map_data_owner": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },

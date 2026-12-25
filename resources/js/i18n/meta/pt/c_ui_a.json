@@ -73,7 +73,7 @@
   },
   "data_table.sort_cleared": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"primeira ordem\" reads as \"first-rate\" or \"first command\"; the sense is the initial sort order"
   },
   "data_table.sort_label": {
@@ -82,7 +82,7 @@
   },
   "data_table.sort_none": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "same term as the message: the initial sort order"
   },
   "data_table.sort_place": {

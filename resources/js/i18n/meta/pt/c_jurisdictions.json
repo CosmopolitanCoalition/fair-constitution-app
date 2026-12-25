@@ -145,7 +145,7 @@
   },
   "between_governments.settlement_closed": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "The closed doors are an English image that has no sense here in Portuguese."
   },
   "between_governments.signin_hint": {
@@ -277,6 +277,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "bootstrap.verified_of": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "bootstrap.world_title": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -397,7 +401,7 @@
   },
   "disintermediation.process_closed": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "The closed doors are an English image that has no sense here in Portuguese."
   },
   "disintermediation.process_title": {
@@ -1029,7 +1033,7 @@
   },
   "federation.probe_reached": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"alcançou(aram)\" is not readable."
   },
   "federation.probe_version_match": {
@@ -1473,11 +1477,19 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "index.subtree_title": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "index.toolbar_title": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
   "index.total_count": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "progress.awaiting_banner": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -2212,7 +2224,7 @@
   },
   "union_formation.constituent_body": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "The count is of jurisdictions, so the adjective is feminine."
   },
   "union_formation.constituent_label": {

@@ -84,6 +84,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "cm_b_need": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "cm_b_none": {
     "status": "machine",
     "provider": "second-pass:claude-sonnet-5-6",
@@ -128,7 +132,7 @@
   },
   "cm_bills": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"diante da comissão\" is a literal rendering of \"before the committee\"."
   },
   "cm_bills_none": {
@@ -626,6 +630,10 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "pt_check_who_q": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "pt_count": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -1237,7 +1245,7 @@
   },
   "sm_speak_say": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"Aqui está a palavra\" means \"here is the word\"; the step shows who holds the floor."
   },
   "sm_title": {
@@ -1631,6 +1639,10 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "sp_q_not_counted": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "sp_q_present": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },

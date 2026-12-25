@@ -4,7 +4,7 @@
   "appointed_scope": "Nomine in corso registrate esattamente in questo luogo. Hanno date di nomina proprie.",
   "appointed_terms": "Mandati per nomina attivi",
   "appointment_record": "Nomina",
-  "appointment_settings": "Durate configurate delle nomine: civili, anni: {civil}; giudiziarie, anni: {judicial}. Ogni riga mostra la scadenza effettivamente registrata.",
+  "appointment_settings": "Durata configurata delle nomine: civile {civil} anno; giudiziaria {judicial} anni. Ogni riga mostra la sua scadenza effettiva registrata. | Durata configurata delle nomine: civile {civil} anni; giudiziaria {judicial} anni. Ogni riga mostra la sua scadenza effettiva registrata.",
   "audit_entry": "Voce di audit {number}",
   "browse_world": "Esplora il mondo",
   "chamber": "Camera",

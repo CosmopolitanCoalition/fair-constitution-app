@@ -27,7 +27,7 @@
   "lm_nobody": "Aucun membre ne porte ce nom.",
   "lm_title": "Niveaux : en créer un, déplacer un membre",
   "pay_refunded": "({amount} rendus)",
-  "pay_running": "Paiements répétés qui passent par ce compte : {n}. Arrêtez-les sur la page du prestataire avant de le déconnecter.",
+  "pay_running": "{n} paiement récurrent passe par ce compte. Arrêtez-le sur la page du prestataire avant de déconnecter le compte. | {n} paiements récurrents passent par ce compte. Arrêtez-les sur la page du prestataire avant de le déconnecter.",
   "pr_problems": "Ces paiements répétés ne sont pas encore terminés. Le boîtier réessaie toutes les heures.",
   "pr_running": "Quand vous retirez un prix, les membres qui le paient chaque mois ou chaque année ne paient plus.",
   "ss_open_setup": "Ouvrir la configuration de la connexion"

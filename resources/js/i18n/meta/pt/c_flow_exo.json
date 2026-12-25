@@ -791,7 +791,7 @@
   },
   "org_board_seats": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "Owner seats are 'assentos de donos' in the lines before."
   },
   "org_check_h": {
@@ -809,12 +809,12 @@
   },
   "org_codet_example": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "Owner seats are 'assentos de donos' in the lines before."
   },
   "org_codet_first": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "'seu' is read as the reader's."
   },
   "org_codet_h": {
@@ -832,7 +832,7 @@
   },
   "org_codet_parity": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "Owner is 'dono' in the lines before."
   },
   "org_codet_say": {
@@ -849,7 +849,7 @@
   },
   "org_delegate_lede": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "Helper is 'ajudante' in the lines before."
   },
   "org_delegate_say": {
@@ -1173,7 +1173,7 @@
   },
   "org_staff_rule": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "Helper is 'ajudante' and to name one is 'indicar' in the lines before."
   },
   "org_staff_say": {
@@ -1211,6 +1211,14 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "org_structure_worker_owned": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "org_task_assistants": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "org_task_assistants_d": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },

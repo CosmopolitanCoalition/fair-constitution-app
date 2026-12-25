@@ -4,6 +4,7 @@
   "card_error": "La lista de pasos de configuración no se cargó. Vuelva a intentarlo más tarde.",
   "card_intro": "Estas son las partes de la configuración que siguen abiertas. Cada una se puede hacer más tarde sin problema.",
   "card_park": "Ahora no",
+  "card_progress": "{done} de {total} paso cerrado | {done} de {total} pasos cerrados",
   "card_skip": "Omitir",
   "card_stages": "Etapas de configuración",
   "card_steps": "Pasos ({n})",

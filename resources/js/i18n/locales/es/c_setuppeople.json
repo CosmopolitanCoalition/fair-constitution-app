@@ -16,7 +16,7 @@
   "hp_added": "Persona agregada.",
   "hp_claimed": "Reclamado por {name}",
   "hp_link_label": "Enlace de reclamación",
-  "hp_link_made": "Enlace de reclamación creado. Entréguelo. Funciona una sola vez, durante {days} días.",
+  "hp_link_made": "Enlace de reclamación creado. Entréguelo. Sirve una sola vez, durante {days} día. | Enlace de reclamación creado. Entréguelo. Sirve una sola vez, durante {days} días.",
   "hp_link_make": "Crear un enlace de reclamación",
   "hp_link_open": "Enlace de reclamación abierto",
   "hp_link_qr": "Código QR del enlace de reclamación",

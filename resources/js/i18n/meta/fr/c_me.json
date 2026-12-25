@@ -67,6 +67,14 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "ak_limit_text_day": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ak_limit_text_month": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "ak_limits_note": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -153,7 +161,7 @@
   },
   "aud_shared_none_body": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"Vous ouvre un type de choses\" is a literal phrase that French does not use."
   },
   "bv_how_back": {

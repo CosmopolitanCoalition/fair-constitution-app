@@ -308,7 +308,7 @@
   },
   "education_civic_live_room.s2_detail": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "The slots are items of an agenda, which are punti and not posti."
   },
   "education_civic_live_room.s2_do": {
@@ -1673,7 +1673,7 @@
   },
   "education_groups_create.s3_detail": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "The old text left out that the government may not record them."
   },
   "education_groups_create.s3_do": {
@@ -2223,7 +2223,7 @@
   },
   "education_jurisdictions_restoration.s5_detail": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "Ripristinato dal terzo livello reads as restored by the third tier."
   },
   "education_jurisdictions_restoration.s5_do": {
@@ -2367,7 +2367,7 @@
   },
   "education_learn_home.s3_detail": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "An achievement is traguardo in the other lessons."
   },
   "education_learn_home.s3_do": {
@@ -2409,7 +2409,7 @@
   },
   "education_learn_lesson.s3_detail": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "An achievement is traguardo in the other lessons."
   },
   "education_learn_lesson.s3_do": {
@@ -2655,7 +2655,7 @@
   },
   "education_legislature_emergency_powers.learn": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "Lo rinchiudono is a literal rendering of box it in."
   },
   "education_legislature_emergency_powers.s1_detail": {
@@ -2802,7 +2802,7 @@
   },
   "education_legislature_oversight.s2_detail": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"Asticella\" is a literal image for the bar; the file calls it soglia elsewhere."
   },
   "education_legislature_oversight.s2_do": {
@@ -3309,7 +3309,7 @@
   },
   "education_organizations_co_determination.s1_do": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"Cosa dà\" does not say that the headcount earns seats."
   },
   "education_organizations_co_determination.s2_detail": {
@@ -3352,7 +3352,7 @@
   },
   "education_organizations_org_detail.s2_do": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"Stretta di mano\" is a literal copy of a software image."
   },
   "education_organizations_org_detail.s3_detail": {

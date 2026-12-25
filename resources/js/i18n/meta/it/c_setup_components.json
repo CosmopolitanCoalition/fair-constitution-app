@@ -511,6 +511,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "review_issues_section.coverage_line": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "review_issues_section.decision_saved_title": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"

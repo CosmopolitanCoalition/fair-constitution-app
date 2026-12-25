@@ -4,6 +4,7 @@
   "card_error": "La liste des étapes de configuration n'a pas été chargée. Réessayez plus tard.",
   "card_intro": "Voici les parties de la configuration encore ouvertes. Chacune peut être faite plus tard sans risque.",
   "card_park": "Pas maintenant",
+  "card_progress": "{done} étape close sur {total} | {done} étapes closes sur {total}",
   "card_skip": "Ignorer",
   "card_stages": "Phases de configuration",
   "card_steps": "Étapes ({n})",

@@ -8,6 +8,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "active_operator_n": {
+    "status": "machine",
+    "provider": "hand:claude-opus-5-6"
+  },
   "advanced": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -40,6 +44,10 @@
   "cli_heading": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
+  },
+  "coaffected_peer_n": {
+    "status": "machine",
+    "provider": "hand:claude-opus-5-6"
   },
   "coaffected_peer_none": {
     "status": "machine",
@@ -308,6 +316,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "readiness_checks": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "roles": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -407,13 +419,5 @@
   "versioning": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
-  },
-  "active_operator_n": {
-    "status": "machine",
-    "provider": "hand:claude-opus-5-6"
-  },
-  "coaffected_peer_n": {
-    "status": "machine",
-    "provider": "hand:claude-opus-5-6"
   }
 }

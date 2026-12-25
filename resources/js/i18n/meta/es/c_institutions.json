@@ -737,6 +737,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "case_docket.cases_shown": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "case_docket.claim_label": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -896,7 +900,7 @@
   },
   "cgc_detail.grounds_hint": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "The old text read as \"ethics of good faith\", and this is not a court finding."
   },
   "cgc_detail.grounds_label": {
@@ -1512,6 +1516,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "election_detail.seats_across_n": {
+    "status": "machine",
+    "provider": "hand:claude-opus-5-6"
+  },
   "election_detail.seats_in_district": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -1686,7 +1694,7 @@
   },
   "judiciary_home.subject": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "The subject a court deals with is its \"materia\"; \"asunto\" is a single matter."
   },
   "judiciary_home.term_title": {
@@ -2723,6 +2731,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "transfers_conversions.holders_consent": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "transfers_conversions.no_acquisitions": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -2830,9 +2842,5 @@
   "transfers_conversions.unknown_org": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
-  },
-  "election_detail.seats_across_n": {
-    "status": "machine",
-    "provider": "hand:claude-opus-5-6"
   }
 }

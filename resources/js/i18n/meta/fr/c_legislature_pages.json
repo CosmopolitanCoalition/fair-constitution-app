@@ -310,7 +310,7 @@
   },
   "committees.reg_bills": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "Avoids the forms with (s)."
   },
   "committees.reg_seats": {
@@ -650,7 +650,7 @@
   },
   "districts.draw_locked": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "A drawing cannot 'file' a form in French; literal phrase."
   },
   "districts.drawing_edits_draft": {
@@ -863,6 +863,10 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "districts.giant_overage_title": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "districts.giant_partial_title": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -1407,7 +1411,7 @@
   },
   "districts.tip_district": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "Two colons in one short phrase are not correct."
   },
   "districts.tip_expand": {
@@ -1441,12 +1445,12 @@
   },
   "districts.toast_autoseed_skipped": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "Autoseed is tracé automatique and a draft is plan provisoire on this page."
   },
   "districts.toast_clear": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "Two colons in one phrase are not correct."
   },
   "districts.toast_disbanded": {
@@ -1455,17 +1459,17 @@
   },
   "districts.toast_district_created": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "Two colons in one phrase are not correct."
   },
   "districts.toast_district_updated": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "Two colons in one phrase are not correct."
   },
   "districts.toast_draw_locked": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "A drawing cannot 'file' a form in French; same wording as the twin message."
   },
   "districts.toast_drawn_deleted": {
@@ -1474,7 +1478,7 @@
   },
   "districts.toast_edits_draft": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "A draft plan is plan provisoire elsewhere on this page."
   },
   "districts.toast_halted_cleared": {

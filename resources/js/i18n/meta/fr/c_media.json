@@ -93,7 +93,7 @@
   },
   "port_note": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"Il lit pour de vrai\" is childish and has no clear subject."
   },
   "poster_label": {

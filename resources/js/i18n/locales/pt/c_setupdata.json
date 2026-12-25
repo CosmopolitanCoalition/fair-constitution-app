@@ -68,6 +68,7 @@
   "dl_state_fetched": "Baixado",
   "dl_state_fetching": "Baixando",
   "dl_state_halted": "Parado",
+  "dl_state_kept": "Baixado",
   "dl_state_listed": "Pronto para iniciar",
   "dl_state_loaded": "Concluído",
   "dl_state_loading": "Carregando no equipamento",

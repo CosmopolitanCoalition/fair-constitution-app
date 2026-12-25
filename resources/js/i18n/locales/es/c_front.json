@@ -2,7 +2,7 @@
   "index.complete_walkthrough": "El recorrido completo",
   "index.first_visit_body": "La versión corta, tal como ocurre una llegada real: la invitación de un amigo, una sala en vivo, el inicio, el mundo vivo y su primera papeleta de voto. Unos diez minutos.",
   "index.first_visit_h": "Primera visita: diez paradas",
-  "index.intro_a": "Un solo camino lineal por todo el mundo: {stops} paradas en {acts} actos. Empiece arriba y una",
+  "index.intro_a": "Un solo camino lineal por todo el mundo: {stops} paradas en {acts} acto. Empiece por arriba y un | Un solo camino lineal por todo el mundo: {stops} paradas en {acts} actos. Empiece por arriba y un",
   "index.intro_b": "barra lo acompaña en la parte superior de cada pantalla, para que pueda recorrer toda la experiencia e ir mejorándola sobre la marcha. Entre por cualquier punto.",
   "index.intro_backnext": "Volver / Siguiente",
   "index.lr_note": "La visita nunca lo atrapa: cada pantalla es la página real, totalmente utilizable, con la barra Volver / Siguiente añadida arriba. Salga de la visita cuando quiera desde el menú normal, o vuelva aquí para ver la lista completa.",
@@ -37,6 +37,7 @@
   "landing.land_note": "De cualquier modo llegará justo adonde apunta este enlace: el destino ya está guardado.",
   "landing.log_in": "Iniciar sesión",
   "landing.look_around": "Mirar primero",
+  "landing.members_n": "{n} miembro | {n} miembros",
   "landing.open_intro_after": "ya tiene la puerta abierta. No necesita una cuenta para mirar.",
   "landing.open_intro_before": "Entre y vea qué es esto:",
   "landing.person_intro": "{name} quiere conectar con usted. Cree una cuenta o inicie sesión para responder.",
@@ -196,7 +197,7 @@
   "video_library.empty": "El catálogo de videos está vacío.",
   "video_library.films_h": "Películas",
   "video_library.intro": "Elija una película y los idiomas de audio y subtítulos que prefiera.",
-  "video_library.track_meta": "{audio} audio · {captions} subtítulos",
+  "video_library.track_meta": "{audio} audio · {captions} subtítulo | {audio} audio · {captions} subtítulos",
   "video_library.translation_workspace": "espacio de traducción",
   "video_library.unavailable_hint": "Esta película aún no está en este servidor.",
   "video_manager.assign_cancel": "Cancelar",
@@ -227,9 +228,8 @@
   "video_manager.submit": "Subir película",
   "video_manager.summary_label": "Resumen (opcional)",
   "video_manager.title_label": "Título",
-  "video_manager.tracks_line": "{audio} audio · {captions} subtítulos",
+  "video_manager.tracks_line": "{audio} audio · {captions} subtítulo | {audio} audio · {captions} subtítulos",
   "video_manager.upload_h": "Subir una película",
   "video_manager.upload_progress": "Progreso de la subida",
-  "video_manager.uploading": "Subiendo película…",
-  "landing.members_n": "{n} miembro | {n} miembros"
+  "video_manager.uploading": "Subiendo película…"
 }

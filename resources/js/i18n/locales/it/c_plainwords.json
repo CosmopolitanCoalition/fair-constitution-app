@@ -6,7 +6,7 @@
   "cite_reg_open": "CLK-18 · aperto dalla certificazione degli ultimi risultati",
   "codet_below_first": "0 (sotto il primo seggio dei lavoratori)",
   "codet_owner_seats": "seggi dei proprietari",
-  "codet_w_means": "W è il numero di lavoratori. La formula si applica da {min} lavoratori.",
+  "codet_w_means": "W è il numero di lavoratori. La formula si applica da {min} lavoratore. | W è il numero di lavoratori. La formula si applica da {min} lavoratori.",
   "codet_worker_seats": "seggi dei lavoratori",
   "holder_organization": "Organizzazione",
   "holder_person": "Persona",

@@ -55,6 +55,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "box_backup_monthly": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "box_backup_none": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -64,6 +68,14 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "box_backup_people_off": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "box_backup_six_hours": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "box_backup_weekly": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -770,6 +782,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "pg_me_assistant": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "pg_me_calendar": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -1010,6 +1026,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "setup_count": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "setup_intro_owner": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -1031,6 +1051,10 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "setup_row_label": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "setup_row_text": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },

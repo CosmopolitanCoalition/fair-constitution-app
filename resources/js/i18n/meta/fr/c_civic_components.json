@@ -304,7 +304,7 @@
   },
   "sync_progress.records": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "A text with one form only puts the number after a colon."
   },
   "sync_progress.status_done": {

@@ -1010,7 +1010,7 @@
   },
   "start-org.earn": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"Conosce il mestiere\" is about a trade, and the same English is \"sa come funziona\" elsewhere."
   },
   "start-org.step.0.label": {
@@ -1083,7 +1083,7 @@
   },
   "stipend-and-tax.earn": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"Conosce il mestiere\" is about a trade, and the same English is \"sa come funziona\" elsewhere."
   },
   "stipend-and-tax.step.0.label": {
@@ -1146,7 +1146,7 @@
   },
   "two-governments.earn": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "The same English sentence has this translation in the petition journey."
   },
   "two-governments.step.0.label": {

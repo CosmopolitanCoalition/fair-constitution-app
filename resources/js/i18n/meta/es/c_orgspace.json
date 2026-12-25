@@ -187,6 +187,14 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "join_no_members": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "join_no_members_body": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "join_org": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -306,7 +314,7 @@
   },
   "mem_dues_factor": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "a paid membership seat is \"plaza\", not an elected \"escaño\""
   },
   "mem_dues_level": {
@@ -729,6 +737,10 @@
     "provider": "second-pass:claude-sonnet-5-6",
     "second_pass_reason": "a paid membership seat is \"plaza\", not an elected \"escaño\""
   },
+  "mem_seats_used": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "member_tools": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -774,6 +786,242 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "none_yet": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "obk_add": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "obk_add_title": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "obk_added": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "obk_amount": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "obk_button": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "obk_button_none": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "obk_closed_b": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "obk_closed_t": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "obk_connect": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "obk_costs": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "obk_day": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "obk_failed": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "obk_for_what": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "obk_give": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "obk_intro": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "obk_is_taken_back": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "obk_kind": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "obk_kind_cost": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "obk_kind_receipt": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "obk_left": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "obk_log": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "obk_log_none": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "obk_log_write": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "obk_make_button": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "obk_newer": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "obk_no_account": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "obk_no_cost": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "obk_no_names": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "obk_no_receipt": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "obk_not_read": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "obk_note": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "obk_nothing": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "obk_older": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "obk_only_you": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "obk_open": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "obk_open_hint": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "obk_paid": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "obk_read_at": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "obk_read_body": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "obk_read_failed": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "obk_read_now": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "obk_read_title": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "obk_receipts": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "obk_received": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "obk_save": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "obk_saved": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "obk_settings": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "obk_short": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "obk_source_box": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "obk_source_hand": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "obk_source_read": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "obk_take_back": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "obk_take_back_of": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "obk_taken_back": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "obk_what": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "obk_what_hint": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "obk_words": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "obk_year": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "obk_year_title": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -862,6 +1110,10 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "sec_accounts": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "sec_books": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },

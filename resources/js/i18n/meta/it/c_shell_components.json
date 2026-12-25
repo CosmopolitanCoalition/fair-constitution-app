@@ -194,7 +194,7 @@
   },
   "dev_chamber_cast.filed_summary": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "Same word for ballots as on the button, and the number of members can be 1."
   },
   "dev_chamber_cast.filing": {
@@ -849,6 +849,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "geodata_flag_queue.truncated": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "geodata_flag_queue.why_label": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -1132,7 +1136,7 @@
   },
   "geodata_pull_panel.wb_gate_refusals": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "The number can be 1, so the noun goes first."
   },
   "geodata_pull_panel.wb_legislatures": {
@@ -1201,7 +1205,7 @@
   },
   "geodata_repair_modal.child_count": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "The English allows one child, so the noun goes first."
   },
   "geodata_repair_modal.confirm_label": {
@@ -1402,6 +1406,10 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "scan_detector_bars.stalled": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "scan_detector_bars.title": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },

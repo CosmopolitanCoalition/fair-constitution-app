@@ -628,6 +628,10 @@
     "provider": "second-pass:claude-sonnet-5-6",
     "second_pass_reason": "\"Up\" is the uptime of the node; \"actif à 99 %\" reads as partly active, and the uptime column already says \"Disponibilité\"."
   },
+  "atlas.nodes_alive_of": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "atlas.nodes_operators": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -1706,6 +1710,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "coverage.tour_ok": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "coverage_ops.all_resolve_body": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -1786,7 +1794,35 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "coverage_ops.section_player": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "coverage_ops.served": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "coverage_ops.status_allowlisted": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "coverage_ops.status_none": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "coverage_ops.status_planned": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "coverage_ops.status_resolves": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "coverage_ops.status_special": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "coverage_ops.status_unresolved": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -1862,7 +1898,7 @@
   },
   "public_records.intro": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "The quote was left in English."
   },
   "public_records.kind_act": {

@@ -312,6 +312,10 @@
     "provider": "second-pass:claude-sonnet-5-6",
     "second_pass_reason": "\"Stato dell'host\" loses the readiness, which this page calls \"stato di preparazione\"."
   },
+  "readiness_checks": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "roles": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"

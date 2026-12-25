@@ -23,6 +23,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "accounts_offer": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "accounts_own_desc": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -239,7 +243,7 @@
   },
   "done_captions": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "The inserted state cannot agree with the feminine plural noun; a colon solves it."
   },
   "done_colours": {
@@ -339,7 +343,7 @@
   },
   "done_sound_music": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "The inserted state cannot agree with the feminine noun; a colon solves it."
   },
   "done_start": {
@@ -1133,6 +1137,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "restore_rows": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "restore_sign_in_first": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -1470,7 +1478,7 @@
   },
   "tv_hint": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"Le frecce spostano\" lacks an object."
   },
   "use_assistant": {

@@ -1541,6 +1541,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "mesh.open_status": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "mesh.outbound": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -2813,7 +2817,7 @@
   },
   "sim_console.gap_line": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"tirage\" is a drawing of lots; here the drawn districts add up to a number of seats."
   },
   "sim_console.h1": {

@@ -4,6 +4,7 @@
   "card_error": "L'elenco dei passaggi di configurazione non si è caricato. Riprova più tardi.",
   "card_intro": "Queste sono le parti della configurazione ancora aperte. Ognuna si può fare più tardi senza rischi.",
   "card_park": "Non ora",
+  "card_progress": "{done} di {total} passo chiuso | {done} di {total} passi chiusi",
   "card_skip": "Salta",
   "card_stages": "Fasi della configurazione",
   "card_steps": "Passaggi ({n})",

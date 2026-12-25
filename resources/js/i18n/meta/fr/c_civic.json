@@ -204,6 +204,10 @@
     "provider": "second-pass:claude-sonnet-5-6",
     "second_pass_reason": "Home is the home page here, not the house."
   },
+  "home.qualifying_days": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "home.qualifying_label": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -377,6 +381,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "journey.progress_aria": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "journey.progress_yours": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -394,6 +402,10 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "journey.sign_in_save": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "journey.steps_done": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -608,7 +620,7 @@
   },
   "private_room.add_leave_note": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"ajouter\" has no object in French; the sense is to add people."
   },
   "private_room.all_messages": {
@@ -864,8 +876,12 @@
   },
   "relocation.away_banner_title": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"de\" cannot change before an inserted name, and the number was cut off from its sentence."
+  },
+  "relocation.away_meter": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
   },
   "relocation.away_meter_label": {
     "status": "machine",
@@ -941,6 +957,10 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "relocation.move_in_progress": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "relocation.new_claim_meter": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -1047,7 +1067,7 @@
   },
   "residency.checked_in": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "Two colons in one short sentence are wrong."
   },
   "residency.checkin_body": {
@@ -1093,6 +1113,10 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "residency.days_checked_label": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "residency.days_checked_meter": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -1179,7 +1203,7 @@
   },
   "residency.grant_ok": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"de\" cannot change before an inserted name."
   },
   "residency.granting": {
@@ -1247,7 +1271,7 @@
   },
   "residency.monitored_note": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"vous êtes confirmé\" shows the gender of the reader and is not natural."
   },
   "residency.moved": {

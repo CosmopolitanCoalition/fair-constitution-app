@@ -655,7 +655,7 @@
   },
   "help_detail.status_open": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"aberto para ajuda\" is a literal phrase and not clear"
   },
   "help_detail.status_recorded": {
@@ -1195,7 +1195,7 @@
   },
   "market.applied_meta": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "this is the number of people who applied for the work, not the number of filters applied"
   },
   "market.assistance_section": {
@@ -2177,7 +2177,7 @@
   },
   "stipend.office_holder_basis": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "'executivo' alone reads as a business executive, and 'conselho' is not a person"
   },
   "stipend.office_holder_label": {

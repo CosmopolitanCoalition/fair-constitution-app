@@ -1,6 +1,7 @@
 {
   "about_after": "muestra, los mismos estados de roles y canales sobre los que actúa el tablero de roles y los mismos tres indicadores de consentimiento que rigen cada concesión y ampliación de capacidades. La autoridad aquí siempre significa un hecho sobre un lugar (qué nodo tiene la copia principal de una jurisdicción), nunca un rango de nodo.",
   "about_before": "Esta consola es la superficie de lectura de los servicios de malla del nodo: los mismos requisitos que",
+  "active_operator_n": "operador activo en la junta. | operadores activos en la junta.",
   "advanced": "Avanzado",
   "applies_now": "Se aplica ahora",
   "capability_summary": "Estado de la capacidad",
@@ -9,6 +10,7 @@
   "channels_heading": "Los nueve canales de capacidades",
   "cli_gloss": "Todo lo de esta consola también es una orden. Estas son las órdenes del plano de operador que la consola utiliza.",
   "cli_heading": "Ayudas de la línea de órdenes",
+  "coaffected_peer_n": "nodo par también afectado debe dar su consentimiento (unanimidad). | nodos pares también afectados deben dar su consentimiento (unanimidad).",
   "coaffected_peer_none": "No hay nodos pares coafectados: el indicador C se aprueba automáticamente.",
   "col.channel": "Canal",
   "col.consent": "Consentimiento",
@@ -75,6 +77,7 @@
   "proposals_mid": "; las aprobaciones de concesión de roles están en",
   "proposals_none": "Ahora nada espera a un indicador.",
   "readiness": "Preparación del anfitrión",
+  "readiness_checks": "{count} comprobación de preparación | {count} comprobaciones de preparación",
   "roles": "Roles",
   "rollup.amber_none": "No se ha informado la preparación.",
   "rollup.amber_some": "Algunas comprobaciones de preparación requieren atención.",
@@ -99,7 +102,5 @@
   "task.roles.note": "Elija los servicios que ofrece este anfitrión y revise las solicitudes de capacidades.",
   "task.roles.title": "Gestionar capacidades",
   "technical_details": "Detalles técnicos y reglas de aprobación",
-  "versioning": "Control de versiones",
-  "active_operator_n": "operador activo en la junta. | operadores activos en la junta.",
-  "coaffected_peer_n": "nodo par también afectado debe dar su consentimiento (unanimidad). | nodos pares también afectados deben dar su consentimiento (unanimidad)."
+  "versioning": "Control de versiones"
 }

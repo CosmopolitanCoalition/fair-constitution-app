@@ -4,6 +4,7 @@
   "card_error": "A lista das etapas de configuração não carregou. Tente novamente mais tarde.",
   "card_intro": "Estas são as partes da configuração que ainda estão abertas. Cada uma pode ser feita depois sem problema.",
   "card_park": "Agora não",
+  "card_progress": "{done} de {total} etapa encerrada | {done} de {total} etapas encerradas",
   "card_skip": "Pular",
   "card_stages": "Fases da configuração",
   "card_steps": "Etapas ({n})",

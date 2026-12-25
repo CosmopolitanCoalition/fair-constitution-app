@@ -62,7 +62,7 @@
   "index.results": "Risultati",
   "index.seated": "insediati",
   "index.seats_ab": "({a} A + {b} B)",
-  "index.showing_largest": "Sono mostrate le {shown} camere più grandi su {total}. Raggiungi le altre assemblee legislative scendendo fino alla loro giurisdizione nel visualizzatore di mappe.",
+  "index.showing_largest": "Mostra la {shown} camera più grande di {total}. Raggiungi qualsiasi altra assemblea legislativa scendendo fino alla sua giurisdizione nel visualizzatore di mappe. | Mostra le {shown} camere più grandi di {total}. Raggiungi qualsiasi altra assemblea legislativa scendendo fino alla sua giurisdizione nel visualizzatore di mappe.",
   "index.since": "dal {date}",
   "institutions": "Istituzioni",
   "map_intro": "Esplora i collegi elettorali e confronta i piani di mappa registrati per questa assemblea legislativa.",

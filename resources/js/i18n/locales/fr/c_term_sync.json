@@ -4,7 +4,7 @@
   "appointed_scope": "Nominations en cours enregistrées dans ce lieu précis. Elles suivent leurs propres dates de nomination.",
   "appointed_terms": "Mandats sur nomination en cours",
   "appointment_record": "Nomination",
-  "appointment_settings": "Durées de nomination configurées, en années : civile {civil} ; judiciaire {judicial}. Chaque ligne montre son échéance réellement enregistrée.",
+  "appointment_settings": "Durées de nomination configurées : civile {civil} an ; judiciaire {judicial} ans. Chaque ligne indique son expiration réellement enregistrée. | Durées de nomination configurées : civile {civil} ans ; judiciaire {judicial} ans. Chaque ligne indique son expiration réellement enregistrée.",
   "audit_entry": "Entrée d'audit {number}",
   "browse_world": "Parcourir le monde",
   "chamber": "Chambre",

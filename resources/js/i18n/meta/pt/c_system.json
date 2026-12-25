@@ -633,6 +633,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "atlas.nodes_alive_of": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "atlas.nodes_operators": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -1706,6 +1710,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "coverage.tour_ok": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "coverage_ops.all_resolve_body": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -1786,7 +1794,35 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "coverage_ops.section_player": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "coverage_ops.served": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "coverage_ops.status_allowlisted": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "coverage_ops.status_none": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "coverage_ops.status_planned": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "coverage_ops.status_resolves": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "coverage_ops.status_special": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "coverage_ops.status_unresolved": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },

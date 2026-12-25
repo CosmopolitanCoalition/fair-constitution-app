@@ -501,6 +501,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "court_panel": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "court_panel_h": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -736,6 +740,10 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "court_verdict": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "court_votes_cast": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -1043,6 +1051,10 @@
     "provider": "second-pass:claude-sonnet-5-6",
     "second_pass_reason": "\"Approvarlo\" had no noun to refer to, and a chamber without members does not act."
   },
+  "leg_r_no_quorum": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "leg_r_open": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -1075,6 +1087,10 @@
     "status": "machine",
     "provider": "second-pass:claude-sonnet-5-6",
     "second_pass_reason": "The question put to a chamber vote is a \"proposta\", not a \"domanda\"."
+  },
+  "leg_r_voted_down": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
   },
   "leg_refused_h": {
     "status": "machine",
@@ -1114,7 +1130,7 @@
   },
   "leg_t_hours": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"Resta aperto per ore: {hours}\" is not a correct phrase."
   },
   "leg_t_majority": {

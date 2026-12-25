@@ -16,7 +16,7 @@
   "hp_added": "Persona aggiunta.",
   "hp_claimed": "Rivendicato da {name}",
   "hp_link_label": "Link di rivendicazione",
-  "hp_link_made": "Link di rivendicazione creato. Passalo alla persona. Funziona una volta, per {days} giorni.",
+  "hp_link_made": "Link di rivendicazione creato. Passalo. Funziona una sola volta, per {days} giorno. | Link di rivendicazione creato. Passalo. Funziona una sola volta, per {days} giorni.",
   "hp_link_make": "Crea un link di rivendicazione",
   "hp_link_open": "Link di rivendicazione aperto",
   "hp_link_qr": "Codice QR del link di rivendicazione",

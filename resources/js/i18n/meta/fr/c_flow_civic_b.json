@@ -97,17 +97,17 @@
   },
   "bc_board_owner": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "The plural after {n} is wrong for 0 and 1."
   },
   "bc_board_parity": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "The plural after {n} is wrong for 1."
   },
   "bc_board_rule": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "The plural after {n} is wrong for 0 and 1."
   },
   "bc_board_say": {
@@ -132,7 +132,7 @@
   },
   "bc_board_worker": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "The plural after {n} is wrong for 0 and 1."
   },
   "bc_board_you": {

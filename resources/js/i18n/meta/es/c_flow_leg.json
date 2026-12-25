@@ -83,6 +83,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "cm_b_need": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "cm_b_none": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -618,6 +622,10 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "pt_check_who_q": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "pt_count": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -1229,7 +1237,7 @@
   },
   "sm_speak_say": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"Esta es la palabra\" is a literal phrase with no sense in Spanish."
   },
   "sm_title": {
@@ -1615,6 +1623,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "sp_q_present": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "sp_q_self": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -1625,7 +1637,7 @@
   },
   "sp_q_short": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"Faltan ... más\" says the same thing twice."
   },
   "sp_question_h": {

@@ -200,6 +200,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "art4_section5_tracker.override_in_favor": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "art4_section5_tracker.override_meter_label": {
     "status": "machine",
     "provider": "second-pass:claude-sonnet-5-6",
@@ -1289,7 +1293,7 @@
   },
   "phase_banner.rank_now": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "One ranks the candidates, not the ballot; the old text read as \"tidy your ballot\"."
   },
   "phase_banner.reg_closed_title": {
@@ -1583,6 +1587,10 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "vote_tally.left_all_serving": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "vote_tally.left_committee": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },

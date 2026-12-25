@@ -25,12 +25,12 @@
   },
   "cue_round_work": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"Partez\" tells the person to leave; the start of an exercise is \"c'est parti\"."
   },
   "cue_work": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"Partez\" tells the person to leave; the start of an exercise is \"c'est parti\"."
   },
   "day_empty": {

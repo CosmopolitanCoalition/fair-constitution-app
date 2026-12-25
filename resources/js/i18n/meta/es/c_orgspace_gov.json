@@ -36,7 +36,7 @@
   },
   "chair_needs": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "without \"el voto de\" the sentence is not clear Spanish"
   },
   "chair_needs_majority": {

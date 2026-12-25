@@ -85,6 +85,10 @@
     "provider": "second-pass:claude-sonnet-5-6",
     "second_pass_reason": "\"in aula nella camera\" was a clumsy literal phrase."
   },
+  "cm_b_need": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "cm_b_none": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -509,7 +513,7 @@
   },
   "pt_b_audit": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "Bare \"commissione\" reads as a committee, and \"{checked} firme\" is wrong for 1."
   },
   "pt_b_failed": {
@@ -624,6 +628,10 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "pt_check_who_q": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "pt_count": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -1237,7 +1245,7 @@
   },
   "sm_speak_say": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"Ecco la parola\" has no meaning for the floor of a sitting."
   },
   "sm_title": {
@@ -1625,6 +1633,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "sp_q_present": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "sp_q_self": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -1793,7 +1805,7 @@
   },
   "sp_w_hours": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"resta aperta per ore: {hours}\" was broken Italian."
   },
   "sp_w_neutral": {

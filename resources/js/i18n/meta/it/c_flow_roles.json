@@ -208,7 +208,7 @@
   },
   "bg_result_lede": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"come la camera lo conserva ora\" is an unnatural literal phrase"
   },
   "bg_result_say": {
@@ -505,6 +505,10 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "chg_o_adopted": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "chg_o_count": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -1177,7 +1181,7 @@
   },
   "fc_docket_lede": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"come il tribunale la conserva ora\" is an unnatural literal phrase"
   },
   "fc_docket_say": {
@@ -1729,13 +1733,25 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "jc_w_override_adopted": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "jc_w_override_failed": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "jc_w_override_none": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "jc_w_override_open": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
   "jc_w_remedy_due": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "The two windows are called \"periodi\" everywhere else in this guide."
   },
   "jc_w_rule": {
@@ -1745,7 +1761,7 @@
   },
   "jc_w_veto_closes": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "The two windows are called \"periodi\" everywhere else in this guide."
   },
   "jc_what_h": {
@@ -2301,6 +2317,10 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "un_move_voted": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "un_need": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },

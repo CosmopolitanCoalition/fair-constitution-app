@@ -850,7 +850,7 @@
   },
   "org_delegate_lede": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"terminarla\" reads as completing the task."
   },
   "org_delegate_say": {
@@ -1166,7 +1166,7 @@
   },
   "org_staff_rule": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"terminar una tarea\" reads as completing it; \"junta directiva\" is the settled term."
   },
   "org_staff_say": {
@@ -1202,6 +1202,14 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "org_structure_worker_owned": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "org_task_assistants": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "org_task_assistants_d": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },

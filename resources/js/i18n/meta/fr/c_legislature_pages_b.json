@@ -27,6 +27,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "institution_acts.consent_tally": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "institution_acts.consents_heading": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -547,7 +551,7 @@
   },
   "type_b_districts.accepting_needs_draft": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "A draft plan is plan provisoire on the twin districts page."
   },
   "type_b_districts.adding_count": {
@@ -615,7 +619,7 @@
   },
   "type_b_districts.autoseed_skipped": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "Autoseed is tracé automatique and a draft is plan provisoire."
   },
   "type_b_districts.autoseed_summary": {
@@ -700,7 +704,7 @@
   },
   "type_b_districts.clear_result": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "Two colons in one phrase are not correct."
   },
   "type_b_districts.clump_members": {
@@ -896,7 +900,7 @@
   },
   "type_b_districts.district_created": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "Two colons in one phrase are not correct."
   },
   "type_b_districts.district_disbanded": {
@@ -909,12 +913,12 @@
   },
   "type_b_districts.district_updated": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "Two colons in one phrase are not correct."
   },
   "type_b_districts.districting_needed_above": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "A draft plan is plan provisoire on the twin page."
   },
   "type_b_districts.done": {
@@ -931,17 +935,17 @@
   },
   "type_b_districts.draw_needs_board": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "A drawing cannot 'file' a form in French; same wording as the twin message."
   },
   "type_b_districts.draw_needs_draft": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "A draft plan is plan provisoire on the twin page."
   },
   "type_b_districts.drawing_needed_above": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "A draft plan is plan provisoire on the twin page."
   },
   "type_b_districts.drawn_deleted": {
@@ -1044,6 +1048,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "type_b_districts.giant_title_partial": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "type_b_districts.halt_autoseed": {
     "status": "machine",
     "provider": "second-pass:claude-sonnet-5-6",
@@ -1116,6 +1124,10 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "type_b_districts.integ_unknown": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "type_b_districts.issues": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -1743,7 +1755,7 @@
   },
   "type_b_districts.undo_autoseed": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "Autoseed is tracé automatique, not ensemencement."
   },
   "type_b_districts.undo_drawn": {

@@ -700,7 +700,7 @@
   },
   "department.grounds_hint": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"Pronuncia\" is a finding of a court; this is the assessment of the person who asks for the removal."
   },
   "department.grounds_label": {

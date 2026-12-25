@@ -149,7 +149,7 @@
   },
   "between_governments.settlement_closed": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"Le sue porte sono chiuse\" is a literal image that an Italian reader does not understand here."
   },
   "between_governments.signin_hint": {
@@ -280,6 +280,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "bootstrap.verified_of": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "bootstrap.world_title": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -401,7 +405,7 @@
   },
   "disintermediation.process_closed": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"Le sue porte sono chiuse\" is a literal image that an Italian reader does not understand here."
   },
   "disintermediation.process_title": {
@@ -1035,7 +1039,7 @@
   },
   "federation.probe_reached": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "The transports reach the target; \"trasporti raggiunti {target}\" is ungrammatical and reverses the meaning."
   },
   "federation.probe_version_match": {
@@ -1487,11 +1491,19 @@
     "provider": "second-pass:claude-sonnet-5-6",
     "second_pass_reason": "The number counts jurisdictions, so \"{n} fatto\" does not agree."
   },
+  "index.subtree_title": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "index.toolbar_title": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
   "index.total_count": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "progress.awaiting_banner": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -2219,7 +2231,7 @@
   },
   "union_formation.constituent_body": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "The sentence was twisted and hard to read."
   },
   "union_formation.constituent_label": {

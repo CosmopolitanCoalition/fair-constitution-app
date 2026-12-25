@@ -163,17 +163,17 @@
   },
   "line_hide_original": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "The text before translation is \"o texto original\"."
   },
   "line_original_language": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "The original language of the message, not a mother tongue."
   },
   "line_show_original": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "The text before translation is \"o texto original\"."
   },
   "lines_count": {
@@ -424,6 +424,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "named_by_voice": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "no_speech_account": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -565,7 +569,7 @@
   },
   "svc_incoming_note": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"First language\" is the original language of the message; \"primeiro idioma\" reads as a mother tongue."
   },
   "svc_incoming_on": {
@@ -628,7 +632,7 @@
   },
   "unknown_speaker": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"Quem fala não identificado\" is ungrammatical."
   },
   "waiting": {

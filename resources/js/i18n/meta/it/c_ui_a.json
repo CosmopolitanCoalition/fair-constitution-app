@@ -73,7 +73,7 @@
   },
   "data_table.sort_cleared": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"primo ordine\" means first rank, not the starting order."
   },
   "data_table.sort_label": {
@@ -82,7 +82,7 @@
   },
   "data_table.sort_none": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"Primo ordine\" means first rank, not the starting order."
   },
   "data_table.sort_place": {

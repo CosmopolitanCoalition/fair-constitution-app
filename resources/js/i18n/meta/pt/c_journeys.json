@@ -1140,7 +1140,7 @@
   },
   "two-governments.earn": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "The same file calls the town hall \"assembleia aberta\"."
   },
   "two-governments.step.0.label": {

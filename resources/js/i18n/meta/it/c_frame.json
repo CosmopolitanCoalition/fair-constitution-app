@@ -29,7 +29,7 @@
   },
   "bell_needs": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"Richiedono te\" is a literal phrase; the same file uses \"richiede il tuo intervento\"."
   },
   "box_backup_cron": {
@@ -56,6 +56,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "box_backup_monthly": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "box_backup_none": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -65,6 +69,14 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "box_backup_people_off": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "box_backup_six_hours": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "box_backup_weekly": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -511,7 +523,7 @@
   },
   "keys_needs": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"Richiedono te\" is a literal phrase; the same file uses \"richiede il tuo intervento\"."
   },
   "keys_none_household": {
@@ -625,7 +637,7 @@
   },
   "org_members": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "The number can be 1, so the noun goes first."
   },
   "org_mine": {
@@ -776,6 +788,10 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "pg_keys": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "pg_me_assistant": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -1022,6 +1038,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "setup_count": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "setup_intro_owner": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -1043,6 +1063,10 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "setup_row_label": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "setup_row_text": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },

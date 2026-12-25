@@ -308,7 +308,7 @@
   },
   "education_civic_live_room.s2_detail": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"Président\" must not stand alone, and \"ordonne le reste\" reads as \"commands the rest\"."
   },
   "education_civic_live_room.s2_do": {
@@ -553,7 +553,7 @@
   },
   "education_civic_rooms.s2_detail": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"Une personne donne un message direct\" is a literal phrase with no clear sense."
   },
   "education_civic_rooms.s2_do": {
@@ -1174,7 +1174,7 @@
   },
   "education_economy_wallet.s2_detail": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"Éligibilité\" in French is the right to be elected; the meaning is what a person is entitled to."
   },
   "education_economy_wallet.s2_do": {
@@ -1671,7 +1671,7 @@
   },
   "education_groups_create.s3_detail": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"Ne sont pas à enregistrer par le gouvernement\" is a literal, unnatural construction."
   },
   "education_groups_create.s3_do": {
@@ -1754,7 +1754,7 @@
   },
   "education_invite_landing.why": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"Porte une attribution\" has no sense in French; it means that the inviter is named."
   },
   "education_judiciary_advocate_console.learn": {
@@ -2222,7 +2222,7 @@
   },
   "education_jurisdictions_restoration.s5_detail": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "A finding of the court is \"constat\", not \"décision\"."
   },
   "education_jurisdictions_restoration.s5_do": {
@@ -2654,7 +2654,7 @@
   },
   "education_legislature_emergency_powers.learn": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"L'enferment\" is a literal rendering; limits on a power \"l'encadrent\"."
   },
   "education_legislature_emergency_powers.s1_detail": {
@@ -2801,7 +2801,7 @@
   },
   "education_legislature_oversight.s2_detail": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "The French said that the office itself is removed, not the person."
   },
   "education_legislature_oversight.s2_do": {
@@ -3306,7 +3306,7 @@
   },
   "education_organizations_co_determination.s1_do": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"ce qu'il donne droit\" is a grammar error."
   },
   "education_organizations_co_determination.s2_detail": {
@@ -3347,7 +3347,7 @@
   },
   "education_organizations_org_detail.s2_do": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"poignée de main du soutien\" is a literal phrase with no sense in French."
   },
   "education_organizations_org_detail.s3_detail": {

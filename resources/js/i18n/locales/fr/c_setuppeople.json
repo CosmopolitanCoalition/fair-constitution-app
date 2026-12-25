@@ -16,7 +16,7 @@
   "hp_added": "Personne ajoutée.",
   "hp_claimed": "Fiche reprise par {name}",
   "hp_link_label": "Lien de reprise",
-  "hp_link_made": "Lien de reprise créé. Transmettez-le. Il fonctionne une seule fois, pendant {days} jours.",
+  "hp_link_made": "Lien d'activation créé. Transmettez-le. Il fonctionne une seule fois, pendant {days} jour. | Lien d'activation créé. Transmettez-le. Il fonctionne une seule fois, pendant {days} jours.",
   "hp_link_make": "Créer un lien de reprise",
   "hp_link_open": "Lien de reprise ouvert",
   "hp_link_qr": "Code QR du lien de reprise",

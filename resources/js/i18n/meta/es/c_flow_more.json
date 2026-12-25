@@ -298,7 +298,7 @@
   },
   "cp_training_none": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"Sus actos están abiertos\" is literal; the meaning is that the user may act."
   },
   "cp_training_open": {
@@ -399,7 +399,7 @@
   },
   "em_ceiling": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"El poder más largo\" is a literal phrase; the meaning is the longest duration."
   },
   "em_chamber_h": {
@@ -556,6 +556,10 @@
     "second_pass_reason": "Spanish needs the article \"el\" before a date."
   },
   "em_move_voted": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "em_need": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -1463,6 +1467,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "ps_mine_snapshot": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "ps_mine_where": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -1794,6 +1802,10 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "rf_out_other": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "rf_out_passed": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },

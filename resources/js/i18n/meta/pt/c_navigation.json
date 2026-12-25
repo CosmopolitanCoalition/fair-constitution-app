@@ -558,6 +558,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "workspace-jarvis": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "workspace-media": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"

@@ -735,6 +735,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "case_docket.cases_shown": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "case_docket.claim_label": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -1693,7 +1697,7 @@
   },
   "judiciary_home.subject": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "Subject means the kind of cases of the court; \"objet\" reads as its purpose."
   },
   "judiciary_home.term_title": {
@@ -2734,6 +2738,10 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "transfers_conversions.governor_offers_note": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "transfers_conversions.holders_consent": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },

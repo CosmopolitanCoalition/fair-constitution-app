@@ -27,6 +27,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "add_payments_any": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "add_payments_b": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -45,6 +49,42 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "hide": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "keyfile_big": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "keyfile_chosen": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "keyfile_clear": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "keyfile_kept": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "keyfile_none": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "keyfile_paste": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "keyfile_paste_label": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "keyfile_pasted": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "keyfile_wrong": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -85,6 +125,22 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "own_note_me_here": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "own_note_money_community": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "own_note_money_household": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "own_note_money_organization": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "own_note_money_user": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -129,6 +185,14 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "pay_notices": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "pay_server": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "pay_state_key": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -258,7 +322,7 @@
   },
   "wz_permissions_n": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "{n} is a count, as in the other texts; the provider is always {name}."
   },
   "wz_result_t": {

@@ -27,7 +27,7 @@
   "lm_nobody": "Nessun membro ha quel nome.",
   "lm_title": "Livelli: creane uno, sposta un membro",
   "pay_refunded": "(restituiti: {amount})",
-  "pay_running": "Pagamenti ricorrenti attivi tramite questo account: {n}. Terminali nella pagina del fornitore prima di scollegarlo.",
+  "pay_running": "{n} pagamento ripetuto passa da questo account. Interrompilo nella pagina del fornitore prima di scollegare l'account. | {n} pagamenti ripetuti passano da questo account. Interrompili nella pagina del fornitore prima di scollegarlo.",
   "pr_problems": "Questi pagamenti ricorrenti non sono ancora terminati. Il computer riprova ogni ora.",
   "pr_running": "Quando togli un prezzo, i membri che lo pagano ogni mese o anno non pagano più.",
   "ss_open_setup": "Apri la configurazione della connessione"

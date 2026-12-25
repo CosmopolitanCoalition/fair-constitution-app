@@ -314,7 +314,7 @@
   },
   "committees.reg_seats": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "A committee seat is \"puesto\" on the rest of this page."
   },
   "committees.register_title": {
@@ -643,7 +643,7 @@
   },
   "districts.draw_locked": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"El dibujo presenta\" made the drawing the one who files."
   },
   "districts.drawing_edits_draft": {
@@ -853,6 +853,10 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "districts.giant_overage_title": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "districts.giant_partial_title": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -1423,7 +1427,7 @@
   },
   "districts.toast_clear": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "The message reports a finished action; the infinitive read as a command."
   },
   "districts.toast_disbanded": {
@@ -1440,7 +1444,7 @@
   },
   "districts.toast_draw_locked": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"El dibujo presenta\" made the drawing the one who files."
   },
   "districts.toast_drawn_deleted": {

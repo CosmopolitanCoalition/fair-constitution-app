@@ -220,6 +220,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "operator_setup.channels_on": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "operator_setup.choose_role": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -1415,7 +1419,7 @@
   },
   "step2_map_data.release_product": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"Release\" is the noun for the data release, not the verb to free"
   },
   "step2_map_data.review_body": {
@@ -1643,6 +1647,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "step2_media.card_films": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "step2_media.card_title": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -1736,6 +1744,10 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "step2_media.progress_failed": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "step2_media.progress_files": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -1840,6 +1852,10 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "step3_districts.adm_6": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "step3_districts.adm_other": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -2275,6 +2291,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "step3_districts.right_bonus_seats": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "step3_districts.right_drift": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -2599,7 +2619,7 @@
   },
   "step3_districts.wb_gate_refusals": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"Refus aux conditions\" is an unnatural literal phrase; the gate is a check before drawing"
   },
   "step3_districts.wb_legislatures": {
@@ -2676,7 +2696,7 @@
   },
   "step4_scale_up.baseline": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "the numbers in brackets after nouns made an unnatural sentence"
   },
   "step4_scale_up.between_claims": {
@@ -2732,6 +2752,10 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "step4_scale_up.btn_starting": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "step4_scale_up.building_worklist": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -3209,7 +3233,7 @@
   },
   "step5_simulate.exclusions_confirm": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"déclaration silencieuse de disponibilité\" is a literal phrase with no clear sense"
   },
   "step5_simulate.exclusions_more": {
@@ -3317,17 +3341,17 @@
   },
   "step5_simulate.layer_headline_with_review": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "agreement with 0 or 1, and \"révision\" is the wrong word for review"
   },
   "step5_simulate.layer_title": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "agreement with 0 or 1, and \"révision\" is the wrong word for review"
   },
   "step5_simulate.ledger_summary": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"révision\" is the wrong word for review"
   },
   "step5_simulate.legend_done": {
@@ -3336,7 +3360,7 @@
   },
   "step5_simulate.legend_review": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"Révision\" means a revision; these items wait for a look"
   },
   "step5_simulate.legend_running": {
@@ -3375,7 +3399,7 @@
   },
   "step5_simulate.n_review": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"révision\" is the wrong word for review"
   },
   "step5_simulate.no_run": {
@@ -3430,12 +3454,20 @@
   },
   "step5_simulate.readiness_review": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "scope is \"portée\" in the same file"
+  },
+  "step5_simulate.readiness_verified": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "step5_simulate.readiness_verified_count": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
   },
   "step5_simulate.review_heading": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"Révision\" means a revision; the same heading is \"Examen\" in step 4"
   },
   "step5_simulate.review_sub": {
@@ -3458,6 +3490,62 @@
     "second_pass_reason": "scope is \"portée\" in the same file"
   },
   "step5_simulate.scope_sub": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "step5_simulate.stage_civics_scope": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "step5_simulate.stage_cohort_scope": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "step5_simulate.stage_count_election": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "step5_simulate.stage_election_scope": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "step5_simulate.stage_governance_scope": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "step5_simulate.stage_identity_batch": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "step5_simulate.stage_judiciary_scope": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "step5_simulate.stage_profile_research": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "step5_simulate.stage_repair_plan_scope": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "step5_simulate.stage_repair_scope": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "step5_simulate.stage_seat_scope": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "step5_simulate.stage_stipend_scope": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "step5_simulate.stage_training_scope": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "step5_simulate.stage_verify_scope": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -3713,7 +3801,7 @@
   },
   "worker_activity.samples": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "number after a colon avoids wrong agreement with 1"
   },
   "worker_activity.timing_note": {

@@ -1221,7 +1221,7 @@
   },
   "market.applied_meta": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "People applied for the work; \"Applicato\" is a wrong meaning."
   },
   "market.assistance_section": {
@@ -2210,7 +2210,7 @@
   },
   "stipend.office_holder_basis": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "A person holds the office, so the last item must be a member of a board and not the board itself."
   },
   "stipend.office_holder_label": {

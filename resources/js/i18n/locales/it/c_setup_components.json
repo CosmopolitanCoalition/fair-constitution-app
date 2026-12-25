@@ -127,6 +127,7 @@
   "review_issues_section.col_level": "Livello",
   "review_issues_section.col_name": "Nome",
   "review_issues_section.col_population": "Popolazione",
+  "review_issues_section.coverage_line": "{withPop} di {total} giurisdizione ha dati sulla popolazione | {withPop} di {total} giurisdizioni hanno dati sulla popolazione",
   "review_issues_section.decision_saved_title": "Decisione salvata in questa sessione",
   "review_issues_section.empty_state": "Nessun problema di qualità dei dati rilevato. Si può terminare la configurazione.",
   "review_issues_section.fixed_order_area": "Questo elenco ha un solo ordine: prima la superficie più grande. Il server calcola la superficie di ogni riga e nessun indice serve quell'ordine, quindi le colonne non si possono ordinare.",

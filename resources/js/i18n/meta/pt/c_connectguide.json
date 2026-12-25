@@ -31,6 +31,26 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "credit_kept": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "credit_not_kept": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "credit_settings": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "credit_terms": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "credit_who": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "done_b": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -96,6 +116,10 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "h_sign_in": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "h_signup": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -211,6 +235,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "org_payments_any": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "org_settings": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -279,6 +307,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "s_signup": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "s_test": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -329,6 +361,14 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "signed_in": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "signup_have": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "signup_open": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },

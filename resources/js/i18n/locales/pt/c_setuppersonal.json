@@ -10,7 +10,7 @@
   "gtk_ask_known": "O que sabe sobre mim?",
   "gtk_back": "Voltar",
   "gtk_continue": "Continuar",
-  "gtk_count": "{n} perguntas curtas. Cada uma tem Pular.",
+  "gtk_count": "{n} pergunta curta. Cada uma tem Pular. | {n} perguntas curtas. Cada uma tem Pular.",
   "gtk_done": "Obrigado. Pergunte o que sei sobre você.",
   "gtk_hello": "Olá. Posso ajudar sem um modelo de IA. Aqui está o que posso fazer agora. Depois, quero fazer algumas perguntas.",
   "gtk_keep": "Manter",

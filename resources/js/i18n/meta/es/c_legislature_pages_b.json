@@ -29,6 +29,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "institution_acts.consent_tally": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "institution_acts.consents_heading": {
     "status": "machine",
     "provider": "second-pass:claude-sonnet-5-6",
@@ -921,7 +925,7 @@
   },
   "type_b_districts.draw_needs_board": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "a drawing cannot file a form in Spanish"
   },
   "type_b_districts.draw_needs_draft": {
@@ -1032,6 +1036,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "type_b_districts.giant_title_partial": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "type_b_districts.halt_autoseed": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -1102,6 +1110,10 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "type_b_districts.integ_unknown": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "type_b_districts.issues": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },

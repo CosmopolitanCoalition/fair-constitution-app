@@ -381,6 +381,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "chair_and_alternates_per_committee_via_w_a18c0ebd": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "chair_calls_meeting_bill_referred_8085efb3": {
     "status": "machine",
     "provider": "second-pass:claude-sonnet-5-6",
@@ -438,6 +442,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "committee_creation_acts_scope_seat_count_b6b4b1f4": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "committee_establishment_seat_assignment_b3876c60": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -479,6 +487,10 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "committee_vote_tallied_separately_per_se_1279dbe3": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "committee_votes_ed11334b": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -1538,6 +1550,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "notify_org_open_worker_track_election_fo_09e7e143": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "office_altered_only_on_supermajority_of__b57a46df": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -2257,6 +2273,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "supermajority_committee_creation_acts_pa_0199fa9c": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "supermajority_delegation_act_5b9668bf": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -2530,6 +2550,14 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "voting_closes_instant_multi_winner_pr_st_3e42bb2f": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "whole_legislature_rcv_for_the_open_seats_fa4ef826": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "whole_legislature_votes_chair_and_altern_c2d25b96": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },

@@ -68,6 +68,7 @@
   "dl_state_fetched": "Descargado",
   "dl_state_fetching": "Descargando",
   "dl_state_halted": "Detenido",
+  "dl_state_kept": "Descargado",
   "dl_state_listed": "Listo para empezar",
   "dl_state_loaded": "Listo",
   "dl_state_loading": "Cargando en el equipo",

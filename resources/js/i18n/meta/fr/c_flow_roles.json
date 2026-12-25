@@ -208,7 +208,7 @@
   },
   "bg_result_lede": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"Tel que la chambre le détient\" is a literal phrase."
   },
   "bg_result_say": {
@@ -502,6 +502,10 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "chg_o_adopted": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "chg_o_count": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -1007,7 +1011,7 @@
   },
   "es_rules": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"ce nombre de jours\" before the number is clumsy and hard to follow."
   },
   "es_start_h": {
@@ -1177,7 +1181,7 @@
   },
   "fc_docket_lede": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"Telle que le tribunal la détient\" is a literal phrase."
   },
   "fc_docket_say": {
@@ -1724,7 +1728,19 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "jc_w_override_adopted": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "jc_w_override_failed": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "jc_w_override_none": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "jc_w_override_open": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -2248,7 +2264,7 @@
   },
   "un_chamber": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"de\" before an inserted place name can need elision."
   },
   "un_chamber_h": {
@@ -2304,6 +2320,10 @@
     "second_pass_reason": "\"de\" before an inserted name can need elision."
   },
   "un_move_voted": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "un_need": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },

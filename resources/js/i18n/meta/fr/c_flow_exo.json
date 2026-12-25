@@ -175,7 +175,7 @@
   },
   "cert_counted": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "'Élections comptées' says that the elections themselves are counted."
   },
   "cert_decide_h": {
@@ -863,7 +863,7 @@
   },
   "org_delegate_lede": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "'Vous seul' showed the gender of the reader."
   },
   "org_delegate_say": {
@@ -1181,7 +1181,7 @@
   },
   "org_staff_rule": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "To name a helper is 'nommer' in the rest of the file."
   },
   "org_staff_say": {
@@ -1217,6 +1217,14 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "org_structure_worker_owned": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "org_task_assistants": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "org_task_assistants_d": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },

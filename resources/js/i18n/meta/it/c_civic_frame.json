@@ -151,7 +151,7 @@
   },
   "bc_viewing": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "One cannot \"leggere una commissione\" in Italian."
   },
   "bill_about": {
@@ -276,7 +276,7 @@
   },
   "bill_reading_objected": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"Si oppongono a superarla\" is wrong grammar in Italian."
   },
   "bill_reading_passed": {
@@ -470,7 +470,7 @@
   },
   "ch_intro": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "One cannot \"leggere la camera\" in Italian."
   },
   "ch_lockstep": {
@@ -1283,7 +1283,7 @@
   },
   "ra_vc_exhausted_body": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"Giorni dal seggio vacante\" is not correct; a period starts from an event."
   },
   "ra_vc_intro": {
@@ -1491,6 +1491,10 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "rb_learn_open_track": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "rb_learn_progress": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -1800,6 +1804,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "rb_voice_order": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "rb_window_closed": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -1958,7 +1966,7 @@
   },
   "rc_pr_intro": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"Modificato sul posto\" is literal and means on the spot."
   },
   "rc_pr_never_suspended": {
@@ -2131,7 +2139,7 @@
   },
   "rd_di_step_fold": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"Si trasferiscono in basso\" is literal and does not say where the laws go."
   },
   "rd_di_step_proposed": {
@@ -2769,6 +2777,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "ses_demands": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "ses_end_rule": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -2887,6 +2899,10 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "ses_quorum_not_met": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ses_quorum_note": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },

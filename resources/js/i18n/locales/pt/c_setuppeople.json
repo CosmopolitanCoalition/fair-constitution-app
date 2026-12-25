@@ -16,7 +16,7 @@
   "hp_added": "Pessoa adicionada.",
   "hp_claimed": "Registro assumido por {name}",
   "hp_link_label": "Link para assumir o registro",
-  "hp_link_made": "Link criado. Passe o link adiante. Funciona uma vez, por {days} dias.",
+  "hp_link_made": "Link de reivindicação criado. Repasse-o. Funciona uma vez, por {days} dia. | Link de reivindicação criado. Repasse-o. Funciona uma vez, por {days} dias.",
   "hp_link_make": "Criar um link para assumir o registro",
   "hp_link_open": "O link para assumir o registro está aberto",
   "hp_link_qr": "Código QR do link para assumir o registro",

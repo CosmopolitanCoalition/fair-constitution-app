@@ -62,7 +62,7 @@
   "index.results": "Resultados",
   "index.seated": "en funciones",
   "index.seats_ab": "({a} A + {b} B)",
-  "index.showing_largest": "Se muestran las {shown} cámaras más grandes de {total}. Para llegar a cualquier otra asamblea legislativa, baje hasta su jurisdicción en el visor de mapas.",
+  "index.showing_largest": "Se muestra la cámara más grande ({shown}) de {total}. Para llegar a cualquier otra asamblea legislativa, navegue hasta su jurisdicción en el visor de mapas. | Se muestran las {shown} cámaras más grandes de {total}. Para llegar a cualquier otra asamblea legislativa, navegue hasta su jurisdicción en el visor de mapas.",
   "index.since": "desde {date}",
   "institutions": "Instituciones",
   "map_intro": "Explore los distritos y compare los planes de mapas registrados de esta asamblea legislativa.",

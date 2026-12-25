@@ -6,7 +6,7 @@
   "cite_reg_open": "CLK-18 · ouvert depuis la certification des derniers résultats",
   "codet_below_first": "0 (en dessous du seuil du premier siège de travailleur)",
   "codet_owner_seats": "sièges des propriétaires",
-  "codet_w_means": "W est le nombre de travailleurs. La formule s'applique à partir de ce nombre de travailleurs : {min}.",
+  "codet_w_means": "W est le nombre de processus de travail. La formule s'applique à partir de {min} processus. | W est le nombre de processus de travail. La formule s'applique à partir de {min} processus.",
   "codet_worker_seats": "sièges des travailleurs",
   "holder_organization": "Organisation",
   "holder_person": "Personne",

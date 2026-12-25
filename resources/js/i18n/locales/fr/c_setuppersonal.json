@@ -10,7 +10,7 @@
   "gtk_ask_known": "Que savez-vous sur moi ?",
   "gtk_back": "Retour",
   "gtk_continue": "Continuer",
-  "gtk_count": "Questions courtes : {n}. Chacune a le bouton « Passer ».",
+  "gtk_count": "{n} question courte. Chacune a un bouton Passer. | {n} questions courtes. Chacune a un bouton Passer.",
   "gtk_done": "Merci. Demandez-moi ce que je sais sur vous.",
   "gtk_hello": "Bonjour. Je peux aider sans modèle d'IA. Voici ce que je peux faire maintenant. J'aimerais ensuite vous poser quelques questions.",
   "gtk_keep": "Garder",

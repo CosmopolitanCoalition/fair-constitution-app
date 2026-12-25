@@ -754,7 +754,7 @@
   },
   "ranked.guidance_more": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "'Fechar esta aba perde o rascunho' is a literal, unnatural construction."
   },
   "ranked.how_body": {
@@ -935,6 +935,10 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "results.elected_round": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "results.elected_title": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },

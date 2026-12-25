@@ -4,7 +4,7 @@
   "appointed_scope": "Nombramientos en ejercicio registrados en este lugar exacto. Usan sus propias fechas de nombramiento.",
   "appointed_terms": "Mandatos por nombramiento activos",
   "appointment_record": "Nombramiento",
-  "appointment_settings": "Duración configurada de los nombramientos: civiles {civil} años; judiciales {judicial} años. Cada fila muestra su vencimiento registrado real.",
+  "appointment_settings": "Duración configurada de los nombramientos: civiles {civil} año; judiciales {judicial} años. Cada fila muestra su vencimiento real registrado. | Duración configurada de los nombramientos: civiles {civil} años; judiciales {judicial} años. Cada fila muestra su vencimiento real registrado.",
   "audit_entry": "Entrada de auditoría {number}",
   "browse_world": "Explorar el mundo",
   "chamber": "Cámara",

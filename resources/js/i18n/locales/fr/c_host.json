@@ -77,6 +77,7 @@
   "proposals_mid": "; les approbations d'attribution de rôle se trouvent sur",
   "proposals_none": "Rien n'attend une jauge pour le moment.",
   "readiness": "Préparation de l'hôte",
+  "readiness_checks": "{count} vérification de disponibilité | {count} vérifications de disponibilité",
   "roles": "Rôles",
   "rollup.amber_none": "La préparation n'a pas été signalée.",
   "rollup.amber_some": "Certains contrôles de préparation demandent votre attention.",

@@ -19,6 +19,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "ch_act": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "ch_check": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -241,7 +245,7 @@
   },
   "fb_learn": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "One word for the same thing in the guide."
   },
   "fb_not_yet_h": {
@@ -256,6 +260,18 @@
     "status": "machine",
     "provider": "second-pass:claude-sonnet-5-6",
     "second_pass_reason": "\"tomado\" is literal; the same guide says \"aceptó\"."
+  },
+  "fb_other_box_h": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "fb_other_box_lede": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "fb_other_box_say": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
   },
   "fb_room_h": {
     "status": "machine",
@@ -371,6 +387,522 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "ke_no_site": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ms_arrive_h": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ms_arrive_lede": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ms_arrive_say": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ms_check_h": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ms_check_keys_again": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ms_check_keys_file": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ms_check_keys_q": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ms_check_lede": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ms_check_old_gone": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ms_check_old_q": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ms_check_old_stays": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ms_check_say": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ms_file_h": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ms_file_lede": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ms_file_say": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ms_keys_h": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ms_keys_lede": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ms_keys_say": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ms_launch": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ms_learn": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ms_live_h": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ms_live_lede": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ms_live_say": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ms_names_h": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ms_names_lede": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ms_names_say": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ms_other_h": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ms_other_lede": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ms_other_say": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ms_pack_button": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ms_pack_h": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ms_pack_lede": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ms_pack_say": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ms_site_h": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ms_site_lede": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ms_site_say": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ms_title": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ms_way_h": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ms_way_in": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ms_way_in_d": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ms_way_lede": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ms_way_out": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ms_way_out_d": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ms_way_say": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ms_what_h": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ms_what_lede": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ms_what_say": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ob_button_h": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ob_button_lede": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ob_button_say": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ob_check_h": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ob_check_lede": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ob_check_name_no": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ob_check_name_q": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ob_check_name_yes": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ob_check_say": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ob_check_wrong_back": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ob_check_wrong_gone": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ob_check_wrong_q": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ob_costs_h": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ob_costs_lede": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ob_costs_say": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ob_launch": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ob_learn": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ob_not_yet_h": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ob_not_yet_lede": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ob_not_yet_say": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ob_open_h": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ob_open_lede": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ob_open_say": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ob_org_h": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ob_org_lede": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ob_org_say": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ob_test_button": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ob_test_h": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ob_test_lede": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ob_test_say": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ob_title": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ob_what_h": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ob_what_lede": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ob_what_say": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ob_works_h": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ob_works_lede": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ob_works_say": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "pha_allow_book": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "pha_allow_book_d": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "pha_allow_h": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "pha_allow_lede": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "pha_allow_message": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "pha_allow_message_d": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "pha_allow_say": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "pha_check_h": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "pha_check_lede": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "pha_check_private_asks": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "pha_check_private_never": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "pha_check_private_q": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "pha_check_say": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "pha_check_words_q": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "pha_check_words_silent": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "pha_check_words_told": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "pha_keep_h": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "pha_keep_lede": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "pha_keep_no": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "pha_keep_no_d": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "pha_keep_say": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "pha_keep_yes": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "pha_keep_yes_d": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "pha_launch": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "pha_learn": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "pha_not_yet_h": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "pha_not_yet_lede": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "pha_not_yet_say": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "pha_number_h": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "pha_number_lede": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "pha_number_say": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "pha_on_button": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "pha_on_h": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "pha_on_lede": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "pha_on_say": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "pha_strangers_h": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "pha_strangers_lede": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "pha_strangers_say": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "pha_title": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "pha_what_h": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "pha_what_lede": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "pha_what_say": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "pha_works_h": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "pha_works_lede": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "pha_works_say": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -662,6 +1194,142 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "tk_account_h": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "tk_account_lede": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "tk_account_say": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "tk_check_cost_q": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "tk_check_cost_real": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "tk_check_cost_test": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "tk_check_h": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "tk_check_lede": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "tk_check_say": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "tk_check_sees_count": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "tk_check_sees_names": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "tk_check_sees_q": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "tk_launch": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "tk_learn": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "tk_not_yet_h": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "tk_not_yet_lede": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "tk_not_yet_say": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "tk_settings_h": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "tk_settings_lede": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "tk_settings_say": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "tk_site_h": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "tk_site_lede": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "tk_site_say": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "tk_test_button": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "tk_test_h": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "tk_test_lede": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "tk_test_say": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "tk_title": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "tk_what_h": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "tk_what_lede": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "tk_what_say": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "tk_works_h": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "tk_works_lede": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "tk_works_say": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "tp_check_h": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -842,6 +1510,14 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "tp_what_say": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "tp_works_any": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "tp_works_any_say": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },

@@ -740,6 +740,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "case_docket.cases_shown": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "case_docket.claim_label": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -900,7 +904,7 @@
   },
   "cgc_detail.grounds_hint": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"pronuncia\" is the finding of a court; here the person who files states it."
   },
   "cgc_detail.grounds_label": {
@@ -985,7 +989,7 @@
   },
   "cgc_detail.reports_every": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "The number can be 1, and \"ogni 1 mesi\" is wrong grammar."
   },
   "cgc_detail.request_removal": {
@@ -1407,7 +1411,7 @@
   },
   "election_detail.empty_interval": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"L'intervallo è di mesi: 60\" is not a natural Italian sentence."
   },
   "election_detail.empty_none_for": {
@@ -1703,7 +1707,7 @@
   },
   "judiciary_home.subject": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "The subject that a court deals with is \"materia\"; \"oggetto di questo tribunale\" is not natural."
   },
   "judiciary_home.term_title": {
@@ -2542,7 +2546,7 @@
   },
   "registry.orgs_on_page": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "The number can be 1 and the text has no plural forms."
   },
   "registry.ownership_label": {
@@ -2644,7 +2648,7 @@
   },
   "registry.worker_seats_required": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "The number can be 1 and the text has no plural forms."
   },
   "registry.worldwide": {
@@ -2745,6 +2749,10 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "transfers_conversions.governor_offers_note": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "transfers_conversions.holders_consent": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },

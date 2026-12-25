@@ -161,7 +161,7 @@
   },
   "board.sig_counts": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "Live signatures are those still in force, not signatures shown in real time."
   },
   "board.sig_empty": {
@@ -763,7 +763,7 @@
   },
   "ranked.guidance_more": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"{more} de plus recommandés\" is wrong with 1 and not natural."
   },
   "ranked.how_body": {
@@ -944,6 +944,10 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "results.elected_round": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "results.elected_title": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },

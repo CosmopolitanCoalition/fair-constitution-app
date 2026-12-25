@@ -335,6 +335,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "cd_presence": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "cd_presence_marked_today": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -509,7 +513,7 @@
   },
   "cm_last_run": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "Two colons in one sentence."
   },
   "cm_lost": {
@@ -578,12 +582,12 @@
   },
   "cm_share": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "The old sentence had two colons and could not be read as a sentence."
   },
   "cm_share_extra": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "The old sentence had two colons and could not be read as a sentence."
   },
   "cm_share_none": {
@@ -712,7 +716,7 @@
   },
   "em_rail_expiry": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"Di al massimo\" is wrong Italian, and a time is prolonged."
   },
   "em_rail_first": {
@@ -1448,6 +1452,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "pd_audit_counts": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "pd_audit_empty": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -1794,6 +1802,10 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "rf_yes_label": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "rf_yes_summary": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },

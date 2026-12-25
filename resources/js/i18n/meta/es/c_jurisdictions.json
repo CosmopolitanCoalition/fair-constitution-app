@@ -147,7 +147,7 @@
   },
   "between_governments.settlement_closed": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"Sus puertas están cerradas\" is a literal phrase with no clear meaning here."
   },
   "between_governments.signin_hint": {
@@ -279,6 +279,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "bootstrap.verified_of": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "bootstrap.world_title": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -399,7 +403,7 @@
   },
   "disintermediation.process_closed": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"Sus puertas están cerradas\" is a literal phrase with no clear meaning here."
   },
   "disintermediation.process_title": {
@@ -1417,7 +1421,7 @@
   },
   "index.queued_n": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "The singular verb did not agree, and \"seleccionadas\" had no noun."
   },
   "index.row_children_title": {
@@ -1477,11 +1481,19 @@
     "provider": "second-pass:claude-sonnet-5-6",
     "second_pass_reason": "It counts jurisdictions, which are feminine."
   },
+  "index.subtree_title": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "index.toolbar_title": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
   "index.total_count": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "progress.awaiting_banner": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -2208,7 +2220,7 @@
   },
   "union_formation.constituent_body": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "The old text said that {yes} are needed; {yes} is the number reached."
   },
   "union_formation.constituent_label": {
@@ -2302,7 +2314,7 @@
   },
   "union_formation.proposing_2": {
     "status": "machine",
-    "provider": "hand:claude-opus-5-6"
+    "provider": "plan:claude-sonnet-5-6"
   },
   "union_formation.proposing_requires": {
     "status": "machine",

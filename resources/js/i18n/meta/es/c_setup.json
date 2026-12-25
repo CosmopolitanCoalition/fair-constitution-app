@@ -220,6 +220,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "operator_setup.channels_on": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "operator_setup.choose_role": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -433,7 +437,7 @@
   },
   "operator_setup.role_social_moderator_duty": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "A Matrix homeserver is not a household server (\"doméstico\")."
   },
   "operator_setup.role_social_moderator_label": {
@@ -519,6 +523,14 @@
   "step0_cosmic_address.cosmic_address": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
+  },
+  "step0_cosmic_address.cycle_days_n": {
+    "status": "machine",
+    "provider": "hand:claude-opus-5-6"
+  },
+  "step0_cosmic_address.cycle_hours_n": {
+    "status": "machine",
+    "provider": "hand:claude-opus-5-6"
   },
   "step0_cosmic_address.cycle_label": {
     "status": "machine",
@@ -1423,7 +1435,7 @@
   },
   "step2_map_data.release_product": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "The field picks one of the published data products, not a product version."
   },
   "step2_map_data.review_body": {
@@ -1658,6 +1670,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "step2_media.card_films": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "step2_media.card_title": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -1753,6 +1769,10 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "step2_media.progress_failed": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "step2_media.progress_files": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -1861,6 +1881,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "step3_districts.adm_other": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "step3_districts.all_layers": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -1947,7 +1971,7 @@
   },
   "step3_districts.drift_note": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "The children are child jurisdictions, not \"hijos\"."
   },
   "step3_districts.elapsed": {
@@ -2295,6 +2319,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "step3_districts.right_bonus_seats": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "step3_districts.right_drift": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -2619,7 +2647,7 @@
   },
   "step3_districts.wb_gate_refusals": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"Compuerta\" is a floodgate; the wizard calls a gate \"control\"."
   },
   "step3_districts.wb_legislatures": {
@@ -2751,6 +2779,10 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "step4_scale_up.btn_starting": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "step4_scale_up.building_worklist": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -3398,7 +3430,7 @@
   },
   "step5_simulate.notice_resumed": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"La bomba\" reads as a bomb; it is a control process that starts workers again."
   },
   "step5_simulate.notice_resuming": {
@@ -3441,6 +3473,14 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "step5_simulate.readiness_verified": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "step5_simulate.readiness_verified_count": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "step5_simulate.review_heading": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -3463,6 +3503,62 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "step5_simulate.scope_sub": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "step5_simulate.stage_civics_scope": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "step5_simulate.stage_cohort_scope": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "step5_simulate.stage_count_election": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "step5_simulate.stage_election_scope": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "step5_simulate.stage_governance_scope": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "step5_simulate.stage_identity_batch": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "step5_simulate.stage_judiciary_scope": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "step5_simulate.stage_profile_research": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "step5_simulate.stage_repair_plan_scope": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "step5_simulate.stage_repair_scope": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "step5_simulate.stage_seat_scope": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "step5_simulate.stage_stipend_scope": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "step5_simulate.stage_training_scope": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "step5_simulate.stage_verify_scope": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -3727,13 +3823,5 @@
   "worker_activity.waiting": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
-  },
-  "step0_cosmic_address.cycle_days_n": {
-    "status": "machine",
-    "provider": "hand:claude-opus-5-6"
-  },
-  "step0_cosmic_address.cycle_hours_n": {
-    "status": "machine",
-    "provider": "hand:claude-opus-5-6"
   }
 }

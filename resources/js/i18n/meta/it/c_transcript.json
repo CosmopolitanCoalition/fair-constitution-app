@@ -162,17 +162,17 @@
   },
   "line_hide_original": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "The text before translation is the original, not the first one."
   },
   "line_original_language": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"Prima lingua\" means mother tongue; the original language is meant."
   },
   "line_show_original": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "The text before translation is the original, not the first one."
   },
   "lines_count": {
@@ -423,6 +423,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "named_by_voice": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "no_speech_account": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -562,7 +566,7 @@
   },
   "svc_incoming_note": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"prima lingua\" means mother tongue; the original language is meant."
   },
   "svc_incoming_on": {
@@ -625,7 +629,7 @@
   },
   "unknown_speaker": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "A person who speaks is chi parla, not parlante."
   },
   "waiting": {

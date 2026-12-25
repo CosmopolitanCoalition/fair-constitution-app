@@ -514,6 +514,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "court_panel": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "court_panel_h": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -747,6 +751,10 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "court_verdict": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "court_votes_cast": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -1057,6 +1065,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "leg_r_no_quorum": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "leg_r_open": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -1089,6 +1101,10 @@
     "status": "machine",
     "provider": "second-pass:claude-sonnet-5-6",
     "second_pass_reason": "A \"pergunta\" is not passed; the thing voted on is a proposal."
+  },
+  "leg_r_voted_down": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
   },
   "leg_refused_h": {
     "status": "machine",

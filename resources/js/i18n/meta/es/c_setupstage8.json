@@ -7,6 +7,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "checkin_days": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "checkin_left": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -135,7 +139,7 @@
   },
   "home_rule_window": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"Registrarse\" means to sign up, and \"terminar\" had no object."
   },
   "home_search": {
@@ -297,7 +301,7 @@
   },
   "rule_residency_confirmation_days": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"Registros\" alone reads as records or sign-ups, not check-ins."
   },
   "rule_supermajority": {

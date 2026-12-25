@@ -74,7 +74,7 @@
   },
   "data_table.sort_cleared": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"Premier ordre\" is literal and suggests a rank; the order before sorting is meant."
   },
   "data_table.sort_label": {
@@ -83,7 +83,7 @@
   },
   "data_table.sort_none": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"Premier ordre\" is literal and suggests a rank; the order before sorting is meant."
   },
   "data_table.sort_place": {

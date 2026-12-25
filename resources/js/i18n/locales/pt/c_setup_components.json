@@ -127,6 +127,7 @@
   "review_issues_section.col_level": "Nível",
   "review_issues_section.col_name": "Nome",
   "review_issues_section.col_population": "População",
+  "review_issues_section.coverage_line": "{withPop} de {total} jurisdição tem população | {withPop} de {total} jurisdições têm população",
   "review_issues_section.decision_saved_title": "Decisão salva nesta sessão",
   "review_issues_section.empty_state": "Nenhum problema de qualidade dos dados detectado. Tudo pronto para concluir a configuração.",
   "review_issues_section.fixed_order_area": "Esta lista tem uma só ordem: a maior área primeiro. O servidor calcula a área de cada linha, e nenhum índice atende essa ordem, por isso as colunas não são ordenáveis.",

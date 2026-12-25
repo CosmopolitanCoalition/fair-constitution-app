@@ -295,7 +295,7 @@
   },
   "cp_training_none": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"Vos actions sont ouvertes\" is literal and has no clear meaning."
   },
   "cp_training_open": {
@@ -316,7 +316,7 @@
   },
   "cp_unranked": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"Vos choix étaient complets\" reads as if the list of choices was complete."
   },
   "cp_wait": {
@@ -557,6 +557,10 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "em_move_voted": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "em_need": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -1471,6 +1475,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "ps_mine_snapshot": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "ps_mine_where": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -1805,6 +1813,10 @@
     "status": "machine",
     "provider": "second-pass:claude-sonnet-5-6",
     "second_pass_reason": "The votes are counted, not the question."
+  },
+  "rf_out_passed": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
   },
   "rf_out_text": {
     "status": "machine",

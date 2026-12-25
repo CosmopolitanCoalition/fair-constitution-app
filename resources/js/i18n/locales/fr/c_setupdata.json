@@ -68,6 +68,7 @@
   "dl_state_fetched": "Téléchargé",
   "dl_state_fetching": "Téléchargement",
   "dl_state_halted": "Arrêté",
+  "dl_state_kept": "Téléchargé",
   "dl_state_listed": "Prêt à démarrer",
   "dl_state_loaded": "Terminé",
   "dl_state_loading": "Chargement dans le boîtier",

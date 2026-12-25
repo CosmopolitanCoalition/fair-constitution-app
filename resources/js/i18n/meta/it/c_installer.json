@@ -76,6 +76,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "S0_1_ask_firewall": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "S0_1_ask_host_units": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -109,6 +113,82 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "S0_1_boot_on_loud": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "S0_1_boxdev_absent": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "S0_1_boxdev_done": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "S0_1_boxdev_file_not_written": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "S0_1_boxdev_group": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "S0_1_boxdev_headset_later": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "S0_1_boxdev_installing": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "S0_1_boxdev_name_account": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "S0_1_boxdev_no_account": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "S0_1_boxdev_no_bluetooth": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "S0_1_boxdev_no_group": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "S0_1_boxdev_no_headset": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "S0_1_boxdev_not_installed": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "S0_1_boxdev_removed": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "S0_1_boxdev_run_as_root": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "S0_1_boxdev_stage_needs_folder": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "S0_1_boxdev_staged": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "S0_1_boxdev_start": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "S0_1_boxdev_unknown_option": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "S0_1_boxdev_user_needs_name": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -1181,6 +1261,22 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "S0_1_firewall_no_python": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "S0_1_firewall_not_asked": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "S0_1_firewall_off": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "S0_1_firewall_on": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "S0_1_full_here": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -1197,9 +1293,13 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "S0_1_kiosk_box_devices": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "S0_1_kiosk_box_has_desktop_login": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"togliere lo schermo alla visualizzazione\" makes no sense in Italian."
   },
   "S0_1_kiosk_browser_rules_could_not": {
@@ -1845,6 +1945,18 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "S0_1_map_app": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "S0_1_map_data_full": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "S0_1_map_data_hold": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "S0_1_map_data_out": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -3168,6 +3280,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "S0_1_stick_map_data_left_out": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "S0_1_stick_menu_install": {
     "status": "machine",
     "provider": "second-pass:claude-sonnet-5-6",
@@ -3476,6 +3592,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "S0_1_usb_map_data_later": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "S0_1_usb_network_and_package_sources": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -3664,6 +3784,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "S0_1_windows_download_folder_not_ours": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "S0_1_windows_ended_well_built": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -3724,7 +3848,15 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "S0_1_windows_name_in_use": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "S0_1_windows_no_built_interface_no": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "S0_1_windows_other_prefix": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -3742,7 +3874,7 @@
   },
   "S0_1_windows_prefix_1_16_small": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "Ranges are written \"da ... a ...\"; \"è di 1-16 lettere\" is unnatural."
   },
   "S0_1_windows_prefix_web_port": {
@@ -3766,6 +3898,10 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "S0_1_windows_step_times_are": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "S0_1_windows_virtualization_off": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -3798,6 +3934,14 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "S0_1_windows_wsl_not_switched_open": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "S0_1_windows_wsl_switched_on": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "S0_1_windows_wsl_switching_on": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },

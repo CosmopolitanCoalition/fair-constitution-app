@@ -339,7 +339,7 @@
   },
   "institution.read_only_public_body": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "The floor is the right to speak here, not the full chamber."
   },
   "institution_intro": {

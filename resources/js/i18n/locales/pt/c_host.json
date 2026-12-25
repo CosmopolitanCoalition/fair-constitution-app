@@ -77,6 +77,7 @@
   "proposals_mid": "; as aprovações de concessão de função ficam em",
   "proposals_none": "Nada está esperando um medidor agora.",
   "readiness": "Prontidão do host",
+  "readiness_checks": "{count} verificação de prontidão | {count} verificações de prontidão",
   "roles": "Funções",
   "rollup.amber_none": "A prontidão não foi informada.",
   "rollup.amber_some": "Algumas verificações de prontidão precisam de atenção.",

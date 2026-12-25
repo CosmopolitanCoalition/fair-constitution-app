@@ -298,7 +298,7 @@
   },
   "cp_training_none": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"atti aperti\" does not say that the person may already act"
   },
   "cp_training_open": {
@@ -319,7 +319,7 @@
   },
   "cp_unranked": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "Choices cannot be \"piene\", and \"più posto\" was literal."
   },
   "cp_wait": {
@@ -558,6 +558,10 @@
     "second_pass_reason": "A date takes the article: \"fino al\"."
   },
   "em_move_voted": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "em_need": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -1311,7 +1315,7 @@
   },
   "hl_threads": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"numero {n}\" reads as the ordinal number of one statement"
   },
   "hl_title": {
@@ -1467,6 +1471,10 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "ps_mine_sign": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ps_mine_snapshot": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -1802,6 +1810,10 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "rf_out_other": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "rf_out_passed": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },

@@ -29,6 +29,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "institution_acts.consent_tally": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "institution_acts.consents_heading": {
     "status": "machine",
     "provider": "second-pass:claude-sonnet-5-6",
@@ -694,7 +698,7 @@
   },
   "type_b_districts.clear_result": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "The numbers can be 1, so the nouns go first."
   },
   "type_b_districts.clump_members": {
@@ -844,7 +848,7 @@
   },
   "type_b_districts.deep_overage": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "The words stood side by side with no grammar."
   },
   "type_b_districts.delete_btn": {
@@ -917,7 +921,7 @@
   },
   "type_b_districts.draw_needs_board": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "A drawing cannot \"present\" a form; the literal sentence was not understandable."
   },
   "type_b_districts.draw_needs_draft": {
@@ -1028,6 +1032,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "type_b_districts.giant_title_partial": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "type_b_districts.halt_autoseed": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -1098,6 +1106,10 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "type_b_districts.integ_unknown": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "type_b_districts.issues": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },

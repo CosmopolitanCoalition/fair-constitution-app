@@ -201,6 +201,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "art4_section5_tracker.override_in_favor": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "art4_section5_tracker.override_meter_label": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -599,7 +603,7 @@
   },
   "constituent_consent_panel.body_vote_note": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"voto in camera\" reads as a vote in a bedroom."
   },
   "constituent_consent_panel.both_cleared": {
@@ -1386,7 +1390,7 @@
   },
   "seat_map.seat_occupied": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "The number can be 1, so the noun goes first."
   },
   "seat_map.seat_vacant": {
@@ -1411,7 +1415,7 @@
   },
   "stv_bar.votes": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "The number can be 1, so the noun goes first."
   },
   "stv_bar.write_in": {
@@ -1441,7 +1445,7 @@
   },
   "stv_round.transfer_summary": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "The number can be 1, so the noun goes first."
   },
   "vote_cast_list.absent_title": {
@@ -1596,6 +1600,10 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "vote_tally.left_all_serving": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "vote_tally.left_committee": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },

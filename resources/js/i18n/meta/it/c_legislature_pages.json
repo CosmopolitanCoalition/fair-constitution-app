@@ -309,7 +309,7 @@
   },
   "committees.reg_bills": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "The slash form \"disegno/i\" is not allowed; the noun first fits every number."
   },
   "committees.reg_seats": {
@@ -646,12 +646,12 @@
   },
   "districts.draw_locked": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "A drawing cannot \"present\" a form; the literal sentence was not understandable."
   },
   "districts.drawing_edits_draft": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "English \"MAP\" was left in; the selector is labelled \"Mappa\"."
   },
   "districts.drawn_district": {
@@ -685,7 +685,7 @@
   },
   "districts.edits_draft_plan": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "English \"MAP\" was left in; the selector is labelled \"Mappa\"."
   },
   "districts.eq_bad": {
@@ -710,7 +710,7 @@
   },
   "districts.err_accept_draft": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "English \"MAP\" was left in; the selector is labelled \"Mappa\"."
   },
   "districts.err_activate_map": {
@@ -864,6 +864,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "districts.giant_partial_title": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "districts.halt_autoseed": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -959,7 +963,7 @@
   },
   "districts.issue_count": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "The number can be 1, so the noun goes first."
   },
   "districts.key_space": {
@@ -1436,7 +1440,7 @@
   },
   "districts.toast_clear": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "The numbers can be 1, so the nouns go first."
   },
   "districts.toast_disbanded": {
@@ -1453,7 +1457,7 @@
   },
   "districts.toast_draw_locked": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "A drawing cannot \"present\" a form; the literal sentence was not understandable."
   },
   "districts.toast_drawn_deleted": {

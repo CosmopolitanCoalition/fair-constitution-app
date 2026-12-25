@@ -97,7 +97,7 @@
   },
   "add_task_day_h": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"Ha un giorno?\" is a literal phrase that is not natural Italian."
   },
   "add_task_day_no": {
@@ -110,7 +110,7 @@
   },
   "add_task_day_say": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"Ha un giorno?\" is a literal phrase that is not natural Italian."
   },
   "add_task_day_yes": {
@@ -364,7 +364,7 @@
   },
   "held_wait": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"Attendi: minuti {n}\" is not a correct Italian phrase."
   },
   "loading": {
@@ -512,6 +512,74 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "spoken_call_broadcast_off": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "spoken_call_broadcast_on": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "spoken_call_meeting_state": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "spoken_call_recording_off": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "spoken_call_recording_on": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "spoken_call_share": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "spoken_call_share_stop": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "spoken_call_speakers_off": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "spoken_call_speakers_on": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "spoken_call_streams_mute": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "spoken_call_streams_off": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "spoken_call_streams_on": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "spoken_call_streams_unmute": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "spoken_call_top": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "spoken_call_top_off": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "spoken_call_transcript_off": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "spoken_call_transcript_on": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "spoken_card_no": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -522,6 +590,90 @@
     "second_pass_reason": "The object of \"approve it\" was missing."
   },
   "spoken_card_yes": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "spoken_cdw_asked": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "spoken_cdw_decide": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "spoken_cdw_last_line": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "spoken_cdw_no_agent": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "spoken_cdw_none": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "spoken_cdw_not_closed": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "spoken_cdw_not_owner": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "spoken_cdw_not_ready": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "spoken_cdw_off": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "spoken_cdw_shown": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "spoken_cdw_st_conflict": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "spoken_cdw_st_failed": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "spoken_cdw_st_joined": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "spoken_cdw_st_offered": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "spoken_cdw_st_queued": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "spoken_cdw_st_ready": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "spoken_cdw_st_rejected": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "spoken_cdw_st_rolled_back": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "spoken_cdw_st_waiting": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "spoken_cdw_st_working": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "spoken_cdw_too_many": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -586,11 +738,19 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "spoken_live_ask_host": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "spoken_live_ask_only": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
   "spoken_live_ask_to": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "spoken_live_ask_where": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -618,6 +778,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "spoken_live_no_ask": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "spoken_live_no_room": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -635,6 +799,10 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "spoken_live_refuse": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "spoken_live_refuse_ask": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -987,6 +1155,14 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "spoken_stream_close": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "spoken_stream_top": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "spoken_time_how": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -1050,6 +1226,10 @@
   "spoken_words_loop_cancel": {
     "status": "machine",
     "provider": "hand:claude-opus-5-6"
+  },
+  "spoken_words_loop_carry": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
   },
   "spoken_words_loop_date": {
     "status": "machine",

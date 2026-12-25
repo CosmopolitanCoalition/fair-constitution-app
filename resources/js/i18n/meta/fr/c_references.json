@@ -373,7 +373,7 @@
   },
   "board_elections.worker_seats_explained": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "The sentence was clumsy and unnatural."
   },
   "board_elections.worker_threshold": {

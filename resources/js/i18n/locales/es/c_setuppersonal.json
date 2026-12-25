@@ -10,7 +10,7 @@
   "gtk_ask_known": "¿Qué sabe de mí?",
   "gtk_back": "Volver",
   "gtk_continue": "Continuar",
-  "gtk_count": "{n} preguntas breves. Cada una tiene Omitir.",
+  "gtk_count": "{n} pregunta corta. Cada una tiene Omitir. | {n} preguntas cortas. Cada una tiene Omitir.",
   "gtk_done": "Gracias. Pregúnteme qué sé de usted.",
   "gtk_hello": "Hola. Puedo ayudar sin un modelo de IA. Esto es lo que puedo hacer ahora. Luego quisiera preguntarle algunas cosas.",
   "gtk_keep": "Conservar",

@@ -10,7 +10,7 @@
   "gtk_ask_known": "Che cosa sai di me?",
   "gtk_back": "Indietro",
   "gtk_continue": "Continua",
-  "gtk_count": "{n} domande brevi. Ognuna ha Salta.",
+  "gtk_count": "{n} domanda breve. Ognuna ha Salta. | {n} domande brevi. Ognuna ha Salta.",
   "gtk_done": "Grazie. Chiedimi che cosa so di te.",
   "gtk_hello": "Ciao. Posso aiutarti senza un modello di IA. Ecco che cosa posso fare ora. Poi vorrei chiederti alcune cose.",
   "gtk_keep": "Conserva",

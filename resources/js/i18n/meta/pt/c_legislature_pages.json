@@ -264,7 +264,7 @@
   },
   "committees.creation_vote_title": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "The chamber's vote as an event is a votação, not a single voto."
   },
   "committees.field_name": {
@@ -315,7 +315,7 @@
   },
   "committees.reg_bills": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "A free number without a plural form takes the \"noun: {n}\" form, not \"(s)\"."
   },
   "committees.reg_seats": {
@@ -649,12 +649,12 @@
   },
   "districts.draw_locked": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"Files\" is the verb \"submits\", not \"arquivos\"; the old text said \"draw files\"."
   },
   "districts.drawing_edits_draft": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "English \"MAP\" was left in; the selector is labelled \"Mapa\" in Portuguese."
   },
   "districts.drawn_district": {
@@ -687,7 +687,7 @@
   },
   "districts.edits_draft_plan": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "English \"MAP\" was left in; the selector is labelled \"Mapa\"."
   },
   "districts.eq_bad": {
@@ -712,7 +712,7 @@
   },
   "districts.err_accept_draft": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "English \"MAP\" was left in; the selector is labelled \"Mapa\"."
   },
   "districts.err_activate_map": {
@@ -868,6 +868,10 @@
     "provider": "second-pass:claude-sonnet-5-6",
     "second_pass_reason": "\"Os distritos abaixo\" reads as \"the districts below on the screen\"; budget is \"orçamento\" on this page."
   },
+  "districts.giant_partial_title": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "districts.halt_autoseed": {
     "status": "machine",
     "provider": "second-pass:claude-sonnet-5-6",
@@ -963,7 +967,7 @@
   },
   "districts.issue_count": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "A free number without a plural form takes the \"noun: {n}\" form, not \"(s)\"."
   },
   "districts.key_space": {
@@ -1437,7 +1441,7 @@
   },
   "districts.toast_autoseed_skipped": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "Autoseed is \"geração automática\" on this page, not \"semeadura\"."
   },
   "districts.toast_clear": {

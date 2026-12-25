@@ -27,7 +27,7 @@
   "lm_nobody": "Nenhum membro tem esse nome.",
   "lm_title": "Níveis: criar um, mover um membro",
   "pay_refunded": "({amount} devolvido)",
-  "pay_running": "Pagamentos recorrentes que passam por esta conta: {n}. Encerre-os na página do provedor antes de desconectá-la.",
+  "pay_running": "{n} pagamento recorrente passa por esta conta. Encerre-o na página do provedor antes de desconectar a conta. | {n} pagamentos recorrentes passam por esta conta. Encerre-os na página do provedor antes de desconectá-la.",
   "pr_problems": "Estes pagamentos recorrentes ainda não terminaram. O equipamento tenta novamente a cada hora.",
   "pr_running": "Quando um preço é retirado, os membros que o pagam todo mês ou ano deixam de pagar.",
   "ss_open_setup": "Abrir a configuração da conexão"

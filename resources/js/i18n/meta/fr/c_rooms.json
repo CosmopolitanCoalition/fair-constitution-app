@@ -341,7 +341,7 @@
   },
   "institution.read_only_public_body": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"membres en siège\" is not French and the settled wording is \"en place\"."
   },
   "institution_intro": {

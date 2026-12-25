@@ -846,6 +846,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "geodata_flag_queue.truncated": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "geodata_flag_queue.why_label": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -1389,6 +1393,10 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "scan_detector_bars.stalled": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "scan_detector_bars.title": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },

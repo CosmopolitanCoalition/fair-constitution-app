@@ -27,7 +27,7 @@
   "lm_nobody": "Ningún miembro tiene ese nombre.",
   "lm_title": "Niveles: crear uno, mover a un miembro",
   "pay_refunded": "({amount} devuelto)",
-  "pay_running": "{n} pagos repetidos se cobran por esta cuenta. Termínelos en la página del proveedor antes de desconectarla.",
+  "pay_running": "{n} pago periódico pasa por esta cuenta. Termínelo en la página del proveedor antes de desconectar la cuenta. | {n} pagos periódicos pasan por esta cuenta. Termínelos en la página del proveedor antes de desconectarla.",
   "pr_problems": "Estos pagos repetidos aún no han terminado. El equipo vuelve a intentarlo cada hora.",
   "pr_running": "Cuando usted quita un precio, los miembros que lo pagan cada mes o cada año ya no pagan.",
   "ss_open_setup": "Abrir la configuración de la conexión"

@@ -62,7 +62,7 @@
   "index.results": "Résultats",
   "index.seated": "en fonction",
   "index.seats_ab": "({a} A + {b} B)",
-  "index.showing_largest": "Les plus grandes chambres sont affichées : {shown} sur {total}. Accédez à toute autre assemblée législative en explorant sa collectivité dans la visionneuse de cartes.",
+  "index.showing_largest": "Plus grande chambre affichée : {shown}, pour {total}. Pour atteindre une autre assemblée législative, descendez jusqu'à sa collectivité dans la visionneuse de cartes. | Plus grandes chambres affichées : {shown}, pour {total}. Pour atteindre une autre assemblée législative, descendez jusqu'à sa collectivité dans la visionneuse de cartes.",
   "index.since": "depuis {date}",
   "institutions": "Institutions",
   "map_intro": "Explorez les circonscriptions et comparez les plans de carte enregistrés pour cette assemblée législative.",

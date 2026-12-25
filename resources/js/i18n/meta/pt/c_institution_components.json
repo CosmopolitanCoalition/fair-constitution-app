@@ -202,6 +202,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "art4_section5_tracker.override_in_favor": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "art4_section5_tracker.override_meter_label": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -601,7 +605,7 @@
   },
   "constituent_consent_panel.body_vote_note": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"da jurisdição integrante\" after \"cada\" reads as several legislatures of one jurisdiction"
   },
   "constituent_consent_panel.both_cleared": {
@@ -1294,7 +1298,7 @@
   },
   "phase_banner.rank_now": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "a link that acts takes the infinitive, as \"acompanhar a contagem\" in the same banner"
   },
   "phase_banner.reg_closed_title": {
@@ -1587,6 +1591,10 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "vote_tally.left_all_serving": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "vote_tally.left_committee": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },

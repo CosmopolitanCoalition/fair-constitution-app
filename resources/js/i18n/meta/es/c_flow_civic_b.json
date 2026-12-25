@@ -559,7 +559,7 @@
   },
   "practice_held": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"En la práctica\" reads as \"in reality\", the opposite of the meaning."
   },
   "practice_other": {

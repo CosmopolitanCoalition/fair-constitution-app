@@ -611,7 +611,7 @@
   },
   "atlas.node_residents": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "The number can be 1, so the noun goes first."
   },
   "atlas.node_resolving": {
@@ -631,6 +631,10 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "atlas.node_up": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "atlas.nodes_alive_of": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -1718,6 +1722,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "coverage.tour_ok": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "coverage_ops.all_resolve_body": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -1799,7 +1807,35 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "coverage_ops.section_player": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "coverage_ops.served": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "coverage_ops.status_allowlisted": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "coverage_ops.status_none": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "coverage_ops.status_planned": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "coverage_ops.status_resolves": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "coverage_ops.status_special": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "coverage_ops.status_unresolved": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -1874,7 +1910,7 @@
   },
   "public_records.intro": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "Quotation marks must follow the English, and \"sul posto\" was a literal rendering of in place."
   },
   "public_records.kind_act": {

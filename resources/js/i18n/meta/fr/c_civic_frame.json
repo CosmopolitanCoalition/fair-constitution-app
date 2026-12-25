@@ -272,7 +272,7 @@
   },
   "bill_reading_objected": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"son abandon\" can be read as dropping the bill, and the button says \"passer outre\""
   },
   "bill_reading_passed": {
@@ -1494,6 +1494,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "rb_learn_progress": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "rb_learn_recommended": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -1800,6 +1804,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "rb_voice_order": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "rb_window_closed": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -1959,7 +1967,7 @@
   },
   "rc_pr_intro": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"sur place\" means on the spot, not that an entry is changed later"
   },
   "rc_pr_never_suspended": {
@@ -2135,7 +2143,7 @@
   },
   "rd_di_step_fold": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"reportées\" reads as postponed, and the direction down was missing"
   },
   "rd_di_step_proposed": {
@@ -2775,6 +2783,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "ses_demands": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "ses_end_rule": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -2897,6 +2909,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "ses_quorum_note": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "ses_rounds": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -2919,7 +2935,7 @@
   },
   "ses_vote_closes": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"à la fin d'un délai en heures ({hours}) après\" is not natural French"
   },
   "ses_wait_for_speaker": {

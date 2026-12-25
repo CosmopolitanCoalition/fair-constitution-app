@@ -225,6 +225,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "operator_setup.channels_on": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "operator_setup.choose_role": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -433,7 +437,7 @@
   },
   "operator_setup.role_social_moderator_duty": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"Beni comuni\" means common goods; the commons here is the shared public space."
   },
   "operator_setup.role_social_moderator_label": {
@@ -1648,6 +1652,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "step2_media.card_films": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "step2_media.card_title": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -1742,6 +1750,10 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "step2_media.progress_failed": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "step2_media.progress_files": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -1851,6 +1863,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "step3_districts.adm_other": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "step3_districts.all_layers": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -1940,7 +1956,7 @@
   },
   "step3_districts.drift_note": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"Sommare al totale\" is not correct Italian and \"le figlie\" alone is unclear."
   },
   "step3_districts.elapsed": {
@@ -2282,6 +2298,10 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "step3_districts.right_avg": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "step3_districts.right_bonus_seats": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -2747,6 +2767,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "step4_scale_up.building_worklist": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "step4_scale_up.by_layer": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -2908,7 +2932,7 @@
   },
   "step4_scale_up.review_sub": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "The number can be 1."
   },
   "step4_scale_up.rollback_confirm_acts": {
@@ -3223,7 +3247,7 @@
   },
   "step5_simulate.exclusions_confirm": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "Step is \"passaggio\" elsewhere in this file."
   },
   "step5_simulate.exclusions_more": {
@@ -3330,17 +3354,17 @@
   },
   "step5_simulate.layer_headline_with_review": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "Same word as the other review counts of this file."
   },
   "step5_simulate.layer_title": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "Same word as the other review counts of this file."
   },
   "step5_simulate.ledger_summary": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "Same word as the other review counts of this file."
   },
   "step5_simulate.legend_done": {
@@ -3349,7 +3373,7 @@
   },
   "step5_simulate.legend_review": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "The same legend entry is \"Da rivedere\" in Step 4."
   },
   "step5_simulate.legend_running": {
@@ -3386,7 +3410,7 @@
   },
   "step5_simulate.n_review": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "The same count is \"da rivedere\" in Step 4."
   },
   "step5_simulate.no_run": {
@@ -3400,7 +3424,7 @@
   },
   "step5_simulate.notice_resumed": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"Worker\" was left in English; it is \"processo\" in the setup."
   },
   "step5_simulate.notice_resuming": {
@@ -3443,6 +3467,14 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "step5_simulate.readiness_verified": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "step5_simulate.readiness_verified_count": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "step5_simulate.review_heading": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -3469,6 +3501,62 @@
     "status": "machine",
     "provider": "second-pass:claude-sonnet-5-6",
     "second_pass_reason": "\"Persone ... eseguiti\" is wrong; people are not executed."
+  },
+  "step5_simulate.stage_civics_scope": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "step5_simulate.stage_cohort_scope": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "step5_simulate.stage_count_election": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "step5_simulate.stage_election_scope": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "step5_simulate.stage_governance_scope": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "step5_simulate.stage_identity_batch": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "step5_simulate.stage_judiciary_scope": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "step5_simulate.stage_profile_research": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "step5_simulate.stage_repair_plan_scope": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "step5_simulate.stage_repair_scope": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "step5_simulate.stage_seat_scope": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "step5_simulate.stage_stipend_scope": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "step5_simulate.stage_training_scope": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "step5_simulate.stage_verify_scope": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
   },
   "step5_simulate.tile_done": {
     "status": "machine",

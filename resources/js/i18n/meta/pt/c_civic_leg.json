@@ -332,6 +332,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "cd_presence": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "cd_presence_marked_today": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -586,7 +590,7 @@
   },
   "cm_share_extra": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"maior parte justa dos votos\" reads as most of the votes and is unnatural"
   },
   "cm_share_none": {
@@ -1453,6 +1457,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "pd_audit_counts": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "pd_audit_empty": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -1683,7 +1691,7 @@
   },
   "rf_ask_note": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "the ballot is a voting event here, not the paper"
   },
   "rf_ask_submit": {
@@ -1807,6 +1815,10 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "rf_yes_label": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "rf_yes_summary": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },

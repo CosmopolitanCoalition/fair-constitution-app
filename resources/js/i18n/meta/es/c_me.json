@@ -69,6 +69,14 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "ak_limit_text_day": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "ak_limit_text_month": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "ak_limits_note": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -155,7 +163,7 @@
   },
   "aud_shared_none_body": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"le abre un tipo de cosas\" was a literal phrase"
   },
   "bv_how_back": {
@@ -297,7 +305,7 @@
   },
   "con_keys_body": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "one does not \"detener\" a key; the literal command read as an instruction"
   },
   "con_keys_none_body": {

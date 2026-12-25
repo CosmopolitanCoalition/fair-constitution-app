@@ -501,6 +501,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "chg_o_count": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "chg_o_failed": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -1709,7 +1713,19 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "jc_w_override_adopted": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "jc_w_override_failed": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "jc_w_override_none": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "jc_w_override_open": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -2270,6 +2286,10 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "un_move_voted": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "un_need": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },

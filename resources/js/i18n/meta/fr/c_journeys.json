@@ -328,7 +328,7 @@
   },
   "committee-session.earn": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "Settled term: a committee hearing is audition publique."
   },
   "committee-session.step.0.label": {
@@ -1008,7 +1008,7 @@
   },
   "start-org.earn": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "Same English phrase as the other journeys, which use \"connaît déjà les usages\"."
   },
   "start-org.step.0.label": {
@@ -1085,7 +1085,7 @@
   },
   "stipend-and-tax.earn": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "Same English phrase as the other journeys in this file."
   },
   "stipend-and-tax.step.0.label": {
@@ -1146,7 +1146,7 @@
   },
   "two-governments.earn": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "The same English text above reads \"réunion publique\" and \"connaît déjà les usages\"."
   },
   "two-governments.step.0.label": {

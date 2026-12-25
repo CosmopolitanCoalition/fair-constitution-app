@@ -283,6 +283,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "cr_jv_votes": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "cr_jy_choose": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -368,6 +372,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "cr_jy_votes": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "cr_link_case": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -405,6 +413,10 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "cr_outcome_not_liable": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "cr_panel": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -1142,6 +1154,18 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "lr_controls_h": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "lr_controls_lede": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "lr_controls_say": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "lr_floor_h": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -1151,6 +1175,18 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "lr_floor_say": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "lr_follows_h": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "lr_follows_lede": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "lr_follows_say": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -1230,6 +1266,30 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "lr_recording_h": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "lr_recording_lede": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "lr_recording_say": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "lr_speakers_h": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "lr_speakers_lede": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "lr_speakers_say": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
   "lr_stand_h": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -1242,6 +1302,18 @@
     "status": "machine",
     "provider": "second-pass:claude-sonnet-5-6",
     "second_pass_reason": "'responder' takes 'a' before the question."
+  },
+  "lr_streams_h": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "lr_streams_lede": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
+  },
+  "lr_streams_say": {
+    "status": "machine",
+    "provider": "plan:claude-sonnet-5-6"
   },
   "lr_title": {
     "status": "machine",

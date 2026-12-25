@@ -555,7 +555,7 @@
   },
   "education_civic_rooms.s2_detail": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"Una persona forma un mensaje directo\" is a literal phrase without sense."
   },
   "education_civic_rooms.s2_do": {
@@ -1182,7 +1182,7 @@
   },
   "education_economy_wallet.s2_detail": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"abonarle, nunca retenerle\" lacks its object and reads as holding the person."
   },
   "education_economy_wallet.s2_do": {
@@ -1771,7 +1771,7 @@
   },
   "education_invite_landing.why": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"lleva atribución\" is a literal phrase that a reader does not understand."
   },
   "education_judiciary_advocate_console.learn": {
@@ -2243,7 +2243,7 @@
   },
   "education_jurisdictions_restoration.s5_detail": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"Declare la condición contra el caso\" is a literal phrase with a wrong meaning."
   },
   "education_jurisdictions_restoration.s5_do": {
@@ -2387,7 +2387,7 @@
   },
   "education_learn_home.s3_detail": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"Terminar se presenta\" is not grammatical Spanish."
   },
   "education_learn_home.s3_do": {
@@ -2428,7 +2428,7 @@
   },
   "education_learn_lesson.s3_detail": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"Terminar presenta la finalización\" is an unnatural literal phrase."
   },
   "education_learn_lesson.s3_do": {
@@ -2675,7 +2675,7 @@
   },
   "education_legislature_emergency_powers.learn": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"encierran\" is a literal rendering of \"box in\" and can read as \"contain\"."
   },
   "education_legislature_emergency_powers.s1_detail": {
@@ -2823,7 +2823,7 @@
   },
   "education_legislature_oversight.s2_detail": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"listón\" in this sense is used mainly in Spain."
   },
   "education_legislature_oversight.s2_do": {
@@ -3324,7 +3324,7 @@
   },
   "education_organizations_co_determination.s1_do": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"plantilla actual\" means the current template in Latin America."
   },
   "education_organizations_co_determination.s2_detail": {
@@ -3366,7 +3366,7 @@
   },
   "education_organizations_org_detail.s2_do": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "\"apretón de manos\" is a literal rendering of a technical \"handshake\"."
   },
   "education_organizations_org_detail.s3_detail": {
