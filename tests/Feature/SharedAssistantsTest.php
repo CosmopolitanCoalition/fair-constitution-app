@@ -274,6 +274,19 @@ class SharedAssistantsTest extends TestCase
         $this->say($c, $this->bo, 'More')->assertForbidden();
     }
 
+    public function test_a_representative_who_holds_an_elected_seat_makes_the_assistants_of_the_community(): void
+    {
+        $j = $this->community();
+        // A certified winner holds the seat with the status "elected".
+        DB::table('legislature_members')->where('user_id', $this->ann->id)->update(['status' => 'elected']);
+        $a = $this->make('community', $j);
+        $people = app(\App\Services\Assistant\Sessions\AssistantShelf::class)->people(DB::table('assistants')->find($a), (string) $this->bo->id);
+        $this->assertContains((string) $this->ann->id, array_column($people, 'id'));
+        $this->assertSame([$j], array_column(app(\App\Services\Assistant\Sessions\AssistantShelf::class)->owners((string) $this->ann->id), 'id'));
+        DB::table('legislature_members')->where('user_id', $this->ann->id)->update(['status' => 'term_ended']);
+        $this->actingAs($this->ann)->patchJson("/workspace/api/assistants/$a", ['may_talk' => 'nobody'])->assertStatus(422);
+    }
+
     public function test_a_sensitive_matter_is_reached_by_the_person_charged_and_the_people_involved_only(): void
     {
         $j = $this->community();

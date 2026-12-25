@@ -2,6 +2,7 @@
 
 namespace App\Services\Assistant;
 
+use App\Models\LegislatureMember;
 use App\Support\NodeCatalog;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -372,14 +373,14 @@ class StorePolicy
             $ended = $r->deactivated_at ?? $r->updated_at ?? null;
             $put((string) $r->jurisdiction_id, (bool) $r->is_active ? 'member' : 'former', $ended !== null ? (string) $ended : null);
         }
-        // Representatives: a seated member of a legislature of the community. A seat that ended is a former representative.
+        // Representatives: a member who holds a seat now, elected or seated, in a legislature of the community. A seat that ended is a former representative.
         $seats = rescue(fn () => DB::table('legislature_members as m')->join('legislatures as l', 'l.id', '=', 'm.legislature_id')
-            ->where('m.user_id', $userId)->whereIn('m.status', ['seated', 'vacated', 'removed', 'term_ended'])->whereNull('m.deleted_at')
+            ->where('m.user_id', $userId)->whereIn('m.status', [...LegislatureMember::CURRENT_STATUSES, 'vacated', 'removed', 'term_ended'])->whereNull('m.deleted_at')
             ->when($ownerId !== null, fn ($q) => $q->where('l.jurisdiction_id', $ownerId))
             ->orderByDesc('m.updated_at')->limit(self::LIMIT)->get(['m.*', 'l.jurisdiction_id'])->all(), [], false);
         foreach ($seats as $r) {
             $ended = $r->vacated_at ?? $r->updated_at ?? null;
-            $put((string) $r->jurisdiction_id, $r->status === 'seated' ? 'officer' : 'former', $ended !== null ? (string) $ended : null);
+            $put((string) $r->jurisdiction_id, in_array($r->status, LegislatureMember::CURRENT_STATUSES, true) ? 'officer' : 'former', $ended !== null ? (string) $ended : null);
         }
 
         return array_values($by);
