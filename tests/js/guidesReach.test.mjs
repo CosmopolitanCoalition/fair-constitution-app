@@ -125,6 +125,19 @@ test('a control near the edge takes the focus at once; one far below the words i
     assert.equal(far.press('ArrowDown'), 'scroll');
 });
 
+test('Right from Back goes to Next, never to a choice that is scrolled out of sight behind the button bar', () => {
+    const p = page();
+    const view = { getComputedStyle: () => ({ overflowY: 'auto' }) };
+    p.main.ownerDocument = { defaultView: view };
+    const made = (rect, parent) => ({ ...p.menu, parentElement: parent, getBoundingClientRect: () => rect, focus() { p.doc.activeElement = this; } });
+    const back = made(box(100, 650), null), next = made(box(700, 650), null), choice = made(box(100, 640, 850, 80), p.main);
+    p.main.kids = [choice];
+    p.doc.all = [back, next, choice];
+    p.doc.activeElement = back;
+    assert.equal(p.press('ArrowRight'), 'move');
+    assert.equal(p.doc.activeElement, next);
+});
+
 test('a person who asked for less motion gets no glide', () => {
     for (const calm of [true, false]) {
         const p = page({ calm });

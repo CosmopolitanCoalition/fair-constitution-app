@@ -262,6 +262,23 @@ function partBeside(el, active, layer) {
     return r && r.right > r.left && r.bottom > r.top ? plainBox(r) : null;
 }
 
+/* The box of a control for a press to the side: only the part its scrolling boxes show (W-1110). A control
+   that is scrolled out of sight stands in no row: Right from Back went to a choice behind the button bar,
+   and Next could not be reached. Null when nothing of the control shows. */
+function shownBox(el, active) {
+    const r = plainBox(el.getBoundingClientRect());
+    for (let node = el.parentElement; node && !node.contains(active); node = node.parentElement) {
+        if (!(node.scrollHeight > node.clientHeight + 1)) continue;
+        const b = node.getBoundingClientRect();
+        // A box that lets its content stand out (overflow visible) hides nothing.
+        if (!/(auto|scroll|hidden|clip)/.test(node.ownerDocument?.defaultView?.getComputedStyle(node)?.overflowY || '')) continue;
+        r.top = Math.max(r.top, b.top);
+        r.bottom = Math.min(r.bottom, b.bottom);
+        if (!(r.bottom > r.top)) return null;
+    }
+    return r;
+}
+
 /* The control an arrow is giving the focus to right now. It is set only for the time of that one
    focus call, so a focus by touch, by a page or by the Tab key is never taken for the remote. */
 let arriving = null;
@@ -284,7 +301,7 @@ function move(e, dir, doc, win) {
     let target = null;
     if (held) {
         const others = all.filter(el => el !== active);
-        const at = pickInDirection(plainBox(active.getBoundingClientRect()), others.map(el => plainBox(el.getBoundingClientRect())), dir,
+        const at = pickInDirection(plainBox(active.getBoundingClientRect()), others.map(el => (sideways ? shownBox(el, active) : plainBox(el.getBoundingClientRect()))), dir,
             sideways ? others.map(el => partBeside(el, active, layer)) : null);
         target = at >= 0 ? others[at] : null;
     } else {
