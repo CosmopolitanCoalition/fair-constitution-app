@@ -319,10 +319,21 @@ class OutsideArchive
         }
         DB::table(self::POSTS)->where('id', $row->id)->update(['feed_post_id' => $made['id'], 'updated_at' => now()]);
         $left = 0;
+        $why = null;
         foreach ($files as $f) {
             $full = self::full((string) $f->path);
             $out = is_file($full) ? app(PostMedia::class)->add((string) $user->getKey(), $made['id'], new UploadedFile($full, (string) $f->name, (string) $f->mime, null, true)) : [];
-            $left += isset($out['id']) ? 0 : 1;
+            if (! isset($out['id'])) {
+                $left++;
+                $why ??= $out['problem'] ?? __('The file could not be read. Try again.');
+            }
+        }
+        // A post that is only files, of which the feed took none, would stand there empty.
+        if (trim($text) === '' && $left === $files->count()) {
+            app(Posts::class)->delete((string) $user->getKey(), $made['id']);
+            DB::table(self::POSTS)->where('id', $row->id)->update(['feed_post_id' => null]);
+
+            return ['problem' => (string) $why];
         }
 
         return ['files_left' => $left];

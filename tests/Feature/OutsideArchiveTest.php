@@ -126,6 +126,30 @@ class OutsideArchiveTest extends TestCase
         $this->assertSame('done', $reader->work($id, 5));
     }
 
+    public function test_a_read_that_is_killed_again_and_again_at_one_place_ends_and_the_owner_can_order_it_again(): void
+    {
+        $ann = $this->person('ann');
+        $id = $this->send($ann, $this->export(3));
+        $reader = app(ArchiveReader::class);
+        $file = fn () => DB::table('outside_archive_files')->where('id', $id);
+        $this->assertSame('reading', $reader->work($id, 0.0));
+        $kill = fn (int $times) => $file()->update(['state' => 'reading', 'lease_until' => now()->subMinute(),
+            'resume' => json_encode(array_filter(['killed' => $times]) + json_decode((string) $file()->value('resume'), true))]);
+        // Killed twice before: the third time ends it, and the posts that came in stay.
+        $kill(2);
+        $this->assertSame('failed', $reader->work($id, 0.0));
+        $this->assertStringContainsString('go on from the same place', $this->actingAs($ann)->getJson('/posts/archive/uploads')->json('data.0.reason'));
+        $this->assertSame(1, DB::table('outside_archive_posts')->count());
+        $this->actingAs($ann)->postJson("/posts/archive/uploads/$id/again")->assertOk();
+        $this->assertSame('reading', $reader->work($id, 0.0));
+        // A run that gets on writes the number away, so three restarts of the box do not end a long read.
+        $kill(1);
+        $this->assertSame('reading', $reader->work($id, 0.0));
+        $this->assertArrayNotHasKey('killed', json_decode((string) $file()->value('resume'), true));
+        $this->assertSame('done', $reader->work($id, 30));
+        $this->assertSame(3, DB::table('outside_archive_posts')->count());
+    }
+
     public function test_one_post_the_database_does_not_take_does_not_hold_back_the_others(): void
     {
         $ann = $this->person('ann');
@@ -190,6 +214,13 @@ class OutsideArchiveTest extends TestCase
         $this->actingAs($ann)->putJson('/posts/archive/'.$post['id'], ['visibility' => 'owner'])->assertOk()->assertJson(['feed_post_id' => null]);
         $this->assertSame([], $this->actingAs($bo)->getJson('/posts/feed')->json('data'));
         $this->actingAs($ann)->get($url)->assertOk();
+
+        // A post that is only a file the feed does not take is not opened as an empty post. The answer says why.
+        DB::table('outside_archive_posts')->where('id', $post['id'])->update(['body' => '']);
+        DB::table('outside_archive_media')->where('post_id', $post['id'])->update(['name' => 'a.heic']);
+        $this->assertNotSame('', (string) $this->actingAs($ann)->putJson('/posts/archive/'.$post['id'], ['visibility' => 'public'])->assertStatus(422)->json('message'));
+        $this->assertSame([], $this->actingAs($bo)->getJson('/posts/feed')->json('data'));
+        $this->assertNull(DB::table('outside_archive_posts')->where('id', $post['id'])->value('feed_post_id'));
 
         // A private message and a text of another person never open.
         foreach ([['kind' => 'message'], ['kind' => 'post', 'by_other' => true]] as $change) {

@@ -37,6 +37,9 @@ class ArchiveReader
 
     private const LEASE_SECONDS = 180;
 
+    /** So many runs that were killed at the same place end the read. The owner can order it again. */
+    private const MAX_KILLED = 3;
+
     public function __construct(private readonly ImportLedger $ledger, private readonly OutsideArchive $archive) {}
 
     /** Reads the files that wait, until the time is up. The one untouched the longest comes first. Returns how many runs were made. */
@@ -69,12 +72,26 @@ class ArchiveReader
      */
     public function work(string $fileId, float $seconds, ?callable $say = null): string
     {
+        // A run that ends gives its lease back. One that still stands past its time belongs to a run that was killed.
+        $before = DB::table(ArchiveFiles::TABLE)->where('id', $fileId)->first(['state', 'lease_until']);
+        $killed = $before !== null && $before->state === 'reading' && $before->lease_until !== null;
         $claimed = DB::table(ArchiveFiles::TABLE)->where('id', $fileId)->whereIn('state', ['waiting', 'reading'])
             ->where(fn ($q) => $q->whereNull('lease_until')->orWhere('lease_until', '<', now()))
             ->update(['state' => 'reading', 'reason' => null, 'lease_until' => now()->addSeconds(self::LEASE_SECONDS), 'updated_at' => now()]);
         $row = DB::table(ArchiveFiles::TABLE)->where('id', $fileId)->first();
         if ($claimed === 0 || $row === null) {
             return 'busy';
+        }
+        if ($killed) {
+            // The number stands in the place, and each save of new work writes the place without it.
+            $place = json_decode((string) $row->resume, true) ?: [];
+            $place['killed'] = (int) ($place['killed'] ?? 0) + 1;
+            $end = $place['killed'] >= self::MAX_KILLED;
+            $row->resume = json_encode($end ? array_diff_key($place, ['killed' => 0]) : $place);
+            DB::table(ArchiveFiles::TABLE)->where('id', $fileId)->update(['resume' => $row->resume]);
+            if ($end) {
+                return $this->end($row, 'failed', 'error');
+            }
         }
         $source = null;
         try {
@@ -203,6 +220,7 @@ class ArchiveReader
         $counts = (json_decode((string) $row->counts, true) ?: []) + self::COUNTS;
         $problems = json_decode((string) $row->problems, true) ?: [];
         $place = (json_decode((string) $row->resume, true) ?: []) + ['phase' => 'posts', 'part' => 0, 'item' => 0, 'after' => null];
+        unset($place['killed']);
         $fresh = $counts;
         $parts = $this->wanted($parts, (bool) $row->include_messages, (bool) $row->include_others, $fresh);
         $counts['message_files'] = $fresh['message_files'] - $counts['message_files']; // the count of this read, not of every run
