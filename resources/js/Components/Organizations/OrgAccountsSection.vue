@@ -187,7 +187,7 @@ onMounted(() => call('', { method: 'GET', headers: { Accept: 'application/json' 
                     <p class="muted">{{ t('c_connectguide.org_whatsapp') }} <Link href="/connections/services/whatsapp/setup">{{ t('c_connectguide.org_whatsapp_do') }}</Link></p>
                 </div>
             </section>
-            <p v-if="view.payments_href" class="oac-pay">{{ t('c_connectguide.org_payments_b') }} <Link :href="view.payments_href">{{ t('c_connectguide.org_payments') }}</Link></p>
+            <p v-if="view.payments_href" class="oac-pay">{{ t('c_connectguide.org_payments_any') }} <Link :href="view.payments_href">{{ t('c_connectguide.org_payments') }}</Link></p>
         </div>
     </FrameCard>
 </template>

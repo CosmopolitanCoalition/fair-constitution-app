@@ -101,6 +101,6 @@
   "org_discord_roles": "Link membership levels to Discord roles",
   "org_chosen": "Set: {what}",
   "org_payments": "Set up payments of this organization",
-  "org_payments_b": "Stripe and PayPal are connected on the payments page.",
+  "org_payments_any": "The payment providers are connected on the payments page.",
   "org_close": "Close the list"
 }

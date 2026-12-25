@@ -38,7 +38,8 @@ final class MoneyCalls
         if (! is_array($p) || isset($p['user']) || isset($p['pass']) || str_contains($url, '\\') || preg_match('#(?:^|/)(?:\.|%2e){1,2}(?:/|$)#i', $p['path'] ?? '')) {
             return 'address_not_plain';
         }
-        if (MoneyRule::movesMoney($p['path'] ?? '')) {
+        // A long id with a digit in it is no word. By chance it can hold the letters of one ("...9swap...").
+        if (MoneyRule::movesMoney((string) preg_replace('#/(?=[A-Za-z_-]*\d)[A-Za-z0-9_-]{16,}(?=/|$)#', '/id', $p['path'] ?? ''))) {
             return 'moves_money';
         }
         $bare = (string) preg_replace('/[?#].*$/s', '', $url);

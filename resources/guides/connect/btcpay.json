@@ -1,0 +1,185 @@
+{
+  "service": "btcpay",
+  "need": [
+    "Your own BTCPay Server, or an account on a server of a person you trust. Its address starts with https.",
+    "A store on that server with a wallet of your own. BTCPay asks for the wallet when you make the store.",
+    "For an organization you must be its agent."
+  ],
+  "provider_steps": [
+    {
+      "text": "Open your BTCPay Server and sign in. Select the store that takes the payments.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Open Account, then Manage Account, then API Keys. Click Generate Key.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Type a label that you know again, for example the name of this box.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Find the right View invoices. Click Select specific stores next to it and choose only your store.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Do the same for the right Create an invoice. Choose the same store. Select no other right.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Click Generate API Key. Show the key and copy it.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Go back to Statecraft. Save the address of the server and the key. Then Statecraft makes the webhook address for the next steps.",
+      "link": null,
+      "link_label": null,
+      "copy": null,
+      "save": [
+        "server",
+        "key"
+      ]
+    },
+    {
+      "text": "In your store at BTCPay, open Settings, then Webhooks. Click Create Webhook.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Paste the webhook address of this box as the Payload URL.",
+      "link": null,
+      "link_label": null,
+      "copy": "webhook_url"
+    },
+    {
+      "text": "Show the secret of the webhook and copy it. You paste it in Statecraft after these steps.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Leave Automatic redelivery on. For the events choose Send specific events, and select only An invoice has been settled.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Click Add webhook.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    }
+  ],
+  "fields": {
+    "server": {
+      "label": "Address of your server",
+      "where": "The address you see in the browser when you are signed in to BTCPay. Only the first part, up to the next slash.",
+      "link": null
+    },
+    "key": {
+      "label": "API key",
+      "where": "At your BTCPay Server: Account, Manage Account, API Keys.",
+      "link": null
+    },
+    "signing": {
+      "label": "Webhook secret",
+      "where": "At your store: Settings, Webhooks, then Modify at the webhook.",
+      "link": null
+    }
+  },
+  "choose": [],
+  "test": {
+    "ok": "BTCPay Server accepts the key, and it belongs to one store. To test the webhook, open it at BTCPay, click Test, and send the event of a settled invoice. Then test here again.",
+    "errors": [
+      {
+        "match": "The answer is 401",
+        "say": "The key is wrong or it was deleted. Copy it again from the page API Keys."
+      },
+      {
+        "match": "The answer is 404",
+        "say": "There is no BTCPay Server at this address. Copy the first part of the address from the browser, up to the next slash."
+      },
+      {
+        "match": "did not answer",
+        "say": "The server does not answer. Open its address in a browser. When it opens there, wait a minute and test again."
+      },
+      {
+        "match": "can do more than take payments",
+        "say": "Make a new key. Select only View invoices and Create an invoice, both for one store. Delete the old key at BTCPay."
+      },
+      {
+        "match": "more than one store",
+        "say": "Make a new key. At each of the two rights, click Select specific stores and choose the same store."
+      },
+      {
+        "match": "needs two rights",
+        "say": "Make a new key with both rights: View invoices and Create an invoice."
+      },
+      {
+        "match": "belongs to another store",
+        "say": "Paste the key again and save it. Then make the webhook in the store of this key."
+      },
+      {
+        "match": "must start with https",
+        "say": "People pay on the page of your server, so it needs an address with https. BTCPay can make the certificate when your server has a domain name."
+      },
+      {
+        "match": "This server address cannot be used",
+        "say": "Type the whole address of the server, for example https://pay.example.org. Do not type a name that works only inside your home."
+      },
+      {
+        "match": "does not look like an API key",
+        "say": "Copy the key again from the page API Keys, with no spaces. It is not the secret of the webhook."
+      },
+      {
+        "match": "The secret of the webhook has",
+        "say": "Copy the secret of the webhook again. A secret you typed yourself needs at least 12 signs."
+      },
+      {
+        "match": "The signing value is not saved yet",
+        "say": "The key is right. Now make the webhook at BTCPay. Then save its secret in Statecraft."
+      },
+      {
+        "match": "No payment notice arrived yet",
+        "say": "The key is right. At BTCPay, open the webhook, click Test and send the event of a settled invoice. When nothing arrives, compare the address of the webhook."
+      }
+    ]
+  },
+  "done": [
+    "People can pay you in Bitcoin, or in another coin that your store takes. The price stays in your ordinary currency.",
+    "The coins go straight to your own wallet. This box never holds them and never sees the wallet.",
+    "A payment shows in the payment reports when your store counts it as settled. That can take from a few seconds to more than an hour.",
+    "BTCPay takes one payment at a time here. When you give money back, BTCPay does not tell this box, so the payment report does not change."
+  ],
+  "done_links": [
+    {
+      "text": "Make a pay button",
+      "href": "/connections/payments"
+    },
+    {
+      "text": "Follow the payments guide",
+      "href": "/flows/take-payments"
+    },
+    {
+      "text": "Put a donation block on your site",
+      "href": "/settings/sites"
+    }
+  ],
+  "organization": {
+    "offered": true,
+    "note": "Only the agent of the organization can connect its payments. The coins go to the wallet of the store, so use a store of the organization."
+  }
+}

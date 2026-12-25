@@ -18,7 +18,8 @@ interface PaymentProvider extends MoneyProvider
     public function recurring(): bool;
 
     /**
-     * Ask the provider for a hosted checkout page.
+     * Ask the provider for a hosted checkout page. Here $account also has "notice_url", the address for the
+     * notices, for a provider that is told it with each payment (Mollie).
      *
      * @param  array{id: string, name: string, currency: string, interval: string, subject?: ?string}  $button  subject: the membership a dues payment is for
      * @return array{ok: bool, url?: string, ref?: string, message?: string}
@@ -46,10 +47,12 @@ interface PaymentProvider extends MoneyProvider
      * @param  string  $signing  the signing value, or "" when the form of the provider has none (form "signing")
      * @param  ?string  $key  the owner's key, only for a provider that needs it to check a notice (form "notice_key")
      * A report of a repeat payment also names it ("repeat") and its first invoice ("invoice").
+     * "retry" is true when the notice can be good, but the provider did not answer the question of the box
+     * about it: the notice is refused for now, and the provider sends it again.
      * "refund" is money the owner gave back: the ids the payment may be kept under, and the whole sum
      * given back of that payment so far.
      *
-     * @return array{event_id: string, payment: ?string, report: ?array{amount_minor: int, currency: string, ref: ?string, button: ?string, subject: ?string, payer: ?string, paid_at: int, repeat?: ?string, invoice?: ?string}, refund?: ?array{refs: list<string>, amount_minor: int, currency: string}}|null
+     * @return array{event_id: string, payment: ?string, report: ?array{amount_minor: int, currency: string, ref: ?string, button: ?string, subject: ?string, payer: ?string, paid_at: int, repeat?: ?string, invoice?: ?string}, refund?: ?array{refs: list<string>, amount_minor: int, currency: string}, retry?: bool}|null
      */
     public function verify(string $body, array $headers, array $account, string $signing, ?string $key): ?array;
 

@@ -193,7 +193,7 @@ final class PayPalProvider implements PaymentProvider
     private function captureReport(array $res, int $when): ?array
     {
         $currency = strtoupper((string) ($res['amount']['currency_code'] ?? ''));
-        $minor = Money::known($currency) ? $this->minorOf((string) ($res['amount']['value'] ?? ''), $currency) : null;
+        $minor = Money::reported((string) ($res['amount']['value'] ?? ''), $currency);
         if ($minor === null) {
             return null;
         }
@@ -256,7 +256,7 @@ final class PayPalProvider implements PaymentProvider
     {
         $sum = $res['seller_payable_breakdown']['total_refunded_amount'] ?? $res['amount'] ?? [];
         $currency = strtoupper((string) ($sum['currency_code'] ?? ''));
-        $minor = Money::known($currency) ? $this->minorOf((string) ($sum['value'] ?? ''), $currency) : null;
+        $minor = Money::reported((string) ($sum['value'] ?? ''), $currency);
         foreach ((array) ($res['links'] ?? []) as $link) {
             if ($minor !== null && is_array($link) && ($link['rel'] ?? '') === 'up' && preg_match('#/captures/([A-Z0-9]{5,40})$#', (string) ($link['href'] ?? ''), $m)) {
                 return ['refs' => [$m[1]], 'amount_minor' => $minor, 'currency' => $currency];
@@ -275,17 +275,6 @@ final class PayPalProvider implements PaymentProvider
     public function invoiceOf(array $account, string $key, string $payment): array
     {
         return ['answered' => true, 'invoice' => null];
-    }
-
-    /** An amount PayPal reports, which may lie outside the range a button allows. */
-    private function minorOf(string $value, string $currency): ?int
-    {
-        $digits = Money::digits($currency);
-        if (! preg_match($digits === 0 ? '/^(\d{1,12})$/' : '/^(\d{1,12})(?:\.(\d{1,2}))?$/', $value, $m)) {
-            return null;
-        }
-
-        return (int) ($m[1].($digits === 0 ? '' : str_pad($m[2] ?? '', $digits, '0')));
     }
 
     /** A short access token for the owner's app. It is not kept. */

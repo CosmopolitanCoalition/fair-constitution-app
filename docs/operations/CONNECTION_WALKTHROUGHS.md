@@ -63,6 +63,8 @@ How to read it:
 |---|---|---|---|
 | Stripe (test mode) | Secret key `sk_test_...` (secret), Signing secret `whsec_...` (secret) | [Stripe](#svc-stripe) | https://demo.worldofstatecraft.org/connections/payments |
 | PayPal (sandbox) | Client ID, Client secret (secret), Webhook ID | [PayPal](#svc-paypal) | https://demo.worldofstatecraft.org/connections/payments |
+| BTCPay Server (your own server) | Server address, API key (secret), Webhook secret (secret) | [BTCPay Server](#svc-btcpay) | https://demo.worldofstatecraft.org/connections/payments |
+| Mollie (Europe) | API key `test_...` (secret) | [Mollie](#svc-mollie) | https://demo.worldofstatecraft.org/connections/payments |
 | Dues of members and member links | Nothing from a provider | [Dues](#svc-dues) | https://demo.worldofstatecraft.org/organizations/mine |
 | Donation block of a site | Nothing from a provider | [Donation block](#svc-donation) | https://demo.worldofstatecraft.org/connections/payments |
 | Google Search Console | Tag of the site, Client ID, Client secret (secret) | [Search Console](#svc-search_console) | https://demo.worldofstatecraft.org/connections/services/search_console/setup |
@@ -2457,6 +2459,44 @@ The button **Test the key now** tests the app values only. A test payment tests 
 | **A PayPal webhook id is capital letters and digits.** | You pasted the address. Copy the ID of the webhook. |
 | **PayPal refused the app details. The owner can check them.** (on the pay page) | The two values are not from the same app, or **Mode** is wrong. Sandbox values need **Sandbox**. |
 | **This provider takes one-time payments only here.** | Choose **One time**, or use Stripe. |
+
+---
+
+<a id="svc-btcpay"></a>
+
+### 2b. BTCPay Server
+
+People pay you in Bitcoin, or in another coin that your store takes. The coins go to your own wallet. Work row: W-1117.
+Nobody has tried this with a real server yet. The steps come from the public help of BTCPay: https://docs.btcpayserver.org/
+
+You need your own BTCPay Server, or an account on a server of a person you trust. Its address starts with `https://`. The store on it has your wallet.
+
+1. At BTCPay, open **Account**, **Manage Account**, **API Keys**, then **Generate Key**.
+2. Select only **View invoices** and **Create an invoice**. At each one, click **Select specific stores** and choose the same store. Statecraft refuses a key that can do more.
+3. In Statecraft, open https://demo.worldofstatecraft.org/connections/payments . On the card **BTCPay Server**, press **Guided setup**.
+4. Save **Address of your server** and **API key**. Then copy the webhook address.
+5. At your store in BTCPay, open **Settings**, **Webhooks**, **Create Webhook**. Paste the address. Select only the event **An invoice has been settled**. Copy the secret.
+6. In Statecraft, paste it in **Webhook secret** and save. Press **Test now**.
+7. Make a pay button and pay it once. The payment is in **Payment reports** one time, when BTCPay counts it as settled.
+
+A refund at BTCPay does not change the payment reports, because BTCPay sends no notice about it. There are no monthly or yearly payments with BTCPay here.
+
+---
+
+<a id="svc-mollie"></a>
+
+### 2c. Mollie
+
+People pay you with the ways to pay that are usual in Europe. The money goes to your Mollie account. Work row: W-1117.
+Nobody has tried this with a real account yet. The steps come from the public help of Mollie: https://docs.mollie.com/reference/authentication
+
+1. Open https://my.mollie.com/dashboard/ , then **Developers**, then **API keys**. Copy the **Test API key**.
+2. In Statecraft, open https://demo.worldofstatecraft.org/connections/payments . On the card **Mollie**, press **Guided setup**. Save the key. Press **Test now**.
+3. Make a pay button and pay it once. In test mode, Mollie shows a page where you choose **Paid**.
+4. Look at **Payment reports**. The payment is there one time.
+
+You make no webhook at Mollie. Statecraft gives Mollie the address with each payment. A box that does not open from the internet gets no notice. It asks Mollie when the payer comes back.
+For real money, save the **Live API key** over the test key. Mollie takes one-time payments only here.
 
 ---
 

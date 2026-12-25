@@ -13,6 +13,8 @@ return [
         // People pay the owner.
         'stripe' => App\Services\Payments\Providers\StripeProvider::class,
         'paypal' => App\Services\Payments\Providers\PayPalProvider::class,
+        'btcpay' => App\Services\Payments\Providers\BTCPayProvider::class,
+        'mollie' => App\Services\Payments\Providers\MollieProvider::class,
         // The box reads balances and transactions.
     ],
 ];

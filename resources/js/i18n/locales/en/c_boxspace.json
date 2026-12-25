@@ -78,7 +78,7 @@
   "pay_server": "Server",
   "pay_notices": "Payment notices",
   "keys_open": "Open its setup",
-  "add_payments": "Payments (Stripe and PayPal)",
+  "add_payments_any": "Payments",
   "add_payments_b": "Take card payments, and show the ways people can pay you.",
   "add_model_keys_b": "The keys of the AI services the assistant uses.",
   "add_group_accounts": "Accounts",

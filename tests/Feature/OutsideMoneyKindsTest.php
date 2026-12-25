@@ -114,7 +114,7 @@ class OutsideMoneyKindsTest extends TestCase
 
     public function test_one_list_gives_the_kinds_the_forms_and_the_routes(): void
     {
-        $this->assertSame(['stripe', 'paypal', 'standin_shop'], PaymentProviders::ids(PaymentProviders::RECEIVE));
+        $this->assertSame(['stripe', 'paypal', 'btcpay', 'mollie', 'standin_shop'], PaymentProviders::ids(PaymentProviders::RECEIVE));
         $this->assertSame(['standin_bank'], PaymentProviders::ids(PaymentProviders::READ));
         $this->assertNull(PaymentProviders::get('standin_bank'), 'a reader takes no payment');
         $this->assertNull(PaymentProviders::reader('stripe'));
@@ -123,7 +123,7 @@ class OutsideMoneyKindsTest extends TestCase
         $this->assertSame(['client_id', 'key'], PaymentProviders::fields('standin_bank'));
         $this->assertSame(['server', 'key'], PaymentProviders::fields('standin_shop'));
         // The payments page offers only the providers that take payments.
-        $this->assertSame(['stripe', 'paypal', 'standin_shop'], array_column($this->getJson('/connections/payments/data?'.http_build_query($this->mine()))->assertOk()->json('providers'), 'id'));
+        $this->assertSame(['stripe', 'paypal', 'btcpay', 'mollie', 'standin_shop'], array_column($this->getJson('/connections/payments/data?'.http_build_query($this->mine()))->assertOk()->json('providers'), 'id'));
         foreach (['stripe', 'standin_bank', 'standin_shop'] as $id) {
             $this->get("/connections/payments/$id/setup")->assertOk();
         }

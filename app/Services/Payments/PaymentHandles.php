@@ -4,6 +4,7 @@ namespace App\Services\Payments;
 
 use App\Models\User;
 use App\Services\Credentials\AssetOwners;
+use App\Services\Payments\Providers\MoneyRule;
 use App\Services\Sharing\Audience;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -21,7 +22,7 @@ use Illuminate\Support\Str;
  */
 class PaymentHandles
 {
-    public const KINDS = ['payment_link', 'zelle', 'cash_app', 'paypal_me', 'venmo', 'bank_note'];
+    public const KINDS = ['payment_link', 'zelle', 'cash_app', 'paypal_me', 'venmo', 'bank_note', 'crypto'];
 
     /** The audiences of a handle that a household, an organization or the community owns. */
     public const HOLDER_AUDIENCES = ['public', 'members', 'managers'];
@@ -73,6 +74,15 @@ class PaymentHandles
                     ? ['text' => '@'.$m[1], 'url' => 'https://venmo.com/u/'.$m[1]] : __('A Venmo name is 5 to 30 letters, digits, dashes or underscores.');
             case 'bank_note':
                 return $value !== '' && mb_strlen($value) <= 300 ? ['text' => $value, 'url' => null] : __('Write the bank transfer note in 300 characters or fewer.');
+            case 'crypto':
+                // W-1117: the public address of a wallet. Display text only: no link, and the box never uses it.
+                if (CryptoAddress::isSecret($value) || MoneyRule::secretNotWanted([$value]) !== null) {
+                    return __('This looks like the secret of a wallet. Nothing was saved. Never give it to an app or to a person: whoever has it can take the money.');
+                }
+                $a = CryptoAddress::read($value);
+
+                return $a !== null ? ['text' => $a['coin'].': '.$a['address'], 'url' => null]
+                    : __('This is not a complete address of Bitcoin, Litecoin, Dogecoin, Ethereum, Monero or Solana. Copy it again from your wallet.');
         }
 
         return __('That kind of handle is not known.');

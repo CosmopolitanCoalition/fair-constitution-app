@@ -9,6 +9,7 @@
  */
 import { onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import CryptoHandle from '@/Components/Payments/CryptoHandle.vue';
 
 const props = defineProps({
     ownerType: { type: String, required: true },
@@ -43,6 +44,7 @@ onMounted(async () => {
             <li v-for="(h, i) in data.handles" :key="`h-${i}`">
                 <strong>{{ h.label }}</strong> ({{ t(`c_personal.pay_kind_${h.kind}`) }}):
                 <a v-if="safe(h.url)" :href="safe(h.url)" target="_blank" rel="noopener noreferrer nofollow">{{ h.text }}</a>
+                <CryptoHandle v-else-if="h.kind === 'crypto'" :text="h.text" :label="h.label" />
                 <span v-else>{{ h.text }}</span>
             </li>
         </ul>

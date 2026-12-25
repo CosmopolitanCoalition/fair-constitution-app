@@ -40,6 +40,7 @@ class ConnectGuidesTest extends TestCase
     /** Guides of things that are set up on a page of their own (payments, a mailbox), with the values each one takes. A file of one is allowed and checked, and it is not owed here. */
     private const ELSEWHERE = [
         'stripe' => ['key', 'signing'], 'paypal' => ['client_id', 'mode', 'key', 'signing'],
+        'btcpay' => ['server', 'key', 'signing'], 'mollie' => ['key'],
         'mail_imap' => ['host', 'port', 'username', 'secret'], 'mail_smtp' => ['host', 'port', 'username', 'secret'],
     ];
 
@@ -678,7 +679,7 @@ class ConnectGuidesTest extends TestCase
         $this->assertStringContainsString('Facebook', (string) $said);
         $act = VoiceCommands::screenAct((string) $ann->id);
         $this->assertSame(['nav', '/connections/services/facebook/setup'], [$act['act'], $act['arg']]);
-        foreach (['connect my Stripe' => '/connections/payments/stripe/setup', 'connect my PayPal' => '/connections/payments/paypal/setup', 'connect my mailbox' => '/connections/setup/mail_imap'] as $words => $to) {
+        foreach (['connect my Stripe' => '/connections/payments/stripe/setup', 'connect my PayPal' => '/connections/payments/paypal/setup', 'connect my BTCPay Server' => '/connections/payments/btcpay/setup', 'set up Mollie' => '/connections/payments/mollie/setup', 'connect my mailbox' => '/connections/setup/mail_imap'] as $words => $to) {
             app(VoiceCommands::class)->handle((string) $ann->id, $words, 'UTC', ['connect']);
             $this->assertSame($to, VoiceCommands::screenAct((string) $ann->id)['arg'], $words);
         }

@@ -12,7 +12,7 @@ namespace App\Services\Payments\Providers;
  * 1.5 BTC. Text, because a coin with 18 decimals does not fit in a number of the database. A sum that
  * leaves the account starts with "-".
  */
-interface ReadProvider extends MoneyProvider
+interface ReadProvider extends KeyRights
 {
     /**
      * Turn what the owner typed into the key that is kept. A one-time setup token is given back to the
@@ -21,15 +21,6 @@ interface ReadProvider extends MoneyProvider
      * @return array{ok: bool, key?: string, settings?: array<string, string>, message?: string}
      */
     public function connect(array $account, string $typed): array;
-
-    /**
-     * What this key may do at the provider. "moves" names each right that can move, trade or change money,
-     * in the words of the provider. It must be empty. When the provider does not say what a key may do,
-     * answered is false and the key is refused.
-     *
-     * @return array{answered: bool, moves: list<string>, message: string}
-     */
-    public function permissions(array $account, string $key): array;
 
     /**
      * The owner's accounts with their balances.

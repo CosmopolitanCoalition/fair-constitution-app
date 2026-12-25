@@ -5,6 +5,7 @@ namespace App\Services\Payments;
 use App\Models\User;
 use App\Services\Credentials\AssetOwners;
 use App\Services\Credentials\CredentialAccess;
+use App\Services\Payments\Providers\KeyRights;
 use App\Services\Payments\Providers\MoneyProvider;
 use App\Services\Payments\Providers\MoneyRule;
 use App\Services\Payments\Providers\PaymentProviders;
@@ -80,8 +81,8 @@ class PaymentAccounts
         }
         $uid = (string) $by->id;
         $id = $old !== null ? (string) $old->id : (string) Str::uuid();
-        if ($provider instanceof ReadProvider && $clean['key'] !== null) {
-            $made = $this->readingKey($provider, ['id' => $id, 'mode' => $clean['mode'], 'settings' => $clean['settings']], $clean['key']);
+        if ($provider instanceof KeyRights && $clean['key'] !== null) {
+            $made = $this->{$provider instanceof ReadProvider ? 'readingKey' : 'takingKey'}($provider, ['id' => $id, 'mode' => $clean['mode'], 'settings' => $clean['settings']], $clean['key']);
             if (is_string($made)) {
                 return $made;
             }
@@ -152,6 +153,23 @@ class PaymentAccounts
         $shape['settings'] = ($made['settings'] ?? []) + $shape['settings'];
 
         return $this->tooStrong($provider, $shape, $made['key'])['message'] ?? ['key' => $made['key'], 'settings' => $shape['settings']];
+    }
+
+    /**
+     * What is kept of the key of a provider that takes payments and says what a key can do, or a sentence
+     * that says why the key is refused.
+     *
+     * @return array{settings: array<string, string>}|string
+     */
+    private function takingKey(KeyRights $provider, array $shape, string $key): array|string
+    {
+        $may = $provider->permissions($shape, $key);
+
+        return match (true) {
+            $may['moves'] !== [] => __('This key can do more than take payments: :rights. It is not kept. Make a new key at :name with only the rights this guide names.', ['rights' => implode(', ', $may['moves']), 'name' => $provider->name()]),
+            ! $may['answered'] => $may['message'],
+            default => ['settings' => ($may['settings'] ?? []) + $shape['settings']],
+        };
     }
 
     /**
@@ -278,6 +296,12 @@ class PaymentAccounts
         return $this->ready() && preg_match('/^[A-Za-z0-9]{48}$/', $token) ? DB::table('payment_accounts')->where('notice_token', $token)->first() : null;
     }
 
+    /** The address the provider sends its notices to. */
+    public function noticeUrl(object $row): string
+    {
+        return url('/pay/notice/'.$row->notice_token);
+    }
+
     /**
      * The account as an adapter reads it: id, mode and the settings that are not secret.
      *
@@ -332,7 +356,7 @@ class PaymentAccounts
                 'client_id' => isset($settings['client_id']) ? (string) $settings['client_id'] : null,
                 'server' => isset($settings['server']) ? (string) $settings['server'] : null,
                 'payer_names' => (bool) $r->payer_names, 'notice_at' => isset($r->notice_at) ? (string) $r->notice_at : null, // the last signed notice
-                'notice_url' => url('/pay/notice/'.$r->notice_token),
+                'notice_url' => $this->noticeUrl($r),
                 'running' => app(PaymentSubscriptions::class)->running((string) $r->id), // repeat payments that still run at the provider
             ];
         })->values()->all();

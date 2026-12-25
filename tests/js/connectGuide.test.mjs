@@ -413,7 +413,7 @@ async function whole(path, props, body, search = '') {
         stubs: {
             '@/Components/Sharing/WhoCanSee.vue': slots('i'), '@/Components/Flows/FlowStart.vue': slots('i'),
             '@/composables/useSetupSubmit': { useSetupSubmit: () => ({ error: { value: '' }, busy: { value: false }, send() {} }) },
-            '@inertiajs/vue3': { Link: { props: ['href'], setup: (p, { slots: s }) => () => h('a', { href: p.href }, s.default?.()) }, usePage: () => ({ props: {} }), router: { reload() {}, visit() {} } },
+            '@inertiajs/vue3': { Head: () => null, Link: { props: ['href'], setup: (p, { slots: s }) => () => h('a', { href: p.href }, s.default?.()) }, usePage: () => ({ props: {} }), router: { reload() {}, visit() {} } },
             '@/lib/csrf': { csrfFetch: async () => ({ ok: true, status: 200, json: async () => body }) },
             '@/lib/workspaceApi': { parseTs: (v) => v }, '@/Components/Me/MePage.vue': slots('main'), '@/Components/Frame/FrameCard.vue': slots('section'),
             '@/Components/Sharing/QrCode.vue': slots('i'), '@/lib/setupHelp.json': { default: { services: {} } }, '@/lib/accountsKeys.js': { OWNER_ICON: {}, OWNER_SPACE: {} },
@@ -475,4 +475,22 @@ test('the payments page shows each provider with its state and opens the guide f
     assert.deepEqual(m.errors, []);
     for (const p of ['stripe', 'paypal']) assert.ok(m.find((n) => n.tag === 'a' && n.props.href === `/connections/payments/${p}/setup?owner_type=organization&owner_id=o1`).length, p);
     assert.equal(m.find((n) => n.tag === 'button' && deep(n).includes('Test the key now')).length, 1, 'only a connected provider has a test');
+});
+
+test('a crypto address is text with its coin and a copy button, and a provider that signs nothing asks for no signing value', async () => {
+    const view = { holder: { type: 'user', id: 'u1', label: 'Ann' }, audiences: ['private'], kinds: ['crypto'], handles: [{ id: 'h1', kind: 'crypto', label: 'Coins', text: 'Bitcoin: bc1qexample', url: null }], buttons: [], reports: [],
+        providers: [{ id: 'mollie', name: 'Mollie', modes: [], events: [], signing: false }], accounts: [{ id: 'p1', provider: 'mollie', mode: 'test', key_hint: '0000', signing_set: false, notice_at: null, running: 0 }] };
+    const { m } = await whole('resources/js/Pages/Personal/Payments.vue', { holders: [view.holder], view });
+    assert.deepEqual(m.errors, []);
+    assert.match(m.text(), /Bitcoin.*bc1qexample.*Use this address only for Bitcoin/);
+    assert.equal(m.find((n) => n.tag === 'bdi' && n.props.dir === 'ltr' && deep(n).includes('bc1qexample')).length, 1);
+    assert.equal(m.find((n) => n.tag === 'button' && n.props['aria-label'] === 'Copy the address of Coins').length, 1);
+    assert.match(m.text(), /No payment notice arrived yet\. Make a test payment\./);
+    assert.doesNotMatch(m.text(), /signing (value|secret)/i);
+});
+
+test('the pay page names the provider of the button', async () => {
+    const { m } = await whole('resources/js/Pages/Pay/Button.vue', { button: { id: 'b1', name: 'Seeds', owner: 'Ann', provider: 'btcpay', provider_name: 'BTCPay Server', amount: '5.00', currency: 'EUR', interval: 'once', suggested: [] } });
+    assert.deepEqual(m.errors, []);
+    assert.match(m.text(), /Continue to BTCPay Server/);
 });

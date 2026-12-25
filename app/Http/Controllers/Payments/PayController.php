@@ -52,7 +52,7 @@ class PayController extends Controller
         abort_if($card === null, 404);
         $result = $r->query('result') === 'paid' ? 'paid' : 'cancelled';
         if ($result === 'paid') {
-            // Stripe names the session, PayPal names the order. The provider itself says what happened.
+            // Stripe names the session, BTCPay the invoice, Mollie a word the box remembers. PayPal names the order. The provider itself says what happened.
             $ref = $r->query('session_id') ?? $r->query('token');
             $result = $this->buttons->finish($button, is_string($ref) ? $ref : '');
         }
