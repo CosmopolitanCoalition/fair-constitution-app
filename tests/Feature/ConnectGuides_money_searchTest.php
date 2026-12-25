@@ -117,7 +117,8 @@ class ConnectGuides_money_searchTest extends TestCase
     {
         foreach (self::SERVICES as $id) {
             $g = $this->guide($id);
-            $this->assertSame(['service', 'need', 'provider_steps', 'fields', 'choose', 'test', 'done', 'done_links', 'organization'], array_keys($g), $id);
+            // W-1120: a guide of a service with a known sign-up page also has the part signup (checked in SignupCreditsTest).
+            $this->assertSame(['service', 'need', 'provider_steps', 'fields', 'choose', 'test', 'done', 'done_links', 'organization'], array_keys(array_diff_key($g, ['signup' => 1])), $id);
             $this->assertSame($id, $g['service']);
             foreach (['need', 'provider_steps', 'fields', 'done', 'done_links'] as $part) {
                 $this->assertNotEmpty($g[$part], "$id $part");

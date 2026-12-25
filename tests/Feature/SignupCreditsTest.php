@@ -248,6 +248,19 @@ class SignupCreditsTest extends TestCase
         $this->assertFalse(collect($this->credits()->offer($someone, 'restream')['receivers'])->contains('key', 'node'));
     }
 
+    /** A programme that wants listed web addresses, and a service with none, never pay, also with a pattern and a code. An approved one does. */
+    public function test_the_state_of_a_programme_decides_if_a_link_can_pay(): void
+    {
+        $u = $this->person();
+        $this->codes('Cosmopolitan Party Foundation', ['stripe' => 'found-1']);
+        foreach (['listed_domains' => false, 'none' => false, 'unknown' => false, 'needs_approval' => true, 'open' => true] as $state => $pays) {
+            $this->programmes(['stripe' => ['state' => $state, 'link' => 'https://dashboard.stripe.com/register?ref={code}', 'code' => '[a-z0-9-]+', 'code_where' => 'x']]);
+            $offer = $this->credits()->offer($u, 'stripe');
+            $this->assertSame([$pays, $pays ? 'https://dashboard.stripe.com/register?ref=found-1' : 'https://dashboard.stripe.com/register'], [$offer['paid'], $offer['href']], $state);
+            $this->assertSame($pays ? 2 : 0, count($offer['receivers']), $state);
+        }
+    }
+
     public function test_a_link_to_another_host_is_never_made(): void
     {
         foreach (['https://evil.example/join/{code}', 'http://restream.io/join/{code}', 'https://restream.io.evil.example/{code}', 'https://{code}.restream.io/', 'https://restream.io@evil.example/{code}', 'https://restream.io:444/{code}'] as $link) {

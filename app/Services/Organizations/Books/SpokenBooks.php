@@ -83,8 +83,8 @@ class SpokenBooks
         if ($said !== '') {
             $lex = CommandWords::current();
             $act = $lex->holds('book_read', CommandWords::norm($said)) ? 'read' : '';
-            foreach ($act === '' ? ['cost', 'receipt'] : [] as $kind) {
-                if (($m = $lex->match('book_'.$kind, rtrim($said, " .!\t\n"), [], true)) !== null) {
+            foreach ($act === '' ? ['cost' => 'book_cost', 'receipt' => 'book_receipt'] : [] as $kind => $list) {
+                if (($m = $lex->match($list, rtrim($said, " .!\t\n"), [], true)) !== null) {
                     [$act, $title, $amount, $place] = [$kind, trim($m['name'] ?? ''), trim($m['value'] ?? ''), trim($m['place'] ?? '')];
                     $currency = self::currencyIn($lex, $amount);
                     $amount = preg_match('/\d+(?:[.,]\d+)?/', $amount, $n) === 1 ? str_replace(',', '.', $n[0]) : '';

@@ -61,7 +61,8 @@ class ConnectGuides_videoTest extends TestCase
     public function test_the_file_has_every_part_of_the_schema(string $id): void
     {
         $g = $this->guide($id);
-        $this->assertSame(['service', 'need', 'provider_steps', 'fields', 'choose', 'test', 'done', 'done_links', 'organization'], array_keys($g));
+        // W-1120: a guide of a service with a known sign-up page also has the part signup (checked in SignupCreditsTest).
+        $this->assertSame(['service', 'need', 'provider_steps', 'fields', 'choose', 'test', 'done', 'done_links', 'organization'], array_keys(array_diff_key($g, ['signup' => 1])));
         $this->assertSame($id, $g['service']);
         foreach (['need', 'provider_steps', 'fields', 'done', 'done_links'] as $part) {
             $this->assertNotEmpty($g[$part], $part);
