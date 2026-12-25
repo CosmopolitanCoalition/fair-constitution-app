@@ -58,13 +58,13 @@ const noEndorsements = computed(() => orgs.value.length === 0 && individualCount
 const tags = computed(() => props.candidacy.position_tags ?? []);
 
 const linkTitle = computed(() =>
-    t('c_institution_components.candidate_row.link_title', '{name}: open public profile · {standing} · {approvals, count: approvals} approval | {name}: open public profile · {standing} · {approvals} approvals', { named: {
+    t('c_institution_components.candidate_row.link_title', '{name}: open public profile · {standing} · {approvals} approval | {name}: open public profile · {standing} · {approvals} approvals', { named: {
         name: props.candidacy.name,
         standing:
             props.rank === null
                 ? t('c_institution_components.candidate_row.awaiting_ranking_low', 'awaiting daily ranking')
                 : t('c_institution_components.candidate_row.rank_n', 'rank {rank}', { named: { rank: props.rank } }),
-        approvals: localeFmt.number(props.approvals),
+        approvals: localeFmt.number(props.approvals), count: localeFmt.number(props.approvals),
     } }),
 );
 </script>

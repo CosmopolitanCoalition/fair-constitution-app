@@ -261,7 +261,6 @@
   "type_b_districts.integ_title_none": "계산되지 않음",
   "type_b_districts.integ_title_yes": "행정 경계를 따라 그려짐",
   "type_b_districts.integ_unknown": "? 무결성",
-  "type_b_districts.issues": "문제",
   "type_b_districts.key_space": "공간",
   "type_b_districts.leaf_col_drawn": "그려진 선거구",
   "type_b_districts.leaf_intro_after": "영토에서 의석이 제외되었습니다: 위에서 방법을 선택하고 ⚡ 자동 시드(Autoseed)를 실행하거나, ✏️ 수동 그리기를 선택하세요.",

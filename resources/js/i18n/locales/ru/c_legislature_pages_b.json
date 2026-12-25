@@ -261,7 +261,6 @@
   "type_b_districts.integ_title_none": "Не вычислено",
   "type_b_districts.integ_title_yes": "Отрисовано по административным границам",
   "type_b_districts.integ_unknown": "? Целостность",
-  "type_b_districts.issues": "проблема(ы)",
   "type_b_districts.key_space": "Пробел",
   "type_b_districts.leaf_col_drawn": "Отрисованный округ",
   "type_b_districts.leaf_intro_after": "места исключены из его территории: выберите метод выше и нажмите ⚡ Автозаполнение или выберите ✏️ Ручная отрисовка.",

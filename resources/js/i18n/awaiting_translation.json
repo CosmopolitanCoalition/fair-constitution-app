@@ -2,7 +2,7 @@
   "note": "Made by scripts/i18n/awaiting.mjs. English text that waits for a translation; it renders as the English fallback until then. \"finished\" names each finished language and what it lacks since then. \"waiting\" names what the other languages lack. Do not edit by hand.",
   "finished": {
     "es": {
-      "texts": 2677,
+      "texts": 2678,
       "namespaces": [
         "c_connlist.json",
         "c_worklist.json"
@@ -704,7 +704,8 @@
         ],
         "c_legislature_pages_b.json": [
           "institution_acts.consent_tally",
-          "type_b_districts.giant_title_partial"
+          "type_b_districts.giant_title_partial",
+          "type_b_districts.issues"
         ],
         "c_mapserve.json": [
           "box_address_answers",
@@ -2534,7 +2535,7 @@
       ]
     },
     "fr": {
-      "texts": 2677,
+      "texts": 2678,
       "namespaces": [
         "c_connlist.json",
         "c_worklist.json"
@@ -3236,7 +3237,8 @@
         ],
         "c_legislature_pages_b.json": [
           "institution_acts.consent_tally",
-          "type_b_districts.giant_title_partial"
+          "type_b_districts.giant_title_partial",
+          "type_b_districts.issues"
         ],
         "c_mapserve.json": [
           "box_address_answers",
@@ -5066,7 +5068,7 @@
       ]
     },
     "it": {
-      "texts": 2677,
+      "texts": 2678,
       "namespaces": [
         "c_connlist.json",
         "c_worklist.json"
@@ -5768,7 +5770,8 @@
         ],
         "c_legislature_pages_b.json": [
           "institution_acts.consent_tally",
-          "type_b_districts.giant_title_partial"
+          "type_b_districts.giant_title_partial",
+          "type_b_districts.issues"
         ],
         "c_mapserve.json": [
           "box_address_answers",
@@ -7598,7 +7601,7 @@
       ]
     },
     "pt": {
-      "texts": 2677,
+      "texts": 2678,
       "namespaces": [
         "c_connlist.json",
         "c_worklist.json"
@@ -8300,7 +8303,8 @@
         ],
         "c_legislature_pages_b.json": [
           "institution_acts.consent_tally",
-          "type_b_districts.giant_title_partial"
+          "type_b_districts.giant_title_partial",
+          "type_b_districts.issues"
         ],
         "c_mapserve.json": [
           "box_address_answers",
@@ -10204,7 +10208,7 @@
       "zh-Hans",
       "zu"
     ],
-    "page_texts": 26870,
+    "page_texts": 26871,
     "root_texts": 3,
     "server_texts": 13972,
     "groups": [
@@ -10651,7 +10655,8 @@
             "type_b_districts.draw_needs_board",
             "type_b_districts.draw_needs_draft",
             "type_b_districts.drawing_needed_above",
-            "type_b_districts.giant_title_partial"
+            "type_b_districts.giant_title_partial",
+            "type_b_districts.issues"
           ],
           "c_legislature_workspace.json": [
             "session_console.due_banner_n",

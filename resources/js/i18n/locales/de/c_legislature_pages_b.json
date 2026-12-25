@@ -261,7 +261,6 @@
   "type_b_districts.integ_title_none": "Nicht berechnet",
   "type_b_districts.integ_title_yes": "Entlang von Verwaltungsgrenzen gezeichnet",
   "type_b_districts.integ_unknown": "? Integrität",
-  "type_b_districts.issues": "Problem(e)",
   "type_b_districts.key_space": "Platz",
   "type_b_districts.leaf_col_drawn": "Gezeichneter Wahlkreis",
   "type_b_districts.leaf_intro_after": "Sitze werden aus dem Gebiet abgeschnitten: Wählen Sie oben eine Methode und ⚡ Autoseed, oder wählen Sie ✏️ Manuelle Zeichnung.",

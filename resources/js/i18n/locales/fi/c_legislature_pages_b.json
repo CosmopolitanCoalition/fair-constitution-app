@@ -261,7 +261,6 @@
   "type_b_districts.integ_title_none": "Ei laskettu",
   "type_b_districts.integ_title_yes": "Piirretty hallintoalueiden rajojen mukaan",
   "type_b_districts.integ_unknown": "? Eheyden tarkistus",
-  "type_b_districts.issues": "ongelma(ia)",
   "type_b_districts.key_space": "Tila",
   "type_b_districts.leaf_col_drawn": "Piirretty vaalipiiri",
   "type_b_districts.leaf_intro_after": "paikkoja on poistettu sen alueelta: valitse menetelmä ylhäältä ja ⚡ Autoseed tai valitse ✏️ Manuaalinen piirto.",

@@ -1100,10 +1100,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "type_b_districts.issues": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "type_b_districts.key_space": {
     "status": "machine",
     "provider": "ollama"

@@ -105,11 +105,11 @@ function seatLabel(m) {
     if (m.vacant) {
         return t('c_institution_components.seat_map.seat_vacant', 'Seat {n}: vacant (countback running); joins at the junior-most position', { named: { n: m.seat_no } });
     }
-    let label = t('c_institution_components.seat_map.seat_occupied', 'Seat {n}: {name}{speaker} · {days, count: days} day served · share {share} | Seat {n}: {name}{speaker} · {days} days served · share {share}', { named: {
+    let label = t('c_institution_components.seat_map.seat_occupied', 'Seat {n}: {name}{speaker} · {days} day served · share {share} | Seat {n}: {name}{speaker} · {days} days served · share {share}', { named: {
         n: m.seat_no,
         name: m.name,
         speaker: m.speaker ? t('c_institution_components.seat_map.speaker_suffix', ' (Speaker)') : '',
-        days: m.days_served || 0,
+        days: m.days_served || 0, count: m.days_served || 0,
         share: fixedText(m.vote_share_norm || 0, 2),
     } });
     if (bicameral.value && m.seat_kind) label += t('c_institution_components.seat_map.kind_suffix', ' · {kind}', { named: { kind: kindLabel(m.seat_kind) } });
@@ -157,7 +157,7 @@ const dots = computed(() => {
         <svg
             :viewBox="`0 0 ${size} ${size}`"
             role="img"
-            :aria-label="t('c_institution_components.seat_map.chamber_aria', 'Circular chamber seat map: {seats, count: seats} seat, {serving} serving | Circular chamber seat map: {seats} seats, {serving} serving', { named: { seats: members.length, serving: servingCount } })"
+            :aria-label="t('c_institution_components.seat_map.chamber_aria', 'Circular chamber seat map: {seats} seat, {serving} serving | Circular chamber seat map: {seats} seats, {serving} serving', { named: { seats: members.length, count: members.length, serving: servingCount } })"
             xmlns="http://www.w3.org/2000/svg"
         >
             <!-- The dashed "floor" circle at the center — no head of the room. -->

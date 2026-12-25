@@ -261,7 +261,6 @@
   "type_b_districts.integ_title_none": "Ikke beregnet",
   "type_b_districts.integ_title_yes": "Tegnet langs administrative grænser",
   "type_b_districts.integ_unknown": "? Integritet",
-  "type_b_districts.issues": "problem(er)",
   "type_b_districts.key_space": "Plads",
   "type_b_districts.leaf_col_drawn": "Tegnet kreds",
   "type_b_districts.leaf_intro_after": "sæder er skåret fra dets territorium: vælg en metode ovenfor og ⚡ Autoseed, eller vælg ✏️ Manuel tegning.",

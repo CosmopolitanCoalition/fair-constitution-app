@@ -261,7 +261,6 @@
   "type_b_districts.integ_title_none": "未计算",
   "type_b_districts.integ_title_yes": "沿行政边界绘制",
   "type_b_districts.integ_unknown": "? 完整性",
-  "type_b_districts.issues": "问题",
   "type_b_districts.key_space": "空间",
   "type_b_districts.leaf_col_drawn": "已绘制选区",
   "type_b_districts.leaf_intro_after": "其领土内席位被切分：请在上方选择方法并 ⚡ 自动播种，或选择 ✏️ 手动绘制。",

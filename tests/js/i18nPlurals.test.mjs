@@ -126,3 +126,36 @@ test('each server plural has its two forms, and each page plural has its count',
     const app = files('app', /\.php$/).concat(files('resources/views', /\.php$/)).map((f) => readFileSync(path.join(root, f), 'utf8')).join('\n');
     for (const k of server.filter((t) => /^\{1\}/.test(t))) assert.ok(app.includes(`'${k.replaceAll("'", "\\'")}'`) || app.includes(`"${k}"`), `no code reads: ${k}`);
 });
+
+/* A counted text with two values or more does not say which number its word follows. The call says it:
+   a value `count`, or a number after the values (resources/js/i18n/countOf.js reads n and the whole itself). */
+const SAYS_COUNT = /\b(count|n|plural|total|threshold|window|serving|size|max|limit)\b\s*[:,}]|\}\s*,\s*[^,{}]+$/;
+/** The code of the arguments after position `i`, without its strings. */
+function argsAfter(source, i) {
+    let depth = 0, quote = '', out = '';
+    for (; i < source.length; i++) {
+        const c = source[i];
+        if (quote) { if (c === '\\') i++; else if (c === quote) quote = ''; continue; }
+        if ('\'"`'.includes(c)) { quote = c; continue; }
+        if ('([{'.includes(c)) depth++;
+        if (')]}'.includes(c) && depth-- === 0) break;
+        out += c;
+    }
+    return out;
+}
+/** The counted keys that `source` calls with several values and no count. */
+const uncounted = (source, texts) => [...source.matchAll(/['"]([a-z]\w*\.[\w.-]+)['"]/g)]
+    .filter((m) => texts.has(m[1]) && !SAYS_COUNT.test(argsAfter(source, m.index + m[0].length))).map((m) => m[1]);
+
+test('a page call of a counted text with several values names its count', () => {
+    const texts = new Map(pages.filter(([, v]) => v.includes(' | ') && new Set(v.match(/\{\w+\}/g)).size > 1));
+    const bad = files('resources/js', /\.(vue|js)$/).filter((f) => !f.includes('/i18n/')).flatMap((f) => {
+        const source = readFileSync(path.join(root, f), 'utf8');
+        assert.doesNotMatch(source, /\{\w+, count: \w+\} /, `${f}: the count belongs to the values, not into the text`);
+        return uncounted(source, texts).map((k) => `${f}: ${k}`);
+    });
+    assert.deepEqual(bad, [], 'add count: <the number> to the values of the call');
+    const sample = new Map([['c_x.a', '{a} seat, {b} left | {a} seats, {b} left']]);
+    assert.deepEqual(uncounted("t('c_x.a', '{a, count: a} seat', { named: { a, b } })", sample), ['c_x.a']);
+    assert.deepEqual(uncounted("t('c_x.a', { a, b, count: a }) + t('c_x.a', { a, b }, a)", sample), []);
+});

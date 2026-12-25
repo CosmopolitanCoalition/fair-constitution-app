@@ -261,7 +261,6 @@
   "type_b_districts.integ_title_none": "未計算",
   "type_b_districts.integ_title_yes": "行政境界に沿って描画済み",
   "type_b_districts.integ_unknown": "? 整合性",
-  "type_b_districts.issues": "問題",
   "type_b_districts.key_space": "スペース",
   "type_b_districts.leaf_col_drawn": "描画済み選挙区",
   "type_b_districts.leaf_intro_after": "その領域から議席が削減されています。上のメソッドを選択して ⚡ 自動シードを行うか、✏️ 手動描画を選択してください。",

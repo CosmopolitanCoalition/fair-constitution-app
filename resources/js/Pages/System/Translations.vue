@@ -691,8 +691,8 @@ onUnmounted(() => { if (pkgTimer) clearInterval(pkgTimer); });
                 {{ t('c_system.translations.pkg_intro', 'One layout for every language, English included: README.txt, ui/<namespace>.json and php/<code>.json, every file complete. A target package carries the translation the app holds or the English where it holds none; the English master is the source itself. Translate anywhere, then import the zip under its language. Every action runs as a queued job, never in the page.') }}
             </p>
             <p v-if="pkgSource" class="muted" data-no-i18n>
-                {{ t('c_system.translations.pkg_state_line', 'In the app now: English (the source, {keys, count: keys} string in {files} files), {present} machine drafts in progress, {absent} registered languages with no strings yet. | In the app now: English (the source, {keys} strings in {files} files), {present} machine drafts in progress, {absent} registered languages with no strings yet.', { named: {
-                    keys: localeFmt.number(pkgSource.keys ?? 0),
+                {{ t('c_system.translations.pkg_state_line', 'In the app now: English (the source, {keys} string in {files} files), {present} machine drafts in progress, {absent} registered languages with no strings yet. | In the app now: English (the source, {keys} strings in {files} files), {present} machine drafts in progress, {absent} registered languages with no strings yet.', { named: {
+                    keys: localeFmt.number(pkgSource.keys ?? 0), count: localeFmt.number(pkgSource.keys ?? 0),
                     files: localeFmt.number(pkgSource.files ?? 0),
                     present: localeFmt.number(pkgPresent.length),
                     absent: localeFmt.number(pkgAbsent.length),
@@ -753,8 +753,8 @@ onUnmounted(() => { if (pkgTimer) clearInterval(pkgTimer); });
                         <input type="file" accept=".zip,.json" class="pkg-input" @change="onImportFile" />
                     </label>
                     <p v-if="pkg.bounds" class="gloss">
-                        {{ t('c_personal.lpk_bounds', 'A zip may hold up to {files, count: files} file. It may be {upload} MB at most and unpack to {unpacked} MB at most. Only README.txt, ui/<name>.json and php/<code>.json are read. | A zip may hold up to {files} files. It may be {upload} MB at most and unpack to {unpacked} MB at most. Only README.txt, ui/<name>.json and php/<code>.json are read.', { named: {
-                            files: localeFmt.number(pkg.bounds.files ?? 0),
+                        {{ t('c_personal.lpk_bounds', 'A zip may hold up to {files} file. It may be {upload} MB at most and unpack to {unpacked} MB at most. Only README.txt, ui/<name>.json and php/<code>.json are read. | A zip may hold up to {files} files. It may be {upload} MB at most and unpack to {unpacked} MB at most. Only README.txt, ui/<name>.json and php/<code>.json are read.', { named: {
+                            files: localeFmt.number(pkg.bounds.files ?? 0), count: localeFmt.number(pkg.bounds.files ?? 0),
                             upload: lpkMegabytes(pkg.bounds.upload_bytes),
                             unpacked: lpkMegabytes(pkg.bounds.unpacked_bytes),
                         } }) }}
