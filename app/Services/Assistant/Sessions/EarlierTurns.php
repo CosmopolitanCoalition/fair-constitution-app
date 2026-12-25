@@ -52,7 +52,7 @@ class EarlierTurns
                 }
             })
             ->where(fn ($w) => $w->where('role', 'user')->orWhereNull('tool')->orWhereIn('tool', ['', 'memory', 'propose_memory']))
-            ->whereNotIn('body', [TurnRedactor::BALLOT, __(TurnRedactor::BALLOT), LockedAnswers::STORED, __(LockedAnswers::STORED)])
+            ->whereNotIn('body', [__(TurnRedactor::BALLOT), __(LockedAnswers::STORED)])
             ->orderByDesc('created_at')->limit(self::READ)->select(['id', 'role', 'body', 'created_at']);
         $hit = 'case when lower(body) like ? then 1 else 0 end';
         $score = implode(' + ', array_fill(0, count($words), $hit));
