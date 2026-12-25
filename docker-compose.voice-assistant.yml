@@ -60,6 +60,25 @@ services:
     mem_limit: ${VOICE_PIPER_MEM:-512m}
     memswap_limit: ${CGA_MEMSWAP:-${VOICE_PIPER_MEM:-512m}}
     restart: unless-stopped
+  # Work row W-1119: the voices of a meeting, for the names of the speakers in a transcript. Optional: its speaker model
+  # needs PyTorch, about 1 GB on the disk. Start it with: docker compose --profile speakers up -d --build meeting-voices
+  # Only the app reaches it, by its name. It opens no port of the host, keeps no sound and writes nothing.
+  meeting-voices:
+    security_opt:
+      - no-new-privileges:true
+    profiles: ["speakers"]
+    build: ./docker/meeting-voices
+    container_name: fc_meeting_voices
+    networks:
+      - fc_network
+    read_only: true
+    tmpfs:
+      - /tmp
+    volumes:
+      - ./voice-assistant:/app:ro
+    mem_limit: ${CGA_SPEAKERS_MEM:-1g}
+    memswap_limit: ${CGA_MEMSWAP:-${CGA_SPEAKERS_MEM:-1g}}
+    restart: unless-stopped
 volumes:
   voice_whisper:
   voice_piper:

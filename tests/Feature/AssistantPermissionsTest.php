@@ -109,6 +109,8 @@ class AssistantPermissionsTest extends TestCase
         'sit_status', 'sit_move',
         // W-1115.
         'sgr_list', 'sgr_send', 'sgr_confirm', 'sgr_cancel',
+        // Work row W-1119.
+        'mtg_state', 'mtg_turn', 'mtg_voice',
     ];
 
     protected function setUp(): void

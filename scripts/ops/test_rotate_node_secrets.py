@@ -112,7 +112,7 @@ class RollTest(Case):
         if os.name == "posix":
             self.assertEqual(0o700, stat.S_IMODE(folder.stat().st_mode))
             self.assertEqual(0o640, stat.S_IMODE((self.root / ".env").stat().st_mode))
-        self.assertIn("app, horizon, scheduler, matrix, livekit, mas, mediamtx, mail", out)
+        self.assertIn("app, horizon, scheduler, matrix, livekit, stream_ingress, mas, mediamtx, mail", out)
 
     def test_a_dry_run_and_a_list_change_nothing(self):
         self.full()

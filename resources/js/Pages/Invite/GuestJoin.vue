@@ -18,6 +18,10 @@ import { Head, router, useForm } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import { csrfFetch } from '@/lib/csrf.js';
 import { useCall } from '@/lib/callSession.js';
+import CallAudio from '@/Components/Shell/CallAudio.vue'; // this page has no frame, so it plays the voices of the call itself
+import TopWindow from '@/Components/Shell/TopWindow.vue'; // W-1119: the call above other programs
+import MeetingControls from '@/Components/Shell/MeetingControls.vue'; // W-1119: what runs in the call, told before the entry
+import RecordingNotice from '@/Components/Shell/RecordingNotice.vue'; // W-1119: a recording is told before the entry and in the call
 import LiveRoom from '@/Components/Civic/Room/LiveRoom.vue';
 import GuestRegisterPanel from '@/Components/Civic/Room/GuestRegisterPanel.vue';
 import Btn from '@/Components/Ui/Btn.vue';
@@ -32,6 +36,8 @@ const props = defineProps({
     inviter: { type: String, default: null },
     admit_each: { type: Boolean, default: false },
     room: { type: Object, default: null }, // { kind, title, private, open, encrypted }
+    /** W-1119: this call is recorded now. */
+    recorded: { type: Boolean, default: false },
     public_meeting: { type: Boolean, default: false },
     secure: { type: Boolean, default: false },
     signed_in: { type: Boolean, default: false },
@@ -175,6 +181,7 @@ const needsAccount = computed(() => [
             <p v-if="roomGone" role="status" class="guest-page__big">{{ t('c_guestcall.call_ended') }}</p>
             <template v-else>
                 <p class="guest-page__big">{{ t('c_guestcall.no_account') }}</p>
+                <p v-if="recorded" class="guest-page__recorded" role="status">{{ t('c_dock.rn_guest') }}</p>
                 <p v-if="public_meeting" class="guest-page__note">{{ t('c_guestcall.public_recorded') }}</p>
                 <p v-if="!secure" class="guest-page__note">{{ t('c_guestcall.plain_address') }}</p>
                 <form class="guest-page__form" @submit.prevent="join">
@@ -224,12 +231,18 @@ const needsAccount = computed(() => [
 
             <GuestRegisterPanel v-if="showRegister && !state?.has_account" :name="state?.name || ''" :register="register" @close="showRegister = false" />
 
-            <p v-if="waiting" class="guest-page__big" role="status">{{ t('c_guestcall.waiting') }}</p>
+            <template v-if="waiting">
+                <p class="guest-page__big" role="status">{{ t('c_guestcall.waiting') }}</p>
+                <MeetingControls :room="callRoom" guest />
+            </template>
             <template v-else-if="ended || !admitted">
                 <p class="guest-page__big" role="status">{{ line || t('c_guestcall.call_ended') }}</p>
                 <p><a href="/guest-call/after" class="btn btn--secondary">{{ t('c_guestcall.want_account') }}</a></p>
             </template>
             <template v-else>
+                <CallAudio />
+                <RecordingNotice />
+                <TopWindow />
                 <LiveRoom :room="callRoom" jurisdiction-id="" :pseudonym="state.identity" :subject-user-id="state.id"
                     call-mode="guest" :title="room?.title || ''" :variant="variant" />
                 <div class="guest-page__row">
@@ -271,6 +284,7 @@ const needsAccount = computed(() => [
 .guest-page__head h1 { margin: 0; font-size: var(--text-2xl, 1.5rem); }
 .guest-page__big { font-size: var(--text-xl, 1.25rem); font-weight: 600; margin: 0; }
 .guest-page__note { color: var(--gov-text-muted); margin: 0; }
+.guest-page__recorded { margin: 0; padding: .75rem; border: 1px solid var(--status-danger); border-inline-start-width: .35rem; border-radius: .5rem; font-weight: 600; }
 .guest-page__form { display: grid; gap: .75rem; }
 .guest-page__form :deep(.btn) { justify-self: start; }
 .guest-page__check, .guest-page__row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }

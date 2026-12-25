@@ -14,7 +14,7 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { MicOff, ScreenShare } from 'lucide-vue-next';
 import Avatar from '@/Components/Ui/Avatar.vue';
-import { isGuestIdentity, personInitials, personLabel } from './roomPresentation.js';
+import { isGuestIdentity, isStreamIdentity, personInitials, personLabel } from './roomPresentation.js';
 
 const props = defineProps({
     identity: { type: String, required: true }, // @u-<handle>:domain
@@ -39,6 +39,8 @@ let boundVideo = null;
 const label = computed(() => personLabel(props));
 // Setup flow 19 (W-0784): a call guest with no account carries a 'Guest' tag beside the name.
 const guest = computed(() => isGuestIdentity(props.identity));
+// Work row W-1119: a stream of another tool carries a 'Stream' tag. It is not the screen of a person.
+const stream = computed(() => isStreamIdentity(props.identity));
 const initials = computed(() => personInitials(props));
 const muted = () => props.audioTrack === null || props.audioTrack?.isMuted;
 
@@ -72,10 +74,11 @@ onBeforeUnmount(() => {
         </div>
 
         <div class="absolute inset-x-0 bottom-0 flex items-center gap-1.5 bg-gradient-to-t from-black/70 to-transparent px-2 py-1.5 text-xs text-white">
-            <ScreenShare v-if="presenting" :size="14" class="shrink-0 opacity-90" :aria-label="text('screen_share', 'Screen share')" />
-            <MicOff v-else-if="muted()" :size="14" class="shrink-0 opacity-90" :aria-label="text('muted', 'Muted')" />
-            <span class="truncate" :title="label">{{ label }}{{ presenting ? ' · ' + text('screen', 'screen') : '' }}</span>
+            <ScreenShare v-if="presenting && !stream" :size="14" class="shrink-0 opacity-90" :aria-label="text('screen_share', 'Screen share')" />
+            <MicOff v-else-if="!stream && muted()" :size="14" class="shrink-0 opacity-90" :aria-label="text('muted', 'Muted')" />
+            <span class="truncate" :title="label">{{ label }}{{ presenting && !stream ? ' · ' + text('screen', 'screen') : '' }}</span>
             <span v-if="guest" class="rounded bg-white/20 px-1 text-[0.625rem] uppercase tracking-wide">{{ t('c_guestcall.tag_guest') }}</span>
+            <span v-if="stream" class="rounded bg-white/20 px-1 text-[0.625rem] uppercase tracking-wide">{{ t('c_dock.si_tag') }}</span>
             <span v-if="isLocal" class="ms-auto rounded bg-white/20 px-1 text-[0.625rem] uppercase tracking-wide">{{ text('you', 'you') }}</span>
         </div>
     </div>

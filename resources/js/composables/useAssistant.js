@@ -63,8 +63,10 @@ function screenNow() {
     const main = document.querySelector('main')?.cloneNode(true);
     main?.querySelectorAll('nav, button, select, input, textarea, svg, script, style, [data-jarvis-card], [data-assistant-drawer], [data-voice-sealed]').forEach(n => n.remove());
     const voice = pageVoiceReport();
+    // Work row W-1119: a call or a stream runs in this browser (kept by Components/Shell/DockHost.vue).
+    const live = typeof window.__cgaLive === 'function' ? window.__cgaLive() : [];
     return { path, title: document.title.slice(0, 200), text: voice?.sealed ? '' : (main?.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 1500), trail: trail.slice(0, -1), item: itemNow() || pageItemNow(),
-        ...(voice ? { voice } : {}) };
+        ...(voice ? { voice } : {}), ...(live.length ? { live } : {}) };
 }
 /* Work row W-1027: the labelled controls of the page in front, each a name and a kind, as the shell reads them
    (lib/pageVoice.js, kept on window.__cgaPageVoice by Components/Shell/PageVoice.vue). They ride with a turn so a
@@ -380,6 +382,10 @@ export function useAssistant() {
             // The event is the spoken act "room" of lib/spokenAct.js; lib/roomActs.js lists the acts the page takes.
             if (typeof data.room_act === 'string' && !data.denied && typeof window.dispatchEvent === 'function') {
                 window.dispatchEvent(new CustomEvent('jarvis:act', { detail: { act: 'room', arg: data.room_act } }));
+            }
+            // Work row W-1119: an act of the running call or of a stream goes to the shell (lib/callWindowActs.js).
+            if (typeof data.call_act === 'string' && !data.denied && typeof window.dispatchEvent === 'function') {
+                window.dispatchEvent(new CustomEvent('jarvis:act', { detail: { act: 'call_window', arg: data.call_act } }));
             }
             // Work row W-1027: a command of the page in front. A control that files only gets the focus here; it is pressed
             // after its approval card is approved (decide).

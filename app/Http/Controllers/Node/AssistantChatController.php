@@ -44,6 +44,9 @@ class AssistantChatController extends Controller
             'screen.voice.controls.*.n' => ['required', 'string', 'max:120'],
             'screen.voice.controls.*.k' => ['required', 'string', 'max:12'],
             'screen.voice.controls.*.x' => ['nullable', 'boolean'],
+            // Work row W-1119: what runs in this browser, a call or a stream (Voice\CallWindowVoice). Never stored.
+            'screen.live' => ['nullable', 'array', 'max:2'],
+            'screen.live.*' => ['string', \Illuminate\Validation\Rule::in(\App\Services\Assistant\Voice\CallWindowVoice::LIVE)],
             // A picture of the screen (W-0566). The browser takes it only after the person agrees, each time.
             // The consent mark must come with it. ScreenPictures checks the type and the size.
             'picture' => ['nullable', 'array'],

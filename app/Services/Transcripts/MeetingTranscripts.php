@@ -46,6 +46,8 @@ use RuntimeException;
  *                      only when its level chose that. With no saved account the built-in service
  *                      is used.
  *   Correction         a new line that names the line it corrects. A line is never edited.
+ *   Names              the account whose device sent the sound. With the switch "speaker names" the box tells
+ *                      the voices of a shared device apart (MeetingSpeakers, work row W-1119).
  *   Privacy            the transcript of a private room is read only by its members. The owner of
  *                      the room may delete it; the lines are removed.
  *   Civic record       a public body's transcript has an entry in the public record that gives its
@@ -335,6 +337,7 @@ class MeetingTranscripts
             $on = $this->active($ref);
             if ($on !== null) {
                 DB::table('meeting_transcripts')->where('id', $on->id)->update($stop);
+                MeetingSpeakers::forget((string) $on->id);
             } elseif ($this->byRule($ref, $this->latest($ref))) {
                 // No transcript began yet. The decision is kept, so the record rule does not begin one.
                 DB::table('meeting_transcripts')->insert([
@@ -370,6 +373,7 @@ class MeetingTranscripts
             $ref = $this->room((string) $t->room_kind, (string) $t->room_id);
             if ($ref === null || ! $ref['open']) {
                 DB::table('meeting_transcripts')->where('id', $t->id)->where('status', self::ON)->update(['status' => self::CLOSED, 'closed_at' => now(), 'updated_at' => now()]);
+                MeetingSpeakers::forget((string) $t->id);
                 $closed++;
             } else {
                 // Checked: it goes to the end of the line, so every open transcript gets its turn.
@@ -573,7 +577,7 @@ class MeetingTranscripts
         }
         DB::table('meeting_transcript_chunks')->where('id', $chunkId)->update(['status' => self::WORKING, 'attempts' => $chunk->attempts + 1, 'updated_at' => now()]);
         try {
-            [$text, $language, $source, $provider] = $this->hear($t, $disk->path($chunk->path));
+            $lines = $this->linesOf($t, $chunk);
         } catch (\Throwable $e) {
             $last = $chunk->attempts + 1 >= self::MAX_TRIES;
             DB::table('meeting_transcript_chunks')->where('id', $chunkId)->update([
@@ -586,19 +590,21 @@ class MeetingTranscripts
             }
             throw $e;
         }
-        $text = trim(mb_substr($text, 0, self::TEXT_MAX));
         $made = false;
-        DB::transaction(function () use ($chunk, $chunkId, $t, $text, $language, $source, $provider, &$made) {
-            if ($text !== '') {
-                DB::table('meeting_transcript_segments')->insert([
-                    'id' => (string) Str::uuid(), 'transcript_id' => $t->id, 'speaker_user_id' => $chunk->speaker_user_id, 'speaker_name' => $chunk->speaker_name,
-                    'starts_at' => $chunk->starts_at, 'ends_at' => $chunk->ends_at, 'language' => $language, 'text' => $text,
-                    'source' => $source, 'provider' => $provider, 'created_at' => now(),
-                ]);
-                $made = true;
-            }
-            DB::table('meeting_transcript_chunks')->where('id', $chunkId)->update(['status' => self::DONE, 'note' => null, 'updated_at' => now()]);
-        });
+        $write = function () use ($chunkId, $t, $lines, &$made) {
+            DB::transaction(function () use ($chunkId, $t, $lines, &$made) {
+                foreach ($lines as $line) {
+                    // Two devices that hear one sentence make one line.
+                    $line['text'] = isset($line['heard_from_user_id']) ? app(MeetingSpeakers::class)->once($t, $line) : $line['text'];
+                    if ($line['text'] !== '') {
+                        DB::table('meeting_transcript_segments')->insert(['id' => (string) Str::uuid(), 'transcript_id' => $t->id, 'created_at' => now()] + $line);
+                        $made = true;
+                    }
+                }
+                DB::table('meeting_transcript_chunks')->where('id', $chunkId)->update(['status' => self::DONE, 'note' => null, 'updated_at' => now()]);
+            });
+        };
+        isset($lines[0]['heard_from_user_id']) ? MeetingSpeakers::echoLock($t)->block(20, $write) : $write();
         $disk->delete($chunk->path);
         if ($made && $t->translate) {
             foreach (self::languages($t) as $code) {
@@ -607,6 +613,55 @@ class MeetingTranscripts
         }
 
         return self::DONE;
+    }
+
+    /**
+     * The lines of one piece. One line for the whole piece; with the speaker names on, one line for each part that
+     * one voice says (MeetingSpeakers). A piece with no words gives none.
+     *
+     * @return list<array<string, mixed>> the columns of each line
+     */
+    private function linesOf(object $t, object $chunk): array
+    {
+        $disk = Storage::disk('local');
+        $file = $disk->path($chunk->path);
+        $whole = ['speaker_user_id' => $chunk->speaker_user_id, 'speaker_name' => $chunk->speaker_name, 'starts_at' => $chunk->starts_at, 'ends_at' => $chunk->ends_at];
+        $parts = (bool) ($t->speaker_names ?? false) ? app(MeetingSpeakers::class)->parts($t, $chunk, $file, $this->sizing->jobSeconds()) : null;
+        $pieces = [];
+        if ($parts === null) {
+            $pieces[] = [$file, $whole];
+        } elseif (count($parts) === 1) {
+            $pieces[] = [$file, $parts[0]['line'] + $whole];
+        } else {
+            $audio = WavFile::read($file);
+            $second = $audio['rate'] * $audio['width'] * $audio['channels'];
+            $sample = $audio['width'] * $audio['channels'];
+            $start = Carbon::parse($chunk->starts_at);
+            foreach ($parts as $i => $p) {
+                // A little sound on both sides, so the first and the last letter are heard.
+                $from = intdiv((int) (max(0.0, $p['start'] - 0.1) * $second), $sample) * $sample;
+                $to = intdiv((int) (($p['end'] + 0.1) * $second), $sample) * $sample;
+                $path = $chunk->path.'.'.$i;
+                $disk->put($path, WavFile::bytes(substr($audio['pcm'], $from, $to - $from), $audio['rate'], $audio['width'], $audio['channels']));
+                $pieces[] = [$disk->path($path), $p['line'] + [
+                    'starts_at' => $start->copy()->addMilliseconds((int) ($p['start'] * 1000)), 'ends_at' => $start->copy()->addMilliseconds((int) ($p['end'] * 1000)),
+                ], $path];
+            }
+        }
+        $lines = [];
+        try {
+            foreach ($pieces as [$path, $line]) {
+                [$text, $language, $source, $provider] = $this->hear($t, $path);
+                $text = trim(mb_substr($text, 0, self::TEXT_MAX));
+                if ($text !== '') {
+                    $lines[] = $line + ['language' => $language, 'text' => $text, 'source' => $source, 'provider' => $provider];
+                }
+            }
+        } finally {
+            $disk->delete(array_values(array_filter(array_map(fn (array $p) => $p[2] ?? null, $pieces))));
+        }
+
+        return $lines;
     }
 
     /**
@@ -742,7 +797,9 @@ class MeetingTranscripts
 
         return array_map(fn ($r) => [
             'seq' => (int) $r->seq, 'id' => (string) $r->id,
-            'speaker' => $r->speaker_name, 'speaker_id' => $r->speaker_user_id,
+            'speaker' => MeetingSpeakers::who($r), 'speaker_id' => $r->speaker_user_id,
+            // The box matched the voice with a print the person agreed to. Such a name may be wrong, so the page says it.
+            'by_voice' => ($r->speaker_by ?? null) === MeetingSpeakers::PRINT,
             'starts_at' => self::iso($r->starts_at), 'ends_at' => self::iso($r->ends_at),
             'language' => $r->language, 'text' => (string) ($texts[$r->id] ?? $r->text), 'original' => (string) $r->text,
             'translated' => isset($texts[$r->id]), 'source' => (string) $r->source,
@@ -857,7 +914,7 @@ class MeetingTranscripts
             'id' => $id, 'transcript_id' => $t->id, 'speaker_user_id' => $line->speaker_user_id, 'speaker_name' => $line->speaker_name,
             'starts_at' => $line->starts_at, 'ends_at' => $line->ends_at, 'language' => $line->language, 'text' => $text,
             'source' => self::CORRECTION, 'corrects_segment_id' => $line->id, 'corrected_by_user_id' => (string) $by->getKey(), 'created_at' => now(),
-        ]);
+        ] + (($line->speaker_no ?? null) === null ? [] : ['speaker_no' => $line->speaker_no, 'speaker_by' => $line->speaker_by]));
         if ($t->translate) {
             foreach (self::languages($t) as $code) {
                 TranslateMeetingTranscript::dispatch((string) $t->id, $code);
@@ -902,6 +959,7 @@ class MeetingTranscripts
             DB::table('meeting_transcripts')->where('id', $t->id)->delete();
         });
         Storage::disk('local')->deleteDirectory('meeting-transcripts/'.$t->id);
+        MeetingSpeakers::forget((string) $t->id);
     }
 
     /**
@@ -927,7 +985,7 @@ class MeetingTranscripts
         $bySpeaker = [];
         foreach ($page as $line) {
             $fix = $fixes->get($line->id);
-            $bySpeaker[(string) ($line->speaker_name ?? 'Person speaking not known')][] = '['.substr(self::iso($line->starts_at), 11, 8).'] '.($fix === null ? $line->text : $fix->text.' [corrected]');
+            $bySpeaker[(string) ($line->speaker_name ?? (($line->speaker_no ?? null) === null ? 'Person speaking not known' : 'Speaker '.$line->speaker_no))][] = '['.substr(self::iso($line->starts_at), 11, 8).'] '.($fix === null ? $line->text : $fix->text.' [corrected]');
         }
         $engine = app(ConstitutionalEngine::class);
         $made = 0;

@@ -14,6 +14,14 @@ export function isGuestIdentity(identity) {
     return typeof identity === 'string' && /^@guest-[a-z0-9]{12,40}:guest\.invalid$/.test(identity);
 }
 
+/** Work row W-1119: true for a stream of another tool that the host let in (App\\Services\\Rooms\\StreamsIn). It is a picture, not a person. */
+export function isStreamIdentity(identity) {
+    return typeof identity === 'string' && /^@stream-[a-f0-9]{32}:stream\.invalid$/.test(identity);
+}
+
+/** The people of a call, without the streams of other tools. */
+export const peopleOf = (participants) => participants.filter((p) => !isStreamIdentity(p.identity));
+
 export function roomKind(variant) {
     if (['chamber', 'session', 'legislature'].includes(variant)) return 'legislature';
     if (['case', 'judiciary', 'court'].includes(variant)) return 'court';
@@ -71,7 +79,8 @@ export function roomSeating({ variant = 'commons', roster = [], participants = [
         const identity = person.identity ?? person.handle ?? `seat-${index}`;
         people.set(identity, { ...person, identity, inCall: false, isSpeaking: false });
     });
-    participants.forEach((participant) => {
+    // A stream has its large picture above the seats, so it takes no seat of a person.
+    peopleOf(participants).forEach((participant) => {
         const seat = people.get(participant.identity);
         people.set(participant.identity, {
             ...participant, ...seat,

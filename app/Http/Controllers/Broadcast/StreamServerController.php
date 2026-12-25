@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Broadcast;
 
 use App\Http\Controllers\Controller;
 use App\Services\Broadcast\Broadcasts;
+use App\Services\Rooms\StreamsIn;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -66,6 +67,28 @@ class StreamServerController extends Controller
             }
         }
 
+        // Work row W-1119: a stream for a call. A tool sends it with its stream key, and the program of the call reads it with its own password.
+        if (preg_match('#^in/([0-9a-f-]{36})$#', $path, $m)) {
+            parse_str((string) $r->input('query'), $q);
+            $streams = app(StreamsIn::class);
+            $ok = match ($action) {
+                'publish' => $streams->mayPublish($m[1], is_string($q['token'] ?? null) ? $q['token'] : ''),
+                'read' => $streams->mayPull($m[1], (string) $r->input('password')),
+                default => false,
+            };
+            if ($ok) {
+                return response()->noContent();
+            }
+        }
+
         return response()->json(['message' => 'refused'], 401);
+    }
+
+    /** Work row W-1119: a stream for a call arrives at the stream server now (docker/mediamtx/arrive.sh, every few seconds). */
+    public function arrival(Request $r, StreamsIn $streams)
+    {
+        abort_unless(hash_equals($this->secret(), (string) $r->header('X-Broadcast-Secret')), 403);
+
+        return response($streams->beat((string) $r->input('id')) ? 'go' : 'stop', 200, ['Content-Type' => 'text/plain']);
     }
 }

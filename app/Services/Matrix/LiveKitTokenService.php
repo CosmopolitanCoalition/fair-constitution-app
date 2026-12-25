@@ -144,6 +144,21 @@ class LiveKitTokenService
     }
 
     /**
+     * Work row W-1119, lane 5: a short server token for the ingress calls of the call server, which bring a stream of
+     * another tool into a room (App\Services\Rooms\LiveKitIngress). It is never given to a browser.
+     */
+    public function ingressToken(int $ttlSeconds = 60): string
+    {
+        return $this->sign([
+            'iss' => (string) config('matrix.livekit.api_key'),
+            'sub' => 'statecraft-ingress',
+            'nbf' => now()->timestamp,
+            'exp' => now()->timestamp + min(max(10, $ttlSeconds), 300),
+            'video' => ['ingressAdmin' => true],
+        ]);
+    }
+
+    /**
      * Build + sign the LiveKit JWT (HS256 over api_secret). Room-scoped VideoGrant, bounded lifetime.
      * A signed-in pass keeps the grant it always had; a guest pass gives its own grant and name.
      */

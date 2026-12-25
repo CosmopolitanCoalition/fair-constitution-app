@@ -50,6 +50,8 @@ class OverlayController extends Controller
     public function screen(Request $r)
     {
         $d = $r->validate(['path' => 'required|string|max:200', 'title' => 'nullable|string|max:200', 'text' => 'nullable|string|max:4000',
+            // Work row W-1119: what runs on the display, a call or a stream (Voice\CallWindowVoice).
+            'live' => 'nullable|array|max:2', 'live.*' => 'string|in:'.implode(',', \App\Services\Assistant\Voice\CallWindowVoice::LIVE),
             // Lane V1 (W-0973): the labelled controls of the page in front, each a name and a kind (Voice\PageVoice).
             'voice' => 'nullable|array', 'voice.sealed' => 'nullable|boolean', 'voice.controls' => 'nullable|array|max:'.\App\Services\Assistant\Voice\PageVoice::MAX,
             'voice.controls.*.n' => 'required|string|max:120', 'voice.controls.*.k' => 'required|string|max:12', 'voice.controls.*.x' => 'nullable|boolean']);

@@ -16,9 +16,21 @@ services:
     ports: !reset []
     command: ["--config", "/etc/livekit.yaml"]
     environment:
-      # Calls by telephone (W-1118): on the host network livekit reaches redis_queue at the port below.
+      # Calls by telephone (W-1118) and streams into calls (W-1119): on the host network livekit reaches redis_queue
+      # at the port below.
       REDIS_HOST: ${LIVEKIT_REDIS_HOST:+127.0.0.1:${LIVEKIT_REDIS_PORT:-6390}}
+
   redis_queue:
     ports:
       # This machine only.
       - "127.0.0.1:${LIVEKIT_REDIS_PORT:-6390}:6379"
+
+  # The call server is on the host here, so stream_ingress stays in the network of the box and reaches it as the app does.
+  stream_ingress:
+    network_mode: !reset null
+    networks:
+      - fc_network
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      LIVEKIT_WS_URL: ws://host.docker.internal:7880

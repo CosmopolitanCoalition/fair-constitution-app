@@ -13,4 +13,11 @@ return [
     'rtmp_port' => (int) env('STREAM_SERVER_RTMP_PORT', 1935),
     // Picture size. "auto" reads the host's processor count.
     'quality' => env('STREAM_SERVER_QUALITY', 'auto'), // auto | 480 | 720 | 1080
+
+    // Work row W-1119, lane 5: a stream of another tool as a tile in a call. STREAMS_IN=on in .env turns it on, empty
+    // turns it off. The same word gives the call server its queue to the program "stream_ingress" (docker-compose.yml).
+    // scripts/ops/bundle_supervisor.py writes it when the operator starts or stops the program "Streams into calls".
+    'streams_in' => (string) env('STREAMS_IN') !== '',
+    // Where that program reads a stream from the stream server, inside the box.
+    'pull_from' => env('STREAM_SERVER_PULL', 'srt://mediamtx:8890'),
 ];

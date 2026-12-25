@@ -14,6 +14,7 @@ A person enrols by their own choice: they press "Teach my voice" on their settin
 "learn my voice" to the room speaker and read the phrases it says.
 """
 import json
+import sys
 import urllib.request
 
 from . import lines
@@ -27,15 +28,32 @@ def model_name():
     return "resemblyzer-256" if encoder() is not None else ""
 
 
+def _load():
+    """Loads Resemblyzer. Two faults were measured on 2026-12-23 (docs/architecture/VOICE_SPEAKER_METHODS.md): PyTorch 2.6
+    and later refuse the old format of its weights file, and on a Raspberry Pi 5 the oneDNN path stops."""
+    import torch
+    from resemblyzer import VoiceEncoder
+    torch.backends.mkldnn.enabled = False
+    plain = torch.load
+    # The file is part of the installed package, so it is read the old way for this one call.
+    torch.load = lambda *a, **k: plain(*a, **dict(k, weights_only=False))
+    try:
+        return VoiceEncoder("cpu", verbose=False)
+    finally:
+        torch.load = plain
+
+
 def encoder():
     """The speaker model, loaded once. None when it is not installed."""
     if not _MODEL["tried"]:
         _MODEL["tried"] = True
         try:
-            from resemblyzer import VoiceEncoder  # optional, see the module text
-            _MODEL["enc"] = VoiceEncoder("cpu", verbose=False)
-        except Exception:
+            _MODEL["enc"] = _load()
+        except ImportError:
+            _MODEL["enc"] = None   # not installed: it is optional, see the module text
+        except Exception as e:
             _MODEL["enc"] = None
+            print("The speaker model is installed but did not load:", type(e).__name__, str(e)[:200], file=sys.stderr, flush=True)
     return _MODEL["enc"]
 
 

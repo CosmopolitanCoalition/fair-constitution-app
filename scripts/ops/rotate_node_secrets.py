@@ -55,8 +55,8 @@ DEVICE_BACKUP = "device-control-token"
 PAIRS = [
     ("appservice as_token", "MATRIX_AS_TOKEN", lambda: "cga_as_" + secrets.token_hex(32), ["registration"], ["matrix"]),
     ("appservice hs_token", "MATRIX_HS_TOKEN", lambda: "cga_hs_" + secrets.token_hex(32), ["registration"], ["matrix"]),
-    ("livekit api key", "LIVEKIT_API_KEY", lambda: "cga_" + secrets.token_hex(6), ["livekit"], ["livekit"]),
-    ("livekit api secret", "LIVEKIT_API_SECRET", lambda: secrets.token_hex(24), ["livekit"], ["livekit"]),
+    ("livekit api key", "LIVEKIT_API_KEY", lambda: "cga_" + secrets.token_hex(6), ["livekit"], ["livekit", "stream_ingress"]),
+    ("livekit api secret", "LIVEKIT_API_SECRET", lambda: secrets.token_hex(24), ["livekit"], ["livekit", "stream_ingress"]),
     ("oidc client secret", "OIDC_MAS_CLIENT_SECRET", lambda: secrets.token_hex(32), ["mas"], ["mas"]),
     ("mas-synapse secret", "MATRIX_MAS_SYNAPSE_SECRET", lambda: secrets.token_hex(16), ["synapse_mas", "mas"], ["matrix", "mas"]),
     ("stream server secret", "STREAM_SERVER_SECRET", lambda: secrets.token_hex(32), [], ["mediamtx"]),

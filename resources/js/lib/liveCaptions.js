@@ -7,6 +7,7 @@
  * the transcript), 'live' when it does not (the lines are not kept). The place of a line is counted
  * by its source, so a change of source starts the list again.
  */
+import { shallowReactive } from 'vue';
 import { foldLines } from './meetingTranscript.js';
 
 /** The lines under the stage at one time. */
@@ -68,10 +69,21 @@ export function captionMeans(view) {
     return 'none';
 }
 
+/**
+ * Work row W-1119: the choice of this person, shared by every place on the page: the lines under the stage, the control
+ * bar of the call and the small windows. `on` is null until the choice is read. `bars` counts the control bars of a room
+ * page that hold the caption switch now: the lines then show no second button.
+ */
+export const captionChoice = shallowReactive({ on: null, bars: 0 });
+
 /** Reads and writes the person's choice on this device. A device with no storage keeps no choice. */
 export function readChoice(storage = globalThis.localStorage) {
-    try { return storage?.getItem(CHOICE_KEY) === '1'; } catch { return false; }
+    let on = false;
+    try { on = storage?.getItem(CHOICE_KEY) === '1'; } catch { /* no storage: no choice */ }
+    captionChoice.on = on;
+    return on;
 }
 export function writeChoice(on, storage = globalThis.localStorage) {
+    captionChoice.on = on;
     try { on ? storage?.setItem(CHOICE_KEY, '1') : storage?.removeItem(CHOICE_KEY); } catch { /* no storage: the choice lasts for this page */ }
 }

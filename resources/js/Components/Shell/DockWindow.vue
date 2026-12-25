@@ -9,10 +9,16 @@
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { Link, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
-import { ChevronDown, ChevronUp, MessageSquare, Mic, MicOff, PhoneOff, ScreenShare, ScreenShareOff, Video, VideoOff, Volume2, X } from 'lucide-vue-next';
+import { ChevronDown, ChevronUp, Captions, MessageSquare, Mic, MicOff, PhoneOff, X } from 'lucide-vue-next';
 import ParticipantTile from '@/Components/Civic/Room/ParticipantTile.vue';
-import { personLabel } from '@/Components/Civic/Room/roomPresentation.js';
+import { peopleOf, personLabel } from '@/Components/Civic/Room/roomPresentation.js';
+import CallButtons from '@/Components/Shell/CallButtons.vue';
+import MeetingControls from '@/Components/Shell/MeetingControls.vue'; // W-1119
+import { meetingAsk } from '@/lib/meetingState.js';
 import { useCall } from '@/lib/callSession.js';
+import { sending } from '@/lib/callSpeech.js';
+import { top } from '@/lib/keepOnTop.js';
+import { askShare } from '@/lib/screenShare.js';
 import * as store from '@/lib/messengerStore.js';
 import TranslateControl from '@/Components/Messages/TranslateControl.vue';
 import TranslateNote from '@/Components/Messages/TranslateNote.vue';
@@ -46,13 +52,15 @@ const status = computed(() => {
     const s = v.connectionState.value;
     return s === 'reconnecting' ? 'reconnecting' : s === 'connecting' ? 'connecting' : 'connected';
 });
-const people = computed(() => v.participants.value.length);
+const people = computed(() => peopleOf(v.participants.value).length);
 const showVideo = ref(true);
 const presenters = computed(() => v.participants.value.filter((p) => p.screenTrack));
 const cameras = computed(() => v.participants.value.filter((p) => p.videoTrack));
 const hasVideo = computed(() => presenters.value.length > 0 || cameras.value.length > 0);
 const rejoin = () => session.value && call.startCall({ ...session.value });
-const shareAgain = async () => { call.clearShareLost(); await v.toggleScreenShare(); };
+const shareAgain = () => askShare();
+// Work row W-1119: the pictures are in the small window on top of the other programs.
+const onTop = computed(() => top.kind === 'call' && top.means === 'window');
 
 // Minimized: a pill. Remembered on this device.
 const MIN_KEY = 'cga.call.minimized';
@@ -62,6 +70,8 @@ function setMinimized(next) {
     minimized.value = next;
     try { localStorage.setItem(MIN_KEY, next ? '1' : '0'); } catch { /* ignore */ }
 }
+// W-1119: a spoken word that needs a choice or a written reason opens the window, with the form in it.
+watch(() => meetingAsk.at, () => { if (callOn.value && meetingAsk.room === session.value?.room) setMinimized(false); });
 // With a call on, the window is open unless minimized; with no call it opens from the Messages button.
 const expanded = computed(() => (callOn.value ? !minimized.value : panelOpen.value));
 function closeWindow() { if (callOn.value) setMinimized(true); else store.togglePanel(); }
@@ -120,12 +130,15 @@ onMounted(() => { void store.start(); });
                     <template v-else-if="status === 'connecting'">{{ t('c_dock.connecting', 'Connecting…') }}</template>
                     <template v-else>{{ t('c_dock.people', { count: people }) }}</template>
                 </p>
+                <!-- W-1119: the words of this person still go to the record of the room, on every page. The person must see it. -->
+                <p v-if="sending === 'sending'" class="dock-win__status dock-win__words" role="status"><Captions :size="14" aria-hidden="true" /> {{ t('c_dock.words_sent') }}</p>
+                <p v-if="onTop" class="dock-win__status" role="status">{{ t('c_dock.top_call_there') }}</p>
                 <p v-if="call.shareLost.value" class="dock-win__share-lost" role="status">
                     {{ t('c_dock.share_lost', 'Screen sharing stopped when the call reconnected.') }}
                     <button type="button" class="btn btn--primary btn--sm" @click="shareAgain">{{ t('c_dock.share_again', 'Share again') }}</button>
                     <button type="button" class="btn btn--ghost btn--sm" @click="call.clearShareLost()">{{ t('c_dock.dismiss', 'Dismiss') }}</button>
                 </p>
-                <div v-if="hasVideo" class="dock-win__video">
+                <div v-if="hasVideo && !onTop" class="dock-win__video">
                     <button type="button" class="btn btn--ghost btn--sm" :aria-expanded="showVideo" @click="showVideo = !showVideo">
                         {{ showVideo ? t('c_dock.video_hide', 'Hide video') : t('c_dock.video_show', 'Show video') }}
                     </button>
@@ -137,31 +150,13 @@ onMounted(() => { void store.start(); });
                     </div>
                 </div>
                 <div class="dock-win__actions">
-                    <template v-if="status === 'lost'">
-                        <button type="button" class="btn btn--primary btn--sm" @click="rejoin">{{ t('c_dock.rejoin', 'Rejoin') }}</button>
-                    </template>
-                    <template v-else>
-                        <button v-if="v.audioBlocked.value" type="button" class="btn btn--primary btn--sm" @click="v.startAudio()">
-                            <Volume2 :size="14" aria-hidden="true" /> {{ t('c_dock.enable_audio', 'Enable audio') }}
-                        </button>
-                        <button type="button" class="btn btn--secondary btn--sm" :aria-pressed="v.micEnabled.value" :disabled="status !== 'connected' || v.mediaPending.value.mic"
-                            :aria-label="v.micEnabled.value ? t('c_dock.mute', 'Mute microphone') : t('c_dock.unmute', 'Turn microphone on')" @click="v.toggleMic()">
-                            <component :is="v.micEnabled.value ? Mic : MicOff" :size="14" aria-hidden="true" />
-                        </button>
-                        <button type="button" class="btn btn--secondary btn--sm" :aria-pressed="v.cameraEnabled.value" :disabled="status !== 'connected' || v.mediaPending.value.camera"
-                            :aria-label="v.cameraEnabled.value ? t('c_dock.camera_off', 'Turn camera off') : t('c_dock.camera_on', 'Turn camera on')" @click="v.toggleCamera()">
-                            <component :is="v.cameraEnabled.value ? Video : VideoOff" :size="14" aria-hidden="true" />
-                        </button>
-                    </template>
-                    <button v-if="status === 'connected'" type="button" class="btn btn--secondary btn--sm" :aria-pressed="v.screenShareEnabled.value" :disabled="v.mediaPending.value.screen"
-                        :aria-label="v.screenShareEnabled.value ? t('c_dock.stop_share', 'Stop sharing screen') : t('c_dock.share_screen', 'Share screen')" @click="call.clearShareLost(); v.toggleScreenShare()">
-                        <component :is="v.screenShareEnabled.value ? ScreenShareOff : ScreenShare" :size="14" aria-hidden="true" />
-                    </button>
-                    <Link :href="session.href || '/'" class="btn btn--ghost btn--sm">{{ t('c_dock.return', 'Return to room') }}</Link>
-                    <button type="button" class="btn btn--danger btn--sm" :aria-label="t('c_dock.leave', 'Leave call')" @click="call.endCall()">
-                        <PhoneOff :size="14" aria-hidden="true" />
-                    </button>
+                    <button v-if="status === 'lost'" type="button" class="btn btn--primary btn--sm" @click="rejoin">{{ t('c_dock.rejoin', 'Rejoin') }}</button>
+                    <CallButtons :status="status">
+                        <Link :href="session.href || '/'" class="btn btn--ghost btn--sm">{{ t('c_dock.return', 'Return to room') }}</Link>
+                    </CallButtons>
                 </div>
+                <!-- W-1119: what runs in this call, and the switches. The window on top holds them while the call is there. -->
+                <MeetingControls v-if="!onTop" class="dock-win__meeting" :room="session.room" :jurisdiction-id="session.mode === 'commons' ? session.jurisdictionId : null" :guest="session.mode === 'guest'" :title="session.title || ''" compact lines />
             </div>
 
             <p v-if="!reachable" class="dock-win__note" role="status">{{ t('c_dock.offline', 'Messages are not reachable right now. They will refresh when the connection returns.') }}</p>
@@ -218,6 +213,8 @@ onMounted(() => { void store.start(); });
         <div v-else-if="callOn || props.launcher" class="dock-win__pill">
             <template v-if="callOn">
                 <span class="dock-win__dot" :class="'dock-win__dot--' + status" aria-hidden="true"></span>
+                <Captions v-if="sending === 'sending'" :size="14" role="img" :aria-label="t('c_dock.words_sent')" />
+                <MeetingControls :room="session.room" :jurisdiction-id="session.mode === 'commons' ? session.jurisdictionId : null" :guest="session.mode === 'guest'" marks />
                 <span class="dock-win__pill-title">{{ session.title || t('c_dock.call_default', 'Live call') }}</span>
                 <button v-if="status === 'connected'" type="button" class="btn btn--secondary btn--sm" :aria-pressed="v.micEnabled.value" :disabled="v.mediaPending.value.mic"
                     :aria-label="v.micEnabled.value ? t('c_dock.mute', 'Mute microphone') : t('c_dock.unmute', 'Turn microphone on')" @click="v.toggleMic()">
@@ -251,10 +248,12 @@ onMounted(() => { void store.start(); });
 .dock-win__call { padding: 0.5rem 0.6rem; border-block-end: 1px solid var(--gov-border); overflow-y: auto; flex: none; max-block-size: 55%; }
 .dock-win__share-lost { margin: 0 0 0.5rem; font-size: 0.85rem; display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
 .dock-win__status { margin: 0 0 0.4rem; font-size: 0.85rem; opacity: 0.85; }
+.dock-win__words { display: flex; align-items: center; gap: 0.35rem; }
 .dock-win__video { margin-block-end: 0.5rem; }
 .dock-win__tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.4rem; margin-block-start: 0.35rem; }
 .dock-win__tiles :deep(.dock-win__tile--screen) { grid-column: 1 / -1; }
 .dock-win__actions { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+.dock-win__meeting { margin-block-start: 0.5rem; }
 .dock-win__note { margin: 0; padding: 0.6rem 0.75rem; font-size: 0.85rem; opacity: 0.85; }
 .dock-win__note-inline { font-size: 0.8rem; opacity: 0.85; white-space: nowrap; }
 .dock-win__list { list-style: none; margin: 0; padding: 0; overflow-y: auto; }

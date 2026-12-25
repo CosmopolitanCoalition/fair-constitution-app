@@ -18,8 +18,12 @@ hlsVariant: mpegts
 hlsSegmentDuration: 2s
 hlsSegmentCount: 6
 webrtc: false
-srt: false
+srt: true             # inside the box only, no port is published: the program that brings a stream into a call reads here (W-1119)
+srtAddress: :8890
 
 paths:
   "~^live/[0-9a-f-]+$": {}
   "~^out/[0-9a-f-]+$": {}
+  # Work row W-1119: a stream that waits for a call, or is in one. arrive.sh tells the app that it arrives.
+  "~^in/[0-9a-f-]+$":
+    runOnReady: /bin/sh /scripts/arrive.sh

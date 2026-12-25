@@ -132,6 +132,7 @@ const READERS = [
     ['app/Services/Integrations/SpokenConnections.php', 0], // work row W-1108: the answers for a connection that is offered
     ['app/Services/Assistant/VoiceCommands.php', 1], // the mark "re:" at the start of a mail subject
     ['app/Services/Assistant/Voice/RoomVoice.php', 0],
+    ['app/Services/Assistant/Voice/CallWindowVoice.php', 0],
     ['app/Services/Assistant/Voice/PersonalRoomVoice.php', 0],
     ['app/Services/Display/SpokenUndo.php', 1], // the answer "Volume N." of a command: an answer text, not a word a person says
     ['app/Services/Flows/Spoken/SpokenAnswers.php', 0],
@@ -202,6 +203,7 @@ const READERS = [
     ['app/Services/Assistant/Memory/KeywordRecall.php', 0],
     ['app/Services/Flows/Find/FlowFind.php', 1], // the English ending -ing, as in FlowMatch
     ['app/Services/Integrations/DeviceActions.php', 0],
+    ['app/Services/Assistant/MeetingTools.php', 0],
     ['app/Services/Outside/TwilioVoice.php', 3], // codes of the telephone service
 ];
 

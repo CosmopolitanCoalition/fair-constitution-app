@@ -100,6 +100,8 @@ class AssistantTools
         'sit_status', 'sit_move',
         // W-1115: documents out for signature.
         'sgr_list', 'sgr_send', 'sgr_confirm', 'sgr_cancel',
+        // Work row W-1119: the running parts of the call this person is in.
+        'mtg_state', 'mtg_turn', 'mtg_voice',
     ];
 
     /** Lane locked-assistant (W-0608): what the running call may know about the person's locked area. Set by run(). */
@@ -411,6 +413,7 @@ class AssistantTools
             'sit_status', 'sit_move' => app(SiteTools::class)->run($userId, $permit->toolId, $args),
             // W-1115: the documents of the person, or one act on one of them (after approval).
             'sgr_list', 'sgr_send', 'sgr_confirm', 'sgr_cancel' => app(\App\Services\Signing\SignatureTools::class)->run($userId, $permit->toolId, $args),
+            'mtg_state', 'mtg_turn', 'mtg_voice' => app(MeetingTools::class)->run($userId, $permit->toolId, $args),
             default => ['text' => __('That tool is not built yet.'), 'data' => []],
         });
     }

@@ -307,7 +307,8 @@ class Cohosts
             }
         }
 
-        return ['id' => (string) $row->id, 'box' => self::nameOf($peer), 'state' => $state, 'live' => $live];
+        // Work row W-1119: a person of this box is told that the room is recorded on its own box.
+        return ['id' => (string) $row->id, 'box' => self::nameOf($peer), 'state' => $state, 'live' => $live, 'recorded' => $state === 'allowed' && ($said['recorded'] ?? false) === true];
     }
 
     // ── The host, on the box of the room ─────────────────────────────────────────────────────
@@ -662,7 +663,9 @@ class Cohosts
             return [404, ['state' => 'withdrawn']];
         }
         $live = [];
+        $recorded = false;
         if ($row->status === 'allowed') {
+            $recorded = rescue(fn () => app(\App\Services\Rooms\MeetingState::class)->recorded((string) $row->room), false, false);
             $here = (string) (DB::table('instance_settings')->value('instance_name') ?: config('app.name'));
             $broadcasts = app(Broadcasts::class);
             foreach (DB::table('room_broadcasts')->where('room', $row->room)->where('status', '!=', 'ended')->orderBy('started_at')->limit(50)->get() as $b) {
@@ -676,7 +679,7 @@ class Cohosts
             }
         }
 
-        return [200, ['state' => (string) $row->status, 'live' => $live]];
+        return [200, ['state' => (string) $row->status, 'live' => $live, 'recorded' => $recorded]];
     }
 
     /** On the asking box: the host decided, or the broadcast was ended on the box of the room. */

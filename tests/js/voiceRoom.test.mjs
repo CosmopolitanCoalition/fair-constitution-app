@@ -51,8 +51,8 @@ async function fixture(t, options = {}) {
                 ['setCameraEnabled', 'isCameraEnabled'],
                 ['setScreenShareEnabled', 'isScreenShareEnabled'],
             ]) {
-                this.localParticipant[method] = async (enabled) => {
-                    this.mediaCalls.push([method, enabled]);
+                this.localParticipant[method] = async (enabled, given) => {
+                    this.mediaCalls.push(given === undefined ? [method, enabled] : [method, enabled, given]);
                     await options.media?.(method, enabled);
                     this.localParticipant[flag] = enabled;
                     this.localParticipant.trackPublications.set(method, { track: {
@@ -354,7 +354,7 @@ test('room controls render join/cancel, accessible capture controls, and honest 
     const context = vm.createContext({});
     const icon = moduleOf(context, { default: { render: () => null } });
     const button = await component('Components/Ui/Btn.vue', context, () => icon);
-    const icons = moduleOf(context, Object.fromEntries(['Mic', 'MicOff', 'PhoneCall', 'PhoneOff', 'ScreenShare', 'ScreenShareOff', 'Video', 'VideoOff', 'Volume2'].map(name => [name, { render: () => null }])));
+    const icons = moduleOf(context, Object.fromEntries(['Mic', 'MicOff', 'PhoneCall', 'PhoneOff', 'PictureInPicture2', 'ScreenShare', 'ScreenShareOff', 'Video', 'VideoOff', 'Volume2'].map(name => [name, { render: () => null }])));
     // The controls read their words through vue-i18n; the stand-in gives the English fallback.
     const i18n = moduleOf(context, { useI18n: () => ({ t: (key, fallback) => (typeof fallback === 'string' ? fallback : key) }) });
     const controls = await component('Components/Civic/Room/VoiceControls.vue', context, name => (name === 'lucide-vue-next' ? icons : name === 'vue-i18n' ? i18n : button));
@@ -439,4 +439,59 @@ test('a guest participant is marked as a guest; a signed-in one is not', async (
     assert.equal(mod.namespace.isGuestIdentity('@u-public-label:fixture'), false);
     assert.equal(mod.namespace.isGuestIdentity('@guest-short:guest.invalid'), false);
     assert.equal(mod.namespace.isGuestIdentity('@guest-0123456789abcdef:other.server'), false);
+});
+
+// ── Work row W-1119: what is shared, and another source without a stop ─────────────────────────
+function sharedRoom(f, { sound = false } = {}) {
+    const me = f.rooms[0].localParticipant;
+    const log = [];
+    const old = (source) => ({ source, replaceTrack: async (track, userProvided) => { log.push(['replace', source, track.id, userProvided]); } });
+    const pubs = new Map([[Track.Source.ScreenShare, { track: old(Track.Source.ScreenShare) }], ...(sound ? [[Track.Source.ScreenShareAudio, { track: old(Track.Source.ScreenShareAudio) }]] : [])]);
+    me.getTrackPublication = (source) => pubs.get(source) ?? null;
+    me.publishTrack = async (track) => { log.push(['publish', track.source]); };
+    me.unpublishTrack = async (track) => { log.push(['unpublish', track.source]); };
+    return { me, log, fresh: (source, id) => ({ source, mediaStreamTrack: { id }, stop: () => log.push(['stop', source]) }) };
+}
+
+test('W-1119 the first share gives the choice of the person to the browser', async t => {
+    const f = await fixture(t);
+    await f.voice.join(joinArgs);
+    await f.voice.switchScreenShare({ preferCurrentTab: true });
+    assert.deepEqual(f.rooms[0].mediaCalls, [['setScreenShareEnabled', true, { preferCurrentTab: true }]], 'with no share on, the share starts');
+});
+
+test('W-1119 another source takes the place of the shared one: the share never stops', async t => {
+    const f = await fixture(t);
+    await f.voice.join(joinArgs);
+    await f.voice.toggleScreenShare();
+    const r = sharedRoom(f, { sound: true });
+    r.me.createScreenTracks = async (options) => { r.log.push(['ask', options.sound]); return [r.fresh(Track.Source.ScreenShare, 'new-picture')]; };
+    await f.voice.switchScreenShare({ sound: false });
+    // The new picture is in the same track. The old sound has no new source, so it ends. Nothing of the new picture is stopped.
+    assert.deepEqual(r.log, [['ask', false], ['replace', Track.Source.ScreenShare, 'new-picture', false], ['unpublish', Track.Source.ScreenShareAudio]]);
+    assert.equal(f.rooms[0].mediaCalls.length, 1, 'the share was not turned off and on');
+    assert.equal(f.voice.screenShareEnabled.value, true);
+    assert.equal(f.voice.mediaPending.value.screen, false);
+});
+
+test('W-1119 new sound is added, a closed picker changes nothing, and a leave during the picker lets the new picture go', async t => {
+    const f = await fixture(t);
+    await f.voice.join(joinArgs);
+    await f.voice.toggleScreenShare();
+    const r = sharedRoom(f);
+    r.me.createScreenTracks = async () => [r.fresh(Track.Source.ScreenShare, 'p'), r.fresh(Track.Source.ScreenShareAudio, 's')];
+    await f.voice.switchScreenShare({});
+    assert.deepEqual(r.log.map((x) => x[0]), ['replace', 'publish']);
+    r.log.length = 0;
+    r.me.createScreenTracks = async () => { throw failure('NotAllowedError'); };
+    await f.voice.switchScreenShare({});
+    assert.equal(f.voice.error.value, null, 'the person closed the picker: no fault');
+    assert.equal(f.voice.screenShareEnabled.value, true);
+    const picker = deferred();
+    r.me.createScreenTracks = () => picker.promise;
+    const waiting = f.voice.switchScreenShare({});
+    await f.voice.leave();
+    picker.resolve([r.fresh(Track.Source.ScreenShare, 'late')]);
+    await waiting;
+    assert.deepEqual(r.log, [['stop', Track.Source.ScreenShare]], 'the browser stops capturing');
 });

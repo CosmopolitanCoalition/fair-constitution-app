@@ -147,6 +147,7 @@ const remove = () => act(async () => {
             <li v-for="line in lines" :key="line.id" class="tr-line">
                 <p class="tr-line__head">
                     <strong>{{ line.speaker || w('unknown_speaker') }}</strong>
+                    <span v-if="line.by_voice" class="muted">({{ w('named_by_voice') }})</span>
                     <time :datetime="line.starts_at" class="muted">{{ clock(line.starts_at) }}</time>
                     <span v-if="line.translated && !inForce(line)" class="muted">({{ w('translated') }})</span>
                 </p>

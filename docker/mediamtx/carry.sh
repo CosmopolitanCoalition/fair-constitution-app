@@ -42,11 +42,7 @@ failed_places() { # id
 
 # A sender whose broadcast ended is disconnected, so a permission that was withdrawn stops the stream that comes in too.
 cut_off() { # id
-    auth=$(printf 'relay:%s' "$STREAM_SERVER_SECRET" | base64 | tr -d '\n')
-    api=http://127.0.0.1:9997/v3/rtmpconns
-    for c in $(wget -q -T 5 -O - --header "Authorization: Basic $auth" "$api/list" | tr '{' '\n' | grep "live/$1" | sed -n 's/.*"id":"\([0-9a-f-]*\)".*/\1/p'); do
-        wget -q -T 5 -O /dev/null --header "Authorization: Basic $auth" --post-data '' "$api/kick/$c"
-    done
+    /bin/sh "${0%/*}/kick.sh" "live/$1"
 }
 
 pkill ffmpeg 2>/dev/null   # nothing from an earlier run of this loop keeps sending

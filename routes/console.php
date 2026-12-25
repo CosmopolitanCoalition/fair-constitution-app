@@ -125,6 +125,8 @@ Schedule::command('code:resend-offers')->everyFiveMinutes()->withoutOverlapping(
 Schedule::command('transcripts:pump')->everyMinute()->withoutOverlapping(5)->runInBackground()->onOneServer();
 // Row W-1115: the documents that are out at a signing program. No document out means one small query.
 Schedule::command('signing:check')->everyFiveMinutes()->withoutOverlapping(30)->runInBackground()->onOneServer();
+// Work row W-1119: a recording ends when its meeting closed or its device is silent, and the work on the files of an ended one is queued again when its message was lost. Nothing waiting means two small queries.
+Schedule::command('recordings:pump')->everyMinute()->withoutOverlapping(5)->runInBackground()->onOneServer();
 // Work row W-0936: the files of docket attachments that left with a demo session are removed from the disk. Nothing to remove means one small query.
 Schedule::command('cases:purge-attachments')->hourly()->withoutOverlapping(10)->runInBackground()->onOneServer();
 // Lane GF8: one notice for each role a person gained, naming the guide for it. Only people with a notice device; bounded chunks.
@@ -393,6 +395,8 @@ Schedule::call(fn () => \App\Services\Watches\Watches::ready() ? app(\App\Servic
 Schedule::call(fn () => app(\App\Services\Broadcast\Repeaters::class)->tick())->name('stream-repeaters')->everyMinute()->withoutOverlapping(5)->onOneServer();
 // Work row W-0545: the decision of a host reaches a box that missed it, and a broadcast of a room on another box keeps its place in the live list there. Nothing to do means two short reads.
 Schedule::call(fn () => app(\App\Services\Broadcast\Cohosts::class)->tick())->name('room-cohosts')->everyMinute()->withoutOverlapping(5)->onOneServer();
+// Work row W-1119: a stream that stopped sending leaves the call, and an old send address ends. Nothing to do means one short read.
+Schedule::call(fn () => app(\App\Services\Rooms\StreamsIn::class)->tick())->name('streams-in-calls')->everyMinute()->withoutOverlapping(5)->onOneServer();
 
 // Lane monitoring (W-0724, W-0739): reads open Zabbix problems and UniFi device state from the connections people made. Each connection is read once per poll_seconds, in bounded pages.
 Schedule::command('monitor:poll')->everyMinute()->withoutOverlapping(10)->runInBackground()->onOneServer();

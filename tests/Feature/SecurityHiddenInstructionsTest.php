@@ -106,6 +106,8 @@ class SecurityHiddenInstructionsTest extends TestCase
         'flc_followers', 'tkr_queue', 'sit_status',
         // W-1114: the archive, the kept numbers, the ads, the open profile and the rooms, from this box's own tables.
         'smm_archive', 'smm_figures', 'smm_ads', 'smm_profile', 'smm_rooms',
+        // Work row W-1119: the state of the call, from this box's own tables.
+        'mtg_state',
         // W-1109: the tasks of the person's lists, from this box's own tables.
         'tsk_list',
         // The phone assistant (W-0622): the kept summaries of the calls it answered, from this box's own tables.

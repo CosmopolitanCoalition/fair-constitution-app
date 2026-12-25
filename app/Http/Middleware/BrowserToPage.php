@@ -48,6 +48,7 @@ class BrowserToPage
         '/rooms/transcript/panel' => '/civic/rooms',
         '/rooms/transcript/captions' => '/civic/rooms',
         '/rooms/captions' => '/civic/rooms',
+        '/rooms/meeting' => '/civic/rooms',
         '/display/box' => '/workspace/devices',
         '/settings/linked-shares' => '/settings/sharing',
         '/workspace/linked-shares' => '/settings/sharing',

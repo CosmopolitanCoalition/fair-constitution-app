@@ -101,6 +101,19 @@ test('Leave ends the call and forgets it everywhere', async (t) => {
     assert.ok(f.puts.some((p) => JSON.parse(p.opts.body).call === null), 'the server copy is cleared');
 });
 
+test('W-1119 joining the same room again keeps its record, so the words of the person still arrive; another room gets none', async (t) => {
+    const f = await fixture(t);
+    await f.api.startCall(room);
+    f.api.setTranscript('!r:x', { kind: 'private', id: 's1' });
+    // The Join button of the room page after a lost call: its descriptor names no record, and the room stays the same.
+    await f.api.startCall(room);
+    await f.tick();
+    assert.deepEqual({ ...f.api.session.value.transcript }, { kind: 'private', id: 's1' });
+    assert.equal(JSON.parse(f.store.get('cga.call.session')).descriptor.transcript.id, 's1', 'a reload has it too');
+    await f.api.startCall({ ...room, room: '!other:x' });
+    assert.equal(f.api.session.value.transcript, undefined);
+});
+
 test('joining a different room leaves the first one', async (t) => {
     const f = await fixture(t);
     await f.api.startCall(room);

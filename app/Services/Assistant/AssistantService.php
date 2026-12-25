@@ -173,6 +173,12 @@ class AssistantService
                 ? app(Voice\RoomVoice::class)->typed($userId, $message, (string) $chat['screen']['path']) : null) !== null) {
             return $this->answered($room, Brain\BrainRoster::RULES);
         }
+        // Work row W-1119: "share my screen", "keep the call on top" and "close the stream" typed in the drawer act on the call
+        // or the stream of that browser, on any page (resources/js/lib/callWindowActs.js). With no call the words go on.
+        if (($chat['commands'] ?? false) === true && $this->guest === null && $picture === null
+            && ($call = rescue(fn () => app(Voice\CallWindowVoice::class)->typed($userId, $message, $chat['screen']['live'] ?? null), null)) !== null) {
+            return $this->answered($call, Brain\BrainRoster::RULES);
+        }
         // Work row W-1027: in the drawer of a phone or a desktop browser, a command of the page in front ("press save",
         // "go to the members tab", "set name to Ann") acts on that page, as on a box display. The drawer sent the labelled
         // controls of its page with the turn (Voice\PageVoice::typed). Words that name no control of the page go on.
@@ -595,6 +601,8 @@ class AssistantService
             'sit_status', 'sit_move' => ['text' => $message],
             // W-1115: the title of the document is read from the person's own words.
             'sgr_send', 'sgr_confirm', 'sgr_cancel' => ['text' => $message],
+            // Work row W-1119.
+            'mtg_state', 'mtg_turn', 'mtg_voice' => ['text' => $message],
             // Lane network-voice (W-0738): the network tools read the problem, the measure, the range and the device from the person's own words.
             'nvc_problems', 'nvc_ack', 'nvc_graph', 'nvc_ap' => ['text' => $message],
             // Lane voice-join: the screen tools read the layout, the tile, the page and the mode from the person's own words.
@@ -1423,6 +1431,11 @@ When the person tells you a lasting fact about themselves that will help later, 
                 'section' => ['type' => 'string', 'description' => 'The section of the list']],
             // The phone assistant (W-0622).
             'pha_switch' => ['state' => ['type' => 'string', 'enum' => ['on', 'off']], 'text' => ['type' => 'string', 'description' => 'The person\'s own words, when the state is not clear']],
+            // Work row W-1119.
+            'mtg_turn' => ['item' => ['type' => 'string', 'enum' => \App\Services\Rooms\MeetingState::KEYS], 'state' => ['type' => 'string', 'enum' => ['on', 'off', 'mute', 'unmute'], 'description' => 'mute and unmute are for streams only. For streams, on lets the waiting one in and off takes it out'],
+                'reason' => ['type' => 'string', 'description' => 'Why the transcript of a public body stops, in the person\'s own words. Never make one up'],
+                'text' => ['type' => 'string', 'description' => 'The person\'s own words, when the item or the state is not clear']],
+            'mtg_voice' => ['state' => ['type' => 'string', 'enum' => ['on', 'off']], 'text' => ['type' => 'string', 'description' => 'The person\'s own words, when the state is not clear']],
             // Row W-0539.
             'nbx_tunnel' => ['host' => ['type' => 'string', 'description' => 'The full name people use for this box, for example home.example.org']],
             // Row W-1112.

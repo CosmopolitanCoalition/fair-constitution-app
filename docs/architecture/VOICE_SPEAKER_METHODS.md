@@ -108,3 +108,14 @@ goes to the tap on the screen, as today.
 ## The raw numbers
 The run writes `results-public.json` (all rates and times) and `bench.log`. The file list of the tool folder:
 `bench.py`, `score.py`, `challenge.py`, `phrase_check.py`, `record_samples.py`, `household.sh`, `run.sh`.
+
+## The names of the speakers in a meeting (W-1119)
+- The service `meeting-voices` of `docker-compose.voice-assistant.yml` tells the voices of one device apart. It uses
+  the speaker model of `statecraft_voice/speaker.py`, so its numbers compare with the voice prints of the people.
+  The two loading faults named above are repaired in that file.
+- Start it with `docker compose --profile speakers up -d --build meeting-voices`. The build loads PyTorch from
+  https://download.pytorch.org/whl/cpu and Resemblyzer from PyPI.
+- Statecraft asks it at `CGA_SPEAKERS_HOST` and `CGA_SPEAKERS_PORT`. An empty host turns it off.
+  `CGA_SPEAKERS_SAME` (0.72) is how near two voices must be to count as one. This value was not measured with
+  the real model.
+- A name is written only for a person who agreed on the page `/settings/voice-print`. The limits are those of the display.

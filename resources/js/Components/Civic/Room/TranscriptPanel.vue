@@ -12,6 +12,8 @@
  *
  * While the transcript is on and this person's microphone is on in the call of this room, the
  * device sends its own microphone audio to the box in bounded pieces (lib/meetingTranscript.js).
+ * Work row W-1119: the sender belongs to the call, not to this panel (lib/callSpeech.js). The panel
+ * tells the call which record the room has, so the words still arrive after a change of page.
  *
  * Every rule is on the server (App\Services\Transcripts\MeetingTranscripts). The panel shows only
  * what the server says.
@@ -20,7 +22,9 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { csrfFetch } from '@/lib/csrf.js';
 import { useCall } from '@/lib/callSession.js';
-import { foldLines, startCapture } from '@/lib/meetingTranscript.js';
+import { sending, startCallSpeech, takeSpeechState } from '@/lib/callSpeech.js';
+import { barHolds, meetingItem } from '@/lib/meetingState.js';
+import { foldLines } from '@/lib/meetingTranscript.js';
 import { languageName } from '@/lib/messageLanguage.js';
 import Btn from '@/Components/Ui/Btn.vue';
 import FlowLaunchCards from '@/Components/Flows/FlowLaunchCards.vue';
@@ -57,15 +61,12 @@ const means = ref('built_in');
 const translate = ref(false);
 const spoken = ref('auto');
 const language = ref('auto');
-const sending = ref(null);
 let stateTimer = null;
 let captionTimer = null;
-let capture = null;
 
 const query = computed(() => '?kind=' + encodeURIComponent(props.kind) + '&id=' + encodeURIComponent(props.id));
 const on = computed(() => !!state.value?.on);
 const micLive = computed(() => !!props.callRoom && call.isFor(props.callRoom) && !!call.voice.micEnabled.value);
-const shouldSend = computed(() => !!state.value?.send_audio && micLive.value);
 const visible = () => typeof document === 'undefined' || document.visibilityState === 'visible';
 
 async function request(url, body = null, method = 'POST') {
@@ -88,6 +89,7 @@ function take(next) {
         spoken.value = next.spoken_language;
     }
     language.value = next.caption_language || 'auto';
+    takeSpeechState(props, next);
 }
 
 async function loadState() {
@@ -144,21 +146,16 @@ const pickLanguage = () => act(async () => {
     await loadCaptions();
 });
 
-watch(shouldSend, async (send) => {
-    capture?.stop();
-    capture = null;
-    sending.value = null;
-    if (!send) return;
-    capture = await startCapture({
-        kind: props.kind, id: props.id, seconds: state.value.chunk_seconds,
-        deviceId: call.voice.selectedDevices?.value?.mic || null,
-        onState: (value) => { sending.value = value; },
-    });
-    // The microphone or the transcript went off while the microphone opened.
-    if (!shouldSend.value) { capture.stop(); capture = null; sending.value = null; }
-});
+// The call of this room learns its record when this page shows, or when the person joins from it.
+watch(() => !!props.callRoom && call.isFor(props.callRoom), (mine) => { if (mine) call.setTranscript(props.callRoom, props); }, { immediate: true });
+
+// Work row W-1119: the control bar of this room holds the switch. This panel then keeps the settings, the lines and the
+// past transcripts, and reads its state again when the switch moves.
+const barred = computed(() => barHolds(props.callRoom, 'transcript'));
+watch(() => meetingItem(props.callRoom, 'transcript')?.on, (now, before) => { if (before !== undefined && now !== on.value) void loadState(); });
 
 onMounted(() => {
+    startCallSpeech();
     loadState().then(loadCaptions);
     stateTimer = setInterval(() => { if (visible()) loadState(); }, 10000);
     captionTimer = setInterval(() => { if (visible()) loadCaptions(); }, 2500);
@@ -166,7 +163,6 @@ onMounted(() => {
 onBeforeUnmount(() => {
     clearInterval(stateTimer);
     clearInterval(captionTimer);
-    capture?.stop();
 });
 </script>
 
@@ -177,8 +173,8 @@ onBeforeUnmount(() => {
             <strong class="transcript-panel__badge" :class="{ 'transcript-panel__badge--on': on }" role="status">
                 <span aria-hidden="true">{{ on ? '●' : '○' }}</span> {{ on ? w('on_badge') : w('off_badge') }}
             </strong>
-            <Btn v-if="state.can_turn_off && on && !offOpen" variant="secondary" size="sm" :disabled="busy" @click="turnOff">{{ w('turn_off') }}</Btn>
-            <Btn v-if="state.can_turn" :variant="on ? 'ghost' : 'primary'" size="sm" :pressed="settingsOpen" @click="settingsOpen = !settingsOpen">{{ on ? w('means_label') : w('turn_on') }}</Btn>
+            <Btn v-if="state.can_turn_off && on && !offOpen && !barred" variant="secondary" size="sm" :disabled="busy" @click="turnOff">{{ w('turn_off') }}</Btn>
+            <Btn v-if="state.can_turn" :variant="on ? 'ghost' : 'primary'" size="sm" :pressed="settingsOpen" @click="settingsOpen = !settingsOpen">{{ on || barred ? w('means_label') : w('turn_on') }}</Btn>
             <a v-if="state.transcript" :href="state.transcript.page" class="btn btn--ghost btn--sm">{{ w('open_page') }}</a>
         </div>
         <form v-if="state.can_turn_off && on && offOpen" class="transcript-panel__settings" @submit.prevent="turnOff">

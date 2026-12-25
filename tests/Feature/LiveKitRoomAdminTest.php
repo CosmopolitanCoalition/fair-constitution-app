@@ -68,6 +68,19 @@ class LiveKitRoomAdminTest extends TestCase
         });
     }
 
+    public function test_every_person_in_the_call_is_told_a_fact_of_the_room(): void
+    {
+        Http::fake(['*' => Http::sequence()->push([], 200)->push([], 200)->push(['code' => 'not_found'], 404)->push([], 500)]);
+        $this->assertTrue($this->admin()->tellRoom(self::ROOM, ['recording' => true]));
+        $this->assertTrue($this->admin()->tellRoom(self::ROOM, []));
+        $this->assertTrue($this->admin()->tellRoom(self::ROOM, []), 'an empty call has nobody to tell');
+        $sent = Http::recorded()->map(fn ($pair) => [basename($pair[0]->url()), $pair[0]->data()])->all();
+        $this->assertSame(['UpdateRoomMetadata', ['room' => self::ROOM, 'metadata' => '{"recording":true}']], $sent[0]);
+        $this->assertSame('', $sent[1][1]['metadata']);
+        $this->expectException(\RuntimeException::class);
+        $this->admin()->tellRoom(self::ROOM, ['recording' => true]);
+    }
+
     public function test_a_participant_who_is_not_there_counts_as_removed(): void
     {
         Http::fake(['*' => Http::response(['code' => 'not_found', 'msg' => 'participant not found'], 404)]);

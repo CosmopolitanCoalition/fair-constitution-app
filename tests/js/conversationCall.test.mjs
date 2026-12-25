@@ -1,5 +1,6 @@
 /* W-0548 - a call placed from a phone. The call stands inside its conversation: who is in it, the
    microphone, the camera and Leave. The floating window does not cover it, and takes over elsewhere. */
+import { peopleOf } from '../../resources/js/Components/Civic/Room/roomPresentation.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -10,14 +11,14 @@ const read = p => readFileSync(new URL('../../' + p, import.meta.url), 'utf8').r
 function fake(over = {}) {
     const did = [];
     const voice = {
-        connectionState: ref('connected'), participants: ref([{ identity: 'a', isLocal: true }, { identity: 'b' }]), micEnabled: ref(true),
+        connectionState: ref('connected'), participants: ref([{ identity: 'a', isLocal: true }, { identity: 'b' }, { identity: '@stream-' + '0a'.repeat(16) + ':stream.invalid' }]), micEnabled: ref(true),
         cameraEnabled: ref(false), audioBlocked: ref(false), mediaPending: ref({ mic: false, camera: false }),
         toggleMic: () => did.push('mic'), toggleCamera: () => did.push('camera'), startAudio: () => did.push('audio'),
     };
     return { did, call: { voice, session: ref({ room: 'dm-1' }), phase: ref('live'), recovering: ref(false), shownHere: ref(null), endCall: () => did.push('leave'), startCall: () => did.push('again'), ...over } };
 }
 const draw = call => mountCivic('resources/js/Components/Messages/ConversationCall.vue', { room: 'dm-1' }, {
-    stubs: { '@/lib/callSession.js': { useCall: () => call }, '@/Components/Civic/Room/ParticipantTile.vue': { default: { render: () => null } }, '@/Components/Civic/Room/roomPresentation.js': { personLabel: p => p.identity } },
+    stubs: { '@/lib/callSession.js': { useCall: () => call }, '@/Components/Civic/Room/ParticipantTile.vue': { default: { render: () => null } }, '@/Components/Civic/Room/roomPresentation.js': { personLabel: p => p.identity, peopleOf } },
 });
 
 test('the call shows its state and named buttons, and each button does its work', async () => {
