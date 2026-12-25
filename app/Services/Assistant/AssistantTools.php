@@ -74,6 +74,8 @@ class AssistantTools
         'pvn_state', 'pvn_serve', 'pvn_stop', 'pvn_join', 'pvn_leave', 'pvn_move', 'pvn_itself', 'pvn_enter', 'pvn_enter_stop', 'pvn_carry',
         // Row W-1112: the phones and computers of the household on it.
         'pvd_list', 'pvd_remove', 'pvd_exit', 'pvd_let',
+        // Row W-1115: the signing program.
+        'sgn_status', 'sgn_start', 'sgn_stop', 'sgn_test',
         // Lane follower-counts.
         'flc_followers',
         // W-1050: the toolkit requests. An act runs only after its approval card.
@@ -88,6 +90,8 @@ class AssistantTools
         'pha_calls', 'pha_switch',
         // W-1037.
         'sit_status', 'sit_move',
+        // W-1115: documents out for signature.
+        'sgr_list', 'sgr_send', 'sgr_confirm', 'sgr_cancel',
     ];
 
     /** Lane locked-assistant (W-0608): what the running call may know about the person's locked area. Set by run(). */
@@ -153,6 +157,10 @@ class AssistantTools
         if (in_array($toolId, SiteTools::TOOLS, true)) {
             return app(SiteTools::class)->missing($userId, $toolId, $args);
         }
+        // W-1115: the document, the right and the signers are checked before the card.
+        if (in_array($toolId, \App\Services\Signing\SignatureTools::TOOLS, true)) {
+            return app(\App\Services\Signing\SignatureTools::class)->missing($userId, $toolId, $args);
+        }
         // Work row W-0677: the channel, the receiver, the words and the connection are checked before the card.
         if ($toolId === \App\Services\Outside\ChannelSend::TOOL) {
             return app(\App\Services\Outside\ChannelSend::class)->missing($userId, $args);
@@ -179,6 +187,9 @@ class AssistantTools
         }
         if ($toolId !== 'pvn_state' && in_array($toolId, Network\PrivateNetworkTools::TOOLS, true)) {
             return app(Network\PrivateNetworkTools::class)->missing($userId, $toolId, $args);
+        }
+        if (in_array($toolId, \App\Services\Signing\SigningTools::ACTS, true)) {
+            return app(\App\Services\Signing\SigningTools::class)->missing($userId);
         }
         if ($toolId !== 'schedule') {
             return null;
@@ -317,6 +328,7 @@ class AssistantTools
             'nbx_ports', 'nbx_close', 'nbx_keep', 'nbx_open', 'nbx_port_reach' => app(Network\BoxPortTools::class)->run($userId, $permit->toolId, $args),
             'pvn_state', 'pvn_serve', 'pvn_stop', 'pvn_join', 'pvn_leave', 'pvn_move', 'pvn_itself', 'pvn_enter', 'pvn_enter_stop', 'pvn_carry' => app(Network\PrivateNetworkTools::class)->run($userId, $permit->toolId, $args),
             'pvd_list', 'pvd_remove', 'pvd_exit', 'pvd_let' => app(Network\PersonalDeviceTools::class)->run($userId, $permit->toolId, $args),
+            'sgn_status', 'sgn_start', 'sgn_stop', 'sgn_test' => app(\App\Services\Signing\SigningTools::class)->run($userId, $permit->toolId),
             'schedule' => $this->schedule($userId, $args),
             'my_organizations' => $this->organizations($userId),
             // W-0554: the media tools. They reach a speaker through the speaker output interface, or this screen.
@@ -374,6 +386,8 @@ class AssistantTools
             'pha_calls', 'pha_switch' => app(\App\Services\Outside\SpokenPhoneAssistant::class)->tool($userId, $permit->toolId, $args),
             // W-1037: the state of the person's sites, or the file that moves one to another box (after approval).
             'sit_status', 'sit_move' => app(SiteTools::class)->run($userId, $permit->toolId, $args),
+            // W-1115: the documents of the person, or one act on one of them (after approval).
+            'sgr_list', 'sgr_send', 'sgr_confirm', 'sgr_cancel' => app(\App\Services\Signing\SignatureTools::class)->run($userId, $permit->toolId, $args),
             default => ['text' => __('That tool is not built yet.'), 'data' => []],
         });
     }

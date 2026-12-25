@@ -1,0 +1,310 @@
+{
+    "id": "sign-document",
+    "version": 1,
+    "title": "sd_title",
+    "catalogue": "c_flow_org",
+    "spoken_names": [
+        "sign a document",
+        "sign my documents",
+        "send a document for signature",
+        "sign on my phone"
+    ],
+    "keywords": [
+        "signature",
+        "sign",
+        "document",
+        "agreement",
+        "phone"
+    ],
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": [
+        "person"
+    ],
+    "audience": [
+        "person"
+    ],
+    "space": "personal",
+    "facts": [
+        "mode",
+        "subject"
+    ],
+    "extra_answers": [],
+    "modes": [
+        "real",
+        "practice"
+    ],
+    "practice": "sample-sign-document",
+    "learn": "sd_learn",
+    "minutes": 7,
+    "group": "everyone",
+    "launch": [
+        {
+            "surface": "workspace.signatures",
+            "label": "sd_launch"
+        }
+    ],
+    "done": "/signatures",
+    "steps": [
+        {
+            "id": "what",
+            "kind": "info",
+            "chapter": "learn",
+            "title": "sd_what_h",
+            "lede": "sd_what_lede",
+            "say": "sd_what_say",
+            "handsFree": true
+        },
+        {
+            "id": "job",
+            "kind": "choice",
+            "chapter": "choose",
+            "title": "sd_job_h",
+            "lede": "sd_job_lede",
+            "say": "sd_job_say",
+            "options": [
+                {
+                    "value": "sign",
+                    "label": "sd_job_sign",
+                    "desc": "sd_job_sign_d"
+                },
+                {
+                    "value": "send",
+                    "label": "sd_job_send",
+                    "desc": "sd_job_send_d"
+                }
+            ],
+            "valid": {
+                "set": "answers.job.value"
+            },
+            "handsFree": true
+        },
+        {
+            "id": "pick",
+            "kind": "own",
+            "chapter": "choose",
+            "title": "sd_pick_h",
+            "lede": "sd_pick_lede",
+            "say": "sd_pick_say",
+            "screen": "Org2Pick",
+            "spoken": "org-pick",
+            "read": {
+                "service": "paper.waiting"
+            },
+            "when": {
+                "eq": [
+                    "answers.job.value",
+                    "sign"
+                ]
+            }
+        },
+        {
+            "id": "open",
+            "kind": "info",
+            "chapter": "sign",
+            "title": "sd_open_h",
+            "lede": "sd_open_lede",
+            "say": "sd_open_say",
+            "screen": "ExoFacts",
+            "read": {
+                "service": "paper.one"
+            },
+            "when": {
+                "all": [
+                    {
+                        "eq": [
+                            "answers.job.value",
+                            "sign"
+                        ]
+                    },
+                    {
+                        "set": "answers.pick.id"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "look",
+            "kind": "act",
+            "chapter": "sign",
+            "title": "sd_look_h",
+            "lede": "sd_look_lede",
+            "say": "sd_look_say",
+            "act": {
+                "service": "paper.look",
+                "label": "sd_look_button",
+                "payload": {
+                    "document": "answers.pick.id"
+                }
+            },
+            "when": {
+                "all": [
+                    {
+                        "eq": [
+                            "answers.job.value",
+                            "sign"
+                        ]
+                    },
+                    {
+                        "set": "answers.pick.id"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "confirm",
+            "kind": "act",
+            "chapter": "sign",
+            "title": "sd_confirm_h",
+            "lede": "sd_confirm_lede",
+            "say": "sd_confirm_say",
+            "act": {
+                "service": "paper.confirm",
+                "label": "sd_confirm_button",
+                "payload": {
+                    "document": "answers.pick.id"
+                }
+            },
+            "when": {
+                "all": [
+                    {
+                        "eq": [
+                            "answers.job.value",
+                            "sign"
+                        ]
+                    },
+                    {
+                        "set": "answers.pick.id"
+                    },
+                    {
+                        "eq": [
+                            "answers.look.status",
+                            "accepted"
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "id": "choose",
+            "kind": "own",
+            "chapter": "choose",
+            "title": "sd_choose_h",
+            "lede": "sd_choose_lede",
+            "say": "sd_choose_say",
+            "screen": "Org2Pick",
+            "spoken": "org-pick",
+            "read": {
+                "service": "paper.sendable"
+            },
+            "when": {
+                "eq": [
+                    "answers.job.value",
+                    "send"
+                ]
+            }
+        },
+        {
+            "id": "send",
+            "kind": "act",
+            "chapter": "send",
+            "title": "sd_send_h",
+            "lede": "sd_send_lede",
+            "say": "sd_send_say",
+            "act": {
+                "service": "paper.send",
+                "label": "sd_send_button",
+                "payload": {
+                    "document": "answers.choose.id",
+                    "type": "answers.choose.type"
+                }
+            },
+            "when": {
+                "all": [
+                    {
+                        "eq": [
+                            "answers.job.value",
+                            "send"
+                        ]
+                    },
+                    {
+                        "set": "answers.choose.id"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "kept",
+            "kind": "info",
+            "chapter": "after",
+            "title": "sd_kept_h",
+            "lede": "sd_kept_lede",
+            "say": "sd_kept_say",
+            "screen": "ExoFacts",
+            "read": {
+                "service": "paper.kept"
+            }
+        },
+        {
+            "id": "check",
+            "kind": "check",
+            "chapter": "check",
+            "title": "sd_check_h",
+            "lede": "sd_check_lede",
+            "say": "sd_check_say",
+            "when": {
+                "eq": [
+                    "facts.mode",
+                    "practice"
+                ]
+            },
+            "questions": [
+                {
+                    "id": "counts",
+                    "q": "sd_q_counts",
+                    "answer": "confirm",
+                    "options": [
+                        {
+                            "value": "sign",
+                            "label": "sd_q_counts_sign"
+                        },
+                        {
+                            "value": "confirm",
+                            "label": "sd_q_counts_confirm"
+                        }
+                    ]
+                },
+                {
+                    "id": "change",
+                    "q": "sd_q_change",
+                    "answer": "ends",
+                    "options": [
+                        {
+                            "value": "ends",
+                            "label": "sd_q_change_ends"
+                        },
+                        {
+                            "value": "stays",
+                            "label": "sd_q_change_stays"
+                        }
+                    ]
+                },
+                {
+                    "id": "who",
+                    "q": "sd_q_who",
+                    "answer": "me",
+                    "options": [
+                        {
+                            "value": "me",
+                            "label": "sd_q_who_me"
+                        },
+                        {
+                            "value": "assistant",
+                            "label": "sd_q_who_assistant"
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

@@ -234,6 +234,16 @@ class PublicAccess
         return $result;
     }
 
+    /**
+     * Row W-1115: does another name lead to this box too? One question to the check path of that name. Nothing is kept.
+     *
+     * @return array{status: string, detail: ?string}
+     */
+    public function probe(string $host): array
+    {
+        return self::host($host) === $host ? $this->ask('https://'.$host.self::CHECK_PATH) : ['status' => 'refused', 'detail' => null];
+    }
+
     /** What the check path answers: the hash of the one-time value of a running check, or null. */
     public function answer(): ?string
     {

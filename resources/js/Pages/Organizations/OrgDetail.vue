@@ -24,6 +24,7 @@ import AppShellV2 from '@/Layouts/AppShellV2.vue';
 import ThisItemInFront from '@/Components/Assistant/ThisItemInFront.vue';
 import FrameCard from '@/Components/Frame/FrameCard.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
+import SignatureSection from '@/Components/Signing/SignatureSection.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 import Banner from '@/Components/Ui/Banner.vue';
 import Btn from '@/Components/Ui/Btn.vue';
@@ -62,6 +63,8 @@ const props = defineProps({
     endorsements: { type: Object, default: () => ({ incoming: [], granted: [], total: 0 }) },
     documents: { type: Array, default: () => [] },
     contracts: { type: Array, default: () => [] },
+    /* W-1115: a signing program serves this person here, or a document of the organization went out before. */
+    signing: { type: Boolean, default: false },
     myMembership: { type: Object, default: null },
     myWorker: { type: Object, default: null },
     /** The org's own open work postings — [{id,title,terms,rate,currency,applications}]. */
@@ -766,6 +769,7 @@ function contractStatusBadge(contract) {
                                 <span class="frame-row-s">{{ stateWord('ckind', contract.kind) }} · {{ t('c_institutions.org_detail.counterparty_label', 'Counterparty:') }} {{ contract.counterparty }}</span>
                                 <span class="frame-row-s">{{ t('c_institutions.org_detail.contract_signatures', { org: contract.signed_a ? t('c_institutions.org_detail.signed', 'signed') : t('c_institutions.org_detail.unsigned', 'unsigned'), cp: contract.signed_b ? t('c_institutions.org_detail.signed', 'signed') : t('c_institutions.org_detail.unsigned', 'unsigned') }) }}</span>
                                 <span v-if="contract.feeds_headcount" class="frame-row-s">{{ t('c_orgspace.counts_headcount') }}</span>
+                                <SignatureSection v-if="signing && (can.cosign || can.contracts)" fold type="org_contract" :id="contract.id" :name="contract.title" />
                             </span>
                             <span class="frame-row-end">
                                 <span class="frame-chip" :class="'frame-chip--' + contractStatusBadge(contract).tone"><Icon :name="contractStatusBadge(contract).icon" size="sm" />{{ contractStatusBadge(contract).text }}</span>
@@ -787,6 +791,7 @@ function contractStatusBadge(contract) {
                         <span class="frame-row-main">
                             <span class="frame-row-t">{{ row.package }}</span>
                             <span class="frame-row-s">{{ stateWord('dkind', row.kind) }} · {{ t('c_institutions.org_detail.version_prefix', { version: row.version }) }}</span>
+                            <SignatureSection v-if="signing && row.version_id && (can.manage || can.documents)" :key="row.version_id" fold type="org_document" :id="row.version_id" :name="row.package" />
                         </span>
                         <span class="frame-row-end">
                             <span class="frame-chip" :class="row.status === 'active' ? 'frame-chip--ok' : 'frame-chip--muted'"><Icon :name="row.status === 'active' ? 'check' : 'clock'" size="sm" />{{ stateWord('doc', row.status) }}</span>

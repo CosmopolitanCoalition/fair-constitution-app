@@ -1,0 +1,41 @@
+{
+  "id": "docuseal",
+  "name": "DocuSeal (signatures)",
+  "group": "infra",
+  "does": "People sign an agreement or a document of an organization on their phone. The signed PDF and its audit trail come back to this box. The free edition runs on your own box. A paid key of your own works too.",
+  "docs": "https://www.docuseal.com/docs/api",
+  "secret": "API key",
+  "fields": [
+    {
+      "key": "base_url",
+      "label": "Address of the API",
+      "required": true
+    },
+    {
+      "key": "plan",
+      "label": "Is this a paid key (DocuSeal Pro)? Type yes or no",
+      "required": false
+    },
+    {
+      "key": "template_id",
+      "label": "Number of the signature sheet",
+      "required": false
+    }
+  ],
+  "api": "{base_url}",
+  "ping": "/templates?limit=1",
+  "json": true,
+  "auth": {
+    "type": "header",
+    "name": "X-Auth-Token"
+  },
+  "actions": [
+    {
+      "id": "templates",
+      "name": "My templates",
+      "method": "GET",
+      "path": "/templates?limit=100",
+      "params": []
+    }
+  ]
+}

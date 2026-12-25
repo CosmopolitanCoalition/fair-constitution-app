@@ -89,6 +89,10 @@ const NOT_PAGES = new Set([
     '/operator/login',
     // Work row W-1108: the step a phone opens by the code on a screen. A page with no shell and no menu, reached only by that one-time link.
     '/phone-step', '/phone-step/over',
+    // Work row W-1115: the one-time door to DocuSeal, and what the web server asks at the name of DocuSeal. Redirects, yes-or-no answers and two notices with no shell.
+    '/node/signing/open', '/signing/door', '/signing/pass', '/signing/closed', '/signing/off',
+    // Work row W-1115: the state of a document that is out for signature (JSON), its PDF files, and the empty signature sheet. The pages of the agreements show them.
+    '/signatures/waiting', '/signatures/sheet.pdf',
     // Work row W-0545: the person's own personal room. The address makes the room on the first open and sends the person to its page.
     '/civic/rooms/mine',
     // Merged pages. The old address sends the person to the page that now does the job.
@@ -329,12 +333,12 @@ test('each menu is made from the rows', () => {
         assert.equal(new Set(list).size, list.length);
     }
     // The node page routes have a row (four merged pages only redirect), and the Settings list keeps its 30 items.
-    assert.equal(PAGES.filter((page) => page.href?.startsWith('/node')).length, 24); // work row W-1112 added /node/exposed, /node/network and /node/my-devices; lane names-mail (W-0673) added /node/local-names; lane media-worker (W-0633) added /node/media-worker; lane satellite-node added /node/kind; work row W-1111 added /node/code
+    assert.equal(PAGES.filter((page) => page.href?.startsWith('/node')).length, 25); // row W-1115 added /node/signing; work row W-1112 added /node/exposed, /node/network and /node/my-devices; lane names-mail (W-0673) added /node/local-names; lane media-worker (W-0633) added /node/media-worker; lane satellite-node added /node/kind; work row W-1111 added /node/code
     // Desk, fleet 14 merge: Map, Economy achievements and Record translation make forty-seven items.
     // Lane account-close-export (W-0651): My data makes forty-eight.
     // Lane home-shares (W-0729, W-0723): Home folders and Your other nodes make forty-nine.
-    assert.equal(SETTINGS_NAV.length, 62); // W-1114 added the open profile; work row W-1112 added What is open, Private network and My phones and computers; lane names-mail added Names at home; fleet 16 added mail; fleet 17 added six; W-1050 added Toolkits; W-1108 added Connections to offer
-    assert.equal(SETTINGS_NAV.filter((item) => item.operator).length, 12);
+    assert.equal(SETTINGS_NAV.length, 63); // row W-1115 added Signing program; W-1114 added the open profile; work row W-1112 added What is open, Private network and My phones and computers; lane names-mail added Names at home; fleet 16 added mail; fleet 17 added six; W-1050 added Toolkits; W-1108 added Connections to offer
+    assert.equal(SETTINGS_NAV.filter((item) => item.operator).length, 13);
 });
 
 test('the menu list files hold no address of their own', () => {

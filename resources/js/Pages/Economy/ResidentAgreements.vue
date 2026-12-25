@@ -15,6 +15,7 @@ import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
 import SpaceHead from '@/Components/Frame/SpaceHead.vue';
 import FrameCard from '@/Components/Frame/FrameCard.vue';
+import SignatureSection from '@/Components/Signing/SignatureSection.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 import TradeTabs from '@/Components/Economy/TradeTabs.vue';
@@ -209,6 +210,8 @@ const REDLINE_KIND = computed(() => ({ add: t('c_orgspace_trade.redline_add'), e
                 <p v-if="redline.errors.constitution" class="ra-err" role="alert">{{ redline.errors.constitution }}</p>
             </details>
         </FrameCard>
+        <!-- W-1115: signatures by phone. Shows nothing with no signing program -->
+        <SignatureSection v-for="a in agreements" :key="'sign-' + a.id" type="resident" :id="a.id" />
     </div>
 </template>
 

@@ -68,6 +68,7 @@ How to read it:
 | Google Search Console | Tag of the site, Client ID, Client secret (secret) | [Search Console](#svc-search_console) | https://demo.worldofstatecraft.org/connections/services/search_console/setup |
 | Site analytics (Google Analytics) | Measurement ID `G-...` | [Site analytics](#svc-site_analytics) | https://demo.worldofstatecraft.org/connections/services/site_analytics/setup |
 | TrepStar (discs and USB sticks) | API key (secret) | [TrepStar](#svc-trepstar) | https://demo.worldofstatecraft.org/connections/services/trepstar/setup |
+| DocuSeal (signatures) | Address of the API, API key (secret) | [DocuSeal](#svc-docuseal) | https://demo.worldofstatecraft.org/connections/services/docuseal/setup |
 
 ### Group E: Accounts, phone, mail and models
 
@@ -2874,6 +2875,103 @@ A person who edits the site of the organization connects with their own name. Wh
 | **This part of the address is too long** | Write a shorter address of up to 100 letters. The box never cuts an address by itself. |
 | An order was cancelled at TrepStar | Press **Free this request again** and confirm it. Do this only when the order is cancelled there. If not, two parcels are paid. |
 | The order waits for money | Put money in the TrepStar account. The order then goes on. Do not order again. |
+
+---
+
+<a id="svc-docuseal"></a>
+
+### 8. DocuSeal (signatures)
+
+#### 8.1 What it gives you
+
+People sign an agreement or a document of an organization on their phone. The signed PDF and its audit trail come back to the box. Work row: W-1115.
+
+Signing inside Statecraft works without DocuSeal, as before.
+
+#### 8.2 What you need
+
+- DocuSeal in one of three places: the signing program of this box, another computer of yours, or the paid service at docuseal.com.
+- The administrator account of that DocuSeal. You make it yourself, in DocuSeal.
+- A name for the program, for example `docuseal.home.example.org`, when phones outside your home open the links.
+
+#### 8.3 Turn it on (the owner of the box)
+
+1. Open https://demo.worldofstatecraft.org/node/signing and press **Turn on**. The first start downloads the program and takes some minutes. It needs about 1.1 GB of disk (measured for version 2.3.5) and about 220 MB of memory.
+2. Save the name. It must start with `docuseal.`. Press **Add it to the tunnel** when this box made its tunnel itself. For a tunnel you made at the provider, add a public hostname there with the service `http://nginx:80`.
+3. Press **Check the name**.
+4. Press **Open DocuSeal**. Make the administrator account. For **App URL**, give the address of the program, for example `https://docuseal.home.example.org`.
+
+Only the owner of the box reaches the pages of the administration. A signer reaches the page of the link and nothing else.
+
+#### 8.4 In DocuSeal
+
+DocuSeal help: https://www.docuseal.com/docs/api
+
+1. Open **Settings**, then **API**.
+2. Copy the **X-Auth-Token**.
+3. For the free edition: download the signature sheet at https://demo.worldofstatecraft.org/signatures/sheet.pdf . In DocuSeal, select **Upload** and give it that page. Do not rename the file: the app knows its sheet by the name. A paid key does not need this step.
+4. Optional, for faster news: open **Settings**, then **Webhooks**. Add the address `http://nginx/signing/webhook`. Add a secret with the name `X-Statecraft-Signing` and the value from the page Signing program. Without it, the box asks DocuSeal every few minutes.
+
+These names were read in DocuSeal 2.3.5 on 2026-12-24. The fixed version of the box is newer (not confirmed there).
+
+#### 8.5 The values
+
+| Value | Secret? | Where | Example |
+|---|---|---|---|
+| Address of the API | No | Known | `http://signing:3000/api` on this box, `http://192.168.1.60:3000/api` on another computer, `https://api.docuseal.com` for the paid service |
+| API key | Yes | DocuSeal, **Settings**, **API** | |
+| Paid key | No | Your plan | `yes` or empty |
+| Number of the signature sheet | No | The list in the guide | |
+
+#### 8.6 In Statecraft
+
+1. Open https://demo.worldofstatecraft.org/connections/services/docuseal/setup and follow the steps. Paste the key. Press **Check**.
+2. Open https://demo.worldofstatecraft.org/node/signing and press **Test**. The connection then serves everybody on the box.
+3. On the same page, press **Set the places to sign**. The app sets the places for ten people on the sheet. The app never changes another template.
+
+A person who has a key of their own connects it in the same way. Their documents then use their own key.
+
+An organization can have its own DocuSeal too. An officer opens the page of the organization, **Accounts**, **DocuSeal (signatures)**, and pastes the key there. The use **Send documents for signature** must stay on. The contracts and documents of the organization then use that DocuSeal.
+
+#### 8.7 Send, sign and download
+
+1. Open the agreement, or open the organization and its contract or document. Under **Signatures by phone**, press **Send for signature**. Only a party sees this part, and only when a signing program is connected.
+2. For a document of an organization, pick the members who sign it. A person with no account is a guest: give the name, and a mail address when DocuSeal must send the link. Without an address, give the guest the link or the code that the page shows. The link opens a page of this box for that guest only: the document to read, the button to sign, and the signed copy when everybody has signed. It works from outside only when this box has an outside address.
+3. Each signer gets a notification. It opens https://demo.worldofstatecraft.org/signatures . The signer reads the document, presses **Sign in DocuSeal**, signs, and comes back.
+4. Press **Confirm my signature**. The signature counts in the app then, and not before.
+5. When everybody has signed, each party downloads the signed PDF and the audit trail on the same page. **Numbers that prove the files** shows the SHA-256 of each file.
+
+When the text changes after it was sent, the request ends. Send the new text again.
+
+The guide **Sign or send a document** goes through these steps, for real or for practice. The assistant takes "Which documents wait for my signature", "Send the agreement for signature" and "Confirm my signature". It shows a card before each act, and it never signs for a person.
+
+#### 8.8 Common errors
+
+| Message | Fix |
+|---|---|
+| The address answers, but not as this service | Put `/api` at the end of the address. Only the paid service has no `/api`. |
+| The service answered with 401 | Copy the key again. It is not your password. |
+| The signing program is off | Press **Turn on**. When nothing happens for two minutes, the host step of the box does not run. |
+| This page is for the owner of this box | A signer opened a part of the link. The whole link is needed. |
+
+#### 8.9 What was proved with the free edition
+
+This was run on 2026-12-24 with DocuSeal 2.3.5 in a closed test network, behind `docker/nginx/signing.conf`. Version 3.4.4 was not run there. Its list of addresses was read.
+
+- The free edition takes a request for signature with the API key: `POST /api/submissions` with `template_id`, `send_email` and `submitters`. A `values` entry fills a field of the sheet by its name.
+- Two signers opened `/s/...` at the name of the program without a pass, and signed. Every file of the page came. The credit of DocuSeal was in the page.
+- The start page, the sign-in, the settings, the API and the setup answered 403 without the pass of the owner.
+- DocuSeal posted `form.completed` for each signer and `submission.completed` at the end. The secret came as the header with the name that was set in DocuSeal.
+- `GET /api/submissions/{id}/documents` gives the signed PDF. `audit_log_url` of `GET /api/submissions/{id}` gives the audit trail. Both links carry the **App URL** of DocuSeal. Inside the box, read the same path at `http://signing:3000`.
+- With the program stopped, every address of the name shows the page "off" (503).
+
+On 2026-12-25 the classes of the app ran against the same version, in a closed test network:
+
+- The app set 43 places on the uploaded signature sheet and sent it to two signers. Names in Latin, Arabic and Japanese letters came out right on the signed page.
+- Both signed over the public pages of DocuSeal. The app then read the state and took the signed PDF and the audit trail at the address of the API.
+- The app ended a second request, and DocuSeal marked it as archived.
+- One person can hold a paid key and a free one. The paid key signs the own documents of that person. **Test** puts the free one to work for everybody on the box. With a paid key only, that key serves everybody.
+- The paid way (`POST /submissions/pdf`) was not run against the paid service.
 
 ---
 

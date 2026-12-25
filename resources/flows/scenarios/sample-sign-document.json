@@ -1,0 +1,34 @@
+{
+    "id": "sample-sign-document",
+    "version": 1,
+    "cast": [],
+    "world": [],
+    "moves": [],
+    "prove": [
+        {
+            "name": "sign",
+            "answers": {
+                "job": {
+                    "value": "sign"
+                },
+                "pick": {
+                    "id": "read.pick.items.0.id",
+                    "name": "read.pick.items.0.name"
+                }
+            }
+        },
+        {
+            "name": "send",
+            "answers": {
+                "job": {
+                    "value": "send"
+                },
+                "choose": {
+                    "id": "read.choose.items.0.id",
+                    "name": "read.choose.items.0.name",
+                    "type": "read.choose.items.0.keep.type"
+                }
+            }
+        }
+    ]
+}

@@ -281,6 +281,15 @@ class AllowedSetTest(unittest.TestCase):
         self.assertLessEqual(set(re.findall(r"'([a-z_]+)'", named.group(1))), set(bs.PREPARE))
         self.assertIn("'chat_calls' => [", php)
         self.assertIn("voice", bs.ALLOWED_PROFILES)
+        # Row W-1115: every profile of the app list is one this step starts and stops, the signing program too.
+        profiles = set(re.findall(r"'profile' => '([a-z]+)'", php))
+        self.assertIn("signing", profiles)
+        self.assertLessEqual(profiles, bs.ALLOWED_PROFILES)
+
+    def test_the_signing_program_starts_and_stops_with_its_own_profile(self):
+        plan = bs.checked_plan({"profile": "signing", "services": ["signing"], "folders": ["storage/app/signing"]})
+        self.assertEqual(["docker", "compose", "--profile", "signing", "up", "-d", "signing"], bs.compose_command("start", plan))
+        self.assertEqual(["docker", "compose", "--profile", "signing", "stop", "signing"], bs.compose_command("stop", plan))
 
 
 # Lane mapserve (W-0794): the fixed host action baseline_load.

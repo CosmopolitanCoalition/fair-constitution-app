@@ -1980,6 +1980,52 @@ Route::middleware('auth')->prefix('node/my-devices')->group(function () {
     Route::post('/act', [$md, 'act'])->middleware('throttle:20,1,jv-node-my-devices')->name('node.my-devices.act');
 });
 
+// Row W-1115 - the signing program (DocuSeal): its name, its door and its connection. Anyone signed in reads whether it is ready; the rest is for the owner of the box.
+Route::middleware('auth')->prefix('node/signing')->group(function () {
+    $sg = \App\Http\Controllers\Node\SigningController::class;
+    Route::get('/', [$sg, 'page'])->name('node.signing');
+    Route::get('/data', [$sg, 'data'])->middleware('throttle:60,1,sgn-data')->name('node.signing.data');
+    Route::get('/open', [$sg, 'open'])->middleware('throttle:20,1,sgn-open')->name('node.signing.open');
+    Route::post('/program', [$sg, 'program'])->middleware('throttle:12,1,sgn-program')->name('node.signing.program');
+    Route::post('/address', [$sg, 'address'])->middleware('throttle:20,1,sgn-address')->name('node.signing.address');
+    Route::post('/tunnel', [$sg, 'tunnel'])->middleware('throttle:6,1,sgn-tunnel')->name('node.signing.tunnel');
+    Route::post('/check', [$sg, 'check'])->middleware('throttle:6,1,sgn-check')->name('node.signing.check');
+    Route::post('/test', [$sg, 'test'])->middleware('throttle:12,1,sgn-test')->name('node.signing.test');
+    Route::post('/sheet', [$sg, 'sheet'])->middleware('throttle:12,1,sgn-sheet')->name('node.signing.sheet');
+    Route::post('/webhook', [$sg, 'webhook'])->middleware('throttle:6,1,sgn-webhook')->name('node.signing.webhook');
+});
+// Row W-1115 - what docker/nginx/signing.conf asks at the name of the signing program. That name has no session of the app, so these have none.
+Route::withoutMiddleware('web')->prefix('signing')->group(function () {
+    $sd = \App\Http\Controllers\Node\SigningDoorController::class;
+    Route::get('/door', [$sd, 'door'])->middleware('throttle:30,1,sgn-door')->name('signing.door');
+    Route::get('/pass', [$sd, 'pass'])->name('signing.pass');
+    Route::get('/closed', [$sd, 'closed'])->name('signing.closed');
+    Route::get('/off', [$sd, 'off'])->name('signing.off');
+    Route::post('/webhook', \App\Http\Controllers\Signing\SigningWebhookController::class)->middleware('throttle:120,1,sgn-call')->name('signing.webhook');
+});
+// Row W-1115 - documents out for signature: agreements, contracts and documents of an organization. Each answer is for the people who sign and the parties only.
+Route::middleware('auth')->prefix('signatures')->group(function () {
+    $sr = \App\Http\Controllers\Signing\SignatureRequestController::class;
+    Route::get('/', [$sr, 'page'])->name('signatures.page');
+    Route::get('/members/{subject}', [$sr, 'members'])->whereUuid('subject')->middleware('throttle:60,1,sgr-read')->name('signatures.members');
+    Route::get('/waiting', [$sr, 'waiting'])->middleware('throttle:60,1,sgr-read')->name('signatures.waiting');
+    Route::get('/sheet.pdf', [$sr, 'sheet'])->middleware('throttle:20,1,sgr-sheet')->name('signatures.sheet');
+    Route::get('/for/{type}/{subject}', [$sr, 'subject'])->whereIn('type', \App\Services\Signing\SignatureSubjects::TYPES)->whereUuid('subject')->middleware('throttle:60,1,sgr-read')->name('signatures.subject');
+    Route::post('/', [$sr, 'send'])->middleware('throttle:10,1,sgr-send')->name('signatures.send');
+    Route::get('/{signature}', [$sr, 'show'])->whereUuid('signature')->middleware('throttle:60,1,sgr-read')->name('signatures.show');
+    Route::post('/{signature}/check', [$sr, 'check'])->whereUuid('signature')->middleware('throttle:12,1,sgr-check')->name('signatures.check');
+    Route::post('/{signature}/confirm', [$sr, 'confirm'])->whereUuid('signature')->middleware('throttle:12,1,sgr-confirm')->name('signatures.confirm');
+    Route::post('/{signature}/cancel', [$sr, 'cancel'])->whereUuid('signature')->middleware('throttle:12,1,sgr-cancel')->name('signatures.cancel');
+    Route::get('/{signature}/files/{file}', [$sr, 'file'])->whereUuid('signature')->whereIn('file', \App\Services\Signing\SignatureRequests::FILES)->middleware('throttle:60,1,sgr-file')->name('signatures.file');
+});
+
+// Row W-1115 - the page of a guest who signs with no account. No sign-in: the address is signed by this box and only the sender and the guest have it.
+Route::middleware(['signed:relative', 'throttle:60,1,sgr-guest'])->prefix('signatures/guest')->group(function () {
+    $sr = \App\Http\Controllers\Signing\SignatureRequestController::class;
+    Route::get('/{signer}', [$sr, 'guest'])->whereUuid('signer')->name('signatures.guest');
+    Route::get('/{signer}/{file}', [$sr, 'guestFile'])->whereUuid('signer')->whereIn('file', \App\Services\Signing\SignatureRequests::FILES)->name('signatures.guest.file');
+});
+
 // Lane parity-page (W-0632, W-0536): the home assistant parity page. Anyone signed in reads it; only the node operator sets a mark.
 Route::middleware('auth')->prefix('node/parity')->group(function () {
     $pp = \App\Http\Controllers\Node\ParityController::class;

@@ -139,6 +139,7 @@ class SecurityRailsTest extends TestCase
         'api/v1/outside/twilio/{token}/{event}/{call?}' => ['inbound hook', 'Twilio; token and X-Twilio-Signature'],
         'api/v1/outside/phone-stream/{call}/turn' => ['inbound hook', 'the stream bridge of this box posts the sound of a call; the one-call mark in the header is the guard'],
         'api/v1/monitor/{source}/push' => ['inbound hook', 'monitor push; the secret of the source is the guard'],
+        'signing/webhook' => ['inbound hook', 'DocuSeal says that a signer did something; the shared secret is checked in the controller, and the state is read from DocuSeal again'],
         'internal/broadcast/auth' => ['inbound hook', 'the stream server; the shared secret or a push token'],
         'api/etl/geodata/pump-kick' => ['inbound hook', 'the geodata worker; only an active run id advances the pump'],
         'api/etl/geodata/chain-kick' => ['inbound hook', 'the geodata supervisor; a bounded, idempotent kick of a scheduled command'],

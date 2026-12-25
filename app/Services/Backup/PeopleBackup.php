@@ -40,6 +40,8 @@ class PeopleBackup
         'assistant_conversation_people' => ['all'],
         // W-1113: whether a room asks every member about its assistants. The seats and the answers name a person, so they are in by themselves.
         'room_assistant_rules' => ['all'],
+        // W-1115: the request a person signed holds the SHA-256 of the signed PDF. The PDF itself is in the files backup.
+        'signature_requests' => ['through', 'signature_request_signers', 'request_id'],
     ];
 
     /** @return array{included: list<string>, left_out: list<string>} */

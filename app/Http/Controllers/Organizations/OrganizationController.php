@@ -340,6 +340,7 @@ class OrganizationController extends Controller
             'endorsements' => $this->endorsementProps($organization),
             'documents' => $this->documentRows($organization),
             'contracts' => $this->contractRows($organization),
+            'signing' => $viewer !== null && app(\App\Services\Signing\SignatureRequests::class)->offered($viewer, (string) $organization->id), // W-1115
             'myMembership' => $viewerId !== null ? $this->myMembership($organization, $viewerId) : null,
             'myWorker' => $viewerId !== null ? $this->myWorker($organization, $viewerId) : null,
             // The org's own open work postings — a real card with a route into
@@ -825,13 +826,14 @@ class OrganizationController extends Controller
             ->orderBy('name')
             ->get()
             ->map(function (OrgDocumentPackage $pkg) {
-                $latest = $pkg->versions()->max('version_no');
+                $newest = $pkg->versions()->orderByDesc('version_no')->first(['id', 'version_no']);
 
                 return [
                     'package' => $pkg->name,
                     'key' => $pkg->key,
                     'kind' => $pkg->kind,
-                    'version' => $latest !== null ? (int) $latest : 0,
+                    'version' => (int) ($newest?->version_no ?? 0),
+                    'version_id' => $newest === null ? null : (string) $newest->id, // W-1115: what goes out for signature
                     'status' => $pkg->status,
                 ];
             })

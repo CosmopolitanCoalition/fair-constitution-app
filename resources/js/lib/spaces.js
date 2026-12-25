@@ -86,6 +86,8 @@ export const SPACE_RULES = [
     ['/locked-area', 'none'],
     // Work row W-0922: the address of the page in front for the QR hand-off. A JSON answer of the frame, no page.
     ['/handoff', 'none'],
+    // Work row W-1115: what the web server asks at the name of DocuSeal, and its two notices. No page of the frame.
+    ['/signing', 'none'],
     // W-0779: the map data files this box offers to other boxes. Files, no page.
     ['/map-bundle', 'none'],
     ['/svc', 'none'],
@@ -124,6 +126,7 @@ export const SPACE_RULES = [
     ['/videos', 'me'],
     ['/achievements', 'me'],
     ['/economy/wallet', 'me'],
+    ['/signatures', 'me'],
     /* ---- Household: the people you live with, rooms, screens and sound */
     ['/spaces/household', 'household'],
     ['/household', 'household'],

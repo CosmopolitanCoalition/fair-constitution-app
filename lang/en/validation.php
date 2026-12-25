@@ -522,6 +522,7 @@ return [
         'group_id' => 'group id',
         'grouping' => 'grouping',
         'guest_access' => 'guest access',
+        'guests' => 'guests',
         'guide' => 'guide',
         'guild_id' => 'guild id',
         'handle' => 'handle',

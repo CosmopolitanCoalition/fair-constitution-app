@@ -1004,6 +1004,16 @@
    ],
    "uniques": 1
   },
+  "backup_plans": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "every",
+    "kind"
+   ],
+   "uniques": 1
+  },
   "backup_targets": {
    "checks": 0,
    "closed_lists": {},
@@ -1046,6 +1056,17 @@
     "user_id"
    ],
    "uniques": 3
+  },
+  "ballot_pool": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "cast_bucket",
+    "id",
+    "sealed"
+   ],
+   "uniques": 1
   },
   "ballots": {
    "checks": 2,
@@ -2226,6 +2247,77 @@
    "required": [],
    "uniques": 3
   },
+  "code_agents": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "id",
+    "label",
+    "name",
+    "user_id"
+   ],
+   "uniques": 2
+  },
+  "code_change_claims": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "change_id",
+    "id",
+    "path"
+   ],
+   "uniques": 1
+  },
+  "code_change_notes": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "from_kind",
+    "from_name",
+    "id",
+    "kind"
+   ],
+   "uniques": 1
+  },
+  "code_change_offers": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "change_id",
+    "id",
+    "peer_server_id",
+    "sent_by_user_id",
+    "wire_id"
+   ],
+   "uniques": 2
+  },
+  "code_changes": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "agent_name",
+    "branch",
+    "id",
+    "ref",
+    "request",
+    "user_id"
+   ],
+   "uniques": 3
+  },
+  "code_work_settings": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "id"
+   ],
+   "uniques": 1
+  },
   "coding_agent_runs": {
    "checks": 0,
    "closed_lists": {},
@@ -2380,6 +2472,49 @@
     "id",
     "link_id",
     "role"
+   ],
+   "uniques": 2
+  },
+  "connected_mailboxes": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "account",
+    "address",
+    "id",
+    "imap_secret_id",
+    "name",
+    "user_id"
+   ],
+   "uniques": 2
+  },
+  "connection_choices": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "choice",
+    "id",
+    "owner_id",
+    "owner_type",
+    "service",
+    "user_id"
+   ],
+   "uniques": 2
+  },
+  "connection_phone_steps": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "expires_at",
+    "id",
+    "link_hash",
+    "owner_id",
+    "owner_type",
+    "service",
+    "user_id"
    ],
    "uniques": 2
   },
@@ -4452,6 +4587,30 @@
    ],
    "uniques": 1
   },
+  "follower_counts": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "count",
+    "day",
+    "id",
+    "source_id"
+   ],
+   "uniques": 2
+  },
+  "follower_sources": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "id",
+    "owner_id",
+    "owner_type",
+    "provider"
+   ],
+   "uniques": 4
+  },
   "forwarded_writes": {
    "checks": 1,
    "closed_lists": {
@@ -4699,6 +4858,18 @@
     "table_name"
    ],
    "uniques": 0
+  },
+  "home_cutover_devices": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "created_by",
+    "household_id",
+    "id",
+    "name"
+   ],
+   "uniques": 2
   },
   "home_room_devices": {
    "checks": 0,
@@ -6413,6 +6584,15 @@
    ],
    "uniques": 2
   },
+  "map_bundle_settings": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "id"
+   ],
+   "uniques": 1
+  },
   "map_scope_items": {
    "checks": 0,
    "closed_lists": {},
@@ -7660,6 +7840,18 @@
    ],
    "uniques": 1
   },
+  "node_mail_paths": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "id",
+    "peer_server_id",
+    "role",
+    "status"
+   ],
+   "uniques": 2
+  },
   "node_mail_settings": {
    "checks": 0,
    "closed_lists": {},
@@ -8084,6 +8276,35 @@
    ],
    "uniques": 1
   },
+  "org_discord_grants": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "account_id",
+    "discord_user_id",
+    "given_at",
+    "guild_id",
+    "id",
+    "linked_by",
+    "organization_id",
+    "role_id",
+    "user_id"
+   ],
+   "uniques": 2
+  },
+  "org_discord_members": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "discord_user_id",
+    "id",
+    "organization_id",
+    "user_id"
+   ],
+   "uniques": 2
+  },
   "org_document_package_versions": {
    "checks": 0,
    "closed_lists": {},
@@ -8172,6 +8393,20 @@
    ],
    "uniques": 2
   },
+  "org_membership_dues": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "amount_minor",
+    "currency",
+    "interval",
+    "membership_id",
+    "organization_id",
+    "paid_at"
+   ],
+   "uniques": 1
+  },
   "org_memberships": {
    "checks": 3,
    "closed_lists": {
@@ -8258,6 +8493,19 @@
     "units"
    ],
    "uniques": 1
+  },
+  "org_referrals": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "id",
+    "membership_id",
+    "organization_id",
+    "referrer_user_id",
+    "user_id"
+   ],
+   "uniques": 2
   },
   "org_restructure_consents": {
    "checks": 1,
@@ -8844,6 +9092,18 @@
    ],
    "uniques": 1
   },
+  "payment_prices": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "amount_minor",
+    "button_id",
+    "id",
+    "jurisdiction_id"
+   ],
+   "uniques": 2
+  },
   "payment_reports": {
    "checks": 0,
    "closed_lists": {},
@@ -8859,6 +9119,18 @@
     "owner_type",
     "paid_at",
     "provider"
+   ],
+   "uniques": 2
+  },
+  "payment_subscriptions": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "account_id",
+    "id",
+    "provider_ref",
+    "state"
    ],
    "uniques": 2
   },
@@ -9163,6 +9435,29 @@
    ],
    "uniques": 1
   },
+  "phone_assistant_calls": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "call_id",
+    "channel_id",
+    "id",
+    "user_id"
+   ],
+   "uniques": 3
+  },
+  "phone_assistants": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "channel_id",
+    "id",
+    "user_id"
+   ],
+   "uniques": 2
+  },
   "place_founding_notices": {
    "checks": 0,
    "closed_lists": {},
@@ -9412,6 +9707,18 @@
    "required": [
     "kind",
     "title"
+   ],
+   "uniques": 2
+  },
+  "published_rankings": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "id",
+    "lines",
+    "part_no",
+    "tabulation_id"
    ],
    "uniques": 2
   },
@@ -10012,6 +10319,17 @@
    ],
    "uniques": 1
   },
+  "room_broadcast_refusals": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "id",
+    "room",
+    "user_id"
+   ],
+   "uniques": 2
+  },
   "room_broadcasts": {
    "checks": 0,
    "closed_lists": {},
@@ -10023,6 +10341,21 @@
     "user_id"
    ],
    "uniques": 1
+  },
+  "room_cohosts": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "direction",
+    "id",
+    "peer_name",
+    "peer_server_id",
+    "person_name",
+    "ref",
+    "room"
+   ],
+   "uniques": 4
   },
   "room_rule_admins": {
    "checks": 0,
@@ -10284,6 +10617,43 @@
    ],
    "uniques": 1
   },
+  "signature_request_signers": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "id",
+    "name",
+    "party",
+    "position",
+    "request_id"
+   ],
+   "uniques": 2
+  },
+  "signature_requests": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {
+    "signature_requests_one_open": {
+     "columns": "subject_type, subject_id",
+     "source": "2027_02_04_150000_create_signature_requests.php",
+     "where": "status IN ('preparing', 'open')"
+    }
+   },
+   "required": [
+    "api_base",
+    "connection",
+    "id",
+    "requested_by_user_id",
+    "status",
+    "subject_id",
+    "subject_type",
+    "text_sha256",
+    "title",
+    "way"
+   ],
+   "uniques": 2
+  },
   "signin_providers": {
    "checks": 0,
    "closed_lists": {},
@@ -10464,6 +10834,20 @@
    ],
    "uniques": 2
   },
+  "site_import_items": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "id",
+    "import_id",
+    "item_key",
+    "line",
+    "part",
+    "position"
+   ],
+   "uniques": 2
+  },
   "site_imports": {
    "checks": 0,
    "closed_lists": {},
@@ -10475,6 +10859,19 @@
     "owner_id",
     "owner_type",
     "source_name"
+   ],
+   "uniques": 1
+  },
+  "site_moves": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "created_by",
+    "direction",
+    "id",
+    "owner_id",
+    "owner_type"
    ],
    "uniques": 1
   },
@@ -10490,6 +10887,19 @@
    ],
    "uniques": 2
   },
+  "site_published_pages": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "id",
+    "page",
+    "site_id",
+    "slug",
+    "version"
+   ],
+   "uniques": 2
+  },
   "site_redirects": {
    "checks": 0,
    "closed_lists": {},
@@ -10499,6 +10909,64 @@
     "id",
     "site_id",
     "to_path"
+   ],
+   "uniques": 2
+  },
+  "site_search_figures": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "id",
+    "site_id"
+   ],
+   "uniques": 2
+  },
+  "site_toolkit_orders": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "id",
+    "mode",
+    "ref",
+    "request_id",
+    "site_id",
+    "state",
+    "way"
+   ],
+   "uniques": 3
+  },
+  "site_toolkit_parcels": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "parcel",
+    "request_id",
+    "site_id"
+   ],
+   "uniques": 1
+  },
+  "site_toolkit_requests": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "asked_at",
+    "details",
+    "id",
+    "site_id"
+   ],
+   "uniques": 2
+  },
+  "site_toolkit_services": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "id",
+    "site_id"
    ],
    "uniques": 2
   },
@@ -10940,6 +11408,27 @@
     "seats"
    ],
    "uniques": 1
+  },
+  "task_dependencies": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "id",
+    "task_id"
+   ],
+   "uniques": 1
+  },
+  "task_history": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "id",
+    "seq",
+    "task_id"
+   ],
+   "uniques": 2
   },
   "task_projects": {
    "checks": 0,

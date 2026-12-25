@@ -27,7 +27,7 @@ class OrgFlowsProofTest extends TestCase
     use SpokenWalk;
 
     public const WALKS = ['board-election', 'board-meeting-chair', 'board-meeting-member', 'endorse-candidate', 'issue-trade-shares', 'join-organization',
-        'make-agreement', 'organization-meeting', 'worker-representation'];
+        'make-agreement', 'organization-meeting', 'sign-document', 'worker-representation'];
 
     protected function setUp(): void
     {

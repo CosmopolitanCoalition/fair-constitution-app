@@ -32,7 +32,8 @@
         },
         "Economy": {
             "tours": [
-                "make-agreement"
+                "make-agreement",
+                "sign-document"
             ]
         },
         "Elections": {
@@ -127,7 +128,8 @@
                 "home-names",
                 "close-box",
                 "private-network",
-                "own-device"
+                "own-device",
+                "signing-program"
             ]
         },
         "Operator": {
@@ -173,7 +175,8 @@
                 "toolkit-printing",
                 "move-site",
                 "first-broadcast",
-                "own-mail"
+                "own-mail",
+                "sign-document"
             ]
         },
         "Help": {

@@ -79,7 +79,8 @@ POLL_SECONDS = 5
 # Lane home-shares (W-0729): "folders" is the home file share.
 # W-1112: "meeting" is the meeting point of the private network, "private-net" its client, "entry" the way
 # in for linked boxes.
-ALLOWED_PROFILES = {"broadcast", "voice", "tunnel", "relay", "mail", "folders", "tls", "meeting", "private-net", "entry"}
+# Row W-1115: "signing" is DocuSeal, the signing program.
+ALLOWED_PROFILES = {"broadcast", "voice", "tunnel", "relay", "mail", "folders", "tls", "meeting", "private-net", "entry", "signing"}
 NAME = re.compile(r"^[a-z0-9][a-z0-9_-]{0,39}$")
 # The fixed steps a start may run first, by name. Each is a list of commands made of fixed words
 # only: nothing from the app reaches these command lines. The app's list (BundlePrograms::PREPARE)

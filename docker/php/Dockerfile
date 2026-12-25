@@ -9,6 +9,8 @@ LABEL description="Fair Constitution App — PHP 8.4 service"
 # of the full map-data state (jurisdictions + worldpop_rasters + meta).
 # rsync + openssh-client let `backup:deliver` send backups to a second box over ssh.
 # ffmpeg provides ffmpeg and ffprobe for the media worker (masters, cuts, audio, thumbnails).
+# Pango, its Python binding and the Noto fonts write the PDF of an agreement in every language (W-1115,
+# scripts/signing/paper.py). They add about 160 MB, and most of that is the fonts.
 # The app, horizon and scheduler services share this image; rebuild it once after this line changes.
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ffmpeg \
@@ -29,6 +31,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libonig-dev \
     libxml2-dev \
     libssl-dev \
+    python3-gi \
+    python3-gi-cairo \
+    gir1.2-pango-1.0 \
+    fonts-noto-core \
+    fonts-noto-cjk \
+    fonts-noto-color-emoji \
     && rm -rf /var/lib/apt/lists/*
 
 # ─── PHP extensions ───────────────────────────────────────────

@@ -85,6 +85,7 @@ const PAGE_ROWS = [
     { id: 'workspace-media', label: 'Media', icon: 'film', href: '/workspace/media', area: 'workspace' },
     { id: 'workspace-music', label: 'Music', icon: 'music', href: '/workspace/music', area: 'workspace', labelKey: 'c_personal.mus_title' },
     { id: 'workspace-timers', label: 'Timers and alarms', icon: 'clock', href: '/workspace/timers', area: 'workspace', labelKey: 'c_personal.tmr_title' },
+    { id: 'workspace-signatures', label: 'Documents to sign', icon: 'file-text', href: '/signatures', area: 'workspace', labelKey: 'c_personal.sgn_title' },
     // Lanes workout-model (W-0625) and workout-mode (W-0628): the workouts page and workout mode for the TV and the phone.
     { id: 'workspace-workouts', label: 'Workouts', icon: 'list-checks', href: '/workspace/workouts', area: 'workspace', labelKey: 'c_personal.wkm_title' },
     { id: 'workspace-workout-mode', label: 'Workout mode', icon: 'clock', href: '/workspace/workouts/live', area: 'workspace', labelKey: 'c_personal.wkt_title' },
@@ -210,6 +211,7 @@ const PAGE_ROWS = [
     // W-1112: the private network between linked boxes.
     { id: 'node-network', label: 'Private network', icon: 'link', href: '/node/network', area: 'mynode', labelKey: 'c_personal.pvn_title' },
     { id: 'node-my-devices', label: 'My phones and computers', icon: 'phone', href: '/node/my-devices', area: 'mynode', labelKey: 'c_personal.pdv_title' },
+    { id: 'node-signing', label: 'Signing program', icon: 'file-text', href: '/node/signing', area: 'mynode', labelKey: 'c_personal.sgp_title' },
     /* ---- Screens and broadcasts */
     { id: 'display-picker', label: 'Who is using this display', icon: 'users', href: '/display', area: 'screens', labelKey: 'c_personal.prg_display_picker' },
     { id: 'display-home', label: 'Display home', icon: 'home', href: '/workspace?part=display', area: 'screens', labelKey: 'c_personal.prg_display_home' },
@@ -512,6 +514,7 @@ const SETTINGS_MENU = [
     ['exposed', 'node-exposed', 'exp_title', 'operator'],
     ['private_network', 'node-network', 'pvn_title', 'operator'],
     ['my_devices', 'node-my-devices', 'pdv_title'],
+    ['signing', 'node-signing', 'sgp_title', 'operator'],
     ['assistant_shared', 'node-assistant-shared', 'afl_nav', 'operator'],
     ['agent', 'node-assistant-agent', 'cab_nav', 'operator'],
     ['commands', 'node-commands', 'acl_nav_commands', 'operator'],
@@ -643,7 +646,7 @@ const SETTINGS_GROUP_OF = {
     'household': 'share', 'sharing': 'share', 'join-approval': 'share', 'folders': 'share', 'own-sync': 'share', 'copies': 'share', 'post-copies': 'share',
     'posts': 'posts', 'open-profile': 'posts', 'sites': 'posts', 'toolkits': 'posts', 'articles': 'posts', 'outside': 'posts', 'mail': 'posts',
     'boxes': 'box', 'domains': 'box', 'runs-where': 'box', 'mesh-health': 'box', 'two-node-check': 'box', 'node-care': 'box', 'record-translation': 'box',
-    'people': 'box', 'backups': 'box', 'reach': 'box', 'local_names': 'box', 'exposed': 'box', 'private_network': 'box', 'my_devices': 'screens', 'zone': 'box', 'assistant_shared': 'box', 'agent': 'box', 'commands': 'box', 'lab': 'box',
+    'people': 'box', 'backups': 'box', 'reach': 'box', 'local_names': 'box', 'signing': 'box', 'exposed': 'box', 'private_network': 'box', 'my_devices': 'screens', 'zone': 'box', 'assistant_shared': 'box', 'agent': 'box', 'commands': 'box', 'lab': 'box',
 };
 
 export const SETTINGS_NAV = SETTINGS_MENU.map(([key, page, text, who]) => ({

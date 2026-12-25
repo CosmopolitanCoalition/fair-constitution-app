@@ -122,6 +122,16 @@ class BundleDeclarations
             'needs' => [],
             'data' => ['./storage/app/folders-config', './storage/app/private/folders'],
         ],
+        // The signing program (row W-1115). DocuSeal with a fixed version, no port and its own folder.
+        'signing' => [
+            'kind' => 'container',
+            'image' => '${DOCUSEAL_IMAGE:-docuseal/docuseal:3.4.4}',
+            'ports' => [],
+            'volumes' => ['./storage/app/signing:/data/docuseal'],
+            'environment' => [],
+            'needs' => ['nginx'],
+            'data' => ['./storage/app/signing'],
+        ],
         // The node's own mail server (lane node-mail, W-0501). The image is built on the box from docker/mail.
         'mail_server' => [
             'kind' => 'container',

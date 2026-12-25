@@ -29,6 +29,7 @@ const tone = (s) => TONE[s] ?? ['muted', 'minus'];
     <div class="frame-page">
         <SpaceHead space="organizations" :title="t('c_economy.agreements.title', 'My agreements')" :intro="t('c_economy.agreements.intro', 'Review terms, signatures and proposed changes in the agreements available to you.')">
             <Link href="/economy/resident-agreements?new=1" class="btn btn--primary btn--sm">{{ t('c_economy.agreements.offer_between_people', 'Offer an agreement between people') }}</Link>
+            <Link href="/signatures" class="btn btn--ghost btn--sm">{{ t('c_personal.sgn_title') }}</Link>
             <Link href="/economy/joint-ledgers" class="btn btn--ghost btn--sm">{{ t('c_economy.agreements.manage_shared_funds', 'Manage shared funds') }}</Link>
         </SpaceHead>
         <TradeTabs active="agreements" />

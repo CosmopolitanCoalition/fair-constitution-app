@@ -636,7 +636,7 @@ class ConnectGuidesTest extends TestCase
     {
         $by = collect(OrgAccounts::services())->keyBy('id');
         foreach (['facebook' => ['read', 'post', 'upload', 'stream', 'ads'], 'tiktok' => ['read', 'post', 'upload'], 'discord' => ['read'], 'pinterest' => ['read', 'ads'], 'google' => ['read'],
-            'discord_bot' => ['post', 'upload', 'roles'], 'rtmp' => ['stream']] as $id => $uses) {
+            'discord_bot' => ['post', 'upload', 'roles'], 'rtmp' => ['stream'], 'docuseal' => ['sign']] as $id => $uses) {
             $this->assertSame($uses, $by[$id]['uses'], $id);
         }
         $this->assertSame(['post', 'upload'], $by['discord_bot']['uses_on']);
@@ -647,7 +647,7 @@ class ConnectGuidesTest extends TestCase
             $this->assertNotNull($by[$id]['note'], $id);
         }
         $this->assertStringStartsWith('https://', (string) $by['facebook']['console']);
-        $this->assertSame([], $by->pluck('group')->unique()->diff(['accounts', 'social', 'messaging', 'live'])->values()->all());
+        $this->assertSame([], $by->pluck('group')->unique()->diff(['accounts', 'social', 'messaging', 'live', 'signing'])->values()->all());
     }
 
     // ── By voice ──────────────────────────────────────────────────────────────────────────────

@@ -176,6 +176,9 @@ class RedlineService
                     'status' => 'offered', 'effective_at' => null, 'updated_at' => now(),
                 ]);
             }
+
+            // W-1115: a request at a signing program is for the old text, so it ends in the same step.
+            \App\Services\Signing\SignatureRequests::textChanged((string) $redline->subject_type, (string) $redline->subject_id);
         });
 
         return ['redline_id' => $redlineId, 'status' => 'accepted', 'signatures_cleared' => true];
