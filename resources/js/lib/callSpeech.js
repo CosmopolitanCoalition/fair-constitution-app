@@ -25,8 +25,13 @@ const keyOf = (record) => (record?.kind && record?.id ? record.kind + '|' + reco
 const box = ref({ key: null, send: false, seconds: 8, at: 0 }); // the last answer of the box
 let started = false;
 
-/** The panel of the room, or the question below, says what the box answered for a record. */
+/**
+ * The panel of a room, or the question below, says what the box answered for a record. The answer for another room than
+ * the room of the call is left out: a person may read the page of one room while the call is in another.
+ */
 export function takeSpeechState(record, state) {
+    const own = keyOf(useCall().session.value?.transcript);
+    if (own && own !== keyOf(record)) return;
     box.value = { key: keyOf(record), send: !!state?.send_audio, seconds: Number(state?.chunk_seconds) || 8, at: Date.now() };
 }
 

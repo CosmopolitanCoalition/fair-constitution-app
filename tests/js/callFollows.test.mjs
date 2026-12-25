@@ -145,6 +145,25 @@ test('the panel of an open room page asks the box, so the sender does not ask tw
     assert.equal(s.live().length, 1);
 });
 
+test('the page of another room does not stop the words of the call', async (t) => {
+    const s = await speech(t, () => ({ send_audio: true }));
+    s.call.session.value = room();
+    s.call.voice.micEnabled.value = true;
+    await settle();
+    // The person looks at room 2 while the call is in room 1. The panel of room 2 says what the box answers for room 2.
+    for (let i = 0; i < 3; i++) {
+        s.m.takeSpeechState({ kind: 'private', id: 's2' }, { send_audio: false });
+        await s.beat();
+    }
+    assert.equal(s.live().length, 1, 'the words of the call go on');
+    assert.equal(s.captures.length, 1, 'with no gap');
+    assert.ok(s.asked.length >= 3, 'the sender still asks for its own room');
+    s.m.takeSpeechState({ kind: 'private', id: 's2' }, { send_audio: true });
+    s.box.answer = () => ({ send_audio: false });
+    await s.beat();
+    assert.equal(s.live().length, 0, 'only the room of the call says yes or no');
+});
+
 test('the room pages tell the call its record, and the panel holds no microphone', async () => {
     const panel = await read('Components/Civic/Room/TranscriptPanel.vue');
     assert.match(panel, /call\.setTranscript\(props\.callRoom, props\)/);
