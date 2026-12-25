@@ -19,6 +19,7 @@ import AdForm from '@/Components/Social/AdForm.vue';
 import { ask, countryNames, withQuery } from '@/lib/socialPages.js';
 import { useSocialPage } from '@/composables/useSocialPage.js';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
+import { listText } from '@/lib/listText.js';
 
 const props = defineProps({ owners: { type: Array, default: () => [] }, owner: { type: String, default: 'me' } });
 const { t, locale } = useI18n();
@@ -88,7 +89,7 @@ const safe = (u) => web(u) || (typeof u === 'string' && u.startsWith('/') && !u.
                         <dl class="so-facts">
                             <div><dt>{{ t('c_outsocial.ad_total') }}</dt><dd>{{ ad.total_label }}</dd></div>
                             <div><dt>{{ t('c_outsocial.ad_time') }}</dt><dd>{{ ad.starts_at ? t('c_outsocial.ad_from_to', { from: fmt.dateTime(ad.starts_at), to: fmt.dateTime(ad.ends_at) }) : t('c_outsocial.ad_to', { to: fmt.dateTime(ad.ends_at) }) }}</dd></div>
-                            <div><dt>{{ t('c_outsocial.ad_who') }}</dt><dd>{{ t('c_outsocial.ad_people', { places: countryNames(ad.audience?.countries, locale).join(', '), min: ad.audience?.age_min ?? list.ages[0], max: ad.audience?.age_max ?? list.ages[1] }) }}</dd></div>
+                            <div><dt>{{ t('c_outsocial.ad_who') }}</dt><dd>{{ t('c_outsocial.ad_people', { places: listText(countryNames(ad.audience?.countries, locale)), min: ad.audience?.age_min ?? list.ages[0], max: ad.audience?.age_max ?? list.ages[1] }) }}</dd></div>
                             <div v-if="ad.confirmed_by"><dt>{{ t('c_outsocial.ad_confirmed') }}</dt><dd>{{ ad.confirmed_by }}</dd></div>
                             <template v-if="ad.results">
                                 <div><dt>{{ t('c_outsocial.ad_spent') }}</dt><dd>{{ ad.results.spent_label }}</dd></div>

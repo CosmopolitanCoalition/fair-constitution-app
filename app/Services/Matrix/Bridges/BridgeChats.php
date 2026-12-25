@@ -2,6 +2,7 @@
 
 namespace App\Services\Matrix\Bridges;
 
+use App\Support\ReaderLanguage;
 use App\Support\SecretVault;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -131,7 +132,7 @@ class BridgeChats
         $title = trim((string) $c->title);
         if ($title === '') {
             // A chat with no name of its own is named by its people.
-            $title = implode(', ', DB::table('bridge_members')->where('chat_id', $c->id)->where('mxid', '!=', $c->mxid)->whereNull('left_at')->where('name', '!=', '')->orderBy('name')->limit(4)->pluck('name')->all());
+            $title = ReaderLanguage::list(DB::table('bridge_members')->where('chat_id', $c->id)->where('mxid', '!=', $c->mxid)->whereNull('left_at')->where('name', '!=', '')->orderBy('name')->limit(4)->pluck('name')->all());
         }
 
         return $title !== '' ? $title : (BridgeCatalog::SERVICES[$c->service]['name'] ?? (string) $c->service);

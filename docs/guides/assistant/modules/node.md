@@ -73,6 +73,26 @@ Health of this box and outside accounts.
 - Words that start it: "Check the linked boxes", "Check all boxes now", "Check the other boxes", "Ask the other boxes now", "Try the other boxes again", "Send the waiting messages again".
 - State: Built.
 
+### Where to sign up (`suc_where`)
+
+- What it does: Say where to make an account at an outside service, and who gets the credit when the person signs up there. Give the person's words in text.
+- Reads: The list of sign-up pages, the public sign-up codes the person may see, and the receiver the person chose.
+- Writes: Nothing.
+- Approval: It reads only. It changes nothing.
+- Smallest device level: S2 (a device that speaks and shows what the owner shares).
+- Words that start it: "Where do I sign up for", "Where do I sign up at", "Where can I sign up for", "I have no account at", "I need an account at", "Who gets my sign up credit", "Who gets the sign up credit", "Sign up credits".
+- State: Built.
+
+### Sign-up credits (`suc_set`)
+
+- What it does: Choose who gets the credit when the person signs up at an outside service. The owner of the box also sets the default of the box and shows the codes of an organization to everybody. The owner and an officer save, switch or take away a public sign-up code. A card names the receiver. Nothing changes before you approve the card.
+- Reads: The receivers the person may see, and the organizations whose codes the person manages.
+- Writes: The choice of the person, the default of the box or one public code, after you approve it.
+- Approval: It asks you first. It acts only after you approve the card.
+- Smallest device level: S1 (a device that only speaks).
+- Words that start it: "Give my sign up credit", "Send my sign up credit", "Give the sign up credit", "Send the sign up credit", "Save the sign up code", "Switch on the sign up code", "Switch off the sign up code", "Take away the sign up code", "Show the sign up codes".
+- State: Built.
+
 ### Map data status (`mbd_status`)
 
 - What it does: Say whether this box holds the map and the communities of Earth, and how far a download is.
@@ -341,6 +361,116 @@ Health of this box and outside accounts.
 - Approval: It asks you first. It acts only after you approve the card.
 - Smallest device level: S1 (a device that only speaks).
 - Words that start it: "Let the devices of the box open this box", "Do not let the devices of the box open this box".
+- State: Built.
+
+### Signing program (`sgn_status`)
+
+- What it does: Say if the signing program of this box runs, which name it has and if it is connected.
+- Reads: The state of the program, its name and its connection. Never the key.
+- Writes: Nothing.
+- Approval: It reads only. It changes nothing.
+- Smallest device level: S2 (a device that speaks and shows what the owner shares).
+- Words that start it: "How is the signing program", "Signing program status", "Is the signing program on", "Is docuseal connected".
+- State: Built.
+
+### Turn on the signing program (`sgn_start`)
+
+- What it does: Ask the box to start the signing program, so that people sign on their phone.
+- Reads: Nothing.
+- Writes: One request to the box to start the program, after you approve it.
+- Approval: It asks you first. It acts only after you approve the card.
+- Smallest device level: S1 (a device that only speaks).
+- Words that start it: "Turn on the signing program", "Start the signing program", "Switch on the signing program", "Start docuseal".
+- State: Built.
+
+### Turn off the signing program (`sgn_stop`)
+
+- What it does: Ask the box to stop the signing program. Its documents stay.
+- Reads: Nothing.
+- Writes: One request to the box to stop the program, after you approve it.
+- Approval: It asks you first. It acts only after you approve the card.
+- Smallest device level: S1 (a device that only speaks).
+- Words that start it: "Turn off the signing program", "Stop the signing program", "Switch off the signing program", "Stop docuseal".
+- State: Built.
+
+### Test the signing program (`sgn_test`)
+
+- What it does: Ask DocuSeal one time if it takes the key. When it answers, the connection serves everybody on this box.
+- Reads: The answer of DocuSeal.
+- Writes: The result of the test and the choice of the connection, after you approve it.
+- Approval: It asks you first. It acts only after you approve the card.
+- Smallest device level: S1 (a device that only speaks).
+- Words that start it: "Test the signing program", "Test docuseal", "Test the docuseal connection".
+- State: Built.
+
+### Bridges to outside chats (`brg_status`)
+
+- What it does: Say which bridges to outside chats run on this box: WhatsApp, Signal, Telegram and Discord.
+- Reads: The last report of the box on each bridge.
+- Writes: Nothing.
+- Approval: It reads only. It changes nothing.
+- Smallest device level: S2 (a device that speaks and shows what the owner shares).
+- Words that start it: "Which bridges run", "Which chat bridges run", "Status of the bridges", "Does the WhatsApp bridge run", "Does the Signal bridge run", "Does the Telegram bridge run", "Does the Discord bridge run".
+- State: Built.
+
+### Start a bridge (`brg_start`)
+
+- What it does: Start the bridge to WhatsApp, Signal, Telegram or Discord on this box. Only the owner of the box.
+- Reads: Whether the bridge has what it needs.
+- Writes: One request to start the program, after you approve it.
+- Approval: It asks you first. It acts only after you approve the card.
+- Smallest device level: S1 (a device that only speaks).
+- Words that start it: "Start the WhatsApp bridge", "Start the Signal bridge", "Start the Telegram bridge", "Start the Discord bridge", "Turn on the bridge to", "Start the bridge to".
+- State: Built.
+
+### Stop a bridge (`brg_stop`)
+
+- What it does: Stop the bridge to WhatsApp, Signal, Telegram or Discord on this box. The chats that are here stay. Only the owner of the box.
+- Reads: Nothing.
+- Writes: One request to stop the program, after you approve it.
+- Approval: It asks you first. It acts only after you approve the card.
+- Smallest device level: S1 (a device that only speaks).
+- Words that start it: "Stop the WhatsApp bridge", "Stop the Signal bridge", "Stop the Telegram bridge", "Stop the Discord bridge", "Turn off the bridge to", "Stop the bridge to".
+- State: Built.
+
+### Linked chat accounts (`brg_accounts`)
+
+- What it does: Say which of your own WhatsApp, Signal, Telegram and Discord accounts are linked to this box, and if a link must be made again.
+- Reads: The state of your own links. No message is read.
+- Writes: Nothing.
+- Approval: It reads only. It changes nothing.
+- Smallest device level: S1 (a device that only speaks).
+- Words that start it: "Which chat accounts are linked", "Is my WhatsApp linked", "Is my Signal linked", "Is my Telegram linked", "Is my Discord linked", "Does my WhatsApp link work".
+- State: Built.
+
+### Unlink a chat account (`brg_unlink`)
+
+- What it does: Unlink your own WhatsApp, Signal, Telegram or Discord account from this box. The chats that are here stay.
+- Reads: The state of your own links.
+- Writes: It signs your account out of the bridge, after you approve it.
+- Approval: It asks you first. It acts only after you approve the card.
+- Smallest device level: S1 (a device that only speaks).
+- Words that start it: "Unlink my WhatsApp", "Unlink my Signal", "Unlink my Telegram", "Unlink my Discord", "Take my WhatsApp off this box", "Take my Signal off this box".
+- State: Built.
+
+### Delete stored outside chats (`brg_forget`)
+
+- What it does: Delete the WhatsApp, Signal, Telegram or Discord chats that stayed on this box after you unlinked the account.
+- Reads: The number of your chats of that service.
+- Writes: It deletes these chats from this box, after you approve it. This cannot be undone.
+- Approval: It asks you first. It acts only after you approve the card.
+- Smallest device level: S1 (a device that only speaks).
+- Words that start it: "Delete my WhatsApp chats from this box", "Delete my Signal chats from this box", "Delete my Telegram chats from this box", "Delete my Discord chats from this box", "Delete the chats of my WhatsApp".
+- State: Built.
+
+### Call an outside chat (`brg_call`)
+
+- What it does: Post a link to a call in one of your WhatsApp, Signal, Telegram or Discord chats. The people open it in a browser and need no account.
+- Reads: The names of your outside chats.
+- Writes: One call room of yours and one message in that chat, after you approve it.
+- Approval: It asks you first. It acts only after you approve the card.
+- Smallest device level: S1 (a device that only speaks).
+- Words that start it: "Send a call link to", "Post a call link in", "Post a call link to", "Send the link of a call to", "Start a group call with".
 - State: Built.
 
 ### Server status (`server_status`)

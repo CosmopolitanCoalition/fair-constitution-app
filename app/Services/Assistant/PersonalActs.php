@@ -7,6 +7,7 @@ use App\Domain\Engine\ConstitutionalViolation;
 use App\Http\Middleware\SetLocale;
 use App\Models\User;
 use App\Services\Feed\Posts;
+use App\Services\Flows\Spoken\SpokenScript;
 use App\Services\Household\Households;
 use App\Services\Integrations\DeviceActions;
 use App\Services\Media\SoundChoices;
@@ -633,9 +634,9 @@ class PersonalActs
     private static function bridged(array $rows, string $given): ?array
     {
         $service = BridgeCatalog::named($given);
-        $said = ' '.self::plain((string) preg_replace('/[^\p{L}\p{M}\p{N}]+/u', ' ', $given)).' ';
+        $said = self::plain((string) preg_replace('/[^\p{L}\p{M}\p{N}]+/u', ' ', $given));
         $hits = $service === null ? [] : array_values(array_filter($rows, fn ($r) => ($r['service'] ?? null) === $service
-            && ($name = trim(self::plain((string) preg_replace('/[^\p{L}\p{M}\p{N}]+/u', ' ', (string) $r['title'])))) !== '' && str_contains($said, ' '.$name.' ')));
+            && SpokenScript::holds($said, self::plain((string) preg_replace('/[^\p{L}\p{M}\p{N}]+/u', ' ', (string) $r['title'])))));
 
         return count($hits) === 1 ? $hits[0] : null;
     }

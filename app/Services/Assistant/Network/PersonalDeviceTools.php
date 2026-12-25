@@ -4,6 +4,7 @@ namespace App\Services\Assistant\Network;
 
 use App\Models\User;
 use App\Services\PrivateNetwork\PersonalDevices;
+use App\Support\ReaderLanguage;
 
 /**
  * W-1112: the phones and computers of the household on the private network, by the assistant and by voice.
@@ -40,10 +41,10 @@ class PersonalDeviceTools
         return match (true) {
             $toolId === 'pvd_remove' && $s['devices'] === [] => __('No phone or computer is on the list.'),
             // A device is never guessed, also when there is only one.
-            $toolId === 'pvd_remove' && $this->named($s['devices'], $args) === null => __('Which device? Say one of these: :list.', ['list' => implode(', ', array_column($s['devices'], 'name'))]),
+            $toolId === 'pvd_remove' && $this->named($s['devices'], $args) === null => __('Which device? Say one of these: :list.', ['list' => ReaderLanguage::list(array_column($s['devices'], 'name'))]),
             $toolId === 'pvd_exit' && ! isset($args['state']) => __('Shall the internet traffic of the devices go through this box, yes or no?'),
             $toolId === 'pvd_let' && $s['links'] === [] => __('This box is linked with no other box.'),
-            $toolId === 'pvd_let' && $this->named($s['links'], $args) === null => __('Which box? Say one of these: :list.', ['list' => implode(', ', array_column($s['links'], 'name'))]),
+            $toolId === 'pvd_let' && $this->named($s['links'], $args) === null => __('Which box? Say one of these: :list.', ['list' => ReaderLanguage::list(array_column($s['links'], 'name'))]),
             $toolId === 'pvd_let' && ! isset($args['state']) => __('Shall the devices of that box open this box, yes or no?'),
             default => null,
         };
@@ -76,7 +77,7 @@ class PersonalDeviceTools
     /** The devices in some sentences. */
     public function words(array $s): string
     {
-        $of = fn (string $state): string => implode(', ', array_column(array_filter($s['devices'], fn ($d) => $d['state'] === $state), 'name'));
+        $of = fn (string $state): string => ReaderLanguage::list(array_column(array_filter($s['devices'], fn ($d) => $d['state'] === $state), 'name'));
         $lines = $s['devices'] === [] ? [__('No phone or computer is on the list.')] : [];
         foreach (['on' => __('Connected now: :list.'), 'off' => __('Not connected now: :list.'), 'waiting' => __('Waiting for its code to be used: :list.'), 'again' => __('These need a new code: :list.')] as $state => $sentence) {
             if (($list = $of($state)) !== '') {

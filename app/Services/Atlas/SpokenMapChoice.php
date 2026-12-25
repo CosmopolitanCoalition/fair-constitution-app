@@ -4,6 +4,8 @@ namespace App\Services\Atlas;
 
 use App\Models\User;
 use App\Services\Assistant\Voice\CommandWords;
+use App\Services\Flows\Spoken\SpokenScript;
+use App\Support\ReaderLanguage;
 
 /**
  * W-1116: the map choice of a person as two assistant tools, spoken or typed. "How do I show on the
@@ -67,7 +69,7 @@ class SpokenMapChoice
         usort($names, fn ($a, $b) => mb_strlen($b) <=> mb_strlen($a)); // "New Riverton" before "Riverton"
         $place = null;
         foreach ($names as $name) {
-            if (CommandWords::norm($name) !== '' && str_contains($words, ' '.CommandWords::norm($name).' ')) {
+            if (SpokenScript::holds($words, CommandWords::norm($name))) {
                 $place = $name;
                 break;
             }
@@ -85,7 +87,7 @@ class SpokenMapChoice
             : __('In :place you can see this. People: :people. Organizations: :organizations. Boxes: :boxes.', ['place' => $place, 'people' => $count['person'] ?? 0, 'organizations' => $count['organization'] ?? 0, 'boxes' => $count['node'] ?? 0])];
         $open = array_slice(array_values(array_unique(array_filter(array_column($entries, 'name')))), 0, self::NAMES);
         if ($open !== []) {
-            $said[] = __('Names: :list.', ['list' => implode(', ', $open)]);
+            $said[] = __('Names: :list.', ['list' => ReaderLanguage::list($open)]);
         }
 
         return ['text' => implode(' ', $said), 'data' => $data];
@@ -205,7 +207,7 @@ class SpokenMapChoice
                 continue;
             }
             $first ??= $p['uses'];
-            if (str_contains($words, ' '.CommandWords::norm($p['name']).' ')) {
+            if (SpokenScript::holds($words, CommandWords::norm($p['name']))) {
                 return $p['uses'];
             }
         }
@@ -222,7 +224,7 @@ class SpokenMapChoice
             (bool) ($s['legacy'] ?? false) => __('One point in a large square, with the name. Everybody sees it.'),
             ($s['level'] ?? '') === 'counted' => __('Counted on the map without a name.'),
             ($s['level'] ?? '') === 'area' => __('Shown on the map as the area :place.', ['place' => $s['place']['name'] ?? '']).$reader,
-            ($s['level'] ?? '') === 'square' => __('Shown on the map as a square of :km kilometres.', ['km' => $s['square']['km'] ?? '']).$reader,
+            ($s['level'] ?? '') === 'square' => trans_choice('{1} Shown on the map as a square of :km kilometre.|[2,*] Shown on the map as a square of :km kilometres.', (int) ($s['square']['km'] ?? 2), ['km' => $s['square']['km'] ?? '']).$reader,
             default => __('Hidden on the map. Nobody sees it.'),
         };
     }

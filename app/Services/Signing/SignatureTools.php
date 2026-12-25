@@ -4,6 +4,7 @@ namespace App\Services\Signing;
 
 use App\Domain\Engine\ConstitutionalViolation;
 use App\Models\User;
+use App\Support\ReaderLanguage;
 
 /**
  * Row W-1115: documents out for signature, by the assistant and by voice.
@@ -72,7 +73,7 @@ final class SignatureTools
         }
         $row = self::pick($rows, self::text($args, 'document'));
         if ($row === null) {
-            return __('Which document do you mean? These fit: :names.', ['names' => implode('; ', array_slice(array_unique(array_column($rows, 'title')), 0, self::LINES))]);
+            return __('Which document do you mean? These fit: :names.', ['names' => ReaderLanguage::list(array_slice(array_unique(array_column($rows, 'title')), 0, self::LINES))]);
         }
         if ($row['people'] ?? false) {
             $found = $this->people($userId, $row, self::text($args, 'people'));

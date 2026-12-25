@@ -14,6 +14,7 @@ use App\Services\Payments\Providers\PaymentProviders;
 use App\Services\Payments\Providers\ReadProvider;
 use App\Services\Payments\Providers\ServerAddress;
 use App\Support\CredentialVault;
+use App\Support\ReaderLanguage;
 use App\Support\SecretVault;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
@@ -193,7 +194,7 @@ class PaymentAccounts
         $may = $provider->permissions($shape, $key);
 
         return match (true) {
-            $may['moves'] !== [] => __('This key can do more than take payments: :rights. It is not kept. Make a new key at :name with only the rights this guide names.', ['rights' => implode(', ', $may['moves']), 'name' => $provider->name()]),
+            $may['moves'] !== [] => __('This key can do more than take payments: :rights. It is not kept. Make a new key at :name with only the rights this guide names.', ['rights' => ReaderLanguage::list($may['moves']), 'name' => $provider->name()]),
             ! $may['answered'] => $may['message'],
             default => ['settings' => ($may['settings'] ?? []) + $shape['settings']],
         };
@@ -209,7 +210,7 @@ class PaymentAccounts
         $may = $this->ask($provider, fn () => $provider->permissions($shape, $key), ['answered' => false, 'moves' => []]);
 
         return match (true) {
-            $may['moves'] !== [] => ['moves' => true, 'why' => 'strong', 'message' => __('This key can move money: :rights. It is not kept. Make a new key at :name that can only read.', ['rights' => implode(', ', $may['moves']), 'name' => $provider->name()])],
+            $may['moves'] !== [] => ['moves' => true, 'why' => 'strong', 'message' => __('This key can move money: :rights. It is not kept. Make a new key at :name that can only read.', ['rights' => ReaderLanguage::list($may['moves']), 'name' => $provider->name()])],
             ! $may['answered'] => ['moves' => false, 'why' => $may['why'] ?? 'no_answer', 'message' => $may['message']],
             default => null,
         };

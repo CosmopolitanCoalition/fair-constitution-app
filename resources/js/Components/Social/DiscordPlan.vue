@@ -7,6 +7,7 @@
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import Btn from '@/Components/Ui/Btn.vue';
+import { listText } from '@/lib/listText.js';
 
 const props = defineProps({ plan: { type: Object, required: true }, busy: { type: Boolean, default: false } });
 const emit = defineEmits(['choose', 'apply', 'close']);
@@ -39,7 +40,7 @@ const CHIP = { new: 'info', links: 'info', linked: 'ok', ends: 'warn', left: 'mu
                 <li v-for="x in part.rows" :key="x.id" class="frame-row so-line">
                     <span class="frame-row-main"><span class="frame-row-t">{{ x.discord_name }}</span>
                         <span v-if="x.section || x.voice" class="frame-row-s">{{ [x.section, x.voice ? t('c_outsocial.ds_voice') : ''].filter(Boolean).join(' · ') }}</span>
-                        <span v-if="part.key === 'channels' && x.to !== 'skip' && x.for === 'discord'" class="frame-row-s">{{ x.everyone ? t('c_outsocial.rm_members') : x.seen_by_names.length ? t('c_outsocial.ds_seen', { who: x.seen_by_names.join(', ') }) : t('c_outsocial.rm_officers') }}</span>
+                        <span v-if="part.key === 'channels' && x.to !== 'skip' && x.for === 'discord'" class="frame-row-s">{{ x.everyone ? t('c_outsocial.rm_members') : x.seen_by_names.length ? t('c_outsocial.ds_seen', { who: listText(x.seen_by_names) }) : t('c_outsocial.rm_officers') }}</span>
                         <span v-for="n in x.notes" :key="n" class="frame-row-s">{{ n }}</span></span>
                     <span class="so-picks">
                         <span class="frame-chip" :class="`frame-chip--${CHIP[x.state]}`">{{ t(`c_outsocial.ds_state_${x.state}`) }}</span>

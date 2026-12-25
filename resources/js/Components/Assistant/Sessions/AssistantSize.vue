@@ -34,7 +34,7 @@ const drop = (id) => run(async () => { await summary(id, 'DELETE'); asking.value
 
 <template>
     <div class="ast-size">
-        <p>{{ t('c_assistants.size_now', { size: n(m.size_tokens), limit: n(m.limit_tokens) }) }}</p>
+        <p>{{ t('c_assistants.size_now', { size: n(m.size_tokens), limit: n(m.limit_tokens) }, m.limit_tokens) }}</p>
         <meter min="0" max="100" :value="meterShare(m)" :aria-label="t('c_assistants.size_bar', { share: meterShare(m) })"></meter>
         <p class="muted">{{ t('c_assistants.size_explain') }}</p>
         <p v-if="m.used" class="muted">{{ t('c_assistants.size_used', { total: n(m.used.in + m.used.out) }) }}</p>
@@ -45,7 +45,7 @@ const drop = (id) => run(async () => { await summary(id, 'DELETE'); asking.value
             <h3>{{ t('c_assistants.summaries') }}</h3>
             <ul class="frame-list">
                 <li v-for="s in m.summaries" :key="s.id">
-                    <p>{{ t('c_assistants.summary_line', { turns: n(s.turns), from: day(s.from), through: day(s.through) }) }}</p>
+                    <p>{{ t('c_assistants.summary_line', { turns: n(s.turns), from: day(s.from), through: day(s.through) }, s.turns) }}</p>
                     <div class="me-seg">
                         <Btn variant="ghost" size="sm" :disabled="busy" :aria-expanded="String(opened?.id === s.id)" @click="read(s.id)">{{ t(opened?.id === s.id ? 'c_assistants.summary_close' : 'c_assistants.summary_open') }}</Btn>
                         <Btn v-if="mayDelete && asking !== s.id" variant="ghost" size="sm" :disabled="busy" @click="asking = s.id">{{ t('c_assistants.summary_delete') }}</Btn>

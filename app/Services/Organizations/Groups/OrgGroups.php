@@ -61,7 +61,7 @@ class OrgGroups
         $this->needManage($by, $orgId);
         $name = $this->nameFor($orgId, $name, null);
         if (DB::table('org_groups')->where('organization_id', $orgId)->count() >= self::MAX_GROUPS) {
-            throw new SiteRefused(__('An organization keeps up to :max groups.', ['max' => self::MAX_GROUPS]));
+            throw new SiteRefused(trans_choice('{1} An organization keeps up to :max group.|[2,*] An organization keeps up to :max groups.', self::MAX_GROUPS, ['max' => self::MAX_GROUPS]));
         }
         $id = (string) Str::uuid();
         DB::table('org_groups')->insert(['id' => $id, 'organization_id' => $orgId, 'name' => $name, 'about' => self::text($about, self::MAX_ABOUT),

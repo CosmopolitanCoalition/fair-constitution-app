@@ -13,6 +13,7 @@ import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 import RadioGroup from '@/Components/Ui/RadioGroup.vue';
+import { listText } from '@/lib/listText.js';
 
 const props = defineProps({
     // { url, consent, can_set, full, members, seats, mine_to_add, models }: RoomAssistants::view on the box.
@@ -113,7 +114,7 @@ async function add() {
                         </select>
                     </template></Field>
                     <Field :label="t('c_assistants.room_limit')"><template #control="{ id }"><input :id="id" v-model="form.limit" type="number" min="1" max="200" class="field-input"></template></Field>
-                    <p v-if="picked" class="muted">{{ picked.tools.length ? t('c_assistants.room_tools', { tools: picked.tools.join(', ') }) : t('c_assistants.room_tools_none') }}</p>
+                    <p v-if="picked" class="muted">{{ picked.tools.length ? t('c_assistants.room_tools', { tools: listText(picked.tools) }) : t('c_assistants.room_tools_none') }}</p>
                     <div><Btn variant="primary" type="submit" :disabled="busy || !form.assistant_id || !form.model">{{ t('c_assistants.room_add_do') }}</Btn></div>
                 </form>
             </div>

@@ -5,6 +5,7 @@ namespace App\Services\Assistant\Network;
 use App\Models\User;
 use App\Services\PrivateNetwork\EntryNode;
 use App\Services\PrivateNetwork\PrivateNetwork;
+use App\Support\ReaderLanguage;
 
 /**
  * W-1112: the private network between linked boxes, by the assistant and by voice.
@@ -39,7 +40,7 @@ class PrivateNetworkTools
             return __('No linked box offers a meeting point yet.');
         }
         if ($toolId === 'pvn_join' && count($s['offers']) > 1 && $this->box($s['offers'], $args) === null) {
-            return __('Which box? Say one of these: :list.', ['list' => implode(', ', array_column($s['offers'], 'name'))]);
+            return __('Which box? Say one of these: :list.', ['list' => ReaderLanguage::list(array_column($s['offers'], 'name'))]);
         }
         if ($toolId === 'pvn_move' && $s['role'] === 'in_use') {
             $line = array_values(array_filter($s['members'], fn ($m) => $m['can_serve']));
@@ -47,7 +48,7 @@ class PrivateNetworkTools
                 return __('No other box stands ready to be the meeting point.');
             }
             if (count($line) > 1 && $this->box($line, $args) === null) {
-                return __('Which box? Say one of these: :list.', ['list' => implode(', ', array_column($line, 'name'))]);
+                return __('Which box? Say one of these: :list.', ['list' => ReaderLanguage::list(array_column($line, 'name'))]);
             }
         }
 
@@ -102,8 +103,8 @@ class PrivateNetworkTools
     {
         $on = array_column(array_filter($s['members'], fn ($m) => $m['on']), 'name');
         $lines = match ($s['role']) {
-            'in_use' => [__('This box is the meeting point of the private network.'), $on === [] ? __('No other box is on it now.') : __('On it now: :list.', ['list' => implode(', ', $on)])],
-            'none' => [__('This box is on no private network.'), ...($s['offers'] === [] ? [] : [__('A meeting point is offered by: :list.', ['list' => implode(', ', array_column($s['offers'], 'name'))])])],
+            'in_use' => [__('This box is the meeting point of the private network.'), $on === [] ? __('No other box is on it now.') : __('On it now: :list.', ['list' => ReaderLanguage::list($on)])],
+            'none' => [__('This box is on no private network.'), ...($s['offers'] === [] ? [] : [__('A meeting point is offered by: :list.', ['list' => ReaderLanguage::list(array_column($s['offers'], 'name'))])])],
             default => [__('The meeting point is :name.', ['name' => $s['primary']['name']]),
                 $s['primary']['up'] === false ? __('It does not answer now.') : ($s['client'] === 'on' ? __('This box is on the private network.') : __('This box is on its way onto the private network.')),
                 ...($s['role'] === 'ready' ? [__('This box stands ready to take the role.')] : [])],
@@ -115,7 +116,7 @@ class PrivateNetworkTools
         }
         $in = array_column(array_filter($s['entry']['carried'] ?? [], fn ($b) => $b['on']), 'name');
         if ($in !== []) {
-            $lines[] = __('These boxes come in through this one: :list.', ['list' => implode(', ', $in)]);
+            $lines[] = __('These boxes come in through this one: :list.', ['list' => ReaderLanguage::list($in)]);
         }
 
         return implode(' ', $lines);

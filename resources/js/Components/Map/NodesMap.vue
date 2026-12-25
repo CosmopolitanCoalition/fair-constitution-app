@@ -15,6 +15,7 @@ import { attachMapRemote, mapRemoteWords } from '@/lib/mapRemote.js';
 import { addProtomapsBasemap } from '@/lib/protomapsBasemap.js';
 import { inLanes, MAX_SHAPES, shapeZoom } from '@/lib/mapEntries.js';
 import { boxesOnMap, statusKey, statusLook } from '@/lib/meshStatus.js';
+import { listText } from '@/lib/listText.js';
 
 const props = defineProps({ /** The view of the mesh page: here and nodes. */ state: { type: Object, required: true } });
 const { t } = useI18n();
@@ -36,7 +37,7 @@ function style(g) {
 function words(g) {
     const e = document.createElement('span');
     e.dir = 'auto';
-    e.textContent = g.boxes.map((b) => `${b.name}: ${t(statusKey(b.status))}`).join(', ');
+    e.textContent = listText(g.boxes.map((b) => `${b.name}: ${t(statusKey(b.status))}`));
     return e;
 }
 async function shapeOf(place) {

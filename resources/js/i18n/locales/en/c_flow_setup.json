@@ -767,7 +767,7 @@
   "cb_helper_silent": "The firewall helper is silent. The page What is open shows how to start it again.",
   "cb_helper_no_tool": "The firewall tool is missing on this box. The page What is open shows how to install it.",
   "cb_asked": "Your choice waits for the box. That takes some seconds.",
-  "cb_trial": "The box is closed. It opens again in {n} seconds unless you keep it.",
+  "cb_trial": "The box is closed. It opens again in {n} second unless you keep it. | The box is closed. It opens again in {n} seconds unless you keep it.",
   "cb_closed": "The box is closed. Only the services on the list answer.",
   "cb_watch": "The firewall watches. Nothing is blocked.",
   "cb_said_not_kept": "The last time, nobody kept it closed, so it opened again.",

@@ -159,7 +159,7 @@ class MeshAttention
             if ($server === '' || $node === null) {
                 if ($sum['count'] >= self::STRANGER_COUNT) {
                     $out[] = $this->entry('refused', 'info', __('Boxes that are not linked sent messages'),
-                        __('This box refused :count messages in the last day. You need to do nothing.', ['count' => $sum['count']]), null, $at, MeshHealth::PAGE.'#refused');
+                        trans_choice('{1} This box refused :count message in the last day. You need to do nothing.|[2,*] This box refused :count messages in the last day. You need to do nothing.', (int) $sum['count'], ['count' => $sum['count']]), null, $at, MeshHealth::PAGE.'#refused');
                 }
 
                 continue;
@@ -174,7 +174,7 @@ class MeshAttention
                 ? $this->entry('trust', 'bad', __(':name signs with a key this box does not know', ['name' => $node['name']]),
                     __('The box may be installed again, or somebody uses its name. Ask its owner before you connect the boxes again.'), $node, $at, self::LINKS_PAGE)
                 : $this->entry('refused', 'warn', __('This box refused messages of :name', ['name' => $node['name']]),
-                    __('This box refused :count messages in the last day. The list of refused messages says why.', ['count' => $sum['count']]), $node, $at, MeshHealth::PAGE.'#refused');
+                    trans_choice('{1} This box refused :count message in the last day. The list of refused messages says why.|[2,*] This box refused :count messages in the last day. The list of refused messages says why.', (int) $sum['count'], ['count' => $sum['count']]), $node, $at, MeshHealth::PAGE.'#refused');
         }
 
         return $out;

@@ -131,7 +131,7 @@ class OrgRooms
         $targets = $this->targets($orgId, $audience);
         $count = DB::table('org_rooms')->where('organization_id', $orgId)->whereNull('closed_at')->count();
         if ($count >= self::MAX_ROOMS) {
-            throw new SiteRefused(__('An organization keeps up to :max rooms.', ['max' => self::MAX_ROOMS]));
+            throw new SiteRefused(trans_choice('{1} An organization keeps up to :max room.|[2,*] An organization keeps up to :max rooms.', self::MAX_ROOMS, ['max' => self::MAX_ROOMS]));
         }
         $id = DB::transaction(function () use ($by, $orgId, $name, $targets, $section, $about, $position, $count) {
             $space = SocialSpace::query()->create(['space_type' => SocialSpace::TYPE_GROUP, 'title' => $name, 'status' => SocialSpace::STATUS_OPEN,

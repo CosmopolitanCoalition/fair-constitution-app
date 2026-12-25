@@ -3,11 +3,13 @@
 namespace App\Services\Assistant\Network;
 
 use App\Models\User;
+use App\Services\Flows\Spoken\SpokenScript;
 use App\Services\Matrix\Bridges\BoxBridges;
 use App\Services\Matrix\Bridges\BridgeAccounts;
 use App\Services\Matrix\Bridges\BridgeCalls;
 use App\Services\Matrix\Bridges\BridgeCatalog;
 use App\Services\Matrix\Bridges\BridgeChats;
+use App\Support\ReaderLanguage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -55,10 +57,10 @@ class BridgeTools
     /** The own chats whose name stands in the words. The longest name wins. @return list<array<string, mixed>> */
     private function named(string $userId, string $words): array
     {
-        $plain = fn (string $s) => ' '.trim((string) preg_replace('/[^\p{L}\p{M}\p{N}]+/u', ' ', mb_strtolower($s))).' ';
+        $plain = fn (string $s) => trim((string) preg_replace('/[^\p{L}\p{M}\p{N}]+/u', ' ', mb_strtolower($s)));
         $said = $plain($words);
         $service = BridgeCatalog::named($words);
-        $hits = array_values(array_filter($this->chats->list($userId, 200, $service), fn ($c) => ! $c['left'] && trim($plain((string) $c['title'])) !== '' && str_contains($said, $plain((string) $c['title']))));
+        $hits = array_values(array_filter($this->chats->list($userId, 200, $service), fn ($c) => ! $c['left'] && SpokenScript::holds($said, $plain((string) $c['title']))));
         $longest = max([0, ...array_map(fn ($c) => mb_strlen((string) $c['title']), $hits)]);
 
         return array_values(array_filter($hits, fn ($c) => mb_strlen((string) $c['title']) === $longest));
@@ -98,7 +100,7 @@ class BridgeTools
             return match (count($hits)) {
                 0 => __('Which outside chat? Say its name and its service. For example: send a call link to Sam on WhatsApp.'),
                 1 => null,
-                default => __('More than one of your outside chats has that name: :names. Open the chat on Messages and press Call this chat there.', ['names' => implode(', ', array_map(self::label(...), array_slice($hits, 0, 5)))]),
+                default => __('More than one of your outside chats has that name: :names. Open the chat on Messages and press Call this chat there.', ['names' => ReaderLanguage::list(array_map(self::label(...), array_slice($hits, 0, 5)))]),
             };
         }
         if (! User::query()->whereKey($userId)->where('is_operator', true)->exists()) {

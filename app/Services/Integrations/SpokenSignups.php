@@ -6,7 +6,9 @@ use App\Models\User;
 use App\Services\Assistant\Voice\CommandWords;
 use App\Services\Credentials\AssetOwners;
 use App\Services\Credentials\CredentialAccess;
+use App\Services\Flows\Spoken\SpokenScript;
 use App\Services\Identity\NodeOperators;
+use App\Support\ReaderLanguage;
 
 /**
  * W-1120: "Where do I sign up for Restream?" The assistant says the sentences that stand beside the link
@@ -49,7 +51,7 @@ class SpokenSignups
         $service = self::serviceIn((string) ($args['text'] ?? ''));
         $offer = $service === null ? null : $this->credits->offer($by, $service);
         if ($offer === null) {
-            $names = implode(', ', array_map(fn ($p) => (string) $p['name'], SignupProgrammes::all()));
+            $names = ReaderLanguage::list(array_map(fn ($p) => (string) $p['name'], SignupProgrammes::all()));
             $now = $by === null ? [] : $this->credits->settings($by);
             $key = $now['choice'] ?? null;
             $label = collect($now['receivers'] ?? [])->firstWhere('key', $key)['label'] ?? ($now['default_label'] ?? __('Nobody'));
@@ -69,7 +71,7 @@ class SpokenSignups
     /** The service of the programmes the words name. */
     private static function serviceIn(string $words): ?string
     {
-        $words = ' '.CommandWords::norm($words).' ';
+        $words = CommandWords::norm($words);
         $names = [];
         foreach (SignupProgrammes::all() as $id => $p) {
             $names[CommandWords::norm((string) $p['name'])] = (string) $id;
@@ -84,7 +86,7 @@ class SpokenSignups
         }
         uksort($names, fn ($a, $b) => mb_strlen((string) $b) <=> mb_strlen((string) $a)); // "n8n cloud" before "n8n"
         foreach ($names as $name => $id) {
-            if ($name !== '' && str_contains($words, ' '.$name.' ')) {
+            if (SpokenScript::holds($words, (string) $name)) {
                 return $id;
             }
         }
@@ -170,7 +172,7 @@ class SpokenSignups
         }
         $words = CommandWords::current()->withoutLead('credit_lead', $words); // "the foundation" is "foundation"
         $same = array_keys(array_filter($list, fn ($n) => CommandWords::norm($n) === $words));
-        $part = mb_strlen($words) < 3 ? [] : array_keys(array_filter($list, fn ($n) => str_contains(' '.CommandWords::norm($n).' ', ' '.$words.' ')));
+        $part = mb_strlen($words) < 3 ? [] : array_keys(array_filter($list, fn ($n) => SpokenScript::holds(CommandWords::norm($n), $words)));
 
         return count($same) === 1 ? (string) $same[0] : ($same === [] && count($part) === 1 ? (string) $part[0] : null);
     }
@@ -203,7 +205,7 @@ class SpokenSignups
         if (in_array($act, ['choose', 'default'], true)) {
             $names = $act === 'choose' ? $this->credits->seen($by) : $this->credits->defaults($by);
 
-            return isset($a['receiver_key']) ? null : __('Say one of these receivers: :names.', ['names' => implode(', ', array_slice(array_values($names), 0, 12))]);
+            return isset($a['receiver_key']) ? null : __('Say one of these receivers: :names.', ['names' => ReaderLanguage::list(array_slice(array_values($names), 0, 12))]);
         }
         if (in_array($act, ['show', 'hide'], true)) {
             return isset($a['organization_id']) ? null : __('Say the name of an organization that has a sign-up code here.');
@@ -216,7 +218,7 @@ class SpokenSignups
         }
         $service = isset($a['service']) ? self::serviceIn($a['service']) : null;
         if ($service === null || ! SignupProgrammes::pays($service)) {
-            return __('Say one of these services: :names.', ['names' => implode(', ', array_map(fn ($s) => (string) SignupProgrammes::find($s)['name'], SignupProgrammes::paying()))]);
+            return __('Say one of these services: :names.', ['names' => ReaderLanguage::list(array_map(fn ($s) => (string) SignupProgrammes::find($s)['name'], SignupProgrammes::paying()))]);
         }
         if ($act === 'code') {
             return SignupProgrammes::codeOk($service, $a['code']) ? null : __('This code does not have the form :service uses.', ['service' => $a['service']]).' '.__('Write only the code. Do not write the whole address.');

@@ -2,6 +2,7 @@
 
 namespace App\Services\Node;
 
+use App\Support\ReaderLanguage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -162,14 +163,14 @@ class BoxFirewall
             $s['helper'] === 'silent' => __('The firewall helper is silent. This is what it saw last.'),
             $s['helper'] === 'no_tool' => __('The firewall tool nftables is missing on this box, so it cannot be closed.'),
             $s['asked'] => __('Your choice waits for the firewall helper. That takes some seconds.'),
-            $s['phase'] === 'trial' => __('The box is closed. It opens again in :n seconds unless you keep it.', ['n' => (int) $s['left']]),
+            $s['phase'] === 'trial' => trans_choice('{1} The box is closed. It opens again in :n second unless you keep it.|[2,*] The box is closed. It opens again in :n seconds unless you keep it.', (int) $s['left'], ['n' => (int) $s['left']]),
             $s['phase'] === 'closed' => __('The box is closed. Only the services on the list answer.'),
             default => __('The firewall only watches now. Nothing is blocked.'),
         }];
         if ($s['helper'] !== 'none') {
             $open = array_values(array_filter($s['services'], fn ($x) => $x['seen'] === 'open' && ! $x['inside'] && $x['reach'] !== 'box'));
             $lines[] = $open === [] ? __('No service of the list answers now.')
-                : __('Open now: :list.', ['list' => implode(', ', array_map(fn ($x) => $x['name'].' ('.self::reachWords($x['reach']).')', $open))]);
+                : __('Open now: :list.', ['list' => ReaderLanguage::list(array_map(fn ($x) => $x['name'].' ('.self::reachWords($x['reach']).')', $open))]);
             $odd = array_map(fn ($x) => __(':port, by :who', ['port' => $x['port'], 'who' => $x['who'] ?? __('an unknown program')]), $s['unlisted']);
             $lines[] = $odd === [] ? __('No other port is open.') : __('Not on the list: :list.', ['list' => implode('; ', array_slice($odd, 0, 8))]);
         }

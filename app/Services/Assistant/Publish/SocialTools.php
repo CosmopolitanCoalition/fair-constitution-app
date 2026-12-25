@@ -7,12 +7,14 @@ use App\Services\Ads\AdCampaigns;
 use App\Services\Ads\PostFigures;
 use App\Services\Assistant\Voice\CommandWords;
 use App\Services\Credentials\AssetOwners;
+use App\Services\Flows\Spoken\SpokenScript;
 use App\Services\OpenSocial\OpenSocial;
 use App\Services\Organizations\Groups\OrgRooms;
 use App\Services\Organizations\OrgAssets;
 use App\Services\OutsideArchive\OutsideArchive;
 use App\Services\Publishing\PlatformRules;
 use App\Services\Publishing\Reposts;
+use App\Support\ReaderLanguage;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -101,25 +103,25 @@ final class SocialTools
         foreach ($accounts as $a) {
             foreach ([(string) $a['platform_name'], (string) $a['platform'], (string) $a['label']] as $called) {
                 $called = self::plain($called);
-                if ($called !== '' && str_contains(' '.($places !== '' ? $places : $rest).' ', ' '.$called.' ')) {
+                if (SpokenScript::holds($places !== '' ? $places : $rest, $called)) {
                     $picked[$a['account_kind'].':'.$a['account_ref']] ??= $a;
-                    $rest = trim(str_replace(' '.$called.' ', ' ', ' '.$rest.' '));
+                    $rest = SpokenScript::drop($rest, $called);
                 }
             }
         }
         $words = $words !== '' ? $words : $rest;
         $lex = CommandWords::current();
-        $words = implode(' ', array_filter(explode(' ', $words), fn (string $w): bool => $w !== '' && ! $lex->isEither('social_small', $w)));
+        $words = implode(' ', array_filter(explode(' ', $lex->without('social_small', $words)), fn (string $w): bool => $w !== '' && ! $lex->isEither('social_small', $w)));
         $post = $this->find($user, $owner, $words);
         if ($post === null) {
             return ['problem' => $newest === null ? 'empty' : 'post', 'words' => $words];
         }
         if ($picked === []) {
-            return ['problem' => 'places', 'places' => implode(', ', array_unique(array_column($accounts, 'platform_name')))];
+            return ['problem' => 'places', 'places' => ReaderLanguage::list(array_unique(array_column($accounts, 'platform_name')))];
         }
 
         return array_filter(['post' => Str::limit($post['text'] !== '' ? $post['text'] : (string) $post['title'], 160), 'from' => $this->rules->name($post['platform']).', '.self::day($post['posted_at']),
-            'places' => implode(', ', array_map(fn ($a) => $a['platform_name'].' ('.$a['label'].')', $picked)), 'for' => $name, 'sending' => __('Only drafts are made. You approve each one on the page Outside posts.'),
+            'places' => ReaderLanguage::list(array_map(fn ($a) => $a['platform_name'].' ('.$a['label'].')', $picked)), 'for' => $name, 'sending' => __('Only drafts are made. You approve each one on the page Outside posts.'),
             'post_id' => (string) $post['id'], 'accounts' => implode(' ', array_keys($picked))], fn ($v) => $v !== null && $v !== '');
     }
 
@@ -138,13 +140,13 @@ final class SocialTools
     private function adValues(User $user, string $toolId, string $named, string $said): array
     {
         $can = $toolId === self::AD_START ? 'start' : 'stop';
-        $said = ' '.trim(self::plain($named).' '.$said).' ';
+        $said = trim(self::plain($named).' '.$said);
         $all = array_values(array_filter($this->allAds($user), fn (array $a) => $a['can'][$can]));
-        $hits = array_values(array_filter($all, fn (array $a) => ($n = self::plain($a['name'])) !== '' && str_contains($said, ' '.$n.' ')));
+        $hits = array_values(array_filter($all, fn (array $a) => SpokenScript::holds($said, self::plain($a['name']))));
         // One ad needs no name. With more of them, only a name picks one: the wrong ad would spend the money.
         $ad = count($hits) === 1 ? $hits[0] : ($hits === [] && count($all) === 1 && $named === '' ? $all[0] : null);
         if ($ad === null) {
-            return ['problem' => $all === [] ? 'no_ad' : 'which_ad', 'ads' => implode(', ', array_slice(array_column($all, 'name'), 0, self::NAMED))];
+            return ['problem' => $all === [] ? 'no_ad' : 'which_ad', 'ads' => ReaderLanguage::list(array_slice(array_column($all, 'name'), 0, self::NAMED))];
         }
 
         return array_filter(['ad' => $ad['name'], 'place' => $ad['platform_name'], 'account' => $ad['ad_account_name'], 'most_it_costs' => $ad['total_label'],
@@ -196,7 +198,7 @@ final class SocialTools
     {
         [$owner, , $rest] = $this->who($user, self::unlead(self::ARCHIVE, $said));
         $lex = CommandWords::current();
-        $words = implode(' ', array_filter(explode(' ', $rest), fn (string $w): bool => $w !== '' && ! $lex->isEither('social_small', $w)));
+        $words = implode(' ', array_filter(explode(' ', $lex->without('social_small', $rest)), fn (string $w): bool => $w !== '' && ! $lex->isEither('social_small', $w)));
         $list = $this->archive->listing($user, $owner, ['q' => $words]);
         if (($list['have'] ?? []) === []) {
             return self::said($list === null ? __('The archive is not set up on this box yet.') : __('Your archive is empty. Bring in an export file first. Page: :page', ['page' => self::ARCHIVE_PAGE]), self::ARCHIVE_PAGE);
@@ -205,7 +207,7 @@ final class SocialTools
         foreach ($list['have'] as $platform => $n) {
             $have[] = $this->rules->name((string) $platform).': '.$n;
         }
-        $lines = [__('Posts in the archive: :have.', ['have' => implode(', ', $have)])];
+        $lines = [__('Posts in the archive: :have.', ['have' => ReaderLanguage::list($have)])];
         // The titles of private messages and the texts of other people stay on the page.
         $mine = array_values(array_filter($list['data'], fn (array $p) => $p['kind'] !== 'message' && ! $p['by_other']));
         if ($words !== '' && $mine === []) {
@@ -231,7 +233,7 @@ final class SocialTools
             foreach (['seen' => __('seen'), 'liked' => __('liked'), 'answered' => __('answered'), 'shared' => __('shared')] as $k => $word) {
                 isset($r['there'][$k]) && $parts[] = $word.' '.$r['there'][$k];
             }
-            $line = '- '.$r['platform_name'].', '.self::short($r['text']).': '.($parts !== [] ? implode(', ', $parts) : __('no numbers yet')).'.';
+            $line = '- '.$r['platform_name'].', '.self::short($r['text']).': '.($parts !== [] ? ReaderLanguage::list($parts) : __('no numbers yet')).'.';
             if ($r['site'] !== null) {
                 $line .= ' '.__('On this site: liked :liked, answered :answered.', $r['site']);
             }
@@ -270,12 +272,12 @@ final class SocialTools
         $lines = [];
         $first = null;
         $rows = $ids === [] ? collect() : DB::table('organizations')->whereIn('id', $ids)->orderBy('name')->get(['id', 'name']);
-        $named = $rows->filter(fn ($o) => str_contains(' '.$said.' ', ' '.self::plain((string) $o->name).' '));
+        $named = $rows->filter(fn ($o) => SpokenScript::holds($said, self::plain((string) $o->name)));
         foreach ($named->isEmpty() ? $rows : $named as $o) {
             $rooms = array_column($this->rooms->listed($user, (string) $o->id), 'name');
             if ($rooms !== []) {
                 $first ??= '/organizations/'.$o->id.'/groups-rooms';
-                $lines[] = $o->name.': '.implode(', ', array_slice($rooms, 0, 20)).'.';
+                $lines[] = $o->name.': '.ReaderLanguage::list(array_slice($rooms, 0, 20)).'.';
             }
         }
 
@@ -338,8 +340,8 @@ final class SocialTools
     {
         foreach ($this->managed($user) as $o) {
             $n = self::plain((string) $o['label']);
-            if ($n !== '' && str_contains(' '.$said.' ', ' '.$n.' ')) {
-                return [(string) $o['id'], (string) $o['label'], trim(str_replace(' '.$n.' ', ' ', ' '.$said.' '))];
+            if (SpokenScript::holds($said, $n)) {
+                return [(string) $o['id'], (string) $o['label'], SpokenScript::drop($said, $n)];
             }
         }
 
@@ -352,8 +354,8 @@ final class SocialTools
         $phrases = array_map(self::plain(...), CommandWords::current()->said('tool_'.$toolId));
         usort($phrases, fn ($a, $b) => strlen($b) <=> strlen($a));
         foreach ($phrases as $p) {
-            if ($p !== '' && ($at = strpos(' '.$said.' ', ' '.$p.' ')) !== false) {
-                return trim(substr(' '.$said.' ', $at + strlen($p) + 1));
+            if (($after = SpokenScript::after($said, $p)) !== null) {
+                return $after;
             }
         }
 

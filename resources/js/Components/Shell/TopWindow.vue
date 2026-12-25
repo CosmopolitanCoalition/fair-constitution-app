@@ -21,6 +21,7 @@ import { useCall } from '@/lib/callSession.js';
 import { closeTop, top, topMeans } from '@/lib/keepOnTop.js';
 import { shareChoice } from '@/lib/screenShare.js';
 import { seat, stream } from '@/lib/streamPlayer.js';
+import { listText } from '@/lib/listText.js';
 
 const { t } = useI18n();
 const call = useCall();
@@ -33,7 +34,7 @@ const status = computed(() => {
 const screens = computed(() => v.participants.value.filter((p) => p.screenTrack));
 // The person who speaks comes first: the window is small.
 const cameras = computed(() => v.participants.value.filter((p) => p.videoTrack).sort((a, b) => Number(b.isSpeaking) - Number(a.isSpeaking)).slice(0, screens.value.length ? 2 : 4));
-const names = computed(() => peopleOf(v.participants.value).map((p) => personLabel(p)).join(', '));
+const names = computed(() => listText(peopleOf(v.participants.value).map((p) => personLabel(p))));
 
 // What was on top ended: the window closes.
 watch(() => (top.kind === 'call' && !call.session.value) || (top.kind === 'stream' && !stream.item), (gone) => { if (gone) closeTop(); });

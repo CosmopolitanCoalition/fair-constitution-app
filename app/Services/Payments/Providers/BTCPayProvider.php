@@ -3,6 +3,7 @@
 namespace App\Services\Payments\Providers;
 
 use App\Services\Payments\Money;
+use App\Support\ReaderLanguage;
 
 /**
  * Work row W-1117: BTCPay Server, which the owner runs or rents. People pay in Bitcoin or another coin the
@@ -142,7 +143,7 @@ final class BTCPayProvider implements KeyRights, PaymentProvider
         $may = $this->permissions($account, $key);
 
         return match (true) {
-            $may['moves'] !== [] => ['ok' => false, 'message' => __('The key can do more than take payments: :rights. Make a new key.', ['rights' => implode(', ', $may['moves'])])],
+            $may['moves'] !== [] => ['ok' => false, 'message' => __('The key can do more than take payments: :rights. Make a new key.', ['rights' => ReaderLanguage::list($may['moves'])])],
             ! $may['answered'] => ['ok' => false, 'message' => $may['message']],
             $may['settings']['store'] !== ($account['settings']['store'] ?? null) => ['ok' => false, 'message' => __('The key belongs to another store now. Enter it again and save it.')],
             default => ['ok' => true, 'message' => $may['message']],

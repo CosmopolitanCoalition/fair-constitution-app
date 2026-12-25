@@ -1,14 +1,17 @@
 /* W-1117: the words of the Outside money page (lib/outsideMoney.js) and the page that draws it. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { banksLike, countryList, moneyText, nextStep, readEnded } from '../../resources/js/lib/outsideMoney.js';
+import { banksLike, countryList, nextStep, readEnded } from '../../resources/js/lib/outsideMoney.js';
+import { registerViteAlias } from './lib/viteAlias.mjs';
+
+registerViteAlias();
+const { formatCodeMoney } = await import('../../resources/js/lib/money.js');
 
 test('an amount keeps every digit and says its currency', () => {
-    assert.equal(moneyText('-1234.50', 'USD', 'en'), '-$1,234.50');
-    assert.match(moneyText('0.00012345', 'BTC', 'en'), /0\.00012345/);
-    assert.equal(moneyText('12', 'POINTS', 'en'), '12 POINTS');
-    assert.equal(moneyText('12345678901234567890.12', 'EUR', 'en'), '12345678901234567890.12 EUR', 'a number too long for a browser is not rounded');
-    assert.equal(moneyText('', 'EUR', 'en'), ' EUR');
+    assert.equal(formatCodeMoney('-1234.50', 'USD'), '-1,234.50 USD');
+    assert.equal(formatCodeMoney('0.00012345', 'BTC'), '0.00012345 BTC');
+    assert.equal(formatCodeMoney('12', 'POINTS'), '12 POINTS');
+    assert.equal(formatCodeMoney('12345678901234567890.12', 'EUR'), '12,345,678,901,234,567,890.12 EUR', 'a long number is not rounded');
 });
 
 test('countries stand by name, and a bank is found by a part of its name', () => {
@@ -54,7 +57,7 @@ test('the page shows the balance, the transactions, the problem with its next st
     const { m } = await page({ holders: [VIEW.holder], view: VIEW, back: { ok: false, message: 'The bank gave no approval.' } });
     assert.deepEqual(m.errors, []);
     const text = m.text();
-    for (const words of [/€100\.10/, /-€9\.90/, /Book shop/, /Not booked yet/, /An approval at a bank ended\./, /This is about Nordbank/, /Choose your bank and approve the reading there/, /The approval ended on/, /The bank gave no approval/, /Connect SimpleFIN/, /It never moves money/, /Show older ones/]) assert.match(text, words);
+    for (const words of [/100\.10 EUR/, /-9\.90 EUR/, /Book shop/, /Not booked yet/, /An approval at a bank ended\./, /This is about Nordbank/, /Choose your bank and approve the reading there/, /The approval ended on/, /The bank gave no approval/, /Connect SimpleFIN/, /It never moves money/, /Show older ones/]) assert.match(text, words);
     assert.doesNotMatch(text, /c_outsidemoney/, 'no word is missing');
 });
 

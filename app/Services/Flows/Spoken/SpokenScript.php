@@ -216,7 +216,28 @@ final class SpokenScript
     {
         $name = trim($name);
 
-        return $name !== '' && preg_match('/'.\App\Services\Assistant\Voice\CommandWords::BEFORE.self::loose(preg_quote($name, '/')).\App\Services\Assistant\Voice\CommandWords::AFTER.'/u', $words) === 1;
+        return $name !== '' && preg_match(self::whole($name), $words) === 1;
+    }
+
+    /** The words without $name, where it stands as whole words. */
+    public static function drop(string $words, string $name): string
+    {
+        $name = trim($name);
+
+        return $name === '' ? $words : trim((string) preg_replace('/ {2,}/', ' ', (string) preg_replace(self::whole($name), ' ', $words)));
+    }
+
+    /** What stands after the first $name in the words, or null when it does not stand there as whole words. */
+    public static function after(string $words, string $name): ?string
+    {
+        $name = trim($name);
+
+        return $name !== '' && preg_match(self::whole($name), $words, $m, PREG_OFFSET_CAPTURE) === 1 ? trim(substr($words, $m[0][1] + strlen($m[0][0]))) : null;
+    }
+
+    private static function whole(string $name): string
+    {
+        return '/'.\App\Services\Assistant\Voice\CommandWords::BEFORE.self::loose(preg_quote($name, '/')).\App\Services\Assistant\Voice\CommandWords::AFTER.'/u';
     }
 
     /**

@@ -1,4 +1,5 @@
 // W-1113, lane 4: the assistants of a private room, in the parts that need no screen.
+import { listText } from '@/lib/listText.js';
 
 const RUNS = Object.freeze({
     own_machine: 'c_assistants.room_runs_own_machine',
@@ -33,7 +34,7 @@ export function roomTerms(seat, t) {
         out.push(t(RUNS[seat.kind], { runner: seat.runner, model: seat.model }));
         out.push(seat.host ? t('c_assistants.room_goes_host', { host: seat.host }) : t('c_assistants.room_goes_home'));
     }
-    out.push(seat.tools.length ? t('c_assistants.room_tools', { tools: seat.tools.join(', ') }) : t('c_assistants.room_tools_none'));
+    out.push(seat.tools.length ? t('c_assistants.room_tools', { tools: listText(seat.tools) }) : t('c_assistants.room_tools_none'));
 
     return out;
 }

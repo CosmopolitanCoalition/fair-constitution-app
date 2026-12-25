@@ -17,6 +17,7 @@ import Field from '@/Components/Ui/Field.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
+import { listText } from '@/lib/listText.js';
 
 const props = defineProps({
     can_manage: Boolean, ready: Boolean, role: { type: String, default: 'none' }, serving: Boolean, joins: Boolean, by_itself: Boolean, note: { type: String, default: null },
@@ -191,7 +192,7 @@ const place = computed(() => state.value.members.filter(m => m.can_serve));
                     <li v-for="m in place" :key="m.id" data-place>
                         <span><strong>{{ m.name }}</strong></span>
                         <Btn variant="secondary" :disabled="busy" :aria-label="t('c_personal.pvn_move_of', { name: m.name })" @click="move(m)">{{ t('c_personal.pvn_move') }}</Btn>
-                        <span v-if="m.left_behind.length" data-left>{{ t('c_personal.pvn_left_behind', { names: m.left_behind.join(', ') }) }}</span>
+                        <span v-if="m.left_behind.length" data-left>{{ t('c_personal.pvn_left_behind', { names: listText(m.left_behind) }) }}</span>
                     </li>
                 </ul>
             </template>
@@ -259,7 +260,7 @@ const place = computed(() => state.value.members.filter(m => m.can_serve));
                     <li v-for="b in entry.carried" :key="b.id" data-carried>
                         <span><strong>{{ b.name }}</strong></span>
                         <span class="frame-chip" :class="b.on ? 'frame-chip--ok' : 'frame-chip--muted'"><Icon :name="b.on ? 'check' : 'minus'" size="sm" />{{ t(b.on ? 'c_personal.pvn_carry_on' : b.allowed ? 'c_personal.pvn_carry_off' : 'c_personal.pvn_carry_refused') }}</span>
-                        <span class="muted" data-no-i18n dir="ltr">{{ b.names.join(', ') }}</span>
+                        <span class="muted" data-no-i18n dir="ltr">{{ listText(b.names) }}</span>
                         <Btn variant="ghost" :disabled="busy" :aria-label="t(b.allowed ? 'c_personal.pvn_box_out_of' : 'c_personal.pvn_box_in_of', { name: b.name })" @click="carryBox(b, !b.allowed)">{{ t(b.allowed ? 'c_personal.pvn_box_out' : 'c_personal.pvn_box_in') }}</Btn>
                     </li>
                 </ul>

@@ -22,7 +22,7 @@ onBeforeUnmount(() => clearInterval(timer));
 <template>
     <section v-if="mesh?.ready" class="app-setting-card" aria-labelledby="hmesh">
         <h2 id="hmesh">{{ t('c_personal.mst_brief_title') }}</h2>
-        <p>{{ mesh.linked ? t('c_personal.mst_brief_count', { answer: mesh.answer, linked: mesh.linked }) : t('c_personal.mhl_no_nodes') }}</p>
+        <p>{{ mesh.linked ? t('c_personal.mst_brief_count', { answer: mesh.answer, linked: mesh.linked }, mesh.linked) : t('c_personal.mhl_no_nodes') }}</p>
         <AttentionList :attention="mesh.attention" />
         <Link :href="PAGE">{{ t('c_personal.mst_open_page') }}</Link>
     </section>

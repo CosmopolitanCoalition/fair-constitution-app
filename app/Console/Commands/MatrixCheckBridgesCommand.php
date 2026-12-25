@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Services\Matrix\Bridges\BridgeWatch;
+use App\Support\ReaderLanguage;
 use Illuminate\Console\Command;
 
 /** W-1118 - asks each bridge how the linked accounts stand, and tells the person or the owner of the box what needs them. */
@@ -15,7 +16,7 @@ class MatrixCheckBridgesCommand extends Command
     public function handle(BridgeWatch $watch): int
     {
         $r = $watch->look();
-        $this->info("Asked for {$r['asked']} people. Told {$r['told']} of a link that needs them. Bridges that stand still: ".($r['stopped'] === [] ? 'none' : implode(', ', $r['stopped'])).'.');
+        $this->info("Asked for {$r['asked']} people. Told {$r['told']} of a link that needs them. Bridges that stand still: ".($r['stopped'] === [] ? 'none' : ReaderLanguage::list($r['stopped'])).'.');
 
         return self::SUCCESS;
     }

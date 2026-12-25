@@ -42,7 +42,7 @@ final class MeshStatusTools
             ! $v['ready'] => __('This box is not ready for links with other boxes yet.'),
             ! $v['enabled'] => __('Links to other boxes are switched off on this box.'),
             $v['linked'] === 0 => __('This box is not linked with another box.'),
-            default => __(':answer of :linked linked boxes answer.', ['answer' => $v['answer'], 'linked' => $v['linked']]),
+            default => trans_choice('{1} :answer of :linked linked box answers.|[2,*] :answer of :linked linked boxes answer.', (int) $v['linked'], ['answer' => $v['answer'], 'linked' => $v['linked']]),
         }];
         $list = $v['attention'];
         if ($list['count'] === 0) {

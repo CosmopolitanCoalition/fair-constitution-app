@@ -15,6 +15,7 @@ use App\Services\Recordings\RecordingSizing;
 use App\Services\Transcripts\LiveCaptions;
 use App\Services\Transcripts\MeetingSpeakers;
 use App\Services\Transcripts\MeetingTranscripts;
+use App\Support\ReaderLanguage;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
@@ -328,7 +329,7 @@ class MeetingState
         $canOff = $mine !== [] || $others > 0;
 
         return self::row(self::BROADCAST, [
-            'on' => $live !== [], 'mine' => $mine !== [], 'by' => $names === [] || $user === null ? null : implode(', ', array_slice($names, 0, 5)),
+            'on' => $live !== [], 'mine' => $mine !== [], 'by' => $names === [] || $user === null ? null : ReaderLanguage::list(array_slice($names, 0, 5)),
             'can_on' => $canOn, 'can_off' => $canOff, 'needs' => $canOn ? 'places' : null, 'others' => $others,
             'why' => $canOn || $canOff ? null : ($live !== [] ? __('Only the person who broadcasts and the host of the room end this.') : $why),
         ]);
@@ -352,7 +353,7 @@ class MeetingState
 
         return self::row(self::STREAMS, [
             'on' => $in !== [], 'mine' => in_array(true, array_column($in, 'mine'), true),
-            'by' => $in === [] ? null : implode(', ', array_slice(array_column($in, 'name'), 0, 5)),
+            'by' => $in === [] ? null : ReaderLanguage::list(array_slice(array_column($in, 'name'), 0, 5)),
             'can_on' => $canOn, 'can_off' => $canOff, 'needs' => $canOn ? 'address' : null,
             'why' => $canOn || $canOff ? null : ($closed ?? __('This needs an account.')),
             'streams' => $all, 'waiting' => count(array_filter($all, fn (array $s) => $s['state'] === 'waiting' && $s['can_admit'])),

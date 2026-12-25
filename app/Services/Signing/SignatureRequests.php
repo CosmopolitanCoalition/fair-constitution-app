@@ -9,6 +9,7 @@ use App\Services\Notifier\Notifier;
 use App\Services\Signing\Paper\Papers;
 use App\Services\Signing\Paper\SignatureSheet;
 use App\Support\DemoMode;
+use App\Support\ReaderLanguage;
 use App\Support\RealPeople;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Carbon;
@@ -181,7 +182,7 @@ class SignatureRequests
             ! $subject['open'] => __('This document is closed. It cannot be signed any more.'),
             $this->program->connectionFor((string) $by->id, $subject['organization_id']) === null => self::problemWords('no_connection'),
             DB::table('signature_requests')->where('subject_type', $subject['type'])->where('subject_id', $subject['id'])->whereIn('status', self::LIVE)->exists() => __('This document is out for signature already.'),
-            DB::table('signature_requests')->where('requested_by_user_id', $by->id)->whereIn('status', self::LIVE)->count() >= self::OPEN_PER_PERSON => __('You have :count documents out for signature. Finish or cancel some first.', ['count' => self::OPEN_PER_PERSON]),
+            DB::table('signature_requests')->where('requested_by_user_id', $by->id)->whereIn('status', self::LIVE)->count() >= self::OPEN_PER_PERSON => trans_choice('{1} You have :count document out for signature. Finish or cancel it first.|[2,*] You have :count documents out for signature. Finish or cancel some first.', self::OPEN_PER_PERSON, ['count' => self::OPEN_PER_PERSON]),
             default => null,
         };
     }
@@ -215,7 +216,7 @@ class SignatureRequests
             }
         }
         if (count($guests) > self::GUESTS) {
-            return __('A document takes :count guests at the most.', ['count' => self::GUESTS]);
+            return trans_choice('{1} A document takes :count guest at the most.|[2,*] A document takes :count guests at the most.', self::GUESTS, ['count' => self::GUESTS]);
         }
         $seen = [];
         foreach ($guests as $g) {
@@ -240,7 +241,7 @@ class SignatureRequests
 
         return match (true) {
             $out === [] => __('Say who signs this document.'),
-            count($out) > SignatureSheet::PEOPLE => __('A document takes :count signers at the most.', ['count' => SignatureSheet::PEOPLE]),
+            count($out) > SignatureSheet::PEOPLE => trans_choice('{1} A document takes :count signer at the most.|[2,*] A document takes :count signers at the most.', SignatureSheet::PEOPLE, ['count' => SignatureSheet::PEOPLE]),
             count($ids) !== count(array_unique($ids)) => __('One person stands on both sides. Two different people have to sign.'),
             default => $out,
         };
@@ -251,7 +252,7 @@ class SignatureRequests
     {
         return ['title' => $subject['title'], 'sections' => $subject['sections'], 'facts' => [
             [__('What it is'), $subject['kind']],
-            [__('Who signs'), implode(', ', array_column($people, 'name'))],
+            [__('Who signs'), ReaderLanguage::list(array_column($people, 'name'))],
             [__('Made on'), now()->utc()->format('Y-m-d H:i').' UTC'],
             [__('Number of the request'), $requestId],
             [__('SHA-256 of the text'), $print],
@@ -906,7 +907,7 @@ class SignatureRequests
             'text_changed' => __('The text changed after it was sent, so this request ended. Send the new text for signature.'),
             'by_person' => __('A party cancelled this request.'),
             'declined' => __('A signer declined to sign.'),
-            'too_old' => __('Nobody finished this request in :days days, so it ended.', ['days' => self::DAYS]),
+            'too_old' => trans_choice('{1} Nobody finished this request in :days day, so it ended.|[2,*] Nobody finished this request in :days days, so it ended.', self::DAYS, ['days' => self::DAYS]),
             'subject_closed' => __('The document was closed, so this request ended.'),
             default => __('The signing program does not have this request any more.'),
         };

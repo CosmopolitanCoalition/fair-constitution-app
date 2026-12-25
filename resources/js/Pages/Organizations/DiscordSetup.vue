@@ -15,6 +15,7 @@ import FlowLaunchCards from '@/Components/Flows/FlowLaunchCards.vue';
 import PageSays from '@/Components/Social/PageSays.vue';
 import DiscordPlan from '@/Components/Social/DiscordPlan.vue';
 import { ask, withQuery } from '@/lib/socialPages.js';
+import { listText } from '@/lib/listText.js';
 import { useSocialPage } from '@/composables/useSocialPage.js';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 
@@ -77,7 +78,7 @@ async function copy(text) { try { await navigator.clipboard.writeText(text); not
                         <Btn v-if="view.mine.can_sign_in" variant="primary" :disabled="busy" @click="prove('account')">{{ t('c_outsocial.ds_by_account') }}</Btn>
                         <Btn v-if="view.mine.discord_user_id && view.mine.servers.length" variant="secondary" :disabled="busy" @click="prove('code')">{{ t('c_outsocial.ds_by_code') }}</Btn>
                         <Link v-if="!view.mine.discord_user_id" href="/organizations/mine" class="btn btn--secondary">{{ t('c_outsocial.ds_write_id') }}</Link></div>
-                    <div v-if="code" class="so-code"><p>{{ t('c_outsocial.ds_code_how', { server: code.servers.join(', '), n: code.minutes }) }}</p>
+                    <div v-if="code" class="so-code"><p>{{ t('c_outsocial.ds_code_how', { server: listText(code.servers), n: code.minutes }) }}</p>
                         <p class="so-code-word"><strong>{{ code.code }}</strong> <Btn variant="ghost" size="sm" icon="copy" @click="copy(code.code)">{{ t('c_outsocial.copy') }}</Btn></p>
                         <Btn variant="primary" :disabled="busy" @click="prove('check')">{{ t('c_outsocial.ds_code_check') }}</Btn></div>
                 </template>

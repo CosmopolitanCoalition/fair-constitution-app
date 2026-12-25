@@ -9,6 +9,7 @@ use App\Services\Node\TemplateOrganizations;
 use App\Services\Payments\Money;
 use App\Services\Payments\PaymentButtons;
 use App\Services\Payments\PaymentReports;
+use App\Support\ReaderLanguage;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -262,7 +263,7 @@ class OpenBooks
         $books = $b === null ? null : $this->beside((string) $b->owner_type, (string) $b->owner_id);
 
         return $books === null ? null : ['href' => $books['href'], 'open' => __('See every receipt and every cost'),
-            'says' => $books['paid'] === [] ? __('No cost is written down for this year yet.') : __('Paid out this year: :amounts.', ['amounts' => implode(', ', $books['paid'])])];
+            'says' => $books['paid'] === [] ? __('No cost is written down for this year yet.') : __('Paid out this year: :amounts.', ['amounts' => ReaderLanguage::list($books['paid'])])];
     }
 
     // ── What an officer does ─────────────────────────────────────────────────────────────────

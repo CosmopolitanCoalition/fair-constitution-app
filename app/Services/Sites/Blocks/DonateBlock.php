@@ -8,6 +8,7 @@ use App\Services\Payments\PaymentButtons;
 use App\Services\Payments\PaymentReports;
 use App\Services\Sites\SiteContext;
 use App\Services\Sites\SiteRefused;
+use App\Support\ReaderLanguage;
 use Illuminate\Support\Carbon;
 
 /**
@@ -72,7 +73,7 @@ class DonateBlock extends BaseBlock
             'goal' => $goal > 0 ? Money::show($goal, $card['currency']) : null,
             'percent' => $goal > 0 ? intdiv($sum['raised'] * 100, $goal) : null,
             // W-1120: what the organization pays, beside the request for a gift, while its accounts are open.
-            'books' => $books === null ? null : ['href' => $ctx->nodeUrl($books['href']), 'paid' => implode(', ', $books['paid'])],
+            'books' => $books === null ? null : ['href' => $ctx->nodeUrl($books['href']), 'paid' => ReaderLanguage::list($books['paid'])],
             'months' => ($data['chart'] ?? true) ? array_map(fn (array $m) => [
                 'name' => Carbon::parse($m['month'].'-01', 'UTC')->locale(app()->getLocale())->isoFormat('MMMM YYYY'),
                 'amount' => Money::show($m['minor'], $card['currency']), 'width' => intdiv($m['minor'] * 100, $most),

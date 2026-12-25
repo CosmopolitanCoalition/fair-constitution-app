@@ -260,7 +260,7 @@ class OrgDiscordPeople
         // The one update decides, so two presses at the same moment send one notice.
         if (DB::table(OrgDiscordSetup::TABLE)->where('id', $first)->where(fn ($q) => $q->whereNull('asked_at')->orWhere('asked_at', '<', now()->subDays(self::ASK_AGAIN_DAYS)))
             ->update(['asked_at' => now(), 'updated_at' => now()]) === 0) {
-            throw new SiteRefused(__('The members were asked in the last :days days. Wait a little.', ['days' => self::ASK_AGAIN_DAYS]));
+            throw new SiteRefused(trans_choice('{1} The members were asked in the last :days day. Wait a little.|[2,*] The members were asked in the last :days days. Wait a little.', self::ASK_AGAIN_DAYS, ['days' => self::ASK_AGAIN_DAYS]));
         }
         $count = self::notLinked($orgId)->count();
         if ($count > 0) {

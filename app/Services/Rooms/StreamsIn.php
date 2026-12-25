@@ -186,7 +186,7 @@ class StreamsIn
 
         return Cache::lock('streams-in:offer:'.$uid, 10)->block(5, function () use ($by, $ref, $name, $uid) {
             if ($this->open($ref)->where('user_id', $uid)->count() >= self::OPEN_EACH) {
-                throw new RuntimeException(__('You have :count send addresses in this room. Take one out first.', ['count' => self::OPEN_EACH]));
+                throw new RuntimeException(trans_choice('{1} You have :count send address in this room. Take it out first.|[2,*] You have :count send addresses in this room. Take one out first.', self::OPEN_EACH, ['count' => self::OPEN_EACH]));
             }
             $id = (string) Str::uuid();
             $token = Str::random(40);

@@ -108,7 +108,7 @@ class Reposts
             $chosen[$a['kind'].':'.$a['ref']] ??= [$a, (array) ($t['fields'] ?? [])];
         }
         if ($chosen === [] || count($chosen) > self::MOST) {
-            return self::no(422, $chosen === [] ? __('Choose the account to post to.') : __('Choose at most :most accounts.', ['most' => self::MOST]));
+            return self::no(422, $chosen === [] ? __('Choose the account to post to.') : trans_choice('{1} Choose at most :most account.|[2,*] Choose at most :most accounts.', self::MOST, ['most' => self::MOST]));
         }
         try {
             return DB::transaction(function () use ($user, $source, $chosen, $publishAt, $again): array {
@@ -283,7 +283,7 @@ class Reposts
             }
         }
         foreach ($source['more'] as $id) {
-            $out[] = ['id' => $id, 'name' => null, 'why' => [__('A post carries at most :most files.', ['most' => PostFiles::MOST])]];
+            $out[] = ['id' => $id, 'name' => null, 'why' => [trans_choice('{1} A post carries at most :most file.|[2,*] A post carries at most :most files.', PostFiles::MOST, ['most' => PostFiles::MOST])]];
         }
 
         $plain = $check('.', $kept);

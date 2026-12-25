@@ -457,7 +457,7 @@ class MapChoices
         $values['fields'] = array_values(array_intersect(self::FIELDS[$type], array_map('strval', (array) ($in['fields'] ?? []))));
         $note = trim((string) preg_replace('/[\x00-\x1F\x7F]+/u', ' ', (string) ($in['note'] ?? '')));
         if (mb_strlen($note) > self::NOTE_LENGTH) {
-            return __('Keep the note under :count characters.', ['count' => self::NOTE_LENGTH + 1]);
+            return trans_choice('{1} Keep the note under :count character.|[2,*] Keep the note under :count characters.', self::NOTE_LENGTH + 1, ['count' => self::NOTE_LENGTH + 1]);
         }
         $values['note'] = $note === '' ? null : $note;
         $values['review_at'] = now()->addMonths(self::REVIEW_MONTHS);

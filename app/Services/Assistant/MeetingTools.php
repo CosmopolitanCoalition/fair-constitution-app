@@ -8,6 +8,7 @@ use App\Services\Assistant\Voice\CommandWords;
 use App\Services\Display\VoicePrints;
 use App\Services\Rooms\MeetingState;
 use App\Services\Rooms\StreamsIn;
+use App\Support\ReaderLanguage;
 use RuntimeException;
 
 /**
@@ -175,7 +176,7 @@ class MeetingTools
         } catch (RuntimeException $e) {
             return $e->getMessage();
         }
-        $names = implode(', ', array_column($picked, 'name'));
+        $names = ReaderLanguage::list(array_column($picked, 'name'));
 
         return match ($wish) {
             'on' => __(':name is let in. It shows in the call in a few seconds.', ['name' => $names]),

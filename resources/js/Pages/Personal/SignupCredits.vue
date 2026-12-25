@@ -12,6 +12,7 @@ import FrameCard from '@/Components/Frame/FrameCard.vue';
 import Btn from '@/Components/Ui/Btn.vue';
 import RadioGroup from '@/Components/Ui/RadioGroup.vue';
 import { csrfFetch } from '@/lib/csrf';
+import { listText } from '@/lib/listText.js';
 
 const props = defineProps({ credits: { type: Object, required: true } });
 const { t } = useI18n();
@@ -93,7 +94,7 @@ const show = (o, on) => send('organizations/' + o.id, { everybody: on }, t('c_pe
                     <li v-for="o in view.owner.organizations" :key="o.id" class="frame-row suc-org">
                         <span class="frame-row-main">
                             <span class="frame-row-t">{{ o.name }}</span>
-                            <span class="frame-row-s">{{ o.services.join(', ') }}</span>
+                            <span class="frame-row-s">{{ listText(o.services) }}</span>
                             <span class="frame-row-s">{{ o.everybody ? t('c_personal.suc_org_everybody') : t('c_personal.suc_org_members') }}</span>
                         </span>
                         <Btn variant="secondary" :disabled="busy" @click="show(o, !o.everybody)">{{ t(o.everybody ? 'c_personal.suc_org_hide' : 'c_personal.suc_org_show', { name: o.name }) }}</Btn>

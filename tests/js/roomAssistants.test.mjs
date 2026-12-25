@@ -5,7 +5,10 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { callOut, modelChoice, roomState, roomTerms } from '../../resources/js/lib/roomAssistants.js';
+import { registerViteAlias } from './lib/viteAlias.mjs';
+
+registerViteAlias();
+const { callOut, modelChoice, roomState, roomTerms } = await import('../../resources/js/lib/roomAssistants.js');
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const read = (rel) => readFileSync(path.join(root, rel), 'utf8');

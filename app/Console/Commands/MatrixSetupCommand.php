@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Services\Matrix\Bridges\BoxBridges;
 use App\Services\Matrix\Bridges\BridgeCatalog;
 use App\Services\Matrix\Bridges\BridgeSetup;
+use App\Support\ReaderLanguage;
 use Illuminate\Console\Command;
 use Illuminate\Support\Str;
 use RuntimeException;
@@ -61,7 +62,7 @@ class MatrixSetupCommand extends Command
         $bridges = array_values(array_unique(array_map('strval', (array) $this->option('bridge'))));
         foreach ($bridges as $id) {
             if (! isset(BridgeCatalog::SERVICES[$id])) {
-                return $this->refuse(__('There is no bridge of that name. The bridges are: :names.', ['names' => implode(', ', array_keys(BridgeCatalog::SERVICES))]));
+                return $this->refuse(__('There is no bridge of that name. The bridges are: :names.', ['names' => ReaderLanguage::list(array_keys(BridgeCatalog::SERVICES))]));
             }
             if (($problem = app(BoxBridges::class)->missing($id)) !== null) {
                 return $this->refuse($problem);

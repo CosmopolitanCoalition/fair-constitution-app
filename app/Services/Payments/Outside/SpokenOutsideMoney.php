@@ -5,6 +5,7 @@ namespace App\Services\Payments\Outside;
 use App\Models\User;
 use App\Services\Assistant\Community\PersonPlaces;
 use App\Services\Credentials\AssetOwners;
+use App\Services\Flows\Spoken\SpokenScript;
 use App\Support\SpokenTime;
 use Illuminate\Support\Carbon;
 
@@ -35,7 +36,7 @@ class SpokenOutsideMoney
         $by = User::query()->find($userId);
         $words = self::plain((string) ($args['text'] ?? ''));
         $holders = $by === null ? [] : $this->owners->managed($by, AssetOwners::TYPES, 'spending');
-        $named = array_values(array_filter($holders, fn ($h) => $h['type'] !== 'user' && mb_strlen($n = trim(self::plain((string) $h['label']))) >= 3 && str_contains($words, ' '.$n.' ')));
+        $named = array_values(array_filter($holders, fn ($h) => $h['type'] !== 'user' && mb_strlen($n = trim(self::plain((string) $h['label']))) >= 3 && SpokenScript::holds($words, $n)));
         $h = $named[0] ?? ['type' => 'user', 'id' => $userId, 'label' => ''];
         $view = $by === null ? null : $this->money->view($by, $h['type'], (string) $h['id'], null, self::LINES);
         $page = OutsideMoney::PAGE.($h['type'] === 'user' ? '' : '?'.http_build_query(['owner_type' => $h['type'], 'owner_id' => $h['id']]));

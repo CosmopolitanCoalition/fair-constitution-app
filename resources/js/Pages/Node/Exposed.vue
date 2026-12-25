@@ -16,6 +16,7 @@ import Field from '@/Components/Ui/Field.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
+import { listText } from '@/lib/listText.js';
 
 const props = defineProps({
     can_manage: Boolean, ready: Boolean, helper: { type: String, default: null }, seen_at: { type: String, default: null },
@@ -85,7 +86,7 @@ const look = computed(() => {
 const said = computed(() => (['not_kept', 'refused', 'ask_again', 'opened_at_box'].includes(state.value.said) && !moving.value ? `c_personal.exp_said_${state.value.said}` : ''));
 const mark = s => (s.wide ? ['alert-triangle', 'danger', 'c_personal.exp_seen_wide'] : s.seen === 'unknown' ? ['minus', 'muted', 'c_personal.exp_seen_unknown']
     : s.seen === 'quiet' ? ['minus', 'muted', 'c_personal.exp_seen_quiet'] : s.inside ? ['check', 'muted', 'c_personal.exp_seen_inside'] : ['check', 'ok', 'c_personal.exp_seen_open']);
-const portsOf = s => s.ports.map(p => `${p.port}/${p.proto.toUpperCase()}`).join(', ');
+const portsOf = s => listText(s.ports.map(p => `${p.port}/${p.proto.toUpperCase()}`));
 const who = x => x.name || x.who || t('c_personal.exp_who_unknown');
 /* What answers the network first, then the rest of the list. */
 const inUse = computed(() => state.value.services.filter(s => s.seen === 'open' && (!s.inside || s.wide)));

@@ -3,6 +3,7 @@
 namespace App\Services\Payments\Providers;
 
 use App\Services\Payments\Outside\Amount;
+use App\Support\ReaderLanguage;
 use Illuminate\Support\Sleep;
 
 /**
@@ -130,7 +131,7 @@ final class KrakenProvider implements ReadsAtOnce
         $moves = array_values(array_map(fn ($p) => Amount::line($p, 40), array_diff($may, self::READS)));
         $lacks = array_diff_key(self::NEEDS, array_flip($may));
         if ($moves === [] && $lacks !== []) {
-            return ['answered' => false, 'moves' => [], 'why' => 'refused', 'message' => __('This key of Kraken lacks a right: :rights.', ['rights' => implode(', ', $lacks)])];
+            return ['answered' => false, 'moves' => [], 'why' => 'refused', 'message' => __('This key of Kraken lacks a right: :rights.', ['rights' => ReaderLanguage::list($lacks)])];
         }
 
         return ['answered' => true, 'moves' => $moves, 'message' => ''];

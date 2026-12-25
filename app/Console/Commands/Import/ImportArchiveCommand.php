@@ -10,6 +10,7 @@ use App\Services\OutsideArchive\ArchiveText;
 use App\Services\OutsideArchive\ExportReaders;
 use App\Services\OutsideArchive\ExportRefused;
 use App\Services\OutsideArchive\OutsideArchive;
+use App\Support\ReaderLanguage;
 use App\Support\RealPeople;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
@@ -48,7 +49,7 @@ class ImportArchiveCommand extends Command
         }
         $platform = $this->option('platform') ?: null;
         if ($platform !== null && ! in_array($platform, ExportReaders::platforms(), true)) {
-            return $this->refuse(__('That platform is not known. Choose one of: :platforms.', ['platforms' => implode(', ', ExportReaders::platforms())]));
+            return $this->refuse(__('That platform is not known. Choose one of: :platforms.', ['platforms' => ReaderLanguage::list(ExportReaders::platforms())]));
         }
         if (! $archive->ready()) {
             return $this->refuse(__('This box needs a database update before it can import. Run: php artisan migrate'));

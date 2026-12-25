@@ -293,7 +293,7 @@ class RoomAssistants
             DB::table('social_spaces')->where('id', $space->id)->lockForUpdate()->first(['id']);
             $seats = $this->seats((string) $space->id);
             if (count($seats) >= self::MAX) {
-                throw new \DomainException(__('A room holds up to :n assistants. Remove one first.', ['n' => self::MAX]));
+                throw new \DomainException(trans_choice('{1} A room holds up to :n assistant. Remove one first.|[2,*] A room holds up to :n assistants. Remove one first.', self::MAX, ['n' => self::MAX]));
             }
             foreach ($seats as $s) {
                 if ((string) $s->assistant_id === (string) $a->id) {

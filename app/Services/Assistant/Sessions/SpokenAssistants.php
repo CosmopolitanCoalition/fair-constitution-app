@@ -10,6 +10,7 @@ use App\Services\Assistant\Rooms\RoomAssistants;
 use App\Services\Assistant\Voice\CommandWords;
 use App\Services\Assistant\VoiceCommands;
 use App\Services\Flows\Spoken\SpokenWords;
+use App\Support\ReaderLanguage;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
@@ -373,7 +374,7 @@ class SpokenAssistants
             $all = $seats->view($space, $me)['seats'] ?? [];
 
             return $all === [] ? $this->say('say_room_empty', $in)
-                : $this->say('say_room_list', $in + ['names' => implode(', ', array_column($all, 'name'))]).' '.implode(' ', array_map(fn ($s) => $s['name'].': '.$this->terms($s), $all));
+                : $this->say('say_room_list', $in + ['names' => ReaderLanguage::list(array_column($all, 'name'))]).' '.implode(' ', array_map(fn ($s) => $s['name'].': '.$this->terms($s), $all));
         }
         try {
             if ($act === 'add') {
@@ -428,7 +429,7 @@ class SpokenAssistants
         return implode(' ', array_filter([
             $this->say('room_runs_'.$seat['kind'], ['runner' => ltrim((string) $seat['runner'], '@'), 'model' => (string) $seat['model']]),
             $seat['host'] !== null ? $this->say('room_goes_host', ['host' => (string) $seat['host']]) : $this->say('room_goes_home'),
-            $seat['tools'] === [] ? $this->say('room_tools_none') : $this->say('room_tools', ['tools' => implode(', ', $seat['tools'])]),
+            $seat['tools'] === [] ? $this->say('room_tools_none') : $this->say('room_tools', ['tools' => ReaderLanguage::list($seat['tools'])]),
             $seat['state'] === 'ready' ? '' : $this->say('room_state_'.$seat['state']),
         ]));
     }

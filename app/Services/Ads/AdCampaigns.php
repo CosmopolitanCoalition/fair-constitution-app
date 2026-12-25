@@ -280,7 +280,7 @@ class AdCampaigns
             $out[] = __('An ad runs for one day at least. Choose a later end.');
         }
         if ($plan->ends->gt($plan->start()->copy()->addDays(self::mostDays()))) {
-            $out[] = __('An ad runs for :days days at most.', ['days' => self::mostDays()]);
+            $out[] = trans_choice('{1} An ad runs for :days day at most.|[2,*] An ad runs for :days days at most.', self::mostDays(), ['days' => self::mostDays()]);
         }
         if ($plan->ageMin !== null && $plan->ageMax !== null && $plan->ageMin > $plan->ageMax) {
             $out[] = __('The youngest age is above the oldest age.');

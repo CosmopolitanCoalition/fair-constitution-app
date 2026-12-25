@@ -5,6 +5,7 @@ namespace App\Services\Organizations\Books;
 use App\Models\User;
 use App\Services\Assistant\Voice\CommandWords;
 use App\Services\Credentials\AssetOwners;
+use App\Services\Flows\Spoken\SpokenScript;
 use App\Services\Organizations\OrgAssets;
 use App\Services\Payments\Money;
 use Illuminate\Support\Facades\DB;
@@ -39,7 +40,7 @@ class SpokenBooks
         $all = $ids === [] ? [] : DB::table('organizations')->whereIn('id', $ids)->orderBy('name')->get(['id', 'name'])->all();
         $plain = fn (string $s) => ' '.mb_strtolower(trim((string) preg_replace('/[^\p{L}\p{M}\p{N}]+/u', ' ', $s))).' ';
         $words = $plain((string) ($args['text'] ?? ''));
-        $named = array_filter($all, fn ($o) => str_contains($words, $plain((string) $o->name)));
+        $named = array_filter($all, fn ($o) => SpokenScript::holds($words, $plain((string) $o->name)));
         $lines = [];
         $found = [];
         foreach (array_slice($named === [] ? $all : $named, 0, self::MOST) as $o) {
@@ -126,7 +127,7 @@ class SpokenBooks
         $by = User::query()->find($userId);
         $mine = $by === null || ! OpenBooks::ready() ? [] : array_values(array_filter($this->owners->managed($by, ['organization'], 'spending'), fn ($o) => $this->books->mayManage($by, $o['id'])));
         $words = ' '.CommandWords::norm($words).' ';
-        $named = array_values(array_filter($mine, fn ($o) => CommandWords::norm($o['label']) !== '' && str_contains($words, ' '.CommandWords::norm($o['label']).' ')));
+        $named = array_values(array_filter($mine, fn ($o) => SpokenScript::holds($words, CommandWords::norm($o['label']))));
         $hit = count($named) === 1 ? $named[0] : (count($mine) === 1 ? $mine[0] : null);
 
         return $hit === null ? null : ['id' => (string) $hit['id'], 'label' => (string) $hit['label']];

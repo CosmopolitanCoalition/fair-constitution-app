@@ -21,7 +21,8 @@ import SortTh from '@/Components/Ui/SortTh.vue';
 import { vStackTable } from '@/lib/stackTable.js';
 import { csrfFetch } from '@/lib/csrf';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
-import { banksLike, countryList, moneyText, nextStep, readEnded } from '@/lib/outsideMoney.js';
+import { banksLike, countryList, nextStep, readEnded } from '@/lib/outsideMoney.js';
+import { formatCodeMoney } from '@/lib/money.js';
 import '../../../css/cga/box-space.css';
 import '../../../css/cga/outside-money.css';
 
@@ -39,7 +40,8 @@ const error = ref(props.back && !props.back.ok ? props.back.message : '');
 const notice = ref(props.back?.ok ? props.back.message : '');
 const day = (iso) => (iso ? fmt.date(iso) : '');
 const time = (iso) => (iso ? fmt.dateTime(iso, { dateStyle: 'medium', timeStyle: 'short' }) : '');
-const money = (row) => moneyText(row.amount, row.currency, locale.value);
+const money = (row) => formatCodeMoney(row.amount, row.currency);
+const bankWord = (a) => t(`c_outsidemoney.bank_${{ good: 'ends', soon: 'soon', over: 'over' }[a.state]}`, { when: day(a.ends_at) });
 
 /* ---- The owner. */
 const OWNER_TYPE = { user: 'me', household: 'household', organization: 'organization', community: 'box' };
@@ -178,7 +180,7 @@ const dropLeft = (l) => { if (window.confirm(t('c_outsidemoney.left_confirm', { 
                         <h4 v-if="c.approvals.length" class="om-sub">{{ t('c_outsidemoney.banks') }}</h4>
                         <ul v-if="c.approvals.length" class="om-banks" role="list">
                             <li v-for="a in c.approvals" :key="a.country + a.bank">
-                                <span><strong>{{ a.bank }}</strong> {{ t(`c_outsidemoney.bank_${{ good: 'ends', soon: 'soon', over: 'over' }[a.state]}`, { when: day(a.ends_at) }) }}</span>
+                                <span><strong>{{ a.bank }}</strong> {{ bankWord(a) }}</span>
                                 <Btn v-if="a.state !== 'good'" variant="primary" :disabled="busy" @click="goToBank(c.id, a.country, a.bank)">{{ t('c_outsidemoney.bank_again') }}<span class="visually-hidden"> {{ a.bank }}</span></Btn>
                             </li>
                         </ul>

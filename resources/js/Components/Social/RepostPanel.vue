@@ -64,7 +64,7 @@ onMounted(() => { head.value?.focus?.(); read(); });
                                 <span class="frame-row-main"><span class="frame-row-t">{{ x.label || x.platform_name }}</span><span class="frame-row-s">{{ x.goes_to || x.platform_name }}</span></span></label></div>
                             <div class="so-target-facts">
                                 <p v-if="x.repeat" class="frame-chip frame-chip--warn"><Icon name="alert-triangle" size="sm" />{{ x.repeat.message }}</p>
-                                <p v-if="x.text_cut" class="frame-row-s">{{ t('c_outsocial.rp_cut', { from: fmt.number(x.text_cut.from), to: fmt.number(x.text_cut.to) }) }}</p>
+                                <p v-if="x.text_cut" class="frame-row-s">{{ t('c_outsocial.rp_cut', { from: fmt.number(x.text_cut.from), to: fmt.number(x.text_cut.to) }, x.text_cut.from) }}</p>
                                 <p class="frame-row-s">{{ t('c_outsocial.rp_files', { n: (x.files || []).length }) }}</p>
                                 <p v-for="f in x.left_out || []" :key="f.id || f.name" class="frame-row-s">{{ t('c_outsocial.rp_left_out', { name: f.name, why: (f.why || []).join(' ') }) }}</p>
                                 <p v-if="!x.has_sender" class="frame-row-s">{{ t('c_outsocial.rp_no_sender') }}</p>

@@ -18,6 +18,7 @@ import Field from '@/Components/Ui/Field.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 import CarSayIt from '@/Components/Ui/CarSayIt.vue';
 import ChatCall from '@/Components/Outside/ChatCall.vue';
+import { listText } from '@/lib/listText.js';
 
 const props = defineProps({
     id: { type: String, required: true },
@@ -45,7 +46,7 @@ let timer = null, sendKey = null, held = '';
 const unsent = useDraft(() => (chat.value && !chat.value.left ? `message:bridge:${props.id}` : null), { get: () => ({ text: editing.value ? held : text.value }), set: d => { text.value = d.text || ''; } });
 
 const need = computed(() => props.needs.find(n => n.service === chat.value?.service));
-const people = computed(() => members.value.map(m => (m.me ? t('c_personal.dmx_you') : m.name)).join(', '));
+const people = computed(() => listText(members.value.map(m => (m.me ? t('c_personal.dmx_you') : m.name))));
 const when = ms => { const d = new Date(ms); return Number.isNaN(d.getTime()) ? '' : `${fmt.date(d)} ${fmt.time(d)}`; };
 const size = n => (n >= 1048576 ? sizeIn((n / 1048576).toFixed(1), 'MB') : sizeIn(Math.max(1, Math.round(n / 1024)), 'KB'));
 const who = m => (m.mine ? t('c_personal.dmx_you') : m.from);
@@ -188,7 +189,7 @@ onBeforeUnmount(() => clearInterval(timer));
                         <p v-if="m.body" class="bth-body" dir="auto">{{ m.body }}</p>
                         <p v-if="m.error" class="muted">{{ m.error }}</p>
                         <div v-if="m.marks.length" class="me-seg">
-                            <Btn v-for="k in m.marks" :key="k.mark" variant="ghost" size="sm" :disabled="busy || chat.left" :pressed="k.mine" :title="k.people.join(', ')" :aria-label="t('c_personal.bth_sign_by', { mark: k.mark, names: k.people.join(', ') })" @click="sign(m, k.mark)">{{ k.mark }} {{ k.people.length }}</Btn>
+                            <Btn v-for="k in m.marks" :key="k.mark" variant="ghost" size="sm" :disabled="busy || chat.left" :pressed="k.mine" :title="listText(k.people)" :aria-label="t('c_personal.bth_sign_by', { mark: k.mark, names: listText(k.people) })" @click="sign(m, k.mark)">{{ k.mark }} {{ k.people.length }}</Btn>
                         </div>
                         <div v-if="!chat.left" class="me-seg car-hide">
                             <template v-if="m.status === 'failed'"><Btn variant="secondary" size="sm" :disabled="busy" @click="act(`/messages/${m.id}/again`, 'POST')">{{ t('c_personal.dmx_retry') }}</Btn></template>

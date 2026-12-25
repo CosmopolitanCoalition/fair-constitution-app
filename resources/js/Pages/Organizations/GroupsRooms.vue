@@ -18,6 +18,7 @@ import GroupMembers from '@/Components/Social/GroupMembers.vue';
 import { ask } from '@/lib/socialPages.js';
 import { useSocialPage } from '@/composables/useSocialPage.js';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
+import { listText } from '@/lib/listText.js';
 
 const props = defineProps({ organization: { type: Object, required: true } });
 const { t } = useI18n();
@@ -43,7 +44,7 @@ const dropGroup = (g) => run(async () => set(await ask(`${base}/groups/${g.id}`,
 const saveRoom = (r, body) => run(async () => { set(await ask(r ? `${base}/rooms/${r.id}` : `${base}/rooms`, r ? 'PUT' : 'POST', body)); room.value = ''; made.value++; }, r ? t('c_outsocial.saved') : t('c_outsocial.rm_made'));
 const closeRoom = (r) => run(async () => set(await ask(`${base}/rooms/${r.id}`, 'DELETE')), t('c_outsocial.rm_closed'));
 const enter = (r) => run(async () => { if (!r.in) await ask(`${base}/rooms/${r.id}/enter`, 'POST'); router.visit(r.href); });
-const forWhom = (a) => (a.members ? t('c_outsocial.rm_members') : a.officers ? t('c_outsocial.rm_officers') : [...a.levels, ...a.groups].map((x) => x.name).join(', '));
+const forWhom = (a) => (a.members ? t('c_outsocial.rm_members') : a.officers ? t('c_outsocial.rm_officers') : listText([...a.levels, ...a.groups].map((x) => x.name)));
 </script>
 
 <template>
