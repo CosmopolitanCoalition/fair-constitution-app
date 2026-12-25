@@ -10,6 +10,7 @@ import { runScreenAct } from '@/lib/screenActs';
 import { runRemoteActs } from '@/lib/remoteActs';
 import { PAGE_ACT, pageVoiceNow } from '@/lib/pageVoice.js';
 import { ROOM_ACT } from '@/lib/roomActs.js';
+import { CALL_WINDOW_ACT, liveNow } from '@/lib/callWindowActs.js';
 import { followLiveAct } from '@/lib/liveRoomActs.js';
 import { player } from '@/lib/player';
 import { csrfFetch } from '@/lib/csrf';
@@ -99,6 +100,8 @@ function follow(a) {
     else if (a.act === PAGE_ACT) sayToPage(PAGE_ACT, a.arg);
     // Work row W-0914: a spoken act of the live civic room in front ("raise my hand", "mute me"). The room page does it.
     else if (a.act === ROOM_ACT) sayToPage(ROOM_ACT, a.arg);
+    // Work row W-1119: an act of the running call or of a stream, on any page. The shell does it (Components/Shell/DockHost.vue).
+    else if (a.act === CALL_WINDOW_ACT) sayToPage(CALL_WINDOW_ACT, a.arg);
     // Work row W-0545: "start my personal room" opens the room page and starts its call; the acts of a private room in front
     // ("go live", "turn on my camera", "invite a guest") go to that page (lib/liveRoomActs.js).
     else followLiveAct(a, { currentPath: page.url, visit: (path) => router.visit(path) });
@@ -190,7 +193,7 @@ function reportScreen() {
     main?.querySelectorAll('nav, button, select, input, textarea, svg, [data-jarvis-card], [data-voice-sealed]').forEach(n => n.remove());
     csrfFetch('/workspace/overlay/ui', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
         path: page.url.split('?')[0], title: document.title.slice(0, 200), text: voice?.sealed ? '' : words(main).replace(/\s+/g, ' ').slice(0, 3000),
-        ...(voice ? { voice } : {}),
+        ...(voice ? { voice } : {}), live: liveNow(),
     }) }).catch(() => {});
 }
 // A new page is reported soon after it shows, so its controls take voice commands at once.

@@ -185,7 +185,9 @@ class VoiceCommands
             // and "mute me" act in that room (Voice\RoomVoice). With no room in front the words go on ("mute me" to a phone call).
             // Work row W-0545: then the person's own room: "start my personal room", and with a private room in front "go live",
             // "turn on my camera", "invite a guest" and "end the call" (Voice\PersonalRoomVoice). A live civic room is asked first.
-            'room' => fn () => app(Voice\RoomVoice::class)->spoken($uid, $raw) ?? app(Voice\PersonalRoomVoice::class)->spoken($uid, $raw),
+            'room' => fn () => app(Voice\RoomVoice::class)->spoken($uid, $raw) ?? app(Voice\PersonalRoomVoice::class)->spoken($uid, $raw)
+                // Work row W-1119: then the call that runs in the app and the stream that plays, from any page (Voice\CallWindowVoice).
+                ?? app(Voice\CallWindowVoice::class)->spoken($uid, $raw),
             // Work row W-0544: "send my streams through Birch box", "send my streams straight from this box".
             'repeater' => fn () => app(\App\Services\Broadcast\SpokenRepeater::class)->handle($uid, $t),
             'lists' => fn () => $this->lists($uid, $t),

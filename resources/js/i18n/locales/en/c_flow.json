@@ -331,5 +331,11 @@
   "spoken_cdw_st_offered": "A linked box offers change {ref}. It waits for you on the code changes page.",
   "spoken_cdw_st_rejected": "Change {ref} was closed. Nothing was applied.",
   "spoken_cdw_st_failed": "Change {ref} did not work out. The code changes page says why.",
-  "spoken_cdw_last_line": "The agent last wrote: {line}"
+  "spoken_cdw_last_line": "The agent last wrote: {line}",
+  "spoken_call_share": "Choose on the screen what you want to share.",
+  "spoken_call_share_stop": "Your screen is not shared any more.",
+  "spoken_call_top": "The call goes in a small window on top. If a button shows, press it once.",
+  "spoken_call_top_off": "The call is back in the app.",
+  "spoken_stream_top": "The stream goes in a small window on top. If a button shows, press it once.",
+  "spoken_stream_close": "The stream is closed."
 }

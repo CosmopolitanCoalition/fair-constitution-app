@@ -159,6 +159,12 @@ class AssistantService
                 ? app(Voice\RoomVoice::class)->typed($userId, $message, (string) $chat['screen']['path']) : null) !== null) {
             return $this->answered($room, Brain\BrainRoster::RULES);
         }
+        // Work row W-1119: "share my screen", "keep the call on top" and "close the stream" typed in the drawer act on the call
+        // or the stream of that browser, on any page (resources/js/lib/callWindowActs.js). With no call the words go on.
+        if (($chat['commands'] ?? false) === true && $this->guest === null && $picture === null
+            && ($call = rescue(fn () => app(Voice\CallWindowVoice::class)->typed($userId, $message, $chat['screen']['live'] ?? null), null)) !== null) {
+            return $this->answered($call, Brain\BrainRoster::RULES);
+        }
         // Work row W-1027: in the drawer of a phone or a desktop browser, a command of the page in front ("press save",
         // "go to the members tab", "set name to Ann") acts on that page, as on a box display. The drawer sent the labelled
         // controls of its page with the turn (Voice\PageVoice::typed). Words that name no control of the page go on.
