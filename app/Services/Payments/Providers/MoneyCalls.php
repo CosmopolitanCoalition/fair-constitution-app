@@ -31,24 +31,24 @@ final class MoneyCalls
             });
     }
 
-    /** Why this call is stopped, or null when it may go. */
+    /** The code of the reason why this call is stopped, or null when it may go. */
     public static function refused(MoneyProvider $provider, array $account, string $method, string $url): ?string
     {
         $p = parse_url($url);
         if (! is_array($p) || isset($p['user']) || isset($p['pass']) || str_contains($url, '\\') || preg_match('#(?:^|/)(?:\.|%2e){1,2}(?:/|$)#i', $p['path'] ?? '')) {
-            return 'address not plain';
+            return 'address_not_plain';
         }
         if (MoneyRule::movesMoney($p['path'] ?? '')) {
-            return 'moves money';
+            return 'moves_money';
         }
         $bare = (string) preg_replace('/[?#].*$/s', '', $url);
         foreach ($provider->calls($account) as [$allowed, $pattern]) {
             if (strcasecmp($allowed, $method) === 0 && preg_match('#^'.str_replace('\*', '[^/]+', preg_quote($pattern, '#')).'$#D', $bare)) {
                 // The server the owner typed: its name can lead to another address today than on the day it was saved.
-                return ($account['settings']['server'] ?? '') === '' || ServerAddress::mayCall($url) ? null : 'server address not allowed';
+                return ($account['settings']['server'] ?? '') === '' || ServerAddress::mayCall($url) ? null : 'server_not_allowed';
             }
         }
 
-        return 'not in the list';
+        return 'not_in_list';
     }
 }
