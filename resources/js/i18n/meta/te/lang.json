@@ -987,10 +987,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "An order names the listing.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "An organization": {
     "status": "machine",
     "provider": "ollama"
@@ -1285,10 +1281,6 @@
     "provider": "ollama"
   },
   "Art. II §9 · Art. III §2–6 · Art. IV §2–3": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Art. III §5 (a settlement records a commercial one)": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1646,10 +1638,6 @@
     "provider": "ollama"
   },
   "Certify the linked general election before its elected office contest.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Certifying a countback requires standing on the election board.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -2377,10 +2365,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Every branch stands; the place is self-governing.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Every committee of 2+ seats must seat both chamber kinds — per-kind dual agreement may never be vacuous.": {
     "status": "machine",
     "provider": "ollama"
@@ -2390,10 +2374,6 @@
     "provider": "ollama"
   },
   "Every legislature sized by the cube-root law; 5–9 seats per district · Art. II §2": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Every monetary lever moves by act, dual-door · Art. II §9 · [POLICY]": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -2865,10 +2845,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Governor consent must resolve the current nomination through its creating legislature's recorded vote.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Governor nominated. The dossier is public and the creating legislature’s consent vote is open below.": {
     "status": "machine",
     "provider": "ollama"
@@ -2926,10 +2902,6 @@
     "provider": "ollama"
   },
   "Handshake complete — :name is trust_established.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Have you formed a fixed opinion about this case from coverage or conversation?": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -3506,10 +3478,6 @@
     "provider": "ollama"
   },
   "No constituent legislatures exist to consent to the alteration.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "No constituents selected.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -5289,10 +5257,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "The original case has no court of record to appeal from.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "The overseeing executive must be delegated or elected (status: :status).": {
     "status": "machine",
     "provider": "ollama"
@@ -5346,10 +5310,6 @@
     "provider": "ollama"
   },
   "The scope has no geometry.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "The seated leg has not been opened.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -5450,14 +5410,6 @@
     "provider": "ollama"
   },
   "This endorsement page link expired. Showing the first page.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "This filing requires standing on the election's board.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "This filing requires standing on the petition jurisdiction's board.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -6077,15 +6029,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "While no government is seated for the scope, the vetted operator board attests. Scaling consent: 1 operator ⇒ 1, 2 ⇒ both, 3+ ⇒ two-thirds of active operators.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Whole jurisdiction": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Withdrawn. The offer is off the floor; nothing moved.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -6249,10 +6193,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "basis points · Art. V §5 · dual-door": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "board :status": {
     "status": "machine",
     "provider": "ollama"
@@ -6278,10 +6218,6 @@
     "provider": "ollama"
   },
   "ceil(serving × n/d) of all serving": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "ceiling on the SUM of role differentials · dual-door": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -6354,10 +6290,6 @@
     "provider": "ollama"
   },
   "every court of this judiciary and its constituent counties": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "everyone with active residency receives this · dual-door": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -6461,10 +6393,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "minted, or drawn from the treasury · dual-door": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "missing sealed operational bundle": {
     "status": "machine",
     "provider": "ollama"
@@ -6557,10 +6485,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "payout cadence · dual-door": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "proposal_id is required": {
     "status": "machine",
     "provider": "ollama"
@@ -6574,10 +6498,6 @@
     "provider": "ollama"
   },
   "rewind requires a target.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "role differential · dual-door": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -6657,10 +6577,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "sweep period · dual-door": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "tables must be an array": {
     "status": "machine",
     "provider": "ollama"
@@ -6670,10 +6586,6 @@
     "provider": "ollama"
   },
   "the boundary": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "the civic stipend runs · dual-door": {
     "status": "machine",
     "provider": "ollama"
   },

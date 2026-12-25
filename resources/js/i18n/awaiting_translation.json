@@ -8574,7 +8574,7 @@
     ],
     "page_texts": 26811,
     "root_texts": 3,
-    "server_texts": 13942,
+    "server_texts": 13944,
     "groups": [
       {
         "languages": "all",
@@ -8755,20 +8755,6 @@
             "wallet.open",
             "wallet.open_copy",
             "wallet.opening"
-          ],
-          "c_education.json": [
-            "education_civic_live_room.s2_detail",
-            "education_civic_rooms.s2_detail",
-            "education_economy_wallet.s2_detail",
-            "education_groups_create.s3_detail",
-            "education_invite_landing.why",
-            "education_jurisdictions_restoration.s5_detail",
-            "education_learn_home.s3_detail",
-            "education_learn_lesson.s3_detail",
-            "education_legislature_emergency_powers.learn",
-            "education_legislature_oversight.s2_detail",
-            "education_organizations_co_determination.s1_do",
-            "education_organizations_org_detail.s2_do"
           ],
           "c_elections.json": [
             "ranked.live_hold",
@@ -9893,6 +9879,7 @@
           ":widget: shown open, as headings and text",
           ":words :lesson (left out; a lesson body keeps text and pictures)",
           ":writer published a new article.",
+          "A :field must be a list SOURCE / statute citation only — never a hash, locator, or URL (republishable harm).",
           "A :kind cannot be docketed while the case is :status. Its attach-window has closed (Art. IV §4).",
           "A Bluesky account.",
           "A CGC creation act requires a name and a charter text.",
@@ -10709,6 +10696,7 @@
           "Age of consent and majority",
           "Age of consent and majority: :years",
           "Agenda",
+          "Agenda filings may not add or remove locked items — the locked head is engine-composed.",
           "Agenda of the",
           "Agenda updated. The program makes the locked items at the start of the agenda. Nobody can change them.",
           "Agenda:",
@@ -23580,6 +23568,20 @@
           "c_boxaddress.json"
         ],
         "keys": {
+          "c_education.json": [
+            "education_civic_live_room.s2_detail",
+            "education_civic_rooms.s2_detail",
+            "education_economy_wallet.s2_detail",
+            "education_groups_create.s3_detail",
+            "education_invite_landing.why",
+            "education_jurisdictions_restoration.s5_detail",
+            "education_learn_home.s3_detail",
+            "education_learn_lesson.s3_detail",
+            "education_legislature_emergency_powers.learn",
+            "education_legislature_oversight.s2_detail",
+            "education_organizations_co_determination.s1_do",
+            "education_organizations_org_detail.s2_do"
+          ],
           "c_learn.json": [
             "ui.also_part_n",
             "ui.lesson_video_demo_note"
