@@ -209,7 +209,5 @@
   "tp_what_h": "L'argent vous revient directement",
   "tp_what_lede": "Les gens paient sur la page de votre propre prestataire de paiement. Le boîtier ne détient jamais l'argent et ne voit jamais de numéro de carte.",
   "tp_what_say": "Vous connectez votre propre prestataire de paiement. L'argent va de la personne qui paie à votre compte chez lui.",
-  "tp_works_h": "Ça fonctionne",
-  "tp_works_lede": "Un remboursement chez le prestataire arrive aussi au boîtier. Quand un membre part, le boîtier met fin au paiement récurrent chez le prestataire.",
-  "tp_works_say": "Ça fonctionne. Un remboursement arrive aussi au boîtier. Quand un membre part, le boîtier met fin au paiement récurrent."
+  "tp_works_h": "Ça fonctionne"
 }

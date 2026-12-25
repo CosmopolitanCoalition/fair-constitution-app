@@ -209,7 +209,5 @@
   "tp_what_h": "I soldi vanno direttamente a te",
   "tp_what_lede": "Le persone pagano sulla pagina del tuo fornitore di pagamenti. Il computer non tiene mai i soldi e non vede mai un numero di carta.",
   "tp_what_say": "Colleghi un tuo fornitore di pagamenti. I soldi vanno da chi paga al tuo account presso il fornitore.",
-  "tp_works_h": "Funziona",
-  "tp_works_lede": "Anche un rimborso presso il fornitore arriva al computer. Quando un membro se ne va, il computer termina il pagamento ricorrente presso il fornitore.",
-  "tp_works_say": "Funziona. Anche un rimborso arriva al computer. Quando un membro se ne va, il computer termina il pagamento ricorrente."
+  "tp_works_h": "Funziona"
 }

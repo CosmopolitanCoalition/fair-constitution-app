@@ -167,8 +167,8 @@
             "kind": "info",
             "chapter": "test",
             "title": "tp_works_h",
-            "lede": "tp_works_lede",
-            "say": "tp_works_say",
+            "lede": "tp_works_any",
+            "say": "tp_works_any_say",
             "when": {
                 "eq": [
                     "answers.test.status",

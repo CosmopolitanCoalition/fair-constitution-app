@@ -2,7 +2,7 @@
   "note": "Made by scripts/i18n/awaiting.mjs. English text that waits for a translation; it renders as the English fallback until then. \"finished\" names each finished language and what it lacks since then. \"waiting\" names what the other languages lack. Do not edit by hand.",
   "finished": {
     "es": {
-      "texts": 2425,
+      "texts": 2427,
       "namespaces": [
         "c_connlist.json",
         "c_worklist.json"
@@ -409,7 +409,9 @@
           "tk_what_say",
           "tk_works_h",
           "tk_works_lede",
-          "tk_works_say"
+          "tk_works_say",
+          "tp_works_any",
+          "tp_works_any_say"
         ],
         "c_flow_launch.json": [
           "why_map_data_owner"
@@ -2230,7 +2232,7 @@
       ]
     },
     "fr": {
-      "texts": 2425,
+      "texts": 2427,
       "namespaces": [
         "c_connlist.json",
         "c_worklist.json"
@@ -2637,7 +2639,9 @@
           "tk_what_say",
           "tk_works_h",
           "tk_works_lede",
-          "tk_works_say"
+          "tk_works_say",
+          "tp_works_any",
+          "tp_works_any_say"
         ],
         "c_flow_launch.json": [
           "why_map_data_owner"
@@ -4458,7 +4462,7 @@
       ]
     },
     "it": {
-      "texts": 2425,
+      "texts": 2427,
       "namespaces": [
         "c_connlist.json",
         "c_worklist.json"
@@ -4865,7 +4869,9 @@
           "tk_what_say",
           "tk_works_h",
           "tk_works_lede",
-          "tk_works_say"
+          "tk_works_say",
+          "tp_works_any",
+          "tp_works_any_say"
         ],
         "c_flow_launch.json": [
           "why_map_data_owner"
@@ -6686,7 +6692,7 @@
       ]
     },
     "pt": {
-      "texts": 2425,
+      "texts": 2427,
       "namespaces": [
         "c_connlist.json",
         "c_worklist.json"
@@ -7093,7 +7099,9 @@
           "tk_what_say",
           "tk_works_h",
           "tk_works_lede",
-          "tk_works_say"
+          "tk_works_say",
+          "tp_works_any",
+          "tp_works_any_say"
         ],
         "c_flow_launch.json": [
           "why_map_data_owner"

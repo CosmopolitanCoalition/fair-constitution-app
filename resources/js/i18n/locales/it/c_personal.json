@@ -6937,7 +6937,6 @@
   "pay_page_offered": "Importi tra cui scegliere",
   "pay_page_where": "Paghi sulla pagina di {provider}. Questo computer non vede mai la tua carta e non trattiene mai il denaro.",
   "pay_payer_names": "Conserva il nome di chi paga quando il fornitore lo invia",
-  "pay_providers_body": "Collega il tuo account Stripe o PayPal. Un pulsante di pagamento manda allora chi paga alla pagina di pagamento del fornitore. Il pagamento va sul tuo account presso il fornitore.",
   "pay_providers_title": "Fornitore di pagamenti",
   "pay_qr": "Codice QR",
   "pay_remove": "Rimuovi",

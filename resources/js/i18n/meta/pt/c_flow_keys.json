@@ -845,13 +845,5 @@
   "tp_works_h": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
-  },
-  "tp_works_lede": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "tp_works_say": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
   }
 }

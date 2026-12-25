@@ -6937,7 +6937,6 @@
   "pay_page_offered": "Montants au choix",
   "pay_page_where": "Vous payez sur la page de {provider}. Ce boîtier ne voit jamais votre carte et ne détient jamais l'argent.",
   "pay_payer_names": "Conserver le nom du payeur quand le prestataire l'envoie",
-  "pay_providers_body": "Connectez votre propre compte Stripe ou PayPal. Un bouton de paiement envoie alors le payeur sur la page de paiement du prestataire. Le paiement arrive sur votre compte chez le prestataire.",
   "pay_providers_title": "Prestataire de paiement",
   "pay_qr": "Code QR",
   "pay_remove": "Supprimer",

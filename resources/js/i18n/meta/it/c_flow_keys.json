@@ -852,15 +852,5 @@
   "tp_works_h": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
-  },
-  "tp_works_lede": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "\"lascia\" without an object is not complete Italian."
-  },
-  "tp_works_say": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "\"lascia\" without an object is not complete Italian."
   }
 }

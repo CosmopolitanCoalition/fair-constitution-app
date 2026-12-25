@@ -351,6 +351,15 @@ class BtcpayAndMollieTest extends TestCase
         }
     }
 
+    public function test_the_payments_guide_does_not_promise_a_refund_notice_of_btcpay(): void
+    {
+        $words = json_decode((string) file_get_contents(resource_path('js/i18n/locales/en/c_flow_keys.json')), true);
+        $step = collect(json_decode((string) file_get_contents(resource_path('flows/take-payments.json')), true)['steps'])->firstWhere('id', 'works');
+        foreach (['lede', 'say'] as $part) {
+            $this->assertMatchesRegularExpression('/BTCPay [^.]*does not report a refund\./', $words[$step[$part]], $part);
+        }
+    }
+
     public function test_an_id_that_holds_the_letters_of_a_forbidden_word_does_not_stop_a_call(): void
     {
         $account = ['id' => 'a', 'mode' => 'live', 'settings' => ['server' => self::SERVER, 'store' => self::STORE]];

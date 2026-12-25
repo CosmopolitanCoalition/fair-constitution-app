@@ -209,7 +209,5 @@
   "tp_what_h": "O dinheiro vai direto para você",
   "tp_what_lede": "As pessoas pagam na página do seu próprio provedor de pagamentos. O equipamento nunca guarda o dinheiro nem vê um número de cartão.",
   "tp_what_say": "Você conecta um provedor de pagamentos próprio. O dinheiro vai de quem paga para a sua conta lá.",
-  "tp_works_h": "Funciona",
-  "tp_works_lede": "Um reembolso no provedor também chega ao equipamento. Quando um membro sai, o equipamento encerra o pagamento recorrente no provedor.",
-  "tp_works_say": "Funciona. Um reembolso também chega ao equipamento. Quando um membro sai, o equipamento encerra o pagamento recorrente."
+  "tp_works_h": "Funciona"
 }
