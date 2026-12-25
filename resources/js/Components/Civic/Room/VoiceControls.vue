@@ -77,7 +77,7 @@ const deviceLabel = (d, resolved) => d.label || resolved;
             </template>
         </div>
 
-        <p class="text-xs text-gray-300" role="status">
+        <p class="text-xs text-gov-fg-muted" role="status">
             <template v-if="connectionState === 'connecting'">{{ t('c_civic_components.voice_controls.status_connecting', 'Connecting to room audio. Your microphone and camera are off.') }}</template>
             <template v-else-if="connectionState === 'reconnecting'">{{ t('c_civic_components.voice_controls.status_reconnecting', 'Connection interrupted. Reconnecting…') }}</template>
             <template v-else-if="connectionState === 'connected' && audioBlocked">{{ t('c_civic_components.voice_controls.status_audio_blocked', 'Connected. Your browser paused audio; select Enable room audio to listen.') }}</template>
@@ -88,7 +88,7 @@ const deviceLabel = (d, resolved) => d.label || resolved;
 
         <!-- Device pickers — appear once connected (labels need a granted permission).
              Lane F29-W3: the name of each picker is a word on the page, so a finger and a remote read it too. -->
-        <div v-if="connected(connectionState)" class="flex flex-wrap items-center gap-3 text-xs text-gray-300">
+        <div v-if="connected(connectionState)" class="flex flex-wrap items-center gap-3 text-xs text-gov-fg-muted">
             <label v-if="devices.camera.length" class="inline-flex items-center gap-1">
                 <Video :size="13" class="shrink-0 opacity-70" aria-hidden="true" />
                 <span>{{ t('c_civic_components.voice_controls.camera_device', 'Camera device') }}</span>

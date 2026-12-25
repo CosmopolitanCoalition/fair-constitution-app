@@ -86,7 +86,7 @@ useLiveRoom({ keys: ['roster', 'rosterTruncated', 'displayNames', 'floorHolder',
         </template>
 
         <!-- Lane D1 (ruling first-live-room): the guide of a first live room, offered until the person finished it once. -->
-        <FlowLaunchCards v-if="voice.myUserId" surface="rooms.live.first" />
+        <FlowLaunchCards v-if="voice.myUserId" surface="rooms.live.first" :level="2" />
 
         <FrameCard :title="t('c_civic_frame.rb_inst_room')">
             <div class="civ-actions inst-state">

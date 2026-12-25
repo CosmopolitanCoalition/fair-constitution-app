@@ -101,7 +101,7 @@ const intro = computed(() => t('c_institutions.co_determination.intro_before', {
         <SpaceHead v-else space="organizations" :title="focus ? t('c_institutions.co_determination.page_title', { name: focus.entity.name }) : t('c_institutions.co_determination.page_title_generic', 'Worker representation')" :intro="intro">
             <Link v-if="focus" :href="focus.entity.href" class="btn btn--ghost btn--sm">{{ t('c_orgspace_gov.open_entity', { name: focus.entity.name }) }}</Link>
         </SpaceHead>
-        <FlowLaunchCards surface="organizations.co-determination" :subject="organization?.id ? 'organization:' + organization.id : ''" :level="3" />
+        <FlowLaunchCards surface="organizations.co-determination" :subject="organization?.id ? 'organization:' + organization.id : ''" :level="2" />
 
         <!-- ============================== the representation scale ======== -->
         <FrameCard :title="focus?.scale ? t('c_institutions.co_determination.scale_title', { name: focus.entity.name }) : t('c_institutions.co_determination.scale_title_generic', 'Explore the representation scale')">

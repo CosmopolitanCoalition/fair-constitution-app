@@ -61,15 +61,16 @@ test('no failing grey text token on the dark shell', () => {
     }
 });
 
-test('VoiceControls status and device-picker text uses the passing token', () => {
-    // The AV controls render inside LiveRoom on the commons dark shell. The
-    // status <p role="status"> and the device-picker container (whose <select>
-    // options inherit its colour) no longer use text-neutral-500 (3.74:1).
+test('the room controls take their text colours from the theme', () => {
+    // Work row W-1110, 2026-12-25: text-gray-300 passed on the dark shell and gave 1.44:1 on the light
+    // one. The status line, the device pickers and the broadcast parts use the tokens, which pass in both.
     const src = read(VOICE);
-    assert.ok(!/\btext-neutral-500\b/.test(src), 'no text-neutral-500 remains');
-    assert.ok(!/\btext-gray-500\b/.test(src), 'no text-gray-500 remains');
-    assert.match(src, /<p class="text-xs text-gray-300" role="status">/, 'status text uses text-gray-300');
-    assert.match(src, /gap-3 text-xs text-gray-300"/, 'device-picker container uses text-gray-300');
+    assert.match(src, /<p class="text-xs text-gov-fg-muted" role="status">/, 'status text uses the token');
+    assert.match(src, /gap-3 text-xs text-gov-fg-muted"/, 'device-picker container uses the token');
+    for (const name of ['VoiceControls', 'BroadcastPanel', 'BroadcastScenes', 'ScheduledBroadcasts']) {
+        const part = read('resources/js/Components/Civic/Room/' + name + '.vue');
+        assert.deepEqual(part.match(/\btext-(?:gray|neutral|amber|red)-\d+\b/g) || [], [], name + ' has no text colour made for one theme');
+    }
 });
 
 test('the muted commons text uses the community kit tokens', () => {

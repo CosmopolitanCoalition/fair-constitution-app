@@ -139,9 +139,9 @@ onBeforeUnmount(() => { if (saveTimer) send(); });
             <span class="inline-flex items-center gap-1.5 text-xs font-medium"><Clapperboard :size="14" aria-hidden="true" />{{ tx('heading') }}</span>
             <Btn v-for="s in scenes" :key="s.id" size="sm" :variant="s.id === activeId ? 'primary' : 'secondary'" :pressed="s.id === activeId" @click="activeId = s.id">{{ s.name }}</Btn>
             <Btn size="sm" variant="ghost" :pressed="open" @click="open = !open">{{ open ? tx('close') : tx('edit') }}</Btn>
-            <span class="text-xs text-gray-300" role="status">{{ saveState === 'saved' ? tx('saved') : saveState === 'failed' ? tx('save_failed') : '' }}</span>
+            <span class="text-xs text-gov-fg-muted" role="status">{{ saveState === 'saved' ? tx('saved') : saveState === 'failed' ? tx('save_failed') : '' }}</span>
         </div>
-        <p class="text-xs text-gray-300">{{ isLive ? tx('hint_live') : tx('hint_idle') }}</p>
+        <p class="text-xs text-gov-fg-muted">{{ isLive ? tx('hint_live') : tx('hint_idle') }}</p>
 
         <div v-if="open && active" class="space-y-3 rounded-lg border border-black/10 p-3 text-xs dark:border-white/10">
             <div class="grid gap-3 sm:grid-cols-2">
@@ -163,7 +163,7 @@ onBeforeUnmount(() => { if (saveTimer) send(); });
                     <input v-model="active.lower_note" type="text" :maxlength="LIMITS.lower_note" :placeholder="tx('lower_note_hint')" class="form-input w-full rounded border-black/10 bg-transparent py-1 text-xs dark:border-white/10" />
                 </label>
             </div>
-            <p v-if="active.layout === 'screen'" class="text-gray-300">{{ tx('screen_note') }}</p>
+            <p v-if="active.layout === 'screen'" class="text-gov-fg-muted">{{ tx('screen_note') }}</p>
 
             <!-- The person's own picture, for example a logo. One picture serves every scene. -->
             <fieldset class="space-y-2">
@@ -175,8 +175,8 @@ onBeforeUnmount(() => { if (saveTimer) send(); });
                     </label>
                     <button v-if="picture" type="button" class="underline" :disabled="busy" @click="removePicture">{{ tx('picture_remove') }}</button>
                 </div>
-                <p class="text-gray-300">{{ tx('picture_rules', { mb: Math.round(limits.picture_kb / 1024) }) }}</p>
-                <p v-if="pictureError" class="text-amber-300" role="alert">{{ pictureError }}</p>
+                <p class="text-gov-fg-muted">{{ tx('picture_rules', { mb: Math.round(limits.picture_kb / 1024) }) }}</p>
+                <p v-if="pictureError" class="text-status-warning" role="alert">{{ pictureError }}</p>
                 <div v-if="picture" class="flex flex-wrap items-center gap-3">
                     <label class="inline-flex items-center gap-1.5"><input v-model="active.picture" type="checkbox" class="rounded" /> {{ tx('picture_show') }}</label>
                     <label class="inline-flex items-center gap-1.5">{{ tx('picture_corner') }}

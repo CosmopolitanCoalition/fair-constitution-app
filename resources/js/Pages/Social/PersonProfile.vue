@@ -399,7 +399,7 @@ function submitWithdrawEndorsement() {
                 :aria-selected="activeTab === key ? 'true' : 'false'"
                 :aria-controls="`ppanel-${key}`"
                 :tabindex="activeTab === key ? 0 : -1"
-                :class="['profile-tab', { 'profile-tab--active': activeTab === key }]"
+                :class="['profile-tab', { 'is-active': activeTab === key }]"
                 type="button"
                 @click="selectTab(key)"
                 @keydown="onTabKeydown"

@@ -51,4 +51,5 @@ const submit = () => form.post('/forgot', { onFinish: () => form.reset() });
 
 <style scoped>
 .forgot-page { min-height: 100vh; max-inline-size: 30rem; margin-inline: auto; padding: var(--space-7) var(--space-4); }
+.forgot-page h1 { overflow-wrap: anywhere; }
 </style>

@@ -133,7 +133,7 @@ function checkRecord() {
             <div v-if="signedIn" class="meter ra-gap" role="meter" aria-valuemin="0" :aria-valuemax="total" :aria-valuenow="doneCount" :aria-label="t('c_civic.journey.progress_aria', { done: doneCount, total })">
                 <span class="meter-fill" :class="{ 'meter-fill--met': complete }" :style="{ 'inline-size': `${pct}%` }"></span>
             </div>
-            <div v-if="lineSteps.length" class="civ-scroll ra-gap">
+            <div v-if="lineSteps.length" class="civ-scroll ra-gap" tabindex="0" role="region" :aria-label="t('c_civic_frame.ra_jy_progress')">
                 <CivicSteps :steps="lineSteps" :current="lineCurrent" :finished="complete || nextIndex < 0" :label="journeyTitle" class="ra-line" :style="{ '--ra-n': lineSteps.length }" />
             </div>
             <p class="ra-gap"><strong>{{ t('c_civic.journey.your_part_label', 'Your part:') }}</strong> {{ yourPart }}.</p>
@@ -208,7 +208,8 @@ function checkRecord() {
 .ra-step-t { margin: 0; font-size: var(--text-base); }
 .ra-what { display: block; margin-block-start: var(--space-1); }
 .ra-steps { margin: 0; padding: 0; }
-.ra-line { min-inline-size: max(100%, calc(var(--ra-n, 6) * 7rem)); }
+/* On a narrow screen the steps stand below each other (.civ-steps), so the line needs no room to the side. */
+@media (min-width: 40.01rem) { .ra-line { min-inline-size: max(100%, calc(var(--ra-n, 6) * 7rem)); } }
 .frame-row-main { min-inline-size: 0; overflow-wrap: anywhere; flex: 1 1 16rem; }
 .civ-row-mark { font-variant-numeric: tabular-nums; font-weight: 600; }
 </style>

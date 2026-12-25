@@ -161,8 +161,8 @@ onBeforeUnmount(() => clearInterval(poll));
 <template>
     <div v-if="inCall || others.length || mineHere || refusals.length || asks.length" class="space-y-2 rounded-xl border border-black/10 p-3 text-sm dark:border-white/10">
         <!-- The notice every person in the room sees while the room goes out -->
-        <p v-if="roomIsOut" class="flex items-start gap-2 rounded-lg bg-red-600/15 px-3 py-2 font-medium text-red-200" role="status">
-            <Radio :size="16" class="mt-0.5 shrink-0" aria-hidden="true" />
+        <p v-if="roomIsOut" class="flex items-start gap-2 rounded-lg bg-red-600/15 px-3 py-2 font-medium text-gov-fg" role="status">
+            <Radio :size="16" class="mt-0.5 shrink-0 text-status-danger" aria-hidden="true" />
             <span>{{ t('c_personal.coh_notice') }} {{ t('c_personal.coh_notice_detail') }}</span>
         </p>
         <!-- Live now, from this browser -->
@@ -171,14 +171,14 @@ onBeforeUnmount(() => clearInterval(poll));
                 <span class="inline-flex items-center gap-1.5 rounded-full bg-red-600 px-2.5 py-1 text-xs font-semibold uppercase tracking-wide text-white">
                     <Radio :size="14" aria-hidden="true" /> {{ broadcast.phase === 'starting' ? tx('starting', 'Starting') : tx('live', 'Live') }}
                 </span>
-                <span class="tabular-nums text-gray-300" role="timer">{{ clock }}</span>
-                <span class="text-gray-300">{{ [...broadcast.info.targets.map((x) => x.name), ...(broadcast.info.on_node ? [tx('this_node', 'This node')] : [])].join(' · ') }}</span>
+                <span class="tabular-nums text-gov-fg-muted" role="timer">{{ clock }}</span>
+                <span class="text-gov-fg-muted">{{ [...broadcast.info.targets.map((x) => x.name), ...(broadcast.info.on_node ? [tx('this_node', 'This node')] : [])].join(' · ') }}</span>
                 <Btn variant="danger" class="ms-auto" :disabled="broadcast.phase !== 'live'" @click="stop">
                     <Square :size="14" class="me-1.5 inline" aria-hidden="true" />{{ tx('stop', 'Stop broadcast') }}
                 </Btn>
             </div>
             <PlaceStates :broadcast="mineNow" />
-            <div class="flex flex-wrap items-center gap-3 text-xs text-gray-300">
+            <div class="flex flex-wrap items-center gap-3 text-xs text-gov-fg-muted">
                 <label class="inline-flex items-center gap-1.5">{{ tx('layout', 'Picture') }}
                     <select v-model="broadcast.layout" class="form-select rounded border-black/10 bg-transparent py-1 text-xs dark:border-white/10">
                         <option value="grid">{{ tx('layout_grid', 'Everyone the same size') }}</option>
@@ -196,16 +196,16 @@ onBeforeUnmount(() => clearInterval(poll));
                 <Btn variant="secondary" size="sm" :pressed="pull === 'line'" @click="pullAsked = !pullAsked">
                     {{ pull === 'line' ? tx('pull_hide', 'Hide the address for other tools') : tx('pull_show', 'Show the address for other tools') }}
                 </Btn>
-                <p v-if="pull === 'line'" class="text-xs text-gray-300">{{ tx('pull', 'Other tools can pull this stream from') }} <code class="select-all break-all">{{ broadcast.info.pull_url }}</code></p>
+                <p v-if="pull === 'line'" class="text-xs text-gov-fg-muted">{{ tx('pull', 'Other tools can pull this stream from') }} <code class="select-all break-all">{{ broadcast.info.pull_url }}</code></p>
             </template>
         </div>
 
         <!-- Not live: the start button, then the choices -->
         <template v-else-if="inCall">
-            <p v-if="others.length && ready" class="text-xs text-gray-300">{{ t('c_personal.coh_also') }}</p>
+            <p v-if="others.length && ready" class="text-xs text-gov-fg-muted">{{ t('c_personal.coh_also') }}</p>
             <!-- Work row W-0545, between two boxes: the room is on another box, and its host decides -->
             <div v-if="away && ready && !refused" class="space-y-2">
-                <p class="text-xs text-gray-300">{{ t('c_personal.coh_away', { box: away.box }) }}</p>
+                <p class="text-xs text-gov-fg-muted">{{ t('c_personal.coh_away', { box: away.box }) }}</p>
                 <div v-if="away.state === 'none'" class="flex flex-wrap items-center gap-2">
                     <Btn variant="secondary" @click="askHost">{{ t('c_personal.coh_ask') }}</Btn>
                 </div>
@@ -214,23 +214,23 @@ onBeforeUnmount(() => clearInterval(poll));
                     <Btn variant="secondary" size="sm" @click="askBack">{{ t('c_personal.coh_ask_back') }}</Btn>
                 </div>
                 <p v-else-if="away.state === 'allowed'" class="text-sm" role="status">{{ t('c_personal.coh_ask_allowed') }}</p>
-                <p v-if="askProblem" class="text-sm text-amber-300" role="alert">{{ askProblem }}</p>
+                <p v-if="askProblem" class="text-sm text-status-warning" role="alert">{{ askProblem }}</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
                 <Btn variant="secondary" :pressed="open" :disabled="!ready || refused || awayWaits" @click="open = !open">
                     <Radio :size="16" class="me-1.5 inline" aria-hidden="true" />{{ tx('button', 'Broadcast this room') }}
                 </Btn>
-                <span v-if="!ready" class="text-xs text-gray-300">{{ tx('not_ready', 'Broadcasting is not set up on this node.') }}</span>
+                <span v-if="!ready" class="text-xs text-gov-fg-muted">{{ tx('not_ready', 'Broadcasting is not set up on this node.') }}</span>
             </div>
-            <p v-if="refused" class="text-sm text-amber-300" role="status">{{ t('c_personal.coh_refused') }}</p>
+            <p v-if="refused" class="text-sm text-status-warning" role="status">{{ t('c_personal.coh_refused') }}</p>
             <form v-if="open && ready && !refused" class="space-y-3" @submit.prevent="start">
                 <fieldset class="space-y-1.5">
                     <legend class="font-medium">{{ tx('where', 'Where does it go?') }}</legend>
                     <label class="flex items-center gap-2"><input v-model="onNode" type="checkbox" class="rounded" /> {{ tx('on_node', 'This node. You get a link that anyone can watch.') }}</label>
                     <label v-for="a in accounts" :key="a.key" class="flex items-center gap-2">
-                        <input v-model="chosen" type="checkbox" class="rounded" :value="a.key" /> {{ a.name }}<span v-if="a.name !== a.service" class="text-xs text-gray-300">{{ a.service }}</span>
+                        <input v-model="chosen" type="checkbox" class="rounded" :value="a.key" /> {{ a.name }}<span v-if="a.name !== a.service" class="text-xs text-gov-fg-muted">{{ a.service }}</span>
                     </label>
-                    <p class="text-xs text-gray-300">
+                    <p class="text-xs text-gov-fg-muted">
                         {{ accounts.length ? tx('more_accounts', 'To add another account:') : tx('no_accounts', 'No streaming account is connected yet.') }}
                         <Link href="/connections/services" class="underline">{{ tx('connect', 'Connect a streaming account') }}</Link>
                     </p>
@@ -247,22 +247,22 @@ onBeforeUnmount(() => clearInterval(poll));
         <!-- Scenes: layouts, title and name strips, and the person's picture. Set up before going live, switched while live. -->
         <BroadcastScenes v-if="inCall || mineHere" />
 
-        <p v-if="problem && !refused" class="text-sm text-amber-300" role="alert">{{ problem }}</p>
+        <p v-if="problem && !refused" class="text-sm text-status-warning" role="alert">{{ problem }}</p>
 
         <!-- Other people live from this room -->
-        <ul v-if="others.length" class="space-y-1 text-xs text-gray-300">
+        <ul v-if="others.length" class="space-y-1 text-xs text-gov-fg-muted">
             <li v-for="b in others" :key="b.id" class="flex flex-wrap items-center gap-2">
-                <Radio :size="13" class="text-red-400" aria-hidden="true" />
+                <Radio :size="13" class="text-status-danger" aria-hidden="true" />
                 <template v-if="b.away">{{ placesOf(b) ? t('c_personal.coh_other_box_to', { name: b.by, box: b.box, places: placesOf(b) }) : t('c_personal.coh_other_box', { name: b.by, box: b.box }) }}</template>
                 <template v-else>{{ placesOf(b) ? t('c_personal.coh_other_to', { name: b.by, places: placesOf(b) }) : t('c_personal.coh_other', { name: b.by }) }}</template>
                 <a v-if="b.watch_url" :href="b.watch_url" target="_blank" rel="noopener" class="underline">{{ tx('watch', 'Watch') }}</a>
                 <Btn v-if="b.can_end" variant="secondary" size="sm" :aria-label="t('c_personal.coh_end_label', { name: b.by })" @click="endOther(b)">{{ t('c_personal.coh_end') }}</Btn>
             </li>
         </ul>
-        <p v-if="hosting && others.some((b) => b.can_end)" class="text-xs text-gray-300">{{ t('c_personal.coh_end_note') }}</p>
+        <p v-if="hosting && others.some((b) => b.can_end)" class="text-xs text-gov-fg-muted">{{ t('c_personal.coh_end_note') }}</p>
 
         <!-- Work row W-0545, between two boxes: for the host, the people of other boxes who ask, and the ones the host allowed or refused -->
-        <div v-if="asks.length" class="space-y-1 text-xs text-gray-300">
+        <div v-if="asks.length" class="space-y-1 text-xs text-gov-fg-muted">
             <p class="font-medium" role="status">{{ t('c_personal.coh_asks_title') }}</p>
             <p>{{ t('c_personal.coh_asks_note') }}</p>
             <ul class="space-y-1">
@@ -275,7 +275,7 @@ onBeforeUnmount(() => clearInterval(poll));
         </div>
 
         <!-- Work row W-0545: for the host, the people whose broadcast the host ended -->
-        <div v-if="refusals.length" class="space-y-1 text-xs text-gray-300">
+        <div v-if="refusals.length" class="space-y-1 text-xs text-gov-fg-muted">
             <p class="font-medium">{{ t('c_personal.coh_refused_title') }}</p>
             <ul class="space-y-1">
                 <li v-for="r in refusals" :key="r.id" class="flex flex-wrap items-center gap-2">
