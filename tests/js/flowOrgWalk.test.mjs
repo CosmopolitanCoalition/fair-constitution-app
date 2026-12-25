@@ -41,7 +41,7 @@ const SAMPLE = { name: 'Sample workshop', org: 'Sample workshop', seats: 2, owne
 const KEY_ARGS = { jo_org: { type: 'jo_type_business' }, jo_org_takes: { kind: 'jo_kind_member' }, be_race_item: { side: 'be_side_owner' },
     be_seats_race: { side: 'be_side_worker' }, ag_change_item: { kind: 'ag_change_edit' } };
 const line = (key) => ({ key, args: { ...SAMPLE }, keys: KEY_ARGS[key] || {} });
-const FIRST = { 'join.orgs': 'jo_none', 'boardvote.races': 'be_none', 'workers.employers': 'wr_none', 'endorse.candidacies': 'en_none', 'shares.companies': 'sh_none' };
+const FIRST = { 'join.orgs': 'jo_none', 'boardvote.races': 'be_none', 'workers.employers': 'wr_none', 'endorse.candidacies': 'en_none', 'shares.companies': 'sh_none', 'paper.waiting': 'sd_none_waiting' };
 const PICKS = {
     'join.orgs': ['jo_org', {}], 'boardvote.races': ['be_race_item', { jurisdiction_id: 'j-1', election_id: 'e-1' }],
     'workers.employers': ['wr_employer', { vote: true, race_id: 'r-1', jurisdiction_id: 'j-1' }], 'agree.people': ['ag_person', {}],

@@ -2,7 +2,7 @@
   "note": "Made by scripts/i18n/awaiting.mjs. English text that waits for a translation; it renders as the English fallback until then. \"finished\" names each finished language and what it lacks since then. \"waiting\" names what the other languages lack. Do not edit by hand.",
   "finished": {
     "es": {
-      "texts": 2842,
+      "texts": 2845,
       "namespaces": [
         "c_connlist.json",
         "c_worklist.json"
@@ -450,6 +450,9 @@
           "sd_q_counts",
           "sd_q_counts_confirm",
           "sd_q_counts_sign",
+          "sd_q_who",
+          "sd_q_who_assistant",
+          "sd_q_who_me",
           "sd_sample",
           "sd_send_button",
           "sd_send_h",
@@ -2645,7 +2648,7 @@
       ]
     },
     "fr": {
-      "texts": 2842,
+      "texts": 2845,
       "namespaces": [
         "c_connlist.json",
         "c_worklist.json"
@@ -3093,6 +3096,9 @@
           "sd_q_counts",
           "sd_q_counts_confirm",
           "sd_q_counts_sign",
+          "sd_q_who",
+          "sd_q_who_assistant",
+          "sd_q_who_me",
           "sd_sample",
           "sd_send_button",
           "sd_send_h",
@@ -5288,7 +5294,7 @@
       ]
     },
     "it": {
-      "texts": 2842,
+      "texts": 2845,
       "namespaces": [
         "c_connlist.json",
         "c_worklist.json"
@@ -5736,6 +5742,9 @@
           "sd_q_counts",
           "sd_q_counts_confirm",
           "sd_q_counts_sign",
+          "sd_q_who",
+          "sd_q_who_assistant",
+          "sd_q_who_me",
           "sd_sample",
           "sd_send_button",
           "sd_send_h",
@@ -7931,7 +7940,7 @@
       ]
     },
     "pt": {
-      "texts": 2842,
+      "texts": 2845,
       "namespaces": [
         "c_connlist.json",
         "c_worklist.json"
@@ -8379,6 +8388,9 @@
           "sd_q_counts",
           "sd_q_counts_confirm",
           "sd_q_counts_sign",
+          "sd_q_who",
+          "sd_q_who_assistant",
+          "sd_q_who_me",
           "sd_sample",
           "sd_send_button",
           "sd_send_h",
@@ -10648,7 +10660,7 @@
       "zh-Hans",
       "zu"
     ],
-    "page_texts": 27056,
+    "page_texts": 27059,
     "root_texts": 3,
     "server_texts": 14120,
     "groups": [

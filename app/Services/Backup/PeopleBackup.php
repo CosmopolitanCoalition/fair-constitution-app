@@ -31,6 +31,8 @@ class PeopleBackup
         // W-0837: each person's half of the box setup (scope 'person', subject the user id). A restore
         // brings it back, so the setup shows done for every step the backup holds.
         'setup_progress' => ['owner', 'scope', 'person', 'subject'],
+        // W-1115: the request a person signed holds the SHA-256 of the signed PDF. The PDF itself is in the files backup.
+        'signature_requests' => ['through', 'signature_request_signers', 'request_id'],
     ];
 
     /** @return array{included: list<string>, left_out: list<string>} */

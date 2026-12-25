@@ -4,6 +4,8 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use App\Services\Account\ExportSections;
+use App\Services\Backup\FilesBackup;
+use App\Services\Backup\PeopleBackup;
 use App\Services\Flows\Civic\SignDocumentGuide;
 use App\Services\Flows\FlowHolder;
 use App\Services\Notifier\Notifier;
@@ -568,6 +570,12 @@ class SignatureRequestsTest extends TestCase
         foreach (SignDocumentGuide::KEYS as $key) {
             $this->assertArrayHasKey($key, $words);
         }
+    }
+
+    public function test_the_backups_hold_the_request_and_its_files(): void
+    {
+        $this->assertSame(['through', 'signature_request_signers', 'request_id'], app(PeopleBackup::class)->parentTables()['signature_requests']);
+        $this->assertContains(str_replace('\\', '/', (string) config('filesystems.disks.local.root')), app(FilesBackup::class)->stores());
     }
 
     // ─── Helpers ─────────────────────────────────────────────

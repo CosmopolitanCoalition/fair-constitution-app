@@ -28,7 +28,7 @@ final class SignDocumentGuide
 {
     public const KEYS = [
         'sd_item', 'sd_item_confirm', 'sd_item_sign', 'sd_none_waiting', 'sd_none_sendable', 'sd_from_org', 'sd_gone', 'sd_you_sign', 'sd_you_confirm', 'sd_you_done',
-        'sd_signed_of', 'sd_kept_none', 'sd_kept_item', 'sd_open_page', 'sd_sample',
+        'sd_signed_of', 'sd_kept_none', 'sd_kept_item', 'sd_open_page', 'sd_sample', 'gate_practice',
     ];
 
     private const SAMPLE = 'sample-document';
@@ -104,7 +104,8 @@ final class SignDocumentGuide
 
     private function items(array $items, array $none): array
     {
-        return ['status' => 'read', 'found' => $items !== [], 'may_act' => true, 'items' => $items, 'lines' => $items === [] ? $none : []];
+        return $items !== [] ? ['status' => 'read', 'found' => true, 'may_act' => true, 'items' => $items, 'lines' => []]
+            : ['status' => 'read', 'found' => false, 'may_act' => false, 'offer_practice' => true, 'why' => 'none', 'items' => [], 'lines' => [...$none, ['key' => 'gate_practice']]];
     }
 
     /** @param  \Closure(): array{ok: bool, words: string}  $act */

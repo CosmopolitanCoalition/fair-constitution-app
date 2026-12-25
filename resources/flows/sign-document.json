@@ -4,17 +4,17 @@
     "title": "sd_title",
     "catalogue": "c_flow_org",
     "spoken_names": [
-        "sign a document on my phone",
+        "sign a document",
         "sign my documents",
         "send a document for signature",
-        "how do i sign a document"
+        "sign on my phone"
     ],
     "keywords": [
         "signature",
         "sign",
-        "signed pdf",
-        "audit trail",
-        "docuseal"
+        "document",
+        "agreement",
+        "phone"
     ],
     "screens": "flows",
     "runs": "flow_runs",
@@ -36,7 +36,7 @@
     ],
     "practice": "sample-sign-document",
     "learn": "sd_learn",
-    "minutes": 5,
+    "minutes": 7,
     "group": "everyone",
     "launch": [
         {
@@ -286,6 +286,21 @@
                         {
                             "value": "stays",
                             "label": "sd_q_change_stays"
+                        }
+                    ]
+                },
+                {
+                    "id": "who",
+                    "q": "sd_q_who",
+                    "answer": "me",
+                    "options": [
+                        {
+                            "value": "me",
+                            "label": "sd_q_who_me"
+                        },
+                        {
+                            "value": "assistant",
+                            "label": "sd_q_who_assistant"
                         }
                     ]
                 }
