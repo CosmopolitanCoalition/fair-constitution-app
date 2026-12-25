@@ -22,10 +22,19 @@ class AppServiceController extends Controller
         $key = 'matrix:as:txn:'.$txnId;
 
         if (! Cache::has($key)) {
+            $bridges = app(\App\Services\Matrix\Bridges\BridgeIntake::class);
             foreach ((array) $request->input('events', []) as $event) {
+                // W-1118: an event of a bridged chat (WhatsApp, Signal, Telegram, Discord) is stored, once per event id.
+                if (is_array($event)) $bridges->event($event);
                 if (is_array($event)) app(\App\Services\Notifications\AppNotificationService::class)->matrixEvent($event);
                 // Lane translate-button (W-0694): an edited or removed message keeps no translation.
                 if (is_array($event)) app(\App\Services\Messages\Translation\MessageTranslations::class)->matrixEvent($event);
+            }
+            // W-1118: who read what. The chat server sends these beside the events, under one of two names.
+            // The second name has dots in it, so it is read from the whole body and not with input().
+            $body = $request->json()->all();
+            foreach ((array) ($body['ephemeral'] ?? $body['de.sorunome.msc2409.ephemeral'] ?? []) as $event) {
+                if (is_array($event)) $bridges->receipt($event);
             }
             Cache::put($key, true, now()->addDay());
         }

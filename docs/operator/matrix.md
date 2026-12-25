@@ -92,6 +92,18 @@ of the app. No outside account was used.
 - Synapse sends an event again when an answer is lost, so the app must store each event once by its event id.
 - `m.federate` is false in the room when the bridge makes it that way. The settings above ask for that.
 
+How the chats reach the pages:
+
+- The chat server sends each event to the app. `BridgeIntake` stores it once, in the tables `bridge_chats`,
+  `bridge_members`, `bridge_messages` and `bridge_reactions`. When a bridge makes a new room, the queue reads the
+  room (`ReadBridgeRoomJob`) and ties it to the person the bridge invited.
+- A chat belongs to one person. Nobody else opens it on a page, also not the owner of the box. The text is
+  sealed with the key of the box. It is not end-to-end encrypted here.
+- A room that may leave this box is not shown. Its bridge must be set up again.
+- `php artisan matrix:read-bridges` reads the chats again, for example after a backup was put back.
+
+Rules for a bridge:
+
 - Telegram needs an app number and an app hash from <https://my.telegram.org/apps>. The owner saves them on the page.
 - `MATRIX_DOMAIN` must be right before the first bridge starts. It cannot change later.
 - New secrets for the bridges: `php artisan matrix:setup --bridge=signal --rotate-bridges`, then start the chat server
