@@ -562,7 +562,7 @@ class RoomAssistantsTest extends TestCase
             }
         };
         // Each export holds the acts of its own person and nobody else's.
-        $file = fn (User $who) => json_decode((string) app(\App\Services\Account\ExportSections::class)->build('assistant', $who)['assistant/assistant.json'], true);
+        $file = fn (User $who) => json_decode((string) app(\App\Services\Account\ExportSections::class)->build('assistant', (string) $who->id)['assistant/assistant.json'], true);
         $this->assertSame([[1, 0], [0, 1]], array_map(fn ($f) => [count($f['room_assistants']), count($f['room_assistant_requests'])], [$file($this->ann), $file($this->bo)]));
 
         $purge($this->bo);
