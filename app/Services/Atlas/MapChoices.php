@@ -121,6 +121,9 @@ class MapChoices
         }
         $row = $this->row($type, $id);
         $child = $type === 'person' && $this->children([$id]) !== [];
+        if ($child && $row !== null && in_array($row->level, ['area', 'square'], true)) {
+            $row = null; // chosen before the household said "child": nobody sees it, so it is not told as shown
+        }
         $held = $row !== null && $this->held($row);
         $legacy = false;
         $level = $row === null ? 'hidden' : (string) $row->level;

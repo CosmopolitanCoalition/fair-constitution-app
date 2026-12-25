@@ -33,6 +33,12 @@ const props = defineProps({
 const emit = defineEmits(['saved']);
 const { t, locale } = useI18n();
 const NOTE_MAX = 160;
+/** The two buttons of a row, written in full: the help text of the page names them. */
+const BUTTONS = {
+    person: { start: 'c_personal.mpc_person_start', hide: 'c_personal.mpc_person_hide' },
+    organization: { start: 'c_personal.mpc_organization_start', hide: 'c_personal.mpc_organization_hide' },
+    node: { start: 'c_personal.mpc_node_start', hide: 'c_personal.mpc_node_hide' },
+};
 const TICK = { person: 'user', organization: 'building', node: 'box' };
 
 const type = computed(() => props.choice.type);
@@ -47,7 +53,7 @@ const step = computed(() => steps.value[Math.min(at.value, steps.value.length - 
 const last = computed(() => at.value >= steps.value.length - 1);
 const ready = computed(() => stepReady(type.value, step.value, draft.value));
 const stepper = computed(() => steps.value.map((s, i) => ({ label: t('c_personal.mpc_step_' + s), state: i < at.value ? 'done' : i === at.value ? 'active' : 'pending' })));
-const word = (key, named) => t(`c_personal.mpc_${type.value}_${key}`, named);
+const word = (key) => t(BUTTONS[type.value][key]);
 const usable = computed(() => (props.choice.places || []).filter((p) => p.uses));
 
 const now = computed(() => {

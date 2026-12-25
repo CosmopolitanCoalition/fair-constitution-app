@@ -413,6 +413,7 @@ class MapChoicesTest extends TestCase
         // An entry made before the household said "child" stops at once.
         $this->assertNull($this->choices()->entry(MapViewer::person((string) Str::uuid()), 'person', $uid));
         $this->assertSame(['hidden', 'counted'], $this->choices()->state($kid, 'person', $uid)['levels']);
+        $this->assertSame('hidden', $this->choices()->state($kid, 'person', $uid)['level'], 'The page says what readers get.');
         $this->assertNotNull($this->area($kid, 'town'));
         $this->assertIsString($this->choices()->square($kid, 'person', $uid, ['square' => $this->squareIn()]));
         $this->assertNull($this->choices()->choose($kid, 'person', $uid, ['level' => 'counted']));

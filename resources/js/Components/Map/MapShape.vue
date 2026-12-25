@@ -25,9 +25,14 @@ const el = ref(null);
 const failed = ref(false);
 let L = null, map = null, remoteOff = null, area = null, box = null, asked = 0, gone = false;
 
-/* Leaflet writes colours into the picture itself, where a design token has no value. */
-const AREA = { color: '#56b4e9', weight: 2, fillColor: '#56b4e9', fillOpacity: 0.18 };
-const SQUARE = { color: '#d55e00', weight: 3, fillColor: '#d55e00', fillOpacity: 0.25 };
+/* Leaflet writes colours into the picture itself, where a token is not read, so each token is read
+   when a shape is drawn. */
+function style(token, rest) {
+    const color = getComputedStyle(document.documentElement).getPropertyValue(token).trim() || 'currentColor';
+    return { color, fillColor: color, ...rest };
+}
+const areaStyle = () => style('--wong-skyblue', { weight: 2, fillOpacity: 0.18 });
+const squareStyle = () => style('--wong-vermil', { weight: 3, fillOpacity: 0.25 });
 
 async function drawArea() {
     const run = ++asked;
@@ -40,7 +45,7 @@ async function drawArea() {
         const shape = r.ok ? await r.json() : null;
         if (run !== asked || gone) return;
         if (!shape?.features?.length) { failed.value = true; return; }
-        area = L.geoJSON(shape, { style: AREA, interactive: false }).addTo(map);
+        area = L.geoJSON(shape, { style: areaStyle(), interactive: false }).addTo(map);
         if (!props.square) map.fitBounds(area.getBounds(), { padding: [16, 16] });
     } catch { if (run === asked) failed.value = true; }
 }
@@ -50,7 +55,7 @@ function drawSquare() {
     const b = props.square?.bounds;
     if (!b) return;
     const corners = [[b.south, b.west], [b.north, b.east]];
-    box = L.rectangle(corners, { ...SQUARE, interactive: false }).addTo(map);
+    box = L.rectangle(corners, { ...squareStyle(), interactive: false }).addTo(map);
     // The first square sets the view. Later ones keep it, so a second click lands where it is aimed.
     if (!props.pick || !map.getBounds().contains(corners)) map.fitBounds(corners, { padding: [48, 48], maxZoom: 12 });
 }
