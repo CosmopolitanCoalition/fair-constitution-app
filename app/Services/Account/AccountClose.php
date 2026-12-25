@@ -144,6 +144,7 @@ class AccountClose
         $report['sessions_ended'] = $done['sessions_ended'];
         $report['access'] = $this->endAccess($userId);
         $report['copies'] = $this->stopCopies($userId);
+        app(\App\Services\Atlas\MapChoices::class)->accountClosed($userId); // W-1116: nothing of the person stays on the map
 
         $id = (string) Str::uuid();
         if ($this->ready()) {

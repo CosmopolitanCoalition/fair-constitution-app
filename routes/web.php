@@ -1826,6 +1826,10 @@ Route::middleware('auth')->prefix('settings/map')->group(function () {
     Route::put('/layer', [$atb, 'saveLayer'])->middleware('throttle:20,1,atb-map-layer')->name('settings.map.layer');
     Route::post('/organizations/{org}', [$atb, 'organization'])->whereUuid('org')->middleware('throttle:20,1,atb-map-org')->name('settings.map.organization');
     Route::post('/node', [$atb, 'node'])->middleware('throttle:20,1,atb-map-node')->name('settings.map.node');
+    // W-1116: how a person, an organization or this node shows on the map. A square is three whole numbers; no position is sent.
+    Route::put('/choice', [$atb, 'choice'])->middleware('throttle:20,1,map-choice-save')->name('settings.map.choice');
+    Route::post('/choice/square', [$atb, 'square'])->middleware('throttle:60,1,map-choice-square')->name('settings.map.choice.square');
+    Route::post('/choice/preview', [$atb, 'preview'])->middleware('throttle:60,1,map-choice-preview')->name('settings.map.choice.preview');
 });
 Route::get('/api/maps/background', [\App\Http\Controllers\Personal\MapSettingsController::class, 'background'])->middleware('throttle:120,1,atb-map-bg')->name('maps.background');
 Route::get('/api/jurisdictions/{place}/boot-state', [\App\Http\Controllers\System\BootFrontController::class, 'state'])->whereUuid('place')->middleware('throttle:60,1,atb-boot-state')->name('jurisdictions.boot-state');

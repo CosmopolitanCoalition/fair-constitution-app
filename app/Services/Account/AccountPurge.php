@@ -142,6 +142,8 @@ class AccountPurge
             ['flow_runs', $run],
             // W-1103: the account picture. New entries go at the end: a stopped run keeps its place by number.
             ['account_pictures', $own],
+            // W-1116: how the person showed on the map.
+            ['map_choices', $own],
         ];
     }
 

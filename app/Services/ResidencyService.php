@@ -334,6 +334,9 @@ class ResidencyService implements ResidencyHandlerDelegate
             // out-of-footprint seat system-files F-LEG-036 (reason
             // 'relocation') into the Phase B countback/special loop.
             \App\Jobs\HandleOfficeholderRelocationJob::dispatch((string) $claim->user_id)->afterCommit();
+
+            // W-1116: a move hides the map entry of the person until the person chooses again.
+            app(\App\Services\Atlas\MapChoices::class)->residenceChanged((string) $claim->user_id);
         }
 
         // ── Privacy purge: raw coordinates never outlive verification ───────

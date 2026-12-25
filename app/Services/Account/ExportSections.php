@@ -35,7 +35,7 @@ class ExportSections
     private const SECRET_COLUMN = '/(hash|cipher|secret|token|password|wrapped|sealed|^key$|_key$|^hint$|remember)/i';
 
     /** Tables of a person's own settings: one row for the person, keyed by user_id. */
-    private const SETTINGS_TABLES = ['timer_settings', 'assistant_memory_settings', 'notification_settings', 'display_settings', 'media_library_items'];
+    private const SETTINGS_TABLES = ['timer_settings', 'assistant_memory_settings', 'notification_settings', 'display_settings', 'media_library_items', 'map_choices'];
 
     /** The plain-language line for each file of the readme. */
     public const README = [
