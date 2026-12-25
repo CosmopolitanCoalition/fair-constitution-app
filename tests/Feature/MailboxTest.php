@@ -128,7 +128,7 @@ class MailboxTest extends TestCase
         DB::table('mail_messages')->update(['is_read' => true, 'is_flagged' => true]);
         $this->server->put(2, $this->mail('two', 'sam@far.example.test', 'Two', 'b'));
         $this->server->commands = [];
-        $this->artisan('mailboxes:run', ['what' => 'copy'])->expectsOutputToContain('1 new messages copied.')->assertSuccessful();
+        $this->artisan('mailboxes:run', ['what' => 'copy'])->expectsOutputToContain('1 new message copied.')->assertSuccessful();
         $this->assertCount(1, preg_grep('/^UID FETCH/', $this->server->commands), 'Only the new message is read again.');
         $this->assertSame([1, 0], DB::table('mail_messages')->orderBy('external_id')->pluck('is_read')->map(fn ($v) => (int) $v)->all());
 

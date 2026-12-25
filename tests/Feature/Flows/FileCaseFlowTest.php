@@ -78,7 +78,7 @@ class FileCaseFlowTest extends TestCase
         $this->assertTrue($walk['reads']['finding']['contradiction'], json_encode($walk['reads']['finding']));
         $this->assertContains('chg_f_yes', $this->keys($walk['reads']['finding']));
         $this->assertSame('modify', $walk['reads']['remedy']['kind']);
-        $this->assertSame(['remedy' => 60, 'veto' => 30], $this->line($walk['reads']['remedy'], 'chg_r_windows')['args']);
+        $this->assertSame(['remedy' => 60, 'count' => 60, 'veto' => 30], $this->line($walk['reads']['remedy'], 'chg_r_windows')['args']);
         $override = $walk['reads']['override'];
         $this->assertSame([3, 3, 3, true, 'adopted'], [$override['yes'], $override['serving'], $override['required'], $override['overridden'], $override['outcome']], json_encode($override));
         $this->assertContains('chg_o_adopted', $this->keys($override));

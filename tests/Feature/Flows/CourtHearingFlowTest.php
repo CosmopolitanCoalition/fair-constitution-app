@@ -153,7 +153,7 @@ class CourtHearingFlowTest extends TestCase
         $next('decide', 'decided');
         $decided = $this->getJson('/api/flows/court-hearing/steps/decided'.self::P)->assertOk()->json();
         $this->assertSame('decided', $decided['case_status']);
-        $this->assertSame(['for' => 2, 'against' => 1], $this->line($decided, 'court_verdict')['args']);
+        $this->assertSame(['for' => 2, 'count' => 2, 'against' => 1], $this->line($decided, 'court_verdict')['args']);
         $this->assertSame(['outcome' => 'court_outcome_liable'], $this->line($decided, 'court_verdict')['keys']);
         $this->assertContains('court_next_decided', $this->keys($decided));
         // The ruling is on the docket with its word.

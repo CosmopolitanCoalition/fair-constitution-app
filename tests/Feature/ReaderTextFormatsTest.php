@@ -130,4 +130,12 @@ class ReaderTextFormatsTest extends TestCase
         }
         $this->assertSame([], $bad);
     }
+
+    public function test_a_counted_text_with_the_count_zero_does_not_begin_with_a_blank(): void
+    {
+        $line = '{1} :count test file.|[2,*] :count test files.';
+        $said = fn (int $n) => trans_choice($line, $n, ['count' => $n], 'en');
+        $this->assertSame(['0 test files.', '1 test file.', '2 test files.'], [$said(0), $said(1), $said(2)]);
+        $this->assertSame(' and :n more', trans_choice(' and :n more', 1), 'a text with no signs stays as it is');
+    }
 }

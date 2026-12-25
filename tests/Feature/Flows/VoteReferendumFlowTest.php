@@ -84,8 +84,8 @@ class VoteReferendumFlowTest extends TestCase
             array_diff_key($other, ['lines' => 1]));
         $result = $walk['reads']['result'];
         $this->assertSame(['yes' => 3, 'no' => 2, 'pct' => 60], $this->line($result, 'rf_out_count')['args']);
-        $this->assertSame(['required' => 4, 'cast' => 5], $this->line($result, 'rf_out_need_super')['args']);
-        $this->assertSame(['yes' => 3, 'required' => 4], $this->line($result, 'rf_out_failed_super')['args']);
+        $this->assertSame(['required' => 4, 'cast' => 5, 'count' => 5], $this->line($result, 'rf_out_need_super')['args']);
+        $this->assertSame(['yes' => 3, 'required' => 4, 'count' => 3], $this->line($result, 'rf_out_failed_super')['args']);
         $this->assertContains('rf_out_other', $this->keys($result));
         $this->assertNull($result['outcome'], 'the open question has no result yet');
         // The run never keeps the choice.
