@@ -1,0 +1,72 @@
+{
+  "restream": {
+    "name": "Restream",
+    "signup": "https://restream.io/signup",
+    "hosts": ["restream.io", "app.restream.io"],
+    "link": "https://restream.io/join/{code}",
+    "code": "[A-Za-z0-9_-]{2,64}",
+    "code_where": "Open Referrals in the account settings of Restream. The code is the last part of your link, after \"join/\".",
+    "new_user": "10 USD of credit at Restream for a paid plan",
+    "receiver": "10 USD for each new user who buys a paid plan",
+    "price_same": false,
+    "terms": "https://support.restream.io/en/articles/4893782-restream-referral-program",
+    "checked": "2026-12-24",
+    "state": "open"
+  },
+  "n8n": {
+    "name": "n8n Cloud",
+    "signup": "https://app.n8n.cloud/register",
+    "hosts": ["app.n8n.cloud", "n8n.io"],
+    "link": null,
+    "code": null,
+    "code_where": null,
+    "new_user": null,
+    "receiver": "30 percent of the payments of the first 12 months",
+    "price_same": false,
+    "terms": "https://n8n.io/affiliates",
+    "checked": "2026-12-24",
+    "state": "needs_approval"
+  },
+  "stripe": {
+    "name": "Stripe",
+    "signup": "https://dashboard.stripe.com/register",
+    "hosts": ["dashboard.stripe.com"],
+    "link": null,
+    "code": null,
+    "code_where": null,
+    "new_user": null,
+    "receiver": null,
+    "price_same": false,
+    "terms": "https://stripe.com/legal/affiliate-terms",
+    "checked": "2026-12-24",
+    "state": "listed_domains"
+  },
+  "paypal": {
+    "name": "PayPal",
+    "signup": "https://www.paypal.com/signup",
+    "hosts": ["www.paypal.com"],
+    "link": null,
+    "code": null,
+    "code_where": null,
+    "new_user": null,
+    "receiver": null,
+    "price_same": false,
+    "terms": "https://developer.paypal.com/community/referral-program/",
+    "checked": "2026-12-24",
+    "state": "none"
+  },
+  "tmdb": {
+    "name": "TMDB",
+    "signup": "https://www.themoviedb.org/signup",
+    "hosts": ["www.themoviedb.org"],
+    "link": null,
+    "code": null,
+    "code_where": null,
+    "new_user": null,
+    "receiver": null,
+    "price_same": false,
+    "terms": null,
+    "checked": "2026-12-24",
+    "state": "none"
+  }
+}

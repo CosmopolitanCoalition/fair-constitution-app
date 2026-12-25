@@ -102,5 +102,14 @@
   "org_chosen": "Set: {what}",
   "org_payments": "Set up payments of this organization",
   "org_payments_any": "The payment providers are connected on the payments page.",
-  "org_close": "Close the list"
+  "org_close": "Close the list",
+  "s_signup": "No account yet",
+  "h_signup": "I have no account at {name} yet",
+  "credit_who": "Who gets the credit when you sign up at {name}?",
+  "credit_kept": "Your choice is kept for the next time.",
+  "credit_not_kept": "Your choice counts now, but this box did not keep it for the next time.",
+  "credit_settings": "Change this in Settings",
+  "credit_terms": "Read the terms of {name}",
+  "signup_open": "Open the sign-up page of {name}",
+  "signup_have": "I have an account"
 }

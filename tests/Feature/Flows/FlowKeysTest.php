@@ -42,7 +42,7 @@ class FlowKeysTest extends TestCase
     use RefusalWords, SpokenWalk;
 
     /** The flows this test walks end to end. FlowPracticeProofTest walks every other flow file. */
-    public const WALKS = ['bring-posts', 'discord-roles', 'discord-rooms', 'first-broadcast', 'move-site', 'open-profile', 'phone-assistant', 'promote-post', 'second-account', 'site-search', 'take-payments', 'toolkit-printing'];
+    public const WALKS = ['bring-posts', 'discord-roles', 'discord-rooms', 'first-broadcast', 'move-site', 'open-accounts', 'open-profile', 'phone-assistant', 'promote-post', 'second-account', 'site-search', 'take-payments', 'toolkit-printing'];
 
     private const MIGRATIONS = [
         '2026_11_02_120000_create_personal_workspace_tables', '2026_11_04_200000_create_node_choices_table', '2026_12_03_120000_create_personal_notes_table',
@@ -220,6 +220,7 @@ class FlowKeysTest extends TestCase
             'move-site' => ['stops at file', 'stops at arrive'],
             // W-1114: the open profile is switched on by voice from the first step to the last.
             'open-profile' => ['finishes', 'finishes'],
+            'open-accounts' => ['stops at costs'],
             // W-0622: no step of this guide needs a screen, so both walks finish by voice.
             'phone-assistant' => ['finishes', 'finishes'],
             'promote-post' => ['stops at account'],
@@ -234,11 +235,11 @@ class FlowKeysTest extends TestCase
     {
         $flows = app(SpokenFlows::class)->spokenFlows();
         foreach (['bring my posts home' => 'bring-posts', 'promote a post' => 'promote-post', 'open my profile' => 'open-profile', 'move in from Discord' => 'discord-rooms', 'link levels to Discord roles' => 'discord-roles', 'set up the search figures' => 'site-search', 'take payments' => 'take-payments', 'set up donations' => 'take-payments', 'set up the phone assistant' => 'phone-assistant',
-            'broadcast my room' => 'first-broadcast', 'add a second account' => 'second-account', 'set up toolkit printing' => 'toolkit-printing', 'move my site' => 'move-site', 'bring in a moved site' => 'move-site'] as $phrase => $id) {
+            'broadcast my room' => 'first-broadcast', 'add a second account' => 'second-account', 'set up toolkit printing' => 'toolkit-printing', 'move my site' => 'move-site', 'bring in a moved site' => 'move-site', 'show our accounts to everybody' => 'open-accounts'] as $phrase => $id) {
             $this->assertSame(['one', [$id]], SpokenIntents::resolve($phrase, $flows, app(SpokenWords::class)), $phrase);
         }
         $this->actingAs($this->person('Ann'));
-        foreach (['me.post-archive' => 'bring-posts', 'me.ads' => 'promote-post', 'me.open-profile' => 'open-profile', 'organization.discord' => 'discord-rooms', 'organization.groups-rooms' => 'discord-rooms', 'organizations.discord-roles' => 'discord-roles', 'sites.search' => 'site-search', 'connections.payments' => 'take-payments', 'outside.phone' => 'phone-assistant', 'broadcasts.send' => 'first-broadcast', 'connections.services' => 'second-account', 'sites.toolkits' => 'toolkit-printing', 'sites.move' => 'move-site', 'settings.sites' => 'move-site'] as $surface => $id) {
+        foreach (['me.post-archive' => 'bring-posts', 'me.ads' => 'promote-post', 'me.open-profile' => 'open-profile', 'organization.discord' => 'discord-rooms', 'organization.groups-rooms' => 'discord-rooms', 'organizations.discord-roles' => 'discord-roles', 'sites.search' => 'site-search', 'connections.payments' => 'take-payments', 'outside.phone' => 'phone-assistant', 'broadcasts.send' => 'first-broadcast', 'connections.services' => 'second-account', 'sites.toolkits' => 'toolkit-printing', 'sites.move' => 'move-site', 'settings.sites' => 'move-site', 'organizations.open-accounts' => 'open-accounts'] as $surface => $id) {
             $this->assertContains($id, array_column($this->getJson('/api/flows?surface='.$surface)->assertOk()->json('flows') ?? [], 'id'), $surface);
         }
     }

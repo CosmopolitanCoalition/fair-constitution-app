@@ -5,6 +5,9 @@
     "For a test you need no bank account and no real card.",
     "For an organization you must be its agent."
   ],
+  "signup": {
+    "text": "Make the account at Stripe, then come back here."
+  },
   "provider_steps": [
     {
       "text": "Open Stripe and sign in, or make an account.",

@@ -1,0 +1,21 @@
+{
+    "id": "sample-open-accounts",
+    "version": 1,
+    "cast": [],
+    "world": [],
+    "moves": [],
+    "prove": [
+        {
+            "name": "a-stranger-reads-them",
+            "answers": {
+                "org": {
+                    "id": "sample",
+                    "name": "Sample garden club"
+                }
+            },
+            "expect": {
+                "test": "accepted"
+            }
+        }
+    ]
+}

@@ -4,13 +4,10 @@
     "You have a free account at TMDB, or you make one now.",
     "Use a computer for the key. TMDB says that its form does not fit a phone."
   ],
+  "signup": {
+    "text": "Make a free account at TMDB, then come back here."
+  },
   "provider_steps": [
-    {
-      "text": "Make a free account at TMDB, if you have none.",
-      "link": "https://www.themoviedb.org/signup",
-      "link_label": "Open the TMDB sign-up",
-      "copy": null
-    },
     {
       "text": "Open the API page of your account settings.",
       "link": "https://www.themoviedb.org/settings/api",

@@ -58,7 +58,7 @@ export const SPACE_DEFS = {
                 DeckPrint EconomyAchievements Home Inbox Jarvis Labels LockedArea MapSettings Media MediaDetails Memory Messages Music MyData
                 NodeMail Notes Notifications Notifier OpenProfile Outside OutsideMoney OutsidePosts PaidAds Payments Phone Pipelines PostArchive PostCopies PostFigures Posts ProfileCard Project
                 Questions Receptionist Relationships RoutineEditor Routines ScreenPictures Security ServiceSetup Services Settings ShareIn
-                Signatures SiteEditor Sites TaskLists Tasks Texts Timers Toolkits Voice VoicePrint Watches WorkList WorkListImport WorkoutExercise WorkoutMode Workouts`),
+                Signatures SignupCredits SiteEditor Sites TaskLists Tasks Texts Timers Toolkits Voice VoicePrint Watches WorkList WorkListImport WorkoutExercise WorkoutMode Workouts`),
             'Economy/Wallet', 'Social/Achievements', 'System/AppPermissions', 'Frame/AccountsKeys',
         ],
     },

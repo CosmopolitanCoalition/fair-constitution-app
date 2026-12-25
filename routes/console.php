@@ -447,6 +447,9 @@ Schedule::command('archive:read --sweep')->dailyAt('04:50')->withoutOverlapping(
 // W-1050: the state of the open toolkit orders at the print service. No open order means one small indexed read.
 Schedule::command('sites:toolkit-orders')->hourly()->withoutOverlapping(30)->runInBackground()->onOneServer();
 
+// W-1120: the costs of the connected paid services for the open accounts. No such account means one small read.
+Schedule::command('organizations:read-costs')->dailyAt('05:10')->withoutOverlapping(60)->runInBackground()->onOneServer();
+
 // W-1106: the Discord roles of membership levels that a change missed. No member with a Discord ID means one small read.
 Schedule::command('discord:roles-sweep')->hourly()->withoutOverlapping(30)->runInBackground()->onOneServer();
 

@@ -79,7 +79,8 @@ class ConnectGuides_home_networkTest extends TestCase
         $en = json_decode((string) file_get_contents(base_path('lang/en.json')), true, flags: JSON_THROW_ON_ERROR);
         foreach (self::SERVICES as $id) {
             $g = $this->guide($id);
-            $this->keys(['service', 'need', 'provider_steps', 'fields', 'choose', 'test', 'done', 'done_links', 'organization'], $g, $id);
+            // W-1120: a guide of a service with a known sign-up page also has the part signup (checked in SignupCreditsTest).
+            $this->keys(['service', 'need', 'provider_steps', 'fields', 'choose', 'test', 'done', 'done_links', 'organization'], array_diff_key($g, ['signup' => 1]), $id);
             $this->assertSame($id, $g['service']);
             foreach (['need', 'provider_steps', 'fields', 'done', 'done_links'] as $part) {
                 $this->assertNotEmpty($g[$part], "$id has no $part.");

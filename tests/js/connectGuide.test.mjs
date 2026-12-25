@@ -84,15 +84,16 @@ test('the services of an organization stand in groups and are found by words', (
 });
 
 const vue = readFileSync(new URL('../../resources/js/Components/Connect/ConnectGuide.vue', import.meta.url), 'utf8');
+const signup = readFileSync(new URL('../../resources/js/Components/Connect/SignupStep.vue', import.meta.url), 'utf8'); // W-1120: the step "I have no account yet"
 const section = readFileSync(new URL('../../resources/js/Components/Organizations/OrgAccountsSection.vue', import.meta.url), 'utf8');
 
 test('the page: one heading, every outside link in a new tab, no password box, no fixed text', () => {
     assert.equal((vue.match(/<h[1-6]\b/g) || []).length, 1);
     assert.match(vue, /<h2 id="cg-h" ref="heading" tabindex="-1">/);
     for (const [link] of vue.matchAll(/<a [^>]*:href="(?:s|f|step\.choice)\.[a-z_]+"[^>]*>/g)) assert.match(link, /target="_blank" rel="noopener noreferrer"/);
-    assert.ok(!/type="password"/.test(vue + section));
+    assert.ok(!/type="password"/.test(vue + section + signup));
     const words = JSON.parse(readFileSync(new URL('../../resources/js/i18n/locales/en/c_connectguide.json', import.meta.url), 'utf8'));
-    const used = new Set([...(vue + section).matchAll(/c_connectguide\.([a-z0-9_]+)'/g)].map((m) => m[1]));
+    const used = new Set([...(vue + section + signup).matchAll(/c_connectguide\.([a-z0-9_]+)'/g)].map((m) => m[1]));
     for (const k of used) assert.ok(k in words, k);
     for (const k of ['owner', 'need', 'provider', 'values', 'uses', 'sign_in', 'choose', 'test', 'done']) assert.ok(`s_${k}` in words, k);
     for (const k of Object.keys(words)) assert.ok(used.has(k) || /^(s_|h_|wait_)/.test(k), `${k} is used by no page`);

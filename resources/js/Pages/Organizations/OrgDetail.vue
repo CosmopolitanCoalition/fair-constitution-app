@@ -37,6 +37,7 @@ import OrganizationNav from '@/Components/Organizations/OrganizationNav.vue';
 import OrgAssetsSection from '@/Components/Organizations/OrgAssetsSection.vue'; // lane org-assets (W-0603)
 import ReachSection from '@/Components/Followers/ReachSection.vue'; // lane follower-counts
 import OrgAccountsSection from '@/Components/Organizations/OrgAccountsSection.vue'; // lane org-accounts (W-0641)
+import OrgSignupCodes from '@/Components/Organizations/OrgSignupCodes.vue'; // W-1120
 import OrgCredentialGrantsSection from '@/Components/Organizations/OrgCredentialGrantsSection.vue'; // household-rules lane (W-0720)
 import OrgMembers from '@/Components/Bodies/OrgMembers.vue'; // lane body-homes (W-0624)
 import FlowLaunchCards from '@/Components/Flows/FlowLaunchCards.vue'; // lane GF12: guided flows inside an organization
@@ -835,6 +836,8 @@ function contractStatusBadge(contract) {
                 <SupportHandles :key="'pay-' + organization.id" owner-type="organization" :owner-id="organization.id" />
                 <!-- household-rules lane (W-0720): the agent and holders of the credentials task grant use of the organization's credentials. -->
                 <OrgCredentialGrantsSection v-if="page.props.auth?.user" :key="'cred-grants-' + organization.id" :organization-id="organization.id" />
+                <!-- W-1120: the public sign-up codes of the organization, for an officer. -->
+                <OrgSignupCodes v-if="page.props.auth?.user" :organization-id="organization.id" />
                 <!-- Lane org-assets (W-0603): the calendars, task lists, notes, files and media libraries the organization owns. -->
                 <OrgAssetsSection v-if="page.props.auth?.user" :key="organization.id" :organization-id="organization.id" />
             </template>

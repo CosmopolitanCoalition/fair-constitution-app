@@ -90,6 +90,7 @@ final class ConnectGuides
             'service' => (string) $g['service'],
             'ask' => $ask,
             'need' => array_values((array) ($g['need'] ?? [])),
+            'signup' => is_array($g['signup'] ?? null) ? $g['signup'] + ['text' => null] : null,
             'provider_steps' => array_map(fn ($s) => (array) $s + ['text' => '', 'link' => null, 'link_label' => null, 'copy' => null, 'save' => null, 'for' => null], array_values((array) ($g['provider_steps'] ?? []))),
             'fields' => array_map(fn ($f) => (array) $f + ['label' => null, 'where' => null, 'link' => null], (array) ($g['fields'] ?? [])),
             'choose' => array_map(fn ($c) => (array) $c + ['field' => '', 'action' => '', 'id' => '', 'name' => '', 'prompt' => '', 'fallback_where' => null, 'fallback_link' => null, 'optional' => false, 'only' => null, 'for' => null, 'cut' => false, 'names' => null], array_values((array) ($g['choose'] ?? []))),
@@ -114,6 +115,9 @@ final class ConnectGuides
             $g['ask']['options'] = array_map(fn ($o) => ['need' => Words::of($o['need']), 'done' => Words::of($o['done'])] + $o, $say($g['ask']['options'], ['label', 'text']));
         }
         $g['need'] = Words::of($g['need']);
+        if ($g['signup'] !== null) {
+            $g['signup']['text'] = Words::of($g['signup']['text']);
+        }
         $g['provider_steps'] = $say($g['provider_steps'], ['text', 'link_label']);
         $g['fields'] = $say($g['fields'], ['label', 'where']);
         $g['choose'] = $say($g['choose'], ['prompt', 'fallback_where']);
@@ -134,7 +138,8 @@ final class ConnectGuides
      */
     public static function texts(?string $root = null): array
     {
-        $out = [];
+        // W-1120: the words of the sign-up programmes stand in the same step of a guide.
+        $out = SignupProgrammes::texts($root);
         foreach (glob(($root === null ? self::dir() : $root.'/resources/guides/connect').'/*.json') ?: [] as $file) {
             $g = json_decode((string) file_get_contents($file), true);
             if (! is_array($g) || ! isset($g['service'])) {
@@ -146,6 +151,7 @@ final class ConnectGuides
                 array_push($out, $o['label'], $o['text'], ...$o['need'], ...$o['done']);
             }
             $out[] = $g['ask']['prompt'] ?? null;
+            $out[] = $g['signup']['text'] ?? null;
             foreach ([[$g['provider_steps'], ['text', 'link_label']], [$g['fields'], ['label', 'where']], [$g['choose'], ['prompt', 'fallback_where']],
                 [(array) $g['test']['errors'], ['say']], [$g['done_links'], ['text']], [[$g['test']], ['ok']], [[$g['organization']], ['note']]] as [$rows, $keys]) {
                 foreach ($rows as $row) {
@@ -394,7 +400,7 @@ final class ConnectGuides
         if (($g['service'] ?? null) !== $id) {
             $bad[] = 'service must be '.$id;
         }
-        foreach (array_diff(array_keys($g), ['service', 'ask', 'need', 'provider_steps', 'fields', 'choose', 'test', 'done', 'done_links', 'organization']) as $k) {
+        foreach (array_diff(array_keys($g), ['service', 'ask', 'need', 'signup', 'provider_steps', 'fields', 'choose', 'test', 'done', 'done_links', 'organization']) as $k) {
             $bad[] = 'unknown part '.$k;
         }
         $text = fn ($v) => is_string($v) && trim($v) !== '' && ! str_contains($v, "\u{2014}");
@@ -403,6 +409,10 @@ final class ConnectGuides
             if (! is_array($g[$part] ?? null) || $g[$part] === [] || array_filter($g[$part], fn ($v) => ! $text($v)) !== []) {
                 $bad[] = $part.' needs at least one text, with no long dash';
             }
+        }
+        // W-1120: the address stands in resources/referrals/programmes.json, so a guide holds the words only.
+        if (isset($g['signup']) && (! is_array($g['signup']) || array_keys($g['signup']) !== ['text'] || ! $text($g['signup']['text']) || SignupProgrammes::plain($id) === null)) {
+            $bad[] = 'signup needs one text with no long dash, no link, and an entry of the service in programmes.json';
         }
         $ways = array_column((array) ($g['ask']['options'] ?? []), 'value');
         if (isset($g['ask'])) {

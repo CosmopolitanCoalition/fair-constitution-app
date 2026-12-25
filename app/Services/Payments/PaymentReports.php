@@ -27,6 +27,9 @@ class PaymentReports
     /** The columns of a refund. Only a true answer is kept. */
     private static bool $refunds = false;
 
+    /** The column of W-1120. Only a true answer is kept. */
+    private static bool $tests = false;
+
     public static function refundsReady(): bool
     {
         if (self::$refunds && ! app()->runningUnitTests()) {
@@ -34,6 +37,16 @@ class PaymentReports
         }
 
         return self::$refunds = Schema::hasTable('payment_reports') && Schema::hasColumn('payment_reports', 'refunded_minor');
+    }
+
+    /** W-1120: is_test, for the open accounts. */
+    public static function testsReady(): bool
+    {
+        if (self::$tests && ! app()->runningUnitTests()) {
+            return true;
+        }
+
+        return self::$tests = Schema::hasTable('payment_reports') && Schema::hasColumn('payment_reports', 'is_test');
     }
 
     public static function kindsReady(): bool
@@ -73,7 +86,8 @@ class PaymentReports
         // The report and what it changes for the membership are kept together: a retried notice does both or neither.
         return DB::transaction(function () use ($account, $button, $report, $payment, $paidAt, $kinds, $kind, $subject) {
             $kept = $this->keep($account, $button, $report, $payment, $paidAt, ($kinds ? ['kind' => $kind, 'subject_id' => $subject] : [])
-                + (self::refundsReady() ? ['invoice_ref' => $report['invoice'] ?? null] : []));
+                + (self::refundsReady() ? ['invoice_ref' => $report['invoice'] ?? null] : [])
+                + (self::testsReady() ? ['is_test' => ($account->mode ?? 'live') !== 'live'] : []));
             if ($kept && $subject !== null && (string) $account->owner_type === 'organization' && $button->level_id !== null) {
                 app(\App\Services\Organizations\OrgDues::class)->paid((string) $account->owner_id, $subject, (string) $button->level_id, (string) $button->interval, $report['amount_minor'], $report['currency'], $paidAt);
             }

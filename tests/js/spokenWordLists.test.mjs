@@ -171,6 +171,8 @@ const READERS = [
     ['app/Services/Broadcast/SpokenRepeater.php', 0],
     ['app/Services/Backup/SpokenBackups.php', 0],
     ['app/Services/Atlas/SpokenMapChoice.php', 0],
+    ['app/Services/Integrations/SpokenSignups.php', 0], // W-1120: the sign-up credits
+    ['app/Services/Organizations/Books/SpokenBooks.php', 0], // W-1120: the open accounts of an organization
     ['app/Services/Devices/ScreenActs.php', 0],
     ['app/Services/Devices/ScreenPages.php', 1], // a line of the page registry file
     ['app/Services/Devices/NamedItems.php', 0],

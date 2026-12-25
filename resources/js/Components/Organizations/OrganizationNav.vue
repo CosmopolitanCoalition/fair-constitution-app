@@ -34,6 +34,7 @@ const links = computed(() => {
         !cgc && { key: 'work', label: t('c_orgspace.sec_work'), href: base.value + '?section=work' },
         { key: 'board', label: t('c_institution_components.organization_nav.board', 'Board & elections'), href: base.value + '/board-elections' },
         { key: 'finances', label: t('c_institution_components.organization_nav.finances', 'Finances'), href: base.value + '/economy' },
+        { key: 'books', label: t('c_orgspace.sec_books'), href: base.value + '/open-accounts' }, // W-1120
         { key: 'representation', label: t('c_institution_components.organization_nav.representation', 'Worker representation'), href: '/organizations/co-determination?org=' + id.value },
         { key: 'ownership', label: t('c_institution_components.organization_nav.ownership', 'Ownership changes'), href: '/organizations/transfers-conversions?org=' + id.value },
         !cgc && { key: 'accounts', label: t('c_orgspace.sec_accounts'), href: base.value + '?section=accounts' },

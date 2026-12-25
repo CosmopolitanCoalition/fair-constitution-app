@@ -45,6 +45,7 @@ final class ConnectionList
         'model' => 'assistant', 'local_model' => 'assistant', 'speech_to_text' => 'assistant', 'translation' => 'assistant',
         'texts' => 'messages', 'phone' => 'messages',
         'home_assistant' => 'home', 'media' => 'home', 'tmdb' => 'home',
+        'twilio_costs' => 'money', 'azure_costs' => 'money',
         'mastodon_token' => 'social',
     ];
 

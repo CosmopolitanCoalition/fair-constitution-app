@@ -129,6 +129,10 @@ final class PhoneSteps
         if ($request->isMethod('DELETE')) {
             return false;
         }
+        // W-1120: the step "I have no account yet" keeps who gets the sign-up credit of this person. The page of the settings stays closed.
+        if ($request->isMethod('PUT') && $request->is('settings/sign-up-credits/choice')) {
+            return true;
+        }
         $service = (string) $step['service'];
         $base = Integrations::base($service);
         if (PaymentProviders::has($service)) {

@@ -147,7 +147,8 @@
                 "worker-representation",
                 "issue-trade-shares",
                 "discord-roles",
-                "discord-rooms"
+                "discord-rooms",
+                "open-accounts"
             ]
         },
         "Pay": {

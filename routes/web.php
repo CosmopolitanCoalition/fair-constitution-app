@@ -720,6 +720,27 @@ Route::middleware('auth')->group(function () {
         Route::delete('/discord-setup/{setup}', [$ds, 'forget'])->middleware('throttle:30,1,org-dsetup-save')->name('organizations.discord-setup.forget');
     });
 });
+// W-1120: who gets the credit when a person signs up at an outside service: the choice of the person, the codes and the
+// default of this box (its owner), and the codes of an organization (an officer).
+Route::middleware('auth')->group(function () {
+    $suc = \App\Http\Controllers\Personal\SignupCreditsController::class;
+    Route::get('/settings/sign-up-credits', [$suc, 'show'])->middleware('throttle:120,1,suc-show')->name('settings.signup-credits');
+    Route::put('/settings/sign-up-credits/choice', [$suc, 'choose'])->middleware('throttle:60,1,suc-choose')->name('settings.signup-credits.choice');
+    Route::put('/settings/sign-up-credits/default', [$suc, 'setDefault'])->middleware('throttle:30,1,suc-default')->name('settings.signup-credits.default');
+    Route::put('/settings/sign-up-credits/code', [$suc, 'saveCode'])->middleware('throttle:30,1,suc-code')->name('settings.signup-credits.code');
+    Route::put('/settings/sign-up-credits/organizations/{organization}', [$suc, 'showOrganization'])->whereUuid('organization')->middleware('throttle:30,1,suc-org')->name('settings.signup-credits.organization');
+    Route::get('/organizations/{organization}/sign-up-credits', [$suc, 'organization'])->whereUuid('organization')->middleware('throttle:120,1,suc-org-show')->name('organizations.signup-credits');
+    Route::put('/organizations/{organization}/sign-up-credits', [$suc, 'saveOrganizationCode'])->whereUuid('organization')->middleware('throttle:30,1,suc-org-code')->name('organizations.signup-credits.code');
+});
+// W-1120: the open accounts of an organization. Everybody reads them while they are open.
+Route::prefix('organizations/{organization}/open-accounts')->whereUuid('organization')->group(function () {
+    $obk = \App\Http\Controllers\Organizations\OpenBooksController::class;
+    Route::get('/', [$obk, 'show'])->middleware('throttle:120,1,org-books')->name('organizations.books');
+    Route::put('/', [$obk, 'save'])->middleware(['auth', 'throttle:20,1,org-books-save'])->name('organizations.books.save');
+    Route::post('/lines', [$obk, 'add'])->middleware(['auth', 'throttle:60,1,org-books-add'])->name('organizations.books.add');
+    Route::delete('/lines/{entry}', [$obk, 'takeBack'])->whereUuid('entry')->middleware(['auth', 'throttle:60,1,org-books-back'])->name('organizations.books.back');
+    Route::post('/read', [$obk, 'read'])->middleware(['auth', 'throttle:6,1,org-books-read'])->name('organizations.books.read');
+});
 // Lane org-proceedings (W-0697, W-0699): the motions, meetings and internal disputes of an organization or a household.
 Route::get('/organizations/{organization}/proceedings', [\App\Http\Controllers\Proceedings\BodyProceedingsController::class, 'organization'])
     ->whereUuid('organization')->middleware('throttle:60,1,opr-read')->name('proceedings.organization');

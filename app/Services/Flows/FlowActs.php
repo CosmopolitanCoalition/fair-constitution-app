@@ -271,6 +271,12 @@ class FlowActs
         'social.adtest' => ['writes' => true, 'fields' => [], 'class' => Social\SocialGuide::class],
         'social.openstart' => ['writes' => true, 'fields' => ['handle', 'approve'], 'class' => Social\SocialGuide::class],
         'social.discordtest' => ['writes' => true, 'fields' => ['organization_id'], 'class' => Social\SocialGuide::class],
+        // W-1120: the guide to the open accounts of an organization.
+        'books.orgs' => ['writes' => false, 'fields' => [], 'class' => Box\BooksGuide::class],
+        'books.costs' => ['writes' => false, 'fields' => [], 'class' => Box\BooksGuide::class],
+        'books.button' => ['writes' => false, 'fields' => [], 'class' => Box\BooksGuide::class],
+        'books.open' => ['writes' => false, 'fields' => [], 'class' => Box\BooksGuide::class],
+        'books.test' => ['writes' => true, 'fields' => ['organization_id'], 'class' => Box\BooksGuide::class],
         'keys.orgs' => ['writes' => false, 'fields' => [], 'class' => Box\KeysGuide::class],
         'keys.bot' => ['writes' => false, 'fields' => [], 'class' => Box\KeysGuide::class],
         'keys.roles' => ['writes' => false, 'fields' => [], 'class' => Box\KeysGuide::class],

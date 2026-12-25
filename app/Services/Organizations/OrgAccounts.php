@@ -126,7 +126,7 @@ class OrgAccounts
 
         // Lane post-org-join: the services added with a key or a bot token, after the sign-in services.
         return array_merge($out, array_map(function (array $s) {
-            $p = Integrations::provider((string) OrgKeyServices::find($s['id'])['provider']);
+            $p = Integrations::provider((string) OrgKeyServices::find($s['id'])['provider']) ?? OrgKeyServices::calls($s['id']);
 
             return ['uses' => self::usesOf($s['id']), 'uses_on' => $s['uses']] + $s + self::help($s['id'], $p);
         }, OrgKeyServices::all()));
@@ -166,6 +166,7 @@ class OrgAccounts
             'discord', 'pinterest' => __('This account is only read. It cannot post.'),
             'tiktok' => __('For a live stream, use Stream target (RTMP).'),
             'linkedin' => __('A post goes out on a LinkedIn Page, or on the profile of the officer who signs in. The guide asks which one.'),
+            'twilio_costs', 'azure_costs' => __('It is only read. The figures stand on the page Open accounts of the organization.'),
             'discord_bot' => __('To give the Discord roles of member levels, switch on "Give and take roles".'),
             'rtmp', 'youtube_key', 'twitch_key', 'facebook_key' => __('The stream key is tested when a broadcast uses it.'),
             default => null,
@@ -183,7 +184,7 @@ class OrgAccounts
         $recipe = SetupRecipes::service((string) ($p['id'] ?? $service));
 
         return [
-            'group' => in_array($service, ['google', 'microsoft'], true) ? 'accounts' : (in_array('sign', self::usesOf($service), true) ? 'signing' : (in_array('stream', self::usesOf($service), true) && OrgKeyServices::find($service) !== null ? 'live' : (string) ($p['group'] ?? 'social'))),
+            'group' => in_array($service, ['google', 'microsoft', 'twilio_costs', 'azure_costs'], true) ? 'accounts' : (in_array('sign', self::usesOf($service), true) ? 'signing' : (in_array('stream', self::usesOf($service), true) && OrgKeyServices::find($service) !== null ? 'live' : (string) ($p['group'] ?? 'social'))),
             'console' => $recipe['console'] ?? null, 'docs' => $p['docs'] ?? null,
             'scopes' => $p['oauth']['scopes'] ?? null, 'note' => self::noteOf($service),
         ];
@@ -712,7 +713,7 @@ class OrgAccounts
         $cred = $this->credential($row);
         $secret = $cred === null ? null : ($this->sealedOf($cred)['secret'] ?? null);
         $config = self::config($row);
-        $p = Integrations::provider((string) $row->provider);
+        $p = Integrations::provider((string) $row->provider) ?? OrgKeyServices::calls((string) $row->provider);
         if (! is_string($secret) || $secret === '' || $p === null) {
             return null;
         }
@@ -898,7 +899,7 @@ class OrgAccounts
             return ['ok' => false, 'code' => 422, 'message' => __('The stream key is tested when a broadcast uses it.')];
         }
         $secret = (string) ($this->sealedOf($this->credential($row))['secret'] ?? '');
-        $p = Integrations::provider((string) $row->provider);
+        $p = Integrations::provider((string) $row->provider) ?? OrgKeyServices::calls((string) $row->provider);
         try {
             $r = $client->get(ConnectorTemplates::fill((string) ($p['oauth']['ping'] ?? $p['ping'] ?? '/'), self::config($row)));
         } catch (\Throwable) {

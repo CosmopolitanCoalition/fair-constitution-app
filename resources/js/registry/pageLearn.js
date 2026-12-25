@@ -179,6 +179,7 @@ export const PAGE_LEARN = {
     // W-0667: the home cut-over list.
     'household-cutover': { controls: ['c_zo_sites.hc_add', 'c_zo_sites.hc_seen', 'c_zo_sites.hc_moved'], go: ['workspace-devices', 'household'] },
     'settings-voice-sounds': { controls: ['c_personal.vsn_save', 'c_personal.vsn_save_room', 'c_personal.vsn_refresh'], go: ['household', 'settings-sound'] },
+    'settings-signup-credits': { controls: ['c_personal.suc_save', 'c_personal.suc_code_on'], go: ['workspace-services'] },
     'settings-assistant-voices': { controls: ['c_personal.bvc_voice_label', 'c_personal.bvc_name_label'], go: ['assistant-keys', 'settings-sound'] },
     'settings-assistant-modes': { controls: ['c_personal.amd_use_here', 'c_personal.amd_add', 'c_personal.amd_edit'], go: ['display-screens'] },
     'machines': { controls: ['c_personal.mon_read_now', 'c_personal.mon_save', 'c_personal.mon_client_mark'], go: ['workspace-services', 'settings-notifier'] },
