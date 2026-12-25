@@ -171,6 +171,9 @@ class SigningProgramTest extends TestCase
         $conf = (string) file_get_contents(base_path('docker/nginx/signing.conf'));
         $this->assertStringContainsString('server_name ~^'.SigningProgram::LABEL.'\..+$;', $conf);
         $this->assertStringContainsString('access_log off;', $conf, 'the link of a signer is a secret');
+        // Seen on a box: with "no-referrer" DocuSeal refused the form with which a signer declines (422).
+        $this->assertStringContainsString('add_header Referrer-Policy "same-origin" always;', $conf);
+        $this->assertStringNotContainsString('Policy "no-referrer"', $conf);
         preg_match_all('/location ~ "([^"]+)"/', $conf, $m);
         $open = fn (string $path) => (bool) array_filter($m[1], fn ($re) => preg_match('#'.$re.'#', $path) === 1);
         foreach (['/s/AbCdEf123456', '/s/AbCdEf123456/completed', '/p/AbCdEf123456', '/file/xyz/sheet.pdf', '/packs/js/form.js', '/api/attachments', '/favicon.svg', '/submitters/abc/download'] as $path) {

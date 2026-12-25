@@ -808,7 +808,9 @@ class MeetingTranscripts
     }
 
     /**
-     * One page of the transcript: the spoken lines in order, each with its corrections (the last one is in force).
+     * One page of the transcript: the lines in the order they were spoken, each with its corrections (the last one is
+     * in force). The speech service finishes a short piece before a long one, so the order of arrival (seq) is not the
+     * order of the words. The place of a page is the seq of its last line.
      *
      * @return array{lines: list<array<string, mixed>>, next: ?int, total: int, note: ?string}
      */
@@ -825,7 +827,11 @@ class MeetingTranscripts
                     ->whereRaw('lower(text) like ?', [$like])->select('corrects_segment_id')));
         }
         $total = (clone $base)->count();
-        $rows = $base->where('seq', '>', $after)->orderBy('seq')->limit(self::PAGE_LINES + 1)->get()->all();
+        $last = $after > 0 ? DB::table('meeting_transcript_segments')->where('transcript_id', $t->id)->where('seq', $after)->value('starts_at') : null;
+        if ($last !== null) {
+            $base->where(fn ($q) => $q->where('starts_at', '>', $last)->orWhere(fn ($e) => $e->where('starts_at', $last)->where('seq', '>', $after)));
+        }
+        $rows = $base->orderBy('starts_at')->orderBy('seq')->limit(self::PAGE_LINES + 1)->get()->all();
         $more = count($rows) > self::PAGE_LINES;
         $rows = array_slice($rows, 0, self::PAGE_LINES);
         $lines = $this->present($rows, $language);

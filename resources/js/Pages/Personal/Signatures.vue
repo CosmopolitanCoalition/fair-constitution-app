@@ -22,13 +22,21 @@ const groups = computed(() => {
         { k: 'done', rows: rows.value.filter((r) => !mine.includes(r) && !out.includes(r)), title: t('c_personal.sgn_group_done') },
     ].filter((g) => g.k === 'mine' || g.rows.length);
 });
-const changed = (request) => { rows.value = rows.value.map((r) => (r.id === request.id ? request : r)); };
+// A card that moves to another group is a new card, and its sentence goes with the old one. So the page says it.
+const said = ref('');
+const groupOf = (id) => groups.value.find((g) => g.rows.some((r) => r.id === id))?.k;
+function changed(request, words = '') {
+    const before = groupOf(request.id);
+    rows.value = rows.value.map((r) => (r.id === request.id ? request : r));
+    said.value = groupOf(request.id) === before ? '' : words;
+}
 </script>
 
 <template>
     <MePage page="workspace-signatures" :title="t('c_personal.sgn_title')">
         <template #intro>{{ t('c_personal.sgn_intro') }}</template>
         <FlowStart surface="workspace.signatures" flow="sign-document" :label="t('c_personal.sgn_start')" />
+        <div aria-live="polite"><p v-if="said" class="settings-notice">{{ said }}</p></div>
         <section v-for="g in groups" :key="g.k" class="frame-card" :aria-labelledby="'sgn-' + g.k">
             <div class="frame-card-head"><h2 :id="'sgn-' + g.k">{{ g.title }}</h2></div>
             <EmptyState v-if="!g.rows.length" icon="check" :title="t('c_personal.sgn_none')" :body="t('c_personal.sgn_none_note')">

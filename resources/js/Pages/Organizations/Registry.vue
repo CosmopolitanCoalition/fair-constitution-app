@@ -49,6 +49,9 @@ const STRUCT = {
     stock: 'c_institutions.org_detail.struct_stock',
     member_owned: 'c_institutions.org_detail.struct_member_owned',
     nonprofit: 'c_institutions.org_detail.struct_nonprofit',
+    partnership: 'c_institutions.transfers_conversions.opt_partnership',
+    worker_owned: 'c_institutions.transfers_conversions.opt_worker_owned',
+    employee_owned: 'c_institutions.transfers_conversions.opt_employee_owned',
 };
 const plain = (s) => (s ? String(s).replaceAll('_', ' ') : '');
 const kindLabel = (v) => (KIND[v] ? t(KIND[v]) : plain(v));

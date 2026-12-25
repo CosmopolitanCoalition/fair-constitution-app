@@ -769,6 +769,28 @@ class MeetingTranscriptTest extends TestCase
         $this->assertSame($maple, app(ServiceChoices::class)->forRoom($cedarRoom, (string) $pia->id)['owner_id']);
     }
 
+    public function test_the_lines_stand_in_the_order_they_were_spoken_also_when_a_later_word_was_written_first(): void
+    {
+        $chair = $this->person('Hana');
+        $room = $this->aRoom('legislature', [], [$chair]);
+        foreach (['Second.', 'Third.', 'First.', 'Also second.'] as $words) {
+            $this->speak($chair, $room, $words)->assertOk();
+        }
+        $t = $this->transcriptOf($room);
+        foreach (['First.' => 1, 'Second.' => 5, 'Also second.' => 5, 'Third.' => 9] as $words => $second) {
+            DB::table('meeting_transcript_segments')->where('text', $words)->update(['starts_at' => '2027-02-01 10:00:0'.$second, 'ends_at' => '2027-02-01 10:00:0'.$second]);
+        }
+
+        $order = ['First.', 'Second.', 'Also second.', 'Third.'];
+        $this->actingAs($chair);
+        $this->assertSame($order, array_column($this->getJson('/transcripts/'.$t->id.'/lines')->json('lines'), 'text'));
+        // The place of a page is its last line: what was spoken after it follows, also a line that was written before it.
+        $at = fn (string $words) => (int) DB::table('meeting_transcript_segments')->where('text', $words)->value('seq');
+        $this->assertSame(['Second.', 'Also second.', 'Third.'], array_column($this->getJson('/transcripts/'.$t->id.'/lines?after='.$at('First.'))->json('lines'), 'text'));
+        $this->assertSame(['Also second.', 'Third.'], array_column($this->getJson('/transcripts/'.$t->id.'/lines?after='.$at('Second.'))->json('lines'), 'text'));
+        $this->assertMatchesRegularExpression('/First\..*Second\..*Also second\..*Third\./s', $this->get('/transcripts/'.$t->id.'/download')->streamedContent());
+    }
+
     public function test_a_correction_is_a_new_marked_line_and_the_first_line_stays(): void
     {
         $chair = $this->person('Hana');

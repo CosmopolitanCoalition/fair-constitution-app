@@ -143,6 +143,20 @@ test('the signer opens the link in a new tab, comes back, and the page asks one 
     await p.press(en('sgn_confirm'));
     assert.equal(p.calls[1][0], 'POST /signatures/r1/confirm');
     assert.equal(p.find('button', en('sgn_confirm')), undefined);
+    // The card went to another group of the page. Its sentence stays on the page, in a live region.
+    assert.ok(p.m.find(n => n.props?.['aria-live'] === 'polite').map(textIn).join(' ').includes('It counts now.'));
+});
+
+test('after a cancel the section does not say any more that the document is out', async () => {
+    const gone = req({ status: 'cancelled', words: 'A party cancelled this request.', can_cancel: false, my: { signer: true, link: null, needs_confirm: false } });
+    const p = await open(SECTION, { type: 'resident', id: 'a1' }, { [FOR]: [[true, view()], [true, view({ can_send: false, requests: [req()] })], [true, view({ requests: [gone] })]],
+        'POST /signatures': [true, { request: req(), said: 'The document is out for signature.' }], 'POST /signatures/r1/cancel': [true, { request: gone, said: 'The request is cancelled.' }] });
+    p.m.find(n => n.tag === 'form')[0].props.onSubmit({ preventDefault() {} });
+    await settle(8);
+    await p.press(en('sgn_cancel'));
+    await p.press(en('sgn_cancel_yes'));
+    assert.ok(p.m.text().includes('The request is cancelled.'));
+    assert.ok(!p.m.text().includes('The document is out for signature.'));
 });
 
 test('a request is cancelled after a second press, and the other button keeps it', async () => {
