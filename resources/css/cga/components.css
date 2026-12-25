@@ -67,6 +67,11 @@ ul, ol { margin-block: 0 var(--space-4); padding-inline-start: var(--space-6); }
    stripped (WCAG 2.4.7 / 2.4.13 in high-contrast environments). */
 :focus { outline: none; }
 :focus-visible { outline: 3px solid transparent; outline-offset: 0; box-shadow: var(--ring-focus); border-radius: var(--radius-sm); }
+/* A chosen or current control may draw its state with a box shadow of its own, which hides the ring above.
+   Its focus mark is an outline, so the state and the focus are both seen. */
+:is([aria-current], [aria-pressed="true"], [aria-selected="true"], [aria-checked="true"]):focus-visible {
+  outline: var(--focus-ring-width, 3px) solid var(--gov-focus); outline-offset: 0;
+}
 
 /* Sticky header / dev bar must never hide the focused or anchored element
    (WCAG 2.4.11 Focus Not Obscured). */
@@ -86,7 +91,7 @@ button, [role="button"], a.btn, input, select, summary,
 
 .skip-link {
   position: absolute; inset-block-start: var(--space-2); inset-inline-start: var(--space-2);
-  z-index: 100;
+  z-index: 1200; /* above the header of the frame (1100) and its panels (1101) */
   transform: translateY(-300%);
   background: var(--gov-primary); color: var(--gov-primary-fg);
   padding-block: var(--space-2); padding-inline: var(--space-4);
@@ -391,8 +396,10 @@ button.card strong { color: var(--gov-fg); }
 li:first-child > .btn.btn--row.frame-row { border-block-start: 0; }
 .btn.btn--row:hover { background: color-mix(in oklch, var(--gov-fg) 5%, transparent); }
 .btn[disabled], .btn[aria-disabled="true"] { opacity: .5; cursor: not-allowed; }
-.btn[aria-pressed="true"] { border-color: var(--gov-gold); color: var(--gov-gold-fg); }
-/* The gold words are for the plain button. On the filled button they had a contrast of 1.35 (W-1110). */
+.btn[aria-pressed="true"] { border-color: var(--gov-gold); }
+/* The gold text is for a button on a surface. A button with a ground of its own keeps the text that is read on it. */
+.btn[aria-pressed="true"]:not(.btn--primary, .btn--gold, .btn--danger) { color: var(--gov-gold-fg); }
+/* The filled buttons name their text again: gold words on the fill had a contrast of 1.35 (W-1110). */
 .btn--primary[aria-pressed="true"] { color: var(--gov-primary-fg); }
 .btn--gold[aria-pressed="true"] { color: var(--cc-gold-950); }
 
@@ -546,6 +553,8 @@ input[type="file"], .cluster > label { max-inline-size: 100%; }
 .table-sort-pick { display: none; align-items: center; gap: var(--space-2); margin-block-end: var(--space-2); font-size: var(--text-sm); }
 @media (max-width: 40rem) {
   .table-sort-pick--stack { display: flex; }
+  /* The head row is off the screen there and the "Sort" list does its work, so its buttons take no focus. */
+  .table--stack > thead .table-sort { visibility: hidden; }
 }
 /* Work row W-1079: the "Then by" list adds a second sort column with no keyboard, at every width. */
 .table-sort-then { display: flex; align-items: center; gap: var(--space-2); margin-block-end: var(--space-2); font-size: var(--text-sm); }

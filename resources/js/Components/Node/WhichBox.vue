@@ -76,7 +76,8 @@ async function toggle() {
 </template>
 
 <style scoped>
-/* Its display is in frame.css: a rule here has no cascade layer, so it would win over the narrow header that hides the chip. */
+/* The header decides when this chip shows (cga/frame.css, layer components). A display here has no layer and would win over
+   every rule of the header, so there is none. */
 .which-box { position: relative; font-size: var(--text-sm); }
 .which-box__chip { display: inline-flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; padding: var(--space-1) var(--space-3); border: 1px solid var(--gov-border); border-radius: var(--radius-md); background: var(--gov-surface); color: var(--gov-fg); cursor: pointer; }
 .which-box__data { color: var(--gov-fg-muted); }

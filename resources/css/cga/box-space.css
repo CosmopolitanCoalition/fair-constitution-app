@@ -91,12 +91,13 @@
    A name inside the row would squeeze to one letter per line on a 360-wide phone. */
 .wz-now-name { display: none; margin: var(--space-2) 0 0; font-weight: 700; overflow-wrap: anywhere; }
 .wz-now-num { color: var(--gov-fg-muted); }
-:is([data-screen="touch"], [data-screen="tv"]) .wz-steps { flex-direction: row; flex-wrap: nowrap; overflow-x: auto; padding-block-end: var(--space-1); }
+/* The room around the row keeps the focus ring of a step inside the part that scrolls. */
+:is([data-screen="touch"], [data-screen="tv"]) .wz-steps { flex-direction: row; flex-wrap: nowrap; overflow-x: auto; padding: var(--space-1); }
 :is([data-screen="touch"], [data-screen="tv"]) .wz-step { inline-size: auto; flex: none; }
 :is([data-screen="touch"], [data-screen="tv"]) .wz-step-text { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 :is([data-screen="touch"], [data-screen="tv"]) .wz-now-name { display: block; }
 @media (max-width: 40rem) {
-  .wz-steps { flex-direction: row; flex-wrap: nowrap; overflow-x: auto; }
+  .wz-steps { flex-direction: row; flex-wrap: nowrap; overflow-x: auto; padding: var(--space-1); }
   .wz-step { inline-size: auto; flex: none; }
   .wz-step-text { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .wz-now-name { display: block; }
@@ -145,8 +146,9 @@
 .wz-owner .wz-tick { margin-inline-start: auto; font-weight: 700; }
 
 /* The result: connected as whom, what it may do, when it runs out. */
-.wz-facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--space-1) var(--space-4); margin: 0; }
-.wz-facts dt { font-weight: 600; color: var(--gov-fg-muted); }
+/* The names take half of the row at most, so a long name never takes the room of its value. */
+.wz-facts { display: grid; grid-template-columns: fit-content(50%) minmax(0, 1fr); gap: var(--space-1) var(--space-4); margin: 0; }
+.wz-facts dt { overflow-wrap: anywhere; font-weight: 600; color: var(--gov-fg-muted); }
 .wz-facts dd { margin: 0; overflow-wrap: anywhere; }
 @media (max-width: 40rem) { .wz-facts { grid-template-columns: minmax(0, 1fr); } .wz-facts dd { margin-block-end: var(--space-2); } }
 
