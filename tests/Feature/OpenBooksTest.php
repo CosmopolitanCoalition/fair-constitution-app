@@ -2,8 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Services\Assistant\AssistantService;
 use App\Services\Organizations\Books\CostReader;
 use App\Services\Organizations\Books\OpenBooks;
+use App\Services\Organizations\Books\SpokenBooks;
 use App\Services\Organizations\OrgAccounts;
 use Illuminate\Http\Client\Request as OutRequest;
 use Illuminate\Support\Carbon;
@@ -116,6 +118,13 @@ class OpenBooksTest extends TestCase
         $this->publishMade($agent, $site);
         $this->signOut();
         $this->get('/site/garden')->assertOk()->assertSee('Paid out this year: 30.00 USD.')->assertSee('href="'.$this->url($org).'"', false);
+        // The assistant says the same, and the spoken words reach the tool with no model.
+        $said = app(SpokenBooks::class)->tool((string) $agent->id, ['text' => 'What did the Garden Club pay?']);
+        $this->assertStringContainsString('Garden Club, this year: received 24.00 USD, paid 30.00 USD.', $said['text']);
+        $this->assertStringContainsString($this->url($org), $said['text']);
+        $route = new \ReflectionMethod(AssistantService::class, 'viaRouter');
+        $this->assertSame(SpokenBooks::TOOL, $route->invoke(app(AssistantService::class), (string) $agent->id, 'What did our organization pay?')['tool'] ?? null);
+
         $this->actingAs($agent)->putJson($this->url($org), ['open' => false])->assertOk();
         $this->signOut();
         $this->get('/site/garden')->assertOk()->assertDontSee('Paid out this year')->assertDontSee('open-accounts');

@@ -35,6 +35,9 @@ class CostReader
 
     private const DAILY = 500;
 
+    /** The columns of an answer of Azure Cost Management that are read: the cost, the month and the currency. */
+    private const AZURE_COLUMNS = ['Cost', 'BillingMonth', 'Currency'];
+
     public function __construct(private readonly OrgAccounts $accounts) {}
 
     public function nameOf(string $service): string
@@ -163,10 +166,10 @@ class CostReader
     {
         $r = $client->post('/subscriptions/'.rawurlencode((string) ($config['subscription_id'] ?? '')).'/providers/Microsoft.CostManagement/query?api-version=2023-11-01', [
             'type' => 'ActualCost', 'timeframe' => 'Custom', 'timePeriod' => ['from' => $from->toIso8601ZuluString(), 'to' => now('UTC')->toIso8601ZuluString()],
-            'dataset' => ['granularity' => 'Monthly', 'aggregation' => ['totalCost' => ['name' => 'Cost', 'function' => 'Sum']]],
+            'dataset' => ['granularity' => 'Monthly', 'aggregation' => ['totalCost' => ['name' => self::AZURE_COLUMNS[0], 'function' => 'Sum']]],
         ]);
         $names = $r->successful() ? array_column((array) $r->json('properties.columns'), 'name') : [];
-        [$cost, $month, $currency] = array_map(fn ($n) => array_search($n, $names, true), ['Cost', 'BillingMonth', 'Currency']);
+        [$cost, $month, $currency] = array_map(fn ($n) => array_search($n, $names, true), self::AZURE_COLUMNS);
         $rows = $r->json('properties.rows');
         if ($cost === false || $month === false || $currency === false || ! is_array($rows)) {
             return null;

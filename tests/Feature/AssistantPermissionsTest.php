@@ -81,6 +81,8 @@ class AssistantPermissionsTest extends TestCase
         'nbx_status', 'nbx_mail_test', 'nbx_records', 'nbx_names_test', 'nbx_tunnel',
         // Lane follower-counts.
         'flc_followers',
+        // W-1120: the open accounts of an organization.
+        'obk_accounts',
         // W-1050: the toolkit requests.
         'tkr_queue', 'tkr_act',
         // Work row W-1108.

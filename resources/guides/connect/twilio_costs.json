@@ -1,0 +1,86 @@
+{
+  "service": "twilio_costs",
+  "need": [
+    "A Twilio account of the organization that pays for something.",
+    "You may make an API key in that account."
+  ],
+  "provider_steps": [
+    {
+      "text": "Sign in to the Twilio Console. Its home page shows the Account SID. Copy it.",
+      "link": "https://1console.twilio.com/",
+      "link_label": "Open the Twilio Console",
+      "copy": null
+    },
+    {
+      "text": "Open Account management, then API keys and tokens. Press Create API key.",
+      "link": "https://www.twilio.com/docs/iam/api-keys/keys-in-console",
+      "link_label": "Open the Twilio guide to API keys",
+      "copy": null
+    },
+    {
+      "text": "Give the key this name. Leave the type on Standard.",
+      "link": null,
+      "link_label": null,
+      "copy": "Statecraft costs"
+    },
+    {
+      "text": "Copy the SID and the Secret of the key. Twilio shows the Secret one time only.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    }
+  ],
+  "fields": {
+    "account_sid": {
+      "label": "Account SID",
+      "where": "The home page of the Twilio Console. It starts with AC.",
+      "link": "https://1console.twilio.com/"
+    },
+    "key_sid": {
+      "label": "SID of the API key",
+      "where": "The page of the new key. It starts with SK.",
+      "link": null
+    },
+    "secret": {
+      "label": "Secret of the API key",
+      "where": "The page of the new key, directly after you made it. If it is gone, make a new key.",
+      "link": null
+    }
+  },
+  "choose": [],
+  "test": {
+    "ok": "Twilio answered. This box can read what the organization pays.",
+    "errors": [
+      {
+        "match": "20003",
+        "say": "Twilio does not accept the key. Check the SID of the key and its Secret. They belong to the same Account SID."
+      },
+      {
+        "match": "401",
+        "say": "Twilio does not accept the key. Check the SID of the key and its Secret. They belong to the same Account SID."
+      },
+      {
+        "match": "403",
+        "say": "The key may not read the usage. Make a key of the type Standard."
+      },
+      {
+        "match": "404",
+        "say": "Twilio does not know this Account SID. Copy it again from the home page of the Console."
+      }
+    ]
+  },
+  "done": [
+    "This box reads each day what the organization pays Twilio.",
+    "The figures stand on the page Open accounts of the organization."
+  ],
+  "done_links": [
+    {
+      "text": "See my organizations",
+      "href": "/organizations/mine"
+    }
+  ],
+  "organization": {
+    "offered": true,
+    "note": "Use the Twilio account of the organization, not your own account. This box only reads. It sends nothing with this key."
+  }
+}

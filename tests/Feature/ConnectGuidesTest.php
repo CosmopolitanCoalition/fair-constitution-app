@@ -655,7 +655,7 @@ class ConnectGuidesTest extends TestCase
         $spoken = ConnectGuides::spoken();
         // A person's services, the guides with a page of their own, and the key services that only an organization has.
         $orgOnly = array_values(array_filter(array_column(OrgAccounts::services(), 'id'), fn ($id) => ConnectGuides::ofOrganization($id)));
-        $this->assertSame(['mastodon_token'], $orgOnly);
+        $this->assertSame(['mastodon_token', 'twilio_costs', 'azure_costs'], $orgOnly);
         $this->assertEqualsCanonicalizing(array_merge(array_keys(SetupRecipes::data()['services']), array_keys(self::ELSEWHERE), $orgOnly), array_keys($spoken));
         $all = array_merge(...array_values($spoken));
         $this->assertSame(count($all), count(array_unique($all)), 'the same words for two services');

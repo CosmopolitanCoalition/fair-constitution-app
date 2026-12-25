@@ -15,7 +15,7 @@ The set-up guides of the ways to reach the assistant are one folder up: [app.md]
 | [Phone and texts](phone.md) | Calls and text messages. | 5 |
 | [Media](media.md) | Plays music and video. | 7 |
 | [Daily summary](daily.md) | One summary of your day. | 1 |
-| [Organizations](organizations.md) | Lists the organizations you belong to. | 1 |
+| [Organizations](organizations.md) | Lists the organizations you belong to. | 2 |
 | [This box](node.md) | Health of this box and outside accounts. | 14 |
 | [Screens](screens.md) | Opens a page on this screen or on one of your paired screens. | 9 |
 | [Offices you hold](offices.md) | Reads the seats you hold now. These tools are there only while you hold the seat. | 1 |

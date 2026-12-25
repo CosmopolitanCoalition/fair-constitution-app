@@ -87,6 +87,8 @@ class SecurityHiddenInstructionsTest extends TestCase
         'nbx_status',
         // Lane follower-counts: the kept numbers of followers, from this box's own tables.
         'flc_followers', 'tkr_queue', 'sit_status',
+        // W-1120: the sums of the open accounts, from this box's own tables.
+        'obk_accounts',
         // W-1109: the tasks of the person's lists, from this box's own tables.
         'tsk_list',
         // The phone assistant (W-0622): the kept summaries of the calls it answered, from this box's own tables.

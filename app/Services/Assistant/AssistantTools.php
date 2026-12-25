@@ -68,6 +68,8 @@ class AssistantTools
         'nbx_status', 'nbx_mail_test', 'nbx_records', 'nbx_names_test', 'nbx_tunnel',
         // Lane follower-counts.
         'flc_followers',
+        // W-1120: the open accounts of an organization.
+        'obk_accounts',
         // W-1050: the toolkit requests. An act runs only after its approval card.
         'tkr_queue', 'tkr_act',
         // Work row W-1108.
@@ -339,6 +341,8 @@ class AssistantTools
             'flw_guide' => $this->guide($userId, $args),
             // Lane follower-counts: the kept numbers of followers of the person's organizations or own connections.
             'flc_followers' => app(\App\Services\Followers\SpokenFollowers::class)->tool($userId, $args),
+            // W-1120: what the person's organizations received and paid this year.
+            'obk_accounts' => app(\App\Services\Organizations\Books\SpokenBooks::class)->tool($userId, $args),
             // W-1050: the toolkit requests of the sites the person edits, and one act from an approved card.
             'tkr_queue', 'tkr_act' => app(\App\Services\Sites\Toolkit\ToolkitTools::class)->run($userId, $permit->toolId, $args),
             // W-1109: read or change a task of a list by its number. The history names the assistant and the person.

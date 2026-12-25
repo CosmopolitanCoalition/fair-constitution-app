@@ -522,6 +522,8 @@ class AssistantService
             'cdw_change' => ['text' => $message],
             // Lane follower-counts: the service and whose accounts are read from the person's own words.
             'flc_followers' => ['text' => $message],
+            // W-1120: the organization is read from the person's own words.
+            'obk_accounts' => ['text' => $message],
             // Rows W-0511, W-0513: the act, the kind and how often are read from the person's own words.
             'bkp_act' => ['text' => $message],
             // W-1050: the act and the request are read from the person's own words.
@@ -1160,6 +1162,8 @@ When the person tells you a lasting fact about themselves that will help later, 
                 'how_often' => ['type' => 'string', 'enum' => [...array_keys(\App\Services\Backup\BackupPlans::EVERY), 'off'], 'description' => 'Only for plan']],
             // Lane follower-counts.
             'flc_followers' => ['text' => ['type' => 'string', 'description' => 'The person\'s own words, for example: how many people follow us on Instagram, how many followers do I have']],
+            // W-1120.
+            'obk_accounts' => ['text' => ['type' => 'string', 'description' => 'The person\'s own words, with the name of the organization when they said one, for example: what did the Garden Club pay this year']],
             // W-1050.
             'tkr_act' => ['action' => ['type' => 'string', 'enum' => array_keys(\App\Services\Sites\Toolkit\ToolkitTools::ACTIONS)], 'which' => ['type' => 'string', 'description' => 'The name or the place of the person who asked, as the person said it. Leave out for the next request']],
             // Work row W-1108.

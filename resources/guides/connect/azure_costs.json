@@ -1,0 +1,103 @@
+{
+  "service": "azure_costs",
+  "need": [
+    "An Azure subscription of the organization.",
+    "You may register an app and give roles in that subscription."
+  ],
+  "provider_steps": [
+    {
+      "text": "Open App registrations in the Azure portal. Press New registration. Give the app this name, then press Register.",
+      "link": "https://portal.azure.com/#view/Microsoft_AAD_RegisteredApps/ApplicationsListBlade",
+      "link_label": "Open App registrations",
+      "copy": "Statecraft costs"
+    },
+    {
+      "text": "The overview of the app shows the Application (client) ID and the Directory (tenant) ID. Copy both.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Open Certificates & secrets. Press New client secret. Copy the Value at once. Azure shows it one time only.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Open Subscriptions and choose the subscription. Copy the Subscription ID.",
+      "link": "https://portal.azure.com/#view/Microsoft_Azure_Billing/SubscriptionsBlade",
+      "link_label": "Open Subscriptions",
+      "copy": null
+    },
+    {
+      "text": "In the subscription open Access control (IAM). Press Add role assignment. Choose the role with this name.",
+      "link": null,
+      "link_label": null,
+      "copy": "Cost Management Reader"
+    },
+    {
+      "text": "As the member choose the app you registered. Then press Review + assign.",
+      "link": "https://learn.microsoft.com/en-us/azure/role-based-access-control/role-assignments-portal",
+      "link_label": "Open the Azure guide to roles",
+      "copy": null
+    }
+  ],
+  "fields": {
+    "tenant": {
+      "label": "Directory (tenant) ID",
+      "where": "The overview of your app registration.",
+      "link": null
+    },
+    "client_id": {
+      "label": "Application (client) ID",
+      "where": "The overview of your app registration.",
+      "link": null
+    },
+    "subscription_id": {
+      "label": "Subscription ID",
+      "where": "The overview of the subscription.",
+      "link": "https://portal.azure.com/#view/Microsoft_Azure_Billing/SubscriptionsBlade"
+    },
+    "secret": {
+      "label": "Client secret",
+      "where": "Certificates & secrets of your app. Copy the Value, not the Secret ID.",
+      "link": null
+    }
+  },
+  "choose": [],
+  "test": {
+    "ok": "Azure answered. This box can read what the organization pays.",
+    "errors": [
+      {
+        "match": "AuthorizationFailed",
+        "say": "The app has no right to the subscription. Give it the role \"Cost Management Reader\" there. A new role can need a few minutes."
+      },
+      {
+        "match": "SubscriptionNotFound",
+        "say": "Azure does not find the subscription. Check the Subscription ID, and give the app its role there."
+      },
+      {
+        "match": "401",
+        "say": "Azure does not accept the app. Check the tenant ID, the client ID and the Value of the client secret."
+      },
+      {
+        "match": "403",
+        "say": "The app has no right to the subscription. Give it the role \"Cost Management Reader\" there. A new role can need a few minutes."
+      }
+    ]
+  },
+  "done": [
+    "This box reads each day what the organization pays Microsoft Azure.",
+    "The figures stand on the page Open accounts of the organization."
+  ],
+  "done_links": [
+    {
+      "text": "See my organizations",
+      "href": "/organizations/mine"
+    }
+  ],
+  "organization": {
+    "offered": true,
+    "note": "Use the Azure subscription of the organization, not your own. The app may only read the costs. A client secret ends after some time. Then make a new one and save it here."
+  }
+}
