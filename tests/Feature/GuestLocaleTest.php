@@ -92,8 +92,13 @@ class GuestLocaleTest extends TestCase
             }
             $seen++;
             $session = array_search(\Illuminate\Session\Middleware\StartSession::class, $order, true);
-            $this->assertNotFalse($session, $route->uri());
-            $this->assertLessThan($locale, $session, $route->uri().': the session has started');
+            if (str_starts_with($route->uri(), 'ap/')) {
+                // W-1114: the open social pages keep no session and no cookie. Their language is the one the browser asks for.
+                $this->assertFalse($session, $route->uri().': no session starts here');
+            } else {
+                $this->assertNotFalse($session, $route->uri());
+                $this->assertLessThan($locale, $session, $route->uri().': the session has started');
+            }
             foreach ([\Illuminate\Routing\Middleware\SubstituteBindings::class, \Illuminate\Auth\Middleware\Authenticate::class] as $refuses) {
                 $at = array_search($refuses, $order, true);
                 if ($at !== false) {

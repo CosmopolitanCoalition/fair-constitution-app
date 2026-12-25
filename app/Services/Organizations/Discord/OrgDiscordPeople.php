@@ -410,7 +410,7 @@ class OrgDiscordPeople
             : OrgDiscordSetup::api()->member($bot['token'], (string) $server->guild_id, $discordUserId);
     }
 
-    /** @return array{token: ?string, message: string} */
+    /** @return array{token: ?string, message: ?string} */
     private function bot(object $server): array
     {
         $officer = User::query()->find($server->applied_by ?? $server->read_by);
@@ -420,7 +420,7 @@ class OrgDiscordPeople
         $refusal = null;
         $token = $this->accounts->key((string) $server->account_id, $officer, [OrgDiscordRoles::USE], $refusal, __('The Discord roles of linked members, for their groups.'))?->token();
 
-        return $token !== null && $token !== '' ? ['token' => $token, 'message' => '']
+        return $token !== null && $token !== '' ? ['token' => $token, 'message' => null]
             : ['token' => null, 'message' => (string) ($refusal['message'] ?? __('The Discord bot account cannot be opened. An officer adds it again.'))];
     }
 

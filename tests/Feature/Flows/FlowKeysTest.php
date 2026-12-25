@@ -219,8 +219,8 @@ class FlowKeysTest extends TestCase
             'first-broadcast' => ['stops at key', 'stops at key'],
             'move-site' => ['stops at file', 'stops at arrive'],
             // W-1114: the open profile is switched on by voice from the first step to the last.
-            'open-profile' => ['finishes', 'finishes'],
             'open-accounts' => ['stops at costs'],
+            'open-profile' => ['finishes', 'finishes'],
             // W-0622: no step of this guide needs a screen, so both walks finish by voice.
             'phone-assistant' => ['finishes', 'finishes'],
             'promote-post' => ['stops at account'],

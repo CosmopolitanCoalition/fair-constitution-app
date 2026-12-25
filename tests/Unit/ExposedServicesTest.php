@@ -61,7 +61,7 @@ class ExposedServicesTest extends TestCase
             }
         }
         // What holds the records and the chat of people is never open to a network.
-        foreach (['database', 'chat', 'voice', 'device_control'] as $id) {
+        foreach (['database', 'chat', 'voice', 'call_queue', 'device_control'] as $id) {
             $this->assertSame(['box'], ExposedServices::choices($id));
         }
         // The pages of the box can never be shut: closing them would lock the owner out.

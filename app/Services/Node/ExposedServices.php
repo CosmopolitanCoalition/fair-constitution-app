@@ -88,6 +88,8 @@ class ExposedServices
         'voice' => ['name' => 'Hearing and speaking', 'why' => 'The voice of the box turns speech into words and words into speech here.',
             'ports' => ['tcp' => ['hear', 'hear_live', 'speak']], 'reach' => 'box', 'least' => 'box', 'most' => 'box', 'program' => null,
             'parts' => [[self::VOICE, 'whisper', '10300'], [self::VOICE, 'whisper-live', '10300'], [self::VOICE, 'piper', '10200']]],
+        'call_queue' => ['name' => 'Waiting jobs of the call server', 'why' => 'The call server finds the jobs for telephone calls and streams here. Only the box itself asks it.',
+            'ports' => ['tcp' => ['call_queue']], 'reach' => 'box', 'least' => 'box', 'most' => 'box', 'program' => null, 'parts' => [['docker-compose.livekit-host.yml', 'redis_queue', '6379']]],
         'device_control' => ['name' => 'Screen and sound of this box', 'why' => 'The box sets the volume, the microphone and the camera of its own screen here.',
             'ports' => ['tcp' => ['device_control']], 'reach' => 'box', 'least' => 'box', 'most' => 'box', 'program' => null, 'from' => ['python3', 'python'], 'parts' => []],
         'meeting_inside' => ['name' => 'Meeting point, inner door', 'why' => 'Only the secure pages of this box pass visitors of the meeting point on to it.',

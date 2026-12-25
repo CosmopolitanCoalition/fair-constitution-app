@@ -25,6 +25,7 @@ return [
         'developer' => env('VITE_HOST_PORT', 5173),
         'database' => env('POSTGRES_HOST_PORT', 5432),
         'chat' => env('MATRIX_HOST_PORT', 8008),
+        'call_queue' => env('LIVEKIT_REDIS_PORT', 6390),
         'cluster_write' => env('HA_PG_WRITE_PORT', 5440),
         'cluster_read' => env('HA_PG_READ_PORT', 5441),
         'cluster_page' => env('HA_STATS_PORT', 7000),

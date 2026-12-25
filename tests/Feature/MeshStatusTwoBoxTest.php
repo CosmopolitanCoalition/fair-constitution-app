@@ -373,12 +373,12 @@ class MeshStatusTwoBoxTest extends TestCase
         $tools = fn (string $by, string $tool) => app(MeshStatusTools::class)->run($by, $tool)['text'];
         $this->boxDown['b'] = true;
         app(NodeChecks::class)->run();
-        $this->assertSame('0 of 1 linked boxes answer. This needs your attention: Birch box does not answer.', $tools((string) $this->bo->id, 'msh_status'));
+        $this->assertSame('0 of 1 linked box answers. This needs your attention: Birch box does not answer.', $tools((string) $this->bo->id, 'msh_status'));
         $before = $this->asked();
         $this->assertSame('Only the owner of this box can do this.', $tools((string) $this->bo->id, 'msh_check'));
         $this->boxDown['b'] = false;
         $this->assertSame($before, $this->asked());
-        $this->assertSame('Boxes asked: 1. Boxes that answered: 1. 1 of 1 linked boxes answer. Nothing needs your attention.', $tools((string) $this->ann->id, 'msh_check'));
+        $this->assertSame('Boxes asked: 1. Boxes that answered: 1. 1 of 1 linked box answers. Nothing needs your attention.', $tools((string) $this->ann->id, 'msh_check'));
         DB::table('federation_peers')->delete();
         $this->assertSame('This box is not linked with another box. Nothing needs your attention.', $tools((string) $this->bo->id, 'msh_status'));
     }
