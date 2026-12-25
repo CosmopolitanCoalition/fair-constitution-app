@@ -12,6 +12,7 @@ import NodeFrame from '@/Components/Node/NodeFrame.vue';
 import FlowStart from '@/Components/Flows/FlowStart.vue';
 import CopyValue from '@/Components/Wizard/CopyValue.vue';
 import Btn from '@/Components/Ui/Btn.vue';
+import Field from '@/Components/Ui/Field.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
@@ -175,12 +176,11 @@ const groups = computed(() => (state.value.can_manage && state.value.helper !== 
                     </div>
                     <div class="exp-side">
                         <span v-if="state.can_manage" class="frame-chip" :class="'frame-chip--' + mark(s)[1]"><Icon :name="mark(s)[0]" size="sm" />{{ t(mark(s)[2]) }}</span>
-                        <label v-if="state.can_manage && s.choices.length > 1" class="exp-reach">
-                            <span>{{ t('c_personal.exp_reach_label') }}</span>
-                            <select class="select" :value="s.reach" :disabled="busy || state.phase === 'trial'" :aria-label="t('c_personal.exp_reach_of', { name: s.name })" @change="setReach(s, $event)">
+                        <Field v-if="state.can_manage && s.choices.length > 1" class="exp-reach" :label="t('c_personal.exp_reach_label')">
+                            <template #control="{ id: fieldId }"><select :id="fieldId" class="select" :value="s.reach" :disabled="busy || state.phase === 'trial'" :aria-label="t('c_personal.exp_reach_of', { name: s.name })" @change="setReach(s, $event)">
                                 <option v-for="r in s.choices" :key="r" :value="r">{{ t(`c_personal.exp_r_${r}`) }}</option>
-                            </select>
-                        </label>
+                            </select></template>
+                        </Field>
                         <p v-else class="exp-fixed">{{ t('c_personal.exp_reach_label') }} <strong>{{ t(`c_personal.exp_r_${s.reach}`) }}</strong></p>
                         <Btn v-if="state.can_manage && s.program && s.seen === 'open'" variant="ghost" :disabled="busy" :aria-label="t('c_personal.exp_stop_of', { name: s.name })" @click="stopProgram(s)">{{ t('c_personal.exp_stop') }}</Btn>
                     </div>
@@ -209,7 +209,7 @@ const groups = computed(() => (state.value.can_manage && state.value.helper !== 
 .exp-text h3 { margin: 0 0 var(--space-1); }
 .exp-text p { margin: 0 0 var(--space-1); }
 .exp-side { display: grid; gap: var(--space-2); justify-items: start; align-content: start; }
-.exp-reach { display: grid; gap: var(--space-1); inline-size: min(20rem, 100%); }
+.exp-reach { inline-size: min(20rem, 100%); }
 .exp-reach .select { min-block-size: 2.75rem; }
 .exp-fixed { margin: 0; }
 </style>

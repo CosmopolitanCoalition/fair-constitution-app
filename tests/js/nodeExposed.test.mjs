@@ -30,6 +30,7 @@ async function open(props, answer = { ok: true, body: {} }) {
             '@/Components/Ui/Icon.vue': { default: { props: ['name'], setup: p => () => h('i', { 'data-icon': p.name }) } },
             '@/Components/Flows/FlowStart.vue': { default: { props: ['flow', 'may'], setup: p => () => h('a', { 'data-flow': p.flow, 'data-may': String(p.may) }) } },
             '@/Components/Wizard/CopyValue.vue': { default: { props: ['label', 'value'], setup: p => () => h('div', { 'data-copy': p.value }) } },
+            '@/Components/Ui/Field.vue': { default: { props: ['label'], setup: (p, { slots }) => () => h('label', {}, [p.label, slots.control?.({ id: 'f' })]) } },
             '@/lib/csrf': { csrfFetch: post },
         },
         globals: { fetch: post, setInterval: () => 0, clearInterval: () => {} },

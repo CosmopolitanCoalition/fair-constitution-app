@@ -133,6 +133,56 @@ Health of this box and outside accounts.
 - Words that start it: "Make a tunnel for", "Make the tunnel for", "Make me a tunnel for", "Open a tunnel for".
 - State: Built.
 
+### What is open on this box (`nbx_ports`)
+
+- What it does: Say which services of this box answer, from where, and which open port is not on the list.
+- Reads: What the firewall helper saw on this box.
+- Writes: Nothing.
+- Approval: It reads only. It changes nothing.
+- Smallest device level: S2 (a device that speaks and shows what the owner shares).
+- Words that start it: "What is open on this box", "Which ports are open", "Is the box closed", "How is the firewall".
+- State: Built.
+
+### Close the box (`nbx_close`)
+
+- What it does: Close this box to everything that is not on its list. It opens again after two minutes unless you keep it closed.
+- Reads: The list of services of this box.
+- Writes: The firewall of this box, after you approve it.
+- Approval: It asks you first. It acts only after you approve the card.
+- Smallest device level: S1 (a device that only speaks).
+- Words that start it: "Close the box to all else", "Close this box", "Switch on the firewall".
+- State: Built.
+
+### Keep the box closed (`nbx_keep`)
+
+- What it does: Keep this box closed after you saw that it still works. Only in the two minutes after you closed it.
+- Reads: The state of the firewall.
+- Writes: The firewall of this box, after you approve it.
+- Approval: It asks you first. It acts only after you approve the card.
+- Smallest device level: S1 (a device that only speaks).
+- Words that start it: "Keep the box closed", "Keep it closed", "Keep the firewall on".
+- State: Built.
+
+### Stop blocking (`nbx_open`)
+
+- What it does: Let the firewall of this box only watch again, so nothing is blocked.
+- Reads: The state of the firewall.
+- Writes: The firewall of this box, after you approve it.
+- Approval: It asks you first. It acts only after you approve the card.
+- Smallest device level: S1 (a device that only speaks).
+- Words that start it: "Stop blocking", "Open the firewall", "Switch off the firewall", "Let the firewall only watch".
+- State: Built.
+
+### Who reaches a service (`nbx_port_reach`)
+
+- What it does: Say from where one service of this box may be reached: this box only, at home, linked boxes, or everywhere.
+- Reads: The list of services of this box.
+- Writes: The list of services and the firewall, after you approve it.
+- Approval: It asks you first. It acts only after you approve the card.
+- Smallest device level: S1 (a device that only speaks).
+- Words that start it: "Change who reaches a service", "Let everybody reach", "Let only my home reach", "Let linked boxes reach".
+- State: Built.
+
 ### Server status (`server_status`)
 
 - What it does: Read box and service health.

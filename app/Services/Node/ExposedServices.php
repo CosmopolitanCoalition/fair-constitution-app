@@ -33,7 +33,7 @@ class ExposedServices
     /** ports: protocol => list of a number, or the name of a port in config/exposed.php. */
     public const CATALOGUE = [
         'web' => ['name' => 'Pages of this box', 'why' => 'Phones, computers and screens at home open the box here. Linked boxes ask it here too.',
-            'ports' => ['tcp' => ['web']], 'reach' => 'mesh', 'least' => 'home', 'most' => 'internet', 'program' => null, 'parts' => [[self::BASE, 'nginx', '80']]],
+            'ports' => ['tcp' => ['web']], 'reach' => 'mesh', 'least' => 'home', 'most' => 'internet', 'program' => null, 'parts' => [[self::BASE, 'nginx', '80'], ['docker-compose.light.yml', 'nginx', '80']]],
         'secure_web' => ['name' => 'Secure pages of this box', 'why' => 'The same pages with the certificate of the box. A box that is reached from outside with no tunnel needs this port.',
             'ports' => ['tcp' => ['secure_web', 443], 'udp' => [443]], 'reach' => 'internet', 'least' => 'box', 'most' => 'internet', 'program' => 'direct_path',
             'parts' => [[self::BASE, 'tlsproxy', '443'], [self::PUBLIC, 'edge', '443'], [self::PUBLIC, 'edge', '443/udp']]],

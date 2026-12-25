@@ -52,7 +52,7 @@ class ExposedServicesTest extends TestCase
             $this->assertNotSame('', $row['name'].$row['why'], $id);
             $this->assertContains($row['reach'], ExposedServices::choices($id), $id);
             $this->assertNotSame([], ExposedServices::ports($id), $id);
-            $this->assertTrue($row['program'] === null || isset(BundlePrograms::CATALOGUE[$row['program']]), $id.' names a program the box can stop');
+            $this->assertTrue($row['program'] === null || isset(BundlePrograms::PROGRAMS[$row['program']]), $id.' names a program the box can stop');
             $this->assertTrue($row['parts'] !== [] || ($row['from'] ?? []) !== [], $id.' names what listens');
             foreach ($row['ports'] as $list) {
                 foreach ($list as $port) {

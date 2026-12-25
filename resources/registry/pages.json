@@ -115,7 +115,7 @@
     {"id":"node-reach","href":"/node/reach","label":"Reach from outside","area":"mynode","kit":"individual","operator":true,"sandbox":false,"spoken":["reach from outside","node reach"]},
     {"id":"node-zone","href":"/node/zone","label":"Names of this box","area":"mynode","kit":"individual","operator":true,"sandbox":false,"spoken":["names of this box","node zone","zone"]},
     {"id":"node-local-names","href":"/node/local-names","label":"Names at home","area":"mynode","kit":"individual","operator":true,"sandbox":false,"spoken":["names at home","node local names","local names"]},
-    {"id":"node-exposed","href":"/node/exposed","label":"What is open","area":"mynode","kit":"individual","operator":true,"sandbox":false,"spoken":["what is open","open ports","firewall","close the box"]},
+    {"id":"node-exposed","href":"/node/exposed","label":"What is open","area":"mynode","kit":"individual","operator":true,"sandbox":false,"spoken":["open ports","firewall","what is open","node exposed","exposed"]},
     {"id":"display-picker","href":"/display","label":"Who is using this display","area":"screens","kit":"individual","operator":false,"sandbox":false,"spoken":["person picker","picker","switch person","who is using this display","display picker"]},
     {"id":"display-home","href":"/workspace?part=display","label":"Display home","area":"screens","kit":"individual","operator":false,"sandbox":false,"spoken":["display home"]},
     {"id":"display-guest","href":"/display/guest","label":"Guest display","area":"screens","kit":"individual","operator":false,"sandbox":false,"spoken":["guest","guest mode","guest display","display guest"]},
