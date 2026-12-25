@@ -583,7 +583,7 @@ final class CommandWords
     /** The value of the plain words in a table list, or null. */
     public function value(string $list, string $norm): ?string
     {
-        if (isset($this->table($list)[$norm]) || ! preg_match('/[^\x00-\x7F]/', $norm)) {
+        if (isset($this->table($list)[$norm]) || ($this->locale === 'en' && ! preg_match('/[^\x00-\x7F]/', $norm))) {
             return $this->table($list)[$norm] ?? null;
         }
         // The other spelling of a letter ("الثانيه"), and a space beside a letter of a script that writes none ("午後 7時").
@@ -620,7 +620,8 @@ final class CommandWords
      */
     private function joined(string $list, string $norm): ?int
     {
-        if ($this->locale !== 'en' && ! $this->owns('number_tens_ones')) {
+        // A table of units, of lengths or of hours is no table of numbers.
+        if (($this->locale !== 'en' && ! $this->owns('number_tens_ones')) || (! str_ends_with($list, '_numbers') && $list !== 'length_ones')) {
             return null;
         }
         [$tens, $ones] = $this->tensAndOnes($list);

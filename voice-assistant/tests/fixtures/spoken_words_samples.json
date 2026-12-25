@@ -1,0 +1,1245 @@
+{
+    "zh-Hans": {
+        "language": "zh-Hans",
+        "own": [
+            "next",
+            "stop",
+            "yes",
+            "no",
+            "act_yes",
+            "noise",
+            "start_practice",
+            "page_set",
+            "page_to",
+            "numbers",
+            "ordinals",
+            "lead",
+            "tail"
+        ],
+        "control": {
+            "next": "^(?:下一步|继续|往下)$",
+            "back": "^(?:back|go back|previous|previous step|step back|one step back|the step before)$",
+            "repeat": "^(?:repeat|repeat that|repeat it|say it again|say that again|again|read it again|read that again|what was that|pardon|come again|one more time)$",
+            "stop": "^(?:停止|退出)$",
+            "skip": "^(?:skip|skip it|skip this|skip that|skip for now|skip this step|leave it out|leave it empty|nothing|pass)$",
+            "help": "^(?:help|help me|what can i say|what do i say|what are my options|what are the options)$",
+            "screen": "^(?:show me|show it|show it to me|on the screen|on a screen|(?:open it|show it|put it) on (?:the|my|a) (?:screen|tv|phone|tablet)|use the screen)$",
+            "restart": "^(?:start again|start over|from the start|from the beginning|restart|begin again)$",
+            "why": "^(?:why|why is that|why this step|why is this so|where does this come from|what is the source|read the source)$"
+        },
+        "yes": "^(?:是|是的|好的|可以)$",
+        "no": "^(?:不|不是|不要)$",
+        "act_yes": "^(?:是的|确认)$",
+        "noise": "^(?:嗯|谢谢|好)$",
+        "number": "^(?:ate|for|fore|to|too|tu|won|一|七|三|两|九|二|二十|五|八|六|十|十一|十七|十三|十九|十二|十五|十八|十六|十四|四|第一|第三|第二|\\d{1,3})$",
+        "lead": "^(?:请|好|那就) (?=\\S)",
+        "tail": " (?:谢谢|吧)$",
+        "lead_joined": "^(?:那就|请|好) ?(?=\\S)",
+        "tail_joined": "(?<=\\S) ?(?:谢谢|吧)$",
+        "carry": "(?:(?:^| )(?:和|或者|但是|因为|的)|(?:和|或者|但是|因为|的))$",
+        "list": "^(?:what can i (?:practice|practise|learn|try|rehearse)(?: (?:here|now))?|what (?:guides|lessons|practices) (?:do you have|can i do|can i start|can i try|are there)|(?:tell me|read me|list|name)(?: (?:all the|the|my))? (?:guides|lessons|practices)|which (?:guides|lessons|practices) (?:do you have|are there)|what can you teach me)$",
+        "resume": "^(?:(?:go on with|carry on with|back to|pick up|continue|resume|open)(?: (?:the|my))? (?:guide|practice|practise|lesson)(?: (?:again))?|(?:continue|resume) where i (?:left off|was|stopped))$",
+        "start": [
+            [
+                "^(?:练一下|练习) ?(.+?)$",
+                "practice"
+            ],
+            [
+                "^教我 ?(.+?)$",
+                "practice"
+            ],
+            [
+                "^(?:start|open|begin|run)(?: (?:the|a|an|my))? (.+?) (?:guide|flow)$",
+                "real"
+            ],
+            [
+                "^(?:start|open|begin|run)(?: (?:the|a|an|my))? guide (?:for|to|on|of) (.+?)$",
+                "real"
+            ],
+            [
+                "^(?:guide|walk|take) me through (.+?)$",
+                "real"
+            ]
+        ],
+        "loose": [
+            [
+                "^(?:how do i|how can i|how would i|how to) (.+?)$",
+                "practice"
+            ],
+            [
+                "^(?:can you help me|please help me|help me)(?: (?:to))? (.+?)$",
+                "practice"
+            ]
+        ],
+        "say": {
+            "reprompt": "I am still here. Say your answer, or say repeat.",
+            "parked": "I paused the guide. Your place is kept. Say continue the guide when you are ready.",
+            "act_yes_or_no": "Say yes to do it, or no to stop.",
+            "miss": "I did not catch that. Please say it again.",
+            "time": "It is {time}.",
+            "date": "Today is {weekday}, {month} {day}.",
+            "dictate_start": "I am listening. Say end dictation when you are done.",
+            "dictate_empty": "I heard nothing to write down.",
+            "dictate_message": "It is in the message box.",
+            "dictate_notes": "Saved to your scratch notes.",
+            "dictate_failed": "I could not save that. It is still on the screen.",
+            "learn_no_model": "This room speaker cannot learn voices. Its operator can install the speaker model.",
+            "learn_no_node": "I could not reach Statecraft.",
+            "learn_press": "First press Teach my voice on your settings page. Then ask me again.",
+            "learn_say": "Please say: {phrase}",
+            "learn_unheard": "I did not hear that well. Start again from your settings page.",
+            "learn_failed": "I could not save your voice. Nothing was kept.",
+            "learn_done": "Done.",
+            "phrase_1": "The quick brown fox jumps over the lazy dog.",
+            "phrase_2": "I would like a cup of tea and some toast.",
+            "phrase_3": "Please turn on the lights in the kitchen.",
+            "fault_no_mic": "No microphone is working, so check that it is plugged in and switched on.",
+            "fault_stt_down": "Speech to text is not running, so restart the voice service on this box.",
+            "fault_tts_down": "Speech output is not running, so restart the voice service on this box.",
+            "fault_node_down": "I cannot reach the box, so check that it is switched on and on the network.",
+            "fault_model_down": "The assistant model did not answer, so try again in a minute or check Connected services.",
+            "fault_tool_refused": "I may not use that tool for you, so check the tool switches under This box, Assistant.",
+            "fault_no_permission": "You have not given me the right for that, so change it under Datastores and permissions.",
+            "fault_key_refused": "This speaker is not allowed to answer, so pair it again under Settings, Apps and devices.",
+            "fault_server_error": "The box had a problem with that request, so try again in a minute."
+        },
+        "clock": {
+            "hours": 24,
+            "am": "上午",
+            "pm": "晚上",
+            "days": [
+                "星期一",
+                "星期二",
+                "星期三",
+                "星期四",
+                "星期五",
+                "星期六",
+                "星期日"
+            ],
+            "months": [
+                "一月",
+                "二月",
+                "三月",
+                "四月",
+                "五月",
+                "六月",
+                "七月",
+                "八月",
+                "九月",
+                "十月",
+                "十一月",
+                "十二月"
+            ]
+        },
+        "acts": [
+            [
+                "^(?:(?:(?:i would like to|i am ready to|i want to|let me) )?vote (?:on|in) (?:the|a|my) (?:ballot measure|referendum|measure)(?: (?:now|today))?|(?:(?:i would like to|i want to|let me) )?(?:approve|reject) (?:the|a) (?:ballot measure|measure|referendum)|(?:bring up|pull up|show me|show|open)(?: (?:my|the))? referendum(?: (?:ballot))?(?: (?:page))?)$",
+                "vote-referendum"
+            ],
+            [
+                "^(?:(?:(?:i would like to|i want to|let me) )?endorse(?: (?:a|the|my))? (?:candidate|someone|somebody)(?: (?:now|today))?|i want to endorse|(?:bring up|pull up|show me|show|open)(?: (?:my|the))? (?:endorsement|endorsements)(?: (?:page))?)$",
+                "endorse-candidate"
+            ],
+            [
+                "^(?:(?:(?:i would like to|i am ready to|i want to|let me) )?(?:fill in my ballot|cast my ballot|cast a ballot|rank my ballot|mark my ballot|vote)(?: (?:in the election|in my election|in the race|in my race))?(?: (?:now|today))?|(?:bring up|pull up|show me|show|open)(?: (?:my|the))? ballot(?: (?:page))?)$",
+                "ranked-ballot"
+            ]
+        ],
+        "page": [
+            [
+                "^what can i say here$",
+                "help"
+            ],
+            [
+                "^what can i say on this (?:page|screen)$",
+                "help"
+            ],
+            [
+                "^what can i (?:press|do|use) (?:on this page|on this screen|here)$",
+                "help"
+            ],
+            [
+                "^what are the (?:buttons|controls|commands)(?: (?:on this page|on this screen|here))?$",
+                "help"
+            ],
+            [
+                "^(?:list|read|name) the (?:buttons|controls|commands)(?: (?:on this page|on this screen|here))?$",
+                "help"
+            ],
+            [
+                "^next page$",
+                "next"
+            ],
+            [
+                "^go to the next page$",
+                "next"
+            ],
+            [
+                "^(?:press|click|tap) next$",
+                "next"
+            ],
+            [
+                "^(?:go to|switch to|open|show|press|select)(?: (?:the))? (.+?) tab$",
+                "tab"
+            ],
+            [
+                "^(?:(?:the) )?(.+?) tab$",
+                "tab"
+            ],
+            [
+                "^(?:press|click|tap|push|hit|activate|choose|select|pick)(?: (?:on))?(?: (?:the))? (.+?)(?: (?:button|link|row|option|item))?$",
+                "press"
+            ],
+            [
+                "^(?:press|click|tap)(?: (?:on))?(?: (?:the))? (?:button|link|row|option) (.+?)$",
+                "press"
+            ],
+            [
+                "^(?:open|show|expand|view)(?: (?:the))? (.+?)(?: (?:row|link|section|item|card))?$",
+                "open"
+            ],
+            [
+                "^把 ?(.+?) ?设 ?(?:为|成)$",
+                "set"
+            ],
+            [
+                "^(?:focus on|jump to|move to|focus)(?: (?:the))? (.+?)(?: (?:field|box|button))?$",
+                "focus"
+            ]
+        ],
+        "ballot": [
+            [
+                "^(?:(?:i) )?rank (.+?)$",
+                "rank"
+            ],
+            [
+                "^my (?:order|ranking) is (.+?)$",
+                "rank"
+            ],
+            [
+                "^(?:read back|tell me|read|say)(?: (?:me))? my (?:ballot|order|ranking)(?: (?:again|back))?$",
+                "read"
+            ],
+            [
+                "^what is my (?:order|ranking|ballot)$",
+                "read"
+            ],
+            [
+                "^cast (?:my ballot|my vote|the ballot)(?: (?:now))?$",
+                "cast"
+            ],
+            [
+                "^(?:file|send|submit) my (?:ballot|vote)(?: (?:now))?$",
+                "cast"
+            ]
+        ],
+        "loop": {
+            "workout": "^(?:done|set done|im done|i am done|finished|finished(?: (?:the|that|this))? set|done with(?: (?:the|that|this))? set|next|next one|next exercise|skip|skip it|skip this|skip this one|skip (?:this|the) exercise|pause|pause(?: (?:the|my))? workout|resume|continue|unpause|go on|(?:resume|continue)(?: (?:the|my))? workout)$",
+            "cancel": "^(?:停|停止|别说了)$",
+            "learn": "^(?:learn my voice|learn who i am|teach you my voice|(?:enrol|enroll) my voice)$",
+            "dictate": "^(?:(?:start dictating|start dictation)|take(?: (?:a))? dictation|let me ramble)$",
+            "dictate_end": "^(?:结束听写|停止听写)$",
+            "time": "^(?:(?:(?:现在) ?)?几点了)$",
+            "date": "^(?:(?:(?:what) )?(?:day is it|is the date|s the date|is today|s today)|whats the date|whats today|todays date|the date)$"
+        }
+    },
+    "ja": {
+        "language": "ja",
+        "own": [
+            "next",
+            "yes",
+            "no",
+            "noise",
+            "start_practice",
+            "numbers",
+            "ordinals",
+            "lead",
+            "tail"
+        ],
+        "control": {
+            "next": "^(?:次|次へ|進んで)$",
+            "back": "^(?:back|go back|previous|previous step|step back|one step back|the step before)$",
+            "repeat": "^(?:repeat|repeat that|repeat it|say it again|say that again|again|read it again|read that again|what was that|pardon|come again|one more time)$",
+            "stop": "^(?:stop|stop it|stop that|stop the guide|stop the practice|stop practice|quit|exit|leave|leave the guide|cancel|cancel that|end the guide|close the guide|i am done|im done|that is all|thats all|enough|never mind|nevermind)$",
+            "skip": "^(?:skip|skip it|skip this|skip that|skip for now|skip this step|leave it out|leave it empty|nothing|pass)$",
+            "help": "^(?:help|help me|what can i say|what do i say|what are my options|what are the options)$",
+            "screen": "^(?:show me|show it|show it to me|on the screen|on a screen|(?:open it|show it|put it) on (?:the|my|a) (?:screen|tv|phone|tablet)|use the screen)$",
+            "restart": "^(?:start again|start over|from the start|from the beginning|restart|begin again)$",
+            "why": "^(?:why|why is that|why this step|why is this so|where does this come from|what is the source|read the source)$"
+        },
+        "yes": "^(?:はい|ええ|そうです)$",
+        "no": "^(?:いいえ|違います)$",
+        "act_yes": "^(?:yes|yes i do|yeah|yep|yup|do it|yes do it|go ahead|confirm|i confirm|cast it|save it)$",
+        "noise": "^(?:えーと|ありがとう)$",
+        "number": "^(?:ate|for|fore|to|too|tu|won|いち|ご|さん|に|よん|一|一番目|三|三番目|二|二番目|五|四|最初|\\d{1,3})$",
+        "lead": "^(?:じゃあ|えっと) (?=\\S)",
+        "tail": " (?:お願いします|ください|ありがとう)$",
+        "lead_joined": "^(?:じゃあ|えっと) ?(?=\\S)",
+        "tail_joined": "(?<=\\S) ?(?:お願いします|ありがとう|ください)$",
+        "carry": "(?:(?:^| )(?:と|は|が|を|の|けど)|(?:と|は|が|を|の|けど))$",
+        "list": "^(?:what can i (?:practice|practise|learn|try|rehearse)(?: (?:here|now))?|what (?:guides|lessons|practices) (?:do you have|can i do|can i start|can i try|are there)|(?:tell me|read me|list|name)(?: (?:all the|the|my))? (?:guides|lessons|practices)|which (?:guides|lessons|practices) (?:do you have|are there)|what can you teach me)$",
+        "resume": "^(?:(?:go on with|carry on with|back to|pick up|continue|resume|open)(?: (?:the|my))? (?:guide|practice|practise|lesson)(?: (?:again))?|(?:continue|resume) where i (?:left off|was|stopped))$",
+        "start": [
+            [
+                "^(.+?) ?の練習をして$",
+                "practice"
+            ],
+            [
+                "^(.+?) ?を練習したい$",
+                "practice"
+            ],
+            [
+                "^(?:start|open|begin|run)(?: (?:the|a|an|my))? (.+?) (?:guide|flow)$",
+                "real"
+            ],
+            [
+                "^(?:start|open|begin|run)(?: (?:the|a|an|my))? guide (?:for|to|on|of) (.+?)$",
+                "real"
+            ],
+            [
+                "^(?:guide|walk|take) me through (.+?)$",
+                "real"
+            ]
+        ],
+        "loose": [
+            [
+                "^(?:how do i|how can i|how would i|how to) (.+?)$",
+                "practice"
+            ],
+            [
+                "^(?:can you help me|please help me|help me)(?: (?:to))? (.+?)$",
+                "practice"
+            ]
+        ],
+        "say": {
+            "reprompt": "I am still here. Say your answer, or say repeat.",
+            "parked": "I paused the guide. Your place is kept. Say continue the guide when you are ready.",
+            "act_yes_or_no": "Say yes to do it, or no to stop.",
+            "miss": "I did not catch that. Please say it again.",
+            "time": "It is {time}.",
+            "date": "Today is {weekday}, {month} {day}.",
+            "dictate_start": "I am listening. Say end dictation when you are done.",
+            "dictate_empty": "I heard nothing to write down.",
+            "dictate_message": "It is in the message box.",
+            "dictate_notes": "Saved to your scratch notes.",
+            "dictate_failed": "I could not save that. It is still on the screen.",
+            "learn_no_model": "This room speaker cannot learn voices. Its operator can install the speaker model.",
+            "learn_no_node": "I could not reach Statecraft.",
+            "learn_press": "First press Teach my voice on your settings page. Then ask me again.",
+            "learn_say": "Please say: {phrase}",
+            "learn_unheard": "I did not hear that well. Start again from your settings page.",
+            "learn_failed": "I could not save your voice. Nothing was kept.",
+            "learn_done": "Done.",
+            "phrase_1": "The quick brown fox jumps over the lazy dog.",
+            "phrase_2": "I would like a cup of tea and some toast.",
+            "phrase_3": "Please turn on the lights in the kitchen.",
+            "fault_no_mic": "No microphone is working, so check that it is plugged in and switched on.",
+            "fault_stt_down": "Speech to text is not running, so restart the voice service on this box.",
+            "fault_tts_down": "Speech output is not running, so restart the voice service on this box.",
+            "fault_node_down": "I cannot reach the box, so check that it is switched on and on the network.",
+            "fault_model_down": "The assistant model did not answer, so try again in a minute or check Connected services.",
+            "fault_tool_refused": "I may not use that tool for you, so check the tool switches under This box, Assistant.",
+            "fault_no_permission": "You have not given me the right for that, so change it under Datastores and permissions.",
+            "fault_key_refused": "This speaker is not allowed to answer, so pair it again under Settings, Apps and devices.",
+            "fault_server_error": "The box had a problem with that request, so try again in a minute."
+        },
+        "clock": {
+            "hours": 24,
+            "am": "午前",
+            "pm": "午後",
+            "days": [
+                "月曜日",
+                "火曜日",
+                "水曜日",
+                "木曜日",
+                "金曜日",
+                "土曜日",
+                "日曜日"
+            ],
+            "months": [
+                "1月",
+                "2月",
+                "3月",
+                "4月",
+                "5月",
+                "6月",
+                "7月",
+                "8月",
+                "9月",
+                "10月",
+                "11月",
+                "12月"
+            ]
+        },
+        "acts": [
+            [
+                "^(?:(?:(?:i would like to|i am ready to|i want to|let me) )?vote (?:on|in) (?:the|a|my) (?:ballot measure|referendum|measure)(?: (?:now|today))?|(?:(?:i would like to|i want to|let me) )?(?:approve|reject) (?:the|a) (?:ballot measure|measure|referendum)|(?:bring up|pull up|show me|show|open)(?: (?:my|the))? referendum(?: (?:ballot))?(?: (?:page))?)$",
+                "vote-referendum"
+            ],
+            [
+                "^(?:(?:(?:i would like to|i want to|let me) )?endorse(?: (?:a|the|my))? (?:candidate|someone|somebody)(?: (?:now|today))?|i want to endorse|(?:bring up|pull up|show me|show|open)(?: (?:my|the))? (?:endorsement|endorsements)(?: (?:page))?)$",
+                "endorse-candidate"
+            ],
+            [
+                "^(?:(?:(?:i would like to|i am ready to|i want to|let me) )?(?:fill in my ballot|cast my ballot|cast a ballot|rank my ballot|mark my ballot|vote)(?: (?:in the election|in my election|in the race|in my race))?(?: (?:now|today))?|(?:bring up|pull up|show me|show|open)(?: (?:my|the))? ballot(?: (?:page))?)$",
+                "ranked-ballot"
+            ]
+        ],
+        "page": [
+            [
+                "^what can i say here$",
+                "help"
+            ],
+            [
+                "^what can i say on this (?:page|screen)$",
+                "help"
+            ],
+            [
+                "^what can i (?:press|do|use) (?:on this page|on this screen|here)$",
+                "help"
+            ],
+            [
+                "^what are the (?:buttons|controls|commands)(?: (?:on this page|on this screen|here))?$",
+                "help"
+            ],
+            [
+                "^(?:list|read|name) the (?:buttons|controls|commands)(?: (?:on this page|on this screen|here))?$",
+                "help"
+            ],
+            [
+                "^next page$",
+                "next"
+            ],
+            [
+                "^go to the next page$",
+                "next"
+            ],
+            [
+                "^(?:press|click|tap) next$",
+                "next"
+            ],
+            [
+                "^(?:go to|switch to|open|show|press|select)(?: (?:the))? (.+?) tab$",
+                "tab"
+            ],
+            [
+                "^(?:(?:the) )?(.+?) tab$",
+                "tab"
+            ],
+            [
+                "^(?:press|click|tap|push|hit|activate|choose|select|pick)(?: (?:on))?(?: (?:the))? (.+?)(?: (?:button|link|row|option|item))?$",
+                "press"
+            ],
+            [
+                "^(?:press|click|tap)(?: (?:on))?(?: (?:the))? (?:button|link|row|option) (.+?)$",
+                "press"
+            ],
+            [
+                "^(?:open|show|expand|view)(?: (?:the))? (.+?)(?: (?:row|link|section|item|card))?$",
+                "open"
+            ],
+            [
+                "^(?:fill in|set|change|fill)(?: (?:the))? (.+?)$",
+                "set"
+            ],
+            [
+                "^(?:focus on|jump to|move to|focus)(?: (?:the))? (.+?)(?: (?:field|box|button))?$",
+                "focus"
+            ]
+        ],
+        "ballot": [
+            [
+                "^(?:(?:i) )?rank (.+?)$",
+                "rank"
+            ],
+            [
+                "^my (?:order|ranking) is (.+?)$",
+                "rank"
+            ],
+            [
+                "^(?:read back|tell me|read|say)(?: (?:me))? my (?:ballot|order|ranking)(?: (?:again|back))?$",
+                "read"
+            ],
+            [
+                "^what is my (?:order|ranking|ballot)$",
+                "read"
+            ],
+            [
+                "^cast (?:my ballot|my vote|the ballot)(?: (?:now))?$",
+                "cast"
+            ],
+            [
+                "^(?:file|send|submit) my (?:ballot|vote)(?: (?:now))?$",
+                "cast"
+            ]
+        ],
+        "loop": {
+            "workout": "^(?:done|set done|im done|i am done|finished|finished(?: (?:the|that|this))? set|done with(?: (?:the|that|this))? set|next|next one|next exercise|skip|skip it|skip this|skip this one|skip (?:this|the) exercise|pause|pause(?: (?:the|my))? workout|resume|continue|unpause|go on|(?:resume|continue)(?: (?:the|my))? workout)$",
+            "cancel": "^(?:止めて|やめて|静かにして)$",
+            "learn": "^(?:learn my voice|learn who i am|teach you my voice|(?:enrol|enroll) my voice)$",
+            "dictate": "^(?:(?:start dictating|start dictation)|take(?: (?:a))? dictation|let me ramble)$",
+            "dictate_end": "^(?:書き取り終わり|口述終了)$",
+            "time": "^(?:(?:(?:今) ?)?何時(?: ?(?:ですか))?)$",
+            "date": "^(?:(?:(?:what) )?(?:day is it|is the date|s the date|is today|s today)|whats the date|whats today|todays date|the date)$"
+        }
+    },
+    "hi": {
+        "language": "hi",
+        "own": [
+            "next",
+            "yes",
+            "no",
+            "numbers",
+            "ordinals",
+            "lead",
+            "tail"
+        ],
+        "control": {
+            "next": "^(?:आग़?े|अग़?ला|अग़?ला क़?दम)$",
+            "back": "^(?:back|go back|previous|previous step|step back|one step back|the step before)$",
+            "repeat": "^(?:repeat|repeat that|repeat it|say it again|say that again|again|read it again|read that again|what was that|pardon|come again|one more time)$",
+            "stop": "^(?:stop|stop it|stop that|stop the guide|stop the practice|stop practice|quit|exit|leave|leave the guide|cancel|cancel that|end the guide|close the guide|i am done|im done|that is all|thats all|enough|never mind|nevermind)$",
+            "skip": "^(?:skip|skip it|skip this|skip that|skip for now|skip this step|leave it out|leave it empty|nothing|pass)$",
+            "help": "^(?:help|help me|what can i say|what do i say|what are my options|what are the options)$",
+            "screen": "^(?:show me|show it|show it to me|on the screen|on a screen|(?:open it|show it|put it) on (?:the|my|a) (?:screen|tv|phone|tablet)|use the screen)$",
+            "restart": "^(?:start again|start over|from the start|from the beginning|restart|begin again)$",
+            "why": "^(?:why|why is that|why this step|why is this so|where does this come from|what is the source|read the source)$"
+        },
+        "yes": "^(?:हा[ंँ]|ज़?ी हा[ंँ]|ठीक़? है)$",
+        "no": "^(?:नही[ंँ]|ज़?ी नही[ंँ])$",
+        "act_yes": "^(?:yes|yes i do|yeah|yep|yup|do it|yes do it|go ahead|confirm|i confirm|cast it|save it)$",
+        "noise": "^(?:um|uh|hmm|hm|mm|you|thank you|thanks|bye)$",
+        "number": "^(?:ate|for|fore|to|too|tu|won|एक़?|चार|तीन|तीसरा|दूसरा|दो|पहला|पा[ंँ]च|\\d{1,3})$",
+        "lead": "^(?:क़?ृपय़?ा|अच्छा) (?=\\S)",
+        "tail": " (?:धन्य़?वाद|ना)$",
+        "carry": "(?:(?:^| )(?:और|य़?ा|लेक़?िन|क़?्य़?ो[ंँ]क़?ि|क़?ा|क़?ी|क़?े|मे[ंँ]))$",
+        "list": "^(?:what can i (?:practice|practise|learn|try|rehearse)(?: (?:here|now))?|what (?:guides|lessons|practices) (?:do you have|can i do|can i start|can i try|are there)|(?:tell me|read me|list|name)(?: (?:all the|the|my))? (?:guides|lessons|practices)|which (?:guides|lessons|practices) (?:do you have|are there)|what can you teach me)$",
+        "resume": "^(?:(?:go on with|carry on with|back to|pick up|continue|resume|open)(?: (?:the|my))? (?:guide|practice|practise|lesson)(?: (?:again))?|(?:continue|resume) where i (?:left off|was|stopped))$",
+        "start": [
+            [
+                "^(?:(?:i would like to|i want to|let us|can i|help me|lets) )?(?:practice|practise|rehearse)(?: (?:how to|how i|to))? (.+?)$",
+                "practice"
+            ],
+            [
+                "^(?:i want to learn|show me how|let me learn|teach me|learn)(?: (?:how))?(?: (?:to))? (.+?)$",
+                "practice"
+            ],
+            [
+                "^(?:start|open|begin|run|do)(?: (?:the|a|an|my))? (.+?) (?:practice|practise|lesson)$",
+                "practice"
+            ],
+            [
+                "^(?:start|open|begin|run)(?: (?:the|a|an|my))? (?:practice|practise|lesson) (?:for|of|on|to) (.+?)$",
+                "practice"
+            ],
+            [
+                "^(?:start|open|begin|run)(?: (?:the|a|an|my))? (.+?) (?:guide|flow)$",
+                "real"
+            ],
+            [
+                "^(?:start|open|begin|run)(?: (?:the|a|an|my))? guide (?:for|to|on|of) (.+?)$",
+                "real"
+            ],
+            [
+                "^(?:guide|walk|take) me through (.+?)$",
+                "real"
+            ]
+        ],
+        "loose": [
+            [
+                "^(?:how do i|how can i|how would i|how to) (.+?)$",
+                "practice"
+            ],
+            [
+                "^(?:can you help me|please help me|help me)(?: (?:to))? (.+?)$",
+                "practice"
+            ]
+        ],
+        "say": {
+            "reprompt": "I am still here. Say your answer, or say repeat.",
+            "parked": "I paused the guide. Your place is kept. Say continue the guide when you are ready.",
+            "act_yes_or_no": "Say yes to do it, or no to stop.",
+            "miss": "I did not catch that. Please say it again.",
+            "time": "It is {time}.",
+            "date": "Today is {weekday}, {month} {day}.",
+            "dictate_start": "I am listening. Say end dictation when you are done.",
+            "dictate_empty": "I heard nothing to write down.",
+            "dictate_message": "It is in the message box.",
+            "dictate_notes": "Saved to your scratch notes.",
+            "dictate_failed": "I could not save that. It is still on the screen.",
+            "learn_no_model": "This room speaker cannot learn voices. Its operator can install the speaker model.",
+            "learn_no_node": "I could not reach Statecraft.",
+            "learn_press": "First press Teach my voice on your settings page. Then ask me again.",
+            "learn_say": "Please say: {phrase}",
+            "learn_unheard": "I did not hear that well. Start again from your settings page.",
+            "learn_failed": "I could not save your voice. Nothing was kept.",
+            "learn_done": "Done.",
+            "phrase_1": "The quick brown fox jumps over the lazy dog.",
+            "phrase_2": "I would like a cup of tea and some toast.",
+            "phrase_3": "Please turn on the lights in the kitchen.",
+            "fault_no_mic": "No microphone is working, so check that it is plugged in and switched on.",
+            "fault_stt_down": "Speech to text is not running, so restart the voice service on this box.",
+            "fault_tts_down": "Speech output is not running, so restart the voice service on this box.",
+            "fault_node_down": "I cannot reach the box, so check that it is switched on and on the network.",
+            "fault_model_down": "The assistant model did not answer, so try again in a minute or check Connected services.",
+            "fault_tool_refused": "I may not use that tool for you, so check the tool switches under This box, Assistant.",
+            "fault_no_permission": "You have not given me the right for that, so change it under Datastores and permissions.",
+            "fault_key_refused": "This speaker is not allowed to answer, so pair it again under Settings, Apps and devices.",
+            "fault_server_error": "The box had a problem with that request, so try again in a minute."
+        },
+        "clock": {
+            "hours": 12,
+            "am": "सुबह",
+            "pm": "रात",
+            "halves": [
+                "रात",
+                "रात",
+                "रात",
+                "रात",
+                "सुबह",
+                "सुबह",
+                "सुबह",
+                "सुबह",
+                "सुबह",
+                "सुबह",
+                "दोपहर",
+                "दोपहर",
+                "दोपहर",
+                "दोपहर",
+                "दोपहर",
+                "दोपहर",
+                "दोपहर",
+                "शाम",
+                "शाम",
+                "शाम",
+                "रात",
+                "रात",
+                "रात",
+                "रात"
+            ],
+            "half_first": true,
+            "days": [
+                "सोमवार",
+                "मंगलवार",
+                "बुधवार",
+                "गुरूवार",
+                "शुक्रवार",
+                "शनिवार",
+                "रविवार"
+            ],
+            "months": [
+                "जनवरी",
+                "फ़रवरी",
+                "मार्च",
+                "अप्रैल",
+                "मई",
+                "जून",
+                "जुलाई",
+                "अगस्त",
+                "सितम्बर",
+                "अक्टूबर",
+                "नवम्बर",
+                "दिसम्बर"
+            ]
+        },
+        "acts": [
+            [
+                "^(?:(?:(?:i would like to|i am ready to|i want to|let me) )?vote (?:on|in) (?:the|a|my) (?:ballot measure|referendum|measure)(?: (?:now|today))?|(?:(?:i would like to|i want to|let me) )?(?:approve|reject) (?:the|a) (?:ballot measure|measure|referendum)|(?:bring up|pull up|show me|show|open)(?: (?:my|the))? referendum(?: (?:ballot))?(?: (?:page))?)$",
+                "vote-referendum"
+            ],
+            [
+                "^(?:(?:(?:i would like to|i want to|let me) )?endorse(?: (?:a|the|my))? (?:candidate|someone|somebody)(?: (?:now|today))?|i want to endorse|(?:bring up|pull up|show me|show|open)(?: (?:my|the))? (?:endorsement|endorsements)(?: (?:page))?)$",
+                "endorse-candidate"
+            ],
+            [
+                "^(?:(?:(?:i would like to|i am ready to|i want to|let me) )?(?:fill in my ballot|cast my ballot|cast a ballot|rank my ballot|mark my ballot|vote)(?: (?:in the election|in my election|in the race|in my race))?(?: (?:now|today))?|(?:bring up|pull up|show me|show|open)(?: (?:my|the))? ballot(?: (?:page))?)$",
+                "ranked-ballot"
+            ]
+        ],
+        "page": [
+            [
+                "^what can i say here$",
+                "help"
+            ],
+            [
+                "^what can i say on this (?:page|screen)$",
+                "help"
+            ],
+            [
+                "^what can i (?:press|do|use) (?:on this page|on this screen|here)$",
+                "help"
+            ],
+            [
+                "^what are the (?:buttons|controls|commands)(?: (?:on this page|on this screen|here))?$",
+                "help"
+            ],
+            [
+                "^(?:list|read|name) the (?:buttons|controls|commands)(?: (?:on this page|on this screen|here))?$",
+                "help"
+            ],
+            [
+                "^next page$",
+                "next"
+            ],
+            [
+                "^go to the next page$",
+                "next"
+            ],
+            [
+                "^(?:press|click|tap) next$",
+                "next"
+            ],
+            [
+                "^(?:go to|switch to|open|show|press|select)(?: (?:the))? (.+?) tab$",
+                "tab"
+            ],
+            [
+                "^(?:(?:the) )?(.+?) tab$",
+                "tab"
+            ],
+            [
+                "^(?:press|click|tap|push|hit|activate|choose|select|pick)(?: (?:on))?(?: (?:the))? (.+?)(?: (?:button|link|row|option|item))?$",
+                "press"
+            ],
+            [
+                "^(?:press|click|tap)(?: (?:on))?(?: (?:the))? (?:button|link|row|option) (.+?)$",
+                "press"
+            ],
+            [
+                "^(?:open|show|expand|view)(?: (?:the))? (.+?)(?: (?:row|link|section|item|card))?$",
+                "open"
+            ],
+            [
+                "^(?:fill in|set|change|fill)(?: (?:the))? (.+?)$",
+                "set"
+            ],
+            [
+                "^(?:focus on|jump to|move to|focus)(?: (?:the))? (.+?)(?: (?:field|box|button))?$",
+                "focus"
+            ]
+        ],
+        "ballot": [
+            [
+                "^(?:(?:i) )?rank (.+?)$",
+                "rank"
+            ],
+            [
+                "^my (?:order|ranking) is (.+?)$",
+                "rank"
+            ],
+            [
+                "^(?:read back|tell me|read|say)(?: (?:me))? my (?:ballot|order|ranking)(?: (?:again|back))?$",
+                "read"
+            ],
+            [
+                "^what is my (?:order|ranking|ballot)$",
+                "read"
+            ],
+            [
+                "^cast (?:my ballot|my vote|the ballot)(?: (?:now))?$",
+                "cast"
+            ],
+            [
+                "^(?:file|send|submit) my (?:ballot|vote)(?: (?:now))?$",
+                "cast"
+            ]
+        ],
+        "loop": {
+            "workout": "^(?:done|set done|im done|i am done|finished|finished(?: (?:the|that|this))? set|done with(?: (?:the|that|this))? set|next|next one|next exercise|skip|skip it|skip this|skip this one|skip (?:this|the) exercise|pause|pause(?: (?:the|my))? workout|resume|continue|unpause|go on|(?:resume|continue)(?: (?:the|my))? workout)$",
+            "cancel": "^(?:stop|stop it|stop that|stop talking|stop reading|be quiet|quiet|hush|never mind|nevermind|cancel|cancel that|enough|that is enough|thats enough|(?:ok|okay) stop|thanks|thank you|that is all|thats all)$",
+            "learn": "^(?:learn my voice|learn who i am|teach you my voice|(?:enrol|enroll) my voice)$",
+            "dictate": "^(?:(?:start dictating|start dictation)|take(?: (?:a))? dictation|let me ramble)$",
+            "dictate_end": "^(?:stop listening|end dictation|stop dictating|stop dictation|end(?: (?:the))? ramble)$",
+            "time": "^(?:(?:(?:what) )?(?:time is it|is the time|s the time)(?: (?:now))?|whats the time(?: (?:now))?|tell me the time|the time)$",
+            "date": "^(?:(?:(?:what) )?(?:day is it|is the date|s the date|is today|s today)|whats the date|whats today|todays date|the date)$"
+        }
+    },
+    "ar": {
+        "language": "ar",
+        "own": [
+            "next",
+            "yes",
+            "no",
+            "numbers",
+            "ordinals",
+            "lead",
+            "tail"
+        ],
+        "control": {
+            "next": "^(?:[اأإآٱ]لت[اأإآٱ]ل[يىیې]|[اأإآٱ]لخط[وؤ][هةہۃ] [اأإآٱ]لت[اأإآٱ]ل[يىیې][هةہۃ]|ت[اأإآٱ]بع)$",
+            "back": "^(?:back|go back|previous|previous step|step back|one step back|the step before)$",
+            "repeat": "^(?:repeat|repeat that|repeat it|say it again|say that again|again|read it again|read that again|what was that|pardon|come again|one more time)$",
+            "stop": "^(?:stop|stop it|stop that|stop the guide|stop the practice|stop practice|quit|exit|leave|leave the guide|cancel|cancel that|end the guide|close the guide|i am done|im done|that is all|thats all|enough|never mind|nevermind)$",
+            "skip": "^(?:skip|skip it|skip this|skip that|skip for now|skip this step|leave it out|leave it empty|nothing|pass)$",
+            "help": "^(?:help|help me|what can i say|what do i say|what are my options|what are the options)$",
+            "screen": "^(?:show me|show it|show it to me|on the screen|on a screen|(?:open it|show it|put it) on (?:the|my|a) (?:screen|tv|phone|tablet)|use the screen)$",
+            "restart": "^(?:start again|start over|from the start|from the beginning|restart|begin again)$",
+            "why": "^(?:why|why is that|why this step|why is this so|where does this come from|what is the source|read the source)$"
+        },
+        "yes": "^(?:نعم|[اأإآٱ]جل|صح[يىیې]ح)$",
+        "no": "^(?:ل[اأإآٱ]|[كکڪ]ل[اأإآٱ])$",
+        "act_yes": "^(?:yes|yes i do|yeah|yep|yup|do it|yes do it|go ahead|confirm|i confirm|cast it|save it)$",
+        "noise": "^(?:um|uh|hmm|hm|mm|you|thank you|thanks|bye)$",
+        "number": "^(?:ate|for|fore|to|too|tu|won|[اأإآٱ]ربع[هةہۃ]|[اأإآٱ]ثن[اأإآٱ]ن|[اأإآٱ]ل[اأإآٱ][وؤ]ل|[اأإآٱ]ل[اأإآٱ][وؤ]ل[يىیې]|[اأإآٱ]لث[اأإآٱ]لث|[اأإآٱ]لث[اأإآٱ]لث[هةہۃ]|[اأإآٱ]لث[اأإآٱ]ن[يىیې]|[اأإآٱ]لث[اأإآٱ]ن[يىیې][هةہۃ]|ثل[اأإآٱ]ث[هةہۃ]|خمس[هةہۃ]|[وؤ][اأإآٱ]حد|\\d{1,3})$",
+        "lead": "^(?:من فضل[كکڪ]|حسن[اأإآٱ]) (?=\\S)",
+        "tail": " (?:من فضل[كکڪ]|ش[كکڪ]ر[اأإآٱ])$",
+        "carry": "(?:(?:^| )(?:[وؤ]|[اأإآٱ][وؤ]|ل[كکڪ]ن|ف[يىیې]|من|[اأإآٱ]ل[يىیې]|عل[يىیې]))$",
+        "list": "^(?:what can i (?:practice|practise|learn|try|rehearse)(?: (?:here|now))?|what (?:guides|lessons|practices) (?:do you have|can i do|can i start|can i try|are there)|(?:tell me|read me|list|name)(?: (?:all the|the|my))? (?:guides|lessons|practices)|which (?:guides|lessons|practices) (?:do you have|are there)|what can you teach me)$",
+        "resume": "^(?:(?:go on with|carry on with|back to|pick up|continue|resume|open)(?: (?:the|my))? (?:guide|practice|practise|lesson)(?: (?:again))?|(?:continue|resume) where i (?:left off|was|stopped))$",
+        "start": [
+            [
+                "^(?:(?:i would like to|i want to|let us|can i|help me|lets) )?(?:practice|practise|rehearse)(?: (?:how to|how i|to))? (.+?)$",
+                "practice"
+            ],
+            [
+                "^(?:i want to learn|show me how|let me learn|teach me|learn)(?: (?:how))?(?: (?:to))? (.+?)$",
+                "practice"
+            ],
+            [
+                "^(?:start|open|begin|run|do)(?: (?:the|a|an|my))? (.+?) (?:practice|practise|lesson)$",
+                "practice"
+            ],
+            [
+                "^(?:start|open|begin|run)(?: (?:the|a|an|my))? (?:practice|practise|lesson) (?:for|of|on|to) (.+?)$",
+                "practice"
+            ],
+            [
+                "^(?:start|open|begin|run)(?: (?:the|a|an|my))? (.+?) (?:guide|flow)$",
+                "real"
+            ],
+            [
+                "^(?:start|open|begin|run)(?: (?:the|a|an|my))? guide (?:for|to|on|of) (.+?)$",
+                "real"
+            ],
+            [
+                "^(?:guide|walk|take) me through (.+?)$",
+                "real"
+            ]
+        ],
+        "loose": [
+            [
+                "^(?:how do i|how can i|how would i|how to) (.+?)$",
+                "practice"
+            ],
+            [
+                "^(?:can you help me|please help me|help me)(?: (?:to))? (.+?)$",
+                "practice"
+            ]
+        ],
+        "say": {
+            "reprompt": "I am still here. Say your answer, or say repeat.",
+            "parked": "I paused the guide. Your place is kept. Say continue the guide when you are ready.",
+            "act_yes_or_no": "Say yes to do it, or no to stop.",
+            "miss": "I did not catch that. Please say it again.",
+            "time": "It is {time}.",
+            "date": "Today is {weekday}, {month} {day}.",
+            "dictate_start": "I am listening. Say end dictation when you are done.",
+            "dictate_empty": "I heard nothing to write down.",
+            "dictate_message": "It is in the message box.",
+            "dictate_notes": "Saved to your scratch notes.",
+            "dictate_failed": "I could not save that. It is still on the screen.",
+            "learn_no_model": "This room speaker cannot learn voices. Its operator can install the speaker model.",
+            "learn_no_node": "I could not reach Statecraft.",
+            "learn_press": "First press Teach my voice on your settings page. Then ask me again.",
+            "learn_say": "Please say: {phrase}",
+            "learn_unheard": "I did not hear that well. Start again from your settings page.",
+            "learn_failed": "I could not save your voice. Nothing was kept.",
+            "learn_done": "Done.",
+            "phrase_1": "The quick brown fox jumps over the lazy dog.",
+            "phrase_2": "I would like a cup of tea and some toast.",
+            "phrase_3": "Please turn on the lights in the kitchen.",
+            "fault_no_mic": "No microphone is working, so check that it is plugged in and switched on.",
+            "fault_stt_down": "Speech to text is not running, so restart the voice service on this box.",
+            "fault_tts_down": "Speech output is not running, so restart the voice service on this box.",
+            "fault_node_down": "I cannot reach the box, so check that it is switched on and on the network.",
+            "fault_model_down": "The assistant model did not answer, so try again in a minute or check Connected services.",
+            "fault_tool_refused": "I may not use that tool for you, so check the tool switches under This box, Assistant.",
+            "fault_no_permission": "You have not given me the right for that, so change it under Datastores and permissions.",
+            "fault_key_refused": "This speaker is not allowed to answer, so pair it again under Settings, Apps and devices.",
+            "fault_server_error": "The box had a problem with that request, so try again in a minute."
+        },
+        "clock": {
+            "hours": 24,
+            "am": "ص",
+            "pm": "م",
+            "days": [
+                "الاثنين",
+                "الثلاثاء",
+                "الأربعاء",
+                "الخميس",
+                "الجمعة",
+                "السبت",
+                "الأحد"
+            ],
+            "months": [
+                "يناير",
+                "فبراير",
+                "مارس",
+                "أبريل",
+                "مايو",
+                "يونيو",
+                "يوليو",
+                "أغسطس",
+                "سبتمبر",
+                "أكتوبر",
+                "نوفمبر",
+                "ديسمبر"
+            ]
+        },
+        "acts": [
+            [
+                "^(?:(?:(?:i would like to|i am ready to|i want to|let me) )?vote (?:on|in) (?:the|a|my) (?:ballot measure|referendum|measure)(?: (?:now|today))?|(?:(?:i would like to|i want to|let me) )?(?:approve|reject) (?:the|a) (?:ballot measure|measure|referendum)|(?:bring up|pull up|show me|show|open)(?: (?:my|the))? referendum(?: (?:ballot))?(?: (?:page))?)$",
+                "vote-referendum"
+            ],
+            [
+                "^(?:(?:(?:i would like to|i want to|let me) )?endorse(?: (?:a|the|my))? (?:candidate|someone|somebody)(?: (?:now|today))?|i want to endorse|(?:bring up|pull up|show me|show|open)(?: (?:my|the))? (?:endorsement|endorsements)(?: (?:page))?)$",
+                "endorse-candidate"
+            ],
+            [
+                "^(?:(?:(?:i would like to|i am ready to|i want to|let me) )?(?:fill in my ballot|cast my ballot|cast a ballot|rank my ballot|mark my ballot|vote)(?: (?:in the election|in my election|in the race|in my race))?(?: (?:now|today))?|(?:bring up|pull up|show me|show|open)(?: (?:my|the))? ballot(?: (?:page))?)$",
+                "ranked-ballot"
+            ]
+        ],
+        "page": [
+            [
+                "^what can i say here$",
+                "help"
+            ],
+            [
+                "^what can i say on this (?:page|screen)$",
+                "help"
+            ],
+            [
+                "^what can i (?:press|do|use) (?:on this page|on this screen|here)$",
+                "help"
+            ],
+            [
+                "^what are the (?:buttons|controls|commands)(?: (?:on this page|on this screen|here))?$",
+                "help"
+            ],
+            [
+                "^(?:list|read|name) the (?:buttons|controls|commands)(?: (?:on this page|on this screen|here))?$",
+                "help"
+            ],
+            [
+                "^next page$",
+                "next"
+            ],
+            [
+                "^go to the next page$",
+                "next"
+            ],
+            [
+                "^(?:press|click|tap) next$",
+                "next"
+            ],
+            [
+                "^(?:go to|switch to|open|show|press|select)(?: (?:the))? (.+?) tab$",
+                "tab"
+            ],
+            [
+                "^(?:(?:the) )?(.+?) tab$",
+                "tab"
+            ],
+            [
+                "^(?:press|click|tap|push|hit|activate|choose|select|pick)(?: (?:on))?(?: (?:the))? (.+?)(?: (?:button|link|row|option|item))?$",
+                "press"
+            ],
+            [
+                "^(?:press|click|tap)(?: (?:on))?(?: (?:the))? (?:button|link|row|option) (.+?)$",
+                "press"
+            ],
+            [
+                "^(?:open|show|expand|view)(?: (?:the))? (.+?)(?: (?:row|link|section|item|card))?$",
+                "open"
+            ],
+            [
+                "^(?:fill in|set|change|fill)(?: (?:the))? (.+?)$",
+                "set"
+            ],
+            [
+                "^(?:focus on|jump to|move to|focus)(?: (?:the))? (.+?)(?: (?:field|box|button))?$",
+                "focus"
+            ]
+        ],
+        "ballot": [
+            [
+                "^(?:(?:i) )?rank (.+?)$",
+                "rank"
+            ],
+            [
+                "^my (?:order|ranking) is (.+?)$",
+                "rank"
+            ],
+            [
+                "^(?:read back|tell me|read|say)(?: (?:me))? my (?:ballot|order|ranking)(?: (?:again|back))?$",
+                "read"
+            ],
+            [
+                "^what is my (?:order|ranking|ballot)$",
+                "read"
+            ],
+            [
+                "^cast (?:my ballot|my vote|the ballot)(?: (?:now))?$",
+                "cast"
+            ],
+            [
+                "^(?:file|send|submit) my (?:ballot|vote)(?: (?:now))?$",
+                "cast"
+            ]
+        ],
+        "loop": {
+            "workout": "^(?:done|set done|im done|i am done|finished|finished(?: (?:the|that|this))? set|done with(?: (?:the|that|this))? set|next|next one|next exercise|skip|skip it|skip this|skip this one|skip (?:this|the) exercise|pause|pause(?: (?:the|my))? workout|resume|continue|unpause|go on|(?:resume|continue)(?: (?:the|my))? workout)$",
+            "cancel": "^(?:ت[وؤ]قف|[اأإآٱ]س[كکڪ]ت|[كکڪ]ف[يىیې])$",
+            "learn": "^(?:learn my voice|learn who i am|teach you my voice|(?:enrol|enroll) my voice)$",
+            "dictate": "^(?:(?:start dictating|start dictation)|take(?: (?:a))? dictation|let me ramble)$",
+            "dictate_end": "^(?:stop listening|end dictation|stop dictating|stop dictation|end(?: (?:the))? ramble)$",
+            "time": "^(?:(?:(?:what) )?(?:time is it|is the time|s the time)(?: (?:now))?|whats the time(?: (?:now))?|tell me the time|the time)$",
+            "date": "^(?:(?:(?:what) )?(?:day is it|is the date|s the date|is today|s today)|whats the date|whats today|todays date|the date)$"
+        }
+    },
+    "de": {
+        "language": "de",
+        "own": [
+            "next",
+            "yes",
+            "no",
+            "numbers",
+            "ordinals",
+            "lead",
+            "tail"
+        ],
+        "control": {
+            "next": "^(?:weiter|nächster schritt)$",
+            "back": "^(?:back|go back|previous|previous step|step back|one step back|the step before)$",
+            "repeat": "^(?:repeat|repeat that|repeat it|say it again|say that again|again|read it again|read that again|what was that|pardon|come again|one more time)$",
+            "stop": "^(?:stop|stop it|stop that|stop the guide|stop the practice|stop practice|quit|exit|leave|leave the guide|cancel|cancel that|end the guide|close the guide|i am done|im done|that is all|thats all|enough|never mind|nevermind)$",
+            "skip": "^(?:skip|skip it|skip this|skip that|skip for now|skip this step|leave it out|leave it empty|nothing|pass)$",
+            "help": "^(?:help|help me|what can i say|what do i say|what are my options|what are the options)$",
+            "screen": "^(?:show me|show it|show it to me|on the screen|on a screen|(?:open it|show it|put it) on (?:the|my|a) (?:screen|tv|phone|tablet)|use the screen)$",
+            "restart": "^(?:start again|start over|from the start|from the beginning|restart|begin again)$",
+            "why": "^(?:why|why is that|why this step|why is this so|where does this come from|what is the source|read the source)$"
+        },
+        "yes": "^(?:ja|genau)$",
+        "no": "^(?:nein)$",
+        "act_yes": "^(?:yes|yes i do|yeah|yep|yup|do it|yes do it|go ahead|confirm|i confirm|cast it|save it)$",
+        "noise": "^(?:um|uh|hmm|hm|mm|you|thank you|thanks|bye)$",
+        "number": "^(?:acht|ate|drei|dritte|dritten|eins|erste|ersten|erster|for|fore|fünf|neun|sechs|sieben|to|too|tu|vier|won|zehn|zwei|zweite|zweiten|zweiter|\\d{1,3})$",
+        "lead": "^(?:bitte) (?=\\S)",
+        "tail": " (?:bitte|danke)$",
+        "carry": "(?:(?:^| )(?:und|oder|aber|weil|der|die|das|den|mit|für))$",
+        "list": "^(?:what can i (?:practice|practise|learn|try|rehearse)(?: (?:here|now))?|what (?:guides|lessons|practices) (?:do you have|can i do|can i start|can i try|are there)|(?:tell me|read me|list|name)(?: (?:all the|the|my))? (?:guides|lessons|practices)|which (?:guides|lessons|practices) (?:do you have|are there)|what can you teach me)$",
+        "resume": "^(?:(?:go on with|carry on with|back to|pick up|continue|resume|open)(?: (?:the|my))? (?:guide|practice|practise|lesson)(?: (?:again))?|(?:continue|resume) where i (?:left off|was|stopped))$",
+        "start": [
+            [
+                "^(?:(?:i would like to|i want to|let us|can i|help me|lets) )?(?:practice|practise|rehearse)(?: (?:how to|how i|to))? (.+?)$",
+                "practice"
+            ],
+            [
+                "^(?:i want to learn|show me how|let me learn|teach me|learn)(?: (?:how))?(?: (?:to))? (.+?)$",
+                "practice"
+            ],
+            [
+                "^(?:start|open|begin|run|do)(?: (?:the|a|an|my))? (.+?) (?:practice|practise|lesson)$",
+                "practice"
+            ],
+            [
+                "^(?:start|open|begin|run)(?: (?:the|a|an|my))? (?:practice|practise|lesson) (?:for|of|on|to) (.+?)$",
+                "practice"
+            ],
+            [
+                "^(?:start|open|begin|run)(?: (?:the|a|an|my))? (.+?) (?:guide|flow)$",
+                "real"
+            ],
+            [
+                "^(?:start|open|begin|run)(?: (?:the|a|an|my))? guide (?:for|to|on|of) (.+?)$",
+                "real"
+            ],
+            [
+                "^(?:guide|walk|take) me through (.+?)$",
+                "real"
+            ]
+        ],
+        "loose": [
+            [
+                "^(?:how do i|how can i|how would i|how to) (.+?)$",
+                "practice"
+            ],
+            [
+                "^(?:can you help me|please help me|help me)(?: (?:to))? (.+?)$",
+                "practice"
+            ]
+        ],
+        "say": {
+            "reprompt": "I am still here. Say your answer, or say repeat.",
+            "parked": "I paused the guide. Your place is kept. Say continue the guide when you are ready.",
+            "act_yes_or_no": "Say yes to do it, or no to stop.",
+            "miss": "I did not catch that. Please say it again.",
+            "time": "It is {time}.",
+            "date": "Today is {weekday}, {month} {day}.",
+            "dictate_start": "I am listening. Say end dictation when you are done.",
+            "dictate_empty": "I heard nothing to write down.",
+            "dictate_message": "It is in the message box.",
+            "dictate_notes": "Saved to your scratch notes.",
+            "dictate_failed": "I could not save that. It is still on the screen.",
+            "learn_no_model": "This room speaker cannot learn voices. Its operator can install the speaker model.",
+            "learn_no_node": "I could not reach Statecraft.",
+            "learn_press": "First press Teach my voice on your settings page. Then ask me again.",
+            "learn_say": "Please say: {phrase}",
+            "learn_unheard": "I did not hear that well. Start again from your settings page.",
+            "learn_failed": "I could not save your voice. Nothing was kept.",
+            "learn_done": "Done.",
+            "phrase_1": "The quick brown fox jumps over the lazy dog.",
+            "phrase_2": "I would like a cup of tea and some toast.",
+            "phrase_3": "Please turn on the lights in the kitchen.",
+            "fault_no_mic": "No microphone is working, so check that it is plugged in and switched on.",
+            "fault_stt_down": "Speech to text is not running, so restart the voice service on this box.",
+            "fault_tts_down": "Speech output is not running, so restart the voice service on this box.",
+            "fault_node_down": "I cannot reach the box, so check that it is switched on and on the network.",
+            "fault_model_down": "The assistant model did not answer, so try again in a minute or check Connected services.",
+            "fault_tool_refused": "I may not use that tool for you, so check the tool switches under This box, Assistant.",
+            "fault_no_permission": "You have not given me the right for that, so change it under Datastores and permissions.",
+            "fault_key_refused": "This speaker is not allowed to answer, so pair it again under Settings, Apps and devices.",
+            "fault_server_error": "The box had a problem with that request, so try again in a minute."
+        },
+        "clock": {
+            "hours": 24,
+            "am": "AM",
+            "pm": "PM",
+            "days": [
+                "Montag",
+                "Dienstag",
+                "Mittwoch",
+                "Donnerstag",
+                "Freitag",
+                "Samstag",
+                "Sonntag"
+            ],
+            "months": [
+                "Januar",
+                "Februar",
+                "März",
+                "April",
+                "Mai",
+                "Juni",
+                "Juli",
+                "August",
+                "September",
+                "Oktober",
+                "November",
+                "Dezember"
+            ]
+        },
+        "acts": [
+            [
+                "^(?:(?:(?:i would like to|i am ready to|i want to|let me) )?vote (?:on|in) (?:the|a|my) (?:ballot measure|referendum|measure)(?: (?:now|today))?|(?:(?:i would like to|i want to|let me) )?(?:approve|reject) (?:the|a) (?:ballot measure|measure|referendum)|(?:bring up|pull up|show me|show|open)(?: (?:my|the))? referendum(?: (?:ballot))?(?: (?:page))?)$",
+                "vote-referendum"
+            ],
+            [
+                "^(?:(?:(?:i would like to|i want to|let me) )?endorse(?: (?:a|the|my))? (?:candidate|someone|somebody)(?: (?:now|today))?|i want to endorse|(?:bring up|pull up|show me|show|open)(?: (?:my|the))? (?:endorsement|endorsements)(?: (?:page))?)$",
+                "endorse-candidate"
+            ],
+            [
+                "^(?:(?:(?:i would like to|i am ready to|i want to|let me) )?(?:fill in my ballot|cast my ballot|cast a ballot|rank my ballot|mark my ballot|vote)(?: (?:in the election|in my election|in the race|in my race))?(?: (?:now|today))?|(?:bring up|pull up|show me|show|open)(?: (?:my|the))? ballot(?: (?:page))?)$",
+                "ranked-ballot"
+            ]
+        ],
+        "page": [
+            [
+                "^what can i say here$",
+                "help"
+            ],
+            [
+                "^what can i say on this (?:page|screen)$",
+                "help"
+            ],
+            [
+                "^what can i (?:press|do|use) (?:on this page|on this screen|here)$",
+                "help"
+            ],
+            [
+                "^what are the (?:buttons|controls|commands)(?: (?:on this page|on this screen|here))?$",
+                "help"
+            ],
+            [
+                "^(?:list|read|name) the (?:buttons|controls|commands)(?: (?:on this page|on this screen|here))?$",
+                "help"
+            ],
+            [
+                "^next page$",
+                "next"
+            ],
+            [
+                "^go to the next page$",
+                "next"
+            ],
+            [
+                "^(?:press|click|tap) next$",
+                "next"
+            ],
+            [
+                "^(?:go to|switch to|open|show|press|select)(?: (?:the))? (.+?) tab$",
+                "tab"
+            ],
+            [
+                "^(?:(?:the) )?(.+?) tab$",
+                "tab"
+            ],
+            [
+                "^(?:press|click|tap|push|hit|activate|choose|select|pick)(?: (?:on))?(?: (?:the))? (.+?)(?: (?:button|link|row|option|item))?$",
+                "press"
+            ],
+            [
+                "^(?:press|click|tap)(?: (?:on))?(?: (?:the))? (?:button|link|row|option) (.+?)$",
+                "press"
+            ],
+            [
+                "^(?:open|show|expand|view)(?: (?:the))? (.+?)(?: (?:row|link|section|item|card))?$",
+                "open"
+            ],
+            [
+                "^(?:fill in|set|change|fill)(?: (?:the))? (.+?)$",
+                "set"
+            ],
+            [
+                "^(?:focus on|jump to|move to|focus)(?: (?:the))? (.+?)(?: (?:field|box|button))?$",
+                "focus"
+            ]
+        ],
+        "ballot": [
+            [
+                "^(?:(?:i) )?rank (.+?)$",
+                "rank"
+            ],
+            [
+                "^my (?:order|ranking) is (.+?)$",
+                "rank"
+            ],
+            [
+                "^(?:read back|tell me|read|say)(?: (?:me))? my (?:ballot|order|ranking)(?: (?:again|back))?$",
+                "read"
+            ],
+            [
+                "^what is my (?:order|ranking|ballot)$",
+                "read"
+            ],
+            [
+                "^cast (?:my ballot|my vote|the ballot)(?: (?:now))?$",
+                "cast"
+            ],
+            [
+                "^(?:file|send|submit) my (?:ballot|vote)(?: (?:now))?$",
+                "cast"
+            ]
+        ],
+        "loop": {
+            "workout": "^(?:done|set done|im done|i am done|finished|finished(?: (?:the|that|this))? set|done with(?: (?:the|that|this))? set|next|next one|next exercise|skip|skip it|skip this|skip this one|skip (?:this|the) exercise|pause|pause(?: (?:the|my))? workout|resume|continue|unpause|go on|(?:resume|continue)(?: (?:the|my))? workout)$",
+            "cancel": "^(?:stop|stop it|stop that|stop talking|stop reading|be quiet|quiet|hush|never mind|nevermind|cancel|cancel that|enough|that is enough|thats enough|(?:ok|okay) stop|thanks|thank you|that is all|thats all)$",
+            "learn": "^(?:learn my voice|learn who i am|teach you my voice|(?:enrol|enroll) my voice)$",
+            "dictate": "^(?:(?:start dictating|start dictation)|take(?: (?:a))? dictation|let me ramble)$",
+            "dictate_end": "^(?:stop listening|end dictation|stop dictating|stop dictation|end(?: (?:the))? ramble)$",
+            "time": "^(?:(?:(?:what) )?(?:time is it|is the time|s the time)(?: (?:now))?|whats the time(?: (?:now))?|tell me the time|the time)$",
+            "date": "^(?:(?:(?:what) )?(?:day is it|is the date|s the date|is today|s today)|whats the date|whats today|todays date|the date)$"
+        }
+    }
+}

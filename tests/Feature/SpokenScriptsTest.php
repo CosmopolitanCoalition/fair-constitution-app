@@ -17,7 +17,7 @@ use App\Services\Flows\Spoken\SpokenWords;
 use App\Services\Music\MusicLibrary;
 use App\Services\Timers\TimerWords;
 use App\Services\Watches\WatchWords;
-use Carbon\Carbon;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\File;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
@@ -181,7 +181,7 @@ class SpokenScriptsTest extends TestCase
     {
         $this->speak('zh-Hans');
         $lex = SpokenLexicon::current();
-        $this->assertTrue($lex->yes(SpokenAnswers::norm('好的。')), 'a yes that begins with a polite word stays whole');
+        $this->assertTrue($lex->is('yes', SpokenAnswers::norm('好的。')), 'a yes that begins with a polite word stays whole');
         $this->assertSame('next', $lex->control(SpokenAnswers::norm('请下一步吧')));
         $this->reads(['第二个' => 2, '我选第三个' => 3, '第2个' => 2, '十二' => 12, '选项一' => 1, '蓝色' => null], fn (string $s) => SpokenAnswers::number(SpokenAnswers::norm($s)), 'zh-Hans');
         $this->assertSame([1], array_values(SpokenAnswers::names('山田', ['李明', '山田太郎'])['order'] ?? []));
@@ -194,14 +194,14 @@ class SpokenScriptsTest extends TestCase
 
         $this->speak('ar');
         $this->reads(['الثانيه' => 2, 'رقم ٣' => 3, 'الخيار الثالث' => 3], fn (string $s) => SpokenAnswers::number(SpokenAnswers::norm($s)), 'ar');
-        $this->assertTrue(SpokenLexicon::current()->yes(SpokenAnswers::norm('اجل')));
+        $this->assertTrue(SpokenLexicon::current()->is('yes', SpokenAnswers::norm('اجل')));
         $this->speak('hi');
-        $this->assertTrue(SpokenLexicon::current()->yes(SpokenAnswers::norm('हां')), 'the two signs of a nasal vowel are one word');
+        $this->assertTrue(SpokenLexicon::current()->is('yes', SpokenAnswers::norm('हां')), 'the two signs of a nasal vowel are one word');
         $this->reads(['नंबर २' => 2, 'दूसरा वाला' => 2], fn (string $s) => SpokenAnswers::number(SpokenAnswers::norm($s)), 'hi');
         $this->speak('de');
         $this->reads(['die zweite' => 2, 'Nummer drei bitte' => 3, 'ich nehme die erste' => 1], fn (string $s) => SpokenAnswers::number(SpokenAnswers::norm($s)), 'de');
         $this->speak('ru');
-        $this->assertTrue(SpokenLexicon::current()->yes(SpokenAnswers::norm('Все верно')));
+        $this->assertTrue(SpokenLexicon::current()->is('yes', SpokenAnswers::norm('Все верно')));
         $this->speak('th');
         $this->assertSame('next', SpokenLexicon::current()->control(SpokenAnswers::norm('ต่อไปครับ')));
     }
@@ -285,6 +285,27 @@ class SpokenScriptsTest extends TestCase
         $this->assertSame(['value' => -5.0, 'unit' => 'degrees'], WatchWords::number('零下五度'));
         // The vowel signs of Hindi are a part of the word.
         $this->assertSame(['मेरी', 'सूची'], MusicLibrary::words('मेरी सूची'));
+    }
+
+    public function test_the_room_loop_knows_the_same_scripts_with_no_spaces(): void
+    {
+        preg_match('/^UNSPACED = \((.+?)\)$/ms', (string) file_get_contents(base_path('voice-assistant/statecraft_voice/script.py')), $m);
+        preg_match_all('/\\\\[uU]([0-9A-Fa-f]{8}|[0-9A-Fa-f]{4})(?:-\\\\[uU]([0-9A-Fa-f]{8}|[0-9A-Fa-f]{4}))?/', $m[1] ?? '', $rows, PREG_SET_ORDER);
+        $this->assertNotEmpty($rows);
+        $ranges = array_map(fn (array $r) => [hexdec($r[1]), hexdec($r[2] ?? $r[1])], $rows);
+        $differ = [];
+        for ($c = 0x80; $c <= 0x323AF; $c++) {
+            $ch = ($c >= 0xD800 && $c <= 0xDFFF) ? '' : mb_chr($c, 'UTF-8');
+            if ($ch === '' || preg_match('/^\pL$/u', $ch) !== 1) {
+                continue;
+            }
+            $loop = array_filter($ranges, fn (array $r) => $c >= $r[0] && $c <= $r[1]) !== [];
+            if ($loop !== (preg_match('/^['.SpokenLexicon::NO_SPACE.']$/u', $ch) === 1)) {
+                $differ[] = sprintf('%04X', $c);
+            }
+        }
+        // Letters of the wide forms are read as usual letters before this, and rare old forms are left out of the loop.
+        $this->assertSame([], array_values(array_filter($differ, fn (string $x) => hexdec($x) < 0xF900 && ! in_array($x[0].$x[1], ['A9', 'AA'], true))));
     }
 
     public function test_the_room_loop_is_served_the_small_words_and_the_parts_of_a_day(): void

@@ -141,10 +141,16 @@ class TimerWords
             $got = [2, $m['rest']];
         } elseif ($article && ($m = $lex->after('length_a', $words)) !== null) {
             $got = [1, $m['rest']];
-        } elseif (($got = self::first('length_ones', $words)) === null && ($got = self::first('length_tens', $words)) !== null) {
-            $one = $got[0] < 100 ? self::first('length_ones', $got[1]) : null;
-            if ($one !== null && $one[0] > 0 && $one[0] < 10) {
-                $got = [$got[0] + $one[0], $one[1]];
+        } else {
+            $got = self::first('length_ones', $words);
+            $tens = self::first('length_tens', $words);
+            // "九十" is ninety, and not nine with more words: the table that reads more of the words is right.
+            if ($tens !== null && ($got === null || strlen($tens[1]) < strlen($got[1]))) {
+                $got = $tens;
+                $one = $got[0] < 100 ? self::first('length_ones', $got[1]) : null;
+                if ($one !== null && $one[0] > 0 && $one[0] < 10) {
+                    $got = [$got[0] + $one[0], $one[1]];
+                }
             }
         }
         if ($got === null) {

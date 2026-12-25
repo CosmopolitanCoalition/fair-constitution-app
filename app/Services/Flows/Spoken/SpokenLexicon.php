@@ -230,14 +230,14 @@ final class SpokenLexicon
         $this->lead = $lead === [] ? '' : '^(?:'.SpokenScript::spelling(implode('|', $lead)).') (?=\S)';
         $this->tail = $tail === [] ? '' : ' (?:'.SpokenScript::spelling(implode('|', $tail)).')$';
         // Written with letters only (no \p), so the loop reads the same pattern.
-        $joined = function (array $words): string {
-            $words = array_values(array_filter($words, [SpokenScript::class, 'unspaced']));
-            usort($words, fn ($a, $b) => strlen($b) <=> strlen($a));
+        $joined = function (array $small): string {
+            $small = array_values(array_filter($small, [SpokenScript::class, 'unspaced']));
+            usort($small, fn ($a, $b) => strlen($b) <=> strlen($a));
 
-            return implode('|', $words);
+            return implode('|', $small);
         };
-        $this->leadJoined = ($words = $joined($lead)) === '' ? '' : '^(?:'.$words.') ?(?=\S)';
-        $this->tailJoined = ($words = $joined($tail)) === '' ? '' : '(?<=\S) ?(?:'.$words.')$';
+        $this->leadJoined = ($small = $joined($lead)) === '' ? '' : '^(?:'.$small.') ?(?=\S)';
+        $this->tailJoined = ($small = $joined($tail)) === '' ? '' : '(?<=\S) ?(?:'.$small.')$';
         foreach (['reprompt' => 'spoken_still_there', 'parked' => 'spoken_parked', 'act_yes_or_no' => 'spoken_act_yes_or_no'] as $name => $key) {
             $this->say[$name] = (string) ($words->raw($this->locale, $key) ?? $words->raw('en', $key) ?? '');
         }

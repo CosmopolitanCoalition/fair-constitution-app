@@ -9,8 +9,8 @@ import unicodedata
 
 # Letters of a script that writes no space between two words: Han, kana, Thai, Lao, Khmer and Myanmar.
 # The same scripts as SpokenLexicon::NO_SPACE.
-UNSPACED = (r"\u3005-\u3007\u3040-\u30ff\u31f0-\u31ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\U00020000-\U000323af"
-            r"\u0e01-\u0e3a\u0e40-\u0e4e\u0e81-\u0ece\u0edc-\u0edf\u1780-\u17d3\u1000-\u103f\u1050-\u108f")
+UNSPACED = (r"\u3005-\u3007\u3031-\u3035\u303b\u303c\u3040-\u30ff\u31f0-\u31ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\U00020000-\U000323af"
+            r"\u0e01-\u0e3a\u0e40-\u0e4e\u0e81-\u0ece\u0edc-\u0edf\u1780-\u17d3\u17d7\u17dc\u1000-\u103f\u1050-\u108f")
 _ONE = re.compile(r"[%s]" % UNSPACED)
 _ARABIC = r"\u0600-\u06ff\u0750-\u077f\u08a0-\u08ff"
 _WIDE = re.compile(r"[\uff01-\uffee\ufb50-\ufdff\ufe70-\ufefc]+")
@@ -46,11 +46,11 @@ def tokens(plain):
             continue
         run = ""
         for ch in word:
-            if _ONE.match(ch):
+            if unicodedata.category(ch)[0] == "M" and not run and out:
+                out[-1] += ch
+            elif _ONE.match(ch):
                 out.extend([run, ch] if run else [ch])
                 run = ""
-            elif unicodedata.category(ch)[0] == "M" and not run and out:
-                out[-1] += ch
             else:
                 run += ch
         if run:

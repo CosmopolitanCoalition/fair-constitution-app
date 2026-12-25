@@ -1097,6 +1097,8 @@ class PublishTools
         }
         // "9 p. m.", the way Spanish writes it, is "9 pm".
         $w = (string) preg_replace('/\b([ap])\s?\.\s?m\b\.?/u', '$1m', $w);
+        // "Am 5. März": the full stop after the number of a day is no end.
+        $w = (string) preg_replace('/(?<=\d)\.(?=\s+\p{L})/u', '', $w);
         // Only American English writes the month before the day: "5/1/2027" is the 5th of January in every other language.
         if (CommandWords::current()->locale !== 'en') {
             $w = (string) preg_replace('/\b(\d{1,2})\/(\d{1,2})\/(\d{4})\b/', '$1-$2-$3', $w);
