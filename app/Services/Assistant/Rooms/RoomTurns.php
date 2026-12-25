@@ -262,7 +262,7 @@ class RoomTurns
     /** One line with no secret in it. A line break could start a line that looks like the one of somebody else. */
     private static function clean(string $text, int $max): string
     {
-        return mb_substr(ReadContent::unwrapped(TurnRedactor::isBallot($text) ? TurnRedactor::BALLOT : TurnRedactor::text(Str::squish($text))), 0, $max);
+        return mb_substr(ReadContent::unwrapped(TurnRedactor::isBallot($text) ? __(TurnRedactor::BALLOT) : TurnRedactor::text(Str::squish($text))), 0, $max);
     }
 
     /** Says once a day why the assistant does not answer. */

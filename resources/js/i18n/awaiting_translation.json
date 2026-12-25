@@ -2,7 +2,7 @@
   "note": "Made by scripts/i18n/awaiting.mjs. English text that waits for a translation; it renders as the English fallback until then. \"finished\" names each finished language and what it lacks since then. \"waiting\" names what the other languages lack. Do not edit by hand.",
   "finished": {
     "es": {
-      "texts": 2754,
+      "texts": 2757,
       "namespaces": [
         "c_assistants.json",
         "c_connlist.json",
@@ -2222,6 +2222,7 @@
         "validation.attributes.acts",
         "validation.attributes.agent",
         "validation.attributes.assignee",
+        "validation.attributes.assistant_id",
         "validation.attributes.auto",
         "validation.attributes.blocked",
         "validation.attributes.blocker",
@@ -2230,6 +2231,8 @@
         "validation.attributes.by_mail",
         "validation.attributes.bytes",
         "validation.attributes.conflicts",
+        "validation.attributes.consent",
+        "validation.attributes.conversation",
         "validation.attributes.cost_limit",
         "validation.attributes.date",
         "validation.attributes.ends",
@@ -2283,7 +2286,7 @@
       ]
     },
     "fr": {
-      "texts": 2754,
+      "texts": 2757,
       "namespaces": [
         "c_assistants.json",
         "c_connlist.json",
@@ -4503,6 +4506,7 @@
         "validation.attributes.acts",
         "validation.attributes.agent",
         "validation.attributes.assignee",
+        "validation.attributes.assistant_id",
         "validation.attributes.auto",
         "validation.attributes.blocked",
         "validation.attributes.blocker",
@@ -4511,6 +4515,8 @@
         "validation.attributes.by_mail",
         "validation.attributes.bytes",
         "validation.attributes.conflicts",
+        "validation.attributes.consent",
+        "validation.attributes.conversation",
         "validation.attributes.cost_limit",
         "validation.attributes.date",
         "validation.attributes.ends",
@@ -4564,7 +4570,7 @@
       ]
     },
     "it": {
-      "texts": 2754,
+      "texts": 2757,
       "namespaces": [
         "c_assistants.json",
         "c_connlist.json",
@@ -6784,6 +6790,7 @@
         "validation.attributes.acts",
         "validation.attributes.agent",
         "validation.attributes.assignee",
+        "validation.attributes.assistant_id",
         "validation.attributes.auto",
         "validation.attributes.blocked",
         "validation.attributes.blocker",
@@ -6792,6 +6799,8 @@
         "validation.attributes.by_mail",
         "validation.attributes.bytes",
         "validation.attributes.conflicts",
+        "validation.attributes.consent",
+        "validation.attributes.conversation",
         "validation.attributes.cost_limit",
         "validation.attributes.date",
         "validation.attributes.ends",
@@ -6845,7 +6854,7 @@
       ]
     },
     "pt": {
-      "texts": 2754,
+      "texts": 2757,
       "namespaces": [
         "c_assistants.json",
         "c_connlist.json",
@@ -9065,6 +9074,7 @@
         "validation.attributes.acts",
         "validation.attributes.agent",
         "validation.attributes.assignee",
+        "validation.attributes.assistant_id",
         "validation.attributes.auto",
         "validation.attributes.blocked",
         "validation.attributes.blocker",
@@ -9073,6 +9083,8 @@
         "validation.attributes.by_mail",
         "validation.attributes.bytes",
         "validation.attributes.conflicts",
+        "validation.attributes.consent",
+        "validation.attributes.conversation",
         "validation.attributes.cost_limit",
         "validation.attributes.date",
         "validation.attributes.ends",
@@ -9202,7 +9214,7 @@
     ],
     "page_texts": 27076,
     "root_texts": 3,
-    "server_texts": 13998,
+    "server_texts": 14001,
     "groups": [
       {
         "languages": "all",
@@ -22946,6 +22958,7 @@
           "validation.attributes.asset_id",
           "validation.attributes.asset_q",
           "validation.attributes.assignee",
+          "validation.attributes.assistant_id",
           "validation.attributes.at",
           "validation.attributes.attachments",
           "validation.attributes.attendees",
@@ -23049,6 +23062,7 @@
           "validation.attributes.conflicts",
           "validation.attributes.connection",
           "validation.attributes.connections",
+          "validation.attributes.consent",
           "validation.attributes.consented",
           "validation.attributes.constitutional_version",
           "validation.attributes.contact",
@@ -23057,6 +23071,7 @@
           "validation.attributes.contact_mail",
           "validation.attributes.contact_phone",
           "validation.attributes.contacts",
+          "validation.attributes.conversation",
           "validation.attributes.coordinator_server_id",
           "validation.attributes.copy_from",
           "validation.attributes.cosmic_address_id",
