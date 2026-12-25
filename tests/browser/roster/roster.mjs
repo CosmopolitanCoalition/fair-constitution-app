@@ -1,15 +1,14 @@
 // @ts-check
 // Guest-page roster for the L2 accessibility sweep — DERIVED from the
-// authoritative route table, never hand-written, and PINNED (assert-the-pin,
-// the AuditChainSmokeTest discipline).
+// authoritative route table, never hand-written, and PINNED in pins.json
+// (assert-the-pin, the AuditChainSmokeTest discipline).
 //
-// Source of authority: tests/browser/roster/route-list.json — a machine dump of
-//   docker exec fc_app php artisan route:list --json
-// normalized to {uri,name,middleware} for the GET routes. That table resolves
-// every route file (routes/web.php plus auth/federation/matrix/mesh/oidc) with
-// all middleware groups expanded, so it is the true successor of routes/web.php
-// for the purpose of "which URLs a guest can GET". Refresh it with
-// tests/browser/roster/refresh-route-list.mjs.
+// Source of authority: tests/browser/roster/route-list.json, the output of
+//   docker exec fc_app php artisan a11y:page-list
+// for every GET route: {uri,name,middleware,kind,components,wheres}. "kind" is what
+// the action answers (page, view, data, file, redirect), read from its source, so a
+// data endpoint outside /api is out of the roster with its reason and no hand list.
+// Refresh it with tests/browser/roster/refresh-route-list.mjs.
 //
 // deriveGuestPages() applies the documented filter below at test time. The test
 // asserts the derived set deep-equals the PIN arrays; any added/removed/reguarded
@@ -43,9 +42,10 @@ export function isAuthClass(m) {
 // /api (verified 2026-09-14: application/json, 0.1 KB); listed by name so the
 // sweep never scans it as a page.
 const NON_PAGE_RE = [/^\/api\//, /^\/\.well-known\//, /^\/oauth\//, /^\/federation\/cluster\/sync-progress$/];
-function isNonPage(u) {
+function isNonPage(r) {
     // One rule for both derivations: the named machine endpoints below count too.
-    return u === '/up' || NON_PAGE_RE.some((re) => re.test(u)) || machineReason(u) !== null;
+    const u = r.uri;
+    return u === '/up' || NON_PAGE_RE.some((re) => re.test(u)) || routeReason(r) !== null;
 }
 
 // Viewer-bound pages: the URL names no subject, so the controller resolves the
@@ -63,8 +63,8 @@ export function deriveGuestPages() {
         const u = r.uri.startsWith('/') ? r.uri : '/' + r.uri;
         if (u.includes('{')) continue; // param-free pages only
         if ((r.middleware || []).some(isAuthClass)) continue; // authless only
-        const rec = { uri: u, name: r.name || (u === '/' ? 'root' : u) };
-        (VIEWER_BOUND.has(u) ? viewerBound : isNonPage(u) ? nonPageEndpoints : pages).push(rec);
+        const rec = { uri: u, name: r.name || (u === '/' ? 'root' : u), components: r.components || [] };
+        (VIEWER_BOUND.has(u) ? viewerBound : isNonPage(r) ? nonPageEndpoints : pages).push(rec);
     }
     const byUri = (a, b) => (a.uri < b.uri ? -1 : a.uri > b.uri ? 1 : 0);
     const dedupe = (arr) => {
@@ -74,119 +74,24 @@ export function deriveGuestPages() {
     return { pages: dedupe(pages), nonPageEndpoints: dedupe(nonPageEndpoints), viewerBound: dedupe(viewerBound) };
 }
 
-// ── THE PIN. 55 guest pages, 39 non-page endpoints and 1 viewer-bound page as
-// resolved from the route table captured 2026-09-14 (refreshed after the reads lane
-// opened the economy, sim console and operator read pages to guests). If route-list.json is
-// refreshed and the derivation changes, these arrays must be updated
-// deliberately (that is the point). ──
-export const PIN_PAGES = [
-    '/',
-    '/achievements',
-    '/atlas',
-    '/building',
-    '/civic/commons/halls',
-    '/civic/commons/square',
-    '/coverage',
-    '/coverage-ops',
-    '/economy',
-    '/economy/agreements',
-    '/economy/exchange',
-    '/economy/help',
-    '/economy/joint-ledgers',
-    '/economy/market',
-    '/economy/resident-agreements',
-    '/economy/stipend',
-    '/economy/treasury',
-    '/economy/units',
-    '/economy/wallet',
-    '/economy/work',
-    '/explore',
-    '/federation',
-    '/journeys',
-    '/jurisdictions',
-    '/jurisdictions/bootstrap',
-    '/jurisdictions/disintermediation',
-    '/jurisdictions/restoration',
-    '/jurisdictions/union-formation',
-    '/launchpad',
-    '/learn',
-    '/learn/guides',
-    '/learn/manage',
-    '/legislatures',
-    '/login',
-    '/operator/federation',
-    '/operator/operations',
-    '/organizations',
-    '/reach',
-    '/register',
-    '/rooms',
-    '/setup',
-    '/setup/bootstrap',
-    '/setup/join',
-    '/setup/mode',
-    '/setup/operator',
-    '/simworld',
-    '/support/report',
-    '/system/accessibility',
-    '/system/clocks',
-    '/system/constitutional-questions',
-    '/system/public-records',
-    '/system/term-sync',
-    '/tour',
-    '/videos',
-];
-
-export const PIN_NONPAGE = [
-    '/.well-known/cga-federation',
-    '/.well-known/matrix/client',
-    '/.well-known/matrix/server',
-    '/.well-known/openid-configuration',
-    '/api/background-jobs',
-    '/api/build/progress',
-    '/api/cosmic-addresses/default-path',
-    '/api/export/jurisdictions',
-    '/api/export/jurisdictions/list',
-    '/api/export/jurisdictions/tables',
-    '/api/geodata/flags',
-    '/api/geodata/repairs',
-    '/api/geodata/scan/status',
-    '/api/jurisdictions/activation-status',
-    '/api/maps/latest-pmtiles',
-    '/api/mesh/nearest',
-    '/api/public-records/legislatures',
-    '/api/session/heartbeat',
-    '/api/setup/bootstrap/status',
-    '/api/setup/state',
-    '/api/setup/wizard/step2/progress',
-    '/api/setup/wizard/step2/pull-progress',
-    '/api/setup/wizard/step2/review/aggregation_discrepancies',
-    '/api/setup/wizard/step2/review/orphans',
-    '/api/setup/wizard/step2/review/parent_assignment_audit',
-    '/api/setup/wizard/step2/review/population_assignment_audit',
-    '/api/setup/wizard/step2/review/population_gaps',
-    '/api/setup/wizard/step2/review/sovereign_territories',
-    '/api/setup/wizard/step2/sources',
-    '/api/setup/wizard/step3/autoscale-progress',
-    '/api/setup/wizard/step3/summary',
-    '/api/setup/wizard/step4/progress',
-    '/api/setup/wizard/step5/progress',
-    '/api/simworld/progress',
-    '/api/simworld/rails',
-    '/continue',
-    '/federation/cluster/sync-progress',
-    '/oauth/jwks',
-    '/oauth/userinfo',
-    '/up',
-];
-
-export const PIN_VIEWER_BOUND = ['/people'];
+// THE PINS live in pins.json: guest pages, non-page endpoints, viewer-bound pages, signed-in
+// pages, pages with parameters, and the number of machine endpoints. When route-list.json is
+// refreshed and the derivation changes, read the difference and write them on purpose with
+//   node tests/browser/roster/roster.mjs --write-pins
+const PINS = JSON.parse(fs.readFileSync(path.join(HERE, 'pins.json'), 'utf8'));
+export const PIN_PAGES = PINS.guestPages;
+export const PIN_NONPAGE = PINS.nonPageEndpoints;
+export const PIN_VIEWER_BOUND = PINS.viewerBound;
+export const PIN_SIGNED_IN = PINS.signedInPages;
+export const PIN_PARAM = PINS.paramPages;
+export const PIN_MACHINE = PINS.machineEndpoints;
 
 // Auth walls: a guest page that redirects here needs a signed-in session and is
 // recorded NOT ESTABLISHED by name.
 export const AUTH_WALLS = ['/login', '/register', '/operator/login'];
 
 // ─────────────────────────────────────────────────────────────────────────
-// FULL ROSTER (operator standard: WCAG 2.1 AA on EVERY page, 2026-09-15).
+// FULL ROSTER (operator standard: every page, 2026-09-15; WCAG 2.2 AA since 2026-12-24).
 // deriveGuestPages() above stays unchanged (its three pins hold). deriveRoster()
 // extends the same route-table derivation to four classes for the whole app:
 //   guestPages      param-free page routes a guest opens (== deriveGuestPages.pages)
@@ -218,9 +123,23 @@ export function machineReason(u) {
     // the visitor to /register or /login (routes/web.php, 'continue').
     if (u === '/continue') return 'redirector to /register or /login';
     if (u === '/dev/users') return 'dev impersonation list (JSON)';
-    const m = u.match(/\.(csv|geojson|png|json)$/);
+    const m = u.match(/\.(csv|geojson|png|json|xml|txt)$/);
     if (m) return `${m[1]} file download`;
     return null;
+}
+// Why a route is not a page: the URI rule first, then what the action answers.
+const KIND_REASON = {
+    data: 'answers data (JSON)',
+    file: 'answers a file',
+    redirect: 'sends the visitor to another page, has no page of its own',
+    unknown: 'answers data (no page component in its action)',
+};
+export function routeReason(r) {
+    const byUri = machineReason(r.uri);
+    if (byUri) return byUri;
+    if (/\/files?\/\{|\/videos\/\{file\}/.test(r.uri)) return 'answers a file';
+    if (r.uri === '/site/{slug}/{path}') return 'old addresses of a public site: sends to the new page or to "not found"';
+    return KIND_REASON[r.kind] || null;
 }
 export function isMachine(u) {
     return machineReason(u) !== null;
@@ -239,7 +158,7 @@ function dedupeBy(arr) {
 }
 
 export function deriveRoster() {
-    const guestPages = deriveGuestPages().pages; // the existing 56, unchanged
+    const guestPages = deriveGuestPages().pages;
     const signedInPages = [];
     const paramPages = [];
     const machineEndpoints = [];
@@ -247,21 +166,21 @@ export function deriveRoster() {
     for (const r of TABLE) {
         const u = r.uri.startsWith('/') ? r.uri : '/' + r.uri;
         const name = r.name || (u === '/' ? 'root' : u);
-        const reason = machineReason(u);
+        const reason = routeReason(r);
         if (reason) {
             machineEndpoints.push({ uri: u, name, reason });
             continue;
         }
         if (u.includes('{')) {
-            paramPages.push({ uri: u, name, params: paramNames(u) });
+            paramPages.push({ uri: u, name, params: paramNames(u), wheres: r.wheres || {}, samples: r.samples || [], components: r.components || [], auth: (r.middleware || []).some(isAuthClass) });
             continue;
         }
         if (VIEWER_BOUND.has(u)) {
-            viewerBound.push({ uri: u, name });
+            viewerBound.push({ uri: u, name, components: r.components || [] });
             continue;
         }
         if ((r.middleware || []).some(isAuthClass)) {
-            signedInPages.push({ uri: u, name });
+            signedInPages.push({ uri: u, name, components: r.components || [] });
             continue;
         }
         // else: an authless param-free page — already in guestPages.
@@ -275,126 +194,22 @@ export function deriveRoster() {
     };
 }
 
-// ── THE PINS for the full roster, resolved from route-list.json captured
-// 2026-09-14. PIN_SIGNED_IN and PIN_PARAM are URI templates asserted for deep
-// equality; PIN_MACHINE is the machine-endpoint count (that class is large and
-// volatile, so a count guards it against drift). A route added, removed or
-// re-guarded flips the derivation and breaks a pin, forcing a deliberate update. ──
-export const PIN_SIGNED_IN = [
-    '/board',
-    '/civic',
-    '/civic/halls',
-    '/civic/identity',
-    '/civic/petitions',
-    '/civic/record',
-    '/civic/relocation',
-    '/civic/residency',
-    '/civic/rooms',
-    '/civic/rooms/new',
-    '/civic/square',
-    '/constitutional-challenges',
-    '/dev/electoral-kit',
-    '/dev/executive-kit',
-    '/dev/judiciary-kit',
-    '/dev/legislature-kit',
-    '/elections',
-    '/elections/board',
-    '/elections/candidacy',
-    '/elections/countback',
-    '/elections/open-ballot',
-    '/elections/ranked-ballot',
-    '/elections/results',
-    '/judiciary/advocate',
-    '/judiciary/docket',
-    '/operator',
-    '/operator/console',
-    '/operator/dns',
-    '/operator/identity',
-    '/operator/mesh',
-    '/operator/moderation',
-    '/operator/operations/apply-status',
-    '/operator/roles',
-    '/operator/versioning',
-    '/organizations/co-determination',
-    '/organizations/transfers-conversions',
-    '/support/tickets',
-    '/system/amendments',
-    '/system/audit-chain',
-    '/system/translations',
-];
-
-export const PIN_PARAM = [
-    '/bills/{bill}',
-    '/bills/{bill}/conversation',
-    '/candidates/{candidacy}',
-    '/cases/{case}',
-    '/civic/petitions/{petition}',
-    '/civic/rooms/{space}',
-    '/committees/{committee}',
-    '/constitutional-challenges/{challenge}',
-    '/departments/{department}',
-    '/departments/{department}/reporting',
-    '/economy/agreements/{contract}',
-    '/economy/help/{assistance}',
-    '/economy/market/{listing}',
-    '/economy/requests/{posting}',
-    '/elections/{election}',
-    '/elections/{election}/candidacy',
-    '/elections/{election}/open-ballot',
-    '/elections/{election}/ranked-ballot',
-    '/elections/{election}/results',
-    '/executive/{sub?}',
-    '/executives/{executive}',
-    '/executives/{executive}/actions',
-    '/executives/{executive}/departments',
-    '/i/{token}',
-    '/journeys/{id}',
-    '/judiciaries/{judiciary}',
-    '/judiciaries/{judiciary}/docket',
-    '/judiciary/jury/{summons}',
-    '/judiciary/{sub?}',
-    '/jurisdictions/{jurisdiction}',
-    '/jurisdictions/{jurisdiction}/map',
-    '/learn/manage/{module}',
-    '/learn/{track}/{module?}',
-    '/legislature/{sub?}',
-    '/legislatures/{legislature_id}',
-    '/legislatures/{legislature_id}/districts',
-    '/legislatures/{legislature_id}/panels',
-    '/legislatures/{legislature_id}/type-b-map',
-    '/legislatures/{legislature}/bills',
-    '/legislatures/{legislature}/chamber',
-    '/legislatures/{legislature}/committees',
-    '/legislatures/{legislature}/emergency-powers',
-    '/legislatures/{legislature}/institution-acts',
-    '/legislatures/{legislature}/oversight',
-    '/legislatures/{legislature}/referendums',
-    '/legislatures/{legislature}/session',
-    '/legislatures/{legislature}/sessions',
-    '/legislatures/{legislature}/settings',
-    '/legislatures/{legislature}/speaker',
-    '/organizations/{organization}',
-    '/organizations/{organization}/board-elections',
-    '/organizations/{organization}/cgc',
-    '/organizations/{organization}/delegations',
-    '/organizations/{organization}/economy',
-    '/rooms/board/{board}',
-    '/rooms/chamber/{legislature}',
-    '/rooms/committee/{meeting}',
-    '/rooms/court/{case}',
-    '/setup/step/{n}',
-    '/support/ticket/{ref}',
-    '/system/translations/review/{locale}',
-    '/vacancies/{vacancy}',
-];
-
-// Machine-endpoint count (api/, _matrix/, horizon/, oauth/, storage/,
-// .well-known/, up, file suffixes, sync-progress) across param and param-free.
-export const PIN_MACHINE = 93;
-
 // Print the derived counts when run directly: node tests/browser/roster/roster.mjs
+// With --write-pins the derived lists become the pins (a change on purpose).
 if (import.meta.url === `file://${process.argv[1]}` || import.meta.url === pathToFileUrlSafe(process.argv[1])) {
     const R = deriveRoster();
+    const uris = (l) => l.map((p) => p.uri);
+    if (process.argv.includes('--write-pins')) {
+        const pins = {
+            guestPages: uris(R.guestPages),
+            nonPageEndpoints: uris(deriveGuestPages().nonPageEndpoints),
+            viewerBound: uris(R.viewerBound),
+            signedInPages: uris(R.signedInPages),
+            paramPages: uris(R.paramPages),
+            machineEndpoints: R.machineEndpoints.length,
+        };
+        fs.writeFileSync(path.join(HERE, 'pins.json'), JSON.stringify(pins, null, 1) + '\n');
+    }
     // eslint-disable-next-line no-console
     console.log(
         `roster: guestPages=${R.guestPages.length} signedInPages=${R.signedInPages.length} ` +

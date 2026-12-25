@@ -4,6 +4,8 @@ import AxeBuilder from '@axe-core/playwright';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+// The sweep of every page with all looks, widths and test languages is tests/browser/sweep/sweep.mjs.
+// This file holds the short pass of a few pages and the checks of the language list and the player.
 import { deriveGuestPages, deriveRoster, PIN_PAGES, PIN_NONPAGE, PIN_VIEWER_BOUND, AUTH_WALLS } from './roster/roster.mjs';
 
 /**
@@ -13,15 +15,15 @@ import { deriveGuestPages, deriveRoster, PIN_PAGES, PIN_NONPAGE, PIN_VIEWER_BOUN
  *   inspection/automation. Demonstrated failures become repairs.
  *
  * Sweep of every guest-readable route of the LIVE app (READ ONLY): axe
- * (WCAG 2.1 AA, color-contrast included) at desktop and at 375px, no
- * horizontal overflow at 375px, a Tab-order walk asserting a visible focus
+ * (WCAG 2.2 AA, color-contrast included) at desktop and at 320px, no
+ * horizontal overflow at 320px, a Tab-order walk asserting a visible focus
  * indicator and an accessible name on every focusable element, the Learn
  * drawer and language switcher keyboard-operable, html lang/dir following the
  * selected locale, and the video player exposing captions/audio alternatives.
  *
  * Route roster: DERIVED at test time from the authoritative route table
  * (tests/browser/roster/route-list.json, a normalized machine dump of
- * `php artisan route:list --json`, the successor of routes/web.php with every
+ * `php artisan a11y:page-list`, the successor of routes/web.php with every
  * middleware group resolved) by deriveGuestPages() in roster.mjs, filtered to
  * param-free GET pages that carry no auth-class middleware. The derived set is
  * PINNED (PIN_PAGES / PIN_NONPAGE) and asserted below, so any added, removed,
@@ -38,7 +40,7 @@ import { deriveGuestPages, deriveRoster, PIN_PAGES, PIN_NONPAGE, PIN_VIEWER_BOUN
 // (written by tests/browser/signin.mjs after a11y:sweep-account), every context
 // loads it and the sweep runs as a signed-in resident. The roster then widens
 // to the signed-in param-free pages, the viewer-bound page, and the
-// parameterised pages resolved to live sample URLs (param-ids.json). A route
+// parameterised pages resolved to live sample URLs (page-list.json). A route
 // that still redirects a signed-in resident to a login wall becomes an ACCESS
 // finding, never a skip: operator policy is that every page READS for a
 // resident, and a role gates ACTIONS, not the page. When the variable is absent
@@ -48,14 +50,13 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const STATE = process.env.CGA_A11Y_STATE && fs.existsSync(process.env.CGA_A11Y_STATE) ? process.env.CGA_A11Y_STATE : null;
 if (STATE) test.use({ storageState: STATE });
 
-// Parameterised sample routes, committed by resolve-ids.mjs. Each entry is
+// Parameterised sample routes, committed by sweep/pages.mjs. Each entry is
 // [substituted URL, route template] so the one-route filter (--grep) can target
 // either the concrete URL or the {param} template.
 function paramSampleRoutes() {
     try {
-        const raw = fs.readFileSync(path.join(HERE, 'roster', 'param-ids.json'), 'utf8');
-        const j = JSON.parse(raw);
-        return (j.resolved || []).map((r) => [r.url, r.uri]);
+        const list = JSON.parse(fs.readFileSync(path.join(HERE, 'roster', 'page-list.json'), 'utf8'));
+        return list.routes.filter((r) => r.uri.includes('{')).flatMap((r) => r.pages.map((p) => [p.url, r.uri]));
     } catch {
         return [];
     }
@@ -73,7 +74,7 @@ const CANDIDATES = STATE
       ]
     : DERIVED.pages.map((p) => [p.uri, p.name]);
 
-const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
+const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22a', 'wcag22aa'];
 
 const RESULT_DIR = process.env.CGA_A11Y_OUT || 'test-results/a11y';
 fs.mkdirSync(RESULT_DIR, { recursive: true });
@@ -450,19 +451,19 @@ for (const [uri, name] of CANDIDATES) {
         result.establishedVia = s.via;
         if (finalPath !== requested) result.notes.push(`redirected to ${finalPath} (established, scanned as ${finalPath})`);
 
-        // Desktop axe (WCAG 2.1 AA + color-contrast).
+        // Desktop axe (WCAG 2.2 AA + color-contrast).
         await page.setViewportSize({ width: 1280, height: 900 });
         result.axeDesktop = await runAxe(page);
 
         // Tab-order walk at desktop.
         result.tab = await walkTabOrder(page);
 
-        // Narrow viewport: reload at 375px, axe again, assert no page overflow.
-        await page.setViewportSize({ width: 375, height: 812 });
+        // Narrow viewport: reload at 320px, axe again, assert no page overflow.
+        await page.setViewportSize({ width: 320, height: 640 });
         await page.goto(uri, { waitUntil: 'commit' }).catch(() => {});
         const sNarrow = await settle(page);
         result.settleNarrow = sNarrow;
-        if (!sNarrow.ready) result.notes.push(`narrow (375px) did not reach ready: ${sNarrow.reason}`);
+        if (!sNarrow.ready) result.notes.push(`narrow (320px) did not reach ready: ${sNarrow.reason}`);
         result.axeNarrow = await runAxe(page);
         result.overflow = await narrowOverflow(page);
 
@@ -470,9 +471,9 @@ for (const [uri, name] of CANDIDATES) {
 
         // ── Assertions (each recorded even if others fail). ──
         const axeAll = [...result.axeDesktop, ...result.axeNarrow];
-        expect.soft(axeAll, `axe WCAG 2.1 AA violations on ${uri}:\n` + JSON.stringify(axeAll, null, 2)).toEqual([]);
+        expect.soft(axeAll, `axe WCAG 2.2 AA violations on ${uri}:\n` + JSON.stringify(axeAll, null, 2)).toEqual([]);
         expect
-            .soft(result.overflow.overflow, `horizontal page overflow at 375px on ${uri} (${result.overflow.overflow}px): ` + JSON.stringify(result.overflow.widest))
+            .soft(result.overflow.overflow, `horizontal page overflow at 320px on ${uri} (${result.overflow.overflow}px): ` + JSON.stringify(result.overflow.widest))
             .toBeLessThanOrEqual(2);
         expect
             .soft(result.tab.focusGaps, `focusable elements without a visible focus indicator on ${uri}:\n` + JSON.stringify(result.tab.focusGaps, null, 2))
