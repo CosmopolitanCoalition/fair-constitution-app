@@ -11,7 +11,8 @@
  * the touch bar. A running call keeps its small pill (mic and Leave) there.
  *
  * Work row W-1119: what must go on when a page changes also starts here: the sender of the person's
- * words (lib/callSpeech.js), the broadcast of the room (lib/callBroadcast.js), the small window on
+ * words (lib/callSpeech.js), the broadcast and the recording of the room (lib/callBroadcast.js,
+ * lib/callRecording.js), the notice of a recording (RecordingNotice.vue), the small window on
  * top (TopWindow.vue), the choice of what to share (ShareChoice.vue) and the stream the person
  * watches (StreamWindow.vue, for people with no account too).
  */
@@ -20,10 +21,13 @@ import { usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import CallAudio from '@/Components/Shell/CallAudio.vue';
 import DockWindow from '@/Components/Shell/DockWindow.vue';
+import RecordingNotice from '@/Components/Shell/RecordingNotice.vue';
 import ShareChoice from '@/Components/Shell/ShareChoice.vue';
 import StreamWindow from '@/Components/Shell/StreamWindow.vue';
 import TopWindow from '@/Components/Shell/TopWindow.vue';
+import { personLabel } from '@/Components/Civic/Room/roomPresentation.js';
 import { startCallBroadcast } from '@/lib/callBroadcast.js';
+import { startCallRecording } from '@/lib/callRecording.js';
 import { useCall } from '@/lib/callSession.js';
 import { startCallSpeech } from '@/lib/callSpeech.js';
 import { CALL_WINDOW_ACT, callWindowStep, liveNow, tellLive } from '@/lib/callWindowActs.js';
@@ -48,6 +52,7 @@ onMounted(() => {
     if (!signedIn.value) return;
     startCallSpeech();
     startCallBroadcast();
+    startCallRecording({ nameOf: (id, p) => personLabel(p) || id, screenWord: () => t('c_zq_connect.br_screen') });
     void call.recover();
 });
 
@@ -89,6 +94,7 @@ useSpoken(CALL_WINDOW_ACT, (act) => {
             </div>
             <template v-if="signedIn">
                 <CallAudio />
+                <RecordingNotice />
                 <!-- The choice stands in the window on top when the call is there. -->
                 <ShareChoice v-if="shareChoice.open && !(top.kind === 'call' && top.means === 'window')" />
                 <DockWindow :launcher="!props.headerLaunch" />

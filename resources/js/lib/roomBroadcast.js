@@ -4,6 +4,9 @@
  * stream server encodes it and sends it to the places the person chose.
  *
  * The state lives in this module, not in a component, so a broadcast continues when the page changes.
+ *
+ * Work row W-1119: the drawing and the mix are roomPicture(). The recording of a room (lib/callRecording.js) uses the
+ * same picture, without the scene and the sound switch of the broadcast.
  */
 import { reactive } from 'vue';
 import { arrangement, fitText, insetBoxes, normalizeScene, pictureBox, stripBoxes } from './broadcastScenes.js';
@@ -109,6 +112,134 @@ async function post(url, body, json = true, method = 'POST') {
     return r.status === 204 ? null : r.json();
 }
 
+/**
+ * The picture and the sound of the room as one stream. close() releases it, after the recorder has stopped.
+ * onAir: the arrangement, the scene and the sound switch of the broadcast apply. Without it everyone is in a grid.
+ */
+export function roomPicture({ W, H, participants, nameOf, screenWord = '', onAir = true, fps = 30 }) {
+    const canvas = Object.assign(document.createElement('canvas'), { width: W, height: H });
+    const ctx = canvas.getContext('2d', { alpha: false });
+    const videos = new Map(); // MediaStreamTrack id -> <video>
+    const videoFor = (track) => {
+        const mst = track?.mediaStreamTrack;
+        if (!mst) return null;
+        if (!videos.has(mst.id)) {
+            const el = Object.assign(document.createElement('video'), { muted: true, playsInline: true, srcObject: new MediaStream([mst]) });
+            el.play().catch(() => {});
+            videos.set(mst.id, el);
+        }
+        return videos.get(mst.id);
+    };
+
+    const audio = new (window.AudioContext || window.webkitAudioContext)();
+    const mix = audio.createGain();
+    const dest = audio.createMediaStreamDestination();
+    mix.connect(dest);
+    const hum = audio.createConstantSource(); // keeps the sound track running when nobody speaks
+    const quiet = audio.createGain();
+    quiet.gain.value = 0;
+    hum.connect(quiet).connect(dest);
+    hum.start();
+    const wired = new Map(); // MediaStreamTrack id -> source node
+    const syncAudio = (people) => {
+        const want = new Map();
+        for (const p of people) for (const t of [p.audioTrack, p.screenAudioTrack]) if (t?.mediaStreamTrack) want.set(t.mediaStreamTrack.id, t.mediaStreamTrack);
+        for (const [id, mst] of want) if (!wired.has(id)) { const n = audio.createMediaStreamSource(new MediaStream([mst])); n.connect(mix); wired.set(id, n); }
+        for (const [id, n] of wired) if (!want.has(id)) { n.disconnect(); wired.delete(id); }
+    };
+
+    const draw = () => {
+        const people = participants() ?? [];
+        syncAudio(people);
+        if (onAir) mix.gain.value = broadcast.muted ? 0 : 1;
+        const screen = people.find((p) => p.screenTrack);
+        const items = [];
+        if (screen) items.push({ el: videoFor(screen.screenTrack), contain: true, label: [nameOf(screen.identity, screen), screenWord].filter(Boolean).join(' · ') });
+        const speaking = people.find((p) => p.isSpeaking);
+        // The scene decides the arrangement. With a shared screen, the screen layout shows the screen and one person in a corner.
+        const sc = onAir ? broadcast.scene : null;
+        const strips = stripBoxes(sc, W, H);
+        const top = strips.title ? strips.title.h : 0; // the people are drawn under the title strip
+        const how = arrangement(onAir ? broadcast.layout : 'grid', Boolean(screen));
+        const ordered = how === 'inset' ? [speaking ?? screen]
+            : how === 'speaker' && speaking && !screen ? [speaking, ...people.filter((p) => p !== speaking)] : people;
+        for (const p of ordered) items.push({ el: videoFor(p.videoTrack), contain: false, label: nameOf(p.identity, p), speaking: p.isSpeaking });
+        ctx.fillStyle = '#0b0f17';
+        ctx.fillRect(0, 0, W, H);
+        const boxes = (how === 'inset' ? insetBoxes(W, H - top) : tiles(items.length, W, H - top, how, Boolean(screen))).map((b) => ({ ...b, y: b.y + top }));
+        const fs = Math.max(14, Math.round(Math.min(W, H) * 0.028));
+        items.forEach((it, i) => {
+            const b = boxes[i];
+            ctx.fillStyle = '#161d2b';
+            ctx.fillRect(b.x, b.y, b.w, b.h);
+            if (!(it.el && drawFit(ctx, it.el, b, it.contain))) {
+                ctx.fillStyle = '#93a0b8';
+                ctx.font = `600 ${Math.round(Math.min(b.w, b.h) * 0.18)}px system-ui, sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText((it.label || '?').replace(/^@/, '').slice(0, 2).toUpperCase(), b.x + b.w / 2, b.y + b.h / 2);
+            }
+            if (it.speaking) { ctx.strokeStyle = '#34d399'; ctx.lineWidth = 4; ctx.strokeRect(b.x + 2, b.y + 2, b.w - 4, b.h - 4); }
+            ctx.font = `500 ${b.h < H / 3 ? Math.round(fs * 0.8) : fs}px system-ui, sans-serif`;
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'bottom';
+            const text = it.label ?? '';
+            const tw = ctx.measureText(text).width;
+            ctx.fillStyle = 'rgba(0,0,0,.55)';
+            ctx.fillRect(b.x, b.y + b.h - fs * 1.6, Math.min(b.w, tw + fs), fs * 1.6);
+            ctx.fillStyle = '#fff';
+            ctx.fillText(text, b.x + fs / 2, b.y + b.h - fs * 0.35, b.w - fs);
+        });
+        if (strips.title) {
+            const b = strips.title;
+            ctx.fillStyle = 'rgba(11,15,23,.88)';
+            ctx.fillRect(b.x, b.y, b.w, b.h);
+            ctx.font = `600 ${b.font}px system-ui, sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = '#fff';
+            ctx.fillText(fitText(sc.title, b.w - b.h, (s) => ctx.measureText(s).width), b.x + b.w / 2, b.y + b.h / 2);
+        }
+        if (strips.lower) {
+            const b = strips.lower;
+            const pad = Math.round(b.nameFont * 0.6);
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            ctx.font = `700 ${b.nameFont}px system-ui, sans-serif`;
+            const name = fitText(sc.lower_name, b.w - pad * 2, (s) => ctx.measureText(s).width);
+            let wide = ctx.measureText(name).width;
+            ctx.font = `500 ${b.noteFont}px system-ui, sans-serif`;
+            const note = b.note ? fitText(sc.lower_note, b.w - pad * 2, (s) => ctx.measureText(s).width) : '';
+            wide = Math.max(wide, ctx.measureText(note).width) + pad * 2;
+            // The strip is as wide as its text needs, with a colored bar at its start.
+            ctx.fillStyle = 'rgba(11,15,23,.88)';
+            ctx.fillRect(b.x, b.y, wide, b.h);
+            ctx.fillStyle = '#34d399';
+            ctx.fillRect(b.x, b.y, Math.max(3, Math.round(pad / 4)), b.h);
+            ctx.fillStyle = '#cbd5e1';
+            if (note) ctx.fillText(note, b.x + pad, b.y + b.h * 0.74);
+            ctx.fillStyle = '#fff';
+            ctx.font = `700 ${b.nameFont}px system-ui, sans-serif`;
+            ctx.fillText(name, b.x + pad, b.y + b.h * (note ? 0.34 : 0.5));
+        }
+        if (sc?.picture && sceneImg?.complete && sceneImg.naturalWidth) {
+            const b = pictureBox(sc, W, H, sceneImg.naturalWidth, sceneImg.naturalHeight, how === 'inset');
+            if (b) ctx.drawImage(sceneImg, b.x, b.y, b.w, b.h);
+        }
+        for (const [id, el] of videos) if (el.srcObject.getTracks()[0]?.readyState === 'ended') { el.srcObject = null; videos.delete(id); }
+    };
+    draw();
+    const rest = ticker(1000 / fps, draw);
+    const stream = new MediaStream([...canvas.captureStream(fps).getVideoTracks(), ...dest.stream.getAudioTracks()]);
+    const close = () => {
+        rest();
+        stream.getTracks().forEach((t) => t.stop());
+        audio.close().catch(() => {});
+        videos.forEach((el) => { el.srcObject = null; });
+    };
+    return { stream, audio, close };
+}
+
 /** A public room is named with its jurisdiction, so the node can check that the person may enter it. */
 export async function listBroadcasts(room, jurisdictionId = null) {
     const q = new URLSearchParams({ room: room ?? '' });
@@ -171,121 +302,7 @@ export async function startBroadcast({ room, jurisdictionId = null, title, accou
         }
 
         const W = info.width, H = info.height;
-        const canvas = Object.assign(document.createElement('canvas'), { width: W, height: H });
-        const ctx = canvas.getContext('2d', { alpha: false });
-        const videos = new Map(); // MediaStreamTrack id -> <video>
-        const videoFor = (track) => {
-            const mst = track?.mediaStreamTrack;
-            if (!mst) return null;
-            if (!videos.has(mst.id)) {
-                const el = Object.assign(document.createElement('video'), { muted: true, playsInline: true, srcObject: new MediaStream([mst]) });
-                el.play().catch(() => {});
-                videos.set(mst.id, el);
-            }
-            return videos.get(mst.id);
-        };
-
-        const audio = new (window.AudioContext || window.webkitAudioContext)();
-        const mix = audio.createGain();
-        const dest = audio.createMediaStreamDestination();
-        mix.connect(dest);
-        const hum = audio.createConstantSource(); // keeps the sound track running when nobody speaks
-        const quiet = audio.createGain();
-        quiet.gain.value = 0;
-        hum.connect(quiet).connect(dest);
-        hum.start();
-        const wired = new Map(); // MediaStreamTrack id -> source node
-        const syncAudio = (people) => {
-            const want = new Map();
-            for (const p of people) for (const t of [p.audioTrack, p.screenAudioTrack]) if (t?.mediaStreamTrack) want.set(t.mediaStreamTrack.id, t.mediaStreamTrack);
-            for (const [id, mst] of want) if (!wired.has(id)) { const n = audio.createMediaStreamSource(new MediaStream([mst])); n.connect(mix); wired.set(id, n); }
-            for (const [id, n] of wired) if (!want.has(id)) { n.disconnect(); wired.delete(id); }
-        };
-
-        const draw = () => {
-            const people = participants() ?? [];
-            syncAudio(people);
-            mix.gain.value = broadcast.muted ? 0 : 1;
-            const screen = people.find((p) => p.screenTrack);
-            const items = [];
-            if (screen) items.push({ el: videoFor(screen.screenTrack), contain: true, label: [nameOf(screen.identity, screen), screenWord].filter(Boolean).join(' · ') });
-            const speaking = people.find((p) => p.isSpeaking);
-            // The scene decides the arrangement. With a shared screen, the screen layout shows the screen and one person in a corner.
-            const sc = broadcast.scene;
-            const strips = stripBoxes(sc, W, H);
-            const top = strips.title ? strips.title.h : 0; // the people are drawn under the title strip
-            const how = arrangement(broadcast.layout, Boolean(screen));
-            const ordered = how === 'inset' ? [speaking ?? screen]
-                : how === 'speaker' && speaking && !screen ? [speaking, ...people.filter((p) => p !== speaking)] : people;
-            for (const p of ordered) items.push({ el: videoFor(p.videoTrack), contain: false, label: nameOf(p.identity, p), speaking: p.isSpeaking });
-            ctx.fillStyle = '#0b0f17';
-            ctx.fillRect(0, 0, W, H);
-            const boxes = (how === 'inset' ? insetBoxes(W, H - top) : tiles(items.length, W, H - top, how, Boolean(screen))).map((b) => ({ ...b, y: b.y + top }));
-            const fs = Math.max(14, Math.round(Math.min(W, H) * 0.028));
-            items.forEach((it, i) => {
-                const b = boxes[i];
-                ctx.fillStyle = '#161d2b';
-                ctx.fillRect(b.x, b.y, b.w, b.h);
-                if (!(it.el && drawFit(ctx, it.el, b, it.contain))) {
-                    ctx.fillStyle = '#93a0b8';
-                    ctx.font = `600 ${Math.round(Math.min(b.w, b.h) * 0.18)}px system-ui, sans-serif`;
-                    ctx.textAlign = 'center';
-                    ctx.textBaseline = 'middle';
-                    ctx.fillText((it.label || '?').replace(/^@/, '').slice(0, 2).toUpperCase(), b.x + b.w / 2, b.y + b.h / 2);
-                }
-                if (it.speaking) { ctx.strokeStyle = '#34d399'; ctx.lineWidth = 4; ctx.strokeRect(b.x + 2, b.y + 2, b.w - 4, b.h - 4); }
-                ctx.font = `500 ${b.h < H / 3 ? Math.round(fs * 0.8) : fs}px system-ui, sans-serif`;
-                ctx.textAlign = 'left';
-                ctx.textBaseline = 'bottom';
-                const text = it.label ?? '';
-                const tw = ctx.measureText(text).width;
-                ctx.fillStyle = 'rgba(0,0,0,.55)';
-                ctx.fillRect(b.x, b.y + b.h - fs * 1.6, Math.min(b.w, tw + fs), fs * 1.6);
-                ctx.fillStyle = '#fff';
-                ctx.fillText(text, b.x + fs / 2, b.y + b.h - fs * 0.35, b.w - fs);
-            });
-            if (strips.title) {
-                const b = strips.title;
-                ctx.fillStyle = 'rgba(11,15,23,.88)';
-                ctx.fillRect(b.x, b.y, b.w, b.h);
-                ctx.font = `600 ${b.font}px system-ui, sans-serif`;
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
-                ctx.fillStyle = '#fff';
-                ctx.fillText(fitText(sc.title, b.w - b.h, (s) => ctx.measureText(s).width), b.x + b.w / 2, b.y + b.h / 2);
-            }
-            if (strips.lower) {
-                const b = strips.lower;
-                const pad = Math.round(b.nameFont * 0.6);
-                ctx.textAlign = 'left';
-                ctx.textBaseline = 'middle';
-                ctx.font = `700 ${b.nameFont}px system-ui, sans-serif`;
-                const name = fitText(sc.lower_name, b.w - pad * 2, (s) => ctx.measureText(s).width);
-                let wide = ctx.measureText(name).width;
-                ctx.font = `500 ${b.noteFont}px system-ui, sans-serif`;
-                const note = b.note ? fitText(sc.lower_note, b.w - pad * 2, (s) => ctx.measureText(s).width) : '';
-                wide = Math.max(wide, ctx.measureText(note).width) + pad * 2;
-                // The strip is as wide as its text needs, with a colored bar at its start.
-                ctx.fillStyle = 'rgba(11,15,23,.88)';
-                ctx.fillRect(b.x, b.y, wide, b.h);
-                ctx.fillStyle = '#34d399';
-                ctx.fillRect(b.x, b.y, Math.max(3, Math.round(pad / 4)), b.h);
-                ctx.fillStyle = '#cbd5e1';
-                if (note) ctx.fillText(note, b.x + pad, b.y + b.h * 0.74);
-                ctx.fillStyle = '#fff';
-                ctx.font = `700 ${b.nameFont}px system-ui, sans-serif`;
-                ctx.fillText(name, b.x + pad, b.y + b.h * (note ? 0.34 : 0.5));
-            }
-            if (sc?.picture && sceneImg?.complete && sceneImg.naturalWidth) {
-                const b = pictureBox(sc, W, H, sceneImg.naturalWidth, sceneImg.naturalHeight, how === 'inset');
-                if (b) ctx.drawImage(sceneImg, b.x, b.y, b.w, b.h);
-            }
-            for (const [id, el] of videos) if (el.srcObject.getTracks()[0]?.readyState === 'ended') { el.srcObject = null; videos.delete(id); }
-        };
-        draw();
-        release.push(ticker(1000 / 30, draw));
-
-        const stream = new MediaStream([...canvas.captureStream(30).getVideoTracks(), ...dest.stream.getAudioTracks()]);
+        const { stream, close } = roomPicture({ W, H, participants, nameOf, screenWord });
         const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: Math.round(W * H * 4.5), audioBitsPerSecond: 160000 });
         let chain = Promise.resolve();
         let failures = 0;
@@ -309,8 +326,7 @@ export async function startBroadcast({ room, jurisdictionId = null, title, accou
         };
         rec.start(1000);
         const clock = setInterval(() => { broadcast.seconds += 1; }, 1000);
-        release.push(() => clearInterval(clock), () => { try { rec.state !== 'inactive' && rec.stop(); } catch { /* already stopped */ } },
-            () => stream.getTracks().forEach((t) => t.stop()), () => audio.close().catch(() => {}), () => videos.forEach((el) => { el.srcObject = null; }));
+        release.push(() => clearInterval(clock), () => { try { rec.state !== 'inactive' && rec.stop(); } catch { /* already stopped */ } }, close);
         run = { id: info.id, release };
         broadcast.phase = 'live';
     } catch (e) {

@@ -55,6 +55,8 @@ export function useVoiceRoom() {
     const screenShareEnabled = ref(false);
     const mediaPending = ref({ mic: false, camera: false, screen: false });
     const audioBlocked = ref(false);
+    /** Work row W-1119: what the call server says about this call to every person in it, for example { recording: true }. */
+    const roomFacts = ref({});
     /** The sources this pass may publish: null = every source; [] = listen only (a guest pass). */
     const allowedSources = ref(null);
     /** @type {import('vue').Ref<Array<{identity,isLocal,isSpeaking,audioTrack,videoTrack,screenTrack}>>} */
@@ -89,6 +91,7 @@ export function useVoiceRoom() {
         screenShareEnabled.value = false;
         mediaPending.value = { mic: false, camera: false, screen: false };
         audioBlocked.value = false;
+        roomFacts.value = {};
         participants.value = [];
         allowedSources.value = null;
     }
@@ -137,8 +140,13 @@ export function useVoiceRoom() {
         participants.value = [r.localParticipant, ...r.remoteParticipants.values()].map(viewModel);
     }
 
+    function readFacts(r) {
+        try { roomFacts.value = JSON.parse(r.metadata || '{}') || {}; } catch { roomFacts.value = {}; }
+    }
+
     function wire(r) {
         const E = LK.RoomEvent;
+        r.on(E.RoomMetadataChanged, () => { if (isCurrent(r)) readFacts(r); });
         r.on(E.AudioPlaybackStatusChanged, () => {
             if (isCurrent(r)) audioBlocked.value = !r.canPlaybackAudio;
         });
@@ -386,6 +394,7 @@ export function useVoiceRoom() {
             // explicit microphone/camera/screen control after a successful join.
             connectionState.value = 'connected';
             audioBlocked.value = !r.canPlaybackAudio;
+            readFacts(r);
             syncParticipants();
             await refreshDevices();
             if (cancelled() || !isCurrent(r)) return;
@@ -444,6 +453,7 @@ export function useVoiceRoom() {
         screenShareEnabled,
         mediaPending,
         audioBlocked,
+        roomFacts,
         allowedSources,
         participants,
         devices,

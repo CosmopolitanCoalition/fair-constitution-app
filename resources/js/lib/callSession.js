@@ -241,9 +241,21 @@ function afterLoad() {
     });
 }
 
+/**
+ * Work row W-1119: a person is told before the entry that a call is recorded. The shell gives the question
+ * (lib/recordingNotice.js); it answers true to go in. A call this browser holds already is not asked again.
+ */
+let entryQuestion = null;
+let entryTurn = 0;
+function askBeforeEntry(ask) { entryQuestion = ask; }
+
 /** Start (or switch to) a call. One call at a time: joining a different room leaves the old one. */
 async function startCall(descriptor) {
     bindOnce();
+    if (entryQuestion && session.value?.room !== descriptor.room) {
+        const turn = ++entryTurn;
+        if (!(await entryQuestion(descriptor)) || turn !== entryTurn) return;
+    }
     // The old room is torn down in the background: its disconnect can stall on a dead connection, and the new
     // join must not wait for it. endCall clears the session and frees the join latch before it awaits.
     if (session.value && session.value.room !== descriptor.room) void endCall();
@@ -309,7 +321,7 @@ function setTranscript(room, record) {
 const peopleCount = computed(() => voice.participants.value.length);
 
 export function useCall() {
-    return { session, phase, recovering, shownHere, shareLost, voice, peopleCount, startCall, endCall, recover, setTranscript, clearShareLost: () => { shareLost.value = false; }, isFor: (room) => session.value?.room === room };
+    return { session, phase, recovering, shownHere, shareLost, voice, peopleCount, startCall, askBeforeEntry, endCall, recover, setTranscript, clearShareLost: () => { shareLost.value = false; }, isFor: (room) => session.value?.room === room };
 }
 
 export default useCall;

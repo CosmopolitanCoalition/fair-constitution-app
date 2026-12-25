@@ -340,6 +340,8 @@
   "spoken_stream_close": "The stream is closed.",
   "spoken_call_transcript_on": "The transcript is on. Every person in the call sees it.",
   "spoken_call_transcript_off": "The transcript is off.",
+  "spoken_call_recording_on": "Press Start in the call window. Every person in the call is told.",
+  "spoken_call_recording_off": "The recording ends. It is kept.",
   "spoken_call_broadcast_on": "Choose in the call window where the broadcast goes.",
   "spoken_call_broadcast_off": "The broadcast ends.",
   "spoken_call_meeting_state": "The call window shows what is on."

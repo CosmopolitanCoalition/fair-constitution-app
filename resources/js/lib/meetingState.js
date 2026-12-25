@@ -2,13 +2,14 @@
  * Work row W-1119, lane 2: what runs in the room of a call, for every place that shows the call.
  *
  * The box holds the state and every rule (App\Services\Rooms\MeetingState). Each part of the meeting
- * (transcript, captions, broadcast) says whether it is on, who turned it on and what this person may
+ * (transcript, recording, captions, broadcast) says whether it is on, who turned it on and what this person may
  * change. Components/Shell/MeetingControls.vue draws it in the room, in the floating window, in the
  * window on top and on the page of a call guest. One reader for each room, also when three places show it.
  *
  * It reads in a hidden tab too: the person may be in another program, and the signs must stay true.
  */
 import { computed, onScopeDispose, shallowReactive, watch } from 'vue';
+import { isRecordingRoom, stopRecording } from '@/lib/callRecording.js';
 import { useCall } from '@/lib/callSession.js';
 import { csrfFetch } from '@/lib/csrf.js';
 import { writeChoice } from '@/lib/liveCaptions.js';
@@ -109,6 +110,16 @@ export async function endMeetingBroadcast(source, how = {}) {
     return turnMeeting(source, 'broadcast', false, how);
 }
 
+/** Ends the recording. The browser that records sends its last seconds first; for any other browser the box ends it. */
+export async function endMeetingRecording(source, how = {}) {
+    if (isRecordingRoom(source.room)) {
+        await stopRecording();
+        await readMeeting(source.room);
+        return null;
+    }
+    return turnMeeting(source, 'recording', false, how);
+}
+
 /** A session of a call, or the room of a page, as the source of the reads. */
 const sourceOf = (s) => (s?.room ? { room: s.room, jurisdictionId: (s.mode && s.mode !== 'commons' ? null : s.jurisdictionId) || null, guest: s.guest === true || s.mode === 'guest' } : null);
 
@@ -144,5 +155,6 @@ export async function meetingAct(session, act) {
     if (item.on === on || !(on ? item.can_on : item.can_off)) return;
     if (item.needs || (key === 'broadcast' && !on && item.others > 0)) askMeeting(source.room, key);
     else if (key === 'broadcast') await endMeetingBroadcast(source);
+    else if (key === 'recording') await endMeetingRecording(source);
     else await turnMeeting(source, key, on);
 }

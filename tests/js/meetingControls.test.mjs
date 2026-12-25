@@ -22,10 +22,11 @@ const item = (key, more = {}) => ({ key, on: false, mine: false, by: null, by_ru
 async function store(box) {
     const session = Vue.shallowRef(null);
     const records = [];
-    const call = { session, phase: Vue.ref('active'), isFor: (r) => session.value?.room === r, setTranscript: (room, record) => { records.push([room, record]); }, voice: { participants: Vue.ref([]) } };
+    const call = { session, phase: Vue.ref('active'), isFor: (r) => session.value?.room === r, setTranscript: (room, record) => { records.push([room, record]); }, voice: { participants: Vue.ref([]), roomFacts: Vue.ref({}) } };
     const captionChoice = Vue.shallowReactive({ on: false, bars: 0 });
     const broadcast = Vue.reactive({ phase: 'idle', info: null, error: null, errorKey: null });
-    const log = { reads: [], posts: [], stops: 0, starts: [], timers: [], records };
+    const tape = Vue.reactive({ phase: 'idle', room: null, error: null, errorKey: null });
+    const log = { tapes: [], ended: 0, reads: [], posts: [], stops: 0, starts: [], timers: [], records };
     const answer = () => ({ room: 'r', kind: 'private', id: 's1', items: box.items });
     const context = vm.createContext({
         console, URLSearchParams,
@@ -36,13 +37,17 @@ async function store(box) {
     const room = { broadcast, stopBroadcast: async () => { log.stops += 1; broadcast.info = null; broadcast.phase = 'idle'; }, startBroadcast: async (o) => { log.starts.push(o); }, listBroadcasts: async () => ({ accounts: [{ key: 'yt', name: 'Channel' }] }) };
     const mods = {
         vue: Vue, '@/lib/callSession.js': { useCall: () => call }, '@/lib/liveCaptions.js': captions, '@/lib/roomBroadcast.js': room,
+        '@/lib/callRecording.js': {
+            recording: tape, isRecordingRoom: (r) => tape.room === r && tape.phase !== 'idle', stopRecording: async () => { log.ended += 1; tape.phase = 'idle'; }, startCallRecording() {},
+            startRecording: async (o) => { log.tapes.push(o); if (box.tapeFault) { tape.errorKey = box.tapeFault; return 'fault'; } Object.assign(tape, { phase: 'on', room: o.room }); return null; },
+        },
         '@/lib/csrf.js': { csrfFetch: async (url, o) => { const body = JSON.parse(o.body); log.posts.push([url, body]); if (box.refuse) return { ok: false, json: async () => ({ error: box.refuse }) }; box.onPost?.(body); return { ok: true, json: async () => answer() }; } },
     };
     const make = (values) => new vm.SyntheticModule(Object.keys(values), function () { for (const [k, v] of Object.entries(values)) this.setExport(k, v); }, { context });
     const mod = new vm.SourceTextModule(await read('lib/meetingState.js'), { context });
     await mod.link((name) => { assert.ok(mods[name], 'unexpected import ' + name); return make(mods[name]); });
     await mod.evaluate();
-    return { m: mod.namespace, call, captionChoice, broadcast, log, context, mods, make };
+    return { m: mod.namespace, tape, call, captionChoice, broadcast, log, context, mods, make };
 }
 
 function element(tag, text = '') {
@@ -176,6 +181,45 @@ test('a broadcast asks where it goes, starts only in the call, and the broadcast
     s.broadcast.info = { room: 'r' }; s.broadcast.phase = 'live';
     await s.m.endMeetingBroadcast({ room: 'r' });
     assert.deepEqual([s.log.stops, s.log.posts.length], [1, 1]);
+});
+
+test('a recording says who is told and who may watch before it starts, and its browser ends it itself', async (t) => {
+    const box = { items: [item('recording', { can_on: true, needs: 'publish', audience: 'public', auto: true, hours: 3, past: '/recordings?kind=legislature&id=x' })] };
+    const s = await store(box);
+    s.call.session.value = { room: 'r', mode: 'private' };
+    const ui = await bar(t, s);
+    assert.match(ui.text(), /Earlier recordings/);
+    await ui.press('Recording');
+    assert.equal(s.log.tapes.length, 0, 'nothing starts before the yes');
+    assert.match(textOf(ui.form()), /Every person in the call is told/);
+    assert.match(textOf(ui.form()), /Publish the recording when it ends/);
+    box.tapeFault = 'rc_no_recorder';
+    ui.form().props.onSubmit({ preventDefault() {} }); await settle();
+    assert.match(ui.text(), /This browser cannot record/);
+    box.tapeFault = null; s.tape.errorKey = null;
+    box.items = [item('recording', { on: true, mine: true, can_off: true, by: 'Ann', audience: 'public' })];
+    ui.form().props.onSubmit({ preventDefault() {} }); await settle();
+    assert.deepEqual([s.log.tapes.at(-1).room, s.log.tapes.at(-1).publish], ['r', 'auto'], 'published by itself is the default');
+    assert.match(ui.text(), /Ann records it/);
+    await ui.press('Recording');
+    assert.deepEqual([s.log.ended, s.log.posts.length], [1, 0], 'the last piece goes before the end');
+    await ui.press('Recording');
+    assert.deepEqual([s.log.ended, s.log.posts.at(-1)[1].item, s.log.posts.at(-1)[1].on], [1, 'recording', false], 'another browser asks the box');
+
+    // A private room: no publication is offered.
+    const p = await store({ items: [item('recording', { can_on: true, needs: 'publish', audience: 'members', auto: false, hours: null, past: null })] });
+    p.call.session.value = { room: 'r', mode: 'private' };
+    const own = await bar(t, p);
+    await p.m.meetingAct(p.call.session.value, 'recording_on'); await settle();
+    assert.match(textOf(own.form()), /Only its members can watch/);
+    assert.doesNotMatch(textOf(own.form()), /Publish the recording/);
+    // A room of another box: the sign comes from the call server.
+    const far = await store({ items: [] });
+    far.call.session.value = { room: 'r', mode: 'cohost' };
+    far.call.voice.roomFacts.value = { recording: true };
+    const seen = await bar(t, far);
+    assert.match(seen.text(), /This call is recorded/);
+    assert.equal(seen.switches().length, 0);
 });
 
 test('the caption lines show in a small window, where the page has no stage for them', async (t) => {

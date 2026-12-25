@@ -12,8 +12,8 @@ use RuntimeException;
  * the spoken words of a call (Voice\CallWindowVoice).
  *
  *   mtg_state   says what is on, who turned it on and what the person may change. Reads only.
- *   mtg_turn    turns the transcript or the captions on or off, or ends a broadcast. A broadcast starts
- *               in the call window: the person chooses the places there, and the picture comes from
+ *   mtg_turn    turns the transcript or the captions on or off, or ends a recording or a broadcast. Both start
+ *               in the call window: the person makes the choice there, and the picture comes from
  *               the browser of the person.
  *
  * The rules are those of the control bar: MeetingState asks the owner of each part.
@@ -44,7 +44,7 @@ class MeetingTools
         }
         [$key, $on] = $this->wanted($args);
         if ($key === null || $on === null) {
-            return ['text' => __('Say what goes on or off: the transcript, the captions or the broadcast.'), 'data' => $this->data($user, $place)];
+            return ['text' => __('Say what goes on or off: the transcript, the recording, the captions or the broadcast.'), 'data' => $this->data($user, $place)];
         }
         $reason = is_string($args['reason'] ?? null) ? $args['reason'] : null;
 
@@ -68,7 +68,8 @@ class MeetingTools
         $cut = (int) strrpos($act, '_');
         $key = substr($act, 0, $cut);
         // The browser that sends the broadcast ends it itself, so its picture stops first and it shows no fault.
-        if ($act === 'broadcast_off' && (MeetingState::item($this->meeting->view($user, $place), $key)['mine'] ?? false)) {
+        // The same holds for a recording: its last seconds arrive before it ends.
+        if (in_array($act, ['broadcast_off', 'recording_off'], true) && (MeetingState::item($this->meeting->view($user, $place), $key)['mine'] ?? false)) {
             return null;
         }
 
@@ -92,6 +93,9 @@ class MeetingTools
             // A choice of places, the own broadcast of this browser and the end of the broadcast of another person belong to the call window.
             return $on ? __('Choose in the call window where the broadcast goes.')
                 : ($item['mine'] ? $this->ended($user, $place) : __('Press the button in the call window to end the broadcast of the other person.'));
+        }
+        if ($key === MeetingState::RECORDING && $on) {
+            return __('Press Start in the call window. Every person in the call is told.');
         }
         if (! $on && $item['needs'] === 'reason' && trim((string) $reason) === '') {
             return __('Write in the call window why the transcript stops. The reason goes into the record.');
@@ -127,13 +131,14 @@ class MeetingTools
                 $out[] = match ($item['key']) {
                     MeetingState::TRANSCRIPT => $item['by_rule'] ? __('The transcript is on. The record rule of this body keeps it.')
                         : ($item['by'] === null ? __('The transcript is on.') : __('The transcript is on. :name turned it on.', ['name' => $item['by']])),
+                    MeetingState::RECORDING => $item['by'] === null ? __('This call is recorded.') : __('This call is recorded. :name records it.', ['name' => $item['by']]),
                     MeetingState::CAPTIONS => __('A person in this call reads captions. The words are not kept.'),
                     default => $item['by'] === null ? __('This call goes out as a broadcast.') : __('This call goes out as a broadcast. :name sends it.', ['name' => $item['by']]),
                 };
             }
         }
 
-        return $out === [] ? __('No transcript, no captions and no broadcast run in this call.') : implode(' ', $out);
+        return $out === [] ? __('No transcript, no recording, no captions and no broadcast run in this call.') : implode(' ', $out);
     }
 
     /** @return array{items: list<array<string, mixed>>} */

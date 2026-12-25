@@ -7,8 +7,9 @@
  *   The signs      what runs now and who turned it on. Every person in the call sees them, also before joining.
  *   The switches   one for each part this person may change. A part this person may not change says why.
  *
- * The box holds the state and every rule (App\Services\Rooms\MeetingState, read by lib/meetingState.js). Two acts ask
- * first: the end of a transcript of a public body asks for a written reason, and a broadcast asks where it goes.
+ * The box holds the state and every rule (App\Services\Rooms\MeetingState, read by lib/meetingState.js). Three acts ask
+ * first: the end of a transcript of a public body asks for a written reason, a broadcast asks where it goes, and a
+ * recording says who may watch it and that everyone is told.
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
 import { Link } from '@inertiajs/vue3';
@@ -17,9 +18,10 @@ import Icon from '@/Components/Ui/Icon.vue';
 import RoomCaptions from '@/Components/Civic/Room/RoomCaptions.vue';
 import { personLabel } from '@/Components/Civic/Room/roomPresentation.js';
 import { callPeople, inCallOf, startCallBroadcast } from '@/lib/callBroadcast.js';
+import { recording, startCallRecording, startRecording } from '@/lib/callRecording.js';
 import { useCall } from '@/lib/callSession.js';
 import { captionChoice, readChoice, writeChoice } from '@/lib/liveCaptions.js';
-import { endMeetingBroadcast, holdBar, meetingAsk, readMeeting, turnMeeting, useMeeting } from '@/lib/meetingState.js';
+import { endMeetingBroadcast, endMeetingRecording, holdBar, meetingAsk, readMeeting, turnMeeting, useMeeting } from '@/lib/meetingState.js';
 import { broadcast, listBroadcasts, startBroadcast } from '@/lib/roomBroadcast.js';
 
 const props = defineProps({
@@ -46,24 +48,27 @@ const { t } = useI18n();
 const call = useCall();
 const { items, source } = useMeeting(() => ({ room: props.room, jurisdictionId: props.jurisdictionId, guest: props.guest }));
 
-const ICONS = { transcript: 'file-text', captions: 'captions', broadcast: 'radio' };
-const label = (key) => ({ transcript: t('c_dock.mt_transcript'), captions: t('c_dock.mt_captions'), broadcast: t('c_dock.mt_broadcast') }[key] ?? key);
+const ICONS = { transcript: 'file-text', recording: 'record', captions: 'captions', broadcast: 'radio' };
+const label = (key) => ({ transcript: t('c_dock.mt_transcript'), recording: t('c_dock.mt_recording'), captions: t('c_dock.mt_captions'), broadcast: t('c_dock.mt_broadcast') }[key] ?? key);
 function sign(item) {
     if (item.key === 'transcript') return item.by_rule ? t('c_dock.mt_transcript_rule') : item.by ? t('c_dock.mt_transcript_by', { name: item.by }) : t('c_dock.mt_transcript_on');
+    if (item.key === 'recording') return (item.by ? t('c_dock.mt_recording_by', { name: item.by }) : t('c_dock.mt_recording_on')) + (item.waits ? ' ' + t('c_dock.mt_recording_waits') : '');
     if (item.key === 'captions') return t('c_dock.mt_captions_on');
     return item.by ? t('c_dock.mt_broadcast_by', { name: item.by }) : t('c_dock.mt_broadcast_on');
 }
-const running = computed(() => items.value.filter((x) => x.on));
+// The call server tells every person in the call that it is recorded, also a person of another box, where this box holds no state of the room.
+const told = computed(() => (call.isFor(props.room) && call.voice.roomFacts?.value?.recording === true && !items.value.some((x) => x.key === 'recording') ? [{ key: 'recording', on: true, by: null }] : []));
+const running = computed(() => [...told.value, ...items.value.filter((x) => x.on)]);
 const captions = computed(() => items.value.find((x) => x.key === 'captions') ?? null);
 // The choice of captions belongs to the device, so the switch follows it at once.
 const isOn = (item) => (item.key === 'captions' ? (captionChoice.on ?? item.mine) && (item.can_on || item.can_off) : item.on);
 const may = (item) => !props.guest && (item.can_on || item.can_off);
 const locked = computed(() => (props.guest || props.compact ? [] : items.value.filter((x) => !may(x) && x.why)));
 const inCall = computed(() => inCallOf(props.room, call));
-const joinFirst = (item) => item.key === 'broadcast' && !item.on && !inCall.value;
+const joinFirst = (item) => ['broadcast', 'recording'].includes(item.key) && !item.on && !inCall.value;
 
 /* ------------------------------------------------------------- on and off */
-const open = ref(null); // null | 'transcript' (the reason) | 'broadcast' (the places) | 'end' (the broadcast of another person)
+const open = ref(null); // null | 'transcript' (the reason) | 'recording' (what happens with it) | 'broadcast' (the places) | 'end' (the broadcast of another person)
 const reason = ref('');
 const error = ref(null);
 const busy = ref(false);
@@ -93,6 +98,9 @@ function flip(item) {
         if (item.on) item.others > 0 ? void show('end') : void run(() => endMeetingBroadcast(source.value, how()));
         else if (open.value === 'broadcast') open.value = null;
         else choose();
+    } else if (item.key === 'recording') {
+        if (item.on) void run(() => endMeetingRecording(source.value, how()));
+        else open.value === 'recording' ? (open.value = null) : void show('recording');
     } else if (item.on && item.needs === 'reason') open.value === 'transcript' ? (open.value = null) : void show('transcript');
     else void run(() => turnMeeting(source.value, item.key, !item.on, how()));
 }
@@ -102,6 +110,20 @@ const stopTranscript = () => run(async () => {
     return no;
 });
 const endOthers = () => run(() => endMeetingBroadcast(source.value, how()));
+
+/* ------------------------------------------------------------- a recording */
+const tape = computed(() => items.value.find((x) => x.key === 'recording') ?? null);
+const publishAtEnd = ref(true);
+const recordNow = () => run(async () => {
+    startCallRecording();
+    const no = await startRecording({
+        room: props.room, publish: publishAtEnd.value ? 'auto' : 'manual', screenWord: t('c_zq_connect.br_screen'), participants: callPeople(props.room), nameOf: (id, p) => personLabel(p) || id,
+    });
+    await readMeeting(props.room);
+    return no ? recording.error || t('c_dock.' + recording.errorKey) : null;
+});
+// Why the own recording ended with no press. The next one clears it.
+const tapeNote = computed(() => (recording.phase === 'idle' && recording.room === props.room ? recording.error || (recording.errorKey ? t('c_dock.' + recording.errorKey) : null) : null));
 
 /* ------------------------------------------------------------- the places of a broadcast */
 const places = reactive({ onNode: true, accounts: [], chosen: [], framing: 'landscape' });
@@ -134,7 +156,7 @@ function takeAsk() {
     meetingAsk.room = null;
     if (!item || !may(item) || joinFirst(item)) return;
     if (item.key === 'broadcast') item.on ? void show('end') : void choose();
-    else if (item.on && item.needs === 'reason') void show('transcript');
+    else if (item.key === 'recording') { if (!item.on) void show('recording'); } else if (item.on && item.needs === 'reason') void show('transcript');
 }
 
 let release = null;
@@ -152,7 +174,7 @@ onBeforeUnmount(() => { if (release) { release(); captionChoice.bars -= 1; } });
     <span v-if="props.marks" class="meeting-marks">
         <Icon v-for="x in running" :key="x.key" :name="ICONS[x.key]" size="sm" :label="sign(x)" />
     </span>
-    <section v-else-if="items.length" ref="box" class="meeting-bar" :class="{ 'meeting-bar--compact': props.compact }" :aria-label="t('c_dock.mt_region')">
+    <section v-else-if="items.length || told.length" ref="box" class="meeting-bar" :class="{ 'meeting-bar--compact': props.compact }" :aria-label="t('c_dock.mt_region')">
         <!-- Every person in the call sees what runs. -->
         <ul class="meeting-bar__signs" aria-live="polite" :aria-label="t('c_dock.mt_signs')">
             <li v-for="x in running" :key="x.key" class="meeting-bar__sign"><Icon :name="ICONS[x.key]" size="sm" /><span>{{ sign(x) }}</span></li>
@@ -176,6 +198,20 @@ onBeforeUnmount(() => { if (release) { release(); captionChoice.bars -= 1; } });
             <p class="meeting-bar__note">{{ t('c_dock.mt_reason_note') }}</p>
             <div class="meeting-bar__row">
                 <button type="submit" class="btn btn--primary btn--sm" :disabled="busy || !reason.trim()">{{ t('c_dock.mt_reason_go') }}</button>
+                <button type="button" class="btn btn--ghost btn--sm" @click="open = null">{{ t('c_dock.mt_cancel') }}</button>
+            </div>
+        </form>
+        <form v-else-if="open === 'recording' && tape" class="meeting-bar__form" @submit.prevent="recordNow" @keydown.esc.stop="open = null">
+            <p>{{ t('c_dock.mt_rec_told') }}</p>
+            <template v-if="tape.audience === 'public'">
+                <label class="meeting-bar__choice"><input v-model="publishAtEnd" type="checkbox" /> {{ t('c_dock.mt_rec_publish') }}</label>
+                <p class="meeting-bar__note">{{ publishAtEnd ? t('c_dock.mt_rec_publish_note') : t('c_dock.mt_rec_hand_note') }}</p>
+            </template>
+            <p v-else class="meeting-bar__note">{{ t('c_dock.mt_rec_members') }}</p>
+            <p class="meeting-bar__note">{{ t('c_dock.mt_rec_ends') }}</p>
+            <p v-if="tape.hours !== null && tape.hours < 24" class="meeting-bar__note">{{ tape.hours < 1 ? t('c_dock.mt_rec_room_little') : t('c_dock.mt_rec_room', { count: tape.hours }) }}</p>
+            <div class="meeting-bar__row">
+                <button type="submit" class="btn btn--primary btn--sm" :disabled="busy || !inCall">{{ t('c_dock.mt_rec_go') }}</button>
                 <button type="button" class="btn btn--ghost btn--sm" @click="open = null">{{ t('c_dock.mt_cancel') }}</button>
             </div>
         </form>
@@ -204,7 +240,8 @@ onBeforeUnmount(() => { if (release) { release(); captionChoice.bars -= 1; } });
                 <button type="button" class="btn btn--ghost btn--sm" @click="open = null">{{ t('c_dock.mt_cancel') }}</button>
             </div>
         </form>
-        <p v-if="error" class="meeting-bar__note" role="alert">{{ error }}</p>
+        <p v-if="error || tapeNote" class="meeting-bar__note" role="alert">{{ error || tapeNote }}</p>
+        <p v-if="tape?.past" class="meeting-bar__note"><Link :href="tape.past">{{ t('c_dock.mt_rec_past') }}</Link></p>
         <RoomCaptions v-if="showLines" :key="record.kind + record.id" :kind="record.kind" :id="record.id" lines :always="props.always" />
     </section>
 </template>
