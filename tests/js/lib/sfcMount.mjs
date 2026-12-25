@@ -18,6 +18,9 @@ import * as Vue from 'vue';
 import { parse, compileScript } from '@vue/compiler-sfc';
 import { stubFor } from './enI18nStub.mjs';
 
+// The title of the browser page draws nothing in the tree. A test that reads it gives its own Head in `stubs`.
+const PAGE_HEAD = { Head: { props: ['title'], setup: () => () => null } };
+
 const ROOT = new URL('../../../', import.meta.url);
 
 const compiled = new Map();
@@ -45,7 +48,7 @@ export function createLoader({ stubs = {}, globals = {} } = {}) {
 
     async function moduleFor(spec, from) {
         if (spec === 'vue') return synthetic(Vue, 'vue');
-        const stub = stubs[spec] || stubFor(spec) || (spec.endsWith('.css') ? {} : null); // a style file has no words to test
+        const stub = stubs[spec] || stubFor(spec) || (spec === '@inertiajs/vue3' ? PAGE_HEAD : spec.endsWith('.css') ? {} : null); // a style file has no words to test
         if (stub) return synthetic(stub, spec);
         const url = spec.startsWith('@/') ? new URL('resources/js/' + spec.slice(2), ROOT) : new URL(spec, from);
         if (modules.has(url.href)) return modules.get(url.href);

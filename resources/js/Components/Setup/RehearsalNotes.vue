@@ -90,7 +90,7 @@ function clear() {
 
         <label class="mb-2 block">
             <span class="mb-1 block">{{ t('c_rehearsal.nt_text') }}</span>
-            <textarea v-model="text" rows="3" class="w-full rounded bg-gov-border p-2"></textarea>
+            <textarea v-model="text" rows="3" class="w-full rounded border border-gov-border-strong bg-gov-surface-2 p-2 text-gov-fg"></textarea>
         </label>
 
         <div class="flex flex-wrap gap-2">
@@ -104,7 +104,7 @@ function clear() {
 
         <label v-if="block" class="mt-2 block">
             <span class="mb-1 block">{{ t('c_rehearsal.nt_block') }}</span>
-            <textarea :value="block" readonly rows="6" class="w-full rounded bg-gov-border p-2 font-mono text-xs"></textarea>
+            <textarea :value="block" readonly rows="6" class="w-full rounded border border-gov-border-strong bg-gov-surface-2 p-2 text-gov-fg font-mono text-xs"></textarea>
         </label>
     </aside>
 </template>

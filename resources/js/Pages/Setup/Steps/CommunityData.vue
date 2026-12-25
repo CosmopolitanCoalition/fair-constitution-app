@@ -13,6 +13,7 @@
  * sample props and saves nothing. In the rehearsal the Downloads card runs the sample clock.
  */
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { Head } from '@inertiajs/vue3'
 import { useI18n } from 'vue-i18n'
 import AppShellV2 from '@/Layouts/AppShellV2.vue'
 import DownloadsCard from '@/Components/Setup/DownloadsCard.vue'
@@ -136,10 +137,15 @@ const goOn = () => send({})
 const filmChoice = ref(props.choice || 'stream')
 const saveFilms = () => send({ choice: filmChoice.value })
 
+/* The title of the browser page: the h1 of the part on screen. */
+const TITLES = { where: 'where_title', data: 'data_title', background: 'bg_title', downloads: 'dl_page_title', films: 'films_title' }
+const pageTitle = computed(() => (TITLES[part.value] ? t('c_setupdata.' + TITLES[part.value]) : ''))
+
 const cardClass = (on) => (on ? 'border-emerald-600 bg-status-success/15' : 'border-gov-border bg-gov-surface')
 </script>
 
 <template>
+    <Head :title="pageTitle" />
     <div class="max-w-3xl mx-auto px-6 py-12 w-full space-y-6">
         <div v-if="error" role="alert" class="text-status-danger">{{ error }}</div>
 
@@ -153,11 +159,11 @@ const cardClass = (on) => (on ? 'border-emerald-600 bg-status-success/15' : 'bor
                     class="text-start border rounded-xl px-4 py-3" :class="cardClass(tools === c.id)">
                     <span class="block text-lg text-gov-fg">{{ t('c_setupdata.where_' + c.id) }}</span>
                     <span class="block text-sm text-gov-fg-muted">{{ t('c_setupdata.where_' + c.id + '_note', { box: linked[0]?.name || '' }) }}</span>
-                    <span v-if="recommended === c.id" class="block text-xs text-status-success mt-1">{{ t('c_setupdata.recommended') }}</span>
+                    <span v-if="recommended === c.id" class="block text-xs text-[var(--status-success-fg)] mt-1">{{ t('c_setupdata.recommended') }}</span>
                 </button>
             </div>
             <p v-if="room === 'no'" class="text-sm text-status-warning mt-3">{{ t('c_setupdata.where_small') }}</p>
-            <button type="button" :disabled="busy" @click="saveWhere" class="mt-6 px-5 py-2 bg-emerald-600 text-white rounded-md">{{ t('c_setupdata.continue') }}</button>
+            <button type="button" :disabled="busy" @click="saveWhere" class="mt-6 px-5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-md">{{ t('c_setupdata.continue') }}</button>
         </section>
 
         <!-- S4.1 Get the community data -->
@@ -186,7 +192,7 @@ const cardClass = (on) => (on ? 'border-emerald-600 bg-status-success/15' : 'bor
                         {{ download_bytes != null ? t('c_setupdata.data_size', { gb: gb(download_bytes) }) : t('c_setupdata.data_size_unknown') }}
                         <template v-if="sizes_are_samples"> {{ t('c_setupdata.sample_sizes') }}</template>
                     </span>
-                    <span v-if="recommended === c.id" class="block text-xs text-status-success mt-1">{{ t('c_setupdata.recommended') }}</span>
+                    <span v-if="recommended === c.id" class="block text-xs text-[var(--status-success-fg)] mt-1">{{ t('c_setupdata.recommended') }}</span>
                 </button>
             </div>
 
@@ -212,7 +218,7 @@ const cardClass = (on) => (on ? 'border-emerald-600 bg-status-success/15' : 'bor
             <p v-if="data === 'build'" class="mt-4 text-sm text-gov-fg-muted">{{ t('c_setupdata.build_detail') }}</p>
             <p v-if="data === 'later'" class="mt-4 text-sm text-gov-fg-muted">{{ t('c_setupdata.later_detail') }}</p>
 
-            <button type="button" :disabled="busy" @click="saveData" class="mt-6 px-5 py-2 bg-emerald-600 text-white rounded-md">{{ t('c_setupdata.continue') }}</button>
+            <button type="button" :disabled="busy" @click="saveData" class="mt-6 px-5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-md">{{ t('c_setupdata.continue') }}</button>
             <div class="mt-8">
                 <DownloadsCard :data="downloads" :tasks="sampleTasks" />
             </div>
@@ -245,7 +251,7 @@ const cardClass = (on) => (on ? 'border-emerald-600 bg-status-success/15' : 'bor
                     <span v-if="errors.attribution" class="block text-status-danger">{{ errors.attribution[0] }}</span>
                 </label>
             </div>
-            <button type="button" :disabled="busy" @click="saveBackground" class="mt-6 px-5 py-2 bg-emerald-600 text-white rounded-md">{{ t('c_setupdata.continue') }}</button>
+            <button type="button" :disabled="busy" @click="saveBackground" class="mt-6 px-5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-md">{{ t('c_setupdata.continue') }}</button>
         </section>
 
         <!-- S4.3 Long tasks keep running -->
@@ -253,7 +259,7 @@ const cardClass = (on) => (on ? 'border-emerald-600 bg-status-success/15' : 'bor
             <h1 class="text-2xl font-semibold text-gov-fg mb-2">{{ t('c_setupdata.dl_page_title') }}</h1>
             <p class="text-gov-fg-muted mb-6">{{ t('c_setupdata.dl_page_intro') }}</p>
             <DownloadsCard :data="downloads" :tasks="sampleTasks" />
-            <button type="button" :disabled="busy" @click="goOn" class="mt-6 px-5 py-2 bg-emerald-600 text-white rounded-md">{{ t('c_setupdata.continue') }}</button>
+            <button type="button" :disabled="busy" @click="goOn" class="mt-6 px-5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-md">{{ t('c_setupdata.continue') }}</button>
         </section>
 
         <!-- S4.4 Teaching films -->
@@ -269,7 +275,7 @@ const cardClass = (on) => (on ? 'border-emerald-600 bg-status-success/15' : 'bor
                     <span class="block text-sm text-gov-fg-muted">{{ t('c_setupdata.films_' + c + '_note') }}</span>
                 </button>
             </div>
-            <button type="button" :disabled="busy" @click="saveFilms" class="mt-6 px-5 py-2 bg-emerald-600 text-white rounded-md">{{ t('c_setupdata.continue') }}</button>
+            <button type="button" :disabled="busy" @click="saveFilms" class="mt-6 px-5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-md">{{ t('c_setupdata.continue') }}</button>
             <div v-if="films" class="mt-8">
                 <DownloadsCard :data="{ films }" :tasks="sampleTasks" />
             </div>

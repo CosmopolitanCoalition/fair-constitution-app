@@ -63,8 +63,9 @@
  *             or Play here): a browser plays no sound before that.
  *   a tour run records no completion, and its sample world rolls back as in every practice run.
  */
-import { needsScrollStop, onSize } from '@/lib/scrollStop.js'
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
+import { Head } from '@inertiajs/vue3'
+import { needsScrollStop, onSize } from '@/lib/scrollStop.js'
 import { useI18n } from 'vue-i18n'
 import { csrfFetch } from '@/lib/csrf.js'
 import { i18n } from '@/i18n/index.js'
@@ -122,6 +123,8 @@ const componentFor = (s) => {
 }
 // Lane GF7: the look of the page, and the screen that lies over it until the person begins.
 const welcome = props.definition.presentation === 'welcome'
+/* The title of the browser page: the name of the guide. The first start says what it is; the name on its screens is the brand. */
+const pageTitle = computed(() => t(welcome ? 'page_title' : props.definition.title))
 const overlayStep = props.definition.steps.find((s) => s.overlay) || null
 const overlayView = overlayStep ? componentFor(overlayStep) : null
 
@@ -710,6 +713,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
+    <Head :title="pageTitle" />
     <div class="fs" ref="frameEl" :class="{ 'fs-flow': !welcome, 'fs-hero': welcome && step?.hero, 'fs-leaving': leaving, 'fs-flow--practice': practice, 'fs-car': isCar }">
         <div class="fs-aura" aria-hidden="true" />
         <!-- Lane F29-W5: the one live region. A step is said once: its title (when the focus is elsewhere) and the assistant line. -->
@@ -884,8 +888,11 @@ onBeforeUnmount(() => {
 .fs-flow .fs-cap { max-width: min(100%, 22ch); overflow-wrap: anywhere; }
 :root[data-screen='tv'] .fs-flow .fs-cap { max-width: min(100%, 18ch); }
 @media (max-aspect-ratio: 1/1) and (max-width: 63.99rem), (max-width: 29.99rem) {
-    /* Here the column is a row above the step: the line takes the room beside the orb. */
-    .fs-flow .fs-cap { max-width: 100%; flex: 1 1 auto; min-width: 0; }
+    /* Here the column is a row above the step: the line takes the room beside the orb and "Say it again"
+       goes under it. A long line (a read-back) scrolls in at most a third of the screen: it never takes
+       the room of the step. */
+    .fs-flow .fs-asst { flex-wrap: wrap; align-items: flex-start; align-content: flex-start; justify-content: flex-start; max-height: 34vh; max-height: 34dvh; }
+    .fs-flow .fs-cap { max-width: 100%; flex: 1 1 calc(100% - 4rem); width: 0; min-width: 0; }
 }
 
 /* A wide monitor: the step, the header and the assistant column grow with the screen. */

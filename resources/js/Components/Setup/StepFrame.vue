@@ -44,7 +44,8 @@ const fromList = computed(() => !rehearsal.value && /^\/setup\/(walk|stage)\//.t
                 <p v-if="$slots.lede" class="frame-intro"><slot name="lede" /></p>
             </div>
         </header>
-        <section class="wz-card is-now st-card" :aria-label="title">
+        <!-- No name of its own: the h1 names the step, and a second landmark with that name only repeats it. -->
+        <section class="wz-card is-now st-card">
             <slot />
             <div v-if="error" role="alert" class="wz-msg wz-msg--bad"><Icon name="alert-triangle" size="sm" /><p>{{ error }}</p></div>
             <nav class="wz-actions st-nav" :aria-label="t('c_boxpages.st_nav')">

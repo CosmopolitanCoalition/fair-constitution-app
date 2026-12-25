@@ -45,7 +45,7 @@ const layers = computed(() => progress.value?.layers || [])
 
 const STEP_IDS = ['review', 'lock', 'generate', 'maps']
 const statusText = s => t(`c_personal.sfl_status_${s}`)
-const statusClass = s => s === 'done' ? 'bg-emerald-800 text-emerald-100' : (s === 'current' ? 'bg-blue-800 text-blue-100' : 'bg-gov-border text-gov-fg-strong')
+const statusClass = s => s === 'done' ? 'bg-emerald-800 text-emerald-100' : (s === 'current' ? 'bg-blue-800 text-blue-100' : 'border border-gov-border-strong bg-gov-surface-2 text-gov-fg-strong')
 const pct = l => {
     const total = Number(l.units_total || l.total || 0)
     const done = Number(l.units_done ?? l.done ?? 0)

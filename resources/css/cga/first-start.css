@@ -40,7 +40,10 @@ html.fs-on, html.fs-on body { height: 100%; overflow: hidden; overflow: clip; ov
   overflow: hidden; overflow: clip;
   --fs-target: 3rem;
 }
-.fs-aura { position: absolute; inset: -20%; pointer-events: none; z-index: 0; overflow: clip;
+/* The aura is the size of the frame and clips. Its light is larger and drifts inside it, so the frame
+   itself holds nothing wider than the screen. */
+.fs-aura { position: absolute; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; overflow: clip; }
+.fs-aura::before { content: ''; position: absolute; inset: -20%;
   background:
     radial-gradient(40% 45% at 22% 30%, color-mix(in oklch, var(--gov-primary) 34%, transparent), transparent 70%),
     radial-gradient(35% 40% at 78% 72%, color-mix(in oklch, var(--gov-gold) 14%, transparent), transparent 70%);
@@ -57,7 +60,8 @@ html.fs-on, html.fs-on body { height: 100%; overflow: hidden; overflow: clip; ov
 .fs-prog { flex: 1; display: flex; align-items: center; gap: .75rem; min-width: 0; color: var(--gov-fg-muted); font-size: .875rem; }
 .fs-prog-bar { flex: 1; max-width: 22rem; height: .3rem; border-radius: 999px; background: var(--gov-border); overflow: hidden; }
 .fs-prog-bar span { display: block; height: 100%; background: var(--gov-gold); border-radius: inherit; transition: width .5s ease-out; }
-.fs-prog-ch { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* The chapter name is never cut: a long one goes to a second line. */
+.fs-prog-ch { min-width: 0; overflow-wrap: anywhere; line-height: 1.2; }
 
 /* The two sound buttons: always on top, the tap screen included. */
 .fs-sound { position: absolute; z-index: 30; top: calc(.45rem + env(safe-area-inset-top, 0px)); inset-inline-end: calc(.75rem + env(safe-area-inset-right, 0px)); display: flex; gap: .4rem; }
@@ -250,9 +254,10 @@ html.fs-on, html.fs-on body { height: 100%; overflow: hidden; overflow: clip; ov
   .fs { grid-template-areas: "top" "asst" "stage" "nav"; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto; }
   .fs-top { padding: .5rem 1rem; padding-inline-end: 7rem; gap: .75rem; }
   .fs-brand span { display: none; }
-  .fs-prog-bar { max-width: none; min-width: 3rem; }
-  /* The chapter name takes a second line before it is cut (W-1110). */
-  .fs-prog-ch { white-space: normal; line-height: 1.25; }
+  .fs-prog-bar { max-width: none; }
+  /* The bar on one line, the chapter name under it with the whole width. */
+  .fs-prog { flex-direction: column; align-items: stretch; gap: .25rem; }
+  .fs-prog-bar { flex: none; }
   .fs-asst { flex-direction: row; text-align: start; justify-content: flex-start; gap: .75rem; padding: .6rem 1rem; border: 0; border-bottom: 1px solid var(--gov-border); }
   .fs-orb { width: 3.25rem; height: 3.25rem; }
   .fs-cap-who { display: none; }

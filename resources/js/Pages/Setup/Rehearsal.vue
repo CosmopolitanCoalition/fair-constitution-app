@@ -17,7 +17,7 @@
  * them on unmount. freeze=1 stops the clock and hides the caret for pictures.
  */
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
-import { router } from '@inertiajs/vue3'
+import { Head, router } from '@inertiajs/vue3'
 import { useI18n } from 'vue-i18n'
 import AppShellV2 from '@/Layouts/AppShellV2.vue'
 import RehearsalBar from '@/Components/Setup/RehearsalBar.vue'
@@ -85,6 +85,9 @@ const task = computed(() => taskAt({ elapsedSeconds: clock.value.elapsed, speed:
 
 const stepTitle = computed(() => (props.rehearsal.step ? t('c_setupflow.' + props.rehearsal.step.replace('.', '_') + '_title') : ''))
 
+/* The title of the browser page: the step on screen, or the list of all steps. */
+const pageTitle = computed(() => (props.rehearsal.view === 'all' ? t('c_rehearsal.sheet_title') : stepTitle.value || t('c_rehearsal.bar_label')))
+
 /* The bar choices that are step actions: another step, or a task state (halt, resume). */
 const STEP_ACTION_KEYS = ['step', 'state']
 
@@ -148,6 +151,7 @@ onUnmounted(() => {
 </script>
 
 <template>
+    <Head :title="pageTitle" />
     <div class="w-full" :class="{ 'srh-freeze': rehearsal.freeze }" :data-rehearsal-step="rehearsal.step">
         <RehearsalBar
             :rehearsal="rehearsal"
@@ -188,6 +192,10 @@ onUnmounted(() => {
 </template>
 
 <style>
+/* The bar sticks from 64rem on (RehearsalBar.vue): a control that takes the focus stops below it. */
+@media (min-width: 64rem) {
+    html:has(.srh-bar) { scroll-padding-block-start: 12rem; }
+}
 .srh-freeze,
 .srh-freeze * {
     caret-color: transparent !important;

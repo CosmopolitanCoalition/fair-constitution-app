@@ -116,10 +116,11 @@ defineExpose({ search, q });
 </template>
 
 <style scoped>
-.flow-find { display: grid; gap: var(--space-1); min-width: 0; }
+/* One column that may be narrower than its longest word: a long label wraps and the field keeps to the screen. */
+.flow-find { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-1); min-width: 0; overflow-wrap: anywhere; }
 .flow-find-label { font-weight: 600; }
 /* Lane P1: the field is clearly a field at rest in both themes: its own fill and a strong edge. */
-.flow-find-field { inline-size: 100%; min-block-size: 2.75rem; font-size: 1rem; padding-inline: var(--space-2);
+.flow-find-field { inline-size: 100%; min-inline-size: 0; min-block-size: 2.75rem; font-size: 1rem; padding-inline: var(--space-2);
     background: var(--gov-surface-2, var(--gov-surface)); color: var(--gov-fg); border: 2px solid var(--gov-border-strong, currentColor); border-radius: var(--radius-md, .375rem); }
 .flow-find-field::placeholder { color: var(--gov-fg-muted); opacity: 1; }
 .flow-find-field:focus-visible { outline: 3px solid var(--gov-focus, var(--gov-primary)); outline-offset: 2px; }

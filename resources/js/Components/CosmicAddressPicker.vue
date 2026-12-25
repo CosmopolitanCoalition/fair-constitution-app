@@ -149,26 +149,26 @@ watch(() => props.modelValue, (v) => {
 
 <template>
     <div class="space-y-3">
-        <div class="text-xs text-gray-400 ps-1">{{ t('c_shell_components.cosmic_address_picker.multiverse', 'Multiverse ▸') }}</div>
+        <div class="text-xs text-gov-fg-muted ps-1">{{ t('c_shell_components.cosmic_address_picker.multiverse', 'Multiverse ▸') }}</div>
 
-        <div v-if="loadingPath" class="text-sm text-gray-400">{{ t('c_shell_components.cosmic_address_picker.loading', 'Loading cosmic address…') }}</div>
-        <div v-else-if="error" class="text-sm text-red-400">{{ error }}</div>
+        <div v-if="loadingPath" class="text-sm text-gov-fg-muted">{{ t('c_shell_components.cosmic_address_picker.loading', 'Loading cosmic address…') }}</div>
+        <div v-else-if="error" class="text-sm text-status-danger">{{ error }}</div>
 
         <div v-else class="space-y-2">
             <div
                 v-for="(lvl, i) in levels"
                 :key="lvl.type"
-                class="flex items-center gap-3"
+                class="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-3"
             >
                 <label
-                    class="text-xs uppercase tracking-wide text-gray-400 w-32 shrink-0"
+                    class="text-xs uppercase tracking-wide text-gov-fg-muted sm:w-32 sm:shrink-0"
                     :for="`cosmic-${lvl.type}`"
                 >{{ lvl.label }}</label>
                 <select
                     :id="`cosmic-${lvl.type}`"
                     :value="lvl.selectedId"
                     @change="onLevelChange(i, $event.target.value)"
-                    class="flex-1 bg-gray-900 border border-gray-700 rounded-md px-3 py-2 text-sm text-gray-100 focus:border-blue-500 focus:outline-none"
+                    class="w-full min-w-0 sm:w-auto sm:flex-1 bg-gov-surface-2 border border-gov-border-strong rounded-md px-3 py-2 text-sm text-gov-fg focus:border-blue-500 focus:outline-none"
                 >
                     <option
                         v-for="opt in lvl.options"

@@ -6,6 +6,7 @@
  * or has been away long enough.
  */
 import { onBeforeUnmount, onMounted } from 'vue'
+import { Head } from '@inertiajs/vue3'
 import { useI18n } from 'vue-i18n'
 import StatecraftLogo from '@/Components/Brand/StatecraftLogo.vue'
 
@@ -27,6 +28,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
+    <Head :title="t('c_flow.held_title')" />
     <div class="fs fs-hero">
         <div class="fs-aura" aria-hidden="true" />
         <header class="fs-top">

@@ -32,8 +32,10 @@ const props = defineProps({
 
 const emit = defineEmits(['jump', 'halt', 'resume'])
 
-/** Every page component, loaded when it is first shown. */
-const pages = import.meta.glob('../**/*.vue')
+/** Every page component, loaded when it is first shown. The keys start at the project root: a relative
+    pattern names the pages of this folder './...', so no Setup page was found. */
+const PAGES = '/resources/js/Pages/'
+const pages = import.meta.glob('/resources/js/Pages/**/*.vue')
 
 const FRAME_WIDTH = { phone: '390px', tablet: '820px', desktop: '1280px', tv: '1920px', car: '1280px' }
 
@@ -43,13 +45,17 @@ const cache = new Map()
 
 function pageFor(name) {
     if (!cache.has(name)) {
-        const loader = pages[`../${name}.vue`]
+        const loader = pages[`${PAGES}${name}.vue`]
         cache.set(name, loader
             ? defineAsyncComponent({ loader, loadingComponent: { render: () => h('p', { class: 'p-4 text-gov-fg-strong' }, t('c_rehearsal.loading')) } })
             : null)
     }
     return cache.get(name)
 }
+
+/* One step on the page: its title is the h1. On the sheet of all steps the sheet has the h1. */
+const heading = computed(() => (props.entries.length === 1 ? 'h1' : 'h2'))
+const titleOf = (id) => t('c_setupflow.' + String(id).replace('.', '_') + '_title')
 
 function typedLines(id) {
     return answerLines(answersFor(id, props.answers), { yes: t('c_rehearsal.typed_yes'), no: t('c_rehearsal.typed_no'), lang: locale?.value })
@@ -98,18 +104,22 @@ function clockText(seconds) {
 
             <article v-if="!stageOpen(entry.id, task)" class="rounded border border-gov-border-strong bg-gov-surface p-4 text-gov-fg" data-stage-waits>
                 <p class="text-xs uppercase tracking-wide text-gov-fg-muted">{{ entry.id }}</p>
+                <component :is="heading" class="mt-1 text-xl font-semibold">{{ titleOf(entry.id) }}</component>
                 <p class="mt-1">{{ t('c_rehearsal.dl_stage8_waits') }}</p>
                 <button type="button" class="mt-2 rounded border border-gov-border-strong px-2 py-1 text-sm" @click="emit('jump', 'done')">{{ t('c_rehearsal.dl_jump_done') }}</button>
             </article>
 
             <template v-else-if="entry.target">
                 <component :is="pageFor(entry.target.component)" v-if="pageFor(entry.target.component)" v-bind="entry.target.props" />
-                <p v-else class="p-4 text-status-danger">{{ t('c_rehearsal.missing_page', { name: entry.target.component }) }}</p>
+                <div v-else class="p-4">
+                    <component :is="heading" class="text-xl font-semibold text-gov-fg">{{ titleOf(entry.id) }}</component>
+                    <p class="mt-1 text-status-danger">{{ t('c_rehearsal.missing_page', { name: entry.target.component }) }}</p>
+                </div>
             </template>
 
             <article v-else-if="entry.card" class="rounded border border-gov-border-strong bg-gov-surface p-4 text-gov-fg">
                 <p class="text-xs uppercase tracking-wide text-gov-fg-muted">{{ entry.card.id }} {{ t(entry.card.stage_key) }}</p>
-                <h1 class="mt-1 text-xl font-semibold">{{ t(entry.card.title_key) }}</h1>
+                <component :is="heading" class="mt-1 text-xl font-semibold">{{ t(entry.card.title_key) }}</component>
                 <p class="mt-1 inline-block rounded bg-status-warning/15 px-2 py-0.5 text-xs text-[var(--status-warning-fg)]">
                     {{ entry.card.mark === 'terminal' ? t('c_rehearsal.card_terminal') : t('c_rehearsal.card_not_built') }}
                 </p>
