@@ -7,7 +7,7 @@ The set-up guides of the ways to reach the assistant are one folder up: [app.md]
 
 | Module | What it does | Tools |
 |---|---|---|
-| [Calendar](calendar.md) | Reads your events and books new ones. | 2 |
+| [Calendar](calendar.md) | Reads your events and adds new ones. | 2 |
 | [Mail](mail.md) | Reads your inbox and drafts replies. | 2 |
 | [Tasks](tasks.md) | Reads, adds and changes tasks. | 3 |
 | [Contacts](people.md) | Finds people in your contacts. | 1 |

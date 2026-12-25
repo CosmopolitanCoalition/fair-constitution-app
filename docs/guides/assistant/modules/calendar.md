@@ -2,7 +2,7 @@
 
 Written by `php artisan assistant:module-docs` from the tool list of the assistant (`app/Services/Assistant/ToolCatalog.php`). Do not edit by hand.
 
-Reads your events and books new ones.
+Reads your events and adds new ones.
 
 ## Set up
 
