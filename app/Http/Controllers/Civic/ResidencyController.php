@@ -219,9 +219,9 @@ class ResidencyController extends Controller
      */
     private function placesNamed(string $q): \Illuminate\Support\Collection
     {
-        $literal = addcslashes($q, '%_\\');
+        $literal = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $q);
         $ids = fn (string $column, string $like) => DB::table('jurisdictions')->whereNull('deleted_at')
-            ->whereRaw("{$column} like ? escape '\\'", [$like])->limit(60)->pluck('id')->all();
+            ->whereRaw("{$column} like ? escape '!'", [$like])->limit(60)->pluck('id')->all();
 
         $found = [...DB::table('jurisdictions')->whereNull('deleted_at')->whereRaw('lower(name) = ?', [$q])->limit(60)->pluck('id')->all(),
             ...$ids('lower(name)', $literal.'%')];
