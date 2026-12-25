@@ -47,6 +47,7 @@ class BridgeCallsTest extends TestCase
     private array $out = [];
 
     /** @var array<string, string> account id => state the pretend bridge reports, or none when the account is gone */
+    /** Account acc-9 is Ben's, each other one is Ann's: the bridge answers for the person that is asked for. */
     private array $logins = ['acc-1' => 'CONNECTED'];
 
     private bool $down = false;
@@ -154,7 +155,7 @@ class BridgeCallsTest extends TestCase
         $path = rawurldecode($url['path']);
         if ($url['host'] === 'bridge-whatsapp') {
             if (str_ends_with($path, '/v3/whoami')) {
-                return Http::response(['logins' => collect($this->logins)->map(fn ($s, $id) => ['id' => $id, 'name' => 'mine', 'state_event' => $s, 'state' => ['state_event' => $s], 'profile' => []])->values()->all()]);
+                return Http::response(['logins' => collect($this->logins)->filter(fn ($s, $id) => ($id === 'acc-9') === str_contains((string) ($q['user_id'] ?? ''), 'u-ben'))->map(fn ($s, $id) => ['id' => $id, 'name' => 'mine', 'state_event' => $s, 'state' => ['state_event' => $s], 'profile' => []])->values()->all()]);
             }
             if (str_contains($path, '/v3/logout/')) {
                 unset($this->logins[basename($path)]);
