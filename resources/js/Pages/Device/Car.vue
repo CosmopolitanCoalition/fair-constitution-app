@@ -132,7 +132,7 @@ async function ask(words) {
 .carhome-card h2 { margin: 0; font-size: 1.1rem; font-weight: 700; }
 .carhome-card-text { margin: 0; flex: 1 1 auto; font-size: clamp(1.4rem, 2.6vw, 2rem); line-height: 1.3; overflow-wrap: anywhere; }
 .carhome-card-acts { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-.carhome-card-btn { max-inline-size: 100%; overflow-wrap: anywhere; min-block-size: 4rem; padding-inline: 1.25rem; font-size: 1.2rem; align-items: center; justify-content: center; }
+.carhome-card-btn { min-block-size: 4rem; max-inline-size: 100%; overflow-wrap: anywhere; padding-inline: 1.25rem; font-size: 1.2rem; align-items: center; justify-content: center; }
 .carhome-asks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 0.75rem; }
 .carhome-big { min-inline-size: 0; overflow-wrap: break-word; min-block-size: 5rem; padding: 0.5rem 1.25rem; font: inherit; font-size: 1.3rem; font-weight: 600; cursor: pointer; border-radius: 1rem;
     border: 2px solid var(--gov-border-strong, currentColor); background: var(--gov-surface, Canvas); color: var(--gov-fg, CanvasText); }
