@@ -22,8 +22,12 @@ line() { head -n 1 "$NET/$1" 2>/dev/null | tr -d '\r\n'; }
 mkdir -p "$STATE" && chmod 700 "$STATE"
 # The private network ends in this container: no right on the network of the box is needed. Port 1055
 # carries the messages of the app out. Only the services of this box reach it.
+# The client hands what arrives from the private network to 127.0.0.1. So port 1055 must not answer there: a
+# meeting point that sets wrong rules would else reach every service of this box through it.
+SELF="${NET_SELF:-$(hostname -i 2>/dev/null | tr ' ' '\n' | grep -E '^[0-9]+(\.[0-9]+){3}$' | grep -vE '^(127|0)\.' | head -n 1)}"
+[ -n "$SELF" ] || { echo "private-net: this container has no address in the box network yet. It starts again."; sleep 5; exit 1; }
 tailscaled --tun=userspace-networking --statedir="$STATE" --state="$STATE/client.state" --socket="$SOCKET" \
-    --socks5-server=0.0.0.0:1055 --no-logs-no-support >/dev/null 2>&1 &
+    --socks5-server="$SELF:1055" --no-logs-no-support >/dev/null 2>&1 &
 MAIN=$!
 trap 'kill "$MAIN" 2>/dev/null; wait "$MAIN"; exit 0' TERM INT
 

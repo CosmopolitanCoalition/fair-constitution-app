@@ -268,8 +268,10 @@ class PrivateNetwork
                 return [200, ['state' => 'older']];
             }
             if ($row->primary_server_id === $this->store->serverId()) {
-                // This box was away. It takes the role back only when nobody followed the other box.
-                if (($body['followers'] ?? 0) === 0 && $this->meeting->works($row)) {
+                // While the program of this box works and other boxes still ask here, no box can say the role away,
+                // whatever number of followers it names. A box that was away gives the role up when others followed
+                // the new one: they do not ask here any more.
+                if ($this->meeting->works($row) && (($body['followers'] ?? 0) === 0 || $this->meeting->stillAsked($from))) {
                     return [200, ['state' => 'still_primary'] + $this->plan($row)];
                 }
             } elseif (! $row->primary_closed && $this->recent($row->primary_ok_at)) {
@@ -415,10 +417,11 @@ class PrivateNetwork
             $said++;
             $answer = $this->tell($peer, ['type' => 'primary', 'followers' => $this->meeting->followers()] + $this->offer($row));
             $state = $answer === null ? null : ($answer[1]['state'] ?? null);
-            if ($state === 'still_primary' && $id === $row->before_server_id && $this->meeting->followers() === 0) {
-                // The box that had the role is back, and nobody followed this box. The role goes back.
+            if ($state === 'still_primary' && $id === $row->before_server_id) {
+                // The box that had the role is back. The role goes back when its public name answers too: a box
+                // whose program runs behind a closed port cannot be the meeting point.
                 $offer = self::cleanOffer($answer[1], $peer);
-                if ($offer !== null && $offer['network_id'] === $row->network_id) {
+                if ($offer !== null && $offer['network_id'] === $row->network_id && $this->answers($offer['url'])) {
                     $this->follow($id, $offer);
 
                     return null;

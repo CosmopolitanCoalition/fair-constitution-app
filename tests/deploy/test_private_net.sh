@@ -35,7 +35,7 @@ chmod +x "$WS/bin/tailscaled" "$WS/bin/tailscale"
 until_state() { i=0; while [ $i -lt 40 ]; do grep -q "\"state\":\"$1\"" "$WS/net/state.json" 2>/dev/null && return 0; i=$((i + 1)); sleep 0.5; done; return 1; }
 
 printf '\n' > "$WS/net/server"; echo n-sample > "$WS/net/name"; : > "$WS/net/front"
-WS="$WS" PATH="$WS/bin:$PATH" NET_DIR="$WS/net" NET_CHECK_SECONDS=1 NET_SOCKET="$WS/sock" NET_HOSTS="$WS/hosts" sh "$ROOT/docker/private-net/run.sh" > "$WS/out" 2>&1 &
+WS="$WS" PATH="$WS/bin:$PATH" NET_DIR="$WS/net" NET_CHECK_SECONDS=1 NET_SOCKET="$WS/sock" NET_HOSTS="$WS/hosts" NET_SELF=172.20.0.9 sh "$ROOT/docker/private-net/run.sh" > "$WS/out" 2>&1 &
 MAIN=$!
 until_state off; ok $? "with no network chosen it is off"
 
@@ -57,6 +57,8 @@ grep -q '"BackendState": "Running"' "$WS/net/peers.json"; ok $? "it says what it
 grep -q -- '--login-server=https://net.oak.example.org' "$WS/calls"; ok $? "it signs in at the meeting point of the boxes"
 ! grep -q 'tailscale.com' "$WS/calls"; ok $? "it uses no address of the Tailscale company"
 
+# What arrives from the private network is handed to 127.0.0.1, so the way out must not answer there.
+grep -q -- '--socks5-server=172.20.0.9:1055' "$WS/calls"; ok $? "the way out answers in the box network only, never on every address"
 grep -q -- 'up .*--advertise-exit-node=false' "$WS/calls" && ! grep -q -- 'advertise-exit-node=true' "$WS/calls"; ok $? "it is no way out to the internet without the choice of the owner"
 ! grep -q 'tailscale .* set ' "$WS/calls"; ok $? "nothing is set again while the choice stays"
 echo on > "$WS/net/exit"; sleep 3

@@ -520,6 +520,34 @@ class PrivateNetworkWaysTest extends PrivateNetworkCase
         $this->fromBox($this->box('Ash', false), ['type' => 'way'])->assertForbidden();
     }
 
+    public function test_a_name_this_box_takes_later_is_not_passed_on_any_more(): void
+    {
+        $this->certificate('elm.example.test');
+        [$oak] = $this->carrying();
+        $ask = fn () => $this->fromBox($oak, ['type' => 'entry', 'names' => ['home.oak.example.test', 'club.example.org']])->assertOk()->json('state');
+        $this->assertSame('carried', $ask());
+        $this->minute($oak);
+        $this->assertStringContainsString('-i club.example.org }', $this->files()[1]);
+        // The owner of this box puts a site on that name. The linked box never asks again.
+        $this->certificate('elm.example.test', 'club.example.org');
+        $this->minute($oak);
+        $this->assertStringNotContainsString('club.example.org', $this->files()[1]);
+        $this->assertStringContainsString('-i home.oak.example.test }', $this->files()[1]);
+        $this->assertSame('name_taken', $ask());
+        $this->assertStringNotContainsString('club.example.org', $this->files()[1]);
+    }
+
+    public function test_an_entry_is_answered_also_when_its_files_cannot_be_written_now(): void
+    {
+        [$oak] = $this->carrying();
+        \Illuminate\Support\Facades\File::deleteDirectory($this->dir.'/entry');
+        file_put_contents($this->dir.'/entry', 'not a folder');
+        $this->fromBox($oak, ['type' => 'entry', 'names' => ['home.oak.example.test']])->assertOk()->assertJsonPath('state', 'carried');
+        unlink($this->dir.'/entry');
+        $this->minute($oak);
+        $this->assertStringContainsString('home.oak.example.test', $this->files()[1]);
+    }
+
     public function test_the_rules_open_the_entry_port_for_the_chosen_pair_only(): void
     {
         [$a, $b, $c] = array_map(fn ($i) => "0000000$i-0000-4000-8000-000000000000", [1, 2, 3]);

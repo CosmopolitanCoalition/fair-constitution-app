@@ -295,6 +295,57 @@ class PrivateNetworkTest extends PrivateNetworkCase
         $this->fromBox($pine, ['type' => 'hello', 'links' => [], 'need_key' => true])->assertOk()->assertJsonPath('state', 'moved')->assertJsonPath('primary', $oak['server_id'])->assertJsonMissingPath('key');
     }
 
+    public function test_a_box_of_the_line_cannot_say_the_role_away_while_others_still_ask_here(): void
+    {
+        $this->serving();
+        [$oak, $pine] = [$this->box('Oak'), $this->box('Pine')];
+        $hello = fn (array $box) => $this->fromBox($box, ['type' => 'hello', 'links' => [$this->self()], 'can_serve' => $box === $oak, 'url' => $box['meeting'], 'need_key' => false])->assertOk();
+        $hello($oak);
+        $hello($pine);
+        $this->device(2, $oak['server_id']);
+        $this->device(3, $pine['server_id']);
+        $this->tick();
+        $say = fn () => $this->fromBox($oak, ['type' => 'primary', 'network_id' => $this->row()->network_id, 'epoch' => 2, 'url' => $oak['meeting'], 'followers' => 50])->assertOk()->json('state');
+        $this->assertSame('still_primary', $say());
+        $this->assertSame([$this->self(), 1], [$this->row()->primary_server_id, (int) $this->row()->epoch]);
+        // The program of this box is down: the role goes on.
+        $this->works = false;
+        $this->assertSame('following', $say());
+    }
+
+    public function test_the_first_box_gives_the_role_up_when_nobody_asks_there_any_more(): void
+    {
+        $this->serving();
+        [$oak, $pine] = [$this->box('Oak'), $this->box('Pine')];
+        foreach ([$oak, $pine] as $box) {
+            $this->fromBox($box, ['type' => 'hello', 'links' => [$this->self()], 'can_serve' => $box === $oak, 'url' => $box['meeting'], 'need_key' => false])->assertOk();
+        }
+        $this->device(3, $pine['server_id']);
+        $this->tick();
+        $this->travel(500)->seconds();
+        $this->fromBox($oak, ['type' => 'primary', 'network_id' => $this->row()->network_id, 'epoch' => 2, 'url' => $oak['meeting'], 'followers' => 1])->assertOk()->assertJsonPath('state', 'following');
+    }
+
+    public function test_the_role_goes_back_only_to_a_box_whose_public_name_answers(): void
+    {
+        [$oak, $pine] = $this->standby();
+        $this->up[$oak['meeting']] = false;
+        $this->others[$oak['url']] = [];
+        $this->tick();
+        $this->travel(320)->seconds();
+        $this->tick();
+        $this->assertSame($this->self(), $this->row()->primary_server_id);
+        // Oak runs, but its port is closed: it says that it has the role, and nobody can reach it there.
+        $this->others[$oak['url']]['primary'] = ['state' => 'still_primary', 'network_id' => $oak['network'], 'epoch' => 1, 'url' => $oak['meeting'], 'name' => 'Oak'];
+        $this->travel(300)->seconds();
+        $this->tick();
+        $this->assertSame($this->self(), $this->row()->primary_server_id);
+        $this->up[$oak['meeting']] = true;
+        $this->travel(300)->seconds();
+        $this->tick();
+        $this->assertSame($oak['server_id'], $this->row()->primary_server_id);
+    }
+
     public function test_the_owner_hands_the_role_over_and_only_the_meeting_point_in_use_can_do_that(): void
     {
         [$oak, $pine] = $this->standby();

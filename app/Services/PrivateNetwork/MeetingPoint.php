@@ -191,8 +191,20 @@ class MeetingPoint
 
     public static function folder(string $path, int $mode = 0755): void
     {
-        if (! is_dir($path) && ! @mkdir($path, $mode, true) && ! is_dir($path)) {
+        if (is_dir($path)) {
+            return;
+        }
+        $above = dirname($path);
+        if ($above !== $path && ! is_dir($above)) {
+            self::folder($above);
+        }
+        if (! @mkdir($path, $mode) && ! is_dir($path)) {
             throw new \RuntimeException(__('A folder of the private network cannot be made.'));
+        }
+        // The timer runs as root and the pages do not. Both write here, so the folder gets the owner of the folder above it.
+        if (function_exists('posix_geteuid') && posix_geteuid() === 0 && ($owner = @fileowner($above)) !== false) {
+            @chown($path, $owner);
+            @chgrp($path, (int) @filegroup($above));
         }
     }
 
@@ -338,6 +350,13 @@ class MeetingPoint
         return DB::table(NetworkStore::MEMBERS)->where('status', 'joined')->where('server_id', '!=', $this->store->serverId())->where('last_seen_at', '>', now()->subMinutes(30))->count();
     }
 
+    /** Does another box than this one and $but still ask here for its place? A box on the network says hello every few minutes. */
+    public function stillAsked(string $but): bool
+    {
+        return DB::table(NetworkStore::MEMBERS)->where('status', 'joined')->whereNotIn('server_id', [$this->store->serverId(), $but])
+            ->where('last_seen_at', '>', now()->subSeconds((int) config('private_network.hello_every') + 90))->exists();
+    }
+
     /**
      * The boxes that can take the role, in their order.
      *
@@ -387,21 +406,30 @@ class MeetingPoint
         }
 
         // Two requests at one moment must not write an older list of rules over a newer one.
-        return (bool) Cache::lock('private-network-rules', 30)->block(8, function () use ($key, $self, $links) {
-            $all = $ways = [];
-            foreach ($this->members() as $m) {
-                $all[(string) $m->server_id] = $m->server_id === $self ? array_keys($links) : (array) json_decode((string) $m->links, true);
-                if (($m->way_in ?? null) !== null) {
-                    $ways[(string) $m->server_id] = (string) $m->way_in;
-                }
-            }
-            if (! $this->api->setPolicy($key, NetworkPolicy::text(NetworkPolicy::build($all, $this->devices($all), $ways, $this->exits())))) {
-                return false;
-            }
-            $this->devicesInStep($key);
+        try {
+            return (bool) Cache::lock('private-network-rules', 30)->block(8, fn () => $this->setRules($key, $self, $links));
+        } catch (\Illuminate\Contracts\Cache\LockTimeoutException) {
+            // Another request sets the rules now. No key is given out on the word of that one.
+            return false;
+        }
+    }
 
-            return true;
-        });
+    /** @param  array<string, FederationPeer>  $links */
+    private function setRules(string $key, string $self, array $links): bool
+    {
+        $all = $ways = [];
+        foreach ($this->members() as $m) {
+            $all[(string) $m->server_id] = $m->server_id === $self ? array_keys($links) : (array) json_decode((string) $m->links, true);
+            if (($m->way_in ?? null) !== null) {
+                $ways[(string) $m->server_id] = (string) $m->way_in;
+            }
+        }
+        if (! $this->api->setPolicy($key, NetworkPolicy::text(NetworkPolicy::build($all, $this->devices($all), $ways, $this->exits())))) {
+            return false;
+        }
+        $this->devicesInStep($key);
+
+        return true;
     }
 
     // ── The phones and computers of the boxes ────────────────────────────────────────────────

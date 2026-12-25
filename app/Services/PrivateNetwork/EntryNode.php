@@ -307,7 +307,7 @@ class EntryNode
         if (! $on) {
             return $this->programs->request(self::PROGRAM, 'stop', $userId);
         }
-        $this->writeFiles();
+        $this->filesNow();
         if (MeetingPoint::publicHostname() === null) {
             $this->programs->request(DirectPath::PROGRAM, 'start', $userId);
         }
@@ -322,7 +322,7 @@ class EntryNode
             return __('That box does not come in through this box.');
         }
         $this->store->write(['updated_by' => $userId]);
-        $this->writeFiles();
+        $this->filesNow();
 
         return null;
     }
@@ -340,7 +340,7 @@ class EntryNode
         $from = strtolower((string) $peer->server_id);
         if ($body['type'] === 'entry_end') {
             if (DB::table(self::TABLE)->where('server_id', $from)->where('status', 'active')->delete() > 0) {
-                $this->writeFiles();
+                $this->filesNow();
             }
 
             return [200, ['state' => 'ended']];
@@ -383,7 +383,7 @@ class EntryNode
             } else {
                 DB::table(self::TABLE)->where('id', $row->id)->update($values);
             }
-            $this->writeFiles();
+            $this->filesNow();
 
             return [200, ['state' => 'carried'] + $here];
         });
@@ -535,11 +535,34 @@ class EntryNode
     {
         $gone = DB::table(self::TABLE)->where(fn ($q) => $q->whereNotIn('server_id', array_keys($links) ?: [$this->store->serverId()])->orWhere(fn ($o) => $o->where('status', 'active')->where('asked_at', '<', now()->subDays(self::FORGET_DAYS))))->delete();
         if ($this->store->row()->carries || $gone > 0) {
-            try {
-                $this->writeFiles();
-            } catch (\RuntimeException $e) {
-                report($e);
+            $this->giveBack();
+            $this->filesNow();
+        }
+    }
+
+    /**
+     * A name that belongs to this box or to a site on it NOW is not passed on any more, also when the linked box
+     * had it first. Without this the linked box would get the streams of the new site, and could even get a
+     * certificate for its name.
+     */
+    private function giveBack(): void
+    {
+        foreach (DB::table(self::TABLE)->where('status', 'active')->orderBy('port')->limit(self::MAX_BOXES)->get(['id', 'server_id', 'names']) as $row) {
+            $names = array_values(array_filter((array) json_decode((string) $row->names, true), 'is_string'));
+            $kept = array_values(array_filter($names, fn ($n) => ! $this->taken((string) $row->server_id, [$n])));
+            if ($kept !== $names) {
+                DB::table(self::TABLE)->where('id', $row->id)->update(['names' => json_encode($kept), 'updated_at' => now()]);
             }
+        }
+    }
+
+    /** Writes the files now. When that fails the next minute does it, so a choice that is saved is not answered with a fault. */
+    private function filesNow(): void
+    {
+        try {
+            $this->writeFiles();
+        } catch (\RuntimeException $e) {
+            report($e);
         }
     }
 
