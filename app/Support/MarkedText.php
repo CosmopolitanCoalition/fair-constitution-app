@@ -99,9 +99,6 @@ final class MarkedText
         'Synthetic country row for :code shadows a shipped ADM0 file',
     ];
 
-    /** The lines whose words follow their :count. */
-    private const COUNTED = [':count orphaned row(s) at ADM:level (:code)'];
-
     public static function of(string $message): string
     {
         [$template, $values] = self::known($message);
@@ -113,8 +110,8 @@ final class MarkedText
             $values[$name] = $name === 'status' ? StatusWords::word($value) : (in_array($name, ['reason', 'error'], true) ? self::of($value) : $value);
         }
 
-        // A counted line has its two forms in the catalogue.
-        return in_array($template, self::COUNTED, true) ? trans_choice($template, (int) $values['count'], $values) : __($template, $values);
+        // A line written with "(s)" has its two forms in the catalogue, and its words follow the :count.
+        return str_contains($template, '(s)') ? trans_choice($template, (int) $values['count'], $values) : __($template, $values);
     }
 
     /** A stored reason: more than one line, with " | " between them. */
