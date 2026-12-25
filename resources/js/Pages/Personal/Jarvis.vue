@@ -1,201 +1,247 @@
 <script setup>
-import { useSpoken } from '@/lib/spokenAct';
-import { nextTick, onMounted, ref } from 'vue';
+/**
+ * W-1113: the Assistants page. The list of the assistants a person can use, the open conversation,
+ * and a side panel with how the open assistant is set. The address can name what to open:
+ * ?assistant=, &conversation=, ?new=1 for the form of a new one, and ?owner_kind=&owner_id= for the
+ * assistants of one household, organization or community.
+ *
+ * The box decides every right on every request. When a right ends while the page is open, the
+ * conversation leaves the screen and the list is read again.
+ */
+import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import MePage from '@/Components/Me/MePage.vue';
-import { parseTs, wapi } from '@/lib/workspaceApi';
-import { answeredLabel, relayNote } from '@/lib/answeredBy';
+import FlowLaunchCards from '@/Components/Flows/FlowLaunchCards.vue';
 import Btn from '@/Components/Ui/Btn.vue';
-import Icon from '@/Components/Ui/Icon.vue';
-import EmptyState from '@/Components/Frame/EmptyState.vue';
-import Field from '@/Components/Ui/Field.vue';
+import AssistantList from '@/Components/Assistant/Sessions/AssistantList.vue';
+import AssistantMaker from '@/Components/Assistant/Sessions/AssistantMaker.vue';
+import AssistantPanel from '@/Components/Assistant/Sessions/AssistantPanel.vue';
+import AssistantRules from '@/Components/Assistant/Sessions/AssistantRules.vue';
+import AssistantTalk from '@/Components/Assistant/Sessions/AssistantTalk.vue';
+import { asMessages, asThread, ownerLine, threadPath } from '@/lib/assistants.js';
+import { csrfFetch } from '@/lib/csrf';
+import { joinNewest, joinOlder } from '@/lib/savedChat';
+import { useSpoken } from '@/lib/spokenAct';
+import { wapi } from '@/lib/workspaceApi';
 
-const { t, locale } = useI18n();
-const busy = ref(false), error = ref('');
-const conversations = ref([]), messages = ref([]);
-const current = ref(null);
-const draft = ref('');
-const memory = ref({ guide: [], decision: [] });
-const showMemory = ref(false);
-const threadEl = ref(null);
+const props = defineProps({
+    /** What the address asks for: { assistant, conversation, make, ownerKind, ownerId }. */
+    open: { type: Object, default: () => ({}) },
+});
+const { t } = useI18n();
+const busy = ref(false), sending = ref(false), error = ref(''), notice = ref('');
+const shelf = ref(null), find = ref(''), archive = ref(false);
+const thread = ref(null), conversations = ref([]);
+/* The assistant with no conversation yet, or null. A new saved chat has neither, only the way it is kept. */
+const waiting = ref(null), keepNew = ref('');
+const card = ref(null), link = ref(null), draft = ref('');
+const view = ref('list'), panel = ref(false), rules = ref(false);
+const talk = ref(null);
 
+const shown = computed(() => thread.value || (waiting.value ? { assistant: waiting.value, conversation: null, messages: [], older: false, meter: null, brain: waiting.value.brain || '' } : null));
+const current = computed(() => (thread.value?.main ? 'main' : shown.value?.assistant?.id || ''));
+const title = computed(() => (shown.value ? shown.value.assistant?.name || shown.value.conversation?.title || t('c_assistants.main')
+    : t(keepNew.value ? 'c_assistants.new_throwaway' : 'c_assistants.new_chat')));
+const makeOwner = computed(() => (props.open.ownerKind && props.open.ownerId ? `${props.open.ownerKind}:${props.open.ownerId}` : ''));
+
+const ownerHeading = computed(() => (makeOwner.value ? ownerLine(shelf.value?.data[0]?.owner, t) : ''));
+
+/* One request at a time. A 403 or a 404 means that a right or the thing itself is gone. */
 async function run(action) {
-    busy.value = true; error.value = '';
-    try { await action(); } catch (e) { error.value = e.message; } finally { busy.value = false; }
+    busy.value = true; error.value = ''; notice.value = '';
+    try { await action(); } catch (e) {
+        error.value = e.message;
+        if (e.status === 404) { clear(); view.value = 'list'; await loadList().catch(() => {}); }
+    } finally { busy.value = false; }
 }
-const scroll = () => nextTick(() => { if (threadEl.value) threadEl.value.scrollTop = threadEl.value.scrollHeight; });
-async function loadList() { conversations.value = (await wapi('/conversations')).data; }
-async function open(id) {
-    const out = await wapi(`/conversations/${id}`);
-    pickUp(out.data); messages.value = out.messages; scroll();
+function clear() { thread.value = null; waiting.value = null; conversations.value = []; card.value = null; link.value = null; keepNew.value = ''; }
+/** The heading of what opened takes the focus, so the keyboard and a screen reader follow. */
+const focusOn = (id) => nextTick(() => { if (typeof document !== 'undefined') document.getElementById?.(id)?.focus?.(); });
+
+async function loadList() {
+    const q = new URLSearchParams();
+    if (find.value) q.set('q', find.value);
+    if (archive.value) q.set('archived', '1');
+    const out = await wapi(`/assistants/shelf${q.size ? `?${q}` : ''}`);
+    if (makeOwner.value && !find.value && !archive.value) {
+        const of = await wapi(`/assistants?owner_kind=${props.open.ownerKind}&owner_id=${props.open.ownerId}`);
+        out.data = of.data; out.main = null; out.more = false;
+    }
+    shelf.value = out;
 }
-async function loadMemory() {
-    memory.value = {
-        guide: (await wapi('/notes?section=guide')).data,
-        decision: (await wapi('/notes?section=decision&limit=20')).data,
-    };
+const loadChats = async (a) => { conversations.value = a?.name ? (await wapi(`/assistants/${a.id}/conversations`)).data : []; };
+async function openThread(main, id) {
+    const out = asThread(main, await wapi(threadPath(main, id)));
+    clear(); thread.value = out;
+    await loadChats(out.assistant);
+    talk.value?.toEnd();
+}
+/** An assistant opens at its newest conversation that this person may read. */
+async function openAssistant(a, conversation = null) {
+    const list = (await wapi(`/assistants/${a.id}/conversations`)).data;
+    const pick = conversation || list.find((c) => c.can_read !== false)?.id;
+    if (pick) return openThread(false, pick);
+    const now = (await wapi(`/assistants/${a.id}`)).data;
+    clear(); waiting.value = now; conversations.value = list;
+}
+const pick = (a) => run(async () => {
+    if (a) await openAssistant(a); else await openThread(true, shelf.value.main.id);
+    view.value = 'talk'; focusOn('ast-talk-h');
+});
+/** What the address asks for. */
+async function follow(o) {
+    if (o.make) { view.value = 'make'; return true; }
+    if (!o.assistant) return false;
+    await openAssistant({ id: o.assistant }, o.conversation);
+    view.value = 'talk';
+
+    return true;
 }
 onMounted(() => run(async () => {
     await loadList();
-    if (conversations.value.length) await open(conversations.value[0].id);
+    if (await follow(props.open)) return;
+    // The last used conversation opens beside the list. On a phone the list stays in front.
+    const first = shelf.value.data[0];
+    const main = shelf.value.main;
+    if (first && !(main && main.updated_at > (first.last_used_at || ''))) await openAssistant(first);
+    else if (main) await openThread(true, main.id);
 }));
+watch(() => props.open, (o) => run(async () => { await loadList(); await follow(o); }));
 
-const fresh = () => run(async () => {
-    const out = await wapi('/conversations', 'POST', {});
-    await loadList(); await open(out.data.id);
+/** A new conversation starts on the box with its first message, so an empty one is never saved. */
+function fresh(keep = '') { clear(); keepNew.value = keep; view.value = 'talk'; panel.value = false; focusOn('ast-talk-h'); }
+const freshChat = () => run(async () => {
+    const a = shown.value.assistant;
+    const out = await wapi(`/assistants/${a.id}/conversations`, 'POST', {});
+    await openThread(false, out.data.id);
 });
+async function begin() {
+    if (thread.value) return;
+    if (waiting.value) { thread.value = asThread(false, await wapi(`/assistants/${waiting.value.id}/conversations`, 'POST', {})); waiting.value = null; return; }
+    const out = await wapi('/conversations', 'POST', keepNew.value ? { keep: keepNew.value } : {});
+    // A box without the storage of the assistants keeps the plain saved chat.
+    const main = !out.data.assistant_id;
+    thread.value = asThread(main, main ? out : await wapi(threadPath(false, out.data.id)));
+    keepNew.value = '';
+}
 const send = () => run(async () => {
     const text = draft.value.trim();
     if (!text) return;
-    if (!current.value) {
-        const out = await wapi('/conversations', 'POST', {});
-        pickUp(out.data);
+    let before = [];
+    sending.value = true;
+    try {
+        await begin();
+        before = thread.value.messages;
+        card.value = null; link.value = null;
+        thread.value.messages = [...before, { id: 'pending', role: 'user', text, created_at: new Date().toISOString() }];
+        draft.value = ''; talk.value?.toEnd();
+        const { main, conversation } = thread.value;
+        const out = await wapi(`${threadPath(main, conversation.id)}/messages`, 'POST', { message: text });
+        take(before, asThread(main, out));
+        if (out.reply?.approval) card.value = { ...out.reply.approval, decision: '', failed: false };
+        link.value = out.reply?.page?.link ? out.reply.page : null;
+    } catch (e) {
+        // The words that were not sent go back into the box.
+        if (thread.value) thread.value.messages = before;
+        draft.value = draft.value || text;
+        throw e;
+    } finally { sending.value = false; }
+    await loadList(); await loadChats(thread.value?.assistant);
+});
+/** The new state of the open conversation, with the older pages that were read still on the screen. */
+function take(before, now) {
+    const messages = joinNewest(before, now.messages);
+    // The start of the conversation was reached before: the box says "older" about its own page only.
+    const older = messages[0]?.id === now.messages[0]?.id ? now.older : thread.value.older;
+    thread.value = { ...now, messages, older };
+    talk.value?.toEnd();
+}
+async function again() {
+    if (!thread.value) {
+        if (waiting.value) waiting.value = (await wapi(`/assistants/${waiting.value.id}`)).data;
+        return;
     }
-    messages.value = [...messages.value, { id: 'pending', role: 'user', body: text, created_at: new Date().toISOString() }];
-    draft.value = ''; scroll();
-    const out = await wapi(`/conversations/${current.value.id}/messages`, 'POST', { message: text });
-    messages.value = out.messages; if (out.data) pickUp(out.data); scroll();
+    const { main, conversation, messages } = thread.value;
+    take(messages, asThread(main, await wapi(threadPath(main, conversation.id))));
+    await loadChats(thread.value.assistant);
+}
+const older = () => run(async () => {
+    const { main, conversation, messages } = thread.value;
+    const out = await wapi(`${threadPath(main, conversation.id)}?before=${messages[0].id}`);
+    if (thread.value?.conversation.id !== conversation.id) return;
+    await talk.value.keepPlace(() => { thread.value.messages = joinOlder(thread.value.messages, asMessages(out.messages)); thread.value.older = !!out.older; });
+});
+const keep = () => run(async () => {
+    await wapi(`/assistants/${shown.value.assistant.id}`, 'PATCH', { keep: 'kept' });
+    await again(); await loadList();
+    notice.value = t('c_assistants.kept_done');
+});
+const decide = (approve) => run(async () => {
+    const { main, conversation } = thread.value;
+    const r = await csrfFetch('/workspace/overlay/decide', { method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: card.value.id, approve, ...(main ? {} : { conversation: conversation.id }) }) }, t);
+    if (r.ok) { card.value = { ...card.value, failed: false, decision: approve ? 'approved' : 'rejected' }; await again(); } else if (r.status === 409) card.value = { ...card.value, decision: 'gone' };
+    else card.value = { ...card.value, failed: true };
+});
+const make = (body) => run(async () => {
+    const out = await wapi('/assistants', 'POST', body);
+    archive.value = false; find.value = '';
+    await loadList(); await openAssistant(out.data);
+    view.value = 'talk'; focusOn('ast-talk-h');
+});
+const mark = (a, body) => run(async () => { await wapi(`/assistants/${a.id}/mark`, 'PUT', body); await loadList(); focusOn('ast-list-h'); });
+const gone = (what) => run(async () => {
+    const a = thread.value?.assistant;
+    clear(); view.value = 'list'; panel.value = false;
     await loadList();
+    if (what === 'conversation' && a?.name) { await openAssistant(a); view.value = 'talk'; }
+    focusOn(view.value === 'talk' ? 'ast-talk-h' : 'ast-list-h');
 });
-const remove = c => run(async () => {
-    await wapi(`/conversations/${c.id}`, 'DELETE');
-    if (current.value?.id === c.id) { current.value = null; messages.value = []; }
-    await loadList();
-});
-const chat = ref({ role_text: '', brain: '' });
-const showChat = ref(false);
-const pickUp = c => { current.value = c; chat.value = { role_text: c.role_text || '', brain: c.brain || '' }; };
-const saveChat = () => run(async () => {
-    pickUp((await wapi(`/conversations/${current.value.id}`, 'PATCH', { role_text: chat.value.role_text || null, brain: chat.value.brain || null })).data);
-    showChat.value = false;
-});
-const compact = () => run(async () => { pickUp((await wapi(`/conversations/${current.value.id}/compact`, 'POST', {})).data); });
-const count = n => Number(n || 0).toLocaleString(locale.value);
-const toggleMemory = () => run(async () => { showMemory.value = !showMemory.value; if (showMemory.value) await loadMemory(); });
-const addGuide = ref('');
-const saveGuide = () => run(async () => {
-    await wapi('/notes', 'POST', { section: 'guide', body: addGuide.value });
-    addGuide.value = ''; await loadMemory();
-});
+const search = (words) => run(async () => { find.value = words; await loadList(); });
+const showArchive = (on) => run(async () => { archive.value = on; await loadList(); });
+
 useSpoken('chat', () => fresh());
-useSpoken('draft', text => { draft.value = `${draft.value} ${text}`.trim(); });
-const when = m => parseTs(m.created_at).toLocaleTimeString(locale.value, { timeStyle: 'short' });
-// Lane wb-turn-model: the small label under an answer that names what answered it.
-const byLabel = m => answeredLabel(m, t);
+useSpoken('draft', (text) => { draft.value = `${draft.value} ${text}`.trim(); });
 </script>
 
 <template>
     <MePage page="workspace-jarvis">
-        <template #intro>{{ t('c_personal.jarvis_intro') }}</template>
+        <template #intro>{{ t('c_assistants.intro') }}</template>
         <template #actions>
-            <Btn variant="primary" size="sm" :disabled="busy" @click="fresh"><Icon name="plus" size="sm" />{{ t('c_personal.jarvis_new') }}</Btn>
-            <Btn variant="ghost" size="sm" :pressed="showMemory" @click="toggleMemory"><Icon name="book-open" size="sm" />{{ t('c_personal.jarvis_memory') }}</Btn>
+            <Btn variant="primary" size="sm" icon="sparkles" :disabled="busy || !shelf" @click="view = 'make'">{{ t('c_assistants.new') }}</Btn>
+            <Btn variant="secondary" size="sm" icon="plus" :disabled="busy" @click="fresh()">{{ t('c_assistants.new_chat') }}</Btn>
+            <Btn v-if="shelf && shelf.ready" variant="ghost" size="sm" icon="clock" :disabled="busy" @click="fresh('throwaway')">{{ t('c_assistants.new_throwaway') }}</Btn>
+            <Btn variant="ghost" size="sm" icon="book-open" :pressed="rules" @click="rules = !rules">{{ t('c_assistants.rules') }}</Btn>
         </template>
 
-        <div class="jv">
-            <section class="frame-card jv-list" aria-labelledby="jv-list-h">
-                <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="message-square" size="sm" /></span><h2 id="jv-list-h">{{ t('c_personal.jarvis_list') }}</h2></div>
-                <EmptyState v-if="!conversations.length" icon="sparkles" :title="t('c_me.jv_none')" :body="t('c_me.jv_none_body')" />
-                <ul v-else class="frame-list">
-                    <li v-for="c in conversations" :key="c.id" class="frame-row" :class="{ on: current?.id === c.id }">
-                        <Btn variant="row" class="jv-pick" :aria-current="current?.id === c.id ? 'true' : undefined" @click="run(() => open(c.id))">
-                            <span class="frame-row-main">
-                                <span class="frame-row-t">{{ c.title }}</span>
-                                <span v-if="c.channel === 'voice'" class="frame-row-s">{{ t('c_me.jv_spoken') }}</span>
-                            </span>
-                        </Btn>
-                        <Btn variant="ghost" size="sm" :disabled="busy" @click="remove(c)"><Icon name="x" size="sm" /><span class="visually-hidden">{{ t('c_personal.ws_remove') }} {{ c.title }}</span></Btn>
-                    </li>
-                </ul>
-            </section>
+        <FlowLaunchCards surface="workspace.assistants" />
+        <p v-if="error" role="alert" class="field-error">{{ error }}</p>
+        <p v-if="notice" role="status" class="muted">{{ notice }}</p>
 
-            <section class="frame-card jv-main" aria-labelledby="jv-thread">
-                <div class="frame-card-head">
-                    <span class="frame-mk sp-me" aria-hidden="true"><Icon name="sparkles" size="sm" /></span>
-                    <h2 id="jv-thread">{{ current ? current.title : t('c_frame.assistant') }}</h2>
-                    <Btn v-if="current" variant="ghost" size="sm" :pressed="showChat" @click="showChat = !showChat"><Icon name="sliders" size="sm" />{{ t('c_personal.jarvis_chat_settings') }}</Btn>
-                </div>
-                <template v-if="current">
-                    <p class="muted jv-meta">
-                        {{ t('c_me.jv_usage', { turns: count(current.turns), count: count(current.turns), tin: count(current.tokens_in), tout: count(current.tokens_out) }) }}
-                        <span v-if="current.compacted_count"> · {{ t('c_personal.jarvis_compacted', { n: count(current.compacted_count) }) }}</span>
-                    </p>
-                    <form v-if="showChat" class="me-form jv-settings" @submit.prevent="saveChat">
-                        <Field :label="t('c_personal.jarvis_role')"><template #control="{ id }">
-                            <textarea :id="id" v-model="chat.role_text" rows="3" maxlength="2000" :placeholder="t('c_personal.jarvis_role_hint')" class="field-input"></textarea>
-                        </template></Field>
-                        <Field :label="t('c_personal.jarvis_brain')"><template #control="{ id }">
-                            <select :id="id" v-model="chat.brain" class="select">
-                                <option value="">{{ t('c_personal.jarvis_brain_follow') }}</option>
-                                <option value="main">{{ t('c_personal.jarvis_brain_main') }}</option>
-                                <option value="local">{{ t('c_personal.jarvis_brain_local') }}</option>
-                            </select>
-                        </template></Field>
-                        <div class="me-seg">
-                            <Btn variant="primary" type="submit" :disabled="busy">{{ t('c_personal.jarvis_save') }}</Btn>
-                            <Btn variant="secondary" :disabled="busy" @click="compact">{{ t('c_personal.jarvis_compact') }}</Btn>
-                        </div>
-                        <details v-if="current.summary"><summary>{{ t('c_personal.jarvis_summary') }}</summary><p class="jv-summary">{{ current.summary }}</p></details>
-                    </form>
-                </template>
-                <div tabindex="0" :aria-label="t('c_frame.scroll_box')" ref="threadEl" class="jv-thread" role="log" aria-live="polite">
-                    <p v-if="!messages.length" class="muted">{{ t('c_personal.jarvis_empty') }}</p>
-                    <div v-for="m in messages" :key="m.id" class="jv-msg" :class="m.role">
-                        <span class="jv-who">{{ m.role === 'user' ? t('c_personal.jarvis_you') : t('c_frame.assistant') }} · {{ when(m) }}</span>
-                        <p dir="auto">{{ m.body }}</p>
-                        <small v-if="byLabel(m)" class="muted jv-by">{{ byLabel(m) }}</small>
-                        <small v-if="relayNote(m, t)" class="muted jv-by">{{ relayNote(m, t) }}</small>
-                    </div>
-                </div>
-                <form class="jv-form" @submit.prevent="send">
-                    <input v-model="draft" class="field-input" maxlength="2000" :aria-label="t('c_personal.jarvis_say')" :placeholder="t('c_personal.jarvis_say')" autocomplete="off">
-                    <Btn variant="primary" type="submit" :disabled="busy || !draft.trim()">{{ t('c_personal.jarvis_send') }}</Btn>
-                </form>
-            </section>
+        <AssistantMaker v-if="view === 'make' && shelf" :shelf="shelf" :busy="busy" :owner="shelf.owners.some((o) => `${o.kind}:${o.id}` === makeOwner) ? makeOwner : ''" @make="make" @cancel="view = 'list'" />
+        <div v-else class="ast" :data-view="view" :data-panel="panel && shown ? 'open' : 'closed'">
+            <AssistantList v-if="shelf" class="ast-side" :shelf="shelf" :current="current" :find="find" :archive="archive" :busy="busy" :heading="ownerHeading" :owned="!!makeOwner" @open="pick" @search="search" @archive="showArchive" @mark="mark" />
+            <AssistantTalk ref="talk" v-model:draft="draft" class="ast-main" :thread="shown" :conversations="conversations" :title="title" :busy="busy" :sending="sending" :panel="panel" :card="card" :link="link"
+                @send="send" @older="older" @conversation="(id) => id && run(() => openThread(false, id))" @fresh="freshChat" @keep="keep" @decide="decide" @panel="panel = !panel" @back="view = 'list'; focusOn('ast-list-h')" />
+            <AssistantPanel v-if="panel && shown && shelf" class="ast-detail" :thread="shown" :shelf="shelf" @changed="run(async () => { await again(); await loadList(); })" @gone="gone" @open="(id) => run(() => openThread(false, id))" />
         </div>
 
-        <section v-if="showMemory" class="frame-card" aria-labelledby="jv-mem">
-            <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="book-open" size="sm" /></span><h2 id="jv-mem">{{ t('c_personal.jarvis_memory') }}</h2></div>
-            <p class="muted">{{ t('c_personal.jarvis_memory_body') }}</p>
-            <div class="frame-grid">
-                <div>
-                    <h3 class="jv-h3">{{ t('c_personal.jarvis_guide') }}</h3>
-                    <p v-if="!memory.guide.length" class="muted">{{ t('c_personal.notes_none') }}</p>
-                    <ul v-else class="frame-list"><li v-for="g in memory.guide" :key="g.id" class="frame-row"><span class="frame-row-main"><span class="frame-row-t">{{ g.body }}</span></span></li></ul>
-                    <form class="me-form" @submit.prevent="saveGuide">
-                        <Field :label="t('c_personal.jarvis_guide_add')"><template #control="{ id }"><input :id="id" v-model="addGuide" required maxlength="500" class="field-input"></template></Field>
-                        <div><Btn variant="secondary" type="submit" :disabled="busy">{{ t('c_personal.notes_save') }}</Btn></div>
-                    </form>
-                </div>
-                <div>
-                    <h3 class="jv-h3">{{ t('c_personal.notes_s_decision') }}</h3>
-                    <p v-if="!memory.decision.length" class="muted">{{ t('c_personal.notes_none') }}</p>
-                    <ul v-else class="frame-list"><li v-for="d in memory.decision" :key="d.id" class="frame-row"><span class="frame-row-main"><span class="frame-row-t">{{ d.title || d.body }}</span><span v-if="d.title" class="frame-row-s">{{ d.body }}</span></span></li></ul>
-                </div>
-            </div>
-        </section>
-
-        <p v-if="error" role="alert" class="field-error">{{ error }}</p>
+        <AssistantRules v-if="rules" />
     </MePage>
 </template>
 
 <style scoped>
-.jv { display: grid; grid-template-columns: minmax(14rem, 20rem) minmax(0, 1fr); gap: var(--space-4); align-items: start; }
-/* One column on a phone and on a narrow window. */
-@media (max-width: 48rem) { .jv { grid-template-columns: minmax(0, 1fr); } }
-.jv-list .frame-row { gap: var(--space-1); }
-.jv-list .frame-row.on { box-shadow: inset 3px 0 0 var(--gov-gold); background: color-mix(in oklch, var(--gov-primary) 18%, var(--gov-surface)); border-radius: var(--radius-md); }
-.jv-pick { flex: 1; min-inline-size: 0; display: flex; text-align: start; background: none; border: 0; padding: var(--space-1) var(--space-2); color: inherit; font: inherit; cursor: pointer; min-block-size: var(--frame-target, 2.75rem); }
-.jv-thread { max-block-size: 50vh; overflow-y: auto; display: grid; gap: var(--space-2); margin-block: var(--space-3); padding: var(--space-1); }
-.jv-msg { max-inline-size: 90%; justify-self: start; padding: var(--space-2) var(--space-3); border: 1px solid var(--gov-border); border-radius: var(--radius-lg); background: var(--gov-surface-2, var(--gov-bg)); }
-.jv-msg.user { justify-self: end; background: color-mix(in oklch, var(--gov-primary) 18%, var(--gov-surface)); }
-.jv-who { font-size: var(--text-sm); color: var(--gov-fg-muted); font-weight: 600; }
-.jv-msg p { margin: var(--space-1) 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
-.jv-form { display: flex; gap: var(--space-2); flex-wrap: wrap; }
-.jv-form input { flex: 1 1 12rem; min-inline-size: 0; }
-.jv-meta { margin: 0 0 var(--space-2); }
-.jv-settings { padding: var(--space-3); border: 1px solid var(--gov-border); border-radius: var(--radius-lg); max-inline-size: none; }
-.jv-summary { white-space: pre-wrap; }
-.jv-by { display: block; font-size: var(--text-xs); }
-.jv-h3 { font-size: var(--text-base); margin: 0 0 var(--space-2); }
+.ast { display: grid; grid-template-columns: minmax(14rem, 20rem) minmax(0, 1fr); gap: var(--space-4); align-items: start; }
+.ast[data-panel="open"] { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr) minmax(0, 5fr); }
+/* No room for three columns: the details go under the conversation. */
+@media (max-width: 80rem) {
+    .ast[data-panel="open"] { grid-template-columns: minmax(14rem, 20rem) minmax(0, 1fr); }
+    .ast[data-panel="open"] .ast-side { grid-row: span 2; }
+}
+/* A phone shows one part at a time: the list, or the conversation with a way back. */
+@media (max-width: 48rem) {
+    .ast, .ast[data-panel="open"] { grid-template-columns: minmax(0, 1fr); }
+    .ast[data-panel="open"] .ast-side { grid-row: auto; }
+    .ast[data-view="list"] .ast-main, .ast[data-view="list"] .ast-detail, .ast[data-view="talk"] .ast-side { display: none; }
+}
 </style>

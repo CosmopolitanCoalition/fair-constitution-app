@@ -84,7 +84,9 @@ class BrainSwitch
     public function around(string $userId, string $message, array $history, array $chat, callable $answer): array
     {
         $guest = is_string($chat['guest_household'] ?? null) && $chat['guest_household'] !== '';
-        if ($guest || ! $this->roster->ready()) {
+        // W-1113: the managers of a shared assistant choose its model. No member switches it with words, and no private offer is made there.
+        $shared = ($chat['session'] ?? null) instanceof \App\Services\Assistant\Sessions\SessionScope && $chat['session']->shared();
+        if ($guest || $shared || ! $this->roster->ready()) {
             return $answer($history, $chat);
         }
         $conversation = is_string($chat['conversation'] ?? null) && Str::isUuid($chat['conversation']) ? $chat['conversation'] : null;
@@ -100,7 +102,9 @@ class BrainSwitch
         [$history, $chat] = $this->since($pick, $history, $chat);
         $chat['brain'] = BrainRoster::choiceFor((string) $pick->brain);
         $reply = $answer($history, $chat);
-        if (empty($chat['bvc_no_offer']) && self::cannot($reply) && ! TurnRedactor::isBallot($message)) {
+        // An offer that is accepted runs outside this conversation, so an assistant with a tool list makes none (W-1113).
+        $listed = ($chat['session'] ?? null) instanceof \App\Services\Assistant\Sessions\SessionScope && $chat['session']->toolGroups !== null;
+        if (! $listed && empty($chat['bvc_no_offer']) && self::cannot($reply) && ! TurnRedactor::isBallot($message)) {
             return app(BrainOffer::class)->offer($userId, (string) $pick->brain, $message, $reply) ?? $reply;
         }
 
@@ -132,13 +136,14 @@ class BrainSwitch
         $seq = Schema::hasColumn('assistant_messages', 'seq');
         // The one conversation stores the words of this turn before the answer, with a place: they are counted too, so one is taken off.
         $placed = $seq ? DB::table('assistant_messages')->where('conversation_id', $pick->conversation_id)->where('seq', '>', (int) $pick->since_seq)->count() : 0;
-        // A saved chat (Conversations::turn), a box before its update and the coding agent's late answer store turns with no place,
-        // and a saved chat stores them after the answer. Those are counted by their time from the switch.
+        // The late answer of the coding agent and the turns from before the place numbers have no place. Those are counted by their time from the switch.
         $unplaced = $pick->switched_at === null ? 0 : DB::table('assistant_messages')->where('conversation_id', $pick->conversation_id)
             ->when($seq, fn ($q) => $q->whereNull('seq'))->where('created_at', '>=', $pick->switched_at)->count();
         $keep = max(0, $placed - 1) + $unplaced;
         $history = $keep === 0 ? [] : array_slice($history, -$keep);
         $brief = trim((string) ($pick->brief ?? ''));
+        // W-1113: the older lines of a saved conversation were said before the switch, so they are not passed on.
+        unset($chat['earlier']);
         $chat['summary'] = $brief === '' ? null
             : 'A brief from '.$this->nameOf((string) $pick->user_id, (string) ($pick->brief_from ?? '')).", written when this conversation was switched to you. Read it first:\n".$brief;
 

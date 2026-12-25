@@ -135,6 +135,7 @@ const electionStage = computed(() => {
         <template #actions>
             <Link :href="map_href" class="btn btn--primary"><Icon name="map-pin" size="sm" />{{ t('c_gap_elections_jurisdictions.home.open_map', 'Open the map') }}</Link>
             <Link :href="`/explore?jurisdiction=${encodeURIComponent(j.slug)}`" class="btn btn--secondary"><Icon name="users" size="sm" />{{ t('places.explore_roles') }}</Link>
+            <Link :href="$page.props.auth?.user ? `/workspace/jarvis?owner_kind=community&owner_id=${j.id}` : `/jurisdictions/${encodeURIComponent(j.slug)}/assistants`" class="btn btn--secondary"><Icon name="sparkles" size="sm" />{{ t('c_assistants.title') }}</Link>
         </template>
 
         <BootFrontNotice v-if="boot && ['waiting', 'starting', 'review'].includes(boot.state)" :boot="boot" :place-id="String(j.id)" />

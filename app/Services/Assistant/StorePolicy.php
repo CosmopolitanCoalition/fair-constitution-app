@@ -311,6 +311,27 @@ class StorePolicy
     }
 
     /**
+     * What the person is to one owner right now: head, adult, child, guest, member, officer, former
+     * or none. W-1113 reads it for the assistants an owner shares (Sessions\AssistantRights).
+     */
+    public function relation(string $userId, string $kind, string $ownerId): string
+    {
+        return in_array($kind, self::OWNER_KINDS, true) ? ($this->relations($userId, $kind, $ownerId)[0]['relation'] ?? 'none') : 'none';
+    }
+
+    /**
+     * The owners of this kind the person belongs to right now.
+     *
+     * @return list<string>
+     */
+    public function owners(string $userId, string $kind): array
+    {
+        $now = in_array($kind, self::OWNER_KINDS, true) ? array_filter($this->relations($userId, $kind, null), fn ($r) => $r['relation'] !== 'former') : [];
+
+        return array_values(array_column($now, 'owner_id'));
+    }
+
+    /**
      * What the person is to each owner of this kind right now: one row for each owner.
      * relation is head, adult, child or guest for a household, officer or member for an
      * organization or a community, or former for a relationship that ended.

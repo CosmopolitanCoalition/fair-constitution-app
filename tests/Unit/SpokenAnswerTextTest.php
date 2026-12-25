@@ -35,6 +35,7 @@ class SpokenAnswerTextTest extends TestCase
     private const ALLOWED = [
         'Assistant/Brain/BrainSwitch.php' => ['brief' => 'the brief is written for the model', 'nameOf' => 'the brief is written for the model'],
         'Assistant/OneConversation.php' => ['fold' => 'the summary is written for the model'],
+        'Assistant/Sessions/EarlierTurns.php' => ['lines' => 'the lines are written for the model, and one is a piece of SQL'],
         'Assistant/Brain/BridgeAgentProcess.php' => ['run' => 'a line of the log of the program'],
         'Assistant/Brain/BrainRoster.php' => ['brains' => 'the words a person says for a brain: recognition'],
         'Assistant/Content/ContentTools.php' => ['exactProject' => 'the key of a field'],
@@ -149,6 +150,7 @@ class SpokenAnswerTextTest extends TestCase
             'settingValue' => ['PersonalActs::SETTINGS' => 'reads the kind of a setting'],
             'valueHelp' => ['PersonalActs::SETTINGS' => 'reads the kind of a setting'],
         ],
+        'Assistant/Sessions/AssistantBook.php' => ['groups' => ['ToolCatalog::TOOLKITS' => 'reads the ids of the toolkits']],
         'Assistant/ThisItem.php' => ['sheet' => ['ThisItem::WORDS' => 'the kind of the item in the words for the model']],
         'Assistant/ToolCatalog.php' => [
             'all' => ['ToolCatalog::TOOLS' => 'the method sends the names through App\Support\Words'],

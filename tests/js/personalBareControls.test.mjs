@@ -22,8 +22,6 @@ const ALLOWED = [
       reason: 'A select in a member row, named by aria-label. Field always draws its label.' },
     { file: 'Household.vue', tag: 'select', has: 'hh_role_of', count: 1,
       reason: 'A select in a member row, named by aria-label. Field always draws its label.' },
-    { file: 'Jarvis.vue', tag: 'input', has: 'jarvis_say', count: 1,
-      reason: 'The message box of the chat, named by aria-label. Field always draws its label.' },
     { file: 'ContentTranslation.vue', tag: 'textarea', has: 'ttr_line_label', count: 1,
       reason: 'A text box in a row of the translation table, named by aria-label. Field always draws its label.' },
     { file: 'CredentialHomes.vue', tag: 'select', has: 'crh-renew-', count: 1,

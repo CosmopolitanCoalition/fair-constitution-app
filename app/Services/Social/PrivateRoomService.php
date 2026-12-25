@@ -246,6 +246,19 @@ class PrivateRoomService
         return ['ok' => true];
     }
 
+    /**
+     * W-1113: the people in the room now, and its admins among them.
+     *
+     * @return array{members: list<string>, admins: list<string>}
+     */
+    public function people(SocialSpace $space): array
+    {
+        $members = array_map('strval', array_keys($this->memberRows($space)));
+        $rule = $this->roomRules()->of(RoomRules::PRIVATE_ROOM, (string) $space->id, RoomRules::ALL, $this->ownerId($space));
+
+        return ['members' => $members, 'admins' => $members === [] ? [] : $this->roomRules()->admins($rule, $members, $this->ownerId($space))['admin_ids']];
+    }
+
     /** @return array<string, string> user id => membership id, for the members of the room now */
     private function memberRows(SocialSpace $space): array
     {

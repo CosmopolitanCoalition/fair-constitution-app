@@ -81,6 +81,12 @@ class AccountPurge
             }
         };
 
+        // W-1113: the conversations of the assistants of a closed household. They name no person.
+        $shared = fn (Builder $q, array $dead) => $q->whereNull('user_id')->whereIn('assistant_id', fn ($s) => $s->from('assistants')->select('id')->where('owner_kind', 'household')->whereIn('owner_id', $dead));
+
+        // W-1113: the person's own rows, and the rows of others on a seat that goes with the person.
+        $seated = fn (Builder $q, string $uid) => $q->where(fn ($w) => $w->where('user_id', $uid)->orWhereIn('room_assistant_id', fn ($s) => $s->from('room_assistants')->select('id')->where('user_id', $uid)));
+
         return [
             ['personal_notes', $private],
             ['personal_events', function (Builder $q, string $uid, array $dead) use ($private) {
@@ -114,7 +120,8 @@ class AccountPurge
             ['labels', fn (Builder $q, string $uid) => $q->where('owner_type', 'user')->where('owner_id', $uid)],
             ['person_timers', $own],
             ['timer_settings', $own],
-            ['assistant_messages', $own],
+            // W-1113: what the person said in a conversation of a shared assistant belongs to that owner and stays, as its other records do.
+            ['assistant_messages', fn (Builder $q, string $uid) => $q->where('user_id', $uid)->whereIn('conversation_id', fn ($s) => $s->from('assistant_conversations')->select('id')->where('user_id', $uid))],
             ['assistant_questions', $own],
             ['assistant_conversations', $own],
             ['assistant_memories', $own],
@@ -142,6 +149,20 @@ class AccountPurge
             ['flow_runs', $run],
             // W-1103: the account picture. New entries go at the end: a stopped run keeps its place by number.
             ['account_pictures', $own],
+            // W-1113: the person's own assistants. One of a household, an organization or a community stays with that owner.
+            // The assistants of a household that closed go with the person's rows, and their conversations and memories before them.
+            ['assistant_messages', fn (Builder $q, string $uid, array $dead) => $q->whereIn('conversation_id', fn ($s) => $shared($s->from('assistant_conversations')->select('id'), $dead))],
+            ['assistant_conversations', fn (Builder $q, string $uid, array $dead) => $shared($q, $dead)],
+            ['assistant_session_memories', fn (Builder $q, string $uid, array $dead) => $q->where(fn ($w) => $w->where('owner_type', 'user')->where('owner_id', $uid))
+                ->orWhere(fn ($w) => $w->where('owner_type', 'household')->whereIn('owner_id', $dead))],
+            ['assistant_conversation_people', fn (Builder $q, string $uid) => $q->where('person_id', $uid)],
+            ['assistants', fn (Builder $q, string $uid, array $dead) => $q->where(fn ($w) => $w->where('owner_kind', 'person')->where('owner_id', $uid))
+                ->orWhere(fn ($w) => $w->where('owner_kind', 'household')->whereIn('owner_id', $dead))],
+            ['assistant_marks', $own], // what the person pinned or put away in their own list
+            // W-1113: the assistants the person put into rooms, and what the person answered and asked there. Each row holds ids and times.
+            ['room_assistant_agreements', $seated],
+            ['room_assistant_turns', $seated],
+            ['room_assistants', $own],
         ];
     }
 
@@ -156,7 +177,9 @@ class AccountPurge
         $removed = 0;
         while ((int) $state['t'] < count($plan)) {
             [$table, $filter] = $plan[(int) $state['t']];
-            if (Schema::hasTable($table) && Schema::hasColumn($table, $table === 'labels' ? 'owner_id' : 'user_id')) {
+            if (Schema::hasTable($table) && Schema::hasColumn($table, match ($table) {
+                'labels', 'assistants', 'assistant_session_memories' => 'owner_id', 'assistant_conversation_people' => 'person_id', default => 'user_id',
+            })) {
                 do {
                     if (microtime(true) >= $until) {
                         $this->saveState((string) $closure->id, $state);

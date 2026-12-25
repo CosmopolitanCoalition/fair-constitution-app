@@ -23,7 +23,8 @@ class PeopleBackup
     /**
      * Tables without a user_id column that real people's rows need (see parentTables). A "through"
      * table is read through the rows of a child table that names it. An "owner" table is read by
-     * an owner type and an owner id that is a real person.
+     * an owner type and an owner id that is a real person. An "all" table is small, holds no person's
+     * column and is read whole.
      */
     private const PARENTS = [
         'households' => ['through', 'household_members', 'household_id'],
@@ -31,6 +32,14 @@ class PeopleBackup
         // W-0837: each person's half of the box setup (scope 'person', subject the user id). A restore
         // brings it back, so the setup shows done for every step the backup holds.
         'setup_progress' => ['owner', 'scope', 'person', 'subject'],
+        // W-1113: a conversation of a shared assistant names no person, and the messages of the people in it need
+        // it. The assistants, their sealed memories and the people of a sensitive matter are written by hand only.
+        'assistant_conversations' => ['through', 'assistant_messages', 'conversation_id'],
+        'assistants' => ['all'],
+        'assistant_session_memories' => ['all'],
+        'assistant_conversation_people' => ['all'],
+        // W-1113: whether a room asks every member about its assistants. The seats and the answers name a person, so they are in by themselves.
+        'room_assistant_rules' => ['all'],
     ];
 
     /** @return array{included: list<string>, left_out: list<string>} */
@@ -106,9 +115,9 @@ class PeopleBackup
     {
         $out = [];
         foreach (self::PARENTS as $table => $rule) {
-            $ok = Schema::hasTable($table) && ($rule[0] === 'through'
+            $ok = Schema::hasTable($table) && ($rule[0] === 'all' || ($rule[0] === 'through'
                 ? Schema::hasTable($rule[1]) && Schema::hasColumn($rule[1], $rule[2]) && Schema::hasColumn($rule[1], 'user_id')
-                : Schema::hasColumn($table, $rule[1]) && Schema::hasColumn($table, $rule[3]));
+                : Schema::hasColumn($table, $rule[1]) && Schema::hasColumn($table, $rule[3])));
             if ($ok) {
                 $out[$table] = $rule;
             }
@@ -129,7 +138,11 @@ class PeopleBackup
     {
         $writer = BackupSeal::writer($file, $key, $label);
         $encode = fn ($row) => json_encode($row, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
-        if ($parent !== null && $parent[0] === 'owner') {
+        if ($parent !== null && $parent[0] === 'all') {
+            foreach (DB::table($table)->orderBy('id')->cursor() as $row) {
+                $writer->line($encode($row));
+            }
+        } elseif ($parent !== null && $parent[0] === 'owner') {
             [, $typeColumn, $type, $idColumn] = $parent;
             RealPeople::chunks(self::PEOPLE, function ($people) use ($table, $typeColumn, $type, $idColumn, $writer, $encode) {
                 foreach (DB::table($table)->where($typeColumn, $type)->whereIn($idColumn, $people->pluck('id')->all())->cursor() as $row) {

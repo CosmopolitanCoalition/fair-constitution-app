@@ -144,6 +144,9 @@ class FlowActs
         'worklists.make' => ['writes' => true, 'fields' => ['name', 'numbers', 'title'], 'class' => Home\WorkListGuide::class],
         'worklists.read' => ['writes' => false, 'fields' => [], 'class' => Home\WorkListGuide::class],
         'calendar.day' => ['writes' => false, 'fields' => [], 'class' => Home\CalendarGuide::class],
+        // W-1113: the guide that makes a named assistant (resources/flows/make-assistant.json).
+        'assistants.make' => ['writes' => true, 'fields' => ['start', 'name', 'keep'], 'class' => Home\AssistantGuide::class],
+        'assistants.read' => ['writes' => false, 'fields' => [], 'class' => Home\AssistantGuide::class],
         // Work row W-0967: the caption language of a person, for the meeting-transcript guide.
         'transcript.captions' => ['writes' => true, 'fields' => ['choice'], 'class' => Home\TranscriptGuide::class],
         // Lane GF11 (Flows/Box): the guides for the owner of a box. Each calls the service of its page.

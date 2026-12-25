@@ -5,6 +5,9 @@ namespace App\Services\Assistant\Upkeep;
 use App\Jobs\Assistant\FoldConversationJob;
 use App\Services\Assistant\AssistantService;
 use App\Services\Assistant\OneConversation;
+use App\Services\Assistant\Sessions\AssistantRights;
+use App\Services\Assistant\Sessions\ConversationRows;
+use App\Services\Assistant\TurnRedactor;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -12,7 +15,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 /**
- * W-0631 - keeps a long drawer conversation usable.
+ * W-0631 - keeps a long conversation usable: the drawer conversation and each saved chat (W-1113).
  *
  * Folding. When the turns outside the summary pass a limit, the older turns are folded into a
  * summary. The limit is the model's context size times a share the person or the node sets. The
@@ -24,8 +27,9 @@ use Illuminate\Support\Str;
  * its state, so every turn stays. A turn with an approval that still waits is never folded, and
  * neither is any turn after it. The newest answer from a tool is never folded either.
  *
- * Privacy. Every read and write here is by the person's id. A summary is never sent to another
- * person or to another node. The meter counts only this person's conversation.
+ * Privacy. Every read and write of a personal conversation is by the person's id. A summary is never
+ * sent to another node. A conversation of a shared assistant (W-1113) is folded for the member who
+ * spoke last, with the model that answers that member, and only while that member may talk in it.
  *
  * The guide note marked always-first is read here too. AssistantService sends it first on every turn.
  */
@@ -93,16 +97,16 @@ class ConversationUpkeep
     }
 
     /**
-     * The turns outside the summary, oldest first. The read is bounded: OneConversation keeps at
-     * most MAX_TURNS turns in a conversation.
+     * The turns outside the summary, oldest first. The read is bounded. A saved chat with more turns
+     * than this folds in parts: each fold takes the oldest ones, and carryOn starts the next.
      */
     public function pending(object $conversation, string $userId): Collection
     {
-        $q = DB::table('assistant_messages')->where('conversation_id', $conversation->id)->where('user_id', $userId);
+        $q = ConversationRows::of($conversation, $userId);
         self::outsideSummary($q, $conversation);
 
-        return $q->orderBy('created_at')->orderBy('seq')->limit(OneConversation::MAX_TURNS + 20)
-            ->get(['id', 'role', 'body', 'tool', 'meta', 'seq', 'created_at']);
+        return $q->orderBy('created_at')->orderBy('seq')->orderByDesc('role')->limit(OneConversation::MAX_TURNS + 20)
+            ->get(['id', 'role', 'body', 'tool', 'meta', 'seq', 'created_at', 'user_id']);
     }
 
     /**
@@ -168,7 +172,8 @@ class ConversationUpkeep
             // Fold down to half the window at once, so a fold is not asked of the model on every turn.
             $cut = max($cut, $pending->count() - intdiv($window, 2));
         }
-        $cut = min($cut, $this->firstKept($pending, $userId, $window));
+        $cut = min($cut, $this->firstKept($pending, $userId, $window, ConversationRows::shared($conversation)));
+        $cut = $this->wholeSeconds($pending, min($cut, $this->fits($conversation, $pending, $userId)));
         if ($cut < 2) {
             return null;
         }
@@ -176,8 +181,50 @@ class ConversationUpkeep
         return $pending->slice(0, $cut)->values();
     }
 
+    /**
+     * The number of turns, from the oldest, that one summary request can hold: the request must fit in
+     * the model together with the summary so far and the answer. At least two, so a fold always moves on.
+     */
+    private function fits(object $conversation, Collection $pending, string $userId): int
+    {
+        $brain = isset($conversation->brain) && is_string($conversation->brain) ? $conversation->brain : null;
+        $room = max(500, (int) floor($this->contextTokens(null, $userId, $brain) * 0.6) - self::tokens($conversation->summary ?? ''));
+        $n = 0;
+        foreach ($pending as $m) {
+            $room -= self::tokens(mb_substr((string) $m->body, 0, AssistantService::SUMMARY_LINE)) + 4;
+            if ($room < 0 && $n >= 2) {
+                break;
+            }
+            $n++;
+        }
+
+        return $n;
+    }
+
+    /**
+     * Turns stored before the place numbers have a time in whole seconds, and the summary knows only the
+     * time of its last turn. So a fold never ends between two such turns of the same second.
+     */
+    private function wholeSeconds(Collection $pending, int $cut): int
+    {
+        $tied = fn (int $i): bool => $i > 0 && $i < $pending->count() && $pending[$i]->seq === null && $pending[$i - 1]->seq === null
+            && (string) $pending[$i]->created_at === (string) $pending[$i - 1]->created_at;
+        $down = $cut;
+        while ($tied($down)) {
+            $down--;
+        }
+        if ($down >= 2 || $cut < 2) {
+            return $down;
+        }
+        while ($tied($cut)) {
+            $cut++;
+        }
+
+        return $cut;
+    }
+
     /** The index of the first turn that must stay whole, or the count when none must. */
-    private function firstKept(Collection $pending, string $userId, int $window): int
+    private function firstKept(Collection $pending, string $userId, int $window, bool $shared = false): int
     {
         $first = $pending->count();
         // The newest answer that came from a tool stays while it is inside the window a request sends: the
@@ -197,7 +244,7 @@ class ConversationUpkeep
         }
         if ($ids !== [] && rescue(fn () => Schema::hasTable('assistant_approvals'), false, false)) {
             // An approval that still waits keeps its turn and every turn after it.
-            $waiting = DB::table('assistant_approvals')->whereIn('id', array_keys($ids))->where('user_id', $userId)
+            $waiting = DB::table('assistant_approvals')->whereIn('id', array_keys($ids))->when(! $shared, fn ($q) => $q->where('user_id', $userId))
                 ->where('status', 'pending')->where('expires_at', '>', now())->pluck('id');
             foreach ($waiting as $id) {
                 $first = min($first, $ids[(string) $id]);
@@ -216,7 +263,7 @@ class ConversationUpkeep
         if (! $this->ready()) {
             return;
         }
-        $c = DB::table('assistant_conversations')->where('id', $conversationId)->where('user_id', $userId)->first();
+        $c = ConversationRows::find($conversationId, $userId);
         if ($c === null) {
             return;
         }
@@ -230,6 +277,18 @@ class ConversationUpkeep
             return;
         }
         $this->start($c, $userId);
+    }
+
+    /**
+     * After a fold that worked: start the next one when the conversation still has more turns outside the
+     * summary than a request sends. Only a node with a queue does this, so a web request never folds a
+     * long conversation to its end. Without a queue the next turn takes the next part.
+     */
+    public function carryOn(string $conversationId, string $userId): void
+    {
+        if (config('queue.default') !== 'sync') {
+            $this->afterTurn($conversationId, $userId);
+        }
     }
 
     /**
@@ -252,7 +311,7 @@ class ConversationUpkeep
 
     private function start(object $c, string $userId, bool $evenUnderLimit = false): void
     {
-        DB::table('assistant_conversations')->where('id', $c->id)->where('user_id', $userId)->update(['fold_state' => 'queued', 'fold_state_at' => now()]);
+        ConversationRows::row($c, $userId)->update(['fold_state' => 'queued', 'fold_state_at' => now()]);
         FoldConversationJob::dispatch((string) $c->id, $userId, $evenUnderLimit);
     }
 
@@ -265,7 +324,7 @@ class ConversationUpkeep
         if (! $this->ready()) {
             return false;
         }
-        $c = DB::table('assistant_conversations')->where('id', $conversationId)->where('user_id', $userId)->first();
+        $c = ConversationRows::find($conversationId, $userId);
         if ($c === null) {
             return false;
         }
@@ -276,8 +335,10 @@ class ConversationUpkeep
             return false;
         }
         $this->state($c, $userId, 'working');
+        // A saved chat from before W-1113 holds its words as typed. No password or key goes from there into a summary.
+        $names = ConversationRows::shared($c) ? ConversationRows::names($turns) : [];
         $out = rescue(fn () => app(AssistantService::class)->summarize($userId, $c->summary ?? null,
-            $turns->map(fn ($m) => ['role' => (string) $m->role, 'text' => (string) $m->body])->all(), $c->brain ?? null), null, false);
+            $turns->map(fn ($m) => ['role' => (string) $m->role, 'text' => ConversationRows::said($m, $names, TurnRedactor::text((string) $m->body))])->all(), $c->brain ?? null), null, false);
         $text = is_array($out) ? trim((string) ($out['text'] ?? '')) : '';
         if ($text === '') {
             $this->state($c, $userId, 'failed');
@@ -294,8 +355,8 @@ class ConversationUpkeep
 
         return (bool) DB::transaction(function () use ($c, $userId, $text, $turns, $last, $lastSeq, $firstSeq, $in, $outTokens, $estimated) {
             // A fold that ran meanwhile already moved the summary. This one is dropped, and no turn changes.
-            $now = DB::table('assistant_conversations')->where('id', $c->id)->where('user_id', $userId)->lockForUpdate()->first(['summary_seq']);
-            if ($now === null || (string) ($now->summary_seq ?? '') !== (string) ($c->summary_seq ?? '')) {
+            $now = ConversationRows::row($c, $userId)->lockForUpdate()->first(['summary_seq', 'summary_through']);
+            if ($now === null || (string) ($now->summary_seq ?? '') !== (string) ($c->summary_seq ?? '') || (string) ($now->summary_through ?? '') !== (string) ($c->summary_through ?? '')) {
                 return false;
             }
             DB::table('assistant_conversation_summaries')->insert([
@@ -304,7 +365,7 @@ class ConversationUpkeep
                 'first_at' => $turns->first()->created_at, 'through_at' => $last->created_at, 'turns_covered' => $turns->count(),
                 'tokens_in' => $in, 'tokens_out' => $outTokens, 'usage_estimated' => $estimated, 'created_at' => now(), 'updated_at' => now(),
             ]);
-            DB::table('assistant_conversations')->where('id', $c->id)->where('user_id', $userId)->update([
+            ConversationRows::row($c, $userId)->update([
                 'summary' => mb_substr($text, 0, 6000),
                 'summary_seq' => $lastSeq > 0 ? $lastSeq : ($c->summary_seq ?? null),
                 'summary_through' => $last->created_at,
@@ -322,7 +383,7 @@ class ConversationUpkeep
     /** Mark the fold state of a conversation. Null clears it. */
     public function state(object $c, string $userId, ?string $state): void
     {
-        DB::table('assistant_conversations')->where('id', $c->id)->where('user_id', $userId)
+        ConversationRows::row($c, $userId)
             ->update(['fold_state' => $state, 'fold_state_at' => $state === null ? null : now()]);
     }
 
@@ -340,18 +401,18 @@ class ConversationUpkeep
             return;
         }
         $estimated = (bool) ($usage['estimated'] ?? false);
-        DB::table('assistant_conversations')->where('id', $conversationId)->where('user_id', $userId)->update([
+        DB::table('assistant_conversations')->where('id', $conversationId)->where(fn ($w) => $w->where('user_id', $userId)->orWhereNull('user_id'))->update([
             'last_in_tokens' => $in, 'last_out_tokens' => $out, 'last_estimated' => $estimated,
             'estimated_tokens' => DB::raw('estimated_tokens + '.($estimated ? $in + $out : 0)),
         ]);
     }
 
     /**
-     * What the drawer meter shows for the person's current conversation.
+     * What a meter shows for one conversation of the person. Without $c it is the current one of the drawer.
      *
      * @return array<string, mixed>
      */
-    public function meter(string $userId): array
+    public function meter(string $userId, ?object $c = null): array
     {
         $first = $this->alwaysFirst($userId, false);
         $base = [
@@ -362,7 +423,7 @@ class ConversationUpkeep
             'last' => null, 'used' => ['in' => 0, 'out' => 0, 'estimated_tokens' => 0, 'estimated' => false],
             'fold' => ['state' => null, 'at' => null], 'summaries' => [],
         ];
-        $c = $this->ready() ? app(OneConversation::class)->current($userId) : null;
+        $c = $this->ready() ? ($c ?? app(OneConversation::class)->current($userId)) : null;
         if ($c === null) {
             return $base;
         }
@@ -380,18 +441,18 @@ class ConversationUpkeep
             'last' => ((int) $c->last_in_tokens + (int) $c->last_out_tokens) > 0 ? ['in' => (int) $c->last_in_tokens, 'out' => (int) $c->last_out_tokens, 'estimated' => (bool) $c->last_estimated] : null,
             'used' => ['in' => (int) $c->tokens_in, 'out' => (int) $c->tokens_out, 'estimated_tokens' => $estimatedTokens, 'estimated' => $estimatedTokens > 0],
             'fold' => ['state' => $c->fold_state, 'at' => $c->fold_state_at !== null ? Carbon::parse($c->fold_state_at)->toIso8601String() : null],
-            'summaries' => $this->summaries($userId, (string) $c->id),
+            'summaries' => $this->summaries($userId, $c),
         ]);
     }
 
     /**
-     * The summaries of one conversation of this person, newest first. Bounded.
+     * The summaries of one conversation the caller loaded for this person, newest first. Bounded.
      *
      * @return list<array<string, mixed>>
      */
-    public function summaries(string $userId, string $conversationId): array
+    public function summaries(string $userId, object $conversation): array
     {
-        return DB::table('assistant_conversation_summaries')->where('conversation_id', $conversationId)->where('user_id', $userId)
+        return ConversationRows::of($conversation, $userId, 'assistant_conversation_summaries')
             ->orderByDesc('created_at')->orderByDesc('last_seq')->limit(20)
             ->get(['id', 'turns_covered', 'first_at', 'through_at', 'created_at'])
             ->map(fn ($s) => [
@@ -412,11 +473,21 @@ class ConversationUpkeep
         if (! $this->ready()) {
             return null;
         }
-        $s = DB::table('assistant_conversation_summaries')->where('id', $summaryId)->where('user_id', $userId)->first();
-        if ($s === null) {
+        $s = DB::table('assistant_conversation_summaries')->where('id', $summaryId)->first();
+        $c = $s === null ? null : DB::table('assistant_conversations')->where('id', $s->conversation_id)->first();
+        if ($c === null) {
             return null;
         }
-        $q = DB::table('assistant_messages')->where('conversation_id', $s->conversation_id)->where('user_id', $userId);
+        if (ConversationRows::shared($c)) {
+            // The right to read is asked now. The person the summary was made for has no other claim to it.
+            $a = DB::table('assistants')->where('id', $c->assistant_id)->first();
+            if ($a === null || ! app(AssistantRights::class)->in($a, $c, $userId)['read']) {
+                return null;
+            }
+        } elseif ((string) $s->user_id !== $userId) {
+            return null;
+        }
+        $q = ConversationRows::of($c, $userId);
         if ($s->first_seq !== null && $s->last_seq !== null) {
             $q->whereBetween('seq', [(int) $s->first_seq, (int) $s->last_seq]);
         } else {
@@ -425,7 +496,7 @@ class ConversationUpkeep
         $turns = $q->orderBy('seq')->orderBy('created_at')->limit(OneConversation::PAGE)->get(['id', 'role', 'body', 'created_at'])
             ->map(fn ($m) => ['id' => (string) $m->id, 'role' => $m->role === 'assistant' ? 'assistant' : 'user', 'text' => (string) $m->body,
                 'at' => Carbon::parse($m->created_at)->toIso8601String()])->values()->all();
-        $earlier = DB::table('assistant_conversation_summaries')->where('conversation_id', $s->conversation_id)->where('user_id', $userId)
+        $earlier = ConversationRows::of($c, $userId, 'assistant_conversation_summaries')
             ->where('last_seq', '<', (int) $s->last_seq)->exists();
 
         return [
@@ -440,7 +511,7 @@ class ConversationUpkeep
     /**
      * Delete one summary of this person. Each later summary was built on it, so those go too. The
      * conversation goes back to the summary before it, or to none, and its stored turns are sent
-     * again. Returns false when the summary is not theirs.
+     * again. Returns false when the summary is not theirs. A summary of a shared conversation stays: several people work with it.
      */
     public function delete(string $userId, string $summaryId): bool
     {
@@ -448,7 +519,7 @@ class ConversationUpkeep
             return false;
         }
         $s = DB::table('assistant_conversation_summaries')->where('id', $summaryId)->where('user_id', $userId)->first();
-        if ($s === null) {
+        if ($s === null || ! DB::table('assistant_conversations')->where('id', $s->conversation_id)->where('user_id', $userId)->exists()) {
             return false;
         }
         DB::transaction(function () use ($s, $userId) {

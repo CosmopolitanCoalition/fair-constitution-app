@@ -26,7 +26,9 @@ class CommandTurn
     /** The catalog tool of each command step that has one. A typed answer names it as its tool. */
     public const TOOLS = ['tasks' => 'tasks', 'timers' => \App\Services\Timers\SpokenTimers::TOOL, 'watches' => \App\Services\Watches\SpokenWatches::TOOL,
         // Work row W-1111: a change of the code of this box, asked in words.
-        'code' => \App\Services\Admin\Code\SpokenCodeWork::TOOL];
+        'code' => \App\Services\Admin\Code\SpokenCodeWork::TOOL,
+        // W-1113: open, list, make and mark the named assistants.
+        'assistants' => Sessions\SpokenAssistants::TOOL];
 
     /**
      * Lane wl-assistant-faults: the steps a typed turn runs. They make or change the person's own records (tasks, timers,
@@ -37,14 +39,15 @@ class CommandTurn
     // workout the step passes and the words go on as before.
     // Work row W-0568: "change my mail draft to ..." and "delete my mail draft" change the person's own draft, after a yes.
     // Work row W-1111: "change the code so that ..." typed in the drawer files the change request, as the spoken words do.
-    public const TYPED_STEPS = ['workout', 'drafts', 'watches', 'timers', 'tasks', 'code'];
+    // W-1113: "open the writer assistant" typed in the drawer answers with the link to it.
+    public const TYPED_STEPS = ['workout', 'drafts', 'watches', 'timers', 'tasks', 'code', 'assistants'];
 
     /**
      * Runs the commands on the words. Null when no command knows them: the turn then goes on to a brain.
      * said is the sealed answer ('' means done, nothing to say). open is a web address the room display
      * opens. by is the name of the step that answered, tool its catalog tool, result the record it made.
      *
-     * @return array{said: string, open: ?string, by: ?string, tool: ?string, result: ?array<string, mixed>}|null
+     * @return array{said: string, open: ?string, by: ?string, tool: ?string, result: ?array<string, mixed>, page: ?array{title: string, link: string}}|null
      */
     public function run(string $userId, string $words, ?string $tz, ?array $only = null): ?array
     {
@@ -58,7 +61,7 @@ class CommandTurn
         $result = $made->last() !== $before ? $made->last() : null;
 
         return ['said' => self::seal($userId, $said), 'open' => $commands->open, 'by' => $commands->by,
-            'tool' => self::TOOLS[(string) $commands->by] ?? null, 'result' => $result];
+            'tool' => self::TOOLS[(string) $commands->by] ?? null, 'result' => $result, 'page' => $commands->page];
     }
 
     /**
@@ -81,6 +84,9 @@ class CommandTurn
         }
         if ($done['result'] !== null) {
             $out['result'] = $done['result'];
+        }
+        if ($done['page'] !== null) {
+            $out['page'] = $done['page'];
         }
         // The permission check of the command's tool refused it: the answer is the refusal, with the page where the person can do it.
         if ($done['tool'] !== null && $done['result'] === null) {

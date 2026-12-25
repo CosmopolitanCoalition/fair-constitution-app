@@ -2,114 +2,177 @@
 
 namespace App\Services\Assistant;
 
+use App\Services\Assistant\Brain\BrainRoster;
+use App\Services\Assistant\Sessions\AssistantBook;
+use App\Services\Assistant\Sessions\AssistantRights;
+use App\Services\Assistant\Sessions\ConversationRows;
+use App\Services\Assistant\Sessions\EarlierTurns;
+use App\Services\Assistant\Sessions\SharedSessions;
+use App\Services\Assistant\Upkeep\ConversationUpkeep;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 
 /**
- * A standing chat: one conversation that keeps its thread however long it runs.
+ * A saved chat: one conversation that keeps its thread however long it runs (W-1113).
  *
- * Each turn sends the conversation's role, the summary of its older messages and its recent
- * messages. When the recent messages pass a limit, the older ones are folded into the summary.
- * The messages themselves stay stored and readable. The token count of every model call is
- * added to the conversation, so the person sees what a chat costs.
+ * It uses the storage of the main conversation (OneConversation), so a saved chat has the same
+ * removal of secret values and ballot choices, the same check for locked items and the same place
+ * numbers. It uses the same compaction (ConversationUpkeep): the older messages fold into a summary
+ * by the context size of the model. The messages themselves are never removed. Each turn sends the
+ * standing instruction of the assistant, the summary, the few earlier lines that share words with
+ * the new message (EarlierTurns), and the newest messages.
  */
 class Conversations
 {
-    /** Recent messages sent whole with each turn. */
-    public const KEEP = 10;
+    /** The messages one read returns to a screen. */
+    public const PAGE = OneConversation::PAGE;
 
-    /** Past this many messages outside the summary, the older ones are folded in. */
-    public const COMPACT_AFTER = 30;
-
-    public function __construct(private readonly AssistantService $assistant) {}
+    public function __construct(
+        private readonly AssistantService $assistant,
+        private readonly OneConversation $one,
+        private readonly ConversationUpkeep $upkeep,
+        private readonly AssistantBook $book,
+        private readonly BrainRoster $roster,
+    ) {}
 
     /**
      * Answer one message in a conversation and store both sides. $commands marks a typed message: the fixed
      * commands run first (lane wj-typed-acts). A spoken turn already ran them in the voice controller.
+     *
+     * @param  array{id: ?string, kind: string}|null  $device
+     * @param  array<string, mixed>  $chat  extra facts for AssistantService::reply, for example the household of a shared display
      */
-    public function turn(object $conversation, string $userId, string $message, bool $commands = false): array
+    public function turn(object $conversation, string $userId, string $message, bool $commands = false, ?array $device = null, array $chat = []): array
     {
-        $reply = $this->assistant->reply($userId, $message, $this->recent($conversation), ['commands' => $commands,
-            'role' => $conversation->role_text ?? null, 'brain' => $conversation->brain ?? null, 'summary' => $conversation->summary ?? null,
-            // The coding agent answers later, from the queue. It adds its answer to this conversation.
-            'conversation' => (string) $conversation->id,
-        ]);
-        $now = now();
-        // W-0602: a turn that states a ballot choice, or that a ballot tool answered, is stored as the fixed sentence on both sides.
-        $ballot = TurnRedactor::isBallot($message, is_string($reply['tool'] ?? null) ? $reply['tool'] : null);
-        // Lane wb-turn-model: the answer keeps what answered it, where the box has the meta column. Both rows carry the column, so the insert has one shape.
-        $meta = self::answeredMeta($reply);
-        DB::table('assistant_messages')->insert([
-            ['id' => (string) Str::uuid(), 'conversation_id' => $conversation->id, 'user_id' => $userId, 'role' => 'user', 'body' => $ballot ? __(TurnRedactor::BALLOT) : $message, 'mode' => null, 'tool' => null, 'created_at' => $now] + ($meta === null ? [] : ['meta' => null]),
-            ['id' => (string) Str::uuid(), 'conversation_id' => $conversation->id, 'user_id' => $userId, 'role' => 'assistant', 'body' => $ballot ? __(TurnRedactor::BALLOT) : (string) ($reply['text'] ?? ''), 'mode' => $reply['mode'] ?? null, 'tool' => $reply['tool'] ?? null, 'created_at' => $now->copy()->addMicrosecond()] + ($meta === null ? [] : ['meta' => $meta]),
-        ]);
-        $this->count($conversation->id, $reply['usage'] ?? null, 1);
-        if ($this->pending($conversation)->count() > self::COMPACT_AFTER) {
-            $this->compact(DB::table('assistant_conversations')->find($conversation->id), $userId);
+        $shared = ConversationRows::shared($conversation);
+        $assistant = $shared ? $this->book->of($conversation) : $this->book->adopt($conversation, $userId);
+        if ($shared) {
+            // The right is asked again here, whoever calls. An answer made for a person who left a moment ago is not started.
+            abort_unless(app(AssistantRights::class)->talks($conversation, $userId), 403, __('You can read this assistant. You cannot write to it.'));
+            $conversation = clone $conversation;
+            $conversation->brain = app(SharedSessions::class)->brain((string) $assistant->id, $userId);
+            $chat['model_note'] = app(SharedSessions::class)->modelNote($assistant, $conversation->brain);
+        }
+        if ($assistant !== null) {
+            $chat['session'] = app(SharedSessions::class)->scope($assistant, $conversation, $userId);
+        }
+        $device ??= $this->one->device(null);
+        $channel = ($chat['channel'] ?? null) === 'spoken' ? 'spoken' : 'typed';
+        $turn = $this->one->begin($userId, $message, $channel, $device, [], $conversation);
+        $earlier = $turn['ballot'] ? [] : rescue(fn () => app(EarlierTurns::class)->lines($conversation, $message), [], false);
+        $carried = ['role' => $assistant !== null ? $assistant->directive : ($conversation->role_text ?? null)] + $this->one->carried($turn);
+        $reply = $this->assistant->reply($userId, $message, $turn['history'], ['commands' => $commands, 'earlier' => $earlier] + $chat + $carried);
+        $reply = $this->one->finish($turn, $userId, $reply, $channel, $device);
+        if ($assistant !== null) {
+            $this->book->touch((string) $assistant->id);
         }
 
         return $reply;
     }
 
     /**
-     * Lane wb-turn-model. The stored facts of an answer that name what answered it, as the meta field
-     * holds them. Null when the reply names nothing or this box has no meta column yet.
-     *
-     * @param  array<string, mixed>  $reply
-     */
-    public static function answeredMeta(array $reply): ?string
-    {
-        $facts = array_filter(OneConversation::answeredFacts($reply), fn ($v) => $v !== null);
-        if ($facts === [] || ! app(OneConversation::class)->ready()) {
-            return null;
-        }
-
-        return json_encode($facts, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-    }
-
-    /**
-     * Fold the older messages into the summary now. The newest KEEP messages stay whole.
+     * Fold the older messages into the summary now. The newest messages stay whole.
      *
      * @return string|null a message when nothing was done
      */
     public function compact(object $conversation, string $userId): ?string
     {
-        $rows = $this->pending($conversation)->orderBy('created_at')->orderByDesc('role')->get(['role', 'body', 'created_at']);
-        $old = $rows->slice(0, max(0, $rows->count() - self::KEEP))->values();
-        if ($old->isEmpty()) {
+        if (! $this->upkeep->ready() || $this->upkeep->plan($conversation, $userId, true) === null) {
             return __('This conversation is short. There is nothing to summarize yet.');
         }
-        $out = $this->assistant->summarize($userId, $conversation->summary ?? null, $old->map(fn ($m) => ['role' => $m->role, 'text' => $m->body])->all(), $conversation->brain ?? null);
-        if (! $out) {
+        if (! $this->upkeep->fold((string) $conversation->id, $userId, true)) {
             return __('No model is connected, or it did not answer. The conversation is unchanged.');
         }
-        DB::table('assistant_conversations')->where('id', $conversation->id)->update([
-            'summary' => $out['text'], 'summary_through' => $old->last()->created_at, 'compacted_count' => DB::raw('compacted_count + '.$old->count()),
-        ]);
-        $this->count($conversation->id, $out['usage'], 0);
+        // A long conversation folds in parts. The queue takes the next part.
+        $this->upkeep->carryOn((string) $conversation->id, $userId);
 
         return null;
     }
 
-    /** @return list<array{role: string, text: string}> the messages not yet in the summary, newest last */
-    private function recent(object $conversation): array
+    /**
+     * One page of the messages, the oldest first. Without $before it is the newest page. With the id
+     * of a message it is the page just before that message.
+     *
+     * @return array{messages: list<object>, older: bool}
+     */
+    public function page(object $conversation, ?string $before = null): array
     {
-        return $this->pending($conversation)->orderByDesc('created_at')->orderBy('role')->limit(self::COMPACT_AFTER + 2)->get(['role', 'body'])
-            ->reverse()->map(fn ($m) => ['role' => $m->role, 'text' => $m->body])->values()->all();
-    }
-
-    private function pending(object $conversation): \Illuminate\Database\Query\Builder
-    {
+        $placed = $this->one->ready();
+        $place = $placed ? 'coalesce(seq, 0)' : '0';
         $q = DB::table('assistant_messages')->where('conversation_id', $conversation->id);
+        if ($before !== null) {
+            $at = DB::table('assistant_messages')->where('conversation_id', $conversation->id)->where('id', $before)
+                ->selectRaw("id, role, created_at, $place as place")->first();
+            if ($at === null) {
+                return ['messages' => [], 'older' => false];
+            }
+            // The same order as below, as a condition. The first line lets the index on the time do the work.
+            $q->where('created_at', '<=', $at->created_at)->where(fn ($w) => $w->where('created_at', '<', $at->created_at)
+                ->orWhereRaw("$place < ?", [(int) $at->place])
+                ->orWhere(fn ($s) => $s->whereRaw("$place = ?", [(int) $at->place])->where(fn ($r) => $r->where('role', '>', $at->role)
+                    ->orWhere(fn ($i) => $i->where('role', $at->role)->where('id', '<', $at->id)))));
+        }
+        // Messages from before the place numbers have times of one second only: the question comes before its answer.
+        $rows = $q->orderByDesc('created_at')->orderByRaw("$place desc")->orderBy('role')->orderByDesc('id')->limit(self::PAGE + 1)->get();
+        $older = $rows->count() > self::PAGE;
 
-        return empty($conversation->summary_through) ? $q : $q->where('created_at', '>', $conversation->summary_through);
+        return ['messages' => $rows->take(self::PAGE)->reverse()->values()->all(), 'older' => $older];
     }
 
-    private function count(string $id, ?array $usage, int $turns): void
+    /** The conversation as a screen shows it: with the standing instruction and the keep rule of its assistant, and the model that answers it now. */
+    public function shown(object $conversation, string $userId): object
     {
-        DB::table('assistant_conversations')->where('id', $id)->update([
-            'tokens_in' => DB::raw('tokens_in + '.(int) ($usage['in'] ?? 0)), 'tokens_out' => DB::raw('tokens_out + '.(int) ($usage['out'] ?? 0)),
-            'turns' => DB::raw('turns + '.$turns), 'updated_at' => now(),
-        ]);
+        $c = clone $conversation;
+        $assistant = $this->book->of($c);
+        $c->role_text = $assistant !== null ? $assistant->directive : ($c->role_text ?? null);
+        $c->keep = $assistant->keep ?? AssistantBook::KEPT;
+        $c->assistant = $assistant === null ? null : ['id' => (string) $assistant->id, 'name' => $assistant->name, 'subject' => $assistant->subject];
+        // A spoken or typed switch of the model comes before the saved choice.
+        $c->brain = $this->roster->pick($userId, (string) $c->id)->brain ?? $c->brain ?? null;
+
+        return $c;
+    }
+
+    /** The model connections a conversation of this person can be set to. */
+    public function brains(string $userId): array
+    {
+        return array_values(array_map(fn ($b) => ['key' => $b['key'], 'name' => $b['name'], 'model' => $b['model']],
+            array_filter($this->roster->brains($userId), fn ($b) => $b['switchable'])));
+    }
+
+    /** May the conversation be set to this model choice? Empty follows the setting of the person. */
+    public function takesBrain(string $userId, ?string $brain): bool
+    {
+        return in_array($brain, [null, '', 'main', 'local', 'agent'], true) || in_array($brain, array_column($this->brains($userId), 'key'), true);
+    }
+
+    /**
+     * Change a conversation and its assistant. The title, the standing instruction, the model and
+     * the keep rule can change. Only the fields given are changed.
+     *
+     * @param  array{title?: string, role_text?: ?string, brain?: ?string, keep?: string}  $changes
+     */
+    public function change(object $conversation, string $userId, array $changes): void
+    {
+        $assistant = $this->book->adopt($conversation, $userId);
+        $set = array_intersect_key($changes, ['title' => 1]);
+        if (array_key_exists('role_text', $changes) && $assistant === null) {
+            $set['role_text'] = $changes['role_text'];
+        }
+        $brain = array_key_exists('brain', $changes) ? ($changes['brain'] ?: null) : null;
+        $moved = array_key_exists('brain', $changes) && $brain !== $this->shown($conversation, $userId)->brain;
+        if ($moved) {
+            $set['brain'] = $brain;
+            if ($this->roster->ready()) {
+                // A switch said earlier in this conversation would win over the new choice, so it ends here.
+                DB::table('assistant_brain_switches')->where('conversation_id', $conversation->id)->where('user_id', $userId)->delete();
+            }
+        }
+        if ($set !== []) {
+            DB::table('assistant_conversations')->where('id', $conversation->id)->where('user_id', $userId)->update($set + ['updated_at' => now()]);
+        }
+        if ($assistant !== null) {
+            $this->book->update((string) $assistant->id, (array_key_exists('role_text', $changes) ? ['directive' => $changes['role_text']] : [])
+                + ($moved ? ['brain' => $brain] : []) + array_intersect_key($changes, ['keep' => 1]));
+        }
     }
 }

@@ -34,6 +34,9 @@ final class StaffTask
     /** Lane civic-endorse (W-0700, operator correction 2026-12-14): endorse a bill, a law, a referendum, a petition or a chamber vote for the organization, and withdraw it. */
     public const ENDORSEMENTS = 'endorsements';
 
+    /** W-1113: make and manage the assistants of the organization. */
+    public const ASSISTANTS = 'assistants';
+
     /** @var list<string> the fixed, allowlisted buckets a grant may name. */
     public const BUCKETS = [
         self::PROFILE,
@@ -45,6 +48,7 @@ final class StaffTask
         self::CREDENTIALS, // lane org-accounts (W-0641)
         self::PUBLISHING, // lane post-org-join
         self::ENDORSEMENTS, // lane civic-endorse
+        self::ASSISTANTS, // W-1113
     ];
 
     /**

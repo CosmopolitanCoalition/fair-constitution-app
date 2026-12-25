@@ -71,6 +71,33 @@ Route::middleware('api.key:assistant:chat')->group(function () {
     Route::delete('/conversations/{id}', [ConversationsApiController::class, 'destroy']);
     Route::post('/conversations/{id}/messages', [ConversationsApiController::class, 'send'])->middleware('throttle:30,1');
     Route::post('/conversations/{id}/compact', [ConversationsApiController::class, 'compact'])->middleware('throttle:6,1');
+    // W-1113: the named assistants of the person and the shared ones of a household, an organization or a community.
+    $ast = \App\Http\Controllers\Personal\Api\AssistantsApiController::class;
+    Route::middleware('throttle:120,1,ast-api')->group(function () use ($ast) {
+        Route::get('/assistants', [$ast, 'index']);
+        Route::get('/assistants/shelf', [$ast, 'shelf']);
+        Route::post('/assistants', [$ast, 'store'])->middleware('throttle:30,1,ast-api-make');
+        Route::put('/assistants/{id}/mark', [$ast, 'mark'])->whereUuid('id');
+        Route::get('/assistants/{id}/people', [$ast, 'people'])->whereUuid('id');
+        Route::get('/assistants/{id}', [$ast, 'show'])->whereUuid('id');
+        Route::patch('/assistants/{id}', [$ast, 'update'])->whereUuid('id');
+        Route::delete('/assistants/{id}', [$ast, 'destroy'])->whereUuid('id');
+        Route::get('/assistants/{id}/conversations', [$ast, 'conversations'])->whereUuid('id');
+        Route::post('/assistants/{id}/conversations', [$ast, 'start'])->whereUuid('id')->middleware('throttle:30,1,ast-api-start');
+        Route::post('/assistants/{id}/conversations/{conversation}/charge', [$ast, 'charge'])->whereUuid(['id', 'conversation']);
+        Route::get('/assistants/{id}/memories', [$ast, 'memories'])->whereUuid('id');
+        Route::post('/assistants/{id}/memories', [$ast, 'remember'])->whereUuid('id');
+        Route::patch('/assistants/{id}/memories/{memory}', [$ast, 'decide'])->whereUuid(['id', 'memory']);
+        Route::delete('/assistants/{id}/memories/{memory}', [$ast, 'forget'])->whereUuid(['id', 'memory']);
+        Route::get('/assistant-conversations/{id}', [$ast, 'read'])->whereUuid('id');
+        Route::post('/assistant-conversations/{id}/messages', [$ast, 'send'])->whereUuid('id')->middleware('throttle:30,1,ast-api-send');
+        Route::patch('/assistant-conversations/{id}', [$ast, 'rename'])->whereUuid('id');
+        Route::post('/assistant-conversations/{id}/compact', [$ast, 'compact'])->whereUuid('id')->middleware('throttle:6,1,ast-api-fold');
+        Route::delete('/assistant-conversations/{id}', [$ast, 'remove'])->whereUuid('id');
+        Route::post('/assistant-conversations/{id}/sensitive', [$ast, 'declare'])->whereUuid('id');
+        Route::post('/assistant-conversations/{id}/people', [$ast, 'involve'])->whereUuid('id');
+        Route::delete('/assistant-conversations/{id}/people/{person}', [$ast, 'release'])->whereUuid(['id', 'person']);
+    });
     Route::get('/questions', [QuestionsApiController::class, 'index']);
     Route::post('/questions', [QuestionsApiController::class, 'store']);
     Route::post('/questions/{id}/answer', [QuestionsApiController::class, 'answer']);

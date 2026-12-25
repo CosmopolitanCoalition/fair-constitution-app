@@ -78,6 +78,7 @@ return [
     'app/Services/Assistant/Modes/ModeBook.php#clean' => 1,
     'app/Services/Assistant/OneConversation.php#fold' => 2,
     'app/Services/Assistant/ReadContent.php#wrap' => 1,
+    'app/Services/Assistant/Sessions/EarlierTurns.php#lines' => 3,
     'app/Services/Assistant/Voice/CaptionSpeech.php#name' => 1,
     'app/Services/Assistant/Voice/CommandWords.php#patterns' => 1,
     'app/Services/Assistant/Voice/WavFile.php#bytes' => 1,

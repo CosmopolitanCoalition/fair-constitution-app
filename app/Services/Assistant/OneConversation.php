@@ -17,8 +17,12 @@ use Illuminate\Support\Str;
  * passed through TurnRedactor before it is stored, so a ballot ranking, a password, a key, a
  * token or a PIN is never kept. The rows are deleted with the account by the foreign key.
  *
- * Size. A conversation keeps at most MAX_TURNS turns. Older turns are folded into the summary
+ * Size. The main conversation keeps at most MAX_TURNS turns. Older turns are folded into the summary
  * field and removed. Every read is bounded by the conversation id and a limit.
+ *
+ * A saved chat (Conversations, W-1113) stores its turns through begin() and finish() too. It keeps
+ * every turn: MAX_TURNS is a rule of the main conversation only. A conversation of a shared assistant
+ * does too. Its row carries no person, and Sessions\ConversationRows is the one place that says which rows a turn reads and writes.
  */
 class OneConversation
 {
@@ -104,14 +108,15 @@ class OneConversation
         if (! $this->ready()) {
             return false;
         }
-        $own = DB::table('assistant_conversations')->where('id', $conversationId)->where('user_id', $userId)->exists();
-        if (! $own) {
+        $own = DB::table('assistant_conversations')->where('id', $conversationId)->where('user_id', $userId)->first();
+        if ($own === null) {
             return false;
         }
         DB::transaction(function () use ($userId, $conversationId) {
             DB::table('assistant_messages')->where('conversation_id', $conversationId)->where('user_id', $userId)->delete();
             DB::table('assistant_conversations')->where('id', $conversationId)->where('user_id', $userId)->delete();
         });
+        app(Sessions\AssistantBook::class)->dropEmpty($own->assistant_id ?? null, $userId);
 
         return true;
     }
@@ -141,9 +146,10 @@ class OneConversation
      *
      * @param  array{id: ?string, kind: string}  $device
      * @param  array<string, mixed>  $facts  plain facts about the turn, for example ['pictured' => true]
+     * @param  object|null  $in  a saved chat of this person that takes the turn. Without it the main conversation does.
      * @return array{conversation: ?object, history: list<array{role: string, text: string}>, ballot: bool, said: string, said_id: ?string}
      */
-    public function begin(string $userId, string $said, string $channel, array $device, array $facts = []): array
+    public function begin(string $userId, string $said, string $channel, array $device, array $facts = [], ?object $in = null): array
     {
         $ballot = TurnRedactor::isBallot($said);
         // Lane locked-assistant (W-0608): a new turn starts with no mark that a locked item was read.
@@ -151,7 +157,7 @@ class OneConversation
         // W-0517: a new turn starts with no mark that a shared store was read.
         rescue(fn () => app(\App\Services\Assistant\Memory\StoreTurn::class)->start(), null, false);
         $turn = ['conversation' => null, 'history' => [], 'ballot' => $ballot, 'said' => $said, 'said_id' => null];
-        $conversation = rescue(fn () => $this->open($userId), null, false);
+        $conversation = $in !== null ? ($this->ready() ? $in : null) : rescue(fn () => $this->open($userId), null, false);
         if ($conversation === null) {
             return $turn;
         }
@@ -160,8 +166,7 @@ class OneConversation
             $turn['history'] = $this->history($conversation);
             $turn['said_id'] = $this->insert($conversation, $userId, 'user', $ballot ? __(TurnRedactor::BALLOT) : $said, $channel, $device, $facts);
             if (self::untitled((string) $conversation->title) && ! $ballot) {
-                DB::table('assistant_conversations')->where('id', $conversation->id)->where('user_id', $userId)
-                    ->update(['title' => Str::limit(TurnRedactor::text($said), 60, '')]);
+                Sessions\ConversationRows::row($conversation, $userId)->update(['title' => Str::limit(TurnRedactor::text($said), 60, '')]);
             }
         }, null, false);
 
@@ -218,7 +223,7 @@ class OneConversation
             $answerId = $this->insert($conversation, $userId, 'assistant', $ballot ? __(TurnRedactor::BALLOT) : ($usedLocked ? __(\App\Services\Assistant\Locked\LockedAnswers::STORED) : (string) ($reply['text'] ?? '')), $channel, $device, $facts,
                 is_string($reply['mode'] ?? null) ? $reply['mode'] : null, $tool);
             $usage = is_array($reply['usage'] ?? null) ? $reply['usage'] : [];
-            DB::table('assistant_conversations')->where('id', $conversation->id)->where('user_id', $userId)->update([
+            Sessions\ConversationRows::row($conversation, $userId)->update([
                 'tokens_in' => DB::raw('tokens_in + '.(int) ($usage['in'] ?? 0)), 'tokens_out' => DB::raw('tokens_out + '.(int) ($usage['out'] ?? 0)), 'turns' => DB::raw('turns + 1'),
             ]);
             $this->fold($conversation, $userId);
@@ -291,9 +296,20 @@ class OneConversation
     /**
      * Add the answer of a tool that ran after the person approved it. It joins the current
      * conversation, so every screen of the person shows it. With no current conversation nothing is kept.
+     * W-1113: with the id of a conversation of a named or shared assistant that asked for this approval, it joins that one.
      */
-    public function noteRan(string $userId, string $text, ?string $tool = null): void
+    public function noteRan(string $userId, string $text, ?string $tool = null, ?string $approvalId = null, ?string $conversationId = null): void
     {
+        $asked = $approvalId !== null && $conversationId !== null ? Sessions\ConversationRows::find($conversationId, $userId) : null;
+        if ($asked !== null && ($asked->deleted_at ?? null) === null && $asked->channel !== self::MAIN
+            // The card was made in one of the newest answers there. The id is a uuid, so it has no mark of a pattern.
+            && DB::table('assistant_messages')->where('conversation_id', $asked->id)->where('user_id', $userId)->where('role', 'assistant')->where('created_at', '>=', now()->subDay())
+                ->where('meta', 'like', '%'.preg_replace('/[^a-f0-9-]/i', '', $approvalId).'%')->exists()) {
+            $ballot = TurnRedactor::isBallot('', $tool);
+            $this->insert($asked, $userId, 'assistant', $ballot ? __(TurnRedactor::BALLOT) : $text, 'typed', $this->device(null), ['ran' => true], null, $tool);
+
+            return;
+        }
         if ($this->current($userId) !== null) {
             $this->append($userId, 'assistant', $text, 'typed', $this->device(null), ['ran' => true], $tool);
         }
@@ -373,8 +389,13 @@ class OneConversation
         \App\Services\Assistant\Upkeep\ConversationUpkeep::outsideSummary($q, $conversation);
 
         // Lane sec-injection (W-0657): the tool an answer used is kept with it, so the next turn knows that answer may repeat outside text.
-        return $q->orderByDesc('created_at')->orderByDesc('seq')->limit(self::HISTORY)->get(['role', 'body', 'tool'])
-            ->reverse()->map(fn ($m) => ['role' => (string) $m->role, 'text' => (string) $m->body, 'tool' => $m->tool !== null ? (string) $m->tool : null])->values()->all();
+        $rows = $q->orderByDesc('created_at')->orderByDesc('seq')->orderBy('role')->limit(self::HISTORY)->get(['role', 'body', 'tool', 'seq', 'user_id']);
+        // W-1113: in a shared conversation the model reads who said each line.
+        $names = Sessions\ConversationRows::shared($conversation) ? Sessions\ConversationRows::names($rows) : [];
+
+        return $rows
+            // A turn with no place can be from before the saved chats took secret values out (W-1113), so they are taken out here.
+            ->reverse()->map(fn ($m) => ['role' => (string) $m->role, 'text' => Sessions\ConversationRows::said($m, $names, $m->seq === null ? TurnRedactor::text((string) $m->body) : (string) $m->body), 'tool' => $m->tool !== null ? (string) $m->tool : null])->values()->all();
     }
 
     /**
@@ -436,8 +457,7 @@ class OneConversation
 
         DB::transaction(function () use ($conversation, $userId, $role, $body, $channel, $device, $meta, $mode, $tool, $id) {
             $now = now();
-            DB::table('assistant_conversations')->where('id', $conversation->id)->where('user_id', $userId)
-                ->update(['revision' => DB::raw('revision + 1'), 'updated_at' => $now]);
+            Sessions\ConversationRows::row($conversation, $userId)->update(['revision' => DB::raw('revision + 1'), 'updated_at' => $now]);
             $seq = (int) DB::table('assistant_conversations')->where('id', $conversation->id)->value('revision');
             DB::table('assistant_messages')->insert([
                 'id' => $id, 'conversation_id' => $conversation->id, 'user_id' => $userId, 'role' => $role, 'body' => $body,
@@ -466,17 +486,20 @@ class OneConversation
         }
         // W-0602: a conversation with no title took its title from these words. The title goes back to what it was.
         if (self::untitled((string) $conversation->title)) {
-            DB::table('assistant_conversations')->where('id', $conversation->id)->where('user_id', $userId)->update(['title' => (string) $conversation->title]);
+            Sessions\ConversationRows::row($conversation, $userId)->update(['title' => (string) $conversation->title]);
         }
     }
 
     /**
      * Keep the conversation within MAX_TURNS. The oldest turns past the limit are folded into the
      * summary as short plain lines and removed. No model is asked here, so this costs one small
-     * read and one small write. A model summary, when one is wanted, is made by Conversations::compact.
+     * read and one small write. A model summary is made by ConversationUpkeep. A saved chat never loses a turn.
      */
     private function fold(object $conversation, string $userId): void
     {
+        if (($conversation->channel ?? null) !== self::MAIN) {
+            return;
+        }
         $count = DB::table('assistant_messages')->where('conversation_id', $conversation->id)->count();
         $over = $count - self::MAX_TURNS;
         if ($over <= 0) {

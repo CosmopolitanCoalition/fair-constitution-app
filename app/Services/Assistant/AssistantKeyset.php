@@ -474,6 +474,40 @@ class AssistantKeyset
         ];
     }
 
+    /**
+     * W-1113: the brain key of the share this owner gave the person, or null when it gave none that is
+     * in force. A shared assistant can be set to answer with the key of its own owner alone. The
+     * operator of the box issues for the community.
+     */
+    public function shareOf(string $userId, string $ownerKind, string $ownerId): ?string
+    {
+        $live = $this->liveSubkeys($userId)->filter(fn ($s) => ($ownerKind === 'community' ? $s->issuer_type === 'operator'
+            : $s->issuer_type === $ownerKind && (string) $s->issuer_id === $ownerId) && $this->stillRelated($s) && $this->grantLive($s));
+        // A share with a limit that is spent comes last. When it is the only one, its own sentence says so.
+        $s = $live->first(fn ($s) => $this->spent($s) === null) ?? $live->first();
+
+        return $s === null ? null : Brain\BrainRoster::SUBKEY.$s->id;
+    }
+
+    /** W-1113: the ids of the shares this person can use now. @return list<string> */
+    public function shares(string $userId): array
+    {
+        return $this->liveSubkeys($userId)->filter(fn ($s) => $this->stillRelated($s) && $this->grantLive($s))->map(fn ($s) => (string) $s->id)->values()->all();
+    }
+
+    /**
+     * W-1113: who lent this share, and the model behind it, for a room that is told which model reads it.
+     * Null when the share is not in force for this person. No key is opened.
+     *
+     * @return array{issuer_type: string, endpoint: string, model: string}|null
+     */
+    public function shareFacts(string $userId, string $subkeyId): ?array
+    {
+        $s = $this->liveSubkeys($userId)->first(fn ($s) => (string) $s->id === $subkeyId && $this->stillRelated($s) && $this->grantLive($s));
+
+        return $s === null ? null : ['issuer_type' => (string) $s->issuer_type, 'endpoint' => (string) $s->endpoint, 'model' => (string) $s->model];
+    }
+
     /** The live subkeys a person received, oldest first. */
     private function liveSubkeys(string $userId): Collection
     {

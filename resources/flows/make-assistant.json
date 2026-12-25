@@ -1,0 +1,268 @@
+{
+    "id": "make-assistant",
+    "version": 1,
+    "title": "ma_title",
+    "spoken_names": [
+        "make an assistant",
+        "a named assistant",
+        "an assistant of my own"
+    ],
+    "keywords": [
+        "assistant",
+        "writer",
+        "memory",
+        "throwaway"
+    ],
+    "catalogue": "c_flow_home",
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": [
+        "person"
+    ],
+    "audience": [
+        "person"
+    ],
+    "space": "personal",
+    "facts": [
+        "mode",
+        "signed_in"
+    ],
+    "extra_answers": [],
+    "modes": [
+        "real",
+        "practice"
+    ],
+    "practice": "sample-make-assistant",
+    "learn": "ma_learn",
+    "minutes": 5,
+    "group": "home",
+    "launch": [
+        {
+            "surface": "workspace.assistants",
+            "label": "ma_launch"
+        }
+    ],
+    "offer": [
+        {
+            "empty": "assistant",
+            "reason": "ma_offer_empty"
+        }
+    ],
+    "done": "/workspace/jarvis",
+    "steps": [
+        {
+            "id": "start",
+            "kind": "choice",
+            "chapter": "assistant",
+            "title": "ma_start_h",
+            "lede": "ma_start_lede",
+            "say": "ma_start_say",
+            "options": [
+                {
+                    "value": "writer",
+                    "label": "ma_start_writer",
+                    "desc": "ma_start_writer_d"
+                },
+                {
+                    "value": "network",
+                    "label": "ma_start_network",
+                    "desc": "ma_start_network_d"
+                },
+                {
+                    "value": "researcher",
+                    "label": "ma_start_researcher",
+                    "desc": "ma_start_researcher_d"
+                },
+                {
+                    "value": "household",
+                    "label": "ma_start_household",
+                    "desc": "ma_start_household_d"
+                },
+                {
+                    "value": "secretary",
+                    "label": "ma_start_secretary",
+                    "desc": "ma_start_secretary_d"
+                },
+                {
+                    "value": "blank",
+                    "label": "ma_start_blank",
+                    "desc": "ma_start_blank_d"
+                }
+            ],
+            "valid": {
+                "set": "answers.start.value"
+            },
+            "handsFree": true
+        },
+        {
+            "id": "name",
+            "kind": "input",
+            "chapter": "assistant",
+            "title": "ma_name_h",
+            "lede": "ma_name_lede",
+            "say": "ma_name_say",
+            "fields": [
+                {
+                    "name": "name",
+                    "type": "text",
+                    "label": "ma_name_field",
+                    "required": true,
+                    "max": 120
+                }
+            ],
+            "valid": {
+                "set": "answers.name.name"
+            },
+            "handsFree": true
+        },
+        {
+            "id": "keep",
+            "kind": "choice",
+            "chapter": "assistant",
+            "title": "ma_keep_h",
+            "lede": "ma_keep_lede",
+            "say": "ma_keep_say",
+            "options": [
+                {
+                    "value": "kept",
+                    "label": "ma_keep_kept",
+                    "desc": "ma_keep_kept_d"
+                },
+                {
+                    "value": "throwaway",
+                    "label": "ma_keep_throwaway",
+                    "desc": "ma_keep_throwaway_d"
+                }
+            ],
+            "valid": {
+                "set": "answers.keep.value"
+            },
+            "handsFree": true
+        },
+        {
+            "id": "save",
+            "kind": "act",
+            "chapter": "save",
+            "title": "ma_save_h",
+            "lede": "ma_save_lede",
+            "say": "ma_save_say",
+            "act": {
+                "service": "assistants.make",
+                "label": "ma_save_button",
+                "payload": {
+                    "start": "answers.start.value",
+                    "name": "answers.name.name",
+                    "keep": "answers.keep.value"
+                }
+            },
+            "cite": []
+        },
+        {
+            "id": "heard",
+            "kind": "info",
+            "chapter": "hear",
+            "title": "ma_heard_h",
+            "say": "ma_heard_say",
+            "when": {
+                "eq": [
+                    "answers.save.status",
+                    "accepted"
+                ]
+            },
+            "read": {
+                "service": "assistants.read"
+            },
+            "handsFree": true
+        },
+        {
+            "id": "next",
+            "kind": "info",
+            "chapter": "hear",
+            "title": "ma_next_h",
+            "lede": "ma_next_lede",
+            "say": "ma_next_say",
+            "when": {
+                "eq": [
+                    "answers.save.status",
+                    "accepted"
+                ]
+            },
+            "handsFree": true
+        },
+        {
+            "id": "room",
+            "kind": "info",
+            "chapter": "hear",
+            "title": "ma_room_h",
+            "lede": "ma_room_lede",
+            "say": "ma_room_say",
+            "when": {
+                "eq": [
+                    "answers.save.status",
+                    "accepted"
+                ]
+            },
+            "handsFree": true
+        },
+        {
+            "id": "not-saved",
+            "kind": "info",
+            "chapter": "hear",
+            "title": "ma_not_saved_h",
+            "lede": "ma_not_saved_lede",
+            "say": "ma_not_saved_say",
+            "when": {
+                "ne": [
+                    "answers.save.status",
+                    "accepted"
+                ]
+            }
+        },
+        {
+            "id": "check",
+            "kind": "check",
+            "chapter": "check",
+            "title": "ma_check_h",
+            "lede": "ma_check_lede",
+            "say": "ma_check_say",
+            "when": {
+                "eq": [
+                    "facts.mode",
+                    "practice"
+                ]
+            },
+            "questions": [
+                {
+                    "id": "tools",
+                    "q": "ma_check_tools_q",
+                    "answer": "refused",
+                    "options": [
+                        {
+                            "value": "refused",
+                            "label": "ma_check_tools_refused"
+                        },
+                        {
+                            "value": "used",
+                            "label": "ma_check_tools_used"
+                        }
+                    ]
+                },
+                {
+                    "id": "practice",
+                    "q": "ma_check_practice_q",
+                    "answer": "nothing",
+                    "options": [
+                        {
+                            "value": "nothing",
+                            "label": "ma_check_practice_nothing"
+                        },
+                        {
+                            "value": "assistant",
+                            "label": "ma_check_practice_assistant"
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

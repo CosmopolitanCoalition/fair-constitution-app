@@ -650,7 +650,7 @@ class ReaderLanguageTest extends TestCase
     public function test_pin_each_prompt_builder_names_the_answer_language(): void
     {
         $service = (string) file_get_contents(base_path('app/Services/Assistant/AssistantService.php'));
-        $this->assertSame(3, substr_count($service, 'ReaderLanguage::answerLine('), 'the standing instructions, the guest prompt and the summary prompt');
+        $this->assertSame(5, substr_count($service, 'ReaderLanguage::answerLine('), 'the standing instructions, the ones of a shared assistant, the ones in a room, the guest prompt and the summary prompt');
         $this->assertSame(1, preg_match('/Keep answers short and plain\.\'\s*\n\s*\/\/[^\n]*\n\s*\."\\\\n"\.ReaderLanguage::answerLine\(\$userId\)/', $service), 'the line follows the standing instructions of the person');
         $this->assertStringContainsString('ReaderLanguage::answerLine((string) ($turn[\'user_id\'] ?? \'\'))', (string) file_get_contents(base_path('app/Services/Assistant/Brain/AgentQuestionBrain.php')));
         // The prompts stay English: the line is not a catalogue text.

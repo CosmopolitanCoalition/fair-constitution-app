@@ -468,19 +468,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "jv_none_body": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "jv_spoken": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "\"Hablado\" is unnatural and has the wrong gender for conversations"
-  },
-  "jv_usage": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "la_chip_closed": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"

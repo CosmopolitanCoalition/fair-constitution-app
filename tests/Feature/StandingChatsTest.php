@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Http\Middleware\RedirectIfSetupIncomplete;
 use App\Models\User;
-use App\Services\Assistant\Conversations;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Http\Client\Request as OutRequest;
 use Illuminate\Support\Facades\DB;
@@ -37,7 +36,8 @@ class StandingChatsTest extends TestCase
         });
         foreach (['2026_11_02_120000_create_personal_workspace_tables', '2026_11_04_200000_create_node_choices_table', '2026_12_03_120000_create_personal_notes_table',
             '2026_12_03_130000_create_assistant_conversations_and_questions', '2026_12_03_140000_create_user_integrations_table', '2026_12_12_140000_owned_credentials',
-            '2026_12_12_160000_signin_providers_and_two_factor', '2026_12_13_100000_conversation_role_usage_summary', '2026_12_13_120000_create_households'] as $m) {
+            '2026_12_12_160000_signin_providers_and_two_factor', '2026_12_13_100000_conversation_role_usage_summary', '2026_12_13_120000_create_households',
+            '2026_12_22_100000_one_conversation_turns', '2026_12_28_120000_conversation_upkeep', '2027_01_02_110000_create_assistant_brain_voices', '2027_02_03_100000_create_assistants'] as $m) {
             (require base_path("database/migrations/$m.php"))->up();
         }
         $this->withoutMiddleware([RedirectIfSetupIncomplete::class, ValidateCsrfToken::class]);
@@ -78,17 +78,17 @@ class StandingChatsTest extends TestCase
                 ['id' => (string) Str::uuid(), 'conversation_id' => $id, 'user_id' => $this->u->id, 'role' => 'assistant', 'body' => "answer $i", 'created_at' => $at],
             ]);
         }
-        Http::fake(['https://model.example.test/*' => Http::sequence()->push(['choices' => [['message' => ['content' => 'They talked about items 1 to 7.']]], 'usage' => ['prompt_tokens' => 300, 'completion_tokens' => 30]])
+        Http::fake(['https://model.example.test/*' => Http::sequence()->push(['choices' => [['message' => ['content' => 'They talked about items 1 to 9.']]], 'usage' => ['prompt_tokens' => 300, 'completion_tokens' => 30]])
             ->push(['choices' => [['message' => ['content' => 'Reply 13.']]], 'usage' => ['prompt_tokens' => 50, 'completion_tokens' => 5]])]);
         $this->postJson("/workspace/api/conversations/$id/compact")->assertOk()
-            ->assertJsonPath('data.summary', 'They talked about items 1 to 7.')->assertJsonPath('data.compacted_count', 24 - Conversations::KEEP)->assertJsonPath('data.tokens_in', 300);
-        Http::assertSent(fn (OutRequest $r) => str_contains($r['messages'][1]['content'], 'Person: question 1') && str_contains($r['messages'][1]['content'], 'Assistant: answer 7') && ! str_contains($r['messages'][1]['content'], 'question 8'));
+            ->assertJsonPath('data.summary', 'They talked about items 1 to 9.')->assertJsonPath('data.compacted_count', 18)->assertJsonPath('data.tokens_in', 300);
+        Http::assertSent(fn (OutRequest $r) => str_contains($r['messages'][1]['content'], 'Person: question 1') && str_contains($r['messages'][1]['content'], 'Assistant: answer 9') && ! str_contains($r['messages'][1]['content'], 'question 10'));
 
         $this->postJson("/workspace/api/conversations/$id/messages", ['message' => 'question 13'])->assertOk()->assertJsonCount(26, 'messages');
         Http::assertSent(function (OutRequest $r) {
             $all = collect($r['messages'])->pluck('content');
 
-            return $all->contains('question 13') && str_contains($all[0], 'They talked about items 1 to 7.') && $all->contains('question 8') && ! $all->contains('question 7');
+            return $all->contains('question 13') && str_contains($all[0], 'They talked about items 1 to 9.') && $all->contains('question 10') && ! $all->contains('question 9');
         });
         // Another person cannot read, change or compact it.
         $other = (string) Str::uuid();

@@ -204,6 +204,12 @@ class MatrixClientService
         ]);
     }
 
+    /** W-1113: the name an application-service user shows in a chat app. The user is registered by its first send. */
+    public function setDisplayName(string $mxid, string $name): void
+    {
+        $this->http()->withQueryParameters($this->asUser($mxid))->put('/_matrix/client/v3/profile/'.rawurlencode($mxid).'/displayname', ['displayname' => $name])->throw();
+    }
+
     /** Removes a member from a room, as the appservice. Used when a person blocks the other person of a conversation. */
     public function kick(string $roomId, string $mxid, string $reason): array
     {

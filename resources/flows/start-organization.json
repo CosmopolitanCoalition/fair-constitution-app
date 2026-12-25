@@ -430,6 +430,11 @@
                     "value": "endorsements",
                     "label": "org_task_endorsements",
                     "desc": "org_task_endorsements_d"
+                },
+                {
+                    "value": "assistants",
+                    "label": "org_task_assistants",
+                    "desc": "org_task_assistants_d"
                 }
             ],
             "valid": {

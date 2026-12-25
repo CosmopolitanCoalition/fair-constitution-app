@@ -86,9 +86,13 @@ class WorkspaceController extends Controller
         return Inertia::render('Personal/Receptionist');
     }
 
-    public function jarvis()
+    /** W-1113: the Assistants page. The address can name an assistant, a conversation of it, or a new one. */
+    public function jarvis(Request $request)
     {
-        return Inertia::render('Personal/Jarvis');
+        $id = fn (string $key) => Str::isUuid($request->query($key)) ? strtolower((string) $request->query($key)) : null;
+
+        return Inertia::render('Personal/Jarvis', ['open' => ['assistant' => $id('assistant'), 'conversation' => $id('conversation'), 'make' => $request->query('new') === '1',
+            'ownerKind' => is_string($request->query('owner_kind')) ? mb_substr($request->query('owner_kind'), 0, 16) : null, 'ownerId' => $id('owner_id')]]);
     }
 
     public function questions()

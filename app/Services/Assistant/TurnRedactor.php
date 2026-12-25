@@ -23,10 +23,15 @@ class TurnRedactor
     /** Tools whose turns are about a ballot. Their words are never stored. */
     private const BALLOT_TOOL = '/ballot|vote|rank/i';
 
-    /** The text of one turn with secret values replaced by the mark. */
+    /** One character that stands for the mark while the rules run. It is from the private use area, so no person types it. ReadContent uses U+E000 and U+E001 for the ids of rows, so this is another one. */
+    private const HELD = "\u{E002}";
+
+    /** The text of one turn with secret values replaced by the mark. A text that went through this before comes out the same. */
     public static function text(string $text): string
     {
         $mark = self::MARK;
+        // A mark holds a blank. Without this a second pass would take its first word as the value.
+        $text = str_replace($mark, self::HELD, $text);
         // A private key block.
         $text = (string) preg_replace('/-----BEGIN [A-Z ]*PRIVATE KEY-----.*?(-----END [A-Z ]*PRIVATE KEY-----|\z)/s', $mark, $text);
         // A value that follows a word that always names a secret: "password is x", "api key x".
@@ -55,7 +60,7 @@ class TurnRedactor
         $text = (string) preg_replace('/\beyJ[A-Za-z0-9_\-]{8,}\.[A-Za-z0-9_\-]{8,}\.[A-Za-z0-9_\-]{4,}/', $mark, $text);
         $text = (string) preg_replace_callback('/[A-Za-z0-9+\/_\-]{32,}={0,2}/', fn (array $m) => preg_match('/\d/', $m[0]) && preg_match('/[A-Za-z]/', $m[0]) ? $mark : $m[0], $text);
 
-        return $text;
+        return str_replace(self::HELD, $mark, $text);
     }
 
     /** True when the person's words state a ballot ranking, or the tool that answered is a ballot tool. */

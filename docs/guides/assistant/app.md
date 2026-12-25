@@ -38,7 +38,7 @@ The assistant opens from every page of the app. You can type to it. You can also
 
 ## Pages it uses
 
-- Assistant: `/workspace/jarvis`
+- Assistants: `/workspace/jarvis`
 - Assistant tools: `/settings/tools`
 - Assistant keys: `/assistant-keys`
 - Apps and devices: `/settings/interfaces`

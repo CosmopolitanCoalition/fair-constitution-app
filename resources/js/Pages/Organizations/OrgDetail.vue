@@ -292,6 +292,7 @@ const DELEGATION_BUCKETS = [
     { k: 'credentials', t: t('c_personal.oac_bucket_credentials') }, // lane org-accounts (W-0641)
     { k: 'publishing', t: t('c_personal.poj_bucket_publishing') }, // lane post-org-join
     { k: 'endorsements', t: t('c_personal.cen_bucket_endorsements') }, // lane civic-endorse
+    { k: 'assistants', t: t('c_personal.jarvis_bucket_assistants') }, // W-1113
 ];
 const bucketLabel = (k) => DELEGATION_BUCKETS.find((b) => b.k === k)?.t ?? titleize(k);
 const delegateBucket = ref('membership');
@@ -609,6 +610,10 @@ function contractStatusBadge(contract) {
                     <li class="frame-row">
                         <span class="frame-row-main"><span class="frame-row-t">{{ t('c_orgspace.sec_proceedings') }}</span><span class="frame-row-s">{{ t('c_orgspace.proceedings_line') }}</span></span>
                         <span class="frame-row-end"><Link :href="`/organizations/${organization.id}/proceedings`" class="btn btn--ghost btn--sm">{{ t('c_orgspace.open') }}</Link></span>
+                    </li>
+                    <li v-if="page.props.auth?.user" class="frame-row">
+                        <span class="frame-row-main"><span class="frame-row-t">{{ t('c_assistants.title') }}</span><span class="frame-row-s">{{ t('c_assistants.org_line') }}</span></span>
+                        <span class="frame-row-end"><Link :href="`/workspace/jarvis?owner_kind=organization&owner_id=${organization.id}`" class="btn btn--ghost btn--sm">{{ t('c_orgspace.open') }}<span class="visually-hidden">: {{ t('c_assistants.title') }}</span></Link></span>
                     </li>
                 </ul>
                 <!-- Lane place-links: the organization's contact list, for its members. -->
