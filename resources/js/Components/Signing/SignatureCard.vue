@@ -3,7 +3,7 @@
  * One document out for signature (row W-1115): who signed, the own signing link, the document, the signed PDF
  * and the audit trail. The signature is made in DocuSeal in a new tab. When the person comes back to this tab,
  * the card asks once how it stands. The confirmation in the app is the act that counts.
- * Emits `changed` with the new state of the request.
+ * Emits `changed` with the new state of the request and the sentence about the act.
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -34,8 +34,9 @@ async function act(what, quiet = false) {
         const r = await csrfFetch('/signatures/' + props.request.id + '/' + what, { method: 'POST', headers: { Accept: 'application/json' } });
         const j = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error(j.message || t('c_personal.failed'));
-        if (j.request) emit('changed', j.request);
-        if (!quiet) said.value = j.said || t('c_personal.sgn_checked');
+        const words = quiet ? '' : j.said || t('c_personal.sgn_checked');
+        if (j.request) emit('changed', j.request, words);
+        if (!quiet) said.value = words;
         asking.value = false;
     } catch (e) { if (!quiet) error.value = e.message; } finally { busy.value = ''; }
 }

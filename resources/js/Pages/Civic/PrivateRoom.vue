@@ -16,6 +16,7 @@ import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { Link, router, useForm, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import { useLiveRoom } from '@/composables/useLiveRoom';
+import { useCall } from '@/lib/callSession.js';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
 import LiveRoom from '@/Components/Civic/Room/LiveRoom.vue';
 import CallChatLayout from '@/Components/Civic/Room/CallChatLayout.vue';
@@ -115,7 +116,10 @@ function initials(title) {
     const parts = t.split(/\s+/).filter(Boolean);
     return parts.length >= 2 ? initialsOf(t) : t.slice(0, 2).toUpperCase();
 }
+// A person who leaves the room leaves its call too. The call window would else go on with the sound of the room.
+const call = useCall();
 function leave() {
+    if (props.roomId && call.isFor(props.roomId)) void call.endCall();
     router.post(`/civic/rooms/${props.room.id}/leave`);
 }
 

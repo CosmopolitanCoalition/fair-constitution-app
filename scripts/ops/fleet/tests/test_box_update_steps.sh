@@ -98,6 +98,10 @@ case "$*" in
     if [ -f "$S/build_fail_always" ]; then echo "Killed"; exit 137; fi
     mkdir -p public/build public/i18n; echo "build of $(cat "$S/head")" > public/build/manifest.json
     echo "i18n of $(cat "$S/head")" > public/i18n/en.json ;;
+  "compose ps -q nginx"*) [ -d "$S/web" ] && echo web1; exit 0 ;;
+  "compose config nginx"*) for f in docker/nginx/*.conf; do echo "target: /etc/nginx/conf.d/${f##*/}"; done ;;
+  "compose exec -T nginx cat"*) for last; do :; done; cat "$S/web/${last##*/}" ;;
+  "compose up -d --no-deps --force-recreate nginx"*) cp docker/nginx/*.conf "$S/web/" ;;
   *) exit 0 ;;
 esac
 EOF
@@ -251,6 +255,21 @@ run_case "$D" -- --to main --box noi18n --build-archive "$D/desk.tar.gz"
 eq "state updated" "$(field "$D" state)" updated
 has "desk build in place" "$D/app/public/build/manifest.json" "desk build"
 has "locale files kept" "$D/app/public/i18n/en.json" "old i18n"
+
+echo "(13) the web server is made again when its settings are old, and only then"
+D="$ROOT/web"; make_case "$D"; mkdir -p "$D/app/docker/nginx" "$D/s/web"
+echo "new settings" > "$D/app/docker/nginx/default.conf"; echo "new name" > "$D/app/docker/nginx/signing.conf"
+echo "old settings" > "$D/s/web/default.conf"
+run_case "$D" -- --to main --box web
+eq "state updated" "$(field "$D" state)" updated
+has "the web server has the new settings" "$D/s/web/default.conf" "new settings"
+has "the web server has the new file" "$D/s/web/signing.conf" "new name"
+eq "made again one time" "$(grep -c 'force-recreate nginx' "$D/s/calls")" 1
+D="$ROOT/web2"; make_case "$D"; mkdir -p "$D/app/docker/nginx" "$D/s/web"
+echo "same" > "$D/app/docker/nginx/default.conf"; echo "same" > "$D/s/web/default.conf"
+run_case "$D" -- --to main --box web2
+eq "state updated" "$(field "$D" state)" updated
+eq "left alone" "$(grep -c 'force-recreate nginx' "$D/s/calls")" 0
 
 echo
 if [ "$FAILS" -eq 0 ]; then echo "ALL PASS"; exit 0; fi

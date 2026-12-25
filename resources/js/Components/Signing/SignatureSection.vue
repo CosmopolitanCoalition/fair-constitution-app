@@ -61,6 +61,7 @@ async function send() {
     } catch (e) { error.value = e.message; } finally { busy.value = false; }
 }
 function changed(request) {
+    said.value = ''; // the card says what happened now
     const closed = request.status !== 'open';
     state.value.requests = state.value.requests.map((r) => (r.id === request.id ? request : r));
     // A closed request frees the document: ask again if it can go out now.

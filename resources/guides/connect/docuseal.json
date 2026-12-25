@@ -31,7 +31,7 @@
       "copy": null
     },
     {
-      "text": "Copy the X-Auth-Token. Do not send it to anybody.",
+      "text": "Press Copy beside the X-Auth-Token. DocuSeal can ask for the password of its administrator first. A key that shows stars is not complete. Do not send the key to anybody.",
       "link": null,
       "link_label": null,
       "copy": null

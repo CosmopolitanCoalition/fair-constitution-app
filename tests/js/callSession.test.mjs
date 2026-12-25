@@ -302,3 +302,12 @@ test('a guest pass that finds no call server degrades like any other call (503)'
     await f.tick();
     await assert.rejects(() => f.voiceState.joins[0].tokenRequester({}), (e) => e.response.status === 503);
 });
+
+test('a guest who takes a seat gets a new page, so the page asks for the seat and does not say that the call has ended', async () => {
+    // Inertia keeps the state of a page after a form unless the form says otherwise, and the seat opens on the same page.
+    assert.match(await readFile(new URL('../../resources/js/Pages/Invite/GuestJoin.vue', import.meta.url), 'utf8'), /form\.post\(props\.join_url, \{ preserveScroll: true, preserveState: 'errors' \}\)/);
+});
+
+test('a person who leaves a private room leaves its call too', async () => {
+    assert.match(await readFile(new URL('../../resources/js/Pages/Civic/PrivateRoom.vue', import.meta.url), 'utf8'), /function leave\(\) \{\s+if \(props\.roomId && call\.isFor\(props\.roomId\)\) void call\.endCall\(\);\s+router\.post/);
+});

@@ -22,7 +22,8 @@
 #               With --build-archive the box builds nothing: it puts in the interface that the
 #               control machine built for the same commit (for a box with too little memory).
 #   migrate     php artisan migrate --force
-#   restart     app, then the caches, then horizon and scheduler
+#   restart     app, then the caches, then horizon and scheduler. The web server is made again when
+#               its settings files (docker/nginx) are not the ones it runs with
 #   health      /up answers and node:version --json reports the new commit
 #
 # A failed lock, check_tree, fetch or batch step is refused: nothing was changed, so the box keeps
@@ -517,6 +518,23 @@ restart_all() { # restart_all <name>: app, its caches, then the queue and the sc
     run_cmd "$1_config" "$(limit_for restart 300)" artisan config:cache || return 1
   fi
   run_cmd "$1_workers" "$(limit_for restart 300)" docker compose restart horizon scheduler || return 1
+  if web_settings_old; then
+    say "  The web server has old settings. It is made again."
+    run_cmd "$1_web" "$(limit_for restart 300)" docker compose up -d --no-deps --force-recreate nginx || return 1
+  fi
+}
+# web_settings_old: does the web server run with other settings than the code on disk? It reads the files of
+# docker/nginx one time, at its start, and a file that the code moved to a new version stays the old one inside
+# the container. A new file is not there at all: on a box that ran for weeks, the name of the signing program led
+# to the app (W-1115). A box with no web server container answers no.
+web_settings_old() {
+  local f
+  [ -n "$(docker compose ps -q nginx 2>/dev/null </dev/null)" ] || return 1
+  for f in docker/nginx/default.conf docker/nginx/signing.conf; do
+    [ -f "$f" ] && docker compose config nginx 2>/dev/null </dev/null | grep -q "/${f##*/}\$" || continue
+    [ "$(docker compose exec -T nginx cat "/etc/nginx/conf.d/${f##*/}" 2>/dev/null </dev/null)" = "$(cat "$f")" ] || return 0
+  done
+  return 1
 }
 needs_person() {
   say "THIS BOX NEEDS A PERSON. The step $STEP failed during the rollback. Nothing more was done."

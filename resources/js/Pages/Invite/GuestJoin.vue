@@ -53,7 +53,8 @@ const call = useCall();
 const form = useForm({ name: props.suggested_name ?? '' });
 function join() {
     if (!props.join_url || form.processing) return;
-    form.post(props.join_url, { preserveScroll: true });
+    // The seat opens on this same page. Only a refusal keeps the page as it is; a kept page would say that the call has ended.
+    form.post(props.join_url, { preserveScroll: true, preserveState: 'errors' });
 }
 const roomGone = computed(() => !props.room || props.room.open === false || props.room.encrypted);
 

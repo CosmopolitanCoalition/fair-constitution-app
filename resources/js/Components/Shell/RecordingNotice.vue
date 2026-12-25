@@ -87,6 +87,8 @@ onBeforeUnmount(() => { clearTimeout(shut); call.askBeforeEntry(null); closeEntr
 .rec-ask__row .btn { min-block-size: 2.75rem; }
 .rec-line { position: fixed; inset-block-start: calc(var(--frame-head-h, 0rem) + .5rem); inset-inline: .5rem; margin-inline: auto; inline-size: fit-content; max-inline-size: min(44rem, calc(100vw - 1rem)); z-index: 5500;
     display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; background: var(--gov-surface); color: var(--gov-fg); border: 1px solid var(--gov-border); border-radius: .75rem; box-shadow: var(--shadow-lg); padding: .6rem .85rem; font-weight: 600; }
+/* The call window and the question of a screen share stand on the inline end (DockHost.vue). The line stays beside them. */
+@media (min-width: 60rem) { .rec-line { inset-inline-end: 25.5rem; } }
 .rec-line--on { border-color: var(--status-danger); }
 .rec-line span { flex: 1 1 14rem; }
 :global([data-screen="tv"] .rec-line), :global([data-screen="tv"] .rec-ask p) { font-size: 1.6rem; }

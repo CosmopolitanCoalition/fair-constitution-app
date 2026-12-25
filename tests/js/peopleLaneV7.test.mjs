@@ -96,3 +96,12 @@ test('every t() key the two pages use exists in the English catalogue', () => {
         assert.ok(!/[—–]/.test(value), 'dash in ' + key);
     }
 });
+
+test('the registry has a name for every way an organization is owned', () => {
+    const php = readFileSync(path.join(root, 'app/Models/Organization.php'), 'utf8');
+    const kinds = [...php.matchAll(/const STRUCTURE_[A-Z_]+ = '([a-z_]+)'/g)].map((m) => m[1]);
+    assert.ok(kinds.includes('partnership') && kinds.includes('worker_owned') && kinds.includes('employee_owned'));
+    const names = Object.fromEntries([...read(REGISTRY).match(/const STRUCT = \{([^}]+)\}/)[1].matchAll(/(\w+): '([\w.]+)'/g)].map((m) => [m[1], m[2]]));
+    const words = englishCatalogue();
+    for (const kind of kinds) assert.ok(words[names[kind]], kind + ' has a name in the word list');
+});
