@@ -67,7 +67,7 @@ test('the pages give the browser page a title', async () => {
         assert.match(read(`resources/js/Pages/${rel}.vue`), /<template>\s*<Head :title="pageTitle" \/>/, rel);
     }
     // The first start says what it is; every other guide gives its own name.
-    assert.match(read('resources/js/Pages/Flows/Run.vue'), /pageTitle = computed\(\(\) => t\(welcome \? 'page_title' : props\.definition\.title\)\)/);
+    assert.match(read('resources/js/Pages/Flows/Run.vue'), /pageTitle = computed\(\(\) => \(welcome \? tt\('c_firststart\.page_title'\) : t\(props\.definition\.title\)\)\)/);
     assert.equal(JSON.parse(read('resources/js/i18n/locales/en/c_firststart.json')).page_title, 'Welcome and first start');
 });
 

@@ -124,7 +124,7 @@ const componentFor = (s) => {
 // Lane GF7: the look of the page, and the screen that lies over it until the person begins.
 const welcome = props.definition.presentation === 'welcome'
 /* The title of the browser page: the name of the guide. The first start says what it is; the name on its screens is the brand. */
-const pageTitle = computed(() => t(welcome ? 'page_title' : props.definition.title))
+const pageTitle = computed(() => (welcome ? tt('c_firststart.page_title') : t(props.definition.title)))
 const overlayStep = props.definition.steps.find((s) => s.overlay) || null
 const overlayView = overlayStep ? componentFor(overlayStep) : null
 
