@@ -225,11 +225,11 @@ class MeshAttention
     /** @return list<array<string, mixed>> */
     private function backups(): array
     {
-        $what = ['people' => 'the people backup', 'matrix' => 'the messages backup', 'files' => 'the files backup', 'database' => 'the database backup'];
+        $what = ['people' => __('the people backup'), 'matrix' => __('the messages backup'), 'files' => __('the files backup')];
 
         return array_map(fn ($p) => $this->entry('backup', 'bad', $p['what'] === 'delivery'
-            ? __('The copy of :what to the second place failed', ['what' => __($what[$p['kind']] ?? 'a backup')])
-            : __('The check of :what failed', ['what' => __($what[$p['kind']] ?? 'a backup')]),
+            ? __('The copy of :what to the second place failed', ['what' => $what[$p['kind']] ?? __('a backup')])
+            : __('The check of :what failed', ['what' => $what[$p['kind']] ?? __('a backup')]),
             __('Open the Backups page. It says why, and there you make a new one.'), null, $p['at'], '/node/backups'), app(BackupStatus::class)->health(false));
     }
 

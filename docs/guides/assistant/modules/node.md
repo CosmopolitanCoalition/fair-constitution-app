@@ -68,7 +68,7 @@ Health of this box and outside accounts.
 - What it does: Ask every linked box now if it is there, and send the messages that wait again. Only the owner of the box.
 - Reads: The state of the linked boxes.
 - Writes: The result of the check, and the messages that waited, sent again. It runs after your approval.
-- Approval: It asks you first. It acts only after you approve the card.
+- Approval: It makes a change that you can undo.
 - Smallest device level: S1 (a device that only speaks).
 - Words that start it: "Check the linked boxes", "Check all boxes now", "Check the other boxes", "Ask the other boxes now", "Try the other boxes again", "Send the waiting messages again".
 - State: Built.
