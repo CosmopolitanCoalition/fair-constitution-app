@@ -289,7 +289,8 @@ class CodingAgent
             'id' => $id, 'user_id' => $userId,
             'conversation_id' => is_string($chat['conversation'] ?? null) ? $chat['conversation'] : null,
             'status' => 'queued', 'request' => mb_substr($message, 0, 4000),
-            'turn' => json_encode(['role' => mb_substr(trim((string) ($chat['role'] ?? '')), 0, 2000), 'summary' => mb_substr(trim((string) ($chat['summary'] ?? '')), 0, 6000), 'history' => $recent]),
+            'turn' => json_encode(['role' => mb_substr(trim((string) ($chat['role'] ?? '')), 0, 2000), 'summary' => mb_substr(trim((string) ($chat['summary'] ?? '')), 0, 6000), 'history' => $recent]
+                + (empty($chat['earlier']) ? [] : ['earlier' => $chat['earlier']])),
             'command' => $s['command'], 'working_folder' => $s['working_folder'],
             'created_at' => now(), 'updated_at' => now(),
         ]);

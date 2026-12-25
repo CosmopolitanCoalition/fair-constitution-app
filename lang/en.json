@@ -11816,6 +11816,7 @@
     "This conversation is end-to-end encrypted. This box cannot read it, so it never translates it. Your browser translates it only when it has a translation engine of its own.": "This conversation is end-to-end encrypted. This box cannot read it, so it never translates it. Your browser translates it only when it has a translation engine of its own.",
     "This conversation is end-to-end encrypted. Write in your Matrix app. This page cannot send encrypted messages.": "This conversation is end-to-end encrypted. Write in your Matrix app. This page cannot send encrypted messages.",
     "This conversation is short. There is nothing to summarize yet.": "This conversation is short. There is nothing to summarize yet.",
+    "You have no such model connection. Choose one from the list.": "You have no such model connection. Choose one from the list.",
     "This copy cannot be read on this box.": "This copy cannot be read on this box.",
     "This copy does not hold that kind of item. Choose another copy.": "This copy does not hold that kind of item. Choose another copy.",
     "This copy holds no file.": "This copy holds no file.",

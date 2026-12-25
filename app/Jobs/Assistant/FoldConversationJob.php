@@ -24,7 +24,9 @@ class FoldConversationJob implements ShouldQueue
 
     public function handle(ConversationUpkeep $upkeep): void
     {
-        $upkeep->fold($this->conversationId, $this->userId, $this->evenUnderLimit);
+        if ($upkeep->fold($this->conversationId, $this->userId, $this->evenUnderLimit)) {
+            $upkeep->carryOn($this->conversationId, $this->userId);
+        }
     }
 
     /** A job that broke leaves the conversation marked as failed, never as waiting. Its turns stay. */

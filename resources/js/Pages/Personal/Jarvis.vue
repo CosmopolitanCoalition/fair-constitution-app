@@ -1,10 +1,11 @@
 <script setup>
 import { useSpoken } from '@/lib/spokenAct';
-import { nextTick, onMounted, ref } from 'vue';
+import { computed, nextTick, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import MePage from '@/Components/Me/MePage.vue';
 import { parseTs, wapi } from '@/lib/workspaceApi';
 import { answeredLabel, relayNote } from '@/lib/answeredBy';
+import { brainChoices, joinNewest, joinOlder } from '@/lib/savedChat';
 import Btn from '@/Components/Ui/Btn.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
@@ -27,8 +28,26 @@ const scroll = () => nextTick(() => { if (threadEl.value) threadEl.value.scrollT
 async function loadList() { conversations.value = (await wapi('/conversations')).data; }
 async function open(id) {
     const out = await wapi(`/conversations/${id}`);
-    pickUp(out.data); messages.value = out.messages; scroll();
+    pickUp(out.data); messages.value = out.messages; older.value = !!out.older; brains.value = out.brains || []; scroll();
 }
+// W-1113: a chat opens at its newest messages. The ones before them come one page at a time, on request.
+const older = ref(false), readingOlder = ref(false);
+const brains = ref([]);
+const choices = computed(() => brainChoices(brains.value, chat.value.brain, t));
+const showOlder = () => run(async () => {
+    const id = current.value.id;
+    const out = await wapi(`/conversations/${id}?before=${messages.value[0].id}`);
+    if (current.value?.id !== id) return;
+    const box = threadEl.value;
+    const fromEnd = box ? box.scrollHeight - box.scrollTop : 0;
+    // The log is quiet while older messages go in, so a screen reader does not read all of them aloud.
+    readingOlder.value = true;
+    await nextTick();
+    messages.value = joinOlder(messages.value, out.messages); older.value = !!out.older;
+    await nextTick();
+    if (box) { box.scrollTop = box.scrollHeight - fromEnd; box.focus({ preventScroll: true }); }
+    readingOlder.value = false;
+});
 async function loadMemory() {
     memory.value = {
         guide: (await wapi('/notes?section=guide')).data,
@@ -49,24 +68,30 @@ const send = () => run(async () => {
     if (!text) return;
     if (!current.value) {
         const out = await wapi('/conversations', 'POST', {});
-        pickUp(out.data);
+        pickUp(out.data); messages.value = []; brains.value = out.brains || [];
     }
+    const before = messages.value;
     messages.value = [...messages.value, { id: 'pending', role: 'user', body: text, created_at: new Date().toISOString() }];
     draft.value = ''; scroll();
     const out = await wapi(`/conversations/${current.value.id}/messages`, 'POST', { message: text });
-    messages.value = out.messages; if (out.data) pickUp(out.data); scroll();
+    messages.value = joinNewest(before, out.messages);
+    if (messages.value[0]?.id === out.messages[0]?.id) older.value = !!out.older;
+    if (out.data) pickUp(out.data); scroll();
     await loadList();
 });
 const remove = c => run(async () => {
     await wapi(`/conversations/${c.id}`, 'DELETE');
-    if (current.value?.id === c.id) { current.value = null; messages.value = []; }
+    if (current.value?.id === c.id) { current.value = null; messages.value = []; older.value = false; }
     await loadList();
 });
 const chat = ref({ role_text: '', brain: '' });
 const showChat = ref(false);
 const pickUp = c => { current.value = c; chat.value = { role_text: c.role_text || '', brain: c.brain || '' }; };
 const saveChat = () => run(async () => {
-    pickUp((await wapi(`/conversations/${current.value.id}`, 'PATCH', { role_text: chat.value.role_text || null, brain: chat.value.brain || null })).data);
+    // The model is sent only when it changed, so a chat whose connection is gone can still get a new role.
+    const body = { role_text: chat.value.role_text || null };
+    if (chat.value.brain !== (current.value.brain || '')) body.brain = chat.value.brain || null;
+    pickUp((await wapi(`/conversations/${current.value.id}`, 'PATCH', body)).data);
     showChat.value = false;
 });
 const compact = () => run(async () => { pickUp((await wapi(`/conversations/${current.value.id}/compact`, 'POST', {})).data); });
@@ -119,6 +144,7 @@ const byLabel = m => answeredLabel(m, t);
                     <p class="muted jv-meta">
                         {{ t('c_me.jv_usage', { turns: count(current.turns), tin: count(current.tokens_in), tout: count(current.tokens_out) }) }}
                         <span v-if="current.compacted_count"> · {{ t('c_personal.jarvis_compacted', { n: count(current.compacted_count) }) }}</span>
+                        <span v-if="current.fold_state === 'failed'"> · {{ t('c_personal.jarvis_fold_failed') }}</span>
                     </p>
                     <form v-if="showChat" class="me-form jv-settings" @submit.prevent="saveChat">
                         <Field :label="t('c_personal.jarvis_role')"><template #control="{ id }">
@@ -127,8 +153,7 @@ const byLabel = m => answeredLabel(m, t);
                         <Field :label="t('c_personal.jarvis_brain')"><template #control="{ id }">
                             <select :id="id" v-model="chat.brain" class="select">
                                 <option value="">{{ t('c_personal.jarvis_brain_follow') }}</option>
-                                <option value="main">{{ t('c_personal.jarvis_brain_main') }}</option>
-                                <option value="local">{{ t('c_personal.jarvis_brain_local') }}</option>
+                                <option v-for="b in choices" :key="b.key" :value="b.key">{{ b.label }}</option>
                             </select>
                         </template></Field>
                         <div class="me-seg">
@@ -138,7 +163,8 @@ const byLabel = m => answeredLabel(m, t);
                         <details v-if="current.summary"><summary>{{ t('c_personal.jarvis_summary') }}</summary><p class="jv-summary">{{ current.summary }}</p></details>
                     </form>
                 </template>
-                <div tabindex="0" :aria-label="t('c_frame.scroll_box')" ref="threadEl" class="jv-thread" role="log" aria-live="polite">
+                <div tabindex="0" :aria-label="t('c_frame.scroll_box')" ref="threadEl" class="jv-thread" role="log" :aria-live="readingOlder ? 'off' : 'polite'">
+                    <div v-if="older" class="jv-older"><Btn variant="secondary" size="sm" :disabled="busy" @click="showOlder">{{ t('c_personal.jarvis_older') }}</Btn></div>
                     <p v-if="!messages.length" class="muted">{{ t('c_personal.jarvis_empty') }}</p>
                     <div v-for="m in messages" :key="m.id" class="jv-msg" :class="m.role">
                         <span class="jv-who">{{ m.role === 'user' ? t('c_personal.jarvis_you') : t('c_frame.assistant') }} · {{ when(m) }}</span>
@@ -191,6 +217,7 @@ const byLabel = m => answeredLabel(m, t);
 .jv-msg.user { justify-self: end; background: color-mix(in oklch, var(--gov-primary) 18%, var(--gov-surface)); }
 .jv-who { font-size: var(--text-sm); color: var(--gov-fg-muted); font-weight: 600; }
 .jv-msg p { margin: var(--space-1) 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.jv-older { justify-self: center; }
 .jv-form { display: flex; gap: var(--space-2); flex-wrap: wrap; }
 .jv-form input { flex: 1 1 12rem; min-inline-size: 0; }
 .jv-meta { margin: 0 0 var(--space-2); }

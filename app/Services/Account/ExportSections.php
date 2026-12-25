@@ -86,6 +86,8 @@ class ExportSections
             'assistant' => ['assistant/assistant.json' => self::json([
                 'conversations' => $this->rows('assistant_conversations', fn ($q) => $q->where('user_id', $userId)),
                 'messages' => $this->rows('assistant_messages', fn ($q) => $q->where('user_id', $userId)),
+                'summaries' => $this->rows('assistant_conversation_summaries', fn ($q) => $q->where('user_id', $userId)),
+                'assistants' => $this->rows('assistants', fn ($q) => $q->where('owner_kind', 'person')->where('owner_id', $userId)),
                 'questions' => $this->rows('assistant_questions', fn ($q) => $q->where('user_id', $userId)),
                 'memories' => $this->rows('assistant_memories', fn ($q) => $q->where('user_id', $userId)),
             ])],

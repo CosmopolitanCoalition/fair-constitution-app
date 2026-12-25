@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 /**
- * W-0631 - keeps a long drawer conversation usable.
+ * W-0631 - keeps a long conversation usable: the drawer conversation and each saved chat (W-1113).
  *
  * Folding. When the turns outside the summary pass a limit, the older turns are folded into a
  * summary. The limit is the model's context size times a share the person or the node sets. The
@@ -93,15 +93,15 @@ class ConversationUpkeep
     }
 
     /**
-     * The turns outside the summary, oldest first. The read is bounded: OneConversation keeps at
-     * most MAX_TURNS turns in a conversation.
+     * The turns outside the summary, oldest first. The read is bounded. A saved chat with more turns
+     * than this folds in parts: each fold takes the oldest ones, and carryOn starts the next.
      */
     public function pending(object $conversation, string $userId): Collection
     {
         $q = DB::table('assistant_messages')->where('conversation_id', $conversation->id)->where('user_id', $userId);
         self::outsideSummary($q, $conversation);
 
-        return $q->orderBy('created_at')->orderBy('seq')->limit(OneConversation::MAX_TURNS + 20)
+        return $q->orderBy('created_at')->orderBy('seq')->orderByDesc('role')->limit(OneConversation::MAX_TURNS + 20)
             ->get(['id', 'role', 'body', 'tool', 'meta', 'seq', 'created_at']);
     }
 
@@ -169,11 +169,54 @@ class ConversationUpkeep
             $cut = max($cut, $pending->count() - intdiv($window, 2));
         }
         $cut = min($cut, $this->firstKept($pending, $userId, $window));
+        $cut = $this->wholeSeconds($pending, min($cut, $this->fits($conversation, $pending, $userId)));
         if ($cut < 2) {
             return null;
         }
 
         return $pending->slice(0, $cut)->values();
+    }
+
+    /**
+     * The number of turns, from the oldest, that one summary request can hold: the request must fit in
+     * the model together with the summary so far and the answer. At least two, so a fold always moves on.
+     */
+    private function fits(object $conversation, Collection $pending, string $userId): int
+    {
+        $brain = isset($conversation->brain) && is_string($conversation->brain) ? $conversation->brain : null;
+        $room = max(500, (int) floor($this->contextTokens(null, $userId, $brain) * 0.6) - self::tokens($conversation->summary ?? ''));
+        $n = 0;
+        foreach ($pending as $m) {
+            $room -= self::tokens(mb_substr((string) $m->body, 0, AssistantService::SUMMARY_LINE)) + 4;
+            if ($room < 0 && $n >= 2) {
+                break;
+            }
+            $n++;
+        }
+
+        return $n;
+    }
+
+    /**
+     * Turns stored before the place numbers have a time in whole seconds, and the summary knows only the
+     * time of its last turn. So a fold never ends between two such turns of the same second.
+     */
+    private function wholeSeconds(Collection $pending, int $cut): int
+    {
+        $tied = fn (int $i): bool => $i > 0 && $i < $pending->count() && $pending[$i]->seq === null && $pending[$i - 1]->seq === null
+            && (string) $pending[$i]->created_at === (string) $pending[$i - 1]->created_at;
+        $down = $cut;
+        while ($tied($down)) {
+            $down--;
+        }
+        if ($down >= 2 || $cut < 2) {
+            return $down;
+        }
+        while ($tied($cut)) {
+            $cut++;
+        }
+
+        return $cut;
     }
 
     /** The index of the first turn that must stay whole, or the count when none must. */
@@ -230,6 +273,18 @@ class ConversationUpkeep
             return;
         }
         $this->start($c, $userId);
+    }
+
+    /**
+     * After a fold that worked: start the next one when the conversation still has more turns outside the
+     * summary than a request sends. Only a node with a queue does this, so a web request never folds a
+     * long conversation to its end. Without a queue the next turn takes the next part.
+     */
+    public function carryOn(string $conversationId, string $userId): void
+    {
+        if (config('queue.default') !== 'sync') {
+            $this->afterTurn($conversationId, $userId);
+        }
     }
 
     /**
@@ -294,8 +349,8 @@ class ConversationUpkeep
 
         return (bool) DB::transaction(function () use ($c, $userId, $text, $turns, $last, $lastSeq, $firstSeq, $in, $outTokens, $estimated) {
             // A fold that ran meanwhile already moved the summary. This one is dropped, and no turn changes.
-            $now = DB::table('assistant_conversations')->where('id', $c->id)->where('user_id', $userId)->lockForUpdate()->first(['summary_seq']);
-            if ($now === null || (string) ($now->summary_seq ?? '') !== (string) ($c->summary_seq ?? '')) {
+            $now = DB::table('assistant_conversations')->where('id', $c->id)->where('user_id', $userId)->lockForUpdate()->first(['summary_seq', 'summary_through']);
+            if ($now === null || (string) ($now->summary_seq ?? '') !== (string) ($c->summary_seq ?? '') || (string) ($now->summary_through ?? '') !== (string) ($c->summary_through ?? '')) {
                 return false;
             }
             DB::table('assistant_conversation_summaries')->insert([
@@ -347,11 +402,11 @@ class ConversationUpkeep
     }
 
     /**
-     * What the drawer meter shows for the person's current conversation.
+     * What a meter shows for one conversation of the person. Without $c it is the current one of the drawer.
      *
      * @return array<string, mixed>
      */
-    public function meter(string $userId): array
+    public function meter(string $userId, ?object $c = null): array
     {
         $first = $this->alwaysFirst($userId, false);
         $base = [
@@ -362,7 +417,7 @@ class ConversationUpkeep
             'last' => null, 'used' => ['in' => 0, 'out' => 0, 'estimated_tokens' => 0, 'estimated' => false],
             'fold' => ['state' => null, 'at' => null], 'summaries' => [],
         ];
-        $c = $this->ready() ? app(OneConversation::class)->current($userId) : null;
+        $c = $this->ready() ? ($c ?? app(OneConversation::class)->current($userId)) : null;
         if ($c === null) {
             return $base;
         }

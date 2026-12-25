@@ -17,8 +17,11 @@ use Illuminate\Support\Str;
  * passed through TurnRedactor before it is stored, so a ballot ranking, a password, a key, a
  * token or a PIN is never kept. The rows are deleted with the account by the foreign key.
  *
- * Size. A conversation keeps at most MAX_TURNS turns. Older turns are folded into the summary
+ * Size. The main conversation keeps at most MAX_TURNS turns. Older turns are folded into the summary
  * field and removed. Every read is bounded by the conversation id and a limit.
+ *
+ * A saved chat (Conversations, W-1113) stores its turns through begin() and finish() too. It keeps
+ * every turn: MAX_TURNS is a rule of the main conversation only.
  */
 class OneConversation
 {
@@ -104,14 +107,15 @@ class OneConversation
         if (! $this->ready()) {
             return false;
         }
-        $own = DB::table('assistant_conversations')->where('id', $conversationId)->where('user_id', $userId)->exists();
-        if (! $own) {
+        $own = DB::table('assistant_conversations')->where('id', $conversationId)->where('user_id', $userId)->first();
+        if ($own === null) {
             return false;
         }
         DB::transaction(function () use ($userId, $conversationId) {
             DB::table('assistant_messages')->where('conversation_id', $conversationId)->where('user_id', $userId)->delete();
             DB::table('assistant_conversations')->where('id', $conversationId)->where('user_id', $userId)->delete();
         });
+        app(Sessions\AssistantBook::class)->dropEmpty($own->assistant_id ?? null, $userId);
 
         return true;
     }
@@ -141,9 +145,10 @@ class OneConversation
      *
      * @param  array{id: ?string, kind: string}  $device
      * @param  array<string, mixed>  $facts  plain facts about the turn, for example ['pictured' => true]
+     * @param  object|null  $in  a saved chat of this person that takes the turn. Without it the main conversation does.
      * @return array{conversation: ?object, history: list<array{role: string, text: string}>, ballot: bool, said: string, said_id: ?string}
      */
-    public function begin(string $userId, string $said, string $channel, array $device, array $facts = []): array
+    public function begin(string $userId, string $said, string $channel, array $device, array $facts = [], ?object $in = null): array
     {
         $ballot = TurnRedactor::isBallot($said);
         // Lane locked-assistant (W-0608): a new turn starts with no mark that a locked item was read.
@@ -151,7 +156,7 @@ class OneConversation
         // W-0517: a new turn starts with no mark that a shared store was read.
         rescue(fn () => app(\App\Services\Assistant\Memory\StoreTurn::class)->start(), null, false);
         $turn = ['conversation' => null, 'history' => [], 'ballot' => $ballot, 'said' => $said, 'said_id' => null];
-        $conversation = rescue(fn () => $this->open($userId), null, false);
+        $conversation = $in !== null ? ($this->ready() ? $in : null) : rescue(fn () => $this->open($userId), null, false);
         if ($conversation === null) {
             return $turn;
         }
@@ -373,7 +378,7 @@ class OneConversation
         \App\Services\Assistant\Upkeep\ConversationUpkeep::outsideSummary($q, $conversation);
 
         // Lane sec-injection (W-0657): the tool an answer used is kept with it, so the next turn knows that answer may repeat outside text.
-        return $q->orderByDesc('created_at')->orderByDesc('seq')->limit(self::HISTORY)->get(['role', 'body', 'tool'])
+        return $q->orderByDesc('created_at')->orderByDesc('seq')->orderBy('role')->limit(self::HISTORY)->get(['role', 'body', 'tool'])
             ->reverse()->map(fn ($m) => ['role' => (string) $m->role, 'text' => (string) $m->body, 'tool' => $m->tool !== null ? (string) $m->tool : null])->values()->all();
     }
 
@@ -473,10 +478,13 @@ class OneConversation
     /**
      * Keep the conversation within MAX_TURNS. The oldest turns past the limit are folded into the
      * summary as short plain lines and removed. No model is asked here, so this costs one small
-     * read and one small write. A model summary, when one is wanted, is made by Conversations::compact.
+     * read and one small write. A model summary is made by ConversationUpkeep. A saved chat never loses a turn.
      */
     private function fold(object $conversation, string $userId): void
     {
+        if (($conversation->channel ?? null) !== self::MAIN) {
+            return;
+        }
         $count = DB::table('assistant_messages')->where('conversation_id', $conversation->id)->count();
         $over = $count - self::MAX_TURNS;
         if ($over <= 0) {

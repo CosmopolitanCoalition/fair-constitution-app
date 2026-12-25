@@ -79,6 +79,9 @@ class AssistantService
         return $reply + ['answered_by' => Brain\BrainRoster::RULES, 'answered_model' => null];
     }
 
+    /** The most characters of one message that a summary request holds. */
+    public const SUMMARY_LINE = 1500;
+
     /** Lane typed-relay: the brain key of an answer the person's main node gave. */
     public const MAIN = 'main';
 
@@ -653,7 +656,9 @@ class AssistantService
             // W-0519: a question about setup carries the person's open setup steps, so the model guides from the real state.
             .(SetupGuide::about($this->normalize($message)) ? app(SetupGuide::class)->promptLines($userId) : '')
             .(trim((string) ($chat['role'] ?? '')) !== '' ? "\n\nYour role in this conversation, set by the person:\n".mb_substr(trim((string) $chat['role']), 0, 2000) : '')
-            .(trim((string) ($chat['summary'] ?? '')) !== '' ? "\n\nSummary of the earlier part of this conversation:\n".mb_substr(trim((string) $chat['summary']), 0, 6000) : '');
+            .(trim((string) ($chat['summary'] ?? '')) !== '' ? "\n\nSummary of the earlier part of this conversation:\n".mb_substr(trim((string) $chat['summary']), 0, 6000) : '')
+            // W-1113: the few older lines of a long saved conversation that share words with this message.
+            .(is_array($chat['earlier'] ?? null) && $chat['earlier'] !== [] ? "\n\nLines from the earlier part of this conversation that share words with this message. They can be out of date:\n".implode("\n", array_map(fn ($l) => mb_substr((string) $l, 0, 400), array_slice(array_values($chat['earlier']), 0, Sessions\EarlierTurns::LINES))) : '');
     }
 
     /**
@@ -706,13 +711,10 @@ class AssistantService
             'tools' => $owner ? $this->toolSchemas($userId) : [],
         ], fn (string $name, array $args, bool $afterRead = false) => $this->runTool($userId, $name, $args, 'agent', $afterRead));
 
-        $kept = $run->conversation_id ? DB::table('assistant_conversations')->where('id', $run->conversation_id)->where('user_id', $userId)->value('channel') : null;
-        if ($kept !== null) {
-            $body = (string) $reply['text'];
-            if ($kept === OneConversation::MAIN) {
-                // The person's one conversation keeps no secret value and no ballot choice (W-0588).
-                $body = TurnRedactor::isBallot('', is_string($reply['tool'] ?? null) ? $reply['tool'] : null) ? __(TurnRedactor::BALLOT) : mb_substr(TurnRedactor::text($body), 0, 8000);
-            }
+        $kept = $run->conversation_id ? DB::table('assistant_conversations')->where('id', $run->conversation_id)->where('user_id', $userId)->exists() : false;
+        if ($kept) {
+            // A conversation keeps no secret value and no ballot choice (W-0588).
+            $body = TurnRedactor::isBallot('', is_string($reply['tool'] ?? null) ? $reply['tool'] : null) ? __(TurnRedactor::BALLOT) : mb_substr(TurnRedactor::text((string) $reply['text']), 0, 8000);
             // Lane wb-turn-model: the late answer names the coding agent as what answered, where the box has the meta column.
             $meta = app(OneConversation::class)->ready() ? ['meta' => json_encode(['answered_by' => 'agent'])] : [];
             DB::table('assistant_messages')->insert(['id' => (string) \Illuminate\Support\Str::uuid(), 'conversation_id' => $run->conversation_id, 'user_id' => $userId,
@@ -730,7 +732,8 @@ class AssistantService
      */
     public function summarize(string $userId, ?string $earlier, array $messages, ?string $brain = null): ?array
     {
-        $llm = $this->llm($userId, $brain);
+        // A conversation set to the built-in rules sends nothing to a model, and that holds for its summary too.
+        $llm = $brain === Brain\BrainRoster::RULES ? null : $this->llm($userId, $brain);
         if (! $llm || $messages === []) {
             return null;
         }
@@ -738,7 +741,7 @@ class AssistantService
         if (($llm['node'] ?? false) && app(NodeAssistant::class)->admit($userId) !== 'ok') {
             return null;
         }
-        $lines = array_map(fn ($m) => (($m['role'] ?? '') === 'assistant' ? 'Assistant: ' : 'Person: ').mb_substr((string) ($m['text'] ?? ''), 0, 1500), $messages);
+        $lines = array_map(fn ($m) => (($m['role'] ?? '') === 'assistant' ? 'Assistant: ' : 'Person: ').mb_substr((string) ($m['text'] ?? ''), 0, self::SUMMARY_LINE), $messages);
         $ask = [
             ['role' => 'system', 'content' => 'You keep the running summary of a conversation between a person and their assistant. Write one summary, at most 300 words. Keep facts, names, dates, numbers, decisions, what the person asked for and what is still open. Leave out greetings and repeated text. Write plain sentences. Do not add anything that was not said.'
                 // Lane reader-language: the summary is read back to the model and shown to the person, so it is in the language of the person.

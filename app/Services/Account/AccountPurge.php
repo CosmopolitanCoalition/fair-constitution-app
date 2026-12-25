@@ -142,6 +142,8 @@ class AccountPurge
             ['flow_runs', $run],
             // W-1103: the account picture. New entries go at the end: a stopped run keeps its place by number.
             ['account_pictures', $own],
+            // W-1113: the person's own assistants. One of a household, an organization or a community stays with that owner.
+            ['assistants', fn (Builder $q, string $uid) => $q->where('owner_kind', 'person')->where('owner_id', $uid)],
         ];
     }
 
@@ -156,7 +158,7 @@ class AccountPurge
         $removed = 0;
         while ((int) $state['t'] < count($plan)) {
             [$table, $filter] = $plan[(int) $state['t']];
-            if (Schema::hasTable($table) && Schema::hasColumn($table, $table === 'labels' ? 'owner_id' : 'user_id')) {
+            if (Schema::hasTable($table) && Schema::hasColumn($table, in_array($table, ['labels', 'assistants'], true) ? 'owner_id' : 'user_id')) {
                 do {
                     if (microtime(true) >= $until) {
                         $this->saveState((string) $closure->id, $state);
