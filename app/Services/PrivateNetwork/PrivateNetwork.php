@@ -30,7 +30,7 @@ use Illuminate\Support\Str;
 class PrivateNetwork
 {
     /** The path on another box that takes every message about the private network. */
-    public const WIRE_PATH = '/api/federation/private-network';
+    public const WIRE_PATH = PrivatePath::WIRE_PATH;
 
     public const CLIENT = 'private_net';
 

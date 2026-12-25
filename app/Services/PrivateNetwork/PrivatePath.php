@@ -27,6 +27,9 @@ class PrivatePath
     /** Higher than an address a person wrote down, so the private network is tried first. */
     private const PRIORITY = 200;
 
+    /** The signed messages of the private network. It stands here, so that the client of all signed messages names no class that writes files. */
+    public const WIRE_PATH = '/api/federation/private-network';
+
     /** Seconds a box is not tried over the private network after a connection failed. */
     private const REST = 60;
 
@@ -222,7 +225,7 @@ class PrivatePath
     {
         $nonce = bin2hex(random_bytes(16));
         try {
-            $r = $client->post(self::urlOf($address), PrivateNetwork::WIRE_PATH, ['type' => 'prove', 'nonce' => $nonce], 10, ['exact' => true]);
+            $r = $client->post(self::urlOf($address), self::WIRE_PATH, ['type' => 'prove', 'nonce' => $nonce], 10, ['exact' => true]);
             $sign = $r->status() === 200 ? $r->json('proof') : null;
         } catch (\Throwable) {
             return false;
