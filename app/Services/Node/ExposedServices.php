@@ -59,6 +59,8 @@ class ExposedServices
             'ports' => ['tcp' => ['relay_web']], 'reach' => 'internet', 'least' => 'box', 'most' => 'internet', 'program' => 'relay', 'parts' => [[self::BASE, 'relay', '8443/tcp']]],
         'meeting_point' => ['name' => 'Meeting point of linked boxes', 'why' => 'Linked boxes ask here which way leads to each other. The rest of their talk with it uses the secure pages.',
             'ports' => ['udp' => ['meeting']], 'reach' => 'internet', 'least' => 'box', 'most' => 'internet', 'program' => 'meeting_point', 'parts' => [[self::BASE, 'meeting', '3478/udp']]],
+        'entry' => ['name' => 'Pages of linked boxes', 'why' => 'Visitors of a linked box come in here when you let it in. This box passes them on and cannot read them.',
+            'ports' => ['tcp' => ['entry']], 'reach' => 'internet', 'least' => 'box', 'most' => 'internet', 'program' => 'entry', 'parts' => [[self::BASE, 'entry-pass', '8443/tcp']]],
         'names' => ['name' => 'Name server', 'why' => 'Others ask here for the addresses under the name of this box.',
             'ports' => ['tcp' => ['names'], 'udp' => ['names']], 'reach' => 'internet', 'least' => 'box', 'most' => 'internet', 'program' => null, 'parts' => [[self::BASE, 'names', '5353/udp'], [self::BASE, 'names', '5353/tcp']]],
         'mail' => ['name' => 'Incoming mail', 'why' => 'Other mail servers bring mail for the names of this box here.',

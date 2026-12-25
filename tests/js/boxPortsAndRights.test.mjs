@@ -44,6 +44,7 @@ export const ENTRY_PORTS = [
     ['docker-compose.yml', 'relay', '8443/tcp', 'network', 'public TLS of the boxes this box relays for, passed on unopened (profile relay)'],
     // W-1112: the pages of the program have no port of their own here; they answer behind the TLS front.
     ['docker-compose.yml', 'meeting', '3478/udp', 'network', 'the meeting point of the private network: how two boxes find their direct way (profile meeting)'],
+    ['docker-compose.yml', 'entry-pass', '8443/tcp', 'network', 'public TLS of the linked boxes that come in through this box, passed on unopened (profile entry)'],
     // W-0497: the name server of the box. It answers for its own zone only.
     ['docker-compose.yml', 'names', '5353/udp', 'network', 'DNS answers about the zone of this box (profile names)'],
     ['docker-compose.yml', 'names', '5353/tcp', 'network', 'DNS answers about the zone of this box over TCP (profile names)'],

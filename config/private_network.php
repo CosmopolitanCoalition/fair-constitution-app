@@ -18,6 +18,16 @@ return [
 
     // The one port a box answers on the private network, for signed messages of linked boxes (docker/private-net/pass.cfg).
     'mesh_port' => 7480,
+    // The way out onto the private network: the client program takes the connections of the app there.
+    'proxy' => env('PRIVATE_NET_PROXY', 'socks5h://private-net:1055'),
+    // Where a box that comes in through a linked box takes the streams of its visitors on the private network.
+    'entry_port' => 7481,
+    // The folder of the two programs that carry linked boxes (compose services "entry-way" and "entry-pass").
+    'entry_dir' => storage_path('app/entry'),
+    // The port visitors use on a box that carries others. Empty: 443 at home, where the router sends it to
+    // the port below, and the port below on a public box, whose own front holds 443.
+    'entry_public_port' => (int) env('ENTRY_PUBLIC_PORT', 0),
+    'entry_tls_port' => (int) env('ENTRY_TLS_PORT', 8444),
     // What a personal device may reach on the boxes of its own household.
     'device_ports' => [80, 443],
 

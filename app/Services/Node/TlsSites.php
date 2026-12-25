@@ -150,12 +150,14 @@ class TlsSites
         }
         // W-1112: the meeting point of the private network has a name of its own. Its requests go to its program, not to the app.
         $meeting = $this->meetingHost();
+        // W-1112: the same names on the port where the streams arrive that came in through another box.
+        $also = $this->passedOn() ? implode("\n    ", ['', 'listen 7482 ssl proxy_protocol;', 'set_real_ip_from 0.0.0.0/0;', 'set_real_ip_from ::/0;', 'real_ip_header proxy_protocol;']) : '';
         foreach ($served as $i => $pair) {
             $names = $pair['pattern'] === $pair['name'] ? $pair['name'] : $pair['pattern'].' '.$pair['name'];
             $cert = self::MOUNT.'/'.$pair['file'];
             array_push($lines,
                 'server {',
-                '    listen 443 ssl'.($i === 0 ? ' default_server' : '').';',
+                '    listen 443 ssl'.($i === 0 ? ' default_server' : '').';'.$also,
                 '    server_name '.$names.';',
                 '    ssl_certificate     '.$cert.'.crt;',
                 '    ssl_certificate_key '.$cert.'.key;',
@@ -168,7 +170,7 @@ class TlsSites
             $cert = self::MOUNT.'/'.$pair['file'];
             array_push($lines,
                 'server {',
-                '    listen 443 ssl;',
+                '    listen 443 ssl;'.$also,
                 '    server_name '.$meeting.';',
                 '    ssl_certificate     '.$cert.'.crt;',
                 '    ssl_certificate_key '.$cert.'.key;',
@@ -189,6 +191,20 @@ class TlsSites
         );
 
         return implode("\n", $lines)."\n";
+    }
+
+    /** Do streams arrive here that another program passes on with the address of the visitor in front? */
+    private function passedOn(): bool
+    {
+        try {
+            $row = \App\Services\PrivateNetwork\PrivatePath::ready() ? app(\App\Services\PrivateNetwork\NetworkStore::class)->row() : null;
+
+            return $row !== null && ($row->way_server_id !== null || $row->carries);
+        } catch (\Throwable $e) {
+            report($e);
+
+            return false;
+        }
     }
 
     /** The name of the meeting point while this box is one, else null. A public box serves it with its own front. */

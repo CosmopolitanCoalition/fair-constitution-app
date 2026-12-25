@@ -4,6 +4,7 @@ namespace App\Services\Federation;
 
 use App\Domain\Engine\ConstitutionalViolation;
 use App\Models\FederationTransport;
+use App\Services\PrivateNetwork\PrivatePath;
 
 /**
  * The transport registry (Phase G, G8). Tracks the channels this instance (and,
@@ -40,8 +41,10 @@ class TransportService
             ->where('enabled', true)
             ->orderByDesc('priority')
             ->get()
+            // W-1112: the address on the private network comes from the meeting point only. It is told to nobody.
+            ->reject(fn (FederationTransport $t) => PrivatePath::addressIn((string) $t->address) !== null)
             ->map(fn (FederationTransport $t) => ['transport' => (string) $t->transport, 'url' => (string) $t->address])
-            ->all();
+            ->values()->all();
     }
 
     /**
@@ -57,11 +60,16 @@ class TransportService
      */
     public function recordPeerTransports(string $serverId, array $endpoints): void
     {
+        $path = app(PrivatePath::class);
         foreach (array_values($endpoints) as $i => $ep) {
             $transport = (string) ($ep['transport'] ?? '');
             $address = (string) ($ep['url'] ?? '');
 
             if ($address === '' || ! in_array($transport, FederationTransport::TRANSPORTS, true)) {
+                continue;
+            }
+            // W-1112: a box cannot say its own address on the private network, and cannot replace the proven one.
+            if (! $path->allowed($serverId, $transport, $address) || ($transport === 'tailnet' && $path->confirmed($serverId) !== null)) {
                 continue;
             }
 

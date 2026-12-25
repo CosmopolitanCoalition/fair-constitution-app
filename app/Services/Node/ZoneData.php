@@ -261,7 +261,8 @@ class ZoneData
                 continue;
             }
             $held[] = $child['relative'];
-            if ($relay !== null) {
+            // W-1112: a box that comes in through this box over the private network is passed on the same way.
+            if ($relay !== null || app(\App\Services\PrivateNetwork\EntryNode::class)->carries($server, $child['relative'].'.'.$origin)) {
                 $out[] = ['state' => 'relayed'] + $child;
 
                 continue;

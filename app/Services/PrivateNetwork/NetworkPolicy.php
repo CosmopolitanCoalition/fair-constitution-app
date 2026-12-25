@@ -6,7 +6,8 @@ namespace App\Services\PrivateNetwork;
  * W-1112 - the access rules of the private network, made from the links between the boxes.
  *
  * Every box has one tag. A box reaches another box only when BOTH boxes say that they are linked, and only
- * on the mesh port. A personal device reaches only the boxes of its own household. Everything that is not
+ * on the mesh port. A box that comes in through a linked box is also reached by that box on the entry port,
+ * where its own TLS service answers. A personal device reaches only the boxes of its own household. Everything that is not
  * named here is refused: with no grant at all, nothing passes.
  *
  * The text is the policy of Headscale. This class reads nothing and changes nothing.
@@ -34,9 +35,10 @@ class NetworkPolicy
     /**
      * @param  array<string, list<string>>  $links  box => the boxes it says it is linked with
      * @param  array<string, list<string>>  $devices  household => its own boxes
+     * @param  array<string, string>  $ways  box => the box it comes in through, as it says itself
      * @return array{tagOwners: object, grants: list<array{src: list<string>, dst: list<string>, ip: list<string>}>}
      */
-    public static function build(array $links, array $devices = []): array
+    public static function build(array $links, array $devices = [], array $ways = []): array
     {
         $known = [];
         foreach ($links as $id => $others) {
@@ -57,6 +59,13 @@ class NetworkPolicy
             }
             if ($from !== []) {
                 $grants[] = ['src' => $from, 'dst' => [self::tag($to)], 'ip' => $mesh];
+            }
+        }
+        ksort($ways);
+        foreach ($ways as $to => $through) {
+            [$to, $through] = [strtolower((string) $to), strtolower($through)];
+            if ($to !== $through && isset($known[$to][$through], $known[$through][$to])) {
+                $grants[] = ['src' => [self::tag($through)], 'dst' => [self::tag($to)], 'ip' => ['tcp:'.(int) config('private_network.entry_port')]];
             }
         }
         ksort($devices);

@@ -24,7 +24,7 @@ use App\Models\FederationTransportHealth;
 class TransportEndpoints
 {
     /** The hardened overlay transports — sorted first under secure_transport_first (the default secure path). */
-    private const SECURE_TRANSPORTS = ['onion', 'yggdrasil'];
+    private const SECURE_TRANSPORTS = ['onion', 'yggdrasil', 'tailnet'];
 
     public function __construct(private readonly DirectoryService $directory) {}
 
@@ -40,7 +40,12 @@ class TransportEndpoints
     public function forPeer(string $serverId): array
     {
         $merged = [];
+        $path = app(\App\Services\PrivateNetwork\PrivatePath::class);
         foreach ($this->collect($serverId) as $rung) {
+            // W-1112: an address on the private network counts only when it is proven to belong to that box.
+            if (! $path->allowed($serverId, $rung['transport'], $rung['url'])) {
+                continue;
+            }
             $key = $rung['transport'].'|'.$rung['url'];
             // Dedupe by (transport, url); keep the highest priority seen for the pair.
             if (! isset($merged[$key]) || $rung['priority'] > $merged[$key]['priority']) {

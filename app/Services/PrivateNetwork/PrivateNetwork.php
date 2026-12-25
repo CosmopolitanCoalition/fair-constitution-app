@@ -44,6 +44,8 @@ class PrivateNetwork
         private readonly MeetingPoint $meeting,
         private readonly FederationClient $client,
         private readonly BundlePrograms $programs,
+        private readonly PrivatePath $path,
+        private readonly EntryNode $entry,
     ) {}
 
     // ── What the owner chooses ───────────────────────────────────────────────────────────────
@@ -127,6 +129,8 @@ class PrivateNetwork
         if ($row->serving && $row->primary_server_id === $this->store->serverId()) {
             return __('This box is the meeting point in use. Move the role to another box, or switch the meeting point off first.');
         }
+        // The way in through another box goes over this network, so it ends with it.
+        $this->entry->stopEntering($userId);
         $this->store->write(['joins' => false, 'updated_by' => $userId]);
         $this->clear(null);
 
@@ -211,6 +215,8 @@ class PrivateNetwork
             'handover' => $this->alone(fn () => $this->takeHandover($from, $body)),
             'see' => $this->takeSee($body),
             'bye' => $this->takeBye($from),
+            'prove' => $this->path->answer($from, $body['nonce'] ?? null, $this->store->row()->address, $this->seen()['own']),
+            'way', 'entry', 'entry_end' => $this->entry->receive($links[$from], $body),
             default => [422, ['state' => 'invalid']],
         };
     }
@@ -224,8 +230,9 @@ class PrivateNetwork
         }
         $others = array_values(array_unique(array_map('strtolower', array_filter(array_slice(is_array($body['links'] ?? null) ? $body['links'] : [], 0, 1000), fn ($l) => is_string($l) && Str::isUuid($l)))));
         $url = self::cleanUrl($body['url'] ?? null);
-        $this->meeting->member($from, $links[$from]->name, $others, ($body['can_serve'] ?? false) === true, $url);
-        $answer = ['state' => 'member'] + $this->plan($row);
+        $wayIn = is_string($body['way_in'] ?? null) && Str::isUuid($body['way_in']) ? strtolower($body['way_in']) : null;
+        $this->meeting->member($from, $links[$from]->name, $others, ($body['can_serve'] ?? false) === true, $url, $wayIn);
+        $answer = ['state' => 'member', 'places' => (object) $this->meeting->places($from)] + $this->plan($row);
         if (($body['need_key'] ?? false) === true) {
             $answer['key'] = $this->meeting->sealedKey($links[$from], $links, (string) $row->network_id);
         }
@@ -341,8 +348,12 @@ class PrivateNetwork
         $row = $this->store->row();
         $address = $seen['state'] === 'on' ? $seen['address'] : null;
         if ($row->address !== $address) {
-            $this->store->write(['address' => $address]);
+            // On the network with a new address: the next minute asks the meeting point where the other boxes are.
+            $this->store->write(['address' => $address] + ($address === null ? [] : ['hello_at' => null]));
         }
+        // The way of the messages, and the way in through a linked box.
+        $this->path->keep($links, $this->seen(), $this->client);
+        $this->entry->keep($links);
     }
 
     /** Offers of boxes that are no longer linked go, and so does the network of a meeting point that is no longer linked. */
@@ -380,8 +391,9 @@ class PrivateNetwork
     private function doLead(object $row, array $links): ?string
     {
         $self = $this->store->serverId();
-        $this->meeting->member($self, $this->store->name(), array_keys($links), true, $this->meeting->url($row));
+        $this->meeting->member($self, $this->store->name(), array_keys($links), true, $this->meeting->url($row), $row->way_server_id);
         $this->meeting->sync($links);
+        $this->path->take($this->meeting->places($self), $links);
         $line = $this->meeting->successors();
         if ($line !== $row->successors) {
             $this->store->write(['successors' => $line]);
@@ -422,7 +434,7 @@ class PrivateNetwork
         $key = null;
         if ($needKey || ! $this->within($row->hello_at, (int) config('private_network.hello_every'))) {
             $answer = $this->tell($links[$id], ['type' => 'hello', 'network_id' => $row->network_id, 'links' => array_keys($links), 'can_serve' => $this->meeting->works($row),
-                'url' => $row->serving ? $this->meeting->url($row) : null, 'need_key' => $needKey]);
+                'url' => $row->serving ? $this->meeting->url($row) : null, 'need_key' => $needKey, 'way_in' => $row->way_server_id]);
             $body = $answer !== null && $answer[0] === 200 ? $answer[1] : [];
             switch ($body['state'] ?? null) {
                 case 'member':
@@ -431,6 +443,7 @@ class PrivateNetwork
                         $row = $this->store->write(['hello_at' => now(), 'network_id' => $offer['network_id'], 'epoch' => $offer['epoch'], 'primary_url' => $offer['url'], 'primary_name' => $offer['name'],
                             'successors' => self::ids($body['successors'] ?? null), 'primary_closed' => false, 'note' => null]);
                         $key = is_string($body['key'] ?? null) ? $this->meeting->openKey($body['key'], $id, $offer['network_id']) : null;
+                        $this->path->take(is_array($body['places'] ?? null) ? array_slice($body['places'], 0, 1000, true) : [], $links);
                     }
                     break;
                 case 'moved':
@@ -543,7 +556,7 @@ class PrivateNetwork
             unset($offers[$row->primary_server_id]);
         }
         $this->store->write(['network_id' => null, 'epoch' => 0, 'primary_server_id' => null, 'primary_name' => null, 'primary_url' => null, 'primary_closed' => false, 'before_server_id' => null,
-            'successors' => [], 'offers' => $offers, 'told' => [], 'owed' => $owed, 'hello_at' => null, 'primary_ok_at' => null, 'failed_since' => null, 'note' => $note]);
+            'successors' => [], 'offers' => $offers, 'told' => [], 'owed' => $owed, 'hello_at' => null, 'primary_ok_at' => null, 'failed_since' => null, 'note' => $note, 'places' => []]);
     }
 
     /** The goodbyes another box did not get yet. After a week it forgot this box by itself. */
@@ -617,6 +630,29 @@ class PrivateNetwork
         return ['state' => $state, 'address' => $address];
     }
 
+    /**
+     * What the client program sees on the network: the key of this box, and the key behind the address of each
+     * other box. Old news counts as nothing.
+     *
+     * @return array{own: ?string, keys: array<string, string>}
+     */
+    public function seen(): array
+    {
+        $file = $this->clientFile('peers.json');
+        $in = $this->client()['state'] === 'on' && is_file($file) && now()->getTimestamp() - filemtime($file) < self::FRESH ? json_decode((string) @file_get_contents($file), true) : null;
+        $key = fn (mixed $node): ?string => is_array($node) && is_string($node['PublicKey'] ?? null) && preg_match('/^nodekey:[0-9a-f]{64}$/D', $node['PublicKey']) === 1 ? $node['PublicKey'] : null;
+        $keys = [];
+        foreach (is_array($in['Peer'] ?? null) ? $in['Peer'] : [] as $node) {
+            foreach ($key($node) !== null && is_array($node['TailscaleIPs'] ?? null) ? $node['TailscaleIPs'] : [] as $address) {
+                if (is_string($address) && PrivatePath::inRange($address)) {
+                    $keys[$address] = $key($node);
+                }
+            }
+        }
+
+        return ['own' => $key($in['Self'] ?? null), 'keys' => $keys];
+    }
+
     // ── What the page and the assistant show ─────────────────────────────────────────────────
 
     /** @return array<string, mixed> */
@@ -625,7 +661,7 @@ class PrivateNetwork
         $ready = $this->store->ready();
         $row = $ready ? $this->store->row() : null;
         if ($row === null) {
-            return ['ready' => false, 'role' => 'none', 'serving' => false, 'joins' => false, 'offers' => [], 'members' => [], 'line' => []];
+            return ['ready' => false, 'role' => 'none', 'serving' => false, 'joins' => false, 'offers' => [], 'members' => [], 'line' => [], 'paths' => [], 'entry' => null];
         }
         $self = $this->store->serverId();
         $links = $this->store->links();
@@ -659,6 +695,8 @@ class PrivateNetwork
                 'since' => $row->failed_since === null ? null : Carbon::parse($row->failed_since)->toIso8601String()],
             'client' => $client['state'], 'address' => $client['address'], 'links' => count($links), 'members' => $members, 'line' => $role === 'in_use' ? $line : $row->successors,
             'offers' => array_values(array_map(fn ($id, $o) => ['id' => $id, 'name' => $o['name'], 'used' => $id === $row->primary_server_id], array_keys($offers = $this->offers($row)), $offers)),
+            // How the messages to each linked box go now, and the way in through a linked box.
+            'paths' => $this->path->paths($links), 'entry' => $this->entry->state(),
         ];
     }
 

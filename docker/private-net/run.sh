@@ -7,7 +7,9 @@
 #   front      the service of this box that answers the name of the meeting point, when it runs on this box
 #   name       the name of this box on the network
 #   join.key   a key that works once. It is deleted right after its use and is never printed.
-# This script writes state.json there: {"at", "state", "server", "address"}.
+# This script writes peers.json there: which key stands behind each address on the network. The app checks it
+# before it sends a message. It holds public keys only.
+# It also writes state.json there: {"at", "state", "server", "address"}.
 #   off  no network is chosen    waiting  it needs a key    joining  it is on its way    on  it is on the network
 NET="${NET_DIR:-/net}"
 EVERY="${NET_CHECK_SECONDS:-10}"
@@ -79,6 +81,7 @@ while kill -0 "$MAIN" 2>/dev/null; do
         if [ -z "$used" ] || [ "$backend" = "NeedsLogin" ]; then
             say waiting ""
         elif [ "$backend" = "Running" ] && [ -n "$address" ]; then
+            ts status --json > "$NET/.peers.json" 2>/dev/null && chmod 644 "$NET/.peers.json" && mv "$NET/.peers.json" "$NET/peers.json"
             say on "$address"
         else
             say joining ""

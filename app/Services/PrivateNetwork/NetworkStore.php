@@ -16,7 +16,10 @@ class NetworkStore
 
     public const MEMBERS = 'node_network_members';
 
-    private const JSON = ['successors', 'offers', 'told', 'owed'];
+    private const JSON = ['successors', 'offers', 'told', 'owed', 'places', 'doors'];
+
+    /** The columns of the ways over the network. A box before its database update has none of them. */
+    private const WAYS = ['places' => [], 'doors' => [], 'carries' => false, 'way_server_id' => null, 'way_name' => null, 'way_host' => null, 'way_port' => null, 'way_state' => null, 'way_dns' => null, 'way_at' => null];
 
     public function __construct(private readonly InstanceIdentityService $identity) {}
 
@@ -32,21 +35,26 @@ class NetworkStore
         if ($row === null) {
             return (object) (array_fill_keys(self::JSON, []) + ['id' => null, 'serving' => false, 'host' => null, 'joins' => false, 'moves_by_itself' => true, 'network_id' => null, 'epoch' => 0,
                 'primary_server_id' => null, 'primary_name' => null, 'primary_url' => null, 'primary_closed' => false, 'before_server_id' => null, 'api_secret_id' => null, 'api_ends_at' => null,
-                'hello_at' => null, 'primary_ok_at' => null, 'failed_since' => null, 'address' => null, 'note' => null, 'updated_by' => null]);
+                'hello_at' => null, 'primary_ok_at' => null, 'failed_since' => null, 'address' => null, 'note' => null, 'updated_by' => null] + self::WAYS);
         }
         foreach (self::JSON as $column) {
-            $value = json_decode((string) $row->{$column}, true);
+            $value = json_decode((string) ($row->{$column} ?? ''), true);
             $row->{$column} = is_array($value) ? $value : [];
         }
         foreach (['serving', 'joins', 'moves_by_itself', 'primary_closed'] as $column) {
             $row->{$column} = (bool) $row->{$column};
         }
+        $row = (object) ((array) $row + self::WAYS);
+        $row->carries = (bool) $row->carries;
 
         return $row;
     }
 
     public function write(array $values): object
     {
+        if (! PrivatePath::ready()) {
+            $values = array_diff_key($values, self::WAYS);
+        }
         foreach (self::JSON as $column) {
             if (isset($values[$column])) {
                 $values[$column] = json_encode($values[$column]);

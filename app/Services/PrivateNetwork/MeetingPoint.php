@@ -294,10 +294,10 @@ class MeetingPoint
     // ── The boxes on the network ─────────────────────────────────────────────────────────────
 
     /** Writes down what a box said about itself. */
-    public function member(string $serverId, ?string $name, array $links, bool $canServe, ?string $url): void
+    public function member(string $serverId, ?string $name, array $links, bool $canServe, ?string $url, ?string $wayIn = null): void
     {
         $values = ['name' => mb_substr((string) $name, 0, 200), 'links' => json_encode(array_values($links)), 'can_serve' => $canServe && $url !== null, 'url' => $url,
-            'last_seen_at' => now(), 'updated_at' => now()];
+            'last_seen_at' => now(), 'updated_at' => now()] + (PrivatePath::ready() ? ['way_in' => $wayIn] : []);
         if (DB::table(NetworkStore::MEMBERS)->where('server_id', $serverId)->update($values) === 0) {
             DB::table(NetworkStore::MEMBERS)->insertOrIgnore($values + ['id' => (string) Str::uuid(), 'server_id' => $serverId, 'status' => 'asked', 'created_at' => now()]);
         }
@@ -307,6 +307,26 @@ class MeetingPoint
     public function members(): \Illuminate\Support\Collection
     {
         return DB::table(NetworkStore::MEMBERS)->orderBy('created_at')->orderBy('server_id')->limit(2000)->get();
+    }
+
+    /**
+     * The addresses a box may know: of each box on the network that it is linked with, when both say so.
+     *
+     * @return array<string, string> box => address
+     */
+    public function places(string $for): array
+    {
+        $members = $this->members()->keyBy('server_id');
+        $links = fn (string $id): array => array_map('strval', (array) json_decode((string) ($members[$id]->links ?? '[]'), true));
+        $mine = $links($for);
+        $out = [];
+        foreach ($members as $id => $m) {
+            if ($id !== $for && $m->status === 'joined' && $m->address !== null && in_array($id, $mine, true) && in_array($for, $links((string) $id), true)) {
+                $out[(string) $id] = (string) $m->address;
+            }
+        }
+
+        return $out;
     }
 
     /** The boxes that are on the network now through this meeting point, without this box. */
@@ -363,11 +383,14 @@ class MeetingPoint
 
         // Two requests at one moment must not write an older list of rules over a newer one.
         return (bool) Cache::lock('private-network-rules', 30)->block(8, function () use ($key, $self, $links) {
-            $all = [];
+            $all = $ways = [];
             foreach ($this->members() as $m) {
                 $all[(string) $m->server_id] = $m->server_id === $self ? array_keys($links) : (array) json_decode((string) $m->links, true);
+                if (($m->way_in ?? null) !== null) {
+                    $ways[(string) $m->server_id] = (string) $m->way_in;
+                }
             }
-            if (! $this->api->setPolicy($key, NetworkPolicy::text(NetworkPolicy::build($all, $this->devices())))) {
+            if (! $this->api->setPolicy($key, NetworkPolicy::text(NetworkPolicy::build($all, $this->devices(), $ways)))) {
                 return false;
             }
             $this->devicesInStep($key);

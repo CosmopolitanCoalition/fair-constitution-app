@@ -642,6 +642,54 @@ services:
     volumes:
       - ./docker/private-net/pass.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
 
+  # --- The way in for linked boxes (opt-in: `--profile entry`) ---
+  # W-1112. A linked box that nobody can reach from outside comes in through this box. Its owner and the
+  # owner of this box switch it on, on the page "Private network" (/node/network).
+  #
+  # entry-pass reads only the name in the opening of a TLS stream and passes the stream on unopened: it
+  # holds no certificate and no key for those names. At home the router sends port 443 to ENTRY_TLS_PORT,
+  # and the names of this box go on to its own TLS service from there. On a public box the front holds 443.
+  entry-pass:
+    security_opt:
+      - no-new-privileges:true
+    image: ${HAPROXY_IMAGE:-haproxy:2.9-alpine}
+    container_name: ${CONTAINER_PREFIX:-fc}_entry-pass
+    restart: unless-stopped
+    profiles: ["entry"]
+    mem_limit: ${MEM_ENTRY_PASS:-128m}
+    depends_on:
+      - entry-way
+    environment:
+      PASS_FILE: /entry/pass.cfg
+    ports:
+      - "${ENTRY_TLS_PORT:-8444}:8443/tcp"
+    volumes:
+      - ./storage/app/entry:/entry:ro
+      - ./docker/relay/pass.sh:/usr/local/bin/cga-pass.sh:ro
+    entrypoint: ["sh", "/usr/local/bin/cga-pass.sh"]
+    networks:
+      - fc_network
+
+  # entry-way takes the stream from it and connects to the linked box through the client of the private
+  # network. It publishes no port and has no part of the app: the image is there for its PHP only.
+  entry-way:
+    security_opt:
+      - no-new-privileges:true
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    container_name: ${CONTAINER_PREFIX:-fc}_entry-way
+    restart: unless-stopped
+    profiles: ["entry"]
+    mem_limit: ${MEM_ENTRY_WAY:-256m}
+    user: "33:33"
+    entrypoint: ["php", "-d", "memory_limit=200M", "/way.php"]
+    volumes:
+      - ./docker/private-net/way.php:/way.php:ro
+      - ./storage/app/entry:/entry:ro
+    networks:
+      - fc_network
+
   # --- Name server (opt-in: `--profile names`) ----------------------------
   # W-0497. The box answers DNS questions about its own zone: its own names, the delegation
   # to each box below it, and the places below it that no other box holds. Off by default:

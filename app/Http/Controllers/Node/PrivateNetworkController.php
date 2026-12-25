@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Node;
 
 use App\Http\Controllers\Controller;
+use App\Services\PrivateNetwork\EntryNode;
 use App\Services\PrivateNetwork\PrivateNetwork;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -28,10 +29,10 @@ class PrivateNetworkController extends Controller
         return response()->json($this->state($r));
     }
 
-    public function act(Request $r): JsonResponse
+    public function act(Request $r, EntryNode $entry): JsonResponse
     {
         abort_unless((bool) $r->user()->is_operator, 403);
-        $d = $r->validate(['act' => 'required|string|in:serve,stop,join,leave,move,by_itself', 'host' => 'nullable|string|max:253', 'node' => 'nullable|uuid', 'on' => 'nullable|boolean']);
+        $d = $r->validate(['act' => 'required|string|in:serve,stop,join,leave,move,by_itself,enter,enter_stop,carry,carry_box', 'host' => 'nullable|string|max:253', 'node' => 'nullable|uuid', 'on' => 'nullable|boolean']);
         $me = (string) $r->user()->id;
         $said = match ($d['act']) {
             'serve' => $this->network->serve($me, $d['host'] ?? null),
@@ -40,6 +41,10 @@ class PrivateNetworkController extends Controller
             'leave' => $this->network->leave($me),
             'move' => $this->network->move($me, $d['node'] ?? null),
             'by_itself' => $this->network->byItself($me, (bool) ($d['on'] ?? false)),
+            'enter' => $entry->enter($me, (string) ($d['node'] ?? '')),
+            'enter_stop' => $entry->stopEntering($me),
+            'carry' => $entry->carry($me, (bool) ($d['on'] ?? false)),
+            'carry_box' => $entry->allow($me, (string) ($d['node'] ?? ''), (bool) ($d['on'] ?? false)),
         };
         abort_if($said !== null, 422, (string) $said);
 
@@ -54,6 +59,6 @@ class PrivateNetworkController extends Controller
         }
 
         // The names of the other boxes and the settings are for the owner of the box.
-        return ['can_manage' => false, 'ready' => $s['ready'], 'role' => $s['role'], 'client' => $s['client'] ?? 'none', 'offers' => [], 'members' => [], 'line' => []];
+        return ['can_manage' => false, 'ready' => $s['ready'], 'role' => $s['role'], 'client' => $s['client'] ?? 'none', 'offers' => [], 'members' => [], 'line' => [], 'paths' => [], 'entry' => null];
     }
 }

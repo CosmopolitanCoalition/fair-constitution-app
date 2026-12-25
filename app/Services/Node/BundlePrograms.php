@@ -163,6 +163,18 @@ class BundlePrograms
             'estimate_mb' => 60,
             'prepare' => 'private_net_files',
         ],
+        // W-1112: linked boxes that nobody can reach from outside come in through this box. The two parts pass encrypted streams on and hold no key.
+        'entry' => [
+            'name' => 'Way in for linked boxes',
+            'note' => 'Visitors reach a linked box through this box. This box passes the encrypted traffic on and cannot open it.',
+            'profile' => 'entry',
+            'services' => ['entry-way', 'entry-pass'],
+            'folders' => ['storage/app/entry'],
+            'probe' => null,
+            'bundles' => [],
+            'estimate_mb' => 60,
+            'prepare' => 'private_net_files',
+        ],
     ];
 
     /** How many past requests of one program the page shows. */

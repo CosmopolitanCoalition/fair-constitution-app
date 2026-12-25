@@ -102,6 +102,16 @@ class BundleDeclarations
             'needs' => ['nginx'],
             'data' => ['./storage/app/private-net'],
         ],
+        // The way in for linked boxes (W-1112). It reads a name and passes the encrypted stream on. It holds no key.
+        'entry' => [
+            'kind' => 'container',
+            'image' => 'haproxy:2.9-alpine',
+            'ports' => ['${ENTRY_TLS_PORT:-8444}:8443/tcp'],
+            'volumes' => ['./storage/app/entry:/entry:ro', './docker/relay/pass.sh:/usr/local/bin/cga-pass.sh:ro'],
+            'environment' => ['PASS_FILE'],
+            'needs' => ['private_net'],
+            'data' => ['./storage/app/entry'],
+        ],
         // The home file share (lane home-shares, W-0729). The image is built on the box from docker/folders.
         'file_share' => [
             'kind' => 'container',

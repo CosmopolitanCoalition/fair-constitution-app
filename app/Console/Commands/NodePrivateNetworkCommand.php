@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Services\PrivateNetwork\EntryNode;
 use App\Services\PrivateNetwork\MeetingPoint;
 use App\Services\PrivateNetwork\PrivateNetwork;
 use Illuminate\Console\Command;
@@ -10,7 +11,7 @@ use Illuminate\Console\Command;
  * W-1112 - the private network between linked boxes.
  *
  *   (none)      the work of each minute, from the scheduler
- *   files       writes the files of the two programs, before the host step starts one of them
+ *   files       writes the files of the programs, before the host step starts one of them
  *   key-needed  prints yes when the app needs a new admin key for the meeting point
  *   key         reads that key from its standard input and keeps it sealed. It is never an argument and never printed.
  */
@@ -20,7 +21,7 @@ class NodePrivateNetworkCommand extends Command
 
     protected $description = 'Keep the private network between linked boxes in step';
 
-    public function handle(PrivateNetwork $network, MeetingPoint $meeting): int
+    public function handle(PrivateNetwork $network, MeetingPoint $meeting, EntryNode $entry): int
     {
         switch ($this->argument('do')) {
             case 'tick':
@@ -30,6 +31,7 @@ class NodePrivateNetworkCommand extends Command
             case 'files':
                 $meeting->writeFiles();
                 $network->writeClientFiles();
+                $entry->writeFiles();
                 $this->line('Written.');
 
                 return self::SUCCESS;

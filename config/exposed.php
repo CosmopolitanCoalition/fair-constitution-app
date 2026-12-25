@@ -17,6 +17,7 @@ return [
         'relay' => env('RELAY_PORT', 51820),
         'relay_web' => env('RELAY_TLS_PORT', 8443),
         'meeting' => env('MEETING_STUN_PORT', 3478),
+        'entry' => env('ENTRY_TLS_PORT', 8444),
         'names' => env('NAMES_PORT', 53),
         'mail' => env('MAIL_SMTP_PORT', 25),
         'mail_service' => env('MAIL_SERVICE_PORT', 2525),
