@@ -685,7 +685,6 @@
   "sim_console.electorate_modelled": "electorat modelat",
   "sim_console.err_verb": "Nu s-a putut {verb} rularea.",
   "sim_console.err_verb_status": "Nu s-a putut {verb} rularea ({status}).",
-  "sim_console.gap_line": "tip A {a} · desenare circumscripții {drawn}",
   "sim_console.h1": "Lume simulată — motor de populare",
   "sim_console.halt_requested": "S-a solicitat oprirea — lucrătorii se opresc la următoarea limită de revendicare, niciodată la jumătatea unui element. Ștergerea indicatorului reia exact de unde s-a oprit.",
   "sim_console.halt_run": "Oprire rulare",

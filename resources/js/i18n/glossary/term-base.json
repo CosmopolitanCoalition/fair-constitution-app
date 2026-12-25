@@ -414,7 +414,7 @@
       "zu": "umvoti"
     },
     "pos": "noun",
-    "context": "A person represented by a seat; not a customer, not a subject."
+    "context": "A person represented by a seat; not a customer, not a subject. A constituent that votes, consents or nominates is a place: a jurisdiction inside a larger one."
   },
   "Supermajority": {
     "translations": {
@@ -1387,7 +1387,7 @@
       "zu": "usomlomo"
     },
     "pos": "noun",
-    "context": "The presiding member of a chamber."
+    "context": "The presiding member of a chamber. Not a person who happens to speak."
   },
   "Bill": {
     "translations": {
@@ -1630,7 +1630,7 @@
       "zu": "isinqumo"
     },
     "pos": "noun",
-    "context": "A single legislative decision, including non-law acts."
+    "context": "A single legislative decision, including non-law acts. Where the act is a law that is in force, use the word for a law."
   },
   "Emergency power": {
     "translations": {
@@ -3415,7 +3415,7 @@
       "zu": "ibhodi"
     },
     "pos": "noun",
-    "context": "The governing board of an organization or a department; its seats are elected."
+    "context": "The governing board of an organization or a department; its seats are elected. The election board is another body: it runs elections."
   },
   "Governor": {
     "translations": {
@@ -3982,7 +3982,7 @@
       "zu": "okutholwe yinkantolo"
     },
     "pos": "noun",
-    "context": "A court's recorded determination in a constitutional challenge."
+    "context": "A court's recorded determination in a constitutional challenge. Outside a court it is an ordinary word."
   },
   "Remedy": {
     "translations": {

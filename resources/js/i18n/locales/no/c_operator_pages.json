@@ -685,7 +685,6 @@
   "sim_console.electorate_modelled": "modellert velgermasse",
   "sim_console.err_verb": "Kunne ikke {verb} kjøringen.",
   "sim_console.err_verb_status": "Kunne ikke {verb} kjøringen ({status}).",
-  "sim_console.gap_line": "type A {a} · kretsinndeling {drawn}",
   "sim_console.h1": "Simulert verden — populasjonsmotor",
   "sim_console.halt_requested": "Stans forespurt — arbeidere stopper ved neste kravgrense, aldri midt i et element. Fjerning av flagget gjenopptar nøyaktig der det stoppet.",
   "sim_console.halt_run": "Stans kjøring",

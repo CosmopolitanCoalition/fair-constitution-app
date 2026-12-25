@@ -272,7 +272,6 @@
   "geodata_repair_modal.cancel": "لغو",
   "geodata_repair_modal.cascade_hint": "بدون این گزینه، حذف ردیفی که هنوز فرزندان فعال دارد رد می‌شود.",
   "geodata_repair_modal.cascade_label": "آبشاری — تمام زیردرخت زیر آن را نیز حذف کنید",
-  "geodata_repair_modal.child_count": "{count} فرزند",
   "geodata_repair_modal.confirm_label": "برای تأیید، نامک (slug) را تایپ کنید",
   "geodata_repair_modal.confirm_subtree": " (شامل زیردرخت)",
   "geodata_repair_modal.merge_body_after": " عضو باقی می‌ماند؛ فرزندان هر عضو پایین‌تر به آن منتقل شده و اعضای پایین‌تر به صورت نرم حذف می‌شوند (ثبت شده و قابل بازگشت).",

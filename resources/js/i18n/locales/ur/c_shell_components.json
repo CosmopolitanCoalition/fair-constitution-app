@@ -272,7 +272,6 @@
   "geodata_repair_modal.cancel": "منسوخ کریں",
   "geodata_repair_modal.cascade_hint": "اس کے بغیر، ایسی قطار کو ختم کرنے سے انکار کیا جاتا ہے جس کے فعال بچے موجود ہوں۔",
   "geodata_repair_modal.cascade_label": "کاسکیڈ — اس کے نیچے موجود تمام ذیلی درخت کو بھی حذف کریں",
-  "geodata_repair_modal.child_count": "{count} بچہ (بچے)",
   "geodata_repair_modal.confirm_label": "تصدیق کے لیے سلگ (slug) ٹائپ کریں",
   "geodata_repair_modal.confirm_subtree": " (ذیلی درخت سمیت)",
   "geodata_repair_modal.merge_body_after": " ممبر باقی رہتا ہے؛ ہر نچلے ممبر کے بچے اس کی طرف منتقل ہو جاتے ہیں اور نچلے ممبرز کو سافٹ-ڈیلیٹ (ریکارڈ شدہ، قابلِ واپسی) کر دیا جاتا ہے۔",

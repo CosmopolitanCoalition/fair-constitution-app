@@ -49,7 +49,6 @@
   "hearing_intro": "Segueix l'audiència, mira qui té la paraula i llegeix el registre públic.",
   "in_call": "En la trucada",
   "institution.no_live_call": "No hi ha cap trucada activa en aquesta sala en aquest moment.",
-  "institution.read_only_public_body": "Aquest és un òrgan públic. La seva reunió és legible per a tot resident; unir-se a la trucada i al turn de paraula és exclusiu per als seus membres amb escó.",
   "institution_intro": "Observa la sala, uneix-te a la conversa i segueix el seu registre oficial.",
   "invite_witness_aria": "Convida {name} a la banqueta dels testimonis",
   "live_call": "Trucada en directe",

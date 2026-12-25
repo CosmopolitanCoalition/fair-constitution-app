@@ -437,7 +437,7 @@ is cast.
 ---
 
 ### 24. `legislature/emergency-powers` — Emergency powers
-**learn:** The most dangerous power in the constitution, and the three things that box it in.
+**learn:** The most dangerous power in the constitution, and the three things that limit it.
 
 | # | do | detail | cite |
 |---|---|---|---|
@@ -761,7 +761,7 @@ public companies, in **one open list**.
 | # | do | detail | cite |
 |---|---|---|---|
 | 1 | Read the profile | This is a public record. | Art. II §2 |
-| 2 | Follow the endorsement handshake | A candidate requests (F-CAN-002); the agent grants (F-ORG-002), which is forced public and confers R-07 on the candidate. | Art. I; Art. II §2 |
+| 2 | Follow an endorsement from the request to the answer | A candidate requests (F-CAN-002); the agent grants (F-ORG-002), which is forced public and confers R-07 on the candidate. | Art. I; Art. II §2 |
 | 3 | Join, or register as a worker | Membership and work are separate paths with separate consequences. | F-IND-013 · F-IND-014 |
 | 4 | As the agent, review applications and transfer agency | Accept or decline each pending application; a decline is final for that application, and the person may apply again. Transfer agency to any registered person — the transfer is immediate and takes management from you at once. | F-ORG-001 |
 | 5 | As the agent, delegate a scoped task, and revoke it | Grant one person one task bucket — profile, membership, contracts, documents, hiring, or shares. A delegate acts only within that bucket and holds no constitutional office. Agency itself, delegation itself, and dissolution are never delegable. Revoke any grant at any time. | F-ORG-011 |
@@ -804,7 +804,7 @@ scales with headcount.
 
 | # | do | detail | cite |
 |---|---|---|---|
-| 1 | See the current headcount and what it earns | Worker representation begins at **100 employees**. | Art. III §6 |
+| 1 | See how many workers there are now and how many board seats this gives them | Worker representation begins at **100 employees**. | Art. III §6 |
 | 2 | See the parity threshold | At **2,000 employees**, worker and shareholder representation reach **parity**. | Art. III §6 |
 | 3 | Note that it recomputes itself | The scale is recalculated on a clock as headcount changes. Nobody has to remember to apply it. | CLK-13 · CLK-14 |
 

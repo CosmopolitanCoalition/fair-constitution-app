@@ -272,7 +272,6 @@
   "geodata_repair_modal.cancel": "ပယ်ဖျက်ရန်",
   "geodata_repair_modal.cascade_hint": "ဤအချက်မပါဘဲ လက်ရှိရှိနေသော လက်အောက်ခံများရှိသည့် အတန်းတစ်ခုကို ဖယ်ရှားခြင်းကို ငြင်းပယ်မည်ဖြစ်သည်။",
   "geodata_repair_modal.cascade_label": "Cascade — ၎င်းအောက်ရှိ သစ်ပင်ခွဲတစ်ခုလုံးကိုပါ ဖျက်ပစ်မည်",
-  "geodata_repair_modal.child_count": "{count} လက်အောက်ခံ",
   "geodata_repair_modal.confirm_label": "အတည်ပြုရန် slug ကို ရိုက်ထည့်ပါ",
   "geodata_repair_modal.confirm_subtree": " (သစ်ပင်ခွဲ အပါအဝင်)",
   "geodata_repair_modal.merge_body_after": " အဖွဲ့ဝင် ကျန်ရှိမည်။ အောက်ခြေအဖွဲ့ဝင်အားလုံး၏ လက်အောက်ခံများသည် ၎င်းထံသို့ ရွှေ့ပြောင်းမည်ဖြစ်ပြီး အောက်ခြေအဖွဲ့ဝင်များကို soft-delete ပြုလုပ်မည် (မှတ်တမ်းတင်ထားပြီး ပြန်ပြင်နိုင်သည်။)။",

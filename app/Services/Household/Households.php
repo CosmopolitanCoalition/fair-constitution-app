@@ -880,7 +880,7 @@ class Households
         }
         $record = $this->openRecord($householdId, $recordId);
         if ($record === null) {
-            return __('That person is not open to change.');
+            return __('The record of that person cannot be changed.');
         }
         $this->revokeClaimLink($record);
         $record->forceFill(['status' => HouseholdPersonRecord::STATUS_REMOVED, 'claim_invite_id' => null])->save();
@@ -903,7 +903,7 @@ class Households
         $record = $this->openRecord($householdId, $recordId);
         $inviter = User::query()->find($byId);
         if ($record === null || $inviter === null) {
-            return [__('That person is not open to change.'), null];
+            return [__('The record of that person cannot be changed.'), null];
         }
         if (\App\Support\RegistrationGate::mode() === 'closed') {
             return [__('This box does not take new accounts. The box owner joins the record to an account.'), null];
@@ -1004,7 +1004,7 @@ class Households
         }
         $record = $this->openRecord($householdId, $recordId);
         if ($record === null) {
-            return __('That person is not open to change.');
+            return __('The record of that person cannot be changed.');
         }
         $user = RealPeople::byEmail($email);
         if (! $user) {
@@ -1030,7 +1030,7 @@ class Households
             return true;
         });
         if (! $done) {
-            return __('That person is not open to change.');
+            return __('The record of that person cannot be changed.');
         }
         $this->revokeClaimLink($record);
         $this->noticeInvite($userId, $householdId);
@@ -1112,7 +1112,7 @@ class Households
             return true;
         });
         if (! $done) {
-            return __('That person is not open to change.');
+            return __('The record of that person cannot be changed.');
         }
         $this->revokeClaimLink($record);
         rescue(fn () => $this->kit()->syncGrants((string) $record->household_id, false), null, false);

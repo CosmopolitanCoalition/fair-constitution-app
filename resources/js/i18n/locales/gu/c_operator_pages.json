@@ -685,7 +685,6 @@
   "sim_console.electorate_modelled": "મોડેલ કરેલ મતદાર",
   "sim_console.err_verb": "રન {verb} કરી શકાયું નથી.",
   "sim_console.err_verb_status": "રન {verb} કરી શકાયું નથી ({status}).",
-  "sim_console.gap_line": "પ્રકાર A {a} · મતવિસ્તાર ડ્રો {drawn}",
   "sim_console.h1": "સિમ્યુલેટેડ વિશ્વ — પોપ્યુલેટ એન્જિન",
   "sim_console.halt_requested": "થોભવાની વિનંતી — કામદારો તેમની આગામી ક્લેમ બાઉન્ડ્રી પર અટકે છે, આઇટમની વચ્ચે નહીં. ફ્લેગ ક્લિયર કરવાથી તે જ્યાં અટક્યું હતું ત્યાંથી જ ફરી શરૂ થશે.",
   "sim_console.halt_run": "રન અટકાવો",

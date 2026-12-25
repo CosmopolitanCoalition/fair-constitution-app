@@ -272,7 +272,6 @@
   "geodata_repair_modal.cancel": "لغوه کول",
   "geodata_repair_modal.cascade_hint": "د دې پرته، د هغه کرښې لغوه کول چې لا هم فعال اولاد لري، رد کیږي.",
   "geodata_repair_modal.cascade_label": "کاسکېډ — لاندې ټول فرعي ونې هم حذف کړئ",
-  "geodata_repair_modal.child_count": "{count} اولاد",
   "geodata_repair_modal.confirm_label": "د تایید لپاره سлъګ (slug) ولیکئ",
   "geodata_repair_modal.confirm_subtree": " (فرعي ونې شاملې دي)",
   "geodata_repair_modal.merge_body_after": " غړی پاتې کیږي؛ د هر لاندې غړي اولاد ورته لیږدېږي او لاندې غړي نرم حذف کیږي (ثبت کیږي او بېرته راګرځول کیدای شي).",

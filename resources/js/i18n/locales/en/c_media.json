@@ -22,7 +22,7 @@
   "narrated": "Narrated in {count} languages · captions in {captions} · your language choice is remembered",
   "next_film": "Next film",
   "play_pause": "Play or pause",
-  "port_note": "A faithful port of the Coalition's multi-track player. No media ships in this build. The stage is a labelled placeholder. It plays for real once a media host is configured.",
+  "port_note": "The multi-track player of the Coalition, rebuilt here. No media ships in this build. The picture area shows only a label. The player plays real media when a media host is configured.",
   "poster_label": "Video guide: {title}. Video not available yet.",
   "previous_film": "Previous film",
   "seek": "Seek",

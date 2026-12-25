@@ -685,7 +685,6 @@
   "sim_console.electorate_modelled": "pamilih anu dimodélkeun",
   "sim_console.err_verb": "Teu bisa {verb} prosésna.",
   "sim_console.err_verb_status": "Teu bisa {verb} prosésna ({status}).",
-  "sim_console.gap_line": "tipe A {a} · gambar daérah pamilihan {drawn}",
   "sim_console.h1": "Dunya simulasi — mesin populasi",
   "sim_console.halt_requested": "Permintaan eureun — pagawé eureun dina wates klaim salajengna, moal di tengah-tengah item. Ngahapus tanda ieu bakal neruskeun persis ti tempat eureunna.",
   "sim_console.halt_run": "Eureunkeun prosés",

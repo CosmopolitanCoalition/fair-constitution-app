@@ -685,7 +685,6 @@
   "sim_console.electorate_modelled": "elettorat immodellat",
   "sim_console.err_verb": "Ma setax isir {verb} tar-run.",
   "sim_console.err_verb_status": "Ma setax isir {verb} tar-run ({status}).",
-  "sim_console.gap_line": "tip A {a} · tħattigħ ta' distretti {drawn}",
   "sim_console.h1": "Dinja simulata — engine ta' popolazzjoni",
   "sim_console.halt_requested": "Talab ta' waqfa — l-ħaddiema jwaqfu fil-limit tal-claim المقبل, qatt mhux mittnost. Jekk tneħħi l-flag, jerġa' jibda eżatt fejn waqaf.",
   "sim_console.halt_run": "Waqqaf run",

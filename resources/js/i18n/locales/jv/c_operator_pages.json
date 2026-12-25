@@ -685,7 +685,6 @@
   "sim_console.electorate_modelled": "pemilih sing dimodelake",
   "sim_console.err_verb": "Ora bisa {verb} lakunipun.",
   "sim_console.err_verb_status": "Ora bisa {verb} lakunipun ({status}).",
-  "sim_console.gap_line": "tipe A {a} · gambar dhaerah pemilihan {drawn}",
   "sim_console.h1": "Donya simulasi — mesin populasi",
   "sim_console.halt_requested": "Permintaan mandheg — pekerja mandheg ing wates klaim sabanjure, ora ing tengah-tengah item. Ngresiki flag bakal nerusake persis ing panggonan mandhege.",
   "sim_console.halt_run": "Mandhegake laku",

@@ -49,7 +49,6 @@
   "hearing_intro": "关注听证会，查看谁在发言，并阅读公共记录。",
   "in_call": "通话中",
   "institution.no_live_call": "此房间目前没有进行中的通话。",
-  "institution.read_only_public_body": "这是一个公共机构。其会议可由每位居民阅读；加入通话和发言权仅限其席位成员。",
   "institution_intro": "观察房间，加入对话，并关注其官方记录。",
   "invite_witness_aria": "邀请 {name} 到见证席",
   "live_call": "实时通话",

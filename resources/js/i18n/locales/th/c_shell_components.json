@@ -272,7 +272,6 @@
   "geodata_repair_modal.cancel": "ยกเลิก",
   "geodata_repair_modal.cascade_hint": "หากไม่มีสิ่งนี้ จะไม่สามารถลบแถวที่มีลูกที่ยังใช้งานอยู่ได้",
   "geodata_repair_modal.cascade_label": "แบบต่อเนื่อง — ลบทั้งโครงสร้างย่อยด้านล่างด้วย",
-  "geodata_repair_modal.child_count": "ลูก {count} รายการ",
   "geodata_repair_modal.confirm_label": "พิมพ์ slug เพื่อยืนยัน",
   "geodata_repair_modal.confirm_subtree": " (รวมโครงสร้างย่อย)",
   "geodata_repair_modal.merge_body_after": " สมาชิกที่เหลืออยู่; ลูกของสมาชิกที่ต่ำกว่าทั้งหมดจะย้ายมาที่นี่ และสมาชิกที่ต่ำกว่าจะถูกลบแบบ soft-delete (มีการบันทึกและย้อนคืนได้)",

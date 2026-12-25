@@ -148,20 +148,23 @@ def char_budget(script: str, second: bool, table: dict) -> int:
 
 
 def place_note(ns: str, key: str, text: str) -> str:
-    """What follows a text: its place on a page, or for a very short text with
-    no known place, its key. Nothing when neither helps."""
-    if ns == tc.LANG_NS:
-        return ""
+    """What follows a text: its place on a page, for a very short text also its
+    key, and the note on its meaning (glossary/notes.json). Nothing when none helps."""
     if tc.is_word_list(key):
         return f"{AFTER}word list: {key.rsplit('.', 1)[-1].removeprefix(tc.WORD_LIST_PREFIX)}"
-    place = tc.place_of(ns, key)
-    if place:
-        return AFTER + place
-    tail = key.rsplit(".", 1)[-1]
-    slug = re.sub(r"[^a-z0-9]+", "_", text.lower()).strip("_")
-    if len(text.split()) <= 2 and tail != slug and not tail.startswith(slug):
-        return AFTER + tail
-    return ""
+    known = []
+    if ns != tc.LANG_NS:
+        place = tc.place_of(ns, key)
+        if place:
+            known.append(place)
+        tail = key.rsplit(".", 1)[-1]
+        slug = re.sub(r"[^a-z0-9]+", "_", text.lower()).strip("_")
+        if len(text.split()) <= 2 and tail != slug and not tail.startswith(slug):
+            known.append(tail)
+    note = tc.note_of(ns, key, text)
+    if note:
+        known.append(f"NOTE: {note}")
+    return AFTER + "; ".join(known) if known else ""
 
 
 def describe(ns: str) -> str:
@@ -291,7 +294,8 @@ def instructions(locale: str, reg: dict, second: bool) -> str:
     name = reg[locale].get("name") or locale
     glossary = tc.glossary_terms(locale)
     fixed = sorted(t for t, r in glossary.items() if t == r)
-    terms = "\n".join(f"- {t} = {r}" for t, r in glossary.items() if t != r)
+    terms = "\n".join(f"- {t} = {r}" + (f" ({c})" if (c := tc.term_context(t)) else "")
+                      for t, r in glossary.items() if t != r)
     family = reg[locale].get("plural")
     kinds = languages.PLURAL_FAMILIES.get(family or "", ["one", "other"])
     need = text_checks.browser_forms(family, 2)[0]
@@ -325,7 +329,12 @@ Plain, exact, short sentences. No official or legal tone. Correct spelling, acce
 Add nothing: no explanation, no note, no word the English does not say. Leave nothing out.
 Translate the meaning, not word for word. Leave no English word when {name} has one.
 Do not translate names of products and people, file names, commands, addresses and codes.
+A NOTE after ## says what an English text means. Follow it and do not write it.
+"""+ (f"""
+## Meanings
 
+{meanings}
+""" if (meanings := tc.meaning_rules()) else "") + f"""
 ## Settled terms
 
 Use these renderings, with the ending the sentence needs. A term used as an ordinary word of another meaning is free.

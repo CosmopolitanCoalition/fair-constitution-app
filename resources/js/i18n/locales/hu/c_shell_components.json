@@ -272,7 +272,6 @@
   "geodata_repair_modal.cancel": "Mégsem",
   "geodata_repair_modal.cascade_hint": "Enélkül a még élő gyermekelemei rendelkező sor törlése nem engedélyezett.",
   "geodata_repair_modal.cascade_label": "Kaszkád — törölje alatta lévő teljes alfaszt és annak elemeit is",
-  "geodata_repair_modal.child_count": "{count} gyermek",
   "geodata_repair_modal.confirm_label": "Írja be a slugot a visszaigazoláshoz",
   "geodata_repair_modal.confirm_subtree": " (alfaszt beletartozik)",
   "geodata_repair_modal.merge_body_after": " tag megmarad; minden alatta lévő tag gyermekelemei hozzákerülnek, az alatta lévő tagokat pedig törlik (rögzítve, visszaállítható)",

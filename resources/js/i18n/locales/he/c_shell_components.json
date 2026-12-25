@@ -272,7 +272,6 @@
   "geodata_repair_modal.cancel": "ביטול",
   "geodata_repair_modal.cascade_hint": "ללא זאת, גיזום שורה שעדיין יש לה ילדים פעילים יידחה.",
   "geodata_repair_modal.cascade_label": "CASCADE — מחק גם את כל תת-העץ שמתחתיה",
-  "geodata_repair_modal.child_count": "{count} ילד(ים)",
   "geodata_repair_modal.confirm_label": "הקלד את המזהה (slug) לאישור",
   "geodata_repair_modal.confirm_subtree": " (כולל תת-עץ)",
   "geodata_repair_modal.merge_body_after": " חבר שורד; כל הילדים של חברים נמוכים יותר יעברו אליו והחברים הנמוכים יימחקו באופן רך (נשמרים, ניתן לשחזר).",

@@ -685,7 +685,6 @@
   "sim_console.electorate_modelled": "моделиран електорат",
   "sim_console.err_verb": "Не може да се {verb} извршувањето.",
   "sim_console.err_verb_status": "Не може да се {verb} извршувањето ({status}).",
-  "sim_console.gap_line": "тип А {a} · цртање на изборни единици {drawn}",
   "sim_console.h1": "Симулиран свет — мотор за populate",
   "sim_console.halt_requested": "Побарано запирање — работниците запираат на следниот граничен запис, никогаш среде ставка. Тргнувањето на ознаката го продолжува процесот точно од местото каде што застана.",
   "sim_console.halt_run": "Запирај извршување",

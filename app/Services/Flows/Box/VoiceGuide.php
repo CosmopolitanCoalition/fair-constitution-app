@@ -20,9 +20,9 @@ final class VoiceGuide
 {
     /** The plain words of each voice, by its "about" key (the same words as c_personal.vsn_voice_<about>). */
     private const ABOUT = [
-        'us_woman_clear' => 'American English, woman, very clear', 'us_man_clear' => 'American English, man, very clear',
-        'us_woman_reader' => 'American English, woman, calm reading voice', 'gb_woman_clear' => 'British English, woman, very clear',
-        'us_woman' => 'American English, woman', 'us_man' => 'American English, man', 'gb_man' => 'British English, man', 'gb_woman' => 'British English, woman',
+        'us_woman_clear' => 'American English, voice of a woman, very clear', 'us_man_clear' => 'American English, voice of a man, very clear',
+        'us_woman_reader' => 'American English, voice of a woman, calm, for reading', 'gb_woman_clear' => 'British English, voice of a woman, very clear',
+        'us_woman' => 'American English, voice of a woman', 'us_man' => 'American English, voice of a man', 'gb_man' => 'British English, voice of a man', 'gb_woman' => 'British English, voice of a woman',
     ];
 
     public function __construct(private readonly VoiceChoice $choice, private readonly SpeechStyle $style) {}

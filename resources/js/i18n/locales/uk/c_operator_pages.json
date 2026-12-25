@@ -685,7 +685,6 @@
   "sim_console.electorate_modelled": "модель електорату",
   "sim_console.err_verb": "Не вдалося {verb} запуск.",
   "sim_console.err_verb_status": "Не вдалося {verb} запуск ({status}).",
-  "sim_console.gap_line": "тип A {a} · розмежування округів {drawn}",
   "sim_console.h1": "Симульований світ — рушій заповнення",
   "sim_console.halt_requested": "Запит на зупинку — працівники зупиняються на наступній межі претензії, ніколи не посеред елемента. Скидання прапорця відновлює роботу саме там, де вона зупинилася.",
   "sim_console.halt_run": "Зупинити запуск",

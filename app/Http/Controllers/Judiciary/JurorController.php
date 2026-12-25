@@ -58,7 +58,7 @@ class JurorController extends Controller
             ['id' => 'q1', 'text' => __('Do you know the accused, the advocates, or any listed witness personally?')],
             ['id' => 'q2', 'text' => __('Do you have any financial interest in the outcome of this case?')],
             ['id' => 'q3', 'text' => __('Were you involved in the events at issue, or in the investigation?')],
-            ['id' => 'q4', 'text' => __('Have you formed a fixed opinion about this case from coverage or conversation?')],
+            ['id' => 'q4', 'text' => __('Have you formed a fixed opinion about this case from the news or from conversation?')],
             ['id' => 'q5', 'text' => __('Have you served on a jury or panel in a related case?')],
         ];
     }

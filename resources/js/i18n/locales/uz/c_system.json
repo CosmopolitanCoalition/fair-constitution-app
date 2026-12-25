@@ -449,7 +449,6 @@
   "public_records.field_statement": "Bayonot",
   "public_records.field_statement_hint": "Yuborilgandan so'ng, bayonotni yangi bayonot bilan almashtirish mumkin, ammo uni tahrirlash yoki qaytarib olish imkonsiz.",
   "public_records.filter_label": "Ommaviy yozuvlarni filtrlash",
-  "public_records.intro": "Sizning yurisdiksiyalaringizda berilgan har bir bayonot, qonun loyihasi, ovoz va tushuntirish — yozilgan zahoti nashr etiladi, hamma o'qishi mumkin va hech qachon tahrirlanmaydi. Bu Konstitutsiyada \"ommaviy va ochiq foydalanish uchun mavjud yozuvlar\" deb atalgan qismdir.",
   "public_records.kind_act": "Qaror",
   "public_records.kind_bill": "Qonun loyihasi",
   "public_records.kind_certification": "Sertifikat",

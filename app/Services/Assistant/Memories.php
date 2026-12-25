@@ -443,7 +443,7 @@ class Memories
                         }
                         $this->delete($uid, (string) $newest->id);
 
-                        return 'Forgotten: "'.$this->present($newest)['text'].'".';
+                        return __('Forgotten: ":text".', ['text' => $this->present($newest)['text']]);
                     }
 
                     // Nothing waits for an answer, so these words mean something else.
@@ -473,7 +473,7 @@ class Memories
                 }
                 $gone = $this->forget($uid, $ask['rest']);
                 if ($gone['deleted'] !== []) {
-                    return 'Forgotten: "'.implode('"; "', $gone['deleted']).'".';
+                    return __('Forgotten: ":text".', ['text' => implode('"; "', $gone['deleted'])]);
                 }
 
                 return $gone['matched'] > 3

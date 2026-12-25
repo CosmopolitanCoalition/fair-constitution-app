@@ -685,7 +685,6 @@
   "sim_console.electorate_modelled": "modeliran volčatec",
   "sim_console.err_verb": "Ni bilo mogoče {verb} te izvedbe.",
   "sim_console.err_verb_status": "Ni bilo mogoče {verb} te izvedbe ({status}).",
-  "sim_console.gap_line": "tip A {a} · risba okrajev {drawn}",
   "sim_console.h1": "Simuliran svet — mehanizem za naseljevanje",
   "sim_console.halt_requested": "Zahtevano zaustavitev — delavci se ustavijo pri naslednji meji zahtevka, nikoli sredi elementa. Brisanje zastavice nadaljuje točno tam, kjer se je ustavilo.",
   "sim_console.halt_run": "Zaustavi izvedbo",

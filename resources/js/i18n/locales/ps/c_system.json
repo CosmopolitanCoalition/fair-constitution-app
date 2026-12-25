@@ -449,7 +449,6 @@
   "public_records.field_statement": "بیان",
   "public_records.field_statement_hint": "کله چې یو بیان وسپارل شي، نو دا بدلیدلی شي خو هیڅکله ترمیم یا بیرته نه اخيستل کیږي.",
   "public_records.filter_label": "عامه سابقه فلټر کړئ",
-  "public_records.intro": "ستاسو په قلمرو کې هر بیان، مسوده، رایې او تشریح — د ثبتېدو په شروعات کې خپریږي، هرڅوک یې لولی شي، او هیڅکله په ځای کې ترمیم نه کیږي. دا هغه سطح ده چې اساسي قانون یې \"عامه او په اسانۍ سره ترلاسه کیدونکې سابقه\" بولي.",
   "public_records.kind_act": "پرېکړه",
   "public_records.kind_bill": "مسوده",
   "public_records.kind_certification": "تصدیق",

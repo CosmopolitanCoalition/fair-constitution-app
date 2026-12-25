@@ -449,7 +449,6 @@
   "public_records.field_statement": "Paziņojums",
   "public_records.field_statement_hint": "Pēc iesniegšanas paziņojumu var aizstāt, bet nevar rediģēt vai atsaukt.",
   "public_records.filter_label": "Filtrēt publisko ierakstu",
-  "public_records.intro": "Katrs paziņojums, likumprojekts, balsošana un skaidrojums jūsu jurisdikcijās — publicēts tajā pašā brīdī, kad tas tiek ierakstīts, pieejams jebkuram un nekad netiek rediģēts. Šī ir tāda vide, ko Konstitūcija sauc par \"publiskiem un viegli pieejamiem ierakstiem\".",
   "public_records.kind_act": "Lēmums",
   "public_records.kind_bill": "Likumprojekts",
   "public_records.kind_certification": "Sertifikācija",

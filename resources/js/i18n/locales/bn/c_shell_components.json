@@ -272,7 +272,6 @@
   "geodata_repair_modal.cancel": "বাতিল",
   "geodata_repair_modal.cascade_hint": "এটি ছাড়া, যেসব সারির সক্রিয় চাইল্ড আছে তা মুছে ফেলা যাবে না।",
   "geodata_repair_modal.cascade_label": "ক্যাসকেড — এর নিচের সম্পূর্ণ সাবট্রি-ও মুছে ফেলুন",
-  "geodata_repair_modal.child_count": "{count} চাইল্ড",
   "geodata_repair_modal.confirm_label": "নিশ্চিত করতে স্লাগটি লিখুন",
   "geodata_repair_modal.confirm_subtree": " (সাবট্রি সহ)",
   "geodata_repair_modal.merge_body_after": " সদস্য টিকে থাকে; নিচের প্রতিটি সদস্যের চাইল্ডগুলো তার কাছে চলে আসে এবং নিচের সদস্যরা সফট-ডিলিট হয় (রেকর্ড করা থাকে, ফিরিয়ে আনা সম্ভব)।",

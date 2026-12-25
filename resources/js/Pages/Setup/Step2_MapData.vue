@@ -1381,7 +1381,7 @@ onBeforeUnmount(() => {
                                     </label>
                                     <div v-if="downloadGeoboundaries" class="mt-2 ms-6">
                                         <label class="block">
-                                            <span class="text-gov-fg-muted text-[11px]">{{ t('c_setup.step2_map_data.release_product', 'Release product') }}</span>
+                                            <span class="text-gov-fg-muted text-[11px]">{{ t('c_setup.step2_map_data.release_product', 'Published data product') }}</span>
                                             <select
                                                 v-model="gbRelease"
                                                 :disabled="runOptionsDisabled"

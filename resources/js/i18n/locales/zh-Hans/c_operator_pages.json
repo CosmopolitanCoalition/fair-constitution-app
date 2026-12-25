@@ -685,7 +685,6 @@
   "sim_console.electorate_modelled": "模拟选民",
   "sim_console.err_verb": "无法 {verb} 运行。",
   "sim_console.err_verb_status": "无法 {verb} 运行 ({status})。",
-  "sim_console.gap_line": "A 型 {a} · 选区划定 {drawn}",
   "sim_console.h1": "模拟世界 — 填充引擎",
   "sim_console.halt_requested": "已请求停止 — 工作线程将在下一个申领边界停止，不会在项目中途停止。清除标志将从停止处精确恢复。",
   "sim_console.halt_run": "停止运行",

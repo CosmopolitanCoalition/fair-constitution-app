@@ -666,7 +666,7 @@ class BoardGovernorService
             || (string) $vote->jurisdiction_id !== (string) $owner->jurisdiction_id
             || $vote->status !== ChamberVote::STATUS_CLOSED || $vote->outcome !== $outcome
             || ! in_array($outcome, [ChamberVote::OUTCOME_ADOPTED, ChamberVote::OUTCOME_FAILED], true)) {
-            throw new ConstitutionalViolation(__('Governor consent must resolve the current nomination through its creating legislature\'s recorded vote.'), 'Art. III §4/§5');
+            throw new ConstitutionalViolation(__('The legislature that created the institution decides on the current nomination of a governor by a recorded vote.'), 'Art. III §4/§5');
         }
     }
 

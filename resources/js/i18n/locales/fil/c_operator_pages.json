@@ -685,7 +685,6 @@
   "sim_console.electorate_modelled": "modelo ng mga botante",
   "sim_console.err_verb": "Hindi ma-{verb} ang pagtakbo.",
   "sim_console.err_verb_status": "Hindi ma-{verb} ang pagtakbo ({status}).",
-  "sim_console.gap_line": "uri A {a} · pagguhit ng mga distrito {drawn}",
   "sim_console.h1": "Simuladong mundo — populate engine",
   "sim_console.halt_requested": "Hiningi ang paghinto — hihinto ang mga worker sa susunod na hangganan ng claim, hindi sa gitna ng item. Ang pag-clear ng flag ay magpapatuloy kung saan ito huminto.",
   "sim_console.halt_run": "Ihinto ang pagtakbo",

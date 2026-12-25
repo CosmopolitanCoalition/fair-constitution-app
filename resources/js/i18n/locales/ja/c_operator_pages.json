@@ -685,7 +685,6 @@
   "sim_console.electorate_modelled": "モデル化された有権者",
   "sim_console.err_verb": "実行を{verb}できませんでした。",
   "sim_console.err_verb_status": "実行を{verb}できませんでした ({status})。",
-  "sim_console.gap_line": "タイプA {a} · 選挙区画定 {drawn}",
   "sim_console.h1": "シミュレーション世界 — ポピュレートエンジン",
   "sim_console.halt_requested": "停止リクエスト — ワーカーは次の請求境界で停止し、アイテムの途中で停止することはありません。フラグをクリアすると、停止した箇所から正確に再開します。",
   "sim_console.halt_run": "実行を停止",

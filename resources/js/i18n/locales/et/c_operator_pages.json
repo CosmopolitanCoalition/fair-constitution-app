@@ -685,7 +685,6 @@
   "sim_console.electorate_modelled": "modeleeritud valijakond",
   "sim_console.err_verb": "Käivitamist ei õnnestunud {verb}.",
   "sim_console.err_verb_status": "Käivitamist ei õnnestunud {verb} ({status}).",
-  "sim_console.gap_line": "tüüp A {a} · ringkondade joonistamine {drawn}",
   "sim_console.h1": "Simuleeritud maailm — populate-mootor",
   "sim_console.halt_requested": "Palutud peatamine — töötajad peatuvad järgmisel nõudmise piiril, mitte üksuse keskel. Lipu tühjendamine jätkab täpselt sealt, kust peatuti.",
   "sim_console.halt_run": "Peata käivitus",

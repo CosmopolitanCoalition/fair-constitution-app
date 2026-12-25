@@ -272,7 +272,6 @@
   "geodata_repair_modal.cancel": "ሰርዝ",
   "geodata_repair_modal.cascade_hint": "ይህ ከሌለ፣ አሁንም ንቁ ልጆች ያሉት ረድፍን ማጥፋት አይቻልም።",
   "geodata_repair_modal.cascade_label": "Cascade — ከሥሩ ያለውን ሙሉ ንዑስ ዛፍም አብሮ ያጠፋል",
-  "geodata_repair_modal.child_count": "{count} ልጅ(ዎች)",
   "geodata_repair_modal.confirm_label": "ለማረጋገጥ ስሉግን (slug) ይጻፉ",
   "geodata_repair_modal.confirm_subtree": " (ንዑስ ዛፉን ጨምሮ)",
   "geodata_repair_modal.merge_body_after": " አባል ይተርፋል፤ የሁሉም ዝቅተኛ አባላት ልጆች ወደ እርሱ ይዘዋወራሉ እና ዝቅተኛዎቹ አባላት በለስላሳ መንገድ ይጠፋሉ (ተመዝግበው የሚመለሱ)።",

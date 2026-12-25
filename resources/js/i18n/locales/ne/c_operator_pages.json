@@ -685,7 +685,6 @@
   "sim_console.electorate_modelled": "मोडेल गरिएको मतदाता",
   "sim_console.err_verb": "रन {verb} गर्न सकिएन।",
   "sim_console.err_verb_status": "रन {verb} गर्न सकिएन ({status})।",
-  "sim_console.gap_line": "प्रकार A {a} · निर्वाचन क्षेत्र रेखाङ्कन {drawn}",
   "sim_console.h1": "सिमुलेटेड संसार — पपुलेट इन्जिन",
   "sim_console.halt_requested": "रोक्न अनुरोध गरिएको छ — कामदारहरू आफ्नो अर्को दाबी सीमामा रोकिनेछन्, कुनै पनि आइटमको बीचमा होइन। फ्ल्याग हटाएपछि ठ्याक्कै रोकिएको ठाउँबाट पुनः सुरु हुन्छ।",
   "sim_console.halt_run": "रन रोक्नुहोस्",

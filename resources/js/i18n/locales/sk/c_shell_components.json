@@ -272,7 +272,6 @@
   "geodata_repair_modal.cancel": "Zrušiť",
   "geodata_repair_modal.cascade_hint": "Bez toho sa odstránenie riadku, ktorý má stále aktívnych potomkov, odmietne.",
   "geodata_repair_modal.cascade_label": "Kaskádovo — odstrániť aj celý podstrom pod ním",
-  "geodata_repair_modal.child_count": "{count} potomok/ov",
   "geodata_repair_modal.confirm_label": "Pre potvrdenie zadajte identifikátor (slug)",
   "geodata_repair_modal.confirm_subtree": " (vrátane podstromu)",
   "geodata_repair_modal.merge_body_after": " člen zostáva; potomkov všetkých nižších členov sa presunú k nemu a nižší členovia sú soft-zmazaní (záznam je zachovaný a vratiteľný).",

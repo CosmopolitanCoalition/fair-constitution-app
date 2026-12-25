@@ -272,7 +272,6 @@
   "geodata_repair_modal.cancel": "Anulează",
   "geodata_repair_modal.cascade_hint": "Fără aceasta, eliminarea unui rând care are încă copii activi este refuzată.",
   "geodata_repair_modal.cascade_label": "Cascadă — șterge și tot subarborele de dedesubt",
-  "geodata_repair_modal.child_count": "{count} copil(i)",
   "geodata_repair_modal.confirm_label": "Tastați slug-ul pentru confirmare",
   "geodata_repair_modal.confirm_subtree": " (subarbore inclus)",
   "geodata_repair_modal.merge_body_after": " membrul supraviețuiește; copiii fiecărui membru inferior sunt transferați către acesta, iar membrii inferiori sunt șterși temporar (înregistrați, reversibili).",

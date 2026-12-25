@@ -1644,7 +1644,7 @@ return [
         'workflows' => [],
         'forms'     => [
             ['id' => 'F-IND-014', 'availableTo' => ['R-01'], 'citation' => 'Art. III §6 (a hire records a labor agreement)'],
-            ['id' => 'F-IND-022', 'availableTo' => ['R-01'], 'citation' => 'Art. III §5 (a settlement records a commercial one)'],
+            ['id' => 'F-IND-022', 'availableTo' => ['R-01'], 'citation' => 'Art. III §5 (the settlement of a trade records a commercial agreement)'],
         ],
         'clocks'    => [],
         'citation'  => 'Freedom to contract, on a floor no clause can lower: both parties sign · Art. I',
@@ -1669,7 +1669,7 @@ return [
         'workflows' => [],
         'forms'     => [],
         'clocks'    => [],
-        'citation'  => 'Every monetary lever moves by act, dual-door · Art. II §9 · [POLICY]',
+        'citation'  => 'Every monetary lever moves by an act that needs two approvals · Art. II §9 · [POLICY]',
     ],
 
     'economy/org-settings' => [

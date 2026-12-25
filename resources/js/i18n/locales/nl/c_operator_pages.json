@@ -685,7 +685,6 @@
   "sim_console.electorate_modelled": "gemodelleerd electoraat",
   "sim_console.err_verb": "Kon de run niet {verb}.",
   "sim_console.err_verb_status": "Kon de run niet {verb} ({status}).",
-  "sim_console.gap_line": "type A {a} · kiesdistricten trekken {drawn}",
   "sim_console.h1": "Gesimuleerde wereld — populate-engine",
   "sim_console.halt_requested": "Stopzetting aangevraagd — workers stoppen bij hun volgende claimgrens, nooit midden in een item. Het wissen van de vlag hervat de run precies waar deze stopte.",
   "sim_console.halt_run": "Run stopzetten",

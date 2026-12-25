@@ -685,7 +685,6 @@
   "sim_console.electorate_modelled": "kieserslys gemodelleer",
   "sim_console.err_verb": "Kon nie die run {verb} nie.",
   "sim_console.err_verb_status": "Kon nie die run {verb} nie ({status}).",
-  "sim_console.gap_line": "tipe A {a} · distrikte trek {drawn}",
   "sim_console.h1": "Gesimuleerde wêreld — bevolkingsenjin",
   "sim_console.halt_requested": "Stop versoek — werkers stop by hul volgende eisgrens, nooit in die middel van 'n item nie. Die skakel van die vlag hervat presies waar dit gestop het.",
   "sim_console.halt_run": "Stop run",

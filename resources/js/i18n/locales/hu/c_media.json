@@ -22,7 +22,6 @@
   "narrated": "Narráció {count} nyelven · feliratok {captions} nyelven · a nyelvválasztás mentve lesz",
   "next_film": "Következő film",
   "play_pause": "Lejátszás vagy szünet",
-  "port_note": "A Koalíció többcsatornás lejátszójának hű portálja. Ebben a verzióban nincs média. A színpad egy jelzett helyőrző. Valódi lejátszás csak médiahost konfigurálása után történik.",
   "poster_label": "Videó útmutató: {title}. A videó még nem érhető el.",
   "previous_film": "Előző film",
   "seek": "Keresés",

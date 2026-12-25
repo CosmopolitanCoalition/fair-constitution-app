@@ -272,7 +272,6 @@
   "geodata_repair_modal.cancel": "إلغاء",
   "geodata_repair_modal.cascade_hint": "بدون هذا، سيتم رفض حذف صف لا يزال لديه أبناء نشطون.",
   "geodata_repair_modal.cascade_label": "تتالي — حذف الشجرة الفرعية بالكامل تحتها أيضاً",
-  "geodata_repair_modal.child_count": "{count} ابن/أبناء",
   "geodata_repair_modal.confirm_label": "اكتب المعرّف للتأكيد",
   "geodata_repair_modal.confirm_subtree": " (بما في ذلك الشجرة الفرعية)",
   "geodata_repair_modal.merge_body_after": " يبقى العضو؛ وتنتقل أبناء كل عضو أدنى إليه، ويتم حذف الأعضاء الأدنى حذفاً ناعماً (مسجلاً وقابلاً للاستعادة).",

@@ -272,7 +272,6 @@
   "geodata_repair_modal.cancel": "रद्द करें",
   "geodata_repair_modal.cascade_hint": "इसके बिना, उन पंक्तियों को हटाने से मना कर दिया जाएगा जिनके सक्रिय बच्चे मौजूद हैं।",
   "geodata_repair_modal.cascade_label": "कैस्केड — इसके नीचे के पूरे सबट्री को भी हटाएं",
-  "geodata_repair_modal.child_count": "{count} बच्चा/बच्चे",
   "geodata_repair_modal.confirm_label": "पुष्टि करने के लिए स्लग टाइप करें",
   "geodata_repair_modal.confirm_subtree": " (सबट्री सहित)",
   "geodata_repair_modal.merge_body_after": " सदस्य बचता है; हर निचले सदस्य के बच्चे इसमें चले जाते हैं और निचले सदस्यों को सॉफ्ट-डिलीट कर दिया जाता है (रिकॉर्ड किया गया, प्रतिवर्ती)।",

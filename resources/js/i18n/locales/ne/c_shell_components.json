@@ -272,7 +272,6 @@
   "geodata_repair_modal.cancel": "रद्द गर्नुहोस्",
   "geodata_repair_modal.cascade_hint": "यस बिना, अझै सक्रिय सन्तान भएका पंक्ति हटाउन अस्वीकार गरिन्छ।",
   "geodata_repair_modal.cascade_label": "क्यास्केड — यस मुनिका सबै उप-वृक्षहरू पनि हटाउनुहोस्",
-  "geodata_repair_modal.child_count": "{count} सन्तान",
   "geodata_repair_modal.confirm_label": "पुष्टि गर्न स्लग टाइप गर्नुहोस्",
   "geodata_repair_modal.confirm_subtree": " (उप-वृक्ष सहित)",
   "geodata_repair_modal.merge_body_after": " सदस्य जीवित रहन्छ; प्रत्येक तल्लो सदस्यका सन्तानहरू यसमा सर्छन् र तल्लो सदस्यहरू सफ्ट-डिलीट गरिन्छ (अभिलेख राखिन्छ, पुनर्स्थापना गर्न सकिन्छ)।",

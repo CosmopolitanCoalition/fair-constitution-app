@@ -272,7 +272,6 @@
   "geodata_repair_modal.cancel": "Avbryt",
   "geodata_repair_modal.cascade_hint": "Uten dette blir beskjæring av en rad som fortsatt har aktive underenheter avvist.",
   "geodata_repair_modal.cascade_label": "Kaskade — slett også hele undertreet under",
-  "geodata_repair_modal.child_count": "{count} underenhet(er)",
   "geodata_repair_modal.confirm_label": "Skriv inn slug for å bekrefte",
   "geodata_repair_modal.confirm_subtree": " (undertre inkludert)",
   "geodata_repair_modal.merge_body_after": " medlem overlever; alle underenhetene til lavere medlemmer flyttes til dette, og de lavere medlemmene slettes mykt (registreres, kan angres).",

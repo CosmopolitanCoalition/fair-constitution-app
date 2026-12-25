@@ -49,7 +49,6 @@
   "hearing_intro": "Seuraa kuulemista, katso kuka on puhevuorossa ja lue julkinen rekisteri.",
   "in_call": "Puhelussa",
   "institution.no_live_call": "Tässä huoneessa ei ole tällä hetkellä käynnissä olevaa puhelua.",
-  "institution.read_only_public_body": "Tämä on julkinen elin. Sen kokous on jokaisen asukkaan luettavissa; puheluun liittyminen ja puhevuoro kuuluvat sen paikanhaltijoille.",
   "institution_intro": "Seuraa huonetta, liity keskusteluun ja seuraa sen virallista rekisteriä.",
   "invite_witness_aria": "Kutsu {name} todistajanlaatikkoon",
   "live_call": "Suora puhelu",

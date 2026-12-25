@@ -685,7 +685,6 @@
   "sim_console.electorate_modelled": "modelləşdirilmiş seçici",
   "sim_console.err_verb": "İcra prosesini {verb} mümkün olmadı.",
   "sim_console.err_verb_status": "İcra prosesini {verb} mümkün olmadı ({status}).",
-  "sim_console.gap_line": "A tipi {a} · dairələrin cizilməsi {drawn}",
   "sim_console.h1": "Simulyasiya edilmiş dünya — doldurma mühərriki",
   "sim_console.halt_requested": "Dayandırma tələb olundu — işçilər növbəti iddia sərhədində dayanır, heç vaxt elementin ortasında dayanmır. Bayrağın təmizlənməsi prosesi dayandığı yerdən davam etdirir.",
   "sim_console.halt_run": "İcranı dayandır",

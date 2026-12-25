@@ -22,7 +22,6 @@
   "narrated": "Priredilo v {count} jezikih · podnapisi v {captions} · vaša izbira jezika je shranjena",
   "next_film": "Naslednji film",
   "play_pause": "predvajaj ali zaustavi",
-  "port_note": "Zvest prenos večprošničnega predvajalnika Koalicije. Ta različica ne vsebuje medijih. Scena je le oznaka. Predvajanje bo delovalo, ko bo konfiguriran gostitelj medijih.",
   "poster_label": "Video vodič: {title}. Video še ni na voljo.",
   "previous_film": "Prejšnji film",
   "seek": "Iskanje",

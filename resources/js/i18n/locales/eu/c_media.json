@@ -22,7 +22,6 @@
   "narrated": "Narratua {count} hizkuntzetan · kaptuak {captions} hizkuntzetan · zure hizkuntza aukera gogoratuko da",
   "next_film": "Hurrengo filma",
   "play_pause": "Erreproduzi edo pausedu",
-  "port_note": "Koalizioaren multi-track erreproduzitzailearen portu fidel bat. Ez da mediarik bidaltzen build honetan. Eszenatokia placeholder bat da. Media-host bat konfiguratzean funtzionatuko du.",
   "poster_label": "Bideo-gida: {title}. Bideoa oraindik eskuragarri ez da.",
   "previous_film": "Aurreko filma",
   "seek": "Bilatu",

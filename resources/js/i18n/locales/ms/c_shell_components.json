@@ -272,7 +272,6 @@
   "geodata_repair_modal.cancel": "Batal",
   "geodata_repair_modal.cascade_hint": "Tanpa ini, pemangkasan baris yang masih mempunyai anak aktif ditolak.",
   "geodata_repair_modal.cascade_label": "Kaskad — padamkan juga seluruh subpokok di bawahnya",
-  "geodata_repair_modal.child_count": "{count} anak",
   "geodata_repair_modal.confirm_label": "Taip slug untuk mengesahkan",
   "geodata_repair_modal.confirm_subtree": " (termasuk subpokok)",
   "geodata_repair_modal.merge_body_after": " ahli kekal; semua anak ahli bawahan dipindahkan kepadanya dan ahli bawahan dipadam lembut (direkodkan, boleh dikembalikan).",

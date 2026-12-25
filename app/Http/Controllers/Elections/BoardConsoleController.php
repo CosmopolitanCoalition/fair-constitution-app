@@ -297,7 +297,7 @@ class BoardConsoleController extends Controller
         $board    = $this->activeBoardFor(null, (string) $petition->jurisdiction_id);
         $standing = $this->boardActorFor($request->user(), $board);
 
-        abort_if($standing === false, 403, __('This filing requires standing on the petition jurisdiction\'s board.'));
+        abort_if($standing === false, 403, __('Only a member of the election board of the petition\'s jurisdiction can file this.'));
 
         $result = $this->engine->file('F-ELB-005', $standing['actor'], [
             'petition_id'     => (string) $petition->id,
@@ -357,7 +357,7 @@ class BoardConsoleController extends Controller
         $board = $this->activeBoardFor($election->election_board_id, $election->jurisdiction_id);
         $standing = $this->boardActorFor($request->user(), $board);
 
-        abort_if($standing === false, 403, __('This filing requires standing on the election\'s board.'));
+        abort_if($standing === false, 403, __('Only a member of the board of this election can file this.'));
 
         return $standing['actor'];
     }

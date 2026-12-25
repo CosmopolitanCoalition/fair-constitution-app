@@ -265,7 +265,7 @@ async function halt() {
 }
 async function resume() {
     const r = await post('/api/setup/wizard/step5/resume', {}, 'resume')
-    if (r) notice.value = t('c_setup.step5_simulate.notice_resumed', 'Resumed. The pump re-seeds workers within the minute.')
+    if (r) notice.value = t('c_setup.step5_simulate.notice_resumed', 'Resumed. The scheduler starts the workers again within one minute.')
 }
 async function rollback() {
     const msg = t('c_setup.step5_simulate.rollback_confirm', 'Roll back this SIMULATION run: clear its work-list and lanes so a fresh run can re-enumerate. The world it already produced (cohorts, people, seats, civic records) is LEFT IN PLACE, and Step 4\'s institutions and every map are untouched.\n\nThe run must be halted or done. Continue?')
@@ -456,7 +456,7 @@ onBeforeUnmount(() => { if (timer) clearInterval(timer); if (clock) clearInterva
             <div v-if="run" class="mt-3 flex flex-wrap items-center gap-3 text-[11px] text-gov-fg-muted">
                 <span class="flex items-center gap-1"><span class="inline-block w-2 h-2 rounded-sm bg-emerald-500"></span>{{ t('c_setup.step5_simulate.legend_done', 'Done') }}</span>
                 <span class="flex items-center gap-1"><span class="inline-block w-2 h-2 rounded-sm bg-sky-500"></span>{{ t('c_setup.step5_simulate.legend_running', 'Running') }}</span>
-                <span class="flex items-center gap-1"><span class="inline-block w-2 h-2 rounded-sm bg-amber-500"></span>{{ t('c_setup.step5_simulate.legend_review', 'Review') }}</span>
+                <span class="flex items-center gap-1"><span class="inline-block w-2 h-2 rounded-sm bg-amber-500"></span>{{ t('c_setup.step5_simulate.legend_review', 'To review') }}</span>
             </div>
         </section>
 
@@ -596,7 +596,7 @@ onBeforeUnmount(() => { if (timer) clearInterval(timer); if (clock) clearInterva
 
         <!-- Review drilldown -->
         <section v-if="review.length" class="bg-status-warning/15 border border-status-warning/40 rounded-lg p-5 mb-6">
-            <h2 class="text-[var(--status-warning-fg)] font-semibold mb-3">{{ t('c_setup.step5_simulate.review_heading', 'Review') }} <span class="text-status-warning/70 font-normal text-sm">{{ t('c_setup.step5_simulate.review_sub', { n: n(ledger.review) }) }}</span></h2>
+            <h2 class="text-[var(--status-warning-fg)] font-semibold mb-3">{{ t('c_setup.step5_simulate.review_heading', 'To review') }} <span class="text-status-warning/70 font-normal text-sm">{{ t('c_setup.step5_simulate.review_sub', { n: n(ledger.review) }) }}</span></h2>
             <div class="space-y-1 text-xs">
                 <div v-for="(r, i) in review" :key="i" class="flex gap-3 text-gov-fg-strong">
                     <a v-if="r.slug" :href="`/legislatures/${r.slug}`" target="_blank" class="text-status-info hover:underline shrink-0">{{ r.jurisdiction }} <span class="text-gov-fg-muted">{{ admLabel(r.adm_level) }}</span></a>

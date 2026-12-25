@@ -272,7 +272,6 @@
   "geodata_repair_modal.cancel": "റദ്ദാക്കുക",
   "geodata_repair_modal.cascade_hint": "ഇതില്ലാതെ, സജീവമായ ചൈൽഡ്രൺ ഉള്ള ഒരു വരി നീക്കം ചെയ്യുന്നത് അനുവദിക്കില്ല.",
   "geodata_repair_modal.cascade_label": "കാസ്കേഡ് — അതിന് താഴെയുള്ള മുഴുവൻ സബ്ട്രീയും നീക്കം ചെയ്യുക",
-  "geodata_repair_modal.child_count": "{count} ചൈൽഡ്രൺ",
   "geodata_repair_modal.confirm_label": "സ്ഥിരീകരിക്കാൻ സ്ലഗ് ടൈപ്പ് ചെയ്യുക",
   "geodata_repair_modal.confirm_subtree": " (സബ്ട്രീ ഉൾപ്പെടെ)",
   "geodata_repair_modal.merge_body_after": " അംഗം നിലനിൽക്കുന്നു; താഴെയുള്ള എല്ലാ അംഗങ്ങളുടെയും ചൈൽഡ്രൺ ഇതിലേക്ക് മാറും, താഴെയുള്ള അംഗങ്ങൾ സോഫ്റ്റ്-ഡിലീറ്റ് ചെയ്യപ്പെടും (രേഖപ്പെടുത്തും, പുനഃസ്ഥാപിക്കാം).",

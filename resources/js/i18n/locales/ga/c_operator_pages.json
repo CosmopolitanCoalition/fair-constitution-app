@@ -685,7 +685,6 @@
   "sim_console.electorate_modelled": "toghthóireacht msamhalta",
   "sim_console.err_verb": "Ní féidir an rith a {verb}.",
   "sim_console.err_verb_status": "Ní féidir an rith a {verb} ({status}).",
-  "sim_console.gap_line": "típe A {a} · tarraing ceantár {drawn}",
   "sim_console.h1": "Domhan simuiltach — injine populate",
   "sim_console.halt_requested": "Iarradh stopa — stopann oibrithe ag an gcéim éileas chéad timeouts, ní riamh i lár-ítim. Athshocradh an fhlaig an rith a athchumasáid go díreach ansin",
   "sim_console.halt_run": "Stop rith",

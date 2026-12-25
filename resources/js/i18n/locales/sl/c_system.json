@@ -449,7 +449,6 @@
   "public_records.field_statement": "Izjava",
   "public_records.field_statement_hint": "Ko je izjava oddana, jo lahko nadomesti nova, vendar je ni mogoče urediti alizbrati.",
   "public_records.filter_label": "Filtriraj javni zapis",
-  "public_records.intro": "Vsaka izjava, predlog zakona, glasovanje in razlaga v vaših jurisdikcijah — objavljeno takoj ob zapisu, dostopno vsem in brez kasnejših ureditev. To je površina, ki jo Ustava imenuje \"javni in takoj dostopni zapisi\".",
   "public_records.kind_act": "akt",
   "public_records.kind_bill": "predlog zakona",
   "public_records.kind_certification": "certifikat",

@@ -119,7 +119,7 @@ class NodeMeasure
                 return __('The request could not be sent: :error', ['error' => $e->getMessage()]);
             }
 
-            return __('Sent. The workers store their own row.');
+            return __('Sent. Each background process stores its own row.');
         }];
         $steps[] = ['label' => __('Remove old samples'), 'run' => function () {
             $days = max(1, (int) config('node_measure.keep_days', 60));

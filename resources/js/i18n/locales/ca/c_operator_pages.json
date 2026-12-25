@@ -685,7 +685,6 @@
   "sim_console.electorate_modelled": "electorat modelat",
   "sim_console.err_verb": "No s'ha pogut {verb} l'execució.",
   "sim_console.err_verb_status": "No s'ha pogut {verb} l'execució ({status}).",
-  "sim_console.gap_line": "tipus A {a} · dibuix de districtes {drawn}",
   "sim_console.h1": "Món simulat — motor de població",
   "sim_console.halt_requested": "S'ha sol·licitat la parada — els treballadors s'aturen a la seva propera frontera de reclamació, mai a mitjans d'un element. N'estirar el marc reprens exactament on s'ha aturat.",
   "sim_console.halt_run": "Aturar execució",

@@ -12,7 +12,7 @@
         <rect class="site-bar-fill" width="{{ min(100, $b['percent']) }}%" height="16" rx="4"></rect>
     </svg>
 @else
-    <p class="site-goal-text">{{ __(':raised given', ['raised' => $b['raised']]) }}</p>
+    <p class="site-goal-text">{{ __('Given so far: :raised', ['raised' => $b['raised']]) }}</p>
 @endif
 <p>{{ trans_choice('{0} No gift yet.|{1} One gift.|[2,*] :count gifts.', $b['gifts'], ['count' => $b['gifts']]) }}
     @if ($b['until'] !== null)

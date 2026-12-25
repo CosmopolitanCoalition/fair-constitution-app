@@ -685,7 +685,6 @@
   "sim_console.electorate_modelled": "modellashtirilgan saylovchilar",
   "sim_console.err_verb": "Ishni {verb} qilib bo'lmadi.",
   "sim_console.err_verb_status": "Ishni {verb} qilib bo'lmadi ({status}).",
-  "sim_console.gap_line": "A turi {a} · okruglar chizig'i {drawn}",
   "sim_console.h1": "Simulyatsiya dunyosi — to'ldirish dvigateli",
   "sim_console.halt_requested": "To'xtatish so'raldi — ishchilar keyingi da'vo chegarasida to'xtaydi, element o'rtasida emas. Bayroqni tozalash to'xtagan joydan davom ettiradi.",
   "sim_console.halt_run": "Ishni to'xtatish",

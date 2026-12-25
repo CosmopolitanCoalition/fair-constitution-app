@@ -685,7 +685,6 @@
   "sim_console.electorate_modelled": "modelleret vælgerkorps",
   "sim_console.err_verb": "Kunne ikke {verb} kørslen.",
   "sim_console.err_verb_status": "Kunne ikke {verb} kørslen ({status}).",
-  "sim_console.gap_line": "type A {a} · kredsopdeling {drawn}",
   "sim_console.h1": "Simuleret verden — populate-motor",
   "sim_console.halt_requested": "Stop anmodet — arbejdere stopper ved deres næste kravgrænse, aldrig midt i et element. Ryd flaget for at genoptage præcis hvor det stoppede.",
   "sim_console.halt_run": "Stop kørsel",

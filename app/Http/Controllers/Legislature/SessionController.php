@@ -228,7 +228,7 @@ class SessionController extends Controller
             'mark_addressed_ref_id' => $request->input('mark_addressed_ref_id'),
         ]);
 
-        return back()->with('status', __('Agenda updated. The locked head is engine-composed and immutable.'));
+        return back()->with('status', __('Agenda updated. The program makes the locked items at the start of the agenda. Nobody can change them.'));
     }
 
     /** F-LEG-007 — motion (opens its procedural_motion vote in the same filing). */

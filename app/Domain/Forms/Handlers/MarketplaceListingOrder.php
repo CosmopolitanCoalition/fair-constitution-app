@@ -126,7 +126,7 @@ class MarketplaceListingOrder implements FormHandler
         $listingId = (string) ($payload['listing_id'] ?? '');
 
         if ($listingId === '') {
-            throw new ConstitutionalViolation(__('An order names the listing.'), 'CGA Forms Catalog (F-IND-022)');
+            throw new ConstitutionalViolation(__('An order must say which listing it is for.'), 'CGA Forms Catalog (F-IND-022)');
         }
 
         $orderId = $this->market->order(

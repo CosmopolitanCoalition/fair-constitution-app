@@ -685,7 +685,6 @@
   "sim_console.electorate_modelled": "ماډل شوی رای ورکوونکي",
   "sim_console.err_verb": "د چلولو {verb} نه شو.",
   "sim_console.err_verb_status": "د چلولو {verb} نه شو ({status}).",
-  "sim_console.gap_line": "د ډول A {a} · د حوزو رسم {drawn}",
   "sim_console.h1": "شبیه شوی نړۍ — د ډکولو انجن",
   "sim_console.halt_requested": "د ودې غوښتنه شوې — کارکوونکي خپل راتلونکي د ادعاوې سرحد ته په رسیدو سره ودانیږي، هیڅکله د یو آیت په منځ کې نه. د نښې پاکول دقیقاً هلته پیل کوي چیرته چې ودانیدل.",
   "sim_console.halt_run": "چلول ودنده",

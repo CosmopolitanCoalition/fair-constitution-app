@@ -272,7 +272,6 @@
   "geodata_repair_modal.cancel": "Anuluj",
   "geodata_repair_modal.cascade_hint": "Bez tego usunięcie wiersza, który ma aktywne elementy potomne, zostanie odrzucone.",
   "geodata_repair_modal.cascade_label": "Kaskada — usuń również całe poddrzewo poniżej",
-  "geodata_repair_modal.child_count": "{count} element(y) potomne",
   "geodata_repair_modal.confirm_label": "Wpisz slug, aby potwierdzić",
   "geodata_repair_modal.confirm_subtree": " (łącznie z poddrzewem)",
   "geodata_repair_modal.merge_body_after": " członek zostaje; dzieci każdego niższego członka przechodzą na niego, a niżsi członkowie są usuwani programowo (zapisani, z możliwością przywrócenia).",

@@ -680,7 +680,7 @@ onBeforeUnmount(() => {
             >
                 {{ narratedLine }}
             </span>
-            <span v-if="!hasMedia" class="citation">{{ tr('c_media.port_note', 'A faithful port of the Coalition\'s multi-track player. No media ships in this build. The stage is a labelled placeholder. It plays for real once a media host is configured.') }}</span>
+            <span v-if="!hasMedia" class="citation">{{ tr('c_media.port_note', 'The multi-track player of the Coalition, rebuilt here. No media ships in this build. The picture area shows only a label. The player plays real media when a media host is configured.') }}</span>
         </figcaption>
     </figure>
 </template>

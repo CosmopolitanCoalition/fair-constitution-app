@@ -272,7 +272,6 @@
   "geodata_repair_modal.cancel": "Anulo",
   "geodata_repair_modal.cascade_hint": "Pa këtë, heqja e një rreshti që ka ende fëmijë aktivë refuzohet.",
   "geodata_repair_modal.cascade_label": "Kaskadë — fshini gjithashtu të gjithë nëntruren nën të",
-  "geodata_repair_modal.child_count": "{count} fëmijë",
   "geodata_repair_modal.confirm_label": "Shkruani slug-un për të konfirmuar",
   "geodata_repair_modal.confirm_subtree": " (nëntruri i përfshirë)",
   "geodata_repair_modal.merge_body_after": " anëtari mbijeton; fëmijët e çdo anëtari më të ulët i kalojnë atij dhe anëtarët më të ulët fshihen në mënyrë të butë (regjistrohen, mund të kthehen).",

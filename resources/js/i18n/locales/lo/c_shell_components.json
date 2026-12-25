@@ -272,7 +272,6 @@
   "geodata_repair_modal.cancel": "ຍົກເລີກ",
   "geodata_repair_modal.cascade_hint": "ຫາກບໍ່ມີສິ່ງນີ້, ການຕັດແຖວທີ່ຍັງມີລູກທີ່ເຄື່ອນໄຫວຢູ່ຈະຖືກປະຕິເສດ.",
   "geodata_repair_modal.cascade_label": "Cascade — ລົບທັງໝົດຂອງ subtree ທີ່ຢູ່ລຸ່ມມັນ",
-  "geodata_repair_modal.child_count": "ລູກ {count} ຄົນ",
   "geodata_repair_modal.confirm_label": "ພິມ slug ເພື່ອຢືນຢັນ",
   "geodata_repair_modal.confirm_subtree": " (ລວມ subtree)",
   "geodata_repair_modal.merge_body_after": " ສະມາຊິກຍັງຄົງຢູ່; ລູກຂອງທຸກສະມາຊິກທີ່ຢູ່ຕ່ຳກວ່າຈະຍ້າຍໄປຫາສິ່ງນັ້ນ ແລະ ສະມາຊິກທີ່ຕ່ຳກວ່າຈະຖືກລົບແບບ soft-delete (ມີການບັນທຶກ, ສາມາດຄືນຄ່າໄດ້).",

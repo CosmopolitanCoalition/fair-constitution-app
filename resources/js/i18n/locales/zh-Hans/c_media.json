@@ -22,7 +22,6 @@
   "narrated": "由 {count} 种语言旁白 · {captions} 种语言字幕 · 系统将记住您的语言选择",
   "next_film": "下一部影片",
   "play_pause": "播放或暂停",
-  "port_note": "联盟多轨播放器的忠实移植版。此版本不包含媒体文件。舞台为标记占位符。配置媒体主机后即可实际播放。",
   "poster_label": "视频指南：{title}。视频暂不可用。",
   "previous_film": "上一部影片",
   "seek": "跳转",

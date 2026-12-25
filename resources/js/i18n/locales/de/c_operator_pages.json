@@ -685,7 +685,6 @@
   "sim_console.electorate_modelled": "modellierte Wählerschaft",
   "sim_console.err_verb": "Durchlauf konnte nicht {verb} werden.",
   "sim_console.err_verb_status": "Durchlauf konnte nicht {verb} werden ({status}).",
-  "sim_console.gap_line": "Typ A {a} · Wahlkreis-Zuteilung {drawn}",
   "sim_console.h1": "Simulierte Welt — Populate-Engine",
   "sim_console.halt_requested": "Stopp angefordert — Worker halten an der nächsten Claim-Grenze an, nie mitten in einem Element. Das Löschen des Flags setzt den Vorgang genau dort fort, wo er stoppte.",
   "sim_console.halt_run": "Durchlauf stoppen",

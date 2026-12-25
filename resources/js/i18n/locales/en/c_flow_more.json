@@ -226,7 +226,7 @@
     "cp_wait": "The Speaker has not run the assignment yet. Your ranking is kept until then.",
     "cp_seat": "Your seat: {name}.",
     "cp_rank_n": "It was your choice number {n}.",
-    "cp_unranked": "Your choices were full, so you got the committee with the most room.",
+    "cp_unranked": "The committees you chose had no free seat, so you got the committee with the most free seats.",
     "cp_seat_tie": "More members wanted this seat than it held. The larger vote share decided it.",
     "cp_seat_free": "No other member at your choice level competed for this seat.",
     "em_title": "Declare emergency powers",
@@ -492,6 +492,6 @@
     "cp_training_say": "Here is your legislature training.",
     "cp_training_passed": "You passed the legislature training. You may act in the chamber.",
     "cp_training_open": "You have not passed the legislature training yet. Do the practice of each guide of the training, and answer every check question right.",
-    "cp_training_none": "No legislature training is published on this box yet. Your acts in the chamber are open.",
+    "cp_training_none": "No legislature training is published on this box yet. You can act in the chamber now.",
     "cp_training_open_link": "Start the training"
 }

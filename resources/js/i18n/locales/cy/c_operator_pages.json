@@ -685,7 +685,6 @@
   "sim_console.electorate_modelled": "etholaeth wedi'i modelu",
   "sim_console.err_verb": "Allai ddim {verb} y rhedeg.",
   "sim_console.err_verb_status": "Allai ddim {verb} y rhedeg ({status}).",
-  "sim_console.gap_line": "math A {a} · tynnu dosbarthau {drawn}",
   "sim_console.h1": "Byd simulated — yn pobli engine",
   "sim_console.halt_requested": "Gofynwyd am stopio — mae gweithwyr yn stopio wrth eu ffin claim nesaf, byth hanner-eitem. Mae clirio'r fanen yn ailgychwyn yn union lle ryddydd yn stopio.",
   "sim_console.halt_run": "Stopio rhedeg",

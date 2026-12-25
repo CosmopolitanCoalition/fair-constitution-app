@@ -272,7 +272,6 @@
   "geodata_repair_modal.cancel": "අවලංගු කරන්න",
   "geodata_repair_modal.cascade_hint": "මෙය නොමැතිව, තවමත් සක්‍රිය දරුවන් සිටින පේළියක් ඉවත් කිරීම ප්‍රතික්ෂේප වේ.",
   "geodata_repair_modal.cascade_label": "Cascade — එයට යටින් ඇති සම්පූර්ණ උප-වෘක්ෂයද මකා දමන්න",
-  "geodata_repair_modal.child_count": "{count} දරුව(න්)",
   "geodata_repair_modal.confirm_label": "තහවුරු කිරීමට slug එක ටයිප් කරන්න",
   "geodata_repair_modal.confirm_subtree": " (උප-වෘක්ෂය ඇතුළුව)",
   "geodata_repair_modal.merge_body_after": " සාමාජිකයා ඉතිරි වේ; සෑම පහළ සාමාජිකයෙකුගේම දරුවන් ඔහු වෙත ගමන් කරන අතර පහළ සාමාජිකයන් soft-delete කරනු ලැබේ (වාර්තා වේ, නැවත හැරවිය හැක).",

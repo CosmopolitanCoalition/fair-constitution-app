@@ -342,7 +342,7 @@
     "sm_wait_say": "Wait. The Speaker recognises the hands in their order.",
     "sm_speak_h": "The floor",
     "sm_speak_lede": "This is who holds the floor now.",
-    "sm_speak_say": "Here is the floor.",
+    "sm_speak_say": "Here you see who may speak.",
     "sm_yield_h": "Give the floor back",
     "sm_yield_lede": "When you have finished, give the floor back. The Speaker recognises the next hand.",
     "sm_yield_say": "When you have finished, give the floor back.",

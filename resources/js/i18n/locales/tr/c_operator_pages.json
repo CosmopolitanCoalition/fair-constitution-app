@@ -685,7 +685,6 @@
   "sim_console.electorate_modelled": "modellenen seçmen kitlesi",
   "sim_console.err_verb": "Çalıştırma işlemi {verb} yapılamadı.",
   "sim_console.err_verb_status": "Çalıştırma işlemi {verb} yapılamadı ({status}).",
-  "sim_console.gap_line": "tip A {a} · seçim bölgesi çizimi {drawn}",
   "sim_console.h1": "Simüle edilen dünya — doldurma motoru",
   "sim_console.halt_requested": "Durdurma istendi — çalışanlar bir sonraki talep sınırında durur, asla öğe ortasında durmaz. Bayrak temizlendiğinde tam durduğu yerden devam eder.",
   "sim_console.halt_run": "Çalıştırmayı durdur",

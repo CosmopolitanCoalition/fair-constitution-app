@@ -272,7 +272,6 @@
   "geodata_repair_modal.cancel": "Cancelar",
   "geodata_repair_modal.cascade_hint": "Sen isto, recúsase a poda dunha fila que aínda ten fillos activos.",
   "geodata_repair_modal.cascade_label": "Cascada — borrar tamén toda a subárbore inferior",
-  "geodata_repair_modal.child_count": "{count} fillo(s)",
   "geodata_repair_modal.confirm_label": "Escribe o slug para confirmar",
   "geodata_repair_modal.confirm_subtree": " (subárbore incluída)",
   "geodata_repair_modal.merge_body_after": " o membro sobrevive; os fillos de cada membro inferior móvense a este e os membros inferiores bórranse suavemente (rexistrados, revertibles).",

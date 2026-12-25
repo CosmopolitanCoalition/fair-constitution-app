@@ -272,7 +272,6 @@
   "geodata_repair_modal.cancel": "ரத்துசெய்",
   "geodata_repair_modal.cascade_hint": "இது இல்லாமல், இன்னும் நேரடித் துணை உறுப்புகளைக் கொண்ட வரிசையை நீக்குவது மறுக்கப்படும்.",
   "geodata_repair_modal.cascade_label": "Cascade — அதன் கீழ் உள்ள முழு துணை மரத்தையும் நீக்கவும்",
-  "geodata_repair_modal.child_count": "{count} துணை உறுப்பு(கள்)",
   "geodata_repair_modal.confirm_label": "உறுதிப்படுத்த slug-ஐ தட்டச்சு செய்யவும்",
   "geodata_repair_modal.confirm_subtree": " (துணை மரம் உட்பட)",
   "geodata_repair_modal.merge_body_after": " உறுப்பினர் நீடிக்கிறார்; கீழ்நிலை உறுப்பினர்களின் அனைத்து துணை உறுப்புகளும் இவருக்கு மாற்றப்படும் மற்றும் கீழ்நிலை உறுப்பினர்கள் மென்-நீக்கம் (soft-deleted) செய்யப்படுவார்கள் (பதிவு செய்யப்படும், மீட்டெடுக்க முடியும்).",

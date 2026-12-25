@@ -222,7 +222,7 @@ class JuryService
             throw new ConstitutionalViolation(
                 $member->screening_status === JuryMember::SCREENING_SUMMONED
                     ? __('The juror has not answered the screening questions. The court clears a juror after the answers.')
-                    : __('The court clears a juror who is in screening. This juror is :screening_status.', ['screening_status' => $member->screening_status]),
+                    : __('The court can accept only a juror who is in screening. This juror is :screening_status.', ['screening_status' => $member->screening_status]),
                 'Art. IV §4'
             );
         }

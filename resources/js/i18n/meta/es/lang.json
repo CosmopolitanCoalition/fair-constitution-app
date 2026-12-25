@@ -866,11 +866,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  ":left left on :what.": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "\"Left\" is the amount that remains, not a departure."
-  },
   ":list and more": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -1639,11 +1634,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  ":raised given": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "This is money given to a fund; \"otorgado\" means granted."
-  },
   ":raised of :goal (:percent percent)": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -2365,11 +2355,6 @@
   "A bootstrap election board stands and the first general election is called.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
-  },
-  "A bootstrap rights-protection removal must be relayed by an ACTIVE operator board (R-08).": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "Content is removed to protect rights; the protection is not removed."
   },
   "A border settlement names the affected area.": {
     "status": "machine",
@@ -4868,11 +4853,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "A side of the dispute does not hear it.": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "Hear means to judge the dispute, and the pronoun had the wrong gender."
-  },
   "A signal needs a title.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -5979,10 +5959,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "Agenda updated. The locked head is engine-composed and immutable.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "Agenda:": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -6137,26 +6113,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "Amendments": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "American English, man": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "American English, man, very clear": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "American English, woman": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "American English, woman, calm reading voice": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "American English, woman, very clear": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -6678,11 +6634,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "An order names the listing.": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "This is a market order to buy, not a command."
-  },
   "An organization": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -6855,11 +6806,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "Another owner has already proved this domain on this box.": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "One does not \"demostrar\" a domain; the ownership is verified."
-  },
   "Another owner has already proved this host name on this box.": {
     "status": "machine",
     "provider": "second-pass:claude-sonnet-5-6",
@@ -6943,15 +6889,7 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "Any elections": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "Any home router": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "Any open problems": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -7176,11 +7114,6 @@
   "Approval withdrawn.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
-  },
-  "Approval → finalists → ranked → certified, real ballots, real count. San Marino seats both chambers.": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "\"Ocupa las dos cámaras\" says that San Marino occupies them."
   },
   "Approvals can only be cast for standing candidacies.": {
     "status": "machine",
@@ -7842,10 +7775,6 @@
     "status": "machine",
     "provider": "second-pass:claude-sonnet-5-6",
     "second_pass_reason": "The term is \"cuórum fijo\" in the other texts."
-  },
-  "Art. III §5 (a settlement records a commercial one)": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
   },
   "Art. III §5 (conversion provisions)": {
     "status": "machine",
@@ -8931,11 +8860,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "Brief at :time": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "the briefing at a clock time, not a legal brief; \"en\" is wrong before a time"
-  },
   "Brief me": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -8961,18 +8885,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "Brisk walk": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "British English, man": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "British English, woman": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "British English, woman, very clear": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -9712,10 +9624,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "Certify the linked general election before its elected office contest.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "Certifying a countback requires standing on the election board.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -13933,10 +13841,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "Enter your PIN, then the hash key.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "Enter your PayPal.me name or your paypal.me link.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -14002,10 +13906,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "Every branch stands; the place is self-governing.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "Every carve-out is exercised by judicial authority and written to the public record (a moderation-flip entry). The removal is as visible as the post was.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -14023,10 +13923,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "Every file in the files folder, where it came from, and its size.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "Every file is here and checked. The host step loads them next.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -14048,10 +13944,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "Every member of the chamber casts a vote on whether to pass the bill.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "Every monetary lever moves by act, dual-door · Art. II §9 · [POLICY]": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -15069,10 +14961,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "Filing you rule on": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "Filings may not insert locked agenda items. The locked head is engine-composed.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -16466,11 +16354,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "Governor consent must resolve the current nomination through its creating legislature's recorded vote.": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "The old text said that the legislature created the candidacy, and a nomination is not a candidacy."
-  },
   "Governor nominated. The dossier is public and the creating legislature’s consent vote is open below.": {
     "status": "machine",
     "provider": "second-pass:claude-sonnet-5-6",
@@ -16737,10 +16620,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "Have a good trip.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "Have you formed a fixed opinion about this case from coverage or conversation?": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -17885,11 +17764,6 @@
     "status": "machine",
     "provider": "second-pass:claude-sonnet-5-6",
     "second_pass_reason": "\"En la práctica\" means in effect; this is the practice mode."
-  },
-  "In practice you stand in the sample election. Go back and choose it.": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "This is the practice mode, and to stand in an election is to be a candidate."
   },
   "In review": {
     "status": "machine",
@@ -21638,11 +21512,6 @@
     "provider": "second-pass:claude-sonnet-5-6",
     "second_pass_reason": "\"Nombra\" reads as a tú command; the label is an action."
   },
-  "Name the household. You are the head of: :names.": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "The same instruction is \"Indique\" elsewhere in this file."
-  },
   "Name the members of the election board": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -21715,11 +21584,6 @@
   "Name two or more people as the admins, up to :max.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
-  },
-  "Name two or more waiting questions to join.": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "The same instruction is \"Indique\" elsewhere in this file."
   },
   "Name: :name": {
     "status": "machine",
@@ -22186,11 +22050,6 @@
   "No constituent legislatures exist to consent to the alteration.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
-  },
-  "No constituents selected.": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "The constituents selected on the map are places."
   },
   "No constitutional matters before the chamber": {
     "status": "machine",
@@ -24672,10 +24531,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "Only the box operator switches the media worker, from their own signed-in device.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "Only the box owner decides this, from their own signed-in device.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -26393,11 +26248,6 @@
   "Or tell me who you approve. For example: on the open ballot approve one name and another name.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
-  },
-  "Or tell me your order. For example: cast my ballot, first one name, second another name.": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "\"Su orden\" alone reads as a command, not as a ranking."
   },
   "Or turn it up or down": {
     "status": "machine",
@@ -29069,11 +28919,6 @@
   "Reads the seats you hold now. These tools are there only while you hold the seat.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
-  },
-  "Reads your events and books new ones.": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "\"Reservar\" does not fit calendar events."
   },
   "Reads your inbox and drafts replies.": {
     "status": "machine",
@@ -32200,11 +32045,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "Sent. The workers store their own row.": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "These workers are background processes, not employees."
-  },
   "Sentenced": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -33209,11 +33049,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "Speaker not known": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "This reads as the voice of an unknown person, not the presiding officer of the chamber."
-  },
   "Speaker replace": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -34040,11 +33875,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "Subject of the court": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "The subject of a court is the matter it handles, not a person."
-  },
   "Subject type": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -34733,11 +34563,6 @@
   "That PIN is not right.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
-  },
-  "That PIN is not right. Enter your PIN, then the hash key.": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "A key is pressed, not entered."
   },
   "That PIN is not right. Goodbye.": {
     "status": "machine",
@@ -35742,11 +35567,6 @@
   "That person is not in your household. Enter their address.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
-  },
-  "That person is not open to change.": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "The old text said that the person dislikes change."
   },
   "That person is not reachable yet.": {
     "status": "machine",
@@ -37748,10 +37568,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "The chair ballot of :organization is open to you. :board_chair_public :board_chair Or tell me your order. For example: cast my board chair ballot, first one name, second another name. On this board: :members.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "The chair files a formal report recording the committee's decisions and recommendations.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -38004,11 +37820,6 @@
   "The coding agent gave no answer.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
-  },
-  "The coding agent gave no words.": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "\"no dio palabras\" is an unnatural literal phrase"
   },
   "The coding agent has no command set. The owner sets it on the coding agent page.": {
     "status": "machine",
@@ -38359,11 +38170,6 @@
   "The court accepts the case and assigns a panel of judges to hear it.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
-  },
-  "The court clears a juror who is in screening. This juror is :screening_status.": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "To clear a juror is to accept the juror for the jury, not to release the juror"
   },
   "The court decides whether it takes the case.": {
     "status": "machine",
@@ -41239,10 +41045,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "The original case has no court of record to appeal from.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "The original parent of [:target_slug] is no longer live — reverting would strand it under a deleted row.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -41742,14 +41544,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "The person who approved this post may no longer approve for its owner, so nothing was sent. It needs a new approval.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "The person who approved this post may no longer use the accounts of the organization, so nothing was sent. It needs a new approval.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "The person who approved this post no longer has an account here, so nothing was sent. It needs a new approval.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -41763,10 +41557,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "The person who looks after this box shares that folder with the app. The app sees only folders that are shared with it.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "The person who made this schedule may no longer broadcast for the organization.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -42769,11 +42559,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "The seated leg has not been opened.": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "\"Seated\" means in office, not \"presencial\" (in person)."
-  },
   "The seated members of the legislatures of the places you are a resident of.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -43409,11 +43194,6 @@
   "The subject folder is empty after removing path separators. Enter a name with letters or digits.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
-  },
-  "The subject of a court is at most 64 characters.": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "The subject of a court is its subject matter, \"materia\", not \"asunto\"."
   },
   "The subject produces an empty slug. Use letters or digits.": {
     "status": "machine",
@@ -44999,11 +44779,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "This box holds :place now. It opened :done records, every record :node copied.": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": ":node is the one that copied the records; the Spanish lost that."
-  },
   "This box holds :place now. It opened :done records. :failed records could not be opened. Their reasons are kept with the copy.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -45929,16 +45704,6 @@
   "This filing is too large to carry.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
-  },
-  "This filing requires standing on the election's board.": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "Standing on a board means to be on it, not legal standing before it."
-  },
-  "This filing requires standing on the petition jurisdiction's board.": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "Standing on a board means to be on it, not legal standing before it."
   },
   "This filing waits for its answer. You can ask again when it shows \"no answer yet\".": {
     "status": "machine",
@@ -50835,11 +50600,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "While no government is seated for the scope, the vetted operator board attests. Scaling consent: 1 operator ⇒ 1, 2 ⇒ both, 3+ ⇒ two-thirds of active operators.": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "The consent grows with the number of operators; it is not consent to scale, and \"junta examinada\" is unnatural."
-  },
   "While your app at Google has the status Testing, Google ends the sign-in after seven days. Then you sign in again. To stop this, press Publish app on the page Audience. Google can ask for a check of your app.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -50984,11 +50744,6 @@
   "Withdrawn": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
-  },
-  "Withdrawn. The offer is off the floor; nothing moved.": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "The floor here is the trading floor, not the chamber floor."
   },
   "Within delegated scope · validated pre-issuance": {
     "status": "machine",
@@ -54579,10 +54334,6 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
-  "basis points · Art. V §5 · dual-door": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "below threshold: the petition is invalidated (kill-path, Art. II §6).": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -54760,10 +54511,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "ceiling 9, mandatory subdivision above": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "ceiling on the SUM of role differentials · dual-door": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -55309,10 +55056,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "every year": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "everyone with active residency receives this · dual-door": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -55962,11 +55705,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "minted, or drawn from the treasury · dual-door": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "The same term is doble puerta in the other settings."
-  },
   "minutes": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -56481,11 +56219,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "payout cadence · dual-door": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "The same term is doble puerta in the other settings."
-  },
   "peg-quorum voting exists; nothing seeds a quorum-failing vote": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -56827,11 +56560,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "role differential · dual-door": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "The sibling setting says diferenciales por rol and doble puerta."
-  },
   "root leaf drawn :drawn of :needed districts": {
     "status": "machine",
     "provider": "second-pass:claude-sonnet-5-6",
@@ -57042,11 +56770,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "smallest election board that takes over from the first board, default 3": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "The value is a size; the old text named a board."
-  },
   "someone": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -57183,10 +56906,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "sweep period · dual-door": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "sweep produced no districts": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -57268,10 +56987,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "the card cannot be read.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "the civic stipend runs · dual-door": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },

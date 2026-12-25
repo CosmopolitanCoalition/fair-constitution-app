@@ -38,14 +38,14 @@ const reply = useForm(`help-response:${page.props.auth?.user?.id ?? 'session'}:$
 const action = useForm({});
 const busy = computed(() => action.processing || reply.processing);
 const errors = computed(() => [...new Set(Object.values(page.props.errors ?? {}))]);
-const status = computed(() => ({ open: t('c_economy.help_detail.status_open', 'Open for help'), matched: t('c_economy.help_detail.status_matched', 'Helper selected'), resolved: t('c_economy.help_detail.status_resolved', 'Completed'), withdrawn: t('c_economy.help_detail.status_withdrawn', 'Withdrawn'), closed: t('c_economy.help_detail.status_closed', 'Closed') }[props.assistance.status] ?? t('c_economy.help_detail.status_recorded', 'Recorded')));
+const status = computed(() => ({ open: t('c_economy.help_detail.status_open', 'Waiting for offers of help'), matched: t('c_economy.help_detail.status_matched', 'Helper selected'), resolved: t('c_economy.help_detail.status_resolved', 'Completed'), withdrawn: t('c_economy.help_detail.status_withdrawn', 'Withdrawn'), closed: t('c_economy.help_detail.status_closed', 'Closed') }[props.assistance.status] ?? t('c_economy.help_detail.status_recorded', 'Recorded')));
 const statusTone = computed(() => ({ open: 'info', matched: 'ok', resolved: 'ok', withdrawn: 'muted', closed: 'muted' }[props.assistance.status] ?? 'muted'));
 const responseStatus = value => ({ offered: t('c_economy.help_detail.resp_offered', 'Offer of help'), pending: t('c_economy.help_detail.resp_offered', 'Offer of help'), accepted: t('c_economy.help_detail.resp_accepted', 'Selected helper'), selected: t('c_economy.help_detail.resp_accepted', 'Selected helper'), withdrawn: t('c_economy.help_detail.resp_withdrawn', 'Offer withdrawn'), declined: t('c_economy.help_detail.resp_declined', 'Not selected') }[value] ?? t('c_economy.help_detail.resp_recorded', 'Response recorded'));
 const responseTone = value => ({ offered: 'info', pending: 'info', accepted: 'ok', selected: 'ok', withdrawn: 'muted', declined: 'muted' }[value] ?? 'muted');
 
 /* The life of a request: open, a helper chosen, completed. A withdrawn or closed request stops where it was. */
 const steps = computed(() => [
-    { key: 'open', label: t('c_economy.help_detail.status_open', 'Open for help') },
+    { key: 'open', label: t('c_economy.help_detail.status_open', 'Waiting for offers of help') },
     { key: 'matched', label: t('c_economy.help_detail.status_matched', 'Helper selected') },
     { key: 'resolved', label: t('c_economy.help_detail.status_resolved', 'Completed') },
 ]);

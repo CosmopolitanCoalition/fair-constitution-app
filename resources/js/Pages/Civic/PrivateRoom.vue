@@ -233,7 +233,7 @@ useLiveRoom({
                 <RoomRulesPanel v-if="rules" class="frame-card-foot" :rules="rules" list-name="admin_members"
                     :people="rulePeople"
                     @changed="router.reload({ only: ['rules', 'messages'] })" />
-                <p class="civ-note frame-card-foot">{{ t('c_civic.private_room.add_leave_note', 'Anyone here can add or leave at any time. When the last person leaves, the conversation is gone.') }}</p>
+                <p class="civ-note frame-card-foot">{{ t('c_civic.private_room.add_leave_note', 'Anyone here can add a person, or leave, at any time. When the last person leaves, the conversation is gone.') }}</p>
                 <div class="civ-actions frame-card-foot">
                     <Link href="/organizations" class="btn btn--ghost btn--sm">
                         <Icon name="building" size="sm" /> {{ t('c_civic.private_room.make_organization', 'Make this a standing organization') }}

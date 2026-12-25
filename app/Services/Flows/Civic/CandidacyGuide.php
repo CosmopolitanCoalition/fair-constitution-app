@@ -116,7 +116,7 @@ final class CandidacyGuide
         $office = is_array($payload['office'] ?? null) ? $payload['office'] : [];
         $eid = is_string($office['election_id'] ?? null) ? (string) $office['election_id'] : '';
         if (Rehearsal::open() && ! in_array($eid, CitizenWorlds::practiceElections(), true)) {
-            return $base + ['status' => 'refused', 'reason' => __('In practice you stand in the sample election. Go back and choose it.'), 'citation' => null];
+            return $base + ['status' => 'refused', 'reason' => __('In practice mode you are a candidate in the sample election. Go back and choose that election.'), 'citation' => null];
         }
         $filing = ['election_id' => $eid, 'residency_attested' => ($payload['attest'] ?? null) === 'yes'];
         $statement = is_string($payload['platform_statement'] ?? null) ? trim($payload['platform_statement']) : '';

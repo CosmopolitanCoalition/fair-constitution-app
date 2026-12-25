@@ -276,7 +276,7 @@
   "geodata_repair_modal.cancel": "Cancel",
   "geodata_repair_modal.cascade_hint": "Without this, pruning a row that still has live children is refused.",
   "geodata_repair_modal.cascade_label": "Cascade: also delete the whole subtree beneath it",
-  "geodata_repair_modal.child_count": "{count} child(ren)",
+  "geodata_repair_modal.child_count": "Children: {count}",
   "geodata_repair_modal.confirm_label": "Type the slug to confirm",
   "geodata_repair_modal.confirm_subtree": " (subtree included)",
   "geodata_repair_modal.merge_body_after": " member survives; every lower member's children move to it and the lower members are soft-deleted (recorded, revertible).",

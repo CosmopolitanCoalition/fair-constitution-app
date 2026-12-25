@@ -75,7 +75,7 @@ class BaselineFetchCommand extends Command
 
             return self::FAILURE;
         }
-        $this->line(__('Every file is here and checked. The host step loads them next.'));
+        $this->line(__('Every file is here and checked. The next step, on the host computer, loads them.'));
 
         return self::SUCCESS;
     }

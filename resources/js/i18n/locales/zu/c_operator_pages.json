@@ -684,7 +684,6 @@
   "sim_console.electorate_modelled": "abavoti abaklanyelwe",
   "sim_console.err_verb": "Akukwazanga uk-{verb} ukuhamba kwalo.",
   "sim_console.err_verb_status": "Akukwazanga uk-{verb} ukuhamba kwalo ({status}).",
-  "sim_console.gap_line": "uhlobo A {a} · ukudweba izifunda {drawn}",
   "sim_console.h1": "Umhlaba owenziwe — injini yokugcwalisa",
   "sim_console.halt_requested": "Kucelwe ukuma — abasebenzi bayama emngceleni wabo olandelayo, hhayi phakathi kwento. Ukususa isifanekiso kuqhubeka khona lapho kwimele.",
   "sim_console.halt_run": "Misa ukuhamba",

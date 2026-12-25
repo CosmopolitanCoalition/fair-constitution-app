@@ -196,7 +196,7 @@ function submitRemoval() {
                 <p v-if="removal.errors.board_seat_id" class="og-err" role="alert">{{ removal.errors.board_seat_id }}</p>
                 <label for="cgc-grounds">{{ t('c_institutions.cgc_detail.grounds_label', 'Grounds') }}</label>
                 <textarea id="cgc-grounds" v-model="removal.grounds" class="input" rows="4" maxlength="20000" aria-describedby="cgc-grounds-hint" :aria-invalid="removal.errors.grounds ? 'true' : undefined"></textarea>
-                <p id="cgc-grounds-hint" class="og-muted">{{ t('c_institutions.cgc_detail.grounds_hint', 'A good-faith competence/ethics finding, published at filing.') }}</p>
+                <p id="cgc-grounds-hint" class="og-muted">{{ t('c_institutions.cgc_detail.grounds_hint', 'A good-faith statement about competence or ethics. It is published when you file it.') }}</p>
                 <p v-if="removal.errors.grounds" class="og-err" role="alert">{{ removal.errors.grounds }}</p>
                 <p class="og-muted">{{ t('c_institutions.cgc_detail.removal_cite', 'Opens a vote in the creating legislature requiring an ordinary majority of all serving members · Art. III §5.') }}</p>
                 <p v-if="removalDisabledReason" class="og-note og-note--info" role="status"><Icon name="info" size="sm" /><span><strong>{{ t('c_institutions.cgc_detail.removal_unavailable_title', 'Removal is not available.') }}</strong> {{ removalDisabledReason }}</span></p>

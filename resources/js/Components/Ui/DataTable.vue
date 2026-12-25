@@ -126,7 +126,7 @@ onBeforeUnmount(() => {
         <label v-if="sortCols.length && rows.length > 1" class="table-sort-pick" :class="{ 'table-sort-pick--stack': stack }">
             <span>{{ t('c_ui_a.data_table.sort_label', 'Sort') }}</span>
             <select :value="picked" @change="pick">
-                <option value="">{{ t('c_ui_a.data_table.sort_none', 'First order') }}</option>
+                <option value="">{{ t('c_ui_a.data_table.sort_none', 'Original order') }}</option>
                 <template v-for="col in sortCols" :key="col.key">
                     <option :value="col.key">{{ col.label }} ▲</option>
                     <option :value="'-' + col.key">{{ col.label }} ▼</option>

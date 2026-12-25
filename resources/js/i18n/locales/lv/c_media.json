@@ -22,7 +22,6 @@
   "narrated": "Lūkotā {count} valodās · burbuļi {captions} · jūsu valodas izvēle tiek atcerēta",
   "next_film": "Nākamā filma",
   "play_pause": "Atskaņot vai apturēt",
-  "port_note": "Koalīcijas mehrakaņu atskaņotāja precīzs ports. Šajā versijā nav mediju. Scēna ir marķēts aizvietotājs. Tā sāks darboties, kad tiks konfigurēts mediju hosts.",
   "poster_label": "Video ceļvedis: {title}. Video vēl nav pieejams.",
   "previous_film": "Iepriekšējā filma",
   "seek": "Meklēt",

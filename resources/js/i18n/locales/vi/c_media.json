@@ -22,7 +22,6 @@
   "narrated": "Thuyết minh bằng {count} ngôn ngữ · chú thích bằng {captions} · lựa chọn ngôn ngữ của bạn sẽ được ghi nhớ",
   "next_film": "Phim tiếp theo",
   "play_pause": "Phát hoặc tạm dừng",
-  "port_note": "Một bản chuyển đổi trung thực của trình phát đa luồng của Liên hiệp. Bản build này không đi kèm phương tiện truyền thông. Sân khấu là một trình giữ chỗ có nhãn. Nó sẽ hoạt động thực tế khi máy chủ phương tiện được cấu hình.",
   "poster_label": "Hướng dẫn video: {title}. Video chưa có sẵn.",
   "previous_film": "Phim trước đó",
   "seek": "Tìm kiếm",

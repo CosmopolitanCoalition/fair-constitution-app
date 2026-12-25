@@ -272,7 +272,6 @@
   "geodata_repair_modal.cancel": "취소",
   "geodata_repair_modal.cascade_hint": "이 설정 없이는 활성 자식 요소가 있는 행의 삭제가 거부됩니다.",
   "geodata_repair_modal.cascade_label": "계포 삭제 — 하위 트리 전체를 함께 삭제",
-  "geodata_repair_modal.child_count": "{count}개의 자식 요소",
   "geodata_repair_modal.confirm_label": "확인을 위해 슬러그를 입력하세요",
   "geodata_repair_modal.confirm_subtree": " (하위 트리 포함)",
   "geodata_repair_modal.merge_body_after": " 멤버가 유지됩니다. 하위 멤버의 모든 자식 요소가 이 멤버로 이동하며, 하위 멤버는 소프트 삭제됩니다 (기록되며 복구 가능).",

@@ -685,7 +685,6 @@
   "sim_console.electorate_modelled": "elektorati i modeluar",
   "sim_console.err_verb": "Nuk u mund {verb} ekzekutimi.",
   "sim_console.err_verb_status": "Nuk u mund {verb} ekzekutimi ({status}).",
-  "sim_console.gap_line": "tipi A {a} · vizatimi i zonave zgjedhore {drawn}",
   "sim_console.h1": "Botë e simuluar — motori i popullimit",
   "sim_console.halt_requested": "Kërkesë për ndalim — punëtorët ndalojnë në kufirin e radhës të pretendimit, kurrë në mes të një elementi. Heqja e shenjës rifillon ekzekutimin saktësisht aty ku ndaloi.",
   "sim_console.halt_run": "Ndal ekzekutimin",

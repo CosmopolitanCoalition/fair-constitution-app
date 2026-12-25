@@ -8,7 +8,7 @@
   "resumed": "The load goes on from the files already here.",
   "state_listed": "The list of map files arrived from {node}.",
   "state_fetching": "Fetching the map files from {node}.",
-  "state_fetched": "Every map file is here and checked. The host step loads them next.",
+  "state_fetched": "Every map file is here and checked. The next step, on the host computer, loads them.",
   "state_loading": "Loading the map files into this box.",
   "state_loaded": "The map files are loaded.",
   "state_failed": "The map files did not arrive or did not load.",

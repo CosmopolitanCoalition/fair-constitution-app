@@ -272,7 +272,6 @@
   "geodata_repair_modal.cancel": "Откажи",
   "geodata_repair_modal.cascade_hint": "Без овога, брисање реда који и даље има активну децу је одбијено.",
   "geodata_repair_modal.cascade_label": "Каскадно — обриши и цео подстабло испод њега",
-  "geodata_repair_modal.child_count": "{count} дете(та)",
   "geodata_repair_modal.confirm_label": "Укуцај slug за потврду",
   "geodata_repair_modal.confirm_subtree": " (укључујући подстабло)",
   "geodata_repair_modal.merge_body_after": " члан преживљава; деца сваког нижиг члана прелазе на њега, а нижи чланови се меко бришу (записано, могуће враћање).",

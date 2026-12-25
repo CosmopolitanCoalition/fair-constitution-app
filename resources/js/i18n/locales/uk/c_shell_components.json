@@ -272,7 +272,6 @@
   "geodata_repair_modal.cancel": "Скасувати",
   "geodata_repair_modal.cascade_hint": "Без цього видалення рядка, що має активних дочірніх елементів, заборонено.",
   "geodata_repair_modal.cascade_label": "Каскадно — також видалити весь піддерево під ним",
-  "geodata_repair_modal.child_count": "{count} дочірній(і) елемент(и)",
   "geodata_repair_modal.confirm_label": "Введіть slug для підтвердження",
   "geodata_repair_modal.confirm_subtree": " (включаючи піддерево)",
   "geodata_repair_modal.merge_body_after": " член залишається; дочірні елементи кожного нижчого члена переходять до нього, а нижчі члени видаляються м'яко (записуються, можна відновити).",

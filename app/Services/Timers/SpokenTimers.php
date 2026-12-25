@@ -183,7 +183,7 @@ class SpokenTimers
             'paused' => __(':what is paused with :left left.', ['what' => Str::ucfirst($what), 'left' => TimerWords::say($left)]),
             default => $r->kind === 'alarm'
                 ? __(':what rings in :left.', ['what' => Str::ucfirst($what), 'left' => TimerWords::say($left)])
-                : __(':left left on :what.', ['left' => TimerWords::say($left), 'what' => $what]),
+                : __('Time left for :what: :left.', ['left' => TimerWords::say($left), 'what' => $what]),
         };
     }
 
@@ -219,7 +219,7 @@ class SpokenTimers
             'pause' => __('Paused :what with :remaining_seconds left.', ['what' => $what, 'remaining_seconds' => TimerWords::say((int) $done['remaining_seconds'])]),
             'resume' => __('Resumed :what. :remaining_seconds left.', ['what' => $what, 'remaining_seconds' => TimerWords::say((int) $done['remaining_seconds'])]),
             'add' => ($snooze ? __('Snoozed for :seconds.', ['seconds' => TimerWords::say($seconds)]) : __('Added :length.', ['length' => TimerWords::say($seconds)]))
-                .' '.__(':left left on :what.', ['left' => TimerWords::say((int) $done['remaining_seconds']), 'what' => $what]),
+                .' '.__('Time left for :what: :left.', ['left' => TimerWords::say((int) $done['remaining_seconds']), 'what' => $what]),
             default => __('Cancelled :what.', ['what' => $what]),
         };
     }

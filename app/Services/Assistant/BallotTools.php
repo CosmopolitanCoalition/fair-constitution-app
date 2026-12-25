@@ -186,7 +186,7 @@ class BallotTools
             // The person asked for the ballot and named no one: the answer opens the person's own ballot page.
             return self::opens($toolId, ($cast ? __('Your ballot for :label is open to you.', ['label' => $race['label']]) : __('The open ballot for :label takes your approvals.', ['label' => $race['label']]))
                 .' '.self::pageLine($toolId)
-                .($cast ? ' '.__('Or tell me your order. For example: cast my ballot, first one name, second another name.') : ' '.__('Or tell me who you approve. For example: on the open ballot approve one name and another name.'))
+                .($cast ? ' '.__('Or tell me your ranking. For example: cast my ballot, first one name, second another name.') : ' '.__('Or tell me who you approve. For example: on the open ballot approve one name and another name.'))
                 .($names !== '' ? ' '.__('In this race: :names.', ['names' => $names]) : ''));
         }
         $this->file($userId, $toolId, $race, $ids);
@@ -820,7 +820,7 @@ class BallotTools
             return self::say(__('I did not find these names on this board: :missing. Say each name as it is on the board.', ['missing' => implode(', ', $missing)]));
         }
         if ($ids === []) {
-            return self::opens(self::BOARD_CHAIR, __('The chair ballot of :organization is open to you. :board_chair_public :board_chair Or tell me your order. For example: cast my board chair ballot, first one name, second another name. On this board: :members.', ['organization' => $board['organization'], 'board_chair_public' => __(self::BOARD_CHAIR_PUBLIC), 'board_chair' => self::pageLine(self::BOARD_CHAIR), 'members' => implode(', ', array_slice(array_column($members, 'name'), 0, 12))]));
+            return self::opens(self::BOARD_CHAIR, __('The chair ballot of :organization is open to you. :board_chair_public :board_chair Or tell me your ranking. For example: cast my board chair ballot, first one name, second another name. On this board: :members.', ['organization' => $board['organization'], 'board_chair_public' => __(self::BOARD_CHAIR_PUBLIC), 'board_chair' => self::pageLine(self::BOARD_CHAIR), 'members' => implode(', ', array_slice(array_column($members, 'name'), 0, 12))]));
         }
         $this->keep($userId, self::BOARD_CHAIR, __('Cast your board chair ballot: :organization', ['organization' => $board['organization']]),
             __('Your ranking is not shown here. Open the assistant on your own signed-in screen. The ballot card there shows your ranking in order. Approve it there. A yes given here casts nothing.'),

@@ -685,7 +685,6 @@
   "sim_console.electorate_modelled": "modelētais vēlētāju skaits",
   "sim_console.err_verb": "Neizdevās {verb} izpildi.",
   "sim_console.err_verb_status": "Neizdevās {verb} izpildi ({status}).",
-  "sim_console.gap_line": "A tips {a} · apgabalu izzīmēšana {drawn}",
   "sim_console.h1": "Simulētā pasaule — aizpildīšanas dzinējs",
   "sim_console.halt_requested": "Pieprasīta apturēšana — darbinieki apstājas pie nākamās prasījuma robežas, nekad elementa vidū. Nozēdzot šo ziņojumu, darbs tiek turpināts tieši tur, kur tas tika apturēts.",
   "sim_console.halt_run": "Apturēt izpildi",

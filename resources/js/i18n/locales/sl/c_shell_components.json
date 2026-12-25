@@ -272,7 +272,6 @@
   "geodata_repair_modal.cancel": "Prekliči",
   "geodata_repair_modal.cascade_hint": "Brez tega je odstranitev vrstice, ki še ima aktivne področnosti, zavrnjena.",
   "geodata_repair_modal.cascade_label": "Kaskadno — izbriši tudi celoten podvejevni sistem pod njim",
-  "geodata_repair_modal.child_count": "{count} področnica(e)",
   "geodata_repair_modal.confirm_label": "Vpišite slug za potrditev",
   "geodata_repair_modal.confirm_subtree": " (vključno s podvejevnim sistemom)",
   "geodata_repair_modal.merge_body_after": " član ostane; vsi otroci nižjih članov se prenesajo nanj, nižji člani pa so meko izbrisani (zabeleženo, lahko razvrsno)",

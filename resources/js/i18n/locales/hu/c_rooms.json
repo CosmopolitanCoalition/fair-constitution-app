@@ -49,7 +49,6 @@
   "hearing_intro": "Kövesse a meghallgatást, nézze, ki szavaz, és olvassa a nyilvános nyilvántartást.",
   "in_call": "Hívásban",
   "institution.no_live_call": "Ebben a teremben jelenleg nincs aktív hívás.",
-  "institution.read_only_public_body": "Ez egy nyilvános szerv. Ülésezését minden lakos olvashatja; a híváshoz való csatlakozás és a szólási jog a mandátummal rendelkező tagoké.",
   "institution_intro": "Figyelje a teremet, csatlakozzon a beszélgetéshez, és kövesse a hivatalos nyilvántartást.",
   "invite_witness_aria": "Hívja {name}-t a tanúszékre",
   "live_call": "Élő hívás",

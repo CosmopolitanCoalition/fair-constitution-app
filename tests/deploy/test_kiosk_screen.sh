@@ -484,7 +484,7 @@ rm -f "$WS/state/active"; touch "$WS/state/dm_enabled"
 run_install; rc=$?
 assert_eq "a desktop login screen: exit 1 (a step is left)" "$rc" "1"
 assert_absent   "a desktop login screen: the screen is not started" "$WS/log" "SYSTEMCTL start statecraft-kiosk.service"
-assert_contains "it says the login screen can take the screen" "$WS/out" "This box has a desktop login screen. It can take the screen from the display."
+assert_contains "it says the login screen can take the screen" "$WS/out" "This box has a desktop login screen. It can take the screen from the Statecraft display."
 assert_contains "it asks for a restart of the box"  "$WS/out" "Restart the box to start the screen."
 # REPLACE_DISPLAY_MANAGER=yes with a login screen that runs now: it is turned off, and the box restarts first.
 sed -i 's/^REPLACE_DISPLAY_MANAGER=.*//' "$WS/fs/etc/statecraft-kiosk/kiosk.conf"

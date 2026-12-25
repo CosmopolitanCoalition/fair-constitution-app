@@ -245,7 +245,7 @@ const NAMED_ROLES = [
     {
         key: 'social_moderator', label: t('c_setup.operator_setup.role_social_moderator_label', 'Social Moderator'), recommended: false,
         what: t('c_setup.operator_setup.role_social_moderator_what', 'Host the live rooms: chat, voice, and the surfaces they run on.'),
-        duty: t('c_setup.operator_setup.role_social_moderator_duty', 'Run the homeserver and media plumbing the commons ride on.'),
+        duty: t('c_setup.operator_setup.role_social_moderator_duty', 'Run the message server and the media services that the shared rooms use.'),
         channels: ['matrix.homeserver', 'voice.sfu', 'client.serve'],
         consent: t('c_setup.operator_setup.role_social_moderator_consent', 'Governed: at founding you self-assert; later changes go through shared consent.'),
     },

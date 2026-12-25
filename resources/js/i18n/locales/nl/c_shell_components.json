@@ -272,7 +272,6 @@
   "geodata_repair_modal.cancel": "Annuleren",
   "geodata_repair_modal.cascade_hint": "Zonder dit wordt het verwijderen van een rij met actieve onderliggende items geweigerd.",
   "geodata_repair_modal.cascade_label": "Cascaderen — verwijder ook de volledige onderliggende boomstructuur",
-  "geodata_repair_modal.child_count": "{count} kind(eren)",
   "geodata_repair_modal.confirm_label": "Typ de slug ter bevestiging",
   "geodata_repair_modal.confirm_subtree": " (inclusief boomstructuur)",
   "geodata_repair_modal.merge_body_after": " lid blijft behouden; de kinderen van elk lager lid verhuizen ernaartoe en de lagere leden worden soft-deleted (geregistreerd, ongedaan maakbaar).",

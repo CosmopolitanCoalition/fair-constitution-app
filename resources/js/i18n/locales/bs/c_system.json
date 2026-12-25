@@ -449,7 +449,6 @@
   "public_records.field_statement": "Izjava",
   "public_records.field_statement_hint": "Nakon predaje, izjava se može zamijeniti, ali nikada izmijeniti ili povući.",
   "public_records.filter_label": "Filtriraj javni zapis",
-  "public_records.intro": "Svaka izjava, prijedlog zakona, glas i objašnjenje u vašim jurisdikcijama — objavljeni u trenutku zapisa, dostupni svima i nikada izmijenjeni. Ovo je površina koju Ustav naziva \"javni i lako dostupni zapisi\".",
   "public_records.kind_act": "akt",
   "public_records.kind_bill": "prijedlog zakona",
   "public_records.kind_certification": "Certifikacija",

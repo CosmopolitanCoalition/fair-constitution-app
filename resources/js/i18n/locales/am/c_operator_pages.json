@@ -685,7 +685,6 @@
   "sim_console.electorate_modelled": "የተቀረጸው መራጮች ብዛት",
   "sim_console.err_verb": "ሂደቱን {verb} ማድረግ አልተቻለም።",
   "sim_console.err_verb_status": "ሂደቱን {verb} ማድረግ አልተቻለም ({status})።",
-  "sim_console.gap_line": "የዓይነት A {a} · የወረዳዎች ስስረት {drawn}",
   "sim_console.h1": "የተቀረጸ ዓለም — የሕዝብ መሙያ ሞተር",
   "sim_console.halt_requested": "ማቆም ተጠይቋል — ሠራተኞች በሚቀጥለው የሥራ ወሰን ላይ ያቆማሉ እንጂ በሥራ መካከል አያቋርጡም። ምልክቱን በማጥፋት ካቆመበት መቀጠል ይቻላል።",
   "sim_console.halt_run": "ሂደቱን አቁም",

@@ -442,7 +442,7 @@ if systemctl is-enabled display-manager.service >/dev/null 2>&1; then
     say "$(txt S0_1_kiosk_desktop_login_screen_switched "The desktop login screen is switched off from the next start.")"
   else
     dm_on=1
-    say "$(txt S0_1_kiosk_box_has_desktop_login "This box has a desktop login screen. It can take the screen from the display.")"
+    say "$(txt S0_1_kiosk_box_has_desktop_login "This box has a desktop login screen. It can take the screen from the Statecraft display.")"
     say "$(txt S0_1_kiosk_set_replace_display_manager "Set REPLACE_DISPLAY_MANAGER=yes in {CONF} and run this script again to switch it off." '{CONF}' "$conf")"
     not_done "$(txt S0_1_kiosk_desktop_login_screen_stays "the desktop login screen stays on, so it can take the screen. Set REPLACE_DISPLAY_MANAGER=yes in {CONF} and run this script again." '{CONF}' "$conf")"
   fi

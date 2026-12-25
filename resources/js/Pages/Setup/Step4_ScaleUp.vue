@@ -351,7 +351,7 @@ onBeforeUnmount(() => { if (timer) clearInterval(timer); if (clock) clearInterva
                     <div class="flex flex-wrap items-center gap-3 text-[11px] text-gov-fg-muted">
                         <span class="flex items-center gap-1"><span class="inline-block w-2 h-2 rounded-sm bg-emerald-500"></span>{{ t('c_setup.step4_scale_up.legend_founded', 'Founded') }}</span>
                         <span class="flex items-center gap-1"><span class="inline-block w-2 h-2 rounded-sm bg-sky-500"></span>{{ t('c_setup.step4_scale_up.legend_shelled', 'Shelled') }}</span>
-                        <span class="flex items-center gap-1"><span class="inline-block w-2 h-2 rounded-sm bg-amber-500"></span>{{ t('c_setup.step4_scale_up.legend_review', 'Review') }}</span>
+                        <span class="flex items-center gap-1"><span class="inline-block w-2 h-2 rounded-sm bg-amber-500"></span>{{ t('c_setup.step4_scale_up.legend_review', 'To review') }}</span>
                     </div>
                 </div>
                 <div class="space-y-2">
@@ -445,7 +445,7 @@ onBeforeUnmount(() => { if (timer) clearInterval(timer); if (clock) clearInterva
 
         <!-- Review drilldown -->
         <section v-if="review.length" class="bg-status-warning/15 border border-status-warning/40 rounded-lg p-5 mb-6">
-            <h2 class="text-[var(--status-warning-fg)] font-semibold mb-3">{{ t('c_setup.step4_scale_up.review_heading', 'Review') }} <span class="text-status-warning/70 font-normal text-sm">{{ t('c_setup.step4_scale_up.review_sub', { n: n(ledger.review) }) }}</span></h2>
+            <h2 class="text-[var(--status-warning-fg)] font-semibold mb-3">{{ t('c_setup.step4_scale_up.review_heading', 'To review') }} <span class="text-status-warning/70 font-normal text-sm">{{ t('c_setup.step4_scale_up.review_sub', { n: n(ledger.review) }) }}</span></h2>
             <div class="space-y-1 text-xs">
                 <div v-for="r in review" :key="r.legislature_id" class="flex gap-3 text-gov-fg-strong">
                     <a :href="`/legislatures/${r.slug || r.legislature_id}`" target="_blank" class="text-status-info hover:underline shrink-0">{{ r.name }} <span class="text-gov-fg-muted">{{ admLabel(r.adm_level) }}</span></a>

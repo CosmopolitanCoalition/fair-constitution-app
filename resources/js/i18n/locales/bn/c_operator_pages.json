@@ -685,7 +685,6 @@
   "sim_console.electorate_modelled": "মডেল করা নির্বাচক",
   "sim_console.err_verb": "রান {verb} করা সম্ভব হয়নি।",
   "sim_console.err_verb_status": "রান {verb} করা সম্ভব হয়নি ({status})।",
-  "sim_console.gap_line": "টাইপ A {a} · নির্বাচনী এলাকা ড্র {drawn}",
   "sim_console.h1": "সিমুলেটেড ওয়ার্ল্ড — পপুলেট ইঞ্জিন",
   "sim_console.halt_requested": "থামানোর অনুরোধ করা হয়েছে — কর্মীরা তাদের পরবর্তী ক্লেম বাউন্ডারিতে থামবে, আইটেমের মাঝখানে নয়। ফ্ল্যাগটি পরিষ্কার করলে ঠিক যেখান থেকে থেমেছিল সেখান থেকে শুরু হবে।",
   "sim_console.halt_run": "রান থামান",

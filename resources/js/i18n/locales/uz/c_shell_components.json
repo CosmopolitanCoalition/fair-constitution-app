@@ -272,7 +272,6 @@
   "geodata_repair_modal.cancel": "Bekor qilish",
   "geodata_repair_modal.cascade_hint": "Busiz, hali faol farzandlari bor qatorni o'chirish rad etiladi.",
   "geodata_repair_modal.cascade_label": "Kaskad — uning ostidagi butun qulimni ham o'chirish",
-  "geodata_repair_modal.child_count": "{count} ta farzand",
   "geodata_repair_modal.confirm_label": "Tasdiqlash uchun slugni kiriting",
   "geodata_repair_modal.confirm_subtree": " (qulim bilan birga)",
   "geodata_repair_modal.merge_body_after": " a'zo qoladi; har bir quyi a'zoning farzandlari unga o'tadi va quyi a'zolar yumshoq o'chiriladi (yozib olinadi, tiklanadi).",

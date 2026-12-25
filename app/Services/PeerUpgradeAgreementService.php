@@ -289,7 +289,7 @@ class PeerUpgradeAgreementService
         $proposal = $proposal->refresh();
 
         if ($proposal->seated_process_id === null) {
-            throw new ConstitutionalViolation(__('The seated leg has not been opened.'), 'Art. II §2 · as implemented');
+            throw new ConstitutionalViolation(__('The vote of the seated government has not been opened.'), 'Art. II §2 · as implemented');
         }
 
         $mjv = MultiJurisdictionVote::query()->findOrFail($proposal->seated_process_id);

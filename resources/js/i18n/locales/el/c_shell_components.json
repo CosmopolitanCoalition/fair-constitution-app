@@ -272,7 +272,6 @@
   "geodata_repair_modal.cancel": "Ακύρωση",
   "geodata_repair_modal.cascade_hint": "Χωρίς αυτό, η κλάδευση μιας σειράς που έχει ενεργά παιδιά απορρίπτεται.",
   "geodata_repair_modal.cascade_label": "Καταρράκτης — διαγραφή και ολόκληρου του υποδέντρου από κάτω",
-  "geodata_repair_modal.child_count": "{count} παιδί(α)",
   "geodata_repair_modal.confirm_label": "Πληκτρολογήστε το slug για επιβεβαίωση",
   "geodata_repair_modal.confirm_subtree": " (συμπεριλαμβανομένου του υποδέντρου)",
   "geodata_repair_modal.merge_body_after": " μέλος επιβιώνει· τα παιδιά κάθε κατώτερου μέλους μεταφέρονται σε αυτό και τα κατώτερα μέλη διαγράφονται λογικά (καταγράφονται, είναι αναστρέψιμα).",

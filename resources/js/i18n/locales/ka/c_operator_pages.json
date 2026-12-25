@@ -685,7 +685,6 @@
   "sim_console.electorate_modelled": "მოდელირებული ამომრჩევლები",
   "sim_console.err_verb": "ვერ მოხერხდა გაშვების {verb}.",
   "sim_console.err_verb_status": "ვერ მოხერხდა გაშვების {verb} ({status}).",
-  "sim_console.gap_line": "ტიპი A {a} · ოლქების დაყოფა {drawn}",
   "sim_console.h1": "სიმულირებული სამყარო — პოპულაციური ძრავა",
   "sim_console.halt_requested": "მოთხოვნილია შეჩერება — ოპერატორები შეჩერდებიან მომდევნო საზღვარზე და არა ელემენტის შუაში. დროშის გასუფთავება განაახლებს მუშაობას ზუსტად იქ, სადაც შეჩერდა.",
   "sim_console.halt_run": "გაშვების შეჩერება",

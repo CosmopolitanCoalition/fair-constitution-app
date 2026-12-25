@@ -118,7 +118,7 @@ class LabAgentBrain implements AssistantBrain
         if ($r['cut']) {
             $notes[] = __('The answer was cut at the output limit.');
         }
-        $text = trim(($read['words'] !== '' ? $read['words'] : __('The coding agent gave no words.'))."\n\n".implode("\n", $notes));
+        $text = trim(($read['words'] !== '' ? $read['words'] : __('The coding agent gave no text.'))."\n\n".implode("\n", $notes));
         $this->finish($runId, $status, ['output' => mb_substr($text, 0, 60000), 'output_cut' => $r['cut'], 'exit_code' => $r['exit'], 'rounds' => 1,
             'tools_used' => json_encode(array_map(fn ($c) => $c['action'], $read['commands'])), 'seconds' => (int) ceil(microtime(true) - $started)]);
         $this->lab->step($userId, $proposal, 'agent', $status === 'done', \App\Support\StoredText::of('run :id, :status', ['id' => $runId, 'status' => $status]));

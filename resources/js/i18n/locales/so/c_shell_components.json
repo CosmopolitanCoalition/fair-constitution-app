@@ -272,7 +272,6 @@
   "geodata_repair_modal.cancel": "Jooji",
   "geodata_repair_modal.cascade_hint": "La'aanteed, goo'idda safka weli leh carruur nool waa laga diidayaa.",
   "geodata_repair_modal.cascade_label": "Cascade — sidoo kale tirtir geedka hoose oo dhan",
-  "geodata_repair_modal.child_count": "{count} carruur",
   "geodata_repair_modal.confirm_label": "Ku qor slug-ga si aad u xaqiijiso",
   "geodata_repair_modal.confirm_subtree": " (geedka hoose lagu daray)",
   "geodata_repair_modal.merge_body_after": " xubin ayaa badbaaday; carruurta xubnaha hoose oo dhan ayaa loo wareejiyay, xubnaha hoosena waa lagu tirtiray si jilicsan (waa la diiwaangeliyay, waana la soo celin karaa).",

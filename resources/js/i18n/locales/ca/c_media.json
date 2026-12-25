@@ -22,7 +22,6 @@
   "narrated": "Narrat en {count} idiomes · subtítols en {captions} · es recorda la vostra elecció d'idioma",
   "next_film": "Següent pel·lícula",
   "play_pause": "Reproduir o pausar",
-  "port_note": "Una versió fidel del reproductor multipista de la Coalició. Aquesta versió no inclou mitjans. L'escena és un marcador. Es reproduirà realment quan es configuri un host de mitjans.",
   "poster_label": "Guia de vídeo: {title}. El vídeo encara no està disponible.",
   "previous_film": "Pel·lícula anterior",
   "seek": "Desplaçar",

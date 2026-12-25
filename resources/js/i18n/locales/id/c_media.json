@@ -22,7 +22,6 @@
   "narrated": "Dinarasikan dalam {count} bahasa · keterangan dalam {captions} · pilihan bahasa Anda diingat",
   "next_film": "Film berikutnya",
   "play_pause": "Putar atau jeda",
-  "port_note": "Portasi setia dari pemutar multi-trek Koalisi. Tidak ada media dalam build ini. Panggung adalah placeholder berlabel. Akan diputar sungguhan setelah host media dikonfigurasi.",
   "poster_label": "Panduan video: {title}. Video belum tersedia.",
   "previous_film": "Film sebelumnya",
   "seek": "Cari",

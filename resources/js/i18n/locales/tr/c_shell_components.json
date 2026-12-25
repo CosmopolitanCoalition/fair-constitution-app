@@ -272,7 +272,6 @@
   "geodata_repair_modal.cancel": "İptal",
   "geodata_repair_modal.cascade_hint": "Bu olmadan, hala canlı çocukları olan bir satırın budanması reddedilir.",
   "geodata_repair_modal.cascade_label": "Kademeli — altındaki tüm alt ağacı da sil",
-  "geodata_repair_modal.child_count": "{count} çocuk",
   "geodata_repair_modal.confirm_label": "Onaylamak için slug yazın",
   "geodata_repair_modal.confirm_subtree": " (alt ağaç dahil)",
   "geodata_repair_modal.merge_body_after": " üye kalır; daha alt üyelerin tüm çocukları ona geçer ve alt üyeler yumuşak silinir (kaydedilir, geri alınabilir).",

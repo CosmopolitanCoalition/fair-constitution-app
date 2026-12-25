@@ -272,7 +272,6 @@
   "geodata_repair_modal.cancel": "रद्द करा",
   "geodata_repair_modal.cascade_hint": "याशिवाय, अजूनही जिवंत मुले असलेल्या ओळीची छाटणी करण्यास नकार दिला जातो.",
   "geodata_repair_modal.cascade_label": "कॅस्केड — त्याखालील संपूर्ण उपवृक्ष देखील हटवा",
-  "geodata_repair_modal.child_count": "{count} मूल(मुले)",
   "geodata_repair_modal.confirm_label": "पुष्टी करण्यासाठी स्लग टाइप करा",
   "geodata_repair_modal.confirm_subtree": " (उपवृक्षासह)",
   "geodata_repair_modal.merge_body_after": " सदस्य टिकतो; प्रत्येक खालच्या सदस्याची मुले त्याच्याकडे जातात आणि खालचे सदस्य सॉफ्ट-डिलीट केले जातात (नोंद केलेला, पूर्ववत करण्यायोग्य).",

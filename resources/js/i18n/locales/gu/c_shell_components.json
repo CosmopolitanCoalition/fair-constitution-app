@@ -272,7 +272,6 @@
   "geodata_repair_modal.cancel": "રદ કરો",
   "geodata_repair_modal.cascade_hint": "આના વિના, હજુ પણ જીવંત ચાઇલ્ડ ધરાવતી હરોળને કાપવાની મનાઈ છે.",
   "geodata_repair_modal.cascade_label": "કેસ્કેડ — તેની નીચેના સમગ્ર સબટ્રીને પણ કાઢી નાખો",
-  "geodata_repair_modal.child_count": "{count} ચાઇલ્ડ",
   "geodata_repair_modal.confirm_label": "પુષ્ટિ કરવા માટે સ્લગ ટાઇપ કરો",
   "geodata_repair_modal.confirm_subtree": " (સબટ્રી સહિત)",
   "geodata_repair_modal.merge_body_after": " સભ્ય બચશે; દરેક નીચલા સભ્યના ચાઇલ્ડ તેની પાસે આવશે અને નીચલા સભ્યોને સોફ્ટ-ડિલીટ કરવામાં આવશે (રેકોર્ડ કરવામાં આવશે, પુનઃસ્થાપિત કરી શકાય છે).",

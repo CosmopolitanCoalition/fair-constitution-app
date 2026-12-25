@@ -272,7 +272,6 @@
   "geodata_repair_modal.cancel": "キャンセル",
   "geodata_repair_modal.cascade_hint": "これがない場合、有効な子要素を持つ行の削除は拒否されます。",
   "geodata_repair_modal.cascade_label": "連鎖削除 — その下のサブツリー全体も削除する",
-  "geodata_repair_modal.child_count": "{count} 個の子要素",
   "geodata_repair_modal.confirm_label": "確認のためスラッグを入力してください",
   "geodata_repair_modal.confirm_subtree": " (サブツリーを含む)",
   "geodata_repair_modal.merge_body_after": " メンバーが存続し、それ以下のすべてのメンバーの子要素がそこに移動し、下位メンバーはソフト削除（記録され、復元可能）されます。",

@@ -178,7 +178,7 @@
   "fb_check_test_save": "When you save it",
   "fb_check_test_first": "With the first broadcast",
   "fb_title": "Send your room to a live service",
-  "fb_learn": "Save a stream key, send a room to a live service, and see that the service took it.",
+  "fb_learn": "Save a stream key, send a room to a live service, and check that the service receives it.",
   "fb_launch": "Send a room to a live service",
   "sa_what_h": "Home and work, side by side",
   "sa_what_lede": "The box can keep more than one account of a service. Each has its own name and its own sign-in.",

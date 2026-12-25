@@ -685,7 +685,6 @@
   "sim_console.electorate_modelled": "ແບບຈຳລອງຜູ້ມີສິດເລືອກຕັ້ງ",
   "sim_console.err_verb": "ບໍ່ສາມາດ {verb} ການເຮັດວຽກໄດ້.",
   "sim_console.err_verb_status": "ບໍ່ສາມາດ {verb} ການເຮັດວຽກໄດ້ ({status}).",
-  "sim_console.gap_line": "ປະເພດ A {a} · ແຕ້ມເຂດເລືອກຕັ້ງ {drawn}",
   "sim_console.h1": "ໂລກຈຳລອງ — ເຄື່ອງມືສ້າງຂໍ້ມູນ",
   "sim_console.halt_requested": "ມີການຮ້ອງຂໍໃຫ້ຢຸດ — ຜູ້ປະມວນຜົນຈະຢຸດຢູ່ທີ່ຂອບເຂດການເຄຼມຖັດໄປ, ຈະບໍ່ຢຸດກາງລາຍການ. ການລຶບທຸງນີ້ຈະເຮັດໃຫ້ເລີ່ມເຮັດວຽກຕໍ່ຈາກຈຸດທີ່ຢຸດໄວ້.",
   "sim_console.halt_run": "ຢຸດການເຮັດວຽກ",

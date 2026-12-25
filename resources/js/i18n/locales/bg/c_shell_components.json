@@ -272,7 +272,6 @@
   "geodata_repair_modal.cancel": "Отказ",
   "geodata_repair_modal.cascade_hint": "Без това, премахването на ред, който все още има активни деца, се отказва.",
   "geodata_repair_modal.cascade_label": "Каскадно — изтрийте също цялото поддърво под него",
-  "geodata_repair_modal.child_count": "{count} дете(та)",
   "geodata_repair_modal.confirm_label": "Въведете идентификатора (slug), за да потвърдите",
   "geodata_repair_modal.confirm_subtree": " (включително поддървото)",
   "geodata_repair_modal.merge_body_after": " член остава; децата на всеки по-нисък член се прехвърлят към него, а по-ниските членове се изтриват меко (записват се и могат да бъдат възстановени).",

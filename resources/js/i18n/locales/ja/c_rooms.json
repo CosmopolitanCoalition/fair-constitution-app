@@ -49,7 +49,6 @@
   "hearing_intro": "公聴会をフォローし、誰が発言権を持っているかを確認し、公的記録を読んでください。",
   "in_call": "通話中",
   "institution.no_live_call": "現在、このルームでライブ通話は行われていません。",
-  "institution.read_only_public_body": "これは公的機関です。会議の内容はすべての住民が閲覧可能です。通話への参加と発言権は、議席を持つメンバーに限定されます。",
   "institution_intro": "ルームを監視し、会話に参加し、公式記録をフォローしてください。",
   "invite_witness_aria": "{name} を証言台に招く",
   "live_call": "ライブ通話",

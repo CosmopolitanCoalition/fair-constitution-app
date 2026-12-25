@@ -685,7 +685,6 @@
   "sim_console.electorate_modelled": "मतदारसंख्येचे मॉडेल",
   "sim_console.err_verb": "रन {verb} करता आला नाही.",
   "sim_console.err_verb_status": "रन {verb} करता आला नाही ({status}).",
-  "sim_console.gap_line": "प्रकार A {a} · मतदारसंघ रेखाटन {drawn}",
   "sim_console.h1": "सिम्युलेटेड जग — पॉप्युलेट इंजिन",
   "sim_console.halt_requested": "थांबवण्याची विनंती — कामगार त्यांच्या पुढील क्लेम बाउंडरीला थांबतील, आयटमच्या मध्ये नाही. फ्लॅग क्लिअर केल्यावर ते थांबलेल्या ठिकाणाहून पुन्हा सुरू होईल.",
   "sim_console.halt_run": "रन थांबवा",

@@ -272,7 +272,6 @@
   "geodata_repair_modal.cancel": "Hætta við",
   "geodata_repair_modal.cascade_hint": "Án þessa er neitað því að skera út röð sem hefur enn virka börn.",
   "geodata_repair_modal.cascade_label": "Kaskada — eyða einnig öllum undirtreum hér undir",
-  "geodata_repair_modal.child_count": "{count} barn(börn)",
   "geodata_repair_modal.confirm_label": "Sláðu inn slugga til að staðfesta",
   "geodata_repair_modal.confirm_subtree": " (undirtre inclusive)",
   "geodata_repair_modal.merge_body_after": " meðlimur lifir eftir; börn allra neðri meðlima flytjast til hans og neðri meðlimir eru mjúklega eyttir (skráðir og hægt að endurtaka).",

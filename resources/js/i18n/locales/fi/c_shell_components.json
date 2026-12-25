@@ -271,7 +271,6 @@
   "geodata_repair_modal.cancel": "Peruuta",
   "geodata_repair_modal.cascade_hint": "Ilman tätä rivin poistaminen, jolla on vielä aktiivisia lapsielementtejä, hylätään.",
   "geodata_repair_modal.cascade_label": "Kaskadi — poista myös koko sen alapuolinen alipuu",
-  "geodata_repair_modal.child_count": "{count} lapsi(a)",
   "geodata_repair_modal.confirm_label": "Kirjoita tunniste vahvistaaksesi",
   "geodata_repair_modal.confirm_subtree": " (alipuu mukana)",
   "geodata_repair_modal.merge_body_after": " jäsen säilyy; jokaisen alemman jäsenen lapsielementit siirtyvät sille ja alemmat jäsenet poistetaan pehmeästi (tallennetaan, kumottavissa).",

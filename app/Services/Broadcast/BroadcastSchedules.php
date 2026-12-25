@@ -435,7 +435,7 @@ class BroadcastSchedules
             return __('The end time passed before the broadcast could start.');
         }
         if ($s->owner_type === 'organization' && ! $this->mayActFor($user, (string) $s->owner_id)) {
-            return __('The person who made this schedule may no longer broadcast for the organization.');
+            return __('The person who made this schedule is no longer allowed to broadcast for the organization.');
         }
         foreach (json_decode((string) $s->targets, true) ?: [] as $t) {
             $problem = $this->targetProblem((string) $s->user_id, $t, (string) $s->owner_type, (string) $s->owner_id);

@@ -1086,6 +1086,7 @@ class OllamaProvider(Provider):
             "3. Keep every {placeholder} exactly as written.\n"
             "4. Keep the tone plain, precise, and non-bureaucratic. Short sentences.\n"
             + (f"5. Use these settled terms:\n{terms}\n" if terms else "")
+            + (meanings + "\n" if (meanings := meaning_rules()) else "")
             + rtl
             + '\nReturn ONLY a JSON object of the form {"t": ["...", "..."]}, '
             "the SAME length and order as the input array. No prose."
@@ -1238,6 +1239,7 @@ class ClaudeProvider(Provider):
             "Do not return an item for a matter of taste. Keep every {placeholder}, :token, ID token "
             "(F-LEG-017, CLK-06) and citation (Art. II \u00a72) exactly as in the English.\n"
             + (f"Settled terms:\n{terms}\n" if terms else "")
+            + (meanings + "\n" if (meanings := meaning_rules()) else "")
             + (f"The strings of this request are word lists. {WORD_LIST_RULES}" if self.word_lists else "")
             + 'Return ONLY a JSON object of the form {"changes": [{"i": 0, "new": "...", "reason": "..."}]}. '
             "Write the reason in English, one sentence. No changes is {\"changes\": []}."
@@ -1507,6 +1509,12 @@ def dump(path: Path, obj: dict) -> None:
     commit_json(path, ordered)
 
 
+def term_context(term: str) -> str:
+    """What a settled term means in this app."""
+    row = load(I18N / "glossary" / "term-base.json").get(term)
+    return (row.get("context") or "") if isinstance(row, dict) else ""
+
+
 def glossary_terms(locale: str) -> dict[str, str]:
     """Settled renderings for this locale — the constraint on the machine pass."""
     g = load(I18N / "glossary" / "term-base.json")
@@ -1521,6 +1529,32 @@ def glossary_terms(locale: str) -> dict[str, str]:
         if rendering:
             out[term] = rendering
     return out
+
+
+_NOTES: dict | None = None
+
+
+def notes_book() -> dict:
+    """What the English texts mean, for the translators of every language (glossary/notes.json)."""
+    global _NOTES
+    if _NOTES is None:
+        _NOTES = load(I18N / "glossary" / "notes.json")
+    return _NOTES
+
+
+def note_of(ns: str, key: str, en: str) -> str | None:
+    """The note of one text: the note of its place, else the note of its English."""
+    book = notes_book()
+    return book.get("keys", {}).get(f"{ns}:{key}") or book.get("texts", {}).get(en.strip())
+
+
+def meaning_rules() -> str:
+    """The words with more than one meaning and the shared rules, as lines of a list."""
+    book = notes_book()
+    words = "\n".join(f"- {w}: {n}" for w, n in book.get("words", {}).items())
+    rules = "\n".join(f"- {r}" for r in book.get("rules", []))
+    return "\n".join(part for part in (words and f"What the words of the app mean:\n{words}",
+                                       rules and f"Rules of writing:\n{rules}") if part)
 
 
 class Heartbeat:

@@ -685,7 +685,6 @@
   "sim_console.electorate_modelled": "modelovaný okruh voličů",
   "sim_console.err_verb": "Nepodařilo se {verb} spuštění.",
   "sim_console.err_verb_status": "Nepodařilo se {verb} spuštění ({status}).",
-  "sim_console.gap_line": "typ A {a} · rozdělení obvodů {drawn}",
   "sim_console.h1": "Simulovaný svět — engine pro zaplnění",
   "sim_console.halt_requested": "Požádáno o zastavení — pracovníci přestanou v hranici svého dalšího nároku, nikdy uprostřed položky. Vymazáním příznaku se pokračuje přesně tam, kde to skončilo.",
   "sim_console.halt_run": "Zastavit spuštění",
