@@ -5,6 +5,8 @@ namespace App\Services\Payments;
 use App\Models\User;
 use App\Services\Credentials\AssetOwners;
 use App\Services\Credentials\CredentialAccess;
+use App\Services\Payments\Outside\OutsideMoney;
+use App\Services\Payments\Providers\ApprovedAtBank;
 use App\Services\Payments\Providers\KeyRights;
 use App\Services\Payments\Providers\MoneyProvider;
 use App\Services\Payments\Providers\MoneyRule;
@@ -28,7 +30,7 @@ use Illuminate\Support\Str;
  *
  * W-1117: a provider the box only reads (ReadProvider) is a row here too, with the same owner, the same
  * sealed key and the same right. Its key is refused when it can move money: before it is stored, and
- * again each time it is opened (readKey). The balances and the transactions are not kept here.
+ * again each time it is opened (readKey). The balances and the transactions are kept by Outside\OutsideMoney.
  *
  * Methods that change something return null when they succeed, or one plain sentence that says why not.
  */
@@ -112,6 +114,9 @@ class PaymentAccounts
                 ]);
             }
         });
+        if ($provider instanceof ReadProvider) {
+            app(OutsideMoney::class)->connected($id, $old !== null && ($this->shape($old)['settings']['client_id'] ?? null) !== ($clean['settings']['client_id'] ?? null));
+        }
 
         return null;
     }
@@ -196,15 +201,15 @@ class PaymentAccounts
     /**
      * Why a reading key is not used: it can move money, or the provider does not say what it can do.
      *
-     * @return array{moves: bool, message: string}|null null when the key can only read
+     * @return array{moves: bool, message: string, why: string}|null null when the key can only read
      */
     private function tooStrong(ReadProvider $provider, array $shape, string $key): ?array
     {
         $may = $this->ask($provider, fn () => $provider->permissions($shape, $key), ['answered' => false, 'moves' => []]);
 
         return match (true) {
-            $may['moves'] !== [] => ['moves' => true, 'message' => __('This key can move money: :rights. It is not kept. Make a new key at :name that can only read.', ['rights' => implode(', ', $may['moves']), 'name' => $provider->name()])],
-            ! $may['answered'] => ['moves' => false, 'message' => $may['message']],
+            $may['moves'] !== [] => ['moves' => true, 'why' => 'strong', 'message' => __('This key can move money: :rights. It is not kept. Make a new key at :name that can only read.', ['rights' => implode(', ', $may['moves']), 'name' => $provider->name()])],
+            ! $may['answered'] => ['moves' => false, 'why' => $may['why'] ?? 'no_answer', 'message' => $may['message']],
             default => null,
         };
     }
@@ -213,14 +218,14 @@ class PaymentAccounts
      * Open the key of a provider the box reads, for one read. Its rights are read first. A key that can
      * move money by now is deleted and not given out.
      *
-     * @return array{key: ?string, message: ?string}
+     * @return array{key: ?string, message: ?string, why?: string} why: a code of OutsideMoney::PROBLEMS
      */
     public function readKey(object $account, ?string $actorId): array
     {
         $provider = PaymentProviders::reader((string) $account->provider);
         $key = $provider === null ? null : $this->secret($account, 'key', $actorId);
         if ($key === null) {
-            return ['key' => null, 'message' => __('Nothing is saved yet. Enter the key and save it first.')];
+            return ['key' => null, 'why' => 'refused', 'message' => __('Nothing is saved yet. Enter the key and save it first.')];
         }
         $bad = $this->tooStrong($provider, $this->shape($account), $key);
         if ($bad !== null && $bad['moves']) {
@@ -230,7 +235,7 @@ class PaymentAccounts
             });
         }
 
-        return $bad === null ? ['key' => $key, 'message' => null] : ['key' => null, 'message' => $bad['message']];
+        return $bad === null ? ['key' => $key, 'message' => null] : ['key' => null, 'why' => $bad['why'], 'message' => $bad['message']];
     }
 
     /**
@@ -272,8 +277,11 @@ class PaymentAccounts
         }
     }
 
-    /** Remove a provider account, its sealed secrets and its buttons. The reports stay with the owner. */
-    public function remove(User $by, string $id): ?string
+    /**
+     * Remove a provider account, its sealed secrets and its buttons. The reports stay with the owner.
+     * $forget is for a provider the box reads: the copied balances and transactions go too.
+     */
+    public function remove(User $by, string $id, bool $forget = false): ?string
     {
         $row = $this->ready() && Str::isUuid($id) ? DB::table('payment_accounts')->where('id', $id)->first() : null;
         if ($row === null || ! $this->owners->manages($by, (string) $row->owner_type, (string) $row->owner_id, 'spending')) {
@@ -285,7 +293,7 @@ class PaymentAccounts
             // A provider that does not answer does not keep the connection alive: the key goes in any case.
             rescue(fn () => $reader->disconnect($this->shape($row), $key), null, false);
         }
-        DB::transaction(function () use ($row) {
+        DB::transaction(function () use ($row, $reader, $forget) {
             $ids = array_values(array_filter([$row->key_credential_id, $row->signing_credential_id]));
             if ($ids !== []) {
                 DB::table('user_secrets')->whereIn('id', $ids)->where('kind', CredentialAccess::ASSET_KIND)->delete();
@@ -294,6 +302,9 @@ class PaymentAccounts
                 DB::table('payment_buttons')->where('account_id', $row->id)->whereNull('deleted_at')->update(['active' => false, 'deleted_at' => now(), 'updated_at' => now()]);
             }
             DB::table('payment_accounts')->where('id', $row->id)->delete();
+            if ($reader !== null) {
+                app(OutsideMoney::class)->ended($row, $forget);
+            }
         });
 
         return null;
@@ -324,13 +335,15 @@ class PaymentAccounts
     }
 
     /**
-     * The account as an adapter reads it: id, mode and the settings that are not secret.
+     * The account as an adapter reads it: id, mode and the settings that are not secret. A provider with an
+     * approval at each bank (ApprovedAtBank) also gets the approvals and the address the person comes back to.
      *
-     * @return array{id: string, mode: string, settings: array<string, mixed>}
+     * @return array{id: string, mode: string, settings: array<string, mixed>, approvals?: list<array<string, mixed>>, return_url?: string}
      */
     public function shape(object $row): array
     {
-        return ['id' => (string) $row->id, 'mode' => (string) $row->mode, 'settings' => json_decode((string) ($row->settings ?? ''), true) ?: []];
+        return ['id' => (string) $row->id, 'mode' => (string) $row->mode, 'settings' => json_decode((string) ($row->settings ?? ''), true) ?: []]
+            + (PaymentProviders::reader((string) $row->provider) instanceof ApprovedAtBank ? ['approvals' => OutsideMoney::approvals((string) $row->id), 'return_url' => OutsideMoney::returnUrl()] : []);
     }
 
     /**

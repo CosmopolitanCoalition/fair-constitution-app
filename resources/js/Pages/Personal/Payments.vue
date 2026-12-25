@@ -256,6 +256,7 @@ const payAddress = b => `${window.location.origin}${b.pay_url}`;
         <section v-if="!inSetup" class="wz" aria-labelledby="pay-providers">
             <h2 id="pay-providers" class="settings-tiles-title">{{ t('c_personal.pay_providers_title') }}</h2>
             <p>{{ t('c_personal.pay_providers_any') }}</p>
+            <p><Link :href="`/connections/outside-money?${new URLSearchParams({ owner_type: holder.type, owner_id: holder.id })}`">{{ t('c_personal.omy_nav') }}</Link></p>
             <section v-for="p in state.providers" :key="p.id" class="wz-card" :aria-labelledby="'pay-p-' + p.id">
                 <div class="frame-card-head">
                     <h3 :id="'pay-p-' + p.id">{{ p.name }}</h3>

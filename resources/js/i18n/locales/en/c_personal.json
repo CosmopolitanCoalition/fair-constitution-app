@@ -493,6 +493,8 @@
   "set_nav_security_hint": "Password, passkeys, devices",
   "set_nav_services": "Connected accounts",
   "set_nav_services_hint": "YouTube, Microsoft, Twitch and more",
+  "omy_nav": "Outside money",
+  "omy_nav_hint": "The balances of your banks and exchanges",
   "cnl_nav": "Connections to offer",
   "cnl_nav_hint": "What is connected, put off or not wanted",
   "set_nav_keys": "Keys and vault",

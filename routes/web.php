@@ -1107,6 +1107,18 @@ Route::middleware('auth')->prefix('connections/payments')->group(function () {
     Route::post('/buttons/{button}', [$pc, 'changeButton'])->whereUuid('button')->middleware('throttle:30,1,jv-pay-button-change')->name('connections.payments.buttons.change');
     Route::delete('/buttons/{button}', [$pc, 'removeButton'])->whereUuid('button')->name('connections.payments.buttons.remove');
 });
+// W-1117: what the box reads from the banks and exchanges of an owner. "approved" is where a person comes back to from the bank.
+Route::middleware('auth')->prefix('connections/outside-money')->group(function () {
+    $om = \App\Http\Controllers\Personal\OutsideMoneyController::class;
+    Route::get('/', [$om, 'show'])->name('connections.outside-money');
+    Route::get('/data', [$om, 'read'])->middleware('throttle:60,1,omy-view')->name('connections.outside-money.data');
+    Route::get('/approved', [$om, 'approved'])->middleware('throttle:20,1,omy-approved')->name('connections.outside-money.approved');
+    Route::post('/{account}/read', [$om, 'ask'])->whereUuid('account')->middleware('throttle:10,1,omy-read')->name('connections.outside-money.read');
+    Route::get('/{account}/banks', [$om, 'banks'])->whereUuid('account')->middleware('throttle:30,1,omy-banks')->name('connections.outside-money.banks');
+    Route::post('/{account}/approve', [$om, 'approve'])->whereUuid('account')->middleware('throttle:10,1,omy-approve')->name('connections.outside-money.approve');
+    Route::delete('/{account}', [$om, 'disconnect'])->whereUuid('account')->name('connections.outside-money.disconnect');
+    Route::delete('/copies/{provider}', [$om, 'forget'])->where('provider', '[a-z][a-z0-9_]{0,15}')->name('connections.outside-money.forget');
+});
 Route::prefix('pay')->group(function () {
     $pay = \App\Http\Controllers\Payments\PayController::class;
     Route::get('/support/{type}/{id}', [$pay, 'support'])->whereIn('type', ['user', 'household', 'organization', 'community'])->where('id', '[A-Za-z0-9-]{1,64}')->middleware('throttle:60,1,pay-support')->name('pay.support');

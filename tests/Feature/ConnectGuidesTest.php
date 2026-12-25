@@ -40,7 +40,7 @@ class ConnectGuidesTest extends TestCase
     /** Guides of things that are set up on a page of their own (payments, a mailbox), with the values each one takes. A file of one is allowed and checked, and it is not owed here. */
     private const ELSEWHERE = [
         'stripe' => ['key', 'signing'], 'paypal' => ['client_id', 'mode', 'key', 'signing'],
-        'btcpay' => ['server', 'key', 'signing'], 'mollie' => ['key'],
+        'btcpay' => ['server', 'key', 'signing'], 'mollie' => ['key'], 'simplefin' => ['key'], 'enablebanking' => ['client_id', 'key'],
         'mail_imap' => ['host', 'port', 'username', 'secret'], 'mail_smtp' => ['host', 'port', 'username', 'secret'],
     ];
 

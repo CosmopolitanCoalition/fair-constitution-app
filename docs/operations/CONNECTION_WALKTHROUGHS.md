@@ -2502,6 +2502,32 @@ For real money, save the **Live API key** over the test key. Mollie takes one-ti
 
 <a id="svc-dues"></a>
 
+### 2d. Outside money: SimpleFIN (banks, most of them in the United States)
+
+Nobody has tried this with a real account yet. The steps come from the public text of SimpleFIN: https://www.simplefin.org/protocol.html
+
+1. Open https://bridge.simplefin.org/ , sign in and connect your bank there.
+2. Make a setup token at https://bridge.simplefin.org/simplefin/create and copy it. A token works one time.
+3. In Statecraft, open **Settings**, **Outside money**. Press **Connect SimpleFIN**, paste the token and save it.
+4. Open **Outside money** again. The balances and transactions show after the first read. Press **Read now** to read again.
+5. To stop, press **Disconnect** and say what happens with the copies. Then end the access at SimpleFIN too.
+
+To try it with no bank: SimpleFIN shows a demo token at https://beta-bridge.simplefin.org/info/developers . Paste it in step 3. Press **Read now** two times. The number of transactions must stay the same.
+
+### 2e. Outside money: Enable Banking (banks in Europe)
+
+Nobody has tried this with a real account yet. The steps come from the public text of Enable Banking: https://enablebanking.com/docs/
+
+Only a person can connect it, for the own accounts. The box needs an address with `https://`.
+
+1. At https://enablebanking.com/cp/applications add an application. Choose **Production** and a key made in the browser. The browser saves a file that ends in `.pem`.
+2. Paste the return address that the guide in Statecraft shows. It ends in `/connections/outside-money/approved`.
+3. Activate the application by linking your own accounts.
+4. In Statecraft, open **Settings**, **Outside money**. Press **Connect Enable Banking**. Enter the application ID and choose the key file.
+5. On **Outside money**, press **Add a bank**, choose the country and the bank, and approve at the bank. The page shows when the approval ends.
+
+The box refuses an application that may start payments.
+
 ### 3. Dues of members and member links
 
 #### 3.1 What it gives you

@@ -427,6 +427,9 @@ Schedule::command('discord:roles-sweep')->hourly()->withoutOverlapping(30)->runI
 // W-1104: the repeat payments of ended memberships a provider has not ended yet. None open means one small indexed read.
 Schedule::command('payments:subscriptions-sweep')->hourly()->withoutOverlapping(30)->runInBackground()->onOneServer();
 
+// W-1117: the balances and transactions of the connected banks and exchanges, a few times a day for each. Nothing due means one small read.
+Schedule::command('outside-money:read')->everyTenMinutes()->withoutOverlapping(30)->runInBackground()->onOneServer();
+
 // Lane follower-counts: each connected account one time a day, a bounded number per run. Nothing due means three small reads.
 Schedule::command('followers:read')->hourlyAt(35)->withoutOverlapping(50)->runInBackground()->onOneServer();
 

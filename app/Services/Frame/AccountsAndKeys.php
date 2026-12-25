@@ -162,7 +162,8 @@ class AccountsAndKeys
             foreach ($accounts as $a) {
                 [$o, $label] = $this->ownerOf($user, $h['type'], $h['id']);
                 $name = (PaymentProviders::find((string) $a->provider)?->name() ?? ucfirst((string) $a->provider)).((string) $a->mode !== 'live' ? ' ('.$a->mode.')' : '');
-                $out[] = $this->row('pay:'.$a->id, 'payment', $name, null, $o, $label, $a->key_credential_id ? 'ok' : 'needs', '/connections/payments');
+                $out[] = $this->row('pay:'.$a->id, 'payment', $name, null, $o, $label, $a->key_credential_id ? 'ok' : 'needs',
+                    PaymentProviders::kind((string) $a->provider) === PaymentProviders::READ ? \App\Services\Payments\Outside\OutsideMoney::PAGE : '/connections/payments');
             }
         }
 

@@ -55,6 +55,7 @@ class ExportSections
         'timers/timers.json' => 'Your timers and alarms.',
         'settings/settings.json' => 'Your own settings.',
         'connections/connections.json' => 'The outside services you connected, your stored keys by name, and your devices. No secret is in this file.',
+        'connections/outside_money.json' => 'The balances and transactions this box read from your banks and exchanges, when you connected one.',
         'households/households.json' => 'The households you are in and your role in each.',
         'files/index.json' => 'Every file in the files folder, where it came from, and its size.',
         'files/' => 'Your files: message attachments, files you added to a household, files of your posts, and your media when you chose it.',
@@ -91,7 +92,7 @@ class ExportSections
             ])],
             'timers' => ['timers/timers.json' => self::json($this->rows('person_timers', fn ($q) => $q->where('user_id', $userId)))],
             'settings' => ['settings/settings.json' => self::json($this->settings($userId))],
-            'connections' => ['connections/connections.json' => self::json($this->connections($userId))],
+            'connections' => ['connections/connections.json' => self::json($this->connections($userId))] + $this->outsideMoney($userId),
             'households' => ['households/households.json' => self::json($this->households($userId))],
             default => [],
         };
@@ -282,6 +283,18 @@ class ExportSections
             'passkeys' => $pick($this->rows('user_passkeys', fn ($q) => $q->where('user_id', $userId)), ['name', 'last_used_at', 'created_at']),
             'devices' => $pick($this->rows('device_pairings', fn ($q) => $q->where('user_id', $userId)), ['name', 'kind', 'status', 'allowed', 'paired_at', 'removed_at']),
         ];
+    }
+
+    /** What the box read from the person's banks and exchanges (W-1117). No file when there is nothing. */
+    private function outsideMoney(string $userId): array
+    {
+        $accounts = $this->rows('outside_money_accounts', fn ($q) => $q->where('owner_type', 'user')->where('owner_id', $userId));
+        if ($accounts === []) {
+            return [];
+        }
+
+        return ['connections/outside_money.json' => self::json(['accounts' => $accounts,
+            'transactions' => $this->rows('outside_money_transactions', fn ($q) => $q->whereIn('money_account_id', array_column($accounts, 'id')))])];
     }
 
     private function households(string $userId): array

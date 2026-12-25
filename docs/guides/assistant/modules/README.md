@@ -22,6 +22,7 @@ The set-up guides of the ways to reach the assistant are one folder up: [app.md]
 | [Forms](forms.md) | Lists the forms your roles allow and files one after you approve it. | 2 |
 | [The item in front of you](this.md) | Tells you about the election, bill, petition, court case, organization or place you have open. | 2 |
 | [Community](community.md) | Reads the public record of the communities you live in. | 7 |
+| [Outside money](outside-money.md) | Reads the balances and transactions of the banks and exchanges you connected. It never moves money. | 1 |
 | [Household](household-acts.md) | Invites a person to a household you head, after you approve it. | 1 |
 | [Messages and posts](messages-posts.md) | Sends a message or writes a post, after you approve it. | 2 |
 | [My settings](my-settings.md) | Changes one of a short list of your own settings, after you approve it. | 1 |

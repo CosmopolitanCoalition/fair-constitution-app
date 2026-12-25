@@ -1,0 +1,95 @@
+{
+  "service": "simplefin",
+  "need": [
+    "An account at SimpleFIN Bridge. It costs a small amount each month or year, and you pay SimpleFIN.",
+    "A bank that SimpleFIN knows. Most of them are in the United States.",
+    "The sign-in of your bank. You type it at SimpleFIN and never in this box."
+  ],
+  "provider_steps": [
+    {
+      "text": "Open SimpleFIN Bridge and make an account, or sign in.",
+      "link": "https://bridge.simplefin.org/",
+      "link_label": "Open SimpleFIN Bridge",
+      "copy": null
+    },
+    {
+      "text": "Connect your bank there. Follow what SimpleFIN asks. Do the same for each bank you want to see.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Open the page that makes a setup token. Type a name that you know again, for example the name of this box.",
+      "link": "https://bridge.simplefin.org/simplefin/create",
+      "link_label": "Make a setup token",
+      "copy": null
+    },
+    {
+      "text": "Copy the whole setup token. It is one long line of letters and digits, and it works one time.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    }
+  ],
+  "fields": {
+    "key": {
+      "label": "Setup token",
+      "where": "At SimpleFIN Bridge, on the page where you made it. It works one time. When you lost it, make a new one.",
+      "link": "https://bridge.simplefin.org/simplefin/create"
+    }
+  },
+  "choose": [],
+  "test": {
+    "ok": "SimpleFIN gives your accounts to this box. The box reads them in the next minutes.",
+    "errors": [
+      {
+        "match": "did not accept this setup token",
+        "say": "A setup token works one time. Make a new one at SimpleFIN and paste it here. If you did not use the old one before, end it there."
+      },
+      {
+        "match": "is not a setup token of SimpleFIN",
+        "say": "Copy the token again, from the first sign to the last one. An address or a password is not a setup token."
+      },
+      {
+        "match": "asks for the payment",
+        "say": "Pay for your account at SimpleFIN. Then test here again."
+      },
+      {
+        "match": "ended the access",
+        "say": "Make a new setup token at SimpleFIN and paste it here."
+      },
+      {
+        "match": "gives no account yet",
+        "say": "Connect a bank at SimpleFIN first. Then test here again."
+      },
+      {
+        "match": "too many requests",
+        "say": "Wait until tomorrow. SimpleFIN allows a small number of requests in a day."
+      },
+      {
+        "match": "did not answer",
+        "say": "SimpleFIN does not answer. Wait a minute and test again."
+      },
+      {
+        "match": "no usable answer",
+        "say": "SimpleFIN has a problem now. Wait some minutes and test again."
+      }
+    ]
+  },
+  "done": [
+    "The page Outside money shows your balances and your transactions.",
+    "The box reads them again every six hours. You can also press Read now.",
+    "The box can only read. SimpleFIN has no way to move money.",
+    "When you disconnect, also end the access of this box at SimpleFIN."
+  ],
+  "done_links": [
+    {
+      "text": "See your outside money",
+      "href": "/connections/outside-money"
+    }
+  ],
+  "organization": {
+    "offered": true,
+    "note": "Only a person who manages the money of the organization can connect its accounts and see them. Use an account at SimpleFIN that belongs to the organization."
+  }
+}

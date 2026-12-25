@@ -1,0 +1,123 @@
+{
+  "service": "enablebanking",
+  "need": [
+    "An account at Enable Banking. It is free when you read only your own accounts.",
+    "A bank in Europe with online banking.",
+    "The address of this box must start with https, because the bank sends you back to it.",
+    "A computer, because Enable Banking gives you a key file to save."
+  ],
+  "provider_steps": [
+    {
+      "text": "Open Enable Banking and sign in. It sends a link to your mail address.",
+      "link": "https://enablebanking.com/sign-in/",
+      "link_label": "Open Enable Banking",
+      "copy": null
+    },
+    {
+      "text": "Open API applications and add a new application.",
+      "link": "https://enablebanking.com/cp/applications",
+      "link_label": "Open the applications",
+      "copy": null
+    },
+    {
+      "text": "Choose Production. Choose to generate the key in the browser. Type a name, for example the name of this box.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Paste this address into the list of allowed redirect addresses.",
+      "link": null,
+      "link_label": null,
+      "copy": "redirect_uri"
+    },
+    {
+      "text": "Fill in the other boxes and register the application. The browser saves a key file. Its name ends in .pem. Keep this file private.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "On the card of the application, choose to activate it by linking accounts. Link your own accounts there. Without this step the application stays off.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Copy the application ID from the card.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    }
+  ],
+  "fields": {
+    "client_id": {
+      "label": "Application ID",
+      "where": "On the card of your application at Enable Banking. It has five groups of letters and digits. The name of the key file is the same ID.",
+      "link": "https://enablebanking.com/cp/applications"
+    },
+    "key": {
+      "label": "Key file",
+      "where": "The file that your browser saved when you registered the application. Its name ends in .pem.",
+      "link": null
+    }
+  },
+  "choose": [],
+  "test": {
+    "ok": "Enable Banking accepts your application. Now open Outside money, choose your bank and approve the reading there.",
+    "errors": [
+      {
+        "match": "does not have the return address",
+        "say": "Open your application at Enable Banking. Add the return address of this box to the allowed redirect addresses. Then test again."
+      },
+      {
+        "match": "is not active yet",
+        "say": "Open your application at Enable Banking and link your own accounts to it. Then test again."
+      },
+      {
+        "match": "can move money",
+        "say": "Make a new application at Enable Banking that only reads accounts. It must not have the service for payments."
+      },
+      {
+        "match": "did not say what this app can do",
+        "say": "Open your application at Enable Banking. It must have the service that reads accounts. Then test again."
+      },
+      {
+        "match": "did not accept the application ID",
+        "say": "The ID and the key file are not from the same application. The name of the key file is the ID it belongs to."
+      },
+      {
+        "match": "Enter the application ID",
+        "say": "Copy the application ID from the card of your application. Do not type the name of the application."
+      },
+      {
+        "match": "is not the key file",
+        "say": "Choose the file that ends in .pem. Your browser saved it when you registered the application."
+      },
+      {
+        "match": "did not answer",
+        "say": "Enable Banking does not answer. Wait a minute and test again."
+      },
+      {
+        "match": "no usable answer",
+        "say": "Enable Banking has a problem now. Wait some minutes and test again."
+      }
+    ]
+  },
+  "done": [
+    "Open Outside money and choose your bank. You approve the reading on the page of the bank.",
+    "An approval lasts up to about six months. The page shows when it ends, and you approve again there.",
+    "The box reads a few times each day. It can only read.",
+    "When you disconnect, the box ends the approvals too."
+  ],
+  "done_links": [
+    {
+      "text": "Choose your bank",
+      "href": "/connections/outside-money"
+    }
+  ],
+  "organization": {
+    "offered": false,
+    "note": "The free use of Enable Banking is for the own accounts of a person. An organization cannot connect it here."
+  }
+}

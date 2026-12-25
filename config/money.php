@@ -16,5 +16,7 @@ return [
         'btcpay' => App\Services\Payments\Providers\BTCPayProvider::class,
         'mollie' => App\Services\Payments\Providers\MollieProvider::class,
         // The box reads balances and transactions.
+        'simplefin' => App\Services\Payments\Providers\SimpleFinProvider::class,
+        'enablebanking' => App\Services\Payments\Providers\EnableBankingProvider::class,
     ],
 ];

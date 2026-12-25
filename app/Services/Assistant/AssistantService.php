@@ -520,6 +520,8 @@ class AssistantService
             'wch_watches' => ['text' => $message],
             // Work row W-1111: the code change commands read the person's whole words.
             'cdw_change' => ['text' => $message],
+            // Work row W-1117: whose accounts are read is in the person's own words.
+            'omy_read' => ['text' => $message],
             // Lane follower-counts: the service and whose accounts are read from the person's own words.
             'flc_followers' => ['text' => $message],
             // Rows W-0511, W-0513: the act, the kind and how often are read from the person's own words.

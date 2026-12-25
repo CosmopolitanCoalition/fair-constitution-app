@@ -23,17 +23,20 @@ interface ReadProvider extends KeyRights
     public function connect(array $account, string $typed): array;
 
     /**
-     * The owner's accounts with their balances.
+     * The owner's accounts with their balances. "place" is the name of the bank, when the provider has many.
      *
-     * @return array{ok: bool, accounts: list<array{ref: string, name: string, amount: string, decimals: int, currency: string, at: int}>, message: string}
+     * "why" is a code of App\Services\Payments\Outside\OutsideMoney::PROBLEMS: what is wrong, or with a good
+     * answer what is wrong with a part of it. "note" is the name or the words of the provider about it.
+     *
+     * @return array{ok: bool, accounts: list<array{ref: string, name: string, place?: string, amount: string, decimals: int, currency: string, at: int}>, message: string, why?: string, note?: string}
      */
     public function accounts(array $account, string $key): array;
 
     /**
      * The transactions of one account since a time. "ref" is the provider's own id of the transaction: it is
-     * the same at each read, so nothing is kept twice.
+     * the same at each read, so nothing is kept twice. "partial": the provider has more than it gave.
      *
-     * @return array{ok: bool, transactions: list<array{ref: string, amount: string, decimals: int, currency: string, at: int, text: string, pending: bool}>, message: string}
+     * @return array{ok: bool, transactions: list<array{ref: string, amount: string, decimals: int, currency: string, at: int, text: string, pending: bool}>, message: string, why?: string, partial?: bool}
      */
     public function transactions(array $account, string $key, string $ref, int $since): array;
 

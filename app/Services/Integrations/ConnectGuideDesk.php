@@ -9,6 +9,7 @@ use App\Services\Credentials\AssetOwners;
 use App\Services\Credentials\CredentialAccess;
 use App\Services\Organizations\OrgAccounts;
 use App\Services\Outside\TwilioChannel;
+use App\Services\Payments\Outside\OutsideMoney;
 use App\Services\Payments\PaymentAccounts;
 use App\Services\Payments\Providers\MoneyRule;
 use App\Services\Payments\Providers\PaymentProviders;
@@ -117,17 +118,22 @@ final class ConnectGuideDesk
         }, PaymentProviders::fields($provider));
         $page = $this->page($g, true, $provider, ['name' => $form['name'], 'does' => PaymentProviders::does($provider), 'fields' => $fields], [
             'secret' => null, 'secret_needed' => false, 'config' => ['server' => $a['server'] ?? '', 'client_id' => $a['client_id'] ?? '', 'mode' => $a['mode'] ?? ($form['modes'][0] ?? '')],
-            'saved' => $a !== null, 'secret_kept' => false, 'signed_in' => false, 'copy_user' => null, 'webhook' => $a['notice_url'] ?? null,
+            'saved' => $a !== null, 'secret_kept' => false, 'signed_in' => false, 'copy_user' => null, 'webhook' => $form['kind'] === PaymentProviders::READ ? null : ($a['notice_url'] ?? null),
+            'redirect' => $form['approval'] ? OutsideMoney::returnUrl() : null,
         ]);
         $home = PaymentsController::hrefFor($ownerType, $ownerId);
-        // The links of the last step open the payments of this holder.
-        $page['done_links'] = array_map(fn ($l) => $l['href'] === '/connections/payments' ? ['href' => $home] + $l : $l, $page['done_links']);
+        // The links of the last step open the payments, or the outside money, of this holder.
+        $page['done_links'] = array_map(fn ($l) => match ($l['href']) {
+            '/connections/payments' => ['href' => $home] + $l,
+            OutsideMoney::PAGE => ['href' => OutsideMoney::PAGE.strstr($home, '?')] + $l,
+            default => $l,
+        }, $page['done_links']);
         $page['note'] = $ownerType === 'organization' ? $g['organization']['note'] : null;
 
         return $page + [
             // W-1117: every guide of an outside money connection says what the box never does.
             'kind' => 'payments', 'rule' => MoneyRule::words(), 'owner' => ['type' => $ownerType, 'id' => $ownerId, 'label' => app(AssetOwners::class)->label($ownerType, $ownerId)],
-            'account' => null, 'uses' => null, 'secret_id' => null, 'tested' => ($a['notice_at'] ?? null) !== null,
+            'account' => null, 'uses' => null, 'secret_id' => null, 'tested' => $form['kind'] === PaymentProviders::READ ? $a !== null && OutsideMoney::wasRead((string) $a['id']) : ($a['notice_at'] ?? null) !== null,
         ];
     }
 
@@ -169,7 +175,7 @@ final class ConnectGuideDesk
     {
         $signIn = isset($p['oauth']) || ($p['kind'] ?? '') === 'oauth';
         $copy = [
-            'redirect_uri' => $signIn ? OAuthAccounts::redirectUri($service) : null,
+            'redirect_uri' => $have['redirect'] ?? ($signIn ? OAuthAccounts::redirectUri($service) : null),
             'webhook_url' => $have['webhook'] ?? ($have['copy_user'] === null ? null : self::webhook($have['copy_user'], $service)),
             'scopes' => $p['oauth']['scopes'] ?? $p['scopes'] ?? null,
         ];

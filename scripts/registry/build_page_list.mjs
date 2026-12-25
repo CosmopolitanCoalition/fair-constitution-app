@@ -50,6 +50,7 @@ export const COMMON_WORDS = {
     'workspace-devices': ['smart home', 'lights'],
     'workspace-jarvis': ['assistant', 'chat with the assistant'],
     'workspace-security': ['security', 'passkeys'],
+    'workspace-outside-money': ['bank accounts', 'my bank accounts', 'bank balances'],
     'workspace-services': ['services', 'connected accounts'],
     'settings-home': ['preferences', 'options'],
     'household': ['family', 'household members'],
