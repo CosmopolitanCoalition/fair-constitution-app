@@ -422,6 +422,8 @@ a.frame-row:hover .frame-row-t { text-decoration: underline; }
   background: var(--gov-surface-2, var(--gov-surface)); }
 .frame-empty-art { inline-size: 3rem; block-size: 3rem; border-radius: var(--radius-full); display: grid; place-items: center; flex: none;
   background: color-mix(in oklch, var(--gov-gold) 18%, var(--gov-surface)); color: var(--gov-gold); }
+.frame-empty > div { flex: 1; min-inline-size: 0; }
+.frame-empty .btn { max-inline-size: 100%; overflow-wrap: anywhere; }
 .frame-empty h3 { margin: 0 0 .2rem; font-size: var(--text-base); }
 .frame-empty p { margin: 0; color: var(--gov-fg-muted); }
 

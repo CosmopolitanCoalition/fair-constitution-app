@@ -2,7 +2,7 @@
   "note": "Made by scripts/i18n/awaiting.mjs. English text that waits for a translation; it renders as the English fallback until then. \"finished\" names each finished language and what it lacks since then. \"waiting\" names what the other languages lack. Do not edit by hand.",
   "finished": {
     "es": {
-      "texts": 2316,
+      "texts": 2325,
       "namespaces": [
         "c_connlist.json",
         "c_worklist.json"
@@ -1214,6 +1214,15 @@
           "spoken_words_wl_states",
           "spoken_words_wl_wait"
         ],
+        "c_system.json": [
+          "coverage_ops.section_player",
+          "coverage_ops.status_allowlisted",
+          "coverage_ops.status_none",
+          "coverage_ops.status_planned",
+          "coverage_ops.status_resolves",
+          "coverage_ops.status_special",
+          "coverage_ops.status_unresolved"
+        ],
         "c_zo_sites.json": [
           "big_f_find_pictures",
           "big_f_find_redirects",
@@ -1385,6 +1394,10 @@
           "tp_way_none_note",
           "tp_way_trepstar",
           "tp_way_trepstar_note"
+        ],
+        "places.json": [
+          "map_zoom_in",
+          "map_zoom_out"
         ]
       },
       "root": [],
@@ -2117,7 +2130,7 @@
       ]
     },
     "fr": {
-      "texts": 2316,
+      "texts": 2325,
       "namespaces": [
         "c_connlist.json",
         "c_worklist.json"
@@ -3329,6 +3342,15 @@
           "spoken_words_wl_states",
           "spoken_words_wl_wait"
         ],
+        "c_system.json": [
+          "coverage_ops.section_player",
+          "coverage_ops.status_allowlisted",
+          "coverage_ops.status_none",
+          "coverage_ops.status_planned",
+          "coverage_ops.status_resolves",
+          "coverage_ops.status_special",
+          "coverage_ops.status_unresolved"
+        ],
         "c_zo_sites.json": [
           "big_f_find_pictures",
           "big_f_find_redirects",
@@ -3500,6 +3522,10 @@
           "tp_way_none_note",
           "tp_way_trepstar",
           "tp_way_trepstar_note"
+        ],
+        "places.json": [
+          "map_zoom_in",
+          "map_zoom_out"
         ]
       },
       "root": [],
@@ -4232,7 +4258,7 @@
       ]
     },
     "it": {
-      "texts": 2316,
+      "texts": 2325,
       "namespaces": [
         "c_connlist.json",
         "c_worklist.json"
@@ -5444,6 +5470,15 @@
           "spoken_words_wl_states",
           "spoken_words_wl_wait"
         ],
+        "c_system.json": [
+          "coverage_ops.section_player",
+          "coverage_ops.status_allowlisted",
+          "coverage_ops.status_none",
+          "coverage_ops.status_planned",
+          "coverage_ops.status_resolves",
+          "coverage_ops.status_special",
+          "coverage_ops.status_unresolved"
+        ],
         "c_zo_sites.json": [
           "big_f_find_pictures",
           "big_f_find_redirects",
@@ -5615,6 +5650,10 @@
           "tp_way_none_note",
           "tp_way_trepstar",
           "tp_way_trepstar_note"
+        ],
+        "places.json": [
+          "map_zoom_in",
+          "map_zoom_out"
         ]
       },
       "root": [],
@@ -6347,7 +6386,7 @@
       ]
     },
     "pt": {
-      "texts": 2316,
+      "texts": 2325,
       "namespaces": [
         "c_connlist.json",
         "c_worklist.json"
@@ -7559,6 +7598,15 @@
           "spoken_words_wl_states",
           "spoken_words_wl_wait"
         ],
+        "c_system.json": [
+          "coverage_ops.section_player",
+          "coverage_ops.status_allowlisted",
+          "coverage_ops.status_none",
+          "coverage_ops.status_planned",
+          "coverage_ops.status_resolves",
+          "coverage_ops.status_special",
+          "coverage_ops.status_unresolved"
+        ],
         "c_zo_sites.json": [
           "big_f_find_pictures",
           "big_f_find_redirects",
@@ -7730,6 +7778,10 @@
           "tp_way_none_note",
           "tp_way_trepstar",
           "tp_way_trepstar_note"
+        ],
+        "places.json": [
+          "map_zoom_in",
+          "map_zoom_out"
         ]
       },
       "root": [],
@@ -8536,7 +8588,7 @@
       "zh-Hans",
       "zu"
     ],
-    "page_texts": 26730,
+    "page_texts": 26739,
     "root_texts": 3,
     "server_texts": 13920,
     "groups": [
@@ -9271,7 +9323,14 @@
             "clocks.unit_years",
             "clocks.value_range",
             "coverage_ops.dead",
+            "coverage_ops.section_player",
             "coverage_ops.served",
+            "coverage_ops.status_allowlisted",
+            "coverage_ops.status_none",
+            "coverage_ops.status_planned",
+            "coverage_ops.status_resolves",
+            "coverage_ops.status_special",
+            "coverage_ops.status_unresolved",
             "translations.progress_unavailable"
           ],
           "c_ui_a.json": [
@@ -9297,6 +9356,8 @@
             "map_remote_enter",
             "map_remote_move",
             "map_remote_zoom",
+            "map_zoom_in",
+            "map_zoom_out",
             "message_new.household_hint",
             "message_new.household_label",
             "message_new.household_none",

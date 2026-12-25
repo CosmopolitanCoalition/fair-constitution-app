@@ -37,9 +37,9 @@
                         </div>
                     </div>
                     <div class="flex flex-wrap items-center gap-3 mt-2 text-xs text-blue-200">
-                        <a v-if="scope.slug" :href="`/jurisdictions/${scope.slug}`" class="hover:text-white">{{ $t('places.open_place', { name: scope.name }) }}</a>
-                        <a v-if="scope.slug" :href="`/jurisdictions?parent=${encodeURIComponent(scope.slug)}`" class="hover:text-white">{{ $t('places.places_inside') }}</a>
-                        <a href="/jurisdictions" class="hover:text-white">{{ $t('places.browse_world') }}</a>
+                        <a v-if="scope.slug" :href="`/jurisdictions/${scope.slug}`" class="text-blue-200 hover:text-white">{{ $t('places.open_place', { name: scope.name }) }}</a>
+                        <a v-if="scope.slug" :href="`/jurisdictions?parent=${encodeURIComponent(scope.slug)}`" class="text-blue-200 hover:text-white">{{ $t('places.places_inside') }}</a>
+                        <a href="/jurisdictions" class="text-blue-200 hover:text-white">{{ $t('places.browse_world') }}</a>
                     </div>
                     <!-- Cross-navigation to this legislature's Type B panels map —
                          only at the root scope (where the breadcrumb is absent) and
@@ -57,7 +57,7 @@
                         <template v-for="(anc, i) in ancestors" :key="anc.id">
                             <a v-if="i < ancestors.length - 1"
                                @click.prevent="drillTo(anc.id)" href="#"
-                               class="hover:text-white transition-colors cursor-pointer">{{ anc.name }}</a>
+                               class="text-blue-200 hover:text-white transition-colors cursor-pointer">{{ anc.name }}</a>
                             <span v-else class="text-gray-200 font-medium">{{ anc.name }}</span>
                             <span v-if="i < ancestors.length - 1" class="text-gray-300">›</span>
                         </template>
@@ -234,7 +234,7 @@
                 </div>
 
                 <!-- ── Districts ─────────────────────────────────────── -->
-                <div class="lm-sidebar-body flex-1 min-h-0 flex flex-col overflow-hidden">
+                <div class="lm-sidebar-body flex-1 min-h-0 flex flex-col overflow-x-hidden overflow-y-auto">
 
                     <!-- Persistent mass-job progress banner (survives page navigation) -->
                     <div v-if="massJobRunning"
@@ -333,6 +333,7 @@
                     <template v-if="(props.stats && (districtsRef.length > 0 || (props.stats.population_equality?.district_count ?? 0) > 0)) || hasAnyFlag || optimalLabel">
                         <button @click="statsPanelCollapsed = !statsPanelCollapsed"
                                 class="fixed z-[1100] flex items-center gap-2 rounded border bg-gray-900/95 px-2.5 py-1 text-[11px] shadow-lg backdrop-blur select-none
+                                       focus-visible:outline-[3px] focus-visible:-outline-offset-[3px] focus-visible:outline-amber-400
                                        bottom-20 end-2
                                        md:bottom-36 md:end-3"
                                 :class="hardFlagCount > 0 ? 'border-red-800' : hasAnyFlag ? 'border-amber-800' : 'border-cyan-900'">
@@ -759,7 +760,7 @@
                             </button>
                         </div>
                         <!-- Row 2: options / in-progress indicator + pagination -->
-                        <div class="shrink-0 flex items-center gap-2.5 px-3 py-1.5 bg-violet-900/20 border-b border-violet-800">
+                        <div class="shrink-0 flex flex-wrap items-center gap-x-2.5 gap-y-1 px-3 py-1.5 bg-violet-900/20 border-b border-violet-800">
                             <template v-if="massToolRunning">
                                 <span class="w-2.5 h-2.5 rounded-full bg-violet-400 animate-ping shrink-0"></span>
                                 <span v-if="massProgress" class="text-[10px] text-violet-300 font-medium truncate">
@@ -845,7 +846,7 @@
                     </div>
 
                     <!-- Scrollable content area -->
-                    <div ref="sidebarListEl" class="lm-sidebar-list flex-1 min-h-0 overflow-y-auto overflow-x-hidden">
+                    <div ref="sidebarListEl" class="lm-sidebar-list flex-1 min-h-48 scroll-pt-10 overflow-y-auto overflow-x-hidden">
 
                     <!-- Rounding readiness banner -->
                     <div v-if="roundingReady"
@@ -911,7 +912,7 @@
                                 <div v-for="(d, i) in autoseedPlan.districts" :key="d.path"
                                      class="flex items-center gap-1.5 px-1.5 py-0.5 rounded bg-gray-900/60">
                                     <span class="shrink-0 w-2 h-2 rounded-full" :style="{ background: districtFillColor(i) }"></span>
-                                    <span class="font-mono text-gray-300 flex-1 truncate" :title="d.path">{{ d.path }}</span>
+                                    <span class="font-mono text-gray-300 flex-1 min-w-0 break-words" :title="d.path">{{ d.path }}</span>
                                     <span class="tabular-nums text-gray-200 w-8 text-end shrink-0">{{ d.seats }}</span>
                                     <span class="tabular-nums text-gray-400 w-12 text-end shrink-0">{{ formatPop(d.pop) }}</span>
                                     <span class="tabular-nums w-10 text-end shrink-0"
@@ -1047,7 +1048,7 @@
                         <div v-for="d in leafDrawnDistricts" :key="d.id" class="border-b border-gray-800">
                             <div class="flex items-center gap-1.5 px-3 py-1.5 text-xs">
                                 <span class="shrink-0 w-2.5 h-2.5 rounded-full" :style="{ background: districtFillColor(d.colorIndex) }"></span>
-                                <span class="font-mono text-gray-100 flex-1 truncate" :title="d.label">{{ d.label }}</span>
+                                <span class="font-mono text-gray-100 flex-1 min-w-0 break-words" :title="d.label">{{ d.label }}</span>
                                 <span class="tabular-nums font-semibold w-8 text-end shrink-0" :class="seatClass(d.seats)">{{ d.seats }}</span>
                                 <span class="tabular-nums text-gray-400 w-16 text-end shrink-0">{{ d.population > 0 ? formatPop(d.population) : '—' }}</span>
                                 <button class="shrink-0 w-4 text-center text-gray-300 hover:text-red-400 transition-colors disabled:opacity-50 disabled:cursor-wait"
@@ -1096,7 +1097,7 @@
                                  @mouseenter="highlightJids(row.district.members.map(m => m.id))"
                                  @mouseleave="unhighlightJids(row.district.members.map(m => m.id))">
                                 <span class="shrink-0 w-2.5 h-2.5 rounded-full me-0.5" :style="{ background: districtFillColor(row.district.color_index) }"></span>
-                                <span class="font-mono text-xs text-gray-100 flex-1 truncate">{{ row.district.name ?? '' }}</span>
+                                <span class="font-mono text-xs text-gray-100 flex-1 min-w-0 break-words">{{ row.district.name ?? '' }}</span>
                                 <span class="text-xs font-semibold w-12 text-end shrink-0"
                                       :class="row.district.fractional_seats < FLOOR_OVERRIDE ? 'text-amber-400' : seatClass(row.district.seats)"
                                       :title="row.district.fractional_seats < FLOOR_OVERRIDE ? t('c_legislature_pages.districts.floor_override_title', 'Floor override — fractional seats rounds below minimum without override') : undefined">{{ row.district.seats }}</span>
@@ -1228,7 +1229,7 @@
                                      :class="pendingRemove.has(member.id) ? 'bg-red-900/20' : ''"
                                      @mouseenter="highlightJids([member.id])"
                                      @mouseleave="unhighlightJids([member.id])">
-                                    <span class="text-gray-300 truncate flex-1">{{ member.name }}</span>
+                                    <span class="text-gray-300 min-w-0 break-words flex-1">{{ member.name }}</span>
                                     <span class="text-gray-300 tabular-nums w-20 text-end shrink-0">{{ member.population > 0 ? formatPop(member.population) : '—' }}</span>
                                     <span class="tabular-nums w-12 text-end shrink-0"
                                           :class="member.fractional_seats > SEAT_CEILING ? 'text-red-400' : 'text-gray-400'">
@@ -1253,7 +1254,7 @@
                                     <div class="text-xs text-yellow-400 font-medium mb-1">{{ t('c_legislature_pages.districts.adding_count', { n: pendingAdd.size }) }}</div>
                                     <div v-for="jid in [...pendingAdd]" :key="jid"
                                          class="flex items-center gap-1 text-xs text-yellow-300 py-0.5">
-                                        <span class="flex-1 truncate">{{ childrenRef.find(c => c.id === jid)?.name ?? jid }}</span>
+                                        <span class="flex-1 min-w-0 break-words">{{ childrenRef.find(c => c.id === jid)?.name ?? jid }}</span>
                                         <button @click.stop="togglePendingAdd(jid)" class="text-yellow-600 hover:text-yellow-300">×</button>
                                     </div>
                                 </div>
@@ -1268,7 +1269,7 @@
                                  :style="{ paddingLeft: (12 + row.depth * 14) + 'px' }"
                                  @click="toggleNestedDistrict(row.district.id)">
                                 <span class="shrink-0 w-2 h-2 rounded-full me-0.5" :style="{ background: districtFillColor(row.district.color_index) }"></span>
-                                <span class="font-mono text-gray-300 flex-1 truncate">{{ row.district.name ?? '' }}</span>
+                                <span class="font-mono text-gray-300 flex-1 min-w-0 break-words">{{ row.district.name ?? '' }}</span>
                                 <span class="font-semibold w-12 text-end shrink-0"
                                       :class="row.district.fractional_seats < FLOOR_OVERRIDE ? 'text-amber-400' : seatClass(row.district.seats)"
                                       :title="row.district.fractional_seats < FLOOR_OVERRIDE ? t('c_legislature_pages.districts.floor_override_title', 'Floor override — fractional seats rounds below minimum without override') : undefined">{{ row.district.seats }}</span>
@@ -1323,7 +1324,7 @@
                              @mouseenter="highlightJids([row.giant.id])"
                              @mouseleave="unhighlightJids([row.giant.id])">
                             <span class="shrink-0 w-2.5 h-2.5 rounded-full bg-gray-600 me-0.5"></span>
-                            <span class="text-gray-400 flex-1 truncate">{{ row.giant.name }}</span>
+                            <span class="text-gray-400 flex-1 min-w-0 break-words">{{ row.giant.name }}</span>
                             <!-- Giant status: progress indicator + inherited child flags -->
                             <span class="shrink-0 flex items-center gap-0.5 leading-none">
                                 <span class="text-[10px] tabular-nums font-semibold"
@@ -1378,7 +1379,7 @@
                              class="border-b border-gray-800/60 flex items-center gap-1 py-1 text-xs"
                              :style="{ paddingLeft: (12 + row.depth * 14) + 'px' }">
                             <span class="shrink-0 w-2 h-2 rounded-full bg-gray-700 me-0.5"></span>
-                            <span class="text-gray-400 flex-1 truncate">{{ row.member.name }}</span>
+                            <span class="text-gray-400 flex-1 min-w-0 break-words">{{ row.member.name }}</span>
                             <span class="w-12 shrink-0"></span><!-- Seats placeholder -->
                             <span class="text-gray-300 tabular-nums w-20 text-end shrink-0">
                                 {{ row.member.population > 0 ? formatPop(row.member.population) : '—' }}
@@ -1406,7 +1407,7 @@
                                                text-xs leading-none">
                                     ✕
                                 </button>
-                                <span class="text-xs font-semibold text-amber-400 truncate">
+                                <span class="text-xs font-semibold text-amber-400 min-w-0 break-words">
                                     {{ t('c_legislature_pages.districts.unassigned_count', { n: unassignedAssignable.length }) }}
                                 </span>
                             </div>
@@ -1458,7 +1459,7 @@
                              @mouseleave="unhighlightJids([child.id])">
                             <span class="shrink-0 w-2 h-2 rounded-full transition-colors"
                                   :class="pendingAdd.has(child.id) ? 'bg-yellow-400' : 'bg-gray-700'"></span>
-                            <span class="flex-1 truncate text-gray-300">{{ child.name }}</span>
+                            <span class="flex-1 min-w-0 break-words text-gray-300">{{ child.name }}</span>
                             <span class="text-gray-300 tabular-nums shrink-0">{{ formatPop(child.population) }}</span>
                             <span class="tabular-nums shrink-0 text-gray-300">
                                 {{ child.fractional_seats.toFixed(2) }}
@@ -1779,6 +1780,7 @@ import { fetchShapePages, shapeCanvasRenderer } from '@/lib/districtShapes'
 import { webBackgroundInsteadOfLocal, webBackgroundForMissingLocal } from '@/lib/protomapsBasemap.js'
 import L from 'leaflet'
 import { attachMapRemote, mapRemoteWords } from '@/lib/mapRemote'
+import { nameZoomButtons } from '@/lib/mapWords.js'
 import { tail } from '@/lib/joinText.js'
 import 'leaflet/dist/leaflet.css'
 import '@/lib/leafletDraw'
@@ -2819,7 +2821,7 @@ function applyRasterOverlay() {
                 maxNativeZoom: 12,
                 opacity: 0.7,
                 tms: false,
-                attribution: 'Population &copy; <a href="https://www.worldpop.org/" target="_blank" rel="noopener">WorldPop</a>',
+                attribution: `${t('c_jurisdictions.show.attr_population', 'Population')} &copy; <a href="https://www.worldpop.org/" target="_blank" rel="noopener">WorldPop</a>`,
                 // Same flicker-prevention flags as the Jurisdictions page:
                 // don't keep stretched parent-zoom tiles while new tiles
                 // load — a semi-transparent overlay stacks visually when
@@ -6258,6 +6260,7 @@ onMounted(async () => {
     _shapeCanvas = shapeCanvasRenderer(L)
     // TV remote: OK enters the map, the arrows move it, Back leaves it (lane E1).
     attachMapRemote(_map, mapRemoteWords(t))
+    nameZoomButtons(_map, t)
 
     // Re-measure the map on any container size change: device rotation, the
     // portrait re-stack, or the short-viewport reflow. Debounced via
@@ -6280,11 +6283,13 @@ onMounted(async () => {
     // the Jurisdictions/Show.vue attribution wiring so both views credit
     // geoBoundaries explicitly (the polygon GeoJSON layer can't attribute
     // itself the way TileLayer + Protomaps can).
+    // At the start side: the Map Quality button floats over the other corner.
+    _map.attributionControl.setPosition?.('bottomleft')
     _map.attributionControl.setPrefix(
         '<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>'
     )
     _map.attributionControl.addAttribution(
-        'Boundaries &copy; <a href="https://www.geoboundaries.org/" target="_blank" rel="noopener">geoBoundaries</a>'
+        `${t('c_jurisdictions.show.attr_boundaries', 'Boundaries')} &copy; <a href="https://www.geoboundaries.org/" target="_blank" rel="noopener">geoBoundaries</a>`
     )
 
     // Protomaps PMTiles basemap. Same fallback chain as Jurisdictions/Show.vue:
@@ -6909,6 +6914,11 @@ watch([pendingAdd, editingDistrictId], refreshJursLabels, { flush: 'post' })
 [data-device="phone"] .lm-split--readonly .lm-readonly,
 [data-device="car"] .lm-split--readonly .lm-readonly { flex: 1 1 45%; max-inline-size: 100%; inline-size: 100%;
                border-inline-end: 0; border-block-start: 1px solid var(--gov-border); overflow-y: auto; }
+/* Phone: the page grows and scrolls, so the map keeps a height at which its zoom buttons, its layer
+   buttons and its credit line do not cover each other. */
+[data-device="phone"] .app-shell--flush:has(.lm-split--readonly) { block-size: auto; min-block-size: 100dvh; }
+[data-device="phone"] .lm-split--readonly .lm-mapwrap { flex: 1 0 auto; block-size: max(20rem, 50dvh); }
+[data-device="phone"] .lm-split--readonly .lm-readonly { flex: 0 0 auto; }
 [data-device="phone"] .lm-split--readonly .lm-readonly-list,
 [data-device="car"] .lm-split--readonly .lm-readonly-list { flex: 0 0 auto; }
 [data-device="phone"] .lm-split--readonly .lm-readonly-note,

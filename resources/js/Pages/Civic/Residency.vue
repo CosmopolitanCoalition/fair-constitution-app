@@ -45,6 +45,7 @@ import FlowLaunchCards from '@/Components/Flows/FlowLaunchCards.vue';
 import { addProtomapsBasemap } from '@/lib/protomapsBasemap.js';
 import { currentLocation } from '@/lib/locationPermission';
 import { attachMapRemote, mapRemoteWords } from '@/lib/mapRemote';
+import { nameZoomButtons } from '@/lib/mapWords.js';
 
 defineOptions({ layout: AppShellV2 });
 const { t } = useI18n();
@@ -477,6 +478,7 @@ async function mountPickerMap() {
     // TV remote (W-0975): OK enters the map, the arrows move it, Back leaves it.
     // On a television only, the map becomes a stop of the arrows.
     pickerRemoteOff = attachMapRemote(pickerMap, mapRemoteWords(t));
+    nameZoomButtons(pickerMap, t);
     pickerMap.attributionControl.setPrefix(
         '<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>',
     );
@@ -520,6 +522,7 @@ async function mountMap() {
     });
     // TV remote (W-0975): the same remote mode as the other maps.
     mapRemoteOff = attachMapRemote(map, mapRemoteWords(t));
+    nameZoomButtons(map, t);
     map.attributionControl.setPrefix(
         '<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>',
     );

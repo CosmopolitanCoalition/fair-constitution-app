@@ -47,12 +47,12 @@
                      clicking "Earth" leave the map view entirely. -->
                 <div class="px-4 py-3 border-b border-gray-800 text-xs text-gray-400 flex flex-wrap gap-1 items-center">
                     <template v-if="ancestors.length > 0">
-                        <a :href="`/jurisdictions/${ancestors[0].slug}/map`" class="hover:text-white transition-colors">
+                        <a :href="`/jurisdictions/${ancestors[0].slug}/map`" class="text-blue-200 hover:text-white transition-colors">
                             {{ ancestors[0].name }}
                         </a>
                         <template v-for="ancestor in ancestors.slice(1)" :key="ancestor.id">
                             <span class="text-gray-300">›</span>
-                            <a :href="`/jurisdictions/${ancestor.slug}/map`" class="hover:text-white transition-colors">
+                            <a :href="`/jurisdictions/${ancestor.slug}/map`" class="text-blue-200 hover:text-white transition-colors">
                                 {{ ancestor.name }}
                             </a>
                         </template>
@@ -582,6 +582,7 @@ import { csrfFetch } from '@/lib/csrf'
 import { webBackgroundInsteadOfLocal, webBackgroundForMissingLocal } from '@/lib/protomapsBasemap.js'
 import L from 'leaflet'
 import { attachMapRemote, mapRemoteWords } from '@/lib/mapRemote'
+import { nameZoomButtons } from '@/lib/mapWords.js'
 import 'leaflet/dist/leaflet.css'
 
 // Desktop keeps the sidebar beside the map. Narrow screens switch between
@@ -1114,6 +1115,7 @@ onMounted(async () => {
     mapInstance = map
     // TV remote: OK enters the map, the arrows move it, Back leaves it (lane E1).
     attachMapRemote(map, mapRemoteWords(t))
+    nameZoomButtons(map, t)
     mapResizeObserver = new ResizeObserver(() => {
         if (!mapInstance || !mapEl.clientWidth || !mapEl.clientHeight) return
         map.setMinZoom(minimumMapZoom(mapEl))
@@ -1663,6 +1665,11 @@ onMounted(async () => {
     #jurisdiction-map .leaflet-control-zoom a { inline-size: 44px; block-size: 44px; line-height: 44px; }
     #jurisdiction-map .leaflet-control-attribution { max-inline-size: calc(100% - 1rem); }
 }
+/* Phone: the page grows and scrolls, so the map keeps a height at which its zoom buttons, its layer
+   buttons and its credit line do not cover each other. */
+[data-device="phone"] .app-shell--jurisdiction-map { block-size: auto; min-block-size: 100dvh; }
+[data-device="phone"] .jurisdiction-map-panel { flex: 1 0 auto; block-size: max(20rem, 50dvh); }
+[data-device="phone"] .jurisdiction-places { flex: 0 0 auto; max-block-size: 26rem; }
 /* ── Ocean background ── */
 #jurisdiction-map.leaflet-container {
     background: #a8c8e8 !important;
