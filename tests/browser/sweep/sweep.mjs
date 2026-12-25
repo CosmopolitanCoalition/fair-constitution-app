@@ -37,6 +37,7 @@ import { LOCALES } from '../../../resources/js/i18n/locales.generated.js';
 export const VERSION = 2;
 const GB = 1024 ** 3;
 const NEED_FREE = Number(process.env.CGA_SWEEP_MIN_FREE_GB || 0.6) * GB; // below this no new page starts
+const NEED_OPEN = Number(process.env.CGA_SWEEP_MIN_FREE_OPEN_GB || 0.3) * GB; // the same with the browser open: its memory is taken already
 const PER_BROWSER = Number(process.env.CGA_SWEEP_BROWSER_GB || 0.6) * GB;
 const WALLS = ['/login', '/register', '/operator/login'];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -353,18 +354,23 @@ export async function sweep(o, print = console.log) {
         try {
             while (next < todo.length && !stop) {
                 if (Date.now() > stopAt) { stop = 'the time is up'; break; }
-                for (let waited = 0; os.freemem() < NEED_FREE; waited += 5) {
+                // The check of a sign-in page is one request with no browser, so it does not wait for memory.
+                const light = todo[next].variant === 'sign-in';
+                for (let waited = 0; !light && os.freemem() < (browser?.isConnected() ? NEED_OPEN : NEED_FREE); waited += 5) {
                     if (waited === 0) print(`waiting: ${(os.freemem() / GB).toFixed(2)} GB of memory free`);
+                    // An open browser that waits a minute gives its memory back.
+                    if (waited === 60) { await browser?.close().catch(() => {}); browser = null; }
                     if (waited >= 300) { stop = 'too little memory for 5 minutes'; break; }
                     await sleep(5000);
                 }
                 if (stop) break;
+                if (next >= todo.length) break;
                 const unit = todo[next++];
                 const t = Date.now();
                 let result;
                 for (let turn = 1; turn <= 2; turn++) {
                     try {
-                        if (!browser || !browser.isConnected() || used >= 60) {
+                        if (unit.variant !== 'sign-in' && (!browser || !browser.isConnected() || used >= 60)) {
                             await browser?.close().catch(() => {});
                             browser = await open();
                             used = 0;
