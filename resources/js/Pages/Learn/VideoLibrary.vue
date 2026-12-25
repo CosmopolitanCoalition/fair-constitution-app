@@ -132,7 +132,7 @@ const titleOf = (v) => t(v.title_key, v.title);
 
         <!-- The sample-library note (operator, 2026-09-16): these films come from the Coalition
              website; the page says so on every visit. -->
-        <p class="frame-chip frame-chip--info vl-note"><Icon name="info" size="sm" />{{ t('c_me_routines.vl_sample') }}</p>
+        <p class="vl-note"><Icon name="info" size="sm" /><span>{{ t('c_me_routines.vl_sample') }}</span></p>
 
         <section id="featured" class="frame-card" aria-labelledby="vl-now">
             <div class="frame-card-head">
@@ -188,7 +188,10 @@ const titleOf = (v) => t(v.title_key, v.title);
 </template>
 
 <style scoped>
-.vl-note { margin: 0; }
+/* A whole sentence, so it is a line of text that wraps, not a chip on one line. */
+.vl-note { margin: 0; display: flex; align-items: flex-start; gap: var(--space-2); font-size: var(--text-sm); color: var(--gov-fg-muted); }
+.vl-note .icon { flex: none; margin-block-start: .2em; color: var(--status-info-fg); }
+.vl-note > span { min-inline-size: 0; overflow-wrap: anywhere; }
 /* Lean-back rows: a large target on a TV, the play action at the row end. */
 .vl-row { flex-wrap: wrap; min-block-size: calc(var(--frame-target, 2.75rem) * 1.3); }
 .vl-row .frame-row-main { flex: 1 1 14rem; }

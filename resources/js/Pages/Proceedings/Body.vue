@@ -106,14 +106,14 @@ const ruleWord = r => t(`c_personal.opr_rule_${r}`);
         <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
 
         <!-- W-0898 and W-0892: the same acts with a guide, one step on each screen. -->
-        <FlowLaunchCards v-if="isOrg" surface="organizations.proceedings" :subject="'organization:' + bodyId" :level="3" />
+        <FlowLaunchCards v-if="isOrg" surface="organizations.proceedings" :subject="'organization:' + bodyId" :level="2" />
         <template v-else-if="isBoard">
-            <FlowLaunchCards surface="organizations.board.chair" :subject="'board:' + bodyId" :level="3" />
-            <FlowLaunchCards surface="organizations.board.member" :subject="'board:' + bodyId" :level="3" />
+            <FlowLaunchCards surface="organizations.board.chair" :subject="'board:' + bodyId" :level="2" />
+            <FlowLaunchCards surface="organizations.board.member" :subject="'board:' + bodyId" :level="2" />
         </template>
 
         <section class="app-setting-card" aria-labelledby="opr-rules">
-            <h3 id="opr-rules">{{ t('c_personal.opr_rules') }}</h3>
+            <h2 id="opr-rules">{{ t('c_personal.opr_rules') }}</h2>
             <p>{{ t('c_personal.opr_rule_now', { rule: ruleWord(state.rule) }) }}</p>
             <p class="muted">{{ t('c_personal.opr_rule_needs', { yes: state.thresholds.required_yes, of: state.thresholds.serving, count: state.thresholds.required_yes }) }}</p>
             <p>{{ state.public ? t('c_personal.opr_public_now') : t('c_personal.opr_private_now') }}</p>
@@ -135,7 +135,7 @@ const ruleWord = r => t(`c_personal.opr_rule_${r}`);
 
         <template v-else>
             <section class="app-setting-card" aria-labelledby="opr-meetings">
-                <h3 id="opr-meetings">{{ t('c_personal.opr_meetings') }}</h3>
+                <h2 id="opr-meetings">{{ t('c_personal.opr_meetings') }}</h2>
                 <form v-if="can.propose && !openMeeting" class="stack" @submit.prevent="startMeeting">
                     <Field :label="t('c_personal.opr_meeting_title')"><template #control="{ id }"><input :id="id" v-model="meeting.title" required maxlength="160" class="field-input"></template></Field>
                     <Field :label="t('c_personal.opr_agenda')"><template #control="{ id }"><textarea :id="id" v-model="meeting.agenda" rows="4" class="field-input" /></template></Field>
@@ -143,7 +143,7 @@ const ruleWord = r => t(`c_personal.opr_rule_${r}`);
                 </form>
                 <p v-if="!state.meetings.length" class="muted">{{ t('c_personal.opr_no_meetings') }}</p>
                 <article v-for="m in state.meetings" :key="m.id" class="settings-tile--open">
-                    <h4>{{ m.title }} <span class="settings-pill">{{ statusWord(m.status) }}</span></h4>
+                    <h3>{{ m.title }} <span class="settings-pill">{{ statusWord(m.status) }}</span></h3>
                     <p class="muted">{{ t('c_personal.opr_opened_by', { name: m.opened_by, at: m.opened_at }) }}</p>
                     <ol v-if="m.agenda.length"><li v-for="(line, i) in m.agenda" :key="i">{{ line }}</li></ol>
                     <pre v-if="m.minutes" class="opr-minutes">{{ m.minutes }}</pre>
@@ -152,7 +152,7 @@ const ruleWord = r => t(`c_personal.opr_rule_${r}`);
             </section>
 
             <section class="app-setting-card" aria-labelledby="opr-motions">
-                <h3 id="opr-motions">{{ t('c_personal.opr_motions') }}</h3>
+                <h2 id="opr-motions">{{ t('c_personal.opr_motions') }}</h2>
                 <form v-if="can.propose" class="stack" @submit.prevent="propose">
                     <Field :label="t('c_personal.opr_motion_text')"><template #control="{ id }"><textarea :id="id" v-model="motion.text" required maxlength="4000" rows="3" class="field-input" /></template></Field>
                     <CheckboxField v-if="openMeeting" v-model="motion.in_meeting">{{ t('c_personal.opr_in_meeting', { title: openMeeting.title }) }}</CheckboxField>
@@ -180,7 +180,7 @@ const ruleWord = r => t(`c_personal.opr_rule_${r}`);
             </section>
 
             <section v-if="can.member && !isBoard" class="app-setting-card" aria-labelledby="opr-disputes">
-                <h3 id="opr-disputes">{{ t('c_personal.opr_disputes') }}</h3>
+                <h2 id="opr-disputes">{{ t('c_personal.opr_disputes') }}</h2>
                 <p class="muted">{{ t('c_personal.opr_not_a_court') }}</p>
                 <form class="stack" @submit.prevent="fileDispute">
                     <Field :label="t('c_personal.opr_dispute_title')"><template #control="{ id }"><input :id="id" v-model="dispute.title" required maxlength="160" class="field-input"></template></Field>
@@ -194,7 +194,7 @@ const ruleWord = r => t(`c_personal.opr_rule_${r}`);
                     <Btn type="submit" variant="primary" :disabled="busy">{{ t('c_personal.opr_file_dispute') }}</Btn>
                 </form>
                 <article v-for="c in state.cases" :key="c.id" class="settings-tile--open">
-                    <h4>{{ c.title }} <span class="settings-pill">{{ statusWord(c.status) }}</span></h4>
+                    <h3>{{ c.title }} <span class="settings-pill">{{ statusWord(c.status) }}</span></h3>
                     <p>{{ c.statement }}</p>
                     <p class="muted">{{ t('c_personal.opr_filed_by', { name: c.by }) }}<template v-if="c.against"> {{ t('c_personal.opr_against', { name: c.against }) }}</template></p>
                     <p v-if="c.hearers.length" class="muted">{{ t('c_personal.opr_heard_by', { names: listText(c.hearers) }) }}</p>

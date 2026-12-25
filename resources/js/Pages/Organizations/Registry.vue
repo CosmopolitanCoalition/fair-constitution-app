@@ -108,7 +108,7 @@ const JOIN_HREF = '/setup/walk/S2.7';
         <Banner v-if="constitutionError" tone="emergency" role="alert"><ReferenceText>{{ constitutionError }}</ReferenceText></Banner>
 
         <!-- Lane GF6-B: the guided flow of founding an organization. -->
-        <FlowLaunchCards surface="organizations.start" :level="3" />
+        <FlowLaunchCards surface="organizations.start" :level="2" />
 
         <!-- Start an organization: the real registration. Opens from the head button. -->
         <section v-if="isAssociated && registrationOpen" ref="registration" class="frame-card" aria-labelledby="reg-start-h">

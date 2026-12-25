@@ -78,7 +78,7 @@ const scoped = (path) => (scope.value ? `${path}?jurisdiction=${encodeURICompone
         <p v-if="flashStatus" class="civ-actions" role="status"><CivicChip tone="ok">{{ flashStatus }}</CivicChip></p>
         <p v-if="constitutionError" class="civ-actions" role="alert"><CivicChip tone="bad">{{ t('c_civic_frame.rb_not_filed') }}</CivicChip><span>{{ constitutionError }}</span></p>
 
-        <FlowLaunchCards surface="civic.halls.speak" :subject="selectedPlace?.id ? 'jurisdiction:' + selectedPlace.id : ''" :level="3" />
+        <FlowLaunchCards surface="civic.halls.speak" :subject="selectedPlace?.id ? 'jurisdiction:' + selectedPlace.id : ''" :level="2" />
 
         <FrameCard :title="t('c_civic.halls.deliberation', 'Deliberation')">
             <dl class="civ-stats">

@@ -497,6 +497,9 @@ a.frame-row:hover .frame-row-t { text-decoration: underline; }
   .frame-page-head h1 { font-size: var(--text-2xl); overflow-wrap: anywhere; }
   .frame-intro { font-size: var(--text-base); }
   .finish-progress { flex-wrap: wrap; }
+  /* A long name of a card and a long link beside it do not fit in one row: the link stands under the name. */
+  .frame-card-head { flex-wrap: wrap; }
+  .frame-card-head h2 { flex-basis: 9rem; }
   .frame-card { padding: var(--space-3); }
 }
 .frame-card-head h2, .frame-row-s, .frame-empty p, .frame-empty-title { overflow-wrap: anywhere; }

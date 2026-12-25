@@ -162,7 +162,7 @@ onBeforeUnmount(() => clearInterval(poll));
             <Btn variant="secondary" :pressed="open" @click="toggle">
                 <CalendarClock :size="16" class="me-1.5 inline" aria-hidden="true" />{{ tx('button') }}
             </Btn>
-            <span v-if="notice" class="text-xs text-gray-300" role="status">{{ notice }}</span>
+            <span v-if="notice" class="text-xs text-gov-fg-muted" role="status">{{ notice }}</span>
         </div>
 
         <form v-if="open && inRoom" class="space-y-3" @submit.prevent="save">
@@ -192,7 +192,7 @@ onBeforeUnmount(() => clearInterval(poll));
                 <label v-for="a in accounts" :key="a.key" class="flex items-center gap-2">
                     <input v-model="form.accounts" type="checkbox" class="rounded" :value="a.key" /> {{ a.name }}
                 </label>
-                <p v-if="!accounts.length" class="text-xs text-gray-300">{{ tx('no_accounts') }}</p>
+                <p v-if="!accounts.length" class="text-xs text-gov-fg-muted">{{ tx('no_accounts') }}</p>
             </fieldset>
             <fieldset class="flex flex-wrap items-center gap-4">
                 <legend class="font-medium">{{ tx('shape') }}</legend>
@@ -206,7 +206,7 @@ onBeforeUnmount(() => clearInterval(poll));
                     <option v-for="s in scenes" :key="s.id" :value="s.id">{{ s.name }}</option>
                 </select>
             </label>
-            <p class="text-xs text-gray-300">{{ tx('how') }}</p>
+            <p class="text-xs text-gov-fg-muted">{{ tx('how') }}</p>
             <Btn variant="primary" type="submit" :disabled="!canSave">{{ tx('save') }}</Btn>
         </form>
 
@@ -214,12 +214,12 @@ onBeforeUnmount(() => clearInterval(poll));
             <li v-for="s in mine" :key="s.id" class="rounded-lg border border-black/10 p-2 dark:border-white/10">
                 <div class="flex flex-wrap items-center gap-2">
                     <span class="font-medium">{{ s.title }}</span>
-                    <span class="text-xs text-gray-300">{{ when(s.starts_at) }} - {{ when(s.ends_at) }}</span>
+                    <span class="text-xs text-gov-fg-muted">{{ when(s.starts_at) }} - {{ when(s.ends_at) }}</span>
                     <span class="rounded-full bg-black/10 px-2 py-0.5 text-xs dark:bg-white/10">{{ statusText(s) }}</span>
-                    <span v-if="s.owner" class="text-xs text-gray-300">{{ tx('for_owner', { name: s.owner }) }}</span>
+                    <span v-if="s.owner" class="text-xs text-gov-fg-muted">{{ tx('for_owner', { name: s.owner }) }}</span>
                 </div>
-                <p class="text-xs text-gray-300">{{ listText([...(s.targets ?? []).map((x) => x.name), ...(s.on_node ? [tx('this_node')] : [])]) }}</p>
-                <p v-if="s.last_error && s.status !== 'done' && s.status !== 'cancelled'" class="text-xs text-amber-300" role="alert">{{ s.last_error }}</p>
+                <p class="text-xs text-gov-fg-muted">{{ listText([...(s.targets ?? []).map((x) => x.name), ...(s.on_node ? [tx('this_node')] : [])]) }}</p>
+                <p v-if="s.last_error && s.status !== 'done' && s.status !== 'cancelled'" class="text-xs text-status-warning" role="alert">{{ s.last_error }}</p>
                 <div class="mt-1 flex flex-wrap gap-3 text-xs">
                     <button v-if="s.mine && s.status === 'running' && s.broadcast_live" type="button" class="underline" @click="stopNow(s)">{{ tx('stop') }}</button>
                     <button v-if="s.can_cancel" type="button" class="underline" @click="cancel(s)">{{ tx('cancel') }}</button>
@@ -227,6 +227,6 @@ onBeforeUnmount(() => clearInterval(poll));
             </li>
         </ul>
 
-        <p v-if="error" class="text-sm text-amber-300" role="alert">{{ error }}</p>
+        <p v-if="error" class="text-sm text-status-warning" role="alert">{{ error }}</p>
     </section>
 </template>

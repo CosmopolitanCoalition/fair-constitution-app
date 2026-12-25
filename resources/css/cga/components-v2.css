@@ -800,11 +800,12 @@ a.tour-stop:hover { border-color: var(--gov-border-strong); text-decoration: non
 .vplayer-time { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--gov-fg-muted); font-variant-numeric: tabular-nums; flex-shrink: 0; }
 .vplayer-seek { flex: 1 1 auto; min-inline-size: 0; accent-color: var(--gov-primary); block-size: 1.5rem; }
 .vplayer-tracks { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); }
-.vtrack { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); color: var(--gov-fg-muted); }
+.vtrack { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); max-inline-size: 100%; font-size: var(--text-sm); color: var(--gov-fg-muted); }
 .vtrack .vtrack-lbl { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--gov-fg-subtle); }
-.vtrack .select { inline-size: auto; max-inline-size: 14rem; }
+.vtrack .select { inline-size: auto; max-inline-size: min(100%, 14rem); }
 .vtrack--link { font-size: var(--text-sm); }
-.vplayer-status { font-size: var(--text-xs); color: var(--gov-fg-muted); display: flex; align-items: center; gap: var(--space-1); }
+/* The state is one line of running text: it wraps between its words, in every language and text size. */
+.vplayer-status { font-size: var(--text-xs); color: var(--gov-fg-muted); overflow-wrap: anywhere; }
 .vplayer-status .icon { color: var(--status-success); }
 .vplayer-cap { font-size: var(--text-sm); color: var(--gov-fg-muted); display: flex; flex-direction: column; gap: var(--space-2); }
 .vplayer-meta { display: block; }
@@ -1005,7 +1006,8 @@ a.ticket-row:hover { border-color: var(--gov-border-strong); text-decoration: no
   border-block-end: 1px solid var(--gov-border); -webkit-overflow-scrolling: touch;
 }
 .profile-tab {
-  display: inline-flex; align-items: center; gap: var(--space-1); white-space: nowrap;
+  /* The strip scrolls; a tab keeps the width of its word and never shrinks below it. */
+  flex: none; display: inline-flex; align-items: center; gap: var(--space-1); white-space: nowrap;
   padding: var(--space-2) var(--space-3); border: 0; background: none; cursor: pointer;
   color: var(--gov-fg-muted); font: inherit; font-size: var(--text-sm);
   border-block-end: 2px solid transparent; margin-block-end: -1px;
