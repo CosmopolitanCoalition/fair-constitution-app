@@ -10395,6 +10395,22 @@
    ],
    "uniques": 2
   },
+  "room_streams_in": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "id",
+    "name",
+    "room",
+    "room_id",
+    "room_kind",
+    "status",
+    "token_hash",
+    "user_id"
+   ],
+   "uniques": 1
+  },
   "routine_runs": {
    "checks": 0,
    "closed_lists": {},

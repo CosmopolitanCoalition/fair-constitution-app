@@ -62,6 +62,8 @@ return Application::configure(basePath: dirname(__DIR__))
             Route::middleware('throttle:1200,1')->prefix('internal/broadcast')->group(function (): void {
                 Route::get('jobs', [\App\Http\Controllers\Broadcast\StreamServerController::class, 'jobs']);
                 Route::post('auth', [\App\Http\Controllers\Broadcast\StreamServerController::class, 'auth']);
+                // Work row W-1119: a stream for a call arrives now. The answer says go or stop.
+                Route::post('arrival', [\App\Http\Controllers\Broadcast\StreamServerController::class, 'arrival']);
             });
 
             // Lane node-mail (W-0501): the node's mail container asks about each recipient and hands each

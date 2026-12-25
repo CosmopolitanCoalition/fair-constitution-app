@@ -24,7 +24,7 @@ use RuntimeException;
  * spoken words (Voice\CallWindowVoice) and the assistant tools (MeetingTools) all read this class.
  *
  * A PART OF A MEETING (an "item") says:
- *   key          transcript | speakers | recording | captions | broadcast (KEYS names the order; a later part adds its own key)
+ *   key          transcript | speakers | recording | captions | broadcast | streams (KEYS names the order; a later part adds its own key)
  *   on           the part runs now in this room. Every person in the call sees it
  *   mine         it runs for or by this person
  *   by           who turned it on, or null
@@ -33,7 +33,7 @@ use RuntimeException;
  *   can_off      this person may turn it off now
  *   needs        what the act of this moment asks for: 'reason' (a written reason to turn it off),
  *                'places' (the places a broadcast goes to), 'publish' (what happens with a recording at
- *                the end), or null
+ *                the end), 'address' (the name of a stream, for its send address), or null
  *   others       broadcasts of other people that this person ends by turning it off. An own one ends first
  *   why          one plain sentence when this person may not change it, or null
  *
@@ -43,6 +43,9 @@ use RuntimeException;
  *
  * The speaker names say also: waits (the speaker service does not answer now) and voice (this person: 'none' taught
  * the box no voice, 'off' did and did not agree to its use in meetings, 'on' agreed).
+ *
+ * The streams in say also: streams (the ones this person sees, StreamsIn::listing) and waiting (how many stand at the
+ * door, for the host only). `by` holds the names of the streams, not of people: that is the name under the tile.
  *
  * NO RULE IS HERE. Each part has its owner and its rules stay there:
  *   transcript   MeetingTranscripts and TranscriptPower: the presiding role or the owner of the room.
@@ -55,9 +58,11 @@ use RuntimeException;
  *   broadcast    Broadcasts and Cohosts: a person in the room starts an own one; its owner, the host
  *                of a private room and an operator end it. The picture comes from the browser of the
  *                person, so the browser starts it (lib/roomBroadcast.js), after the person chose the places
+ *   streams      StreamsIn: a person who may enter the room makes a send address; the presiding person or the
+ *                owner of the room lets the stream in, mutes it and takes it out
  *
  * THE ROOM is named by its call room (the Matrix room id), which every call knows. Its body or private
- * room is found from it. A public square has no body: it has only a broadcast. A room that another box
+ * room is found from it. A public square has no body and no host: it has only a broadcast. A room that another box
  * holds is seen as far as this box knows it.
  *
  * Nothing is stored here. A refused act throws RuntimeException with one plain sentence.
@@ -74,8 +79,10 @@ class MeetingState
 
     public const BROADCAST = 'broadcast';
 
+    public const STREAMS = 'streams';
+
     /** The parts, in the order a person sees them. */
-    public const KEYS = [self::TRANSCRIPT, self::SPEAKERS, self::RECORDING, self::CAPTIONS, self::BROADCAST];
+    public const KEYS = [self::TRANSCRIPT, self::SPEAKERS, self::RECORDING, self::CAPTIONS, self::BROADCAST, self::STREAMS];
 
     /** The body or private room behind a call room: the entity of the Matrix room => the kind of GuestCalls. */
     private const KINDS = [
@@ -93,6 +100,7 @@ class MeetingState
         private readonly Cohosts $cohosts,
         private readonly MeetingRecordings $recordings,
         private readonly MeetingSpeakers $speakers,
+        private readonly StreamsIn $streams,
     ) {}
 
     // =========================================================================
@@ -155,6 +163,7 @@ class MeetingState
                 $ref === null ? $this->recordingAway($user, $place) : $this->recording($user, $ref),
                 $ref === null ? null : $this->captionsOf($user, $ref),
                 $this->broadcast($user, $place),
+                $ref === null ? null : $this->streamsOf($user, $ref),
             ])),
         ];
     }
@@ -175,7 +184,7 @@ class MeetingState
         $names = $seat->isAdmitted() ? [] : ['by' => null];
 
         return ['room' => 'guest:'.$seat->getKey(), 'kind' => null, 'id' => null,
-            'items' => array_map(fn (array $item) => ['why' => $needs, 'can_on' => false, 'can_off' => false, 'needs' => null] + $names + (array_key_exists('past', $item) ? ['past' => null, 'hours' => null] : []) + $item, $view['items'])];
+            'items' => array_map(fn (array $item) => ['why' => $needs, 'can_on' => false, 'can_off' => false, 'needs' => null] + $names + (array_key_exists('past', $item) ? ['past' => null, 'hours' => null] : []) + (array_key_exists('streams', $item) ? ['streams' => []] : []) + $item, $view['items'])];
     }
 
     /** One part of a view, or null. */
@@ -325,6 +334,31 @@ class MeetingState
         ]);
     }
 
+    /** @return array<string, mixed>|null */
+    private function streamsOf(?User $user, array $ref): ?array
+    {
+        if (! $this->streams->built()) {
+            return null;
+        }
+        $all = $this->streams->listing($user, $ref);
+        $closed = $this->streams->closed($ref);
+        if ($all === [] && $closed !== null && ! (StreamsIn::ready() ? $this->streams->isHost($user, $ref) : $user?->is_operator)) {
+            // No stream is there and none can come: the host reads why, or the operator when the program does not run.
+            return null;
+        }
+        $in = array_values(array_filter($all, fn (array $s) => $s['state'] === 'in'));
+        $canOn = $closed === null && $this->streams->mayOffer($user, $ref);
+        $canOff = in_array(true, array_column($all, 'can_end'), true);
+
+        return self::row(self::STREAMS, [
+            'on' => $in !== [], 'mine' => in_array(true, array_column($in, 'mine'), true),
+            'by' => $in === [] ? null : implode(', ', array_slice(array_column($in, 'name'), 0, 5)),
+            'can_on' => $canOn, 'can_off' => $canOff, 'needs' => $canOn ? 'address' : null,
+            'why' => $canOn || $canOff ? null : ($closed ?? __('This needs an account.')),
+            'streams' => $all, 'waiting' => count(array_filter($all, fn (array $s) => $s['state'] === 'waiting' && $s['can_admit'])),
+        ]);
+    }
+
     /**
      * The broadcasts of the room that run now, of this box and of others, and the state of this
      * person's request when another box holds the room (null for a room of this box).
@@ -381,6 +415,11 @@ class MeetingState
             if ($r !== null) {
                 $this->recordings->stop($by, $r);
             }
+
+            return;
+        }
+        if ($key === self::STREAMS) {
+            $on ? throw new RuntimeException(__('Make a send address for the stream in the call window.')) : $this->streams->endAll($by, $ref);
 
             return;
         }

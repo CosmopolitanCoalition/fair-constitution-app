@@ -26,7 +26,8 @@ class MeetingStateTest extends TestCase
         $ref = $this->room('private', [$ann], [$ann, $ben]);
         $s = $this->state($ann, $ref);
         $this->assertSame(['private', $ref['id']], [$s['kind'], $s['id']], 'the call learns the record of its room');
-        $this->assertSame(MeetingState::KEYS, array_column($s['items'], 'key'));
+        // This box does not run the program that brings a stream into a call, so the call shows no such part (StreamsInTest has it).
+        $this->assertSame([...array_diff(MeetingState::KEYS, [MeetingState::STREAMS])], array_column($s['items'], 'key'));
         $this->assertSame([false, true, false], [$s['by_key']['transcript']['on'], $s['by_key']['transcript']['can_on'], $s['by_key']['transcript']['can_off']]);
 
         $this->turn($ben, $ref, 'transcript', true)->assertStatus(422);
