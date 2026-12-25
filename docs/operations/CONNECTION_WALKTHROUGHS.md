@@ -2937,6 +2937,17 @@ A person who has a key of their own connects it in the same way. Their documents
 | The signing program is off | Press **Turn on**. When nothing happens for two minutes, the host step of the box does not run. |
 | This page is for the owner of this box | A signer opened a part of the link. The whole link is needed. |
 
+#### 8.8 What was proved with the free edition
+
+This was run on 2026-12-24 with DocuSeal 2.3.5 in a closed test network, behind `docker/nginx/signing.conf`. Version 3.4.4 was not run there. Its list of addresses was read.
+
+- The free edition takes a request for signature with the API key: `POST /api/submissions` with `template_id`, `send_email` and `submitters`. A `values` entry fills a field of the sheet by its name.
+- Two signers opened `/s/...` at the name of the program without a pass, and signed. Every file of the page came. The credit of DocuSeal was in the page.
+- The start page, the sign-in, the settings, the API and the setup answered 403 without the pass of the owner.
+- DocuSeal posted `form.completed` for each signer and `submission.completed` at the end. The secret came as the header with the name that was set in DocuSeal.
+- `GET /api/submissions/{id}/documents` gives the signed PDF. `audit_log_url` of `GET /api/submissions/{id}` gives the audit trail. Both links carry the **App URL** of DocuSeal. Inside the box, read the same path at `http://signing:3000`.
+- With the program stopped, every address of the name shows the page "off" (503).
+
 ---
 
 ## Group E: Accounts, phone, mail and model keys
