@@ -5,6 +5,9 @@
     "The places you stream to are connected at Restream.",
     "A picture for the app."
   ],
+  "signup": {
+    "text": "Restream has a free plan. Make the account at Restream, then come back here."
+  },
   "provider_steps": [
     {
       "text": "Open the page Applications of Restream and sign in. Press Create New.",

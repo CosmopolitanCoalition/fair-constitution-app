@@ -5,6 +5,9 @@
     "For real money you need a PayPal Business account.",
     "For an organization you must be its agent."
   ],
+  "signup": {
+    "text": "Make the account at PayPal, then come back here."
+  },
   "provider_steps": [
     {
       "text": "Open Apps & Credentials at PayPal and sign in.",

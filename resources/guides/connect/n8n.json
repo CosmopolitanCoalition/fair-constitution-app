@@ -4,6 +4,9 @@
     "You run n8n yourself, or you have a paid n8n Cloud plan. The free trial has no API.",
     "This box can reach the address of n8n."
   ],
+  "signup": {
+    "text": "An account is for n8n Cloud, which costs money. An n8n that you run yourself needs no account there."
+  },
   "provider_steps": [
     {
       "text": "Open your own n8n and sign in. Open Instance settings, then n8n API. Older versions call the first page Settings.",

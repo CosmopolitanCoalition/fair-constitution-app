@@ -199,6 +199,8 @@ final class ConnectGuideDesk
             // The first question of a service that can be used in two ways. The page keeps the steps of the answer.
             'ask' => $g['ask'] === null ? null : $g['ask'] + ['value' => OAuthAccounts::mode($service, $have['config']) ?? (string) ($g['ask']['options'][0]['value'] ?? '')],
             'need' => $g['need'],
+            // W-1120: the step "I have no account yet", with the sign-up link and who gets the credit for it.
+            'signup' => self::signup($g, $service),
             'provider_steps' => array_map(fn ($s, $i) => [
                 'text' => $s['text'], 'link' => $s['link'], 'link_label' => $s['link_label'], 'copies' => $s['copy'] !== null, 'for' => $s['for'] ?? null,
                 'copy' => in_array($s['copy'], ConnectGuides::COPY, true) ? $copy[$s['copy']] : $s['copy'],
@@ -209,6 +211,15 @@ final class ConnectGuideDesk
             'sign_in' => $signIn, 'signed_in' => $have['signed_in'], 'saved' => $have['saved'],
             'test_ok' => $g['test']['ok'], 'done' => $g['done'], 'done_links' => $g['done_links'], 'testable' => true,
         ];
+    }
+
+    /** The words of the step and the offer of SignupCredits for the person at the page, or null. */
+    private static function signup(array $g, string $service): ?array
+    {
+        $by = auth()->user();
+        $offer = $g['signup'] === null ? null : app(SignupCredits::class)->offer($by instanceof User ? $by : null, $service);
+
+        return $offer === null ? null : ['text' => $g['signup']['text']] + $offer;
     }
 
     private static function field(string $key, array $words, string $label, bool $required): array
@@ -255,7 +266,7 @@ final class ConnectGuideDesk
             }
         }
 
-        return ['service' => $offer['id'], 'ask' => null, 'need' => [], 'provider_steps' => $steps, 'fields' => [], 'choose' => [], 'test' => ['ok' => null, 'errors' => []],
+        return ['service' => $offer['id'], 'ask' => null, 'need' => [], 'signup' => null, 'provider_steps' => $steps, 'fields' => [], 'choose' => [], 'test' => ['ok' => null, 'errors' => []],
             'done' => [], 'done_links' => [], 'organization' => ['offered' => true, 'note' => null]];
     }
 

@@ -18,6 +18,7 @@ The test `tests/Feature/ConnectGuidesTest.php` checks every file. It names each 
 | `service` | The service id. It is the same as the file name. |
 | `ask` | Only for a service that is used in two ways. The first question. See below. |
 | `need` | A list of texts. What the person must have before the start. |
+| `signup` | Only for a service with a known sign-up page. `{ "text": "..." }`: the words of the step "I have no account yet". It holds no link. The address, and who can get a credit for it, stand in `resources/referrals/programmes.json` under the same service id. See `resources/referrals/_schema.md`. |
 | `provider_steps` | A list of steps at the provider, in order. |
 | `fields` | One entry for each value the person brings back. The key is the field key of the connector, or `secret` for its key. |
 | `choose` | A list of choices the page reads from the service. The person picks a name. Set `optional` to true for a choice the service works without. `only` keeps the things of one kind: `{ "path": "*.type", "is": [0, 5] }`. |
