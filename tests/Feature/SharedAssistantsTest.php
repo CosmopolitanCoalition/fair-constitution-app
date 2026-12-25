@@ -71,7 +71,7 @@ class SharedAssistantsTest extends TestCase
             });
         };
         $basic('organizations', ['name' => null, 'type' => 'nonprofit', 'agent_user_id' => null, 'status' => 'active']);
-        $basic('org_memberships', ['organization_id' => null, 'user_id' => null, 'status' => 'active', 'joined_at' => null, 'ended_at' => null]);
+        $basic('org_memberships', ['organization_id' => null, 'user_id' => null, 'status' => 'active', 'accepted_at' => null, 'ended_at' => null]);
         $basic('jurisdictions', ['name' => null]);
         $basic('residency_confirmations', ['user_id' => null, 'jurisdiction_id' => null, 'is_active' => true, 'deactivated_at' => null]);
         $basic('legislatures', ['jurisdiction_id' => null, 'status' => 'active']);
@@ -112,7 +112,7 @@ class SharedAssistantsTest extends TestCase
     private function org(): string
     {
         $id = $this->row('organizations', ['name' => 'Harbor Club', 'agent_user_id' => $this->ann->id]);
-        $this->row('org_memberships', ['organization_id' => $id, 'user_id' => $this->bo->id, 'joined_at' => now()]);
+        $this->row('org_memberships', ['organization_id' => $id, 'user_id' => $this->bo->id, 'accepted_at' => now()]);
 
         return $id;
     }
@@ -272,6 +272,19 @@ class SharedAssistantsTest extends TestCase
         $this->actingAs($this->ann)->patchJson("/workspace/api/assistants/$a", ['may_talk' => 'members'])->assertOk();
         DB::table('residency_confirmations')->update(['is_active' => false]);
         $this->say($c, $this->bo, 'More')->assertForbidden();
+    }
+
+    public function test_a_representative_who_holds_an_elected_seat_makes_the_assistants_of_the_community(): void
+    {
+        $j = $this->community();
+        // A certified winner holds the seat with the status "elected".
+        DB::table('legislature_members')->where('user_id', $this->ann->id)->update(['status' => 'elected']);
+        $a = $this->make('community', $j);
+        $people = app(\App\Services\Assistant\Sessions\AssistantShelf::class)->people(DB::table('assistants')->find($a), (string) $this->bo->id);
+        $this->assertContains((string) $this->ann->id, array_column($people, 'id'));
+        $this->assertSame([$j], array_column(app(\App\Services\Assistant\Sessions\AssistantShelf::class)->owners((string) $this->ann->id), 'id'));
+        DB::table('legislature_members')->where('user_id', $this->ann->id)->update(['status' => 'term_ended']);
+        $this->actingAs($this->ann)->patchJson("/workspace/api/assistants/$a", ['may_talk' => 'nobody'])->assertStatus(422);
     }
 
     public function test_a_sensitive_matter_is_reached_by_the_person_charged_and_the_people_involved_only(): void

@@ -4,6 +4,7 @@ namespace App\Services\Assistant\Sessions;
 
 use App\Services\Assistant\Locked\LockedAnswers;
 use App\Services\Assistant\TurnRedactor;
+use App\Services\Assistant\Upkeep\ConversationUpkeep;
 use App\Services\Assistant\Voice\CommandWords;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -11,7 +12,8 @@ use Illuminate\Support\Str;
 /**
  * W-1113 - finds what was said long ago in one saved conversation.
  *
- * A summary of a long conversation loses details. The messages behind it stay stored, so the ones
+ * A summary of a long conversation loses details, and a summary can be late when the model does not
+ * answer. Every message stays stored, so the ones that the request does not carry whole and
  * that share words with the new message are read again and given to the model as a few short lines.
  * Nothing outside this one conversation is read. No model is asked.
  *
@@ -28,37 +30,34 @@ class EarlierTurns
     /** The longest line, in characters. */
     private const LINE = 300;
 
-    /** The most folded messages read for one question, the newest first. */
+    /** The most messages read for one question, the newest first. */
     private const READ = 5000;
 
     /** The most words of a question that are looked for. */
     private const WORDS = 8;
 
-    /** @return list<string> the lines, the oldest first */
-    public function lines(object $conversation, string $message): array
+    /**
+     * @param  string|null  $said  the id of the new message when it is stored already
+     * @return list<string> the lines, the oldest first
+     */
+    public function lines(object $conversation, string $message, ?string $said = null): array
     {
-        $seq = $conversation->summary_seq ?? null;
-        $through = $conversation->summary_through ?? null;
         $words = self::words($message);
-        if ($words === [] || ($seq === null && empty($through))) {
+        if ($words === []) {
             return [];
         }
-        $folded = DB::table('assistant_messages')->where('conversation_id', $conversation->id)
-            ->where(function ($w) use ($seq, $through) {
-                if ($seq !== null) {
-                    $w->where('seq', '<=', (int) $seq);
-                }
-                if (! empty($through)) {
-                    $w->orWhere(fn ($n) => $n->whereNull('seq')->where('created_at', '<=', $through));
-                }
-            })
+        // The newest messages outside the summary go to the model whole (OneConversation::history). Every older one is looked through, folded or not.
+        $whole = DB::table('assistant_messages')->where('conversation_id', $conversation->id)->when($said !== null, fn ($w) => $w->where('id', '<>', $said));
+        ConversationUpkeep::outsideSummary($whole, $conversation);
+        $sent = $whole->orderByDesc('created_at')->orderByDesc('seq')->orderBy('role')->limit(app(ConversationUpkeep::class)->window())->pluck('id')->push($said)->filter()->all();
+        $older = DB::table('assistant_messages')->where('conversation_id', $conversation->id)->whereNotIn('id', $sent)
             ->where(fn ($w) => $w->where('role', 'user')->orWhereNull('tool')->orWhereIn('tool', ['', 'memory', 'propose_memory']))
             ->whereNotIn('body', [__(TurnRedactor::BALLOT), __(LockedAnswers::STORED)])
             ->orderByDesc('created_at')->limit(self::READ)->select(['id', 'role', 'body', 'created_at', 'user_id']);
         $hit = 'case when lower(body) like ? then 1 else 0 end';
         $score = implode(' + ', array_fill(0, count($words), $hit));
         $like = array_map(fn ($w) => '%'.$w.'%', $words);
-        $rows = DB::query()->fromSub($folded, 'm')->whereRaw("($score) > 0", $like)
+        $rows = DB::query()->fromSub($older, 'm')->whereRaw("($score) > 0", $like)
             ->orderByRaw("($score) desc", $like)->orderByDesc('created_at')->orderBy('id')->limit(self::LINES)->get(['role', 'body', 'created_at', 'user_id']);
         $names = ConversationRows::shared($conversation) ? ConversationRows::names($rows) : [];
 

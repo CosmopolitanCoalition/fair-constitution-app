@@ -58,7 +58,7 @@ class Conversations
         $device ??= $this->one->device(null);
         $channel = ($chat['channel'] ?? null) === 'spoken' ? 'spoken' : 'typed';
         $turn = $this->one->begin($userId, $message, $channel, $device, [], $conversation);
-        $earlier = $turn['ballot'] ? [] : rescue(fn () => app(EarlierTurns::class)->lines($conversation, $message), [], false);
+        $earlier = $turn['ballot'] ? [] : rescue(fn () => app(EarlierTurns::class)->lines($conversation, $message, $turn['said_id']), [], false);
         $carried = ['role' => $assistant !== null ? $assistant->directive : ($conversation->role_text ?? null)] + $this->one->carried($turn);
         $reply = $this->assistant->reply($userId, $message, $turn['history'], ['commands' => $commands, 'earlier' => $earlier] + $chat + $carried);
         $reply = $this->one->finish($turn, $userId, $reply, $channel, $device);

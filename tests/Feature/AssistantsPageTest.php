@@ -40,7 +40,7 @@ class AssistantsPageTest extends TestCase
     protected function setUp(): void
     {
         $this->boxSetUp();
-        foreach (['organizations' => ['name', 'agent_user_id', 'type', 'status'], 'org_memberships' => ['organization_id', 'user_id', 'status', 'joined_at', 'ended_at'],
+        foreach (['organizations' => ['name', 'agent_user_id', 'type', 'status'], 'org_memberships' => ['organization_id', 'user_id', 'status', 'accepted_at', 'ended_at'],
             'residency_confirmations' => ['user_id', 'jurisdiction_id', 'deactivated_at'], 'legislatures' => ['jurisdiction_id', 'status'], 'legislature_members' => ['legislature_id', 'user_id', 'status', 'vacated_at']] as $name => $columns) {
             Schema::dropIfExists($name);
             Schema::create($name, function ($t) use ($columns) {
@@ -77,7 +77,7 @@ class AssistantsPageTest extends TestCase
     private function org(): string
     {
         $id = $this->row('organizations', ['name' => 'Harbor Club', 'agent_user_id' => $this->bo->id, 'type' => 'nonprofit', 'status' => 'active']);
-        $this->row('org_memberships', ['organization_id' => $id, 'user_id' => $this->ann->id, 'status' => 'active', 'joined_at' => now()]);
+        $this->row('org_memberships', ['organization_id' => $id, 'user_id' => $this->ann->id, 'status' => 'active', 'accepted_at' => now()]);
 
         return $id;
     }
@@ -139,7 +139,7 @@ class AssistantsPageTest extends TestCase
     public function test_the_marks_of_a_shared_assistant_are_of_each_person_and_its_people_show_by_right(): void
     {
         $org = $this->org();
-        $this->row('org_memberships', ['organization_id' => $org, 'user_id' => $this->person('cy@example.test')->id, 'status' => 'active', 'joined_at' => now()]);
+        $this->row('org_memberships', ['organization_id' => $org, 'user_id' => $this->person('cy@example.test')->id, 'status' => 'active', 'accepted_at' => now()]);
         $a = $this->make('Minutes', ['owner_kind' => 'organization', 'owner_id' => $org], $this->bo);
         $this->actingAs($this->ann)->putJson("/workspace/api/assistants/$a/mark", ['archived' => true])->assertOk();
         $this->assertSame([], $this->shelf()['data']);

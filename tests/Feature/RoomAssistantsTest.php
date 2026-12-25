@@ -93,7 +93,7 @@ class RoomAssistantsTest extends TestCase
         $basic('matrix_identities', ['user_id' => null, 'matrix_localpart' => null, 'matrix_user_id' => null]);
         $basic('matrix_rooms', ['matrix_room_id' => null, 'room_type' => null, 'entity_type' => null, 'entity_id' => null, 'space_type' => null, 'is_public' => false, 'is_encrypted' => false, 'tombstoned_at' => null]);
         $basic('organizations', ['name' => null, 'type' => 'nonprofit', 'agent_user_id' => null, 'status' => 'active']);
-        $basic('org_memberships', ['organization_id' => null, 'user_id' => null, 'status' => 'active', 'joined_at' => null, 'ended_at' => null]);
+        $basic('org_memberships', ['organization_id' => null, 'user_id' => null, 'status' => 'active', 'accepted_at' => null, 'ended_at' => null]);
         $basic('jurisdictions', ['name' => null, 'adm_level' => null]);
         $basic('residency_confirmations', ['user_id' => null, 'jurisdiction_id' => null, 'is_active' => true, 'deactivated_at' => null]);
         $basic('legislatures', ['jurisdiction_id' => null, 'status' => 'active']);
@@ -581,6 +581,11 @@ class RoomAssistantsTest extends TestCase
         $this->assertStringContainsString('not in the room', (string) $say($this->ann, 'remove the writer assistant from the harbor room'));
         $this->assertSame(0, DB::table('room_assistants')->whereNull('removed_at')->count());
         $this->assertStringContainsString('no room', (string) $say($this->cy, 'which assistants are in the harbor room'));
+        // A title that holds the word "room" itself is found by its whole title.
+        DB::table('social_spaces')->where('id', $this->space)->update(['title' => 'Harbor assistant room']);
+        $this->assertStringContainsString('Writer is in the room Harbor assistant room now.', (string) $say($this->ann, 'add the writer assistant to the harbor assistant room'));
+        $this->assertStringContainsString('house-model', (string) $say($this->bo, 'which assistants are in the harbor assistant room'));
+        $this->assertStringContainsString('no room', (string) $say($this->ann, 'which assistants are in the assistant room'));
     }
 
     public function test_a_closed_account_takes_its_seats_and_answers_with_it(): void

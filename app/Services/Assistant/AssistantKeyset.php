@@ -37,7 +37,10 @@ class AssistantKeyset
 
     public const ISSUERS = ['operator', 'household', 'organization'];
 
-    /** The order used until the person saves one. The self-hosted model joins when the person asks for the local model. */
+    /**
+     * The order used until the person saves one. The self-hosted model goes first when the person asks for
+     * the local model. It also answers by itself when nothing else can (localAnswers).
+     */
     public const DEFAULT_ORDER = ['own_key', 'subkey'];
 
     private ?bool $ready = null;
@@ -142,7 +145,26 @@ class AssistantKeyset
             }
         }
 
-        return ['llm' => null, 'stopped' => $stopped];
+        // The one model the person connected answers. A sentence that says "No model is connected" would be wrong here.
+        return $stopped === null && $this->localAnswers($userId, $order) ? $this->resolve($userId, 'local') : ['llm' => null, 'stopped' => $stopped];
+    }
+
+    /**
+     * Does the person's own local model answer because no other source can? That is so when the person
+     * saved no order (an order that leaves the local model out is a choice, and it holds), the local
+     * model was not asked yet, it is connected, and the box has no model or does not share it.
+     *
+     * @param  list<string>  $asked  the sources that were asked
+     */
+    private function localAnswers(string $userId, array $asked): bool
+    {
+        if (in_array('self_hosted', $asked, true) || $this->savedOrder($userId) !== null
+            || (app(NodeModelKey::class)->model() !== null && app(NodeAssistant::class)->admit($userId) !== 'off')) {
+            return false;
+        }
+        $local = $this->integrations->load($userId, 'local_model');
+
+        return $local && ! empty($local['config']['endpoint']) && ! empty($local['config']['model']);
     }
 
     /** The smallest and the largest context size a connection may name, in tokens. */
@@ -206,7 +228,7 @@ class AssistantKeyset
                 }
             }
 
-            return null;
+            return $this->localAnswers($userId, $order) ? $this->contextSize($userId, 'local') : null;
         }, null, false);
     }
 
