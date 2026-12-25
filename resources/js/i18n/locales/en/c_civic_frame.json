@@ -440,7 +440,7 @@
   "ra_vc_certified_at": "Certified",
   "ra_vc_certifies": "This certifies {name}.",
   "ra_vc_who_certifies": "Members of the election board certify. The count usually certifies on its own when it ends.",
-  "ra_vc_exhausted_body": "No remaining candidate can reach the quota. A special election is held no sooner than {min} and no later than {max} days after the vacancy.",
+  "ra_vc_exhausted_body": "No remaining candidate can reach the quota. A special election is held at least {min} days and at most {max} days after the vacancy.",
   "ra_vc_special": "Special election",
   "ra_vc_special_opens": "Ranked voting opens",
   "ra_vc_open_special": "Open the special election",

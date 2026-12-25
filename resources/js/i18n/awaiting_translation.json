@@ -8572,7 +8572,7 @@
       "zh-Hans",
       "zu"
     ],
-    "page_texts": 26808,
+    "page_texts": 26811,
     "root_texts": 3,
     "server_texts": 13942,
     "groups": [
@@ -8763,7 +8763,10 @@
             "education_groups_create.s3_detail",
             "education_invite_landing.why",
             "education_jurisdictions_restoration.s5_detail",
+            "education_learn_home.s3_detail",
+            "education_learn_lesson.s3_detail",
             "education_legislature_emergency_powers.learn",
+            "education_legislature_oversight.s2_detail",
             "education_organizations_co_determination.s1_do",
             "education_organizations_org_detail.s2_do"
           ],

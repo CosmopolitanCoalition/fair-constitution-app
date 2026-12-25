@@ -295,7 +295,7 @@ translation/translation-home→`system/translations`, shared/clocks→`system/cl
 |---|---|---|---|
 | 1 | Start anywhere | Six tracks run from getting started to running a node, and every lesson stands on its own. There is no prerequisite, no enrollment, and no role you must hold or seek — every training is open to you. | — |
 | 2 | Watch your progress build | The bar counts lessons finished. It is for you — finishing lessons grants no vote, no seat, and no capability you didn't already have. | — |
-| 3 | Finish a training — it counts once | Finishing files through the constitutional engine like any other civic act and pays the one-time training stipend. Once means once: the achievement ledger remembers each training you've completed, so a retake never pays twice. | F-EDU-001 |
+| 3 | Finish a training — it counts once | When you finish, the constitutional engine files it like any other civic act and pays the one-time training stipend. Once means once: the achievement ledger remembers each training you've completed, so a retake never pays twice. | F-EDU-001 |
 | 4 | Go deeper, freely | The Coalition's free courses cover the principles, the voting math, and the full constitution. Optional, always. | — |
 
 > **The why:** Learning is never a gate. Your right to vote and to stand for office comes from residency alone (Art. I) — no training, test, or certificate can ever be placed in front of it. These lessons exist to make you good at power, not to decide who gets it.
@@ -309,7 +309,7 @@ translation/translation-home→`system/translations`, shared/clocks→`system/cl
 |---|---|---|---|
 | 1 | Watch, then read the procedure | The film shows the task in your language; the standard procedure beneath it lists the numbered steps with the rule behind each one. | — |
 | 2 | Take the quick check | Pick an answer and read the explanation either way. Your answers are never recorded — not which one you chose, not how many tries it took — and the answer key stays on the server, never sent to your device. Retake as often as you like. | — |
-| 3 | Finish — and completion files | Finishing files a training completion through the constitutional engine, recording one fact only: that you completed. That same filing pays the one-time training stipend — once ever per training, remembered by the achievement ledger. | F-EDU-001 |
+| 3 | Finish — and completion files | When you finish, a training completion is filed through the constitutional engine. It records one fact only: that you completed the training. That same filing pays the one-time training stipend — once ever per training, remembered by the achievement ledger. | F-EDU-001 |
 | 4 | Now do it live | The door at the bottom drops you into the real journey the lesson taught. That is the point — practice ends here, participation starts there. | — |
 
 > **The why:** What files is completion, never answers — the record exists to pay you once and mark the achievement, not to grade you. And completing grants nothing beyond that: no vote, no seat, no standing you didn't already hold from residency alone (Art. I).
