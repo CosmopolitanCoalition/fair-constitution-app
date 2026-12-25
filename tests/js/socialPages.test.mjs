@@ -195,7 +195,7 @@ test('the plan of a Discord server is changed line by line and is sent with noth
     const { loader } = loaderFor({});
     const plan = { server: { id: 's1', name: 'Garden' }, stamp: 's', ends: 0, problems: [], makes: { levels: 0, groups: 1, rooms: 1 }, levels: [], groups: [{ id: 'g1', name: 'Helpers' }], rooms: [],
         roles: [{ id: '1', discord_name: 'Mods', to: 'group', target_id: null, name: 'Mods', state: 'new', notes: [] }],
-        channels: [{ id: '2', discord_name: 'chat', to: 'room', target_id: null, name: 'chat', state: 'new', notes: [], for: 'discord', audience: 'Everyone', kind: 'text', section: null, seen_by: 'Everyone' }] };
+        channels: [{ id: '2', discord_name: 'chat', to: 'room', target_id: null, name: 'chat', state: 'new', notes: [], for: 'discord', voice: false, section: null, about: null, everyone: false, seen_by: ['1'], seen_by_names: ['Mods'] }] };
     const sent = [];
     const m = mount(await loader.load('resources/js/Components/Social/DiscordPlan.vue'), { plan, onChoose: (c) => sent.push(plain(c)) });
     await settle(6);
