@@ -418,8 +418,8 @@ Schedule::command('sites:move clean')->dailyAt('04:35')->withoutOverlapping(30)-
 // W-1107: the search figures of the sites that have a search data connection. No connection means one small indexed read.
 Schedule::command('sites:search-figures')->dailyAt('04:20')->withoutOverlapping(60)->runInBackground()->onOneServer();
 
-// W-1114: the export files of other platforms that people sent. The run starts only while a file waits, so nothing due means one small indexed read.
-Schedule::command('archive:read')->everyMinute()->withoutOverlapping(10)->runInBackground()->onOneServer()
+// W-1114: the export files of other platforms that people sent. The run starts only while a file waits, so nothing due means one small indexed read. A read works for most of the minute and copies films, so the clock does not wait for it.
+Schedule::command('archive:read')->everyMinute()->withoutOverlapping(10)->runInBackground()->noWait()->onOneServer()
     ->when(fn () => \App\Services\OutsideArchive\ArchiveFiles::waits());
 Schedule::command('archive:read --sweep')->dailyAt('04:50')->withoutOverlapping(30)->runInBackground()->onOneServer();
 

@@ -83,6 +83,11 @@ class OutsideArchiveTest extends TestCase
         $this->actingAs($bo)->deleteJson("/posts/archive/uploads/$id")->assertNotFound();
         $this->actingAs($bo)->postJson("/posts/archive/uploads/$id/again")->assertNotFound();
 
+        // The clock does not wait for the reader, so a long export holds no other entry back.
+        $entry = collect(app(\Illuminate\Console\Scheduling\Schedule::class)->events())->first(fn ($e) => str_ends_with((string) $e->command, 'archive:read'));
+        $this->assertTrue(\App\Support\Clock\ClockGuard::isNoWait($entry));
+        $this->assertTrue($entry->filtersPass($this->app));
+
         // The scheduled command reads it, and removes the export, which holds more than the posts.
         Artisan::call('archive:read');
         $this->assertSame(3, DB::table('outside_archive_posts')->where('owner_id', $ann->id)->count());
