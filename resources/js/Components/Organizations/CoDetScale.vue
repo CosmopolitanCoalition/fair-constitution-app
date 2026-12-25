@@ -171,8 +171,8 @@ function resetToLive() {
                     :class="{ 'meter-fill--met': atParity }"
                     :style="{ 'inline-size': `${fillPct}%` }"
                 ></span>
-                <span class="meter-threshold" :style="{ 'inset-inline-start': `${minMarkPct}%` }" :title="text('first_worker_seat', 'First worker seat')" aria-hidden="true"></span>
-                <span class="meter-threshold" :style="{ 'inset-inline-start': `${parityMarkPct}%` }" :title="text('equal_representation', 'Equal representation')" aria-hidden="true"></span>
+                <span class="meter-threshold" :style="{ 'inset-inline-start': `${minMarkPct}%` }" aria-hidden="true"></span>
+                <span class="meter-threshold" :style="{ 'inset-inline-start': `${parityMarkPct}%` }" aria-hidden="true"></span>
             </div>
             <div class="meter-caption">
                 <span>0</span>
