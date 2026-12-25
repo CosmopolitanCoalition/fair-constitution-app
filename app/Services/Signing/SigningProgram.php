@@ -252,7 +252,12 @@ class SigningProgram
     /** The template of the signature sheet in the DocuSeal that takes the document, or null. */
     public function sheetFor(?string $userId, ?string $organizationId = null): ?int
     {
-        $id = trim((string) ($this->connectionFor($userId, $organizationId)['config']['template_id'] ?? ''));
+        return self::sheetIn($this->connectionFor($userId, $organizationId)['config'] ?? []);
+    }
+
+    private static function sheetIn(array $config): ?int
+    {
+        $id = trim((string) ($config['template_id'] ?? ''));
 
         return ctype_digit($id) && (int) $id > 0 ? (int) $id : null;
     }
@@ -285,7 +290,7 @@ class SigningProgram
      */
     public function test(string $userId): array
     {
-        $row = $this->rowOf($userId) ?? $this->servingRow();
+        $row = $this->rowOf($userId, true) ?? $this->servingRow();
         if ($row === null) {
             return ['ok' => false, 'words' => __('DocuSeal is not connected yet. Paste its API key in the guided setup first.')];
         }
@@ -297,7 +302,8 @@ class SigningProgram
             return ['ok' => false, 'words' => __('This box needs its database update first.')];
         }
 
-        return ['ok' => true, 'words' => __('DocuSeal answers and takes the key. This connection serves everybody on this box.')];
+        return ['ok' => true, 'words' => __('DocuSeal answers and takes the key. This connection serves everybody on this box.').(self::paid($row)
+            ? ' '.__('It is a paid key. To keep it for your own documents, connect a free DocuSeal too and press Test again.') : '')];
     }
 
     /**
@@ -308,15 +314,17 @@ class SigningProgram
      */
     public function arrangeSheet(string $userId): array
     {
-        if ($this->paidFor($userId)) {
+        $row = $this->rowOf($userId, true) ?? $this->servingRow();
+        if ($row !== null && self::paid($row)) {
             return ['ok' => true, 'words' => __('The key is a paid key. It signs the whole document and needs no signature sheet.')];
         }
-        $sheet = $this->sheetFor($userId);
-        $client = $this->clientFor($userId);
+        $config = $row === null ? [] : (json_decode((string) $row->config, true) ?: []);
+        $sheet = self::sheetIn($config);
+        $client = $row === null ? null : $this->clientOf(['user_id' => (string) $row->user_id, 'provider' => (string) $row->provider]);
         if ($client === null || $sheet === null) {
             return ['ok' => false, 'words' => SignatureRequests::problemWords($client === null ? 'no_connection' : 'no_sheet')];
         }
-        $seal = new DocuSeal($client, (string) ($this->connectionFor($userId)['config']['base_url'] ?? ''));
+        $seal = new DocuSeal($client, (string) ($config['base_url'] ?? ''));
 
         return $seal->prepareSheet($sheet) ? ['ok' => true, 'words' => __('The signature sheet is ready. People can sign now.')]
             : ['ok' => false, 'words' => SignatureRequests::problemWords((string) $seal->problem)];
@@ -347,15 +355,25 @@ class SigningProgram
 
     // ─── Rows ────────────────────────────────────────────────
 
-    /** The first enabled DocuSeal connection of a person. One person has at most a few. */
-    private function rowOf(string $userId): ?object
+    /**
+     * The enabled DocuSeal connection of a person. A person can hold a paid key and a free one. The paid key is tied to
+     * the person, so it takes the person's own documents, and the free one is for everybody on the box ($forBox).
+     */
+    private function rowOf(string $userId, bool $forBox = false): ?object
     {
         if (! Schema::hasTable('user_integrations')) {
             return null;
         }
 
-        return DB::table('user_integrations')->where('user_id', $userId)->where('enabled', true)->where('provider', self::PROVIDER)->first()
-            ?? DB::table('user_integrations')->where('user_id', $userId)->where('enabled', true)->where('provider', 'like', self::PROVIDER.'.%')->orderBy('created_at')->first();
+        $rows = DB::table('user_integrations')->where('user_id', $userId)->where('enabled', true)->where(fn ($q) => $q->where('provider', self::PROVIDER)->orWhere('provider', 'like', self::PROVIDER.'.%'))
+            ->orderBy('created_at')->get()->sortBy(fn ($r) => [self::paid($r) === $forBox ? 1 : 0, $r->provider === self::PROVIDER ? 0 : 1]);
+
+        return $rows->first();
+    }
+
+    private static function paid(object $row): bool
+    {
+        return self::yes((string) ((json_decode((string) $row->config, true) ?: [])['plan'] ?? ''));
     }
 
     /** The connection that serves the box, while its person still owns the box. */
@@ -385,7 +403,7 @@ class SigningProgram
     {
         $choice = $this->choice();
         $serving = $this->servingRow();
-        $mine = $this->rowOf($userId);
+        $mine = $this->rowOf($userId, true);
         $row = $mine ?? $serving;
         $config = $row === null ? [] : (json_decode((string) $row->config, true) ?: []);
         $health = app(BundlePrograms::class)->health(self::PROGRAM);

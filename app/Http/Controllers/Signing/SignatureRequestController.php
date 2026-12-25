@@ -9,6 +9,7 @@ use App\Services\Signing\SignatureSubjects;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response as Page;
@@ -100,6 +101,23 @@ class SignatureRequestController extends Controller
     public function file(Request $r, string $signature, string $file): StreamedResponse
     {
         return $this->requests->file($r->user(), $signature, $file);
+    }
+
+    /** The page of a guest with no account: the document, the signature and the signed copy. The address is the secret. */
+    public function guest(string $signer): Response
+    {
+        $guest = $this->requests->guest($signer);
+        abort_if($guest === null, 404);
+        foreach ($guest['files'] as $i => $which) {
+            $guest['files'][$i] = ['which' => $which, 'href' => URL::signedRoute('signatures.guest.file', ['signer' => $signer, 'file' => $which], absolute: false)];
+        }
+
+        return response()->view('signing.guest', $guest)->withHeaders(['Cache-Control' => 'no-store, private', 'Referrer-Policy' => 'no-referrer', 'X-Robots-Tag' => 'noindex']);
+    }
+
+    public function guestFile(string $signer, string $file): StreamedResponse
+    {
+        return $this->requests->guestFile($signer, $file);
     }
 
     /** The empty signature sheet. The person who connects a free DocuSeal uploads it there one time. */

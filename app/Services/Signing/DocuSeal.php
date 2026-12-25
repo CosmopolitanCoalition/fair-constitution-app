@@ -94,7 +94,11 @@ final class DocuSeal
             return null;
         }
         try {
-            $r = Http::timeout(120)->withOptions(['allow_redirects' => ['max' => 3], 'progress' => function ($total, $done) {
+            $r = Http::timeout(120)->withOptions(['allow_redirects' => ['max' => 3, 'on_redirect' => function ($from, $answer, $to) {
+                if (! Integrations::safeUrl((string) $to)) {
+                    throw new \RuntimeException('address');
+                }
+            }], 'progress' => function ($total, $done) {
                 if (max($total, $done) > self::MOST_BYTES) {
                     throw new \RuntimeException('size');
                 }
@@ -169,7 +173,12 @@ final class DocuSeal
         $this->problem = null;
         try {
             /** @var Response $r */
-            $r = (clone $this->client)->timeout(90)->{$verb}($path, $data);
+            $r = (clone $this->client)->timeout(90)->withOptions(['allow_redirects' => ['max' => 3, 'strict' => true, 'on_redirect' => function ($from, $answer, $to) {
+                // The key is in a header, so a call never follows to another computer.
+                if (strcasecmp($from->getUri()->getHost(), $to->getHost()) !== 0 || ($from->getUri()->getScheme() === 'https' && $to->getScheme() !== 'https')) {
+                    throw new ConnectionException('address');
+                }
+            }]])->{$verb}($path, $data);
         } catch (ConnectionException) {
             $this->problem = 'no_answer';
 

@@ -2936,7 +2936,7 @@ An organization can have its own DocuSeal too. An officer opens the page of the 
 #### 8.7 Send, sign and download
 
 1. Open the agreement, or open the organization and its contract or document. Under **Signatures by phone**, press **Send for signature**. Only a party sees this part, and only when a signing program is connected.
-2. For a document of an organization, pick the members who sign it. A person with no account is a guest: give the name, and a mail address when DocuSeal must send the link. Without an address, give the guest the link or the code that the page shows.
+2. For a document of an organization, pick the members who sign it. A person with no account is a guest: give the name, and a mail address when DocuSeal must send the link. Without an address, give the guest the link or the code that the page shows. The link opens a page of this box for that guest only: the document to read, the button to sign, and the signed copy when everybody has signed. It works from outside only when this box has an outside address.
 3. Each signer gets a notification. It opens https://demo.worldofstatecraft.org/signatures . The signer reads the document, presses **Sign in DocuSeal**, signs, and comes back.
 4. Press **Confirm my signature**. The signature counts in the app then, and not before.
 5. When everybody has signed, each party downloads the signed PDF and the audit trail on the same page. **Numbers that prove the files** shows the SHA-256 of each file.
@@ -2970,6 +2970,7 @@ On 2026-12-25 the classes of the app ran against the same version, in a closed t
 - The app set 43 places on the uploaded signature sheet and sent it to two signers. Names in Latin, Arabic and Japanese letters came out right on the signed page.
 - Both signed over the public pages of DocuSeal. The app then read the state and took the signed PDF and the audit trail at the address of the API.
 - The app ended a second request, and DocuSeal marked it as archived.
+- One person can hold a paid key and a free one. The paid key signs the own documents of that person. **Test** puts the free one to work for everybody on the box. With a paid key only, that key serves everybody.
 - The paid way (`POST /submissions/pdf`) was not run against the paid service.
 
 ---

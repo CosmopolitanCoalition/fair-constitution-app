@@ -169,9 +169,9 @@ test('the finished document gives the signed PDF, the audit trail and their numb
 });
 
 test('the sender gets the link of a guest as text and as a code, and nobody gets the link of another signer', async () => {
-    const p = await open(CARD, { request: req({ signers: [signer({ me: true }), signer({ name: 'Sample Guest', guest: true, link: 'https://sign.example.org/s/guest' }), signer({ name: 'Sample B' })], my: { signer: true, link: null, needs_confirm: false } }) });
-    assert.ok(p.copies().includes('https://sign.example.org/s/guest'));
-    assert.deepEqual(p.m.find(n => n.props?.['data-qr']).map(n => n.props['data-qr']), ['https://sign.example.org/s/guest']);
+    const p = await open(CARD, { request: req({ signers: [signer({ me: true }), signer({ name: 'Sample Guest', guest: true, link: 'https://sign.example.org/s/guest', page: 'https://box.example.org/signatures/guest/g1?signature=x' }), signer({ name: 'Sample B' })], my: { signer: true, link: null, needs_confirm: false } }) });
+    assert.ok(p.copies().includes('https://box.example.org/signatures/guest/g1?signature=x'));
+    assert.deepEqual(p.m.find(n => n.props?.['data-qr']).map(n => n.props['data-qr']), ['https://box.example.org/signatures/guest/g1?signature=x']);
     assert.ok(p.m.text().includes(en('sgn_guest_link_note', { name: 'Sample Guest' })));
 });
 

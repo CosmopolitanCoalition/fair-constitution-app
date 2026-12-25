@@ -176,7 +176,7 @@ class SigningProgramTest extends TestCase
         foreach (['/s/AbCdEf123456', '/s/AbCdEf123456/completed', '/p/AbCdEf123456', '/file/xyz/sheet.pdf', '/packs/js/form.js', '/api/attachments', '/favicon.svg', '/submitters/abc/download'] as $path) {
             $this->assertTrue($open($path), $path);
         }
-        foreach (['/', '/setup', '/sign_in', '/settings/api', '/settings/users', '/api/templates', '/api/submissions', '/api/submissions/1', '/api/user', '/templates/1', '/submissions/1', '/jobs', '/up', '/users/1', '/e/abc', '/d/abc', '/api/attachments/1'] as $path) {
+        foreach (['/', '/setup', '/setup.png', '/sign_in.svg', '/templates.ico', '/sign_in', '/settings/api', '/settings/users', '/api/templates', '/api/submissions', '/api/submissions/1', '/api/user', '/templates/1', '/submissions/1', '/jobs', '/up', '/users/1', '/e/abc', '/d/abc', '/api/attachments/1'] as $path) {
             $this->assertFalse($open($path), $path.' is for the owner only');
         }
         $rest = substr($conf, (int) strpos($conf, "location / {"));
@@ -329,6 +329,14 @@ class SigningProgramTest extends TestCase
         $this->assertSame('https://docuseal.example.org/s/AbCdEf12', $s->signerLink((string) $bo->id, 'AbCdEf12', 'http://localhost/s/AbCdEf12'));
         $this->assertSame('https://docuseal.com/s/AbCdEf12', $s->signerLink((string) $ann->id, 'AbCdEf12', 'https://docuseal.com/s/AbCdEf12'));
         $this->assertNull($s->signerLink((string) $ann->id, 'AbCdEf12', 'javascript:alert(1)'));
+
+        // The owner has a paid key too: it takes the owner's own documents, and Test keeps the free one for everybody.
+        $this->connect($op, ['base_url' => 'https://api.docuseal.com', 'plan' => 'yes'], provider: 'docuseal.paid');
+        $said = $s->test((string) $op->id);
+        $this->assertTrue($said['ok']);
+        $this->assertStringNotContainsString('paid', $said['words']);
+        $this->assertSame([true, false], [$s->paidFor((string) $op->id), $s->paidFor((string) $bo->id)]);
+        $this->assertFalse($s->state((string) $op->id)['connection']['paid'], 'the page of the box shows the connection of the box');
 
         // Another person cannot read the state of the owner, and the connection ends when its person no longer owns the box.
         $this->actingAs($bo)->getJson('/node/signing/data')->assertOk()->assertExactJson(['connected' => true, 'own' => false, 'running' => false, 'can_manage' => false]);

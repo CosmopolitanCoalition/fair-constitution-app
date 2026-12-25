@@ -4,6 +4,7 @@ namespace App\Services\Signing;
 
 use App\Jobs\CheckSignatureRequest;
 use App\Models\User;
+use App\Services\Node\SelfAddress;
 use App\Services\Notifier\Notifier;
 use App\Services\Signing\Paper\Papers;
 use App\Services\Signing\Paper\SignatureSheet;
@@ -16,6 +17,7 @@ use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -117,13 +119,14 @@ class SignatureRequests
             return $no($e->getMessage());
         }
         $kept = $this->keepFile($requestId, 'document', $pdf);
+        $signerIds = array_map(fn () => (string) Str::uuid(), $people);
         try {
-            DB::transaction(function () use ($requestId, $subject, $print, $whole, $connection, $api, $uid, $kept, $people) {
+            DB::transaction(function () use ($signerIds, $requestId, $subject, $print, $whole, $connection, $api, $uid, $kept, $people) {
                 DB::table('signature_requests')->insert(['id' => $requestId, 'subject_type' => $subject['type'], 'subject_id' => $subject['id'], 'organization_id' => $subject['organization_id'],
                     'title' => mb_substr($subject['title'], 0, 255), 'text_sha256' => $print, 'way' => $whole ? 'whole' : 'sheet', 'connection' => json_encode($connection['ref']), 'api_base' => mb_substr($api, 0, 255),
                     'status' => 'preparing', 'requested_by_user_id' => $uid, 'next_check_at' => now()->addMinutes(10), 'created_at' => now(), 'updated_at' => now()] + $kept);
                 foreach ($people as $i => $p) {
-                    DB::table('signature_request_signers')->insert(['id' => (string) Str::uuid(), 'request_id' => $requestId, 'position' => $i + 1, 'user_id' => $p['user_id'], 'party' => $p['party'],
+                    DB::table('signature_request_signers')->insert(['id' => $signerIds[$i], 'request_id' => $requestId, 'position' => $i + 1, 'user_id' => $p['user_id'], 'party' => $p['party'],
                         'name' => mb_substr($p['name'], 0, 255), 'email' => $p['email'] ?? null, 'status' => 'waiting', 'created_at' => now(), 'updated_at' => now()]);
                 }
             });
@@ -137,7 +140,8 @@ class SignatureRequests
         foreach ($people as $i => $p) {
             // An account sends its name only. A guest sends the address the sender gave, and DocuSeal mails the link when it can.
             $mail = $p['party'] === 'guest' && ($p['email'] ?? null) !== null;
-            $to[] = ['role' => SignatureSheet::role($i + 1), 'name' => mb_substr($p['name'], 0, 120), 'send_email' => $mail] + ($mail ? ['email' => $p['email']] : [])
+            $to[] = ['role' => SignatureSheet::role($i + 1), 'name' => mb_substr($p['name'], 0, 120), 'send_email' => $mail]
+                + ($mail ? ['email' => $p['email'], 'message' => $this->mail($by, $subject['title'], $signerIds[$i])] : [])
                 + ($whole ? [] : ['values' => SignatureSheet::values($i + 1, $p['name'], $subject['title'], $kept['document_sha256'], $requestId)]);
         }
         $seal = new DocuSeal($client, $api);
@@ -318,7 +322,7 @@ class SignatureRequests
         $now = $seal?->read((string) $row->provider_id);
         if ($now === null) {
             $problem = $seal?->problem ?? 'no_connection';
-            $problem === 'not_there' ? $this->close($id, 'cancelled', 'not_there', false) : $this->write($id, $next + ['last_problem' => $problem]);
+            $problem === 'not_there' ? $this->close($id, 'cancelled', 'not_there', false) : $this->writeOpen($id, $next + ['last_problem' => $problem]);
 
             return;
         }
@@ -335,7 +339,7 @@ class SignatureRequests
         }
         $waiting = DB::table('signature_request_signers')->where('request_id', $id)->where('status', '!=', 'signed')->exists();
         if (($now['status'] ?? '') !== 'completed' || $waiting) {
-            $this->write($id, $next + ['last_problem' => null]);
+            $this->writeOpen($id, $next + ['last_problem' => null]);
 
             return;
         }
@@ -344,13 +348,16 @@ class SignatureRequests
             $bytes = $seal->file(is_string($url) ? $url : null);
             if ($bytes === null) {
                 // Everybody has signed and a file is not there yet. The next check takes it.
-                $this->write($id, $next + ['last_problem' => 'bad_file']);
+                $this->writeOpen($id, $next + ['last_problem' => 'bad_file']);
 
                 return;
             }
             $files += $this->keepFile($id, $which, $bytes);
         }
-        $this->write($id, $files + ['status' => 'completed', 'completed_at' => now(), 'checked_at' => now(), 'next_check_at' => null, 'last_problem' => null]);
+        if (! $this->writeOpen($id, $files + ['status' => 'completed', 'completed_at' => now(), 'checked_at' => now(), 'next_check_at' => null, 'last_problem' => null])) {
+            // The request ended while the files came: a party cancelled it, or the text changed. The files belong to nothing.
+            Storage::disk(self::DISK)->delete([$files['signed_path'], $files['audit_path']]);
+        }
     }
 
     /** What DocuSeal says about each signer. A state only goes forward. */
@@ -632,6 +639,12 @@ class SignatureRequests
         $row = $this->row($requestId);
         abort_if($row === null || ! in_array($which, self::FILES, true), 404);
         abort_unless($this->mayRead($row, $by), 403, __('Only the people who sign this document read its files.'));
+
+        return $this->give($row, $which);
+    }
+
+    private function give(object $row, string $which): StreamedResponse
+    {
         $path = $row->{$which.'_path'};
         abort_if($path === null || ! Storage::disk(self::DISK)->exists($path), 404);
         $real = Storage::disk(self::DISK)->path($path);
@@ -639,6 +652,81 @@ class SignatureRequests
 
         return Storage::disk(self::DISK)->response($path, self::fileName((string) $row->title, $which), ['Content-Type' => 'application/pdf', 'X-Content-Type-Options' => 'nosniff',
             'Cache-Control' => 'private, no-store', 'X-Document-SHA256' => (string) $row->{$which.'_sha256'}], $which === 'document' ? 'inline' : 'attachment');
+    }
+
+    // ─── The page of a guest ─────────────────────────────────
+
+    /**
+     * The address of the page of one guest: read the document, sign it, and get the signed copy. The address is the
+     * secret of the guest, as the signing link is. It is signed by this box, so nobody can guess one.
+     */
+    public static function guestPage(string $signerId): string
+    {
+        return rtrim(SelfAddress::url() ?? url('/'), '/').URL::signedRoute('signatures.guest', ['signer' => $signerId], absolute: false);
+    }
+
+    /**
+     * What a guest sees, or null when the address leads to nothing. The files are the document while it can be signed,
+     * and the signed PDF with its audit trail when everybody has signed.
+     *
+     * @return array{title: string, name: string, words: string, signed: bool, whole: bool, link: ?string, files: list<string>}|null
+     */
+    public function guest(string $signerId): ?array
+    {
+        [$row, $signer] = $this->guestRows($signerId);
+        if ($row === null) {
+            return null;
+        }
+        $toSign = $row->status === 'open' && in_array($signer->status, ['waiting', 'opened'], true) && $this->sameText($row);
+
+        return ['title' => (string) $row->title, 'name' => (string) $signer->name, 'words' => self::statusWords($row), 'signed' => $signer->status === 'signed', 'whole' => $row->way === 'whole',
+            'link' => $toSign ? $this->link($row, $signer) : null, 'files' => self::guestFiles($row)];
+    }
+
+    /** One file for a guest, with the same check of its SHA-256. */
+    public function guestFile(string $signerId, string $which): StreamedResponse
+    {
+        [$row] = $this->guestRows($signerId);
+        abort_if($row === null || ! in_array($which, self::guestFiles($row), true), 404);
+
+        return $this->give($row, $which);
+    }
+
+    /** @return list<string> */
+    private static function guestFiles(object $row): array
+    {
+        $may = match ($row->status) {
+            'open' => ['document'], 'completed' => self::FILES, default => []
+        };
+
+        return array_values(array_filter($may, fn ($which) => $row->{$which.'_path'} !== null));
+    }
+
+    /** @return array{0: ?object, 1: ?object} */
+    private function guestRows(string $signerId): array
+    {
+        $signer = Str::isUuid($signerId) && self::ready() ? DB::table('signature_request_signers')->where('id', $signerId)->where('party', 'guest')->first() : null;
+        $row = $signer === null ? null : DB::table('signature_requests')->where('id', $signer->request_id)->whereNotIn('status', ['preparing', 'failed'])->first();
+
+        return [$row, $row === null ? null : $signer];
+    }
+
+    private function sameText(object $row): bool
+    {
+        $subject = $this->subjects->find((string) $row->subject_type, (string) $row->subject_id);
+
+        return $subject !== null && SignatureSubjects::fingerprint($subject) === $row->text_sha256;
+    }
+
+    /** The mail DocuSeal sends to a guest. It leads to the document first: the sheet of the free edition does not show the text. */
+    private function mail(User $by, string $title, string $signerId): array
+    {
+        // DocuSeal fills in words between braces, so a name or a title holds none.
+        $plain = fn (string $s) => trim((string) preg_replace('/[{}\[\]<>\x00-\x1F]+/u', ' ', $s));
+
+        return ['subject' => __('A document waits for your signature'),
+            'body' => __(':name asks you to sign ":title".', ['name' => $plain((string) $by->name), 'title' => $plain($title)])."\n\n".__('Read the document and sign it on this page:')."\n".self::guestPage($signerId)
+                ."\n\n".__('This link opens the signing page itself:')."\n{{submitter.link}}"];
     }
 
     /** What the data export of a person holds about signatures: the person's own signature on each document, and the files. */
@@ -680,7 +768,9 @@ class SignatureRequests
             // The link is the secret of the signer. The sender gets the link of a guest, to hand it over.
             $link = $toSign && ($me || ($sender && $s->party === 'guest')) ? $this->link($row, $s) : null;
             $one = ['name' => (string) $s->name, 'guest' => $s->party === 'guest', 'me' => $me, 'status' => (string) $s->status, 'words' => self::signerWords((string) $s->status, $confirm),
-                'signed_at' => self::iso($s->signed_at), 'confirmed_at' => self::iso($s->confirmed_at), 'needs_confirm' => $confirm, 'link' => $link];
+                'signed_at' => self::iso($s->signed_at), 'confirmed_at' => self::iso($s->confirmed_at), 'needs_confirm' => $confirm, 'link' => $link,
+                // The page of a guest, for the sender to hand over: the document, the signature and the signed copy.
+                'page' => $sender && ! $me && $s->party === 'guest' && ($link !== null || $row->status === 'completed') ? self::guestPage((string) $s->id) : null];
             $people[] = $one;
             $mine = $me ? $one : $mine;
         }
@@ -748,6 +838,12 @@ class SignatureRequests
     {
         DB::table('signature_requests')->where('id', $id)->whereIn('status', self::LIVE)->update(['status' => $status, 'closed_reason' => $reason, 'closed_at' => now(),
             'next_check_at' => $tellProvider ? now() : null, 'updated_at' => now()] + ($tellProvider ? [] : ['provider_open' => false]));
+    }
+
+    /** Writes only while the request is open. A cancel or a changed text that came during a check stays as it is. */
+    private function writeOpen(string $id, array $values): bool
+    {
+        return DB::table('signature_requests')->where('id', $id)->where('status', 'open')->update($values + ['updated_at' => now()]) === 1;
     }
 
     private function write(string $id, array $values): void

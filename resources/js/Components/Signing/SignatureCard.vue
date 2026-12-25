@@ -52,7 +52,7 @@ onBeforeUnmount(() => window.removeEventListener('focus', back));
 const TONE = { completed: ['check', 'ok'], open: ['clock', 'warn'], preparing: ['clock', 'warn'], declined: ['x', 'muted'], cancelled: ['x', 'muted'] };
 const chip = computed(() => TONE[props.request.status] ?? ['minus', 'muted']);
 const mark = (s) => (s.status === 'signed' ? (s.needs_confirm ? ['clock', 'warn'] : ['check', 'ok']) : s.status === 'declined' ? ['x', 'muted'] : ['clock', 'warn']);
-const guests = computed(() => props.request.signers.filter((s) => s.guest && s.link && !s.me));
+const guests = computed(() => props.request.signers.filter((s) => s.guest && s.page && !s.me));
 const FILES = [['signed', 'c_personal.sgn_get_signed'], ['audit', 'c_personal.sgn_get_audit']];
 const kept = computed(() => FILES.filter(([k]) => props.request.files[k]));
 const prints = computed(() => [['document', 'c_personal.sgn_print_document'], ['signed', 'c_personal.sgn_print_signed'], ['audit', 'c_personal.sgn_print_audit']]
@@ -104,8 +104,8 @@ const prints = computed(() => [['document', 'c_personal.sgn_print_document'], ['
         <details v-for="(g, i) in guests" :key="'g' + i">
             <summary>{{ t('c_personal.sgn_guest_link', { name: g.name }) }}</summary>
             <p class="muted">{{ t('c_personal.sgn_guest_link_note', { name: g.name }) }}</p>
-            <CopyValue :label="t('c_personal.sgn_guest_link_label')" :value="g.link" />
-            <QrCode :value="g.link" :label="t('c_personal.sgn_guest_link', { name: g.name })" :show-text="false" />
+            <CopyValue :label="t('c_personal.sgn_guest_link_label')" :value="g.page" />
+            <QrCode :value="g.page" :label="t('c_personal.sgn_guest_link', { name: g.name })" :show-text="false" />
         </details>
         <details v-if="prints.length">
             <summary>{{ t('c_personal.sgn_prints') }}</summary>

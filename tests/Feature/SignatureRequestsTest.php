@@ -277,6 +277,86 @@ class SignatureRequestsTest extends TestCase
         $this->assertFalse(app(SignatureSubjects::class)->maySend(app(SignatureSubjects::class)->find('org_document', $version), $this->ben));
     }
 
+    public function test_a_guest_reads_the_document_signs_and_gets_the_signed_copy_without_an_account(): void
+    {
+        $this->connect();
+        $r = $this->actingAs($this->ann)->postJson('/signatures', ['type' => 'resident', 'id' => $this->agreement(), 'guests' => [['name' => 'Gus {{account.name}}', 'email' => 'gus@example.test']]])->assertCreated()->json('request');
+        $url = $r['signers'][2]['page'];
+        $page = (string) parse_url($url, PHP_URL_PATH).'?'.parse_url($url, PHP_URL_QUERY);
+        $this->assertSame([null, null], [$r['signers'][0]['page'], $r['signers'][1]['page']], 'only a guest has such a page');
+        // The mail of DocuSeal leads to the document, and a name cannot fill in words there.
+        $mail = array_values(array_filter($this->seal->calls, fn ($c) => $c[1] === '/submissions'))[0][2]['submitters'];
+        $this->assertStringContainsString($url, $mail[2]['message']['body']);
+        $this->assertSame(1, substr_count($mail[2]['message']['body'], '{{'));
+        $this->assertArrayNotHasKey('message', $mail[0]);
+
+        auth()->logout();
+        $html = $this->get($page)->assertOk()->assertHeader('Referrer-Policy', 'no-referrer')->assertSee('https://docuseal.example.org/s/slug41x3')->assertDontSee('slug41x1')->getContent();
+        $this->assertStringContainsString('no-store', (string) $this->get($page)->headers->get('Cache-Control'));
+        preg_match_all('#href="(/signatures/guest/[^"]+)"#', $html, $m);
+        $this->assertCount(1, $m[1]);
+        $document = html_entity_decode($m[1][0]);
+        $this->assertStringStartsWith('%PDF', $this->get($document)->assertOk()->streamedContent());
+        // A made-up address, another file with the signature of this one, and the id of a signer with an account open nothing.
+        $this->get(strtok($page, '?'))->assertForbidden();
+        $this->get(str_replace('/document?', '/signed?', $document))->assertForbidden();
+        $party = DB::table('signature_request_signers')->where('request_id', $r['id'])->where('position', 1)->value('id');
+        $this->get(substr($g = SignatureRequests::guestPage((string) $party), (int) strpos($g, '/signatures/')))->assertNotFound();
+
+        foreach ([1, 2, 3] as $n) {
+            $this->seal->sign('41', $n);
+        }
+        $this->requests()->check($r['id']);
+        preg_match_all('#href="(/signatures/guest/[^"]+)"#', $done = $this->get($page)->assertOk()->getContent(), $m);
+        $this->assertCount(3, $m[1]);
+        $this->assertStringNotContainsString('/s/slug41x3', $done);
+        $this->assertSame($this->seal->signed, $this->get(html_entity_decode($m[1][1]))->assertOk()->streamedContent());
+    }
+
+    public function test_a_cancelled_request_gives_a_guest_no_document_and_no_link(): void
+    {
+        $this->connect();
+        $r = $this->actingAs($this->ann)->postJson('/signatures', ['type' => 'resident', 'id' => $this->agreement(), 'guests' => [['name' => 'Gus']]])->assertCreated()->json('request');
+        $url = $r['signers'][2]['page'];
+        $page = substr($url, (int) strpos($url, '/signatures/'));
+        preg_match('#href="(/signatures/guest/[^"]+)"#', $this->get($page)->getContent(), $m);
+        $this->postJson("/signatures/{$r['id']}/cancel")->assertOk();
+        $this->get($page)->assertOk()->assertSee('A party cancelled this request.')->assertDontSee('/s/slug')->assertDontSee('href="/signatures');
+        $this->get(html_entity_decode($m[1]))->assertNotFound();
+    }
+
+    public function test_a_cancel_during_a_check_is_not_undone_by_the_files_that_come_late(): void
+    {
+        $this->connect();
+        $r = $this->send($this->ann, 'resident', $this->agreement());
+        $this->seal->sign('41', 1);
+        $this->seal->sign('41', 2);
+        $this->seal->duringFile = fn () => $this->requests()->cancel($this->ann, $r);
+        $this->requests()->check($r);
+        $row = $this->row($r);
+        $this->assertSame(['cancelled', 'by_person', null, null], [$row->status, $row->closed_reason, $row->signed_path, $row->completed_at]);
+        Storage::disk('local')->assertMissing("signatures/$r/signed.pdf");
+        $this->requests()->checkDue();
+        $this->assertSame(1, $this->seal->count('DELETE', '/submissions/41'), 'DocuSeal is told of the cancel');
+    }
+
+    public function test_a_docuseal_cannot_send_the_key_or_the_box_to_another_address(): void
+    {
+        $asked = [];
+        Http::swap(new \Illuminate\Http\Client\Factory);
+        Http::fake(function ($q) use (&$asked) {
+            $asked[] = $q->url();
+
+            return str_contains($q->url(), 'other.example') || str_contains($q->url(), '169.254.') ? Http::response("%PDF-1.4\nstolen")
+                : Http::response('', 307, ['Location' => str_contains($q->url(), '/file/') ? 'http://169.254.169.254/x.pdf' : 'https://other.example/api/submissions/41']);
+        });
+        $seal = new \App\Services\Signing\DocuSeal(Http::baseUrl('https://docuseal.example.org/api')->withHeaders(['X-Auth-Token' => self::KEY]), 'https://docuseal.example.org/api');
+        $this->assertNull($seal->read('41'));
+        $this->assertSame('no_answer', $seal->problem);
+        $this->assertNull($seal->file('https://docuseal.example.org/file/signed.pdf'));
+        $this->assertSame(['https://docuseal.example.org/api/submissions/41', 'https://docuseal.example.org/file/signed.pdf'], $asked);
+    }
+
     // ─── The connection ──────────────────────────────────────
 
     public function test_with_no_signing_program_nothing_is_sent_and_signing_in_the_app_works(): void

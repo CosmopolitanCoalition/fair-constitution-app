@@ -31,6 +31,9 @@ final class FakeDocuSeal
     /** Runs one time while a document is taken. */
     public ?\Closure $during = null;
 
+    /** Runs one time while a file is fetched. */
+    public ?\Closure $duringFile = null;
+
     public function __construct(private readonly string $key)
     {
         $this->template = ['id' => 7, 'name' => 'sheet', 'external_id' => null, 'schema' => [['name' => SignatureSheet::FILE, 'attachment_uuid' => 'page-1']], 'fields' => [], 'submitters' => []];
@@ -65,6 +68,8 @@ final class FakeDocuSeal
             throw new ConnectionException('down');
         }
         if (str_starts_with($path, '/file/')) {
+            [$during, $this->duringFile] = [$this->duringFile, null];
+            $during === null ?: $during();
             $this->calls[] = ['FILE', $r->url(), $r->hasHeader('X-Auth-Token') ? ['key' => true] : []];
 
             return Http::response(str_contains($path, 'signed') ? $this->signed : "%PDF-1.4\naudit\n%%EOF");

@@ -1890,6 +1890,13 @@ Route::middleware('auth')->prefix('signatures')->group(function () {
     Route::get('/{signature}/files/{file}', [$sr, 'file'])->whereUuid('signature')->whereIn('file', \App\Services\Signing\SignatureRequests::FILES)->middleware('throttle:60,1,sgr-file')->name('signatures.file');
 });
 
+// Row W-1115 - the page of a guest who signs with no account. No sign-in: the address is signed by this box and only the sender and the guest have it.
+Route::middleware(['signed:relative', 'throttle:60,1,sgr-guest'])->prefix('signatures/guest')->group(function () {
+    $sr = \App\Http\Controllers\Signing\SignatureRequestController::class;
+    Route::get('/{signer}', [$sr, 'guest'])->whereUuid('signer')->name('signatures.guest');
+    Route::get('/{signer}/{file}', [$sr, 'guestFile'])->whereUuid('signer')->whereIn('file', \App\Services\Signing\SignatureRequests::FILES)->name('signatures.guest.file');
+});
+
 // Lane parity-page (W-0632, W-0536): the home assistant parity page. Anyone signed in reads it; only the node operator sets a mark.
 Route::middleware('auth')->prefix('node/parity')->group(function () {
     $pp = \App\Http\Controllers\Node\ParityController::class;
