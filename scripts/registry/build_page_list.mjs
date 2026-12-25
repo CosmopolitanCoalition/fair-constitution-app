@@ -62,6 +62,7 @@ export const COMMON_WORDS = {
     'node-health': ['system', 'health', 'system health'],
     'node-backups': ['backup'],
     'node-code-work': ['code change', 'coding agents'],
+    'node-signing': ['docuseal'],
     'node-people': ['accounts', 'people on this node'],
     'elections': ['voting', 'vote'],
     'ranked-ballot': ['ballot'],
