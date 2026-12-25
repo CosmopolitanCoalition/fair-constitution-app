@@ -1,0 +1,180 @@
+{
+    "id": "promote-post",
+    "version": 1,
+    "title": "pa_title",
+    "spoken_names": [
+        "promote a post",
+        "make a paid ad",
+        "advertise my post",
+        "boost my post"
+    ],
+    "keywords": [
+        "ads",
+        "money",
+        "reach",
+        "promote"
+    ],
+    "catalogue": "c_flow_social",
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": [
+        "person"
+    ],
+    "audience": [
+        "person"
+    ],
+    "space": "personal",
+    "facts": [
+        "mode",
+        "signed_in"
+    ],
+    "extra_answers": [],
+    "modes": [
+        "real",
+        "practice"
+    ],
+    "practice": "sample-promote-post",
+    "learn": "pa_learn",
+    "minutes": 5,
+    "group": "home",
+    "launch": [
+        {
+            "surface": "me.ads",
+            "label": "pa_launch"
+        }
+    ],
+    "done": "/workspace/ads",
+    "steps": [
+        {
+            "id": "what",
+            "kind": "info",
+            "chapter": "what",
+            "title": "pa_what_h",
+            "lede": "pa_what_lede",
+            "say": "pa_what_say",
+            "handsFree": true
+        },
+        {
+            "id": "cost",
+            "kind": "info",
+            "chapter": "what",
+            "title": "pa_cost_h",
+            "lede": "pa_cost_lede",
+            "say": "pa_cost_say",
+            "handsFree": true
+        },
+        {
+            "id": "account",
+            "kind": "own",
+            "chapter": "connect",
+            "title": "pa_account_h",
+            "lede": "pa_account_lede",
+            "say": "pa_account_say",
+            "screen": "BoxHandover",
+            "spoken": "screen",
+            "read": {
+                "service": "social.adaccount"
+            }
+        },
+        {
+            "id": "plan",
+            "kind": "own",
+            "chapter": "connect",
+            "title": "pa_plan_h",
+            "lede": "pa_plan_lede",
+            "say": "pa_plan_say",
+            "screen": "BoxHandover",
+            "spoken": "screen",
+            "read": {
+                "service": "social.adplan"
+            }
+        },
+        {
+            "id": "test",
+            "kind": "act",
+            "chapter": "test",
+            "title": "pa_test_h",
+            "lede": "pa_test_lede",
+            "say": "pa_test_say",
+            "act": {
+                "service": "social.adtest",
+                "label": "pa_test_button"
+            }
+        },
+        {
+            "id": "works",
+            "kind": "info",
+            "chapter": "test",
+            "title": "pa_works_h",
+            "lede": "pa_works_lede",
+            "say": "pa_works_say",
+            "when": {
+                "eq": [
+                    "answers.test.status",
+                    "accepted"
+                ]
+            },
+            "handsFree": true
+        },
+        {
+            "id": "not-yet",
+            "kind": "info",
+            "chapter": "test",
+            "title": "pa_not_yet_h",
+            "lede": "pa_not_yet_lede",
+            "say": "pa_not_yet_say",
+            "when": {
+                "ne": [
+                    "answers.test.status",
+                    "accepted"
+                ]
+            }
+        },
+        {
+            "id": "check",
+            "kind": "check",
+            "chapter": "check",
+            "title": "pa_check_h",
+            "lede": "pa_check_lede",
+            "say": "pa_check_say",
+            "when": {
+                "eq": [
+                    "facts.mode",
+                    "practice"
+                ]
+            },
+            "questions": [
+                {
+                    "id": "pays",
+                    "q": "pa_check_pays_q",
+                    "answer": "yes",
+                    "options": [
+                        {
+                            "value": "yes",
+                            "label": "pa_check_pays_yes"
+                        },
+                        {
+                            "value": "no",
+                            "label": "pa_check_pays_no"
+                        }
+                    ]
+                },
+                {
+                    "id": "stop",
+                    "q": "pa_check_stop_q",
+                    "answer": "yes",
+                    "options": [
+                        {
+                            "value": "yes",
+                            "label": "pa_check_stop_yes"
+                        },
+                        {
+                            "value": "no",
+                            "label": "pa_check_stop_no"
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

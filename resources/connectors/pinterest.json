@@ -14,6 +14,13 @@
   ],
   "api": "https://api.pinterest.com/v5",
   "ping": "/user_account",
+  "ads": {
+    "api": "https://api.pinterest.com/v5",
+    "sign_in": "ads:read,ads:write",
+    "permission": "Pinterest asks one more question for this. Sign in again here and allow it. Your app needs access to ads at Pinterest.",
+    "permission_link": "https://developers.pinterest.com/apps/",
+    "manage": "https://ads.pinterest.com/"
+  },
   "oauth": {
     "authorize": "https://www.pinterest.com/oauth/",
     "token": "https://api.pinterest.com/v5/oauth/token",

@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\ProfileCard;
 
 use App\Http\Controllers\Controller;
+use App\Services\OpenSocial\OpenSocial;
+use App\Services\OpenSocial\SocialWire;
 use App\Services\ProfileCard\ProfileCard;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -27,6 +29,11 @@ class WebFingerController extends Controller
         }
         $hosts = array_values(array_filter([$r->getHost(), (string) parse_url((string) config('app.url', ''), PHP_URL_HOST)]));
         $userId = $this->card->findable($resource, $hosts);
+        // W-1114: an open profile answers to its own name. Outside servers find it here before they follow it.
+        $open = OpenSocial::named($resource);
+        if ($open !== null) {
+            return $this->open($r, $open, $userId !== null && $open->owner_type === 'user' && $userId === (string) $open->owner_id ? $userId : null);
+        }
         if ($userId === null) {
             return response()->json(['error' => 'not_found'], 404, ['Access-Control-Allow-Origin' => '*']);
         }
@@ -37,6 +44,24 @@ class WebFingerController extends Controller
             ['rel' => 'http://webfinger.net/rel/profile-page', 'type' => 'text/html', 'href' => $profile],
             ['rel' => 'self', 'type' => 'application/json', 'href' => $cardUrl],
         ];
+
+        return $this->answer($r, 'acct:'.strtolower(substr(trim($resource), 5)), [$cardUrl, $profile], $links);
+    }
+
+    /** The open profile, with the profile card beside it when the person is findable by the same name. */
+    private function open(Request $r, object $open, ?string $userId): JsonResponse
+    {
+        $at = $open->base.'/ap/profiles/'.$open->id;
+        $links = [['rel' => 'self', 'type' => SocialWire::TYPE, 'href' => $at], ['rel' => 'http://webfinger.net/rel/profile-page', 'type' => 'text/html', 'href' => $at]];
+        if ($userId !== null) {
+            $links[] = ['rel' => 'self', 'type' => 'application/json', 'href' => ProfileCard::cardUrl($userId)];
+        }
+
+        return $this->answer($r, 'acct:'.OpenSocial::nameAt($open), [$at, ...($userId !== null ? [ProfileCard::cardUrl($userId)] : [])], $links);
+    }
+
+    private function answer(Request $r, string $subject, array $aliases, array $links): JsonResponse
+    {
         // A reader may ask for some link relations only.
         $rels = $r->query('rel');
         $rels = is_string($rels) ? [$rels] : (is_array($rels) ? array_filter($rels, 'is_string') : []);
@@ -45,8 +70,8 @@ class WebFingerController extends Controller
         }
 
         return response()->json([
-            'subject' => 'acct:'.strtolower(substr(trim($resource), 5)),
-            'aliases' => [$cardUrl, $profile],
+            'subject' => $subject,
+            'aliases' => $aliases,
             'links' => $links,
         ], 200, ['Content-Type' => 'application/jrd+json', 'Access-Control-Allow-Origin' => '*'], JSON_UNESCAPED_SLASHES);
     }

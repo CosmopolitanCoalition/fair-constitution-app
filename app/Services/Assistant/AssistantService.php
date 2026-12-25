@@ -560,6 +560,8 @@ class AssistantService
             'flc_followers' => ['text' => $message],
             // Rows W-0511, W-0513: the act, the kind and how often are read from the person's own words.
             'bkp_act' => ['text' => $message],
+            // W-1114: the post, the places and the ad are read from the person's own words.
+            'smm_archive', 'smm_figures', 'smm_ads', 'smm_profile', 'smm_rooms', 'smm_repost', 'smm_ad_start', 'smm_ad_stop' => ['text' => $message],
             // W-1050: the act and the request are read from the person's own words.
             'tkr_queue' => [],
             'tkr_act' => \App\Services\Sites\Toolkit\ToolkitTools::words($message),
@@ -936,6 +938,10 @@ class AssistantService
         if ($toolId === \App\Services\Backup\SpokenBackups::TOOL) {
             $args = \App\Services\Backup\SpokenBackups::prepared($args);
         }
+        // W-1114: the words are resolved to one post with its accounts, or to one ad with its exact total.
+        if (in_array($toolId, Publish\SocialTools::TOOLS, true)) {
+            $args = app(Publish\SocialTools::class)->prepared($userId, $toolId, $args);
+        }
         // W-1050: the words are resolved to one toolkit request, so the card shows the person, the place and the kind of order.
         if ($toolId === \App\Services\Sites\Toolkit\ToolkitTools::ACT) {
             $args = app(\App\Services\Sites\Toolkit\ToolkitTools::class)->prepared($userId, $args);
@@ -1028,7 +1034,7 @@ class AssistantService
                 $lines[] = __(ReadContent::CARD_LINE);
             }
             $a = app(Approvals::class)->create($userId, ['kind' => 'tool', 'tool' => $toolId, 'title' => mb_substr(__('Run: :name', ['name' => $name]), 0, 200),
-                'detail' => trim((string) ($tool['does'] ?? '')."\n".implode("\n", $lines)) ?: null, 'risk' => ($tool['class'] ?? 'W') === 'X' || $toolId === 'frm_file_form' || \App\Services\Sites\Toolkit\ToolkitTools::costsMoney($toolId, $args) ? 'high' : 'normal']);
+                'detail' => trim((string) ($tool['does'] ?? '')."\n".implode("\n", $lines)) ?: null, 'risk' => ($tool['class'] ?? 'W') === 'X' || $toolId === 'frm_file_form' || \App\Services\Sites\Toolkit\ToolkitTools::costsMoney($toolId, $args) || Publish\SocialTools::costsMoney($toolId) ? 'high' : 'normal']);
             DB::table('assistant_approvals')->where('id', $a->id)->update(['tool' => $toolId, 'tool_args' => json_encode($args)]);
         } elseif ($outside && ! str_contains((string) $a->detail, __(ReadContent::CARD_LINE))) {
             // Lane sec-injection (W-0657): the same request already waits on a plain card. It now came after outside text too,
@@ -1364,6 +1370,11 @@ When the person tells you a lasting fact about themselves that will help later, 
                 'how_often' => ['type' => 'string', 'enum' => [...array_keys(\App\Services\Backup\BackupPlans::EVERY), 'off'], 'description' => 'Only for plan']],
             // Lane follower-counts.
             'flc_followers' => ['text' => ['type' => 'string', 'description' => 'The person\'s own words, for example: how many people follow us on Instagram, how many followers do I have']],
+            // W-1114.
+            'smm_archive', 'smm_figures', 'smm_profile', 'smm_rooms' => ['text' => ['type' => 'string', 'description' => 'The words to look for in the posts, or the name of an organization. Leave it out for the newest']],
+            'smm_repost' => ['post' => ['type' => 'string', 'description' => 'A few words of the text of the archived post. Leave it out for the newest'], 'places' => ['type' => 'string', 'description' => 'The services or accounts to post to, for example Mastodon, LinkedIn'],
+                'owner' => ['type' => 'string', 'description' => 'The name of the organization whose post it is. Leave it out for the posts of the person']],
+            'smm_ad_start', 'smm_ad_stop' => ['ad' => ['type' => 'string', 'description' => 'The name of the ad. Leave it out when there is only one']],
             // W-1050.
             'tkr_act' => ['action' => ['type' => 'string', 'enum' => array_keys(\App\Services\Sites\Toolkit\ToolkitTools::ACTIONS)], 'which' => ['type' => 'string', 'description' => 'The name or the place of the person who asked, as the person said it. Leave out for the next request']],
             // Work row W-1108.

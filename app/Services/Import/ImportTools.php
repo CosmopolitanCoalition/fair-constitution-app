@@ -25,6 +25,7 @@ class ImportTools
         ['kind' => 'media', 'command' => 'import:media', 'endings' => [], 'source' => '/path/to/photos-folder'],
         ['kind' => 'chat', 'command' => 'import:chat', 'endings' => ['.jsonl'], 'source' => '/path/to/history.jsonl'],
         ['kind' => 'posts', 'command' => 'import:posts', 'endings' => ['.json'], 'source' => '/path/to/outbox.json'],
+        ['kind' => 'archive', 'command' => 'import:archive', 'endings' => ['.zip'], 'source' => '/path/to/export.zip'],
         ['kind' => 'routines', 'command' => 'import:routines', 'endings' => ['.json'], 'source' => '/path/to/routines-folder'],
     ];
 

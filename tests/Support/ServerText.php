@@ -95,6 +95,7 @@ final class ServerText
         // W-1111: the words the node gives to a coding agent of the box. No person reads them on a page.
         '#^app/Services/Admin/Code/AgentWords\.php\#(build|review|notes|sender)$#' => 'Text for the coding agent program.',
         '#^app/Services/(Admin/Lab/LabAgentBrain\.php\#prompt|Media/(Decks/DeckDrafter|Translation/CaptionTranslator)\.php\#instructions|Messages/Translation/MessageTranslations\.php\#viaModel)$#' => 'Text for the language model.',
+        '#^app/Services/OpenSocial/(OpenSocial|SocialPosts)\.php\#document$#' => 'The words of the ActivityPub protocol (Person, Note, Image). Other servers read them, and the protocol fixes each one.',
         '#^app/Services/Outside/PhoneAttendantBrain\.php\#(instructions|tools|lines|summaryPrompt)$#' => 'Text for the language model: the standing text, the tool list and the summary order of a telephone call (W-0622).',
     ];
 
@@ -299,6 +300,8 @@ final class ServerText
             array_push($out, $t['name'] ?? '', $t['does'] ?? '', $t['secret'] ?? '', ...array_column($t['fields'] ?? [], 'label'));
             $f = $t['followers'] ?? []; // lane follower-counts
             array_push($out, $f['note'] ?? '', $f['permission'] ?? '', $f['target']['label'] ?? '', $f['target']['where'] ?? '', $f['public']['label'] ?? '', $f['public']['where'] ?? '');
+            array_push($out, $t['posts']['note'] ?? '', $t['posts']['permission'] ?? ''); // W-1114
+            array_push($out, $t['ads']['none'] ?? '', $t['ads']['permission'] ?? '', $t['figures']['note'] ?? ''); // W-1114
             foreach ($t['actions'] ?? [] as $action) {
                 array_push($out, $action['name'] ?? '', ...array_column($action['params'] ?? [], 'label'));
             }

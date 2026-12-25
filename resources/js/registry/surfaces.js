@@ -94,6 +94,10 @@ const PAGE_ROWS = [
     { id: 'workspace-content-glossary', label: 'Translation glossary', icon: 'file-text', href: '/workspace/content/glossary', area: 'workspace', labelKey: 'c_personal.ttr_glossary_title' },
     { id: 'workspace-content-board', label: 'Content board', icon: 'list-checks', href: '/workspace/content/board', area: 'workspace', labelKey: 'c_personal.cbd_title' },
     { id: 'workspace-posts', label: 'Outside posts', icon: 'list-checks', href: '/workspace/posts', area: 'workspace', labelKey: 'c_personal.opq_title' },
+    // W-1114: the social media manager: the archive of own posts from other platforms, the paid ads, and the figures of each post.
+    { id: 'workspace-post-archive', label: 'Posts from other places', icon: 'folder', href: '/workspace/post-archive', area: 'workspace', labelKey: 'c_outsocial.ar_title' },
+    { id: 'workspace-ads', label: 'Paid ads', icon: 'flag', href: '/workspace/ads', area: 'workspace', labelKey: 'c_outsocial.ads_title' },
+    { id: 'workspace-post-figures', label: 'Numbers of your posts', icon: 'bar-chart', href: '/workspace/post-figures', area: 'workspace', labelKey: 'c_outsocial.fig_title' },
     { id: 'workspace-media-details', label: 'Media details', icon: 'film', href: '/workspace/media/details', area: 'workspace', labelKey: 'c_personal.mdt_title' },
     { id: 'workspace-jarvis', label: 'Assistants', icon: 'message-square', href: '/workspace/jarvis', area: 'workspace' },
     { id: 'workspace-questions', label: 'Questions', icon: 'list-checks', href: '/workspace/questions', area: 'workspace' },
@@ -163,6 +167,7 @@ const PAGE_ROWS = [
     { id: 'settings-calendar-sync', label: 'Phone calendar sync', icon: 'refresh-cw', href: '/settings/calendar-sync', area: 'settings', labelKey: 'c_personal.dav_nav' },
     // Lane home-shares (W-0729, W-0723): the home file share, and calendar and task sync with another node of the same person.
     { id: 'settings-profile-card', label: 'Profile card', icon: 'user', href: '/settings/profile-card', area: 'settings', labelKey: 'c_personal.pfc_title' },
+    { id: 'settings-open-profile', label: 'Open profile', icon: 'globe', href: '/settings/open-profile', area: 'settings', labelKey: 'c_outsocial.op_title' },
     { id: 'settings-post-copies', label: 'Copies of post media', icon: 'film', href: '/settings/post-copies', area: 'settings', labelKey: 'c_personal.mdc_title' },
     { id: 'settings-credential-homes', label: 'Homes for my credentials', icon: 'lock', href: '/connections/homes', area: 'settings', labelKey: 'c_personal.crh_title' },
     { id: 'settings-node-care', label: 'Watch and copies', icon: 'shield', href: '/settings/node-care', area: 'settings', labelKey: 'c_personal.nwc_title' },
@@ -492,6 +497,7 @@ const SETTINGS_MENU = [
     ['my-data', 'settings-my-data', 'ace_nav'],
     ['mail', 'settings-mail', 'nml_title'],
     ['profile-card', 'settings-profile-card', 'pfc_title'],
+    ['open-profile', 'settings-open-profile', 'opf_nav'],
     ['post-copies', 'settings-post-copies', 'mdc_title'],
     ['credential-homes', 'settings-credential-homes', 'crh_title'],
     ['node-care', 'settings-node-care', 'nwc_title'],
@@ -635,7 +641,7 @@ const SETTINGS_GROUP_OF = {
     'assistant-voices': 'assist', 'voice-print': 'assist', 'assistant-modes': 'assist', 'memory': 'assist', 'watches': 'assist', 'tools': 'assist', 'assistant-keys': 'assist',
     'interfaces': 'screens', 'calendar-sync': 'screens', 'notifications': 'screens', 'notifier': 'screens',
     'household': 'share', 'sharing': 'share', 'join-approval': 'share', 'folders': 'share', 'own-sync': 'share', 'copies': 'share', 'post-copies': 'share',
-    'posts': 'posts', 'sites': 'posts', 'toolkits': 'posts', 'articles': 'posts', 'outside': 'posts', 'mail': 'posts',
+    'posts': 'posts', 'open-profile': 'posts', 'sites': 'posts', 'toolkits': 'posts', 'articles': 'posts', 'outside': 'posts', 'mail': 'posts',
     'boxes': 'box', 'domains': 'box', 'runs-where': 'box', 'mesh-health': 'box', 'two-node-check': 'box', 'node-care': 'box', 'record-translation': 'box',
     'people': 'box', 'backups': 'box', 'reach': 'box', 'local_names': 'box', 'exposed': 'box', 'private_network': 'box', 'my_devices': 'screens', 'zone': 'box', 'assistant_shared': 'box', 'agent': 'box', 'commands': 'box', 'lab': 'box',
 };

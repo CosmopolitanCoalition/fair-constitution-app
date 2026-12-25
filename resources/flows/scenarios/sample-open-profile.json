@@ -1,0 +1,37 @@
+{
+    "id": "sample-open-profile",
+    "version": 1,
+    "cast": [],
+    "world": [],
+    "moves": [],
+    "prove": [
+        {
+            "name": "everyone",
+            "answers": {
+                "name": {
+                    "handle": "sample_ann"
+                },
+                "ask": {
+                    "value": "no"
+                }
+            },
+            "expect": {
+                "start": "accepted"
+            }
+        },
+        {
+            "name": "one-by-one",
+            "answers": {
+                "name": {
+                    "handle": "sample_ann"
+                },
+                "ask": {
+                    "value": "yes"
+                }
+            },
+            "expect": {
+                "start": "accepted"
+            }
+        }
+    ]
+}

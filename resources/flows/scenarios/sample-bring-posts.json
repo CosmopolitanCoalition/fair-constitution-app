@@ -1,0 +1,16 @@
+{
+    "id": "sample-bring-posts",
+    "version": 1,
+    "cast": [],
+    "world": [],
+    "moves": [],
+    "prove": [
+        {
+            "name": "a-file-comes-in",
+            "answers": {},
+            "expect": {
+                "test": "accepted"
+            }
+        }
+    ]
+}

@@ -294,6 +294,21 @@ Route::middleware('auth')->prefix('settings/profile-card')->group(function () {
     Route::delete('/picture', [$pc, 'removePicture'])->middleware('throttle:10,1,pfc-picture')->name('settings.profile-card.picture.remove');
 });
 
+// W-1114: the open profile of a person or an organization, which people on outside social networks can follow. The public side is routes/activitypub.php.
+Route::middleware('auth')->prefix('settings/open-social')->group(function () {
+    $op = \App\Http\Controllers\OpenSocial\OpenSocialController::class;
+    Route::get('/data', [$op, 'show'])->middleware('throttle:120,1,osp-data')->name('open-social.data');
+    Route::post('/start', [$op, 'start'])->middleware('throttle:10,1,osp-start')->name('open-social.start');
+    Route::put('/settings', [$op, 'change'])->middleware('throttle:30,1,osp-change')->name('open-social.change');
+    Route::post('/stop', [$op, 'stop'])->middleware('throttle:10,1,osp-start')->name('open-social.stop');
+    Route::get('/followers', [$op, 'followers'])->middleware('throttle:120,1,osp-followers')->name('open-social.followers');
+    Route::post('/followers/{follower}/{act}', [$op, 'decide'])->whereUuid('follower')->whereIn('act', ['accept', 'remove', 'block'])->middleware('throttle:120,1,osp-decide')->name('open-social.decide');
+    Route::post('/blocks', [$op, 'block'])->middleware('throttle:60,1,osp-block')->name('open-social.block');
+    Route::delete('/blocks/{block}', [$op, 'unblock'])->whereUuid('block')->middleware('throttle:60,1,osp-block')->name('open-social.unblock');
+    Route::get('/posts/{post}', [$op, 'post'])->whereUuid('post')->middleware('throttle:240,1,osp-post')->name('open-social.post.state');
+    Route::put('/posts/{post}', [$op, 'choose'])->whereUuid('post')->middleware('throttle:60,1,osp-choose')->name('open-social.post.choose');
+});
+
 // Addresses and domains (W-0495, W-0498): a person's mesh addresses, and own domains with their certificates and the boxes that host them.
 Route::middleware('auth')->prefix('settings/domains')->group(function () {
     $dc = \App\Http\Controllers\Personal\DomainsController::class;
@@ -675,6 +690,35 @@ Route::middleware('auth')->group(function () {
     Route::put('/organizations/{organization}/discord-roles/me', [$dr, 'mine'])->whereUuid('organization')->middleware('throttle:20,1,org-discord-save')->name('organizations.discord-roles.mine');
     Route::put('/organizations/{organization}/discord-roles/levels/{level}', [$dr, 'level'])->whereUuid(['organization', 'level'])->middleware('throttle:30,1,org-discord-save')->name('organizations.discord-roles.level');
     Route::post('/organizations/{organization}/discord-roles/check', [$dr, 'check'])->whereUuid('organization')->middleware('throttle:6,1,org-discord-check')->name('organizations.discord-roles.check');
+    // W-1114: groups and rooms of an organization, and the setup of both from a Discord server.
+    Route::prefix('/organizations/{organization}')->whereUuid(['organization', 'group', 'member', 'room', 'setup', 'link'])->group(function () {
+        $og = \App\Http\Controllers\Organizations\OrgGroupsController::class;
+        Route::get('/groups', [$og, 'show'])->middleware('throttle:120,1,org-groups')->name('organizations.groups');
+        Route::post('/groups', [$og, 'create'])->middleware('throttle:60,1,org-groups-save')->name('organizations.groups.create');
+        Route::put('/groups/{group}', [$og, 'change'])->middleware('throttle:60,1,org-groups-save')->name('organizations.groups.change');
+        Route::delete('/groups/{group}', [$og, 'remove'])->middleware('throttle:60,1,org-groups-save')->name('organizations.groups.remove');
+        Route::get('/groups/{group}/members', [$og, 'members'])->middleware('throttle:120,1,org-group-members')->name('organizations.groups.members');
+        Route::put('/groups/{group}/members/{member}', [$og, 'add'])->middleware('throttle:120,1,org-group-people')->name('organizations.groups.members.add');
+        Route::delete('/groups/{group}/members/{member}', [$og, 'take'])->middleware('throttle:120,1,org-group-people')->name('organizations.groups.members.take');
+        Route::post('/rooms', [$og, 'createRoom'])->middleware('throttle:60,1,org-rooms-save')->name('organizations.rooms.create');
+        Route::put('/rooms/{room}', [$og, 'changeRoom'])->middleware('throttle:60,1,org-rooms-save')->name('organizations.rooms.change');
+        Route::delete('/rooms/{room}', [$og, 'closeRoom'])->middleware('throttle:60,1,org-rooms-save')->name('organizations.rooms.close');
+        Route::post('/rooms/{room}/enter', [$og, 'enterRoom'])->middleware('throttle:60,1,org-rooms-enter')->name('organizations.rooms.enter');
+
+        $ds = \App\Http\Controllers\Organizations\OrgDiscordSetupController::class;
+        Route::get('/discord-setup', [$ds, 'show'])->middleware('throttle:120,1,org-dsetup')->name('organizations.discord-setup');
+        Route::post('/discord-setup', [$ds, 'read'])->middleware('throttle:10,1,org-dsetup-read')->name('organizations.discord-setup.read');
+        Route::get('/discord-setup/waiting', [$ds, 'waiting'])->middleware('throttle:10,1,org-dsetup-waiting')->name('organizations.discord-setup.waiting');
+        Route::post('/discord-setup/waiting/{member}', [$ds, 'confirm'])->middleware('throttle:60,1,org-dsetup-save')->name('organizations.discord-setup.confirm');
+        Route::post('/discord-setup/invite', [$ds, 'invite'])->middleware('throttle:10,1,org-dsetup-invite')->name('organizations.discord-setup.invite');
+        Route::post('/discord-setup/ask', [$ds, 'ask'])->middleware('throttle:10,1,org-dsetup-invite')->name('organizations.discord-setup.ask');
+        Route::post('/discord-setup/me/{way}', [$ds, 'prove'])->whereIn('way', ['code', 'check', 'account'])->middleware('throttle:20,1,org-dsetup-me')->name('organizations.discord-setup.prove');
+        Route::delete('/discord-setup/links/{link}', [$ds, 'unlink'])->middleware('throttle:60,1,org-dsetup-save')->name('organizations.discord-setup.unlink');
+        Route::get('/discord-setup/{setup}', [$ds, 'preview'])->middleware('throttle:120,1,org-dsetup')->name('organizations.discord-setup.preview');
+        Route::put('/discord-setup/{setup}', [$ds, 'choose'])->middleware('throttle:120,1,org-dsetup-choose')->name('organizations.discord-setup.choose');
+        Route::post('/discord-setup/{setup}/apply', [$ds, 'apply'])->middleware('throttle:10,1,org-dsetup-apply')->name('organizations.discord-setup.apply');
+        Route::delete('/discord-setup/{setup}', [$ds, 'forget'])->middleware('throttle:30,1,org-dsetup-save')->name('organizations.discord-setup.forget');
+    });
 });
 // Lane org-proceedings (W-0697, W-0699): the motions, meetings and internal disputes of an organization or a household.
 Route::get('/organizations/{organization}/proceedings', [\App\Http\Controllers\Proceedings\BodyProceedingsController::class, 'organization'])
@@ -725,6 +769,63 @@ Route::middleware('auth')->prefix('posts/sources')->group(function () {
     $fs = \App\Http\Controllers\Personal\FeedSourcesController::class;
     Route::get('/', [$fs, 'index'])->middleware('throttle:60,1,jv-fsr-list')->name('posts.sources');
     Route::put('/', [$fs, 'remember'])->middleware('throttle:60,1,jv-fsr-save')->name('posts.sources.remember');
+});
+
+// W-1114: the pages of the social media manager.
+Route::middleware('auth')->group(function () {
+    $sp = \App\Http\Controllers\Social\SocialPagesController::class;
+    Route::get('/workspace/post-archive', [$sp, 'archive'])->name('workspace.post-archive');
+    Route::get('/workspace/ads', [$sp, 'ads'])->name('workspace.ads');
+    Route::get('/workspace/post-figures', [$sp, 'figures'])->name('workspace.post-figures');
+    Route::get('/settings/open-profile', [$sp, 'openProfile'])->name('settings.open-profile');
+    Route::get('/organizations/{organization}/groups-rooms', [$sp, 'rooms'])->whereUuid('organization')->name('organizations.groups-rooms');
+    Route::get('/organizations/{organization}/discord', [$sp, 'discord'])->whereUuid('organization')->name('organizations.discord');
+});
+
+// W-1114: the archive of own posts from other platforms, and the export files on their way in.
+Route::middleware('auth')->prefix('posts/archive')->group(function () {
+    $oa = \App\Http\Controllers\Personal\OutsideArchiveController::class;
+    Route::get('/', [$oa, 'index'])->middleware('throttle:120,1,jv-oa-list')->name('posts.archive');
+    Route::delete('/', [$oa, 'destroyPlatform'])->middleware('throttle:60,1,jv-oa-clear')->name('posts.archive.clear');
+    Route::get('/uploads', [$oa, 'uploads'])->middleware('throttle:120,1,jv-oa-uploads')->name('posts.archive.uploads');
+    Route::post('/uploads', [$oa, 'begin'])->middleware('throttle:30,1,jv-oa-begin')->name('posts.archive.uploads.store');
+    Route::post('/uploads/{upload}/pieces', [$oa, 'piece'])->whereUuid('upload')->middleware('throttle:1200,1,jv-oa-piece')->name('posts.archive.uploads.piece');
+    Route::post('/uploads/{upload}/again', [$oa, 'again'])->whereUuid('upload')->middleware('throttle:30,1,jv-oa-again')->name('posts.archive.uploads.again');
+    Route::delete('/uploads/{upload}', [$oa, 'cancel'])->whereUuid('upload')->name('posts.archive.uploads.destroy');
+    Route::get('/accounts', [$oa, 'accounts'])->middleware('throttle:120,1,jv-oa-accounts')->name('posts.archive.accounts');
+    Route::put('/accounts/{account}', [$oa, 'account'])->whereUuid('account')->middleware('throttle:30,1,jv-oa-account')->name('posts.archive.accounts.update');
+    Route::post('/accounts/{account}/now', [$oa, 'accountNow'])->whereUuid('account')->middleware('throttle:12,1,jv-oa-account-now')->name('posts.archive.accounts.now');
+    Route::get('/{post}', [$oa, 'show'])->whereUuid('post')->middleware('throttle:120,1,jv-oa-show')->name('posts.archive.show');
+    Route::put('/{post}', [$oa, 'open'])->whereUuid('post')->middleware('throttle:60,1,jv-oa-open')->name('posts.archive.open');
+    Route::delete('/{post}', [$oa, 'destroy'])->whereUuid('post')->middleware('throttle:120,1,jv-oa-remove')->name('posts.archive.destroy');
+    Route::get('/{post}/files/{file}', [$oa, 'file'])->whereUuid(['post', 'file'])->middleware('throttle:600,1,jv-oa-file')->name('posts.archive.file');
+});
+
+// W-1114: paid ads for own posts on the owner's own ad account, and the figures of each post in each place. A stop has no throttle and waits for nothing.
+Route::middleware('auth')->prefix('posts/ads')->group(function () {
+    $ad = \App\Http\Controllers\Ads\AdsController::class;
+    Route::get('/', [$ad, 'index'])->middleware('throttle:120,1,ads-list')->name('posts.ads');
+    Route::post('/', [$ad, 'store'])->middleware('throttle:30,1,ads-save')->name('posts.ads.store');
+    Route::get('/accounts/{account}', [$ad, 'choices'])->whereUuid('account')->middleware('throttle:20,1,ads-choices')->name('posts.ads.accounts.show');
+    Route::put('/accounts/{account}', [$ad, 'turn'])->whereUuid('account')->middleware('throttle:30,1,ads-turn')->name('posts.ads.accounts.update');
+    Route::get('/{ad}', [$ad, 'show'])->whereUuid('ad')->middleware('throttle:240,1,ads-show')->name('posts.ads.show');
+    Route::put('/{ad}', [$ad, 'update'])->whereUuid('ad')->middleware('throttle:30,1,ads-save')->name('posts.ads.update');
+    Route::post('/{ad}/make', [$ad, 'make'])->whereUuid('ad')->middleware('throttle:20,1,ads-make')->name('posts.ads.make');
+    Route::post('/{ad}/start', [$ad, 'start'])->whereUuid('ad')->middleware('throttle:10,1,ads-start')->name('posts.ads.start');
+    Route::post('/{ad}/stop', [$ad, 'stop'])->whereUuid('ad')->name('posts.ads.stop');
+    Route::delete('/{ad}', [$ad, 'destroy'])->whereUuid('ad')->middleware('throttle:60,1,ads-remove')->name('posts.ads.destroy');
+});
+Route::middleware('auth')->prefix('posts/figures')->group(function () {
+    $ad = \App\Http\Controllers\Ads\AdsController::class;
+    Route::get('/', [$ad, 'figures'])->middleware('throttle:120,1,ads-figures')->name('posts.figures');
+    Route::post('/{post}', [$ad, 'read'])->whereUuid('post')->middleware('throttle:60,1,ads-read')->name('posts.figures.read');
+});
+
+// W-1114: the repost of an archived post or a feed post. It only fills drafts of the outside posts queue.
+Route::middleware('auth')->prefix('posts/repost')->group(function () {
+    $oa = \App\Http\Controllers\Personal\OutsideArchiveController::class;
+    Route::get('/', [$oa, 'repostPreview'])->middleware('throttle:60,1,jv-oa-repost-look')->name('posts.repost');
+    Route::post('/', [$oa, 'repost'])->middleware('throttle:30,1,jv-oa-repost')->name('posts.repost.store');
 });
 
 // Lane posts-reach (W-0541): files of a post read only by its audience, and posts kept from linked nodes.

@@ -51,6 +51,8 @@ export const SPACE_RULES = [
     ['/api', 'none'],
     ['/internal', 'none'],
     ['/.well-known', 'none'],
+    // W-1114: the open social protocol, read by other servers.
+    ['/ap', 'none'],
     ['/_matrix', 'none'],
     ['/dav', 'none'],
     ['/oauth', 'none'],

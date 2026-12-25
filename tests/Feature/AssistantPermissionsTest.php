@@ -88,6 +88,8 @@ class AssistantPermissionsTest extends TestCase
         'flc_followers',
         // W-1050: the toolkit requests.
         'tkr_queue', 'tkr_act',
+        // W-1114.
+        'smm_archive', 'smm_figures', 'smm_ads', 'smm_profile', 'smm_rooms', 'smm_repost', 'smm_ad_start', 'smm_ad_stop',
         // Work row W-1108.
         'cnl_connections',
         // W-1109.

@@ -422,11 +422,29 @@ Schedule::command('sites:move clean')->dailyAt('04:35')->withoutOverlapping(30)-
 // W-1107: the search figures of the sites that have a search data connection. No connection means one small indexed read.
 Schedule::command('sites:search-figures')->dailyAt('04:20')->withoutOverlapping(60)->runInBackground()->onOneServer();
 
+// W-1114: the export files of other platforms that people sent. The run starts only while a file waits, so nothing due means one small indexed read. A read works for most of the minute and copies films, so the clock does not wait for it.
+Schedule::command('archive:read')->everyMinute()->withoutOverlapping(10)->runInBackground()->noWait()->onOneServer()
+    ->when(fn () => \App\Services\OutsideArchive\ArchiveFiles::waits());
+// W-1114: the own new posts of the connected accounts whose owner switched that on. The run starts only while an account is due, so nothing due means one small indexed read. It waits for outside services, so the clock does not wait for it.
+Schedule::command('archive:accounts')->everyMinute()->withoutOverlapping(15)->runInBackground()->noWait()->onOneServer()
+    ->when(fn () => \App\Services\OutsideArchive\Connected\ConnectedPosts::waits());
+// W-1114: public posts on their way to outside followers. The run starts only while something is due, so nothing due means three small indexed reads. It waits for outside servers, so the clock does not wait for it.
+Schedule::command('open-social:send')->everyMinute()->withoutOverlapping(10)->runInBackground()->noWait()->onOneServer()
+    ->when(fn () => \App\Services\OpenSocial\SocialSender::waits());
+Schedule::command('open-social:send --sweep')->dailyAt('04:55')->withoutOverlapping(30)->runInBackground()->onOneServer();
+Schedule::command('archive:read --sweep')->dailyAt('04:50')->withoutOverlapping(30)->runInBackground()->onOneServer();
+
 // W-1050: the state of the open toolkit orders at the print service. No open order means one small indexed read.
 Schedule::command('sites:toolkit-orders')->hourly()->withoutOverlapping(30)->runInBackground()->onOneServer();
 
 // W-1106: the Discord roles of membership levels that a change missed. No member with a Discord ID means one small read.
 Schedule::command('discord:roles-sweep')->hourly()->withoutOverlapping(30)->runInBackground()->onOneServer();
+
+// W-1114: paid ads of own posts: making them paused, starting confirmed ones, stopping, and their results. The run starts only while one is due, so nothing due means one small indexed read. It waits for outside services, so the clock does not wait for it.
+Schedule::command('ads:work')->everyMinute()->withoutOverlapping(10)->runInBackground()->noWait()->onOneServer()
+    ->when(fn () => \App\Services\Ads\AdCampaigns::waits());
+// W-1114: the groups that follow a Discord role, and the rooms of organizations. No linked member and no room means two small reads. It waits for Discord, so the clock does not wait for it.
+Schedule::command('org:rooms-sweep')->hourlyAt(20)->withoutOverlapping(30)->runInBackground()->noWait()->onOneServer();
 
 // W-1104: the repeat payments of ended memberships a provider has not ended yet. None open means one small indexed read.
 Schedule::command('payments:subscriptions-sweep')->hourly()->withoutOverlapping(30)->runInBackground()->onOneServer();

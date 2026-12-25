@@ -24,6 +24,33 @@
     "permission": "Open your app at TikTok. In Scopes, add user.info.stats and press Apply changes. Then sign in again here.",
     "permission_link": "https://developers.tiktok.com/apps/"
   },
+  "posts": {
+    "scope": "video.list",
+    "sign_in": "video.list",
+    "permission": "Open your app at TikTok. In Scopes, add video.list and press Apply changes. Then sign in again here.",
+    "permission_link": "https://developers.tiktok.com/apps/",
+    "note": "TikTok gives the text and the address of a video this way. The video file is not included."
+  },
+  "ads": {
+    "none": "The service promotes posts only from its own ads page, and other apps sign in there in another way.",
+    "manage": "https://ads.tiktok.com/"
+  },
+  "figures": {
+    "path": "/video/query/?fields=id,view_count,like_count,comment_count,share_count",
+    "body": {
+      "filters": {
+        "video_ids": [
+          "{post}"
+        ]
+      }
+    },
+    "take": {
+      "seen": "data.videos.0.view_count",
+      "liked": "data.videos.0.like_count",
+      "answered": "data.videos.0.comment_count",
+      "shared": "data.videos.0.share_count"
+    }
+  },
   "oauth": {
     "authorize": "https://www.tiktok.com/v2/auth/authorize/",
     "token": "https://open.tiktokapis.com/v2/oauth/token/",

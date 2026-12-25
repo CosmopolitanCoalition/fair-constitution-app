@@ -123,6 +123,7 @@ class PostMedia
         // Lane post-kinds: the length and shape of a video, then the kind of the post.
         app(PostKinds::class)->keepFacts($id, $facts);
         app(PostKinds::class)->refresh($postId);
+        \App\Services\OpenSocial\SocialPosts::changed($postId); // W-1114
 
         return ['id' => $id];
     }
@@ -144,6 +145,7 @@ class PostMedia
         DB::table('feed_post_files')->where('id', $row->id)->update(['deleted_at' => now(), 'updated_at' => now()]);
         Storage::disk($this->disk())->delete((string) $row->path);
         app(PostKinds::class)->refresh($postId); // Lane post-kinds: the post may now be another kind.
+        \App\Services\OpenSocial\SocialPosts::changed($postId); // W-1114
 
         return ['id' => $fileId];
     }

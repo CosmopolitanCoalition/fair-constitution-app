@@ -24,6 +24,25 @@
       "where": "The name after r/ in the web address of the community."
     }
   },
+  "posts": {
+    "scope": "history",
+    "sign_in": "history",
+    "permission": "Reddit asks one more question for this. Sign in again here and allow it."
+  },
+  "ads": {
+    "api": "https://ads-api.reddit.com/api/v3",
+    "sign_in": "adsread adsedit",
+    "permission": "Reddit asks one more question for this. Sign in again here and allow it. Your Reddit account needs a role in the ad account.",
+    "manage": "https://ads.reddit.com/"
+  },
+  "figures": {
+    "path": "/api/info?id={post}",
+    "prefix": "t3_",
+    "take": {
+      "liked": "data.children.0.data.score",
+      "answered": "data.children.0.data.num_comments"
+    }
+  },
   "oauth": {
     "authorize": "https://www.reddit.com/api/v1/authorize",
     "token": "https://www.reddit.com/api/v1/access_token",

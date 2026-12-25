@@ -241,6 +241,7 @@ test('suggestions follow the page, and the first matching prefix wins', async ()
     assert.deepEqual(Array.from(api.suggestionsFor('/workspace/tasks')), ['Add a task for tomorrow', 'What is overdue?']);
     assert.deepEqual(Array.from(api.suggestionsFor('/node/data')), ['What may the assistant read here?', 'Who can see my calendar?']);
     assert.deepEqual(Array.from(api.suggestionsFor('/node/assistant/tools')), ['What does this box host?']);
+    assert.deepEqual(Array.from(api.suggestionsFor('/workspace/ads')), ['How are my ads doing?', 'Stop my ad']);
     assert.deepEqual(Array.from(api.suggestionsFor('/nodes')), ['What can you do on this page?', 'What may you read for me?']);
 });
 

@@ -5,6 +5,9 @@ namespace App\Services\Organizations;
 use App\Domain\Organizations\StaffTask;
 use App\Http\Controllers\Personal\PaymentsController;
 use App\Models\User;
+use App\Services\Ads\AdAccounts;
+use App\Services\Ads\AdCampaigns;
+use App\Services\Ads\AdSenders;
 use App\Services\Auth\OidcClient;
 use App\Services\Credentials\AssetOwners;
 use App\Services\Credentials\CredentialAccess;
@@ -48,7 +51,7 @@ use Illuminate\Support\Str;
 class OrgAccounts
 {
     /** The named uses an organization switches on for each account, in the order the page shows them. */
-    public const USES = ['read', 'post', 'upload', 'stream', 'roles'];
+    public const USES = ['read', 'post', 'upload', 'stream', 'roles', 'ads'];
 
     /** How many accounts one organization may hold, and how many of one service. */
     public const PER_ORGANIZATION = 40;
@@ -89,6 +92,7 @@ class OrgAccounts
             'upload' => __('Upload media'),
             'stream' => __('Stream live'),
             'roles' => __('Give and take roles'), // W-1106: the Discord role of a membership level
+            'ads' => __('Pay for ads'), // W-1114: on the ad account the organization has at the service
             default => $use,
         };
     }
@@ -115,7 +119,7 @@ class OrgAccounts
                 ], $p['fields'] ?? [])),
                 'redirect_uri' => OAuthAccounts::redirectUri((string) $p['id']),
                 'kind' => 'oauth', // lane post-org-join: a sign-in at the provider
-                'uses' => self::usesOf((string) $p['id']), 'uses_on' => self::usesOf((string) $p['id']),
+                'uses' => self::usesOf((string) $p['id']), 'uses_on' => self::startUses((string) $p['id']),
             ] + self::help((string) $p['id'], $p);
         }
 
@@ -140,7 +144,17 @@ class OrgAccounts
         }
 
         return self::cleanUses(array_merge(['read'], in_array($service, self::POSTS, true) ? ['post', 'upload'] : [],
-            ! empty(Integrations::provider($service)['stream']['resolve']) ? ['stream'] : []));
+            ! empty(Integrations::provider($service)['stream']['resolve']) ? ['stream'] : [], AdSenders::has($service) ? ['ads'] : []));
+    }
+
+    /**
+     * W-1114: the uses that are on for a new account. Ads spend money, so an officer switches them on.
+     *
+     * @return list<string>
+     */
+    private static function startUses(string $service): array
+    {
+        return array_values(array_diff(self::usesOf($service), ['ads']));
     }
 
     /** What a person must know about an account of this service for an organization, or null. */
@@ -344,7 +358,7 @@ class OrgAccounts
             );
             DB::table('org_accounts')->insert([
                 'id' => $id, 'organization_id' => $organizationId, 'provider' => $service, 'name' => mb_substr($name, 0, 60),
-                'config' => json_encode($clean), 'credential_id' => $credentialId, 'uses' => json_encode(self::cleanUses($uses ?? self::usesOf($service))),
+                'config' => json_encode($clean), 'credential_id' => $credentialId, 'uses' => json_encode(self::cleanUses($uses ?? self::startUses($service))),
                 'created_by' => (string) $by->id, 'created_at' => now(), 'updated_at' => now(),
             ]);
         });
@@ -386,7 +400,9 @@ class OrgAccounts
         $query = ($spec['extra'] ?? []) + [
             'response_type' => 'code', ($spec['client_id_param'] ?? 'client_id') => $config['client_id'],
             'redirect_uri' => OAuthAccounts::redirectUri((string) $row->provider), 'state' => $state,
-            'scope' => FollowerCounts::scopes((string) $row->provider, (string) $spec['scopes'], $request->query('more') === 'followers', 'org_account_id', (string) $row->id),
+            'scope' => AdAccounts::scopes((string) $row->provider, \App\Services\OutsideArchive\Connected\ConnectedPosts::scopes((string) $row->provider,
+                FollowerCounts::scopes((string) $row->provider, (string) $spec['scopes'], $request->query('more') === 'followers', 'org_account_id', (string) $row->id),
+                $request->query('more') === 'posts', 'org_account_id', (string) $row->id), $request->query('more') === 'ads', 'org_account_id', (string) $row->id), // W-1114
         ] + (($spec['pkce'] ?? true) ? ['code_challenge' => OidcClient::b64url(hash('sha256', $verifier, true)), 'code_challenge_method' => 'S256'] : []);
 
         return ['ok' => true, 'url' => $spec['authorize'].(str_contains($spec['authorize'], '?') ? '&' : '?').http_build_query($query)];
@@ -458,6 +474,7 @@ class OrgAccounts
             'config' => json_encode($marks + self::noAccount($config))]);
         $this->note((string) $row->credential_id, $by, 'sign_in', 'ok');
         FollowerCounts::signedIn('org_account_id', (string) $row->id, $by); // lane follower-counts
+        \App\Services\OutsideArchive\Connected\ConnectedPosts::signedIn('org_account_id', (string) $row->id); // W-1114
 
         return null;
     }
@@ -519,12 +536,19 @@ class OrgAccounts
                 $change['connected_by'] = null;
             }
         }
+        // W-1114: ads that run on this account stop before its sign-in goes, or when their use is switched off.
+        if ($again) {
+            AdCampaigns::accountGoes('org_account_id', (string) $row->id, true);
+        }
         DB::transaction(function () use ($row, $change, $seal) {
             DB::table('org_accounts')->where('id', $row->id)->update($change);
             if ($seal !== null) {
                 $this->reseal($this->credential($row), $seal);
             }
         });
+        if ($uses !== null && ! in_array('ads', self::cleanUses($uses), true)) {
+            AdCampaigns::accountGoes('org_account_id', (string) $row->id, false);
+        }
         $this->note((string) $row->credential_id, $by, 'settings', 'ok', $uses !== null ? __('Uses: :uses', ['uses' => ReaderLanguage::list(self::cleanUses($uses)) ?: __('none')]) : null);
 
         return ['ok' => true, 'sign_in' => $again];
@@ -716,6 +740,7 @@ class OrgAccounts
         if ($row === null) {
             return ['ok' => false, 'code' => 404, 'message' => __('That account is not here.')];
         }
+        AdCampaigns::accountGoes('org_account_id', (string) $row->id, true); // W-1114: its ads stop while the sign-in still stands
         DB::transaction(function () use ($row, $by) {
             DB::table('user_secrets')->where('id', $row->credential_id)->where('kind', CredentialAccess::ORG_ACCOUNT_KIND)->delete();
             DB::table('org_accounts')->where('id', $row->id)->update(['removed_at' => now(), 'removed_by' => (string) $by->id, 'updated_at' => now()]);
@@ -793,16 +818,28 @@ class OrgAccounts
     /**
      * Lane follower-counts: the client that reads an account for its number of followers. $by is the officer who
      * asked, or null for the daily step of this box, which the use log names "This box". The use "read" must be on.
-     * An account added with an access token reads with that token.
+     * An account added with an access token reads with that token. $detail is what the use log says was read.
      */
-    public function reader(string $accountId, ?User $by, ?array &$refusal = null): ?PendingRequest
+    public function reader(string $accountId, ?User $by, ?array &$refusal = null, string $detail = 'followers'): ?PendingRequest
     {
-        $open = $this->gate($accountId, $by, ['read'], $refusal, 'followers');
+        $open = $this->gate($accountId, $by, ['read'], $refusal, $detail);
         if ($open === null) {
             return null;
         }
 
         return $open['spec'] === null ? $this->keyClient($open['row']) : self::signedIn($open);
+    }
+
+    /**
+     * W-1114: the client for the ads of an account. $by is the officer whose word it is, or null for this box, which
+     * reads the results. A stop ($stop) asks only for the account and its sign-in: the use, the person and the
+     * organization may be gone since the ad was started.
+     */
+    public function adClient(string $accountId, ?User $by, bool $stop = false, ?array &$refusal = null): ?PendingRequest
+    {
+        $open = $this->gate($accountId, $by, ['ads'], $refusal, $stop ? 'stop' : null, $stop);
+
+        return $open === null || $open['spec'] === null ? null : self::signedIn($open);
     }
 
     /**
@@ -984,7 +1021,7 @@ class OrgAccounts
      * @param  list<string>  $uses
      * @return array{row: object, config: array<string, mixed>, spec: ?array, token: string}|null
      */
-    private function gate(string $accountId, ?User $by, array $uses, ?array &$refusal, ?string $detail = null): ?array
+    private function gate(string $accountId, ?User $by, array $uses, ?array &$refusal, ?string $detail = null, bool $stop = false): ?array
     {
         $refusal = null;
         $uses = array_values(array_unique(array_map('strval', $uses)));
@@ -1009,11 +1046,11 @@ class OrgAccounts
             }
         }
         // Null is this box itself (reader(), for the daily number). It only reads, and only what the organization allows.
-        if ($by === null ? $uses !== ['read'] || $this->standing((string) $row->organization_id) === null : ! $this->mayUseAccounts($by, (string) $row->organization_id)) {
+        if (! $stop && ($by === null ? ! in_array($uses, [['read'], ['ads']], true) || $this->standing((string) $row->organization_id) === null : ! $this->mayUseAccounts($by, (string) $row->organization_id))) {
             return $refuse(403, __('Only an officer or a staff member of the organization uses its accounts.'), __('Not an officer or staff member.'), $uses[0]);
         }
         $allowed = self::doableUses($row);
-        foreach ($uses as $use) {
+        foreach ($stop ? [] : $uses as $use) {
             if (! in_array($use, self::usesOf(self::serviceOf($row)), true)) {
                 return $refuse(403, __(self::CANNOT, ['use' => self::useLabel($use)]), __('This account cannot do this.'), $use);
             }

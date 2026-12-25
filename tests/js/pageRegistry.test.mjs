@@ -75,6 +75,12 @@ const laneRoutes = readdirSync(path.join(root, 'routes/setup_v2')).filter((f) =>
 /* GET routes of routes/web.php that are NOT pages. Keep this list short and
    exact: every entry is one full address with the reason for its group. */
 const NOT_PAGES = new Set([
+    // W-1114: data reads of the archive of own posts: the posts, the export files on their way in, the connected accounts, and the preview of a repost.
+    '/posts/archive', '/posts/archive/uploads', '/posts/archive/accounts', '/posts/repost',
+    // W-1114: data reads of the paid ads of own posts, and of the figures of each post in each place.
+    '/posts/ads', '/posts/figures',
+    // W-1114: data reads of the open profile (outside social networks): its state and its followers.
+    '/settings/open-social/data', '/settings/open-social/followers',
     // W-0548: data reads of the phone page and the messages page: the recent calls, and the ways to reach somebody outside.
     '/outside/calls', '/outside/ways',
     // Sign-in steps, redirects and one-time links. They send the person on and show no page of their own.
@@ -327,7 +333,7 @@ test('each menu is made from the rows', () => {
     // Desk, fleet 14 merge: Map, Economy achievements and Record translation make forty-seven items.
     // Lane account-close-export (W-0651): My data makes forty-eight.
     // Lane home-shares (W-0729, W-0723): Home folders and Your other nodes make forty-nine.
-    assert.equal(SETTINGS_NAV.length, 61); // work row W-1112 added What is open, Private network and My phones and computers; lane names-mail added Names at home; fleet 16 added mail; fleet 17 added six; W-1050 added Toolkits; W-1108 added Connections to offer
+    assert.equal(SETTINGS_NAV.length, 62); // W-1114 added the open profile; work row W-1112 added What is open, Private network and My phones and computers; lane names-mail added Names at home; fleet 16 added mail; fleet 17 added six; W-1050 added Toolkits; W-1108 added Connections to offer
     assert.equal(SETTINGS_NAV.filter((item) => item.operator).length, 12);
 });
 

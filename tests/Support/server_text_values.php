@@ -38,6 +38,7 @@ return [
     'app/Services/Federation/Copy/MeshCopyRestore.php#finishOpen' => ['applied', 'kept', 'no_key', 'outside', 'wait'],
     'app/Services/Federation/FoundationDrainService.php#fetchPageWithRetry' => ['HTTP '],
     'app/Services/Flows/Box/AccountGuide.php#state' => ['microsoft'],
+    'app/Services/Flows/Social/SocialGuide.php#openRead' => ['@sample.example'],
     'app/Services/Flows/Tour/FlowTour.php#faults' => ['/tour/tour.json'],
     'app/Services/Flows/Tour/FlowTour.php#pageFaults' => ['/pages.json'],
     'app/Services/Followers/FollowerCounts.php#read' => ['hidden', 'is_array', 'limit', 'no_answer', 'no_name', 'no_number', 'no_service', 'not_found', 'permission', 'refused', 'scope', 'setting', 'signed_out', 'target', 'target_wrong', 'wrong_account'],

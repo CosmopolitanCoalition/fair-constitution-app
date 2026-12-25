@@ -272,7 +272,8 @@ class InviteService
         $spaceId = (string) ($invite->destination['space_id'] ?? '');
         $space = SocialSpace::query()->whereKey($spaceId)->where('is_private', true)->first();
 
-        if ($space !== null) {
+        // W-1114: the people of a room of an organization follow from its audience, never from a link.
+        if ($space !== null && \App\Services\Organizations\Groups\OrgRooms::organizationOf($space) === null) {
             app(PrivateRoomService::class)->admit($space, $user);
         }
     }
@@ -327,6 +328,10 @@ class InviteService
         // Same resolution idiom as grantAccess() below.
         if (! app(PrivateRoomService::class)->isMember($space, $inviter)) {
             throw new InvalidArgumentException(__('Only a member of a private room can invite to it.'));
+        }
+
+        if (\App\Services\Organizations\Groups\OrgRooms::organizationOf($space) !== null) {
+            throw new InvalidArgumentException(__('This room belongs to an organization. Its officers choose who the room is for, so it has no invite link.'));
         }
 
         return ['/civic/rooms/'.rawurlencode($spaceId), $space->title];

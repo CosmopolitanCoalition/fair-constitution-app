@@ -142,7 +142,7 @@ useLiveRoom({
     <CivicPage :title="locked ? t('c_civic.private_room.locked_title', 'This is a private room') : room.title" :area="t('c_community.messages', 'Messages')">
         <template v-if="!locked" #intro><Icon :name="isGroup ? 'users' : 'user'" size="sm" /> {{ memberLine }}</template>
         <template v-if="!locked" #actions>
-            <InviteButton :spec="{ kind: 'space', space_id: room.id }" :label="t('c_civic.private_room.invite_friend', 'Invite a friend')" />
+            <InviteButton v-if="!room.organization_id" :spec="{ kind: 'space', space_id: room.id }" :label="t('c_civic.private_room.invite_friend', 'Invite a friend')" />
             <Link href="/messages" class="btn btn--ghost">{{ t('c_civic.private_room.all_messages', 'All messages') }}</Link>
             <button v-if="!room.is_owner" type="button" class="btn btn--ghost" @click="leave">{{ t('c_civic.private_room.leave', 'Leave') }}</button>
         </template>

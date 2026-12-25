@@ -112,6 +112,7 @@ class OrgDelegationService
         ]);
 
         $this->roles->flushUser($granteeId);
+        Groups\OrgRoomSignal::changed((string) $org->id, $granteeId); // W-1114: an officer is in the rooms
 
         return $grant;
     }
@@ -141,6 +142,7 @@ class OrgDelegationService
         ])->save();
 
         $this->roles->flushUser($granteeId);
+        Groups\OrgRoomSignal::changed((string) $org->id, $granteeId); // W-1114: and leaves the ones that are for officers
 
         return $grant;
     }

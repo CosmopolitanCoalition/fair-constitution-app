@@ -78,6 +78,8 @@ class AssistantTools
         'flc_followers',
         // W-1050: the toolkit requests. An act runs only after its approval card.
         'tkr_queue', 'tkr_act',
+        // W-1114: the social media manager.
+        'smm_archive', 'smm_figures', 'smm_ads', 'smm_profile', 'smm_rooms', 'smm_repost', 'smm_ad_start', 'smm_ad_stop',
         // Work row W-1108.
         'cnl_connections',
         // W-1109: the tasks of a numbered list of work.
@@ -160,6 +162,9 @@ class AssistantTools
             return app(\App\Services\Backup\SpokenBackups::class)->missing($userId, $args);
         }
         // W-1050: the act and the request are checked before the card.
+        if (in_array($toolId, Publish\SocialTools::TOOLS, true)) {
+            return app(Publish\SocialTools::class)->missing($toolId, $args);
+        }
         if ($toolId === \App\Services\Sites\Toolkit\ToolkitTools::ACT) {
             return app(\App\Services\Sites\Toolkit\ToolkitTools::class)->missing($userId, $args);
         }
@@ -361,6 +366,7 @@ class AssistantTools
             // Lane follower-counts: the kept numbers of followers of the person's organizations or own connections.
             'flc_followers' => app(\App\Services\Followers\SpokenFollowers::class)->tool($userId, $args),
             // W-1050: the toolkit requests of the sites the person edits, and one act from an approved card.
+            'smm_archive', 'smm_figures', 'smm_ads', 'smm_profile', 'smm_rooms', 'smm_repost', 'smm_ad_start', 'smm_ad_stop' => app(Publish\SocialTools::class)->run($userId, $permit->toolId, $args),
             'tkr_queue', 'tkr_act' => app(\App\Services\Sites\Toolkit\ToolkitTools::class)->run($userId, $permit->toolId, $args),
             // W-1109: read or change a task of a list by its number. The history names the assistant and the person.
             'tsk_list', 'tsk_change' => app(\App\Services\Tasks\SpokenWorkList::class)->tool($userId, $permit->toolId, $args),

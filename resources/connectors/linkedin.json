@@ -44,6 +44,24 @@
       "digits": true
     }
   },
+  "ads": {
+    "api": "https://api.linkedin.com/rest",
+    "sign_in": "r_ads rw_ads r_ads_reporting",
+    "permission": "In the LinkedIn developer portal, open Products and request the Advertising API. LinkedIn must approve it. Then sign in again here.",
+    "permission_link": "https://www.linkedin.com/developers/apps",
+    "manage": "https://www.linkedin.com/campaignmanager/"
+  },
+  "figures": {
+    "path": "/rest/socialActions/{post}",
+    "headers": {
+      "LinkedIn-Version": "{linkedin_version}",
+      "X-Restli-Protocol-Version": "2.0.0"
+    },
+    "take": {
+      "liked": "likesSummary.totalLikes",
+      "answered": "commentsSummary.aggregatedTotalComments"
+    }
+  },
   "oauth": {
     "authorize": "https://www.linkedin.com/oauth/v2/authorization",
     "token": "https://www.linkedin.com/oauth/v2/accessToken",

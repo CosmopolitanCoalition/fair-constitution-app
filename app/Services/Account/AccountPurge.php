@@ -87,6 +87,8 @@ class AccountPurge
         // W-1113: the person's own rows, and the rows of others on a seat that goes with the person.
         $seated = fn (Builder $q, string $uid) => $q->where(fn ($w) => $w->where('user_id', $uid)->orWhereIn('room_assistant_id', fn ($s) => $s->from('room_assistants')->select('id')->where('user_id', $uid)));
 
+        $held = fn (Builder $q, string $uid) => $q->where('owner_type', 'user')->where('owner_id', $uid);
+
         return [
             ['personal_notes', $private],
             ['personal_events', function (Builder $q, string $uid, array $dead) use ($private) {
@@ -163,6 +165,19 @@ class AccountPurge
             ['room_assistant_agreements', $seated],
             ['room_assistant_turns', $seated],
             ['room_assistants', $own],
+            // W-1114: the archive of own posts from other platforms. The files on the disk go with each row.
+            ['outside_archive_media', $held],
+            ['outside_archive_posts', $held],
+            ['outside_archive_files', $held],
+            ['import_items', fn (Builder $q, string $uid) => $q->where('user_id', $uid)->where('kind', 'archive')],
+            ['outside_archive_accounts', $held],
+            ['outside_archive_reposts', $held],
+            ['outside_ad_campaigns', $held],
+            ['outside_post_figures', $held],
+            // W-1114: the Discord account a member linked, and the groups and rooms of organizations.
+            ['org_discord_members', $own],
+            ['org_group_members', $own],
+            ['org_room_leaves', $own],
         ];
     }
 
@@ -171,14 +186,17 @@ class AccountPurge
     {
         $uid = (string) $closure->user_id;
         $state = json_decode((string) $closure->purge_state, true) ?: ['t' => 0, 'rows' => 0];
+        \App\Services\Ads\AdCampaigns::ownerClosed($uid); // W-1114: an ad stops while its sign-in still stands
         $plan = $this->plan();
         $dead = $this->deadHouseholds($uid);
         $batch = max(1, (int) config('account.close.purge_batch', 500));
         $removed = 0;
         while ((int) $state['t'] < count($plan)) {
             [$table, $filter] = $plan[(int) $state['t']];
-            if (Schema::hasTable($table) && Schema::hasColumn($table, match ($table) {
-                'labels', 'assistants', 'assistant_session_memories' => 'owner_id', 'assistant_conversation_people' => 'person_id', default => 'user_id',
+            if (Schema::hasTable($table) && Schema::hasColumn($table, match (true) {
+                in_array($table, ['labels', 'assistants', 'assistant_session_memories', 'follower_sources', 'outside_ad_campaigns', 'outside_post_figures'], true) || str_starts_with($table, 'outside_archive_') => 'owner_id',
+                $table === 'assistant_conversation_people' => 'person_id',
+                default => 'user_id',
             })) {
                 do {
                     if (microtime(true) >= $until) {
@@ -192,6 +210,9 @@ class AccountPurge
                         $ids = $q->orderBy('id')->limit($batch)->pluck('id')->all();
                         if ($table === 'household_files' && $ids !== []) {
                             $this->dropHouseholdFiles($ids);
+                        }
+                        if (str_starts_with($table, 'outside_archive_') && $ids !== []) {
+                            $this->dropArchiveFiles($table, $ids);
                         }
                         $n = $ids === [] ? 0 : DB::table($table)->whereIn('id', $ids)->delete();
                     } else {
@@ -212,6 +233,7 @@ class AccountPurge
         }
 
         $this->exports->removeAll($uid);
+        \App\Services\OpenSocial\OpenSocial::ownerClosed($uid); // W-1114: the outside servers are told to delete the open profile.
         // The account row stays, with the name the public record shows. It can never sign in again.
         DB::table('users')->where('id', $uid)->update(['password' => Hash::make(Str::random(40)), 'remember_token' => Str::random(60), 'updated_at' => now()]);
         DB::table('account_closures')->where('id', $closure->id)->update(['purged_at' => now(), 'updated_at' => now()]);
@@ -236,6 +258,20 @@ class AccountPurge
         $disk = (string) config('household.files.disk', 'local');
         foreach (DB::table('household_files')->whereIn('id', $ids)->pluck('path') as $path) {
             rescue(fn () => Storage::disk($disk)->delete((string) $path), null, false);
+        }
+    }
+
+    /** W-1114: the kept files of an archive, and the export files that were not read to the end. */
+    private function dropArchiveFiles(string $table, array $ids): void
+    {
+        if ($table === 'outside_archive_media') {
+            foreach (DB::table($table)->whereIn('id', $ids)->whereNotNull('path')->pluck('path') as $path) {
+                @unlink(\App\Services\OutsideArchive\OutsideArchive::full((string) $path));
+            }
+        } elseif ($table === 'outside_archive_files') {
+            foreach (DB::table($table)->whereIn('id', $ids)->where('origin', 'upload')->get(['id', 'origin', 'path']) as $row) {
+                @unlink(\App\Services\OutsideArchive\ArchiveFiles::pathOf($row));
+            }
         }
     }
 

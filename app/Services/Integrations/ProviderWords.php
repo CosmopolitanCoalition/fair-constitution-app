@@ -48,6 +48,15 @@ final class ProviderWords
         return null;
     }
 
+    /** True when the service says "too many calls". Each provider says it in its own way. */
+    public static function limited(Response $r): bool
+    {
+        $body = $r->json();
+        $reasons = array_filter((array) data_get($body, 'error.errors.*.reason'), 'is_string'); // Google answers with 403 and a reason
+
+        return $r->status() === 429 || in_array(data_get($body, 'error.code'), [4, 17, 32, 613], true) || preg_grep('/quota|limitexceeded/i', $reasons) !== [];
+    }
+
     /** The sentence with the words of the provider after it, when it gave a reason. */
     public static function after(string $sentence, ?string $said): string
     {

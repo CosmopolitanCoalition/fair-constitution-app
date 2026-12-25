@@ -125,6 +125,7 @@ async function checkNow() {
             <template v-if="view.manage">
                 <h4 class="dr-head">{{ t('c_zo_sites.dr_levels_title') }}</h4>
                 <p class="muted">{{ t('c_zo_sites.dr_levels_note') }}</p>
+                <p><Link :href="`/organizations/${organization.id}/discord`" class="btn btn--secondary btn--sm">{{ t('c_outsocial.ds_title') }}</Link></p>
                 <FlowStart surface="organizations.discord-roles" flow="discord-roles" variant="secondary" :label="t('c_flow_keys.dr_launch')" />
                 <p v-if="!view.accounts.length" class="muted">{{ t('c_zo_sites.dr_no_bot') }} <Link :href="accountsPage">{{ t('c_zo_sites.dr_open_accounts') }}</Link></p>
                 <p v-if="!view.levels.length" class="muted">{{ t('c_zo_sites.dr_no_levels') }}</p>

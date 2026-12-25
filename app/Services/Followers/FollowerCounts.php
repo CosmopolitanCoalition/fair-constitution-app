@@ -425,8 +425,7 @@ class FollowerCounts
         $status = $r->status();
         $body = $r->json();
         $meta = data_get($body, 'error.code'); // Meta answers with 400 and a number of its own
-        $reasons = array_filter((array) data_get($body, 'error.errors.*.reason'), 'is_string'); // Google answers with 403 and a reason
-        if ($status === 429 || in_array($meta, [4, 17, 32, 613], true) || preg_grep('/quota|limitexceeded/i', $reasons)) {
+        if (ProviderWords::limited($r)) {
             return ['limit', 'limit', null, $said];
         }
         if (isset($part['sign_in']) && ($status === 403 || ($status === 401 && str_contains(strtolower($r->body()), 'scope')))) {

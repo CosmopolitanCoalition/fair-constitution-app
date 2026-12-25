@@ -81,7 +81,10 @@ class MessengerService
     {
         $ids = SocialMembership::query()->where('user_id', (string) $user->getKey())->whereNull('deleted_at')->pluck('space_id');
         $private = SocialSpace::query()->where('is_private', true)->where('space_type', SocialSpace::TYPE_GROUP)
-            ->whereKey($ids)->orderByDesc('created_at')->limit(self::MAX_ROOMS)->pluck('id')->map(fn ($i) => 'private:'.$i)->all();
+            ->whereKey($ids)
+            // W-1114: the many rooms of an organization do not push a person's own rooms off the list.
+            ->when(\App\Services\Organizations\Groups\OrgRoomSignal::ready(), fn ($q) => $q->orderByRaw('owner_org_id is not null'))
+            ->orderByDesc('created_at')->limit(self::MAX_ROOMS)->pluck('id')->map(fn ($i) => 'private:'.$i)->all();
         $public = array_values(array_filter($following, fn ($k) => is_string($k) && str_starts_with($k, 'commons:')));
 
         return array_slice(array_merge($private, array_slice($public, 0, 10)), 0, self::MAX_ROOMS);

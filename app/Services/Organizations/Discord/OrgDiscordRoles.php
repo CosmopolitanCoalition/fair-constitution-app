@@ -141,6 +141,7 @@ class OrgDiscordRoles
         if ($id === '') {
             if ($row !== null) {
                 DB::table('org_discord_members')->where('id', $row->id)->delete();
+                OrgDiscordPeople::unlinked($orgId, $uid); // W-1114: the groups that came from Discord
                 // The role the node gave is taken. A take that fails stays in the grants and the sweep tries again.
                 SyncDiscordRoles::dispatch($orgId, $uid);
             }
@@ -160,7 +161,8 @@ class OrgDiscordRoles
             DB::table('org_discord_members')->insert(['id' => (string) Str::uuid(), 'organization_id' => $orgId, 'user_id' => $uid, 'discord_user_id' => $id,
                 'created_at' => now(), 'updated_at' => now()]);
         } elseif ((string) $row->discord_user_id !== $id) {
-            DB::table('org_discord_members')->where('id', $row->id)->update(['discord_user_id' => $id, 'last_error' => null, 'updated_at' => now()]);
+            DB::table('org_discord_members')->where('id', $row->id)->update(['discord_user_id' => $id, 'last_error' => null, 'updated_at' => now()] + OrgDiscordPeople::noProof());
+            OrgDiscordPeople::unlinked($orgId, $uid); // W-1114: another account needs its own proof
         }
         SyncDiscordRoles::dispatch($orgId, $uid);
     }

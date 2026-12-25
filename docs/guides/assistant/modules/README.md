@@ -29,7 +29,7 @@ The set-up guides of the ways to reach the assistant are one folder up: [app.md]
 | [Voting](voting.md) | Carries your choices to a ballot. Nothing is cast before you approve the ballot card. | 4 |
 | [Timers and alarms](timers.md) | Sets, reads, pauses and cancels your own timers and alarms. | 1 |
 | [Video projects](content.md) | Says where your video projects stand, and starts a cut, a translation or the preparation of a recording after you approve it. | 4 |
-| [Decks and outside posts](publishing.md) | Builds a deck, drafts outside posts, sets the time of a draft and reads your post queue. It makes only drafts. You approve each post yourself. | 7 |
+| [Decks and outside posts](publishing.md) | Builds a deck, drafts outside posts, sets the time of a draft and reads your post queue. It makes only drafts. You approve each post yourself. It also reads your archive, your paid ads and the numbers of your posts. | 15 |
 | [Watches](watches.md) | Tells you when something happens: a measure crosses a value, a device changes, a timer ends or an event starts. | 1 |
 | [Machines and network](network.md) | Reads the open Zabbix problems, acknowledges one after you approve it, graphs a measure and finds the access point of a device. | 4 |
 | [Routines](routines.md) | Lists your routines with how each one starts, and starts one by its name. | 1 |

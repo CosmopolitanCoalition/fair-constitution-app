@@ -88,7 +88,7 @@ function payload() {
         account_ref: a?.ref || null,
         body: form.value.body,
         fields: form.value.fields,
-        attachments: form.value.attachments.map(f => (f.source === 'project' ? { source: 'project', item_id: f.item_id } : { source: 'folder', path: f.path })),
+        attachments: form.value.attachments.map(f => (f.source === 'folder' ? { source: 'folder', path: f.path } : { source: f.source, item_id: f.item_id })),
         publish_at: opqIsoFromLocal(form.value.publish_local),
     };
 }
@@ -224,6 +224,9 @@ async function resetRules(p) {
         <template #actions>
             <Btn variant="primary" size="sm" :disabled="busy" @click="startNew"><Icon name="plus" size="sm" />{{ t('c_personal.opq_new_title') }}</Btn>
             <Btn variant="ghost" size="sm" :disabled="busy" @click="load"><Icon name="refresh-cw" size="sm" />{{ t('c_personal.opq_refresh') }}</Btn>
+            <Link href="/workspace/post-archive" class="btn btn--ghost btn--sm">{{ t('c_outsocial.ar_title') }}</Link>
+            <Link href="/workspace/post-figures" class="btn btn--ghost btn--sm">{{ t('c_outsocial.fig_title') }}</Link>
+            <Link href="/workspace/ads" class="btn btn--ghost btn--sm">{{ t('c_outsocial.ads_title') }}</Link>
         </template>
         <template v-if="ownerChoices.length > 1" #tabs>
             <Field :label="t('c_personal.opq_owner')">

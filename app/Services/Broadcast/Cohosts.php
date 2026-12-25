@@ -369,7 +369,9 @@ class Cohosts
     public static function hostOf(string $room): ?string
     {
         $space = $room !== '' ? DB::table('matrix_rooms')->where('matrix_room_id', $room)->where('entity_type', MatrixRoom::ENTITY_SOCIAL_SPACE)->value('entity_id') : null;
-        $owner = $space ? DB::table('social_spaces')->where('id', $space)->value('owner_user_id') : null;
+        $row = $space ? DB::table('social_spaces')->where('id', $space)->first() : null;
+        // W-1114: the agent of the organization answers for a room of the organization.
+        $owner = ($row->owner_org_id ?? null) !== null ? DB::table('organizations')->where('id', $row->owner_org_id)->value('agent_user_id') : ($row->owner_user_id ?? null);
 
         return $owner !== null ? (string) $owner : null;
     }

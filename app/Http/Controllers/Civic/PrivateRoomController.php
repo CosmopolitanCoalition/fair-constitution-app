@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Services\Assistant\Rooms\RoomAssistants;
 use App\Services\Matrix\MatrixClientService;
 use App\Services\Matrix\MatrixPostingGateService;
+use App\Services\Organizations\Groups\OrgRooms;
 use App\Services\Social\PrivateRoomService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -72,8 +73,13 @@ class PrivateRoomController extends Controller
         // the row), never invented. Member count IS real and stands in for the DM/group distinction.
         $myMxid = $this->posting->matrixUserId($user);
         $matrixDown = false;
-        $asRow = function (SocialSpace $s) use ($user, $myMxid, &$matrixDown): array {
-            [$preview, $lastAt] = $this->latestPreview($s, $myMxid, $matrixDown, $this->rooms->sinceMs($s, $user));
+        // W-1114: an organization may have many rooms. This list names the organization, and reads no
+        // message and makes no channel for them; the room does both when it is opened.
+        $orgIds = $spaces->map(fn (SocialSpace $s) => OrgRooms::organizationOf($s))->filter()->unique()->values()->all();
+        $orgs = $orgIds === [] ? collect() : \Illuminate\Support\Facades\DB::table('organizations')->whereIn('id', $orgIds)->pluck('name', 'id');
+        $asRow = function (SocialSpace $s) use ($user, $myMxid, &$matrixDown, $orgs): array {
+            $org = OrgRooms::organizationOf($s);
+            [$preview, $lastAt] = $org !== null ? [null, null] : $this->latestPreview($s, $myMxid, $matrixDown, $this->rooms->sinceMs($s, $user));
 
             return [
                 'id'          => (string) $s->id,
@@ -84,6 +90,7 @@ class PrivateRoomController extends Controller
                 'openedAt'    => $s->created_at?->toIso8601String(),
                 'preview'     => $preview,   // last message, or null (no messages yet / homeserver down)
                 'lastAt'      => $lastAt,     // that message's time, for the row's relative "when"
+                'organization' => $org !== null ? (string) ($orgs[$org] ?? '') : null, // W-1114: a room of an organization, or null
             ];
         };
 
@@ -187,6 +194,8 @@ class PrivateRoomController extends Controller
                 'id'       => (string) $space->id,
                 'title'    => $space->title,
                 'is_owner' => (string) $space->owner_user_id === (string) $user->getKey(),
+                // W-1114: a room of an organization has no invite link. Its officers choose who it is for.
+                'organization_id' => OrgRooms::organizationOf($space),
                 // Lane qr-short-links (W-0698): the room's own address, for members to open it on another device.
                 'href'     => $space->shortPath(),
             ],

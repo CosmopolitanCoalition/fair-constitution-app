@@ -113,19 +113,23 @@ class Posts
             $civic = $this->gate()->file($by, (string) $ref, $body, null);
         }
 
-        return ['id' => $this->insert($userId, null, $scope, $ref, $body, $civic)];
+        $id = $this->insert($userId, null, $scope, $ref, $body, $civic);
+        \App\Services\OpenSocial\SocialPosts::changed($id); // W-1114: a public post goes to outside followers, when its author chose that.
+
+        return ['id' => $id];
     }
 
     /**
      * W-0827: writes a post the person wrote on another platform, with the date of the original
      * post. The audience is only the person, or everyone on this box. No other audience is taken:
      * a household, an organization, a circle or a community did not see the post when it was written.
+     * $hasFiles says that pictures or videos follow, so the post may have no text.
      * Answers ['id' => id] or ['problem' => sentence].
      */
-    public function bringIn(User $by, string $body, \DateTimeInterface $postedAt, string $scope = 'me'): array
+    public function bringIn(User $by, string $body, \DateTimeInterface $postedAt, string $scope = 'me', bool $hasFiles = false): array
     {
         $body = mb_substr(trim($body), 0, self::MAX_BODY);
-        if ($body === '') {
+        if ($body === '' && ! $hasFiles) {
             return ['problem' => __('The post has no text.')];
         }
         if (! in_array($scope, ['me', 'public'], true)) {
@@ -207,6 +211,7 @@ class Posts
             // The public name was for the wider audience. The smaller audience sees the author's own name.
             DB::table('feed_posts')->where('id', $postId)->update(['scope' => $scope, 'scope_ref' => $ref, 'author_display' => null, 'updated_at' => now()]);
         });
+        \App\Services\OpenSocial\SocialPosts::changed($postId); // W-1114
 
         return ['id' => $postId];
     }
@@ -233,6 +238,7 @@ class Posts
             ->whereNull('deleted_at')->update(['deleted_at' => now(), 'updated_at' => now()]);
         // Lane posts-reach: the files of a deleted post are removed from the disk.
         app(PostMedia::class)->forget($postId);
+        \App\Services\OpenSocial\SocialPosts::changed($postId); // W-1114
 
         return ['id' => $postId];
     }
@@ -370,6 +376,7 @@ class Posts
             DB::table('feed_reports')->where('post_id', $post->id)->where('status', 'open')
                 ->update(['status' => 'taken_down', 'decided_by' => $userId, 'decided_at' => now(), 'updated_at' => now()]);
         });
+        \App\Services\OpenSocial\SocialPosts::changed((string) $post->id); // W-1114
 
         return ['id' => $reportId];
     }

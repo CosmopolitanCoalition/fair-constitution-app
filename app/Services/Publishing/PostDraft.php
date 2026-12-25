@@ -8,10 +8,11 @@ use Carbon\CarbonImmutable;
  * Lane post-queue (W-0642, W-0644). One outside post as the check and the sender read it.
  *
  * $attachments is a list of files. Each file is an array:
- *   source      "project" (an item of a content project) or "folder" (a file in the owner's media folder)
- *   path        the path inside the owner's media folder
+ *   source      "project" (an item of a content project), "folder" (a file in the owner's media folder),
+ *               "archive" (a file of an archived post) or "feed" (a file of a feed post)
+ *   path        the path inside the owner's media folder, or null for a file of a post
  *   project_id  the content project, for a project item
- *   item_id     the project item, for a project item
+ *   item_id     the project item, or the file of the post
  *   name        the file name
  *   ext         the file ending, small letters, without the dot
  *   kind        image, video, audio, document or other

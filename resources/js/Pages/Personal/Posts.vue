@@ -20,6 +20,10 @@ import EmptyState from '@/Components/Frame/EmptyState.vue';
 import PostFiles from '@/Components/Posts/PostFiles.vue';
 import PostImport from '@/Components/Posts/PostImport.vue'; // W-0827: posts from another platform, at their original dates.
 import LinkedPosts from '@/Components/Posts/LinkedPosts.vue';
+// W-1114: an own post goes to outside accounts as drafts, and to the followers of the open profile.
+import RepostPanel from '@/Components/Social/RepostPanel.vue';
+import OpenPostState from '@/Components/Social/OpenPostState.vue';
+const reposting = ref('');
 // Lane post-kinds: the views of the page (short videos, pictures, text, long videos, live), and what the browser reads of a video.
 import PostKindViews from '@/Components/Posts/PostKindViews.vue';
 import { videoFacts } from '@/lib/postKinds';
@@ -209,6 +213,7 @@ const scopeIcon = scope => SCOPE_ICON[scope] || 'users';
         <template #intro>{{ t('c_personal.cpo_intro') }}</template>
         <template #actions>
             <a href="#cpo-write" class="btn btn--primary btn--sm"><Icon name="plus" size="sm" />{{ t('c_personal.cpo_write') }}</a>
+            <a href="/workspace/post-archive" class="btn btn--ghost btn--sm"><Icon name="folder" size="sm" />{{ t('c_outsocial.ar_title') }}</a>
             <a href="#cpo-circles" class="btn btn--ghost btn--sm"><Icon name="users" size="sm" />{{ t('c_personal.cpo_circles') }}</a>
         </template>
 
@@ -298,6 +303,7 @@ const scopeIcon = scope => SCOPE_ICON[scope] || 'users';
                                     <option value="">{{ t('c_personal.cpo_narrow') }}</option>
                                     <option v-for="o in narrower(p)" :key="o.value" :value="o.value">{{ o.label }}</option>
                                 </select>
+                                <Btn variant="ghost" size="sm" :disabled="busy" :aria-expanded="reposting === p.id" @click="reposting = reposting === p.id ? '' : p.id">{{ t('c_outsocial.rp_title') }}</Btn>
                                 <Btn variant="ghost" size="sm" :disabled="busy" @click="remove(p)">{{ t('c_personal.cpo_delete') }}</Btn>
                             </template>
                             <template v-else>
@@ -305,6 +311,8 @@ const scopeIcon = scope => SCOPE_ICON[scope] || 'users';
                                 <Btn variant="ghost" size="sm" :disabled="busy" :aria-expanded="reportText[p.id] !== undefined" @click="reportText[p.id] = reportText[p.id] ?? ''"><Icon name="flag" size="sm" />{{ t('c_personal.cpo_report') }}</Btn>
                             </template>
                         </div>
+                        <OpenPostState v-if="p.mine && p.scope === 'public'" :post="p.id" />
+                        <RepostPanel v-if="reposting === p.id" source="feed" :post="p.id" @close="reposting = ''" />
                         <form v-if="reportText[p.id] !== undefined" class="me-form" @submit.prevent="report(p)">
                             <Field :label="t('c_personal.cpo_report_why')" :hint="t('c_personal.cpo_report_note')">
                                 <template #control="{ id, describedBy }"><input :id="id" class="field-input" v-model="reportText[p.id]" required maxlength="500" :aria-describedby="describedBy"></template>

@@ -163,7 +163,7 @@ class OutsidePostsController extends Controller
             'body' => ['nullable', 'string', 'max:100000'],
             'fields' => ['nullable', 'array', 'max:20'],
             'attachments' => ['nullable', 'array', 'max:40'],
-            'attachments.*.source' => ['required_with:attachments', 'string', 'in:project,folder'],
+            'attachments.*.source' => ['required_with:attachments', 'string', 'in:project,folder,archive,feed'],
             'attachments.*.item_id' => ['nullable', 'uuid'],
             'attachments.*.path' => ['nullable', 'string', 'max:1000'],
             'publish_at' => ['nullable', 'string', 'max:40'],

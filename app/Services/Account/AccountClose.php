@@ -143,6 +143,7 @@ class AccountClose
         $report['households'] = $done['households'];
         $report['sessions_ended'] = $done['sessions_ended'];
         $report['access'] = $this->endAccess($userId);
+        \App\Services\Ads\AdCampaigns::ownerClosed($userId); // W-1114: paid ads stop at the close, not at the end of the waiting time
         $report['copies'] = $this->stopCopies($userId);
 
         $id = (string) Str::uuid();
