@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Schema;
  *   node_relays.owed = end                 the end of a relay (node:relay-config)
  *   node_connections.owed                  a connect request, a confirmation or a refusal
  *   replication_copies.owed = revoke       a request to delete a stopped copy (replication:run)
+ *   map_entry_sends.owed                   a map entry, or that one is gone (atlas:map-entries)
  *
  * Each read groups only the rows that owe a message, by the node they are owed to. The owed
  * columns are indexed or sit on small tables, so no read walks a large table.
@@ -24,7 +25,7 @@ class WaitingDeliveries
     /** The kinds of delivery, in the order the page lists them. */
     public const KINDS = [
         'consent', 'link_request', 'link_decision', 'link_withdraw', 'link_end',
-        'connect_request', 'connect_confirm', 'connect_refuse', 'relay_end', 'copy_delete',
+        'connect_request', 'connect_confirm', 'connect_refuse', 'relay_end', 'copy_delete', 'map_entry',
     ];
 
     /**
@@ -125,6 +126,12 @@ class WaitingDeliveries
             foreach (DB::table('replication_copies')->where('owed', 'revoke')->groupBy('holder_server_id')
                 ->selectRaw('holder_server_id as s, count(*) as n, min(revoked_at) as e, min(updated_at) as u')->limit(500)->get() as $r) {
                 $rows[] = [(string) $r->s, 'copy_delete', (int) $r->n, self::iso($r->e ?? $r->u)];
+            }
+        }
+        if ($this->has('map_entry_sends', 'owed')) {
+            foreach (DB::table('map_entry_sends')->whereNotNull('owed')->groupBy('peer_server_id')
+                ->selectRaw('peer_server_id as s, count(*) as n, min(updated_at) as u')->limit(500)->get() as $r) {
+                $rows[] = [(string) $r->s, 'map_entry', (int) $r->n, self::iso($r->u)];
             }
         }
 

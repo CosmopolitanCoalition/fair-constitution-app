@@ -3,6 +3,10 @@
 namespace App\Services\Mesh;
 
 use App\Models\FederationPeer;
+use App\Models\User;
+use App\Services\Atlas\MapChoices;
+use App\Services\Atlas\MapExchange;
+use App\Services\Atlas\MapViewer;
 use App\Services\Consent\ConsentLedger;
 use App\Services\Links\JoinLinks;
 use App\Services\Links\NodeConnect;
@@ -13,7 +17,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 /**
- * W-0619 - the mesh health page. It lists each node this node knows, with its state, the time of
+ * W-0619, W-1116 - the one mesh status page. It lists each node this node knows, with its state, the time of
  * the last contact in each direction, the last error in plain words, and the deliveries that wait
  * for it. Retry starts the resend that already exists for each queue, for one node or for all.
  *
@@ -21,11 +25,16 @@ use Illuminate\Support\Str;
  * or already being sent: it calls the same send steps the scheduler calls, without the
  * scheduler's lock. Each send step still checks the link and the trust of the other node.
  *
+ * Each node also has one word for how it stands (MeshAttention::statusOf), the place it shows on the
+ * map to the reader, and a part in the one list of things that need attention (MeshAttention::list).
+ *
  * Anyone signed in reads the page. Only the node operator retries. The reads touch the small
  * table of known nodes and the owed rows of each queue. No read walks a large table.
  */
 class MeshHealth
 {
+    public const PAGE = '/settings/mesh-health';
+
     /** The most known nodes the page lists. */
     private const LIST_LIMIT = 100;
 
@@ -34,16 +43,20 @@ class MeshHealth
 
     public function __construct(private readonly WaitingDeliveries $waiting) {}
 
-    public function view(bool $operator): array
+    /** With `$by` the view also holds the places of the map that person may see, and the domains that person looks after. */
+    public function view(bool $operator, ?User $by = null): array
     {
         $out = ['ready' => Schema::hasTable('federation_peers'), 'enabled' => $this->federationOn(), 'operator' => $operator,
-            'contact_notes' => PeerContact::ready(), 'nodes' => [], 'waiting_total' => 0, 'refusals' => []];
+            'contact_notes' => PeerContact::ready(), 'nodes' => [], 'waiting_total' => 0, 'refusals' => [],
+            'attention' => ['entries' => [], 'count' => 0], 'here' => null, 'can_check' => $operator && NodeChecks::ready()];
         if (! $out['ready']) {
             return $out;
         }
         $waiting = $this->waiting->byNode();
         $nodes = [];
         $columns = ['id', 'server_id', 'name', 'url', 'status'];
+        $versions = Schema::hasColumn('federation_peers', 'constitutional_version');
+        $columns = array_merge($columns, $versions ? ['constitutional_version'] : []);
         if ($out['contact_notes']) {
             $columns = array_merge($columns, ['last_answer_at', 'last_received_at', 'last_error', 'last_error_at']);
         }
@@ -65,6 +78,7 @@ class MeshHealth
         $out['nodes'] = array_values($nodes);
         // Lane node-block-receipts (W-0691): a blocked node shows who blocked it, when, why and the requests refused since.
         $out['nodes'] = app(PeerBlocks::class)->decorate($out['nodes'], $operator);
+        $out['nodes'] = $this->stand($out['nodes'], $by);
         $out['waiting_total'] = array_sum(array_column($out['nodes'], 'waiting_count'));
         // Lane sec-hostile-node (W-0658): the messages from other nodes that this node refused, newest first.
         $out['refusals'] = PeerRefusals::recent();
@@ -88,8 +102,54 @@ class MeshHealth
             report($e);
             $out += ['copy' => ['ready' => false, 'to' => [], 'from' => []], 'wait' => ['ready' => false, 'proposals' => []], 'resyncs' => [], 'can_resync' => false, 'openable' => []];
         }
+        // Work row W-1116: the place this node shows on the map, and the one list of what needs attention.
+        if ($by !== null) {
+            $out['here'] = ['name' => $this->nameHere(), 'map' => rescue(fn () => app(MapChoices::class)->entry(MapViewer::person((string) $by->id), 'node', MapChoices::SELF))];
+        }
+        $out['attention'] = app(MeshAttention::class)->list($out, $operator, $by);
 
         return $out;
+    }
+
+    /**
+     * The short form for the page of this box: how many linked nodes answer, and the first things that need attention.
+     *
+     * @return array{ready: bool, enabled: bool, linked: int, answer: int, attention: array{entries: list<array<string, mixed>>, count: int}}
+     */
+    public function brief(bool $operator, ?User $by = null, int $first = 3): array
+    {
+        $v = $this->view($operator, $by);
+        $linked = array_filter($v['nodes'], fn ($n) => $n['state'] === 'linked' && $n['status'] !== 'blocked');
+
+        return ['ready' => $v['ready'], 'enabled' => $v['enabled'], 'linked' => count($linked), 'answer' => count(array_filter($linked, fn ($n) => $n['status'] === 'answers')),
+            'attention' => ['entries' => array_slice($v['attention']['entries'], 0, $first), 'count' => $v['attention']['count']]];
+    }
+
+    /**
+     * Each node with one word for how it stands now, the version it said it runs, and the place it
+     * shows on the map to this person. A node that shows no place has null there.
+     *
+     * @param  list<array<string, mixed>>  $nodes
+     * @return list<array<string, mixed>>
+     */
+    private function stand(array $nodes, ?User $by): array
+    {
+        $checks = app(NodeChecks::class)->rows();
+        $places = $by === null ? [] : (array) rescue(fn () => app(MapExchange::class)->boxes(MapViewer::person((string) $by->id)), []);
+
+        return array_map(function (array $n) use ($checks, $places) {
+            $server = strtolower($n['server_id']);
+            $check = $checks[$server] ?? null;
+
+            return ['status' => MeshAttention::statusOf($n, $check), 'checked_at' => WaitingDeliveries::iso($check?->checked_at),
+                'rules_version' => $check?->rules_version ?? $n['rules_version'] ?? null, 'app_release' => $check?->app_release,
+                'map' => $places[$server] ?? null] + $n;
+        }, $nodes);
+    }
+
+    private function nameHere(): string
+    {
+        return (string) (DB::table('instance_settings')->whereNull('deleted_at')->value('instance_name') ?: '');
     }
 
     /**
@@ -120,6 +180,8 @@ class MeshHealth
         $delivered += $this->attempt(fn () => app(\App\Services\Federation\Handover\HandoverWire::class)->resend(50, $serverId));
         // Work row W-0998: a mesh-setting message another node has not received yet.
         $delivered += $this->attempt(fn () => app(MeshSettings::class)->resend(50, $serverId));
+        // Work row W-1116: a map entry, or that one is gone, which another node has not received yet.
+        $delivered += $this->attempt(fn () => app(\App\Services\Atlas\MapExchange::class)->deliver(null, $serverId, true));
         // Work row W-0996: the community rows that wait. The copy counts no delivery; the page shows its own state.
         $this->attempt(function () use ($serverId) {
             app(\App\Services\Federation\Copy\MeshCopy::class)->run($serverId);
@@ -191,7 +253,7 @@ class MeshHealth
             'last_answer_at' => $answerAt, 'last_received_at' => WaitingDeliveries::iso($p->last_received_at ?? null),
             'last_error' => $p->last_error ?? null, 'last_error_at' => $errorAt,
             'waiting' => $waiting, 'waiting_count' => $this->sum($waiting),
-            'can_retry' => $operator,
+            'can_retry' => $operator, 'rules_version' => $p->constitutional_version ?? null,
         ];
     }
 

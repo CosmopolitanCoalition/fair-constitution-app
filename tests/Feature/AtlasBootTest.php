@@ -108,9 +108,14 @@ class AtlasBootTest extends TestCase
         $this->assertNull(app(AtlasSettings::class)->saveLayer('test', $grid, $k));
     }
 
-    public function test_opt_in_makes_one_point_and_the_count_is_one_at_the_floor(): void
+    public function test_opt_in_makes_one_point_and_the_count_shows_at_the_floor(): void
     {
-        $this->setFloor(1);
+        // W-1116: the floor is 3 at least, so two more people stand in the same cell.
+        $this->setFloor(3);
+        foreach (['x', 'y'] as $n) {
+            $this->assertNull(app(AtlasPeople::class)->optIn((string) $this->person($n.'@example.test', false, [10.1, 20.1])->id));
+        }
+        $this->assertSame(0, app(AtlasPeople::class)->layer()['people'], 'Two people are below the floor.');
         $a = $this->person('ann@example.test', false, [10.1, 20.1]);
 
         $this->actingAs($a)->postJson('/settings/map/presence', ['on' => true])->assertOk()->assertJsonPath('on_map', true);
@@ -119,14 +124,14 @@ class AtlasBootTest extends TestCase
 
         $layer = app(AtlasPeople::class)->layer();
         $this->assertCount(1, $layer['points']);
-        $this->assertSame(1, $layer['people']);
+        $this->assertSame(3, $layer['people']);
         // A shown point is a cell centre and a count. No id, no name, no time.
         $this->assertCount(3, $layer['points'][0]);
-        $this->assertSame(1, $layer['points'][0][2]);
+        $this->assertSame(3, $layer['points'][0][2]);
         // The point sits at the centre of the 0.5 degree cell that holds the residence, not at the residence.
         $this->assertEqualsWithDelta(20.25, $layer['points'][0][0], 0.0001);
         $this->assertEqualsWithDelta(10.25, $layer['points'][0][1], 0.0001);
-        $this->assertSame(1, (int) DB::table('atlas_people_cells')->value('people'));
+        $this->assertSame(3, (int) DB::table('atlas_people_cells')->value('people'));
 
         $state = app(AtlasOptInState::class)->forViewer((string) $a->id);
         $this->assertTrue($state['available']);
@@ -137,13 +142,18 @@ class AtlasBootTest extends TestCase
 
     public function test_a_cell_below_the_floor_is_merged_into_a_coarser_cell_and_never_shown_alone(): void
     {
-        $this->setFloor(2);
+        $this->setFloor(3);
+        $this->assertNotNull(app(AtlasSettings::class)->saveLayer('test', 0.5, 2), 'W-1116: a group below 3 is refused.');
+        DB::table('atlas_settings')->update(['k_floor' => 1]);
+        app()->forgetInstance(AtlasSettings::class);
+        $this->assertSame(3, app(AtlasSettings::class)->kFloor(), 'A smaller number saved before reads as 3.');
         $a = $this->person('ann@example.test', false, [10.1, 20.1]);
         $b = $this->person('bo@example.test', false, [10.6, 20.6]);
+        $this->assertNull(app(AtlasPeople::class)->optIn((string) $this->person('cy@example.test', false, [10.6, 20.6])->id));
 
         $this->assertNull(app(AtlasPeople::class)->optIn((string) $a->id));
         $alone = app(AtlasPeople::class)->layer();
-        $this->assertSame([], $alone['points'], 'One person below the floor is not shown.');
+        $this->assertSame([], $alone['points'], 'Two people below the floor are not shown.');
         $this->assertSame(0, $alone['people']);
 
         $this->assertNull(app(AtlasPeople::class)->optIn((string) $b->id));
@@ -151,18 +161,18 @@ class AtlasBootTest extends TestCase
         $this->assertSame(2, DB::table('atlas_people_cells')->count());
         $merged = app(AtlasPeople::class)->layer();
         $this->assertCount(1, $merged['points']);
-        $this->assertSame(2, $merged['points'][0][2]);
-        $this->assertSame(2, $merged['people']);
+        $this->assertSame(3, $merged['points'][0][2]);
+        $this->assertSame(3, $merged['people']);
         $this->assertEqualsWithDelta(20.5, $merged['points'][0][0], 0.0001);
         $this->assertEqualsWithDelta(10.5, $merged['points'][0][1], 0.0001);
     }
 
     public function test_opt_out_removes_the_point_at_once(): void
     {
-        $this->setFloor(1);
+        $this->setFloor(3);
         $a = $this->person('ann@example.test', false, [48.2, 16.3]);
         $this->actingAs($a)->postJson('/settings/map/presence', ['on' => true])->assertOk();
-        $this->assertSame(1, app(AtlasPeople::class)->layer()['people']);
+        $this->assertSame(1, DB::table('atlas_people_cells')->count());
 
         $this->actingAs($a)->postJson('/settings/map/presence', ['on' => false])->assertOk()->assertJsonPath('on_map', false);
         $this->assertSame([], app(AtlasPeople::class)->layer()['points']);
@@ -185,7 +195,10 @@ class AtlasBootTest extends TestCase
         $this->actingAs($citizen)->postJson('/settings/map/node', ['on' => true])->assertStatus(422);
         $this->assertSame([], app(AtlasPoints::class)->nodes());
 
-        $this->actingAs($op)->postJson('/settings/map/node', ['on' => true])->assertOk()->assertJsonPath('node_listed', true);
+        // W-1116: the home place of the operator is never taken on its own.
+        $this->actingAs($op)->postJson('/settings/map/node', ['on' => true])->assertStatus(422);
+        $this->assertSame([], app(AtlasPoints::class)->nodes());
+        $this->actingAs($op)->postJson('/settings/map/node', ['on' => true, 'place_id' => (string) $op->id])->assertOk()->assertJsonPath('node_listed', true);
         $nodes = app(AtlasPoints::class)->nodes();
         $this->assertCount(1, $nodes);
         $this->assertTrue($nodes[0]['self']);
@@ -273,7 +286,7 @@ class AtlasBootTest extends TestCase
         $this->assertStringContainsString("'nodes' => app(\\App\\Services\\Atlas\\AtlasPoints::class)->nodes()", $atlas);
     }
 
-    /** W-0693: the operator chooses the place of the box point; with no place the home place is used. */
+    /** W-0693: the operator chooses the place of the box point. W-1116: with no place nothing is listed. */
     public function test_the_operator_picks_the_place_of_the_box_point(): void
     {
         $op = $this->person('op@example.test', true, [52.5, 13.4]);
@@ -290,18 +303,16 @@ class AtlasBootTest extends TestCase
         $this->assertEqualsWithDelta(35.75, $point['lat'], 0.0001);
         $this->assertEqualsWithDelta(139.75, $point['lng'], 0.0001);
 
-        // With no place named the home place of the operator is used, and the box stays one point.
-        $this->actingAs($op)->postJson('/settings/map/node', ['on' => true])->assertOk();
-        $point = app(AtlasPoints::class)->ownNodePoint();
-        $this->assertEqualsWithDelta(52.75, $point['lat'], 0.0001);
-        $this->assertEqualsWithDelta(13.25, $point['lng'], 0.0001);
+        // With no place named nothing changes, and the box stays one point at the chosen place.
+        $this->actingAs($op)->postJson('/settings/map/node', ['on' => true])->assertStatus(422);
+        $this->assertEqualsWithDelta(35.75, app(AtlasPoints::class)->ownNodePoint()['lat'], 0.0001);
         $this->assertCount(1, app(AtlasPoints::class)->nodes());
 
-        // The settings page holds the place picker and sends the chosen place.
-        $page = (string) file_get_contents(resource_path('js/Pages/Personal/MapSettings.vue'));
-        $this->assertStringContainsString('data-test="atb-node-place"', $page);
-        $this->assertStringContainsString("'/civic/jurisdictions/search?q='", $page);
-        $this->assertStringContainsString('{ on, place_id: placeId }', $page);
+        // The guided choice holds the place picker for the box.
+        $search = (string) file_get_contents(resource_path('js/Components/Map/PlaceSearch.vue'));
+        $this->assertStringContainsString('data-test="atb-node-place"', $search);
+        $this->assertStringContainsString("'/civic/jurisdictions/search?q='", $search);
+        $this->assertStringContainsString("<PlaceSearch v-if=\"type === 'node'\"", (string) file_get_contents(resource_path('js/Components/Map/MapChoiceFlow.vue')));
     }
 
     public function test_a_web_service_choice_gives_a_background_with_no_local_file(): void

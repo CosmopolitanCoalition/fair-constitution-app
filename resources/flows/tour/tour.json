@@ -3,7 +3,7 @@
     "version": 2,
     "chapters": [
         { "id": "box", "title": "ch_box", "flows": ["first-start", "voice-setup", "add-person", "connect-account", "set-up-bundle", "map-data", "reach-box", "own-domain", "manage-domain", "box-certificates", "home-names", "close-box", "private-network", "own-device", "own-mail", "signing-program", "second-account", "take-payments", "phone-assistant", "site-search", "move-site", "toolkit-printing", "back-up-box"] },
-        { "id": "household", "title": "ch_household", "flows": ["invite-household", "pair-screen", "bluetooth-speaker", "add-task", "calendar-event", "work-list", "make-assistant", "make-routine", "first-broadcast", "bring-posts", "promote-post", "open-profile"] },
+        { "id": "household", "title": "ch_household", "flows": ["invite-household", "pair-screen", "bluetooth-speaker", "add-task", "calendar-event", "work-list", "make-assistant", "map-presence", "make-routine", "first-broadcast", "bring-posts", "promote-post", "open-profile"] },
         { "id": "resident", "title": "ch_resident", "flows": ["become-resident", "first-live-room", "meeting-transcript", "speak-in-hall", "sign-petition", "start-petition", "ranked-ballot", "vote-referendum", "endorse-candidate", "stand-for-office", "make-agreement", "sign-document"] },
         { "id": "legislator", "title": "ch_legislator", "flows": ["chamber-vote", "propose-bill", "budget-act", "committee-preferences", "emergency-powers", "nominate-judge", "union-vote", "sitting-member"] },
         { "id": "speaker", "title": "ch_speaker", "flows": ["speaker-session", "sitting-clerk", "committee-meeting"] },
@@ -14,7 +14,7 @@
         { "id": "advocate", "title": "ch_advocate", "flows": ["advocate-first-case", "file-case", "file-appeal"] },
         { "id": "juror", "title": "ch_juror", "flows": ["jury-service", "witness-testimony"] },
         { "id": "organizations", "title": "ch_organizations", "flows": ["start-organization", "join-organization", "board-election", "board-chair-vote", "board-meeting-chair", "board-meeting-member", "organization-meeting", "worker-representation", "issue-trade-shares", "discord-roles", "discord-rooms"] },
-        { "id": "mesh", "title": "ch_mesh", "flows": ["join-mesh", "leave-mesh"] }
+        { "id": "mesh", "title": "ch_mesh", "flows": ["join-mesh", "mesh-status", "leave-mesh"] }
     ],
     "cannot": {}
 }

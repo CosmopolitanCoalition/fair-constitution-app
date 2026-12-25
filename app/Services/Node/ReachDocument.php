@@ -198,6 +198,12 @@ class ReachDocument
         if ($mapPoint !== null) {
             $document['map_point'] = $mapPoint;
         }
+        // W-1116: how this node shows on the map, only when its operator opened that to everybody.
+        $mapEntry = rescue(fn () => app(\App\Services\Atlas\MapChoices::class)
+            ->entry(\App\Services\Atlas\MapViewer::stranger(), 'node', \App\Services\Atlas\MapChoices::SELF), null, false);
+        if ($mapEntry !== null) {
+            $document['map_entry'] = $mapEntry;
+        }
         // W-0501: the own mail domains of this box, each with its proof (MailDomainClaims). A box with none says nothing.
         $domains = rescue(fn () => app(\App\Services\NodeMail\MailDomainClaims::class)->mine((string) $document['server_id']), [], false);
         if ($domains !== []) {
@@ -359,6 +365,10 @@ class ReachDocument
         if ($mapPoint !== null) {
             $opened['map_point'] = $mapPoint;
         }
+        $mapEntry = \App\Services\Atlas\MapEntryClean::entry($doc['map_entry'] ?? null, \App\Services\Atlas\MapEntryClean::hosts($opened['addresses']));
+        if ($mapEntry !== null && $mapEntry['type'] === 'node') {
+            $opened['map_entry'] = $mapEntry;
+        }
         $domains = \App\Services\NodeMail\MailDomainClaims::clean($doc['mail_domains'] ?? null);
         if ($domains !== []) {
             $opened['mail_domains'] = $domains;
@@ -424,6 +434,10 @@ class ReachDocument
                 // Lane atlas-boot (W-0693): the peer's Atlas point, null when it did not list itself.
                 'map_point' => \App\Services\Atlas\AtlasPoints::cleanPoint($document['map_point'] ?? null),
             ];
+            // W-1116: the map entry the peer opened to everybody. It ends on its own when no newer document comes.
+            if (is_array($document['map_entry'] ?? null)) {
+                $metadata['reach']['map_entry'] = $document['map_entry'] + ['until' => (int) ($document['issued_at'] ?? 0) + \App\Services\Atlas\MapExchange::LIFE_DAYS * 86400];
+            }
             // W-0501: the mail domains the peer lists. The proof of each is checked when the domain is used.
             $domains = \App\Services\NodeMail\MailDomainClaims::clean($document['mail_domains'] ?? null);
             if ($domains !== []) {

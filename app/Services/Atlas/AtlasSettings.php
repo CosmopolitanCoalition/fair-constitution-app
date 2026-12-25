@@ -33,6 +33,9 @@ class AtlasSettings
 
     public const MAX_GRID = 10.0;
 
+    /** The smallest group an operator may choose. A smaller one would show single people (W-1116). */
+    public const MIN_K_FLOOR = 3;
+
     public const MAX_K_FLOOR = 1000;
 
     public const MODES = ['local', 'web', 'both'];
@@ -62,7 +65,7 @@ class AtlasSettings
     {
         $v = $this->row()?->k_floor;
 
-        return $v === null ? self::DEFAULT_K_FLOOR : max(1, (int) $v);
+        return $v === null ? self::DEFAULT_K_FLOOR : max(self::MIN_K_FLOOR, (int) $v);
     }
 
     /**
@@ -112,8 +115,8 @@ class AtlasSettings
         if ($grid !== null && ($grid < self::MIN_GRID || $grid > self::MAX_GRID)) {
             return trans_choice('{1} Choose a grid between :min_grid and :max_grid degree.|[2,*] Choose a grid between :min_grid and :max_grid degrees.', self::MAX_GRID, ['min_grid' => self::MIN_GRID, 'max_grid' => self::MAX_GRID]);
         }
-        if ($floor !== null && ($floor < 1 || $floor > self::MAX_K_FLOOR)) {
-            return trans_choice('{1} Choose a smallest group between 1 and :max_k_floor person.|[2,*] Choose a smallest group between 1 and :max_k_floor people.', self::MAX_K_FLOOR, ['max_k_floor' => self::MAX_K_FLOOR]);
+        if ($floor !== null && ($floor < self::MIN_K_FLOOR || $floor > self::MAX_K_FLOOR)) {
+            return __('Choose a smallest group between :min_k_floor and :max_k_floor people.', ['min_k_floor' => self::MIN_K_FLOOR, 'max_k_floor' => self::MAX_K_FLOOR]);
         }
         $this->write(['grid_degrees' => $grid, 'k_floor' => $floor, 'updated_by' => $actorId]);
 

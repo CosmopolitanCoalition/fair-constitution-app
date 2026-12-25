@@ -73,12 +73,15 @@ class AssistantPermissionsTest extends TestCase
         'bkp_status',
         // Rows W-0511, W-0513: a backup, its plan and a restore test, after the approval card.
         'bkp_act',
+        // Work row W-1116: how the person shows on the map.
+        'mpc_read', 'mpc_set', 'mpc_who',
         // Work row W-1111.
         'cdw_change',
         // Work row W-1113.
         'ast_assistants',
         // Rows W-0779, W-0793.
         'mbd_status', 'mbd_get', 'mbd_stop',
+        'msh_status', 'msh_check',
         // Rows W-0501, W-0539, W-0673.
         'nbx_status', 'nbx_mail_test', 'nbx_records', 'nbx_names_test', 'nbx_tunnel',
         // Row W-1112.

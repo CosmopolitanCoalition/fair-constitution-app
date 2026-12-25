@@ -143,6 +143,9 @@ class FlowActs
         // W-1109: the guide that makes a task list (resources/flows/work-list.json).
         'worklists.make' => ['writes' => true, 'fields' => ['name', 'numbers', 'title'], 'class' => Home\WorkListGuide::class],
         'worklists.read' => ['writes' => false, 'fields' => [], 'class' => Home\WorkListGuide::class],
+        // W-1116: the guide of the map choice (resources/flows/map-presence.json).
+        'mapchoice.save' => ['writes' => true, 'fields' => ['level', 'who', 'sure', 'name'], 'class' => Home\MapPresenceGuide::class],
+        'mapchoice.read' => ['writes' => false, 'fields' => [], 'class' => Home\MapPresenceGuide::class],
         'calendar.day' => ['writes' => false, 'fields' => [], 'class' => Home\CalendarGuide::class],
         // W-1113: the guide that makes a named assistant (resources/flows/make-assistant.json).
         'assistants.make' => ['writes' => true, 'fields' => ['start', 'name', 'keep'], 'class' => Home\AssistantGuide::class],
@@ -235,6 +238,9 @@ class FlowActs
         'bundle.second' => ['writes' => false, 'fields' => [], 'class' => Box\BundleGuide::class],
         'bundle.check' => ['writes' => true, 'fields' => ['bundle'], 'class' => Box\BundleGuide::class],
         // Rows W-0779, W-0793: the map data and the communities of Earth.
+        // W-1116: the guide of the linked boxes (resources/flows/mesh-status.json).
+        'meshstatus.read' => ['writes' => false, 'fields' => [], 'class' => Box\MeshStatusGuide::class],
+        'meshstatus.check' => ['writes' => true, 'fields' => [], 'class' => Box\MeshStatusGuide::class],
         'mapdata.state' => ['writes' => false, 'fields' => [], 'class' => Box\MapDataGuide::class],
         'mapdata.get' => ['writes' => true, 'fields' => [], 'class' => Box\MapDataGuide::class],
         'mapdata.share' => ['writes' => true, 'fields' => [], 'class' => Box\MapDataGuide::class],

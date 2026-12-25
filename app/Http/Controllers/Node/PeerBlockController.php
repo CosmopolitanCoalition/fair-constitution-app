@@ -28,7 +28,7 @@ class PeerBlockController extends Controller
         $why = $this->blocks->block($r->user(), $server, $d['reason']);
         abort_if($why !== null, 422, (string) $why);
 
-        return response()->json(['done' => 'blocked'] + $this->health->view(true));
+        return response()->json(['done' => 'blocked'] + $this->health->view(true, $r->user()));
     }
 
     public function unblock(Request $r, string $id): JsonResponse
@@ -38,7 +38,7 @@ class PeerBlockController extends Controller
         $why = $this->blocks->askUnblock($r->user(), $server);
         abort_if($why !== null, 422, (string) $why);
 
-        return response()->json(['done' => 'unblock_asked'] + $this->health->view(true));
+        return response()->json(['done' => 'unblock_asked'] + $this->health->view(true, $r->user()));
     }
 
     /** The operator check, the password and the second factor again. Returns the server id of the node. */

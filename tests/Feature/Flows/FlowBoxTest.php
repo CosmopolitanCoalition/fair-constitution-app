@@ -48,7 +48,7 @@ class FlowBoxTest extends TestCase
     use RefusalWords, SpokenWalk;
 
     /** The flows this test walks end to end. FlowPracticeProofTest walks every other flow file. */
-    public const WALKS = ['add-person', 'back-up-box', 'connect-account', 'join-mesh', 'leave-mesh', 'map-data', 'voice-setup'];
+    public const WALKS = ['add-person', 'back-up-box', 'connect-account', 'join-mesh', 'leave-mesh', 'map-data', 'mesh-status', 'voice-setup'];
 
     private const MIGRATIONS = [
         '2026_11_02_120000_create_personal_workspace_tables', '2026_11_04_200000_create_node_choices_table', '2026_12_03_120000_create_personal_notes_table',
@@ -555,6 +555,7 @@ class FlowBoxTest extends TestCase
             'join-mesh' => ['finishes', 'finishes', 'finishes'],
             'leave-mesh' => ['finishes', 'finishes'],
             'map-data' => ['finishes', 'finishes'],
+            'mesh-status' => ['finishes', 'finishes'],
             'voice-setup' => ['finishes', 'finishes'],
         ], $ends);
     }

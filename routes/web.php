@@ -1857,6 +1857,9 @@ Route::middleware('auth')->prefix('settings/mesh-health')->group(function () {
     $mh = \App\Http\Controllers\Node\MeshHealthController::class;
     Route::get('/', [$mh, 'page'])->name('settings.mesh-health');
     Route::get('/data', [$mh, 'data'])->middleware('throttle:60,1,jv-mesh-health-data')->name('settings.mesh-health.data');
+    // W-1116: the short form for the Box health page, and the question to every linked node now.
+    Route::get('/brief', [$mh, 'brief'])->middleware('throttle:60,1,mesh-health-brief')->name('settings.mesh-health.brief');
+    Route::post('/check', [$mh, 'check'])->middleware('throttle:6,1,mesh-health-check')->name('settings.mesh-health.check');
     Route::post('/retry', [$mh, 'retryAll'])->middleware('throttle:12,1,jv-mesh-health-retry')->name('settings.mesh-health.retry');
     Route::post('/{id}/retry', [$mh, 'retry'])->whereUuid('id')->middleware('throttle:30,1,jv-mesh-health-retry-one')->name('settings.mesh-health.retry-one');
     // Work rows W-0996 and W-0998 (rulings of 2026-12-19, night): a resync with one node, the wait of the mesh that the node operators agree on, and opening a place from the copy when its node does not answer. The node operator only.
@@ -1930,6 +1933,10 @@ Route::middleware('auth')->prefix('settings/map')->group(function () {
     Route::put('/layer', [$atb, 'saveLayer'])->middleware('throttle:20,1,atb-map-layer')->name('settings.map.layer');
     Route::post('/organizations/{org}', [$atb, 'organization'])->whereUuid('org')->middleware('throttle:20,1,atb-map-org')->name('settings.map.organization');
     Route::post('/node', [$atb, 'node'])->middleware('throttle:20,1,atb-map-node')->name('settings.map.node');
+    // W-1116: how a person, an organization or this node shows on the map. A square is three whole numbers; no position is sent.
+    Route::put('/choice', [$atb, 'choice'])->middleware('throttle:20,1,map-choice-save')->name('settings.map.choice');
+    Route::post('/choice/square', [$atb, 'square'])->middleware('throttle:60,1,map-choice-square')->name('settings.map.choice.square');
+    Route::post('/choice/preview', [$atb, 'preview'])->middleware('throttle:60,1,map-choice-preview')->name('settings.map.choice.preview');
 });
 Route::get('/api/maps/background', [\App\Http\Controllers\Personal\MapSettingsController::class, 'background'])->middleware('throttle:120,1,atb-map-bg')->name('maps.background');
 Route::get('/api/jurisdictions/{place}/boot-state', [\App\Http\Controllers\System\BootFrontController::class, 'state'])->whereUuid('place')->middleware('throttle:60,1,atb-boot-state')->name('jurisdictions.boot-state');
@@ -2550,6 +2557,8 @@ Route::get('/reach', [\App\Http\Controllers\ReachController::class, 'index'])->n
 // k-anonymity the nightly snapshot exists to protect. A withheld figure renders as a gap,
 // never a zero — which is also why the page is honest before the rollup has ever run.
 Route::get('/atlas', [\App\Http\Controllers\System\AtlasController::class, 'index'])->name('atlas.index');
+// W-1116: the people, organizations and nodes in view that this reader may see. A public read; MapLayer filters each entry by its audience.
+Route::get('/atlas/entries', [\App\Http\Controllers\System\MapEntriesController::class, 'index'])->middleware('throttle:60,1,atlas-entries')->name('atlas.entries');
 
 // ── The public person profile — the ?who= page (v3.2 0a: one person = one profile) ──────
 // PUBLIC read: a profile is the person shown the same way everyone is — candidacy and

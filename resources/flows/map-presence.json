@@ -1,0 +1,284 @@
+{
+    "id": "map-presence",
+    "version": 1,
+    "title": "mp_title",
+    "spoken_names": [
+        "show on the map",
+        "how i show on the map",
+        "my place on the map",
+        "choose how the map shows me"
+    ],
+    "keywords": [
+        "map",
+        "hidden",
+        "privacy",
+        "area"
+    ],
+    "catalogue": "c_flow_home",
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": [
+        "person"
+    ],
+    "audience": [
+        "person"
+    ],
+    "space": "personal",
+    "facts": [
+        "mode",
+        "signed_in"
+    ],
+    "extra_answers": [],
+    "modes": [
+        "real",
+        "practice"
+    ],
+    "practice": "sample-map-presence",
+    "learn": "mp_learn",
+    "minutes": 5,
+    "group": "home",
+    "launch": [
+        {
+            "surface": "me.map",
+            "label": "mp_launch"
+        }
+    ],
+    "done": "/settings/map",
+    "steps": [
+        {
+            "id": "level",
+            "kind": "choice",
+            "chapter": "choose",
+            "title": "mp_level_h",
+            "lede": "mp_level_lede",
+            "say": "mp_level_say",
+            "options": [
+                {
+                    "value": "hidden",
+                    "label": "mp_level_hidden",
+                    "desc": "mp_level_hidden_d"
+                },
+                {
+                    "value": "counted",
+                    "label": "mp_level_counted",
+                    "desc": "mp_level_counted_d"
+                },
+                {
+                    "value": "area",
+                    "label": "mp_level_area",
+                    "desc": "mp_level_area_d"
+                }
+            ],
+            "valid": {
+                "set": "answers.level.value"
+            },
+            "handsFree": true
+        },
+        {
+            "id": "who",
+            "kind": "choice",
+            "chapter": "choose",
+            "title": "mp_who_h",
+            "lede": "mp_who_lede",
+            "say": "mp_who_say",
+            "when": {
+                "eq": [
+                    "answers.level.value",
+                    "area"
+                ]
+            },
+            "options": [
+                {
+                    "value": "here",
+                    "label": "mp_who_here",
+                    "desc": "mp_who_here_d"
+                },
+                {
+                    "value": "linked",
+                    "label": "mp_who_linked",
+                    "desc": "mp_who_linked_d"
+                },
+                {
+                    "value": "public",
+                    "label": "mp_who_public",
+                    "desc": "mp_who_public_d"
+                }
+            ],
+            "valid": {
+                "set": "answers.who.value"
+            },
+            "handsFree": true
+        },
+        {
+            "id": "sure",
+            "kind": "choice",
+            "chapter": "choose",
+            "title": "mp_sure_h",
+            "lede": "mp_sure_lede",
+            "say": "mp_sure_say",
+            "when": {
+                "eq": [
+                    "answers.who.value",
+                    "public"
+                ]
+            },
+            "options": [
+                {
+                    "value": "yes",
+                    "label": "mp_sure_yes",
+                    "desc": "mp_sure_yes_d"
+                },
+                {
+                    "value": "no",
+                    "label": "mp_sure_no",
+                    "desc": "mp_sure_no_d"
+                }
+            ],
+            "valid": {
+                "set": "answers.sure.value"
+            },
+            "handsFree": true
+        },
+        {
+            "id": "name",
+            "kind": "choice",
+            "chapter": "choose",
+            "title": "mp_name_h",
+            "lede": "mp_name_lede",
+            "say": "mp_name_say",
+            "when": {
+                "eq": [
+                    "answers.level.value",
+                    "area"
+                ]
+            },
+            "options": [
+                {
+                    "value": "yes",
+                    "label": "mp_name_yes",
+                    "desc": "mp_name_yes_d"
+                },
+                {
+                    "value": "no",
+                    "label": "mp_name_no",
+                    "desc": "mp_name_no_d"
+                }
+            ],
+            "valid": {
+                "set": "answers.name.value"
+            },
+            "handsFree": true
+        },
+        {
+            "id": "save",
+            "kind": "act",
+            "chapter": "save",
+            "title": "mp_save_h",
+            "lede": "mp_save_lede",
+            "say": "mp_save_say",
+            "act": {
+                "service": "mapchoice.save",
+                "label": "mp_save_button",
+                "payload": {
+                    "level": "answers.level.value",
+                    "who": "answers.who.value",
+                    "sure": "answers.sure.value",
+                    "name": "answers.name.value"
+                }
+            },
+            "cite": []
+        },
+        {
+            "id": "heard",
+            "kind": "info",
+            "chapter": "hear",
+            "title": "mp_heard_h",
+            "say": "mp_heard_say",
+            "when": {
+                "eq": [
+                    "answers.save.status",
+                    "accepted"
+                ]
+            },
+            "read": {
+                "service": "mapchoice.read"
+            },
+            "handsFree": true
+        },
+        {
+            "id": "next",
+            "kind": "info",
+            "chapter": "hear",
+            "title": "mp_next_h",
+            "lede": "mp_next_lede",
+            "say": "mp_next_say",
+            "when": {
+                "eq": [
+                    "answers.save.status",
+                    "accepted"
+                ]
+            },
+            "handsFree": true
+        },
+        {
+            "id": "not-saved",
+            "kind": "info",
+            "chapter": "hear",
+            "title": "mp_not_saved_h",
+            "lede": "mp_not_saved_lede",
+            "say": "mp_not_saved_say",
+            "when": {
+                "ne": [
+                    "answers.save.status",
+                    "accepted"
+                ]
+            }
+        },
+        {
+            "id": "check",
+            "kind": "check",
+            "chapter": "check",
+            "title": "mp_check_h",
+            "lede": "mp_check_lede",
+            "say": "mp_check_say",
+            "when": {
+                "eq": [
+                    "facts.mode",
+                    "practice"
+                ]
+            },
+            "questions": [
+                {
+                    "id": "start",
+                    "q": "mp_check_start_q",
+                    "answer": "hidden",
+                    "options": [
+                        {
+                            "value": "hidden",
+                            "label": "mp_check_start_hidden"
+                        },
+                        {
+                            "value": "shown",
+                            "label": "mp_check_start_shown"
+                        }
+                    ]
+                },
+                {
+                    "id": "move",
+                    "q": "mp_check_move_q",
+                    "answer": "hides",
+                    "options": [
+                        {
+                            "value": "follows",
+                            "label": "mp_check_move_follows"
+                        },
+                        {
+                            "value": "hides",
+                            "label": "mp_check_move_hides"
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

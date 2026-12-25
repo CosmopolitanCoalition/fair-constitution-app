@@ -562,6 +562,8 @@ class AssistantService
             'bkp_act' => ['text' => $message],
             // W-1114: the post, the places and the ad are read from the person's own words.
             'smm_archive', 'smm_figures', 'smm_ads', 'smm_profile', 'smm_rooms', 'smm_repost', 'smm_ad_start', 'smm_ad_stop' => ['text' => $message],
+            // Work row W-1116: the level, the place, the readers and the name are read from the person's own words.
+            'mpc_set', 'mpc_who' => ['text' => $message],
             // W-1050: the act and the request are read from the person's own words.
             'tkr_queue' => [],
             'tkr_act' => \App\Services\Sites\Toolkit\ToolkitTools::words($message),
@@ -948,6 +950,10 @@ class AssistantService
         if (in_array($toolId, Publish\SocialTools::TOOLS, true)) {
             $args = app(Publish\SocialTools::class)->prepared($userId, $toolId, $args);
         }
+        // Work row W-1116: the card says in one sentence what the map will show and who sees it.
+        if ($toolId === \App\Services\Atlas\SpokenMapChoice::SET) {
+            $args = app(\App\Services\Atlas\SpokenMapChoice::class)->prepared($userId, $args);
+        }
         // W-1050: the words are resolved to one toolkit request, so the card shows the person, the place and the kind of order.
         if ($toolId === \App\Services\Sites\Toolkit\ToolkitTools::ACT) {
             $args = app(\App\Services\Sites\Toolkit\ToolkitTools::class)->prepared($userId, $args);
@@ -1034,6 +1040,10 @@ class AssistantService
                 if (($about = rescue(fn () => app(ThisItem::class)->sheet($userId, $args['about'] ?? null), null, false)) !== null) {
                     $lines[] = ThisItem::thisLine($about);
                 }
+            }
+            // Work row W-1116: the map choice in one sentence.
+            if ($toolId === \App\Services\Atlas\SpokenMapChoice::SET) {
+                $lines = [app(\App\Services\Atlas\SpokenMapChoice::class)->sentence($userId, $args)];
             }
             // Lane sec-injection (W-0657): the card says that the request came after outside text was read.
             if ($outside) {
@@ -1374,6 +1384,13 @@ When the person tells you a lasting fact about themselves that will help later, 
             'bkp_act' => ['act' => ['type' => 'string', 'enum' => \App\Services\Backup\SpokenBackups::ACTS, 'description' => 'back_up now, plan how often it runs, test a restore into an empty place, unplug lets the backup drive go, use_drive connects it again'],
                 'what' => ['type' => 'string', 'enum' => \App\Services\Backup\BackupPlans::KINDS, 'description' => 'matrix is the messages, database is the whole database'],
                 'how_often' => ['type' => 'string', 'enum' => [...array_keys(\App\Services\Backup\BackupPlans::EVERY), 'off'], 'description' => 'Only for plan']],
+            // Work row W-1116.
+            'mpc_set' => ['whose' => ['type' => 'string', 'enum' => ['me', 'box'], 'description' => 'me is the person. box is this box, which can only be hidden here'],
+                'level' => ['type' => 'string', 'enum' => ['hidden', 'counted', 'area'], 'description' => 'hidden: nobody sees it. counted: a number without a name. area: a whole place of the confirmed home'],
+                'place' => ['type' => 'string', 'description' => 'Only for area: the name of one of the places of the confirmed home. Leave it out for the smallest one that may show'],
+                'who' => ['type' => 'string', 'enum' => \App\Services\Atlas\SpokenMapChoice::AUDIENCES, 'description' => 'Only for area: who sees it. Leave it out for people signed in on this box'],
+                'with_name' => ['type' => 'boolean', 'description' => 'Only for area: show the name too. False unless the person asks for it']],
+            'mpc_who' => ['place' => ['type' => 'string', 'description' => 'The name of one place, to hear only who shows as that area. Leave it out for the whole map']],
             // Lane follower-counts.
             'flc_followers' => ['text' => ['type' => 'string', 'description' => 'The person\'s own words, for example: how many people follow us on Instagram, how many followers do I have']],
             // W-1114.

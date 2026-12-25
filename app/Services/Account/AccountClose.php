@@ -145,6 +145,7 @@ class AccountClose
         $report['access'] = $this->endAccess($userId);
         \App\Services\Ads\AdCampaigns::ownerClosed($userId); // W-1114: paid ads stop at the close, not at the end of the waiting time
         $report['copies'] = $this->stopCopies($userId);
+        rescue(fn () => app(\App\Services\Atlas\MapChoices::class)->accountClosed($userId)); // W-1116: nothing of the person stays on the map
 
         $id = (string) Str::uuid();
         if ($this->ready()) {

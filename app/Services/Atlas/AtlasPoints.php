@@ -17,7 +17,7 @@ use Illuminate\Support\Str;
  * its place. The point is the centre of the organization's place, snapped to the Atlas grid.
  *
  * This node shows when its operator chooses to list it. The point is the centre of a place the
- * operator names, or of the operator's own home place, snapped to the grid. A listed node puts
+ * operator names, snapped to the grid. A listed node puts
  * that point in its signed 'where to reach me' document (ReachDocument), so a linked node that
  * reads the document shows it too. A linked node shows only when it listed itself.
  *
@@ -79,7 +79,10 @@ class AtlasPoints
         return null;
     }
 
-    /** List this node. With no place named, the operator's own home place is used. */
+    /**
+     * List this node at a place the operator names. The home place of the operator is never taken
+     * on its own: a box at home would show where the operator lives (W-1116).
+     */
     public function listNode(User $by, ?string $placeId = null): ?string
     {
         if (! $this->ready()) {
@@ -88,8 +91,10 @@ class AtlasPoints
         if (! ($by->is_operator ?? false)) {
             return __('Only the operator of this node can list it on the map.');
         }
-        $place = $placeId ?: $this->residence->placeOf((string) $by->id);
-        $point = $place === null ? null : $this->residence->forPlace($place);
+        if ($placeId === null || $placeId === '') {
+            return __('Choose a place for this node first. Your home place is never used on its own.');
+        }
+        $point = $this->residence->forPlace($placeId);
         if ($point === null) {
             return __('Choose a place for this node first. That place has no point on the map yet.');
         }
@@ -116,6 +121,15 @@ class AtlasPoints
         app(ReachDocument::class)->forgetEnvelope();
 
         return null;
+    }
+
+    /** Takes a point away. The caller has checked who may do it (MapChoices). */
+    public function drop(string $kind, string $subjectId): void
+    {
+        $this->remove($kind, $subjectId);
+        if ($kind === 'node') {
+            app(ReachDocument::class)->forgetEnvelope();
+        }
     }
 
     public function isListed(string $kind, string $subjectId): bool

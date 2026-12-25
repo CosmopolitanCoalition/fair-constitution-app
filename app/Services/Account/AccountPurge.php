@@ -178,6 +178,8 @@ class AccountPurge
             ['org_discord_members', $own],
             ['org_group_members', $own],
             ['org_room_leaves', $own],
+            // W-1116: how the person showed on the map.
+            ['map_choices', $own],
         ];
     }
 

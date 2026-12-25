@@ -1,10 +1,11 @@
 <script setup>
 /**
- * The mesh health page. It lists each node this node knows: its state, when it last answered,
+ * The one mesh status page (W-1116): the list of what needs attention, the map of the linked boxes and
+ * each box with one word for how it stands. It lists each node this node knows: its state, when it last answered,
  * when it last sent a message here, and its last error. Under each node it shows the deliveries
  * that wait for it, by kind and age. The node operator presses Retry for one node or for all.
  * Everyone else reads the page.
- * Lane R5b: redrawn in the cards of the frame; the health of a node is a mark and a word.
+ * Lane R5b: redrawn in the cards of the frame; the state of a node is a mark and a word.
  */
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -15,6 +16,10 @@ import EmptyState from '@/Components/Frame/EmptyState.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 import Btn from '@/Components/Ui/Btn.vue';
 import NodeBlockPanel from '@/Components/Mesh/NodeBlockPanel.vue'; // lane node-block-receipts
+import AttentionList from '@/Components/Mesh/AttentionList.vue'; // work row W-1116
+import FlowLaunchCards from '@/Components/Flows/FlowLaunchCards.vue';
+import StatusChip from '@/Components/Mesh/StatusChip.vue';
+import NodesMap from '@/Components/Map/NodesMap.vue';
 import MeshRulingsPanel from '@/Components/Mesh/MeshRulingsPanel.vue'; // work rows W-0996 and W-0998
 import { csrfFetch } from '@/lib/csrf';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
@@ -28,9 +33,19 @@ const busy = ref(false), error = ref(''), notice = ref('');
 let timer = null;
 
 const when = iso => (iso ? localeFmt.dateTime(new Date(iso)) : t('c_personal.mhl_never'));
-/* The health of a node as a mark and a tone, never a colour alone. */
-const look = h => ({ good: ['check', 'ok'], trouble: ['alert-triangle', 'warn'] }[h] || ['minus', 'muted']);
+/* Where the box shows itself on the map, in words. */
+const place = m => (m?.place ? t('c_personal.mpl_area', { place: m.place.name }) : m?.square ? t('c_personal.mpl_square', { km: m.square.km }) : t('c_personal.mst_shows_none'));
 
+async function check() {
+    busy.value = true; error.value = ''; notice.value = '';
+    try {
+        const r = await csrfFetch('/settings/mesh-health/check', { method: 'POST', headers: { Accept: 'application/json' } });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(j.message || t('c_personal.failed'));
+        state.value = j;
+        notice.value = t('c_personal.mst_checked', { asked: j.checked?.asked ?? 0, answer: j.checked?.answer ?? 0 });
+    } catch (e) { error.value = e.message; } finally { busy.value = false; }
+}
 async function retry(node) {
     busy.value = true; error.value = ''; notice.value = '';
     const path = node ? `/settings/mesh-health/${node.id || node.server_id}/retry` : '/settings/mesh-health/retry';
@@ -61,6 +76,18 @@ onBeforeUnmount(() => clearInterval(timer));
         <div v-if="!state.ready" role="status" class="wz-msg"><Icon name="info" size="sm" /><p>{{ t('c_personal.mhl_not_ready') }}</p></div>
         <div v-else-if="!state.enabled" role="status" class="wz-msg"><Icon name="info" size="sm" /><p>{{ t('c_personal.mhl_links_off') }}</p></div>
 
+        <!-- Work row W-1116: what needs attention, in one list, and the linked boxes on a map. -->
+        <template v-if="state.ready">
+            <FrameCard :title="t('c_personal.mst_attention_title')" mark="bell" space="box">
+                <AttentionList :attention="state.attention" on-page />
+                <div v-if="state.can_check" class="frame-card-foot"><Btn variant="primary" :disabled="busy" @click="check"><Icon name="refresh-cw" size="sm" />{{ t('c_personal.mst_check') }}</Btn></div>
+            </FrameCard>
+            <FlowLaunchCards surface="settings.mesh-health" />
+            <FrameCard v-if="state.nodes.length" :title="t('c_personal.mst_map_title')" mark="map-pin" space="box" more="/settings/map" :more-label="t('c_personal.mst_map_mine')">
+                <NodesMap :state="state" />
+            </FrameCard>
+        </template>
+
         <div class="frame-grid">
             <FrameCard :title="t('c_personal.mhl_all_title')" mark="globe" space="box">
                 <p class="frame-row-t">{{ t('c_personal.mhl_waiting_total', { n: state.waiting_total }) }}</p>
@@ -88,15 +115,20 @@ onBeforeUnmount(() => clearInterval(timer));
 
         <EmptyState v-if="state.ready && state.nodes.length === 0" icon="globe" :title="t('c_personal.mhl_no_nodes')" />
 
-        <FrameCard v-for="n in state.nodes" :key="n.server_id" :title="n.name" mark="globe" space="box">
+        <FrameCard v-for="n in state.nodes" :id="'box-' + n.server_id" :key="n.server_id" :title="n.name" mark="globe" space="box">
             <p class="bx-chips">
-                <span class="frame-chip" :class="'frame-chip--' + look(n.health)[1]"><Icon :name="look(n.health)[0]" size="sm" />{{ t(`c_personal.mhl_health_${n.health}`) }}</span>
+                <StatusChip :status="n.status" />
                 <span class="frame-chip frame-chip--muted"><Icon name="arrow-right" size="sm" />{{ t(`c_personal.mhl_state_${n.state}`) }}</span>
             </p>
             <p v-if="n.address" class="frame-row-s">{{ n.address }}</p>
+            <p class="frame-row-s" dir="auto"><Icon name="map-pin" size="sm" /> {{ place(n.map) }}</p>
             <dl class="wz-facts bx-facts">
                 <dt>{{ t('c_personal.mhl_last_answer') }}</dt>
                 <dd>{{ when(n.last_answer_at) }}</dd>
+                <template v-if="n.checked_at">
+                    <dt>{{ t('c_personal.mst_last_check') }}</dt>
+                    <dd>{{ when(n.checked_at) }}</dd>
+                </template>
                 <dt>{{ t('c_personal.mhl_last_received') }}</dt>
                 <dd>{{ when(n.last_received_at) }}</dd>
                 <dt>{{ t('c_personal.mhl_last_error') }}</dt>
@@ -122,11 +154,11 @@ onBeforeUnmount(() => clearInterval(timer));
         </FrameCard>
 
         <!-- Work rows W-0996 and W-0998: the copy of the community records, the wait for a box that does not answer, and the resync. -->
-        <MeshRulingsPanel v-if="state.ready && state.copy" :state="state" @changed="j => (state = j)" />
+        <MeshRulingsPanel v-if="state.ready && state.copy" id="copies" :state="state" @changed="j => (state = j)" />
 
         <div v-if="state.ready" class="frame-grid">
             <!-- Lane sec-hostile-node (W-0658): the messages from other nodes that this node refused. -->
-            <FrameCard :title="t('c_personal.shn_title')" mark="shield" space="box">
+            <FrameCard id="refused" :title="t('c_personal.shn_title')" mark="shield" space="box">
                 <p class="frame-row-s">{{ t('c_personal.shn_intro') }}</p>
                 <EmptyState v-if="!(state.refusals || []).length" icon="shield" :title="t('c_personal.shn_none')" />
                 <ul v-else class="frame-list">

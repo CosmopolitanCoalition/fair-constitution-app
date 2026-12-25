@@ -1,0 +1,65 @@
+{
+    "id": "sample-map-presence",
+    "version": 1,
+    "cast": [],
+    "world": [
+        {
+            "make": "map-home",
+            "as": "home",
+            "for": "holder",
+            "with": {
+                "town": "Sample town"
+            }
+        }
+    ],
+    "moves": [],
+    "prove": [
+        {
+            "name": "area",
+            "answers": {
+                "level": {
+                    "value": "area"
+                },
+                "who": {
+                    "value": "here"
+                },
+                "name": {
+                    "value": "yes"
+                }
+            }
+        },
+        {
+            "name": "everybody",
+            "answers": {
+                "level": {
+                    "value": "area"
+                },
+                "who": {
+                    "value": "public"
+                },
+                "sure": {
+                    "value": "yes"
+                },
+                "name": {
+                    "value": "no"
+                }
+            }
+        },
+        {
+            "name": "counted",
+            "answers": {
+                "level": {
+                    "value": "counted"
+                }
+            }
+        },
+        {
+            "name": "hidden",
+            "answers": {
+                "level": {
+                    "value": "hidden"
+                }
+            }
+        }
+    ]
+}

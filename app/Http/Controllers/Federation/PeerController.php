@@ -120,6 +120,8 @@ class PeerController extends Controller
 
         $this->peers->recordHeartbeat($peer);
 
-        return response()->json(['ok' => true, 'at' => now()->toIso8601String()]);
+        // W-1116: the two versions of this node, so the mesh status page of the other node can say that one is older.
+        return response()->json(['ok' => true, 'at' => now()->toIso8601String(),
+            'rules_version' => rescue(fn () => \App\Models\InstanceSettings::current()->constitutionalVersion(), null, false), 'app_release' => config('cga.app_release')]);
     }
 }
