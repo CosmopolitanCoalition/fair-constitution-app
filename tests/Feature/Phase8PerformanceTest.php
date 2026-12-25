@@ -162,7 +162,7 @@ class Phase8PerformanceTest extends TestCase
             [2, $this->id(102), 'constituent', $this->id(11)],
             [3, $this->id(101), 'constituent', $this->id(10)],
         ], $attempts);
-        $this->assertSame('3 seat(s) deferred', $result['skipped']);
+        $this->assertSame('3 seats deferred', $result['skipped']);
         $this->assertSame(5, $result['seats_total']);
         $this->assertSame(0, $result['seats_seated']);
         $timers = (new \ReflectionProperty(SimTimer::class, 'n'))->getValue();

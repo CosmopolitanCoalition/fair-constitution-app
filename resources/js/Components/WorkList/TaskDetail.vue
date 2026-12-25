@@ -68,8 +68,8 @@ const more = () => Object.entries(task.value.more || {}).filter(([, v]) => v !==
                 <div v-if="task.needed_by.length"><dt>{{ t('c_worklist.needed_by') }}</dt><dd><ul class="wl-links">
                     <li v-for="w in task.needed_by" :key="w.id"><Btn size="sm" variant="ghost" @click="emit('go', w)">{{ w.number || w.title }}</Btn> <span v-if="w.number">{{ w.title }}</span></li>
                 </ul></dd></div>
-                <div v-if="task.sources.length"><dt>{{ t('c_worklist.sources') }}</dt><dd><ul><li v-for="(s, i) in task.sources" :key="i">{{ sourceLine(s) }}</li></ul></dd></div>
-                <div v-if="task.evidence.length"><dt>{{ t('c_worklist.evidence') }}</dt><dd><ul><li v-for="(s, i) in task.evidence" :key="i">{{ sourceLine(s) }}</li></ul></dd></div>
+                <div v-if="task.sources.length"><dt>{{ t('c_worklist.sources') }}</dt><dd><ul><li v-for="(s, i) in task.sources" :key="i">{{ sourceLine(s, locale) }}</li></ul></dd></div>
+                <div v-if="task.evidence.length"><dt>{{ t('c_worklist.evidence') }}</dt><dd><ul><li v-for="(s, i) in task.evidence" :key="i">{{ sourceLine(s, locale) }}</li></ul></dd></div>
             </dl>
             <details v-if="more().length" class="wl-more">
                 <summary>{{ t('c_worklist.more_fields') }}</summary>

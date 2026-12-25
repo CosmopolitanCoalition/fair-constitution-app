@@ -328,7 +328,7 @@ class SimRepairIntegrationTest extends TestCase
         $court = $this->id(); DB::table('judiciaries')->insert(['id' => $court, 'jurisdiction_id' => $scope, 'type' => 'appointed', 'status' => 'forming', 'min_judges' => 5, 'court_name' => 'Eligible court resident fixture', 'created_at' => now(), 'updated_at' => now()]);
         $first = JudiciaryStage::run($scope, null, 1);
         self::assertSame('creating', $first['status']); self::assertSame(4, $first['seats_seated']);
-        self::assertSame('2 seat(s) deferred', $first['skipped']);
+        self::assertSame('2 seats deferred', $first['skipped']);
         $oldSeats = DB::table('judicial_seats')->where('judiciary_id', $court)->where('status', 'seated')->orderBy('id')->get();
         $oldTerms = DB::table('terms')->whereIn('id', $oldSeats->pluck('term_id'))->orderBy('id')->get();
         $source = $this->source([$scope]); $run = app(SimRepairControl::class)->start($source->id); $options = $run->options; $options['repair_apply_authorized'] = true;
@@ -364,7 +364,7 @@ class SimRepairIntegrationTest extends TestCase
         $terms = DB::table('terms')->count(); $votes = DB::table('chamber_votes')->count();
         self::assertSame('already operating', JudiciaryStage::run($scope, $source->id, 1)['skipped']);
         self::assertSame($terms, DB::table('terms')->count()); self::assertSame($votes, DB::table('chamber_votes')->count());
-        self::assertStringContainsString('2 seat(s) deferred', DB::table('sim_repair_receipts')->where($key)->value('result'));
+        self::assertStringContainsString('2 seats deferred', DB::table('sim_repair_receipts')->where($key)->value('result'));
     }
 
     private function bindElection(SimRun $source, string $scope, Legislature $leg, int $candidates, int $seats, string $status = 'certified'): string

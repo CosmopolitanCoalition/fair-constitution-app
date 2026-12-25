@@ -12,6 +12,7 @@ use App\Models\LegislatureMember;
 use App\Models\User;
 use App\Services\ChamberVoteService;
 use App\Services\Judiciary\JudicialSeatService;
+use App\Support\CountedWords;
 use App\Support\HostCapacity;
 use App\Support\SimTimer;
 use Illuminate\Support\Collection;
@@ -298,7 +299,7 @@ final class JudiciaryStage
         $judiciary->refresh();
 
         return self::done($judiciary, $filed,
-            $deferredSeats > 0 ? "{$deferredSeats} seat(s) deferred" : null);
+            $deferredSeats > 0 ? CountedWords::of($deferredSeats, 'seat').' deferred' : null);
     }
 
     /**

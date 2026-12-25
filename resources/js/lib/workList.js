@@ -3,6 +3,7 @@
  * The pages keep the state. The server (App\Services\Tasks\TaskBook) decides who may change what.
  */
 import { csrfFetch } from './csrf.js';
+import { formatList, normalizeLocale } from './textFormats.js';
 import { say } from './say.js';
 import { isoDate, parseTs } from './workspaceApi.js';
 
@@ -72,7 +73,7 @@ export function dayOf(date, locale) {
 }
 
 /** A source or a proof of a file: text, or an object with a list, a reference and a text. */
-export const sourceLine = s => (s !== null && typeof s === 'object' ? Object.values(s).filter(v => v !== null && v !== '' && typeof v !== 'object').join(', ') : String(s));
+export const sourceLine = (s, locale) => (s !== null && typeof s === 'object' ? formatList(Object.values(s).filter(v => typeof v !== 'object'), normalizeLocale(locale)) : String(s));
 
 /** The fields of the change form of one task. */
 export function draftOf(task) {
