@@ -47,10 +47,12 @@ async function answer(notice, url) {
             <div data-test="place-people-mesh"><dt>{{ people.mesh_label }}</dt><dd>{{ num(people.mesh_people) }}</dd></div>
         </dl>
 
-        <p v-if="people.simulation" class="banner banner--info" role="note" data-test="place-simulation">
+        <p v-if="people.simulation" class="banner banner--info place-sim" role="note" data-test="place-simulation">
             <CivicChip tone="info" icon="map">{{ people.simulation.mark }}</CivicChip>
-            {{ people.simulation.text }}
-            <Link v-if="people.simulation.map_href" :href="people.simulation.map_href" class="link">{{ people.simulation.map_label }}</Link>
+            <span class="place-sim-text">
+                {{ people.simulation.text }}
+                <Link v-if="people.simulation.map_href" :href="people.simulation.map_href" class="link">{{ people.simulation.map_label }}</Link>
+            </span>
         </p>
 
         <template v-if="people.notices && people.notices.length">
@@ -73,3 +75,9 @@ async function answer(notice, url) {
         </template>
     </FrameCard>
 </template>
+
+<style scoped>
+/* The mark stands beside the sentence, and above it on a narrow screen. The link stays in the sentence. */
+.place-sim { flex-wrap: wrap; }
+.place-sim-text { flex: 1 1 14rem; min-inline-size: 0; overflow-wrap: anywhere; }
+</style>

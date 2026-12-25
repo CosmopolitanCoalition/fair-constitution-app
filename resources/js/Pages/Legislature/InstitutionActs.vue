@@ -110,7 +110,7 @@ function openConsent(process) { if (process.canOpen) send(process.open_url, {});
 
 <style scoped>
 .act-compose,.act-record { padding: 1.2rem; border: 1px solid var(--gov-border); border-radius: var(--radius-md); margin-block: 1rem; }
-form,.act-field { display:grid; gap:.5rem; } form { max-width:54rem; gap:1rem; }
+form,.act-field { display:grid; grid-template-columns:minmax(0,1fr); gap:.5rem; } form { max-width:54rem; gap:1rem; }
 input,select,textarea,button { font:inherit; max-width:100%; } input,select,textarea { padding:.6rem; border:1px solid var(--gov-border); border-radius:.35rem; background:var(--gov-surface); color:inherit; }
 input[type=checkbox] { justify-self:start; inline-size:1.3rem; block-size:1.3rem; }
 button,summary,a { min-height:44px; } button { padding:.6rem 1rem; cursor:pointer; } button:disabled { cursor:default; opacity:.6; }

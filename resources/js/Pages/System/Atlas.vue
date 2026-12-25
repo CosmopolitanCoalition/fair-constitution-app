@@ -686,8 +686,8 @@ const heroStats = computed(() => {
         <div class="civ-split">
             <section v-for="d in domains" :key="d.key" class="frame-card atlas-domain" :aria-labelledby="`atlas-d-${d.key}`">
                 <div class="frame-card-head">
-                    <h3 :id="`atlas-d-${d.key}`" class="eyebrow" :style="{ color: `var(--${d.accent})` }">
-                        <Icon :name="d.icon" size="sm" /> {{ d.title }}
+                    <h3 :id="`atlas-d-${d.key}`" class="eyebrow">
+                        <Icon :name="d.icon" size="sm" :style="{ color: `var(--${d.accent})` }" /> {{ d.title }}
                     </h3>
                     <CivicChip v-if="d.planned" tone="muted" icon="clock">{{ t('c_civic_frame.rc_at_not_counted') }}</CivicChip>
                 </div>
