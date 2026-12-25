@@ -124,7 +124,8 @@
                 "reach-box",
                 "set-up-bundle",
                 "map-data",
-                "home-names"
+                "home-names",
+                "signing-program"
             ]
         },
         "Operator": {

@@ -17,7 +17,7 @@ use Tests\TestCase;
 class ConnectGuides_home_networkTest extends TestCase
 {
     private const SERVICES = ['home_assistant', 'zabbix', 'unifi', 'snmp', 'cloudflare', 'n8n', 'http_basic', 'http_header', 'geocoder', 'tmdb', 'media', 'sonos',
-        'kodi', 'lg_webos', 'roku', 'hue', 'shelly', 'tasmota', 'wled', 'denon', 'musiccast', 'obs', 'upnp_renderer'];
+        'kodi', 'lg_webos', 'roku', 'hue', 'shelly', 'tasmota', 'wled', 'denon', 'musiccast', 'obs', 'upnp_renderer', 'docuseal'];
 
     /** Pages opened and read on 2026-12-23, after docs/operations/CONNECTION_WALKTHROUGHS.md was written. */
     private const CONFIRMED = [

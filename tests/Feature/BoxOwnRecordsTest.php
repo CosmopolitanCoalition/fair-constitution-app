@@ -50,6 +50,9 @@ class BoxOwnRecordsTest extends TestCase
 
     private int $tunnelStatus = 200;
 
+    /** The rules the tunnel has at the provider now. */
+    private ?array $tunnelConfig = null;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -172,6 +175,13 @@ class BoxOwnRecordsTest extends TestCase
             }
             if ($r->method() === 'GET' && str_ends_with($path, '/token')) {
                 return $ok(base64_encode((string) json_encode(['a' => 'acc1', 't' => self::TUNNEL, 's' => base64_encode(str_repeat('s', 32))])));
+            }
+            if (str_ends_with($path, '/configurations')) {
+                if ($r->method() === 'PUT') {
+                    $this->tunnelConfig = $data['config'];
+                }
+
+                return $ok(['tunnel_id' => self::TUNNEL, 'config' => $this->tunnelConfig]);
             }
             if ($r->method() === 'POST') {
                 $this->tunnels[] = ['id' => self::TUNNEL, 'name' => $data['name']];
@@ -342,5 +352,51 @@ class BoxOwnRecordsTest extends TestCase
         $this->assertStringContainsString('Cloudflare Tunnel: Edit', $maker->make($user, 'new.example.org')['words']);
         $this->assertFalse($maker->make($user, '198.51.100.7')['ok']);
         $this->assertSame('a.b.example.org', app(PublicAccess::class)->state(true)['host']);
+    }
+
+    /** Row W-1115: the signing program has a name of its own on the same tunnel. */
+    public function test_a_second_name_joins_the_tunnel_and_the_names_it_has_stay(): void
+    {
+        $maker = app(TunnelMaker::class);
+        $user = (string) Str::uuid();
+        DB::table('users')->insert(['id' => $user, 'name' => 'Op', 'email' => 'op@example.test', 'password' => 'x', 'is_operator' => true, 'created_at' => now(), 'updated_at' => now()]);
+        $this->keepKey();
+        $no = $maker->addName('docuseal.example.org');
+        $this->assertFalse($no['ok'], 'a box with no tunnel');
+        $this->assertSame([], $this->calls);
+        $this->assertTrue($maker->make($user, 'home.example.org')['ok']);
+
+        // A person added a name and a setting at the provider. Both stay.
+        array_unshift($this->tunnelConfig['ingress'], ['hostname' => 'photos.example.org', 'service' => 'http://10.0.0.4:80']);
+        $this->tunnelConfig['warp-routing'] = ['enabled' => true];
+        $said = $maker->addName('docuseal.example.org');
+        $this->assertTrue($said['ok'], $said['words']);
+        $this->assertSame(['photos.example.org', 'home.example.org', 'docuseal.example.org', null], array_map(fn ($x) => $x['hostname'] ?? null, $this->tunnelConfig['ingress']));
+        $this->assertSame(['service' => 'http_status:404'], end($this->tunnelConfig['ingress']), 'the last rule catches every other name');
+        $this->assertSame(['enabled' => true], $this->tunnelConfig['warp-routing']);
+        $this->assertContains('CNAME docuseal.example.org '.self::TUNNEL.'.cfargotunnel.com', $this->standing());
+        $maker->addName('docuseal.example.org');
+        $this->assertCount(4, $this->tunnelConfig['ingress'], 'the name stands there one time');
+        $this->assertStringNotContainsString(self::KEY, json_encode($said));
+
+        // Two parts before the domain: no free certificate. A tunnel this box did not make is not touched. A name of another domain has no key here.
+        $this->assertNotSame($said['words'], $maker->addName('docuseal.home.example.org')['words']);
+        $this->tunnels = [];
+        $before = $this->tunnelConfig;
+        $this->assertStringContainsString(PublicAccess::SERVICE_URL, $maker->addName('docuseal.example.org')['words']);
+        $this->assertFalse($maker->addName('docuseal.example.net')['ok']);
+        $this->assertSame($before, $this->tunnelConfig);
+    }
+
+    /** Row W-1115: a tunnel that is made again keeps the saved name of the signing program. */
+    public function test_a_tunnel_that_is_made_again_keeps_the_name_of_the_signing_program(): void
+    {
+        Schema::table('instance_settings', fn ($t) => $t->text('box_choices')->nullable());
+        DB::table('instance_settings')->insert(['id' => (string) Str::uuid(), 'instance_name' => 'Box', 'created_at' => now(), 'updated_at' => now()]);
+        $user = (string) Str::uuid();
+        DB::table('users')->insert(['id' => $user, 'name' => 'Op', 'email' => 'op@example.test', 'password' => 'x', 'is_operator' => true, 'created_at' => now(), 'updated_at' => now()]);
+        $this->assertNull(app(\App\Services\Signing\SigningProgram::class)->saveAddress('docuseal.example.org'));
+        $this->assertTrue(app(TunnelMaker::class)->make($user, 'home.example.org', self::KEY)['ok']);
+        $this->assertSame(['home.example.org', 'docuseal.example.org'], array_column($this->tunnelConfig['ingress'], 'hostname'));
     }
 }

@@ -56,7 +56,7 @@ class BrowserToPage
 
     /** Addresses for programs. They stay JSON for everyone. */
     public const PROGRAMS = ['/api', '/internal', '/.well-known', '/_matrix', '/dav', '/oauth', '/workspace/api', '/federation', '/dev', '/up',
-        '/horizon', '/reach-check', '/tls-ask', '/guest-call', '/node/offers/wire', '/continue'];
+        '/horizon', '/reach-check', '/tls-ask', '/guest-call', '/node/offers/wire', '/continue', '/signing'];
 
     public function handle(Request $request, Closure $next): Response
     {

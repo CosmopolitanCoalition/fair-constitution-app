@@ -1,0 +1,123 @@
+{
+  "service": "docuseal",
+  "need": [
+    "DocuSeal runs on this box, on another computer of yours, or as the paid service at docuseal.com. The owner of the box turns it on at the page Signing program.",
+    "You can sign in to that DocuSeal as its administrator.",
+    "A paid key belongs to one person. Paste only a key that is yours."
+  ],
+  "provider_steps": [
+    {
+      "text": "Open DocuSeal. On this box, open the page Signing program and press Open DocuSeal.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "The first time, DocuSeal asks for the name and the password of its administrator. Choose them yourself. This box does not see them.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "In DocuSeal, open Settings, then API.",
+      "link": "https://www.docuseal.com/docs/api",
+      "link_label": "Read what DocuSeal says about the key",
+      "copy": null
+    },
+    {
+      "text": "Copy the X-Auth-Token. Do not send it to anybody.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    }
+  ],
+  "fields": {
+    "base_url": {
+      "label": "Address of the API",
+      "where": "For DocuSeal on this box, type http://signing:3000/api. For another computer, type its address with /api at the end, for example http://192.168.1.60:3000/api. For the paid service, type https://api.docuseal.com.",
+      "link": null
+    },
+    "secret": {
+      "label": "X-Auth-Token",
+      "where": "In DocuSeal, open Settings, then API. It is not your password.",
+      "link": "https://www.docuseal.com/docs/api"
+    },
+    "plan": {
+      "label": "Paid key",
+      "where": "Type yes when this key has DocuSeal Pro. Type no, or leave it empty, for the free edition.",
+      "link": null
+    }
+  },
+  "choose": [
+    {
+      "field": "template_id",
+      "action": "templates",
+      "id": "data.*.id",
+      "name": "data.*.name",
+      "prompt": "Which template is the signature sheet? With a paid key you need none.",
+      "optional": true,
+      "fallback_where": "Open the template in DocuSeal. Its number is the last part of the address. Leave it empty if you have no signature sheet yet.",
+      "fallback_link": null
+    }
+  ],
+  "test": {
+    "ok": "DocuSeal answers and takes the key.",
+    "errors": [
+      {
+        "match": "not as this service",
+        "say": "The address answers, but it is not the API. Put /api at the end of the address. Only the paid service has no /api."
+      },
+      {
+        "match": "not allowed",
+        "say": "The address is not written right. Start it with http:// or https://."
+      },
+      {
+        "match": "did not answer",
+        "say": "DocuSeal did not answer. Look on the page Signing program if it runs. The first start takes a minute."
+      },
+      {
+        "match": "401",
+        "say": "DocuSeal refused the key. Open Settings, then API, in DocuSeal. Copy the key again. Paste it and save."
+      },
+      {
+        "match": "403",
+        "say": "DocuSeal refused the key. Open Settings, then API, in DocuSeal. Copy the key again. Paste it and save."
+      },
+      {
+        "match": "404",
+        "say": "The address answers, but it is not the API. Put /api at the end of the address. Only the paid service has no /api."
+      },
+      {
+        "match": "500",
+        "say": "The service has a problem of its own. Wait a minute. Then test again."
+      },
+      {
+        "match": "502",
+        "say": "The service has a problem of its own. Wait a minute. Then test again."
+      },
+      {
+        "match": "503",
+        "say": "The service has a problem of its own. Wait a minute. Then test again."
+      }
+    ]
+  },
+  "done": [
+    "DocuSeal is connected. Your own connection takes your own documents.",
+    "The owner of the box presses Test on the page Signing program. That connection then serves everybody on the box.",
+    "Signing inside this app works as before, with and without DocuSeal."
+  ],
+  "done_links": [
+    {
+      "text": "Open the signing program",
+      "href": "/node/signing"
+    },
+    {
+      "text": "Open this connection",
+      "href": "/connections/services?open=docuseal"
+    }
+  ],
+  "organization": {
+    "offered": false,
+    "note": "An organization cannot hold this connection now. A person connects it, or the owner of the box connects it for everybody."
+  }
+}

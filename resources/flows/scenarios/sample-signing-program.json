@@ -1,0 +1,31 @@
+{
+    "id": "sample-signing-program",
+    "version": 1,
+    "cast": [],
+    "world": [],
+    "moves": [],
+    "prove": [
+        {
+            "name": "the-tunnel-of-this-box",
+            "answers": {
+                "name": {
+                    "address": "docuseal.sample-domain.example"
+                },
+                "way": {
+                    "value": "tunnel"
+                }
+            }
+        },
+        {
+            "name": "a-tunnel-made-by-hand",
+            "answers": {
+                "name": {
+                    "address": "docuseal.sample-domain.example"
+                },
+                "way": {
+                    "value": "hand"
+                }
+            }
+        }
+    ]
+}

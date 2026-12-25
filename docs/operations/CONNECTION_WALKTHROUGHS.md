@@ -68,6 +68,7 @@ How to read it:
 | Google Search Console | Tag of the site, Client ID, Client secret (secret) | [Search Console](#svc-search_console) | https://demo.worldofstatecraft.org/connections/services/search_console/setup |
 | Site analytics (Google Analytics) | Measurement ID `G-...` | [Site analytics](#svc-site_analytics) | https://demo.worldofstatecraft.org/connections/services/site_analytics/setup |
 | TrepStar (discs and USB sticks) | API key (secret) | [TrepStar](#svc-trepstar) | https://demo.worldofstatecraft.org/connections/services/trepstar/setup |
+| DocuSeal (signatures) | Address of the API, API key (secret) | [DocuSeal](#svc-docuseal) | https://demo.worldofstatecraft.org/connections/services/docuseal/setup |
 
 ### Group E: Accounts, phone, mail and models
 
@@ -2874,6 +2875,67 @@ A person who edits the site of the organization connects with their own name. Wh
 | **This part of the address is too long** | Write a shorter address of up to 100 letters. The box never cuts an address by itself. |
 | An order was cancelled at TrepStar | Press **Free this request again** and confirm it. Do this only when the order is cancelled there. If not, two parcels are paid. |
 | The order waits for money | Put money in the TrepStar account. The order then goes on. Do not order again. |
+
+---
+
+<a id="svc-docuseal"></a>
+
+### 8. DocuSeal (signatures)
+
+#### 8.1 What it gives you
+
+People sign an agreement or a document of an organization on their phone. The signed PDF and its audit trail come back to the box. Work row: W-1115.
+
+Signing inside Statecraft works without DocuSeal, as before.
+
+#### 8.2 What you need
+
+- DocuSeal in one of three places: the signing program of this box, another computer of yours, or the paid service at docuseal.com.
+- The administrator account of that DocuSeal. You make it yourself, in DocuSeal.
+- A name for the program, for example `docuseal.home.example.org`, when phones outside your home open the links.
+
+#### 8.3 Turn it on (the owner of the box)
+
+1. Open https://demo.worldofstatecraft.org/node/signing and press **Turn on**. The first start downloads the program and takes some minutes. It needs about 1.1 GB of disk (measured for version 2.3.5) and about 220 MB of memory.
+2. Save the name. It must start with `docuseal.`. Press **Add it to the tunnel** when this box made its tunnel itself. For a tunnel you made at the provider, add a public hostname there with the service `http://nginx:80`.
+3. Press **Check the name**.
+4. Press **Open DocuSeal**. Make the administrator account. For **App URL**, give the address of the program, for example `https://docuseal.home.example.org`.
+
+Only the owner of the box reaches the pages of the administration. A signer reaches the page of the link and nothing else.
+
+#### 8.4 In DocuSeal
+
+DocuSeal help: https://www.docuseal.com/docs/api
+
+1. Open **Settings**, then **API**.
+2. Copy the **X-Auth-Token**.
+
+These names were read in DocuSeal 2.3.5 on 2026-12-24. The fixed version of the box is newer (not confirmed there).
+
+#### 8.5 The values
+
+| Value | Secret? | Where | Example |
+|---|---|---|---|
+| Address of the API | No | Known | `http://signing:3000/api` on this box, `http://192.168.1.60:3000/api` on another computer, `https://api.docuseal.com` for the paid service |
+| API key | Yes | DocuSeal, **Settings**, **API** | |
+| Paid key | No | Your plan | `yes` or empty |
+| Number of the signature sheet | No | The list in the guide | |
+
+#### 8.6 In Statecraft
+
+1. Open https://demo.worldofstatecraft.org/connections/services/docuseal/setup and follow the steps. Paste the key. Press **Check**.
+2. Open https://demo.worldofstatecraft.org/node/signing and press **Test**. The connection then serves everybody on the box.
+
+A person who has a key of their own connects it in the same way. Their documents then use their own key.
+
+#### 8.7 Common errors
+
+| Message | Fix |
+|---|---|
+| The address answers, but not as this service | Put `/api` at the end of the address. Only the paid service has no `/api`. |
+| The service answered with 401 | Copy the key again. It is not your password. |
+| The signing program is off | Press **Turn on**. When nothing happens for two minutes, the host step of the box does not run. |
+| This page is for the owner of this box | A signer opened a part of the link. The whole link is needed. |
 
 ---
 

@@ -139,6 +139,17 @@ class BundlePrograms
             'bundles' => ['folders'],
             'estimate_mb' => 60,
         ],
+        // Row W-1115: DocuSeal. It publishes no port. The page /node/signing connects it (Signing\SigningProgram).
+        'signing' => [
+            'name' => 'Signing program',
+            'note' => 'Lets people sign an agreement on their phone and keeps the signed PDF with its audit trail.',
+            'profile' => 'signing',
+            'services' => ['signing'],
+            'folders' => ['storage/app/signing'],
+            'probe' => ['host' => 'signing', 'port' => 3000],
+            'bundles' => ['signing'],
+            'estimate_mb' => 400,
+        ],
     ];
 
     /** How many past requests of one program the page shows. */

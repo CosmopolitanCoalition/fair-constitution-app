@@ -1587,6 +1587,35 @@
                 }
             ]
         },
+        "docuseal": {
+            "page": "token",
+            "tiles": [],
+            "steps": [
+                {
+                    "kind": "need"
+                },
+                {
+                    "key": "key",
+                    "kind": "read",
+                    "docs": true
+                },
+                {
+                    "kind": "fields",
+                    "fields": [
+                        "base_url",
+                        "secret",
+                        "plan",
+                        "template_id"
+                    ]
+                },
+                {
+                    "kind": "check"
+                },
+                {
+                    "kind": "finish"
+                }
+            ]
+        },
         "search_console": {
             "page": "provider_app",
             "console": "https://console.cloud.google.com/auth/clients",

@@ -1851,6 +1851,27 @@ Route::middleware('auth')->prefix('node/local-names')->group(function () {
     Route::post('/check', [$ln, 'check'])->middleware('throttle:6,1,jv-node-local-names')->name('node.local-names.check');
 });
 
+// Row W-1115 - the signing program (DocuSeal): its name, its door and its connection. Anyone signed in reads whether it is ready; the rest is for the owner of the box.
+Route::middleware('auth')->prefix('node/signing')->group(function () {
+    $sg = \App\Http\Controllers\Node\SigningController::class;
+    Route::get('/', [$sg, 'page'])->name('node.signing');
+    Route::get('/data', [$sg, 'data'])->middleware('throttle:60,1,sgn-data')->name('node.signing.data');
+    Route::get('/open', [$sg, 'open'])->middleware('throttle:20,1,sgn-open')->name('node.signing.open');
+    Route::post('/program', [$sg, 'program'])->middleware('throttle:12,1,sgn-program')->name('node.signing.program');
+    Route::post('/address', [$sg, 'address'])->middleware('throttle:20,1,sgn-address')->name('node.signing.address');
+    Route::post('/tunnel', [$sg, 'tunnel'])->middleware('throttle:6,1,sgn-tunnel')->name('node.signing.tunnel');
+    Route::post('/check', [$sg, 'check'])->middleware('throttle:6,1,sgn-check')->name('node.signing.check');
+    Route::post('/test', [$sg, 'test'])->middleware('throttle:12,1,sgn-test')->name('node.signing.test');
+});
+// Row W-1115 - what docker/nginx/signing.conf asks at the name of the signing program. That name has no session of the app, so these have none.
+Route::withoutMiddleware('web')->prefix('signing')->group(function () {
+    $sd = \App\Http\Controllers\Node\SigningDoorController::class;
+    Route::get('/door', [$sd, 'door'])->middleware('throttle:30,1,sgn-door')->name('signing.door');
+    Route::get('/pass', [$sd, 'pass'])->name('signing.pass');
+    Route::get('/closed', [$sd, 'closed'])->name('signing.closed');
+    Route::get('/off', [$sd, 'off'])->name('signing.off');
+});
+
 // Lane parity-page (W-0632, W-0536): the home assistant parity page. Anyone signed in reads it; only the node operator sets a mark.
 Route::middleware('auth')->prefix('node/parity')->group(function () {
     $pp = \App\Http\Controllers\Node\ParityController::class;

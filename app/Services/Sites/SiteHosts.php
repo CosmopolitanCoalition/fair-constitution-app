@@ -144,7 +144,9 @@ class SiteHosts
             return false;
         }
 
-        return $this->servedAt($host) !== null || $this->domains->verified($host) !== null;
+        // Row W-1115: the name of the signing program is a name of this box too.
+        return $this->servedAt($host) !== null || $this->domains->verified($host) !== null
+            || app(\App\Services\Signing\SigningProgram::class)->address() === $host;
     }
 
     /** W-1037: makes one verified host the main host of the site. Every other verified host of the site then redirects to it. An empty id clears the choice. */

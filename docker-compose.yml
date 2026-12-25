@@ -136,6 +136,7 @@ services:
       - .:/var/www/html
       - vendor:/var/www/html/vendor
       - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./docker/nginx/signing.conf:/etc/nginx/conf.d/signing.conf:ro   # W-1115: the name of the signing program
       # Protomaps PMTiles bundles, served at /maps/protomaps/{filename}.
       # Operator drops dated files (YYYYMMDD.pmtiles) into this host
       # directory; the /api/maps/latest-pmtiles backend endpoint scans the
@@ -659,6 +660,33 @@ services:
     volumes:
       - ./storage/app/private/folders:/shares
       - ./storage/app/folders-config:/config:ro
+    networks:
+      - fc_network
+
+  # ─── The signing program (W-1115): DocuSeal, optional, off by default ──
+  # Two people sign an agreement on their phones and get a signed PDF with its audit trail.
+  # It publishes no port. docker/nginx/signing.conf is the only way to it: a signer opens the link
+  # of one document, and only the owner of the box opens its administration (page /node/signing).
+  # It keeps its own SQLite database, its keys and its files in storage/app/signing.
+  # The version is fixed. Versions before 3.3.8 have a known fault (GHSA-78g6-f52x-q3jx), so do not go back.
+  # DocuSeal is AGPL-3.0. Its credit in the pages of a signer must stay visible.
+  signing:
+    security_opt:
+      - no-new-privileges:true
+    image: ${DOCUSEAL_IMAGE:-docuseal/docuseal:3.4.4}
+    container_name: ${CONTAINER_PREFIX:-fc}_signing
+    restart: unless-stopped
+    profiles: ["signing"]
+    mem_limit: ${MEM_SIGNING:-1g}
+    memswap_limit: ${CGA_MEMSWAP:-${MEM_SIGNING:-1g}}
+    volumes:
+      - ./storage/app/signing:/data/docuseal
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/up"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
     networks:
       - fc_network
 

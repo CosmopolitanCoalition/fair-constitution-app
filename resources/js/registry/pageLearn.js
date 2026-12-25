@@ -111,6 +111,7 @@ export const PAGE_LEARN = {
     'node-reach': { controls: ['c_personal.tun_save', 'c_personal.tun_auto_title', 'c_personal.tun_check_now'], go: ['node-zone', 'settings-domains'] },
     'node-zone': { controls: ['c_personal.znr_save', 'c_personal.znr_children_title', 'c_personal.znr_relay_end'], go: ['settings-boxes', 'node-local-names'] },
     'node-local-names': { controls: ['c_personal.lcn_start', 'c_personal.lcn_entries_title', 'c_personal.lcn_test'], go: ['node-zone', 'node-reach'] },
+    'node-signing': { controls: ['c_personal.sgp_start', 'c_personal.sgp_open', 'c_personal.sgp_test'], go: ['node-bundles', 'node-reach'] },
     'display-picker': { controls: ['c_personal.gst_unlock', 'c_personal.gst_guest', 'c_personal.gst_other_person'], go: ['workspace-security', 'household'], guide: 'assistant-tv' },
     'display-home': { controls: ['c_personal.scp_launcher_title', 'c_personal.scp_group_add', 'c_personal.scp_alert_full'], go: ['settings-tools', 'settings-interfaces'], guide: 'assistant-tv' },
     'display-guest': { controls: ['c_personal.gst_ask_send', 'c_personal.gst_leave'], go: ['display-picker'], guide: 'assistant-tv' },

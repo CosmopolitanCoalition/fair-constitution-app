@@ -32,7 +32,7 @@ class SetupRecipesTest extends TestCase
     private User $u;
 
     /** Work row W-0527: the key services whose check calls the service over HTTP, and those whose check makes no HTTP call. */
-    private const W0527_CHECKED = ['bluesky', 'cloudflare', 'discord_bot', 'discord_hook', 'geocoder', 'home_assistant', 'http_basic', 'http_header', 'hue', 'kodi',
+    private const W0527_CHECKED = ['bluesky', 'cloudflare', 'discord_bot', 'discord_hook', 'docuseal', 'geocoder', 'home_assistant', 'http_basic', 'http_header', 'hue', 'kodi',
         'microsoft_app', 'model', 'n8n', 'phone', 'speech_to_text', 'telegram', 'texts', 'tmdb', 'translation', 'trepstar', 'unifi', 'whatsapp', 'zabbix'];
 
     private const W0527_NOT_CALLED = ['facebook_key', 'lg_webos', 'obs', 'rtmp', 'snmp', 'twitch_key', 'youtube_key'];

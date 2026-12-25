@@ -133,6 +133,46 @@ Health of this box and outside accounts.
 - Words that start it: "Make a tunnel for", "Make the tunnel for", "Make me a tunnel for", "Open a tunnel for".
 - State: Built.
 
+### Signing program (`sgn_status`)
+
+- What it does: Say if the signing program of this box runs, which name it has and if it is connected.
+- Reads: The state of the program, its name and its connection. Never the key.
+- Writes: Nothing.
+- Approval: It reads only. It changes nothing.
+- Smallest device level: S2 (a device that speaks and shows what the owner shares).
+- Words that start it: "How is the signing program", "Signing program status", "Is the signing program on", "Is docuseal connected".
+- State: Built.
+
+### Turn on the signing program (`sgn_start`)
+
+- What it does: Ask the box to start the signing program, so that people sign on their phone.
+- Reads: Nothing.
+- Writes: One request to the box to start the program, after you approve it.
+- Approval: It asks you first. It acts only after you approve the card.
+- Smallest device level: S1 (a device that only speaks).
+- Words that start it: "Turn on the signing program", "Start the signing program", "Switch on the signing program", "Start docuseal".
+- State: Built.
+
+### Turn off the signing program (`sgn_stop`)
+
+- What it does: Ask the box to stop the signing program. Its documents stay.
+- Reads: Nothing.
+- Writes: One request to the box to stop the program, after you approve it.
+- Approval: It asks you first. It acts only after you approve the card.
+- Smallest device level: S1 (a device that only speaks).
+- Words that start it: "Turn off the signing program", "Stop the signing program", "Switch off the signing program", "Stop docuseal".
+- State: Built.
+
+### Test the signing program (`sgn_test`)
+
+- What it does: Ask DocuSeal one time if it takes the key. When it answers, the connection serves everybody on this box.
+- Reads: The answer of DocuSeal.
+- Writes: The result of the test and the choice of the connection, after you approve it.
+- Approval: It asks you first. It acts only after you approve the card.
+- Smallest device level: S1 (a device that only speaks).
+- Words that start it: "Test the signing program", "Test docuseal", "Test the docuseal connection".
+- State: Built.
+
 ### Server status (`server_status`)
 
 - What it does: Read box and service health.

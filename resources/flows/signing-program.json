@@ -1,0 +1,299 @@
+{
+    "id": "signing-program",
+    "version": 1,
+    "title": "sg_title",
+    "spoken_names": [
+        "set up the signing program",
+        "set up signing",
+        "turn on the signing program",
+        "connect docuseal to this box"
+    ],
+    "keywords": [
+        "docuseal",
+        "signature",
+        "sign a document",
+        "signed pdf",
+        "signing program"
+    ],
+    "catalogue": "c_flow_setup",
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": [
+        "person"
+    ],
+    "audience": [
+        "person"
+    ],
+    "space": "personal",
+    "facts": [
+        "mode",
+        "signed_in"
+    ],
+    "extra_answers": [],
+    "modes": [
+        "real",
+        "practice"
+    ],
+    "practice": "sample-signing-program",
+    "learn": "sg_learn",
+    "minutes": 10,
+    "group": "box",
+    "launch": [
+        {
+            "surface": "node.signing",
+            "label": "sg_launch"
+        }
+    ],
+    "done": "/node/signing",
+    "steps": [
+        {
+            "id": "what",
+            "kind": "info",
+            "chapter": "what",
+            "title": "sg_what_h",
+            "lede": "sg_what_lede",
+            "say": "sg_what_say",
+            "handsFree": true
+        },
+        {
+            "id": "state",
+            "kind": "info",
+            "chapter": "what",
+            "title": "sg_state_h",
+            "lede": "sg_state_lede",
+            "say": "sg_state_say",
+            "read": {
+                "service": "signing.state"
+            },
+            "screen": "LegFacts"
+        },
+        {
+            "id": "on",
+            "kind": "act",
+            "chapter": "make",
+            "title": "sg_on_h",
+            "lede": "sg_on_lede",
+            "say": "sg_on_say",
+            "act": {
+                "service": "signing.on",
+                "label": "sg_on_button"
+            }
+        },
+        {
+            "id": "name",
+            "kind": "input",
+            "chapter": "name",
+            "title": "sg_name_h",
+            "lede": "sg_name_lede",
+            "say": "sg_name_say",
+            "fields": [
+                {
+                    "name": "address",
+                    "type": "text",
+                    "label": "sg_name_label",
+                    "required": true,
+                    "max": 253
+                }
+            ],
+            "valid": {
+                "set": "answers.name.address"
+            }
+        },
+        {
+            "id": "save-name",
+            "kind": "act",
+            "chapter": "name",
+            "title": "sg_save_name_h",
+            "lede": "sg_save_name_lede",
+            "say": "sg_save_name_say",
+            "act": {
+                "service": "signing.name",
+                "label": "sg_save_name_button",
+                "payload": {
+                    "address": "answers.name.address"
+                }
+            }
+        },
+        {
+            "id": "way",
+            "kind": "choice",
+            "chapter": "name",
+            "title": "sg_way_h",
+            "say": "sg_way_say",
+            "options": [
+                {
+                    "value": "tunnel",
+                    "label": "sg_pick_way_tunnel",
+                    "desc": "sg_pick_way_tunnel_d"
+                },
+                {
+                    "value": "hand",
+                    "label": "sg_pick_way_hand",
+                    "desc": "sg_pick_way_hand_d"
+                }
+            ],
+            "valid": {
+                "set": "answers.way.value"
+            }
+        },
+        {
+            "id": "tunnel",
+            "kind": "act",
+            "chapter": "name",
+            "title": "sg_tunnel_h",
+            "lede": "sg_tunnel_lede",
+            "say": "sg_tunnel_say",
+            "act": {
+                "service": "signing.tunnel",
+                "label": "sg_tunnel_button"
+            },
+            "when": {
+                "eq": [
+                    "answers.way.value",
+                    "tunnel"
+                ]
+            }
+        },
+        {
+            "id": "records",
+            "kind": "own",
+            "chapter": "name",
+            "title": "sg_records_h",
+            "lede": "sg_records_lede",
+            "say": "sg_records_say",
+            "screen": "SetupRecords",
+            "spoken": "screen",
+            "read": {
+                "service": "signing.records"
+            },
+            "when": {
+                "eq": [
+                    "answers.way.value",
+                    "hand"
+                ]
+            }
+        },
+        {
+            "id": "reach",
+            "kind": "act",
+            "chapter": "name",
+            "title": "sg_reach_h",
+            "lede": "sg_reach_lede",
+            "say": "sg_reach_say",
+            "act": {
+                "service": "signing.reach",
+                "label": "sg_reach_button"
+            }
+        },
+        {
+            "id": "open",
+            "kind": "own",
+            "chapter": "connect",
+            "title": "sg_open_h",
+            "lede": "sg_open_lede",
+            "say": "sg_open_say",
+            "screen": "SetupRecords",
+            "spoken": "screen",
+            "read": {
+                "service": "signing.door"
+            }
+        },
+        {
+            "id": "key",
+            "kind": "own",
+            "chapter": "connect",
+            "title": "sg_key_h",
+            "lede": "sg_key_lede",
+            "say": "sg_key_say",
+            "screen": "SetupRecords",
+            "spoken": "screen",
+            "read": {
+                "service": "signing.connect"
+            }
+        },
+        {
+            "id": "test",
+            "kind": "act",
+            "chapter": "test",
+            "title": "sg_test_h",
+            "lede": "sg_test_lede",
+            "say": "sg_test_say",
+            "act": {
+                "service": "signing.test",
+                "label": "sg_test_button"
+            }
+        },
+        {
+            "id": "not-yet",
+            "kind": "info",
+            "chapter": "test",
+            "title": "sg_not_yet_h",
+            "lede": "sg_not_yet_lede",
+            "say": "sg_not_yet_say",
+            "when": {
+                "ne": [
+                    "answers.test.status",
+                    "accepted"
+                ]
+            }
+        },
+        {
+            "id": "after",
+            "kind": "info",
+            "chapter": "after",
+            "title": "sg_after_h",
+            "lede": "sg_after_lede",
+            "say": "sg_after_say",
+            "read": {
+                "service": "signing.state"
+            },
+            "screen": "LegFacts"
+        },
+        {
+            "id": "check",
+            "kind": "check",
+            "chapter": "check",
+            "title": "sg_check_h",
+            "lede": "sg_check_lede",
+            "say": "sg_check_say",
+            "when": {
+                "eq": [
+                    "facts.mode",
+                    "practice"
+                ]
+            },
+            "questions": [
+                {
+                    "id": "without",
+                    "q": "sg_check_without_q",
+                    "answer": "works",
+                    "options": [
+                        {
+                            "value": "stops",
+                            "label": "sg_check_without_stops"
+                        },
+                        {
+                            "value": "works",
+                            "label": "sg_check_without_works"
+                        }
+                    ]
+                },
+                {
+                    "id": "admin",
+                    "q": "sg_check_admin_q",
+                    "answer": "owner",
+                    "options": [
+                        {
+                            "value": "owner",
+                            "label": "sg_check_admin_owner"
+                        },
+                        {
+                            "value": "signer",
+                            "label": "sg_check_admin_signer"
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

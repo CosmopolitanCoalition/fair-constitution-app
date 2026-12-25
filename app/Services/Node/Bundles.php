@@ -190,6 +190,21 @@ class Bundles
             'connections' => [],
             'keeps' => 'Your files stay on this box. Share passwords stay until you revoke them.',
         ],
+        // Row W-1115: signatures on documents with DocuSeal. Its program is "signing" in BundlePrograms.
+        'signing' => [
+            'name' => 'Signing',
+            'note' => 'Sign an agreement on a phone and keep the signed PDF with its audit trail.',
+            'kit' => 'individual',
+            'toolkits' => [],
+            'pages' => [
+                ['href' => '/node/signing', 'name' => 'Signing program'],
+            ],
+            'connections' => [
+                ['id' => 'signing', 'name' => 'DocuSeal', 'providers' => ['docuseal'], 'required' => false,
+                    'why' => 'DocuSeal shows a document on a phone and takes the signature.'],
+            ],
+            'keeps' => 'The signed files and the signing program keep their data. Signing inside this app works without it.',
+        ],
     ];
 
     /** Whether the bundle table exists. Read once for each instance. */

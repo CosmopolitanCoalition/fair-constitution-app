@@ -341,7 +341,7 @@ class Integrations
                         }
                         $r = $client->get(ConnectorTemplates::fill((string) $other, $cfg));
                     }
-                    if (! empty($template['ping_or']) && $r->successful() && ! is_array($r->json())) {
+                    if ((! empty($template['ping_or']) || ! empty($template['json'])) && $r->successful() && ! is_array($r->json())) {
                         return ['ok' => false, 'message' => __('The address answers, but not as this service. Check the address and the port.')];
                     }
                 }
