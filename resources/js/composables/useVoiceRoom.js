@@ -238,7 +238,7 @@ export function useVoiceRoom() {
         return kind + '_failed';
     }
 
-    async function toggleMedia(kind, state, method) {
+    async function toggleMedia(kind, state, method, options = undefined) {
         const r = room.value;
         if (!r || connectionState.value !== 'connected' || mediaPending.value[kind]) return;
         // A pass that does not grant this source (a guest pass has no screen share) never asks the browser for it.
@@ -249,7 +249,7 @@ export function useVoiceRoom() {
         mediaPending.value = { ...mediaPending.value, [kind]: true };
         error.value = null;
         try {
-            await r.localParticipant[method](!state.value);
+            await r.localParticipant[method](!state.value, options);
             // A permission dialog can complete after leave: stop any tracks it
             // acquired instead of publishing into an abandoned room.
             if (!isCurrent(r)) { await closeRoom(r); return; }
@@ -269,7 +269,50 @@ export function useVoiceRoom() {
 
     const toggleMic = () => toggleMedia('mic', micEnabled, 'setMicrophoneEnabled');
     const toggleCamera = () => toggleMedia('camera', cameraEnabled, 'setCameraEnabled');
-    const toggleScreenShare = () => toggleMedia('screen', screenShareEnabled, 'setScreenShareEnabled');
+    const toggleScreenShare = (options = undefined) => toggleMedia('screen', screenShareEnabled, 'setScreenShareEnabled', options);
+
+    /**
+     * Work row W-1119: another screen, window or tab in the running share. The share does not stop: the new
+     * picture takes the place of the old one in the same track. When the person closes the browser's picker
+     * nothing changes. With no share on, the share starts.
+     */
+    async function switchScreenShare(options = undefined) {
+        const r = room.value;
+        if (!screenShareEnabled.value) return toggleScreenShare(options);
+        if (!r || connectionState.value !== 'connected' || mediaPending.value.screen) return undefined;
+        mediaPending.value = { ...mediaPending.value, screen: true };
+        error.value = null;
+        let fresh = [];
+        try {
+            const me = r.localParticipant;
+            const S = LK.Track.Source;
+            fresh = await me.createScreenTracks(options);
+            const next = (source) => fresh.find((track) => track.source === source);
+            const put = async (source) => {
+                const track = next(source);
+                const old = me.getTrackPublication(source)?.track;
+                if (track && old) await old.replaceTrack(track.mediaStreamTrack, false);
+                else if (track) await me.publishTrack(track);
+                else if (old) await me.unpublishTrack(old, true); // the new source has no sound
+                if (track) fresh = fresh.filter((x) => x !== track);
+            };
+            // The person left, or the old share ended, while the picker was open.
+            if (!isCurrent(r)) return undefined;
+            await put(S.ScreenShare);
+            await put(S.ScreenShareAudio);
+            if (!isCurrent(r)) await closeRoom(r);
+        } catch (e) {
+            // A closed picker is no fault while a share is on.
+            if (isCurrent(r) && deviceError('screen', e) !== 'screen_permission_denied') error.value = deviceError('screen', e);
+        } finally {
+            fresh.forEach((track) => track.stop());
+            if (isCurrent(r)) {
+                syncParticipants();
+                mediaPending.value = { ...mediaPending.value, screen: false };
+            }
+        }
+        return undefined;
+    }
 
     // Called directly from a click so browsers can unlock audio without
     // requiring microphone access merely to listen (especially on iOS).
@@ -410,6 +453,7 @@ export function useVoiceRoom() {
         toggleMic,
         toggleCamera,
         toggleScreenShare,
+        switchScreenShare,
         selectDevice,
         startAudio,
     };

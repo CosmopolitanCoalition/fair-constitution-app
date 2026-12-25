@@ -3,48 +3,30 @@
  * The page where people watch a broadcast on this node. Anyone with the link may open it.
  * The stream is HLS from the node's stream server. Safari plays it itself; other browsers use hls.js.
  * Lane R2: the page sits in the one frame (Household space), with token styles and a state chip.
+ *
+ * Work row W-1119: the player is the app's one stream player (lib/streamPlayer.js). This page gives it a
+ * place. When the person goes to another page the stream plays on in a small window (StreamWindow.vue).
  */
-import { onBeforeUnmount, onMounted, ref } from 'vue';
-import { Head } from '@inertiajs/vue3';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { Head, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import Icon from '@/Components/Ui/Icon.vue';
+import StreamTopButton from '@/Components/Shell/StreamTopButton.vue';
+import { top } from '@/lib/keepOnTop.js';
+import { leaveStreamPage, openStream, stream } from '@/lib/streamPlayer.js';
 
 const props = defineProps({ broadcast: { type: Object, required: true } });
 const { t } = useI18n();
 const tx = (k, f) => t('c_rooms.broadcast.' + k, f);
-const video = ref(null);
-const state = ref(props.broadcast.status === 'ended' ? 'ended' : 'waiting'); // waiting | playing | ended
-let hls = null;
-let timer = null;
+const page = usePage();
+const slot = ref(null);
+const mine = computed(() => stream.item?.id === props.broadcast.id);
+const state = computed(() => (mine.value ? stream.state : props.broadcast.status === 'ended' ? 'ended' : 'waiting')); // waiting | playing | ended
+const onTop = computed(() => mine.value && top.kind === 'stream' && top.means === 'window'); // the picture is in the window on top
 
-async function attach() {
-    const el = video.value;
-    if (!el || state.value === 'ended') return;
-    if (el.canPlayType('application/vnd.apple.mpegurl')) {
-        el.src = props.broadcast.hls_url;
-        el.addEventListener('playing', () => { state.value = 'playing'; }, { once: true });
-        el.addEventListener('error', () => { timer = setTimeout(attach, 3000); }, { once: true });
-        el.play().catch(() => {});
-        return;
-    }
-    const { default: Hls } = await import('hls.js');
-    if (!Hls.isSupported()) return;
-    hls?.destroy();
-    hls = new Hls({ liveSyncDurationCount: 3 });
-    hls.on(Hls.Events.MANIFEST_PARSED, () => { state.value = 'playing'; el.play().catch(() => {}); });
-    hls.on(Hls.Events.ERROR, (_, d) => { if (d.fatal) { hls.destroy(); hls = null; if (state.value !== 'ended') { state.value = 'waiting'; timer = setTimeout(attach, 3000); } } });
-    hls.loadSource(props.broadcast.hls_url);
-    hls.attachMedia(el);
-}
-
-// The stream stops when the broadcast ends. Ask the node so the page can say so.
-const check = setInterval(async () => {
-    const r = await fetch(`/live/${props.broadcast.id}/state`, { headers: { Accept: 'application/json' } }).then((x) => x.json()).catch(() => null);
-    if (r?.status === 'ended') { state.value = 'ended'; hls?.destroy(); clearInterval(check); }
-}, 10000);
-
-onMounted(attach);
-onBeforeUnmount(() => { hls?.destroy(); clearTimeout(timer); clearInterval(check); });
+const start = () => openStream(props.broadcast, slot.value, page.url);
+onMounted(start);
+onBeforeUnmount(() => leaveStreamPage(props.broadcast.id));
 </script>
 
 <template>
@@ -60,10 +42,14 @@ onBeforeUnmount(() => { hls?.destroy(); clearTimeout(timer); clearInterval(check
             </p>
         </header>
         <div class="lwt-stage" :class="broadcast.framing === 'portrait' ? 'lwt-stage--portrait' : ''">
-            <video v-show="state === 'playing'" ref="video" :aria-label="broadcast.title" controls autoplay playsinline muted class="lwt-video"
-                :style="{ aspectRatio: broadcast.width + ' / ' + broadcast.height }"></video>
+            <div v-show="state === 'playing' && !onTop" ref="slot" class="lwt-slot" :style="{ aspectRatio: broadcast.width + ' / ' + broadcast.height }"></div>
+            <p v-if="onTop" class="frame-empty lwt-msg" role="status">{{ t('c_dock.top_stream_there') }}</p>
             <p v-if="state === 'waiting'" class="frame-empty lwt-msg" role="status">{{ tx('watch_waiting', 'The broadcast has not started sending yet. This page will show it when it does.') }}</p>
             <p v-if="state === 'ended'" class="frame-empty lwt-msg" role="status">{{ tx('watch_ended', 'This broadcast has ended.') }}</p>
+        </div>
+        <div v-if="mine && state === 'playing'" class="lwt-acts">
+            <StreamTopButton />
+            <p class="lwt-note">{{ t('c_dock.stream_follows') }}</p>
         </div>
     </div>
 </template>
@@ -72,7 +58,10 @@ onBeforeUnmount(() => { hls?.destroy(); clearTimeout(timer); clearInterval(check
 .lwt-state { margin: 0; }
 .lwt-stage { inline-size: 100%; max-inline-size: 64rem; }
 .lwt-stage--portrait { max-inline-size: 24rem; }
-.lwt-video { display: block; inline-size: 100%; max-block-size: calc(100dvh - var(--frame-head-h, 0rem) - var(--frame-foot-h, 0rem) - 12rem); border-radius: var(--radius-lg); background: var(--surface-sunken); }
+.lwt-slot { display: block; inline-size: 100%; max-block-size: calc(100dvh - var(--frame-head-h, 0rem) - var(--frame-foot-h, 0rem) - 12rem); border-radius: var(--radius-lg); background: var(--surface-sunken); }
+.lwt-slot :deep(.stream-video) { display: block; inline-size: 100%; block-size: 100%; border-radius: inherit; }
+.lwt-acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-block-start: var(--space-3); }
+.lwt-note { margin: 0; }
 .lwt-msg { padding: var(--space-6); text-align: center; }
 [data-screen="tv"] .lwt-stage { max-inline-size: none; }
 </style>

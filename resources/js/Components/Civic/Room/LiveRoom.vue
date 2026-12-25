@@ -14,6 +14,8 @@ import { usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import Banner from '@/Components/Ui/Banner.vue';
 import { useCall } from '@/lib/callSession.js';
+import { closeTop, openTop, top, topMeans } from '@/lib/keepOnTop.js';
+import { askShare } from '@/lib/screenShare.js';
 import { ringRoom } from '@/lib/phoneApp.js';
 import { focusConversation } from '@/lib/messengerStore.js';
 import { useRoomParticipants } from '@/composables/useRoomParticipants.js';
@@ -69,7 +71,10 @@ const devices = computed(() => v.devices.value);
 const selectedDevices = computed(() => v.selectedDevices.value);
 const toggleMic = () => mine.value && v.toggleMic();
 const toggleCamera = () => mine.value && v.toggleCamera();
-const toggleScreenShare = () => mine.value && v.toggleScreenShare();
+// Work row W-1119: a share starts from the short choice (this app, or another screen or window). A press during a share stops it.
+const toggleScreenShare = () => mine.value && (screenShareEnabled.value ? v.toggleScreenShare() : askShare());
+const keepTop = computed(() => (!mine.value || topMeans() === 'none' ? 'none' : top.kind === 'call' ? 'on' : 'off'));
+const toggleTop = () => (top.kind === 'call' ? closeTop() : openTop('call', { video: document.getElementById('call-top-video') }));
 const selectDevice = (kind, id) => mine.value && v.selectDevice(kind, id);
 const startAudio = () => mine.value && v.startAudio();
 const leave = () => (mine.value ? call.endCall() : undefined);
@@ -184,14 +189,19 @@ useSpoken(LIVE_ACT, (said) => {
             :devices="devices"
             :selected-devices="selectedDevices"
             :screen-allowed="callMode !== 'guest'"
+            :keep-top="keepTop"
             @join="onJoin"
             @leave="leave"
             @toggle-mic="toggleMic"
             @toggle-camera="toggleCamera"
             @toggle-screen="toggleScreenShare"
+            @change-screen="askShare"
+            @toggle-top="toggleTop"
             @select-device="selectDevice"
             @start-audio="startAudio"
         />
+
+        <p v-if="keepTop === 'off' && top.fault" class="text-xs text-gray-300" role="alert">{{ topMeans() === 'video' ? t('c_dock.top_needs_picture') : t('c_dock.top_failed') }}</p>
 
         <BroadcastPanel
             v-if="callMode !== 'url' && callMode !== 'guest'"
@@ -199,7 +209,6 @@ useSpoken(LIVE_ACT, (said) => {
             :jurisdiction-id="(callMode ?? (tokenRequester ? 'private' : 'commons')) === 'commons' ? jurisdictionId : null"
             :title="title"
             :in-call="connectionState === 'connected' || connectionState === 'reconnecting'"
-            :participants="participants"
             :display-names="displayNames"
             :sharing-screen="v.screenShareEnabled.value || v.mediaPending.value.screen"
         />

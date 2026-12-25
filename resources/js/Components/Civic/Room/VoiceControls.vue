@@ -8,7 +8,7 @@
  * A switched-off control loses the focus, and a person with a remote then has no place on the
  * page. The control says that it is busy and takes no second press until the wait is over.
  */
-import { Mic, MicOff, PhoneCall, PhoneOff, ScreenShare, ScreenShareOff, Video, VideoOff, Volume2 } from 'lucide-vue-next';
+import { Mic, MicOff, PhoneCall, PhoneOff, PictureInPicture2, ScreenShare, ScreenShareOff, Video, VideoOff, Volume2 } from 'lucide-vue-next';
 import { useI18n } from 'vue-i18n';
 import Btn from '@/Components/Ui/Btn.vue';
 
@@ -23,11 +23,13 @@ defineProps({
     screenAllowed: { type: Boolean, default: true },
     mediaPending: { type: Object, default: () => ({ mic: false, camera: false, screen: false }) },
     audioBlocked: { type: Boolean, default: false },
+    // Work row W-1119: 'none' when this browser has no window above other programs; 'off' or 'on' when it has.
+    keepTop: { type: String, default: 'none' },
     devices: { type: Object, default: () => ({ camera: [], mic: [], speaker: [] }) },
     selectedDevices: { type: Object, default: () => ({ camera: '', mic: '', speaker: '' }) },
 });
 
-const emit = defineEmits(['join', 'leave', 'toggle-mic', 'toggle-camera', 'toggle-screen', 'select-device', 'start-audio']);
+const emit = defineEmits(['join', 'leave', 'toggle-mic', 'toggle-camera', 'toggle-screen', 'change-screen', 'toggle-top', 'select-device', 'start-audio']);
 
 const connected = (s) => s === 'connected' || s === 'reconnecting';
 // The browser device label wins. The fallback is a resolved, translated string.
@@ -69,6 +71,11 @@ const deviceLabel = (d, resolved) => d.label || resolved;
                     :disabled="connectionState !== 'connected'" :aria-busy="mediaPending.screen ? 'true' : undefined" @click="mediaPending.screen || emit('toggle-screen')">
                     <component :is="screenShareEnabled ? ScreenShareOff : ScreenShare" :size="16" class="me-1.5 inline" aria-hidden="true" />
                     {{ mediaPending.screen ? t('c_civic_components.voice_controls.screen_updating', 'Updating screen share…') : (screenShareEnabled ? t('c_civic_components.voice_controls.screen_stop', 'Stop sharing') : t('c_civic_components.voice_controls.screen_share', 'Share screen')) }}
+                </Btn>
+                <Btn v-if="screenAllowed && screenShareEnabled" variant="ghost" :disabled="connectionState !== 'connected'" @click="mediaPending.screen || emit('change-screen')">{{ t('c_dock.share_change') }}</Btn>
+                <Btn v-if="keepTop !== 'none'" variant="ghost" @click="emit('toggle-top')">
+                    <PictureInPicture2 :size="16" class="me-1.5 inline" aria-hidden="true" />
+                    {{ keepTop === 'on' ? t('c_dock.top_back') : t('c_dock.top_keep') }}
                 </Btn>
                 <Btn variant="danger" @click="emit('leave')">
                     <PhoneOff :size="16" class="me-1.5 inline" aria-hidden="true" />

@@ -2,7 +2,7 @@
   "note": "Made by scripts/i18n/awaiting.mjs. English text that waits for a translation; it renders as the English fallback until then. \"finished\" names each finished language and what it lacks since then. \"waiting\" names what the other languages lack. Do not edit by hand.",
   "finished": {
     "es": {
-      "texts": 2316,
+      "texts": 2358,
       "namespaces": [
         "c_connlist.json",
         "c_worklist.json"
@@ -90,10 +90,43 @@
           "bv_use",
           "bv_use_started"
         ],
+        "c_dock.json": [
+          "share_app",
+          "share_app_note",
+          "share_cancel",
+          "share_cannot",
+          "share_change",
+          "share_change_or_stop",
+          "share_go",
+          "share_no_call",
+          "share_other",
+          "share_other_note",
+          "share_sound",
+          "share_sound_note",
+          "share_title",
+          "share_what",
+          "stream_close",
+          "stream_follows",
+          "stream_page",
+          "stream_region",
+          "top_back",
+          "top_call_there",
+          "top_failed",
+          "top_keep",
+          "top_keep_stream",
+          "top_needs_picture",
+          "top_press",
+          "top_stream_there",
+          "words_sent"
+        ],
         "c_firststart.json": [
           "accounts_offer"
         ],
         "c_flow.json": [
+          "spoken_call_share",
+          "spoken_call_share_stop",
+          "spoken_call_top",
+          "spoken_call_top_off",
           "spoken_cdw_asked",
           "spoken_cdw_decide",
           "spoken_cdw_last_line",
@@ -118,7 +151,9 @@
           "spoken_live_ask_host",
           "spoken_live_ask_where",
           "spoken_live_no_ask",
-          "spoken_live_refuse_ask"
+          "spoken_live_refuse_ask",
+          "spoken_stream_close",
+          "spoken_stream_top"
         ],
         "c_flow_box.json": [
           "bk_often_daily",
@@ -177,6 +212,11 @@
           "md_what_h",
           "md_what_lede",
           "md_what_say"
+        ],
+        "c_flow_court2.json": [
+          "lr_follows_h",
+          "lr_follows_lede",
+          "lr_follows_say"
         ],
         "c_flow_home.json": [
           "bs_check_again_no",
@@ -1146,6 +1186,10 @@
           "spoken_words_box_drive_open",
           "spoken_words_box_kinds",
           "spoken_words_box_sure",
+          "spoken_words_call_share",
+          "spoken_words_call_share_stop",
+          "spoken_words_call_top",
+          "spoken_words_call_top_off",
           "spoken_words_code_ask",
           "spoken_words_code_decide",
           "spoken_words_code_show",
@@ -1180,6 +1224,8 @@
           "spoken_words_names_work_list",
           "spoken_words_pha_off",
           "spoken_words_pha_on",
+          "spoken_words_stream_close",
+          "spoken_words_stream_top",
           "spoken_words_tool_bkp_act",
           "spoken_words_tool_cdw_change",
           "spoken_words_tool_cnl_connections",
@@ -2117,7 +2163,7 @@
       ]
     },
     "fr": {
-      "texts": 2316,
+      "texts": 2358,
       "namespaces": [
         "c_connlist.json",
         "c_worklist.json"
@@ -2205,10 +2251,43 @@
           "bv_use",
           "bv_use_started"
         ],
+        "c_dock.json": [
+          "share_app",
+          "share_app_note",
+          "share_cancel",
+          "share_cannot",
+          "share_change",
+          "share_change_or_stop",
+          "share_go",
+          "share_no_call",
+          "share_other",
+          "share_other_note",
+          "share_sound",
+          "share_sound_note",
+          "share_title",
+          "share_what",
+          "stream_close",
+          "stream_follows",
+          "stream_page",
+          "stream_region",
+          "top_back",
+          "top_call_there",
+          "top_failed",
+          "top_keep",
+          "top_keep_stream",
+          "top_needs_picture",
+          "top_press",
+          "top_stream_there",
+          "words_sent"
+        ],
         "c_firststart.json": [
           "accounts_offer"
         ],
         "c_flow.json": [
+          "spoken_call_share",
+          "spoken_call_share_stop",
+          "spoken_call_top",
+          "spoken_call_top_off",
           "spoken_cdw_asked",
           "spoken_cdw_decide",
           "spoken_cdw_last_line",
@@ -2233,7 +2312,9 @@
           "spoken_live_ask_host",
           "spoken_live_ask_where",
           "spoken_live_no_ask",
-          "spoken_live_refuse_ask"
+          "spoken_live_refuse_ask",
+          "spoken_stream_close",
+          "spoken_stream_top"
         ],
         "c_flow_box.json": [
           "bk_often_daily",
@@ -2292,6 +2373,11 @@
           "md_what_h",
           "md_what_lede",
           "md_what_say"
+        ],
+        "c_flow_court2.json": [
+          "lr_follows_h",
+          "lr_follows_lede",
+          "lr_follows_say"
         ],
         "c_flow_home.json": [
           "bs_check_again_no",
@@ -3261,6 +3347,10 @@
           "spoken_words_box_drive_open",
           "spoken_words_box_kinds",
           "spoken_words_box_sure",
+          "spoken_words_call_share",
+          "spoken_words_call_share_stop",
+          "spoken_words_call_top",
+          "spoken_words_call_top_off",
           "spoken_words_code_ask",
           "spoken_words_code_decide",
           "spoken_words_code_show",
@@ -3295,6 +3385,8 @@
           "spoken_words_names_work_list",
           "spoken_words_pha_off",
           "spoken_words_pha_on",
+          "spoken_words_stream_close",
+          "spoken_words_stream_top",
           "spoken_words_tool_bkp_act",
           "spoken_words_tool_cdw_change",
           "spoken_words_tool_cnl_connections",
@@ -4232,7 +4324,7 @@
       ]
     },
     "it": {
-      "texts": 2316,
+      "texts": 2358,
       "namespaces": [
         "c_connlist.json",
         "c_worklist.json"
@@ -4320,10 +4412,43 @@
           "bv_use",
           "bv_use_started"
         ],
+        "c_dock.json": [
+          "share_app",
+          "share_app_note",
+          "share_cancel",
+          "share_cannot",
+          "share_change",
+          "share_change_or_stop",
+          "share_go",
+          "share_no_call",
+          "share_other",
+          "share_other_note",
+          "share_sound",
+          "share_sound_note",
+          "share_title",
+          "share_what",
+          "stream_close",
+          "stream_follows",
+          "stream_page",
+          "stream_region",
+          "top_back",
+          "top_call_there",
+          "top_failed",
+          "top_keep",
+          "top_keep_stream",
+          "top_needs_picture",
+          "top_press",
+          "top_stream_there",
+          "words_sent"
+        ],
         "c_firststart.json": [
           "accounts_offer"
         ],
         "c_flow.json": [
+          "spoken_call_share",
+          "spoken_call_share_stop",
+          "spoken_call_top",
+          "spoken_call_top_off",
           "spoken_cdw_asked",
           "spoken_cdw_decide",
           "spoken_cdw_last_line",
@@ -4348,7 +4473,9 @@
           "spoken_live_ask_host",
           "spoken_live_ask_where",
           "spoken_live_no_ask",
-          "spoken_live_refuse_ask"
+          "spoken_live_refuse_ask",
+          "spoken_stream_close",
+          "spoken_stream_top"
         ],
         "c_flow_box.json": [
           "bk_often_daily",
@@ -4407,6 +4534,11 @@
           "md_what_h",
           "md_what_lede",
           "md_what_say"
+        ],
+        "c_flow_court2.json": [
+          "lr_follows_h",
+          "lr_follows_lede",
+          "lr_follows_say"
         ],
         "c_flow_home.json": [
           "bs_check_again_no",
@@ -5376,6 +5508,10 @@
           "spoken_words_box_drive_open",
           "spoken_words_box_kinds",
           "spoken_words_box_sure",
+          "spoken_words_call_share",
+          "spoken_words_call_share_stop",
+          "spoken_words_call_top",
+          "spoken_words_call_top_off",
           "spoken_words_code_ask",
           "spoken_words_code_decide",
           "spoken_words_code_show",
@@ -5410,6 +5546,8 @@
           "spoken_words_names_work_list",
           "spoken_words_pha_off",
           "spoken_words_pha_on",
+          "spoken_words_stream_close",
+          "spoken_words_stream_top",
           "spoken_words_tool_bkp_act",
           "spoken_words_tool_cdw_change",
           "spoken_words_tool_cnl_connections",
@@ -6347,7 +6485,7 @@
       ]
     },
     "pt": {
-      "texts": 2316,
+      "texts": 2358,
       "namespaces": [
         "c_connlist.json",
         "c_worklist.json"
@@ -6435,10 +6573,43 @@
           "bv_use",
           "bv_use_started"
         ],
+        "c_dock.json": [
+          "share_app",
+          "share_app_note",
+          "share_cancel",
+          "share_cannot",
+          "share_change",
+          "share_change_or_stop",
+          "share_go",
+          "share_no_call",
+          "share_other",
+          "share_other_note",
+          "share_sound",
+          "share_sound_note",
+          "share_title",
+          "share_what",
+          "stream_close",
+          "stream_follows",
+          "stream_page",
+          "stream_region",
+          "top_back",
+          "top_call_there",
+          "top_failed",
+          "top_keep",
+          "top_keep_stream",
+          "top_needs_picture",
+          "top_press",
+          "top_stream_there",
+          "words_sent"
+        ],
         "c_firststart.json": [
           "accounts_offer"
         ],
         "c_flow.json": [
+          "spoken_call_share",
+          "spoken_call_share_stop",
+          "spoken_call_top",
+          "spoken_call_top_off",
           "spoken_cdw_asked",
           "spoken_cdw_decide",
           "spoken_cdw_last_line",
@@ -6463,7 +6634,9 @@
           "spoken_live_ask_host",
           "spoken_live_ask_where",
           "spoken_live_no_ask",
-          "spoken_live_refuse_ask"
+          "spoken_live_refuse_ask",
+          "spoken_stream_close",
+          "spoken_stream_top"
         ],
         "c_flow_box.json": [
           "bk_often_daily",
@@ -6522,6 +6695,11 @@
           "md_what_h",
           "md_what_lede",
           "md_what_say"
+        ],
+        "c_flow_court2.json": [
+          "lr_follows_h",
+          "lr_follows_lede",
+          "lr_follows_say"
         ],
         "c_flow_home.json": [
           "bs_check_again_no",
@@ -7491,6 +7669,10 @@
           "spoken_words_box_drive_open",
           "spoken_words_box_kinds",
           "spoken_words_box_sure",
+          "spoken_words_call_share",
+          "spoken_words_call_share_stop",
+          "spoken_words_call_top",
+          "spoken_words_call_top_off",
           "spoken_words_code_ask",
           "spoken_words_code_decide",
           "spoken_words_code_show",
@@ -7525,6 +7707,8 @@
           "spoken_words_names_work_list",
           "spoken_words_pha_off",
           "spoken_words_pha_on",
+          "spoken_words_stream_close",
+          "spoken_words_stream_top",
           "spoken_words_tool_bkp_act",
           "spoken_words_tool_cdw_change",
           "spoken_words_tool_cnl_connections",
@@ -8536,7 +8720,7 @@
       "zh-Hans",
       "zu"
     ],
-    "page_texts": 26730,
+    "page_texts": 26772,
     "root_texts": 3,
     "server_texts": 13920,
     "groups": [

@@ -18,6 +18,8 @@ import { Head, router, useForm } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import { csrfFetch } from '@/lib/csrf.js';
 import { useCall } from '@/lib/callSession.js';
+import CallAudio from '@/Components/Shell/CallAudio.vue'; // this page has no frame, so it plays the voices of the call itself
+import TopWindow from '@/Components/Shell/TopWindow.vue'; // W-1119: the call above other programs
 import LiveRoom from '@/Components/Civic/Room/LiveRoom.vue';
 import GuestRegisterPanel from '@/Components/Civic/Room/GuestRegisterPanel.vue';
 import Btn from '@/Components/Ui/Btn.vue';
@@ -230,6 +232,8 @@ const needsAccount = computed(() => [
                 <p><a href="/guest-call/after" class="btn btn--secondary">{{ t('c_guestcall.want_account') }}</a></p>
             </template>
             <template v-else>
+                <CallAudio />
+                <TopWindow />
                 <LiveRoom :room="callRoom" jurisdiction-id="" :pseudonym="state.identity" :subject-user-id="state.id"
                     call-mode="guest" :title="room?.title || ''" :variant="variant" />
                 <div class="guest-page__row">

@@ -12,6 +12,8 @@ import Icon from '@/Components/Ui/Icon.vue';
 import ParticipantTile from '@/Components/Civic/Room/ParticipantTile.vue';
 import { personLabel } from '@/Components/Civic/Room/roomPresentation.js';
 import { useCall } from '@/lib/callSession.js';
+import { closeTop, openTop, top, topMeans } from '@/lib/keepOnTop.js'; // W-1119
+import { askShare } from '@/lib/screenShare.js'; // W-1119
 
 const props = defineProps({ room: { type: String, required: true } });
 const { t } = useI18n();
@@ -26,6 +28,7 @@ const pictures = computed(() => v.participants.value.flatMap(p => [
     p.screenTrack ? { key: `screen-${p.identity}`, p, track: p.screenTrack, presenting: true } : null,
     p.videoTrack ? { key: `cam-${p.identity}`, p, track: p.videoTrack, presenting: false } : null,
 ].filter(Boolean)));
+const flipTop = () => (top.kind === 'call' ? closeTop() : openTop('call', { video: document.getElementById('call-top-video') }));
 const bar = ref(null);
 onMounted(() => { call.shownHere.value = props.room; bar.value?.scrollIntoView?.({ block: 'nearest' }); });
 onBeforeUnmount(() => { if (call.shownHere.value === props.room) call.shownHere.value = null; });
@@ -49,6 +52,8 @@ onBeforeUnmount(() => { if (call.shownHere.value === props.room) call.shownHere.
                     <Icon :name="v.micEnabled.value ? 'mic' : 'mic-off'" size="sm" />{{ v.micEnabled.value ? t('c_dock.mute') : t('c_dock.unmute') }}</Btn>
                 <Btn variant="secondary" :disabled="status !== 'connected' || v.mediaPending.value.camera" @click="v.toggleCamera()">
                     <Icon :name="v.cameraEnabled.value ? 'video' : 'video-off'" size="sm" />{{ v.cameraEnabled.value ? t('c_dock.camera_off') : t('c_dock.camera_on') }}</Btn>
+                <Btn variant="secondary" :disabled="status !== 'connected' || v.mediaPending.value.screen" @click="askShare()"><Icon name="monitor" size="sm" />{{ v.screenShareEnabled.value ? t('c_dock.share_change_or_stop') : t('c_dock.share_screen') }}</Btn>
+                <Btn v-if="topMeans() !== 'none'" variant="secondary" @click="flipTop">{{ top.kind === 'call' ? t('c_dock.top_back') : t('c_dock.top_keep') }}</Btn>
             </template>
             <Btn variant="danger" @click="call.endCall()"><Icon name="hang-up" size="sm" />{{ t('c_dock.leave') }}</Btn>
         </div>
