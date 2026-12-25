@@ -178,7 +178,9 @@ class ExposedServices
      * services  the whole list. "seen" is open, quiet (nothing listens) or unknown (no helper). "inside" says
      *           that the port answers only inside the box, whatever the list allows. "wide" says that a part
      *           that works inside the box only answers the network.
-     * unlisted  a port that answers the network and that no service of the list owns
+     * unlisted  a port that answers the network and that no service of the list owns. The rules know port
+     *           numbers, not programs, so "through" is the reach a closed box still gives it because a
+     *           service of the list has the same number. It is null when a closed box shuts it.
      * blocked   what a closed box would stop: each port that answers now, from where it would stop, and
      *           whether it was tried from there
      * short     how many ports a program holds only for the answer to its own question
@@ -212,7 +214,10 @@ class ExposedServices
             ];
         }
         $names = array_column($services, null, 'id');
-        $unlisted = $blocked = [];
+        $unlisted = $blocked = $open = [];
+        foreach (self::allow($chosen, $rows) as $p) {
+            $open[$p['proto'].$p['port']] = $p['reach'];
+        }
         $was = array_fill_keys(array_map(fn ($t) => $t['proto'].$t['port'].$t['from'], $tried), true);
         foreach ($rows as $i => $l) {
             if ($l['bind'] !== 'net' || ($l['short'] && ! isset($owner[$i]))) {
@@ -220,10 +225,11 @@ class ExposedServices
             }
             $id = $owner[$i] ?? null;
             $who = $l['service'] ?? $l['program'];
+            $through = $open[$l['proto'].$l['port']] ?? null;
             if ($id === null) {
-                $unlisted[] = ['proto' => $l['proto'], 'port' => $l['port'], 'who' => $who];
+                $unlisted[] = ['proto' => $l['proto'], 'port' => $l['port'], 'who' => $who, 'through' => $through];
             }
-            $reach = $id === null ? 'box' : $names[$id]['reach'];
+            $reach = $through ?? 'box';
             foreach (['outside' => ['box', 'home', 'mesh'], 'home' => ['box']] as $from => $stops) {
                 if (in_array($reach, $stops, true)) {
                     $blocked[] = ['proto' => $l['proto'], 'port' => $l['port'], 'name' => $id === null ? null : $names[$id]['name'], 'who' => $who, 'from' => $from, 'tried' => isset($was[$l['proto'].$l['port'].$from])];

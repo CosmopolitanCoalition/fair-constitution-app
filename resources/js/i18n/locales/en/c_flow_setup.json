@@ -549,7 +549,7 @@
   "cb_launch": "Close the box step by step",
   "cb_what_h": "Only what you need stays open",
   "cb_what_lede": "A program on this box can answer calls from other devices. Each open one is a door. The list says which doors this box needs, and who may use each one. Closing the box shuts all others.",
-  "cb_what_say": "Each program that answers other devices is a door. The box has a list of the doors it needs. Closing the box shuts all others.",
+  "cb_what_say": "Each program that answers other devices is a door. The box has a list of the doors it needs. When you close it, a door that is not on the list stays shut.",
   "cb_state_h": "Where it stands now",
   "cb_state_lede": "What the firewall of this box does.",
   "cb_state_say": "This is how the firewall stands.",

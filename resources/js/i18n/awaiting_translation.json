@@ -2,7 +2,7 @@
   "note": "Made by scripts/i18n/awaiting.mjs. English text that waits for a translation; it renders as the English fallback until then. \"finished\" names each finished language and what it lacks since then. \"waiting\" names what the other languages lack. Do not edit by hand.",
   "finished": {
     "es": {
-      "texts": 2579,
+      "texts": 2583,
       "namespaces": [
         "c_connlist.json",
         "c_worklist.json"
@@ -967,9 +967,13 @@
           "exp_now_trial",
           "exp_now_watch",
           "exp_odd_closed",
+          "exp_odd_closed_part",
           "exp_odd_mark",
           "exp_odd_none",
           "exp_odd_note",
+          "exp_odd_through_home",
+          "exp_odd_through_internet",
+          "exp_odd_through_mesh",
           "exp_odd_title",
           "exp_open",
           "exp_open_now",
@@ -2380,7 +2384,7 @@
       ]
     },
     "fr": {
-      "texts": 2579,
+      "texts": 2583,
       "namespaces": [
         "c_connlist.json",
         "c_worklist.json"
@@ -3345,9 +3349,13 @@
           "exp_now_trial",
           "exp_now_watch",
           "exp_odd_closed",
+          "exp_odd_closed_part",
           "exp_odd_mark",
           "exp_odd_none",
           "exp_odd_note",
+          "exp_odd_through_home",
+          "exp_odd_through_internet",
+          "exp_odd_through_mesh",
           "exp_odd_title",
           "exp_open",
           "exp_open_now",
@@ -4758,7 +4766,7 @@
       ]
     },
     "it": {
-      "texts": 2579,
+      "texts": 2583,
       "namespaces": [
         "c_connlist.json",
         "c_worklist.json"
@@ -5723,9 +5731,13 @@
           "exp_now_trial",
           "exp_now_watch",
           "exp_odd_closed",
+          "exp_odd_closed_part",
           "exp_odd_mark",
           "exp_odd_none",
           "exp_odd_note",
+          "exp_odd_through_home",
+          "exp_odd_through_internet",
+          "exp_odd_through_mesh",
           "exp_odd_title",
           "exp_open",
           "exp_open_now",
@@ -7136,7 +7148,7 @@
       ]
     },
     "pt": {
-      "texts": 2579,
+      "texts": 2583,
       "namespaces": [
         "c_connlist.json",
         "c_worklist.json"
@@ -8101,9 +8113,13 @@
           "exp_now_trial",
           "exp_now_watch",
           "exp_odd_closed",
+          "exp_odd_closed_part",
           "exp_odd_mark",
           "exp_odd_none",
           "exp_odd_note",
+          "exp_odd_through_home",
+          "exp_odd_through_internet",
+          "exp_odd_through_mesh",
           "exp_odd_title",
           "exp_open",
           "exp_open_now",
@@ -9588,7 +9604,7 @@
       "zh-Hans",
       "zu"
     ],
-    "page_texts": 26890,
+    "page_texts": 26894,
     "root_texts": 3,
     "server_texts": 14023,
     "groups": [

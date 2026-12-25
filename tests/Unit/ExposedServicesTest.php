@@ -89,6 +89,10 @@ class ExposedServicesTest extends TestCase
         $r = ExposedServices::compare([], [$l(8080, 'docker-proxy', 'nginx'), $l(22, 'sshd'), $l(5432, null, 'postgres'), $l(9999, 'sample'), $l(7001, 'inner', null, 'box'),
             $l(1935, 'other-program'), $l(40001, 'browser', null, 'net', 'udp', true)], [['proto' => 'tcp', 'port' => 22, 'from' => 'outside']]);
         $this->assertSame([[9999, 'sample'], [1935, 'other-program']], array_map(fn ($x) => [$x['port'], $x['who']], $r['unlisted']), 'another program on a listed port is not listed');
+        $this->assertSame([null, 'mesh'], array_column($r['unlisted'], 'through'), 'the rules know numbers, so the number of the stream server stays open');
+        $stops = array_map(fn ($x) => [$x['port'], $x['from']], $r['blocked']);
+        $this->assertNotContains([1935, 'home'], $stops, 'the page never says that a port stops which stays open');
+        $this->assertContains([1935, 'outside'], $stops);
         $by = array_column($r['services'], null, 'id');
         $this->assertSame(['open', false], [$by['web']['seen'], $by['web']['wide']]);
         $this->assertTrue($by['database']['wide']);

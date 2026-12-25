@@ -55,6 +55,15 @@ test('an open port that nobody listed has the red mark, its number and its progr
     assert.ok(none.m.text().includes(en('exp_odd_none')) && none.m.text().includes(en('exp_stop_none')));
 });
 
+test('an unknown program on a listed number is not called blocked', async () => {
+    const odd = { proto: 'tcp', port: 1935, who: 'other-program', through: 'mesh' };
+    const p = await open(state({ phase: 'closed', unlisted: [odd, { ...odd, port: 9999, through: null }], blocked: [] }));
+    assert.deepEqual(p.has('data-through').map(textIn), [en('exp_odd_through_mesh')]);
+    assert.ok(p.m.text().includes(en('exp_odd_closed_part')) && !p.m.text().includes(en('exp_odd_closed')));
+    const all = await open(state({ phase: 'closed', unlisted: [{ ...odd, through: null }], blocked: [] }));
+    assert.ok(all.m.text().includes(en('exp_odd_closed')));
+});
+
 test('closing is one press, and in the two minutes the page asks to keep it', async () => {
     const p = await open(state(), { ok: true, body: state({ phase: 'trial', left: 118 }) });
     p.button(en('exp_close')).props.onClick();

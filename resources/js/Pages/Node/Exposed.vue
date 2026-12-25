@@ -139,11 +139,12 @@ const groups = computed(() => (state.value.can_manage && state.value.helper !== 
             <h2 id="exp-odd">{{ t('c_personal.exp_odd_title') }}</h2>
             <p v-if="!state.unlisted.length"><span class="frame-chip frame-chip--ok"><Icon name="check" size="sm" />{{ t('c_personal.exp_odd_none') }}</span></p>
             <template v-else>
-                <p>{{ t(state.phase === 'closed' ? 'c_personal.exp_odd_closed' : 'c_personal.exp_odd_note') }}</p>
+                <p>{{ t(state.phase !== 'closed' ? 'c_personal.exp_odd_note' : state.unlisted.some(x => x.through) ? 'c_personal.exp_odd_closed_part' : 'c_personal.exp_odd_closed') }}</p>
                 <ul class="exp-list">
                     <li v-for="x in state.unlisted" :key="x.proto + x.port" class="exp-line" data-unlisted>
                         <span class="frame-chip frame-chip--danger"><Icon name="alert-triangle" size="sm" />{{ t('c_personal.exp_odd_mark') }}</span>
                         <span><strong data-no-i18n dir="ltr">{{ x.port }}/{{ x.proto.toUpperCase() }}</strong> · <span data-no-i18n>{{ who(x) }}</span></span>
+                        <span v-if="x.through" data-through>{{ t(`c_personal.exp_odd_through_${x.through}`) }}</span>
                     </li>
                 </ul>
             </template>
