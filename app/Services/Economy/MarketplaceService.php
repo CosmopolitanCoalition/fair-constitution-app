@@ -36,9 +36,9 @@ use RuntimeException;
  * constitutional right. A listing may never require one as a condition of
  * sale — see NO_FEE_FORMS for the civic-rights side of the same rail.
  *
- * PARKED (operator, 2026-07-25): DocuSeal as an open-source option for
- * contract execution/signature when contracting is built out. Recorded as a
- * future option; deliberately not built now.
+ * DocuSeal is an option for signing the contract on a phone (W-1115,
+ * App\Services\Signing\SignatureRequests). The two signatures above are the
+ * act that counts, with it and without it.
  */
 class MarketplaceService
 {

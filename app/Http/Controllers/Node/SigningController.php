@@ -77,6 +77,25 @@ class SigningController extends Controller
         return response()->json($this->state($r) + ['tested' => $t]);
     }
 
+    /** Looks if the chosen template is the signature sheet, and sets the places on it. */
+    public function sheet(Request $r): JsonResponse
+    {
+        $this->owner($r);
+        $t = $this->signing->arrangeSheet((string) $r->user()->id);
+
+        return response()->json($this->state($r) + ['tested' => $t]);
+    }
+
+    /** Makes the secret of the webhook. This answer is the one time it is shown. */
+    public function webhook(Request $r): JsonResponse
+    {
+        $this->owner($r);
+        $secret = $this->signing->makeWebhook();
+        abort_if($secret === null, 422, __('This box needs its database update first.'));
+
+        return response()->json($this->state($r) + ['webhook_secret' => $secret])->withHeaders(['Cache-Control' => 'no-store']);
+    }
+
     /** Opens the administration of DocuSeal with a pass for one use. */
     public function open(Request $r): RedirectResponse
     {

@@ -263,9 +263,14 @@ class SigningProgram
      */
     public function signerLink(?string $userId, string $slug, ?string $given = null, ?string $organizationId = null): ?string
     {
-        $api = rtrim((string) ($this->connectionFor($userId, $organizationId)['config']['base_url'] ?? ''), '/');
+        return $this->linkAt((string) ($this->connectionFor($userId, $organizationId)['config']['base_url'] ?? ''), $slug, $given);
+    }
+
+    /** The link of a signer at the DocuSeal with this API address. A saved name that changes later changes the link too. */
+    public function linkAt(string $api, string $slug, ?string $given = null): ?string
+    {
         $host = $this->address();
-        if ($api === self::LOCAL_API && $host !== null && preg_match('/^[A-Za-z0-9_-]{6,64}$/', $slug) === 1) {
+        if (rtrim($api, '/') === self::LOCAL_API && $host !== null && preg_match('/^[A-Za-z0-9_-]{6,64}$/', $slug) === 1) {
             return 'https://'.$host.'/s/'.$slug;
         }
 
@@ -294,6 +299,50 @@ class SigningProgram
 
         return ['ok' => true, 'words' => __('DocuSeal answers and takes the key. This connection serves everybody on this box.')];
     }
+
+    /**
+     * The owner's button for the signature sheet: is the chosen template the sheet of the app? The first time, the
+     * app sets the places on it.
+     *
+     * @return array{ok: bool, words: string}
+     */
+    public function arrangeSheet(string $userId): array
+    {
+        $sheet = $this->sheetFor($userId);
+        $client = $this->clientFor($userId);
+        if ($client === null || $sheet === null) {
+            return ['ok' => false, 'words' => SignatureRequests::problemWords($client === null ? 'no_connection' : 'no_sheet')];
+        }
+        $seal = new DocuSeal($client, (string) ($this->connectionFor($userId)['config']['base_url'] ?? ''));
+
+        return $seal->prepareSheet($sheet) ? ['ok' => true, 'words' => __('The signature sheet is ready. People can sign now.')]
+            : ['ok' => false, 'words' => SignatureRequests::problemWords((string) $seal->problem)];
+    }
+
+    // ─── The quick answer (webhook) ──────────────────────────
+
+    /** The address DocuSeal on this box posts to, and the name of the header that carries the secret. */
+    public const WEBHOOK_URL = 'http://nginx/signing/webhook';
+
+    public const WEBHOOK_HEADER = 'X-Statecraft-Signing';
+
+    /** Makes a new secret for the webhook and gives it back one time. The box keeps its SHA-256 only. Null when the box cannot keep it. */
+    public function makeWebhook(): ?string
+    {
+        $secret = Str::random(48);
+
+        return $this->keep(['webhook' => ['sha256' => hash('sha256', $secret), 'at' => now()->toIso8601String()]]) ? $secret : null;
+    }
+
+    /** Does this call come from the DocuSeal the owner set up? */
+    public function webhookKnows(string $secret): bool
+    {
+        $kept = $this->choice()['webhook']['sha256'] ?? null;
+
+        return is_string($kept) && $secret !== '' && strlen($secret) <= 200 && hash_equals($kept, hash('sha256', $secret));
+    }
+
+    // ─── Rows ────────────────────────────────────────────────
 
     /** The first enabled DocuSeal connection of a person. One person has at most a few. */
     private function rowOf(string $userId): ?object
@@ -345,6 +394,7 @@ class SigningProgram
             'checked' => is_array($choice['checked'] ?? null) ? $choice['checked'] + ['words' => self::checkWords((string) ($choice['checked']['status'] ?? ''))] : null,
             'api_address' => self::LOCAL_API,
             'service_address' => PublicAccess::SERVICE_URL,
+            'webhook' => ['url' => self::WEBHOOK_URL, 'header' => self::WEBHOOK_HEADER, 'made_at' => $choice['webhook']['at'] ?? null],
             'connection' => $row === null ? null : [
                 'mine' => $mine !== null, 'serves' => $serving !== null && $serving->id === $row->id,
                 'here' => rtrim((string) ($config['base_url'] ?? ''), '/') === self::LOCAL_API,

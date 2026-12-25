@@ -8,6 +8,7 @@ use App\Services\Media\PersonalMediaFolder;
 use App\Services\Messages\DirectMessages;
 use App\Services\Messages\MessagePrivacy;
 use App\Services\Routines\Routines;
+use App\Services\Signing\SignatureRequests;
 use App\Support\SecretVault;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -29,7 +30,7 @@ use Illuminate\Support\Facades\Storage;
 class ExportSections
 {
     /** The sections in the order the job writes them. */
-    public const SECTIONS = ['profile', 'notes', 'contacts', 'calendar', 'tasks', 'messages', 'routines', 'labels', 'assistant', 'timers', 'settings', 'connections', 'households'];
+    public const SECTIONS = ['profile', 'notes', 'contacts', 'calendar', 'tasks', 'messages', 'routines', 'labels', 'assistant', 'timers', 'settings', 'connections', 'households', 'signatures'];
 
     /** A column whose name matches this holds a secret or a key. It is never exported. */
     private const SECRET_COLUMN = '/(hash|cipher|secret|token|password|wrapped|sealed|^key$|_key$|^hint$|remember)/i';
@@ -56,8 +57,9 @@ class ExportSections
         'settings/settings.json' => 'Your own settings.',
         'connections/connections.json' => 'The outside services you connected, your stored keys by name, and your devices. No secret is in this file.',
         'households/households.json' => 'The households you are in and your role in each.',
+        'signatures/signatures.json' => 'The documents you signed with a signing program, and the SHA-256 of each file.',
         'files/index.json' => 'Every file in the files folder, where it came from, and its size.',
-        'files/' => 'Your files: message attachments, files you added to a household, files of your posts, and your media when you chose it.',
+        'files/' => 'Your files: message attachments, files you added to a household, files of your posts, documents you signed, and your media when you chose it.',
     ];
 
     public function __construct(private readonly PersonalMediaFolder $media) {}
@@ -93,6 +95,7 @@ class ExportSections
             'settings' => ['settings/settings.json' => self::json($this->settings($userId))],
             'connections' => ['connections/connections.json' => self::json($this->connections($userId))],
             'households' => ['households/households.json' => self::json($this->households($userId))],
+            'signatures' => ['signatures/signatures.json' => self::json(app(SignatureRequests::class)->export($userId)['rows'])],
             default => [],
         };
     }
@@ -126,6 +129,9 @@ class ExportSections
             foreach (DB::table('feed_post_files')->where('user_id', $userId)->whereNull('deleted_at')->orderBy('id')->cursor() as $f) {
                 $out[] = $this->diskEntry('post', $disk, (string) $f->path, 'files/posts/'.$f->post_id.'/'.$f->id.'-'.self::safe((string) $f->name), (int) $f->bytes);
             }
+        }
+        foreach (app(SignatureRequests::class)->export($userId)['files'] as $f) {
+            $out[] = $this->diskEntry('signature', $f['disk'], $f['path'], 'files/signatures/'.$f['name'], $f['bytes']);
         }
         if ($includeMedia) {
             array_push($out, ...$this->mediaFiles($userId));
