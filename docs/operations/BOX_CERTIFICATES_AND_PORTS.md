@@ -99,6 +99,20 @@ The page `/node/reach` makes the tunnel ("Let the box make the tunnel"). The key
 
 The page `/settings/mail` tests port 25 out and in and offers another way when it is closed: a linked box that carries the mail, or a relay service. A linked box carries mail only for a mail domain whose signing key in the public DNS proves the right. The guide is `/flows/own-mail`. Code: `app/Services/NodeMail/MailPortTest.php`, `MailPath.php`, `MailWay.php`, `MailPublish.php`. Test: `tests/Feature/MailLineTest.php`.
 
+### What is open, and the firewall of the box
+
+The page `/node/exposed` lists each service of the box that listens: its ports, who may reach it, why, and what stops it. The guide is `/flows/close-box`. The one owner of the list is `app/Services/Node/ExposedServices.php`. A port that a compose file publishes and the list does not name fails `tests/Unit/ExposedServicesTest.php`.
+
+A program on the host does the work: `scripts/ops/box_firewall.py`, installed by `get-started.sh` as `cga-box-firewall.service`. The app and the program share two files in `storage/app/firewall`: `plan.json` (the choice of the owner) and `seen.json` (what the program sees and does). The app never changes a firewall itself.
+
+1. The program starts by watching. It reports each open port, and it blocks nothing.
+2. "Close the box" stops every port that is not on the list, also the ports of containers. It has its own nftables table, `inet statecraft`, and leaves all other rules as they are.
+3. The box opens again after two minutes, unless the owner says "Keep it closed". The program holds that clock, so it works when the page cannot be reached any more. A restart in the two minutes also opens the box.
+4. The way out on the box, at any time: `sudo python3 scripts/ops/box_firewall.py open`.
+
+"At home" is a private address. A router that hides the address of an outside visitor behind its own makes that visitor look like one from home. A port scan from outside is the proof.
+Tests: `scripts/ops/test_box_firewall.py`, `tests/deploy/test_box_firewall_rules.sh` (the rules in a real kernel, in a container of its own), `tests/Feature/NodeExposedTest.php`, `tests/js/nodeExposed.test.mjs`.
+
 ## 7. A key that comes by a pipe, with no page
 
 A key that is already on another machine of the owner goes to the box by a pipe. It is on no command line and in no page field, and no command prints it.

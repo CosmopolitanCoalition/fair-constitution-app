@@ -535,6 +535,8 @@ class AssistantService
             'pha_switch' => ['text' => $message],
             // Row W-0539: the name of the tunnel is read from the person's own words.
             'nbx_tunnel' => Network\BoxNameTools::words($best['tool'], $message),
+            // Row W-1112: the service and the reach are read from the person's own words.
+            'nbx_port_reach' => Network\BoxPortTools::words($message),
             // W-1037.
             'sit_status', 'sit_move' => ['text' => $message],
             // Lane network-voice (W-0738): the network tools read the problem, the measure, the range and the device from the person's own words.
@@ -1181,6 +1183,9 @@ When the person tells you a lasting fact about themselves that will help later, 
             'pha_switch' => ['state' => ['type' => 'string', 'enum' => ['on', 'off']], 'text' => ['type' => 'string', 'description' => 'The person\'s own words, when the state is not clear']],
             // Row W-0539.
             'nbx_tunnel' => ['host' => ['type' => 'string', 'description' => 'The full name people use for this box, for example home.example.org']],
+            // Row W-1112.
+            'nbx_port_reach' => ['service' => ['type' => 'string', 'enum' => array_keys(\App\Services\Node\ExposedServices::CATALOGUE), 'description' => 'The service of this box that listens'],
+                'reach' => ['type' => 'string', 'enum' => \App\Services\Node\ExposedServices::REACHES, 'description' => 'From where the service answers: box is this box only, home is the home network, mesh is home and the linked boxes, internet is everybody']],
             // W-1037.
             'sit_move' => ['site' => ['type' => 'string', 'description' => 'The full name of the site. Leave out when the person has one site']],
             // Lane network-voice (W-0738).

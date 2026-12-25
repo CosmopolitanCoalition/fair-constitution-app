@@ -1,0 +1,200 @@
+{
+    "id": "close-box",
+    "version": 1,
+    "title": "cb_title",
+    "spoken_names": [
+        "close the box step by step",
+        "show me what is open",
+        "set up the firewall",
+        "close all the open ports"
+    ],
+    "keywords": [
+        "firewall",
+        "open ports",
+        "port scan",
+        "close the box",
+        "blocked",
+        "exposed"
+    ],
+    "catalogue": "c_flow_setup",
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": [
+        "person"
+    ],
+    "audience": [
+        "person"
+    ],
+    "space": "personal",
+    "facts": [
+        "mode",
+        "signed_in"
+    ],
+    "extra_answers": [],
+    "modes": [
+        "real",
+        "practice"
+    ],
+    "practice": "sample-close-box",
+    "learn": "cb_learn",
+    "minutes": 5,
+    "group": "box",
+    "launch": [
+        {
+            "surface": "node.exposed",
+            "label": "cb_launch"
+        }
+    ],
+    "done": "/node/exposed",
+    "steps": [
+        {
+            "id": "what",
+            "kind": "info",
+            "chapter": "what",
+            "title": "cb_what_h",
+            "lede": "cb_what_lede",
+            "say": "cb_what_say",
+            "handsFree": true
+        },
+        {
+            "id": "state",
+            "kind": "info",
+            "chapter": "what",
+            "title": "cb_state_h",
+            "lede": "cb_state_lede",
+            "say": "cb_state_say",
+            "read": {
+                "service": "ports.state"
+            },
+            "screen": "LegFacts"
+        },
+        {
+            "id": "list",
+            "kind": "info",
+            "chapter": "make",
+            "title": "cb_list_h",
+            "lede": "cb_list_lede",
+            "say": "cb_list_say",
+            "read": {
+                "service": "ports.list"
+            },
+            "screen": "LegFacts"
+        },
+        {
+            "id": "blocked",
+            "kind": "info",
+            "chapter": "make",
+            "title": "cb_blocked_h",
+            "lede": "cb_blocked_lede",
+            "say": "cb_blocked_say",
+            "read": {
+                "service": "ports.blocked"
+            },
+            "screen": "LegFacts"
+        },
+        {
+            "id": "close",
+            "kind": "act",
+            "chapter": "make",
+            "title": "cb_close_h",
+            "lede": "cb_close_lede",
+            "say": "cb_close_say",
+            "act": {
+                "service": "ports.close",
+                "label": "cb_close_button"
+            }
+        },
+        {
+            "id": "look",
+            "kind": "info",
+            "chapter": "test",
+            "title": "cb_look_h",
+            "lede": "cb_look_lede",
+            "say": "cb_look_say"
+        },
+        {
+            "id": "keep",
+            "kind": "act",
+            "chapter": "test",
+            "title": "cb_keep_h",
+            "lede": "cb_keep_lede",
+            "say": "cb_keep_say",
+            "act": {
+                "service": "ports.keep",
+                "label": "cb_keep_button"
+            }
+        },
+        {
+            "id": "not-yet",
+            "kind": "info",
+            "chapter": "test",
+            "title": "cb_not_yet_h",
+            "lede": "cb_not_yet_lede",
+            "say": "cb_not_yet_say",
+            "when": {
+                "ne": [
+                    "answers.keep.status",
+                    "accepted"
+                ]
+            }
+        },
+        {
+            "id": "after",
+            "kind": "info",
+            "chapter": "after",
+            "title": "cb_after_h",
+            "lede": "cb_after_lede",
+            "say": "cb_after_say",
+            "read": {
+                "service": "ports.state"
+            },
+            "screen": "LegFacts"
+        },
+        {
+            "id": "check",
+            "kind": "check",
+            "chapter": "check",
+            "title": "cb_check_h",
+            "lede": "cb_check_lede",
+            "say": "cb_check_say",
+            "when": {
+                "eq": [
+                    "facts.mode",
+                    "practice"
+                ]
+            },
+            "questions": [
+                {
+                    "id": "wait",
+                    "q": "cb_check_wait_q",
+                    "answer": "wait",
+                    "options": [
+                        {
+                            "value": "keep",
+                            "label": "cb_check_wait_keep"
+                        },
+                        {
+                            "value": "wait",
+                            "label": "cb_check_wait_wait"
+                        }
+                    ]
+                },
+                {
+                    "id": "odd",
+                    "q": "cb_check_odd_q",
+                    "answer": "shut",
+                    "options": [
+                        {
+                            "value": "shut",
+                            "label": "cb_check_odd_shut"
+                        },
+                        {
+                            "value": "leave",
+                            "label": "cb_check_odd_leave"
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

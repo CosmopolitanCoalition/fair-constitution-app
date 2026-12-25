@@ -200,6 +200,8 @@ const PAGE_ROWS = [
     { id: 'node-reach', label: 'Reach from outside', icon: 'globe', href: '/node/reach', area: 'mynode', labelKey: 'c_personal.tun_nav' },
     { id: 'node-zone', label: 'Names of this box', icon: 'globe', href: '/node/zone', area: 'mynode', labelKey: 'c_personal.znr_nav' },
     { id: 'node-local-names', label: 'Names at home', icon: 'globe', href: '/node/local-names', area: 'mynode', labelKey: 'c_personal.lcn_title' },
+    // W-1112: the open ports of this box and its firewall.
+    { id: 'node-exposed', label: 'What is open', icon: 'shield', href: '/node/exposed', area: 'mynode', labelKey: 'c_personal.exp_title' },
     /* ---- Screens and broadcasts */
     { id: 'display-picker', label: 'Who is using this display', icon: 'users', href: '/display', area: 'screens', labelKey: 'c_personal.prg_display_picker' },
     { id: 'display-home', label: 'Display home', icon: 'home', href: '/workspace?part=display', area: 'screens', labelKey: 'c_personal.prg_display_home' },
@@ -498,6 +500,7 @@ const SETTINGS_MENU = [
     ['reach', 'node-reach', 'tun_nav', 'operator'],
     ['zone', 'node-zone', 'znr_nav', 'operator'],
     ['local_names', 'node-local-names', 'lcn_title', 'operator'],
+    ['exposed', 'node-exposed', 'exp_title', 'operator'],
     ['assistant_shared', 'node-assistant-shared', 'afl_nav', 'operator'],
     ['agent', 'node-assistant-agent', 'cab_nav', 'operator'],
     ['commands', 'node-commands', 'acl_nav_commands', 'operator'],

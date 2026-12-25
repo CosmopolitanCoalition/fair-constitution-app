@@ -795,5 +795,12 @@
   "spoken_words_tool_sit_status": "How is my site; How are my sites; How is my website; How are my websites; My websites; How is the site import; How far is the site import; How is the move of my site; How far is the move of my site; Is my site public; Is my website public",
   "spoken_words_tool_sit_move": "Make the file to move my site; Make the file to move my website; Pack my site for another box; Pack my website for another box; Pack the site; Pack the website",
   "spoken_words_keywords_move_site": "site; website; move; box; transfer",
-  "spoken_words_names_move_site": "move my site; move a site to another box; bring my site to this box; bring in a moved site"
+  "spoken_words_names_move_site": "move my site; move a site to another box; bring my site to this box; bring in a moved site",
+  "spoken_words_tool_nbx_ports": "What is open on this box; Which ports are open; Is the box closed; How is the firewall",
+  "spoken_words_tool_nbx_close": "Close the box to all else; Close this box; Switch on the firewall",
+  "spoken_words_tool_nbx_keep": "Keep the box closed; Keep it closed; Keep the firewall on",
+  "spoken_words_tool_nbx_open": "Stop blocking; Open the firewall; Switch off the firewall; Let the firewall only watch",
+  "spoken_words_tool_nbx_port_reach": "Change who reaches a service; Let everybody reach; Let only my home reach; Let linked boxes reach",
+  "spoken_words_keywords_close_box": "firewall; open ports; port scan; close the box; blocked; exposed",
+  "spoken_words_names_close_box": "close the box step by step; show me what is open; set up the firewall; close all the open ports"
 }

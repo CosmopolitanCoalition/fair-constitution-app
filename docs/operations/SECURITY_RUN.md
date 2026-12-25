@@ -339,6 +339,8 @@ Programs on the box that are not containers:
 | kiosk scripts, display installer | nothing | |
 | a model server (for example port 11434) | not in this repository | `check_box.sh` marks it CHECK when it faces the network. |
 
+The page `/node/exposed` shows this list on a running box beside what really listens, and it closes the rest (`BOX_CERTIFICATES_AND_PORTS.md`, "What is open, and the firewall of the box"). For the port scan of this run, scan the box from outside and from home, and compare each answer with that page.
+
 ### Fixes made (ports and containers)
 
 1. **The database faced the network.** `docker-compose.yml` published `${POSTGRES_HOST_PORT:-5432}:5432`,
