@@ -166,7 +166,7 @@ class AtlasSettings
         }
         $parts = parse_url(str_replace(['{z}', '{x}', '{y}', '{s}', '{r}'], ['0', '0', '0', 'a', ''], $url));
         if (! is_array($parts) || strtolower((string) ($parts['scheme'] ?? '')) !== 'https') {
-            return 'The address must start with https://';
+            return __('The address must start with https://');
         }
         $host = (string) ($parts['host'] ?? '');
         if ($host === '' || isset($parts['user']) || isset($parts['pass'])) {

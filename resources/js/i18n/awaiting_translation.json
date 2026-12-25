@@ -2,7 +2,7 @@
   "note": "Made by scripts/i18n/awaiting.mjs. English text that waits for a translation; it renders as the English fallback until then. \"finished\" names each finished language and what it lacks since then. \"waiting\" names what the other languages lack. Do not edit by hand.",
   "finished": {
     "es": {
-      "texts": 2325,
+      "texts": 2329,
       "namespaces": [
         "c_connlist.json",
         "c_worklist.json"
@@ -1502,6 +1502,7 @@
         "Every monetary lever moves by an act that needs two approvals · Art. II §9 · [POLICY]",
         "First bring the site in.",
         "For the site of an organization, connect with your own name. Then choose the account on the page Toolkits. When you no longer edit the site, the orders stop.",
+        "Forgotten: \":text\".",
         "Free times, to read to the caller: :times",
         "Get the map data",
         "Give at most five host names, for example mx1.example.net.",
@@ -1610,8 +1611,10 @@
         "Only the owner of this box sets when the backups run.",
         "Only the owner of this box tests its names.",
         "Only this box's own display can do that.",
+        "Open Home Assistant",
         "Open TrepStar",
         "Open TrepStar and sign in. Make an account there, if you have none.",
+        "Open Zabbix",
         "Open the account settings. Go down to the end of the page. Make the API key, or show the one you have.",
         "Open the drive first.",
         "Open the guide: :link",
@@ -1705,6 +1708,7 @@
         "The DNS provider did not take the records. Nothing else was changed. Try again in a few minutes.",
         "The accounts of the follower numbers are chosen again on this box.",
         "The address is :address.",
+        "The address must start with https://",
         "The answer of the DNS server at home, and of each linked box.",
         "The answer of two mail servers and of one linked box.",
         "The backup drive is not attached. Nothing was written. Plug it in, and the next backup goes there.",
@@ -2126,7 +2130,7 @@
       ]
     },
     "fr": {
-      "texts": 2325,
+      "texts": 2329,
       "namespaces": [
         "c_connlist.json",
         "c_worklist.json"
@@ -3626,6 +3630,7 @@
         "Every monetary lever moves by an act that needs two approvals · Art. II §9 · [POLICY]",
         "First bring the site in.",
         "For the site of an organization, connect with your own name. Then choose the account on the page Toolkits. When you no longer edit the site, the orders stop.",
+        "Forgotten: \":text\".",
         "Free times, to read to the caller: :times",
         "Get the map data",
         "Give at most five host names, for example mx1.example.net.",
@@ -3734,8 +3739,10 @@
         "Only the owner of this box sets when the backups run.",
         "Only the owner of this box tests its names.",
         "Only this box's own display can do that.",
+        "Open Home Assistant",
         "Open TrepStar",
         "Open TrepStar and sign in. Make an account there, if you have none.",
+        "Open Zabbix",
         "Open the account settings. Go down to the end of the page. Make the API key, or show the one you have.",
         "Open the drive first.",
         "Open the guide: :link",
@@ -3829,6 +3836,7 @@
         "The DNS provider did not take the records. Nothing else was changed. Try again in a few minutes.",
         "The accounts of the follower numbers are chosen again on this box.",
         "The address is :address.",
+        "The address must start with https://",
         "The answer of the DNS server at home, and of each linked box.",
         "The answer of two mail servers and of one linked box.",
         "The backup drive is not attached. Nothing was written. Plug it in, and the next backup goes there.",
@@ -4250,7 +4258,7 @@
       ]
     },
     "it": {
-      "texts": 2325,
+      "texts": 2329,
       "namespaces": [
         "c_connlist.json",
         "c_worklist.json"
@@ -5750,6 +5758,7 @@
         "Every monetary lever moves by an act that needs two approvals · Art. II §9 · [POLICY]",
         "First bring the site in.",
         "For the site of an organization, connect with your own name. Then choose the account on the page Toolkits. When you no longer edit the site, the orders stop.",
+        "Forgotten: \":text\".",
         "Free times, to read to the caller: :times",
         "Get the map data",
         "Give at most five host names, for example mx1.example.net.",
@@ -5858,8 +5867,10 @@
         "Only the owner of this box sets when the backups run.",
         "Only the owner of this box tests its names.",
         "Only this box's own display can do that.",
+        "Open Home Assistant",
         "Open TrepStar",
         "Open TrepStar and sign in. Make an account there, if you have none.",
+        "Open Zabbix",
         "Open the account settings. Go down to the end of the page. Make the API key, or show the one you have.",
         "Open the drive first.",
         "Open the guide: :link",
@@ -5953,6 +5964,7 @@
         "The DNS provider did not take the records. Nothing else was changed. Try again in a few minutes.",
         "The accounts of the follower numbers are chosen again on this box.",
         "The address is :address.",
+        "The address must start with https://",
         "The answer of the DNS server at home, and of each linked box.",
         "The answer of two mail servers and of one linked box.",
         "The backup drive is not attached. Nothing was written. Plug it in, and the next backup goes there.",
@@ -6374,7 +6386,7 @@
       ]
     },
     "pt": {
-      "texts": 2325,
+      "texts": 2329,
       "namespaces": [
         "c_connlist.json",
         "c_worklist.json"
@@ -7874,6 +7886,7 @@
         "Every monetary lever moves by an act that needs two approvals · Art. II §9 · [POLICY]",
         "First bring the site in.",
         "For the site of an organization, connect with your own name. Then choose the account on the page Toolkits. When you no longer edit the site, the orders stop.",
+        "Forgotten: \":text\".",
         "Free times, to read to the caller: :times",
         "Get the map data",
         "Give at most five host names, for example mx1.example.net.",
@@ -7982,8 +7995,10 @@
         "Only the owner of this box sets when the backups run.",
         "Only the owner of this box tests its names.",
         "Only this box's own display can do that.",
+        "Open Home Assistant",
         "Open TrepStar",
         "Open TrepStar and sign in. Make an account there, if you have none.",
+        "Open Zabbix",
         "Open the account settings. Go down to the end of the page. Make the API key, or show the one you have.",
         "Open the drive first.",
         "Open the guide: :link",
@@ -8077,6 +8092,7 @@
         "The DNS provider did not take the records. Nothing else was changed. Try again in a few minutes.",
         "The accounts of the follower numbers are chosen again on this box.",
         "The address is :address.",
+        "The address must start with https://",
         "The answer of the DNS server at home, and of each linked box.",
         "The answer of two mail servers and of one linked box.",
         "The backup drive is not attached. Nothing was written. Plug it in, and the next backup goes there.",
@@ -8574,7 +8590,7 @@
     ],
     "page_texts": 26811,
     "root_texts": 3,
-    "server_texts": 13944,
+    "server_texts": 13948,
     "groups": [
       {
         "languages": "all",
@@ -12482,6 +12498,7 @@
           "For the whole box, choose to block the bundle or to leave it to each person.",
           "For which organization do you connect :name? You can say: :names.",
           "Forbidden",
+          "Forgotten: \":text\".",
           "Form :canonical is system-filed only.",
           "Form [:canonical] has no handler yet: Phase A implements :count forms.",
           "Form: :form",
@@ -14669,6 +14686,7 @@
           "Open Google Analytics and sign in.",
           "Open Google Cloud",
           "Open Google Cloud and sign in. Press the project picker at the top. Make a new project, or choose one.",
+          "Open Home Assistant",
           "Open Home Assistant in your browser. Copy the address from the address bar, with the port and nothing after it. If it has a name in place of numbers, use the numbers. Home Assistant shows them under Settings, then System, then Network. For example http://192.168.1.50:8123.",
           "Open Machines and network",
           "Open Manage apps",
@@ -14696,6 +14714,7 @@
           "Open YouTube Studio",
           "Open YouTube Studio. Sign in with the account of the channel.",
           "Open Your mailboxes",
+          "Open Zabbix",
           "Open Zabbix in your browser. Copy the address from the address bar. For example http://192.168.1.70/zabbix. Leave out everything after /zabbix.",
           "Open a live committee hearing (the tour room)",
           "Open a new tab. Type https:// and the address of the bridge. Then paste this after it and open the page. If the browser shows a warning, choose to go on. The button is often under Advanced or Details.",
@@ -17217,6 +17236,7 @@
           "The address is too long.",
           "The address must hold {z}, {x} and {y}, the places of a map tile.",
           "The address must name a host, with no user name or password in it.",
+          "The address must start with https://",
           "The address of its server.",
           "The address of that server.",
           "The address of the Mastodon server is missing or not allowed. Check it on the connections page.",
