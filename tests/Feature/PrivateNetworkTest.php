@@ -78,6 +78,20 @@ class PrivateNetworkTest extends PrivateNetworkCase
         $this->assertSame('', (string) DB::table('user_secrets')->value('hint'));
     }
 
+    public function test_a_meeting_point_that_stopped_is_not_shown_as_running_on_its_own_box(): void
+    {
+        $op = $this->serving();
+        // The last report of the host step says that it runs. That report stays when the program stops later.
+        DB::table('node_bundle_requests')->where('program', MeetingPoint::PROGRAM)->update(['status' => 'done', 'finished_at' => now(),
+            'state' => json_encode(['services' => [['service' => 'meeting', 'running' => true, 'health' => 'healthy']]])]);
+        $this->getJson('/node/network/data')->assertOk()->assertJsonPath('program.state', 'running')->assertJsonPath('primary.up', null);
+        $this->works = false;
+        $this->getJson('/node/network/data')->assertOk()->assertJsonPath('program.state', 'stopped')->assertJsonPath('primary.up', false);
+        $this->assertStringContainsString('It does not answer now.', app(PrivateNetworkTools::class)->run((string) $op->id, 'pvn_state', [])['text']);
+        $this->works = true;
+        $this->getJson('/node/network/data')->assertOk()->assertJsonPath('program.state', 'running');
+    }
+
     public function test_a_linked_box_gets_a_key_that_works_once_after_the_rules_and_nobody_else_can_read_it(): void
     {
         $this->serving();

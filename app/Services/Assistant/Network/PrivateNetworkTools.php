@@ -103,7 +103,7 @@ class PrivateNetworkTools
     {
         $on = array_column(array_filter($s['members'], fn ($m) => $m['on']), 'name');
         $lines = match ($s['role']) {
-            'in_use' => [__('This box is the meeting point of the private network.'), $on === [] ? __('No other box is on it now.') : __('On it now: :list.', ['list' => ReaderLanguage::list($on)])],
+            'in_use' => [__('This box is the meeting point of the private network.'), $s['primary']['up'] === false ? __('It does not answer now.') : ($on === [] ? __('No other box is on it now.') : __('On it now: :list.', ['list' => ReaderLanguage::list($on)]))],
             'none' => [__('This box is on no private network.'), ...($s['offers'] === [] ? [] : [__('A meeting point is offered by: :list.', ['list' => ReaderLanguage::list(array_column($s['offers'], 'name'))])])],
             default => [__('The meeting point is :name.', ['name' => $s['primary']['name']]),
                 $s['primary']['up'] === false ? __('It does not answer now.') : ($s['client'] === 'on' ? __('This box is on the private network.') : __('This box is on its way onto the private network.')),

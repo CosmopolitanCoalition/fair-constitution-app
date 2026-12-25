@@ -113,12 +113,12 @@ class PostReachTest extends TestCase
             $t->timestampsTz();
             $t->softDeletesTz();
         });
-        foreach (['consent_grants', 'consent_entries', 'join_link_events', 'peer_links', 'join_requests'] as $table) {
+        foreach (['consent_grants', 'consent_entries', 'join_link_events', 'peer_links', 'join_requests', 'peer_refusals'] as $table) {
             Schema::dropIfExists($table);
         }
         foreach (['2026_11_02_120000_create_personal_workspace_tables', '2026_12_03_120000_create_personal_notes_table', '2026_12_13_120000_create_households',
             '2026_12_17_170000_create_join_requests_and_peer_links', '2026_12_18_110000_create_consent_ledger', '2026_12_18_140000_create_feed_posts',
-            '2026_12_26_150000_create_post_files_and_reach'] as $m) {
+            '2026_12_26_150000_create_post_files_and_reach', '2027_01_05_130000_create_peer_refusals'] as $m) {
             (require base_path("database/migrations/$m.php"))->up();
         }
         DB::table('instance_settings')->insert(['id' => (string) Str::uuid(), 'instance_name' => 'Elm node', 'map_mode' => 'physical_earth', 'time_mode' => 'real',
@@ -368,6 +368,8 @@ class PostReachTest extends TestCase
 
         // An approved link alone moves no post: there is no grant yet.
         $this->assertSame([403, 'no_grant'], $this->readAsNode($oak, $link->wire_id));
+        // That is the everyday answer of a link that shares no posts. It asks the owner for no attention.
+        $this->assertSame(0, DB::table('peer_refusals')->count());
         // No signature, and a node that does not hold this link, are refused.
         $this->guest()->getJson(PostReach::PATH.'?'.http_build_query(['link' => $link->wire_id, 'nonce' => Str::random(32)]))->assertUnauthorized();
         $this->assertSame([404, 'no_link'], $this->readAsNode($pine, $link->wire_id));

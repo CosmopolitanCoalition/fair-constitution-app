@@ -454,6 +454,8 @@ class PrivateNetworkDevicesTest extends PrivateNetworkCase
         $adult = $this->person(false);
         $this->family($op, $adult);
         $this->add($adult, 'Blue phone')->assertOk();
+        // The list goes by the time of the entry. The clock of the test stands still, so it is moved.
+        $this->travel(1)->seconds();
         $this->add($op, 'Work laptop', 'linux')->assertOk();
         $tools = app(PersonalDeviceTools::class);
         [$me, $their] = [(string) $op->id, (string) $adult->id];

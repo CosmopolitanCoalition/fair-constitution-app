@@ -12167,7 +12167,7 @@
   "pvn_note_not_linked": "The meeting point moved to a box that is not linked with this one. Link with that box to come back.",
   "pvn_address": "Address on the network:",
   "pvn_not_ready": "This box needs a database update before a choice can be saved.",
-  "pvn_no_links": "This box is linked with no other box yet. The private network is for linked boxes.",
+  "pvn_no_links": "This box has no community link with another box yet. The private network needs one. Connect the two boxes first. Then one box asks to join the community of the other box.",
   "pvn_to_links": "Link with another box",
   "pvn_no_offers": "No linked box offers a meeting point yet. You can make this box one.",
   "pvn_offer": "{name} is a meeting point.",

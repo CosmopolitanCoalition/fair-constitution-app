@@ -104,6 +104,8 @@ test('a person who is not the owner reads one state and gets no act', async () =
 test('no name in the way of the box: the owner reads what to do', async () => {
     const none = await open(state({ links: 0, offers: [], host: null }));
     assert.ok(none.m.text().includes(en('pvn_no_links')));
+    // The way out leads to the page where a link is made.
+    assert.deepEqual(none.m.find(n => n.tag === 'a' && n.props?.href?.startsWith('/settings/')).map(n => n.props.href), ['/settings/sharing?part=links']);
     assert.equal(none.button(en('pvn_serve')).props.disabled, true);
     const old = await open({ can_manage: true, ready: false, role: 'none' });
     assert.ok(old.m.text().includes(en('pvn_not_ready')) && !old.button(en('pvn_serve')));
