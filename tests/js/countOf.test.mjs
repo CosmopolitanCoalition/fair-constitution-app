@@ -10,7 +10,7 @@ import { WHOLES, countOf, numberOf, withCount } from '../../resources/js/i18n/co
 
 registerViteAlias();
 const { i18n } = await import('../../resources/js/i18n/index.js');
-i18n.global.mergeLocaleMessage('en', { x: { seats: '{seats} seat | {seats} seats', n: '{n} vote | {n} votes', two: '{n} judge of {all} | {n} judges of {all}', plain: '{name} and {seats}' } });
+i18n.global.mergeLocaleMessage('en', { x: { seats: '{seats} seat | {seats} seats', n: '{n} vote | {n} votes', two: '{n} judge of {all} | {n} judges of {all}', plain: '{name} and {seats}', part: '{done} of {total} step closed | {done} of {total} steps closed' } });
 i18n.global.mergeLocaleMessage('pl', { x: { seats: '{seats} miejsce | {seats} miejsca | {seats} miejsc' } });
 const t = (...a) => i18n.global.t(...a);
 
@@ -32,10 +32,10 @@ test('a part of a whole takes the word of the whole, on the page and on the serv
     assert.equal(countOf({ done: '0', total: '1' }), 1);
     assert.equal(countOf({ yes: 4, required: 5, serving: 7 }), 7);
     assert.equal(countOf({ n: 1, total: 9 }), 1, 'n and count come first');
-    assert.equal(countOf({ done: 3, total: '-' }), 100);
-    const t = (...a) => i18n.global.t(...a);
-    assert.equal(t('c_frame.setup_count', { done: 1, total: 1 }), '1 of 1 step closed');
-    assert.equal(t('c_frame.setup_count', { done: 1, total: 4 }), '1 of 4 steps closed');
+    assert.equal(countOf({ done: 3, held: 2, total: '-' }), 100, 'a whole that is not known takes the general form');
+    assert.equal(countOf({ done: '-', total: 1 }), 1);
+    assert.equal(t('x.part', { done: 1, total: 1 }), '1 of 1 step closed');
+    assert.equal(t('x.part', { done: 1, total: 4 }), '1 of 4 steps closed');
     const php = readFileSync(new URL('../../app/Support/PagePlural.php', import.meta.url), 'utf8').match(/WHOLES = \[([^\]]+)\]/)[1].replace(/['\s]/g, '').split(',');
     assert.deepEqual(php, WHOLES);
 });

@@ -70,6 +70,8 @@ const money = {
     formatCodeMoney: (amount, code) => formats.formatMoneyText(amount, { code }, 'en'),
     formatCount: (v) => String(v),
     formatQuantity: (v) => String(v),
+    formatWhen: (v) => String(v ?? ''),
+    shortId: (v) => String(v ?? ''),
 };
 
 /** Stubs by module name for the vm loader, or null when the name is not one of them. */

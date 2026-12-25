@@ -105,8 +105,8 @@ test('every step is a button, and the keys move between the buttons', async () =
     assert.match(template, /<button type="button" class="dle-btn dle-target" :aria-pressed="d\.id === targetId"/);
     // The seat effect is said to a screen reader when a district is chosen.
     assert.match(template, /<div v-if="effect && effect\.from" class="dle-effect" role="status" aria-live="polite">/);
-    assert.match(template, /t\('c_personal\.dle_effect_line', \{ district: name\(effect\.from\), now: effect\.from\.seatsNow, after: effect\.from\.seatsAfter \}\)/);
-    assert.match(template, /t\('c_personal\.dle_effect_line', \{ district: name\(effect\.to\), now: effect\.to\.seatsNow, after: effect\.to\.seatsAfter \}\)/);
+    assert.match(template, /t\('c_personal\.dle_effect_line', \{ district: name\(effect\.from\), now: effect\.from\.seatsNow, count: effect\.from\.seatsNow, after: effect\.from\.seatsAfter \}\)/);
+    assert.match(template, /t\('c_personal\.dle_effect_line', \{ district: name\(effect\.to\), now: effect\.to\.seatsNow, count: effect\.to\.seatsNow, after: effect\.to\.seatsAfter \}\)/);
     // Save shows only for a move that can be filed.
     assert.match(template, /<button v-if="effect && effect\.ok" type="button" class="dle-btn dle-btn--go dle-confirm"/);
     assert.match(src, /if \(!effect\.value\?\.ok \|\| props\.busy\) return;\s*emit\('move', \{ placeId: picked\.value\.placeId, fromId: picked\.value\.fromId, toId: targetId\.value \}\);/);
