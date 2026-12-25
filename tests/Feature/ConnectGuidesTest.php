@@ -41,6 +41,7 @@ class ConnectGuidesTest extends TestCase
     private const ELSEWHERE = [
         'stripe' => ['key', 'signing'], 'paypal' => ['client_id', 'mode', 'key', 'signing'],
         'btcpay' => ['server', 'key', 'signing'], 'mollie' => ['key'], 'simplefin' => ['key'], 'enablebanking' => ['client_id', 'key'],
+        'coinbase' => ['client_id', 'key'], 'kraken' => ['client_id', 'key'],
         'mail_imap' => ['host', 'port', 'username', 'secret'], 'mail_smtp' => ['host', 'port', 'username', 'secret'],
     ];
 

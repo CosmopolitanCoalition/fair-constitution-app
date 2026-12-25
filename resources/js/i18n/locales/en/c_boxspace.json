@@ -78,7 +78,7 @@
   "keyfile_paste_label": "Text of the key file",
   "keyfile_clear": "Take it away",
   "keyfile_big": "This file is too large to be a key file. Choose the file you got from the provider.",
-  "keyfile_wrong": "This is not a private key file. The text of the file starts with BEGIN PRIVATE KEY.",
+  "keyfile_wrong": "This is not a private key file. Choose the file you got from the provider.",
   "pay_server": "Server",
   "pay_notices": "Payment notices",
   "keys_open": "Open its setup",

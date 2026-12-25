@@ -283,6 +283,10 @@ test('an outside money connection says what the box never does, and a key file i
     assert.match(w.m.text(), /This is not a private key file\./);
     await choose('large.pem', PEM, 9000);
     assert.match(w.m.text(), /This file is too large/);
+    await choose('list.json', '{"name":"a"}');
+    assert.match(w.m.text(), /This is not a private key file\./);
+    await choose('exchange.json', JSON.stringify({ name: 'organizations/a/apiKeys/b', privateKey: PEM }));
+    assert.match(w.m.text(), /The file exchange\.json is chosen\./);
     await choose('app.pem', PEM);
     assert.match(w.m.text(), /The file app\.pem is chosen\. Its text stays hidden\./);
     assert.ok(!w.m.text().includes('TUFERVVQ'));

@@ -90,12 +90,12 @@ The test `tests/Feature/ConnectGuidesTest.php` checks every file. It names each 
 - After a change run `php scripts/i18n/server_text.php --write`, then `node scripts/i18n/awaiting.mjs`.
 - No key, no real id and no name of a person in a file.
 - A new service also needs its spoken words in `ConnectGuides::SPOKEN`. A key service of an organization needs them too.
-- A guide of a thing with a page of its own (`stripe`, `paypal`, `btcpay`, `mollie`, `simplefin`, `enablebanking`, `mail_imap`, `mail_smtp`) stands in `ConnectGuidesTest::ELSEWHERE`, with its values.
+- A guide of a thing with a page of its own (`stripe`, `paypal`, `btcpay`, `mollie`, `simplefin`, `enablebanking`, `coinbase`, `kraken`, `mail_imap`, `mail_smtp`) stands in `ConnectGuidesTest::ELSEWHERE`, with its values.
 - Take the service out of `ConnectGuidesTest::OWED` when its file is there.
 
 ## An outside money connection
 
-A provider of money (`stripe`, `paypal`, `btcpay`, `mollie`, `simplefin`, `enablebanking`) is no connector file. It needs these things:
+A provider of money (`stripe`, `paypal`, `btcpay`, `mollie`, `simplefin`, `enablebanking`, `coinbase`, `kraken`) is no connector file. It needs these things:
 
 1. One adapter class in `app/Services/Payments/Providers`. `PaymentProvider` takes payments. `ReadProvider` reads balances and transactions. A provider that can say what a key may do also has `KeyRights`: a key with too many rights is refused.
 2. One line in `config/money.php`.

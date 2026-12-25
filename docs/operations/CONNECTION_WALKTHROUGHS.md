@@ -2528,6 +2528,30 @@ Only a person can connect it, for the own accounts. The box needs an address wit
 
 The box refuses an application that may start payments.
 
+### 2f. Outside money: Coinbase (an exchange)
+
+Nobody has tried this with a real account yet. The steps come from the public text of Coinbase: https://docs.cdp.coinbase.com/coinbase-app/authentication-authorization/api-key-authentication
+
+1. Open https://portal.cdp.coinbase.com/api-keys/secret and press **Create API key**.
+2. Open the restrictions and leave only **View** on. **Trade** and **Transfer** stay off.
+3. Open the advanced settings and choose **ECDSA** as the signature algorithm. The other kind does not work here.
+4. Create the key. Copy its name and download the key file.
+5. In Statecraft, open **Settings**, **Outside money**. Press **Connect Coinbase**. Enter the name and choose the key file.
+
+The box refuses a key that can trade or transfer. It asks again before each read, and deletes a key that got such a right later.
+
+### 2g. Outside money: Kraken (an exchange)
+
+Nobody has tried this with a real account yet. The steps come from the public text of Kraken: https://support.kraken.com/articles/how-to-create-an-api-key-on-kraken-pro
+
+1. On Kraken Pro, open **Settings**, **API** and press **Create API key**.
+2. Switch on **Query Funds** and **Query Ledger Entries**. Leave every other permission off.
+3. Press **Generate key**. Kraken shows an API key and a private key.
+4. In Statecraft, open **Settings**, **Outside money**. Press **Connect Kraken**. Enter both.
+
+The box refuses a key with any right to deposit, withdraw, earn, or make or cancel orders.
+The box reads both exchanges one time each day, and when you press **Read now**. When you disconnect, also delete the key at the exchange.
+
 ### 3. Dues of members and member links
 
 #### 3.1 What it gives you

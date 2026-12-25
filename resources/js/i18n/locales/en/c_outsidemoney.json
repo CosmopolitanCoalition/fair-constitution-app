@@ -8,7 +8,7 @@
   "loading": "Getting the accounts.",
   "accounts": "Accounts",
   "accounts_none": "No account was read yet.",
-  "accounts_first": "Connect a bank below. The box then reads its balances here.",
+  "accounts_first": "Connect a bank or an exchange below. The box then reads its balances here.",
   "balance_at": "Balance of {when}",
   "read_at": "Read {when}",
   "not_connected": "Not connected any more",

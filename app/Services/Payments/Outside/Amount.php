@@ -28,6 +28,21 @@ final class Amount
         return ['amount' => $whole === '' ? '0' : ($m[1] === '-' ? '-' : '').$whole, 'decimals' => strlen($part)];
     }
 
+    /**
+     * One amount less another one of the same currency.
+     *
+     * @param  array{amount: string, decimals: int}  $a
+     * @param  array{amount: string, decimals: int}  $b
+     * @return array{amount: string, decimals: int}
+     */
+    public static function minus(array $a, array $b): array
+    {
+        $decimals = max($a['decimals'], $b['decimals']);
+        $whole = fn (array $m) => $m['amount'].str_repeat('0', $decimals - $m['decimals']);
+
+        return ['amount' => bcsub($whole($a), $whole($b), 0), 'decimals' => $decimals];
+    }
+
     /** The amount as decimal text with a point: "-12.50". */
     public static function decimal(string $amount, int $decimals): string
     {

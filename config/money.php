@@ -18,5 +18,7 @@ return [
         // The box reads balances and transactions.
         'simplefin' => App\Services\Payments\Providers\SimpleFinProvider::class,
         'enablebanking' => App\Services\Payments\Providers\EnableBankingProvider::class,
+        'coinbase' => App\Services\Payments\Providers\CoinbaseProvider::class,
+        'kraken' => App\Services\Payments\Providers\KrakenProvider::class,
     ],
 ];

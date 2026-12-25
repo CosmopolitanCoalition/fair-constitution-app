@@ -47,7 +47,7 @@ watch(model, (v) => { if (!v) { fileName.value = ''; if (picker.value) picker.va
 <template>
     <div class="field" :class="{ 'field--invalid': !!problem }">
         <label class="field-label" :for="fid">{{ label }}<span v-if="required" aria-hidden="true"> *</span></label>
-        <input :id="fid" ref="picker" class="field-input" type="file" accept=".pem,.key,.txt" :aria-describedby="describedBy" :aria-invalid="problem ? 'true' : undefined" @change="choose">
+        <input :id="fid" ref="picker" class="field-input" type="file" accept=".pem,.key,.txt,.json" :aria-describedby="describedBy" :aria-invalid="problem ? 'true' : undefined" @change="choose">
         <p :id="`${fid}-state`" class="field-hint" role="status"><Icon :name="model || kept ? 'check' : 'info'" size="sm" /> {{ state }}</p>
         <details class="cg-other">
             <summary>{{ t('c_boxspace.keyfile_paste') }}</summary>

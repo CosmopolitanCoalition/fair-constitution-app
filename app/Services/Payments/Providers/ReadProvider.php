@@ -25,10 +25,13 @@ interface ReadProvider extends KeyRights
     /**
      * The owner's accounts with their balances. "place" is the name of the bank, when the provider has many.
      *
+     * "changed" is the time of the last change, when the provider says it. An account with nothing in it that
+     * did not change for a long time is then not listed.
+     *
      * "why" is a code of App\Services\Payments\Outside\OutsideMoney::PROBLEMS: what is wrong, or with a good
      * answer what is wrong with a part of it. "note" is the name or the words of the provider about it.
      *
-     * @return array{ok: bool, accounts: list<array{ref: string, name: string, place?: string, amount: string, decimals: int, currency: string, at: int}>, message: string, why?: string, note?: string}
+     * @return array{ok: bool, accounts: list<array{ref: string, name: string, place?: string, amount: string, decimals: int, currency: string, at: int, changed?: int}>, message: string, why?: string, note?: string}
      */
     public function accounts(array $account, string $key): array;
 

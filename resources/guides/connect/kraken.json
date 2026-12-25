@@ -1,0 +1,113 @@
+{
+  "service": "kraken",
+  "need": [
+    "An account at Kraken.",
+    "A new key that can only read. This guide shows how to make it. Do not use a key you have for another program."
+  ],
+  "provider_steps": [
+    {
+      "text": "Open the API settings of Kraken Pro and sign in.",
+      "link": "https://pro.kraken.com/app/settings/api",
+      "link_label": "Open the API settings",
+      "copy": null
+    },
+    {
+      "text": "Press Create API key. Type a name that you know again, for example the name of this box.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Switch on Query Funds and Query Ledger Entries. Leave every other permission off.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Leave the other settings as they are, and press Generate key.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Kraken shows an API key and a private key. Copy both. Kraken shows the private key only this one time.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    }
+  ],
+  "fields": {
+    "client_id": {
+      "label": "API key",
+      "where": "At Kraken, in the window that opens when the key is made. It is the shorter one of the two.",
+      "link": "https://pro.kraken.com/app/settings/api"
+    },
+    "key": {
+      "label": "Private key",
+      "where": "In the same window. It is the longer one of the two. It signs the questions of this box. It is not the key of a wallet.",
+      "link": null
+    }
+  },
+  "choose": [],
+  "test": {
+    "ok": "Kraken accepts the key. The box reads your balances in the next minutes.",
+    "errors": [
+      {
+        "match": "can move money",
+        "say": "This key can do more than read. Delete it at Kraken. Make a new key with only Query Funds and Query Ledger Entries."
+      },
+      {
+        "match": "lacks a right",
+        "say": "Open the key at Kraken and switch on Query Funds and Query Ledger Entries. Then test again."
+      },
+      {
+        "match": "did not say what this key can do",
+        "say": "Kraken gave no answer about the rights of the key. Make a new key there."
+      },
+      {
+        "match": "Enter the API key",
+        "say": "Copy the API key again. The two keys can be in the wrong boxes: the shorter one is the API key."
+      },
+      {
+        "match": "Enter the private key",
+        "say": "Copy the private key from the window at Kraken. When you lost it, make a new key."
+      },
+      {
+        "match": "is not the private key",
+        "say": "Copy the private key again, from the first sign to the last one. When you lost it, make a new key."
+      },
+      {
+        "match": "did not accept the key",
+        "say": "The two parts are not from the same key, or the key is deleted or has ended. If you limited the key to some internet addresses, the address of this box must be in that list."
+      },
+      {
+        "match": "too many requests",
+        "say": "Wait some minutes and test again."
+      },
+      {
+        "match": "did not answer",
+        "say": "Kraken does not answer. Wait a minute and test again."
+      },
+      {
+        "match": "no usable answer",
+        "say": "Kraken has a problem now. Wait some minutes and test again."
+      }
+    ]
+  },
+  "done": [
+    "The page Outside money shows your balances and your transactions.",
+    "The box reads them again one time each day. You can also press Read now.",
+    "The box can only read. Before each read it asks Kraken what the key can do. A key that can move money is deleted here.",
+    "When you disconnect, also delete the key at Kraken."
+  ],
+  "done_links": [
+    {
+      "text": "See your outside money",
+      "href": "/connections/outside-money"
+    }
+  ],
+  "organization": {
+    "offered": true,
+    "note": "Only a person who manages the money of the organization can connect its accounts and see them. Use an account at Kraken that belongs to the organization."
+  }
+}

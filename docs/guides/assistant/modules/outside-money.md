@@ -20,7 +20,7 @@ Reads the balances and transactions of the banks and exchanges you connected. It
 - Writes: Nothing.
 - Approval: It reads only. It changes nothing.
 - Smallest device level: S1 (a device that only speaks).
-- Words that start it: "My bank balances", "My bank balance", "What is my bank balance", "What are my bank balances", "My bank accounts", "How much money is in the bank", "How much is in my bank account", "My bank transactions", "What are my last bank transactions", "Read my bank transactions", "My outside money".
+- Words that start it: "My bank balances", "My bank balance", "What is my bank balance", "What are my bank balances", "My bank accounts", "How much money is in the bank", "How much is in my bank account", "My bank transactions", "What are my last bank transactions", "Read my bank transactions", "My outside money", "My exchange balance", "What is my exchange balance", "My crypto balance", "What is my crypto balance", "How much crypto do I have".
 - State: Built.
 
 ## Limits

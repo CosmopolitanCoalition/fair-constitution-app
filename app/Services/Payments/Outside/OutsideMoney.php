@@ -198,12 +198,22 @@ class OutsideMoney
             return ['why' => $why ?? 'no_answer', 'note' => $got['note'] ?? null, 'read' => false];
         }
         $note = $got['note'] ?? null;
+        $first = now()->subDays(self::FIRST_DAYS)->getTimestamp();
         foreach ($got['accounts'] as $a) {
+            $listed = DB::table('outside_money_accounts')->where($this->ownerOf($row))->where('ref', $a['ref'])->value('id');
+            // An exchange names every coin it has. One with nothing in it and no change is not listed. One that is listed already is brought up to date.
+            if ($a['amount'] === '0' && isset($a['changed']) && $a['changed'] < $first) {
+                if ($listed !== null) {
+                    $this->keep($row, $a, ['ok' => true, 'transactions' => [], 'partial' => true]);
+                }
+
+                continue;
+            }
             $moves = ['ok' => true, 'transactions' => $a['transactions'] ?? [], 'partial' => $a['partial'] ?? false];
             if (! $provider instanceof ReadsAtOnce) {
-                // An account that came in after the last read starts with the whole time.
-                $known = DB::table('outside_money_accounts')->where($this->ownerOf($row))->where('ref', $a['ref'])->exists();
-                $moves = $provider->transactions($shape, $open['key'], $a['ref'], $known ? $since : now()->subDays(self::FIRST_DAYS)->getTimestamp());
+                // An account with no line yet starts with the whole time: it is new, or its lines did not come at the last read.
+                $known = $listed !== null && DB::table('outside_money_transactions')->where('money_account_id', $listed)->exists();
+                $moves = $provider->transactions($shape, $open['key'], $a['ref'], $known ? $since : $first);
                 if (! $moves['ok']) {
                     [$why, $note] = [self::code($moves['why'] ?? null) ?? 'no_answer', $a['place'] ?? $note];
                 }
