@@ -48,7 +48,7 @@ class FileAppealFlowTest extends TestCase
         $case = $this->getJson('/api/flows/file-appeal/steps/case'.self::P)->assertOk()->assertJsonPath('practice', true)->json();
         $this->assertTrue($case['may_act'], $this->told($case));
         $this->assertSame('decided', $case['case_status']);
-        $this->assertSame(['for' => 3, 'against' => 0], $this->line($case, 'cr_verdict_panel')['args']);
+        $this->assertSame(['for' => 3, 'count' => 3, 'against' => 0], $this->line($case, 'cr_verdict_panel')['args']);
         $this->assertNotNull($this->line($case, 'cr_finding'));
         $this->assertContains('cr_ap_party', $this->keys($case));
         $this->assertContains('cr_ap_open', $this->keys($case));
