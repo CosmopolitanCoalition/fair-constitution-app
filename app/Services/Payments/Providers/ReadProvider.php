@@ -38,8 +38,9 @@ interface ReadProvider extends KeyRights
     /**
      * The transactions of one account since a time. "ref" is the provider's own id of the transaction: it is
      * the same at each read, so nothing is kept twice. "partial": the provider has more than it gave.
+     * "kind" is a code of the provider for what it was ("fiat_deposit"). The page gives it words in the language of the reader.
      *
-     * @return array{ok: bool, transactions: list<array{ref: string, amount: string, decimals: int, currency: string, at: int, text: string, pending: bool}>, message: string, why?: string, partial?: bool}
+     * @return array{ok: bool, transactions: list<array{ref: string, amount: string, decimals: int, currency: string, at: int, text: string, kind?: string, pending: bool}>, message: string, why?: string, partial?: bool}
      */
     public function transactions(array $account, string $key, string $ref, int $since): array;
 

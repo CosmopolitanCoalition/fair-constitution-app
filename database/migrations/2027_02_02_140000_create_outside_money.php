@@ -84,6 +84,7 @@ return new class extends Migration
                 $t->smallInteger('decimals')->default(2);
                 $t->string('currency', 24);
                 $t->timestampTz('at');
+                $t->string('kind', 80)->nullable(); // the code of the provider for what it was
                 $t->string('text', 300)->nullable();
                 $t->boolean('pending')->default(false);
                 $t->timestampsTz();

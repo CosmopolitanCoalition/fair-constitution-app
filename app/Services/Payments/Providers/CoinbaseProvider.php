@@ -3,6 +3,7 @@
 namespace App\Services\Payments\Providers;
 
 use App\Services\Payments\Outside\Amount;
+use App\Support\CodeWords;
 
 /**
  * Work row W-1117: the balances and the transactions of an account at Coinbase.
@@ -26,6 +27,12 @@ final class CoinbaseProvider implements ReadProvider
 
     /** The most pages one list takes. A page has up to 100 rows. */
     private const PAGES = 10;
+
+    /** The rights that move money, and the kinds of a transaction, as Coinbase calls them. The page has words for each (CodeWords). */
+    public const MOVES = ['trade', 'transfer'];
+
+    public const KINDS = ['send', 'request', 'transfer', 'buy', 'sell', 'trade', 'advanced_trade_fill', 'fiat_deposit', 'fiat_withdrawal', 'exchange_deposit', 'exchange_withdrawal',
+        'pro_deposit', 'pro_withdrawal', 'vault_withdrawal', 'staking_transfer', 'unstaking_transfer', 'staking_reward', 'inflation_reward', 'interest', 'earn_payout', 'subscription'];
 
     /** The states of a transaction that did not happen. */
     private const NOTHING = ['canceled', 'cancelled', 'expired', 'failed'];
@@ -120,7 +127,7 @@ final class CoinbaseProvider implements ReadProvider
             return ['answered' => false, 'moves' => [], 'why' => 'refused', 'message' => __('This key of Coinbase cannot read. Make a new key there with the right View.')];
         }
 
-        return ['answered' => true, 'moves' => array_map(fn ($k) => Amount::line(ucfirst(str_replace('_', ' ', substr($k, 4))), 40), $moves), 'message' => ''];
+        return ['answered' => true, 'moves' => array_map(fn ($k) => Amount::line(CodeWords::of(substr($k, 4), true), 40), $moves), 'message' => ''];
     }
 
     public function check(array $account, string $key): array
@@ -211,10 +218,8 @@ final class CoinbaseProvider implements ReadProvider
             if ($money === null || in_array($state, self::NOTHING, true) || ! preg_match('/^[A-Za-z0-9_-]{1,190}$/D', $id)) {
                 continue;
             }
-            $kind = Amount::line(ucfirst(str_replace('_', ' ', (string) ($t['type'] ?? ''))), 80);
-            $about = Amount::line($t['description'] ?? '', 200);
             $out[] = $money + ['ref' => $id, 'currency' => Amount::currency($t['amount']['currency'] ?? null), 'at' => $at($t) ?? now()->getTimestamp(),
-                'text' => implode('. ', array_filter([$kind, $about], fn ($s) => $s !== '')), 'pending' => $state !== 'completed'];
+                'kind' => Amount::line($t['type'] ?? '', 80), 'text' => Amount::line($t['description'] ?? '', 200), 'pending' => $state !== 'completed'];
         }
 
         return ['ok' => true, 'transactions' => $out, 'message' => '', 'partial' => ! $got['whole']];

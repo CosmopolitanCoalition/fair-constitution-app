@@ -39,6 +39,9 @@ final class KrakenProvider implements ReadsAtOnce
     /** The old names of Kraken: X before a coin and Z before a currency. */
     private const OLD = ['XXBT', 'XETC', 'XETH', 'XLTC', 'XMLN', 'XREP', 'XXLM', 'XXMR', 'XXRP', 'XZEC', 'XXDG', 'ZAUD', 'ZCAD', 'ZEUR', 'ZGBP', 'ZJPY', 'ZUSD'];
 
+    /** The kinds of a ledger line, as Kraken calls them. The page has words for each (CodeWords). */
+    public const KINDS = ['trade', 'deposit', 'withdrawal', 'transfer', 'margin', 'adjustment', 'rollover', 'credit', 'settled', 'staking', 'dividend', 'sale', 'spend', 'receive', 'reward'];
+
     private static int $last = 0;
 
     public function id(): string
@@ -226,9 +229,8 @@ final class KrakenProvider implements ReadsAtOnce
             }
             // Kraken takes the fee from the same balance, next to the amount.
             $fee = Amount::of($l['fee'] ?? null);
-            $text = implode(', ', array_filter([(string) ($l['type'] ?? ''), (string) ($l['subtype'] ?? '')], fn ($s) => $s !== ''));
             $out[] = ($fee === null ? $money : Amount::minus($money, $fee)) + ['ref' => (string) $id, 'currency' => $code, 'at' => (int) ($l['time'] ?? 0) ?: now()->getTimestamp(),
-                'text' => Amount::line(ucfirst(str_replace('_', ' ', $text)), 300), 'pending' => false];
+                'kind' => Amount::line($l['type'] ?? '', 80), 'text' => Amount::line($l['subtype'] ?? '', 200), 'pending' => false];
         }
 
         return $out;

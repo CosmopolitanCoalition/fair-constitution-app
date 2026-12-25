@@ -210,6 +210,13 @@ class ExchangeBalancesTest extends TestCase
         $this->assertSame([false, true, false], array_column($view['transactions'], 'pending'));
         $this->assertSame('Advanced trade fill', $view['transactions'][0]['text']);
 
+        // The kind is kept as a code, and each reader gets it in their own language.
+        $this->assertContains('advanced_trade_fill', DB::table('outside_money_transactions')->pluck('kind')->all());
+        app('translator')->addLines(['*.Advanced trade fill' => 'Made-up words'], 'xx');
+        app()->setLocale('xx');
+        $this->assertSame('Made-up words', app(OutsideMoney::class)->view($this->u, 'user', (string) $this->u->id)['transactions'][0]['text']);
+        app()->setLocale('en');
+
         // A second read doubles nothing. A listed coin that is empty now shows its new balance.
         $this->coinAccounts[0]['balance']['amount'] = '0.00000000';
         $this->coinAccounts[0]['updated_at'] = '2020-01-01T00:00:00Z';

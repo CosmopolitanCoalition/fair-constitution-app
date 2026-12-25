@@ -49,6 +49,8 @@ final class CodeWords
             'choice of a form' => \App\Services\Assistant\Forms\FormFields::choiceCodes(),
             'rule of a motion of a body' => \App\Services\Proceedings\BodyProceedings::RULES,
             'result of a motion of a body' => [\App\Models\ChamberVote::STATUS_OPEN, ...self::constants(\App\Models\ChamberVote::class, 'OUTCOME_')],
+            'right of a key at an exchange+' => \App\Services\Payments\Providers\CoinbaseProvider::MOVES,
+            'kind of a transaction at an exchange+' => [...\App\Services\Payments\Providers\CoinbaseProvider::KINDS, ...\App\Services\Payments\Providers\KrakenProvider::KINDS],
             'money setting+' => \App\Services\ConstitutionalValidator::MONETARY_KEYS,
         ];
     }

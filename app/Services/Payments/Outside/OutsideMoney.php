@@ -11,6 +11,7 @@ use App\Services\Payments\Providers\ApprovedAtBank;
 use App\Services\Payments\Providers\PaymentProviders;
 use App\Services\Payments\Providers\ReadProvider;
 use App\Services\Payments\Providers\ReadsAtOnce;
+use App\Support\CodeWords;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -276,11 +277,11 @@ class OutsideMoney
             foreach ($moves['transactions'] as $t) {
                 $rows[(string) $t['ref']] = [
                     'id' => (string) Str::uuid(), 'money_account_id' => $id, 'ref' => (string) $t['ref'], 'amount' => (string) $t['amount'], 'decimals' => (int) $t['decimals'], 'currency' => (string) $t['currency'],
-                    'at' => Carbon::createFromTimestampUTC((int) $t['at']), 'text' => Amount::line($t['text'] ?? '', 300), 'pending' => (bool) $t['pending'], 'created_at' => now(), 'updated_at' => now(),
+                    'at' => Carbon::createFromTimestampUTC((int) $t['at']), 'kind' => ($t['kind'] ?? '') ?: null, 'text' => Amount::line($t['text'] ?? '', 300), 'pending' => (bool) $t['pending'], 'created_at' => now(), 'updated_at' => now(),
                 ];
             }
             foreach (array_chunk(array_values($rows), 200) as $some) {
-                DB::table('outside_money_transactions')->upsert($some, ['money_account_id', 'ref'], ['amount', 'decimals', 'currency', 'at', 'text', 'pending', 'updated_at']);
+                DB::table('outside_money_transactions')->upsert($some, ['money_account_id', 'ref'], ['amount', 'decimals', 'currency', 'at', 'kind', 'text', 'pending', 'updated_at']);
             }
             if (! ($moves['partial'] ?? false)) {
                 // A waiting line gets another id when it is booked. One the provider no longer names is over.
@@ -574,7 +575,7 @@ class OutsideMoney
         $byId = $accounts->keyBy('id');
         $out['transactions'] = $rows->take($show)->map(fn ($t) => [
             'id' => (string) $t->id, 'account' => $names($byId[$t->money_account_id]), 'amount' => Amount::decimal((string) $t->amount, (int) $t->decimals), 'currency' => (string) $t->currency,
-            'at' => self::iso($t->at), 'text' => $t->text, 'pending' => (bool) $t->pending,
+            'at' => self::iso($t->at), 'text' => implode('. ', array_filter([CodeWords::of($t->kind, true), (string) $t->text], fn ($s) => $s !== '')), 'pending' => (bool) $t->pending,
         ])->values()->all();
 
         return ['only' => $only, 'more' => $rows->count() > $show && $show < self::SHOW_MOST, 'show' => $show] + $out;
