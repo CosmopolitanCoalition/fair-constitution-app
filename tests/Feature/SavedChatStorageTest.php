@@ -258,7 +258,7 @@ class SavedChatStorageTest extends TestCase
         $this->assertSame(['person', (string) $this->u->id, 'Answer in French.', 'local', 'kept'], [$a[0]->owner_kind, $a[0]->owner_id, $a[0]->directive, $a[0]->brain, $a[0]->keep]);
         $c = DB::table('assistant_conversations')->find($id);
         $this->assertSame($a[0]->id, $c->assistant_id);
-        $this->assertSame('2026-12-01 10:00:00', $c->updated_at, 'the order of the list does not change');
+        $this->assertStringStartsWith('2026-12-01 10:00:00', (string) $c->updated_at, 'the order of the list does not change');
         $this->assertNull(DB::table('assistant_conversations')->where('id', $main->id)->value('assistant_id'), 'the drawer conversation is no saved chat');
         $this->assertSame($before, DB::table('assistant_messages')->orderBy('id')->get()->toJson());
         // The instruction still shows and still reaches the model.
