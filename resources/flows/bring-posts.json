@@ -1,0 +1,181 @@
+{
+    "id": "bring-posts",
+    "version": 1,
+    "title": "bp_title",
+    "spoken_names": [
+        "bring my posts home",
+        "import my old posts",
+        "get my posts from facebook",
+        "bring in an export file"
+    ],
+    "keywords": [
+        "archive",
+        "export",
+        "import",
+        "facebook",
+        "instagram"
+    ],
+    "catalogue": "c_flow_social",
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": [
+        "person"
+    ],
+    "audience": [
+        "person"
+    ],
+    "space": "personal",
+    "facts": [
+        "mode",
+        "signed_in"
+    ],
+    "extra_answers": [],
+    "modes": [
+        "real",
+        "practice"
+    ],
+    "practice": "sample-bring-posts",
+    "learn": "bp_learn",
+    "minutes": 5,
+    "group": "home",
+    "launch": [
+        {
+            "surface": "me.post-archive",
+            "label": "bp_launch"
+        }
+    ],
+    "done": "/workspace/post-archive",
+    "steps": [
+        {
+            "id": "what",
+            "kind": "info",
+            "chapter": "what",
+            "title": "bp_what_h",
+            "lede": "bp_what_lede",
+            "say": "bp_what_say",
+            "handsFree": true
+        },
+        {
+            "id": "private",
+            "kind": "info",
+            "chapter": "what",
+            "title": "bp_private_h",
+            "lede": "bp_private_lede",
+            "say": "bp_private_say",
+            "handsFree": true
+        },
+        {
+            "id": "ask",
+            "kind": "own",
+            "chapter": "connect",
+            "title": "bp_ask_h",
+            "lede": "bp_ask_lede",
+            "say": "bp_ask_say",
+            "screen": "BoxHandover",
+            "spoken": "screen",
+            "read": {
+                "service": "social.export"
+            }
+        },
+        {
+            "id": "send",
+            "kind": "own",
+            "chapter": "connect",
+            "title": "bp_send_h",
+            "lede": "bp_send_lede",
+            "say": "bp_send_say",
+            "screen": "BoxHandover",
+            "spoken": "screen",
+            "read": {
+                "service": "social.upload"
+            }
+        },
+        {
+            "id": "test",
+            "kind": "act",
+            "chapter": "test",
+            "title": "bp_test_h",
+            "lede": "bp_test_lede",
+            "say": "bp_test_say",
+            "act": {
+                "service": "social.archivetest",
+                "label": "bp_test_button"
+            }
+        },
+        {
+            "id": "works",
+            "kind": "info",
+            "chapter": "test",
+            "title": "bp_works_h",
+            "lede": "bp_works_lede",
+            "say": "bp_works_say",
+            "when": {
+                "eq": [
+                    "answers.test.status",
+                    "accepted"
+                ]
+            },
+            "handsFree": true
+        },
+        {
+            "id": "not-yet",
+            "kind": "info",
+            "chapter": "test",
+            "title": "bp_not_yet_h",
+            "lede": "bp_not_yet_lede",
+            "say": "bp_not_yet_say",
+            "when": {
+                "ne": [
+                    "answers.test.status",
+                    "accepted"
+                ]
+            }
+        },
+        {
+            "id": "check",
+            "kind": "check",
+            "chapter": "check",
+            "title": "bp_check_h",
+            "lede": "bp_check_lede",
+            "say": "bp_check_say",
+            "when": {
+                "eq": [
+                    "facts.mode",
+                    "practice"
+                ]
+            },
+            "questions": [
+                {
+                    "id": "open",
+                    "q": "bp_check_open_q",
+                    "answer": "yes",
+                    "options": [
+                        {
+                            "value": "yes",
+                            "label": "bp_check_open_yes"
+                        },
+                        {
+                            "value": "no",
+                            "label": "bp_check_open_no"
+                        }
+                    ]
+                },
+                {
+                    "id": "twice",
+                    "q": "bp_check_twice_q",
+                    "answer": "yes",
+                    "options": [
+                        {
+                            "value": "yes",
+                            "label": "bp_check_twice_yes"
+                        },
+                        {
+                            "value": "no",
+                            "label": "bp_check_twice_no"
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

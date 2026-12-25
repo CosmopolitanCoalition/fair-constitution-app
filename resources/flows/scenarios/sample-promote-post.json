@@ -1,0 +1,16 @@
+{
+    "id": "sample-promote-post",
+    "version": 1,
+    "cast": [],
+    "world": [],
+    "moves": [],
+    "prove": [
+        {
+            "name": "a-plan-is-ready",
+            "answers": {},
+            "expect": {
+                "test": "accepted"
+            }
+        }
+    ]
+}

@@ -1,0 +1,217 @@
+{
+    "id": "discord-rooms",
+    "version": 1,
+    "title": "dg_title",
+    "spoken_names": [
+        "move in from discord",
+        "bring my discord server here",
+        "make rooms from discord",
+        "copy discord channels"
+    ],
+    "keywords": [
+        "discord",
+        "rooms",
+        "groups",
+        "channels",
+        "roles"
+    ],
+    "catalogue": "c_flow_social",
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": [
+        "person"
+    ],
+    "audience": [
+        "person"
+    ],
+    "space": "organizations",
+    "facts": [
+        "mode",
+        "signed_in"
+    ],
+    "extra_answers": [],
+    "modes": [
+        "real",
+        "practice"
+    ],
+    "practice": "sample-discord-rooms",
+    "learn": "dg_learn",
+    "minutes": 5,
+    "group": "founder",
+    "launch": [
+        {
+            "surface": "organization.discord",
+            "label": "dg_launch"
+        },
+        {
+            "surface": "organization.groups-rooms",
+            "label": "dg_launch"
+        }
+    ],
+    "done": "/organizations/mine",
+    "steps": [
+        {
+            "id": "what",
+            "kind": "info",
+            "chapter": "what",
+            "title": "dg_what_h",
+            "lede": "dg_what_lede",
+            "say": "dg_what_say",
+            "handsFree": true
+        },
+        {
+            "id": "people",
+            "kind": "info",
+            "chapter": "what",
+            "title": "dg_people_h",
+            "lede": "dg_people_lede",
+            "say": "dg_people_say",
+            "handsFree": true
+        },
+        {
+            "id": "org",
+            "kind": "own",
+            "chapter": "pick",
+            "title": "dg_org_h",
+            "lede": "dg_org_lede",
+            "say": "dg_org_say",
+            "screen": "Org2Pick",
+            "spoken": "org-pick",
+            "read": {
+                "service": "social.orgs"
+            },
+            "valid": {
+                "set": "answers.org.id"
+            }
+        },
+        {
+            "id": "bot",
+            "kind": "own",
+            "chapter": "connect",
+            "title": "dg_bot_h",
+            "lede": "dg_bot_lede",
+            "say": "dg_bot_say",
+            "screen": "BoxHandover",
+            "spoken": "screen",
+            "read": {
+                "service": "social.bot"
+            }
+        },
+        {
+            "id": "read",
+            "kind": "own",
+            "chapter": "connect",
+            "title": "dg_read_h",
+            "lede": "dg_read_lede",
+            "say": "dg_read_say",
+            "screen": "BoxHandover",
+            "spoken": "screen",
+            "read": {
+                "service": "social.server"
+            }
+        },
+        {
+            "id": "make",
+            "kind": "own",
+            "chapter": "connect",
+            "title": "dg_make_h",
+            "lede": "dg_make_lede",
+            "say": "dg_make_say",
+            "screen": "BoxHandover",
+            "spoken": "screen",
+            "read": {
+                "service": "social.made"
+            }
+        },
+        {
+            "id": "test",
+            "kind": "act",
+            "chapter": "test",
+            "title": "dg_test_h",
+            "lede": "dg_test_lede",
+            "say": "dg_test_say",
+            "act": {
+                "service": "social.discordtest",
+                "label": "dg_test_button",
+                "payload": {
+                    "organization_id": "answers.org.id"
+                }
+            }
+        },
+        {
+            "id": "works",
+            "kind": "info",
+            "chapter": "test",
+            "title": "dg_works_h",
+            "lede": "dg_works_lede",
+            "say": "dg_works_say",
+            "when": {
+                "eq": [
+                    "answers.test.status",
+                    "accepted"
+                ]
+            },
+            "handsFree": true
+        },
+        {
+            "id": "not-yet",
+            "kind": "info",
+            "chapter": "test",
+            "title": "dg_not_yet_h",
+            "lede": "dg_not_yet_lede",
+            "say": "dg_not_yet_say",
+            "when": {
+                "ne": [
+                    "answers.test.status",
+                    "accepted"
+                ]
+            }
+        },
+        {
+            "id": "check",
+            "kind": "check",
+            "chapter": "check",
+            "title": "dg_check_h",
+            "lede": "dg_check_lede",
+            "say": "dg_check_say",
+            "when": {
+                "eq": [
+                    "facts.mode",
+                    "practice"
+                ]
+            },
+            "questions": [
+                {
+                    "id": "keeps",
+                    "q": "dg_check_keeps_q",
+                    "answer": "yes",
+                    "options": [
+                        {
+                            "value": "yes",
+                            "label": "dg_check_keeps_yes"
+                        },
+                        {
+                            "value": "no",
+                            "label": "dg_check_keeps_no"
+                        }
+                    ]
+                },
+                {
+                    "id": "who",
+                    "q": "dg_check_who_q",
+                    "answer": "yes",
+                    "options": [
+                        {
+                            "value": "yes",
+                            "label": "dg_check_who_yes"
+                        },
+                        {
+                            "value": "no",
+                            "label": "dg_check_who_no"
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

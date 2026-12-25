@@ -139,7 +139,8 @@
                 "board-chair-vote",
                 "worker-representation",
                 "issue-trade-shares",
-                "discord-roles"
+                "discord-roles",
+                "discord-rooms"
             ]
         },
         "Pay": {
@@ -151,6 +152,9 @@
                 "add-task",
                 "calendar-event",
                 "work-list",
+                "bring-posts",
+                "promote-post",
+                "open-profile",
                 "make-routine",
                 "voice-setup",
                 "invite-household",

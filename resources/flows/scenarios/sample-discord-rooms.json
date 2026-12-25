@@ -1,0 +1,21 @@
+{
+    "id": "sample-discord-rooms",
+    "version": 1,
+    "cast": [],
+    "world": [],
+    "moves": [],
+    "prove": [
+        {
+            "name": "a-server-moves-in",
+            "answers": {
+                "org": {
+                    "id": "sample",
+                    "name": "Sample garden club"
+                }
+            },
+            "expect": {
+                "test": "accepted"
+            }
+        }
+    ]
+}

@@ -1,0 +1,204 @@
+{
+    "id": "open-profile",
+    "version": 1,
+    "title": "of_title",
+    "spoken_names": [
+        "open my profile",
+        "let people follow me from mastodon",
+        "set up my open profile"
+    ],
+    "keywords": [
+        "mastodon",
+        "followers",
+        "public",
+        "network"
+    ],
+    "catalogue": "c_flow_social",
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": [
+        "person"
+    ],
+    "audience": [
+        "person"
+    ],
+    "space": "personal",
+    "facts": [
+        "mode",
+        "signed_in"
+    ],
+    "extra_answers": [],
+    "modes": [
+        "real",
+        "practice"
+    ],
+    "practice": "sample-open-profile",
+    "learn": "of_learn",
+    "minutes": 5,
+    "group": "home",
+    "launch": [
+        {
+            "surface": "me.open-profile",
+            "label": "of_launch"
+        }
+    ],
+    "done": "/settings/open-profile",
+    "steps": [
+        {
+            "id": "what",
+            "kind": "info",
+            "chapter": "what",
+            "title": "of_what_h",
+            "lede": "of_what_lede",
+            "say": "of_what_say",
+            "handsFree": true
+        },
+        {
+            "id": "public",
+            "kind": "info",
+            "chapter": "what",
+            "title": "of_public_h",
+            "lede": "of_public_lede",
+            "say": "of_public_say",
+            "handsFree": true
+        },
+        {
+            "id": "name",
+            "kind": "input",
+            "chapter": "pick",
+            "title": "of_name_h",
+            "lede": "of_name_lede",
+            "say": "of_name_say",
+            "fields": [
+                {
+                    "name": "handle",
+                    "type": "text",
+                    "label": "of_name_field",
+                    "required": true,
+                    "max": 30
+                }
+            ],
+            "valid": {
+                "set": "answers.name.handle"
+            },
+            "handsFree": true
+        },
+        {
+            "id": "ask",
+            "kind": "choice",
+            "chapter": "pick",
+            "title": "of_ask_h",
+            "lede": "of_ask_lede",
+            "say": "of_ask_say",
+            "options": [
+                {
+                    "value": "yes",
+                    "label": "of_ask_yes",
+                    "desc": "of_ask_yes_d"
+                },
+                {
+                    "value": "no",
+                    "label": "of_ask_no",
+                    "desc": "of_ask_no_d"
+                }
+            ],
+            "valid": {
+                "set": "answers.ask.value"
+            },
+            "handsFree": true
+        },
+        {
+            "id": "start",
+            "kind": "act",
+            "chapter": "connect",
+            "title": "of_start_h",
+            "lede": "of_start_lede",
+            "say": "of_start_say",
+            "act": {
+                "service": "social.openstart",
+                "label": "of_start_button",
+                "payload": {
+                    "handle": "answers.name.handle",
+                    "approve": "answers.ask.value"
+                }
+            }
+        },
+        {
+            "id": "heard",
+            "kind": "info",
+            "chapter": "test",
+            "title": "of_heard_h",
+            "say": "of_heard_say",
+            "when": {
+                "eq": [
+                    "answers.start.status",
+                    "accepted"
+                ]
+            },
+            "read": {
+                "service": "social.openread"
+            },
+            "handsFree": true
+        },
+        {
+            "id": "not-on",
+            "kind": "info",
+            "chapter": "test",
+            "title": "of_not_on_h",
+            "lede": "of_not_on_lede",
+            "say": "of_not_on_say",
+            "when": {
+                "ne": [
+                    "answers.start.status",
+                    "accepted"
+                ]
+            }
+        },
+        {
+            "id": "check",
+            "kind": "check",
+            "chapter": "check",
+            "title": "of_check_h",
+            "lede": "of_check_lede",
+            "say": "of_check_say",
+            "when": {
+                "eq": [
+                    "facts.mode",
+                    "practice"
+                ]
+            },
+            "questions": [
+                {
+                    "id": "posts",
+                    "q": "of_check_posts_q",
+                    "answer": "yes",
+                    "options": [
+                        {
+                            "value": "yes",
+                            "label": "of_check_posts_yes"
+                        },
+                        {
+                            "value": "no",
+                            "label": "of_check_posts_no"
+                        }
+                    ]
+                },
+                {
+                    "id": "name",
+                    "q": "of_check_name_q",
+                    "answer": "yes",
+                    "options": [
+                        {
+                            "value": "yes",
+                            "label": "of_check_name_yes"
+                        },
+                        {
+                            "value": "no",
+                            "label": "of_check_name_no"
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}
