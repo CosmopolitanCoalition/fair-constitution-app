@@ -23,8 +23,8 @@ class TurnRedactor
     /** Tools whose turns are about a ballot. Their words are never stored. */
     private const BALLOT_TOOL = '/ballot|vote|rank/i';
 
-    /** One character that stands for the mark while the rules run. It is from the private use area, so no person types it. */
-    private const HELD = "\u{E000}";
+    /** One character that stands for the mark while the rules run. It is from the private use area, so no person types it. ReadContent uses U+E000 and U+E001 for the ids of rows, so this is another one. */
+    private const HELD = "\u{E002}";
 
     /** The text of one turn with secret values replaced by the mark. A text that went through this before comes out the same. */
     public static function text(string $text): string
