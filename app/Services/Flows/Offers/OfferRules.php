@@ -37,6 +37,7 @@ final class OfferRules
     public const EMPTY = [
         'task' => 'no task yet',
         'task_list' => 'no task list yet',
+        'assistant' => 'no assistant with a name yet',
         'calendar' => 'no calendar event yet',
         'routine' => 'no routine yet',
         'screen' => 'no paired screen',

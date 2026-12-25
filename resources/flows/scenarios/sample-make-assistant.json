@@ -1,0 +1,46 @@
+{
+    "id": "sample-make-assistant",
+    "version": 1,
+    "cast": [],
+    "world": [
+        {
+            "make": "task",
+            "as": "first",
+            "for": "holder",
+            "with": {
+                "title": "Sample task A"
+            }
+        }
+    ],
+    "moves": [],
+    "prove": [
+        {
+            "name": "writer",
+            "answers": {
+                "start": {
+                    "value": "writer"
+                },
+                "name": {
+                    "name": "Sample writer of the proof"
+                },
+                "keep": {
+                    "value": "kept"
+                }
+            }
+        },
+        {
+            "name": "blank",
+            "answers": {
+                "start": {
+                    "value": "blank"
+                },
+                "name": {
+                    "name": "Sample assistant of the proof"
+                },
+                "keep": {
+                    "value": "throwaway"
+                }
+            }
+        }
+    ]
+}

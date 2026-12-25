@@ -88,6 +88,8 @@ final class OfferFacts
         return $this->memo['empty:'.$uid.':'.$tool] ??= $this->safe(fn () => match ($tool) {
             // W-1109: no task list of their own.
             'task_list' => self::has('task_projects') && ! DB::table('task_projects')->where('user_id', $uid)->exists(),
+            // W-1113: no assistant with a name of their own. A saved chat has none.
+            'assistant' => self::has('assistants') && ! DB::table('assistants')->where('owner_kind', 'person')->where('owner_id', $uid)->whereNotNull('name')->exists(),
             'task' => self::has('personal_tasks') && ! DB::table('personal_tasks')->where('user_id', $uid)->whereNull('deleted_at')->exists(),
             'calendar' => self::has('personal_events') && ! DB::table('personal_events')->where('user_id', $uid)->whereNull('deleted_at')->exists(),
             'routine' => self::has('routines') && ! DB::table('routines')->where('user_id', $uid)->whereNull('deleted_at')->exists(),

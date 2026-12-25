@@ -27,7 +27,7 @@ use Tests\TestCase;
 
 /**
  * Lane GF5-C - the home and personal flows (resources/flows/make-routine.json, pair-screen.json,
- * invite-household.json, calendar-event.json, work-list.json).
+ * invite-household.json, calendar-event.json, work-list.json, make-assistant.json).
  *
  * One test per flow. Each walks practice end to end through the flow API, as the page does: every
  * read, every act through the real service (Routines, Devices\PairApproval, Households,
@@ -45,7 +45,7 @@ class FlowHomeTest extends TestCase
     use RefusalWords, SpokenWalk;
 
     /** The flows this test walks end to end. FlowPracticeProofTest walks every other flow file. */
-    public const WALKS = ['calendar-event', 'invite-household', 'make-routine', 'pair-screen', 'work-list'];
+    public const WALKS = ['calendar-event', 'invite-household', 'make-assistant', 'make-routine', 'pair-screen', 'work-list'];
 
     private const MIGRATIONS = [
         '2026_11_02_120000_create_personal_workspace_tables', '2026_11_04_200000_create_node_choices_table', '2026_12_03_120000_create_personal_notes_table',
@@ -57,6 +57,11 @@ class FlowHomeTest extends TestCase
         '2026_12_17_120000_create_device_pairings', '2026_12_19_130000_add_layout_to_device_pairings', '2026_12_22_130000_create_screen_acts',
         '2026_12_27_180000_device_owner_room_level', '2027_01_05_100000_create_sign_in_tries',
         '2027_02_01_130000_tasks_hold_a_work_list',
+        '2026_12_13_100000_conversation_role_usage_summary',
+        '2026_12_22_100000_one_conversation_turns',
+        '2026_12_28_120000_conversation_upkeep',
+        '2027_02_03_100000_create_assistants',
+        '2027_02_04_100000_share_assistants',
     ];
 
     protected function setUp(): void
@@ -378,6 +383,37 @@ class FlowHomeTest extends TestCase
         $this->assertSame(now('UTC')->addDay()->format('Y-m-d').' 09:00:00', (string) $e->starts_at);
     }
 
+    /** W-1113: the guide that makes an assistant with a name. */
+    public function test_make_assistant_practice_makes_one_and_leaves_nothing_then_real_mode_makes_it(): void
+    {
+        $ann = $this->person('Ann');
+        $this->actingAs($ann);
+        $f = 'make-assistant';
+        $walk = function (string $q, string $start, string $name, string $keep) use ($f) {
+            $this->answer($f, $q, 'start', ['value' => $start]);
+            $this->next($f, $q, 'start', 'name');
+            $this->answer($f, $q, 'name', ['name' => $name]);
+            $this->next($f, $q, 'name', 'keep');
+            $this->answer($f, $q, 'keep', ['value' => $keep]);
+            $this->next($f, $q, 'keep', 'save');
+        };
+        $q = '?mode=practice';
+        $walk($q, 'writer', 'Editor', 'kept');
+        $before = $this->rows();
+        $this->postJson('/api/flows/'.$f.'/acts/save'.$q)->assertOk()->assertJsonPath('act.status', 'accepted')->assertJsonPath('act.words', 'The assistant Editor is made.');
+        $this->assertSame($before, $this->rows(), 'the practice assistant leaves nothing');
+        $this->next($f, $q, 'save', 'heard');
+        $this->assertSame('Editor: Texts and drafts. It keeps its own memories.', $this->getJson('/api/flows/'.$f.'/steps/heard'.$q)->assertOk()->json('words'));
+        $this->next($f, $q, 'heard', 'next');
+        $this->finishPractice($f, 'next', ['tools' => 'refused', 'practice' => 'nothing']);
+        $this->assertSame($before, $this->rows());
+
+        $walk('', 'blank', 'Quick one', 'throwaway');
+        $this->postJson('/api/flows/'.$f.'/acts/save')->assertOk()->assertJsonPath('act.words', 'The assistant Quick one is made.');
+        $a = DB::table('assistants')->sole();
+        $this->assertSame([(string) $ann->id, 'person', 'Quick one', 'throwaway', null], [(string) $a->owner_id, $a->owner_kind, $a->name, $a->keep, $a->tool_groups]);
+    }
+
     /** W-1109: the guide that makes a task list. */
     public function test_work_list_practice_makes_a_list_and_reads_it_and_leaves_nothing_then_real_mode_makes_it(): void
     {
@@ -444,7 +480,7 @@ class FlowHomeTest extends TestCase
         foreach ($walked as $id => $walks) {
             $ends[$id] = array_values(array_unique(array_map(fn ($w) => $w['end'] === 'finished' ? 'finishes' : 'stops at '.$w['at'], $walks)));
         }
-        $this->assertSame(['calendar-event' => ['finishes'], 'invite-household' => ['stops at link'], 'make-routine' => ['finishes'], 'pair-screen' => ['stops at where'], 'work-list' => ['finishes']], $ends);
+        $this->assertSame(['calendar-event' => ['finishes'], 'invite-household' => ['stops at link'], 'make-assistant' => ['finishes'], 'make-routine' => ['finishes'], 'pair-screen' => ['stops at where'], 'work-list' => ['finishes']], $ends);
         // The time by voice is kept as a time field keeps it.
         $run = DB::table('flow_runs')->where('flow_id', 'calendar-event')->first();
         $this->assertSame(['time' => '09:00'], json_decode((string) $run->answers, true)['time'], 'the last walk said "9 am"');
