@@ -1,0 +1,206 @@
+{
+    "id": "private-network",
+    "version": 1,
+    "title": "pn_title",
+    "spoken_names": [
+        "set up the private network",
+        "make a meeting point",
+        "join a private network",
+        "connect my boxes privately"
+    ],
+    "keywords": [
+        "private network",
+        "meeting point",
+        "tailscale",
+        "headscale",
+        "vpn"
+    ],
+    "catalogue": "c_flow_setup",
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": [
+        "person"
+    ],
+    "audience": [
+        "person"
+    ],
+    "space": "personal",
+    "facts": [
+        "mode",
+        "signed_in"
+    ],
+    "extra_answers": [],
+    "modes": [
+        "real",
+        "practice"
+    ],
+    "practice": "sample-private-network",
+    "learn": "pn_learn",
+    "minutes": 5,
+    "group": "box",
+    "launch": [
+        {
+            "surface": "node.network",
+            "label": "pn_launch"
+        }
+    ],
+    "done": "/node/network",
+    "steps": [
+        {
+            "id": "what",
+            "kind": "info",
+            "chapter": "what",
+            "title": "pn_what_h",
+            "lede": "pn_what_lede",
+            "say": "pn_what_say",
+            "handsFree": true
+        },
+        {
+            "id": "state",
+            "kind": "info",
+            "chapter": "what",
+            "title": "pn_state_h",
+            "lede": "pn_state_lede",
+            "say": "pn_state_say",
+            "read": {
+                "service": "net.state"
+            },
+            "screen": "LegFacts"
+        },
+        {
+            "id": "way",
+            "kind": "choice",
+            "chapter": "way",
+            "title": "pn_way_h",
+            "say": "pn_way_say",
+            "options": [
+                {
+                    "value": "join",
+                    "label": "pn_way_join",
+                    "desc": "pn_way_join_d"
+                },
+                {
+                    "value": "point",
+                    "label": "pn_way_point",
+                    "desc": "pn_way_point_d"
+                }
+            ],
+            "valid": {
+                "set": "answers.way.value"
+            }
+        },
+        {
+            "id": "ports",
+            "kind": "own",
+            "screen": "SetupRecords",
+            "chapter": "make",
+            "title": "pn_ports_h",
+            "lede": "pn_ports_lede",
+            "say": "pn_ports_say",
+            "spoken": "screen",
+            "read": {
+                "service": "net.ports"
+            },
+            "when": {
+                "eq": [
+                    "answers.way.value",
+                    "point"
+                ]
+            }
+        },
+        {
+            "id": "serve",
+            "kind": "act",
+            "chapter": "make",
+            "title": "pn_serve_h",
+            "lede": "pn_serve_lede",
+            "say": "pn_serve_say",
+            "act": {
+                "service": "net.serve",
+                "label": "pn_serve_button"
+            },
+            "when": {
+                "eq": [
+                    "answers.way.value",
+                    "point"
+                ]
+            }
+        },
+        {
+            "id": "join",
+            "kind": "act",
+            "chapter": "make",
+            "title": "pn_join_h",
+            "lede": "pn_join_lede",
+            "say": "pn_join_say",
+            "act": {
+                "service": "net.join",
+                "label": "pn_join_button"
+            },
+            "when": {
+                "eq": [
+                    "answers.way.value",
+                    "join"
+                ]
+            }
+        },
+        {
+            "id": "after",
+            "kind": "info",
+            "chapter": "after",
+            "title": "pn_after_h",
+            "lede": "pn_after_lede",
+            "say": "pn_after_say",
+            "read": {
+                "service": "net.state"
+            },
+            "screen": "LegFacts"
+        },
+        {
+            "id": "check",
+            "kind": "check",
+            "chapter": "check",
+            "title": "pn_check_h",
+            "lede": "pn_check_lede",
+            "say": "pn_check_say",
+            "when": {
+                "eq": [
+                    "facts.mode",
+                    "practice"
+                ]
+            },
+            "questions": [
+                {
+                    "id": "gone",
+                    "q": "pn_check_gone_q",
+                    "answer": "on",
+                    "options": [
+                        {
+                            "value": "on",
+                            "label": "pn_check_gone_on"
+                        },
+                        {
+                            "value": "stop",
+                            "label": "pn_check_gone_stop"
+                        }
+                    ]
+                },
+                {
+                    "id": "who",
+                    "q": "pn_check_who_q",
+                    "answer": "linked",
+                    "options": [
+                        {
+                            "value": "all",
+                            "label": "pn_check_who_all"
+                        },
+                        {
+                            "value": "linked",
+                            "label": "pn_check_who_linked"
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

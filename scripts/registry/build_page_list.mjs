@@ -63,6 +63,7 @@ export const COMMON_WORDS = {
     'node-backups': ['backup'],
     'node-code-work': ['code change', 'coding agents'],
     'node-exposed': ['open ports', 'firewall'],
+    'node-network': ['meeting point', 'network of my boxes'],
     'node-people': ['accounts', 'people on this node'],
     'elections': ['voting', 'vote'],
     'ranked-ballot': ['ballot'],

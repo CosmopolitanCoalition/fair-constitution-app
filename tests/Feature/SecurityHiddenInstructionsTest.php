@@ -87,6 +87,8 @@ class SecurityHiddenInstructionsTest extends TestCase
         'nbx_status',
         // Row W-1112: the open ports of this box, from the file of the firewall helper on this box.
         'nbx_ports',
+        // Row W-1112: the private network of this box. The names of linked boxes come from the owner's own list of links.
+        'pvn_state',
         // Lane follower-counts: the kept numbers of followers, from this box's own tables.
         'flc_followers', 'tkr_queue', 'sit_status',
         // W-1109: the tasks of the person's lists, from this box's own tables.

@@ -802,5 +802,14 @@
   "spoken_words_tool_nbx_open": "Stop blocking; Open the firewall; Switch off the firewall; Let the firewall only watch",
   "spoken_words_tool_nbx_port_reach": "Change who reaches a service; Let everybody reach; Let only my home reach; Let linked boxes reach",
   "spoken_words_keywords_close_box": "firewall; open ports; port scan; close the box; blocked; exposed",
-  "spoken_words_names_close_box": "close the box step by step; show me what is open; set up the firewall; close all the open ports"
+  "spoken_words_names_close_box": "close the box step by step; show me what is open; set up the firewall; close all the open ports",
+  "spoken_words_tool_pvn_state": "How is the private network; Is this box on the private network; Which box is the meeting point; Who is on the private network",
+  "spoken_words_tool_pvn_serve": "Make this box a meeting point; Make this box the meeting point; Start the meeting point",
+  "spoken_words_tool_pvn_stop": "Stop the meeting point; Switch off the meeting point",
+  "spoken_words_tool_pvn_join": "Join the private network; Use the meeting point of; Put this box on the private network",
+  "spoken_words_tool_pvn_leave": "Leave the private network; Take this box off the private network",
+  "spoken_words_tool_pvn_move": "Move the meeting point; Move the meeting point to; Take over the meeting point",
+  "spoken_words_tool_pvn_itself": "Let the meeting point move; The meeting point moves by itself; The meeting point does not move by itself",
+  "spoken_words_keywords_private_network": "private network; meeting point; tailscale; headscale; vpn",
+  "spoken_words_names_private_network": "set up the private network; make a meeting point; join a private network; connect my boxes privately"
 }

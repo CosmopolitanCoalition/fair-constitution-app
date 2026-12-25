@@ -200,6 +200,7 @@ const saveStep = () => send(step.choice === 'later' ? { choice: 'later' } : { ch
                     <CopyValue :label="t('c_personal.dp_home_address')" :value="state.direct.router.address" />
                     <p><a href="/node/local-names">{{ t('c_personal.lcn_link') }}</a></p>
                     <p><a href="/node/exposed">{{ t('c_personal.exp_link') }}</a></p>
+                    <p><a href="/node/network">{{ t('c_personal.pvn_link') }}</a></p>
                     <details>
                         <summary>{{ t('c_personal.dp_router_lines') }}</summary>
                         <CopyValue :label="t('c_personal.dp_router_hosts')" :value="state.direct.router.hosts" />

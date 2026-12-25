@@ -537,6 +537,9 @@ class AssistantService
             'nbx_tunnel' => Network\BoxNameTools::words($best['tool'], $message),
             // Row W-1112: the service and the reach are read from the person's own words.
             'nbx_port_reach' => Network\BoxPortTools::words($message),
+            // Row W-1112: the private network. The box is named, and the switch is said, in the person's own words.
+            'pvn_join', 'pvn_move' => ['text' => $message],
+            'pvn_itself' => Network\PrivateNetworkTools::switchWords($message),
             // W-1037.
             'sit_status', 'sit_move' => ['text' => $message],
             // Lane network-voice (W-0738): the network tools read the problem, the measure, the range and the device from the person's own words.
@@ -1186,6 +1189,8 @@ When the person tells you a lasting fact about themselves that will help later, 
             // Row W-1112.
             'nbx_port_reach' => ['service' => ['type' => 'string', 'enum' => array_keys(\App\Services\Node\ExposedServices::CATALOGUE), 'description' => 'The service of this box that listens'],
                 'reach' => ['type' => 'string', 'enum' => \App\Services\Node\ExposedServices::REACHES, 'description' => 'From where the service answers: box is this box only, home is the home network, mesh is home and the linked boxes, internet is everybody']],
+            'pvn_join', 'pvn_move' => ['text' => ['type' => 'string', 'description' => 'The name of the other box, in the person\'s own words. Leave out when only one box fits']],
+            'pvn_itself' => ['state' => ['type' => 'string', 'enum' => ['on', 'off'], 'description' => 'on: the role moves by itself when the meeting point is gone. off: it stays until the owner moves it']],
             // W-1037.
             'sit_move' => ['site' => ['type' => 'string', 'description' => 'The full name of the site. Leave out when the person has one site']],
             // Lane network-voice (W-0738).

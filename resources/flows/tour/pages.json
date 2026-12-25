@@ -125,7 +125,8 @@
                 "set-up-bundle",
                 "map-data",
                 "home-names",
-                "close-box"
+                "close-box",
+                "private-network"
             ]
         },
         "Operator": {

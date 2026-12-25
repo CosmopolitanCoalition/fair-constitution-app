@@ -30,8 +30,6 @@ class MeetingPoint
 
     public const PROVIDER = 'meeting_point';
 
-    public const SECRET_NAME = 'Meeting point key';
-
     /** The label in front of the name of the box, when the owner chose no other name. */
     public const LABEL = 'net';
 
@@ -267,7 +265,10 @@ class MeetingPoint
         if ($row->updated_by === null || preg_match('/^[A-Za-z0-9._-]{16,300}$/D', $plain) !== 1) {
             return false;
         }
-        $id = PersonalSecrets::keep((string) $row->updated_by, self::SECRET_NAME, self::PROVIDER, $plain);
+        $id = PersonalSecrets::keep((string) $row->updated_by, __('Meeting point key'), self::PROVIDER, $plain);
+        if ($row->api_secret_id !== null && $row->api_secret_id !== $id) {
+            DB::table('user_secrets')->where('id', $row->api_secret_id)->where('provider', self::PROVIDER)->delete();
+        }
         // The vault keeps the last characters of a secret as a reminder. No part of this key is kept in the open.
         DB::table('user_secrets')->where('id', $id)->update(['hint' => '']);
         $this->store->write(['api_secret_id' => $id, 'api_ends_at' => now()->addDays($days)]);

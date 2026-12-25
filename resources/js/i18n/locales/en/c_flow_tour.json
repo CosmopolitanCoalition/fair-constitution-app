@@ -177,5 +177,7 @@
   "walk_reach_box__the_box_makes_the_tunnel": "The box makes the tunnel by itself",
   "walk_move_site__to_another_box": "A site leaves this box",
   "walk_move_site__to_this_box": "A site comes to this box",
-  "walk_close_box__close_and_keep": "The list, the test of two minutes, and the closed box"
+  "walk_close_box__close_and_keep": "The list, the test of two minutes, and the closed box",
+  "walk_private_network__join_a_box": "A box joins the network of a linked box",
+  "walk_private_network__be_the_meeting_point": "A box becomes the meeting point"
 }

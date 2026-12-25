@@ -323,12 +323,12 @@ test('each menu is made from the rows', () => {
         assert.equal(new Set(list).size, list.length);
     }
     // The node page routes have a row (four merged pages only redirect), and the Settings list keeps its 30 items.
-    assert.equal(PAGES.filter((page) => page.href?.startsWith('/node')).length, 22); // work row W-1112 added /node/exposed; lane names-mail (W-0673) added /node/local-names; lane media-worker (W-0633) added /node/media-worker; lane satellite-node added /node/kind; work row W-1111 added /node/code
+    assert.equal(PAGES.filter((page) => page.href?.startsWith('/node')).length, 23); // work row W-1112 added /node/exposed and /node/network; lane names-mail (W-0673) added /node/local-names; lane media-worker (W-0633) added /node/media-worker; lane satellite-node added /node/kind; work row W-1111 added /node/code
     // Desk, fleet 14 merge: Map, Economy achievements and Record translation make forty-seven items.
     // Lane account-close-export (W-0651): My data makes forty-eight.
     // Lane home-shares (W-0729, W-0723): Home folders and Your other nodes make forty-nine.
-    assert.equal(SETTINGS_NAV.length, 59); // work row W-1112 added What is open; lane names-mail added Names at home; fleet 16 added mail; fleet 17 added six; W-1050 added Toolkits; W-1108 added Connections to offer
-    assert.equal(SETTINGS_NAV.filter((item) => item.operator).length, 11);
+    assert.equal(SETTINGS_NAV.length, 60); // work row W-1112 added What is open and Private network; lane names-mail added Names at home; fleet 16 added mail; fleet 17 added six; W-1050 added Toolkits; W-1108 added Connections to offer
+    assert.equal(SETTINGS_NAV.filter((item) => item.operator).length, 12);
 });
 
 test('the menu list files hold no address of their own', () => {

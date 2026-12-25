@@ -10,7 +10,6 @@ use App\Services\Federation\FederationClient;
 use App\Services\Federation\InstanceIdentityService;
 use App\Services\PrivateNetwork\MeetingPoint;
 use App\Services\PrivateNetwork\NetworkPolicy;
-use App\Services\PrivateNetwork\PrivateNetwork;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request as OutgoingRequest;
