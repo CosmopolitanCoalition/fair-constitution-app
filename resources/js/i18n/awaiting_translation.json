@@ -2,7 +2,7 @@
   "note": "Made by scripts/i18n/awaiting.mjs. English text that waits for a translation; it renders as the English fallback until then. \"finished\" names each finished language and what it lacks since then. \"waiting\" names what the other languages lack. Do not edit by hand.",
   "finished": {
     "es": {
-      "texts": 2316,
+      "texts": 2322,
       "namespaces": [
         "c_connlist.json",
         "c_worklist.json"
@@ -865,6 +865,11 @@
           "dmx_not_here_mail",
           "dmx_outside_new",
           "dmx_outside_note",
+          "jarvis_brain_agent",
+          "jarvis_brain_program",
+          "jarvis_brain_rules",
+          "jarvis_fold_failed",
+          "jarvis_older",
           "lcn_all_good",
           "lcn_all_note",
           "lcn_all_title",
@@ -1986,6 +1991,7 @@
         "You have a new text message.",
         "You have no mail draft that waits for you.",
         "You have no site on this box.",
+        "You have no such model connection. Choose one from the list.",
         "You have no telephone number on this box yet. Add one on the page People outside the mesh, part Phone numbers. Page: :page",
         "You have no telephone number on this box yet. Add one on the page People outside the mesh, part Phone numbers. Then start this guide again.",
         "You missed a call.",
@@ -2117,7 +2123,7 @@
       ]
     },
     "fr": {
-      "texts": 2316,
+      "texts": 2322,
       "namespaces": [
         "c_connlist.json",
         "c_worklist.json"
@@ -2980,6 +2986,11 @@
           "dmx_not_here_mail",
           "dmx_outside_new",
           "dmx_outside_note",
+          "jarvis_brain_agent",
+          "jarvis_brain_program",
+          "jarvis_brain_rules",
+          "jarvis_fold_failed",
+          "jarvis_older",
           "lcn_all_good",
           "lcn_all_note",
           "lcn_all_title",
@@ -4101,6 +4112,7 @@
         "You have a new text message.",
         "You have no mail draft that waits for you.",
         "You have no site on this box.",
+        "You have no such model connection. Choose one from the list.",
         "You have no telephone number on this box yet. Add one on the page People outside the mesh, part Phone numbers. Page: :page",
         "You have no telephone number on this box yet. Add one on the page People outside the mesh, part Phone numbers. Then start this guide again.",
         "You missed a call.",
@@ -4232,7 +4244,7 @@
       ]
     },
     "it": {
-      "texts": 2316,
+      "texts": 2322,
       "namespaces": [
         "c_connlist.json",
         "c_worklist.json"
@@ -5095,6 +5107,11 @@
           "dmx_not_here_mail",
           "dmx_outside_new",
           "dmx_outside_note",
+          "jarvis_brain_agent",
+          "jarvis_brain_program",
+          "jarvis_brain_rules",
+          "jarvis_fold_failed",
+          "jarvis_older",
           "lcn_all_good",
           "lcn_all_note",
           "lcn_all_title",
@@ -6216,6 +6233,7 @@
         "You have a new text message.",
         "You have no mail draft that waits for you.",
         "You have no site on this box.",
+        "You have no such model connection. Choose one from the list.",
         "You have no telephone number on this box yet. Add one on the page People outside the mesh, part Phone numbers. Page: :page",
         "You have no telephone number on this box yet. Add one on the page People outside the mesh, part Phone numbers. Then start this guide again.",
         "You missed a call.",
@@ -6347,7 +6365,7 @@
       ]
     },
     "pt": {
-      "texts": 2316,
+      "texts": 2322,
       "namespaces": [
         "c_connlist.json",
         "c_worklist.json"
@@ -7210,6 +7228,11 @@
           "dmx_not_here_mail",
           "dmx_outside_new",
           "dmx_outside_note",
+          "jarvis_brain_agent",
+          "jarvis_brain_program",
+          "jarvis_brain_rules",
+          "jarvis_fold_failed",
+          "jarvis_older",
           "lcn_all_good",
           "lcn_all_note",
           "lcn_all_title",
@@ -8331,6 +8354,7 @@
         "You have a new text message.",
         "You have no mail draft that waits for you.",
         "You have no site on this box.",
+        "You have no such model connection. Choose one from the list.",
         "You have no telephone number on this box yet. Add one on the page People outside the mesh, part Phone numbers. Page: :page",
         "You have no telephone number on this box yet. Add one on the page People outside the mesh, part Phone numbers. Then start this guide again.",
         "You missed a call.",
@@ -8536,9 +8560,9 @@
       "zh-Hans",
       "zu"
     ],
-    "page_texts": 26730,
+    "page_texts": 26735,
     "root_texts": 3,
-    "server_texts": 13920,
+    "server_texts": 13921,
     "groups": [
       {
         "languages": "all",
@@ -20941,6 +20965,7 @@
           "You have no site on this box.",
           "You have no such connection.",
           "You have no such device.",
+          "You have no such model connection. Choose one from the list.",
           "You have no telephone number on this box yet. Add one on the page People outside the mesh, part Phone numbers. Page: :page",
           "You have no telephone number on this box yet. Add one on the page People outside the mesh, part Phone numbers. Then start this guide again.",
           "You have no timer called :subject.",
