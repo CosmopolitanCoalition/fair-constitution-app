@@ -279,6 +279,21 @@ function shownBox(el, active) {
     return r;
 }
 
+/* Where an Up or Down press starts (W-1110). The words scroll before the focus moves on, so the focused control
+   can stand out of sight. The press then starts from the edge of the scrolling box it went behind. Without
+   this, Up from a choice behind the button bar went down to Back. */
+function pressFrom(active, dir, win) {
+    const r = plainBox(active.getBoundingClientRect());
+    if (dir !== 'up' && dir !== 'down') return r;
+    for (let node = active.parentElement; node && !['BODY', 'HTML'].includes(tagOf(node)); node = node.parentElement) {
+        if (!(node.scrollHeight > node.clientHeight + 1) || !/(auto|scroll)/.test(win.getComputedStyle?.(node)?.overflowY || '')) continue;
+        const b = node.getBoundingClientRect();
+        if (r.top >= b.bottom) return { ...r, top: b.bottom - 1, bottom: b.bottom };
+        if (r.bottom <= b.top) return { ...r, top: b.top, bottom: b.top + 1 };
+    }
+    return r;
+}
+
 /* The control an arrow is giving the focus to right now. It is set only for the time of that one
    focus call, so a focus by touch, by a page or by the Tab key is never taken for the remote. */
 let arriving = null;
@@ -301,7 +316,7 @@ function move(e, dir, doc, win) {
     let target = null;
     if (held) {
         const others = all.filter(el => el !== active);
-        const at = pickInDirection(plainBox(active.getBoundingClientRect()), others.map(el => (sideways ? shownBox(el, active) : plainBox(el.getBoundingClientRect()))), dir,
+        const at = pickInDirection(pressFrom(active, dir, win), others.map(el => (sideways ? shownBox(el, active) : plainBox(el.getBoundingClientRect()))), dir,
             sideways ? others.map(el => partBeside(el, active, layer)) : null);
         target = at >= 0 ? others[at] : null;
     } else {

@@ -63,6 +63,7 @@
  *             or Play here): a browser plays no sound before that.
  *   a tour run records no completion, and its sample world rolls back as in every practice run.
  */
+import { needsScrollStop, onSize } from '@/lib/scrollStop.js'
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { csrfFetch } from '@/lib/csrf.js'
@@ -161,7 +162,7 @@ const isLast = computed(() => nav.isLast())
  * the page is always on screen and presses that button, so a person never has to scroll to go on.
  * The marked button hides in the stage (first-start.css). Next takes its words and its disabled state. */
 const ownNext = ref(null)
-let ownWatch = null
+let ownWatch = null, sizeOff = null
 function ownNextButton() {
     const list = stageEl.value?.querySelectorAll ? [...stageEl.value.querySelectorAll('[data-fs-next]')] : []
     return list.length ? list[list.length - 1] : null
@@ -576,12 +577,7 @@ function readTitle() {
 }
 /* Row W-1110. True when the step is taller than the screen and holds no control: the stage is then a stop. */
 const scrollStop = ref(false)
-const CONTROL = 'a[href], button:not(:disabled):not([data-fs-next]), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), summary, [tabindex="0"]'
-function readScrollStop() {
-    const el = stageEl.value
-    scrollStop.value = Boolean(el && el.scrollHeight > el.clientHeight + 1
-        && ![...(el.querySelectorAll?.(CONTROL) || [])].some((c) => shown(c) && !c.closest?.('[inert]')))
-}
+function readScrollStop() { scrollStop.value = needsScrollStop(stageEl.value, '[data-fs-next]') }
 function readStep() { readOwnNext(); readTyping(); readTitle(); readScrollStop() }
 const listening = ref(false)
 let carVoice = null
@@ -685,7 +681,8 @@ onMounted(() => {
         ownWatch.observe(stageEl.value, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['disabled', 'aria-disabled', 'data-fs-next'] })
     }
     readStep()
-    window.addEventListener('resize', readScrollStop)
+    // The bar and the caption take room from the stage with no change of the window.
+    sizeOff = onSize(stageEl.value, readScrollStop)
     caption.value = currentCaption()
     nextTick(() => { focusEntry(); if (started.value) announceStep() })
     window.visualViewport?.addEventListener?.('resize', fitViewport)
@@ -700,7 +697,7 @@ onBeforeUnmount(() => {
     tourListener?.stop()
     follower.stop()
     document.documentElement.classList.remove('fs-on')
-    window.removeEventListener('resize', readScrollStop)
+    sizeOff?.()
     window.removeEventListener('keydown', onKey, true)
     window.removeEventListener('pointerdown', onPointer, true)
     if (welcome) window.removeEventListener('scroll', keepPageStill)

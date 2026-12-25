@@ -131,6 +131,7 @@
 .frame-head .cmdbar-caret { transform: rotate(0deg); }
 .frame-head .cmdbar-fly[open] > .cmdbar-btn .cmdbar-caret { transform: rotate(180deg); }
 
+.which-box { display: inline-block; }
 /* A phone on its side and a small tablet: the row holds the title and the buttons. The labels go,
    messages, keys and the "served by" chip go, and the title keeps its room (W-0548). */
 @media (max-width: 60rem) {
@@ -144,6 +145,15 @@
   .hdr-row--guest .frame-crumb { flex: 1 1 8rem; }
   .hdr-row--guest .header-spacer { display: none; }
   .hdr-row--guest .frame-tools { flex: 0 1 auto; flex-wrap: wrap; justify-content: flex-end; margin-inline-start: auto; min-inline-size: 0; max-inline-size: 100%; }
+}
+
+/* A television of 1280 pixels has type and buttons twice as large, so its row is as crowded as the row of a small
+   tablet (W-1110): the page name lay over Learn and the person button was cut off at the side. The same controls
+   give way there. Messages, and accounts and keys, are in the person menu; the box is on its own page. */
+@media (max-width: 90rem) {
+  [data-screen="tv"] .frame-head .frame-tools .which-box, [data-screen="tv"] .frame-messages, [data-screen="tv"] .frame-keys { display: none; }
+  [data-screen="tv"] .frame-narrow-dot { display: grid; }
+  [data-screen="tv"] .frame-head .frame-crumb { min-inline-size: 12rem; }
 }
 
 /* A narrow screen keeps the page name and the buttons. */

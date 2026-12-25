@@ -91,7 +91,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <div ref="rootEl" class="cmdbar" :aria-label="learnOnly ? t('c_shell_components.cmd_bar.aria_learn', 'Learn') : t('c_shell_components.cmd_bar.aria_nav_learn', 'Navigation and learn')" @toggle.capture="onToggle">
+    <div ref="rootEl" class="cmdbar" role="group" :aria-label="learnOnly ? t('c_shell_components.cmd_bar.aria_learn', 'Learn') : t('c_shell_components.cmd_bar.aria_nav_learn', 'Navigation and learn')" @toggle.capture="onToggle">
         <div class="cmdbar-flies">
             <details v-if="!learnOnly && menu" class="cmdbar-fly" id="cmd-menu">
                 <summary class="cmdbar-btn">

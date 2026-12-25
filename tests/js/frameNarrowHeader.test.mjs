@@ -146,3 +146,14 @@ test('what gives way is in the person menu on a phone', () => {
     assert.match(bar, /class="cmdbar-fly" id="cmd-learn"/);
     assert.match(bar, /class="cmdbar-fly" id="cmd-demo"/);
 });
+
+test('W-1110: a television of 1280 pixels gives its header the room of a small tablet, and the chip of the box obeys', () => {
+    for (const sel of ['.frame-head .frame-tools .which-box', '.frame-messages', '.frame-keys']) {
+        assert.ok(hidden('[data-screen="tv"] ' + sel, 1280), sel);
+        assert.ok(!hidden('[data-screen="tv"] ' + sel, 1920), sel + ' stays on a wide television');
+    }
+    assert.equal(value('[data-screen="tv"] .frame-narrow-dot', 'display', 1280), 'grid');
+    // A rule in the component has no cascade layer and wins over frame.css, so the chip must not set its display there.
+    const chip = read('resources/js/Components/Node/WhichBox.vue');
+    assert.doesNotMatch(chip.slice(chip.indexOf('<style')), /\.which-box \{[^}]*display/);
+});

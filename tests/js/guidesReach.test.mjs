@@ -7,7 +7,8 @@
 //   2. the choices that are not the Tab stop (tabindex -1) could not be reached by the engine;
 //   3. the text after the last control of a page could not be read with a remote: the arrow jumped over it;
 //   4. a long step with no control could not be scrolled with the keyboard;
-//   5. a screen that draws its own heading was a step with no name.
+//   5. a screen that draws its own heading was a step with no name;
+//   6. the words of a filled button that is pressed (the chosen view of the calendar) had a contrast of 1.35.
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import test from 'node:test';
@@ -182,4 +183,34 @@ test('every step of every guide has its title, its spoken line and its chapter i
         }
     }
     assert.ok(steps > 800, 'steps read ' + steps);
+});
+
+test('a pressed button that is filled keeps the words of its fill', () => {
+    const css = read('resources/css/cga/components.css');
+    assert.match(css, /\.btn--primary\[aria-pressed="true"\] \{ color: var\(--gov-primary-fg\); \}/);
+    assert.ok(css.indexOf('.btn--primary[aria-pressed') > css.indexOf('.btn[aria-pressed'), 'the rule of the fill comes last');
+});
+
+test('a scrolling box of words alone is a stop for the keyboard; a box with a control is not', async () => {
+    const { needsScrollStop } = await import('../../resources/js/lib/scrollStop.js');
+    const control = (over = {}) => ({ getClientRects: () => [1], matches: () => false, closest: () => null, ...over });
+    const box = (kids, tall = 900) => ({ scrollHeight: tall, clientHeight: 500, querySelectorAll: () => kids });
+    assert.equal(needsScrollStop(null), false);
+    assert.equal(needsScrollStop(box([])), true);
+    assert.equal(needsScrollStop(box([], 500)), false, 'nothing to scroll');
+    assert.equal(needsScrollStop(box([control()])), false);
+    assert.equal(needsScrollStop(box([control({ getClientRects: () => [] })])), true, 'a hidden control does not count');
+    assert.equal(needsScrollStop(box([control({ matches: () => true })]), '[data-fs-next]'), true, 'Next stands in its own bar');
+    assert.match(read('resources/js/Layouts/AppShellV2.vue'), /<main id="main" ref="mainEl"[^>]*:tabindex="mainStop \? 0 : undefined"/);
+});
+
+test('Up from a choice that the words pushed behind the button bar goes up, never down to Back', () => {
+    const p = page({ scrollTop: 0 });
+    const made = (rect, parent) => ({ ...p.menu, parentElement: parent, getBoundingClientRect: () => rect, focus() { p.doc.activeElement = this; } });
+    const sound = made(box(900, -70), null), back = made(box(100, 612, 200, 40), null), choice = made(box(100, 605, 900, 120), p.main);
+    p.main.kids = [choice];
+    p.doc.all = [sound, choice, back];
+    p.doc.activeElement = choice;
+    p.press('ArrowUp');
+    assert.equal(p.doc.activeElement, sound);
 });

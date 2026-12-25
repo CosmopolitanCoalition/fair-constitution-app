@@ -76,7 +76,8 @@ async function toggle() {
 </template>
 
 <style scoped>
-.which-box { position: relative; display: inline-block; font-size: var(--text-sm); }
+/* Its display is in frame.css: a rule here has no cascade layer, so it would win over the narrow header that hides the chip. */
+.which-box { position: relative; font-size: var(--text-sm); }
 .which-box__chip { display: inline-flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; padding: var(--space-1) var(--space-3); border: 1px solid var(--gov-border); border-radius: var(--radius-md); background: var(--gov-surface); color: var(--gov-fg); cursor: pointer; }
 .which-box__data { color: var(--gov-fg-muted); }
 .which-box__panel { position: absolute; z-index: 40; inset-inline-end: 0; margin-block-start: var(--space-2); min-inline-size: min(22rem, 90vw); padding: var(--space-3); border: 1px solid var(--gov-border); border-radius: var(--radius-lg); background: var(--gov-surface); display: grid; gap: var(--space-2); }

@@ -392,6 +392,9 @@ li:first-child > .btn.btn--row.frame-row { border-block-start: 0; }
 .btn.btn--row:hover { background: color-mix(in oklch, var(--gov-fg) 5%, transparent); }
 .btn[disabled], .btn[aria-disabled="true"] { opacity: .5; cursor: not-allowed; }
 .btn[aria-pressed="true"] { border-color: var(--gov-gold); color: var(--gov-gold-fg); }
+/* The gold words are for the plain button. On the filled button they had a contrast of 1.35 (W-1110). */
+.btn--primary[aria-pressed="true"] { color: var(--gov-primary-fg); }
+.btn--gold[aria-pressed="true"] { color: var(--cc-gold-950); }
 
 /* Forms */
 .field { display: flex; flex-direction: column; gap: var(--space-1); margin-block-end: var(--space-4); }
