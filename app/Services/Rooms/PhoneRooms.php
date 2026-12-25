@@ -94,7 +94,7 @@ class PhoneRooms
                 'code_sealed' => SecretVault::seal('guest-call-code:'.$id, $code), 'expires_at' => $invite->expires_at ?? now()->addDays(7), 'created_at' => now(), 'updated_at' => now()]);
         }
 
-        throw new \RuntimeException('No free code for this guest link.');
+        throw new \RuntimeException(__('No free code for this guest link.'));
     }
 
     private static function hash(string $channelId, string $code): string
@@ -186,12 +186,14 @@ class PhoneRooms
         $mark = Str::random(48);
         DB::table('guest_phone_calls')->where('id', $rec->id)->update(['stream_mark' => hash('sha256', $mark), 'updated_at' => now()]);
 
-        return TwilioVoice::twiml(
-            self::say(__('You are in the call now.'))
-            .'<Connect action="'.TwilioVoice::x(TwilioChannel::hook($channel, 'room-done', (string) $call->id)).'"><Stream url="'.TwilioVoice::x($stream).'">'
-            .'<Parameter name="call" value="'.TwilioVoice::x((string) $call->id).'"/><Parameter name="mark" value="'.TwilioVoice::x($mark).'"/>'
-            .'<Parameter name="room" value="1"/><Parameter name="seconds" value="'.CallServerPhone::MAX_SECONDS.'"/></Stream></Connect>'
-        );
+        $facts = '';
+        foreach (['call' => $call->id, 'mark' => $mark, 'room' => 1, 'seconds' => CallServerPhone::MAX_SECONDS] as $name => $value) {
+            $facts .= '<Parameter name="'.$name.'" value="'.TwilioVoice::x((string) $value).'"/>';
+        }
+        $sound = '<Connect action="'.TwilioVoice::x(TwilioChannel::hook($channel, 'room-done', (string) $call->id)).'">'
+            .'<Stream url="'.TwilioVoice::x($stream).'">'.$facts.'</Stream></Connect>';
+
+        return TwilioVoice::twiml(self::say(__('You are in the call now.')).$sound);
     }
 
     /** The sound stream ended: the host removed the caller, the call ended or the program lost it. */

@@ -49,7 +49,7 @@ class CallServerPhone
             'max_call_duration' => self::MAX_SECONDS.'s',
         ]);
         if (! $answer->successful()) {
-            throw new RuntimeException('The telephone part of the call server refused the call (HTTP '.$answer->status().').');
+            throw new RuntimeException(__('The telephone part of the call server refused the call (HTTP :status).', ['status' => $answer->status()]));
         }
     }
 }
