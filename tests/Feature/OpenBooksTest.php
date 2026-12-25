@@ -81,9 +81,9 @@ class OpenBooksTest extends TestCase
         DB::table('organizations')->where('id', $org)->update(['carried_by' => 'template']);
         DB::table('org_open_books')->delete();
         $this->getJson($this->url($org))->assertJsonPath('open', true);
-        $this->actingAs($agent)->putJson($this->url($org), ['open' => false])->assertOk();
+        $this->actingAs($agent)->putJson($this->url($org), ['open' => false, 'intro' => 'Not ready yet.'])->assertOk()->assertJsonPath('books.intro', 'Not ready yet.');
         $this->signOut();
-        $this->getJson($this->url($org))->assertJsonPath('open', false);
+        $this->getJson($this->url($org))->assertJsonPath('open', false)->assertJsonPath('intro', '');
     }
 
     public function test_every_payment_of_the_box_is_a_receipt_with_no_payer_and_a_donation_request_shows_the_costs(): void
@@ -91,6 +91,7 @@ class OpenBooksTest extends TestCase
         $agent = $this->person('agent@example.org');
         $org = $this->madeOrg($agent, 'Garden Club');
         $this->connectStripe($agent, 'organization', $org);
+        DB::table('payment_accounts')->update(['mode' => 'live']); // the stand-in takes real money here
         $gift = $this->payButton($agent, 'organization', $org, ['name' => 'Give', 'kind' => 'gift', 'suggested' => ['10']]);
         $plain = $this->payButton($agent, 'organization', $org, ['name' => 'Seeds', 'amount' => '4']);
         $this->fakeStripe();
@@ -121,6 +122,10 @@ class OpenBooksTest extends TestCase
         $this->publishMade($agent, $site);
         $this->signOut();
         $this->get('/site/garden')->assertOk()->assertSee('Paid out this year: 30.00 USD.')->assertSee('href="'.$this->url($org).'"', false);
+        // The public page of the donation button says the same, and the page of another button does not.
+        $books = fn (string $button) => $this->get("/pay/$button")->assertOk()->viewData('page')['props']['books'];
+        $this->assertSame(['href' => $this->url($org), 'open' => 'See every receipt and every cost', 'says' => 'Paid out this year: 30.00 USD.'], $books($gift));
+        $this->assertNull($books($plain));
         // The assistant says the same, and the spoken words reach the tool with no model.
         $said = app(SpokenBooks::class)->tool((string) $agent->id, ['text' => 'What did the Garden Club pay?']);
         $this->assertStringContainsString('Garden Club, this year: received 24.00 USD, paid 30.00 USD.', $said['text']);
@@ -131,6 +136,56 @@ class OpenBooksTest extends TestCase
         $this->actingAs($agent)->putJson($this->url($org), ['open' => false])->assertOk();
         $this->signOut();
         $this->get('/site/garden')->assertOk()->assertDontSee('Paid out this year')->assertDontSee('open-accounts');
+        $this->assertNull($books($gift));
+    }
+
+    /** A test key moves no money, so its payments are no receipts, also after the organization takes the live key. */
+    public function test_a_payment_with_a_test_key_is_no_receipt(): void
+    {
+        $agent = $this->person('agent@example.org');
+        $org = $this->madeOrg($agent, 'Garden Club');
+        $this->connectStripe($agent, 'organization', $org);
+        $gift = $this->payButton($agent, 'organization', $org, ['name' => 'Give', 'kind' => 'gift', 'suggested' => ['10']]);
+        $this->fakeStripe();
+        $this->postJson("/pay/$gift/checkout", ['amount' => '25'])->assertOk();
+        $this->stripeNotice($this->payAtStripe(), 'evt_1')->assertOk();
+        $this->assertSame(1, DB::table('payment_reports')->count());
+        $this->open($agent, $org);
+        $amounts = fn () => array_column($this->getJson($this->url($org))->json('receipts.lines'), 'amount');
+        $this->assertSame([], $amounts());
+        DB::table('payment_accounts')->update(['mode' => 'live']);
+        $this->assertSame([], $amounts());
+        $this->postJson("/pay/$gift/checkout", ['amount' => '7'])->assertOk();
+        $this->stripeNotice($this->payAtStripe(), 'evt_2')->assertOk();
+        $this->assertSame(['7.00 USD'], $amounts());
+        // A row from before the column has the mode of its account.
+        DB::table('payment_reports')->update(['is_test' => null]);
+        $this->assertCount(2, $amounts());
+        DB::table('payment_accounts')->update(['mode' => 'test']);
+        $this->assertSame([], $amounts());
+    }
+
+    public function test_a_connection_that_is_added_again_reads_the_same_lines(): void
+    {
+        $agent = $this->person('agent@example.org');
+        $org = $this->madeOrg($agent, 'Garden Club');
+        $asked = [];
+        Http::fake(function (OutRequest $r) use (&$asked) {
+            $asked[] = $r->url();
+
+            return Http::response(['usage_records' => [['start_date' => '2027-01-01', 'price' => str_contains($r->url(), 'AC2') ? '5' : '3', 'price_unit' => 'usd']]]);
+        });
+        $read = fn () => array_column($this->postJson($this->url($org).'/read')->assertOk()->json('books.sums'), 'paid');
+        $first = $this->account($agent, $org, 'twilio_costs', ['account_sid' => 'AC1', 'key_sid' => 'SK1']);
+        $this->assertSame(['3.00 USD'], $read());
+        $this->deleteJson("/organizations/$org/accounts/$first")->assertOk();
+        $this->account($agent, $org, 'twilio_costs', ['account_sid' => 'AC1', 'key_sid' => 'SK2']);
+        $this->assertSame(['3.00 USD'], $read(), 'The same account at Twilio is not counted twice.');
+        // Another account at Twilio is another cost, and its first reading goes back one year.
+        $asked = [];
+        $this->postJson("/organizations/$org/accounts", ['service' => 'twilio_costs', 'name' => 'Second', 'config' => ['account_sid' => 'AC2', 'key_sid' => 'SK3'], 'client_secret' => 'made-up-secret'])->assertCreated();
+        $this->assertSame(['8.00 USD'], $read());
+        $this->assertStringContainsString('AC2/Usage/Records/Monthly.json?Category=totalprice&StartDate=2026-03-01', implode(' ', $asked));
     }
 
     public function test_a_line_needs_an_amount_and_a_day_and_a_line_taken_back_stays_with_its_mark(): void

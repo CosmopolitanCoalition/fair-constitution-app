@@ -98,7 +98,7 @@ class OpenBooks
             'open' => $open, 'can_manage' => $may, 'year' => $year, 'years' => [], 'intro' => (string) ($row->intro ?? ''), 'sums' => [], 'by_service' => [],
             'receipts' => null, 'costs' => null, 'log' => [], 'donate' => null, 'settings' => null, 'today' => now('UTC')->toDateString()];
         if (! $open && ! $may) {
-            return $out;
+            return ['intro' => ''] + $out; // the words are not public before the accounts are
         }
         $out['years'] = $this->years($id, $now);
         $out['sums'] = $this->sums($id, $year);
@@ -201,10 +201,14 @@ class OpenBooks
         if ($kind === 'receipt' && Schema::hasTable('payment_reports')) {
             $net = PaymentReports::refundsReady() ? '(amount_minor - COALESCE(refunded_minor, 0))' : 'amount_minor';
             $what = PaymentReports::kindsReady() ? 'kind' : 'NULL';
+            // A payment in the test mode of the provider moved no money, so it is no receipt. A row kept before
+            // is_test was there has the mode of its account now.
+            $noTest = Schema::hasTable('payment_accounts') ? fn ($q) => $q->whereNotIn('account_id', DB::table('payment_accounts')->where('owner_type', 'organization')->where('owner_id', $organizationId)->where('mode', '!=', 'live')->select('id')) : fn ($q) => $q;
+            $real = PaymentReports::testsReady() ? fn ($q) => $q->where('is_test', false)->orWhere(fn ($q) => $noTest($q->whereNull('is_test'))) : $noTest;
             // The day of a payment in UTC, the same day the year is counted in.
             $day = DB::connection()->getDriverName() === 'pgsql' ? "to_char(paid_at AT TIME ZONE 'UTC', 'YYYY-MM-DD')" : 'substr(paid_at, 1, 10)';
             $own->unionAll(DB::table('payment_reports')->where('owner_type', 'organization')->where('owner_id', $organizationId)
-                ->where('paid_at', '>=', $from)->where('paid_at', '<', $until)->whereRaw("$net > 0")
+                ->where('paid_at', '>=', $from)->where('paid_at', '<', $until)->whereRaw("$net > 0")->where($real)
                 ->selectRaw("id, $day AS day, $what AS title, NULL AS note, $net AS amount_minor, currency, 'box' AS source, NULL AS taken_back_at"));
         }
 
@@ -244,6 +248,21 @@ class OpenBooks
         $paid = $this->rows((string) $org->id, 'cost', (int) now('UTC')->format('Y'), true)->groupBy('currency')->orderBy('currency')->selectRaw('currency, SUM(amount_minor) AS minor')->get();
 
         return ['href' => self::href((string) $org->id), 'paid' => $paid->map(fn ($r) => Money::show((int) $r->minor, (string) $r->currency))->all()];
+    }
+
+    /**
+     * The same beside the public page of one donation button, in the words of the reader. Null for every other button.
+     *
+     * @param  array<string, mixed>  $card  PaymentButtons::publicButton
+     * @return array{href: string, says: string, open: string}|null
+     */
+    public function besideButton(array $card): ?array
+    {
+        $b = ($card['kind'] ?? null) === PaymentButtons::GIFT ? DB::table('payment_buttons')->where('id', $card['id'])->first(['owner_type', 'owner_id']) : null;
+        $books = $b === null ? null : $this->beside((string) $b->owner_type, (string) $b->owner_id);
+
+        return $books === null ? null : ['href' => $books['href'], 'open' => __('See every receipt and every cost'),
+            'says' => $books['paid'] === [] ? __('No cost is written down for this year yet.') : __('Paid out this year: :amounts.', ['amounts' => implode(', ', $books['paid'])])];
     }
 
     // ── What an officer does ─────────────────────────────────────────────────────────────────

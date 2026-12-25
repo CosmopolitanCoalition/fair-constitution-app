@@ -14,7 +14,7 @@ import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
 import { csrfFetch } from '@/lib/csrf';
 
-const props = defineProps({ button: Object, result: { type: String, default: null }, amount: { type: String, default: null } });
+const props = defineProps({ button: Object, result: { type: String, default: null }, amount: { type: String, default: null }, books: { type: Object, default: null } });
 const { t } = useI18n();
 const amount = ref(props.amount || ''); // a donation block names the amount in the address (W-1046)
 const busy = ref(false), error = ref('');
@@ -54,6 +54,8 @@ async function go() {
                 <template #control="{ id }"><input :id="id" v-model="amount" class="field-input" inputmode="decimal" maxlength="12" autocomplete="off"></template>
             </Field>
             <p>{{ t(`c_personal.pay_interval_${button.interval}`) }}</p>
+            <!-- W-1120: the costs of the organization beside its request for a gift. -->
+            <p v-if="books">{{ books.says }} <a :href="books.href">{{ books.open }}</a></p>
             <p class="muted">{{ t('c_personal.pay_page_where', { provider: providerName }) }}</p>
             <Btn variant="primary" :disabled="busy || (!button.amount && !amount)" @click="go">{{ t('c_personal.pay_page_continue', { provider: providerName }) }}</Btn>
         </section>

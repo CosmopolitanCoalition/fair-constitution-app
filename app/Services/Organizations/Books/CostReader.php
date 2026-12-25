@@ -79,10 +79,12 @@ class CostReader
             $id = (string) $a->id;
             $no = null;
             $client = $this->accounts->reader($id, $by, $no);
-            $first = ! DB::table('org_book_entries')->where('organization_id', $organizationId)->where('org_account_id', $id)->exists();
-            $months = $client === null ? null : rescue(fn () => $this->months($client, (string) $a->provider, json_decode((string) $a->config, true) ?: [], $first ? self::FIRST : self::AGAIN), null, false);
+            $config = json_decode((string) $a->config, true) ?: [];
+            $key = self::keyOf((string) $a->provider, $config);
+            $first = ! DB::table('org_book_entries')->where('organization_id', $organizationId)->where('read_key', 'like', $key.':%')->exists();
+            $months = $client === null ? null : rescue(fn () => $this->months($client, (string) $a->provider, $config, $first ? self::FIRST : self::AGAIN), null, false);
             if ($months !== null) {
-                $this->keep($organizationId, $id, (string) $a->provider, $months);
+                $this->keep($organizationId, $id, $key, (string) $a->provider, $months);
             }
             // A failed reading keeps the day of the last good one.
             $reads[$id] = $months === null ? ['ok' => false, 'at' => $kept[$id]['at'] ?? null] : ['ok' => true, 'at' => now('UTC')->toIso8601String()];
@@ -128,15 +130,24 @@ class CostReader
         }
     }
 
+    /**
+     * The account at the service itself: the Twilio account or the Azure subscription. An officer who removes the
+     * connection and adds it again, or adds it twice, reads the same lines and no month counts twice.
+     */
+    private static function keyOf(string $service, array $config): string
+    {
+        return substr(hash('sha256', $service.'|'.strtolower((string) ($config['account_sid'] ?? $config['subscription_id'] ?? ''))), 0, 40);
+    }
+
     /** @param  list<array{month: string, minor: int, currency: string}>  $months */
-    private function keep(string $organizationId, string $accountId, string $service, array $months): void
+    private function keep(string $organizationId, string $accountId, string $key, string $service, array $months): void
     {
         foreach ($months as $m) {
             $day = Carbon::parse($m['month'].'-01', 'UTC')->endOfMonth();
             $day = ($day->isFuture() ? now('UTC') : $day)->toDateString();
             DB::table('org_book_entries')->upsert([['id' => (string) Str::uuid(), 'organization_id' => $organizationId, 'kind' => 'cost', 'title' => $service, 'amount_minor' => $m['minor'],
-                'currency' => $m['currency'], 'day' => $day, 'source' => 'read', 'org_account_id' => $accountId, 'read_key' => $accountId.':'.$m['month'].':'.$m['currency'], 'created_at' => now(), 'updated_at' => now()]],
-                ['organization_id', 'read_key'], ['title', 'amount_minor', 'day', 'updated_at']);
+                'currency' => $m['currency'], 'day' => $day, 'source' => 'read', 'org_account_id' => $accountId, 'read_key' => $key.':'.$m['month'].':'.$m['currency'], 'created_at' => now(), 'updated_at' => now()]],
+                ['organization_id', 'read_key'], ['title', 'amount_minor', 'day', 'org_account_id', 'updated_at']);
         }
     }
 

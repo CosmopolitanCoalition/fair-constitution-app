@@ -187,9 +187,13 @@ class SignupCreditsTest extends TestCase
         $this->assertSame('default', $this->on($someone)['key']);
         $this->credits()->choose($someone, null);
         $this->assertSame('node', $this->on($someone)['key']);
-        // A receiver with no code is passed over.
+        // A receiver with no code is passed over, and the settings name the one who stands first in the guide.
         $this->credits()->saveCode($owner, null, 'restream', '');
         $this->assertSame('default', $this->on($someone)['key']);
+        $this->assertSame('Cosmopolitan Party Foundation', $this->credits()->settings($someone)['default_label']);
+        // The default of the software is the same as no choice of the box.
+        $this->assertNull($this->credits()->setNodeDefault($owner, 'default'));
+        $this->assertNull($this->credits()->nodeDefault());
         // A choice of "nobody" stays, whatever codes come later.
         $this->credits()->choose($someone, 'nobody');
         $this->credits()->saveCode($owner, null, 'restream', 'box-9');
@@ -225,6 +229,7 @@ class SignupCreditsTest extends TestCase
         $this->assertFalse($has($member));
         DB::table('organizations')->update(['status' => 'dissolved']);
         $this->assertFalse($has($agent));
+        $this->assertSame([], $this->credits()->organizationsForOwner($owner));
     }
 
     public function test_only_a_plain_code_of_the_right_person_is_kept(): void
@@ -485,5 +490,15 @@ class SignupCreditsTest extends TestCase
         foreach ([['/settings/sign-up-credits', 'GET'], ['/settings/sign-up-credits/code', 'PUT'], ['/settings/sign-up-credits/default', 'PUT']] as [$path, $method]) {
             $this->assertFalse($may($path, $method), $path);
         }
+        // The answer to the choice holds none of the settings, also for the owner of the box.
+        $owner = $this->person(true);
+        $phone = ['id' => 'x', 'until' => now()->addMinutes(5)->getTimestamp()] + $step;
+        $r = Request::create('/settings/sign-up-credits/choice', 'PUT', ['receiver' => 'nobody']);
+        $r->setUserResolver(fn () => $owner);
+        $r->setLaravelSession($session = app('session.store'));
+        $session->put(PhoneSteps::SESSION, $phone);
+        $this->assertSame(['choice' => 'nobody'], app(\App\Http\Controllers\Personal\SignupCreditsController::class)->choose($r)->getData(true));
+        $session->forget(PhoneSteps::SESSION);
+        $this->assertArrayHasKey('owner', app(\App\Http\Controllers\Personal\SignupCreditsController::class)->choose($r)->getData(true));
     }
 }

@@ -276,7 +276,7 @@
   "obk_connect": "Connect {name}",
   "obk_settings": "Who sees the accounts",
   "obk_open": "Show the accounts to everybody",
-  "obk_open_hint": "Payments that came through this box are in the list by themselves, with no name of a payer.",
+  "obk_open_hint": "Payments that came through this box are in the list by themselves, with no name of a payer. A payment made with the test key of the provider is not in it.",
   "obk_words": "Your words at the top of the page",
   "obk_button": "Donation button beside the accounts",
   "obk_button_none": "No button",

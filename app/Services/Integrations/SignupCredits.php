@@ -223,7 +223,8 @@ final class SignupCredits
             return __('Show this organization to everybody first.');
         }
 
-        return $this->keep(self::NODE, self::BOX, $receiver);
+        // The default of the software is what stands there with no choice of the box.
+        return $this->keep(self::NODE, self::BOX, $receiver === self::DEFAULT ? null : $receiver);
     }
 
     /** Every receiver a person can choose in the settings, for any service: key => label. "Nobody" is always the last. @return array<string, string> */
@@ -294,7 +295,8 @@ final class SignupCredits
             // A receiver whose code is gone is no choice any more: the default stands in its place, as in a guide.
             'choice' => $choice !== null && isset($seen[$choice]) ? $choice : null,
             'receivers' => $rows($seen),
-            'default_label' => $seen[$this->nodeDefault() ?? self::DEFAULT] ?? $seen[self::NOBODY],
+            // The same order as in a guide (first): a default of the box with no code gives its place to the default of the software.
+            'default_label' => $seen[$this->nodeDefault() ?? self::DEFAULT] ?? $seen[self::DEFAULT] ?? $seen[self::NOBODY],
             'programmes' => array_map(fn (string $s) => ['service' => $s, 'name' => (string) SignupProgrammes::find($s)['name'], 'receiver' => SignupProgrammes::said($s, 'receiver'),
                 'new_user' => SignupProgrammes::said($s, 'new_user'), 'terms' => SignupProgrammes::find($s)['terms'], 'checked' => SignupProgrammes::find($s)['checked']], SignupProgrammes::paying()),
             'owner' => ! NodeOperators::holds($by) ? null : [
@@ -383,6 +385,7 @@ final class SignupCredits
             return [];
         }
         $rows = DB::table('signup_credit_codes as c')->join('organizations as o', 'o.id', '=', 'c.owner_id')->where('c.owner_type', 'organization')
+            ->where('o.status', '!=', 'dissolved')->when(Schema::hasColumn('organizations', 'deleted_at'), fn ($q) => $q->whereNull('o.deleted_at'))
             ->orderBy('o.name')->orderBy('c.service')->limit(self::MOST * 10)->get(['c.owner_id', 'c.service', 'c.shown_to', 'o.name']);
 
         return $rows->groupBy('owner_id')->map(fn ($g, $id) => ['id' => (string) $id, 'name' => (string) $g[0]->name,

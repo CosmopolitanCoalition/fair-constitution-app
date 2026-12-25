@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Personal;
 
 use App\Http\Controllers\Controller;
 use App\Services\Identity\NodeOperators;
+use App\Services\Integrations\PhoneSteps;
 use App\Services\Integrations\SignupCredits;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -31,7 +32,13 @@ class SignupCreditsController extends Controller
     {
         $d = $r->validate(['receiver' => ['present', 'nullable', 'string', 'max:64']]);
 
-        return $this->answer($r, $this->credits->choose($r->user(), $d['receiver']));
+        $no = $this->credits->choose($r->user(), $d['receiver']);
+        // A phone signed in for one step keeps the choice and reads nothing of the settings.
+        if ($no === null && PhoneSteps::ofSession($r) !== null) {
+            return response()->json(['choice' => $this->credits->choiceOf($r->user())]);
+        }
+
+        return $this->answer($r, $no);
     }
 
     public function setDefault(Request $r): JsonResponse

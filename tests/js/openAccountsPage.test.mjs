@@ -64,3 +64,18 @@ test('a person who manages takes a line back, reads the costs and sees what fail
     assert.ok(m.find((n) => n.props?.role === 'alert').some((n) => textOf(n).includes('Twilio did not answer.')));
     assert.deepEqual(calls.map((c) => c.slice(0, 2)), [['DELETE', '/organizations/o1/open-accounts/lines/e1?year=2027'], ['POST', '/organizations/o1/open-accounts/read?year=2027']]);
 });
+
+test('the page of a donation button shows the costs of the organization while its accounts are open', async () => {
+    const page = async (more) => {
+        const loader = createLoader({ stubs: { '@/lib/csrf': { csrfFetch: async () => ({ ok: true, json: async () => ({}) }) },
+            '@/Components/Surface/PageScaffold.vue': { default: { setup: (p, { slots }) => () => h('main', [slots.intro?.(), slots.default?.()]) } } }, globals: { document: globalThis.document } });
+        const m = mount(await loader.load('resources/js/Pages/Pay/Button.vue'), { button: { id: 'b1', name: 'Give', owner: 'Garden Club', provider: 'stripe', amount: null, currency: 'USD', interval: 'once', suggested: [], kind: 'gift' }, ...more });
+        await settle();
+        assert.deepEqual(m.errors, []);
+        return m;
+    };
+    const m = await page({ books: { href: '/organizations/o1/open-accounts', says: 'Paid out this year: 30.00 USD.', open: 'See every receipt and every cost' } });
+    assert.ok(m.text().includes('Paid out this year: 30.00 USD.'));
+    assert.equal(m.find((n) => n.tag === 'a' && textOf(n) === 'See every receipt and every cost')[0].props.href, '/organizations/o1/open-accounts');
+    assert.ok(!(await page({})).text().includes('Paid out'));
+});

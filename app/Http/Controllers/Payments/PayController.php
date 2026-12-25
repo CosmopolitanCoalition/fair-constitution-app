@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Payments;
 
 use App\Http\Controllers\Controller;
+use App\Services\Organizations\Books\OpenBooks;
 use App\Services\Payments\PaymentButtons;
 use App\Services\Payments\PaymentNotices;
 use App\Services\Payments\PaymentSupport;
@@ -30,7 +31,9 @@ class PayController extends Controller
         // A donation block names the amount the giver chose in the address.
         $amount = $r->query('amount');
 
-        return Inertia::render('Pay/Button', ['button' => $card, 'result' => null, 'amount' => is_string($amount) ? $this->buttons->takes($card, $amount) : null]);
+        return Inertia::render('Pay/Button', ['button' => $card, 'result' => null, 'amount' => is_string($amount) ? $this->buttons->takes($card, $amount) : null,
+            // W-1120: what the organization pays, beside the request for a gift, while its accounts are open.
+            'books' => app(OpenBooks::class)->besideButton($card)]);
     }
 
     /** Ask the owner's provider for its checkout page, and give its address to the payer's browser. */
