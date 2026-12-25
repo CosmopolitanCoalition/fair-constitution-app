@@ -525,7 +525,7 @@ class AssistantService
             // Rows W-0511, W-0513: the act, the kind and how often are read from the person's own words.
             'bkp_act' => ['text' => $message],
             // Work row W-1116: the level, the place, the readers and the name are read from the person's own words.
-            'mpc_set' => ['text' => $message],
+            'mpc_set', 'mpc_who' => ['text' => $message],
             // W-1050: the act and the request are read from the person's own words.
             'tkr_queue' => [],
             'tkr_act' => \App\Services\Sites\Toolkit\ToolkitTools::words($message),
@@ -1174,6 +1174,7 @@ When the person tells you a lasting fact about themselves that will help later, 
                 'place' => ['type' => 'string', 'description' => 'Only for area: the name of one of the places of the confirmed home. Leave it out for the smallest one that may show'],
                 'who' => ['type' => 'string', 'enum' => \App\Services\Atlas\SpokenMapChoice::AUDIENCES, 'description' => 'Only for area: who sees it. Leave it out for people signed in on this box'],
                 'with_name' => ['type' => 'boolean', 'description' => 'Only for area: show the name too. False unless the person asks for it']],
+            'mpc_who' => ['place' => ['type' => 'string', 'description' => 'The name of one place, to hear only who shows as that area. Leave it out for the whole map']],
             // Lane follower-counts.
             'flc_followers' => ['text' => ['type' => 'string', 'description' => 'The person\'s own words, for example: how many people follow us on Instagram, how many followers do I have']],
             // W-1050.

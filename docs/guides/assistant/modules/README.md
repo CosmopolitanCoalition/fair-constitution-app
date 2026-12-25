@@ -24,7 +24,7 @@ The set-up guides of the ways to reach the assistant are one folder up: [app.md]
 | [Community](community.md) | Reads the public record of the communities you live in. | 7 |
 | [Household](household-acts.md) | Invites a person to a household you head, after you approve it. | 1 |
 | [Messages and posts](messages-posts.md) | Sends a message or writes a post, after you approve it. | 2 |
-| [My settings](my-settings.md) | Changes one of a short list of your own settings, after you approve it. | 3 |
+| [My settings](my-settings.md) | Changes one of a short list of your own settings, after you approve it. | 4 |
 | [Home devices](home-devices.md) | Switches one of your connected devices, after you approve it. | 1 |
 | [Voting](voting.md) | Carries your choices to a ballot. Nothing is cast before you approve the ballot card. | 4 |
 | [Timers and alarms](timers.md) | Sets, reads, pauses and cancels your own timers and alarms. | 1 |

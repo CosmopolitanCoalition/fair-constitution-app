@@ -43,6 +43,7 @@ import FrameCard from '@/Components/Frame/FrameCard.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
 import Banner from '@/Components/Ui/Banner.vue';
 import Icon from '@/Components/Ui/Icon.vue';
+import PeopleMap from '@/Components/Map/PeopleMap.vue';
 
 defineOptions({ layout: AppShellV2 });
 
@@ -677,6 +678,13 @@ const heroStats = computed(() => {
             <p class="civ-note frame-card-foot">
                 <CivicChip tone="info" icon="lock">{{ t('c_system.atlas.optin_approx', 'Opt-in & approximate.') }}</CivicChip> {{ privacy.note }}
             </p>
+        </FrameCard>
+
+        <!-- ── the people, organizations and boxes that chose to show (W-1116) ── -->
+        <FrameCard :title="t('c_personal.mpl_title')">
+            <p class="civ-note">{{ t('c_personal.mpl_lede') }}</p>
+            <PeopleMap class="frame-card-foot" />
+            <p class="civ-actions frame-card-foot"><a class="btn btn--secondary btn--sm" href="/settings/map">{{ t('c_personal.mpl_choose') }}</a></p>
         </FrameCard>
 
         <!-- ── vital signs ────────────────────────────────────────────── -->

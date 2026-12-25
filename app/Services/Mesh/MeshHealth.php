@@ -120,6 +120,8 @@ class MeshHealth
         $delivered += $this->attempt(fn () => app(\App\Services\Federation\Handover\HandoverWire::class)->resend(50, $serverId));
         // Work row W-0998: a mesh-setting message another node has not received yet.
         $delivered += $this->attempt(fn () => app(MeshSettings::class)->resend(50, $serverId));
+        // Work row W-1116: a map entry, or that one is gone, which another node has not received yet.
+        $delivered += $this->attempt(fn () => app(\App\Services\Atlas\MapExchange::class)->deliver(null, $serverId, true));
         // Work row W-0996: the community rows that wait. The copy counts no delivery; the page shows its own state.
         $this->attempt(function () use ($serverId) {
             app(\App\Services\Federation\Copy\MeshCopy::class)->run($serverId);

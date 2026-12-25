@@ -207,6 +207,9 @@ Route::post('/resource-offer', [\App\Http\Controllers\Federation\ResourceOfferCo
 // W-1111 - a pinned peer offers a code change that joined there, or answers an offer of this node. The message is data: the owner here reads it and decides. A message that arrives twice changes nothing.
 Route::post('/code-offer', [\App\Http\Controllers\Federation\CodeOfferController::class, 'receive'])
     ->middleware(['federation.signed', 'throttle:30,1,cdw-wire']);
+// W-1116 - a pinned peer sends the map entries its people, organizations and operator opened to linked nodes, and says which ones are gone. A message that arrives twice changes nothing.
+Route::post('/map-entries', [\App\Http\Controllers\Federation\MapEntriesController::class, 'receive'])
+    ->middleware(['federation.signed', 'throttle:120,1,map-entries-wire']);
 // Lane profile-card (W-0679) - a pinned peer delivers one contact exchange message under an approved person link. A message that arrives twice changes nothing.
 Route::post('/contact-exchange', [\App\Http\Controllers\Federation\ContactExchangeController::class, 'receive'])
     ->middleware(['federation.signed', 'throttle:60,1,pfc-wire']);

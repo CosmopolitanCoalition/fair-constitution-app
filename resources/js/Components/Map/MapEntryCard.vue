@@ -29,6 +29,7 @@ const where = computed(() => (props.entry?.place
             <div>
                 <p class="frame-row-t">{{ entry.name || t('c_personal.mpc_noname_' + entry.type) }}</p>
                 <p class="frame-row-s">{{ where }}</p>
+                <p v-if="entry.box" class="frame-row-s">{{ t('c_personal.mpl_from_box', { name: entry.box }) }}</p>
                 <p v-if="kinds.length" class="frame-row-s">{{ list(kinds) }}</p>
                 <p v-if="entry.community" class="frame-row-s">{{ t('c_personal.mpc_see_community', { name: entry.community }) }}</p>
                 <p v-if="entry.services" class="frame-row-s">{{ t('c_personal.mpc_see_services', { list: list(entry.services) }) }}</p>

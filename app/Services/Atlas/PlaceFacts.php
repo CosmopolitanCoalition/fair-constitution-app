@@ -125,6 +125,38 @@ class PlaceFacts
         return (float) $area;
     }
 
+    /**
+     * The edges of these places, for "is it in view". A place with no known edge is not in the
+     * answer. Kept for a week.
+     *
+     * @param  list<string>  $ids
+     * @return array<string, array{south: float, west: float, north: float, east: float}>
+     */
+    public function bounds(array $ids): array
+    {
+        $out = [];
+        foreach (array_unique($ids) as $id) {
+            $kept = Cache::get('map-choice:bounds:'.$id);
+            if (! is_array($kept) && DB::connection()->getDriverName() === 'pgsql') {
+                try {
+                    $row = DB::table('jurisdictions')->where('id', $id)->whereNotNull('geom')
+                        ->selectRaw('ST_YMin(geom) AS south, ST_XMin(geom) AS west, ST_YMax(geom) AS north, ST_XMax(geom) AS east')->first();
+                } catch (\Throwable) {
+                    $row = null;
+                }
+                if ($row !== null) {
+                    $kept = array_map(fn ($v) => round((float) $v, 6), (array) $row);
+                    Cache::put('map-choice:bounds:'.$id, $kept, now()->addWeek());
+                }
+            }
+            if (is_array($kept)) {
+                $out[$id] = $kept;
+            }
+        }
+
+        return $out;
+    }
+
     /** True when a square covers a part of a place. */
     public function touches(string $placeId, MapSquare $square): bool
     {

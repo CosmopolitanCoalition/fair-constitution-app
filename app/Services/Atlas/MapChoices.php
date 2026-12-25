@@ -336,7 +336,7 @@ class MapChoices
      *
      * @return list<array<string, mixed>>
      */
-    public function layer(MapViewer $viewer, int $limit = self::MAX_ENTRIES): array
+    public function layer(MapViewer $viewer, int $limit = self::MAX_ENTRIES, ?MapView $view = null): array
     {
         if (! $this->ready()) {
             return [];
@@ -350,8 +350,34 @@ class MapChoices
         } else {
             $q->whereIn('audience', $viewer->kind === 'box' ? ['linked', 'public'] : ['public']);
         }
+        $view?->narrow($q);
 
         return $this->read($viewer, $q->orderByDesc('updated_at')->limit(max(1, min(self::MAX_ENTRIES, $limit)))->get()->all());
+    }
+
+    /**
+     * The entries a linked box may keep, in the order of their ids: `after` for one page of them, or
+     * `ids` for these only. Each one names its audience, linked or public, so the other box shows a
+     * linked one to its signed-in people only. MapExchange carries them.
+     *
+     * @param  list<string>|null  $ids
+     * @return array{entries: array<string, array<string, mixed>>, last: ?string}
+     */
+    public function forBoxes(?array $ids = null, ?string $after = null, int $limit = 200): array
+    {
+        if (! $this->ready() || $ids === []) {
+            return ['entries' => [], 'last' => null];
+        }
+        $rows = DB::table(self::TABLE)->whereIn('level', ['area', 'square'])->whereNull('held_at')->whereIn('audience', ['linked', 'public'])
+            ->when($ids !== null, fn ($q) => $q->whereIn('id', $ids))->when($after !== null, fn ($q) => $q->where('id', '>', $after))
+            ->orderBy('id')->limit(max(1, min(500, $limit)))->get()->all();
+        $audience = array_column($rows, 'audience', 'id');
+        $out = [];
+        foreach ($this->read(MapViewer::box('any'), $rows) as $entry) {
+            $out[$entry['id']] = $entry + ['audience' => (string) $audience[$entry['id']]];
+        }
+
+        return ['entries' => $out, 'last' => $rows === [] ? null : (string) end($rows)->id];
     }
 
     // ── The rules of a save ──────────────────────────────────────────────────────────────────
@@ -391,6 +417,7 @@ class MapChoices
                 return $place;
             }
             $values['place_id'] = $place['id'];
+            $edges = $this->places->bounds([$place['id']])[$place['id']] ?? [];
         } else {
             if (MapSquare::of($in['square']['km'] ?? null, $in['square']['row'] ?? null, $in['square']['col'] ?? null) === null) {
                 return __('Pick a square on the map first.');
@@ -404,7 +431,9 @@ class MapChoices
             $values['square_col'] = $square['col'];
             // The operator named this place for the node. The place of a person is not written here.
             $values['place_id'] = $type === 'node' ? $square['place']['id'] : null;
+            $edges = $square['bounds'];
         }
+        $values = $edges + $values;
 
         $audience = (string) ($in['audience'] ?? '');
         if (! in_array($audience, self::AUDIENCES[$type], true)) {
@@ -751,6 +780,7 @@ class MapChoices
     private static function blank(string $level): array
     {
         return ['level' => $level, 'place_id' => null, 'square_km' => null, 'square_row' => null, 'square_col' => null, 'residence_mark' => null,
+            'south' => null, 'west' => null, 'north' => null, 'east' => null,
             'audience' => null, 'audience_ref' => null, 'fields' => [], 'note' => null, 'review_at' => null];
     }
 
@@ -759,8 +789,9 @@ class MapChoices
         $now = now();
         $values = ['fields' => json_encode(array_values($values['fields'])), 'held_at' => null, 'chosen_by' => $by, 'updated_at' => $now] + $values;
         $row = $this->row($type, $id);
+        $rowId = (string) ($row->id ?? Str::uuid());
         if ($row === null) {
-            DB::table(self::TABLE)->insert($values + ['id' => (string) Str::uuid(), 'subject_type' => $type, 'subject_id' => $id,
+            DB::table(self::TABLE)->insert($values + ['id' => $rowId, 'subject_type' => $type, 'subject_id' => $id,
                 'user_id' => $type === 'person' ? $id : null, 'revision' => 1, 'created_at' => $now]);
         } else {
             DB::table(self::TABLE)->where('id', $row->id)->update($values + ['revision' => (int) $row->revision + 1]);
@@ -768,6 +799,8 @@ class MapChoices
         if ($type === 'node') {
             app(ReachDocument::class)->forgetEnvelope();
         }
+        // The linked boxes hear of it at once: a new entry, or that this one is gone.
+        app(MapExchange::class)->changed($rowId);
     }
 
     /** @return list<string> */

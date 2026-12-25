@@ -7,7 +7,7 @@ use App\Services\Assistant\Voice\CommandWords;
 
 /**
  * W-1116: the map choice of a person as two assistant tools, spoken or typed. "How do I show on the
- * map", "Hide me on the map", "Count me on the map", "Show me on the map as my area with my name".
+ * map", "Hide me on the map", "Count me on the map", "Show me on the map as my area with my name". A third one reads the map itself: "Who is on the map in Riverton".
  *
  * The words become plain values first (prepared). The approval card says in one sentence what the
  * map will show and who sees it, and the change runs only after a yes. MapChoices checks every rule
@@ -20,7 +20,14 @@ class SpokenMapChoice
 
     public const SET = 'mpc_set';
 
+    public const WHO = 'mpc_who';
+
+    /** The most names one spoken answer says. */
+    private const NAMES = 8;
+
     public const PAGE = '/settings/map';
+
+    public const MAP = '/atlas';
 
     /** Who a spoken choice can name. A person picks any other group on the page. */
     public const AUDIENCES = ['signed_in', 'household', 'linked', 'public'];
@@ -40,6 +47,48 @@ class SpokenMapChoice
         }
 
         return ['text' => implode(' ', $said), 'data' => ['href' => self::PAGE]];
+    }
+
+    /**
+     * Who shows on the map, as this person sees it: how many of each kind, and the names that were
+     * opened. The words may name a place of the map, and then only that area is told.
+     *
+     * @return array{text: string, data: array<string, mixed>}
+     */
+    public function who(string $userId, array $args): array
+    {
+        if (! $this->choices->ready()) {
+            return ['text' => __('The map is not ready on this node yet.'), 'data' => []];
+        }
+        $entries = app(MapLayer::class)->read(MapViewer::person($userId), null, MapChoices::MAX_ENTRIES)['entries'];
+        $asked = trim((string) ($args['place'] ?? ''));
+        $words = ' '.CommandWords::norm($asked !== '' ? $asked : (string) ($args['text'] ?? '')).' ';
+        $names = array_unique(array_filter(array_map(fn ($e) => $e['place']['name'] ?? null, $entries)));
+        usort($names, fn ($a, $b) => mb_strlen($b) <=> mb_strlen($a)); // "New Riverton" before "Riverton"
+        $place = null;
+        foreach ($names as $name) {
+            if (CommandWords::norm($name) !== '' && str_contains($words, ' '.CommandWords::norm($name).' ')) {
+                $place = $name;
+                break;
+            }
+        }
+        if ($place !== null || $asked !== '') {
+            $entries = array_values(array_filter($entries, fn ($e) => $place !== null && ($e['place']['name'] ?? null) === $place));
+        }
+        $data = ['page' => ['title' => __('Map'), 'link' => self::MAP]];
+        if ($entries === []) {
+            return ['text' => $asked !== '' ? __('Nobody shows on the map to you in :place.', ['place' => $asked]) : __('Nobody shows on the map to you now.'), 'data' => $data];
+        }
+        $count = array_count_values(array_column($entries, 'type'));
+        $said = [$place === null
+            ? __('On the map you can see this. People: :people. Organizations: :organizations. Boxes: :boxes.', ['people' => $count['person'] ?? 0, 'organizations' => $count['organization'] ?? 0, 'boxes' => $count['node'] ?? 0])
+            : __('In :place you can see this. People: :people. Organizations: :organizations. Boxes: :boxes.', ['place' => $place, 'people' => $count['person'] ?? 0, 'organizations' => $count['organization'] ?? 0, 'boxes' => $count['node'] ?? 0])];
+        $open = array_slice(array_values(array_unique(array_filter(array_column($entries, 'name')))), 0, self::NAMES);
+        if ($open !== []) {
+            $said[] = __('Names: :list.', ['list' => implode(', ', $open)]);
+        }
+
+        return ['text' => implode(' ', $said), 'data' => $data];
     }
 
     /**

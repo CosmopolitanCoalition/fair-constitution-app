@@ -644,6 +644,7 @@
   "spoken_words_tool_cdw_change": "Change the code; Make a code change; Ask the coding agent; How is my code change going; Show my code changes",
   "spoken_words_tool_mpc_read": "How do I show on the map; How am I shown on the map; Who sees me on the map; Am I on the map; My map choice",
   "spoken_words_tool_mpc_set": "Hide me on the map; Hide me from the map; Take me off the map; Count me on the map; Put me on the map; Show me on the map; Change how I show on the map; Hide this box on the map; Hide the box on the map; Take this box off the map; Show this box on the map",
+  "spoken_words_tool_mpc_who": "Who is on the map; Who shows on the map; Who can I see on the map; Who is shown on the map; Which boxes are on the map; Which organizations are on the map; Which people are on the map",
   "spoken_words_map_levels": "(hide|take me off|take this box off|hidden)=hidden; [show me on the map] [in|as|with] [a] (closer square|square)=square; (count|counted|put me on the map|without a name)=counted; (as my area|my area|as an area|area|show me on the map|town|city)=area",
   "spoken_words_map_readers": "(everybody|everyone|the public|public|the internet)=public; (linked boxes|linked box)=linked; (my household|household|my family|family)=household; (signed in|this box)=signed_in",
   "spoken_words_map_named": "with my name; and my name; by name",

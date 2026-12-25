@@ -49,7 +49,14 @@ export function createLoader({ stubs = {}, globals = {} } = {}) {
         if (stub) return synthetic(stub, spec);
         const url = spec.startsWith('@/') ? new URL('resources/js/' + spec.slice(2), ROOT) : new URL(spec, from);
         if (modules.has(url.href)) return modules.get(url.href);
-        const mod = new vm.SourceTextModule(sourceOf(url), { context, identifier: url.href });
+        // A part that a component loads when it needs it (await import(...)) comes from the same stubs.
+        const importModuleDynamically = async (later) => {
+            const m = await moduleFor(later, url);
+            if (m.status === 'unlinked') await m.link((s, ref) => moduleFor(s, new URL(ref.identifier)));
+            if (m.status === 'linked') await m.evaluate();
+            return m;
+        };
+        const mod = new vm.SourceTextModule(sourceOf(url), { context, identifier: url.href, importModuleDynamically });
         modules.set(url.href, mod);
         return mod;
     }

@@ -82,6 +82,7 @@ class SecurityHiddenInstructionsTest extends TestCase
         // Work row W-0920: the backup status, read from the backup folders and the backup record.
         'bkp_status',
         'mpc_read', // Work row W-1116: the person's own map choice
+        'mpc_who', // Work row W-1116: the map entries opened to the person, from this box's own tables
         // Rows W-0779, W-0793: the state of the map data files, read from this box only.
         'mbd_status',
         // Rows W-0501, W-0673: the last test of the mail line and of the names at home, from this box's own rows.

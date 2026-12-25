@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Schema;
  * of them is changed here.
  *
  * The table holds no position. A closer level is kept as a square of a fixed world grid: the size in
- * whole kilometres, the row and the column. The home place is not kept either: residence_mark is a
+ * whole kilometres, the row and the column. The four edges are those of the chosen shape. The home place is not kept either: residence_mark is a
  * keyed hash that says only whether the home is still the one the choice was made for.
  */
 return new class extends Migration
@@ -31,6 +31,10 @@ return new class extends Migration
             $t->unsignedSmallInteger('square_km')->nullable();
             $t->unsignedInteger('square_row')->nullable();
             $t->unsignedInteger('square_col')->nullable();
+            // The edges of the chosen shape (the place or the square), so a map reads only what is in view.
+            foreach (['south', 'west', 'north', 'east'] as $edge) {
+                $t->double($edge)->nullable();
+            }
             $t->string('residence_mark', 64)->nullable();
             $t->string('audience', 16)->nullable(); // household|organization|circle|signed_in|linked|public
             $t->uuid('audience_ref')->nullable();

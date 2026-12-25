@@ -61,7 +61,7 @@ class AssistantTools
         // Rows W-0511, W-0513.
         'bkp_act',
         // Work row W-1116.
-        'mpc_read', 'mpc_set',
+        'mpc_read', 'mpc_set', 'mpc_who',
         // Work row W-1111: ask for a change of the code of this box, and hear where it stands.
         'cdw_change',
         // Rows W-0779, W-0793.
@@ -297,6 +297,7 @@ class AssistantTools
             // Work row W-1116: how the person shows on the map. The change ran through an approval first.
             'mpc_read' => app(\App\Services\Atlas\SpokenMapChoice::class)->read($userId),
             'mpc_set' => app(\App\Services\Atlas\SpokenMapChoice::class)->run($userId, $args),
+            'mpc_who' => app(\App\Services\Atlas\SpokenMapChoice::class)->who($userId, $args),
             // Rows W-0779, W-0793: the map data and the communities of Earth. The get and the stop ran through an approval first.
             'mbd_status', 'mbd_get', 'mbd_stop' => app(\App\Services\Node\MapDataTools::class)->run($userId, $permit->toolId),
             'nbx_status', 'nbx_mail_test', 'nbx_records', 'nbx_names_test', 'nbx_tunnel' => app(Network\BoxNameTools::class)->run($userId, $permit->toolId, $args),

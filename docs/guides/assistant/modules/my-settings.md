@@ -33,6 +33,16 @@ Changes one of a short list of your own settings, after you approve it.
 - Words that start it: "Hide me on the map", "Hide me from the map", "Take me off the map", "Count me on the map", "Put me on the map", "Show me on the map", "Change how I show on the map", "Hide this box on the map", "Hide the box on the map", "Take this box off the map", "Show this box on the map".
 - State: Built.
 
+### Who shows on the map (`mpc_who`)
+
+- What it does: Say how many people, organizations and boxes show on the map to the person, for the whole map or one place, and the names they opened.
+- Reads: The map entries that were opened to you, on this box and from linked boxes.
+- Writes: Nothing.
+- Approval: It reads only. It changes nothing.
+- Smallest device level: S1 (a device that only speaks).
+- Words that start it: "Who is on the map", "Who shows on the map", "Who can I see on the map", "Who is shown on the map", "Which boxes are on the map", "Which organizations are on the map", "Which people are on the map".
+- State: Built.
+
 ### Change one of my settings (`pac_setting`)
 
 - What it does: Change one of these settings of yours: theme, language, time zone, notification choices, quiet hours, captions. It never changes a password, a key, a sharing setting or a security setting.

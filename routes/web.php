@@ -2379,6 +2379,8 @@ Route::get('/reach', [\App\Http\Controllers\ReachController::class, 'index'])->n
 // k-anonymity the nightly snapshot exists to protect. A withheld figure renders as a gap,
 // never a zero — which is also why the page is honest before the rollup has ever run.
 Route::get('/atlas', [\App\Http\Controllers\System\AtlasController::class, 'index'])->name('atlas.index');
+// W-1116: the people, organizations and nodes in view that this reader may see. A public read; MapLayer filters each entry by its audience.
+Route::get('/atlas/entries', [\App\Http\Controllers\System\MapEntriesController::class, 'index'])->middleware('throttle:60,1,atlas-entries')->name('atlas.entries');
 
 // ── The public person profile — the ?who= page (v3.2 0a: one person = one profile) ──────
 // PUBLIC read: a profile is the person shown the same way everyone is — candidacy and

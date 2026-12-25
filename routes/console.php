@@ -111,6 +111,8 @@ Schedule::command('links:resend')->everyFiveMinutes()->withoutOverlapping(5)->ru
 Schedule::command('federation:copy:push')->everyMinute()->withoutOverlapping(10)->runInBackground()->onOneServer();
 // Lane satellite-node (W-0723): an own box catches up with its main node by itself; each link waits its own time, longer after each failed try.
 Schedule::command('own-sync:catch-up')->everyMinute()->withoutOverlapping(5)->runInBackground()->onOneServer();
+// Work row W-1116: map entries go to the linked nodes, a hidden one is taken back there, and a passed one goes. A node that was away is tried again after five minutes.
+Schedule::command('atlas:map-entries')->everyMinute()->withoutOverlapping(10)->runInBackground()->onOneServer();
 // Consent ledger entries that another node has not received yet are sent again. Nothing owed means one small query.
 Schedule::command('consent:resend')->everyFiveMinutes()->withoutOverlapping(5)->runInBackground()->onOneServer();
 // resource-offers lane (W-0506): offers, answers and endings that a linked node has not received yet are sent again. Nothing owed means one small query.
