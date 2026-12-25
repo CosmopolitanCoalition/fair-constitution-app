@@ -257,7 +257,7 @@ class TimerWords
             }
         }
         // "15 uhr nachmittags" and "下午15点" hold the half of the day already.
-        $half = $half === 'pm' && $h > 12 ? null : $half;
+        $half = $half === 'pm' && $h > 12 && SpokenAnswers::halfBesideLateHour() ? null : $half;
         if ($m < 0 || $m > 59 || $h < 0 || $h > 23 || ($half !== null && ($h < 1 || $h > 12) && ! ($h === 0 && $half === 'am'))) {
             return null;
         }

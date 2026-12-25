@@ -472,7 +472,7 @@ final class SpokenAnswers
         $half = self::atNight($t, $half, $night);
         $of = function (int $h, int $min) use ($half): ?string {
             // "15 uhr nachmittags" holds the half of the day already.
-            return FlowClock::of($h, $min, ($half === 'pm' && $h > 12) || $h === 0 ? '' : $half);
+            return FlowClock::of($h, $min, ($half === 'pm' && $h > 12 && self::halfBesideLateHour()) || $h === 0 ? '' : $half);
         };
         if (($said = self::besideHour($t)) !== null) {
             [$h, $min] = $said;
@@ -501,6 +501,12 @@ final class SpokenAnswers
         }
 
         return null;
+    }
+
+    /** True where people say the half of the day beside an hour of the 24 hour clock. In English "thirteen pm" is a word heard wrong. */
+    public static function halfBesideLateHour(): bool
+    {
+        return self::lists()->locale !== 'en';
     }
 
     /** The hour a word names: a row of clock_hours ("третьего", "السابعة", "saa moja"), else a number, or null. */

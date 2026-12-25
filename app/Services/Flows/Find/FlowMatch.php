@@ -4,6 +4,7 @@ namespace App\Services\Flows\Find;
 
 use App\Services\Assistant\Voice\CommandWords;
 use App\Services\Flows\Spoken\SpokenAnswers;
+use App\Services\Flows\Spoken\SpokenScript;
 use App\Services\Flows\Spoken\SpokenWords;
 
 /**

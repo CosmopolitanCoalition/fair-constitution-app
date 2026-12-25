@@ -30,8 +30,8 @@ final class SpokenScript
 
     private const DOT = "\u{093C}";
 
-    /** Two vowels of Vietnamese that carry one tone sign. It is written on the first or on the second ("xóa", "xoá"). The first is the fold(). */
-    private const TONED = ['òa' => 'oà', 'óa' => 'oá', 'ỏa' => 'oả', 'õa' => 'oã', 'ọa' => 'oạ', 'òe' => 'oè', 'óe' => 'oé', 'ỏe' => 'oẻ', 'õe' => 'oẽ', 'ọe' => 'oẹ',
+    /** Two vowels of Vietnamese that carry one tone sign. It is written on the first or on the second ("xóa", "xoá"). The first is the fold(). "oè", "oé" and "õe" are left out: they are letters of other languages ("cioè", "opções"). */
+    private const TONED = ['òa' => 'oà', 'óa' => 'oá', 'ỏa' => 'oả', 'õa' => 'oã', 'ọa' => 'oạ', 'ỏe' => 'oẻ', 'ọe' => 'oẹ',
         'ùy' => 'uỳ', 'úy' => 'uý', 'ủy' => 'uỷ', 'ũy' => 'uỹ', 'ụy' => 'uỵ'];
 
     /** @var array<string, string>|null */

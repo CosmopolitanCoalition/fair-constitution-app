@@ -130,6 +130,13 @@ class SpokenScriptsTest extends TestCase
         $this->reads($table, fn (string $s) => TimerWords::clock(SpokenAnswers::norm($s), 'UTC', $now)?->format('H:i'), $locale);
     }
 
+    public function test_a_late_hour_with_pm_is_not_guessed_in_english(): void
+    {
+        $this->speak('en');
+        $this->assertNull(SpokenAnswers::time('thirteen pm'));
+        $this->assertNull(TimerWords::clock('13 pm', 'UTC'));
+    }
+
     public function test_the_hour_before_one_is_noon_or_midnight(): void
     {
         $this->speak('de');
