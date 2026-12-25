@@ -391,7 +391,7 @@ class CodingAgent
         $a = app(Approvals::class)->create($userId, [
             'kind' => 'agent_write', 'risk' => 'high', 'tool' => self::WRITE_TOOL,
             'title' => mb_substr(__('Coding agent wants to write: :resolved', ['resolved' => $resolved]), 0, 200),
-            'detail' => __("File: :resolved\nSize: :bytes bytes\n\n:content:value", ['resolved' => $resolved, 'bytes' => $bytes, 'content' => mb_substr($content, 0, 1500), 'value' => (mb_strlen($content) > 1500 ? "\n".__('... (:count more characters are not shown here)', ['count' => mb_strlen($content) - 1500]) : '')]),
+            'detail' => __("File: :resolved\nSize: :bytes bytes\n\n:content:value", ['resolved' => $resolved, 'bytes' => $bytes, 'content' => mb_substr($content, 0, 1500), 'value' => (mb_strlen($content) > 1500 ? "\n".trans_choice('{1} ... (:count more character is not shown here)|[2,*] ... (:count more characters are not shown here)', (int) (mb_strlen($content) - 1500), ['count' => mb_strlen($content) - 1500]) : '')]),
         ]);
         DB::table('assistant_approvals')->where('id', $a->id)->update(['tool' => self::WRITE_TOOL, 'tool_args' => $args]);
 

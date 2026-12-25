@@ -212,7 +212,7 @@ class OrgRegistryService
 
         if ($openContracts > 0) {
             throw new ConstitutionalViolation(
-                __('Dissolution requires settled obligations: :openContracts contract(s) are still offered/active (end or void them first).', ['openContracts' => $openContracts]),
+                trans_choice('{1} Dissolution requires settled obligations: :openContracts contract is still offered/active (end or void them first).|[2,*] Dissolution requires settled obligations: :openContracts contracts are still offered/active (end or void them first).', (int) $openContracts, ['openContracts' => $openContracts]),
                 'CGA Forms Catalog (F-ORG-007) · WF-ORG-10'
             );
         }

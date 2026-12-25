@@ -135,7 +135,7 @@ class OrgEconomyController extends Controller
         $name = trim((string) ($recipient->display_name ?? '')) ?: ($recipient->name ?? __('the selected recipient'));
 
         return redirect('/organizations/'.$organization->id.'/economy')
-            ->with('status', __('Shares issued: :units units to :name. Public ownership is recorded; no payment was made.', ['units' => $units, 'name' => $name]));
+            ->with('status', trans_choice('{1} Shares issued: :units unit to :name. Public ownership is recorded; no payment was made.|[2,*] Shares issued: :units units to :name. Public ownership is recorded; no payment was made.', (int) $units, ['units' => $units, 'name' => $name]));
     }
 
     /**

@@ -13,6 +13,7 @@ import PageScaffold from '@/Components/Surface/PageScaffold.vue';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
 import { csrfFetch } from '@/lib/csrf';
+import { formatAmount, formatCodeMoney } from '@/lib/money.js';
 
 const props = defineProps({ button: Object, result: { type: String, default: null }, amount: { type: String, default: null } });
 const { t } = useI18n();
@@ -46,11 +47,11 @@ async function go() {
         <p v-if="button.home"><Btn as="a" variant="primary" :href="button.home">{{ t('c_personal.pay_back_org') }}</Btn></p>
         <section v-else class="app-setting-card" aria-labelledby="pay-what">
             <h2 id="pay-what">{{ button.name }}</h2>
-            <p v-if="button.amount">{{ t('c_personal.pay_page_amount', { amount: button.amount, currency: button.currency }) }}</p>
+            <p v-if="button.amount">{{ t('c_personal.pay_page_amount', { amount: formatAmount(button.amount), currency: button.currency }) }}</p>
             <div v-if="!button.amount && button.suggested?.length" class="cluster" role="group" :aria-label="t('c_personal.pay_page_offered')">
-                <Btn v-for="s in button.suggested" :key="s" :variant="amount === s ? 'primary' : 'secondary'" :pressed="amount === s" @click="amount = s">{{ s }} {{ button.currency }}</Btn>
+                <Btn v-for="s in button.suggested" :key="s" :variant="amount === s ? 'primary' : 'secondary'" :pressed="amount === s" @click="amount = s">{{ formatCodeMoney(s, button.currency) }}</Btn>
             </div>
-            <Field v-if="!button.amount" :label="t('c_personal.pay_page_amount_open', { currency: button.currency })" :hint="button.minimum ? t('c_personal.pay_page_minimum', { amount: `${button.minimum} ${button.currency}` }) : null">
+            <Field v-if="!button.amount" :label="t('c_personal.pay_page_amount_open', { currency: button.currency })" :hint="button.minimum ? t('c_personal.pay_page_minimum', { amount: formatCodeMoney(button.minimum, button.currency) }) : null">
                 <template #control="{ id }"><input :id="id" v-model="amount" class="field-input" inputmode="decimal" maxlength="12" autocomplete="off"></template>
             </Field>
             <p>{{ t(`c_personal.pay_interval_${button.interval}`) }}</p>

@@ -130,7 +130,6 @@
   "tk_import": "Importa le righe",
   "tk_import_done": "Il file è caricato.",
   "tk_import_note": "Scegli un file CSV con le tue vecchie richieste. Poi indica quale colonna del file corrisponde a quale campo. Il file viene caricato in più parti. Se si ferma, invia di nuovo lo stesso file: una riga già presente viene saltata.",
-  "tk_import_progress": "Righe inviate: {sent} di {all}.",
   "tk_import_sums": "Righe aggiunte: {added}. Già presenti: {same}. Vuote: {empty}. Con un luogo che non è nell'elenco dei luoghi: {no_place}. Con uno stato che questo computer non conosce, contate come richieste: {state_unknown}.",
   "tk_import_title": "Importa richieste vecchie",
   "tk_map_note": "Questo blocco mostra quanti kit sono stati richiesti in ogni luogo. Non mostra nomi né indirizzi. Un luogo con un conteggio piccolo non viene mostrato.",

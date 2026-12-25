@@ -223,10 +223,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "readiness_checks": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "roles": {
     "status": "machine",
     "provider": "ollama"

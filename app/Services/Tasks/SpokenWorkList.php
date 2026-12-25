@@ -7,6 +7,7 @@ use App\Services\Assistant\AssistantAccess;
 use App\Services\Assistant\Locked\LockedAnswers;
 use App\Services\Assistant\Voice\CommandWords;
 use App\Support\CodeWords;
+use App\Support\ReaderLanguage;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -231,7 +232,7 @@ class SpokenWorkList
             $row['number'].': '.rtrim((string) $row['title'], '.!? ').'.',
             __('Status: :status.', ['status' => $this->stateName((string) $row['state'], (string) $row['project_id'])]),
             $row['blocker'] !== null ? __('Blocked by: :blocker.', ['blocker' => CodeWords::of((string) $row['blocker'])]) : null,
-            $on !== [] ? __('It waits on: :list.', ['list' => implode(', ', array_map(fn ($w) => $w['number'] ?? $w['title'], $on))]) : null,
+            $on !== [] ? __('It waits on: :list.', ['list' => ReaderLanguage::list(array_map(fn ($w) => $w['number'] ?? $w['title'], $on))]) : null,
             $row['assignee'] !== null ? __('Given to :name.', ['name' => $row['assignee']['name']]) : null,
             $last !== null && $last['by'] !== null ? __('Last change: :day, by :name.', ['day' => (string) $last['date'], 'name' => $last['by']['name']]) : null,
         ]));
@@ -315,7 +316,7 @@ class SpokenWorkList
             $state = $this->state($list, $d['state']);
             if ($state === null) {
                 return __('This list has no status ":status". It has: :list.', ['status' => $d['state'],
-                    'list' => implode(', ', array_map(fn ($s) => $this->stateName($s['key'], null, $s['name']), TaskBook::statuses($list)))]);
+                    'list' => ReaderLanguage::list(array_map(fn ($s) => $this->stateName($s['key'], null, $s['name']), TaskBook::statuses($list)))]);
             }
             $set['state'] = $state;
         }
@@ -328,7 +329,7 @@ class SpokenWorkList
                 $set['assignee'] = null;
             } elseif ($hits->count() !== 1) {
                 return $hits->isEmpty() ? __('No person of this list has the name :name.', ['name' => $d['give']])
-                    : __('I found more than one: :list. Say more of the name.', ['list' => $hits->pluck('name')->implode(', ')]);
+                    : __('I found more than one: :list. Say more of the name.', ['list' => $hits->pluck('name')->pipe(ReaderLanguage::list(...))]);
             } else {
                 $set['assignee'] = ['kind' => 'person', 'id' => $hits->first()['id']];
             }

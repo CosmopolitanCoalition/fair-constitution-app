@@ -696,7 +696,7 @@ class CaseController extends Controller
             'seats' => $seats,
             'open_seats' => $standing['open'],
             'open_reason' => $standing['open'] > 0
-                ? __(':seated of :size judges of this panel still sit on the court. A panel is odd in number, so it takes no vote now. The open seat is filled from the other judges of the court at the next act of the panel. With no other judge, the panel waits until the court seats one.', ['seated' => $standing['seated'], 'size' => $standing['size']])
+                ? trans_choice('{1} :seated of :size judge of this panel still sits on the court. A panel is odd in number, so it takes no vote now. The open seat is filled from the other judges of the court at the next act of the panel. With no other judge, the panel waits until the court seats one.|[2,*] :seated of :size judges of this panel still sit on the court. A panel is odd in number, so it takes no vote now. The open seat is filled from the other judges of the court at the next act of the panel. With no other judge, the panel waits until the court seats one.', (int) $standing['size'], ['seated' => $standing['seated'], 'size' => $standing['size']])
                 : null,
             'severity' => (string) $panel->severity_basis,
             // ENGINE snapshots — the CLK-16 hard constraint, read off the row.
@@ -976,7 +976,7 @@ class CaseController extends Controller
             'jurors' => (int) $jury->seats,
             'alternates' => (int) $jury->alternates,
             'pool_size' => (int) $jury->pool_size,
-            'pool_label' => __(':count eligible jurisdictionally associated residents of :jurisdiction', [
+            'pool_label' => trans_choice('{1} :count eligible jurisdictionally associated resident of :jurisdiction|[2,*] :count eligible jurisdictionally associated residents of :jurisdiction', (int) $jury->pool_size, [
                 'count' => \App\Support\ReaderLanguage::number((int) $jury->pool_size),
                 'jurisdiction' => $jury->eligibleJurisdiction?->name ?? __('the jurisdiction'),
             ]),

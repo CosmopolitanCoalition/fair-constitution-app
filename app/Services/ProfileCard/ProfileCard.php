@@ -143,7 +143,7 @@ class ProfileCard
             return [$clean, null];
         }
         if (DB::table('profile_links')->where('user_id', $uid)->whereNull('deleted_at')->count() >= self::MAX_LINKS) {
-            return [__('A card holds at most :max_links links. Remove one first.', ['max_links' => self::MAX_LINKS]), null];
+            return [trans_choice('{1} A card holds at most :max_links link. Remove one first.|[2,*] A card holds at most :max_links links. Remove one first.', self::MAX_LINKS, ['max_links' => self::MAX_LINKS]), null];
         }
         $id = (string) Str::uuid();
         $last = (int) DB::table('profile_links')->where('user_id', $uid)->whereNull('deleted_at')->max('position');

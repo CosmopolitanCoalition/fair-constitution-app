@@ -433,7 +433,7 @@ class DataExport
         }
         if ($missing > 0) {
             $lines[] = '';
-            $lines[] = __(':missing file(s) were removed while the archive was made. files/index.json names them.', ['missing' => $missing]);
+            $lines[] = trans_choice('{1} :missing file was removed while the archive was made. files/index.json names them.|[2,*] :missing files were removed while the archive was made. files/index.json names them.', (int) $missing, ['missing' => $missing]);
         }
 
         return implode("\r\n", $lines)."\r\n";

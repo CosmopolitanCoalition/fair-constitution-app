@@ -267,7 +267,7 @@ const scopeIcon = scope => SCOPE_ICON[scope] || 'users';
             <p v-if="lastHidden" role="status" class="muted">{{ t('c_personal.cpo_hidden') }}
                 <Btn variant="ghost" size="sm" :disabled="busy" @click="unhide">{{ t('c_personal.cpo_undo') }}</Btn>
             </p>
-            <p v-for="q in quiet" :key="q.key" class="muted" role="status">{{ t('c_personal.fsr_quiet', { name: q.name || t(`c_personal.fsr_plain_${q.type}`), days: newDays }) }}</p>
+            <p v-for="q in quiet" :key="q.key" class="muted" role="status">{{ t('c_personal.fsr_quiet', { name: q.name || t(`c_personal.fsr_plain_${q.type}`), days: newDays, count: newDays }) }}</p>
             <EmptyState v-if="!posts.length && sources.length" icon="message-square" :title="t('c_personal.fsr_empty')" :body="t('c_me_posts.cpo_empty_sources_body')" />
             <EmptyState v-else-if="!posts.length" icon="message-square" :title="t('c_personal.cpo_empty')" :body="t('c_me_posts.cpo_empty_body')">
                 <a href="#cpo-write" class="btn btn--ghost btn--sm">{{ t('c_personal.cpo_write') }}</a>

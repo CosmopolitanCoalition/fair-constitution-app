@@ -17,6 +17,8 @@ import { computed, defineAsyncComponent, h } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { CLOCK_JUMPS } from '@/lib/rehearsalClock'
 import { answerLines, answersFor, showsDownloads, showsSampleTask, stageOpen, wordKey } from '@/lib/setupRehearsal'
+import { listText } from '@/lib/listText.js';
+import { fixedText } from '@/lib/numberText.js';
 
 const { t, locale } = useI18n()
 
@@ -54,11 +56,11 @@ function typedLines(id) {
 }
 
 function words(field, values) {
-    return (Array.isArray(values) ? values : [values]).map((v) => t(wordKey(field, v))).join(', ')
+    return listText((Array.isArray(values) ? values : [values]).map((v) => t(wordKey(field, v))))
 }
 
 function gb(bytes) {
-    return (Number(bytes || 0) / (1024 * 1024 * 1024)).toFixed(1)
+    return fixedText(Number(bytes || 0) / (1024 * 1024 * 1024), 1)
 }
 
 function clockText(seconds) {

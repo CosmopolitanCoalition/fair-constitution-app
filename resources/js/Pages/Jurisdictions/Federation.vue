@@ -21,6 +21,7 @@ import FrameCard from '@/Components/Frame/FrameCard.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
 import SyncProgress from '@/Components/Federation/SyncProgress.vue';
 import { HOST_PAGES } from '@/Components/Operator/hostNavigation.js';
+import { listText } from '@/lib/listText.js';
 
 defineOptions({ layout: AppShellV2 });
 
@@ -353,7 +354,7 @@ const forgetBrokerCred = (domain) => {
             </ul>
             <p class="civ-note frame-card-foot">
                 <strong>{{ t('c_jurisdictions.federation.advertised', 'Advertised:') }}</strong>
-                <span v-if="mesh.transports.length" class="fed-mono"> {{ mesh.transports.map((tp) => tp.transport).join(', ') }}</span>
+                <span v-if="mesh.transports.length" class="fed-mono"> {{ listText(mesh.transports.map((tp) => tp.transport)) }}</span>
                 <span v-else> {{ t('c_jurisdictions.federation.advertised_none', 'none, run transport:register') }}</span>
             </p>
 
@@ -385,7 +386,7 @@ const forgetBrokerCred = (domain) => {
                 </form>
 
                 <div v-if="meshProbe" class="fed-probe">
-                    <p><strong>{{ t('c_jurisdictions.federation.probe_reached', { reached: meshProbe.reached, total: meshProbe.total, target: meshProbe.target }) }}</strong></p>
+                    <p><strong>{{ t('c_jurisdictions.federation.probe_reached', { reached: meshProbe.reached, total: meshProbe.total, target: meshProbe.target, count: meshProbe.total }) }}</strong></p>
                     <ul class="frame-list">
                         <li v-for="(r, i) in meshProbe.rungs" :key="i" class="frame-row">
                             <span class="frame-row-main">

@@ -3,6 +3,7 @@
 namespace App\Services\NodeMail;
 
 use App\Services\Outside\OutsideThreads;
+use App\Support\ReaderLanguage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
@@ -142,7 +143,7 @@ class NodeMailInbox
         $text = $mail['text'];
         [$files, $left] = $this->fitFiles($mail['files']);
         if ($left !== []) {
-            $text .= "\n\n".__('Files left out because they are too large: :left.', ['left' => implode(', ', $left)]);
+            $text .= "\n\n".__('Files left out because they are too large: :left.', ['left' => ReaderLanguage::list($left)]);
         }
         $ids = [];
         foreach ($users as $uid) {

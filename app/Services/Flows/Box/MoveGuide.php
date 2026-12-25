@@ -7,6 +7,7 @@ use App\Services\Flows\Practice\Rehearsal;
 use App\Services\Sites\Move\SiteMoves;
 use App\Services\Sites\SiteRefused;
 use App\Services\Sites\Sites;
+use App\Support\ReaderLanguage;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -64,7 +65,7 @@ final class MoveGuide
             $move === null => self::state(false, __('There is no file of this site yet. Go back and make it.'), null),
             $move['file'] => self::state(true, __('The file is ready. Download it on the page of the site.'), $page),
             $move['state'] === 'failed' => self::state(false, $move['message'], $page),
-            default => self::state(false, __('The box makes the file: :done of :total parts are done.', ['done' => $move['done'], 'total' => $move['total']]), $page),
+            default => self::state(false, trans_choice('{1} The box makes the file: :done of :total part is done.|[2,*] The box makes the file: :done of :total parts are done.', (int) $move['total'], ['done' => $move['done'], 'total' => $move['total']]), $page),
         };
     }
 
@@ -108,7 +109,7 @@ final class MoveGuide
         }, $m['report']['left']['keys'] ?? []))));
 
         return $names === [] ? self::state(true, __('This site used no service with a key.'), null)
-            : self::state(false, __('The old box used: :names. The report on the page has a button for each one.', ['names' => implode(', ', $names)]), '/settings/sites');
+            : self::state(false, __('The old box used: :names. The report on the page has a button for each one.', ['names' => ReaderLanguage::list($names)]), '/settings/sites');
     }
 
     private function names(FlowHolder $holder): array
@@ -124,7 +125,7 @@ final class MoveGuide
         $wait = DB::table('site_hosts')->where('site_id', $m['site_id'])->where('state', '!=', 'verified')->orderBy('host')->limit(10)->pluck('host')->all();
 
         return match (true) {
-            $wait !== [] => self::state(false, __('These names wait for their check: :names. The page shows the records to set.', ['names' => implode(', ', $wait)]), $page),
+            $wait !== [] => self::state(false, __('These names wait for their check: :names. The page shows the records to set.', ['names' => ReaderLanguage::list($wait)]), $page),
             DB::table('site_hosts')->where('site_id', $m['site_id'])->exists() => self::state(true, __('Every domain name of the site opens on this box.'), $page),
             default => self::state(true, __('The site has no domain name of its own.'), $page),
         };

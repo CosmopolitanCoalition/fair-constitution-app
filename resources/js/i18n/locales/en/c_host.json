@@ -77,7 +77,7 @@
   "proposals_mid": "; role-grant approvals live on",
   "proposals_none": "Nothing is waiting on a meter right now.",
   "readiness": "Host readiness",
-  "readiness_checks": "{count} readiness checks",
+  "readiness_checks": "{count} readiness check | {count} readiness checks",
   "roles": "Roles",
   "rollup.amber_none": "Readiness has not been reported.",
   "rollup.amber_some": "Some readiness checks need attention.",

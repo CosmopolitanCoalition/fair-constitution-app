@@ -349,7 +349,7 @@ class Decks
         }
         $rows = $this->slideRows((string) $deck->id);
         if (count($rows) >= self::MAX_SLIDES) {
-            return ['error' => __('A deck holds at most :max_slides slides.', ['max_slides' => self::MAX_SLIDES])];
+            return ['error' => trans_choice('{1} A deck holds at most :max_slides slide.|[2,*] A deck holds at most :max_slides slides.', self::MAX_SLIDES, ['max_slides' => self::MAX_SLIDES])];
         }
         $ids = array_map(fn ($s) => (string) $s->id, $rows);
         $at = count($ids);

@@ -3,6 +3,7 @@ import { sizeIn } from '@/lib/fileSize.js';
 import { computed, onMounted, ref } from 'vue'
 import { router } from '@inertiajs/vue3'
 import { useI18n } from 'vue-i18n'
+import { percentText } from '@/lib/numberText.js';
 
 const { t } = useI18n()
 
@@ -219,7 +220,7 @@ function startImport() {
             </div>
             <div class="text-xs text-gov-fg-muted mt-1">
                 <template v-if="importPhase === 'uploading'">
-                    {{ t('c_setup_components.import_backup_panel.uploading', 'Uploading…') }} {{ importProgress }}%
+                    {{ t('c_setup_components.import_backup_panel.uploading', 'Uploading…') }} {{ percentText(importProgress) }}
                 </template>
                 <template v-else-if="importPhase === 'restoring'">
                     {{ t('c_setup_components.import_backup_panel.restoring_db', 'Upload complete. Restoring database (pg_restore). May take several minutes on a full-rasters bundle.') }}

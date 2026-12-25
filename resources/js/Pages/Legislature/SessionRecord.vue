@@ -83,7 +83,7 @@ const label = value => String(value ?? '').replaceAll('_', ' ');
             <p>{{ t('c_personal.mnr_check_lede') }}</p>
             <p v-if="recordCheck.available === false">{{ t('c_personal.mnr_check_unavailable') }}</p>
             <template v-else>
-                <p role="status">{{ t('c_personal.mnr_check_summary', { acts: recordCheck.acts, missing: recordCheck.missing.length }) }}</p>
+                <p role="status">{{ t('c_personal.mnr_check_summary', { acts: recordCheck.acts, count: recordCheck.acts, missing: recordCheck.missing.length }) }}</p>
                 <p v-if="recordCheck.complete && !recordCheck.truncated">{{ t('c_personal.mnr_check_complete') }}</p>
                 <p v-if="recordCheck.truncated">{{ t('c_personal.mnr_check_partial') }}</p>
                 <!-- Every governance act of the session, each with how it is published. -->

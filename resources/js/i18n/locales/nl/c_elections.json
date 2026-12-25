@@ -230,7 +230,6 @@
   "results.download_csv": "Download volledig telrecord (CSV)",
   "results.droop_quota_sr": "Droop-quota {n}",
   "results.elected_round": "gekozen · ronde {round}",
-  "results.elected_title": "Gekozen — {n} van de {total} zetels",
   "results.intro": "Elke zetel wordt in deze enkele telling ingevuld. Uw stem gaat naar uw volgende keuze wanneer uw favoriet wint met ruimte over of wordt geëlimineerd, zodat geen enkele stem verloren gaat. Schrijf-ins worden precies zoals finalisten geteld, en het volledige record hieronder is openbaar en controleerbaar.",
   "results.mid_label": "Rondes {a}–{b} — vouw een ronde uit voor de stemoverdrachten",
   "results.observers_caption": "Geregistreerde waarnemers",

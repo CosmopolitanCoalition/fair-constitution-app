@@ -307,7 +307,7 @@ const nominationStrips = computed(() => {
             <!-- ===================================== worker track ======= -->
             <FrameCard :title="text('worker_election', 'Worker-seat election')">
                 <template v-if="workerTrack.exists">
-                    <p class="og-muted">{{ t('c_references.board_elections.worker_seats_explained', { count: composition.workerSeats }, 'The workforce currently has {count} board seats.') }}</p>
+                    <p class="og-muted">{{ t('c_references.board_elections.worker_seats_explained', { count: composition.workerSeats }, 'The workforce currently has {count} board seat. | The workforce currently has {count} board seats.') }}</p>
                     <dl class="og-stats">
                         <div><dt>{{ text('eligible_workers', 'Eligible workers') }}</dt><dd class="frame-big">{{ workerTrack.electorate_count }}</dd></div>
                         <div v-if="workerTrack.result"><dt>{{ text('quota', 'Votes needed for election') }}</dt><dd class="frame-big">{{ localeFmt.number(workerTrack.result.quota) }}</dd></div>
@@ -400,7 +400,7 @@ const nominationStrips = computed(() => {
                         </div>
                     </div>
                     <p class="og-muted">
-                        <template v-if="chair.required != null">{{ t('c_orgspace_gov.chair_needs', { required: chair.required, size: chair.board_size }) }}</template>
+                        <template v-if="chair.required != null">{{ t('c_orgspace_gov.chair_needs', { required: chair.required, size: chair.board_size, count: chair.board_size }) }}</template>
                         <template v-else>{{ t('c_orgspace_gov.chair_needs_majority') }}</template>
                     </p>
                     <div class="og-scroll">

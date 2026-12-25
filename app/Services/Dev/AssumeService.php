@@ -7,6 +7,7 @@ use App\Models\ResidencyClaim;
 use App\Models\User;
 use App\Services\ResidencyService;
 use App\Services\RoleService;
+use App\Support\ReaderLanguage;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
@@ -83,7 +84,7 @@ class AssumeService
     {
         if (! in_array($role, self::FINDABLE_ROLES, true)) {
             throw new RuntimeException(
-                __('Role :role is not assumable here. Assumable: :findable_roles.', ['role' => $role, 'findable_roles' => implode(', ', self::FINDABLE_ROLES)])
+                __('Role :role is not assumable here. Assumable: :findable_roles.', ['role' => $role, 'findable_roles' => ReaderLanguage::list(self::FINDABLE_ROLES)])
             );
         }
 

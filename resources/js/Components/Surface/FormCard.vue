@@ -23,6 +23,7 @@ import Btn from '@/Components/Ui/Btn.vue';
 import Card from '@/Components/Ui/Card.vue';
 import { useI18n } from 'vue-i18n';
 import { referenceLabel } from '@/lib/referenceLabels.js';
+import { listText } from '@/lib/listText.js';
 
 const props = defineProps({
     /** SurfaceMeta form record: { id, name, alias, availableTo, citation }. */
@@ -45,7 +46,7 @@ const headingId = useId();
 const { t } = useI18n();
 const roleLabel = (id) => referenceLabel(id, { translate: (key, fallback) => t(key, fallback) });
 const formLabel = computed(() => referenceLabel(props.form.id, { name: props.form.name, translate: (key, fallback) => t(key, fallback) }));
-const whoFiles = computed(() => (props.form.availableTo ?? []).map(roleLabel).join(', '));
+const whoFiles = computed(() => listText((props.form.availableTo ?? []).map(roleLabel)));
 const referenceLine = computed(() => [props.form.id, props.form.citation].filter(Boolean).join(' · '));
 
 /* The canonical form_id rides every submission of this Inertia form.

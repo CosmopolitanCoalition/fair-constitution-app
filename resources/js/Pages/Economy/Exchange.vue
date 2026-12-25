@@ -60,7 +60,7 @@ const submitOffer = () => sell.post('/economy/shares/offer', {
                     <li v-for="o in offers" :key="o.id" class="frame-row">
                         <span class="frame-row-main">
                             <Link :href="`/organizations/${o.org_id}/economy`" class="frame-row-t">{{ o.org_name }}</Link>
-                            <span class="frame-row-s">{{ t('c_economy.exchange.units_sold_by', { units: o.units, seller: o.seller }) }}</span>
+                            <span class="frame-row-s">{{ t('c_economy.exchange.units_sold_by', { units: o.units, count: o.units, seller: o.seller }) }}</span>
                             <span v-if="o.is_cgc" class="frame-chip frame-chip--info ex-cgc"><Icon name="shield" size="sm" aria-hidden="true" />{{ t('c_orgspace_trade.cgc_same_terms') }}</span>
                         </span>
                         <span class="frame-row-end">

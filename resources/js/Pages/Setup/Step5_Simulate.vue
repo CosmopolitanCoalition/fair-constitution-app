@@ -12,6 +12,7 @@ import SimTimingSummary from '@/Components/Progress/SimTimingSummary.vue'
 import SimRepairControls from '@/Components/Progress/SimRepairControls.vue'
 import { workerActivity, workerBusy, activityLabel, activitySeconds } from '@/lib/simWorkerActivity'
 import { csrfFetch } from '@/lib/csrf'
+import { listText } from '@/lib/listText.js';
 
 const { t } = useI18n()
 
@@ -271,7 +272,7 @@ async function rollback() {
     const msg = t('c_setup.step5_simulate.rollback_confirm', 'Roll back this SIMULATION run: clear its work-list and lanes so a fresh run can re-enumerate. The world it already produced (cohorts, people, seats, civic records) is LEFT IN PLACE, and Step 4\'s institutions and every map are untouched.\n\nThe run must be halted or done. Continue?')
     if (!confirm(msg)) return
     const r = await post('/api/setup/wizard/step5/rollback', {}, 'rollback')
-    if (r) notice.value = t('c_setup.step5_simulate.notice_rolled_back', { list: Object.entries(r.deleted || {}).filter(([, v]) => v > 0).map(([k, v]) => `${k} ${localeFmt.number(v)}`).join(', ') })
+    if (r) notice.value = t('c_setup.step5_simulate.notice_rolled_back', { list: listText(Object.entries(r.deleted || {}).filter(([, v]) => v > 0).map(([k, v]) => `${k} ${localeFmt.number(v)}`)) })
 }
 async function lockAndContinue() {
     const r = await post('/api/setup/wizard/step5/complete', {}, 'continue')
@@ -282,7 +283,7 @@ async function finishWithExclusions() {
     const total = readiness.value.verify_review ?? 0
     const shown = (readiness.value.unresolved || []).length
     const more = total > shown ? t('c_setup.step5_simulate.exclusions_more', { count: total - shown }) : ''
-    const msg = t('c_setup.step5_simulate.exclusions_confirm', { total, list, more })
+    const msg = t('c_setup.step5_simulate.exclusions_confirm', { total, list, more, count: total })
     if (!confirm(msg)) return
     const r = await post('/api/setup/wizard/step5/complete', { force: true }, 'continue')
     if (r?.next) router.visit(r.next)

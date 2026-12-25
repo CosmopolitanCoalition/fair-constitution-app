@@ -78,7 +78,7 @@ class JudgeVerdictFlowTest extends TestCase
         $this->walk(self::F, ['decide', 'decided']);
         $decided = $this->getJson('/api/flows/judge-verdict/steps/decided'.self::P)->assertOk()->json();
         $this->assertSame('decided', $decided['case_status']);
-        $this->assertSame(['for' => 2, 'against' => 1], $this->line($decided, 'cr_verdict_panel')['args']);
+        $this->assertSame(['for' => 2, 'count' => 2, 'against' => 1], $this->line($decided, 'cr_verdict_panel')['args']);
         $this->assertSame('Sample finding. The sample fence stands on the land of the neighbour.', $this->line($decided, 'cr_finding')['args']['text']);
         $this->assertContains('cr_jv_next_decided', $this->keys($decided));
         $this->assertNotContains('cr_double_jeopardy', $this->keys($decided), 'a civil verdict');

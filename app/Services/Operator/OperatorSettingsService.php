@@ -3,6 +3,7 @@
 namespace App\Services\Operator;
 
 use App\Models\InstanceSettings;
+use App\Support\ReaderLanguage;
 use InvalidArgumentException;
 use Throwable;
 
@@ -129,11 +130,11 @@ class OperatorSettingsService
             return null;
         }
         if (isset($spec['enum']) && ! in_array($v, $spec['enum'], true)) {
-            throw new InvalidArgumentException(__('\':key\' must be one of: :enum.', ['key' => $key, 'enum' => implode(', ', $spec['enum'])]));
+            throw new InvalidArgumentException(__('\':key\' must be one of: :enum.', ['key' => $key, 'enum' => ReaderLanguage::list($spec['enum'])]));
         }
         $max = (int) ($spec['max'] ?? 255);
         if (mb_strlen($v) > $max) {
-            throw new InvalidArgumentException(__('\':key\' must be at most :max characters.', ['key' => $key, 'max' => $max]));
+            throw new InvalidArgumentException(trans_choice('{1} \':key\' must be at most :max character.|[2,*] \':key\' must be at most :max characters.', (int) $max, ['key' => $key, 'max' => $max]));
         }
 
         return $v;

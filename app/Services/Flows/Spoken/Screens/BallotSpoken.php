@@ -5,6 +5,7 @@ namespace App\Services\Flows\Spoken\Screens;
 use App\Services\Flows\Spoken\SpokenAnswers;
 use App\Services\Flows\Spoken\SpokenScreen;
 use App\Services\Flows\Spoken\SpokenStep;
+use App\Support\ReaderLanguage;
 
 /**
  * Lane F29-W1: the spoken forms of the ranked-ballot screens that are not the ranking itself.
@@ -108,8 +109,8 @@ final class BallotSpoken implements SpokenScreen
 
         return ['say' => [
             $step->t('rb_count_lede'),
-            $step->t('count_quota', ['total' => $count['total'] ?? '', 'seats' => $count['seats'] ?? '', 'quota' => $count['quota'] ?? '']),
-            $step->t('count_elected', ['names' => implode(', ', (array) ($count['elected'] ?? []))]),
+            $step->t('count_quota', ['total' => $count['total'] ?? '', 'seats' => $count['seats'] ?? '', 'quota' => $count['quota'] ?? '', 'count' => $count['quota'] ?? '']),
+            $step->t('count_elected', ['names' => ReaderLanguage::list((array) ($count['elected'] ?? []))]),
         ], 'wants' => 'next'];
     }
 }

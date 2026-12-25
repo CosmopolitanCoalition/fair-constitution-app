@@ -76,7 +76,7 @@ import TabGroupBar from '@/Components/Display/TabGroupBar.vue';
 import DeviceControls from '@/Components/Jarvis/DeviceControls.vue';
 import { OWN_TITLE_KEY } from '@/lib/frameTitle.js';
 import { LEARN_FALLBACK_HREF, openLearnDrawer } from '@/lib/learnDrawer.js';
-import { spaceById, spaceHome, spaceOfUrl, pathOf, OWN_PLACE_ROW_PAGES } from '@/lib/spaces.js';
+import { spaceById, spaceHome, spaceOfUrl, pathOf, initialsOf, OWN_PLACE_ROW_PAGES } from '@/lib/spaces.js';
 import { useFrameNotices } from '@/lib/frameNotices.js';
 import { useAssistant } from '@/composables/useAssistant';
 // Lane F2: Messages opens from the header, so no button floats over the page.
@@ -200,7 +200,7 @@ const messagesUnread = messenger.unreadTotal;
 /* The person in the header (lane F1): the name and the initials from the shared `frame` prop.
    No role badge: a civic office shows in the Community space, under "Your offices". */
 const person = computed(() => page.props.frame?.person ?? (user.value ? { name: user.value.display_name || user.value.name, initials: '' } : null));
-const initials = computed(() => person.value?.initials || (person.value?.name || '').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join(''));
+const initials = computed(() => person.value?.initials || initialsOf(person.value?.name));
 
 /* ----------------------------------------------------------------- spaces
    The space of this page from the one owner file. An address outside the frame reads as Me. */

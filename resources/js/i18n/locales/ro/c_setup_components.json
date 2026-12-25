@@ -123,7 +123,6 @@
   "review_issues_section.col_level": "Nivel",
   "review_issues_section.col_name": "Nume",
   "review_issues_section.col_population": "Populație",
-  "review_issues_section.coverage_line": "{withPop} din {total} jurisdicții au populație",
   "review_issues_section.decision_saved_title": "Decizia a fost salvată în această sesiune",
   "review_issues_section.empty_state": "Nu au fost detectate probleme de calitate a datelor. Gata pentru finalizarea configurării.",
   "review_issues_section.heading": "Revizuirea calității datelor",

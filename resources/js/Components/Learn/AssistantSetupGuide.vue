@@ -10,6 +10,7 @@ import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import Card from '@/Components/Ui/Card.vue';
 import { SETUP_GUIDES, SETUP_PARTS, partKeys, setupGuideHref, setupGuidePages } from '@/lib/assistantSetup.js';
+import { jointText } from '@/lib/listText.js';
 
 const props = defineProps({
     guide: { type: Object, required: true },
@@ -44,7 +45,7 @@ const others = computed(() => SETUP_GUIDES.filter((g) => g.id !== props.guide.id
         <p class="lrn-uses">
             <span>{{ t('c_personal.lrn_g_uses') }}</span>
             <template v-for="(page, i) in links" :key="page.id">
-                <span v-if="i > 0">, </span>
+                <span v-if="i > 0">{{ jointText(i, links.length) }}</span>
                 <Link :href="page.href">{{ t(page.labelKey, page.label) }}</Link>
             </template>
         </p>

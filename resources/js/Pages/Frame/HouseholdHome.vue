@@ -12,6 +12,7 @@ import FrameCard from '@/Components/Frame/FrameCard.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
 import SpacePages from '@/Components/Frame/SpacePages.vue';
 import { STATE_LOOK, accountName } from '@/lib/accountsKeys.js';
+import { initialsOf } from '@/lib/spaces.js';
 
 defineProps({
     households: { type: Array, default: () => [] },
@@ -38,7 +39,7 @@ const { t } = useI18n({ useScope: 'global' });
             <FrameCard :title="t('c_frame.hh_people')" more="/household" :more-label="t('c_frame.open')">
                 <ul v-if="people.length" class="frame-list">
                     <li v-for="p in people" :key="p.id" class="frame-row">
-                        <span class="avatar" aria-hidden="true">{{ p.name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('') }}</span>
+                        <span class="avatar" aria-hidden="true">{{ initialsOf(p.name) }}</span>
                         <span class="frame-row-main">
                             <span class="frame-row-t">{{ p.name }}</span>
                             <span class="frame-row-s">{{ t('c_frame.hh_role_' + p.role) }}</span>

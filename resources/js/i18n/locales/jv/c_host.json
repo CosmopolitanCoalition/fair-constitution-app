@@ -55,7 +55,6 @@
   "proposals_mid": "; persetujuan wewenang peran ana ing",
   "proposals_none": "Ora ana meteran sing nunggu saiki.",
   "readiness": "Kesiapan host",
-  "readiness_checks": "pemeriksaan kesiapan {count}",
   "roles": "Peran",
   "rollup.amber_none": "Kesiapan durung dilaporke.",
   "rollup.amber_some": "Sawetara pemeriksaan kesiapan butuh kawigaten.",

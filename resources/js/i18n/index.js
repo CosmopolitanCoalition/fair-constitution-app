@@ -108,6 +108,7 @@ export async function setLocale(code) {
 
    en-XA is still deliberately absent: it is the pseudo-locale QA tool surfaced
    in the dev bar, never a product language. */
+import { withCount } from './countOf.js';
 import { LOCALES as REGISTRY, pluralRules, ENABLED } from './locales.generated.js';
 
 export const LOCALES = REGISTRY
@@ -176,6 +177,11 @@ export const i18n = createI18n({
             ? pseudo(translated)
             : translated,
 });
+
+/* A counted text follows its number also when the page gives the number under another name than n or
+   count, or already written for the reader (countOf.js). useI18n() and $t read this same t(). */
+const translate = i18n.global.t;
+i18n.global.t = (...args) => translate(...withCount(args));
 
 /* Persist a locale choice the way the F-IND-002 settings panel does. An
    authenticated viewer files it through POST /civic/record/profile (the SAME

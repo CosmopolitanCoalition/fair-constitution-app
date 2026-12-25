@@ -285,7 +285,7 @@ class NodeWatches
         $name = $this->peerLabel($row);
         app(Notifier::class)->toPerson((string) $row->notify_user_id, 'node_watch', 1,
             fn () => __('Your box :name is not answering', ['name' => $name]),
-            fn () => __('The last answer came at :time. This box checks it every :minutes minutes.', [
+            fn () => trans_choice('{1} The last answer came at :time. This box checks it every :minutes minute.|[2,*] The last answer came at :time. This box checks it every :minutes minutes.', (int) (max(1, intdiv((int) $row->every_seconds, 60))), [
                 'time' => $since->utc()->format('Y-m-d H:i').' UTC', 'minutes' => max(1, intdiv((int) $row->every_seconds, 60)),
             ]),
             'nwc:'.$row->wire_id.':down:'.$since->timestamp);

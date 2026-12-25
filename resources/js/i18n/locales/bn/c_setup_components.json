@@ -123,7 +123,6 @@
   "review_issues_section.col_level": "স্তর",
   "review_issues_section.col_name": "নাম",
   "review_issues_section.col_population": "জনসংখ্যা",
-  "review_issues_section.coverage_line": "{total}টি এখতিয়ারের মধ্যে {withPop}টির জনসংখ্যা আছে",
   "review_issues_section.decision_saved_title": "এই সেশনে সিদ্ধান্ত সংরক্ষিত হয়েছে",
   "review_issues_section.empty_state": "ডেটা কোয়ালিটির কোনো সমস্যা পাওয়া যায়নি। সেটআপ শেষ করার জন্য প্রস্তুত।",
   "review_issues_section.heading": "ডেটা কোয়ালিটি পর্যালোচনা",

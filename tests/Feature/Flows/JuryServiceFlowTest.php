@@ -55,7 +55,7 @@ class JuryServiceFlowTest extends TestCase
         $summons = $this->getJson('/api/flows/jury-service/steps/summons'.self::P)->assertOk()->assertJsonPath('practice', true)->json();
         $this->assertTrue($summons['may_act'], $this->told($summons));
         $this->assertSame('jury_empaneled', $summons['case_status']);
-        $this->assertSame(['pool' => 3, 'seats' => 3, 'alternates' => 0], $this->line($summons, 'cr_jy_drawn')['args']);
+        $this->assertSame(['pool' => 3, 'seats' => 3, 'count' => 3, 'alternates' => 0], $this->line($summons, 'cr_jy_drawn')['args']);
         $this->assertContains('cr_jy_status_summoned', $this->keys($summons));
         $this->assertContains('cr_jy_room_closed', $this->keys($summons));
         $this->assertSame([], $summons['links'], 'practice links to no real page');

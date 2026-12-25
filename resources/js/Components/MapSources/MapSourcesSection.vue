@@ -97,7 +97,7 @@ async function stopBaseline() {
 }
 
 const mb = n => lf.number(Math.round((n || 0) / 1048576));
-const eta = s => (s >= 3600 ? t('c_mapserve.eta_hours', { h: Math.floor(s / 3600), m: Math.round((s % 3600) / 60) }) : t('c_mapserve.eta_minutes', { m: Math.max(1, Math.round(s / 60)) }));
+const eta = s => (s >= 3600 ? t('c_mapserve.eta_hours', { h: Math.floor(s / 3600), count: Math.floor(s / 3600), m: Math.round((s % 3600) / 60) }) : t('c_mapserve.eta_minutes', { m: Math.max(1, Math.round(s / 60)) }));
 // A stopped or failed load of the files here can start again, even after its first tables hold rows.
 const canResumeLoad = computed(() => canCopy.value && !baselineRunning.value && !!baseline.value?.resumable);
 const canFetchFrom = n => canCopy.value && (!here.value.loaded || canResumeLoad.value) && !baselineRunning.value && (n.baseline_files || (n.serve_from || []).length > 0);
@@ -168,7 +168,7 @@ const tableRows = r => Object.entries(r.tables || {});
                     <li v-for="[name, row] in tableRows(latest)" :key="name">
                         {{ t(`c_personal.msr_table_${name}`) }}:
                         <span class="muted">{{ t(`c_personal.msr_table_state_${row.status}`) }}</span>
-                        <small class="muted"> {{ row.total ? t('c_personal.msr_rows_of', { n: lf.number(row.rows), total: lf.number(row.total) }) : t('c_personal.msr_rows', { n: lf.number(row.rows) }) }}</small>
+                        <small class="muted"> {{ row.total ? t('c_personal.msr_rows_of', { n: lf.number(row.rows), total: lf.number(row.total), count: row.total }) : t('c_personal.msr_rows', { n: lf.number(row.rows) }) }}</small>
                     </li>
                 </ul>
                 <p v-if="latest.state === 'done'" class="muted">{{ t('c_personal.msr_done_next') }}</p>

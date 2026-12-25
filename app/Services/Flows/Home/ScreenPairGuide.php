@@ -7,6 +7,7 @@ use App\Services\Devices\PairApproval;
 use App\Services\Flows\FlowHolder;
 use App\Services\Flows\Practice\Rehearsal;
 use App\Services\Node\BoxAddress;
+use App\Support\ReaderLanguage;
 
 /**
  * Lane GF5-C: the services of the pair-screen flow (resources/flows/pair-screen.json).
@@ -76,7 +77,7 @@ final class ScreenPairGuide
         if ($devices->isEmpty()) {
             return ['status' => 'read', 'words' => __('You have no paired screens yet.')];
         }
-        $list = $devices->map(fn ($d) => $d['collected'] ? __(':name (signed in)', ['name' => $d['name']]) : __(':name (signing in)', ['name' => $d['name']]))->implode(', ');
+        $list = $devices->map(fn ($d) => $d['collected'] ? __(':name (signed in)', ['name' => $d['name']]) : __(':name (signing in)', ['name' => $d['name']]))->pipe(ReaderLanguage::list(...));
 
         return ['status' => 'read', 'words' => __('Your screens: :list.', ['list' => $list])];
     }

@@ -831,8 +831,8 @@ class ChamberVoteService
             || $at->greaterThan($openedAt->copy()->addHours((int) $bounds['max']))) {
             throw new ConstitutionalViolation(
                 $bodyType === ChamberVote::BODY_LEGISLATURE
-                    ? __('The closing time of a floor vote is from :min to :max hours after the vote opens.', ['min' => (int) $bounds['min'], 'max' => (int) $bounds['max']])
-                    : __('The closing time of this vote is from :min to :max hours after the vote opens.', ['min' => (int) $bounds['min'], 'max' => (int) $bounds['max']]),
+                    ? trans_choice('{1} The closing time of a floor vote is from :min to :max hour after the vote opens.|[2,*] The closing time of a floor vote is from :min to :max hours after the vote opens.', (int) $bounds['max'], ['min' => (int) $bounds['min'], 'max' => (int) $bounds['max']])
+                    : trans_choice('{1} The closing time of this vote is from :min to :max hour after the vote opens.|[2,*] The closing time of this vote is from :min to :max hours after the vote opens.', (int) $bounds['max'], ['min' => (int) $bounds['min'], 'max' => (int) $bounds['max']]),
                 $bounds['citation']
             );
         }
@@ -873,7 +873,7 @@ class ChamberVoteService
         $hours = $this->adoptedClosingHours($jurisdictionId);
         if ($hours !== null && $at->greaterThan($openedAt->copy()->addHours($hours))) {
             throw new ConstitutionalViolation(
-                __('The legislature adopted floor votes of :hours hours. A closing time later than :hours hours after the vote opens is refused.', ['hours' => $hours]),
+                trans_choice('{1} The legislature adopted floor votes of :hours hours. A closing time later than :hours hour after the vote opens is refused.|[2,*] The legislature adopted floor votes of :hours hours. A closing time later than :hours hours after the vote opens is refused.', (int) $hours, ['hours' => $hours]),
                 'Art. II §2 · as implemented'
             );
         }
@@ -1018,7 +1018,7 @@ class ChamberVoteService
 
             if (! $at->greaterThan(now()) || $at->greaterThan($last)) {
                 throw new ConstitutionalViolation(
-                    __('The new closing time of this vote is later than now and at most :max hours after the vote opened.', ['max' => (int) $bounds['max']]),
+                    trans_choice('{1} The new closing time of this vote is later than now and at most :max hour after the vote opened.|[2,*] The new closing time of this vote is later than now and at most :max hours after the vote opened.', (int) $bounds['max'], ['max' => (int) $bounds['max']]),
                     $bounds['citation']
                 );
             }
@@ -1349,7 +1349,7 @@ class ChamberVoteService
         if (! ($lane['quorate'] ?? false)) {
             return [
                 'code'    => 'no_quorum',
-                'message' => __(':chamber did not reach quorum: :present of :serving serving members took part.', ['chamber' => $chamber, 'present' => (int) ($lane['present'] ?? 0), 'serving' => (int) $lane['serving']]),
+                'message' => trans_choice('{1} :chamber did not reach quorum: :present of :serving serving member took part.|[2,*] :chamber did not reach quorum: :present of :serving serving members took part.', (int) $lane['serving'], ['chamber' => $chamber, 'present' => (int) ($lane['present'] ?? 0), 'serving' => (int) $lane['serving']]),
             ];
         }
 

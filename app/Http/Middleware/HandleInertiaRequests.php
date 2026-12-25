@@ -188,10 +188,9 @@ class HandleInertiaRequests extends Middleware
             return null;
         }
         $name = trim((string) ($user->display_name ?: $user->name));
-        $initials = implode('', array_map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)), array_slice(preg_split('/\s+/u', $name, -1, PREG_SPLIT_NO_EMPTY) ?: [], 0, 2)));
 
         return [
-            'person' => ['id' => (string) $user->id, 'name' => $name, 'initials' => $initials, 'picture' => null],
+            'person' => ['id' => (string) $user->id, 'name' => $name, 'initials' => \App\Support\PersonName::initials($name), 'picture' => null],
             'owner' => \App\Support\DisplaySession::operator($request),
         ];
     }

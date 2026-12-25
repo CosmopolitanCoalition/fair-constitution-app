@@ -55,7 +55,6 @@
   "proposals_mid": "; odobrenja za dodjelu uloga nalaze se na",
   "proposals_none": "Trenutno ništa ne čeka na mjeraču.",
   "readiness": "Spremnost domaćitelja",
-  "readiness_checks": "{count} provjera spremnosti",
   "roles": "Uloge",
   "rollup.amber_none": "Spremnost nije prijavljena.",
   "rollup.amber_some": "Neke provjere spremnosti zahtijevaju pažnju.",

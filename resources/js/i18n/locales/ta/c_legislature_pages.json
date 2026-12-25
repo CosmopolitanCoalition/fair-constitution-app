@@ -197,7 +197,6 @@
   "districts.giant_incomplete_title": "இந்த வரம்பிற்குள் ஒதுக்கப்படாத தொகுக்கக்கூடிய குழந்தைகள்",
   "districts.giant_none_title": "துணைத் தொகுதிகள் இன்னும் இல்லை",
   "districts.giant_overage_title": "குழந்தை தொகுதிகள் ஒதுக்கப்பட்ட வரம்பை மீறுகின்றன",
-  "districts.giant_partial_title": "{budget}-இல் {assigned} இருக்கைகள் ஒதுக்கப்பட்டன",
   "districts.halt_autoseed": "தானியங்கி விதைப்பை நிறுத்து",
   "districts.halt_note": "தற்போதைய வரம்பு உறுதிப்படுத்தப்பட்ட பிறகு நிறுத்தப்படும்",
   "districts.halt_requested": "நிறுத்தக் கோரப்பட்டது — தற்போதைய வரம்பை முடித்துவிட்டு, பிறகு நிறுத்தப்படுகிறது…",

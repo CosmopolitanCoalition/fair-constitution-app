@@ -123,7 +123,6 @@
   "review_issues_section.col_level": "级别",
   "review_issues_section.col_name": "名称",
   "review_issues_section.col_population": "人口",
-  "review_issues_section.coverage_line": "{withPop} / {total} 个辖区有人口",
   "review_issues_section.decision_saved_title": "本会话已保存决定",
   "review_issues_section.empty_state": "未检测到数据质量问题。准备完成设置。",
   "review_issues_section.heading": "数据质量审查",

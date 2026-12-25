@@ -266,7 +266,7 @@ onBeforeUnmount(() => { clearTimeout(timer); clearTimeout(loadTimer) })
                         <span class="fs-choice-text">
                             <span class="fs-choice-title">{{ when(b.made_at) }}</span>
                             <span class="fs-choice-desc">
-                                {{ t('c_firststart.restore_holds', { people: b.people, households: b.households, rows: b.rows, size: size(b.bytes) }) }}
+                                {{ t('c_firststart.restore_holds', { people: b.people, count: b.people, households: b.households, rows: b.rows, size: size(b.bytes) }) }}
                             </span>
                         </span>
                     </button>

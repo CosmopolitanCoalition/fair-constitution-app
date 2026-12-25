@@ -7,6 +7,7 @@ use App\Services\Assistant\ToolCatalog;
 use App\Services\Devices\ScreenPages;
 use App\Services\Routines\RoutineTools;
 use App\Services\Routines\Routines;
+use App\Support\ReaderLanguage;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -227,7 +228,7 @@ class ParityList
         }
         $note = trim((string) $note);
         if (mb_strlen($note) > self::NOTE_MAX) {
-            return __('The note is too long. Keep it under :note_max characters.', ['note_max' => self::NOTE_MAX]);
+            return trans_choice('{1} The note is too long. Keep it under :note_max character.|[2,*] The note is too long. Keep it under :note_max characters.', self::NOTE_MAX, ['note_max' => self::NOTE_MAX]);
         }
         if (self::problems($note) !== []) {
             return __('The note may not hold an email address, a phone number, an IP address or a web address.');
@@ -326,7 +327,7 @@ class ParityList
                     : ($r['mark']['looked_on']
                         ? __($r['mark']['state'] === 'seen' ? 'seen on :date' : 'not seen on :date', ['date' => $r['mark']['looked_on']])
                         : __($r['mark']['state'] === 'seen' ? 'seen' : 'not seen'));
-                $line = '- '.$r['name'].' | '.__('rows :rows', ['rows' => implode(', ', $r['rows'])]).' | '.$link.' | '.($r['built'] ? __('built') : __('not built')).' | '.$mark.' | '.__('work row :row', ['row' => $r['work_row']]);
+                $line = '- '.$r['name'].' | '.__('rows :rows', ['rows' => ReaderLanguage::list($r['rows'])]).' | '.$link.' | '.($r['built'] ? __('built') : __('not built')).' | '.$mark.' | '.__('work row :row', ['row' => $r['work_row']]);
                 if ($r['mark'] !== null && ($r['mark']['note'] ?? null)) {
                     $line .= ' | '.__('note: :note', ['note' => $r['mark']['note']]);
                 }

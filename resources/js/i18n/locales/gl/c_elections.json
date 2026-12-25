@@ -230,7 +230,6 @@
   "results.download_csv": "Descargar rexistro completo do reconto (CSV)",
   "results.droop_quota_sr": "Quota de Droop {n}",
   "results.elected_round": "elixo · ronda {round}",
-  "results.elected_title": "Elixo — {n} de {total} escanos",
   "results.intro": "Cada escano cúbrese neste único reconto. O seu voto pasa á súa seguinte opción cando o seu favorito gaña con excedente ou é eliminado, polo que non se desperdicia ningún voto. As escrituras cúntanse exactamente como os finalistas, e o rexistro completo a continuación é público e auditable.",
   "results.mid_label": "Rondas {a}–{b} — amplíe calquera ronda para ver as súas transferencias de votos",
   "results.observers_caption": "Observadores rexistrados",

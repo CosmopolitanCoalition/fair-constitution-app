@@ -1,7 +1,6 @@
 {
   "back": "返回",
   "checkin_confirmed": "你的家已经确认了.",
-  "checkin_days": "{days} 的 {window} 天",
   "checkin_left": "{left}剩下的几天",
   "checkin_none": "目前还没有公布房屋.",
   "checkin_place": "家庭: {place}",

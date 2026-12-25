@@ -197,7 +197,6 @@
   "districts.giant_incomplete_title": "Недоделени комбинирачки потомци во овој опсег",
   "districts.giant_none_title": "Сè уште нема под-единици",
   "districts.giant_overage_title": "Потомните изборни единици го надминуваат доделениот буџет",
-  "districts.giant_partial_title": "Доделени се {assigned} од {budget} места",
   "districts.halt_autoseed": "Запреки автоматското посевање",
   "districts.halt_note": "запира по потврдувањето на тековниот опсег",
   "districts.halt_requested": "Побарано запирање — завршување на тековниот опсег, потоа запирање…",

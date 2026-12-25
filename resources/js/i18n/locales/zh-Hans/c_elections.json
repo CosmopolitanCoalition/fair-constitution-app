@@ -230,7 +230,6 @@
   "results.download_csv": "下载完整计票记录 (CSV)",
   "results.droop_quota_sr": "Droop 配额 {n}",
   "results.elected_round": "当选 · 第 {round} 轮",
-  "results.elected_title": "当选 — {total} 个席位中的 {n} 个",
   "results.intro": "所有席位在此次计票中填满。当您最支持的候选人以盈余当选或被淘汰时，您的选票将转移至下一选择，确保没有选票被浪费。填写候选人的计票方式与决赛入围者完全相同，且下方的完整记录公开且可审计。",
   "results.mid_label": "第 {a}–{b} 轮 — 展开任意一轮查看选票转移情况",
   "results.observers_caption": "登记观察员",

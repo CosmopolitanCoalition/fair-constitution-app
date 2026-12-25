@@ -23,6 +23,7 @@ import Field from '@/Components/Ui/Field.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
+import { listText } from '@/lib/listText.js';
 
 const props = defineProps({ care: Object });
 const { t } = useI18n();
@@ -204,7 +205,7 @@ function runDrill() {
                     <span class="settings-pill">{{ t(`c_personal.nwc_home_${h.status}`) }}</span>
                     <span class="muted">{{ t('c_personal.nwc_home_next', { n: h.every_hours, at: when(h.next_run_at) }) }}</span>
                 </p>
-                <p class="muted">{{ t('c_personal.nwc_home_kinds', { list: (h.kinds || ['people']).map(k => t(`c_personal.nwc_kind_${k}`)).join(', ') }) }}</p>
+                <p class="muted">{{ t('c_personal.nwc_home_kinds', { list: listText((h.kinds || ['people']).map(k => t(`c_personal.nwc_kind_${k}`))) }) }}</p>
                 <p v-if="!h.link_stands" class="settings-notice settings-notice--error">{{ t('c_personal.nwc_home_link_gone') }}</p>
                 <SortedRows v-if="h.copies.length" :rows="h.copies" v-slot="{ rows: sortedRows, sort: tableSort }"><table v-stack-table class="nwc-table">
                     <thead><tr>
@@ -218,7 +219,7 @@ function runDrill() {
                             <td>{{ size(c.bytes) }}</td>
                             <td>
                                 <StatusBadge :tone="c.confirmed ? 'success' : (c.status === 'failed' ? 'danger' : 'neutral')">{{ t(`c_personal.nwc_copy_${c.status}`) }}</StatusBadge>
-                                <span v-if="c.status === 'sending'" class="muted"> {{ t('c_personal.nwc_chunks', { n: c.acked, m: c.chunks }) }}</span>
+                                <span v-if="c.status === 'sending'" class="muted"> {{ t('c_personal.nwc_chunks', { n: c.acked, m: c.chunks, count: c.chunks }) }}</span>
                                 <span v-if="c.error" class="muted"> {{ c.error }}</span>
                             </td>
                             <td><Btn v-if="operator" variant="secondary" :disabled="busy" @click="removeCopy(c)">{{ t('c_personal.nwc_remove') }}</Btn></td>
@@ -267,7 +268,7 @@ function runDrill() {
                     <ul class="nwc-list">
                         <li>{{ t('c_personal.nwc_drill_only_copy', { n: drillResult.result.only_in_copy }) }}</li>
                         <li>{{ t('c_personal.nwc_drill_only_live', { n: drillResult.result.only_live }) }}</li>
-                        <li>{{ t('c_personal.nwc_drill_changed', { n: drillResult.result.changed, cols: drillResult.result.changed_columns.join(', ') }) }}</li>
+                        <li>{{ t('c_personal.nwc_drill_changed', { n: drillResult.result.changed, cols: listText(drillResult.result.changed_columns) }) }}</li>
                     </ul>
                 </template>
                 <p v-else class="settings-notice settings-notice--error">{{ drillResult.error }}</p>
@@ -278,7 +279,7 @@ function runDrill() {
         <!-- Copies this node keeps for other nodes. -->
         <section class="app-setting-card" aria-labelledby="nwc-held">
             <h3 id="nwc-held">{{ t('c_personal.nwc_held_title') }}</h3>
-            <p class="muted">{{ t('c_personal.nwc_held_intro', { space: size(state.hold_settings?.space_bytes || 0), keep: state.hold_settings?.keep || 0 }) }}</p>
+            <p class="muted">{{ t('c_personal.nwc_held_intro', { space: size(state.hold_settings?.space_bytes || 0), keep: state.hold_settings?.keep || 0, count: state.hold_settings?.keep || 0 }) }}</p>
             <p v-if="!(state.held || []).length" class="muted">{{ t('c_personal.nwc_held_none') }}</p>
             <ul v-else class="nwc-list">
                 <li v-for="h in state.held" :key="h.id">

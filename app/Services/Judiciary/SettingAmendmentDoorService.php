@@ -11,6 +11,7 @@ use App\Services\ConstituentResolver;
 use App\Services\EnactmentService;
 use App\Services\MultiJurisdictionVoteService;
 use App\Services\PublicRecordService;
+use App\Support\CountedWords;
 
 /**
  * SettingAmendmentDoorService (PHASE_E_DESIGN_challenge_law §E) — the
@@ -111,11 +112,11 @@ class SettingAmendmentDoorService
             kind: 'act',
             title: sprintf('Dual-door setting amendment — constituent consent requested (%s)', $key),
             body: sprintf(
-                'Act %s proposes amending [%s]; a constituent dual-supermajority process opened across %d '
-                .'constituent legislature(s). The setting changes only when they ALSO consent (Art. IV §3).',
+                'Act %s proposes amending [%s]; a constituent dual-supermajority process opened across %s. '
+                .'The setting changes only when they ALSO consent (Art. IV §3).',
                 $law->act_number,
                 $key,
-                count($constituents)
+                CountedWords::of(count($constituents), 'constituent legislature')
             ),
             attrs: [
                 'jurisdiction_id' => (string) $bill->jurisdiction_id,

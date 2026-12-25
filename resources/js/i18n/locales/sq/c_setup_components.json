@@ -123,7 +123,6 @@
   "review_issues_section.col_level": "Niveli",
   "review_issues_section.col_name": "Emri",
   "review_issues_section.col_population": "Popullata",
-  "review_issues_section.coverage_line": "{withPop} nga {total} juridiksionet kanë popullatë",
   "review_issues_section.decision_saved_title": "Vendimi u ruajt në këtë sesion",
   "review_issues_section.empty_state": "Nuk u detektuan probleme me cilësinë e të dhënave. Gati për të përfunduar konfigurimin.",
   "review_issues_section.heading": "Rishikimi i cilësisë së të dhënave",

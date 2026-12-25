@@ -145,7 +145,7 @@ const finish = () => send({}, { reload: true })
 
             <!-- One line of the hardware check, the rest in a fold. -->
             <div v-if="check" class="bx-sub">
-                <p>{{ t('c_personal.frs_check_line', { cores: check.host.cores ?? t('c_personal.fno_unknown'), memory: gb(check.host.memory_total) }) }}</p>
+                <p>{{ t('c_personal.frs_check_line', { cores: check.host.cores ?? t('c_personal.fno_unknown'), count: check.host.cores ?? t('c_personal.fno_unknown'), memory: gb(check.host.memory_total) }) }}</p>
                 <details class="bx-more">
                     <summary>{{ t('c_personal.frs_check_details') }}</summary>
                     <dl class="wz-facts">

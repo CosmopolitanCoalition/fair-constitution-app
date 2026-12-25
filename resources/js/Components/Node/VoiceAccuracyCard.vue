@@ -4,6 +4,7 @@
 import { onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
+import { fixedText } from '@/lib/numberText.js';
 const lf = useLocaleFormat(); // dates and numbers in the app language
 
 const { t } = useI18n();
@@ -23,7 +24,7 @@ const when = iso => lf.date(iso);
         <h2 id="vlp-acc">{{ t('c_personal.vlp_acc_title') }}</h2>
         <p v-if="!acc" class="muted">{{ t('c_personal.vlp_acc_none') }}</p>
         <template v-else>
-            <p class="vlp-num">{{ t('c_personal.vlp_acc_value', { pct: Number(acc.accuracy).toFixed(1) }) }}</p>
+            <p class="vlp-num">{{ t('c_personal.vlp_acc_value', { pct: fixedText(Number(acc.accuracy), 1) }) }}</p>
             <p>{{ t('c_personal.vlp_acc_when', { when: when(acc.measured_at), n: acc.phrases, words: acc.words }) }}</p>
             <p v-if="acc.failed" class="field-error">{{ t('c_personal.vlp_acc_failed', { n: acc.failed }) }}</p>
         </template>

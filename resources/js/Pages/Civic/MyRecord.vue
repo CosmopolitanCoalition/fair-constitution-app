@@ -33,6 +33,7 @@ import { achievementTitle } from '@/lib/achievementTitle.js';
 import { referenceLabel } from '@/lib/referenceLabels.js';
 import { civicWords } from '@/Components/Community/civicWords.js';
 import CarriedFilings from '@/Components/Civic/CarriedFilings.vue'; // lane node-block-receipts
+import { initialsOf } from '@/lib/spaces.js';
 
 defineOptions({ layout: AppShellV2 });
 
@@ -133,18 +134,7 @@ function onTabKeydown(event) {
 
 /* ───────────────────────────────────────────────────────────── the head */
 
-function initialsOf(name) {
-    return (
-        String(name || '')
-            .split(/\s+/)
-            .filter(Boolean)
-            .map((word) => word.charAt(0))
-            .slice(0, 2)
-            .join('')
-            .toUpperCase() || '?'
-    );
-}
-const initials = computed(() => initialsOf(props.profile.display_name));
+const initials = computed(() => initialsOf(props.profile.display_name) || '?');
 
 /* Associations arrive ordered adm_level ASC — the most local is last. */
 const mostLocal = computed(() =>
@@ -342,7 +332,7 @@ const formMeta = (id) => props.surface.forms.find((f) => f.id === id);
                 <nav v-if="entries.prev_page_url || entries.next_page_url" class="civ-actions frame-card-foot" :aria-label="t('c_civic_leg.mr_pages')">
                     <Btn v-if="entries.prev_page_url" :as="Link" :href="pageHref(entries.prev_page_url)" preserve-scroll variant="secondary" size="sm">{{ t('c_civic.my_record.newer', 'Newer') }}</Btn>
                     <Btn v-if="entries.next_page_url" :as="Link" :href="pageHref(entries.next_page_url)" preserve-scroll variant="secondary" size="sm">{{ t('c_civic.my_record.older', 'Older') }}</Btn>
-                    <span class="civ-note">{{ t('c_civic_leg.mr_page_of', { current: entries.current_page, last: entries.last_page, total: entries.total }) }}</span>
+                    <span class="civ-note">{{ t('c_civic_leg.mr_page_of', { current: entries.current_page, last: entries.last_page, total: entries.total, count: entries.total }) }}</span>
                 </nav>
             </FrameCard>
 
@@ -355,7 +345,7 @@ const formMeta = (id) => props.surface.forms.find((f) => f.id === id);
                         <span class="civ-row-mark" aria-hidden="true"><Icon name="map-pin" size="sm" /></span>
                         <span class="frame-row-main">
                             <span class="frame-row-t">{{ assoc.name }}</span>
-                            <span class="frame-row-s">{{ t('c_civic_leg.mr_place_line', { days: assoc.days_confirmed ?? noneWord(), date: formatDate(assoc.confirmed_at) }) }}</span>
+                            <span class="frame-row-s">{{ t('c_civic_leg.mr_place_line', { days: assoc.days_confirmed ?? noneWord(), count: assoc.days_confirmed ?? noneWord(), date: formatDate(assoc.confirmed_at) }) }}</span>
                         </span>
                     </li>
                 </ul>
@@ -411,7 +401,7 @@ const formMeta = (id) => props.surface.forms.find((f) => f.id === id);
                 <p class="civ-note">{{ t('c_civic_leg.mr_reps_note') }}</p>
                 <ul v-if="representatives.length" class="frame-list">
                     <li v-for="rep in representatives" :key="rep.member_id" class="frame-row mr-row">
-                        <span class="profile-avatar profile-avatar--sm" aria-hidden="true">{{ initialsOf(rep.name) }}</span>
+                        <span class="profile-avatar profile-avatar--sm" aria-hidden="true">{{ initialsOf(rep.name) || '?' }}</span>
                         <span class="frame-row-main">
                             <span class="frame-row-t">{{ rep.name ?? noneWord() }}</span>
                             <span class="frame-row-s">{{ rep.jurisdiction.name ?? noneWord() }} · {{ SEAT_KIND[rep.seat_type] ?? t('c_civic_frame.stage_unknown') }}</span>

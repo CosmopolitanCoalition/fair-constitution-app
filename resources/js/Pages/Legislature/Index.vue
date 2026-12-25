@@ -86,7 +86,7 @@ function formatDate(iso) {
 
         <FrameCard v-else :title="t('c_civic_leg.ix_list_title')">
             <p v-if="total_legislatures && total_legislatures > legislatures.length" class="civ-note">
-                {{ t('c_legislature_workspace.index.showing_largest', { shown: localeFmt.number(legislatures.length), total: localeFmt.number(total_legislatures) }) }}
+                {{ t('c_legislature_workspace.index.showing_largest', { shown: localeFmt.number(legislatures.length), count: localeFmt.number(legislatures.length), total: localeFmt.number(total_legislatures) }) }}
             </p>
             <ul class="frame-list" :aria-label="t('c_legislature_workspace.index.caption', 'Legislatures, by jurisdiction')">
                 <li v-for="row in legislatures" :key="row.id" class="frame-row ix-row">

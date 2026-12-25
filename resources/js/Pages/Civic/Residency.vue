@@ -343,7 +343,7 @@ async function simulate(days = 30) {
         }, t);
         const data = await res.json().catch(() => null);
         simulateResult.value = res.ok
-            ? t('c_civic.residency.sim_ok', { days: data?.simulated_days ?? days, qualifying: data?.qualifying_days ?? '?' })
+            ? t('c_civic.residency.sim_ok', { days: data?.simulated_days ?? days, qualifying: data?.qualifying_days ?? '?', count: data?.simulated_days ?? days })
             : (data?.message ?? t('c_civic.residency.sim_failed', { status: res.status }));
         if (res.ok) router.reload({ preserveScroll: true });
     } catch {
@@ -697,7 +697,7 @@ onBeforeUnmount(() => {
             </template>
             <p>
                 <template v-if="isInstant">{{ t('c_civic.residency.declared_instant', { home: homeName }) }}</template>
-                <template v-else>{{ t('c_civic.residency.checked_in', { home: homeName, days: qualifyingDays }) }}</template>
+                <template v-else>{{ t('c_civic.residency.checked_in', { home: homeName, days: qualifyingDays, count: qualifyingDays }) }}</template>
                 {{ t('c_civic.residency.confirm_belong', 'Confirm and you belong to every place that contains it.') }}
             </p>
             <div class="civ-actions res-gap">

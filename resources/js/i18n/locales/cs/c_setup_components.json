@@ -123,7 +123,6 @@
   "review_issues_section.col_level": "Úroveň",
   "review_issues_section.col_name": "Název",
   "review_issues_section.col_population": "Populace",
-  "review_issues_section.coverage_line": "{withPop} z {total} jurisdikcí má populaci",
   "review_issues_section.decision_saved_title": "Rozhodnutí uloženo v tomto relaci",
   "review_issues_section.empty_state": "Nebyly detekovány žádné problémy s kvalitou dat. Nastavení lze dokončit.",
   "review_issues_section.heading": "Kontrola kvality dat",

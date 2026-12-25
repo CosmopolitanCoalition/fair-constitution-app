@@ -76,7 +76,7 @@ class JuryService
 
         if ($poolSize < $draw) {
             throw new ConstitutionalViolation(
-                __('The eligible jury pool (:pool_size residents) is smaller than the :draw jurors to draw (Art. IV §4).', ['pool_size' => $poolSize, 'draw' => $draw]),
+                trans_choice('{1} The eligible jury pool (:pool_size resident) is smaller than the :draw jurors to draw (Art. IV §4).|[2,*] The eligible jury pool (:pool_size residents) is smaller than the :draw jurors to draw (Art. IV §4).', (int) $poolSize, ['pool_size' => $poolSize, 'draw' => $draw]),
                 'Art. IV §4'
             );
         }
@@ -257,7 +257,7 @@ class JuryService
 
             if ($waiting > 0) {
                 throw new ConstitutionalViolation(
-                    __(':waiting jurors wait for the court. The court clears or excuses each juror before it seats the jury.', ['waiting' => $waiting]),
+                    trans_choice('{1} :waiting juror waits for the court. The court clears or excuses each juror before it seats the jury.|[2,*] :waiting jurors wait for the court. The court clears or excuses each juror before it seats the jury.', (int) $waiting, ['waiting' => $waiting]),
                     'Art. IV §4'
                 );
             }

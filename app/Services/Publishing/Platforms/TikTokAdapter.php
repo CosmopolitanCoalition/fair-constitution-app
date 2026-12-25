@@ -5,6 +5,7 @@ namespace App\Services\Publishing\Platforms;
 use App\Services\Publishing\PostCredential;
 use App\Services\Publishing\PostDraft;
 use App\Services\Publishing\PostResult;
+use App\Support\ReaderLanguage;
 use Illuminate\Http\Client\Response;
 
 /**
@@ -91,7 +92,7 @@ class TikTokAdapter extends HttpPlatformAdapter
         if ($allowed !== [] && ! in_array($privacy, $allowed, true)) {
             $words = array_keys(array_intersect(self::PRIVACY, $allowed));
 
-            return PostResult::failed(__('TikTok does not allow ":word" for this account.:value', ['word' => $word, 'value' => ($words !== [] ? ' '.__('It allows: :words.', ['words' => implode(', ', $words)]) : '')]), false);
+            return PostResult::failed(__('TikTok does not allow ":word" for this account.:value', ['word' => $word, 'value' => ($words !== [] ? ' '.__('It allows: :words.', ['words' => ReaderLanguage::list($words)]) : '')]), false);
         }
 
         $total = self::size($path);

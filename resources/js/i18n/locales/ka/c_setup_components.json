@@ -123,7 +123,6 @@
   "review_issues_section.col_level": "დონე",
   "review_issues_section.col_name": "სახელი",
   "review_issues_section.col_population": "მოსახლეობა",
-  "review_issues_section.coverage_line": "{withPop} {total} იურისდიქციას აქვს მოსახლეობა",
   "review_issues_section.decision_saved_title": "გადაწყვეტილება შენახულია ამ სესიაში",
   "review_issues_section.empty_state": "მონაცემთა ხარისხის პრობლემები არ გამოვლენილა. მზად არის კონფიგურაციის დასასრულებლად.",
   "review_issues_section.heading": "მონაცემთა ხარისხის განხილვა",

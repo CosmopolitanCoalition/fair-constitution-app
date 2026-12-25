@@ -19,6 +19,7 @@ use App\Services\Media\Worker\MediaJobKinds;
 use App\Services\Media\Worker\MediaOwnerFolder;
 use App\Services\Media\Worker\MediaPrograms;
 use App\Services\Media\Worker\MediaWorker;
+use App\Support\ReaderLanguage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -453,7 +454,7 @@ class ContentTools
         }
         $missing = $this->programs->missingFor($made);
         if ($missing !== []) {
-            return __('This box does not have the program :missing. The box operator adds it first.', ['missing' => implode(', ', $missing)]);
+            return __('This box does not have the program :missing. The box operator adds it first.', ['missing' => ReaderLanguage::list($missing)]);
         }
         $clean = $made->prepare($input, $projectId);
 
@@ -603,7 +604,7 @@ class ContentTools
             return trans_choice('{1} about :count minute left|[2,*] about :count minutes left', $minutes, ['count' => $minutes]);
         }
 
-        return __('about :count hours left', ['count' => round($seconds / 3600, 1)]);
+        return trans_choice('{1} about :count hour left|[2,*] about :count hours left', round($seconds / 3600, 1), ['count' => round($seconds / 3600, 1)]);
     }
 
     private function hasPublished(): bool
@@ -1034,7 +1035,7 @@ class ContentTools
     {
         $names = array_map(fn ($r) => (string) (is_array($r) ? $r[$key] : $r->{$key}), array_slice($rows, 0, 8));
 
-        $list = implode(', ', $names);
+        $list = ReaderLanguage::list($names);
 
         return count($rows) > 8 ? __(':list and more', ['list' => $list]) : $list;
     }

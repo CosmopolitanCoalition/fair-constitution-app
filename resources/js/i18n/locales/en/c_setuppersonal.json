@@ -1,7 +1,7 @@
 {
   "gtk_title": "Getting to know you",
   "gtk_hello": "Hi. I can help without an AI model. Here is what I can do now. Then I would like to ask you a few things.",
-  "gtk_count": "{n} short questions. Each one has Skip.",
+  "gtk_count": "{n} short question. Each one has Skip. | {n} short questions. Each one has Skip.",
   "gtk_start": "Start",
   "gtk_later": "Not now",
   "gtk_step": "Question {n} of {of}",

@@ -168,7 +168,7 @@ async function openNotes(e) {
                 <input :id="`mem-seats-${organization.id}`" v-model="seatCount" class="field-input" type="number" min="1" max="50" inputmode="numeric">
                 <button type="button" class="btn btn--ghost btn--sm" @click="saveSeats">{{ t('c_orgspace.mem_seats_save') }}</button>
                 <template v-if="group">
-                    <p>{{ t('c_orgspace.mem_seats_used', { used: group.used, seats: group.seats }) }}</p>
+                    <p>{{ t('c_orgspace.mem_seats_used', { used: group.used, seats: group.seats, count: group.seats }) }}</p>
                     <ul class="frame-list">
                         <li v-for="s in group.given" :key="s.id" class="frame-row">
                             <span class="frame-row-main"><span class="frame-row-t">{{ s.name || t('c_orgspace.mem_seat_waiting') }}</span>

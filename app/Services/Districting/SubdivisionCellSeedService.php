@@ -2,6 +2,7 @@
 
 namespace App\Services\Districting;
 
+use App\Support\ReaderLanguage;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
@@ -182,7 +183,7 @@ class SubdivisionCellSeedService
             $deviation = abs($pop / $seats - $quota) / $quota;
             if ($deviation > self::MAX_PER_SEAT_DEVIATION) {
                 throw new RuntimeException(
-                    __('Community cell :count lands at :deviation% per-seat deviation (guard 5%) — use the \'shortest\' template.', ['count' => $i, 'deviation' => sprintf('%.1f', $deviation * 100)])
+                    __('Community cell :count lands at :deviation% per-seat deviation (guard 5%) — use the \'shortest\' template.', ['count' => $i, 'deviation' => ReaderLanguage::number((float) ($deviation * 100), 1)])
                 );
             }
             // The F-ELB-008 handler recomputes seats = round(pop/quota) at

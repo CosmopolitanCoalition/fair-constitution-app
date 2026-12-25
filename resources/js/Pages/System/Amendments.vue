@@ -23,6 +23,7 @@ import FrameCard from '@/Components/Frame/FrameCard.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 import { settingLabel } from '@/lib/referenceLabels.js';
+import { listText } from '@/lib/listText.js';
 
 /* Phase-2 restyle wave: the v3 player chrome (MASTER_PLAN). */
 defineOptions({ layout: AppShellV2 });
@@ -82,7 +83,7 @@ function rangeLabel(bounds) {
     if (!bounds) return t('c_system.amendments.range_none', 'no bounded range');
     if (Array.isArray(bounds.allowed)) {
         return t('c_system.amendments.range_one_of', 'one of {list}', {
-            list: bounds.allowed.map((v) => valueOf(v)).join(', '),
+            list: listText(bounds.allowed.map((v) => valueOf(v))),
         });
     }
     if (bounds.min !== undefined && bounds.max !== undefined) {
@@ -116,7 +117,7 @@ const checkResult = computed(() => {
                 ? t('c_system.amendments.check_allowed', '“{value}” is an allowed value.', { named: { value: raw } })
                 : t('c_system.amendments.check_not_allowed', '“{value}” is not in the allowed set ({set}).', { named: {
                     value: raw,
-                    set: b.allowed.map((v) => valueOf(v)).join(', '),
+                    set: listText(b.allowed.map((v) => valueOf(v))),
                 } }),
         };
     }

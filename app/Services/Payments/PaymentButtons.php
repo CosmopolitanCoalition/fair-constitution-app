@@ -145,7 +145,7 @@ class PaymentButtons
             $offered[$n] = $n;
         }
         if (count($offered) > self::MAX_SUGGESTED) {
-            return __('Offer up to :n amounts.', ['n' => self::MAX_SUGGESTED]);
+            return trans_choice('{1} Offer up to :n amount.|[2,*] Offer up to :n amounts.', self::MAX_SUGGESTED, ['n' => self::MAX_SUGGESTED]);
         }
         if (! $payerChooses && ($low !== null || $offered !== [])) {
             return __('A fixed amount has no lowest amount and no offered amounts.');
@@ -372,7 +372,7 @@ class PaymentButtons
             $places[strtolower((string) ($p['id'] ?? ''))] = $there;
         }
         if (count($places) > self::MAX_PLACES) {
-            return __('A level has its own price for up to :n places.', ['n' => self::MAX_PLACES]);
+            return trans_choice('{1} A level has its own price for up to :n place.|[2,*] A level has its own price for up to :n places.', self::MAX_PLACES, ['n' => self::MAX_PLACES]);
         }
         if ($places !== [] && (array_filter(array_keys($places), fn ($id) => ! Str::isUuid($id)) !== []
             || DB::table('jurisdictions')->whereIn('id', array_keys($places))->whereNull('deleted_at')->count() !== count($places))) {

@@ -197,7 +197,6 @@
   "districts.giant_incomplete_title": "فرزندان ترکیب‌پذیر تخصیص‌نیافته در این محدوده",
   "districts.giant_none_title": "هنوز زیر-حوزه‌ای وجود ندارد",
   "districts.giant_overage_title": "حوزه‌های فرزند از بودجه تخصیصی فراتر رفته‌اند",
-  "districts.giant_partial_title": "{assigned} از {budget} کرسی اختصاص یافت",
   "districts.halt_autoseed": "توقف بذرهای خودکار",
   "districts.halt_note": "پس از ثبت محدوده فعلی متوقف می‌شود",
   "districts.halt_requested": "درخواست توقف ارسال شد — در حال اتمام محدوده فعلی و سپس توقف...",

@@ -8,6 +8,7 @@ use App\Domain\Forms\Support\ChamberActor;
 use App\Models\Committee;
 use App\Models\CommitteePreference;
 use App\Models\User;
+use App\Support\ReaderLanguage;
 
 /**
  * F-LEG-010 — Committee Preference Ranking (chamber ops §C.3).
@@ -65,7 +66,7 @@ class CommitteePreferenceRanking implements FormHandler
 
         if ($unknown !== []) {
             throw new ConstitutionalViolation(
-                __('Preference rankings name committees of this chamber; unknown: :unknown.', ['unknown' => implode(', ', $unknown)]),
+                __('Preference rankings name committees of this chamber; unknown: :unknown.', ['unknown' => ReaderLanguage::list($unknown)]),
                 'CGA Forms Catalog (F-LEG-010)'
             );
         }

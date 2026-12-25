@@ -35,7 +35,7 @@ class FailedJobs extends AdminAction
 
     public function preview(array $args): string
     {
-        return __('Read the newest :limit rows of the failed jobs list.', ['limit' => self::LIMIT]);
+        return trans_choice('{1} Read the newest :limit row of the failed jobs list.|[2,*] Read the newest :limit rows of the failed jobs list.', self::LIMIT, ['limit' => self::LIMIT]);
     }
 
     public function phrases(): array

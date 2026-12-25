@@ -25,6 +25,7 @@ import Btn from '@/Components/Ui/Btn.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 import HistoryPager from '@/Components/Ui/HistoryPager.vue';
 import { settingLabel } from '@/lib/referenceLabels.js';
+import { listText } from '@/lib/listText.js';
 
 defineOptions({ layout: AppShellV2 });
 
@@ -54,7 +55,7 @@ function displayValue(setting) {
 
 function boundsLine(setting) {
     if (!setting.bounds) return t('c_civic_leg.bl_bounds_engine');
-    if (setting.bounds.allowed) return t('c_civic_leg.bl_bounds_allowed', { list: [].concat(setting.bounds.allowed).join(', ') });
+    if (setting.bounds.allowed) return t('c_civic_leg.bl_bounds_allowed', { list: listText([].concat(setting.bounds.allowed)) });
     return t('c_civic_leg.bl_bounds_range', { min: setting.bounds.min, max: setting.bounds.max });
 }
 

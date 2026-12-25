@@ -156,7 +156,7 @@ const stoppedEnd = computed(() => ['rejected', 'withdrawn', 'non_finalist', 'def
                         <select :id="id" v-model="form.race_id" class="field-input" :aria-invalid="invalid ? 'true' : undefined" :aria-describedby="describedBy">
                             <option value="" disabled>{{ t('c_elections.candidacy.select_race', 'Select a race') }}</option>
                             <option v-for="office in offices" :key="office.race_id" :value="office.race_id">
-                                {{ t('c_elections.candidacy.office_option', { label: office.label, seats: office.seats }) }}
+                                {{ t('c_elections.candidacy.office_option', { label: office.label, seats: office.seats, count: office.seats }) }}
                             </option>
                         </select>
                     </template>

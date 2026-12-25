@@ -230,7 +230,6 @@
   "results.download_csv": "Download fuld optællingsoptegnelse (CSV)",
   "results.droop_quota_sr": "Droop-kvote {n}",
   "results.elected_round": "valgt · runde {round}",
-  "results.elected_title": "Valgt — {n} ud af {total} sæder",
   "results.intro": "Hvert sæde udfyldes i denne enkelte optælling. Din stemme går videre til dit næste valg, når din favorit enten vinder med overskud eller bliver elimineret, så ingen stemme går til spilde. Skriv-ind tælles præcis som finalister, og den fulde optegnelse nedenfor er offentlig og kan revideres.",
   "results.mid_label": "Runder {a}–{b} — udvid enhver runde for at se stemmeoverførsler",
   "results.observers_caption": "Registrerede observatører",

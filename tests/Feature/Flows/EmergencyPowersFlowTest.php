@@ -80,7 +80,7 @@ class EmergencyPowersFlowTest extends TestCase
         $this->assertSame('', $walk['at'], 'the walk finished');
         $chamber = $walk['reads']['chamber'];
         $this->assertTrue($chamber['may_act'], json_encode($chamber));
-        $this->assertSame(['need' => 4, 'n' => 5], $this->line($chamber, 'em_need')['args']);
+        $this->assertSame(['need' => 4, 'count' => 4, 'n' => 5], $this->line($chamber, 'em_need')['args']);
         foreach (['declare' => 'F-LEG-024', 'vote' => 'F-LEG-004', 'renew' => 'F-LEG-025', 'renew-vote' => 'F-LEG-004'] as $step => $form) {
             $act = $walk['acts'][$step];
             $this->assertSame('accepted', $act['status'], $step.' '.$this->told($act));
@@ -251,7 +251,7 @@ class EmergencyPowersFlowTest extends TestCase
         $this->assertSame(['type_a', 'type_b'], array_keys($lanes));
         $this->assertSame([4, 2], [$lanes['type_a']['required_yes'], $lanes['type_b']['required_yes']], 'two thirds of 5; both of 2');
         $chamber = app(EmergencyPowersGuide::class)->run('em.chamber', $holder, ['legislature_id' => $legislature]);
-        $this->assertSame([['need' => 4, 'n' => 5], ['need' => 2, 'n' => 2]], $args($chamber, 'em_need'));
+        $this->assertSame([['need' => 4, 'count' => 4, 'n' => 5], ['need' => 2, 'count' => 2, 'n' => 2]], $args($chamber, 'em_need'));
         foreach (['em_lane_a', 'em_lane_b', 'em_two'] as $key) {
             $this->assertContains($key, $this->keys($chamber));
         }

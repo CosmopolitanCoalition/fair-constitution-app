@@ -1887,8 +1887,8 @@ class SetupController extends Controller
             $m['live'] = [
                 'label'   => $labels === []
                     ? (count($cats) === 0 ? __('scan starting: 6 detectors')
-                                          : __(':count detectors done', ['count' => count($cats)]))
-                    : __(':labels — :flags_so_far flags', ['labels' => implode(' · ', array_slice($labels, 0, 3)), 'flags_so_far' => \App\Support\ReaderLanguage::number($flagsSoFar)]),
+                                          : trans_choice('{1} :count detector done|[2,*] :count detectors done', count($cats), ['count' => count($cats)]))
+                    : trans_choice('{1} :labels — :flags_so_far flag|[2,*] :labels — :flags_so_far flags', (int) $flagsSoFar, ['labels' => implode(' · ', array_slice($labels, 0, 3)), 'flags_so_far' => \App\Support\ReaderLanguage::number($flagsSoFar)]),
                 'current' => $current,
                 'total'   => $totalUnits,
                 'unit'    => 'iso-batches',
@@ -4155,7 +4155,7 @@ class SetupController extends Controller
         if ($report['verify_review'] > 0 && ! $force) {
             return response()->json([
                 'ok'        => false,
-                'error'     => __(':verify_review scope(s) did not pass verification. Resolve them, or finish with documented exclusions to record the outstanding list and proceed.', ['verify_review' => $report['verify_review']]),
+                'error'     => trans_choice('{1} :verify_review scope did not pass verification. Resolve them, or finish with documented exclusions to record the outstanding list and proceed.|[2,*] :verify_review scopes did not pass verification. Resolve them, or finish with documented exclusions to record the outstanding list and proceed.', (int) $report['verify_review'], ['verify_review' => $report['verify_review']]),
                 'readiness' => $report,
             ], 422);
         }

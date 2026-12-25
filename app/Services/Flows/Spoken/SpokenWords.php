@@ -2,11 +2,13 @@
 
 namespace App\Services\Flows\Spoken;
 
+use App\Support\PagePlural;
+
 /**
  * Lane F29-W1: the words of a guided flow for the spoken path. One source: the same catalogue files
  * the flow page reads (resources/js/i18n/locales/<locale>/<catalogue>.json). A key the flow's own
  * catalogue does not hold reads from c_flow, as on the page. A locale that does not hold the key
- * reads English. No text of a flow is written a second time for speech.
+ * reads English. A counted text gives the form of its number. No text of a flow is written a second time for speech.
  */
 class SpokenWords
 {
@@ -30,7 +32,7 @@ class SpokenWords
             foreach ($cats as $cat) {
                 $text = $this->file($loc, $cat)[$key] ?? null;
                 if (is_string($text) && $text !== '') {
-                    return self::fill($text, $args);
+                    return self::fill(PagePlural::pick($text, $args, $loc), $args);
                 }
             }
         }

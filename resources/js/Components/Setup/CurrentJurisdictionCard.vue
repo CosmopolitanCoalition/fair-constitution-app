@@ -4,6 +4,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import MiniMap from './MiniMap.vue'
 import QueueBadges from './QueueBadges.vue'
+import { percentText } from '@/lib/numberText.js';
 
 const { t } = useI18n()
 
@@ -297,7 +298,7 @@ const eta = computed(() => {
                         />
                     </div>
                     <div class="flex justify-between text-[10px] font-mono text-gray-400">
-                        <span>{{ progress.pct.toFixed(1) }}%</span>
+                        <span>{{ percentText(progress.pct, 1) }}</span>
                         <span v-if="eta">{{ eta }} {{ t('c_setup_components.current_jurisdiction_card.remaining', 'remaining') }}</span>
                     </div>
                 </div>

@@ -45,7 +45,7 @@ class OrgSeatGroups
     {
         $this->need();
         if ($seats < 1 || $seats > self::MAX_SEATS) {
-            throw new SiteRefused(__('A group holds 1 to :max_seats seats.', ['max_seats' => self::MAX_SEATS]));
+            throw new SiteRefused(trans_choice('{1} A group holds 1 to :max_seats seat.|[2,*] A group holds 1 to :max_seats seats.', self::MAX_SEATS, ['max_seats' => self::MAX_SEATS]));
         }
         $levels = app(OrgMemberLevels::class);
         if (! $levels->isMember((string) $holder->getKey(), $orgId)) {

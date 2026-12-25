@@ -197,7 +197,6 @@
   "districts.giant_incomplete_title": "Fillos composibles non asignados neste alcance",
   "districts.giant_none_title": "Aínda non hai subdistritos",
   "districts.giant_overage_title": "Os distritos fillos superan o orzamento distribuído",
-  "districts.giant_partial_title": "{assigned} de {budget} escanos asignados",
   "districts.halt_autoseed": "Detener autoseed",
   "districts.halt_note": "deten despois de que o alcance actual se confirme",
   "districts.halt_requested": "Detención solicitada — finalizando o alcance actual, detendo…",

@@ -197,7 +197,6 @@
   "districts.giant_incomplete_title": "Nepaskirtų sudėtinių vaikų šioje srityje",
   "districts.giant_none_title": "Dar nėra subparygdų",
   "districts.giant_overage_title": "Vaikų apygardų skaičius viršija paskirtą biudžetą",
-  "districts.giant_partial_title": "Paskirtos {assigned} iš {budget} vietų",
   "districts.halt_autoseed": "Sustabdyti automatinį sėklavimą",
   "districts.halt_note": "stops po dabartinės srities patvirtinimo",
   "districts.halt_requested": "Prašoma sustabdyti — baigiama dabartinė sritis, tada sustabdoma…",

@@ -19,7 +19,7 @@
   "link_label": "Link audio and subtitles",
   "meta_title": "One silent master plus per-language audio and caption tracks, drift-corrected past 0.3 seconds.",
   "mute": "Mute audio",
-  "narrated": "Narrated in {count} languages · captions in {captions} · your language choice is remembered",
+  "narrated": "Narrated in {count} language · captions in {captions} · your language choice is remembered | Narrated in {count} languages · captions in {captions} · your language choice is remembered",
   "next_film": "Next film",
   "play_pause": "Play or pause",
   "port_note": "The multi-track player of the Coalition, rebuilt here. No media ships in this build. The picture area shows only a label. The player plays real media when a media host is configured.",

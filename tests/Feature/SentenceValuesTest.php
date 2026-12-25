@@ -47,7 +47,7 @@ class SentenceValuesTest extends TestCase
         $this->inXx(['{1} :count minute|[2,*] :count minutes' => '{1} :count xx-min|[2,*] :count xx-mins', '{1} :count hour|[2,*] :count hours' => '{1} :count xx-h|[2,*] :count xx-hs', '{1} :count second|[0,*] :count seconds' => '{1} :count xx-s|[0,*] :count xx-ss']);
         $said = implode("\n", $this->problems([]));
         $this->assertStringContainsString('1 xx-h 1 xx-min 1 xx-s long. Pond takes at most 2 xx-mins.', $said);
-        $this->assertStringContainsString('xx xx videos and xx photos', $said);
+        $this->assertStringContainsString('This post mixes xx videos, xx photos.', $said, 'the list has the rule of the language; xx is no real language, so it has only the comma');
         // A step of the change lab is stored as its sentence and read in the language of the reader.
         $this->assertSame('xx base abc, database backed up first', StoredText::read(StoredText::of('base :commit, database backed up first', ['commit' => 'abc'])));
     }

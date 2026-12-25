@@ -166,7 +166,7 @@ const titleOf = (v) => t(v.title_key, v.title);
                     <span class="frame-row-main">
                         <span class="frame-row-t">{{ titleOf(v) }}</span>
                         <span class="frame-row-s">
-                            <template v-if="v.seconds">{{ fmt(v.seconds) }} · </template>{{ t('c_front.video_library.track_meta', { audio: v.audio_count ?? 0, captions: v.captions_count ?? 0 }) }}
+                            <template v-if="v.seconds">{{ fmt(v.seconds) }} · </template>{{ t('c_front.video_library.track_meta', { audio: v.audio_count ?? 0, captions: v.captions_count ?? 0, count: v.captions_count ?? 0 }) }}
                         </span>
                     </span>
                     <span class="frame-row-end">

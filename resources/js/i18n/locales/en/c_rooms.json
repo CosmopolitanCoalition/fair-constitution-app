@@ -121,7 +121,7 @@
   "room_discussion": "Room discussion",
   "room_open": "The room remains open.",
   "room_unavailable_retry": "The call room is not available yet. Its seats and official workspace remain available.",
-  "roster_preview": "This view shows up to {count} assigned seats. Open the official workspace for the full membership. Other callers appear as they join.",
+  "roster_preview": "This view shows up to {count} assigned seat. Open the official workspace for the full membership. Other callers appear as they join. | This view shows up to {count} assigned seats. Open the official workspace for the full membership. Other callers appear as they join.",
   "screen": "screen",
   "screen_share": "Screen share",
   "seating_hint": "Seats show assigned roles. A call badge marks a connected participant.",

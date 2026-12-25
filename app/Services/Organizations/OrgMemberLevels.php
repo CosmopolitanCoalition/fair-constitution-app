@@ -141,7 +141,7 @@ class OrgMemberLevels
         if (array_key_exists('cost_text', $in)) {
             $text = trim((string) preg_replace('/\s+/u', ' ', (string) ($in['cost_text'] ?? '')));
             if (mb_strlen($text) > self::MAX_COST_TEXT) {
-                throw new SiteRefused(__('Write the cost in :max_cost_text characters or fewer.', ['max_cost_text' => self::MAX_COST_TEXT]));
+                throw new SiteRefused(trans_choice('{1} Write the cost in :max_cost_text character or fewer.|[2,*] Write the cost in :max_cost_text characters or fewer.', self::MAX_COST_TEXT, ['max_cost_text' => self::MAX_COST_TEXT]));
             }
             $set['cost_text'] = $text !== '' ? $text : null;
         }
@@ -216,7 +216,7 @@ class OrgMemberLevels
         }
         $note = trim((string) $note);
         if (mb_strlen($note) > self::MAX_LEAVE_NOTE) {
-            throw new SiteRefused(__('Write the reason in :max_leave_note characters or fewer.', ['max_leave_note' => self::MAX_LEAVE_NOTE]));
+            throw new SiteRefused(trans_choice('{1} Write the reason in :max_leave_note character or fewer.|[2,*] Write the reason in :max_leave_note characters or fewer.', self::MAX_LEAVE_NOTE, ['max_leave_note' => self::MAX_LEAVE_NOTE]));
         }
         $m = DB::table('org_memberships')->where('organization_id', $orgId)->where('user_id', (string) $u->getKey())->where('kind', 'member')
             ->where('status', 'active')->whereNull('deleted_at')->first(['id', 'level_id']);
@@ -308,7 +308,7 @@ class OrgMemberLevels
             while (($row = fgetcsv($fh, 0, ',', '"', '')) !== false) {
                 $line++;
                 if ($line - 1 > self::MAX_LINES) {
-                    $out['bad_lines'][] = ['line' => $line, 'why' => __('a list holds up to :max lines; the rest was not read', ['max' => self::MAX_LINES])];
+                    $out['bad_lines'][] = ['line' => $line, 'why' => trans_choice('{1} a list holds up to :max line; the rest was not read|[2,*] a list holds up to :max lines; the rest was not read', self::MAX_LINES, ['max' => self::MAX_LINES])];
                     break;
                 }
                 if ($row === [null] || $row === []) {
@@ -524,7 +524,7 @@ class OrgMemberLevels
         }
         $count = DB::table('org_member_levels')->where('organization_id', $orgId)->count();
         if ($count >= self::MAX_LEVELS) {
-            throw new SiteRefused(__('An organization keeps up to :max_levels levels.', ['max_levels' => self::MAX_LEVELS]));
+            throw new SiteRefused(trans_choice('{1} An organization keeps up to :max_levels level.|[2,*] An organization keeps up to :max_levels levels.', self::MAX_LEVELS, ['max_levels' => self::MAX_LEVELS]));
         }
         $id = (string) Str::uuid();
         DB::table('org_member_levels')->insert(['id' => $id, 'organization_id' => $orgId, 'name' => $name, 'position' => $count, 'created_at' => now(), 'updated_at' => now()]);

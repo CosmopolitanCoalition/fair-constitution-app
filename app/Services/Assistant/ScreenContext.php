@@ -3,6 +3,7 @@
 namespace App\Services\Assistant;
 
 use App\Services\Node\NodeChoices;
+use App\Support\ReaderLanguage;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -155,7 +156,7 @@ class ScreenContext
         }
         $out = ' '.__('The screen in front of the person: :value(:path).', ['value' => $screen['title'] !== '' ? $screen['title'].' ' : '', 'path' => $screen['path']]);
         if ($screen['trail']) {
-            $out .= ' '.__('Pages before it: :trail.', ['trail' => implode(', ', $screen['trail'])]);
+            $out .= ' '.__('Pages before it: :trail.', ['trail' => ReaderLanguage::list($screen['trail'])]);
         }
         // The item is checked again here, at the moment it is told to the model.
         // A name needs no angle brackets. Both are removed, so no split tag can close the wrapper.

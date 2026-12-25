@@ -2,6 +2,8 @@
 
 namespace App\Services\Node\BundleCheck;
 
+use App\Support\ReaderLanguage;
+
 /**
  * Lane bundle-check (W-0747). The check before a bundle program or a host package is added.
  *
@@ -162,7 +164,7 @@ class InstallCheck
         }
         $dependents = array_values(array_filter(array_map('strval', (array) (($box['dependents'] ?? [])[$d['id']] ?? []))));
         if ($dependents !== []) {
-            $add('dep.dependents', ['names' => implode(', ', $dependents)]);
+            $add('dep.dependents', ['names' => ReaderLanguage::list($dependents)]);
         }
 
         // (6) The data it keeps, and where.

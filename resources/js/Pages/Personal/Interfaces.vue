@@ -24,6 +24,7 @@ import RadioGroup from '@/Components/Ui/RadioGroup.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import Field from '@/Components/Ui/Field.vue';
 import Hint from '@/Components/Ui/Hint.vue'; // lane F29-W3: the one hint, shown on hover, focus and tap
+import { listText } from '@/lib/listText.js';
 
 const props = defineProps({ keys: Array, devices: Array, scopes: Array, allow: Array, layouts: Array, code_minutes: Number, notify_devices: Array, owners: Array, levels: Array, channels: Array, pair_address: String, pair_note: { type: String, default: null } });
 const { t, te } = useI18n();
@@ -297,7 +298,7 @@ const levelWord = l => (te(`c_hhpages.level_${l}`) ? t(`c_hhpages.level_${l}`) :
                     <span class="hh-lead" aria-hidden="true"><Icon name="key" /></span>
                     <span class="frame-row-main">
                         <span class="frame-row-t">{{ k.name }}</span>
-                        <span class="frame-row-s">{{ t('c_personal.ifc_key_may') }} {{ k.scopes.map(scopeName).join(', ') }}</span>
+                        <span class="frame-row-s">{{ t('c_personal.ifc_key_may') }} {{ listText(k.scopes.map(scopeName)) }}</span>
                         <span class="frame-row-s">{{ k.last_used_at ? t('c_personal.ifc_key_used', { when: when(k.last_used_at) }) : t('c_personal.ifc_key_never') }} · {{ k.expires_at ? t('c_personal.ifc_key_ends', { when: when(k.expires_at) }) : t('c_personal.ifc_key_no_end') }}</span>
                     </span>
                     <span class="frame-row-end"><Btn variant="ghost" :disabled="busy" @click="revokeKey(k)">{{ t('c_personal.ifc_key_revoke') }}</Btn></span>

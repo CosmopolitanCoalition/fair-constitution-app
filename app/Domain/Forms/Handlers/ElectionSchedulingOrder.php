@@ -187,7 +187,7 @@ class ElectionSchedulingOrder implements FormHandler
 
         if ($rankedOpensAt->lessThan($windowOpens) || $rankedClosesAt->greaterThan($windowCloses)) {
             throw new ConstitutionalViolation(
-                __('Special election ranked window [:to_iso8601_string, :to_iso8601_string_2] falls outside the constitutional window [declared + :min_days days = :to_iso8601_string_3, declared + :max_days days = :to_iso8601_string_4].', ['to_iso8601_string' => $rankedOpensAt->toIso8601String(), 'to_iso8601_string_2' => $rankedClosesAt->toIso8601String(), 'min_days' => $minDays, 'to_iso8601_string_3' => $windowOpens->toIso8601String(), 'max_days' => $maxDays, 'to_iso8601_string_4' => $windowCloses->toIso8601String()]),
+                trans_choice('{1} Special election ranked window [:to_iso8601_string, :to_iso8601_string_2] falls outside the constitutional window [declared + :min_days day = :to_iso8601_string_3, declared + :max_days days = :to_iso8601_string_4].|[2,*] Special election ranked window [:to_iso8601_string, :to_iso8601_string_2] falls outside the constitutional window [declared + :min_days days = :to_iso8601_string_3, declared + :max_days days = :to_iso8601_string_4].', (int) $minDays, ['to_iso8601_string' => $rankedOpensAt->toIso8601String(), 'to_iso8601_string_2' => $rankedClosesAt->toIso8601String(), 'min_days' => $minDays, 'to_iso8601_string_3' => $windowOpens->toIso8601String(), 'max_days' => $maxDays, 'to_iso8601_string_4' => $windowCloses->toIso8601String()]),
                 'Art. II §5'
             );
         }

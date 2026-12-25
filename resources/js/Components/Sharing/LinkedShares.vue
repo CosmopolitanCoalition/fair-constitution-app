@@ -15,6 +15,7 @@ import { csrfFetch } from '@/lib/csrf';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
+import { fixedText } from '@/lib/numberText.js';
 
 const props = defineProps({
     kinds: { type: Array, default: () => ['calendar', 'event', 'note', 'file'] },
@@ -34,7 +35,7 @@ const draft = ref(blank());
 const uid = `lsh-${Math.random().toString(36).slice(2, 9)}`;
 
 const when = iso => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? '' : localeFmt.dateTime(d); };
-const size = n => (n == null ? '' : n < 1024 ? t('c_personal.lsh_bytes', { n }) : n < 1048576 ? t('c_personal.lsh_kb', { n: Math.round(n / 1024) }) : t('c_personal.lsh_mb', { n: (n / 1048576).toFixed(1) }));
+const size = n => (n == null ? '' : n < 1024 ? t('c_personal.lsh_bytes', { n }) : n < 1048576 ? t('c_personal.lsh_kb', { n: Math.round(n / 1024) }) : t('c_personal.lsh_mb', { n: fixedText(n / 1048576, 1) }));
 const calendarName = id => items.value.find(i => i.kind === 'calendar' && i.source_id === id)?.title || '';
 const shown = computed(() => items.value.filter(i => props.kinds.includes(i.kind)));
 const link = computed(() => pick.value?.links.find(l => l.id === draft.value.link_id));

@@ -923,10 +923,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "results.elected_title": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "results.intro": {
     "status": "machine",
     "provider": "ollama"

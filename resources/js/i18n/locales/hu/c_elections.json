@@ -230,7 +230,6 @@
   "results.download_csv": "Teljes szzámlálási rekord letöltése (CSV)",
   "results.droop_quota_sr": "Droop-kvóta {n}",
   "results.elected_round": "megválasztva · {round}. kör",
-  "results.elected_title": "Megválasztva — {n} a {total} mandátumból",
   "results.intro": "Minden mandátum ezen az egyetlen szzámlálás során betöltődik. A szavazata a következő választottra kerül, ha a kedvence vagy biztonságosan nyer, vagy kiesik, így egyetlen szavazat sem vész el. A beírt jelölteket pontosan úgy számolják, mint a döntőket, és az alábbi teljes rekord nyilvános és ellenőrizhető.",
   "results.mid_label": "Körök {a}–{b} — bármely kör kibontható a szavazatok átcsoportosításához",
   "results.observers_caption": "Nyilvántartott megfigyelők",

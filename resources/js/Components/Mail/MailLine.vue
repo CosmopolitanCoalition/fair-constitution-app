@@ -16,6 +16,7 @@ import RadioGroup from '@/Components/Ui/RadioGroup.vue';
 import FlowStart from '@/Components/Flows/FlowStart.vue';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 import { pageHref } from '@/registry/surfaces.js';
+import { listText } from '@/lib/listText.js';
 
 const props = defineProps({ line: { type: Object, required: true }, busy: Boolean });
 const emit = defineEmits(['act']);
@@ -64,7 +65,7 @@ const act = (action, data, done) => emit('act', { action, ...data }, done);
                 <div class="frame-row" data-path="client">
                     <span class="frame-row-main">
                         <span class="frame-row-t">{{ client.box }}</span>
-                        <span v-if="client.domains.length" class="frame-row-s mln-value">{{ client.domains.join(', ') }}</span>
+                        <span v-if="client.domains.length" class="frame-row-s mln-value">{{ listText(client.domains) }}</span>
                         <span v-if="client.note" class="frame-row-s">{{ client.note }}</span>
                     </span>
                     <span class="frame-row-end">
@@ -110,7 +111,7 @@ const act = (action, data, done) => emit('act', { action, ...data }, done);
                 <p>{{ t('c_personal.mln_carry_note', { port: line.ports.path }) }}</p>
                 <ul v-if="carries.length" class="frame-list">
                     <li v-for="p in carries" :key="p.id" class="frame-row">
-                        <span class="frame-row-main"><span class="frame-row-t">{{ p.box }}</span><span v-if="p.domains.length" class="frame-row-s mln-value">{{ p.domains.join(', ') }}</span></span>
+                        <span class="frame-row-main"><span class="frame-row-t">{{ p.box }}</span><span v-if="p.domains.length" class="frame-row-s mln-value">{{ listText(p.domains) }}</span></span>
                         <span class="frame-row-end">
                             <span class="frame-chip" :class="`frame-chip--${status(p)[1]}`"><Icon :name="status(p)[0]" size="sm" />{{ t(status(p)[2]) }}</span>
                             <Btn variant="ghost" size="sm" :disabled="busy" :aria-label="t('c_personal.mln_end_name', { name: p.box })" @click="act('end', { id: p.id }, t('c_personal.mln_ended'))">{{ t('c_personal.mln_end') }}</Btn>

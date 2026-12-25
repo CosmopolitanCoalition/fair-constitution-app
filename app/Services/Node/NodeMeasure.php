@@ -5,6 +5,7 @@ namespace App\Services\Node;
 use App\Jobs\Node\MeasureSelfJob;
 use App\Services\Node\Measure\MeasureReader;
 use App\Support\BindMountCheck;
+use App\Support\ReaderLanguage;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -125,7 +126,7 @@ class NodeMeasure
             $days = max(1, (int) config('node_measure.keep_days', 60));
             $gone = DB::table(self::TABLE)->where('sampled_at', '<', now()->subDays($days))->delete();
 
-            return __(':gone removed. Samples are kept for :days days.', ['gone' => $gone, 'days' => $days]);
+            return trans_choice('{1} :gone removed. Samples are kept for :days day.|[2,*] :gone removed. Samples are kept for :days days.', (int) $days, ['gone' => $gone, 'days' => $days]);
         }];
 
         return $steps;
@@ -325,7 +326,7 @@ class NodeMeasure
             $stored++;
         }
 
-        return __(':stored containers stored from the file.', ['stored' => $stored]);
+        return trans_choice('{1} :stored container stored from the file.|[2,*] :stored containers stored from the file.', (int) $stored, ['stored' => $stored]);
     }
 
     /**
@@ -567,7 +568,7 @@ class NodeMeasure
             $parts[] = __(':size on disk', ['size' => self::size((int) $row['disk_bytes'])]);
         }
 
-        return $row['service'].': '.($parts === [] ? __('nothing could be read') : implode(', ', $parts)).'.';
+        return $row['service'].': '.($parts === [] ? __('nothing could be read') : ReaderLanguage::list($parts)).'.';
     }
 
     /** A whole number from a one-line system file, or null. */
@@ -599,6 +600,6 @@ class NodeMeasure
             }
         }
 
-        return __(':count bytes', ['count' => $bytes]);
+        return trans_choice('{1} :count byte|[2,*] :count bytes', (int) $bytes, ['count' => $bytes]);
     }
 }

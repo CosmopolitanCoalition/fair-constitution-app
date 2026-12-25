@@ -22,6 +22,7 @@ import Icon from '@/Components/Ui/Icon.vue';
 import Field from '@/Components/Ui/Field.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
+import { listText } from '@/lib/listText.js';
 const lf = useLocaleFormat(); // dates and numbers in the app language
 
 const props = defineProps({
@@ -297,7 +298,7 @@ const groupAudience = a => ['household', 'organization', 'circle'].includes(a);
                             <span class="frame-row-t">{{ ex.person }}</span>
                             <span class="frame-row-s">{{ ex.node }}<template v-if="ex.not_told"> · {{ t('c_personal.pfc_ex_not_told') }}</template></span>
                             <template v-if="ex.status === 'waiting'">
-                                <span class="frame-row-s">{{ t('c_personal.pfc_ex_they_share', { kinds: ex.their_kinds.map(kindName).join(', ') }) }}</span>
+                                <span class="frame-row-s">{{ t('c_personal.pfc_ex_they_share', { kinds: listText(ex.their_kinds.map(kindName)) }) }}</span>
                                 <fieldset class="pc-kinds">
                                     <legend>{{ t('c_personal.pfc_ex_pick') }}</legend>
                                     <div class="me-seg">
@@ -306,7 +307,7 @@ const groupAudience = a => ['household', 'organization', 'circle'].includes(a);
                                 </fieldset>
                             </template>
                             <template v-if="ex.status === 'active'">
-                                <span class="frame-row-s">{{ t('c_personal.pfc_ex_you_share', { kinds: ex.my_kinds.map(kindName).join(', ') }) }}</span>
+                                <span class="frame-row-s">{{ t('c_personal.pfc_ex_you_share', { kinds: listText(ex.my_kinds.map(kindName)) }) }}</span>
                                 <span v-if="ex.received.length === 0" class="frame-row-s">{{ t('c_personal.pfc_ex_nothing_yet') }}</span>
                                 <ul v-else class="pc-got">
                                     <li v-for="(h, i) in ex.received" :key="i">{{ kindName(h.kind) }}: {{ h.value }}<template v-if="h.label"> ({{ h.label }})</template></li>

@@ -28,6 +28,7 @@ import VoteTally from '@/Components/Legislature/VoteTally.vue';
 import VoteCastList from '@/Components/Legislature/VoteCastList.vue';
 import FlowLaunchCards from '@/Components/Flows/FlowLaunchCards.vue';
 import { legWords } from '@/Components/Community/legWords.js';
+import { listText } from '@/lib/listText.js';
 
 defineOptions({ layout: AppShellV2 });
 const { t } = useI18n();
@@ -243,8 +244,8 @@ function submitReport() {
             </p>
             <p v-if="committee.by_kind" class="civ-note">
                 {{ committee.split_basis
-                    ? t('c_personal.cmr_split_line', { a: committee.by_kind.type_a, b: committee.by_kind.type_b, ca: committee.split_basis.type_a, cb: committee.split_basis.type_b })
-                    : t('c_personal.cmr_split_line_unrecorded', { a: committee.by_kind.type_a, b: committee.by_kind.type_b }) }}
+                    ? t('c_personal.cmr_split_line', { a: committee.by_kind.type_a, count: committee.by_kind.type_a, b: committee.by_kind.type_b, ca: committee.split_basis.type_a, cb: committee.split_basis.type_b })
+                    : t('c_personal.cmr_split_line_unrecorded', { a: committee.by_kind.type_a, count: committee.by_kind.type_a, b: committee.by_kind.type_b }) }}
             </p>
 
             <ul v-if="committee.members.length" class="frame-list frame-card-foot" :aria-label="t('c_civic_leg.cd_members_title')">
@@ -272,10 +273,10 @@ function submitReport() {
         <FrameCard id="committee-meeting" :title="t('c_legislature_pages.committee_detail.meeting_title', 'Meeting')">
             <p class="civ-note">{{ t('c_civic_leg.cd_meeting_rule') }}</p>
             <!-- Ruling committee-no-chair: a quorum of the members meets with the next member in rank order as chair for the day. -->
-            <p v-if="presence.members" class="civ-note">{{ t('c_civic_leg.cd_presence', { present: presence.present, members: presence.members, needed: presence.needed }) }}</p>
+            <p v-if="presence.members" class="civ-note">{{ t('c_civic_leg.cd_presence', { count: presence.members, present: presence.present, members: presence.members, needed: presence.needed }) }}</p>
             <!-- Work row W-1060: presence is the own mark of each member. Nobody confirms a mark. The page names who marked. -->
             <p v-if="presence.members" class="civ-note" data-presence-rule>{{ t('c_civic_leg.cd_presence_own_mark') }}</p>
-            <p v-if="presence.marked && presence.marked.length" class="civ-note" data-presence-marked>{{ t('c_civic_leg.cd_presence_marked_today', { names: presence.marked.join(', ') }) }}</p>
+            <p v-if="presence.marked && presence.marked.length" class="civ-note" data-presence-marked>{{ t('c_civic_leg.cd_presence_marked_today', { names: listText(presence.marked) }) }}</p>
             <p v-if="presence.chair_for_day" class="civ-note">{{ t('c_civic_leg.cd_chair_for_day') }}</p>
             <div v-if="can.markPresent || can.openAsChairForDay" class="civ-actions">
                 <Btn v-if="can.markPresent" variant="secondary" size="sm" :disabled="presentForm.processing" @click="submitPresent">{{ t('c_civic_leg.cd_mark_present') }}</Btn>
@@ -290,7 +291,7 @@ function submitReport() {
                 <!-- Work row W-1060: the record of the meeting names the members who marked their own presence that day. -->
                 <p v-if="meeting.marked_present" class="civ-note" data-meeting-marked>
                     {{ meeting.marked_present.names.length
-                        ? t('c_civic_leg.cd_mt_marked', { on: meeting.marked_present.on, names: meeting.marked_present.names.join(', ') })
+                        ? t('c_civic_leg.cd_mt_marked', { on: meeting.marked_present.on, names: listText(meeting.marked_present.names) })
                         : t('c_civic_leg.cd_mt_marked_none', { on: meeting.marked_present.on }) }}
                 </p>
                 <h3 class="civ-section-title frame-card-foot">{{ t('c_civic_leg.cd_agenda') }}</h3>

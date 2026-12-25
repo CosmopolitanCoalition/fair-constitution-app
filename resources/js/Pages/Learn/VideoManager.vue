@@ -26,6 +26,7 @@ import Icon from '@/Components/Ui/Icon.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { sendFile, sizeText } from '@/lib/videoUpload';
 import { languageName } from '@/lib/messageLanguage.js';
+import { listText } from '@/lib/listText.js';
 
 defineOptions({ layout: AppShellV2 });
 
@@ -367,9 +368,9 @@ function toggleHidden(video) {
                     <div class="frame-row">
                         <span class="frame-row-main">
                             <span class="frame-row-t">{{ v.title_key ? t(v.title_key, v.title) : v.title }}</span>
-                            <span class="frame-row-s">{{ t('c_front.video_manager.tracks_line', { audio: v.audio, captions: v.captions }) }} · {{ v.source === 'upload' ? t('c_front.video_manager.source_upload', 'Upload') : t('c_orgspace_gov.vm_source_library', 'Came with the library') }}</span>
+                            <span class="frame-row-s">{{ t('c_front.video_manager.tracks_line', { audio: v.audio, captions: v.captions, count: v.captions }) }} · {{ v.source === 'upload' ? t('c_front.video_manager.source_upload', 'Upload') : t('c_orgspace_gov.vm_source_library', 'Came with the library') }}</span>
                             <span class="frame-row-s">
-                                <template v-if="v.assigned && v.assigned.length">{{ t('c_orgspace_gov.vm_offered_on', 'Offered on:') }} {{ v.assigned.map((sid) => surfaceTitle[sid] || sid).join(', ') }}</template>
+                                <template v-if="v.assigned && v.assigned.length">{{ t('c_orgspace_gov.vm_offered_on', 'Offered on:') }} {{ listText(v.assigned.map((sid) => surfaceTitle[sid] || sid)) }}</template>
                                 <template v-else>{{ t('c_orgspace_gov.vm_offered_none', 'Not offered on any page yet.') }}</template>
                             </span>
                         </span>

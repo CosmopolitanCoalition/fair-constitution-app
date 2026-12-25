@@ -212,7 +212,6 @@
   "districts.giant_incomplete_title": "Jurisdições integrantes que podem ser agrupadas e não foram atribuídas neste escopo",
   "districts.giant_none_title": "Ainda sem subdistritos",
   "districts.giant_overage_title": "Os distritos internos passam do orçamento de assentos",
-  "districts.giant_partial_title": "{assigned} de {budget} assentos atribuídos",
   "districts.halt_autoseed": "Interromper a geração automática",
   "districts.halt_note": "para depois de gravar o escopo atual",
   "districts.halt_requested": "Interrupção pedida: terminando o escopo atual e depois parando…",

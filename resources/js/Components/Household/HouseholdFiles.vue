@@ -7,6 +7,7 @@ import HhStatus from '@/Components/Household/HhStatus.vue';
 import { ref, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { csrfFetch } from '@/lib/csrf';
+import { fixedText } from '@/lib/numberText.js';
 
 const props = defineProps({ householdId: { type: String, required: true } });
 const { t } = useI18n();
@@ -57,7 +58,7 @@ function remove(f) {
 function size(n) {
     if (n < 1024) return t('c_personal.hhf_size_b', { n });
     if (n < 1024 * 1024) return t('c_personal.hhf_size_kb', { n: Math.round(n / 1024) });
-    return t('c_personal.hhf_size_mb', { n: (n / 1024 / 1024).toFixed(1) });
+    return t('c_personal.hhf_size_mb', { n: fixedText(n / 1024 / 1024, 1) });
 }
 onMounted(() => call('', { method: 'GET' }));
 </script>

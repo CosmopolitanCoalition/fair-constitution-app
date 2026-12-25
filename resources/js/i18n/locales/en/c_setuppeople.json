@@ -26,7 +26,7 @@
   "hp_remove": "Remove",
   "hp_removed": "Person removed.",
   "hp_link_make": "Make a claim link",
-  "hp_link_made": "Claim link made. Pass it on. It works once, for {days} days.",
+  "hp_link_made": "Claim link made. Pass it on. It works once, for {days} day. | Claim link made. Pass it on. It works once, for {days} days.",
   "hp_link_label": "Claim link",
   "hp_link_qr": "QR code of the claim link",
   "hp_link_open": "Claim link open",

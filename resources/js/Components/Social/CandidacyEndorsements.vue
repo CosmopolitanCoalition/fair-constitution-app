@@ -42,7 +42,7 @@ function expand(userId) {
     </section>
     <section v-if="individuals" :aria-label="t('c_civic_components.candidacy_endorsements.aria_individual', 'Individual endorsements')">
         <h3>{{ t('c_civic_components.candidacy_endorsements.individuals', 'Individuals') }}</h3>
-        <p>{{ t('c_civic_components.candidacy_endorsements.counts', { total: individuals.counts.total, pub: individuals.counts.public, priv: individuals.counts.private }) }}</p>
+        <p>{{ t('c_civic_components.candidacy_endorsements.counts', { total: individuals.counts.total, count: individuals.counts.total, pub: individuals.counts.public, priv: individuals.counts.private }) }}</p>
         <p v-if="individuals.notice" role="status">{{ individuals.notice }}</p>
         <ul class="endorsement-list">
             <li v-for="endorser in individuals.rows" :key="endorser.user_id">

@@ -473,7 +473,7 @@ class FoundationDrainService
             }
         }
 
-        throw new RuntimeException(__('Foundation page fetch failed after :attempts attempt(s) (last: :last).', ['attempts' => $attempts, 'last' => $last]));
+        throw new RuntimeException(trans_choice('{1} Foundation page fetch failed after :attempts attempt (last: :last).|[2,*] Foundation page fetch failed after :attempts attempts (last: :last).', (int) $attempts, ['attempts' => $attempts, 'last' => $last]));
     }
 
     /** Resume the open cursor for (host, table), or open one at the table head. */

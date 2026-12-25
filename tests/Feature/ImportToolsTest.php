@@ -276,7 +276,7 @@ class ImportToolsTest extends TestCase
 
         [$code, $out] = $this->importLine('import:contacts', ['email' => 'ann@example.test', 'source' => $src, '--dry-run' => true]);
         $this->assertSame(0, $code, $out);
-        $this->assertStringContainsString('1 items would be written', $out);
+        $this->assertStringContainsString('1 item would be written', $out);
         foreach (['crm_contacts', 'import_items', 'import_runs', 'person_change_feed'] as $table) {
             $this->assertSame(0, DB::table($table)->count(), $table);
         }

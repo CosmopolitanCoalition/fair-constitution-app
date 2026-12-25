@@ -256,8 +256,8 @@ class PeopleBackup
                 $loaded = $pg ? DB::table("$scratch.$table")->count() : $rows;
                 if ($rows !== (int) $want['rows'] || $loaded !== (int) $want['rows']) {
                     $bad[] = $pg
-                        ? __(':table: expected :rows rows, file has :in_file, restore has :loaded.', ['table' => $table, 'rows' => $want['rows'], 'in_file' => $rows, 'loaded' => $loaded])
-                        : __(':table: expected :rows rows, file has :in_file.', ['table' => $table, 'rows' => $want['rows'], 'in_file' => $rows]);
+                        ? trans_choice('{1} :table: expected :rows row, file has :in_file, restore has :loaded.|[2,*] :table: expected :rows rows, file has :in_file, restore has :loaded.', (int) $want['rows'], ['table' => $table, 'rows' => $want['rows'], 'in_file' => $rows, 'loaded' => $loaded])
+                        : trans_choice('{1} :table: expected :rows row, file has :in_file.|[2,*] :table: expected :rows rows, file has :in_file.', (int) $want['rows'], ['table' => $table, 'rows' => $want['rows'], 'in_file' => $rows]);
                 }
             }
         } finally {

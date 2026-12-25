@@ -25,6 +25,7 @@ import Icon from '@/Components/Ui/Icon.vue';
 import Field from '@/Components/Ui/Field.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import { csrfFetch } from '@/lib/csrf';
+import { listText } from '@/lib/listText.js';
 
 const { t, locale } = useI18n();
 const lang = () => (locale.value === 'en-XA' ? 'en' : locale.value);
@@ -77,7 +78,7 @@ function artistLine(a) {
     if (a.country) parts.push(a.country);
     if (a.begin && (a.end || a.ended)) parts.push(a.end ? t('c_personal.mdt_artist_years', { from: a.begin, to: a.end }) : t('c_personal.mdt_artist_since_ended', { from: a.begin }));
     else if (a.begin) parts.push(t('c_personal.mdt_artist_since', { from: a.begin }));
-    if (a.styles?.length) parts.push(a.styles.join(', '));
+    if (a.styles?.length) parts.push(listText(a.styles));
     return parts.join(' · ');
 }
 const credits = computed(() => (run.value.sources || []).filter(s => s.attribution));
@@ -165,7 +166,7 @@ onBeforeUnmount(() => clearInterval(timer));
                 <li v-for="s in run.sources" :key="s.id" class="frame-row mdt-row" :data-source="s.id">
                     <div class="frame-row-main">
                         <span class="frame-row-t">{{ s.name }}</span>
-                        <span class="frame-row-s">{{ s.kinds.map(k => t(`c_personal.mdt_kind_${k}`)).join(', ') }}</span>
+                        <span class="frame-row-s">{{ listText(s.kinds.map(k => t(`c_personal.mdt_kind_${k}`))) }}</span>
                         <CheckboxField v-if="s.switch" :model-value="s.on" :disabled="busy || !canChange" @update:model-value="on => setSource(s, on)">{{ t('c_personal.mdt_src_switch', { name: s.name }) }}</CheckboxField>
                         <span v-if="s.switch" class="frame-row-s">{{ t('c_personal.mdt_src_switch_note', { name: s.name }) }}</span>
                     </div>
@@ -197,7 +198,7 @@ onBeforeUnmount(() => clearInterval(timer));
                         <p v-if="it.plot" class="mdt-plot">{{ it.plot }}</p>
                         <p v-if="it.people.length" class="frame-row-s">
                             {{ t('c_personal.mdt_people') }}:
-                            {{ it.people.map(p => p.role ? `${p.name} (${p.role})` : p.name).join(', ') }}
+                            {{ listText(it.people.map(p => p.role ? `${p.name} (${p.role})` : p.name)) }}
                         </p>
                         <div v-if="fixing === it.id" class="mdt-fix">
                             <form class="mdt-form" role="search" @submit.prevent="search(it)">

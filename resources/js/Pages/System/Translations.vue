@@ -36,6 +36,7 @@ import CitationLine from '@/Components/Ui/CitationLine.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 import Hint from '@/Components/Ui/Hint.vue'; // lane F29-W3: the one hint, shown on hover, focus and tap
 import { tail } from '@/lib/joinText.js'
+import { fixedText, percentText } from '@/lib/numberText.js';
 
 defineOptions({ layout: AppShellV2 });
 
@@ -64,7 +65,7 @@ const props = defineProps({
    in Spanish"; six cells cannot make that claim. */
 const byState = computed(() => Object.fromEntries(props.states.map((s) => [s.id, s])));
 const langOf = (code) => props.registry[code] ?? { name: code, endonym: code, dir: 'ltr' };
-const cellLabel = (c) => (c.state === 'none' ? noneWord() : `${c.pct}%`);
+const cellLabel = (c) => (c.state === 'none' ? noneWord() : percentText(c.pct));
 
 /* ── Verifier standing ─────────────────────────────────────────────────────
    The languages this viewer may verify (the reader-of-language gate), each with
@@ -93,7 +94,7 @@ const etaText = computed(() => {
     if (s === null || s === undefined) return noneWord();
     if (s < 90) return `${s}s`;
     if (s < 5400) return t('c_pagewords.minutes_short', { n: Math.round(s / 60) });
-    return `${(s / 3600).toFixed(1)} h`;
+    return `${fixedText(s / 3600, 1)} h`;
 });
 
 function workerPct(w) {
@@ -400,7 +401,7 @@ onUnmounted(() => { if (pkgTimer) clearInterval(pkgTimer); });
                     <div class="cov-bar" aria-hidden="true">
                         <div class="cov-bar-fill" :style="{ width: `${Math.max(workerPct(row), 0.6)}%` }" />
                     </div>
-                    <span class="cov-bar-pct" data-no-i18n>{{ workerPct(row) }}%</span>
+                    <span class="cov-bar-pct" data-no-i18n>{{ percentText(workerPct(row)) }}</span>
                 </template>
                 <template #cell-done="{ row }">
                     <span data-no-i18n>{{ row.done }}/{{ row.total }}</span>
@@ -481,7 +482,7 @@ onUnmounted(() => { if (pkgTimer) clearInterval(pkgTimer); });
                                 <div class="tprog" aria-hidden="true">
                                     <i :style="{ inlineSize: `${r.overall}%` }" />
                                 </div>
-                                <span class="lang-code" data-no-i18n>{{ r.overall }}%</span>
+                                <span class="lang-code" data-no-i18n>{{ percentText(r.overall) }}</span>
                             </td>
                         </tr>
                     </tbody>
@@ -511,7 +512,7 @@ onUnmounted(() => { if (pkgTimer) clearInterval(pkgTimer); });
             <ol class="sop-steps">
                 <li>
                     <span class="sop-do">{{ t('c_system.translations.sop1_do', 'Pick the language') }}</span>
-                    <span class="sop-detail">{{ t('c_system.translations.sop1_detail', 'Any of the {n} registered languages, or request a new one.', { named: { n: totals.mapped } }) }}</span>
+                    <span class="sop-detail">{{ t('c_system.translations.sop1_detail', 'Any of the {n} registered language, or request a new one. | Any of the {n} registered languages, or request a new one.', { named: { n: totals.mapped } }) }}</span>
                 </li>
                 <li>
                     <span class="sop-do">{{ t('c_system.translations.sop2_do', 'Generate the first round') }}</span>
@@ -554,7 +555,7 @@ onUnmounted(() => { if (pkgTimer) clearInterval(pkgTimer); });
                     <Stat :value="namespaces" :label="t('c_system.translations.stat_namespaces', 'namespaces')" />
                     <Stat :value="locales.length" :label="t('c_system.translations.stat_languages', 'languages present')" />
                     <Stat
-                        :value="`${bestPct}%`"
+                        :value="percentText(bestPct)"
                         :label="t('c_system.translations.stat_best', 'best-covered language')"
                         :accent="bestPct >= 90"
                     />
@@ -584,7 +585,7 @@ onUnmounted(() => { if (pkgTimer) clearInterval(pkgTimer); });
                     </template>
                     <template #cell-pct="{ row }">
                         <StatusBadge :tone="row.pct >= 90 ? 'success' : row.pct >= 40 ? 'warning' : 'danger'">
-                            {{ row.pct }}%
+                            {{ percentText(row.pct) }}
                         </StatusBadge>
                     </template>
                     <template #cell-present="{ row }">
@@ -690,7 +691,7 @@ onUnmounted(() => { if (pkgTimer) clearInterval(pkgTimer); });
                 {{ t('c_system.translations.pkg_intro', 'One layout for every language, English included: README.txt, ui/<namespace>.json and php/<code>.json, every file complete. A target package carries the translation the app holds or the English where it holds none; the English master is the source itself. Translate anywhere, then import the zip under its language. Every action runs as a queued job, never in the page.') }}
             </p>
             <p v-if="pkgSource" class="muted" data-no-i18n>
-                {{ t('c_system.translations.pkg_state_line', 'In the app now: English (the source, {keys} strings in {files} files), {present} machine drafts in progress, {absent} registered languages with no strings yet.', { named: {
+                {{ t('c_system.translations.pkg_state_line', 'In the app now: English (the source, {keys, count: keys} string in {files} files), {present} machine drafts in progress, {absent} registered languages with no strings yet. | In the app now: English (the source, {keys} strings in {files} files), {present} machine drafts in progress, {absent} registered languages with no strings yet.', { named: {
                     keys: localeFmt.number(pkgSource.keys ?? 0),
                     files: localeFmt.number(pkgSource.files ?? 0),
                     present: localeFmt.number(pkgPresent.length),
@@ -752,7 +753,7 @@ onUnmounted(() => { if (pkgTimer) clearInterval(pkgTimer); });
                         <input type="file" accept=".zip,.json" class="pkg-input" @change="onImportFile" />
                     </label>
                     <p v-if="pkg.bounds" class="gloss">
-                        {{ t('c_personal.lpk_bounds', 'A zip may hold up to {files} files. It may be {upload} MB at most and unpack to {unpacked} MB at most. Only README.txt, ui/<name>.json and php/<code>.json are read.', { named: {
+                        {{ t('c_personal.lpk_bounds', 'A zip may hold up to {files, count: files} file. It may be {upload} MB at most and unpack to {unpacked} MB at most. Only README.txt, ui/<name>.json and php/<code>.json are read. | A zip may hold up to {files} files. It may be {upload} MB at most and unpack to {unpacked} MB at most. Only README.txt, ui/<name>.json and php/<code>.json are read.', { named: {
                             files: localeFmt.number(pkg.bounds.files ?? 0),
                             upload: lpkMegabytes(pkg.bounds.upload_bytes),
                             unpacked: lpkMegabytes(pkg.bounds.unpacked_bytes),
@@ -926,7 +927,7 @@ onUnmounted(() => { if (pkgTimer) clearInterval(pkgTimer); });
         <Card>
             <h2>{{ t('c_system.translations.add_language_title', 'Add a language') }}</h2>
             <p>
-                {{ t('c_system.translations.add_language_body', 'Don’t see yours? Any of the {n} mapped languages can be opened for translation, and a new one can be requested. The machine drafts every kind of content at once, then it opens for your review, never shipped as final until readers confirm it.', { named: { n: totals.mapped ?? 0 } }) }}
+                {{ t('c_system.translations.add_language_body', 'Don’t see yours? Any of the {n} mapped language can be opened for translation, and a new one can be requested. The machine drafts every kind of content at once, then it opens for your review, never shipped as final until readers confirm it. | Don’t see yours? Any of the {n} mapped languages can be opened for translation, and a new one can be requested. The machine drafts every kind of content at once, then it opens for your review, never shipped as final until readers confirm it.', { named: { n: totals.mapped ?? 0 } }) }}
             </p>
             <div class="cluster" style="gap: var(--space-1)">
                 <Link class="btn btn--primary" :href="`/support/report?ref=${encodeURIComponent('Add a language')}`">

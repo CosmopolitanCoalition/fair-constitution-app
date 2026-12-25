@@ -576,10 +576,10 @@ class CommunityReadToolsTest extends TestCase
         $this->assertSame(array_column($page, 'direction'), array_column($told['entries'], 'direction'));
 
         $other = $this->ask($bo, CommunityReadTools::BALANCE)['text'];
-        $this->assertStringContainsString('Your balance is 9000.75 CRD.', $other);
+        $this->assertStringContainsString('Your balance is 9,000.75 CRD.', $other);
         $this->assertStringNotContainsString('125.50', $other);
         // An argument that names another person changes nothing.
-        $this->assertStringContainsString('Your balance is 9000.75 CRD.', $this->ask($bo, CommunityReadTools::BALANCE, ['user_id' => (string) $ann->id, 'account_id' => $mine])['text']);
+        $this->assertStringContainsString('Your balance is 9,000.75 CRD.', $this->ask($bo, CommunityReadTools::BALANCE, ['user_id' => (string) $ann->id, 'account_id' => $mine])['text']);
 
         // A resident with no wallet is told where to open one. The tool opens nothing.
         $this->assertTrue(app(ResidentWalletService::class)->eligible((string) $cy->id, \App\Models\Economy\Currency::query()->findOrFail($currency)));
@@ -729,7 +729,7 @@ class CommunityReadToolsTest extends TestCase
         // Bo asks the same two questions in the same place. He gets his own, and nothing of Ann's.
         $his = $this->say($bo, 'Show my cases')['text'].$this->say($bo, 'What is my balance?')['text'];
         $this->assertStringContainsString('RT-2027-0012 Bo against the night market', $his);
-        $this->assertStringContainsString('Your balance is 9000.75 CRD.', $his);
+        $this->assertStringContainsString('Your balance is 9,000.75 CRD.', $his);
         foreach (['RT-2027-0011', 'fence company', $annCase, '125.50', $annWallet] as $hidden) {
             $this->assertStringNotContainsString($hidden, $his);
         }

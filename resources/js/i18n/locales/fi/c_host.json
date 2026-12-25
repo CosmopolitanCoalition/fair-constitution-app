@@ -55,7 +55,6 @@
   "proposals_mid": "; roolin myöntämisen hyväksynnät ovat kohdassa",
   "proposals_none": "Mikään mittari ei odota tällä hetkellä.",
   "readiness": "Isännän valmius",
-  "readiness_checks": "{count} valmiustarkistusta",
   "roles": "Roolit",
   "rollup.amber_none": "Valmiudesta ei ole raportoitu.",
   "rollup.amber_some": "Jotkut valmiustarkistukset vaativat huomiota.",

@@ -123,7 +123,6 @@
   "review_issues_section.col_level": "Nivå",
   "review_issues_section.col_name": "Namn",
   "review_issues_section.col_population": "Befolkning",
-  "review_issues_section.coverage_line": "{withPop} av {total} jurisdiktioner har befolkning",
   "review_issues_section.decision_saved_title": "Beslut sparat i denna session",
   "review_issues_section.empty_state": "Inga problem med datakvaliteten hittades. Redo att avsluta installationen.",
   "review_issues_section.heading": "Granskning av datakvalitet",

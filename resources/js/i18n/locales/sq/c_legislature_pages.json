@@ -197,7 +197,6 @@
   "districts.giant_incomplete_title": "Fëmijë të kompozueshëm të pacaktuar brenda këtij fushimi",
   "districts.giant_none_title": "Nuk ka ende nën-zona",
   "districts.giant_overage_title": "Zonat fëmijë tejkalojnë buxhetin e shpërndarë",
-  "districts.giant_partial_title": "{assigned} nga {budget} vende të caktuara",
   "districts.halt_autoseed": "Ndalo autoseed",
   "districts.halt_note": "ndalon pas kryerjes së fushimit aktual",
   "districts.halt_requested": "Kërkesë për ndalim — duke përfunduar fushimin aktual, pastaj ndalimi…",

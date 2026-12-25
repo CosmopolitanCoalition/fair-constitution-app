@@ -230,7 +230,6 @@
   "results.download_csv": "Tải hồ sơ kiểm phiếu đầy đủ (CSV)",
   "results.droop_quota_sr": "Hạn ngạch Droop {n}",
   "results.elected_round": "đã trúng cử · vòng {round}",
-  "results.elected_title": "Đã trúng cử — {n} trên {total} ghế",
   "results.intro": "Mọi ghế đều được lấp đầy trong một lần kiểm phiếu này. Phiếu bầu của bạn sẽ chuyển sang lựa chọn tiếp theo khi ứng cử viên yêu thích của bạn thắng với số phiếu dư hoặc bị loại, vì vậy không có phiếu bầu nào bị lãng phí. Các ứng cử viên ghi tên được tính chính xác như các ứng cử viên chung kết, và hồ sơ đầy đủ bên dưới là công khai và có thể kiểm toán.",
   "results.mid_label": "Vòng {a}–{b} — mở rộng bất kỳ vòng nào để xem các phiếu chuyển",
   "results.observers_caption": "Quan sát viên chính thức",

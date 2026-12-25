@@ -311,7 +311,7 @@ class SiteToolkits
             throw new SiteRefused(__('This box is not ready for toolkit requests yet.'));
         }
         if (count($rows) > self::IMPORT_CHUNK) {
-            throw new SiteRefused(__('Send up to :import_chunk rows in one call.', ['import_chunk' => self::IMPORT_CHUNK]));
+            throw new SiteRefused(trans_choice('{1} Send up to :import_chunk row in one call.|[2,*] Send up to :import_chunk rows in one call.', self::IMPORT_CHUNK, ['import_chunk' => self::IMPORT_CHUNK]));
         }
         $map = [];
         foreach (self::COLUMNS as $key) {
@@ -382,7 +382,7 @@ class SiteToolkits
                 continue;
             }
             if ($kept + count($insert) >= self::MAX_KEPT) {
-                throw new SiteRefused(__('A site keeps up to :max_kept toolkit requests.', ['max_kept' => self::MAX_KEPT]));
+                throw new SiteRefused(trans_choice('{1} A site keeps up to :max_kept toolkit request.|[2,*] A site keeps up to :max_kept toolkit requests.', self::MAX_KEPT, ['max_kept' => self::MAX_KEPT]));
             }
             $out['no_place'] += $r['_no_place'] ? 1 : 0;
             $out['state_unknown'] += $r['_unknown'] ? 1 : 0;

@@ -23,6 +23,7 @@ import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import Field from '@/Components/Ui/Field.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { playSound } from '@/lib/voiceSounds.js';
+import { listText } from '@/lib/listText.js';
 
 const props = defineProps({ mine: Object, rooms: Array, boxes: Array, sounds: Array, speech: Object });
 const { t } = useI18n();
@@ -178,7 +179,7 @@ const when = (s) => { const d = new Date(Number(s) * 1000); return Number.isNaN(
                         <span class="frame-row-main">
                             <span class="frame-row-t">{{ b.box || t('c_personal.vsn_box_unnamed') }}</span>
                             <span class="frame-row-s">{{ t('c_personal.vsn_reported', { when: when(b.at) }) }}</span>
-                            <span v-if="b.active.length" class="frame-row-s">{{ t('c_personal.vsn_wake_active', { words: b.active.join(', ') }) }}</span>
+                            <span v-if="b.active.length" class="frame-row-s">{{ t('c_personal.vsn_wake_active', { words: listText(b.active) }) }}</span>
                             <span v-for="m in b.missing" :key="m.name" class="frame-row-s">{{ m.text }}</span>
                             <Field v-if="b.model !== null && b.model !== undefined" class="frame-row-s vsn-word" :label="t('c_personal.vsn_word_label')">
                                 <template #control="{ id }"><select :id="id" class="field-input" :value="wordOf(b)" :disabled="busy" @change="saveWord(b, $event.target.value)">

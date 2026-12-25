@@ -123,7 +123,6 @@
   "review_issues_section.col_level": "Деңгей",
   "review_issues_section.col_name": "Атауы",
   "review_issues_section.col_population": "Халық саны",
-  "review_issues_section.coverage_line": "{total} юрисдикцияның {withPop} бойынша халық саны бар",
   "review_issues_section.decision_saved_title": "Шешім осы сессияда сақталды",
   "review_issues_section.empty_state": "Деректер сапасы бойынша мәселелер анықталған жоқ. Баптауды аяқтауға дайын.",
   "review_issues_section.heading": "Деректер сапасын тексеру",

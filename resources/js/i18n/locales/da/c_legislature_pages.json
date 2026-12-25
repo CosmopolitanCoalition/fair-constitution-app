@@ -197,7 +197,6 @@
   "districts.giant_incomplete_title": "Ikke-tildelte sammensættelige underenheder inden for dette område",
   "districts.giant_none_title": "Ingen underkredse endnu",
   "districts.giant_overage_title": "Underkredse overstiger tildelt budget",
-  "districts.giant_partial_title": "{assigned} ud af {budget} sæder tildelt",
   "districts.halt_autoseed": "Stop autoseed",
   "districts.halt_note": "stopper efter nuværende område er bekræftet",
   "districts.halt_requested": "Stop anmodet — færdiggør nuværende område, stopper derefter…",

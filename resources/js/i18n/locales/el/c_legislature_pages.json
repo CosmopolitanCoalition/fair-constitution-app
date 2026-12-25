@@ -197,7 +197,6 @@
   "districts.giant_incomplete_title": "Μη ανατετεμένα σύνθετα στοιχεία εντός αυτού του πεδίου",
   "districts.giant_none_title": "Δεν υπάρχουν ακόμα υποπεριφέρειες",
   "districts.giant_overage_title": "Οι θυγατρικές περιφέρειες υπερβαίνουν τον διατελεμένο προϋπολογισμό",
-  "districts.giant_partial_title": "Ανέθεσαν {assigned} από {budget} έδρα",
   "districts.halt_autoseed": "Διακοπή αυτόματης σποράς",
   "districts.halt_note": "σταματά μετά την επιβεβαίωση του τρέχοντος πεδίου",
   "districts.halt_requested": "Ζητήθηκε διακοπή — ολοκλήρωση τρέχοντος πεδίου, затем διακοπή…",

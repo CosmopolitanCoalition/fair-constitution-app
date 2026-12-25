@@ -55,7 +55,6 @@
   "proposals_mid": "; የሥልጣን ፈቃድ ማጽደቂያዎች እዚህ ይገኛሉ",
   "proposals_none": "በአሁኑ ጊዜ በመለኪያ ላይ የሚጠብቅ ምንም ነገር የለም።",
   "readiness": "የአስተናጋጅ ዝግጁነት",
-  "readiness_checks": "{count} የዝግጁነት ፍተሻዎች",
   "roles": "ሥልጣናት",
   "rollup.amber_none": "ዝግጁነት አልተላከም።",
   "rollup.amber_some": "አንዳንድ የዝግጁነት ፍተሻዎች ትኩረት ይፈልጋሉ።",

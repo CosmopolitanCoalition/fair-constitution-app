@@ -250,7 +250,7 @@ class ResidencyService implements ResidencyHandlerDelegate
 
         if ($days < $threshold) {
             throw new ConstitutionalViolation(
-                __('Residency claim [:id] has :days qualifying day(s); the resolved threshold is :threshold.', ['id' => $claim->id, 'days' => $days, 'threshold' => $threshold]),
+                trans_choice('{1} Residency claim [:id] has :days qualifying day; the resolved threshold is :threshold.|[2,*] Residency claim [:id] has :days qualifying days; the resolved threshold is :threshold.', (int) $days, ['id' => $claim->id, 'days' => $days, 'threshold' => $threshold]),
                 'Art. I · residency_confirmation_days'
             );
         }

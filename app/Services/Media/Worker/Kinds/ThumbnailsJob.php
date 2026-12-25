@@ -47,7 +47,7 @@ class ThumbnailsJob extends RecordingKind
         }
         $count = is_numeric($input['count'] ?? null) ? (int) $input['count'] : self::DEFAULT_COUNT;
         if ($count < 1 || $count > self::MAX_COUNT) {
-            return __('Choose from 1 to :max_count pictures.', ['max_count' => self::MAX_COUNT]);
+            return trans_choice('{1} Choose from 1 to :max_count picture.|[2,*] Choose from 1 to :max_count pictures.', self::MAX_COUNT, ['max_count' => self::MAX_COUNT]);
         }
 
         return ['item_id' => (string) $item->id, 'count' => $count, 'prepare' => ! empty($input['prepare'])];

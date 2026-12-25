@@ -6,7 +6,7 @@
     <p>{{ $b['intro'] }}</p>
 @endif
 @if ($b['places'] === [])
-    <p class="site-form-note">{{ __('No place has :count requests or more yet.', ['count' => $b['min']]) }}</p>
+    <p class="site-form-note">{{ trans_choice('{1} No place has :count request or more yet.|[2,*] No place has :count requests or more yet.', (int) $b['min'], ['count' => $b['min']]) }}</p>
 @else
     @if ($b['total'] > 0)
         <p>{{ __('Toolkits asked for: :count.', ['count' => \App\Support\ReaderLanguage::number($b['total'])]) }}</p>
@@ -31,6 +31,6 @@
         </tbody>
     </table>
     @if ($b['hidden'])
-        <p class="site-form-note">{{ __('A place with fewer than :count requests is not shown.', ['count' => $b['min']]) }}</p>
+        <p class="site-form-note">{{ trans_choice('{1} A place with fewer than :count request is not shown.|[2,*] A place with fewer than :count requests is not shown.', (int) $b['min'], ['count' => $b['min']]) }}</p>
     @endif
 @endif

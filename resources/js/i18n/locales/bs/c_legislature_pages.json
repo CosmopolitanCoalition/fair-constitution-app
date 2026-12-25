@@ -197,7 +197,6 @@
   "districts.giant_incomplete_title": "Nedodijeljena sastavljiva djeca unutar ovog opsega",
   "districts.giant_none_title": "Još nema pod-distrikta",
   "districts.giant_overage_title": "Pod-distriktu prelaze dodijeljeni budžet",
-  "districts.giant_partial_title": "Dodijeljeno {assigned} od {budget} mjesta",
   "districts.halt_autoseed": "Zaustavi automatsko sjemenje",
   "districts.halt_note": "zaustavlja se nakon što se trenutni opseg potvrdi",
   "districts.halt_requested": "Zahtjev za zaustavljanje — završavanje trenutnog opsega, zatim zaustavljanje…",

@@ -55,10 +55,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "':key' must be at most :max characters.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "':key' must be between :min and :max.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -127,10 +123,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "... (:count more characters are not shown here)": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "2: the Speaker ends or moves an open floor vote, the default · 1: moves its closing time only · 0: no power": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -162,21 +154,6 @@
   ":account is stored on this box already, under the name :name. Sign in again and pick a different account at the provider.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
-  },
-  ":account: :n followers, read on :day.": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "The participle \"relevé\" agreed with nothing; the noun form is correct."
-  },
-  ":account: :n members, read on :day.": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "The participle \"relevé\" agreed with nothing; the noun form is correct."
-  },
-  ":account: :n subscribers, read on :day.": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "The participle \"relevé\" agreed with nothing; the noun form is correct."
   },
   ":account: no number yet.": {
     "status": "machine",
@@ -215,10 +192,6 @@
     "status": "machine",
     "provider": "second-pass:claude-sonnet-5-6",
     "second_pass_reason": "\"vient de\" with a date is not natural; the same file already says \"date du\"."
-  },
-  ":base: :count more problems.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
   },
   ":base: a file name would be written outside the scratch folder.": {
     "status": "machine",
@@ -274,16 +247,7 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  ":chamber did not reach quorum: :present of :serving serving members took part.": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "\"ont pris part\" needs an object and is incomplete."
-  },
   ":chamber has no members yet: hold an election. Nothing was refused; there is nobody seated to consider it.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  ":clicks clicks and :views views in the last 28 days.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -311,23 +275,7 @@
     "provider": "second-pass:claude-sonnet-5-6",
     "second_pass_reason": "A committee hearing is audition publique; \"audience\" is only for a court."
   },
-  ":count bytes": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  ":count committee(s)": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   ":count connected": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  ":count constitutional challenges are before a court.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  ":count departments. The legislature names the governors of a department; a resident asks a member.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -335,23 +283,7 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  ":count detectors done": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   ":count districts out of the [:floor,:ceiling] band": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  ":count elections are open right now — the approval phase is the moment to weigh in.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  ":count eligible jurisdictionally associated residents of :jurisdiction": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  ":count events and :count_2 contacts copied.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -363,63 +295,11 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  ":count inbox messages copied.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  ":count member jurisdiction(s) lie outside the legislature's jurisdiction subtree.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  ":count more flows were not brought in. One package brings in at most :max_flows flows. Bring the others in with a second file.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  ":count of :seats seats filled. Refill by whole-house RCV (WF-LEG-13).": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  ":count of :total signed entries did not arrive on the first send. The retry delivered them.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   ":count orphaned row(s) at ADM:level (:code)": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  ":count petitions are gathering signatures toward a referendum.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  ":count pieces on the way, :before of :count_2 done, :started": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  ":count pieces, :total bytes to copy. :before pieces were finished before.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  ":count places": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  ":count rows": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   ":count rule changed before launch|:count rules changed before launch": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  ":count seats are open in a legislature — anyone resident may stand.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  ":count standing committees. A member of the legislature ranks the committees to get a seat.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  ":count tools active": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -455,15 +335,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  ":court: :jurors jurors + :alternates alternates will be empaneled": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "The old word order was broken and hard to read."
-  },
-  ":cut steps at the end of the flow were left out, because a routine holds at most :max_steps steps.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   ":date at :time (:zone)": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -472,23 +343,7 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  ":days days :hours hours": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  ":days days is almost certainly a typo — cap is 73,000 (about 200 years).": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  ":db.:table: the backup names :want rows and :loaded came back.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   ":db.:table: the table is not there.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  ":db: pg_dump has written :written of about :tables table files, :started": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -500,24 +355,12 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  ":duplicated jurisdiction(s) appear in more than one district of the map. Voter pools may not overlap.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   ":election in :place": {
     "status": "machine",
     "provider": "second-pass:claude-sonnet-5-6",
     "second_pass_reason": "\"dans\" does not fit the names of most places."
   },
-  ":empty_districts district(s) in the map have no member jurisdictions.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   ":event, :place": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  ":failed of :due certificates were not renewed. The old certificates stay in use. The box tries again each night.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -558,14 +401,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   ":file: the sealed file does not open. It was changed, or the key is wrong.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  ":first and :last": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  ":first, or :last": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -737,31 +572,11 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  ":gone removed. Samples are kept for :days days.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  ":have of :need signatures": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   ":head\n:items\nPage: :href": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
   ":item: a sub-menu item, shown in the one menu row": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  ":jurisdiction at-large, :seats seats": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  ":jurisdiction, :seats seats": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  ":jurisdiction, district :number · :seats seats": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -798,10 +613,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   ":kind: :reason · :citation": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  ":kind_words did not run in the last :hours hours.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -870,15 +681,7 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  ":labels — :flags_so_far flags": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   ":list and more": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  ":live_lanes lane(s) still live: wait for them to park (≤2 min).": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -886,15 +689,7 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  ":missing file(s) were removed while the archive was made. files/index.json names them.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   ":n answer kept|:n answers kept": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  ":n certificates were renewed.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -1340,10 +1135,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  ":name: :value, :value_2, :bytes bytes in the file, table :count of :count_2, :started": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   ":name: personal room": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -1360,16 +1151,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  ":new new messages copied.": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": ":new is the number of messages, not the sender."
-  },
-  ":node answered on :date. This box can open :place from the copy when :node has not answered for :days days.": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "The English means a silence that has lasted so many days; \"ne répond pas pendant\" does not say it."
-  },
   ":node asked for write authority over :place. Reasons: :reasons": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -1379,10 +1160,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   ":node could not take the place. Nothing moved. :reason": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  ":node did not answer for :days days. The link has ended. :place stays readable on this box and takes no changes. This box hands :place back when :node answers.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -1423,20 +1200,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  ":node proved its key. It was :behind records behind. This box sent :sent records and :messages messages. More still waits and is being sent now.": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "\"Registres de retard\" is not correct French."
-  },
-  ":node proved its key. It was :behind records behind. This box sent :sent records and :messages messages. The two boxes are in step.": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "\"Registres de retard\" is not correct French."
-  },
-  ":node proved its key. This box sent :sent records and :messages messages. Then the copy stopped: :error": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   ":node refused the transfer. Nothing moved.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -1465,10 +1228,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  ":on of :all channels on": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   ":order_no struck by the court (:docket_no)": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -1478,14 +1237,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   ":owner board": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  ":p committee seat(s) ÷ :m serving member(s) = :base placement(s) each": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  ":p committee seat(s) ÷ :m serving member(s) = :base placement(s) each + :extras extra to the highest normalized vote share": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -1656,10 +1407,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  ":refused items could not be brought in.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   ":rel card :count: :error": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -1730,14 +1477,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  ":seated of :serving serving members seated": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  ":seated of :size judges of this panel still sit on the court. A panel is odd in number, so it takes no vote now. The open seat is filled from the other judges of the court at the next act of the panel. With no other judge, the panel waits until the court seats one.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   ":seats seats is outside the constitutional band [:hard_floor, :hard_ceiling] — above :hard_ceiling the body must be subdivided.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -1751,14 +1490,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   ":size MB": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  ":size judges": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  ":size judges + jury": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -1802,10 +1533,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  ":stored containers stored from the file.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   ":subject: :result (yes :yes, no :no, abstain :abstain)": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -1814,35 +1541,11 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  ":table: expected :rows rows, file has :in_file, restore has :loaded.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  ":table: expected :rows rows, file has :in_file.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   ":table: file does not match its hash.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
   ":table: file is missing.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  ":table: the backup names :rows rows, the sealed file holds :lines.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  ":table: the backup names :want rows and :loaded came back.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  ":table: the backup names :want rows, the file has :lines lines, :bad of them cannot be read.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  ":table: the backup names :want rows, the file has :lines lines, the scratch table has :loaded rows.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -1928,19 +1631,6 @@
     "status": "machine",
     "provider": "second-pass:claude-sonnet-5-6",
     "second_pass_reason": "the token :jurisdiction was translated and lost"
-  },
-  ":verify_review scope(s) did not pass verification. Resolve them, or finish with documented exclusions to record the outstanding list and proceed.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  ":votes of :seated jurors had voted": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  ":waiting jurors wait for the court. The court clears or excuses each juror before it seats the jury.": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "\"clears\" means accepts the juror; \"écarte\" says the opposite"
   },
   ":weekday :month :day": {
     "status": "machine",
@@ -2368,10 +2058,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "A bio is at most :bio_max characters.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "A board vote is public. Your ranking is published with your name after you approve it.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -2494,10 +2180,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "A caption file of the master is larger than 5 MB, so it cannot be cut.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "A card holds at most :max_links links. Remove one first.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -2655,10 +2337,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "A committee vote is called": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "A committee-nominated court states a bench of at least :min_judges judges (Art. IV §1 floor).": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -2881,10 +2559,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "A day can have at most :max_exercises_per_day exercises.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "A day of the program is not readable.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -2894,10 +2568,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "A deadlift with the feet wide and the hands inside the knees.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "A deck holds at most :max_slides slides.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -3184,10 +2854,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "A form holds up to :max_fields fields.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "A founder account already exists.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -3229,10 +2895,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "A grant programme has a name (up to 160 letters).": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "A group holds 1 to :max_seats seats.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -3508,10 +3170,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "A level has its own price for up to :n places.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "A levy has a rate or a fixed amount, and not both.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -3646,10 +3304,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "A map has at least one area.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "A map has at most :areas areas and :places places.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -3935,10 +3589,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "A page holds up to :max_blocks blocks.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "A paid Twilio account. A trial account cannot send your own words.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -4024,10 +3674,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "A party of the case or a judge of the case answers the request of an advocate.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "A path has at most :max_depth parts after its first word.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -4175,10 +3821,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "A picture set holds up to :max pictures.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "A piece of audio must hold whole 16-bit samples.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -4264,14 +3906,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "A place with fewer than :count requests is not shown.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "A playlist holds at most :max_tracks tracks.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "A policy proposal carries a title and text for the board to decide.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -4285,10 +3919,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "A post cannot be moved to a community. Write a new post for the community.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "A post carries at most :most files.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -4367,10 +3997,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "A proceeding invite must be a same-origin app path.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "A program can have at most :max_days days.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -4719,14 +4345,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "A routine has between 1 and :max_steps steps.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "A routine repeats every :repeat_min to :repeat_max minutes.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "A row of :table is too large to copy, or cannot be written as text: :id": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -4775,10 +4393,6 @@
     "second_pass_reason": "\"essai d'entraînement\" is a literal phrase for a practice run"
   },
   "A scenario is already running (:running) — one at a time, the seeders share the world.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "A scheduled broadcast can be at most :max_hours hours long.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -4867,10 +4481,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "A short is at most :max seconds long. Choose a range of :max seconds or less.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "A side of the cut is out of band (:seats seats, band [:floor,:ceiling]). Move the line.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -4908,10 +4518,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "A site keeps up to :max_files pictures. Remove one first.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "A site keeps up to :max_kept toolkit requests.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -4982,10 +4588,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "A step carries at most :max_values values.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "A step id has small letters, numbers and underscores, and starts with a letter.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -4994,10 +4596,6 @@
     "status": "machine",
     "provider": "second-pass:claude-sonnet-5-6",
     "second_pass_reason": "what a person does is action, and a person has no \"registre\""
-  },
-  "A step reads at most :max_values values from earlier steps.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
   },
   "A step stopped with an error. Start the job again to try the step once more.": {
     "status": "machine",
@@ -5267,10 +4865,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "A wait step needs either a number of minutes or a time of day, not both.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "A wait step waits between 1 and :value minutes.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -5929,10 +5523,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "After recusals only :count cleared judges remain. A panel of :size cannot be seated (Art. IV §4).": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "After that I ask for :more more.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -6048,10 +5638,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "Alexa or a speaker on the owner's devices. Approval-class actions ask first.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "All :n accounts answered.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -6316,10 +5902,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "An allocation names what the money is for, in at most :max characters.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "An alteration may change only the executive type and the seat count (not: :fields).": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -6400,10 +5982,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "An ask step has no choices (a yes or no) or between 2 and :max_choices choices.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "An ask step needs a question.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -6437,10 +6015,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "An elected executive committee has at least 5 members (Art. III §2 floors the committee model at 5; there is no ceiling).": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "An elected judiciary elects at least :min_judges judges per race (Art. IV §1 floors the judicial race at the minimum; there is no ceiling).": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -6542,10 +6116,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "An import is started with the command import:media on the box, not from a content project.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "An import makes up to :max_lessons lessons; the rest was left out.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -6721,10 +6291,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "An organization is registered by a person. The system registers none.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "An organization keeps up to :max_levels levels.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -8148,11 +7714,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "Assignment run complete: :placements placement(s), :contests contested seat(s) resolved by normalized vote share.": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "The number stands after a colon, so the forms with (s) are not needed."
-  },
   "Assistant": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -8259,10 +7820,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "At least one trust-established peer": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "At most :max_tags position tags are allowed.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -9142,11 +8699,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "CLK-06 not met: :residents verified resident(s), threshold :threshold. Force to bypass (dev only).": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "The number stands after a colon, so the forms with (s) are not needed."
-  },
   "CLK-09": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -9944,10 +9496,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "Choose 1 to :max_places places and 1 to :max_streams streams.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "Choose Check again on this page.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -10034,10 +9582,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "Choose a folder, an rsync destination or a bucket.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "Choose a grid between :min_grid and :max_grid degrees.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -10134,10 +9678,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "Choose a phrase of at least :min_phrase characters.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "Choose a picture file: PNG, JPEG, GIF or WebP.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -10198,11 +9738,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "Choose a smallest group between 1 and :max_k_floor people.": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "\"Un plus petit groupe\" means a smaller group, not the smallest size allowed."
-  },
   "Choose a sound or video file.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -10256,10 +9791,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "Choose an approved link with another box.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "Choose an end time from 1 to :max_days days.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -10336,15 +9867,7 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "Choose between 1 and :max_target copies.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "Choose closed or open.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "Choose from 1 to :max_count pictures.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -10987,10 +10510,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "Cloudflare refused the purge (answer :status). :sent of :count addresses were purged.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "Cloudflare refused the token.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -11034,11 +10553,6 @@
   "Coding assistant for long jobs": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
-  },
-  "Cold-sync page fetch failed after :attempts attempt(s) (last: :last).": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "The number stands after a colon, so the form with (s) is not needed."
   },
   "Cold-sync page fetch refused (HTTP :status).": {
     "status": "machine",
@@ -11121,10 +10635,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "Committee create": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "Committee created at founding: :name (:seats seats)": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -12880,10 +12390,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "Dissolution requires settled obligations: :openContracts contract(s) are still offered/active (end or void them first).": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "Dissolve the court": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -13095,10 +12601,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "Done: :written items written, :skipped were brought in before, :refused could not be brought in.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "Donors List": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -13215,10 +12717,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "Dry run: :written items would be written, :skipped were brought in before. Nothing was written.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "Dry run: missing institutions by step: :missing. Nothing written.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -13288,10 +12786,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "Each limit is a whole number, 0 or more.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "Each position tag must be a non-empty string of at most :max_tag_chars characters.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -15647,11 +15141,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "Form [:canonical] has no handler yet: Phase A implements :count forms.": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "The number is how many forms exist; \"les formulaires :count\" read as the name of a form."
-  },
   "Form: :form": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -15689,11 +15178,6 @@
     "status": "machine",
     "provider": "second-pass:claude-sonnet-5-6",
     "second_pass_reason": "\"Vidange\" is an oil change or the draining of a tank; for data it is \"vidage\"."
-  },
-  "Foundation page fetch failed after :attempts attempt(s) (last: :last).": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "The form with (s) is avoidable, and \"dernière\" did not say what the value is."
   },
   "Foundation page fetch refused (HTTP :status).": {
     "status": "machine",
@@ -15793,10 +15277,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "Full court": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "Full court: all :size judges": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -15914,10 +15394,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "Give a name of 1 to :name_max characters.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "Give a phone or an email.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -15971,10 +15447,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "Give it a title first.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "Give one to :max_phrases phrases that start the tool.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -16276,10 +15748,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "Go up to the card Publish. Press Publish the changes.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "Go. :name for :seconds seconds.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -17980,10 +17448,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "In total :n over :accounts accounts. One person can follow more than one account.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "In your app, under Manage, open Authentication. Press Add Redirect URI and choose Web. Paste this address at Redirect URI. Press Configure.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -18427,10 +17891,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "It got :yes yes votes. It needed :required_yes.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "It has enough signatures": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -18679,10 +18139,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "It runs as the main administrator account (root).": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "It sends to at most :max_places places.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -19165,15 +18621,7 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "Jury seating order: :jurors jurors and :alternates alternates seated": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "Jury selection": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "Jury selection order: :seats jurors + :alternates alternates drawn (seed published)": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -20094,10 +19542,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "Load a sound file": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "Load is :load on :cores cores. Memory is :pct percent used. Swap is :pct_2 percent used. :disk. Up for :up.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -22584,10 +22028,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "No place has :count requests or more yet.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "No place on this box holds that point. It may be open water or outside the loaded map.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -22686,10 +22126,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "No resident of this place has that name.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "No restore test of the database backup passed in the last :days days. Open the Backups page to see the last one.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -23065,19 +22501,7 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "Not enough free disk space for the file backup: it needs :needs bytes and :free are free.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "Not enough free disk space for the file backup: it needs :total bytes and :free are free.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "Not enough free disk space to keep the restored files: they need :total bytes and :free are free.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "Not enough free disk space: the copy needs :total bytes and :free are free.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -23448,10 +22872,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "Offer sent privately to the requester.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "Offer up to :n amounts.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -26756,10 +26176,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "Panel assigned — :size judges (:value)": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "Panel assignment": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -27313,11 +26729,6 @@
     "provider": "second-pass:claude-sonnet-5-6",
     "second_pass_reason": "\"ping\" is English; the app says \"relevé de position\"."
   },
-  "Ping recorded: :count qualifying day(s).": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "\"ping\" is English, and the number after a colon avoids \"(s)\"."
-  },
   "Pinterest": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -27403,10 +26814,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "Platform statement": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "Platform statement exceeds :max_statement_chars characters.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -28079,11 +27486,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "Probe: :reached/:total transport(s) reached :target.": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "The number after a colon avoids \"(s)\" and the wrong agreement of the verb."
-  },
   "Problems become alerts and tasks.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -28500,10 +27902,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "Quorum: :quorum. :present of :serving_at_open serving members present. Quorum needs :quorum_required.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "Quote in notes": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -28855,10 +28253,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "Read the law in the public records.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "Read the newest :limit rows of the failed jobs list.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -29358,10 +28752,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "Rejected pre-vote: :what of :days day(s) exceeds the :ceiling-day constitutional ceiling (resolved emergency_powers_max_days = :maxDays; hardened maximum 90).": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "Rejected the adoption request.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -29537,10 +28927,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "Renewal: extension of :days day(s)": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "Renewed by this box.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -29688,10 +29074,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "Residency attested": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "Residency claim [:id] has :days qualifying day(s); the resolved threshold is :threshold.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -31234,10 +30616,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "Say between :min_samples and :max_samples phrases.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "Say graph and the full name of the measure.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -31862,10 +31240,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "Seed authority stamp left jurisdiction(s) unowned": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "Seed bundle carries no recognised foundation tables.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -32090,10 +31464,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "Send this command to BotFather.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "Send up to :import_chunk rows in one call.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -32384,10 +31754,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "Set done. Rest for :rest seconds.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "Set my": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -32625,10 +31991,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "Shares decide the owner side; members are shareholders.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "Shares issued: :units units to :name. Public ownership is recorded; no payment was made.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -33174,10 +32536,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "Special election ranked window [:to_iso8601_string, :to_iso8601_string_2] falls outside the constitutional window [declared + :min_days days = :to_iso8601_string_3, declared + :max_days days = :to_iso8601_string_4].": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "Special election ranked window falls outside the constitutional window.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -33467,10 +32825,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "Starts by button.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "Starts every :value minutes.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -33812,14 +33166,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "Stopped advertising [:transport].": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "Stopped after :seen files. Run the same line again to go on.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "Stopped after :steps steps. Run the same line again to go on.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -35276,10 +34622,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "That is too soon. At least :notice_hours hours of notice are needed.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "That is true already, so I tell you the next time it happens.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -35438,10 +34780,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "That message is not waiting for your yes.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "That message is too long for me. Keep it under :max_text characters, or write it on the Messages page.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -35714,10 +35052,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "That picture is too large. The longest side may be :max_edge pixels.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "That picture was not found.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -35733,11 +35067,6 @@
   "That playlist was not found.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
-  },
-  "That post is too long for me. Keep it under :max_text characters, or write it on the Posts page.": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "\"Gardez-la sous\" is a literal phrase."
   },
   "That post was not found, or it can no longer be changed.": {
     "status": "machine",
@@ -36111,10 +35440,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "The": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "The \":label\" has :value characters. :name takes at most :max.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -36781,10 +36106,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "The age of consent and majority in this jurisdiction and every place inside it is :years years, for all purposes except voting and standing for office. No age limits voting or standing for office (Art. V §5).": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "The age of majority act is filed. A vote is open in the chamber.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -37112,11 +36433,6 @@
   "The backup has started. The backups page shows it when it is written.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
-  },
-  "The backup names :files files and :files_2 came back.": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "\"sont revenus\" is literal, and the numbers need a form that fits 0 and 1."
   },
   "The backup of this copy changed or is gone. The next run sends a new copy.": {
     "status": "machine",
@@ -37620,10 +36936,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "The catalogue asks to wait. Try again in :value seconds.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "The catalogue did not answer.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -37909,11 +37221,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "The closing time of a floor vote is from :min to :max hours after the vote opens.": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "\"se situe de ... à\" is not correct French."
-  },
   "The closing time of the vote is moved. The new time is on the record.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -37925,11 +37232,6 @@
   "The closing time of this vote has passed. The vote closes with the votes already cast.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
-  },
-  "The closing time of this vote is from :min to :max hours after the vote opens.": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "\"se situe de ... à\" is not correct French."
   },
   "The cluster host URL is unknown. Cannot reach the host.": {
     "status": "machine",
@@ -38096,10 +37398,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "The constituent decision is open for this legislature’s votes.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "The constituent jurisdictions approved the change (:yes yes of :total; :required needed). The office becomes :type with :seats seat(s). The change takes effect when the office election is certified.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -38442,14 +37740,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "The deck \":name\" is in :project, with :slides slides. :by Open it on the project page to change it. Nothing left this box.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "The deck \":name\" is in the new project :project, with :slides slides. :by Open it on the project page to change it. Nothing left this box.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "The deck is a draft in the project. Nothing leaves this box.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -38788,10 +38078,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "The election board of :place runs its elections. It needs :n members or more. Until it has them, the first board of the system runs the elections.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "The election board of this place is forming. This act names its members: name one person or more.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -38809,10 +38095,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "The elections of the places you are a resident of.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "The eligible jury pool (:pool_size residents) is smaller than the :draw jurors to draw (Art. IV §4).": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -39286,22 +38568,12 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "The flow had :cut more steps than a routine holds. They were left out.": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "An automation flow is flux in the same file; parcours is a guided path."
-  },
   "The flow has a field this box does not read: :unknown.": {
     "status": "machine",
     "provider": "second-pass:claude-sonnet-5-6",
     "second_pass_reason": "An automation flow is flux in the same file; parcours is a guided path."
   },
   "The flow is not in the right shape.": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "An automation flow is flux in the same file; parcours is a guided path."
-  },
-  "The flow repeated every :minutes minutes. A routine repeats every :repeat_min to :repeat_max minutes, so it repeats every :value minutes.": {
     "status": "machine",
     "provider": "second-pass:claude-sonnet-5-6",
     "second_pass_reason": "An automation flow is flux in the same file; parcours is a guided path."
@@ -39363,10 +38635,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "The folder for the test audio cannot be made: :dir": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "The folder holds more than :value files. This run reads the first :value in name order.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -40017,10 +39285,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "The last answer came at :time. This box checks it every :minutes minutes.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "The last backup failed on :date. The Backups page says why.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -40068,11 +39332,6 @@
   "The legal floor": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
-  },
-  "The legislature adopted floor votes of :hours hours. A closing time later than :hours hours after the vote opens is refused.": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "\"a adopté des votes de ... heures\" is a literal phrase with an unclear meaning."
   },
   "The legislature already has committees.": {
     "status": "machine",
@@ -40301,10 +39560,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "The list has a device with that name already.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "The list holds up to :max_devices devices.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -40890,10 +40145,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "The new closing time of this vote is later than now and at most :max hours after the vote opened.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "The new mail": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -40963,10 +40214,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "The nominee holds no active association with the jurisdiction. Association is the only eligibility check (Art. I; neutrality is a duty of office).": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "The note is too long. Keep it under :note_max characters.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -41631,10 +40878,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "The panel of this case is not full: :seated of :size judges are seated, and the court has no other judge to seat. A panel is odd in number, so it does not vote until the court seats a judge in the open seat.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "The panel records its verdict before the opinion that decides this case.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -41795,10 +41038,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "The picture did not arrive.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "The picture was not kept. You already keep :max pictures. Delete some first.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -42345,10 +41584,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "The relevant committee studies the bill, hears testimony, and decides whether to send it to the floor.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "The remainder is split into :parts pieces. Draw those separately.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -43509,14 +42744,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "The text has :length characters. :name takes at most :max when the post carries files.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "The text has :length characters. :name takes at most :max.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "The text has :length characters. :name takes at most :max:value": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -43608,10 +42835,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "The time to appeal this case has ended. The appeal period in force is :days days from the day the case closed. The last day was :date.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "The time to look for a repeat is from 1 second to 1 hour.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -43629,10 +42852,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "The title of a declaration is at most 200 characters.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "The title of an opinion is at most :max characters.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -44341,11 +43560,6 @@
     "provider": "second-pass:claude-sonnet-5-6",
     "second_pass_reason": "The verdict is \"verdict\" in this file, and \"faits criminels\" covers only the gravest offences."
   },
-  "This act authorises the treasury of this jurisdiction to borrow up to :amount for :term_months months, for this purpose: :purpose. The treasury officers may draw only what a lender has committed and never more than this amount.": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "\"Une durée en mois de\" is unnatural, and \"mois\" never changes in the plural."
-  },
   "This act creates the revenue stream \":name\" with one levy. The levy is :measure. It is owed by :payer_kind of this jurisdiction, once each :period_kind, from :starts_on. A return is filed for each period. Filing or paying is never a condition of voting or candidacy, and the levy never attaches to the exercise of a civic right.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -44971,10 +44185,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "This box holds :place now. It opened :done records. :failed records could not be opened. Their reasons are kept with the copy.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "This box holds :place.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -45032,11 +44242,6 @@
   "This box is handing its places back to :node and takes no changes for them now. The link ends when :node confirms.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
-  },
-  "This box is handing its places back to :node and takes no changes for them now. The link ends when :node confirms. If :node does not answer for :days days, the link ends then and the places stay readable on this box.": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "\"Un nombre de jours égal à\" is unnatural and heavy."
   },
   "This box is linked with :box.": {
     "status": "machine",
@@ -45334,11 +44539,6 @@
   "This box only": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
-  },
-  "This box opened :done records of :place. :left records are being opened now. This box holds :place when all are open.": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "\":done sur :place\" reads as a number out of a total."
   },
   "This box reads your Restream profile and finds the stream key by itself.": {
     "status": "machine",
@@ -47268,11 +46468,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "This renewal would not move the end of the powers. They end on :date already, and a renewal reaches at most :days days after the day of its vote.": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "\"Un renouvellement atteint\" was a literal phrase that French does not use."
-  },
   "This request could not be done.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -47789,10 +46984,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "Threshold fixed by act type · population-supermajority acts shielded · Art. II §6 · CLK-19": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "Threshold snapshot: :count signatures.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -48361,10 +47552,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "Try :attempts of :most did not work: :sentence The box tries again in :wait minutes.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "Try again": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -48797,10 +47984,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "Type the words that start the routine.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "Type up to :remote_text_max characters.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -49376,10 +48559,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "Unknown or deleted jurisdiction slug(s): :missing.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "Unknown or untrusted federation peer.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -49659,10 +48838,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "Use at least :min seconds.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "Use is off.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -49897,10 +49072,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "Voice satellites": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "Voicemail, :seconds seconds.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -50718,10 +49889,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "Which one do you mean: :names or :names_2?": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "Which one do you mean? Open the election, race, bill, petition, court case, organization or place first. Then ask again.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -50872,14 +50039,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "Windows computer": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "With :people people on the mesh here, the seat rule gives :seats representatives. A suggested founding map from the real-world map is ready.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "With :people people on the mesh here, the seat rule gives :seats representatives. That is more than one district holds, so the place needs districts. A suggested founding map from the real-world map is ready.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -51054,10 +50213,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "Would start the scene :text.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "Would wait :minutes minutes.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -51261,10 +50416,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "Write the cost in :max_cost_text characters or fewer.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "Write the goal as a number, for example 5000.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -51314,10 +50465,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "Write the quote.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "Write the reason in :max_leave_note characters or fewer.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -52173,27 +51320,7 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "You have :count timers.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "You have :count timers: :value. Say which one.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "You have :max watches. Cancel one first.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "You have :max_active timers and alarms already. Cancel one first.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "You have :n accounts of this service.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "You have :unread unread and :flagged flagged messages.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -52584,10 +51711,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "You hold too many stored items. Remove one first.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "You keep at most :max_per_person drafted tools. Remove one first.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -53614,10 +52737,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "Your roles allow :count forms. I cannot file any of them for you yet. You file them on their pages.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "Your roles allow :other more. You file those on their pages.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -54161,10 +53280,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "a layout nested deeper than :max levels": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "a leaf place": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -54182,10 +53297,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "a link to an address (the site menu names pages of the site)": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "a list holds up to :max lines; the rest was not read": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -54245,10 +53356,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "a row of :count columns, shown one after another": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "a site keeps pictures only": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -54270,10 +53377,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "ab wheel": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "about :count hours left": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -54694,10 +53797,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "castManyYes is the yes/no bulk path. A ranked vote is cast through cast().": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "cause: :cause · duration :days day(s) · methods stated": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },

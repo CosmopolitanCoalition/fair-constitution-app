@@ -86,7 +86,7 @@ final class CommitteePreferenceGuide
         if ((int) $leg->type_b_seats > 0 && $serving['a'] + $serving['b'] > 0 && $waiting !== []) {
             // The split the assignment itself uses, shown for the first committee that waits.
             $split = CommitteeService::kindSplit(max(1, (int) $waiting[0]->seats), $serving['a'], $serving['b']);
-            $lines[] = self::line('cp_split', ['a' => $serving['a'], 'b' => $serving['b'], 'name' => (string) $waiting[0]->name,
+            $lines[] = self::line('cp_split', ['a' => $serving['a'], 'count' => $serving['a'], 'b' => $serving['b'], 'name' => (string) $waiting[0]->name,
                 'ca' => $split['type_a'], 'cb' => $split['type_b']]);
         } else {
             $lines[] = self::line('cp_one_side');
@@ -111,7 +111,7 @@ final class CommitteePreferenceGuide
     private function committees(?Legislature $leg): array
     {
         $items = $leg === null ? [] : array_map(fn (Committee $c) => ['id' => (string) $c->id, 'name' => (string) $c->name,
-            'line' => self::line('cp_item', ['name' => (string) $c->name, 'seats' => (int) $c->seats])], $this->waiting($leg));
+            'line' => self::line('cp_item', ['name' => (string) $c->name, 'seats' => (int) $c->seats, 'count' => (int) $c->seats])], $this->waiting($leg));
 
         return ['status' => 'read', 'items' => $items, 'lines' => [$items === [] ? self::line('cp_waiting_none') : self::line('cp_items', ['n' => count($items)])]];
     }

@@ -28,6 +28,7 @@ import Field from '@/Components/Ui/Field.vue';
 import DictateButton from '@/Components/Speech/DictateButton.vue';
 import { settingLabel } from '@/lib/referenceLabels.js';
 import FlowLaunchCards from '@/Components/Flows/FlowLaunchCards.vue';
+import { listText } from '@/lib/listText.js';
 
 defineOptions({ layout: AppShellV2 });
 const { t } = useI18n();
@@ -194,7 +195,7 @@ function submit() {
 
 function boundsLabel(bounds) {
     if (!bounds) return t('c_civic_leg.bl_bounds_engine');
-    if (bounds.allowed) return t('c_civic_leg.bl_bounds_allowed', { list: [].concat(bounds.allowed).join(', ') });
+    if (bounds.allowed) return t('c_civic_leg.bl_bounds_allowed', { list: listText([].concat(bounds.allowed)) });
     return t('c_civic_leg.bl_bounds_range', { min: bounds.min, max: bounds.max });
 }
 </script>

@@ -187,7 +187,7 @@ class Phase11PerformanceTest extends TestCase
         $this->assertSame(11, $metrics['organizations']);
         $this->assertSame(3, $metrics['orgs_missing_ownership']);
         $this->assertSame(4, $metrics['boards_missing_chair']);
-        $this->assertReview($metrics, ['3 organization(s) with no ownership structure', '4 board(s) with an unfilled chair']);
+        $this->assertReview($metrics, ['3 organizations with no ownership structure', '4 boards with an unfilled chair']);
         $civics = $this->queriesFor($queries, 'organizations');
         $this->assertCount(1, $civics);
         $this->assertSame([$this->id(2)], $civics[0]['bindings']);
@@ -215,8 +215,8 @@ class Phase11PerformanceTest extends TestCase
         $this->assertReview($metrics, ['legislature has zero seats (chamber not sized)',
             'legislature seated 0/5, below the majority of 3', "executive status 'forming', not delegated or elected",
             "executive status '', not delegated or elected", "judiciary status 'forming', not appointed or elected",
-            'judiciary has 2 judges, below the minimum of 5', '1 organization(s) with no ownership structure',
-            '1 board(s) with an unfilled chair']);
+            'judiciary has 2 judges, below the minimum of 5', '1 organization with no ownership structure',
+            '1 board with an unfilled chair']);
     }
 
     public function test_empty_organization_and_governance_lists_keep_zero_metrics_without_gaps(): void
@@ -265,7 +265,7 @@ class Phase11PerformanceTest extends TestCase
         }
         [$unknown] = $this->measured($this->id(999));
         $this->assertSame(SimRun::ALL_ASPECTS, $unknown['aspects']);
-        $this->assertReview($unknown, ['1 organization(s) with no ownership structure']);
+        $this->assertReview($unknown, ['1 organization with no ownership structure']);
     }
 
     public function test_lawful_inactive_decisions_still_short_circuit_only_eligible_scopes(): void
@@ -338,7 +338,7 @@ class Phase11PerformanceTest extends TestCase
         $this->assertSame(3000, $metrics['organizations']);
         $this->assertSame(0, $metrics['orgs_missing_ownership']);
         $this->assertSame(3000, $metrics['boards_missing_chair']);
-        $this->assertReview($metrics, ['3000 board(s) with an unfilled chair']);
+        $this->assertReview($metrics, ['3000 boards with an unfilled chair']);
         $this->assertCount(8, $queries); // Previously 208: 200 separate member counts and two civic reads.
         $counts = $this->queriesFor($queries, 'legislature_members');
         $this->assertCount(1, $counts);

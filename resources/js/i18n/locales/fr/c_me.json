@@ -16,8 +16,6 @@
   "ach_verified_body": "Elles sont marquées quand le registre permanent montre l'action, comme un dépôt, une prise de siège ou une confirmation. Pour un vote, seule l'enveloppe scellée qui prouve votre participation est lue. Votre bulletin de vote n'est jamais ouvert.",
   "ach_verified_title": "Premières civiques",
   "ak_issued_none_body": "Utilisez le formulaire ci-dessus pour prêter une clé à une personne. Chaque partage que vous faites s'affiche ici avec son utilisation.",
-  "ak_limit_text_day": "{used} segments de texte sur {max} aujourd'hui",
-  "ak_limit_text_month": "{used} segments de texte sur {max} ce mois-ci",
   "ak_limits_note": "Définissez au moins une limite. Une requête est un appel au modèle. Les segments de texte mesurent la quantité de texte en entrée et en sortie. Un jour et un mois commencent à minuit UTC.",
   "ak_received_none_body": "Quand le boîtier, votre foyer ou une organisation partage avec vous une clé de modèle, elle s'affiche ici avec ses limites.",
   "ak_text_day": "Segments de texte par jour",

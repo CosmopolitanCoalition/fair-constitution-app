@@ -27,6 +27,7 @@ import Btn from '@/Components/Ui/Btn.vue';
 import PersonaChip from '@/Components/Ui/PersonaChip.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 import StvRound from '@/Components/Electoral/StvRound.vue';
+import { listText } from '@/lib/listText.js';
 
 /* Phase-2 restyle wave: the v3 player chrome (MASTER_PLAN). */
 defineOptions({ layout: AppShellV2 });
@@ -111,7 +112,7 @@ const writeIns = computed(() => {
 
 /* Write-in footnote as one sentence per plurality (§B.6). */
 const writeInNote = computed(() => {
-    const names = writeIns.value.join(', ');
+    const names = listText(writeIns.value);
     return t('c_elections.results.write_in_note_n', { names }, writeIns.value.length);
 });
 
@@ -204,7 +205,7 @@ const phaseBadge = computed(() => ({
 
         <template v-if="stv">
             <!-- ===================================== elected ============= -->
-            <FrameCard :title="t('c_elections.results.elected_title', 'Elected: {n} of {total} seats', { named: { n: stv.elected.length, total: stv.seats } })">
+            <FrameCard :title="t('c_elections.results.elected_title', 'Elected: {n} of {total} seats', { named: { n: stv.elected.length, total: stv.seats, count: stv.seats } })">
                 <ul class="frame-list">
                     <li v-for="winner in stv.elected" :key="winner.candidacy_id" class="frame-row">
                         <PersonaChip :name="winner.name" />
@@ -252,7 +253,7 @@ const phaseBadge = computed(() => ({
                 </ul>
                 <p class="civ-note frame-card-foot">{{ t('c_elections.results.audit_gloss', 'A recount is an audit re-run of the stored ballots through the same protected engine. There is no hand count. Identical inputs reproduce an identical record hash.') }}</p>
                 <details class="about-surface frame-card-foot">
-                    <summary>{{ t('c_elections.results.rerun_summary', 'Re-run record: {n} rounds', { named: { n: auditStv.rounds } }) }}</summary>
+                    <summary>{{ t('c_elections.results.rerun_summary', 'Re-run record: {n} round | Re-run record: {n} rounds', { named: { n: auditStv.rounds } }) }}</summary>
                     <div class="about-surface-body civ-scroll">
                         <span class="visually-hidden">{{ t('c_elections.results.droop_quota_sr', 'Droop quota {n}', { named: { n: localeFmt.number(auditStv.quota) } }) }}</span>
                         <StvRound v-for="round in [...rerun.opening, ...rerun.mid, ...(rerun.final ? [rerun.final] : [])]" :key="round.n" :round="round" :quota="auditStv.quota" :scale="auditStv.scale" :elected-round="rerun.electedRound" :profile-href="profileHref" />

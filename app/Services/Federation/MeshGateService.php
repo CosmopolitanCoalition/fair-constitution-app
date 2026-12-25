@@ -7,6 +7,7 @@ use App\Models\InstanceCapability;
 use App\Models\InstanceSettings;
 use App\Models\PeerUpgradeProposal;
 use App\Models\SyncLogEntry;
+use App\Support\ReaderLanguage;
 
 /**
  * The operator's federation-readiness gates (Phase G, G8b) — the operator's version of
@@ -83,7 +84,7 @@ class MeshGateService
             $self !== [] ? self::PASS : self::WARN,
             $self === []
                 ? __('none — run transport:register (federation falls back to the legacy url)')
-                : implode(', ', array_map(fn ($e) => $e['transport'], $self)),
+                : ReaderLanguage::list(array_map(fn ($e) => $e['transport'], $self)),
         );
 
         $selfUrl = (string) config('cga.federation_self_url', '');
@@ -296,7 +297,7 @@ class MeshGateService
             $cap.'.domains',
             __('A naming root is configured'),
             $domains !== [] ? self::PASS : self::WARN,
-            $domains !== [] ? implode(', ', $domains) : __('none — set cga.broker.domains + drop the Cloudflare token'),
+            $domains !== [] ? ReaderLanguage::list($domains) : __('none — set cga.broker.domains + drop the Cloudflare token'),
         );
 
         if ($cap === 'broker.tls') {

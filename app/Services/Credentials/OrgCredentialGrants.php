@@ -124,7 +124,7 @@ class OrgCredentialGrants
             return __('Choose an active member of the organization.');
         }
         if ($days < 1 || $days > self::MAX_DAYS) {
-            return __('Choose an end time from 1 to :max_days days.', ['max_days' => self::MAX_DAYS]);
+            return trans_choice('{1} Choose an end time from 1 to :max_days day.|[2,*] Choose an end time from 1 to :max_days days.', self::MAX_DAYS, ['max_days' => self::MAX_DAYS]);
         }
         foreach ($uses as $use) {
             if (! in_array($use, CredentialAccess::USES, true)) {

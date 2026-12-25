@@ -6,6 +6,7 @@ use App\Services\Devices\ScreenPages;
 use App\Services\Integrations\Integrations;
 use App\Services\Node\NodeKits;
 use App\Support\DisplaySession;
+use App\Support\ReaderLanguage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -198,7 +199,7 @@ class ScreenLayouts
     {
         $fit = array_map(fn ($id) => self::name($id), self::fitting($w, $h));
 
-        return __('The :names layout does not fit this screen. Each part would be too small to read.', ['names' => self::name($layout)]).' '.($fit === [] ? __('This screen is too small for any layout.') : __('This screen fits: :fit.', ['fit' => implode(', ', $fit)]));
+        return __('The :names layout does not fit this screen. Each part would be too small to read.', ['names' => self::name($layout)]).' '.($fit === [] ? __('This screen is too small for any layout.') : __('This screen fits: :fit.', ['fit' => ReaderLanguage::list($fit)]));
     }
 
     /**

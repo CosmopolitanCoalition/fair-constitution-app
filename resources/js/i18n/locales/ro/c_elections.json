@@ -230,7 +230,6 @@
   "results.download_csv": "Descărcați registrul complet de numărare (CSV)",
   "results.droop_quota_sr": "Cota Droop {n}",
   "results.elected_round": "electizat · runda {round}",
-  "results.elected_title": "Electizat — {n} din {total} locuri",
   "results.intro": "Fiecare loc se completează în această singură numărare. Votul tău trece la următoarea alegere atunci când preferatul tău câștigă cu surplus sau este eliminat, astfel încât niciun vot nu este irosit. Candidații scriși sunt numărați exact ca finaliștii, iar registrul complet de mai jos este public și auditabil.",
   "results.mid_label": "Rundele {a}–{b} — extindeți orice rundă pentru transferurile de voturi",
   "results.observers_caption": "Observatori înregistrați",

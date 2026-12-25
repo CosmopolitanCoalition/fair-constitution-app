@@ -414,7 +414,7 @@ class AtlasController extends Controller
         if (($rep['seatsOpen'] ?? 0) > 0) {
             $out[] = [
                 'icon' => 'landmark', 'tone' => 'danger',
-                'text' => __(':count seats are open in a legislature — anyone resident may stand.', ['count' => $rep['seatsOpen']]),
+                'text' => trans_choice('{1} :count seat is open in a legislature — anyone resident may stand.|[2,*] :count seats are open in a legislature — anyone resident may stand.', (int) $rep['seatsOpen'], ['count' => $rep['seatsOpen']]),
                 'cta' => __('Stand for office'), 'href' => '/elections',
             ];
         }
@@ -422,7 +422,7 @@ class AtlasController extends Controller
         if (($rep['electionsOpen'] ?? 0) > 0) {
             $out[] = [
                 'icon' => 'vote', 'tone' => 'info',
-                'text' => __(':count elections are open right now — the approval phase is the moment to weigh in.', ['count' => $rep['electionsOpen']]),
+                'text' => trans_choice('{1} :count election is open right now — the approval phase is the moment to weigh in.|[2,*] :count elections are open right now — the approval phase is the moment to weigh in.', (int) $rep['electionsOpen'], ['count' => $rep['electionsOpen']]),
                 'cta' => __('Find your ballot'), 'href' => '/elections',
             ];
         }
@@ -430,7 +430,7 @@ class AtlasController extends Controller
         if (($rep['petitionsGathering'] ?? 0) > 0) {
             $out[] = [
                 'icon' => 'file-text', 'tone' => 'warning',
-                'text' => __(':count petitions are gathering signatures toward a referendum.', ['count' => $rep['petitionsGathering']]),
+                'text' => trans_choice('{1} :count petition is gathering signatures toward a referendum.|[2,*] :count petitions are gathering signatures toward a referendum.', (int) $rep['petitionsGathering'], ['count' => $rep['petitionsGathering']]),
                 'cta' => __('See petitions'), 'href' => '/civic/petitions',
             ];
         }
@@ -438,7 +438,7 @@ class AtlasController extends Controller
         if (($ju['constitutionalChallenges'] ?? 0) > 0) {
             $out[] = [
                 'icon' => 'scale', 'tone' => 'info',
-                'text' => __(':count constitutional challenges are before a court.', ['count' => $ju['constitutionalChallenges']]),
+                'text' => trans_choice('{1} :count constitutional challenge is before a court.|[2,*] :count constitutional challenges are before a court.', (int) $ju['constitutionalChallenges'], ['count' => $ju['constitutionalChallenges']]),
                 'cta' => __('Open the docket'), 'href' => '/judiciary/cases',
             ];
         }

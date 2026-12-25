@@ -19,6 +19,7 @@ use App\Models\PublicRecord;
 use App\Models\SettingChange;
 use App\Services\ConstitutionalValidator;
 use App\Services\SettingsResolver;
+use App\Support\ReaderLanguage;
 use App\Support\SurfaceMeta;
 use App\Support\BillWorkspace;
 use App\Support\JurisdictionContext;
@@ -670,7 +671,7 @@ class BillController extends Controller
 
         return $entries === []
             ? __('own jurisdiction')
-            : implode(', ', array_column($entries, 'name'));
+            : ReaderLanguage::list(array_column($entries, 'name'));
     }
 
     /** @return list<array{id: string, name: string}> */

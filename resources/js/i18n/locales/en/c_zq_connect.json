@@ -18,7 +18,7 @@
   "pr_running": "When you take a price away, the members who pay it every month or year pay no more.",
   "pr_problems": "These repeat payments have not ended yet. The box tries again every hour.",
   "pay_refunded": "({amount} given back)",
-  "pay_running": "{n} repeat payments run through this account. End them on the page of the provider before you disconnect it.",
+  "pay_running": "{n} repeat payment runs through this account. End it on the page of the provider before you disconnect the account. | {n} repeat payments run through this account. End them on the page of the provider before you disconnect it.",
   "bp_waiting": "{name}: the box has not sent a picture yet.",
   "bp_accepted": "{name}: the service takes the stream.",
   "bp_refused": "{name}: the service did not take the stream.",

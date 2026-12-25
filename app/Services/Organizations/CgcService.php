@@ -14,6 +14,7 @@ use App\Models\OrgOwnershipStake;
 use App\Services\ChamberVoteService;
 use App\Services\EnactmentService;
 use App\Services\PublicRecordService;
+use App\Support\CountedWords;
 use Illuminate\Support\Str;
 
 /**
@@ -195,11 +196,11 @@ class CgcService
             title: "Common Good Corporation chartered: {$org->name}",
             body: sprintf(
                 '%s chartered by act of legislature %s (law %s). Public ownership (jurisdiction stake 100%%), '
-                . '%d governor seat(s) awaiting nomination and consent, IP permanently public domain (Art. III §5).',
+                . '%s awaiting nomination and consent, IP permanently public domain (Art. III §5).',
                 $org->name,
                 (string) $legislature->id,
                 (string) $law->id,
-                (int) $payload['owner_seats']
+                CountedWords::of((int) $payload['owner_seats'], 'governor seat')
             ),
             attrs: [
                 'jurisdiction_id' => (string) $legislature->jurisdiction_id,

@@ -27,11 +27,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "institution_acts.consent_tally": {
-    "status": "machine",
-    "reason": "placeholder mismatch",
-    "provider": "ollama"
-  },
   "institution_acts.consents_heading": {
     "status": "machine",
     "provider": "ollama"
@@ -1021,10 +1016,6 @@
     "provider": "ollama"
   },
   "type_b_districts.giant_title_none": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "type_b_districts.giant_title_partial": {
     "status": "machine",
     "provider": "ollama"
   },

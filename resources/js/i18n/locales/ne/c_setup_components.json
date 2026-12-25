@@ -123,7 +123,6 @@
   "review_issues_section.col_level": "तह",
   "review_issues_section.col_name": "नाम",
   "review_issues_section.col_population": "जनसंख्या",
-  "review_issues_section.coverage_line": "{total} मध्ये {withPop} अधिकारक्षेत्रको जनसंख्या छ",
   "review_issues_section.decision_saved_title": "निर्णय यस सत्रमा सुरक्षित गरियो",
   "review_issues_section.empty_state": "डाटा गुणस्तरमा कुनै समस्या भेटिएन। सेटअप समाप्त गर्न तयार छ।",
   "review_issues_section.heading": "डाटा गुणस्तर समीक्षा",

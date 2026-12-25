@@ -62,7 +62,7 @@ async function fixture(t, kind) {
             const values = stubFor(name) ? stubFor(name) : name === 'vue' ? Vue : name === '@inertiajs/vue3' ? {
                 Link, useForm, useRemember: remember, usePage: () => page,
                 router: { get: (...args) => visits.push(args), post() {}, visit() {} },
-            } : name.endsWith('/money.js') ? Object.fromEntries(['formatMoney', 'formatQuantity', 'formatCount', 'formatWhen', 'shortId'].map(name => [name, value => String(value ?? '')]))
+            }
                 : { default: slots };
             module = new vm.SyntheticModule(Object.keys(values), function () { for (const [key, value] of Object.entries(values)) this.setExport(key, value); }, { context });
         }

@@ -70,7 +70,7 @@ class SignPetitionFlowTest extends TestCase
         $what = $this->getJson(self::F.'steps/what'.self::P)->assertOk()->assertJsonPath('practice', true)->json();
         $this->assertTrue($what['may_act'], json_encode($what));
         $this->assertSame('Sample petition for a town library', $this->line($what, 'pt_name')['args']['title']);
-        $this->assertSame(['need' => 5, 'pct' => '5', 'pop' => 100], $this->line($what, 'pt_rule')['args']);
+        $this->assertSame(['need' => 5, 'count' => 5, 'pct' => '5', 'pop' => 100], $this->line($what, 'pt_rule')['args']);
         $this->assertSame(['have' => 3, 'need' => 5], $what['meter']);
         $this->assertContains('pt_you_may', $this->keys($what));
 
@@ -88,7 +88,7 @@ class SignPetitionFlowTest extends TestCase
 
         $this->postJson(self::F.'next'.self::P, ['from' => 'sign'])->assertOk()->assertJsonPath('at', 'count');
         $count = $this->getJson(self::F.'steps/count'.self::P)->assertOk()->json();
-        $this->assertSame(['have' => 5, 'need' => 5], $this->line($count, 'pt_count')['args']);
+        $this->assertSame(['have' => 5, 'need' => 5, 'count' => 5], $this->line($count, 'pt_count')['args']);
         // The board's audit and the ballot came right after the threshold (work row W-0870): signing is closed.
         $this->assertContains('pt_status_on_ballot', $this->keys($count));
         $this->assertContains('pt_n_closed', $this->keys($count));
@@ -100,7 +100,7 @@ class SignPetitionFlowTest extends TestCase
         $board = $this->getJson(self::F.'steps/board'.self::P)->assertOk()->json();
         $this->assertTrue($board['audited'], json_encode($board));
         $this->assertSame(['checked' => 5, 'valid' => 5, 'passed' => true], $board['audit']);
-        $this->assertSame(['checked' => 5, 'valid' => 5, 'need' => 5], $this->line($board, 'pt_b_audit')['args']);
+        $this->assertSame(['checked' => 5, 'count' => 5, 'valid' => 5, 'need' => 5], $this->line($board, 'pt_b_audit')['args']);
         $this->assertSame(['status' => 'scheduled', 'threshold' => 'majority', 'on_election' => true], $board['referendum']);
         $this->assertContains('pt_status_on_ballot', $this->keys($board));
         $this->assertContains('pt_b_ref_open', $this->keys($board));

@@ -197,7 +197,6 @@
   "districts.giant_incomplete_title": "Энэ хүрээнд хуваарилагдаагүй нэгтгэх боломжтой доод хэсгүүд байна",
   "districts.giant_none_title": "Дэд тойрог хараахан байхгүй байна",
   "districts.giant_overage_title": "Доод тойргууд хуваарилагдсан төсвөө хэтрүүлсэн",
-  "districts.giant_partial_title": "{budget}-ийн {assigned} суудал хуваарилагдсан",
   "districts.halt_autoseed": "Автомат суулгалтаа зогсоох",
   "districts.halt_note": "одоогийн хүрээ баталгаажсаны дараа зогсоно",
   "districts.halt_requested": "Зогсоох хүсэлт ирлээ — одоогийн хүрээг дуусгаад зогсоно…",

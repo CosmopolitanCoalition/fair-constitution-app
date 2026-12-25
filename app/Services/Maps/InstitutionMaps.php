@@ -264,7 +264,7 @@ class InstitutionMaps
             throw $this->refuse(__('A map has at least one area.'), $form);
         }
         if (count($out) > self::MAX_AREAS || count($seen) > self::MAX_PLACES) {
-            throw $this->refuse(__('A map has at most :areas areas and :places places.', ['areas' => self::MAX_AREAS, 'places' => self::MAX_PLACES]), $form);
+            throw $this->refuse(trans_choice('{1} A map has at most :areas area and :places places.|[2,*] A map has at most :areas areas and :places places.', self::MAX_AREAS, ['areas' => self::MAX_AREAS, 'places' => self::MAX_PLACES]), $form);
         }
         $this->assertPlaces(array_keys($seen), $within, $form);
 

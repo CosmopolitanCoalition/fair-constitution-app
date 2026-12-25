@@ -14,6 +14,7 @@ use App\Services\AuditService;
 use App\Services\EnactmentService;
 use App\Services\PublicRecordService;
 use App\Services\RoleService;
+use App\Support\CountedWords;
 use Illuminate\Support\Collection;
 
 /**
@@ -161,11 +162,11 @@ class CourtDissolutionService
             kind: 'act',
             title: sprintf('Court dissolved — %s', (string) $judiciary->court_name),
             body: sprintf(
-                'Dissolved by act %s. %d judge term(s) closed on %s. %d open case(s) need a new court.',
+                'Dissolved by act %s. %s closed on %s. %s a new court.',
                 (string) $law->act_number,
-                count($closed),
+                CountedWords::of(count($closed), 'judge term'),
                 $today,
-                $openCases->count(),
+                CountedWords::of($openCases->count(), 'open case needs', 'open cases need'),
             ),
             attrs: [
                 'jurisdiction_id' => (string) $legislature->jurisdiction_id,

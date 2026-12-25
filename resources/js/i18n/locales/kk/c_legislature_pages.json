@@ -197,7 +197,6 @@
   "districts.giant_incomplete_title": "Осы шеңбердегі бөлінімеген құрастырылатын бала элементтер",
   "districts.giant_none_title": "Әлі ішкі округтер жоқ",
   "districts.giant_overage_title": "Бала округтер бөлінген бюджеттен асады",
-  "districts.giant_partial_title": "{budget} орынның {assigned}-і бөлінді",
   "districts.halt_autoseed": "Автотұқымды тоқтату",
   "districts.halt_note": "ағымдағы шеңберді бекіткеннен кейін тоқтайды",
   "districts.halt_requested": "Тоқтату сұралды — ағымдағы шеңберді аяқтап, содан кейін тоқтайды…",

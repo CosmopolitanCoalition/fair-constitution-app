@@ -123,7 +123,6 @@
   "review_issues_section.col_level": "Nivell",
   "review_issues_section.col_name": "Nom",
   "review_issues_section.col_population": "Població",
-  "review_issues_section.coverage_line": "{withPop} de {total} jurisdiccions tenen població",
   "review_issues_section.decision_saved_title": "Decisió guardada en aquesta sessió",
   "review_issues_section.empty_state": "No s'han detectat problemes de qualitat de dades. Preparat per finalitzar la configuració.",
   "review_issues_section.heading": "Revisió de la qualitat de dades",

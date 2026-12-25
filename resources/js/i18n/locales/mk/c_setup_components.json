@@ -123,7 +123,6 @@
   "review_issues_section.col_level": "Ниво",
   "review_issues_section.col_name": "Име",
   "review_issues_section.col_population": "Население",
-  "review_issues_section.coverage_line": "{withPop} од {total} јурисдикции имаат население",
   "review_issues_section.decision_saved_title": "Одлуката е зачувана во оваа сесија",
   "review_issues_section.empty_state": "Не се открија проблеми со квалитетот на податоците. Подготовен за завршување на поставувањето.",
   "review_issues_section.heading": "Преглед на квалитетот на податоците",

@@ -230,7 +230,6 @@
   "results.download_csv": "Landa irekhodi ephelele yokubala (CSV)",
   "results.droop_quota_sr": "I-Droop quota {n}",
   "results.elected_round": "ukhethiwe · isigaba {round}",
-  "results.elected_title": "Ukhethiwe — {n} kwezihlalo ezingu {total}",
   "results.intro": "Isihlalo ngasinye sigcwaliswa kulokhu kubala okukodwa. Ivoti lakho liya ekukhethweni kwakho okulandelayo lapho okuthandayo kunqoba kunele noma kususwe, ukuze kungabi navoti olonakele. Ababhaliwe babalwa ngendlela efanayo nabagcina, futhi irekhodi ephelele ngezansi iyirekhodi lomphakathi futhi ingacwaningwa.",
   "results.mid_label": "Izigaba {a}–{b} — vula noma isiphi isigaba ukuze ubone ukudluliselwa kwamavoti",
   "results.observers_caption": "Abameleli ababhalwe phansi",

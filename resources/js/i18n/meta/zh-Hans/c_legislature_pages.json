@@ -849,10 +849,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "districts.giant_partial_title": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "districts.halt_autoseed": {
     "status": "machine",
     "provider": "ollama"

@@ -4,6 +4,7 @@ namespace App\Services\Integrations;
 
 use App\Models\User;
 use App\Services\Assistant\Voice\CommandWords;
+use App\Support\ReaderLanguage;
 use Illuminate\Support\Carbon;
 
 /**
@@ -119,14 +120,14 @@ final class SpokenConnections
         $items = array_merge(...array_column($list['groups'] ?? [], 'items'), ...[[]]);
         $names = fn (string $state) => array_column(array_filter($items, fn ($i) => $i['state'] === $state), 'name');
         $lines = [];
-        $lines[] = ($on = $names('connected')) === [] ? __('Nothing is connected yet.') : __('Connected: :names.', ['names' => implode(', ', array_slice($on, 0, 12))]);
+        $lines[] = ($on = $names('connected')) === [] ? __('Nothing is connected yet.') : __('Connected: :names.', ['names' => ReaderLanguage::list(array_slice($on, 0, 12))]);
         $later = array_filter($items, fn ($i) => $i['state'] === 'later');
         if ($later !== []) {
-            $lines[] = __('Put off: :names.', ['names' => implode(', ', array_map(fn ($i) => $i['remind_at'] === null ? $i['name']
+            $lines[] = __('Put off: :names.', ['names' => ReaderLanguage::list(array_map(fn ($i) => $i['remind_at'] === null ? $i['name']
                 : __(':name until :day', ['name' => $i['name'], 'day' => Carbon::parse($i['remind_at'])->setTimezone((string) ($by->timezone ?: 'UTC'))->locale(app()->getLocale())->isoFormat('dddd D MMMM')]), array_slice($later, 0, 12)))]);
         }
         if (($no = $names('no')) !== []) {
-            $lines[] = __('Not wanted: :names.', ['names' => implode(', ', array_slice($no, 0, 12))]);
+            $lines[] = __('Not wanted: :names.', ['names' => ReaderLanguage::list(array_slice($no, 0, 12))]);
         }
         $open = (int) ($list['counts']['open'] ?? 0);
         if ($open > 0) {

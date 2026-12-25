@@ -2,6 +2,7 @@
 
 namespace App\Services\Assistant;
 
+use App\Support\ReaderLanguage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -108,7 +109,7 @@ class ToolDrafts
         }
         $phrases = array_keys($phrases);
         if ($phrases === [] || count($phrases) > self::MAX_PHRASES) {
-            return __('Give one to :max_phrases phrases that start the tool.', ['max_phrases' => self::MAX_PHRASES]);
+            return trans_choice('{1} Give one to :max_phrases phrase that starts the tool.|[2,*] Give one to :max_phrases phrases that start the tool.', self::MAX_PHRASES, ['max_phrases' => self::MAX_PHRASES]);
         }
         foreach ($phrases as $words) {
             if (mb_strlen($words) < 4 || mb_strlen($words) > 80 || ! str_contains($words, ' ')) {
@@ -123,7 +124,7 @@ class ToolDrafts
         }
         $mine = DB::table('assistant_tool_drafts')->where('user_id', $userId)->where('status', '!=', self::WITHDRAWN)->limit(self::MAX_PER_PERSON + 1)->get(['phrases']);
         if ($mine->count() >= self::MAX_PER_PERSON) {
-            return __('You keep at most :max_per_person drafted tools. Remove one first.', ['max_per_person' => self::MAX_PER_PERSON]);
+            return trans_choice('{1} You keep at most :max_per_person drafted tool. Remove one first.|[2,*] You keep at most :max_per_person drafted tools. Remove one first.', self::MAX_PER_PERSON, ['max_per_person' => self::MAX_PER_PERSON]);
         }
         foreach ($mine as $other) {
             if (array_intersect($phrases, self::phrasesOf($other->phrases)) !== []) {
@@ -160,7 +161,7 @@ class ToolDrafts
         if ($routine === null) {
             return null;
         }
-        $lines = [__('New assistant tool: :name', ['name' => $d->name]), (string) $d->does, __('It starts your routine: :routine', ['routine' => $routine]), __('Phrases: :list', ['list' => implode(', ', self::phrasesOf($d->phrases))]),
+        $lines = [__('New assistant tool: :name', ['name' => $d->name]), (string) $d->does, __('It starts your routine: :routine', ['routine' => $routine]), __('Phrases: :list', ['list' => ReaderLanguage::list(self::phrasesOf($d->phrases))]),
             $d->drafted_by === 'automation' ? __('Drafted by an automation that holds one of your keys.') : __('Drafted by you.'),
             __('The tool is inactive until you approve this request.')];
         $card = $this->approvals->create($userId, ['kind' => self::CARD_KIND, 'title' => mb_substr(__('Publish the tool: :name', ['name' => $d->name]), 0, 200),

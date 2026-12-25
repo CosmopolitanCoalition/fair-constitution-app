@@ -1,4 +1,5 @@
 <script setup>
+import { jointText } from '@/lib/listText.js';
 /**
  * Executive/DepartmentDetail — one department, in the one frame (lane R4c).
  *
@@ -222,7 +223,7 @@ function longDate(value) {
                 <CivicChip tone="muted" icon="building">{{ kindLabel }}</CivicChip>
                 <CivicChip :tone="statusChip.tone" :icon="statusChip.icon">{{ statusChip.text }}</CivicChip>
                 <CivicChip tone="muted" icon="users">{{ t('c_references.department.workers', { count: department.worker_count }) }}</CivicChip>
-                <CivicChip v-if="board" tone="muted" icon="landmark">{{ t('c_references.department.gov_worker_line', { gov: governorCount, worker: workerSeatCount }) }}</CivicChip>
+                <CivicChip v-if="board" tone="muted" icon="landmark">{{ t('c_references.department.gov_worker_line', { gov: governorCount, count: governorCount, worker: workerSeatCount }) }}</CivicChip>
             </p>
         </FrameCard>
 
@@ -238,7 +239,7 @@ function longDate(value) {
                 <dt>{{ t('c_civic_courts.dd_oversees') }}</dt>
                 <dd>
                     <template v-if="department.oversees_cgcs.length">
-                        <template v-for="(cgc, i) in department.oversees_cgcs" :key="cgc.name"><template v-if="i > 0">, </template><Link :href="cgc.href">{{ cgc.name }}</Link></template>
+                        <template v-for="(cgc, i) in department.oversees_cgcs" :key="cgc.name"><template v-if="i > 0">{{ jointText(i, department.oversees_cgcs.length) }}</template><Link :href="cgc.href">{{ cgc.name }}</Link></template>
                     </template>
                     <template v-else>{{ t('c_civic_courts.dd_no_cgcs') }}</template>
                 </dd>

@@ -163,7 +163,7 @@ class ColdSyncService
             }
         }
 
-        throw new RuntimeException(__('Cold-sync page fetch failed after :attempts attempt(s) (last: :last).', ['attempts' => $attempts, 'last' => $last]));
+        throw new RuntimeException(trans_choice('{1} Cold-sync page fetch failed after :attempts attempt (last: :last).|[2,*] Cold-sync page fetch failed after :attempts attempts (last: :last).', (int) $attempts, ['attempts' => $attempts, 'last' => $last]));
     }
 
     /** Resume the open cold cursor for a peer, or open one at the peer watermark. */

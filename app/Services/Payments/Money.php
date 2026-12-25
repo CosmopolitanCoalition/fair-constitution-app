@@ -2,6 +2,8 @@
 
 namespace App\Services\Payments;
 
+use App\Support\ReaderLanguage;
+
 /**
  * Lane pay-connections (W-0750): amounts and currencies of a pay button.
  *
@@ -74,9 +76,9 @@ final class Money
         return intdiv($minor, $unit).'.'.str_pad((string) ($minor % $unit), $digits, '0', STR_PAD_LEFT);
     }
 
-    /** The amount with its currency code, for a list. */
+    /** The amount with its currency code, for a person, in the language in use: "12.50 USD", in German "12,50 USD". */
     public static function show(int $minor, string $currency): string
     {
-        return self::decimal($minor, $currency).' '.strtoupper($currency);
+        return ReaderLanguage::money(self::decimal($minor, $currency), strtoupper($currency), self::digits($currency));
     }
 }

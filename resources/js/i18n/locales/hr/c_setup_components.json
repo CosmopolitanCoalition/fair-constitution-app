@@ -123,7 +123,6 @@
   "review_issues_section.col_level": "Razina",
   "review_issues_section.col_name": "Naziv",
   "review_issues_section.col_population": "Populacija",
-  "review_issues_section.coverage_line": "{withPop} od {total} jurisdikcija ima populaciju",
   "review_issues_section.decision_saved_title": "Odluka spremljena u ovoj sesiji",
   "review_issues_section.empty_state": "Nisu otkriveni problemi s kvalitetom podataka. Postavke su spremne za završetak.",
   "review_issues_section.heading": "Pregled kvalitete podataka",

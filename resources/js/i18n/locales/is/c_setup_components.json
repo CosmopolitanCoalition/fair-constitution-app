@@ -123,7 +123,6 @@
   "review_issues_section.col_level": "Stig",
   "review_issues_section.col_name": "Nafn",
   "review_issues_section.col_population": "Íbúafjöldi",
-  "review_issues_section.coverage_line": "{withPop} af {total} lögsagnarumdæmum hafa íbúafjölda",
   "review_issues_section.decision_saved_title": "Ákvörðun vistuð í þessari uppsetningu",
   "review_issues_section.empty_state": "Engin gæðavandamál fundust. Tilbúin til að ljúka uppsetningu.",
   "review_issues_section.heading": "Yfirferð gæða gagna",

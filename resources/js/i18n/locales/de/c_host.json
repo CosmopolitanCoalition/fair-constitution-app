@@ -55,7 +55,6 @@
   "proposals_mid": "; Rollenzuweisungen befinden sich auf",
   "proposals_none": "Aktuell wartet kein Zähler.",
   "readiness": "Host-Bereitschaft",
-  "readiness_checks": "{count} Bereitschaftsprüfungen",
   "roles": "Rollen",
   "rollup.amber_none": "Bereitschaft wurde nicht gemeldet.",
   "rollup.amber_some": "Einige Bereitschaftsprüfungen erfordern Aufmerksamkeit.",

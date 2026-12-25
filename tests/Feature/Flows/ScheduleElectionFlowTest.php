@@ -52,7 +52,7 @@ class ScheduleElectionFlowTest extends TestCase
         $election = $walk['reads']['election'];
         $this->assertTrue($election['may_act'], json_encode($election));
         $this->assertContains('es_no_dates', $this->keys($election));
-        $this->assertSame(['approval' => 30, 'window' => 14], $this->line($election, 'es_rules')['args']);
+        $this->assertSame(['approval' => 30, 'count' => 30, 'window' => 14], $this->line($election, 'es_rules')['args']);
         $act = $walk['acts']['order'];
         $this->assertSame('accepted', $act['status'], $this->told($act));
         $this->assertSame('F-ELB-001', $act['form']);

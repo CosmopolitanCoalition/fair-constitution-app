@@ -55,7 +55,6 @@
   "proposals_mid": "; ang mga pag-apruba sa pagkakaloob ng tungkulin ay nasa",
   "proposals_none": "Walang naghihintay sa meter sa ngayon.",
   "readiness": "Kahandaan ng host",
-  "readiness_checks": "{count} pagsusuri sa kahandaan",
   "roles": "Mga tungkulin",
   "rollup.amber_none": "Hindi pa naiuulat ang kahandaan.",
   "rollup.amber_some": "May ilang pagsusuri sa kahandaan na nangangailangan ng atensyon.",

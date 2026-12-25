@@ -85,7 +85,7 @@ function submitApply() {
         <details class="frame-card work-about">
             <summary>{{ t('c_economy.request_detail.after_applying_summary', 'What happens after applying?') }}</summary>
             <p>{{ t('c_economy.request_detail.after_applying_body', 'The organization reviews your application and offers terms. You accept and sign as the worker, then the organization countersigns to activate the work agreement. The terms remain private.') }}</p>
-            <p>{{ t('c_economy.request_detail.codetermination_note', { first: formatCount(codetermination.first_seat_at), parity: formatCount(codetermination.parity_at) }) }}</p>
+            <p>{{ t('c_economy.request_detail.codetermination_note', { first: formatCount(codetermination.first_seat_at), count: formatCount(codetermination.first_seat_at), parity: formatCount(codetermination.parity_at) }) }}</p>
             <p>{{ t('c_economy.request_detail.headcount_note', { count: formatCount(codetermination.headcount) }) }}</p>
             <Link v-if="posting.org_id" :href="`/organizations/co-determination?org=${posting.org_id}`">{{ t('c_economy.request_detail.view_worker_rep', 'View this organization\'s worker representation') }}</Link>
         </details>

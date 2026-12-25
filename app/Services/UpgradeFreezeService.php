@@ -7,6 +7,7 @@ use App\Models\Election;
 use App\Models\EmergencyPower;
 use App\Models\MultiJurisdictionVote;
 use App\Models\Vacancy;
+use App\Support\ReaderLanguage;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -93,7 +94,7 @@ class UpgradeFreezeService
             return;
         }
 
-        $kinds = implode(', ', array_values(array_unique(array_map(fn ($l) => $l['kind'], $live))));
+        $kinds = ReaderLanguage::list(array_values(array_unique(array_map(fn ($l) => $l['kind'], $live))));
 
         throw new ConstitutionalViolation(
             __('A constitutional-version upgrade cannot disrupt a process in flight (:count live: :kinds). Wait for the thaw, or scope the upgrade to a quiet subtree.', ['count' => count($live), 'kinds' => $kinds]),

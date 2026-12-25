@@ -204,10 +204,6 @@
     "provider": "second-pass:claude-sonnet-5-6",
     "second_pass_reason": "Home is the home page here, not the house."
   },
-  "home.qualifying_days": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "home.qualifying_label": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -381,11 +377,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "journey.progress_aria": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "Two colons in one short sentence are wrong."
-  },
   "journey.progress_yours": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -403,10 +394,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "journey.sign_in_save": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "journey.steps_done": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -880,11 +867,6 @@
     "provider": "second-pass:claude-sonnet-5-6",
     "second_pass_reason": "\"de\" cannot change before an inserted name, and the number was cut off from its sentence."
   },
-  "relocation.away_meter": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "\"de\" cannot change before an inserted name."
-  },
   "relocation.away_meter_label": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -961,11 +943,6 @@
   "relocation.move_in_progress": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
-  },
-  "relocation.new_claim_meter": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "\"à {place}\" is wrong before countries and names with an article."
   },
   "relocation.new_claim_meter_label": {
     "status": "machine",
@@ -1116,10 +1093,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "residency.days_checked_label": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "residency.days_checked_meter": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },

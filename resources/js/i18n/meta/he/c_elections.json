@@ -927,11 +927,6 @@
     "reason": "provider returned nothing",
     "provider": "ollama"
   },
-  "results.elected_title": {
-    "status": "machine",
-    "reason": "provider returned nothing",
-    "provider": "ollama"
-  },
   "results.intro": {
     "status": "machine",
     "reason": "provider returned nothing",

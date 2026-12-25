@@ -55,7 +55,6 @@
   "proposals_mid": "; schválení udělení rolí jsou na",
   "proposals_none": "Momentálně nic nečeká na měřidle.",
   "readiness": "Připravenost hostitele",
-  "readiness_checks": "Kontroly připravenosti {count}",
   "roles": "Role",
   "rollup.amber_none": "Připravenost nebyla nahlášena.",
   "rollup.amber_some": "Některé kontroly připravenosti vyžadují pozornost.",

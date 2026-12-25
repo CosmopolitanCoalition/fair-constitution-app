@@ -4,6 +4,7 @@ namespace App\Services\Assistant;
 
 use App\Services\Integrations\Integrations;
 use App\Services\Node\NodeChoices;
+use App\Support\ReaderLanguage;
 use App\Support\SpokenTime;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -392,7 +393,7 @@ class VoiceCommands
                 return __('I do not have a number for :who.', ['who' => $who]);
             }
             if ($found->count() > 1) {
-                return __('I found more than one: :list. Say the full name.', ['list' => $found->pluck('name')->implode(', ')]);
+                return __('I found more than one: :list. Say the full name.', ['list' => $found->pluck('name')->pipe(ReaderLanguage::list(...))]);
             }
             [$name, $number] = [$found[0]->name, $found[0]->phone];
         }
@@ -656,7 +657,7 @@ class VoiceCommands
             if ($rows->isEmpty()) {
                 return __('Nothing is on your calendar tomorrow.');
             }
-            $said = $rows->map(fn ($e) => __(':title at :time', ['title' => $e->title, 'time' => SpokenTime::time(\Illuminate\Support\Carbon::parse((string) $e->starts_at)->setTimezone($this->tz))]))->implode(', ');
+            $said = $rows->map(fn ($e) => __(':title at :time', ['title' => $e->title, 'time' => SpokenTime::time(\Illuminate\Support\Carbon::parse((string) $e->starts_at)->setTimezone($this->tz))]))->pipe(ReaderLanguage::list(...));
 
             return trans_choice('{1} Tomorrow you have :count thing: :said.|[2,*] Tomorrow you have :count things: :said.', $rows->count(), ['count' => $rows->count(), 'said' => $said]);
         }
@@ -1096,7 +1097,7 @@ class VoiceCommands
         }
         $exact = $found->filter(fn ($c) => mb_strtolower((string) $c->name) === $name)->values();
         if ($found->count() > 1 && $exact->count() !== 1) {
-            return __('I found more than one: :list. Say the full name.', ['list' => $found->pluck('name')->implode(', ')]);
+            return __('I found more than one: :list. Say the full name.', ['list' => $found->pluck('name')->pipe(ReaderLanguage::list(...))]);
         }
         $c = $exact->count() === 1 ? $exact[0] : $found[0];
         if ($mail) {

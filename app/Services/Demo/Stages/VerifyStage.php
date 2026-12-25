@@ -3,6 +3,7 @@
 namespace App\Services\Demo\Stages;
 
 use App\Models\SimRun;
+use App\Support\CountedWords;
 use App\Support\SimTimer;
 use Illuminate\Support\Facades\DB;
 
@@ -181,10 +182,10 @@ final class VerifyStage
             $metrics['boards_missing_chair'] = $missingChair;
 
             if ($missingOwnership > 0) {
-                $gaps[] = "{$missingOwnership} organization(s) with no ownership structure";
+                $gaps[] = CountedWords::of($missingOwnership, 'organization').' with no ownership structure';
             }
             if ($missingChair > 0) {
-                $gaps[] = "{$missingChair} board(s) with an unfilled chair";
+                $gaps[] = CountedWords::of($missingChair, 'board').' with an unfilled chair';
             }
         }
 

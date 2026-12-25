@@ -186,7 +186,7 @@ class TrepStar implements ToolkitFulfilment
             '000661', '000553' => __('TrepStar refused the key.'),
             '000555' => __('That product number is not in the TrepStar account of this key.'),
             '000101', '000010' => __('Set the product number of the toolkit first.'),
-            '003101' => __('One order holds up to :n pieces.', ['n' => self::MAX_PIECES]),
+            '003101' => trans_choice('{1} One order holds up to :n piece.|[2,*] One order holds up to :n pieces.', self::MAX_PIECES, ['n' => self::MAX_PIECES]),
             '000013' => __('The parcel address has no name.'),
             default => __('TrepStar refused the order (code :code).', ['code' => $code !== '' ? $code : '?']),
         };

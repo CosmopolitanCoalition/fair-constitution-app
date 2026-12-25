@@ -52,7 +52,7 @@ class CampaignProfileSetup implements FormHandler
 
             if ($statement !== null && mb_strlen($statement) > self::MAX_STATEMENT_CHARS) {
                 throw new ConstitutionalViolation(
-                    __('Platform statement exceeds :max_statement_chars characters.', ['max_statement_chars' => self::MAX_STATEMENT_CHARS]),
+                    trans_choice('{1} Platform statement exceeds :max_statement_chars character.|[2,*] Platform statement exceeds :max_statement_chars characters.', self::MAX_STATEMENT_CHARS, ['max_statement_chars' => self::MAX_STATEMENT_CHARS]),
                     'CGA Forms Catalog (F-CAN-001)'
                 );
             }
@@ -104,7 +104,7 @@ class CampaignProfileSetup implements FormHandler
 
         if (count($tags) > self::MAX_TAGS) {
             throw new ConstitutionalViolation(
-                __('At most :max_tags position tags are allowed.', ['max_tags' => self::MAX_TAGS]),
+                trans_choice('{1} At most :max_tags position tag is allowed.|[2,*] At most :max_tags position tags are allowed.', self::MAX_TAGS, ['max_tags' => self::MAX_TAGS]),
                 'CGA Forms Catalog (F-CAN-001)'
             );
         }
@@ -114,7 +114,7 @@ class CampaignProfileSetup implements FormHandler
         foreach ($tags as $tag) {
             if (! is_string($tag) || trim($tag) === '' || mb_strlen($tag) > self::MAX_TAG_CHARS) {
                 throw new ConstitutionalViolation(
-                    __('Each position tag must be a non-empty string of at most :max_tag_chars characters.', ['max_tag_chars' => self::MAX_TAG_CHARS]),
+                    trans_choice('{1} Each position tag must be a non-empty string of at most :max_tag_chars character.|[2,*] Each position tag must be a non-empty string of at most :max_tag_chars characters.', self::MAX_TAG_CHARS, ['max_tag_chars' => self::MAX_TAG_CHARS]),
                     'CGA Forms Catalog (F-CAN-001)'
                 );
             }

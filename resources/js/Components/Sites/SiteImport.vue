@@ -13,6 +13,7 @@ import Btn from '@/Components/Ui/Btn.vue';
 import DataTable from '@/Components/Ui/DataTable.vue';
 import Field from '@/Components/Ui/Field.vue';
 import SiteMoveProgress from '@/Components/Sites/SiteMoveProgress.vue';
+import { listText } from '@/lib/listText.js';
 
 const props = defineProps({ owner: Object, kind: { type: String, default: 'wordpress' }, withSlug: Boolean, last: { type: Object, default: null } });
 const { t } = useI18n();
@@ -109,7 +110,7 @@ async function goOn() {
     try { view.value = await post(`/settings/sites/imports/${view.value.id}/run`, new FormData()); poll(view.value.id); } catch (e) { error.value = e.message; busy.value = false; }
 }
 
-const mappedText = (m) => Object.entries(m || {}).map(([k, n]) => `${n} ${k}`).join(', ') || t('c_personal.imp_nothing');
+const mappedText = (m) => listText(Object.entries(m || {}).map(([k, n]) => `${n} ${k}`)) || t('c_personal.imp_nothing');
 /** The report as rows of the shared table: one row for each page, lesson or other item. */
 const rows = computed(() => lines('items').map((it) => ({
     key: `${it.type}-${it.id}`,

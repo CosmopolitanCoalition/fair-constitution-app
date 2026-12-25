@@ -4,6 +4,7 @@ namespace App\Services\Assistant;
 
 use App\Services\Assistant\Voice\CommandWords;
 use App\Services\Routines\Routines;
+use App\Support\ReaderLanguage;
 use Illuminate\Database\QueryException;
 
 /**
@@ -21,7 +22,7 @@ class SpokenRoutines
         if ($lex->is('routine_list', $t)) {
             $names = $this->routines->names($uid);
 
-            return $names === [] ? __('You have no routines. You can make one on the Routines page.') : __('Your routines are: :names.', ['names' => implode(', ', $names)]);
+            return $names === [] ? __('You have no routines. You can make one on the Routines page.') : __('Your routines are: :names.', ['names' => ReaderLanguage::list($names)]);
         }
         $name = $lex->name('routine_run', $t);
         if ($name === null) {

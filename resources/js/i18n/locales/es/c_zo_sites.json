@@ -130,7 +130,6 @@
   "tk_import": "Importar las filas",
   "tk_import_done": "El archivo ya está importado.",
   "tk_import_note": "Elija un archivo CSV con sus solicitudes antiguas. Luego indique qué columna del archivo corresponde a cada campo. El archivo se envía por partes. Si se detiene, envíe el mismo archivo otra vez: se omiten las filas que ya están.",
-  "tk_import_progress": "{sent} de {all} filas enviadas.",
   "tk_import_sums": "{added} filas añadidas. {same} ya estaban. {empty} estaban vacías. {no_place} indican un lugar que no está en la lista de lugares. {state_unknown} tienen una palabra de estado que este equipo no conoce y cuentan como solicitadas.",
   "tk_import_title": "Importar solicitudes antiguas",
   "tk_map_note": "Este bloque muestra cuántos kits se pidieron en cada lugar. No muestra nombres ni direcciones. No se muestra un lugar con una cantidad pequeña.",

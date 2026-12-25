@@ -55,7 +55,6 @@
   "proposals_mid": "; persetujuan pemberian peran ada di",
   "proposals_none": "Tidak ada yang menunggu meter saat ini.",
   "readiness": "Kesiapan host",
-  "readiness_checks": "pemeriksaan kesiapan {count}",
   "roles": "Peran",
   "rollup.amber_none": "Kesiapan belum dilaporkan.",
   "rollup.amber_some": "Beberapa pemeriksaan kesiapan perlu diperhatikan.",

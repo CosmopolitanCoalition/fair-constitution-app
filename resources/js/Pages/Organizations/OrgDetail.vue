@@ -47,6 +47,7 @@ import CivicEndorsementsGiven from '@/Components/Civic/CivicEndorsementsGiven.vu
 import QrCode from '@/Components/Sharing/QrCode.vue'; // lane people (S9.7): the member link
 import { csrfFetch } from '@/lib/csrf';
 import OrgFinishCard from '@/Components/Setup/OrgFinishCard.vue'; // lane personal (S2.7, S8.4a): the organization's Finish card
+import { formatMoney } from '@/lib/money.js';
 
 /* Phase-2 restyle wave: the v3 player chrome (MASTER_PLAN). */
 defineOptions({ layout: AppShellV2 });
@@ -100,7 +101,6 @@ const structureLabel = (v) => STRUCTURE_LABELS[v] ?? titleize(v);
    parseFloat, per ECONOMY_PROP_CONTRACT (money is a string, format never
    compute; a float round-trip corrupts a ledger). This is a wage rate for
    display, not a balance, but the rule holds either way. */
-const fmtRate = (s) => (s == null ? null : String(s).replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, ''));
 
 const page = usePage();
 const flashStatus = computed(() => page.props.flash?.status ?? null);
@@ -738,7 +738,7 @@ function contractStatusBadge(contract) {
                             <span class="frame-row-t">{{ job.title }}</span>
                             <span v-if="job.terms" class="frame-row-s">{{ job.terms }}</span>
                             <span class="frame-row-s">
-                                <template v-if="job.rate">{{ job.currency }}{{ fmtRate(job.rate) }}</template>
+                                <template v-if="job.rate">{{ formatMoney(job.rate, { symbol: job.currency, precision: 0 }) }}</template>
                                 <template v-else>{{ t('c_institutions.org_detail.unpaid', 'Unpaid / by agreement') }}</template>
                                 {{ t('c_institutions.org_detail.job_applications_n', { count: job.applications }, job.applications) }}
                             </span>

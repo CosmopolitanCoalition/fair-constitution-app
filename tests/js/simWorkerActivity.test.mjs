@@ -91,7 +91,7 @@ async function render(relative, props) {
         const values = name === 'vue' ? Vue
             : name.replace(/\.js$/, '').endsWith('/lib/emptyValue') ? emptyValueStub()
             : name === 'vue-i18n' ? { useI18n: () => ({ t }) }
-            : name.endsWith('/joinText.js') ? stubFor(name)
+            : /\/(joinText|listText)\.js$/.test(name) ? stubFor(name)
             : name.endsWith('/simWorkerActivity') ? activity
             : name.endsWith('/useLocaleFormat') ? { useLocaleFormat: () => ({ number: n => String(n), time: n => String(n) }) }
             : name === '@inertiajs/vue3' ? { Head: stub, router: { visit() {} } }

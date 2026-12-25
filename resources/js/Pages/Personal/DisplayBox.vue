@@ -27,6 +27,8 @@ import Field from '@/Components/Ui/Field.vue';
 import BoxDriveBrowser from '@/Components/Display/BoxDriveBrowser.vue';
 import BoxPinPairing from '@/Components/Display/BoxPinPairing.vue';
 import FlowLaunchCards from '@/Components/Flows/FlowLaunchCards.vue'; // lane display: the guide for a speaker or a headset
+import { listText } from '@/lib/listText.js';
+import { fixedText } from '@/lib/numberText.js';
 
 const props = defineProps({
     level: { type: String, default: null }, why: { type: String, default: null }, available: Boolean, guest_pair: Boolean,
@@ -63,7 +65,7 @@ async function saveTouch() {
 const drives = ref([]), driveErr = ref(''), driveMsg = ref(''), driveBusy = ref(false);
 const write = ref(false);
 const open = ref(null); // { id, label, read_only }. Lane box-files: BoxDriveBrowser reads the folders itself.
-const sizeText = n => (n >= 1e9 ? t('c_personal.dbx_size_gb', { n: (n / 1e9).toFixed(1) }) : t('c_personal.dbx_size_mb', { n: Math.max(1, Math.round(n / 1e6)) }));
+const sizeText = n => (n >= 1e9 ? t('c_personal.dbx_size_gb', { n: fixedText(n / 1e9, 1) }) : t('c_personal.dbx_size_mb', { n: Math.max(1, Math.round(n / 1e6)) }));
 const driveName = d => d.label || t('c_personal.dbx_drive_unnamed');
 
 async function loadDrives() {
@@ -117,7 +119,7 @@ async function lookFor(want) {
     if (btErr.value) return;
     const fit = devices.value.filter(d => !d.paired && (!want.kind || d.kind === want.kind) && plain(want.name).split(' ').every(w => plain(d.name).includes(w)));
     if (!fit.length) { btMsg.value = t('c_personal.dbx_bt_found_none'); return; }
-    btMsg.value = t('c_personal.dbx_bt_found', { names: fit.map(d => d.name).join(', ') });
+    btMsg.value = t('c_personal.dbx_bt_found', { names: listText(fit.map(d => d.name)) });
     await nextTick();
     document.getElementById(`dbx-pair-${fit[0].address}`)?.focus();
 }
@@ -190,7 +192,7 @@ onMounted(async () => {
                     </template></Field>
                     <Btn variant="primary" type="submit">{{ t('c_personal.dbx_save') }}</Btn>
                 </form>
-                <p v-else>{{ t('c_personal.dbx_touch_now', { edge: touch.edge_pct, ms: touch.long_press_ms }) }}</p>
+                <p v-else>{{ t('c_personal.dbx_touch_now', { edge: touch.edge_pct, ms: touch.long_press_ms, count: touch.long_press_ms }) }}</p>
                 <HhStatus :notice="touchMsg" :error="touchErr" />
             </FrameCard>
 

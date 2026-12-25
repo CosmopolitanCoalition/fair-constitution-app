@@ -90,7 +90,7 @@ class SiteBlocks
             throw new SiteRefused(__('The blocks of the page could not be read.'));
         }
         if (count($blocks) > self::MAX_BLOCKS) {
-            throw new SiteRefused(__('A page holds up to :max_blocks blocks.', ['max_blocks' => self::MAX_BLOCKS]));
+            throw new SiteRefused(trans_choice('{1} A page holds up to :max_blocks block.|[2,*] A page holds up to :max_blocks blocks.', self::MAX_BLOCKS, ['max_blocks' => self::MAX_BLOCKS]));
         }
         $out = [];
         foreach (array_values($blocks) as $i => $b) {

@@ -19,6 +19,7 @@ import WhoCanSee from '@/Components/Sharing/WhoCanSee.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { videoLink, programsAfterChange } from '@/lib/workoutMode.js';
 import { useChangeFeed } from '@/composables/useChangeFeed.js';
+import { listText } from '@/lib/listText.js';
 
 const { t, locale } = useI18n();
 const st = ref({ exercises: [], programs: [], history: [], running: null, can_change: true });
@@ -143,13 +144,13 @@ const dropOwn = x => {
 /* Only an http or https address is shown as a link. The server checks the same. */
 const safeLink = videoLink;
 
-const plan = e => [
+const plan = e => listText([
     t('c_personal.wkm_plan_sets', { n: e.sets }),
     e.reps !== null ? t('c_personal.wkm_plan_reps', { n: e.reps }) : null,
     e.weight_kg !== null ? t('c_personal.wkm_plan_kg', { n: e.weight_kg }) : null,
     e.seconds !== null ? t('c_personal.wkm_plan_seconds', { n: e.seconds }) : null,
     e.rest_seconds !== null ? t('c_personal.wkm_plan_rest', { n: e.rest_seconds }) : null,
-].filter(Boolean).join(', ');
+].filter(Boolean));
 const when = s => (s ? new Date(s).toLocaleString(locale.value || undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '');
 const stateWord = s => t(`c_personal.wkm_state_${s}`);
 // Lane R1c: each state has a mark and a word, never a colour alone.

@@ -197,7 +197,6 @@
   "districts.giant_incomplete_title": "Copii compozitabile nealocate în acest domeniu",
   "districts.giant_none_title": "Nu există sub-circumscripții încă",
   "districts.giant_overage_title": "Sub-circumscripțiile depășesc bugetul repartizat",
-  "districts.giant_partial_title": "{assigned} din {budget} locuri alocate",
   "districts.halt_autoseed": "Oprește auto-seed",
   "districts.halt_note": "se oprește după commit-ul domeniului curent",
   "districts.halt_requested": "S-a solicitat oprirea — se finalizează domeniul curent, apoi se oprește…",

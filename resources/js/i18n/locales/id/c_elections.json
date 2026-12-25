@@ -230,7 +230,6 @@
   "results.download_csv": "Unduh catatan penghitungan lengkap (CSV)",
   "results.droop_quota_sr": "Kuota Droop {n}",
   "results.elected_round": "terpilih · putaran {round}",
-  "results.elected_title": "Terpilih — {n} dari {total} kursi",
   "results.intro": "Setiap kursi terisi dalam satu penghitungan ini. Suara Anda berpindah ke pilihan berikutnya saat pilihan utama Anda menang dengan sisa suara atau tereliminasi, sehingga tidak ada suara yang terbuang. Tulis-masuk dihitung sama seperti finalis, dan catatan lengkap di bawah ini bersifat publik dan dapat diaudit.",
   "results.mid_label": "Putaran {a}–{b} — perluas putaran apa pun untuk melihat pengalihan suaranya",
   "results.observers_caption": "Pengamat resmi",

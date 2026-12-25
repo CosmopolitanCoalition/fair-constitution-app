@@ -102,7 +102,7 @@ const saveLevel = (l) => call(`/levels/${l.id}`, 'PUT', { guild_id: l.guild_id.t
 const removeLevel = (l) => call(`/levels/${l.id}`, 'PUT', { guild_id: '', role_id: '', account_id: '' }, t('c_zo_sites.dr_removed'));
 async function checkNow() {
     const j = await call('/check', 'POST');
-    if (j) message.value = t('c_zo_sites.dr_checked', { done: j.checked.done, given: j.checked.given, taken: j.checked.taken, problems: j.checked.problems });
+    if (j) message.value = t('c_zo_sites.dr_checked', { done: j.checked.done, count: j.checked.done, given: j.checked.given, taken: j.checked.taken, problems: j.checked.problems });
 }
 </script>
 

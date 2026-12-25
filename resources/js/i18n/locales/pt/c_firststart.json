@@ -278,7 +278,6 @@
   "restore_place_household_desc": "Primeiro entre com sua conta anterior. Depois escolha uma cópia que esse equipamento guarda.",
   "restore_place_household_title": "O equipamento da casa",
   "restore_progress": "Progresso da restauração",
-  "restore_rows": "{done} de {total} linhas",
   "restore_sign_in_first": "Entrar primeiro",
   "restore_sign_in_next": "Seu backup voltou. Entre com sua conta anterior para continuar.",
   "restore_start": "Recuperar",

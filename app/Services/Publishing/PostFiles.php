@@ -34,7 +34,7 @@ class PostFiles
         $files = [];
         $problems = [];
         if (count($input) > self::MOST) {
-            return ['files' => [], 'problems' => [__('A post carries at most :most files.', ['most' => self::MOST])]];
+            return ['files' => [], 'problems' => [trans_choice('{1} A post carries at most :most file.|[2,*] A post carries at most :most files.', self::MOST, ['most' => self::MOST])]];
         }
         foreach ($input as $entry) {
             if (! is_array($entry)) {

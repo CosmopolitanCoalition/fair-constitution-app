@@ -11,6 +11,7 @@ import { csrfFetch } from '@/lib/csrf';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
+import { listText } from '@/lib/listText.js';
 
 const emit = defineEmits(['links-changed']);
 const { t } = useI18n();
@@ -38,7 +39,7 @@ const toBytes = (value, base) => Math.round(Number(value) * STEP[base]);
 const fromBytes = (bytes, base) => Math.round((Number(bytes) / STEP[base]) * 10) / 10;
 const size = (bytes, base) => `${fromBytes(bytes, base)} ${unit(base)}`;
 const tone = s => ({ asked: 'warning', accepted: 'success', refused: 'danger' }[s] || 'neutral');
-const scopeNames = list => (list || []).map(s => t(`c_personal.jrq_scope_${s}`)).join(', ');
+const scopeNames = list => listText((list || []).map(s => t(`c_personal.jrq_scope_${s}`)));
 
 const draftBase = computed(() => baseOf(draft.value.resource));
 const canOffer = computed(() => Number(draft.value.amount) > 0
@@ -350,7 +351,7 @@ onMounted(() => call('', 'GET'));
             <ul v-else class="settings-list">
                 <li v-for="c in state.copies.here" :key="c.id">
                     <Btn variant="row" class="rso-copy" :aria-expanded="openCopy === c.id" @click="openCopy = openCopy === c.id ? '' : c.id">
-                        {{ t('c_personal.rso_copy_here_line', { box: c.box, size: size(c.bytes, 'disk'), parts: c.parts, allowed: size(c.allowed, 'disk') }) }}
+                        {{ t('c_personal.rso_copy_here_line', { box: c.box, size: size(c.bytes, 'disk'), parts: c.parts, count: c.parts, allowed: size(c.allowed, 'disk') }) }}
                     </Btn>
                     <p class="muted">{{ c.grant ? t('c_personal.rso_copy_why_given', { from: c.grant.from, to: c.grant.to }) : t('c_personal.rso_copy_why_none') }}</p>
                     <div v-if="openCopy === c.id && c.grant" class="cluster">

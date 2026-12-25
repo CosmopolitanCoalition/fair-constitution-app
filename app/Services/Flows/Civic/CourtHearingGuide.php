@@ -81,7 +81,7 @@ final class CourtHearingGuide
 
         $verdict = Verdict::query()->where('case_id', (string) $case->id)->first();
         if ($verdict !== null && defined(Verdict::class.'::OUTCOME_'.strtoupper((string) $verdict->outcome))) {
-            $lines[] = $line('court_verdict', ['for' => (int) $verdict->panel_vote_for, 'against' => (int) $verdict->panel_vote_against],
+            $lines[] = $line('court_verdict', ['for' => (int) $verdict->panel_vote_for, 'count' => (int) $verdict->panel_vote_for, 'against' => (int) $verdict->panel_vote_against],
                 ['outcome' => 'court_outcome_'.$verdict->outcome]);
         }
         // Ruling 2026-12-19: each judge of the panel records a vote; the app counts them.

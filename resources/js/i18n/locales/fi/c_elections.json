@@ -230,7 +230,6 @@
   "results.download_csv": "Lataa koko laskentarekisteri (CSV)",
   "results.droop_quota_sr": "Droopin kiintiö {n}",
   "results.elected_round": "valittu · kierros {round}",
-  "results.elected_title": "Valittu — {n} / {total} paikkaa",
   "results.intro": "Jokainen paikka täyttyy tässä yhdessä laskennassa. Äänesi siirtyy seuraavalle valinnalle, kun suosikkisi joko voittaa marginaalilla tai putoaa, joten yksikään ääni ei mene hukkaan. Kirjoitetut ehdokkaat lasketaan samalla tavalla kuin finalistit, ja alla oleva koko rekisteri on julkinen ja tarkastettavissa.",
   "results.mid_label": "Kierrokset {a}–{b} — laajenna kierros nähdäksesi äänien siirrot",
   "results.observers_caption": "Rekisteröidyt tarkkailijat",

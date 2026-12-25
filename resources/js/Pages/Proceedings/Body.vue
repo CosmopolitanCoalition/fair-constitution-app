@@ -18,6 +18,7 @@ import Field from '@/Components/Ui/Field.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import FlowLaunchCards from '@/Components/Flows/FlowLaunchCards.vue';
 import { csrfFetch } from '@/lib/csrf';
+import { listText } from '@/lib/listText.js';
 
 const props = defineProps({ proceedings: Object, actHref: String, settingsHref: String, backHref: String });
 const { t } = useI18n();
@@ -114,7 +115,7 @@ const ruleWord = r => t(`c_personal.opr_rule_${r}`);
         <section class="app-setting-card" aria-labelledby="opr-rules">
             <h3 id="opr-rules">{{ t('c_personal.opr_rules') }}</h3>
             <p>{{ t('c_personal.opr_rule_now', { rule: ruleWord(state.rule) }) }}</p>
-            <p class="muted">{{ t('c_personal.opr_rule_needs', { yes: state.thresholds.required_yes, of: state.thresholds.serving }) }}</p>
+            <p class="muted">{{ t('c_personal.opr_rule_needs', { yes: state.thresholds.required_yes, of: state.thresholds.serving, count: state.thresholds.required_yes }) }}</p>
             <p>{{ state.public ? t('c_personal.opr_public_now') : t('c_personal.opr_private_now') }}</p>
             <p v-if="state.public_fixed" class="muted">{{ t('c_personal.opr_public_fixed') }}</p>
             <p v-if="isBoard" class="muted">{{ t('c_personal.opr_rule_of_org') }}</p>
@@ -196,7 +197,7 @@ const ruleWord = r => t(`c_personal.opr_rule_${r}`);
                     <h4>{{ c.title }} <span class="settings-pill">{{ statusWord(c.status) }}</span></h4>
                     <p>{{ c.statement }}</p>
                     <p class="muted">{{ t('c_personal.opr_filed_by', { name: c.by }) }}<template v-if="c.against"> {{ t('c_personal.opr_against', { name: c.against }) }}</template></p>
-                    <p v-if="c.hearers.length" class="muted">{{ t('c_personal.opr_heard_by', { names: c.hearers.join(', ') }) }}</p>
+                    <p v-if="c.hearers.length" class="muted">{{ t('c_personal.opr_heard_by', { names: listText(c.hearers) }) }}</p>
                     <p v-if="c.outcome"><strong>{{ t('c_personal.opr_outcome') }}</strong> {{ c.outcome }}</p>
                     <div v-if="c.may_name_hearers" class="stack">
                         <Field :label="t('c_personal.opr_pick_hearers')"><template #control="{ id }">

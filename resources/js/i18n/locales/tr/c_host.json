@@ -55,7 +55,6 @@
   "proposals_mid": "; rol verme onayları şurada yer alır",
   "proposals_none": "Şu anda hiçbir ölçer beklemede değil.",
   "readiness": "Ana makine hazırlığı",
-  "readiness_checks": "{count} hazırlık kontrolü",
   "roles": "Roller",
   "rollup.amber_none": "Hazırlık durumu raporlanmadı.",
   "rollup.amber_some": "Bazı hazırlık kontrolleri dikkat gerektiriyor.",

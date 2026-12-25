@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n'
 import AppShellV2 from '@/Layouts/AppShellV2.vue'
 import SetupStepper from '@/Components/SetupStepper.vue'
 import { csrfFetch } from '@/lib/csrf'
+import { fixedText, percentText } from '@/lib/numberText.js';
 
 const { t } = useI18n()
 
@@ -159,7 +160,7 @@ const VOTING_METHODS = [
 
 const supermajorityRatio = computed(() => {
     if (!supermajorityD.value) return '0%'
-    return ((supermajorityN.value / supermajorityD.value) * 100).toFixed(1) + '%'
+    return percentText((supermajorityN.value / supermajorityD.value) * 100, 1)
 })
 
 const supermajorityValid = computed(() =>
@@ -180,11 +181,11 @@ const acceleratedHint = computed(() => {
     if (props.settings.time_mode !== 'accelerated') return null
     const secondsPerYear = props.settings.time_scale_seconds_per_year ?? 31536000
     const totalSeconds = secondsPerYear * (electionInterval.value / 12)
-    if (totalSeconds < 60) return t('c_setup.step1_constants.accel_seconds', { n: totalSeconds.toFixed(0) })
-    if (totalSeconds < 3600) return t('c_setup.step1_constants.accel_minutes', { n: (totalSeconds / 60).toFixed(1) })
-    if (totalSeconds < 86400) return t('c_setup.step1_constants.accel_hours', { n: (totalSeconds / 3600).toFixed(1) })
-    if (totalSeconds < 31536000) return t('c_setup.step1_constants.accel_days', { n: (totalSeconds / 86400).toFixed(1) })
-    return t('c_setup.step1_constants.accel_years', { n: (totalSeconds / 31536000).toFixed(1) })
+    if (totalSeconds < 60) return t('c_setup.step1_constants.accel_seconds', { n: fixedText(totalSeconds, 0) })
+    if (totalSeconds < 3600) return t('c_setup.step1_constants.accel_minutes', { n: fixedText(totalSeconds / 60, 1) })
+    if (totalSeconds < 86400) return t('c_setup.step1_constants.accel_hours', { n: fixedText(totalSeconds / 3600, 1) })
+    if (totalSeconds < 31536000) return t('c_setup.step1_constants.accel_days', { n: fixedText(totalSeconds / 86400, 1) })
+    return t('c_setup.step1_constants.accel_years', { n: fixedText(totalSeconds / 31536000, 1) })
 })
 
 const canSubmit = computed(() =>

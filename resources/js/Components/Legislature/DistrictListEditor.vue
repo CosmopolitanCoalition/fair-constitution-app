@@ -89,14 +89,14 @@ function onKeydown(event) {
             <ul class="dle-targets" role="list">
                 <li v-for="d in targets" :key="d.id">
                     <button type="button" class="dle-btn dle-target" :aria-pressed="d.id === targetId" :disabled="busy" @click="choose(d)">
-                        {{ t('c_personal.dle_to', { district: name(d), seats: d.seats }) }}
+                        {{ t('c_personal.dle_to', { district: name(d), seats: d.seats, count: d.seats }) }}
                     </button>
                 </li>
             </ul>
             <div v-if="effect && effect.from" class="dle-effect" role="status" aria-live="polite">
                 <p class="dle-effect-title">{{ t('c_personal.dle_effect') }}</p>
-                <p>{{ t('c_personal.dle_effect_line', { district: name(effect.from), now: effect.from.seatsNow, after: effect.from.seatsAfter }) }}</p>
-                <p>{{ t('c_personal.dle_effect_line', { district: name(effect.to), now: effect.to.seatsNow, after: effect.to.seatsAfter }) }}</p>
+                <p>{{ t('c_personal.dle_effect_line', { district: name(effect.from), now: effect.from.seatsNow, count: effect.from.seatsNow, after: effect.from.seatsAfter }) }}</p>
+                <p>{{ t('c_personal.dle_effect_line', { district: name(effect.to), now: effect.to.seatsNow, count: effect.to.seatsNow, after: effect.to.seatsAfter }) }}</p>
                 <p v-if="effect.reason === 'last-place'" class="dle-warn">{{ t('c_personal.dle_last_place') }}</p>
                 <p v-else-if="effect.reason === 'too-large'" class="dle-warn">{{ t('c_personal.dle_too_large') }}</p>
                 <p v-else class="dle-note">{{ t('c_personal.dle_node_decides') }}</p>
@@ -112,7 +112,7 @@ function onKeydown(event) {
         <!-- Step 1: the districts and their places. -->
         <ul v-else class="dle-districts" role="list">
             <li v-for="d in rows" :key="d.id" class="dle-district">
-                <h3 class="dle-district-name">{{ t('c_personal.dle_district', { district: name(d), seats: d.seats }) }}</h3>
+                <h3 class="dle-district-name">{{ t('c_personal.dle_district', { district: name(d), seats: d.seats, count: d.seats }) }}</h3>
                 <ul class="dle-places" role="list">
                     <li v-for="m in d.members" :key="m.id">
                         <button type="button" class="dle-btn dle-place" :data-place="m.id" :disabled="busy || rows.length < 2" @click="pick(d, m)">

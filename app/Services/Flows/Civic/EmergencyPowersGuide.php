@@ -128,7 +128,7 @@ final class EmergencyPowersGuide
         $lanes = app(ChamberVoteService::class)->lanesFor(ChamberVote::BODY_LEGISLATURE, (string) $leg->id, 'emergency_invoke');
         array_push($lines, ...GuideChamber::byChamber($lanes, 'em', fn (array $t) => [
             self::line('em_serving', ['n' => $t['serving'] ?? 0]),
-            self::line('em_need', ['need' => $t['required_yes'] ?? 0, 'n' => $t['serving'] ?? 0]),
+            self::line('em_need', ['need' => $t['required_yes'] ?? 0, 'count' => $t['required_yes'] ?? 0, 'n' => $t['serving'] ?? 0]),
         ]));
         $lines[] = self::line('em_ceiling', ['days' => self::ceiling($leg)]);
         $live = $this->live($leg);
@@ -210,7 +210,7 @@ final class EmergencyPowersGuide
         if ($renewal !== null) {
             array_push($lines, ...match ($renewal->status) {
                 ChamberVoteProposal::STATUS_OPEN => $this->tally('em_renew_open', [], $renewal->vote_id),
-                ChamberVoteProposal::STATUS_ADOPTED => [self::line('em_renewed', ['days' => (int) (((array) $renewal->payload)['extension_days'] ?? 0),
+                ChamberVoteProposal::STATUS_ADOPTED => [self::line('em_renewed', ['days' => (int) (((array) $renewal->payload)['extension_days'] ?? 0), 'count' => (int) (((array) $renewal->payload)['extension_days'] ?? 0),
                     'date' => $power->expires_at->toDateString()])],
                 default => $this->tally('em_renew_failed', [], $renewal->vote_id),
             });

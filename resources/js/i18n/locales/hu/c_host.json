@@ -55,7 +55,6 @@
   "proposals_mid": "; a szerepkiosztási jóváhagyások itt találhatóak",
   "proposals_none": "Jelenleg nincs olyan mérték, amelyre várakozás történik.",
   "readiness": "Gazda készenléte",
-  "readiness_checks": "{count} készenléti ellenőrzés",
   "roles": "Szerepek",
   "rollup.amber_none": "A készenlét nem lett jelentve.",
   "rollup.amber_some": "Néhány készenléti ellenőrzés figyelmet igényel.",

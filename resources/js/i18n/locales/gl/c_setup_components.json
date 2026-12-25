@@ -123,7 +123,6 @@
   "review_issues_section.col_level": "Nivel",
   "review_issues_section.col_name": "Nome",
   "review_issues_section.col_population": "Poboación",
-  "review_issues_section.coverage_line": "{withPop} de {total} xurisdicións teñen poboación",
   "review_issues_section.decision_saved_title": "Decisión gardada nesta sesión",
   "review_issues_section.empty_state": "Non se detectaron problemas de calidade de datos. Listo para finalizar a configuración.",
   "review_issues_section.heading": "Revisión da calidade dos datos",

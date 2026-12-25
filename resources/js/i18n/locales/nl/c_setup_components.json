@@ -123,7 +123,6 @@
   "review_issues_section.col_level": "Niveau",
   "review_issues_section.col_name": "Naam",
   "review_issues_section.col_population": "Bevolking",
-  "review_issues_section.coverage_line": "{withPop} van de {total} rechtsgebieden hebben een bevolking",
   "review_issues_section.decision_saved_title": "Besluit opgeslagen in deze sessie",
   "review_issues_section.empty_state": "Geen datakwaliteitsproblemen gedetecteerd. Klaar om installatie af te ronden.",
   "review_issues_section.heading": "Controle van datakwaliteit",

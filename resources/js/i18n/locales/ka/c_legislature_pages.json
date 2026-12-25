@@ -197,7 +197,6 @@
   "districts.giant_incomplete_title": "ამ სფეროში არსებული განუსაზღვრელი კომპოზიტური შვილები",
   "districts.giant_none_title": "ქვე-ოლქები ჯერ არ არსებობს",
   "districts.giant_overage_title": "შვილობილი ოლქები აღემატება განაწილებულ ბიუჯეტს",
-  "districts.giant_partial_title": "განაწილებულია {assigned} ადგილი {budget}-დან",
   "districts.halt_autoseed": "ავტოდათესვის შეჩერება",
   "districts.halt_note": "შეჩერდება მიმდინარე სფეროს დადასტურების შემდეგ",
   "districts.halt_requested": "მოთხოვნილია შეჩერება — მიმდინარე სფეროს დასრულება, შემდეგ შეჩერება...",

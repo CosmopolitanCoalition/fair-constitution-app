@@ -10,7 +10,7 @@
   "codet_worker_seats": "worker seats",
   "codet_owner_seats": "owner seats",
   "codet_below_first": "0 (below the first worker seat)",
-  "codet_w_means": "W is the number of workers. The formula applies from {min} workers.",
+  "codet_w_means": "W is the number of workers. The formula applies from {min} worker. | W is the number of workers. The formula applies from {min} workers.",
   "profile_short": "Profile …{ref}",
   "cite_reg_open": "CLK-18 · open since the last results were certified",
   "cite_reg_closed": "CLK-18 · closes at the finalist cutoff · opens again when results are certified",

@@ -5,6 +5,7 @@ namespace App\Services\Routines\Steps;
 use App\Services\Assistant\Approvals;
 use App\Services\Routines\FlowRun;
 use App\Services\Routines\RoutineTools;
+use App\Support\ReaderLanguage;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -47,7 +48,7 @@ final class AskStep extends BaseStep
         }
         $kept = array_values(array_unique($kept));
         if (count($kept) === 1 || count($kept) > self::MAX_CHOICES) {
-            return __('An ask step has no choices (a yes or no) or between 2 and :max_choices choices.', ['max_choices' => self::MAX_CHOICES]);
+            return trans_choice('{1} An ask step has no choices (a yes or no) or between 2 and :max_choices choice.|[2,*] An ask step has no choices (a yes or no) or between 2 and :max_choices choices.', self::MAX_CHOICES, ['max_choices' => self::MAX_CHOICES]);
         }
 
         return ['question' => $question, 'choices' => $kept];
@@ -79,7 +80,7 @@ final class AskStep extends BaseStep
         DB::table('assistant_questions')->insert(['id' => $id, 'user_id' => $run->userId, 'question' => mb_substr($title, 0, 400),
             'options' => json_encode($choices, JSON_UNESCAPED_UNICODE), 'status' => 'open', 'created_at' => now(), 'updated_at' => now()]);
 
-        return ['outcome' => 'waiting', 'reason' => 'answer-pending', 'said' => __('The routine asks you: :question Choose: :choices.', ['question' => $question, 'choices' => implode(', ', $choices)]),
+        return ['outcome' => 'waiting', 'reason' => 'answer-pending', 'said' => __('The routine asks you: :question Choose: :choices.', ['question' => $question, 'choices' => ReaderLanguage::list($choices)]),
             'wait' => ['kind' => 'question', 'id' => $id]];
     }
 

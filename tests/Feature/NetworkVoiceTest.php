@@ -391,7 +391,7 @@ class NetworkVoiceTest extends TestCase
         $this->assertStringStartsWith('Value cache, % used on Monitor over the last day, in percent: ', (string) $this->hears($owner, 'Graph value cache percent used for the last day'));
         $this->assertStringStartsWith('Number of processed values per second on Monitor over the last day, in values per second: ', (string) $this->hears($owner, 'Graph processed values'));
         $said = (string) $this->hears($owner, 'Graph agent availability for the last day');
-        $this->assertStringContainsString('Two measures match. Which one: Agent availability on Alpha, or Agent availability on Beta?', $said);
+        $this->assertStringContainsString('Two measures match. Which one: Agent availability on Alpha or Agent availability on Beta?', $said);
         $this->assertStringContainsString('then the name of the machine', $said);
         $this->assertStringStartsWith('Agent availability on Beta over the last day: ', (string) $this->hears($owner, 'Graph agent availability on beta for the last day'));
         $this->assertStringContainsString('no measure', (string) $this->hears($owner, 'Graph agent availability on gamma'));

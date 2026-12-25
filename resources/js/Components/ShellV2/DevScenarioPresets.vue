@@ -19,6 +19,7 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { csrfFetch } from '../../lib/csrf';
 import { useI18n } from 'vue-i18n';
+import { listText } from '@/lib/listText.js';
 
 const { t } = useI18n();
 
@@ -96,7 +97,7 @@ function runBadge(p) {
                             <span class="scen-label">{{ p.label }}</span>
                             <span class="scen-dim scen-note">
                                 <code>{{ p.command }}</code>
-                                <template v-if="p.lights.length"> {{ t('c_shell_components.dev_scenario_presets.lights', { list: p.lights.join(', ') }) }}</template>
+                                <template v-if="p.lights.length"> {{ t('c_shell_components.dev_scenario_presets.lights', { list: listText(p.lights) }) }}</template>
                                 <template v-if="runBadge(p)"> · {{ runBadge(p) }}</template>
                             </span>
                         </div>

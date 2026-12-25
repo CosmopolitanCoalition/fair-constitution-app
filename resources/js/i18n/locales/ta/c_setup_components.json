@@ -123,7 +123,6 @@
   "review_issues_section.col_level": "நிலை",
   "review_issues_section.col_name": "பெயர்",
   "review_issues_section.col_population": "மக்கள் தொகை",
-  "review_issues_section.coverage_line": "{total} அதிகார எல்லைகளில் {withPop} மக்கள் தொகை கொண்டுள்ளன",
   "review_issues_section.decision_saved_title": "இந்த அமர்வில் முடிவு சேமிக்கப்பட்டது",
   "review_issues_section.empty_state": "தரக் குறைபாடுகள் எதுவும் கண்டறியப்படவில்லை. அமைப்பை முடிக்கத் தயார்.",
   "review_issues_section.heading": "தரக் quality மதிப்பாய்வு",

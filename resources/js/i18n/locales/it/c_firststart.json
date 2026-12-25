@@ -278,7 +278,6 @@
   "restore_place_household_desc": "Prima accedi con il tuo account precedente. Poi scegli una copia conservata da quel computer.",
   "restore_place_household_title": "Il computer del nucleo domestico",
   "restore_progress": "Avanzamento del ripristino",
-  "restore_rows": "{done} di {total} righe",
   "restore_sign_in_first": "Prima accedi",
   "restore_sign_in_next": "Il tuo backup è tornato. Accedi con il tuo account precedente per continuare.",
   "restore_start": "Ripristina",

@@ -285,7 +285,7 @@ class Groupings
     private function name(string $raw): string
     {
         $name = trim((string) preg_replace('/\s+/u', ' ', $raw));
-        abort_if($name === '' || mb_strlen($name) > self::NAME_MAX, 422, __('Give a name of 1 to :name_max characters.', ['name_max' => self::NAME_MAX]));
+        abort_if($name === '' || mb_strlen($name) > self::NAME_MAX, 422, trans_choice('{1} Give a name of 1 to :name_max character.|[2,*] Give a name of 1 to :name_max characters.', self::NAME_MAX, ['name_max' => self::NAME_MAX]));
 
         return $name;
     }

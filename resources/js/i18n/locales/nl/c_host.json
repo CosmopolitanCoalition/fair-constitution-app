@@ -55,7 +55,6 @@
   "proposals_mid": "; goedkeuringen voor roltoekenning staan op",
   "proposals_none": "Er wacht momenteel geen meter op een actie.",
   "readiness": "Host-gereedheid",
-  "readiness_checks": "{count} gereedheidscontroles",
   "roles": "Rollen",
   "rollup.amber_none": "Gereedheid is niet gerapporteerd.",
   "rollup.amber_some": "Sommige gereedheidscontroles vereisen aandacht.",

@@ -130,7 +130,7 @@ function visit(url, data = {}) {
     detailsFor.value = null;
     router.get(url, data, {
         preserveScroll: true, preserveState: true,
-        onSuccess: () => announce(t('c_elections.open.announce_loaded', '{n} candidates loaded', { named: { n: props.standings.length } })),
+        onSuccess: () => announce(t('c_elections.open.announce_loaded', '{n} candidate loaded | {n} candidates loaded', { named: { n: props.standings.length } })),
         onFinish: () => { loading.value = false; },
     });
 }
@@ -245,7 +245,7 @@ function loadEndorsements(candidateId, url = null) {
                 </FilterBar>
             </form>
 
-            <p role="status" aria-live="polite">{{ saving ? t('c_elections.open.saving', 'Saving your approval…') : loading ? t('c_elections.open.loading', 'Loading…') : t('c_elections.open.page_count', '{n} candidates on this page. Search and page through the entire race.', { named: { n: standings.length } }) }}</p>
+            <p role="status" aria-live="polite">{{ saving ? t('c_elections.open.saving', 'Saving your approval…') : loading ? t('c_elections.open.loading', 'Loading…') : t('c_elections.open.page_count', '{n} candidate on this page. Search and page through the entire race. | {n} candidates on this page. Search and page through the entire race.', { named: { n: standings.length } }) }}</p>
             <section class="frame-card ob-standings" :aria-busy="busy" aria-labelledby="ob-standings-h" data-voice-sealed>
                 <div class="ob-pad">
                     <h2 id="ob-standings-h" class="civ-section-title">{{ t('c_elections.open.standings', 'Standings') }} <span class="civ-note">{{ approvalOpen ? t('c_elections.open.updated_daily', 'Updated daily · as of {when}', { named: { when: race.asOf ?? t('c_elections.open.first_update_pending', 'the first update is pending') } }) : t('c_elections.open.frozen_cutoff', 'Frozen at the finalist cutoff') }}</span></h2>

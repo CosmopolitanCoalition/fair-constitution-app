@@ -3,6 +3,7 @@ import { useLocaleFormat } from '@/composables/useLocaleFormat';
 const localeFmt = useLocaleFormat();
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { percentText } from '@/lib/numberText.js';
 
 const { t } = useI18n()
 
@@ -426,7 +427,7 @@ const hasAny = computed(() =>
                                      the generic word "features" so the count reads as the
                                      plural of the unit actually being counted. -->
                                 {{ fmtNum(tweened(b)) }} / {{ fmtNum(b.total) }} {{ b.unit || t('c_setup_components.stacked_progress_bars.features', 'features') }}
-                                <span class="text-gov-fg-muted">({{ tweenedPct(b) }}%)</span>
+                                <span class="text-gov-fg-muted">({{ percentText(tweenedPct(b)) }})</span>
                             </template>
                         </div>
                     </div>
@@ -453,7 +454,7 @@ const hasAny = computed(() =>
                             <span class="ms-1">{{ fmtNum(_tweened['current:progress'] ?? activeProgressCurrent) }}</span>
                             <span class="text-gov-fg-muted ms-1">{{ t('c_setup_components.stacked_progress_bars.of', 'of') }}</span>
                             <span class="ms-1">{{ fmtNum(activeProgressTotal) }}</span>
-                            <span class="text-gov-fg-muted ms-1">({{ activeProgressPct }}%)</span>
+                            <span class="text-gov-fg-muted ms-1">({{ percentText(activeProgressPct) }})</span>
                         </template>
                         <template v-else>
                             <span class="ms-1">{{ activeSubPhase }}</span>
@@ -504,7 +505,7 @@ const hasAny = computed(() =>
                              with ease-out, matching the per-bar smoothing. -->
                         {{ fmtNum(_tweened['wp:summary'] ?? wpSummary.done) }}
                         / {{ fmtNum(wpSummary.total) }}
-                        <span class="text-gov-fg-muted">({{ wpSummaryPctTweened }}%)</span>
+                        <span class="text-gov-fg-muted">({{ percentText(wpSummaryPctTweened) }})</span>
                     </div>
                 </div>
                 <div class="h-2 rounded-full bg-gov-surface/80 overflow-hidden">
@@ -523,7 +524,7 @@ const hasAny = computed(() =>
                         <div class="text-xs text-gov-fg-muted tabular-nums shrink-0">
                             <template v-if="b.total">
                                 {{ fmtNum(b.current) }} / {{ fmtNum(b.total) }}
-                                <span class="text-gov-fg-muted">({{ pct(b) }}%)</span>
+                                <span class="text-gov-fg-muted">({{ percentText(pct(b)) }})</span>
                             </template>
                             <template v-else>
                                 <span class="text-gov-fg-muted">{{ noneWord() }}</span>
@@ -579,7 +580,7 @@ const hasAny = computed(() =>
                             </template>
                             <template v-else-if="b.total">
                                 {{ fmtNum(tweened(b)) }} / {{ fmtNum(b.total) }} {{ b.unit || t('c_setup_components.stacked_progress_bars.features', 'features') }}
-                                <span class="text-gov-fg-muted">({{ tweenedPct(b) }}%)</span>
+                                <span class="text-gov-fg-muted">({{ percentText(tweenedPct(b)) }})</span>
                             </template>
                             <template v-else>
                                 <!-- topological fallback's "passes" bar reads as 1 / 1 once

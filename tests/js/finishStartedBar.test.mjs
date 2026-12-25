@@ -15,6 +15,7 @@ import vm from 'node:vm';
 import * as Vue from 'vue';
 import { compileScript, parse } from '@vue/compiler-sfc';
 import { BAR_HREF, DISMISS_PREFIX, MARK_URL, NOTICE_SPACE, STEPS_URL, barShows, dismissed, noticeShows, quietPage, rememberDismissed, stepState } from '../../resources/js/lib/finishStartedBar.js';
+import { stubFor } from './lib/enI18nStub.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const read = (rel) => readFileSync(path.join(root, rel), 'utf8');
@@ -162,6 +163,7 @@ async function mountBar(state, url) {
     const Link = { props: ['href'], setup: (p, { slots }) => () => Vue.h('a', { href: p.href }, slots.default?.()) };
     await mod.link((name) => {
         const values = name === 'vue' ? Vue
+            : name.endsWith('/listText.js') ? stubFor(name)
             : name === 'vue-i18n' ? { useI18n: () => ({ t: (key) => key }) }
             : name === '@inertiajs/vue3' ? { Link }
             : name === '@/lib/csrf' ? { csrfFetch: async (...args) => { marks.push(args); return { ok: true }; } }
@@ -239,6 +241,7 @@ async function mountBarFor(states, url) {
     const Link = { props: ['href'], setup: (p, { slots }) => () => Vue.h('a', { href: p.href }, slots.default?.()) };
     await mod.link((name) => {
         const values = name === 'vue' ? Vue
+            : name.endsWith('/listText.js') ? stubFor(name)
             : name === 'vue-i18n' ? { useI18n: () => ({ t: (key) => key }) }
             : name === '@inertiajs/vue3' ? { Link }
             : name === '@/lib/csrf' ? { csrfFetch: async (...args) => { marks.push([...args, person.value]); return { ok: true }; } }
@@ -315,6 +318,7 @@ async function mountStart(props) {
     const Link = { props: ['href'], setup: (p, { slots }) => () => Vue.h('a', { href: p.href }, slots.default?.()) };
     await mod.link((name) => {
         const values = name === 'vue' ? Vue
+            : name.endsWith('/listText.js') ? stubFor(name)
             : name === 'vue-i18n' ? { useI18n: () => ({ t: (key) => key }) }
             : name === '@inertiajs/vue3' ? { Link, router: { visit: (url) => visits.push(url) } }
             : name === '@/lib/csrf' ? { csrfFetch: async (...args) => { marks.push(args); return { ok: true }; } }

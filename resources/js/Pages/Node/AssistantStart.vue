@@ -22,6 +22,7 @@ import { useSetupSubmit } from '@/composables/useSetupSubmit';
 import { MARK_URL } from '@/lib/finishStartedBar.js';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
+import { listText } from '@/lib/listText.js';
 
 const props = defineProps({
     status: Object,
@@ -93,7 +94,7 @@ const preview = computed(() => {
     switch (current.value) {
         case 'call': return d.call.trim() ? t('c_setuppersonal.remember_call', { name: d.call.trim() }) : '';
         case 'household': return d.household.trim() ? t('c_setuppersonal.remember_household', { people: d.household.trim() }) : '';
-        case 'help': return d.help.length ? t('c_setuppersonal.remember_help', { list: d.help.map(tileText).join(', ') }) : '';
+        case 'help': return d.help.length ? t('c_setuppersonal.remember_help', { list: listText(d.help.map(tileText)) }) : '';
         case 'day_start': return d.day_start ? t('c_setuppersonal.remember_day_start', { time: d.day_start }) : '';
         case 'quiet': return d.quiet_from && d.quiet_until && d.quiet_from !== d.quiet_until
             ? t('c_setuppersonal.remember_quiet', { from: d.quiet_from, until: d.quiet_until }) : '';

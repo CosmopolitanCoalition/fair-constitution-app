@@ -410,7 +410,7 @@ class BodyProceedings
             $why = match ($reason['code']) {
                 'no_members' => __('Nobody could vote on it.'),
                 'no_quorum' => __('Too few members voted. :present of :serving voted. :quorum_required must vote.', ['present' => $present, 'serving' => (int) $motion->serving, 'quorum_required' => (int) $motion->quorum_required]),
-                default => __('It got :yes yes votes. It needed :required_yes.', ['yes' => (int) $motion->yes, 'required_yes' => (int) $motion->required_yes]),
+                default => trans_choice('{1} It got :yes yes vote. It needed :required_yes.|[2,*] It got :yes yes votes. It needed :required_yes.', (int) $motion->yes, ['yes' => (int) $motion->yes, 'required_yes' => (int) $motion->required_yes]),
             };
         }
         $status = $adopted ? Motion::STATUS_ADOPTED : Motion::STATUS_FAILED;

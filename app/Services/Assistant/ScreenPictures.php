@@ -64,7 +64,7 @@ class ScreenPictures
         }
         $maxEdge = max(1, (int) config('assistant.picture.max_edge', 2048));
         if ((int) $size[0] < 1 || (int) $size[1] < 1 || max((int) $size[0], (int) $size[1]) > $maxEdge) {
-            return $this->no('picture-too-large', __('That picture is too large. The longest side may be :max_edge pixels.', ['max_edge' => $maxEdge]));
+            return $this->no('picture-too-large', trans_choice('{1} That picture is too large. The longest side may be :max_edge pixel.|[2,*] That picture is too large. The longest side may be :max_edge pixels.', (int) $maxEdge, ['max_edge' => $maxEdge]));
         }
 
         return ['ok' => true, 'type' => $type, 'bytes' => $bytes];
@@ -94,7 +94,7 @@ class ScreenPictures
         }
         $max = max(1, (int) config('assistant.picture.keep_max', 200));
         if (DB::table('screen_pictures')->where('user_id', $userId)->whereNull('deleted_at')->count() >= $max) {
-            return __('The picture was not kept. You already keep :max pictures. Delete some first.', ['max' => $max]);
+            return trans_choice('{1} The picture was not kept. You already keep :max picture. Delete some first.|[2,*] The picture was not kept. You already keep :max pictures. Delete some first.', (int) $max, ['max' => $max]);
         }
         $id = (string) Str::uuid();
         $path = "people/{$userId}/screens/{$id}";

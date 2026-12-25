@@ -126,7 +126,7 @@
   "review_issues_section.col_level": "Level",
   "review_issues_section.col_name": "Name",
   "review_issues_section.col_population": "Population",
-  "review_issues_section.coverage_line": "{withPop} of {total} jurisdictions have population",
+  "review_issues_section.coverage_line": "{withPop} of {total} jurisdiction has population | {withPop} of {total} jurisdictions have population",
   "review_issues_section.decision_saved_title": "Decision saved this session",
   "review_issues_section.empty_state": "No data quality issues detected. Ready to finish setup.",
   "review_issues_section.found_none": "The ETL surfaced no potential issues.",

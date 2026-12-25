@@ -132,7 +132,7 @@
                             </span>
                             <span v-if="review.is_aggregation_discrepancy"
                                   class="px-2 py-0.5 rounded text-xs bg-amber-900 text-amber-200 border border-amber-700"
-                                  :title="t('c_jurisdictions.show.discrepancy_title', { pct: review.rollup_delta_pct })">
+                                  :title="t('c_jurisdictions.show.discrepancy_title', { pct: writtenText(review.rollup_delta_pct) })">
                                 {{ t('c_jurisdictions.show.badge_pop_discrepancy', 'pop discrepancy') }}
                             </span>
                             <span v-if="review.is_sovereign_territory"
@@ -582,6 +582,7 @@ import { csrfFetch } from '@/lib/csrf'
 import { webBackgroundInsteadOfLocal, webBackgroundForMissingLocal } from '@/lib/protomapsBasemap.js'
 import L from 'leaflet'
 import { attachMapRemote, mapRemoteWords } from '@/lib/mapRemote'
+import { compactText, writtenText } from '@/lib/numberText.js';
 import 'leaflet/dist/leaflet.css'
 
 // Desktop keeps the sidebar beside the map. Narrow screens switch between
@@ -776,9 +777,9 @@ const rasterLoading = ref(false)
 // 7.99B / 245.0M / 12K / 369 — matches the nameplate density at a glance.
 function formatPop(n) {
     if (n == null) return ''
-    if (n >= 1_000_000_000) return (n / 1_000_000_000).toFixed(1) + 'B'
-    if (n >= 1_000_000)     return (n / 1_000_000).toFixed(1) + 'M'
-    if (n >= 1_000)         return (n / 1_000).toFixed(0) + 'K'
+    if (n >= 1_000_000_000) return compactText(n, 1)
+    if (n >= 1_000_000)     return compactText(n, 1)
+    if (n >= 1_000)         return compactText(n, 0)
     return localeFmt.number(n)
 }
 

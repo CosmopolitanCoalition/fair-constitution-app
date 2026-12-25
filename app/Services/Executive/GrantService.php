@@ -12,6 +12,7 @@ use App\Models\Law;
 use App\Models\Organization;
 use App\Services\AuditService;
 use App\Services\PublicRecordService;
+use App\Support\ReaderLanguage;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -109,7 +110,7 @@ class GrantService
 
             if ((float) $application->amount > (float) $appropriation->remaining) {
                 throw new ConstitutionalViolation(
-                    __('Award :amount exceeds the appropriation\'s remaining :remaining. Awards never exceed the act.', ['amount' => sprintf('%.2f', (float) $application->amount), 'remaining' => sprintf('%.2f', (float) $appropriation->remaining)]),
+                    __('Award :amount exceeds the appropriation\'s remaining :remaining. Awards never exceed the act.', ['amount' => ReaderLanguage::number((float) $application->amount, 2), 'remaining' => ReaderLanguage::number((float) $appropriation->remaining, 2)]),
                     'Art. II §9 · as implemented'
                 );
             }
@@ -199,7 +200,7 @@ class GrantService
 
             if ($amount <= 0 || $disbursed + $amount > (float) $application->amount) {
                 throw new ConstitutionalViolation(
-                    __('Disbursement :amount would exceed the award (:disbursed of :total already disbursed).', ['amount' => sprintf('%.2f', $amount), 'disbursed' => sprintf('%.2f', $disbursed), 'total' => sprintf('%.2f', (float) $application->amount)]),
+                    __('Disbursement :amount would exceed the award (:disbursed of :total already disbursed).', ['amount' => ReaderLanguage::number((float) $amount, 2), 'disbursed' => ReaderLanguage::number((float) $disbursed, 2), 'total' => ReaderLanguage::number((float) $application->amount, 2)]),
                     'Art. II §9 · as implemented'
                 );
             }

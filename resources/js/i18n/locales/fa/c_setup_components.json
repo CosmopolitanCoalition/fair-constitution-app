@@ -123,7 +123,6 @@
   "review_issues_section.col_level": "سطح",
   "review_issues_section.col_name": "نام",
   "review_issues_section.col_population": "جمعیت",
-  "review_issues_section.coverage_line": "{withPop} از {total} قلمرو دارای جمعیت هستند",
   "review_issues_section.decision_saved_title": "تصمیم در این نشست ذخیره شد",
   "review_issues_section.empty_state": "هیچ مشکلی در کیفیت داده‌ها شناسایی نشد. آماده اتمام تنظیمات.",
   "review_issues_section.heading": "بررسی کیفیت داده‌ها",

@@ -122,7 +122,7 @@ const claimSteps = computed(() => props.machine.map((key) => ({ key, label: clai
         <!-- ==================================== detection ================ -->
         <FrameCard :title="t('c_civic.relocation.detection_title', 'Away-pattern detection')">
             <template v-if="detection">
-                <p><CivicChip tone="warn" icon="map-pin">{{ t('c_civic.relocation.away_banner_title', { days: detection.away_days, near: detection.detected_near?.label ?? t('c_civic.relocation.another_jurisdiction', 'another jurisdiction'), home: homeClaim?.jurisdiction?.name ?? t('c_civic.relocation.your_home', 'your home jurisdiction') }) }}</CivicChip></p>
+                <p><CivicChip tone="warn" icon="map-pin">{{ t('c_civic.relocation.away_banner_title', { days: detection.away_days, count: detection.away_days, near: detection.detected_near?.label ?? t('c_civic.relocation.another_jurisdiction', 'another jurisdiction'), home: homeClaim?.jurisdiction?.name ?? t('c_civic.relocation.your_home', 'your home jurisdiction') }) }}</CivicChip></p>
                 <ThresholdMeter
                     class="frame-card-foot"
                     :value="detection.away_days"

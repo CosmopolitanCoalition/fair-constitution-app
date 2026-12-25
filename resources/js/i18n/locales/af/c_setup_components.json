@@ -123,7 +123,6 @@
   "review_issues_section.col_level": "Vlak",
   "review_issues_section.col_name": "Naam",
   "review_issues_section.col_population": "Bevolking",
-  "review_issues_section.coverage_line": "{withPop} van {total} jurisdiksies het bevolking",
   "review_issues_section.decision_saved_title": "Besluit in hierdie sessie gestoor",
   "review_issues_section.empty_state": "Geen datagehalte-probleme opgemerk nie. Gereed om opstelling te voltooi.",
   "review_issues_section.heading": "Hersiening van datagehalte",

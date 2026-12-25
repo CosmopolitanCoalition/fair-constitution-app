@@ -157,7 +157,7 @@ class SubdivisionBoundaryDrawing implements FormHandler
 
         if ($emptyDistricts > 0) {
             throw new ConstitutionalViolation(
-                __(':empty_districts district(s) in the map have no member jurisdictions.', ['empty_districts' => $emptyDistricts]),
+                trans_choice('{1} :empty_districts district in the map has no member jurisdictions.|[2,*] :empty_districts districts in the map have no member jurisdictions.', (int) $emptyDistricts, ['empty_districts' => $emptyDistricts]),
                 'Art. II §8'
             );
         }
@@ -174,7 +174,7 @@ class SubdivisionBoundaryDrawing implements FormHandler
 
         if ($duplicated > 0) {
             throw new ConstitutionalViolation(
-                __(':duplicated jurisdiction(s) appear in more than one district of the map. Voter pools may not overlap.', ['duplicated' => $duplicated]),
+                trans_choice('{1} :duplicated jurisdiction appears in more than one district of the map. Voter pools may not overlap.|[2,*] :duplicated jurisdictions appear in more than one district of the map. Voter pools may not overlap.', (int) $duplicated, ['duplicated' => $duplicated]),
                 'Art. II §8'
             );
         }
@@ -199,7 +199,7 @@ class SubdivisionBoundaryDrawing implements FormHandler
 
         if ((int) ($outside->n ?? 0) > 0) {
             throw new ConstitutionalViolation(
-                __(':count member jurisdiction(s) lie outside the legislature\'s jurisdiction subtree.', ['count' => $outside->n]),
+                trans_choice('{1} :count member jurisdiction lies outside the legislature\'s jurisdiction subtree.|[2,*] :count member jurisdictions lie outside the legislature\'s jurisdiction subtree.', (int) $outside->n, ['count' => $outside->n]),
                 'Art. II §8'
             );
         }

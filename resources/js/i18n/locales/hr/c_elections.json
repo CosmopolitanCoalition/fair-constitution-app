@@ -230,7 +230,6 @@
   "results.download_csv": "Preuzmi cijeli zapis o brojanju (CSV)",
   "results.droop_quota_sr": "Droop kvota {n}",
   "results.elected_round": "izabran · krug {round}",
-  "results.elected_title": "Izabran — {n} od {total} mjesta",
   "results.intro": "Sva mjesta se popunjavaju u ovom jednom brojanju. Vaš glas prelazi na sljedeći izbor ako vaš favorit pobijedi s viškom ili bude eliminiran, tako da nijedan glas nije bačen. Upisani kandidati broje se isto kao i finalisti, a cijeli zapis ispod je javan i podložan reviziji.",
   "results.mid_label": "Krugovi {a}–{b} — proširite bilo koji krug za prijenose glasova",
   "results.observers_caption": "Službeni promatrači",

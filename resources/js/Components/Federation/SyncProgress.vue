@@ -11,6 +11,7 @@ import { sizeIn } from '@/lib/fileSize.js';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { noneWord } from '@/lib/emptyValue.js';
 import { useI18n } from 'vue-i18n';
+import { percentText } from '@/lib/numberText.js';
 
 const { t } = useI18n();
 
@@ -163,7 +164,7 @@ const lifecycleLabel = computed(
                         <template v-if="bar.status === 'done'">{{ t('c_civic_components.sync_progress.status_done', 'done') }}<span v-if="elapsed(bar)"> · {{ fmtDuration(elapsed(bar)) }}</span></template>
                         <template v-else-if="bar.status === 'failed'">{{ t('c_civic_components.sync_progress.status_failed', 'failed') }}</template>
                         <template v-else-if="bar.status === 'pending'">{{ t('c_civic_components.sync_progress.status_waiting', 'waiting…') }}</template>
-                        <template v-else-if="pct(bar) !== null">{{ pct(bar) }}%</template>
+                        <template v-else-if="pct(bar) !== null">{{ percentText(pct(bar)) }}</template>
                         <template v-else>{{ t('c_civic_components.sync_progress.status_working', 'working…') }}</template>
                     </span>
                 </div>

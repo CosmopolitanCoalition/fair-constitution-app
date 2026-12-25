@@ -130,7 +130,6 @@
   "tk_import": "Importar as linhas",
   "tk_import_done": "O arquivo entrou.",
   "tk_import_note": "Escolha um arquivo CSV com os pedidos antigos. Depois diga qual coluna do arquivo é qual campo. O arquivo entra em partes. Se parar, envie o mesmo arquivo novamente: uma linha que já entrou é ignorada.",
-  "tk_import_progress": "Linhas enviadas: {sent} de {all}.",
   "tk_import_sums": "Linhas adicionadas: {added}. Já presentes: {same}. Vazias: {empty}. Com um lugar que não está na lista de lugares: {no_place}. Com uma palavra de estado que este equipamento não conhece, contadas como pedido: {state_unknown}.",
   "tk_import_title": "Importar pedidos antigos",
   "tk_map_note": "Este bloco mostra quantos kits foram pedidos em cada lugar. Não mostra nomes nem endereços. Um lugar com uma contagem pequena não é mostrado.",

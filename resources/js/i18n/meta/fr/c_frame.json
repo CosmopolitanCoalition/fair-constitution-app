@@ -1024,10 +1024,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "setup_count": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "setup_intro_owner": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -1051,11 +1047,6 @@
   "setup_row_label": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
-  },
-  "setup_row_text": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "Two colons in one short label are bad style."
   },
   "setup_you_name": {
     "status": "machine",

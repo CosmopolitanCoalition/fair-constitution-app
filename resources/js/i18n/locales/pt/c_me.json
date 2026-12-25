@@ -16,8 +16,6 @@
   "ach_verified_body": "Elas são marcadas quando o registro permanente mostra o ato, como um documento apresentado, uma posse ou uma confirmação. Uma entrada de votação lê apenas o envelope lacrado que prova a participação. Sua cédula nunca é aberta.",
   "ach_verified_title": "Estreias cívicas",
   "ak_issued_none_body": "Use o formulário acima para emprestar uma chave a uma pessoa. Cada compartilhamento feito aparece aqui com o uso.",
-  "ak_limit_text_day": "{used} de {max} unidades de texto hoje",
-  "ak_limit_text_month": "{used} de {max} unidades de texto neste mês",
   "ak_limits_note": "Defina pelo menos um. Um pedido é uma chamada ao modelo. As unidades de texto medem quanto texto entra e sai. O dia e o mês começam à meia-noite UTC.",
   "ak_received_none_body": "Quando o equipamento, a sua casa ou uma organização compartilha com você uma chave de modelo, ela aparece aqui com os limites.",
   "ak_text_day": "Unidades de texto por dia",

@@ -123,7 +123,6 @@
   "review_issues_section.col_level": "ລະດັບ",
   "review_issues_section.col_name": "ຊື່",
   "review_issues_section.col_population": "ປະຊາກອນ",
-  "review_issues_section.coverage_line": "{withPop} ຈາກ {total} ເຂດອຳນາດ ມີຂໍ້ມູນປະຊາກອນ",
   "review_issues_section.decision_saved_title": "ບັນທຶກການຕັດສິນໃນເຊດຊັນນີ້ແລ້ວ",
   "review_issues_section.empty_state": "ບໍ່ພົບບັນຫາດ້ານຄຸນນະພາບຂໍ້ມູນ. ພ້ອມທີ່ຈະສຳເລັດການຕັ້ງຄ່າ.",
   "review_issues_section.heading": "ການກວດສອບຄຸນນະພາບຂໍ້ມູນ",

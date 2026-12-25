@@ -76,7 +76,7 @@ async function foldNow() {
         <p class="muted">{{ t('c_personal.cvu_size_explain', { percent: meter.percent, context: n(meter.context_tokens) }) }}</p>
         <p v-if="meter.first_tokens" class="muted">{{ t('c_personal.cvu_first_size', { size: n(meter.first_tokens) }) }}</p>
         <p v-if="meter.last">
-            {{ t('c_personal.cvu_last', { in: n(meter.last.in), out: n(meter.last.out) }) }}
+            {{ t('c_personal.cvu_last', { in: n(meter.last.in), count: n(meter.last.in), out: n(meter.last.out) }) }}
             <span class="muted">{{ meter.last.estimated ? t('c_personal.cvu_estimate') : t('c_personal.cvu_counted') }}</span>
         </p>
         <p>
@@ -108,7 +108,7 @@ async function foldNow() {
                 <div v-if="opened?.id === s.id" class="cvu-open">
                     <p class="cvu-text">{{ opened.text }}</p>
                     <p v-if="opened.carries_earlier" class="muted">{{ t('c_personal.cvu_carries_earlier') }}</p>
-                    <p class="muted">{{ t('c_personal.cvu_covers', { turns: opened.turns_covered, shown: opened.turns_shown }) }}</p>
+                    <p class="muted">{{ t('c_personal.cvu_covers', { turns: opened.turns_covered, count: opened.turns_covered, shown: opened.turns_shown }) }}</p>
                     <ol class="cvu-turns">
                         <li v-for="m in opened.turns" :key="m.id"><strong>{{ m.role === 'user' ? t('c_personal.cvu_you') : t('c_personal.cvu_assistant') }}:</strong> {{ m.text }}</li>
                     </ol>

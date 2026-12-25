@@ -13,6 +13,8 @@ import { csrfFetch } from '@/lib/csrf'
 import { useLocaleFormat } from '@/composables/useLocaleFormat'
 // Lane atlas-boot (W-0718): the map background choice, the same form as the Map settings page.
 import BasemapChoiceForm from '@/Components/Map/BasemapChoiceForm.vue'
+import { listText } from '@/lib/listText.js';
+import { percentText } from '@/lib/numberText.js';
 
 // Setup wizard: minimal chrome (header + footer, no sidebar), wide canvas.
 defineOptions({
@@ -1246,7 +1248,7 @@ onBeforeUnmount(() => {
                                 </span>
                             </div>
                             <div class="text-xs text-status-success">
-                                {{ t('c_setup.step2_media.card_films', { n: media.inventory.subjects_with_master, total: media.inventory.subjects_total }) }}
+                                {{ t('c_setup.step2_media.card_films', { n: media.inventory.subjects_with_master, total: media.inventory.subjects_total, count: media.inventory.subjects_total }) }}
                             </div>
                             <div class="text-gov-fg-muted text-[11px] mt-1">
                                 {{ t('c_setup.step2_media.card_tracks', { a: media.inventory.audio_tracks, c: media.inventory.caption_tracks }) }}
@@ -1664,7 +1666,7 @@ onBeforeUnmount(() => {
                             <li v-for="(c, i) in mediaPull.current" :key="i" class="text-[11px] text-gov-fg-muted font-mono break-all">
                                 {{ t('c_setup.step2_media.current_item', { subject: c.subject, kind: c.kind }) }}
                                 <span v-if="c.track_name"> {{ c.track_name }} </span>
-                                <span v-if="c.bytes_expected">{{ mediaHumanBytes(c.bytes_done) }} / {{ mediaHumanBytes(c.bytes_expected) }} ({{ mediaItemPct(c) }}%)</span>
+                                <span v-if="c.bytes_expected">{{ mediaHumanBytes(c.bytes_done) }} / {{ mediaHumanBytes(c.bytes_expected) }} ({{ percentText(mediaItemPct(c)) }})</span>
                                 <span v-else>{{ mediaHumanBytes(c.bytes_done) }}</span>
                                 <div v-if="c.bytes_expected" role="progressbar"
                                      :aria-valuenow="mediaItemPct(c)" aria-valuemin="0" aria-valuemax="100"
@@ -1702,7 +1704,7 @@ onBeforeUnmount(() => {
                             {{ t('c_personal.vin_check_all_good') }}
                         </p>
                         <p v-else class="text-[var(--status-warning-fg)] text-xs mt-1">
-                            {{ t('c_personal.vin_check_problems', { missing: mediaCheck.totals.files_missing, damaged: mediaCheck.totals.files_damaged }) }}
+                            {{ t('c_personal.vin_check_problems', { missing: mediaCheck.totals.files_missing, count: mediaCheck.totals.files_missing, damaged: mediaCheck.totals.files_damaged }) }}
                         </p>
                         <p v-if="!mediaCheck.recorded" class="text-gov-fg-muted text-[11px] mt-1">{{ t('c_personal.vin_check_no_record') }}</p>
 
@@ -1713,13 +1715,13 @@ onBeforeUnmount(() => {
                                 <span class="ms-2">{{ t('c_personal.vin_check_audio', { present: f.audio.present, total: f.audio.expected }) }}</span>
                                 <span class="ms-2">{{ t('c_personal.vin_check_captions', { present: f.captions.present, total: f.captions.expected }) }}</span>
                                 <p v-if="f.audio.missing.length" class="text-gov-fg-muted break-words">
-                                    {{ t('c_personal.vin_check_audio_missing', { names: f.audio.missing.join(', ') }) }}
+                                    {{ t('c_personal.vin_check_audio_missing', { names: listText(f.audio.missing) }) }}
                                 </p>
                                 <p v-if="f.captions.missing.length" class="text-gov-fg-muted break-words">
-                                    {{ t('c_personal.vin_check_captions_missing', { names: f.captions.missing.join(', ') }) }}
+                                    {{ t('c_personal.vin_check_captions_missing', { names: listText(f.captions.missing) }) }}
                                 </p>
                                 <p v-if="f.audio.damaged.length || f.captions.damaged.length" class="text-[var(--status-warning-fg)] break-words">
-                                    {{ t('c_personal.vin_check_damaged', { names: f.audio.damaged.concat(f.captions.damaged).join(', ') }) }}
+                                    {{ t('c_personal.vin_check_damaged', { names: listText(f.audio.damaged.concat(f.captions.damaged)) }) }}
                                 </p>
                             </li>
                         </ul>
@@ -1891,7 +1893,7 @@ onBeforeUnmount(() => {
                     <div v-for="p in worldBuildView.phases" :key="p.key" class="mb-2 last:mb-0">
                         <div class="flex items-baseline justify-between text-[11px] mb-0.5">
                             <span class="text-gov-fg-strong">{{ p.label }}</span>
-                            <span class="text-gov-fg-muted font-mono tabular-nums">{{ lf.number(p.done) }} / {{ lf.number(p.total) }} ({{ p.pct }}%)</span>
+                            <span class="text-gov-fg-muted font-mono tabular-nums">{{ lf.number(p.done) }} / {{ lf.number(p.total) }} ({{ percentText(p.pct) }})</span>
                         </div>
                         <div class="h-1.5 rounded bg-gov-border overflow-hidden">
                             <div class="h-full transition-all" :class="p.pct >= 100 ? 'bg-emerald-500' : 'bg-sky-500'" :style="{ width: p.pct + '%' }"></div>

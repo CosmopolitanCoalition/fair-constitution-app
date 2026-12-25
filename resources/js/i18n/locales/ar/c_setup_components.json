@@ -123,7 +123,6 @@
   "review_issues_section.col_level": "المستوى",
   "review_issues_section.col_name": "الاسم",
   "review_issues_section.col_population": "عدد السكان",
-  "review_issues_section.coverage_line": "{withPop} من أصل {total} ولايات قضائية لديها عدد سكان",
   "review_issues_section.decision_saved_title": "تم حفظ القرار في هذه الجلسة",
   "review_issues_section.empty_state": "لم يتم اكتشاف مشكلات في جودة البيانات. جاهز لإنهاء الإعداد.",
   "review_issues_section.heading": "مراجعة جودة البيانات",

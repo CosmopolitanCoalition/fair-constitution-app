@@ -197,7 +197,6 @@
   "districts.giant_incomplete_title": "Непризначені дочірні елементи в цій області",
   "districts.giant_none_title": "Субокругів ще немає",
   "districts.giant_overage_title": "Дочірні округи перевищують розподілений бюджет",
-  "districts.giant_partial_title": "призначено {assigned} з {budget} місць",
   "districts.halt_autoseed": "Зупинити автозаповнення",
   "districts.halt_note": "зупиняється після підтвердження поточної області",
   "districts.halt_requested": "Запит на зупинку — завершення поточної області, потім зупинка…",

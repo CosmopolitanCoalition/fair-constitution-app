@@ -25,6 +25,7 @@ import Icon from '@/Components/Ui/Icon.vue';
 import FlowLaunchCards from '@/Components/Flows/FlowLaunchCards.vue';
 import MultiTrackVideoPlayer from '@/Components/Media/MultiTrackVideoPlayer.vue';
 import { lessonContentFor } from '@/composables/lessonContent.js';
+import { percentText } from '@/lib/numberText.js';
 
 defineOptions({ layout: AppShellV2 });
 
@@ -172,7 +173,7 @@ const trackFinished = computed(() => props.modules.length > 0 && doneCount.value
 
             <p v-if="result" class="civ-actions" role="status">
                 <CivicChip :tone="result.passed ? 'ok' : 'warn'">{{ result.passed ? t('c_learn.ui.passed') : t('c_learn.ui.failed') }}</CivicChip>
-                <span>{{ t('c_learn.ui.score') }}: {{ result.score_pct }}%</span>
+                <span>{{ t('c_learn.ui.score') }}: {{ percentText(result.score_pct) }}</span>
             </p>
             <!-- Lane GF8: the lesson names a guided flow as its practice part, not done right yet. -->
             <p v-if="result && result.practice_needed && result.practice_flow" class="civ-note lesson-practice" role="note">

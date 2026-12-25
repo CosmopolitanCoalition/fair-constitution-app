@@ -147,7 +147,7 @@ class PanelService
 
             if (count($seatedThisPanel) < $size) {
                 throw new ConstitutionalViolation(
-                    __('After recusals only :count cleared judges remain. A panel of :size cannot be seated (Art. IV §4).', ['count' => count($seatedThisPanel), 'size' => $size]),
+                    trans_choice('{1} After recusals only :count cleared judge remains. A panel of :size cannot be seated (Art. IV §4).|[2,*] After recusals only :count cleared judges remain. A panel of :size cannot be seated (Art. IV §4).', count($seatedThisPanel), ['count' => count($seatedThisPanel), 'size' => $size]),
                     'Art. IV §4'
                 );
             }
@@ -313,7 +313,7 @@ class PanelService
             throw new ConstitutionalViolation(
                 $state['size'] === 0
                     ? __('No panel is seated for this case. A panel votes when it is seated.')
-                    : __('The panel of this case is not full: :seated of :size judges are seated, and the court has no other judge to seat. A panel is odd in number, so it does not vote until the court seats a judge in the open seat.', ['seated' => $state['seated'], 'size' => $state['size']]),
+                    : trans_choice('{1} The panel of this case is not full: :seated of :size judge is seated, and the court has no other judge to seat. A panel is odd in number, so it does not vote until the court seats a judge in the open seat.|[2,*] The panel of this case is not full: :seated of :size judges are seated, and the court has no other judge to seat. A panel is odd in number, so it does not vote until the court seats a judge in the open seat.', (int) $state['size'], ['seated' => $state['seated'], 'size' => $state['size']]),
                 'Art. IV §4'
             );
         }

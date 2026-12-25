@@ -20,6 +20,12 @@ class AppServiceProvider extends ServiceProvider
         $this->app->scoped(\App\Services\Atlas\AtlasSettings::class);
         // Lane wi-voice-state-card: the record an assistant turn made, one holder per request.
         $this->app->scoped(\App\Services\Assistant\TurnResult::class);
+        // W-1110: a counted text with the count 0 does not begin with a blank.
+        $this->app->extend('translator', function ($translator) {
+            $translator->setSelector(new \App\Support\CountedTextSelector);
+
+            return $translator;
+        });
 
         // W-0498: the certificate service for own domains, chosen by cga.own_domains.acme.provider.
         // "none" saves each request and makes no outside call.

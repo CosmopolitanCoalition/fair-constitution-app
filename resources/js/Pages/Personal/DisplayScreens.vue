@@ -17,6 +17,7 @@ import '../../../css/cga/household.css';
 import Btn from '@/Components/Ui/Btn.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { fits, gridStyle, sameLayout, tileForKey, tileStyle } from '@/lib/screenLayouts';
+import { listText } from '@/lib/listText.js';
 
 const props = defineProps({
     layout: { type: String, default: 'single' },
@@ -148,7 +149,7 @@ onBeforeUnmount(() => {
             <Btn variant="ghost" :disabled="!state.can_go_back || busy" @click="back"><Icon name="arrow-left" />{{ t('c_personal.lay_back') }}</Btn>
             <Btn variant="ghost" @click="undo"><Icon name="undo" />{{ t('c_personal.lay_undo') }}</Btn>
         </div>
-        <p v-if="!guest && tooBig.length" class="hh-note">{{ t('c_personal.lay_too_big', { names: tooBig.map(l => layoutName(l.id)).join(', ') }) }}</p>
+        <p v-if="!guest && tooBig.length" class="hh-note">{{ t('c_personal.lay_too_big', { names: listText(tooBig.map(l => layoutName(l.id))) }) }}</p>
         <p v-if="!guest" class="hh-note"><Icon name="mic" /> {{ t('c_personal.lay_say') }}</p>
 
         <div ref="grid" class="lay-grid" :style="gridStyle(current)">

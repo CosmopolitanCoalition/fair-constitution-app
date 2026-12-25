@@ -790,10 +790,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "geodata_flag_queue.truncated": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "geodata_flag_queue.why_label": {
     "status": "machine",
     "provider": "ollama"
@@ -1315,10 +1311,6 @@
     "provider": "ollama"
   },
   "scan_detector_bars.stalled": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "scan_detector_bars.title": {
     "status": "machine",
     "provider": "ollama"
   },

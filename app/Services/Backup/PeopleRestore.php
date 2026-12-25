@@ -109,7 +109,7 @@ class PeopleRestore
                 continue;
             }
             if ($lines !== (int) ($info['rows'] ?? -1)) {
-                $problems[] = __(':table: the backup names :rows rows, the sealed file holds :lines.', ['table' => $table, 'rows' => $info['rows'], 'lines' => $lines]);
+                $problems[] = trans_choice('{1} :table: the backup names :rows row, the sealed file holds :lines.|[2,*] :table: the backup names :rows rows, the sealed file holds :lines.', (int) $info['rows'], ['table' => $table, 'rows' => $info['rows'], 'lines' => $lines]);
             }
         }
 
@@ -167,7 +167,7 @@ class PeopleRestore
             $loaded = (int) DB::table($name)->count();
             $out['tables'][$table] = ['want' => $want, 'read' => $lines, 'loaded' => $loaded];
             if ($lines !== $want || $loaded !== $want) {
-                $out['problems'][] = __(':table: the backup names :want rows, the file has :lines lines, the scratch table has :loaded rows.', ['table' => $table, 'want' => $want, 'lines' => $lines, 'loaded' => $loaded]);
+                $out['problems'][] = trans_choice('{1} :table: the backup names :want row, the file has :lines lines, the scratch table has :loaded rows.|[2,*] :table: the backup names :want rows, the file has :lines lines, the scratch table has :loaded rows.', (int) $want, ['table' => $table, 'want' => $want, 'lines' => $lines, 'loaded' => $loaded]);
             }
         }
 
@@ -243,7 +243,7 @@ class PeopleRestore
             if (isset($errors[$table])) {
                 $out['problems'][] = __(':table: the rows could not be written.', ['table' => $table]).' '.$errors[$table];
             } elseif ((int) $at['lines'] !== $want || (int) $at['bad'] > 0) {
-                $out['problems'][] = __(':table: the backup names :want rows, the file has :lines lines, :bad of them cannot be read.', ['table' => $table, 'want' => $want, 'lines' => $at['lines'], 'bad' => $at['bad']]);
+                $out['problems'][] = trans_choice('{1} :table: the backup names :want row, the file has :lines lines, :bad of them cannot be read.|[2,*] :table: the backup names :want rows, the file has :lines lines, :bad of them cannot be read.', (int) $want, ['table' => $table, 'want' => $want, 'lines' => $at['lines'], 'bad' => $at['bad']]);
             }
         }
         if (! $pending) {

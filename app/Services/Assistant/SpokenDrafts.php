@@ -5,6 +5,7 @@ namespace App\Services\Assistant;
 use App\Services\Assistant\Locked\LockedAnswers;
 use App\Services\Assistant\Voice\CommandWords;
 use App\Services\Mailboxes\MailDrafts;
+use App\Support\ReaderLanguage;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
@@ -49,7 +50,7 @@ class SpokenDrafts
         if ($draft === null) {
             return __('You have no mail draft that waits for you.');
         }
-        $facts = ['subject' => $draft->subject, 'to' => implode(', ', self::to($draft))];
+        $facts = ['subject' => $draft->subject, 'to' => ReaderLanguage::list(self::to($draft))];
         if ($act === 'read') {
             return __('Your mail to :to about :subject says: :words', $facts + ['words' => mb_substr((string) $draft->body, 0, 1500)]);
         }

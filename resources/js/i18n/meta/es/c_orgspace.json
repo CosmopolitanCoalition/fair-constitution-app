@@ -729,11 +729,6 @@
     "provider": "second-pass:claude-sonnet-5-6",
     "second_pass_reason": "a paid membership seat is \"plaza\", not an elected \"escaño\""
   },
-  "mem_seats_used": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "a paid membership seat is \"plaza\", not an elected \"escaño\""
-  },
   "member_tools": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"

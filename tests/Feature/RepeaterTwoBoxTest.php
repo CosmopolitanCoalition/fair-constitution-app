@@ -303,7 +303,7 @@ class RepeaterTwoBoxTest extends TestCase
 
         // One place allowed, two asked.
         $bo = $this->permitted(1);
-        $this->goLive($ann)->assertStatus(422)->assertJsonFragment(['message' => 'Birch box did not take the stream. It sends to at most 1 places. You can also choose to send straight from this box.']);
+        $this->goLive($ann)->assertStatus(422)->assertJsonFragment(['message' => 'Birch box did not take the stream. It sends to at most 1 place. You can also choose to send straight from this box.']);
 
         // One stream at a time: a second person's start is refused while the first runs.
         $this->on('b', fn () => $this->assertNull(app(Repeaters::class)->permit($bo, $this->ids['a']['peer_id'], 5, 1)));

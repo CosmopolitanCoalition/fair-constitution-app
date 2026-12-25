@@ -9,6 +9,7 @@ use App\Services\Media\Worker\Kinds\ImportCopyJob;
 use App\Services\Media\Worker\MediaOwnerFolder;
 use App\Services\Media\Worker\MediaWorker;
 use App\Services\Organizations\OrgAssets;
+use App\Support\ReaderLanguage;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -129,9 +130,9 @@ class MediaImport
             }
             if ($limit > 0 && $steps >= $limit) {
                 $this->worker->pause($jobId);
-                $this->ledger->finish($runId, 'stopped', __('Stopped after :steps steps. Run the same line again to go on.', ['steps' => $steps]));
+                $this->ledger->finish($runId, 'stopped', trans_choice('{1} Stopped after :steps step. Run the same line again to go on.|[2,*] Stopped after :steps steps. Run the same line again to go on.', (int) $steps, ['steps' => $steps]));
 
-                return $this->result('stopped', $runId, $jobId, __('Stopped after :steps steps. Run the same line again to go on.', ['steps' => $steps]));
+                return $this->result('stopped', $runId, $jobId, trans_choice('{1} Stopped after :steps step. Run the same line again to go on.|[2,*] Stopped after :steps steps. Run the same line again to go on.', (int) $steps, ['steps' => $steps]));
             }
             if ($row->state === 'queued') {
                 return $this->result('waiting', $runId, $jobId, __('The copy waits for a free place in the media worker. It runs on its own. The import page shows its counts.'));
@@ -154,7 +155,7 @@ class MediaImport
             $row = DB::table(MediaWorker::TABLE)->where('id', $jobId)->first();
             if ($run !== null && $row !== null) {
                 $p = MediaWorker::progress($row);
-                $say(__('Step :steps_done of :steps_total. Copied :written, before :skipped, refused :refused. :value s:value_2.', ['steps_done' => $p['steps_done'], 'steps_total' => $p['steps_total'], 'written' => $run->written, 'skipped' => $run->skipped, 'refused' => $run->refused, 'value' => sprintf('%.1f', microtime(true) - $began), 'value_2' => $p['left_seconds'] !== null ? ', '.__('about :seconds s left', ['seconds' => $p['left_seconds']]) : '']));
+                $say(__('Step :steps_done of :steps_total. Copied :written, before :skipped, refused :refused. :value s:value_2.', ['steps_done' => $p['steps_done'], 'steps_total' => $p['steps_total'], 'written' => $run->written, 'skipped' => $run->skipped, 'refused' => $run->refused, 'value' => ReaderLanguage::number((float) (microtime(true) - $began), 1), 'value_2' => $p['left_seconds'] !== null ? ', '.__('about :seconds s left', ['seconds' => $p['left_seconds']]) : '']));
             }
         }
 
@@ -201,7 +202,7 @@ class MediaImport
                 $bytes += (int) @filesize($real);
             }
             if (($i + 1) % ImportRunner::chunk() === 0) {
-                $say(__('Files :count of :count_2 read. :value s.', ['count' => $i + 1, 'count_2' => count($files), 'value' => sprintf('%.1f', microtime(true) - $began)]));
+                $say(__('Files :count of :count_2 read. :value s.', ['count' => $i + 1, 'count_2' => count($files), 'value' => ReaderLanguage::number((float) (microtime(true) - $began), 1)]));
             }
         }
         $fits = FileCopy::fits($root, $bytes);

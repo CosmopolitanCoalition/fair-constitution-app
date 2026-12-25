@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Media;
 
 use App\Http\Controllers\Controller;
 use App\Models\UserMediaPref;
+use App\Support\ReaderLanguage;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
@@ -64,7 +65,7 @@ class VideoPrefsController extends Controller
 
         // Reject any key outside the known set before validating the rest.
         $unknown = array_diff(array_keys($request->all()), self::ALLOWED);
-        abort_if($unknown !== [], 422, __('Unknown preference keys: :keys', ['keys' => implode(', ', $unknown)]));
+        abort_if($unknown !== [], 422, __('Unknown preference keys: :keys', ['keys' => ReaderLanguage::list($unknown)]));
 
         $validated = $request->validate([
             'audio' => ['sometimes', 'nullable', 'string', 'max:35'],

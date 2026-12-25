@@ -55,7 +55,6 @@
   "proposals_mid": "; rollide andmise heakskiidud asuvad jaotises",
   "proposals_none": "Hetkel ei oota ükski mõõtme heakskiidi.",
   "readiness": "Hosti valmidus",
-  "readiness_checks": "{count} valmiduskontrolli",
   "roles": "Rollid",
   "rollup.amber_none": "Valmidust ei ole teatatud.",
   "rollup.amber_some": "Mõned valmiduskontrollid vajavad tähelepanu.",

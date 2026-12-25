@@ -20,6 +20,7 @@ import SecretInput from '@/Components/Wizard/SecretInput.vue';
 // Lane connections-scopes (W-0509): every outside service with its owner, scopes, uses, last use and stop control.
 import ServiceScopes from '@/Components/Connections/ServiceScopes.vue';
 import TranscriptServices from '@/Components/Connections/TranscriptServices.vue';
+import { listText } from '@/lib/listText.js';
 import '../../../css/cga/box-space.css';
 
 const props = defineProps({ scopes: Array, keys: Array, secrets: Array, shared: Array, incoming: Array, organizations: Array, pending: Array, twoFactorOn: Boolean, types: Array });
@@ -184,7 +185,7 @@ const decide = (id, verb) => run(async () => { await call(`/drafts/${id}/${verb}
                 <li v-for="k in keys" :key="k.id" class="frame-row" :class="{ 'is-done': k.revoked_at }">
                     <span class="frame-row-main">
                         <span class="frame-row-t">{{ k.name }}</span>
-                        <span class="frame-row-s">{{ (k.scopes || []).map(scopeName).join(', ') }}</span>
+                        <span class="frame-row-s">{{ listText((k.scopes || []).map(scopeName)) }}</span>
                         <span class="frame-row-s">{{ t('c_personal.last_used') }}: {{ k.last_used_at ? when(k.last_used_at) : t('c_personal.never_used') }}<template v-if="k.expires_at"> · {{ t('c_personal.expires') }}: {{ when(k.expires_at) }}</template></span>
                     </span>
                     <span class="frame-row-end">
@@ -263,7 +264,7 @@ const decide = (id, verb) => run(async () => { await call(`/drafts/${id}/${verb}
                             <li v-for="g in sharing[s.id].grants" :key="g.id" class="frame-row">
                                 <span class="frame-row-main">
                                     <span class="frame-row-t">{{ g.grantee }}</span>
-                                    <span class="frame-row-s">{{ g.uses.map(useName).join(', ') }}<template v-if="g.expires_at"> · {{ t('c_personal.expires') }}: {{ when(g.expires_at) }}</template></span>
+                                    <span class="frame-row-s">{{ listText(g.uses.map(useName)) }}<template v-if="g.expires_at"> · {{ t('c_personal.expires') }}: {{ when(g.expires_at) }}</template></span>
                                 </span>
                                 <span class="frame-row-end"><Btn variant="ghost" size="sm" :disabled="busy" @click="unshare(s.id, g.id)">{{ t('c_personal.cred_stop') }}</Btn></span>
                             </li>

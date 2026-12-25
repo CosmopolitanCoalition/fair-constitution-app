@@ -192,7 +192,7 @@ class LifterLmsImport
                 foreach ($lessons as $li => $lesson) {
                     $ordering++;
                     if (++$lessonsSeen > self::MAX_LESSONS) {
-                        $report['other'][] = __('An import makes up to :max_lessons lessons; the rest was left out.', ['max_lessons' => self::MAX_LESSONS]);
+                        $report['other'][] = trans_choice('{1} An import makes up to :max_lessons lesson; the rest was left out.|[2,*] An import makes up to :max_lessons lessons; the rest was left out.', self::MAX_LESSONS, ['max_lessons' => self::MAX_LESSONS]);
                         break 3;
                     }
                     $ref = $courseRef.'/lesson-'.(string) ($lesson['id'] ?? $si.'-'.$li);

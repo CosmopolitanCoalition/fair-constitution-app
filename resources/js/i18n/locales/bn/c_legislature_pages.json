@@ -197,7 +197,6 @@
   "districts.giant_incomplete_title": "এই স্কোপের মধ্যে বরাদ্দহীন কম্পোজিটেবল চিলড্রেন",
   "districts.giant_none_title": "এখনো কোনো উপ-নির্বাচনী এলাকা নেই",
   "districts.giant_overage_title": "চিলড্রেন নির্বাচনী এলাকা বরাদ্দ বাজেটের বেশি",
-  "districts.giant_partial_title": "{budget} এর মধ্যে {assigned} আসন বরাদ্দ করা হয়েছে",
   "districts.halt_autoseed": "অটোসিড বন্ধ করুন",
   "districts.halt_note": "বর্তমান স্কোপ কমিট করার পর থামবে",
   "districts.halt_requested": "বন্ধ করার অনুরোধ করা হয়েছে — বর্তমান স্কোপ শেষ করে থামছে…",

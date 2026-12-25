@@ -487,7 +487,7 @@ class CommitteeAssignmentService
             if ($live->count() < (int) $committee->seats) {
                 $notes[] = [
                     'committee_id' => (string) $committee->id,
-                    'note'         => __(':count of :seats seats filled. Refill by whole-house RCV (WF-LEG-13).', ['count' => $live->count(), 'seats' => (int) $committee->seats]),
+                    'note'         => trans_choice('{1} :count of :seats seat filled. Refill by whole-house RCV (WF-LEG-13).|[2,*] :count of :seats seats filled. Refill by whole-house RCV (WF-LEG-13).', (int) $committee->seats, ['count' => $live->count(), 'seats' => (int) $committee->seats]),
                 ];
             }
 

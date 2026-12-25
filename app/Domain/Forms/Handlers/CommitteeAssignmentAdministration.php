@@ -7,6 +7,7 @@ use App\Domain\Forms\Support\ChamberActor;
 use App\Models\User;
 use App\Services\Legislature\CommitteeAssignmentService;
 use App\Services\PublicRecordService;
+use App\Support\CountedWords;
 
 /**
  * F-SPK-005 — Committee Assignment Administration (chamber ops §C.4):
@@ -63,15 +64,15 @@ class CommitteeAssignmentAdministration implements FormHandler
         $this->records->publish(
             kind: 'certification',
             title: sprintf(
-                'Committee assignments certified: %d placement(s) across %d committee(s)',
-                count($snapshot['placements']),
-                count($snapshot['committees'])
+                'Committee assignments certified: %s across %s',
+                CountedWords::of(count($snapshot['placements']), 'placement'),
+                CountedWords::of(count($snapshot['committees']), 'committee')
             ),
             body: sprintf(
-                '%d contested seat(s) resolved by normalized vote share (Art. II §4 · as implemented); '
-                . '%d exhaustion placement(s).',
-                count($snapshot['contests']),
-                count($snapshot['exhaustion'])
+                '%s resolved by normalized vote share (Art. II §4 · as implemented); '
+                . '%s.',
+                CountedWords::of(count($snapshot['contests']), 'contested seat'),
+                CountedWords::of(count($snapshot['exhaustion']), 'exhaustion placement')
             ),
             attrs: [
                 'actor_user_id'   => $actor?->getKey() !== null ? (string) $actor->getKey() : null,

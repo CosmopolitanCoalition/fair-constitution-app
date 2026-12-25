@@ -34,7 +34,7 @@ import test from 'node:test';
 import vm from 'node:vm';
 import * as Vue from 'vue';
 import { parse, compileScript } from '@vue/compiler-sfc';
-import { emptyValueStub } from './lib/enI18nStub.mjs';
+import { emptyValueStub, stubFor } from './lib/enI18nStub.mjs';
 
 const read = (file) => readFileSync(new URL('../../resources/js/' + file, import.meta.url), 'utf8');
 const snapshot = (value) => JSON.parse(JSON.stringify(value));
@@ -100,6 +100,7 @@ async function mount(t, pageFile, props, realExtra = []) {
                 : file === 'lib/csrf' ? { csrfFetch: async () => ({ ok: true, json: async () => ({}) }) }
                 : file === 'composables/useLocaleFormat' ? { useLocaleFormat: () => ({ date: (d) => String(d), number: (v) => String(v) }) }
                 : file === 'lib/joinText.js' ? { tail: (text) => ' ' + String(text ?? '').trimStart() }
+                : /^lib\/(money|listText|numberText)\.js$/.test(file) ? stubFor(name)
                 : file === 'lib/plain.js' ? { plainState: (s) => String(s) }
                 : file === 'Components/Ui/HistoryPager.vue' ? { default: Pager }
                 : file === 'Components/Ui/Icon.vue' ? { default: Icon }

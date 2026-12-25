@@ -197,7 +197,6 @@
   "districts.giant_incomplete_title": "Nieprzypisane składniki potomne w tym zakresie",
   "districts.giant_none_title": "Brak podokręgów",
   "districts.giant_overage_title": "Podokręgi przekraczają przydzielony budżet",
-  "districts.giant_partial_title": "przypisano {assigned} z {budget} mandatów",
   "districts.halt_autoseed": "Zatrzymaj autoseed",
   "districts.halt_note": "zatrzymuje się po zatwierdzeniu obecnego zakresu",
   "districts.halt_requested": "Poproszono o zatrzymanie — kończenie obecnego zakresu, potem stop…",

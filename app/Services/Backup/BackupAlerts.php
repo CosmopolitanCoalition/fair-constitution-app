@@ -122,14 +122,14 @@ class BackupAlerts
         foreach (array_diff(app(RestoreDrill::class)->late(), ['database']) as $kind) {
             $what = fn () => \App\Support\Words::word(self::KIND_WORDS[$kind]);
             if ($this->raise('backup:missed:restore:'.$kind.':'.now()->format('Ym'), fn () => __('A restore test did not run'),
-                fn () => __('No restore test of :what passed in the last :days days. Open the Backups page to see the last one.', ['what' => $what(), 'days' => app(DatabasePlan::class)->testDays()])) !== null) {
+                fn () => trans_choice('{1} No restore test of :what passed in the last :days day. Open the Backups page to see the last one.|[2,*] No restore test of :what passed in the last :days days. Open the Backups page to see the last one.', (int) app(DatabasePlan::class)->testDays(), ['what' => $what(), 'days' => app(DatabasePlan::class)->testDays()])) !== null) {
                 $reported[] = "restore:$kind";
             }
         }
         // W-0513: the monthly restore test of the whole-database backup is late.
         $plan = app(DatabasePlan::class);
         if ($plan->weekly() && $plan->testLate() && $this->raise('backup:missed:restore:'.($plan->lastTest()?->format('YmdHis') ?? 'none'), fn () => __('A restore test did not run'),
-            fn () => __('No restore test of the database backup passed in the last :days days. Open the Backups page to see the last one.', ['days' => $plan->testDays()])) !== null) {
+            fn () => trans_choice('{1} No restore test of the database backup passed in the last :days day. Open the Backups page to see the last one.|[2,*] No restore test of the database backup passed in the last :days days. Open the Backups page to see the last one.', (int) $plan->testDays(), ['days' => $plan->testDays()])) !== null) {
             $reported[] = 'restore';
         }
 

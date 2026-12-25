@@ -178,7 +178,6 @@
   "mem_seats_hint": "Vous payez la cotisation de chaque siège. Vous donnez un siège à une personne par son adresse e-mail. La personne devient membre quand elle accepte. Vous pouvez reprendre un siège à tout moment.",
   "mem_seats_save": "Enregistrer le nombre de sièges",
   "mem_seats_saved": "Le nombre de sièges est enregistré.",
-  "mem_seats_used": "Sièges donnés : {used} sur {seats}.",
   "member_tools": "Pour les membres",
   "members_signin": "Connectez-vous pour voir cette partie",
   "members_signin_body": "La liste des membres est ouverte aux personnes connectées.",

@@ -197,7 +197,6 @@
   "districts.giant_incomplete_title": "Fills composables no assignats dins d'aquest àmbit",
   "districts.giant_none_title": "Encara no hi ha subdistrictes",
   "districts.giant_overage_title": "Els districtes fills superen el pressupost repartit",
-  "districts.giant_partial_title": "{assigned} de {budget} escòs assignats",
   "districts.halt_autoseed": "Aturar semença automàtica",
   "districts.halt_note": "s'atura després de confirmar l'àmbit actual",
   "districts.halt_requested": "Atur sol·licitat — finalitzant l'àmbit actual, després s'aturarà…",

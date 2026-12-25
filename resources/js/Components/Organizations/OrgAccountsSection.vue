@@ -20,6 +20,7 @@ import { serviceGroups } from '@/lib/connectGuide.js';
 import { csrfFetch } from '@/lib/csrf';
 import { parseTs } from '@/lib/workspaceApi';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
+import { listText } from '@/lib/listText.js';
 
 const props = defineProps({ organizationId: { type: String, required: true } });
 const emit = defineEmits(['changed', 'ready']); // changed: an account came, went or changed. ready: the list has its place on the page
@@ -116,10 +117,10 @@ onMounted(() => call('', { method: 'GET', headers: { Accept: 'application/json' 
                         </span>
                     </div>
                     <p class="muted">{{ t('c_personal.oac_allowed') }}
-                        <template v-if="a.uses.length">{{ a.uses.map(useLabel).join(', ') }}</template>
+                        <template v-if="a.uses.length">{{ listText(a.uses.map(useLabel)) }}</template>
                         <template v-else>{{ t('c_personal.oac_nothing_allowed') }}</template>
                     </p>
-                    <p v-if="settingsOf(a).length" class="muted">{{ t('c_connectguide.org_chosen', { what: settingsOf(a).join(', ') }) }}</p>
+                    <p v-if="settingsOf(a).length" class="muted">{{ t('c_connectguide.org_chosen', { what: listText(settingsOf(a)) }) }}</p>
                     <p v-if="a.goes_to">{{ a.goes_to }}</p>
                     <FollowerLine v-if="a.followers" :row="a.followers" />
                     <p v-if="a.note" class="muted">{{ a.note }}</p>

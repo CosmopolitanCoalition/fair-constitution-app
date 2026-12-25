@@ -9,6 +9,7 @@ import { useI18n } from 'vue-i18n'
 import FsHead from '@/Components/FirstStart/FsHead.vue'
 import CitePanel from '@/flows/CitePanel.vue'
 import { ballotDraft, clearBallotDraft } from './BallotRank.vue'
+import { listText } from '@/lib/listText.js';
 
 const props = defineProps({ flow: { type: Object, required: true } })
 const { t: tt } = useI18n()
@@ -19,7 +20,7 @@ const rec = computed(() => props.flow.lastAct || props.flow.actRecord)
 const done = computed(() => rec.value?.status === 'accepted')
 const ranking = computed(() => ballotDraft.list)
 const voters = computed(() => (rec.value?.others || []).filter((o) => o.form && o.status === 'accepted').length)
-const roles = computed(() => (rec.value?.who || []).map((r) => tt('c_references.role.' + r)).join(', '))
+const roles = computed(() => listText((rec.value?.who || []).map((r) => tt('c_references.role.' + r))))
 
 async function cast() {
     if (done.value || props.flow.busy || !ranking.value.length) return

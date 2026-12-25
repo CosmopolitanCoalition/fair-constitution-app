@@ -123,7 +123,6 @@
   "review_issues_section.col_level": "Lygmuo",
   "review_issues_section.col_name": "Pavadinimas",
   "review_issues_section.col_population": "Gyventojai",
-  "review_issues_section.coverage_line": "{withPop} iš {total} jurisdikcijų turi gyventojų",
   "review_issues_section.decision_saved_title": "Sprendimas išsaugotas šioje sesijoje",
   "review_issues_section.empty_state": "Duomenų kokybės problemų ne aptikta. Galima užbaigti konfigūravimą.",
   "review_issues_section.heading": "Duomenų kokybės peržiūra",

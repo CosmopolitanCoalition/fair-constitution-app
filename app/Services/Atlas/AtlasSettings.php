@@ -110,10 +110,10 @@ class AtlasSettings
             return __('This node is not ready for these settings yet.');
         }
         if ($grid !== null && ($grid < self::MIN_GRID || $grid > self::MAX_GRID)) {
-            return __('Choose a grid between :min_grid and :max_grid degrees.', ['min_grid' => self::MIN_GRID, 'max_grid' => self::MAX_GRID]);
+            return trans_choice('{1} Choose a grid between :min_grid and :max_grid degree.|[2,*] Choose a grid between :min_grid and :max_grid degrees.', self::MAX_GRID, ['min_grid' => self::MIN_GRID, 'max_grid' => self::MAX_GRID]);
         }
         if ($floor !== null && ($floor < 1 || $floor > self::MAX_K_FLOOR)) {
-            return __('Choose a smallest group between 1 and :max_k_floor people.', ['max_k_floor' => self::MAX_K_FLOOR]);
+            return trans_choice('{1} Choose a smallest group between 1 and :max_k_floor person.|[2,*] Choose a smallest group between 1 and :max_k_floor people.', self::MAX_K_FLOOR, ['max_k_floor' => self::MAX_K_FLOOR]);
         }
         $this->write(['grid_degrees' => $grid, 'k_floor' => $floor, 'updated_by' => $actorId]);
 

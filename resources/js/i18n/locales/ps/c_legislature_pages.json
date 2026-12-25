@@ -197,7 +197,6 @@
   "districts.giant_incomplete_title": "په دې ساحه کې نادیده композиټ وړک‌ها",
   "districts.giant_none_title": "تر اوسه هیڅ فرعي حوزه نشته",
   "districts.giant_overage_title": "فرعي حوزه‌ها د ویشل شوي بودیجې څخه زیاتې دي",
-  "districts.giant_partial_title": "{assigned} له {budget} څوکۍ ویشل شوې",
   "districts.halt_autoseed": "اتوسید (autoseed) ودروئ",
   "districts.halt_note": "له اوسنۍ ساحې د ثبت وروسته درېږي",
   "districts.halt_requested": "د درېدو غوښتنه شوې — اوسنیه ساحه بشپړوي، بیا درېږي…",

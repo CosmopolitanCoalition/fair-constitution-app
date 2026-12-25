@@ -257,7 +257,7 @@ class ChamberController extends Controller
                 'desc'    => __('Every elected member takes the oath; the seat flips elected → seated.'),
                 'basis'   => 'Art. II §1',
                 'done_at' => $servingCount > 0 && $seatedCount === $servingCount ? 'all-seated' : null,
-                'note'    => __(':seated of :serving serving members seated', ['seated' => $seatedCount, 'serving' => $servingCount]),
+                'note'    => trans_choice('{1} :seated of :serving serving member seated|[2,*] :seated of :serving serving members seated', (int) $servingCount, ['seated' => $seatedCount, 'serving' => $servingCount]),
                 'act_href' => null,
             ],
             [
@@ -311,7 +311,7 @@ class ChamberController extends Controller
                 'desc'    => __('Committees by supermajority; faction-independent assignment follows.'),
                 'basis'   => 'Art. II §4',
                 'done_at' => $committees > 0 ? 'done' : null,
-                'note'    => $committees > 0 ? __(':count committee(s)', ['count' => $committees]) : null,
+                'note'    => $committees > 0 ? trans_choice('{1} :count committee|[2,*] :count committees', (int) $committees, ['count' => $committees]) : null,
                 'act_href' => $committees > 0 ? "/legislatures/{$legislature->id}/committees" : null,
             ],
         ];

@@ -501,10 +501,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "chg_o_count": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "chg_o_failed": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -1713,24 +1709,9 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "jc_w_override_adopted": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "\"votos a favor de {serving} miembros\" reads as votes in favor of those members."
-  },
-  "jc_w_override_failed": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "\"votos a favor de {serving} miembros\" reads as votes in favor of those members."
-  },
   "jc_w_override_none": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
-  },
-  "jc_w_override_open": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "\"votos a favor de {serving} miembros\" reads as votes in favor of those members."
   },
   "jc_w_remedy_due": {
     "status": "machine",
@@ -2291,11 +2272,6 @@
   "un_move_voted": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
-  },
-  "un_need": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "\"votos a favor de {serving} miembros\" reads as votes in favor of those members."
   },
   "un_no_seat": {
     "status": "machine",

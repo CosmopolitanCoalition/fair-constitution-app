@@ -260,7 +260,7 @@ test('workout mode shows the work count down and the round, starts a timed step 
         assert.ok(typeof en[key] === 'string' && en[key].length > 3, key);
     }
     // Every value a line names is given by cueFor.
-    assert.deepEqual(en.cue_round_work.match(/\{\w+\}/g).sort(), ['{name}', '{n}', '{rounds}', '{round}']);
+    for (const form of en.cue_round_work.split(' | ')) assert.deepEqual(form.match(/\{\w+\}/g).sort(), ['{name}', '{n}', '{rounds}', '{round}']);
     assert.deepEqual(Object.keys(en), Object.keys(en).slice().sort((a, b) => Buffer.compare(Buffer.from(a), Buffer.from(b))), 'the keys are in byte order');
     // The program editor writes the rounds of a day.
     const editor = await readFile(new URL('../../resources/js/Pages/Personal/Workouts.vue', import.meta.url), 'utf8');

@@ -456,7 +456,7 @@ function adjourn() {
         <template v-if="session && live">
             <FrameCard :title="t('c_legislature_workspace.session_console.session_no', { n: session.session_no }, 'Session {n}')">
                 <p><CivicChip :tone="session.status === 'open' ? 'ok' : session.status === 'failed_quorum' ? 'bad' : 'info'">{{ sessionWord(session.status) }}</CivicChip></p>
-                <p class="civ-note frame-card-foot">{{ t('c_civic_frame.ses_opened', { opened: fmt(session.opened_at), serving: session.serving_at_open }) }}</p>
+                <p class="civ-note frame-card-foot">{{ t('c_civic_frame.ses_opened', { opened: fmt(session.opened_at), serving: session.serving_at_open, count: session.serving_at_open }) }}</p>
             </FrameCard>
 
             <!-- ================================ attendance & quorum ===== -->
@@ -633,7 +633,7 @@ function adjourn() {
                             <p class="civ-note ses-gap">{{ t('c_civic_frame.ses_waiting') }}</p>
                             <!-- Ruling waiting-question-timer: the day it expires, and the members who ask that it be put. -->
                             <p v-if="motion.expires_on" class="civ-note">{{ t('c_civic_frame.ses_expires', { date: motion.expires_on }) }}</p>
-                            <p v-if="motion.demands_needed" class="civ-note">{{ t('c_civic_frame.ses_demands', { n: motion.demands, needed: motion.demands_needed }) }}</p>
+                            <p v-if="motion.demands_needed" class="civ-note">{{ t('c_civic_frame.ses_demands', { n: motion.demands, needed: motion.demands_needed, count: motion.demands_needed }) }}</p>
                             <div v-if="motion.can_demand && can.vote" class="civ-actions ses-gap">
                                 <Btn variant="secondary" size="sm" :disabled="putting === motion.id" @click="demandQuestion(motion.id)">{{ t('c_civic_frame.ses_demand') }}</Btn>
                             </div>

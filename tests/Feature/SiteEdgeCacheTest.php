@@ -124,7 +124,7 @@ class SiteEdgeCacheTest extends TestCase
         $this->signOut();
         $this->get('/site/ann-site')->assertOk();
         $edge = $this->actingAs($ann)->getJson("/settings/sites/{$site['id']}/data")->json('edge');
-        $this->assertSame([false, 'Cloudflare refused the purge (answer 403). 0 of 1 addresses were purged.'], [$edge['ok'], $edge['message']]);
+        $this->assertSame([false, 'Cloudflare refused the purge (answer 403). 0 of 1 address was purged.'], [$edge['ok'], $edge['message']]);
     }
 
     public function test_the_edge_service_does_not_answer_or_does_not_know_the_domain(): void

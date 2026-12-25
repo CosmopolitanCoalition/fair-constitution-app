@@ -20,6 +20,7 @@ use App\Services\Sites\Sites;
 use App\Services\Sites\SiteSearchServices;
 use App\Services\Sites\Toolkit\ToolkitPrint;
 use App\Services\Sites\Toolkit\TrepStar;
+use App\Support\ReaderLanguage;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -245,7 +246,7 @@ final class KeysGuide
         }
         $f = DB::table('site_search_figures')->where('site_id', $site->id)->first();
 
-        return ['status' => 'accepted', 'words' => __(':clicks clicks and :views views in the last 28 days.', ['clicks' => (int) $f->clicks, 'views' => (int) $f->views])];
+        return ['status' => 'accepted', 'words' => trans_choice('{1} :clicks click and :views views in the last 28 days.|[2,*] :clicks clicks and :views views in the last 28 days.', (int) $f->clicks, ['clicks' => (int) $f->clicks, 'views' => (int) $f->views])];
     }
 
     // ── Toolkits (W-1050) ────────────────────────────────────────────────────────────────────
@@ -318,7 +319,7 @@ final class KeysGuide
         if (! $this->mayMoney($holder, $type, $id)) {
             return self::state(false, __('You do not manage that holder.'), null);
         }
-        $names = DB::table('payment_accounts')->where('owner_type', $type)->where('owner_id', $id)->limit(10)->pluck('provider')->map(fn ($p) => ucfirst((string) $p))->implode(', ');
+        $names = ReaderLanguage::list(DB::table('payment_accounts')->where('owner_type', $type)->where('owner_id', $id)->limit(10)->pluck('provider')->map(fn ($p) => ucfirst((string) $p)));
 
         return $names !== '' ? self::state(true, __('Connected: :names.', ['names' => $names]), PaymentsController::hrefFor($type, $id))
             : self::state(false, __('No payment provider is connected yet. Choose the holder on the page, then follow the steps of the provider. The provider needs a key and the address for its notices.'), PaymentsController::hrefFor($type, $id));
@@ -501,7 +502,7 @@ final class KeysGuide
         $n = $this->signedIn($holder, $kind)->count();
 
         return self::state($n > 1, match (true) {
-            $n > 1 => __('You have :n accounts of this service.', ['n' => $n]),
+            $n > 1 => trans_choice('{1} You have :n account of this service.|[2,*] You have :n accounts of this service.', $n, ['n' => $n]),
             $n === 1 => __('You have one account. Open the card ":name", type a name such as Work under "Add another account", and sign in with the other account.', ['name' => $name]),
             default => __('You have no account of this service yet. Connect the first one, then add the second one.'),
         }, $n > 0 ? '/connections/services' : '/connections/services/'.$kind.'/setup');
@@ -523,6 +524,6 @@ final class KeysGuide
             }
         }
 
-        return ['status' => 'accepted', 'words' => __('All :n accounts answered.', ['n' => $rows->count()])];
+        return ['status' => 'accepted', 'words' => trans_choice('{1} All :n account answered.|[2,*] All :n accounts answered.', (int) $rows->count(), ['n' => $rows->count()])];
     }
 }

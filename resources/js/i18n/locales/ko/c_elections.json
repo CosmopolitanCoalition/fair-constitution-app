@@ -230,7 +230,6 @@
   "results.download_csv": "전체 집계 기록 다운로드 (CSV)",
   "results.droop_quota_sr": "드룹 쿼터 {n}",
   "results.elected_round": "당선 · 라운드 {round}",
-  "results.elected_title": "당선 — {total}개 의석 중 {n}개",
   "results.intro": "모든 의석은 이번 단일 집계에서 채워집니다. 선호하는 후보자가 여유 있게 당선되거나 탈락하면 귀하의 투표는 다음 선택지로 이동하여 투표가 낭비되지 않습니다. 기입 투표는 최종 후보자와 동일하게 집계되며, 아래의 전체 기록은 공개되고 감사가 가능합니다.",
   "results.mid_label": "라운드 {a}–{b} — 각 라운드를 확장하여 투표 이전 내역을 확인하십시오",
   "results.observers_caption": "등록 참관인",

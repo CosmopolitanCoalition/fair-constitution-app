@@ -123,7 +123,6 @@
   "review_issues_section.col_level": "Level",
   "review_issues_section.col_name": "Nama",
   "review_issues_section.col_population": "Populasi",
-  "review_issues_section.coverage_line": "{withPop} dari {total} yurisdiksi memiliki populasi",
   "review_issues_section.decision_saved_title": "Keputusan disimpan sesi ini",
   "review_issues_section.empty_state": "Tidak ada masalah kualitas data yang terdeteksi. Siap menyelesaikan pengaturan.",
   "review_issues_section.heading": "Tinjauan kualitas data",

@@ -225,10 +225,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "operator_setup.channels_on": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "operator_setup.choose_role": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -1652,10 +1648,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "step2_media.card_films": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "step2_media.card_title": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -1750,10 +1742,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "step2_media.progress_failed": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "step2_media.progress_files": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -2297,10 +2285,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "step3_districts.right_bonus_seats": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "step3_districts.right_drift": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -2760,10 +2744,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "step4_scale_up.btn_starting": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "step4_scale_up.building_worklist": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -3460,14 +3440,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "step5_simulate.readiness_review": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "step5_simulate.readiness_verified": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "step5_simulate.readiness_verified_count": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },

@@ -130,7 +130,7 @@ final class ElectionScheduleGuide
         $lines[] = self::line($seat ? 'es_you_board' : 'es_you_not');
         $lines[] = $election->finalist_cutoff_at === null ? self::line('es_no_dates') : self::line('es_dates', $this->shown($election));
         [$approval, $window] = $this->rules($election);
-        $lines[] = self::line('es_rules', ['approval' => $approval, 'window' => $window]);
+        $lines[] = self::line('es_rules', ['approval' => $approval, 'count' => $approval, 'window' => $window]);
         $ends = $election->legislature_id !== null ? DB::table('legislatures')->where('id', $election->legislature_id)->value('term_ends_on') : null;
         if ($ends !== null) {
             $lines[] = self::line('es_term_ends', ['date' => self::day($ends)]);

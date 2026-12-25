@@ -197,7 +197,6 @@
   "districts.giant_incomplete_title": "Óúthlutuð samsetjanleg börn innan þessa umfangs",
   "districts.giant_none_title": "Engin undirdæmi enn",
   "districts.giant_overage_title": "Barnadæmi fara yfir úthlutaðan fjárhags",
-  "districts.giant_partial_title": "{assigned} af {budget} sætum úthlutuð",
   "districts.halt_autoseed": "Stöðva sjálfsaðsóun",
   "districts.halt_note": "stoppar eftir að núverandi umfang er staðfest",
   "districts.halt_requested": "Beðið um stöðvun — lokar núverandi umfangi, stoppar því eftir...",

@@ -230,7 +230,6 @@
   "results.download_csv": "Ladda ner fullständig räkningslogg (CSV)",
   "results.droop_quota_sr": "Droops kvot {n}",
   "results.elected_round": "vald · runda {round}",
-  "results.elected_title": "Vald — {n} av {total} platser",
   "results.intro": "Varje plats fylls i denna enda räkning. Din röst går till ditt nästa val när din favorit antingen vinner med marginal eller åker ut, så att ingen röst går förlorad. Skrivna kandidater räknas precis som finalister, och den fullständiga loggen nedan är offentlig och granskningsbar.",
   "results.mid_label": "Rundor {a}–{b} — expandera valfri runda för att se röstöverföringar",
   "results.observers_caption": "Registrerade observatörer",

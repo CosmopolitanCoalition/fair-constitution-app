@@ -76,7 +76,7 @@ class OpinionRulingFiling implements FormHandler
 
         // opinions.title holds 255 characters. A longer title is refused here, not by the database.
         if (mb_strlen($title) > self::MAX_TITLE_CHARS) {
-            throw new ConstitutionalViolation(__('The title of an opinion is at most :max characters.', ['max' => self::MAX_TITLE_CHARS]), 'CGA Forms Catalog');
+            throw new ConstitutionalViolation(trans_choice('{1} The title of an opinion is at most :max character.|[2,*] The title of an opinion is at most :max characters.', self::MAX_TITLE_CHARS, ['max' => self::MAX_TITLE_CHARS]), 'CGA Forms Catalog');
         }
 
         // IO-2 — the appellate outcome (operator ruling 2026-09-13,

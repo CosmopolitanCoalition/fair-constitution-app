@@ -13,6 +13,7 @@ use App\Services\Media\SoundChoices;
 use App\Services\Messages\DirectMessages;
 use App\Services\Node\NodeKits;
 use App\Services\Notifications\NotificationSettings;
+use App\Support\ReaderLanguage;
 use App\Support\ThemeChoice;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -301,7 +302,7 @@ class PersonalActs
         }
         $text = trim(self::str($args, 'text'));
         if (($problem = self::textProblem($text, __('What should the message say?'),
-            __('That message is too long for me. Keep it under :max_text characters, or write it on the Messages page.', ['max_text' => self::MAX_TEXT]))) !== null) {
+            trans_choice('{1} That message is too long for me. Keep it under :max_text character, or write it on the Messages page.|[2,*] That message is too long for me. Keep it under :max_text characters, or write it on the Messages page.', self::MAX_TEXT, ['max_text' => self::MAX_TEXT]))) !== null) {
             return ['problem' => $problem];
         }
         $me = User::query()->find($userId);
@@ -322,7 +323,7 @@ class PersonalActs
         }
         $text = trim(self::str($args, 'text'));
         if (($problem = self::textProblem($text, __('What should the post say? For example: write a post for my household: dinner is at seven.'),
-            __('That post is too long for me. Keep it under :max_text characters, or write it on the Posts page.', ['max_text' => self::MAX_TEXT]))) !== null) {
+            trans_choice('{1} That post is too long for me. Keep it under :max_text character, or write it on the Posts page.|[2,*] That post is too long for me. Keep it under :max_text characters, or write it on the Posts page.', self::MAX_TEXT, ['max_text' => self::MAX_TEXT]))) !== null) {
             return ['problem' => $problem];
         }
         $rows = $this->audienceRows($userId);
@@ -338,7 +339,7 @@ class PersonalActs
     private function settingPlan(array $args): array
     {
         $given = trim(self::str($args, 'setting'));
-        $only = __('I can change only these settings: :settings.', ['settings' => implode(', ', array_map(fn ($name) => __($name), array_keys(self::SETTINGS)))]);
+        $only = __('I can change only these settings: :settings.', ['settings' => ReaderLanguage::list(array_map(fn ($name) => __($name), array_keys(self::SETTINGS)))]);
         if ($given === '') {
             return ['problem' => __('Which setting?').' '.$only];
         }
@@ -804,7 +805,7 @@ class PersonalActs
 
         return [null, count($names) < 2
             ? __('More than one has the name :names. Open the page and choose the right one there.', ['names' => $names[0]])
-            : __('Which one do you mean: :names or :names_2?', ['names' => implode(', ', array_slice($names, 0, -1)), 'names_2' => $names[count($names) - 1]])];
+            : __('Which one do you mean: :list?', ['list' => ReaderLanguage::listOr($names)])];
     }
 
     /** The first names of a list, for a sentence. */
@@ -812,7 +813,7 @@ class PersonalActs
     {
         $names = array_map(fn ($r) => (string) $r['label'], array_slice($rows, 0, 8));
 
-        $list = implode(', ', $names);
+        $list = ReaderLanguage::list($names);
 
         return count($rows) > 8 ? __(':list and more', ['list' => $list]) : $list;
     }

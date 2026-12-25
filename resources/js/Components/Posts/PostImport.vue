@@ -49,7 +49,7 @@ async function send() {
         </form>
         <p v-if="error" role="alert" class="field-error">{{ error }}</p>
         <div v-if="result" role="status">
-            <p>{{ t('c_personal.pim_done', { written: result.written, skipped: result.skipped, refused: result.refused, left_out: result.left_out }) }}</p>
+            <p>{{ t('c_personal.pim_done', { written: result.written, count: result.written, skipped: result.skipped, refused: result.refused, left_out: result.left_out }) }}</p>
             <p v-if="result.more">{{ t('c_personal.pim_more') }}</p>
         </div>
     </section>

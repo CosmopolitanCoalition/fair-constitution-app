@@ -108,9 +108,9 @@ class FolderCopy
         $total = array_sum($plan['pieces']);
         $free = @disk_free_space($into);
         if ($free !== false && $free < ($total - $doneBytes) * 1.02) {
-            throw new \RuntimeException(__('Not enough free disk space: the copy needs :total bytes and :free are free.', ['total' => $total - $doneBytes, 'free' => (int) $free]));
+            throw new \RuntimeException(trans_choice('{1} Not enough free disk space: the copy needs :total byte and :free are free.|[2,*] Not enough free disk space: the copy needs :total bytes and :free are free.', (int) ($total - $doneBytes), ['total' => $total - $doneBytes, 'free' => (int) $free]));
         }
-        $progress && $progress(__(':count pieces, :total bytes to copy. :before pieces were finished before.', ['count' => count($plan['pieces']), 'total' => $total - $doneBytes, 'before' => $before]));
+        $progress && $progress(trans_choice('{1} :count piece, :total bytes to copy. :before pieces were finished before.|[2,*] :count pieces, :total bytes to copy. :before pieces were finished before.', count($plan['pieces']), ['count' => count($plan['pieces']), 'total' => $total - $doneBytes, 'before' => $before]));
         asort($open);
         $lanes = max(1, (int) (($options['lanes'] ?? 0) ?: $this->lanes()));
         $running = [];
@@ -150,7 +150,7 @@ class FolderCopy
                 }
                 if ($progress && microtime(true) - $told >= 10) {
                     $told = microtime(true);
-                    $progress(__(':count pieces on the way, :before of :count_2 done, :started', ['count' => count($running), 'before' => $before + $out['copied'], 'count_2' => count($plan['pieces']), 'started' => BackupStore::pace($started, $doneBytes - $startBytes, $total - $startBytes)]));
+                    $progress(trans_choice('{1} :count piece on the way, :before of :count_2 done, :started|[2,*] :count pieces on the way, :before of :count_2 done, :started', count($running), ['count' => count($running), 'before' => $before + $out['copied'], 'count_2' => count($plan['pieces']), 'started' => BackupStore::pace($started, $doneBytes - $startBytes, $total - $startBytes)]));
                 }
             }
         } finally {

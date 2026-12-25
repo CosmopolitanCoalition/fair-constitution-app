@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Jobs\ProvisionInstitutionsJob;
 use App\Services\InstitutionProvisionService;
 use App\Services\InstitutionScaleService;
+use App\Support\ReaderLanguage;
 use App\Support\SurfaceMeta;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -68,7 +69,7 @@ class BuildProgressController extends Controller
         $step = $request->input('step');
         if ($step !== null && ! in_array($step, InstitutionProvisionService::STEPS, true)) {
             return back()->withErrors([
-                'step' => __('Unknown step. Known: :steps', ['steps' => implode(', ', InstitutionProvisionService::STEPS)]),
+                'step' => __('Unknown step. Known: :steps', ['steps' => ReaderLanguage::list(InstitutionProvisionService::STEPS)]),
             ]);
         }
 
@@ -76,12 +77,12 @@ class BuildProgressController extends Controller
             $steps = $step !== null ? [$step] : InstitutionProvisionService::STEPS;
             $missing = [];
             foreach ($steps as $s) {
-                $missing[] = $s.': '.number_format($service->pendingTotal($s));
+                $missing[] = $s.': '.ReaderLanguage::number((int) $service->pendingTotal($s));
             }
 
             return back()->with(
                 'status',
-                __('Dry run: missing institutions by step: :missing. Nothing written.', ['missing' => implode(', ', $missing)]),
+                __('Dry run: missing institutions by step: :missing. Nothing written.', ['missing' => ReaderLanguage::list($missing)]),
             );
         }
 

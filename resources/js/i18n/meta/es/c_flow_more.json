@@ -559,10 +559,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "em_need": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "em_next_end": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -1467,10 +1463,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "ps_mine_snapshot": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "ps_mine_where": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -1802,10 +1794,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "rf_out_other": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "rf_out_passed": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },

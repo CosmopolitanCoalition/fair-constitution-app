@@ -123,7 +123,6 @@
   "review_issues_section.col_level": "Cấp",
   "review_issues_section.col_name": "Tên",
   "review_issues_section.col_population": "Dân số",
-  "review_issues_section.coverage_line": "{withPop} trên {total} khu vực quản hạt có dân số",
   "review_issues_section.decision_saved_title": "Quyết định đã được lưu trong phiên này",
   "review_issues_section.empty_state": "Không phát hiện vấn đề chất lượng dữ liệu. Sẵn sàng hoàn tất thiết lập.",
   "review_issues_section.heading": "Xem xét chất lượng dữ liệu",

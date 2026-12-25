@@ -1,7 +1,6 @@
 {
   "back": "वापस",
   "checkin_confirmed": "आपका घर पुष्टि की गई है.",
-  "checkin_days": "{days} के {window} दिनों",
   "checkin_left": "{left} शेष दिन",
   "checkin_none": "अभी तक कोई घर घोषित नहीं किया गया है।",
   "checkin_place": "घर: {place}",

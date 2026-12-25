@@ -2,6 +2,8 @@
 
 namespace App\Services\Assistant;
 
+use App\Support\ReaderLanguage;
+
 /** Read-only snapshot of the box the app runs on: load, memory, swap, disk, uptime. Reads /proc, runs nothing. */
 class HostHealth
 {
@@ -36,10 +38,10 @@ class HostHealth
     {
         $s = $this->snapshot();
         $d = $s['uptime_seconds'];
-        $up = __(':days days :hours hours', ['days' => intdiv($d, 86400), 'hours' => intdiv($d % 86400, 3600)]);
-        $disk = collect($s['disks'])->map(fn ($x) => __(':label disk :pct percent full', ['label' => $x['label'], 'pct' => $x['pct']]))->implode(', ');
+        $up = trans_choice('{1} :days day :hours hours|[2,*] :days days :hours hours', (int) (intdiv($d, 86400)), ['days' => intdiv($d, 86400), 'hours' => intdiv($d % 86400, 3600)]);
+        $disk = collect($s['disks'])->map(fn ($x) => __(':label disk :pct percent full', ['label' => $x['label'], 'pct' => $x['pct']]))->pipe(ReaderLanguage::list(...));
 
-        return __('Load is :load on :cores cores. Memory is :pct percent used. Swap is :pct_2 percent used. :disk. Up for :up.', ['load' => $s['load'][0], 'cores' => $s['cores'], 'pct' => $s['memory']['pct'], 'pct_2' => $s['swap']['pct'], 'disk' => $disk, 'up' => $up]);
+        return trans_choice('{1} Load is :load on :cores core. Memory is :pct percent used. Swap is :pct_2 percent used. :disk. Up for :up.|[2,*] Load is :load on :cores cores. Memory is :pct percent used. Swap is :pct_2 percent used. :disk. Up for :up.', (int) $s['cores'], ['load' => $s['load'][0], 'cores' => $s['cores'], 'pct' => $s['memory']['pct'], 'pct_2' => $s['swap']['pct'], 'disk' => $disk, 'up' => $up]);
     }
 
     /** @return array{total: int, available: int, swap_total: int, swap_free: int} */

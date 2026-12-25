@@ -4,6 +4,7 @@ namespace App\Services\Timers;
 
 use App\Services\Assistant\Voice\CommandWords;
 use App\Services\Flows\Spoken\SpokenAnswers;
+use App\Support\ReaderLanguage;
 use Illuminate\Support\Carbon;
 
 /**
@@ -240,7 +241,7 @@ class TimerWords
         }
 
         // Never three parts: seconds are said only below ten minutes.
-        return count($parts) === 1 ? $parts[0] : __(':first and :last', ['first' => $parts[0], 'last' => $parts[1]]);
+        return ReaderLanguage::listAnd($parts);
     }
 
     /** The length of a timer as a name: "10 minute", "1 hour 30 minute". */

@@ -23,6 +23,7 @@ import Icon from '@/Components/Ui/Icon.vue';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 import { csrfFetch } from '@/lib/csrf';
 import { TOOLKIT_COLUMNS, addResult, chunks, columnsReady, guessColumns, parseCsv } from '@/lib/toolkitRequests.js';
+import { listText } from '@/lib/listText.js';
 
 const props = defineProps({ siteId: { type: String, required: true }, view: { type: Object, required: true }, print: { type: Object, default: () => ({}) },
     /** True: the list is read when the card opens. */
@@ -173,7 +174,7 @@ async function bringIn() {
                 <template #cell-details="{ row }">
                     <dl class="tk-details"><template v-for="(a, i) in row.details" :key="i"><dt>{{ a.label }}</dt><dd>{{ a.value }}</dd></template></dl>
                     <template v-if="row.state === 'asked' || row.state === 'approved'">
-                        <p v-if="row.parcel_missing.length" class="muted">{{ t('c_zo_sites.tk_parcel_missing', { parts: row.parcel_missing.map((k) => t(`c_zo_sites.tk_c_${k}`)).join(', ') }) }}</p>
+                        <p v-if="row.parcel_missing.length" class="muted">{{ t('c_zo_sites.tk_parcel_missing', { parts: listText(row.parcel_missing.map((k) => t(`c_zo_sites.tk_c_${k}`))) }) }}</p>
                         <Btn :id="`tk-edit-${row.id}`" variant="ghost" size="sm" :aria-expanded="parcel?.id === row.id ? 'true' : 'false'" @click="edit(row)">{{ t('c_zo_sites.tk_parcel_edit') }}</Btn>
                         <form v-if="parcel?.id === row.id" class="tk-next" @submit.prevent="saveParcel">
                             <Field v-for="k in info.parts" :key="k" :id="`tk-parcel-${k}`" :label="t(`c_zo_sites.tk_c_${k}`)" :hint="k === 'country' ? t('c_zo_sites.tk_country_hint') : ''"><template #control="{ id, describedBy }">
@@ -225,8 +226,8 @@ async function bringIn() {
             </template></Field>
             <p v-if="!columnsReady(match)" class="muted">{{ t('c_zo_sites.tk_match_need') }}</p>
             <div><Btn variant="primary" type="submit" :disabled="importing || busy || !columnsReady(match)">{{ t('c_zo_sites.tk_import') }}</Btn></div>
-            <p v-if="importing || sent" role="status">{{ t('c_zo_sites.tk_import_progress', { sent, all: file.rows.length }) }}</p>
-            <p v-if="sums" role="status">{{ t('c_zo_sites.tk_import_sums', sums) }}</p>
+            <p v-if="importing || sent" role="status">{{ t('c_zo_sites.tk_import_progress', { sent, all: file.rows.length, count: file.rows.length }) }}</p>
+            <p v-if="sums" role="status">{{ t('c_zo_sites.tk_import_sums', { ...sums, count: sums.added }) }}</p>
         </form>
     </section>
 </template>

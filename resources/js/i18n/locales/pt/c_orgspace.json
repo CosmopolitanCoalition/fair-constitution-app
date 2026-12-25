@@ -178,7 +178,6 @@
   "mem_seats_hint": "Você paga a contribuição de cada assento. Dê um assento a uma pessoa pelo endereço de e-mail dela. A pessoa se torna membro quando aceita. É possível retomar um assento a qualquer momento.",
   "mem_seats_save": "Salvar o número de assentos",
   "mem_seats_saved": "O número de assentos foi salvo.",
-  "mem_seats_used": "Assentos ocupados: {used} de {seats}.",
   "member_tools": "Para os membros",
   "members_signin": "Entre para ver esta parte",
   "members_signin_body": "A lista de membros é aberta a quem entrou na conta.",

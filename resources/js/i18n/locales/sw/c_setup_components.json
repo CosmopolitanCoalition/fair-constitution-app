@@ -123,7 +123,6 @@
   "review_issues_section.col_level": "Kiwango",
   "review_issues_section.col_name": "Jina",
   "review_issues_section.col_population": "Idadi ya watu",
-  "review_issues_section.coverage_line": "{withPop} kati ya {total} ya mamlaka ya eneo zina idadi ya watu",
   "review_issues_section.decision_saved_title": "Uamuzi umehifadhiwa katika kipindi hiki",
   "review_issues_section.empty_state": "Hakuna matatizo ya ubora wa data yaliyogunduliwa. Tayari kumalizia usanidi.",
   "review_issues_section.heading": "Mapitio ya ubora wa data",

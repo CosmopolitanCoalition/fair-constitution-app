@@ -123,7 +123,6 @@
   "review_issues_section.col_level": "ደረጃ",
   "review_issues_section.col_name": "ስም",
   "review_issues_section.col_population": "የሕዝብ ብዛት",
-  "review_issues_section.coverage_line": "{withPop} ከ {total} የአስተዳደር ክልሎች የሕዝብ ብዛት አላቸው",
   "review_issues_section.decision_saved_title": "ውሳኔው በዚህ ክፍለ ጊዜ ተቀምጧል",
   "review_issues_section.empty_state": "ምንም የዳታ ጥራት ችግር አልተገኘም። ቅንብሩን ለመጨረስ ዝግጁ ነው።",
   "review_issues_section.heading": "የዳታ ጥራት ክለሳ",

@@ -4,6 +4,7 @@ namespace App\Services\Federation;
 
 use App\Domain\Engine\ConstitutionalViolation;
 use App\Models\InstanceCapability;
+use App\Support\ReaderLanguage;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -108,7 +109,7 @@ class CapabilityProber
         // operator's credential store (dropped via the broker console) or the static config fallback.
         $stored = $this->credentials->domains();
         if ($stored !== []) {
-            return [true, __('Cloudflare credential configured for: :stored (the token value never federates)', ['stored' => implode(', ', $stored)])];
+            return [true, __('Cloudflare credential configured for: :stored (the token value never federates)', ['stored' => ReaderLanguage::list($stored)])];
         }
         $token = (string) config('services.cloudflare.dns_token', '');
 

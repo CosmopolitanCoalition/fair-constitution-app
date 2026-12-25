@@ -197,7 +197,6 @@
   "districts.giant_incomplete_title": "Недодељени композибилни потомци унутар овог опсега",
   "districts.giant_none_title": "Још нема под-јединица",
   "districts.giant_overage_title": "Под-јединице прелазе додељени буџет",
-  "districts.giant_partial_title": "Додељено {assigned} од {budget} места",
   "districts.halt_autoseed": "Заустави аутоматско сејање",
   "districts.halt_note": "застаје након што се тренутни опсег потврди",
   "districts.halt_requested": "Затражено заустављање — завршавање тренутног опсега, затим зауставljanje…",

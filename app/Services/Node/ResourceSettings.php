@@ -116,7 +116,7 @@ class ResourceSettings
             $clean[$key] = $value;
         }
         if (($clean['replication_target'] ?? null) !== null && ($clean['replication_target'] < 1 || $clean['replication_target'] > self::MAX_TARGET)) {
-            return __('Choose between 1 and :max_target copies.', ['max_target' => self::MAX_TARGET]);
+            return trans_choice('{1} Choose between 1 and :max_target copy.|[2,*] Choose between 1 and :max_target copies.', self::MAX_TARGET, ['max_target' => self::MAX_TARGET]);
         }
         $quota = array_key_exists('member_quota', $clean) ? $clean['member_quota'] : $this->values()['member_quota'];
         $minimum = array_key_exists('member_minimum', $clean) ? $clean['member_minimum'] : $this->values()['member_minimum'];

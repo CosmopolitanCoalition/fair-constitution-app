@@ -5,6 +5,7 @@ namespace App\Services\Admin\Lab;
 use App\Jobs\Admin\ChangeLabJob;
 use App\Services\Admin\AdminCommands;
 use App\Services\AuditService;
+use App\Support\ReaderLanguage;
 use App\Support\StoredText;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -167,7 +168,7 @@ class ChangeLab
         $bad = ChangeLabGuard::refused($diff);
         if ($bad !== []) {
             DB::table('change_lab_proposals')->where('id', $id)->update($values);
-            $this->close($id, 'refused', __('This change touches files the lab may never change: :bad', ['bad' => implode(', ', array_slice($bad, 0, 20))]), $uid, 'stage');
+            $this->close($id, 'refused', __('This change touches files the lab may never change: :bad', ['bad' => ReaderLanguage::list(array_slice($bad, 0, 20))]), $uid, 'stage');
 
             return;
         }
@@ -221,7 +222,7 @@ class ChangeLab
             return [409, __('The stored change does not match its hash. It was refused.')];
         }
         if (($bad = ChangeLabGuard::refused((string) $p->diff)) !== []) {
-            $this->close($id, 'refused', __('This change touches files the lab may never change: :bad', ['bad' => implode(', ', array_slice($bad, 0, 20))]), $userId, 'approve');
+            $this->close($id, 'refused', __('This change touches files the lab may never change: :bad', ['bad' => ReaderLanguage::list(array_slice($bad, 0, 20))]), $userId, 'approve');
 
             return [422, __('This change touches files the lab may never change. It was refused.')];
         }
@@ -267,7 +268,7 @@ class ChangeLab
             return;
         }
         if (($bad = ChangeLabGuard::refused($diff)) !== []) {
-            $this->close($id, 'refused', __('This change touches files the lab may never change: :bad. Nothing was applied.', ['bad' => implode(', ', array_slice($bad, 0, 20))]), $uid, 'apply');
+            $this->close($id, 'refused', __('This change touches files the lab may never change: :bad. Nothing was applied.', ['bad' => ReaderLanguage::list(array_slice($bad, 0, 20))]), $uid, 'apply');
 
             return;
         }

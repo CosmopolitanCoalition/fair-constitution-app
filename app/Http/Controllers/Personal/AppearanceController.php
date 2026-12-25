@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Personal;
 use App\Http\Controllers\Controller;
 use App\Support\Appearance;
 use App\Support\DisplaySession;
+use App\Support\ReaderLanguage;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -56,7 +57,7 @@ class AppearanceController extends Controller
         }
         $data = $request->validate($rules);
         if ($data === []) {
-            throw ValidationException::withMessages(['theme' => __('Send at least one of: :fields.', ['fields' => implode(', ', array_keys(Appearance::FIELDS))])]);
+            throw ValidationException::withMessages(['theme' => __('Send at least one of: :fields.', ['fields' => ReaderLanguage::list(array_keys(Appearance::FIELDS))])]);
         }
 
         return $data;

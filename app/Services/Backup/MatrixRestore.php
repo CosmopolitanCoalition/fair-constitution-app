@@ -66,7 +66,7 @@ class MatrixRestore
                     $loaded = $have[$table] ?? -1;
                     $lines[(string) $table] = ['want' => (int) $want, 'loaded' => $loaded];
                     if ($loaded !== (int) $want) {
-                        $out['problems'][] = $loaded < 0 ? __(':db.:table: the table is not there.', ['db' => $db, 'table' => $table]) : __(':db.:table: the backup names :want rows and :loaded came back.', ['db' => $db, 'table' => $table, 'want' => $want, 'loaded' => $loaded]);
+                        $out['problems'][] = $loaded < 0 ? __(':db.:table: the table is not there.', ['db' => $db, 'table' => $table]) : trans_choice('{1} :db.:table: the backup names :want row and :loaded came back.|[2,*] :db.:table: the backup names :want rows and :loaded came back.', (int) $want, ['db' => $db, 'table' => $table, 'want' => $want, 'loaded' => $loaded]);
                     }
                 }
                 $out['databases'][(string) $db] = ['into' => $name, 'tables' => $lines];

@@ -123,7 +123,6 @@
   "review_issues_section.col_level": "ระดับ",
   "review_issues_section.col_name": "ชื่อ",
   "review_issues_section.col_population": "ประชากร",
-  "review_issues_section.coverage_line": "{withPop} จาก {total} เขตอำนาจมีข้อมูลประชากร",
   "review_issues_section.decision_saved_title": "บันทึกการตัดสินใจในเซสชันนี้แล้ว",
   "review_issues_section.empty_state": "ไม่พบปัญหาคุณภาพข้อมูล พร้อมสำหรับการตั้งค่าขั้นสุดท้าย",
   "review_issues_section.heading": "การตรวจสอบคุณภาพข้อมูล",

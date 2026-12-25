@@ -31,6 +31,7 @@ import Icon from '@/Components/Ui/Icon.vue';
 import FlowStart from '@/Components/Flows/FlowStart.vue';
 import OwnerChoice from '@/Components/Wizard/OwnerChoice.vue';
 import QrCode from '@/Components/Sharing/QrCode.vue';
+import { formatCodeMoney } from '@/lib/money.js';
 import '../../../css/cga/box-space.css'; // the look of the cards, the facts and the actions of a provider
 
 const props = defineProps({
@@ -285,7 +286,7 @@ const payAddress = b => `${window.location.origin}${b.pay_url}`;
             <ul v-if="state.buttons.length">
                 <li v-for="b in state.buttons" :key="b.id">
                     <strong>{{ b.name }}</strong> <span v-if="b.kind === 'gift'" class="frame-chip">{{ t('c_personal.pay_kind_gift') }}</span>
-                    <span class="muted"> {{ b.amount ? `${b.amount} ${b.currency}` : t('c_personal.pay_amount_open') }} · {{ t(`c_personal.pay_interval_${b.interval}`) }}</span>
+                    <span class="muted"> {{ b.amount ? formatCodeMoney(b.amount, b.currency) : t('c_personal.pay_amount_open') }} · {{ t(`c_personal.pay_interval_${b.interval}`) }}</span>
                     <p><code>{{ payAddress(b) }}</code> <Btn variant="ghost" @click="copy(payAddress(b))">{{ copied === payAddress(b) ? t('c_personal.pay_copied') : t('c_personal.pay_copy') }}</Btn></p>
                     <details><summary>{{ t('c_personal.pay_qr') }}</summary><QrCode :value="payAddress(b)" :label="b.name" :show-text="false" /></details>
                     <CheckboxField :model-value="b.active" :disabled="busy" @update:model-value="v => changeButton(b, { active: v })">{{ t('c_personal.pay_button_active') }}</CheckboxField>

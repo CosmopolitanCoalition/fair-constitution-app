@@ -9,6 +9,7 @@ use App\Models\LegislatureMember;
 use App\Models\LegislatureSession;
 use App\Models\Motion;
 use App\Models\SessionAttendance;
+use App\Support\CountedWords;
 use Carbon\Carbon;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
@@ -238,7 +239,7 @@ class SessionService
         $this->records->publish(
             kind: 'other',
             title: "Attendance compulsion order: session {$session->session_no}",
-            body: "{$compelled} member(s) compelled to attend (Art. II §2, WF-LEG-20).",
+            body: CountedWords::of((int) $compelled, 'member')." compelled to attend (Art. II §2, WF-LEG-20).",
             attrs: [
                 'jurisdiction_id' => (string) $session->legislature->jurisdiction_id,
                 'legislature_id'  => (string) $session->legislature_id,
@@ -541,7 +542,7 @@ class SessionService
                 if ($targetClosesAt === null || ! Carbon::instance($targetClosesAt)->greaterThan(now())
                     || Carbon::instance($targetClosesAt)->greaterThan($target->opened_at->copy()->addHours((int) $bounds['max']))) {
                     throw new ConstitutionalViolation(
-                        __('The new closing time of this vote is later than now and at most :max hours after the vote opened.', ['max' => (int) $bounds['max']]),
+                        trans_choice('{1} The new closing time of this vote is later than now and at most :max hour after the vote opened.|[2,*] The new closing time of this vote is later than now and at most :max hours after the vote opened.', (int) $bounds['max'], ['max' => (int) $bounds['max']]),
                         $bounds['citation']
                     );
                 }

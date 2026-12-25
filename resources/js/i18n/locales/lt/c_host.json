@@ -55,7 +55,6 @@
   "proposals_mid": "; vaidens suteikimo patvirtinimai yra",
   "proposals_none": "Šiuo metu jokie matavikai nelaukia.",
   "readiness": "Host pasiruošimas",
-  "readiness_checks": "{count} pasiruošimo patikros",
   "roles": "Vaidmenys",
   "rollup.amber_none": "Pasiruošimas nepraneštas.",
   "rollup.amber_some": "Kelioms pasiruošimo patikrom reikia dėmesio.",

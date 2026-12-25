@@ -67,7 +67,7 @@ const withdraw = g => send(`/broadcasts/repeater/permissions/${g.id}`, 'DELETE',
                     <li v-for="g in repeaters.given" :key="g.id" class="frame-row">
                         <span class="frame-row-main">
                             <span class="frame-row-t">{{ g.name }}</span>
-                            <span class="frame-row-s">{{ t('c_personal.rbx_limits', { places: g.places, streams: g.streams }) }}<template v-if="!g.told"> · {{ t('c_personal.rbx_not_told') }}</template></span>
+                            <span class="frame-row-s">{{ t('c_personal.rbx_limits', { places: g.places, count: g.places, streams: g.streams }) }}<template v-if="!g.told"> · {{ t('c_personal.rbx_not_told') }}</template></span>
                         </span>
                         <span class="frame-row-end"><Btn variant="danger" :disabled="busy" @click="withdraw(g)"><Icon name="stop" />{{ t('c_personal.rbx_withdraw', { box: g.name }) }}</Btn></span>
                     </li>

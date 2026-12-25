@@ -232,7 +232,7 @@ const hasDistricts = computed(() => props.races.some((race) => !race.at_large));
                         <Link :href="`/elections/${other.election_id}`" class="frame-row">
                             <span class="frame-row-main">
                                 <span class="frame-row-t">{{ other.jurisdiction_name }}</span>
-                                <span class="frame-row-s">{{ t('c_institutions.election_detail.other_meta', { kind: electionKindLabel(other.kind), seats: other.seats, finalists: other.finalist_count, phase: phaseWords(other.phase) }) }}</span>
+                                <span class="frame-row-s">{{ t('c_institutions.election_detail.other_meta', { kind: electionKindLabel(other.kind), seats: other.seats, count: other.seats, finalists: other.finalist_count, phase: phaseWords(other.phase) }) }}</span>
                             </span>
                             <Icon name="chevron-right" size="sm" class="civ-row-chev" />
                         </Link>
@@ -299,7 +299,7 @@ const hasDistricts = computed(() => props.races.some((race) => !race.at_large));
                         <Link :href="`/elections/${election.id}/open-ballot?race=${race.id}`" class="frame-row">
                             <span class="frame-row-main">
                                 <span class="frame-row-t">{{ race.label }}</span>
-                                <span class="frame-row-s">{{ t('c_civic_frame.el_race_row', { seats: race.seats, finalists: race.finalist_count, candidates: race.candidate_count }) }}</span>
+                                <span class="frame-row-s">{{ t('c_civic_frame.el_race_row', { seats: race.seats, count: race.seats, finalists: race.finalist_count, candidates: race.candidate_count }) }}</span>
                             </span>
                             <span class="frame-row-end">{{ t('c_institutions.election_detail.open_ballot_link', 'Open ballot') }}<Icon name="chevron-right" size="sm" class="civ-row-chev" /></span>
                         </Link>
@@ -350,7 +350,7 @@ const hasDistricts = computed(() => props.races.some((race) => !race.at_large));
                             <Link :href="`/elections/${other.election_id}`" class="frame-row">
                                 <span class="frame-row-main">
                                     <span class="frame-row-t">{{ other.jurisdiction_name }}</span>
-                                    <span class="frame-row-s">{{ t('c_institutions.election_detail.other_meta', { kind: electionKindLabel(other.kind), seats: other.seats, finalists: other.finalist_count, phase: phaseWords(other.phase) }) }}</span>
+                                    <span class="frame-row-s">{{ t('c_institutions.election_detail.other_meta', { kind: electionKindLabel(other.kind), seats: other.seats, count: other.seats, finalists: other.finalist_count, phase: phaseWords(other.phase) }) }}</span>
                                 </span>
                                 <Icon name="chevron-right" size="sm" class="civ-row-chev" />
                             </Link>

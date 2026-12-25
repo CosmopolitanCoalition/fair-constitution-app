@@ -27,6 +27,7 @@ import Banner from '@/Components/Ui/Banner.vue';
 import Field from '@/Components/Ui/Field.vue';
 import OrderScopeCard from '@/Components/Executive/OrderScopeCard.vue';
 import FlowLaunchCards from '@/Components/Flows/FlowLaunchCards.vue';
+import { listText } from '@/lib/listText.js';
 import '../../../css/cga/community-courts.css';
 
 defineOptions({ layout: AppShellV2 });
@@ -240,7 +241,7 @@ function money(n) {
                 <!-- Work row W-1073: an office the system opened at its breakpoint has no delegation act. -->
                 <template v-else-if="scopeBanner.opening">
                     <dt>{{ t('c_civic_courts.ac_given_by') }}</dt>
-                    <dd data-opening>{{ t('c_institutions.opening.given_by', { residents: scopeBanner.opening.residents, setting: scopeBanner.opening.setting, breakpoint: scopeBanner.opening.breakpoint }) }}</dd>
+                    <dd data-opening>{{ t('c_institutions.opening.given_by', { residents: scopeBanner.opening.residents, count: scopeBanner.opening.residents, setting: scopeBanner.opening.setting, breakpoint: scopeBanner.opening.breakpoint }) }}</dd>
                 </template>
             </dl>
             <template v-if="scopeBanner.active_powers.length">
@@ -456,7 +457,7 @@ function money(n) {
                             </span>
                             <span class="frame-row-s">
                                 {{ row.line }} · {{ money(row.amount) }}
-                                <template v-if="row.disbursements.length"> · {{ t('c_civic_courts.ac_paid', { list: row.disbursements.map((d) => money(d.amount)).join(', ') }) }}</template>
+                                <template v-if="row.disbursements.length"> · {{ t('c_civic_courts.ac_paid', { list: listText(row.disbursements.map((d) => money(d.amount))) }) }}</template>
                             </span>
                         </span>
                         <span class="frame-row-end">

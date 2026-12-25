@@ -22,6 +22,7 @@ import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import Field from '@/Components/Ui/Field.vue';
 import RadioGroup from '@/Components/Ui/RadioGroup.vue';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
+import { listText } from '@/lib/listText.js';
 const lf = useLocaleFormat(); // dates and numbers in the app language
 
 const props = defineProps({
@@ -105,7 +106,7 @@ async function copy() {
             <p class="muted">{{ t('c_personal.pty_how_built') }}</p>
             <p class="muted">{{ t('c_personal.pty_how_seen') }}</p>
             <p class="muted">{{ t('c_personal.pty_how_source') }}</p>
-            <p>{{ t('c_personal.pty_counts', counts) }}</p>
+            <p>{{ t('c_personal.pty_counts', { ...counts, count: counts.total }) }}</p>
             <p v-if="!state.can_mark" class="muted">{{ t('c_personal.pty_operator_only') }}</p>
         </section>
 
@@ -137,7 +138,7 @@ async function copy() {
                             <template v-for="r in sortedRows" :key="r.id">
                                 <tr>
                                     <th scope="row">{{ r.name }}</th>
-                                    <td>{{ r.rows.join(', ') }}</td>
+                                    <td>{{ listText(r.rows) }}</td>
                                     <td>{{ linkText(r) }}</td>
                                     <td><span class="settings-pill">{{ r.built ? t('c_personal.pty_built_yes') : t('c_personal.pty_built_no') }}</span></td>
                                     <td>
@@ -196,7 +197,7 @@ async function copy() {
                             <th scope="row">{{ groupName(p.group) }}</th>
                             <td v-for="part in ['service', 'tab', 'voice', 'routine']" :key="part">
                                 <span class="settings-pill">{{ p[part].exists ? t('c_personal.pty_exists_yes') : t('c_personal.pty_exists_no') }}</span>
-                                <p v-if="p[part].names.length" class="muted pty-note">{{ p[part].names.join(', ') }}</p>
+                                <p v-if="p[part].names.length" class="muted pty-note">{{ listText(p[part].names) }}</p>
                             </td>
                         </tr>
                     </tbody>

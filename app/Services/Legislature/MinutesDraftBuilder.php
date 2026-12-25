@@ -2,6 +2,7 @@
 
 namespace App\Services\Legislature;
 
+use App\Support\ReaderLanguage;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -347,7 +348,7 @@ class MinutesDraftBuilder
             false => 'not met',
             default => 'not counted',
         };
-        $lines[] = __('Quorum: :quorum. :present of :serving_at_open serving members present. Quorum needs :quorum_required.', ['quorum' => $quorum, 'present' => $present, 'serving_at_open' => ($head['serving_at_open'] ?? count($attendance['members'])), 'quorum_required' => $head['quorum_required'] ?? '-']);
+        $lines[] = trans_choice('{1} Quorum: :quorum. :present of :serving_at_open serving member present. Quorum needs :quorum_required.|[2,*] Quorum: :quorum. :present of :serving_at_open serving members present. Quorum needs :quorum_required.', (int) ($head['serving_at_open'] ?? count($attendance['members'])), ['quorum' => $quorum, 'present' => $present, 'serving_at_open' => ($head['serving_at_open'] ?? count($attendance['members'])), 'quorum_required' => $head['quorum_required'] ?? '-']);
         if (($head['guests_present'] ?? 0) > 0) {
             // Guests have no account and no seat. They hold no act in the minutes, only this count.
             $lines[] = __('Guests present: :guests_present.', ['guests_present' => $head['guests_present']]);
@@ -357,7 +358,7 @@ class MinutesDraftBuilder
         foreach (['present' => 'Present', 'compelled' => 'Compelled to attend', 'excused' => 'Excused', 'absent' => 'Absent'] as $status => $label) {
             $who = array_column(array_filter($attendance['members'], fn ($m) => $m['status'] === $status), 'name');
             if ($who !== []) {
-                $lines[] = '- '.$label.' ('.count($who).'): '.implode(', ', $who).'.';
+                $lines[] = '- '.$label.' ('.count($who).'): '.ReaderLanguage::list($who).'.';
             }
         }
         if ($attendance['members'] === []) {
@@ -398,7 +399,7 @@ class MinutesDraftBuilder
                     }
                     $parts = [];
                     foreach ($groups as $value => $who) {
-                        $parts[] = $value.': '.implode(', ', $who);
+                        $parts[] = $value.': '.ReaderLanguage::list($who);
                     }
                     $lines[] = '   '.__('Roll call. :parts.', ['parts' => implode('. ', $parts)]);
                 }

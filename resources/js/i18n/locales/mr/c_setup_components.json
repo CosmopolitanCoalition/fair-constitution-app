@@ -123,7 +123,6 @@
   "review_issues_section.col_level": "पातळी",
   "review_issues_section.col_name": "नाव",
   "review_issues_section.col_population": "लोकसंख्या",
-  "review_issues_section.coverage_line": "{total} पैकी {withPop} अधिकारक्षेत्रांची लोकसंख्या आहे",
   "review_issues_section.decision_saved_title": "निर्णय या सत्रात जतन केला",
   "review_issues_section.empty_state": "डेटा गुणवत्तेत कोणतीही समस्या आढळली नाही. सेटअप पूर्ण करण्यास तयार.",
   "review_issues_section.heading": "डेटा गुणवत्ता पुनरावलोकन",

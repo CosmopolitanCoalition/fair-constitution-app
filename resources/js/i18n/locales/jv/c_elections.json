@@ -230,7 +230,6 @@
   "results.download_csv": "Undhuh cathetan pengetungan lengkap (CSV)",
   "results.droop_quota_sr": "Kuota Droop {n}",
   "results.elected_round": "kepilih · babak {round}",
-  "results.elected_title": "Kepilih — {n} saka {total} kursi",
   "results.intro": "Kabeh kursi keisi ing pengetungan tunggal iki. Suaramu pindah menyang pilihan sabanjure nalika pilihan utamamu menang kanthi surplus utawa tereliminasi, dadi ora ana suara sing muspra. Tulis-masuk diitung padha karo finalis, lan cathetan lengkap ing ngisor iki sifate umum lan bisa diaudit.",
   "results.mid_label": "Babak {a}–{b} — buka babak apa wae kanggo ndeleng pindahan suara",
   "results.observers_caption": "Pengawas resmi",

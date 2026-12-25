@@ -72,7 +72,7 @@ class ReceptionistApiController extends Controller
         abort_if(! $c && ! $p->allow_unknown, 403, __('Only known contacts may book.'));
         $type = $this->type($r, $d['type']);
         $start = CarbonImmutable::parse($d['starts_at']);
-        abort_if($start->lt(CarbonImmutable::now()->addHours($p->notice_hours)), 422, __('That is too soon. At least :notice_hours hours of notice are needed.', ['notice_hours' => $p->notice_hours]));
+        abort_if($start->lt(CarbonImmutable::now()->addHours($p->notice_hours)), 422, trans_choice('{1} That is too soon. At least :notice_hours hour of notice are needed.|[2,*] That is too soon. At least :notice_hours hours of notice are needed.', (int) $p->notice_hours, ['notice_hours' => $p->notice_hours]));
         $this->mustBeOffered($r, $type, $start);
 
         $name = $c->name ?? trim((string) ($d['name'] ?? '')) ?: $phone;

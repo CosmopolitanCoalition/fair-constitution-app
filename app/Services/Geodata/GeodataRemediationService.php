@@ -6,6 +6,7 @@ use App\Models\GeodataFlag;
 use App\Models\GeodataRepair;
 use App\Models\InstanceSettings;
 use App\Services\AuditService;
+use App\Support\ReaderLanguage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -164,7 +165,7 @@ class GeodataRemediationService
             }
             if (count($isos) !== 1) {
                 throw new \InvalidArgumentException(
-                    __('The children must share a single iso_code (got: :value) — the anchor inherits it.', ['value' => (implode(', ', array_keys($isos)) ?: __('none'))])
+                    __('The children must share a single iso_code (got: :value) — the anchor inherits it.', ['value' => (ReaderLanguage::list(array_keys($isos)) ?: __('none'))])
                 );
             }
             $iso      = array_key_first($isos);
@@ -1010,7 +1011,7 @@ class GeodataRemediationService
 
         $missing = array_values(array_diff($slugs, $rows->keys()->all()));
         if ($missing !== []) {
-            throw new \InvalidArgumentException(__('Unknown or deleted jurisdiction slug(s): :missing.', ['missing' => implode(', ', $missing)]));
+            throw new \InvalidArgumentException(__('Unknown or deleted jurisdiction slugs: :missing.', ['missing' => ReaderLanguage::list($missing)]));
         }
 
         return $rows->values()->all();

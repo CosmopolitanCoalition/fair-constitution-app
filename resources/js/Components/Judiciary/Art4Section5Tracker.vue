@@ -218,7 +218,7 @@ function pathBadge(path) {
             role="status"
             :title="t('c_civic_courts.tr_window_title', { date: remedy.veto_closes_on })"
         >
-            {{ t('c_civic_courts.tr_window_body', { days: remedy.timeframe_days, due: remedy.timeframe_due_on, vetoDays: remedy.veto_window_days, vetoDue: remedy.veto_closes_on }) }}
+            {{ t('c_civic_courts.tr_window_body', { days: remedy.timeframe_days, count: remedy.timeframe_days, due: remedy.timeframe_due_on, vetoDays: remedy.veto_window_days, vetoDue: remedy.veto_closes_on }) }}
         </Banner>
 
         <!-- 3 · Finding & remedy (the court's record) -->
@@ -235,7 +235,7 @@ function pathBadge(path) {
                     <span class="frame-row-main">
                         <span class="frame-row-t">{{ t('c_civic_courts.tr_remedy') }}</span>
                         <span class="frame-row-s a4-text">{{ remedy.text }}</span>
-                        <span v-if="remedy.timeframe_days" class="frame-row-s">{{ t('c_civic_courts.tr_remedy_days', { days: remedy.timeframe_days, vetoDays: remedy.veto_window_days }) }}</span>
+                        <span v-if="remedy.timeframe_days" class="frame-row-s">{{ t('c_civic_courts.tr_remedy_days', { days: remedy.timeframe_days, count: remedy.timeframe_days, vetoDays: remedy.veto_window_days }) }}</span>
                     </span>
                     <span class="frame-row-end"><CivicChip tone="ok" icon="check">{{ t('c_civic_courts.tr_recorded') }}</CivicChip></span>
                 </li>

@@ -10,6 +10,7 @@ use App\Services\Broadcast\Cohosts;
 use App\Services\Broadcast\StreamTargets;
 use App\Services\Flows\Spoken\SpokenWords;
 use App\Services\Social\PersonalRooms;
+use App\Support\ReaderLanguage;
 use App\Support\ShortLinks;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -299,7 +300,7 @@ class PersonalRoomVoice
             return $this->say($uid, $key);
         }
 
-        return $this->say($uid, $key.(in_array(self::BOX, $places, true) ? '_to' : '_only'), ['places' => implode(', ', $names)]);
+        return $this->say($uid, $key.(in_array(self::BOX, $places, true) ? '_to' : '_only'), ['places' => ReaderLanguage::list($names)]);
     }
 
     /** True when the host of the room in front ended this person's broadcast and has not allowed a new one. */

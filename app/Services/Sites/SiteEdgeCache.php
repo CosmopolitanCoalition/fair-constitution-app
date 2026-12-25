@@ -208,7 +208,7 @@ class SiteEdgeCache
             foreach (array_chunk($urls, self::CHUNK) as $chunk) {
                 $r = $client->post('/zones/'.$zoneId.'/purge_cache', ['files' => $chunk]);
                 if (! $r->successful() || $r->json('success') !== true) {
-                    return ['ok' => false, 'message' => __('Cloudflare refused the purge (answer :status). :sent of :count addresses were purged.', ['status' => $r->status(), 'sent' => $sent, 'count' => count($urls)]), 'sent' => $sent];
+                    return ['ok' => false, 'message' => trans_choice('{1} Cloudflare refused the purge (answer :status). :sent of :count address was purged.|[2,*] Cloudflare refused the purge (answer :status). :sent of :count addresses were purged.', count($urls), ['status' => $r->status(), 'sent' => $sent, 'count' => count($urls)]), 'sent' => $sent];
                 }
                 $sent += count($chunk);
             }

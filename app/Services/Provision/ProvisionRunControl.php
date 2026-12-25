@@ -267,7 +267,7 @@ class ProvisionRunControl
         $liveLanes = (int) DB::table('provision_worker_leases')
             ->where('last_seen_at', '>', now()->subMinutes(2))->count();
         if ($liveLanes > 0 && ! $force) {
-            return ['ok' => false, 'error' => __(':live_lanes lane(s) still live: wait for them to park (≤2 min).', ['live_lanes' => $liveLanes]), 'deleted' => []];
+            return ['ok' => false, 'error' => trans_choice('{1} :live_lanes lane still live: wait for them to park (≤2 min).|[2,*] :live_lanes lanes still live: wait for them to park (≤2 min).', (int) $liveLanes, ['live_lanes' => $liveLanes]), 'deleted' => []];
         }
 
         $deleted = [

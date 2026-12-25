@@ -123,7 +123,6 @@
   "review_issues_section.col_level": "Leibhéal",
   "review_issues_section.col_name": "Ainm",
   "review_issues_section.col_population": "Daonire",
-  "review_issues_section.coverage_line": "{withPop} as {total} dlínse tá daonire acu",
   "review_issues_section.decision_saved_title": "Cinneadh sábháilte sa seisiún seo",
   "review_issues_section.empty_state": "Níor aimsíodh aon fhadhbanna cáileachta sonraí. Réidh chun an setup a chríochnú.",
   "review_issues_section.heading": "Athbhreithniú cáileachta sonraí",

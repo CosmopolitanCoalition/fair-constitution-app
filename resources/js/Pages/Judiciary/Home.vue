@@ -244,7 +244,7 @@ const seated = computed(() => status.value === 'appointed' || status.value === '
                 </p>
             </template>
             <template v-else-if="opening">
-                <p class="civ-note" data-opening>{{ t('c_institutions.opening.court_body', { residents: opening.residents, setting: opening.setting, breakpoint: opening.breakpoint }) }}</p>
+                <p class="civ-note" data-opening>{{ t('c_institutions.opening.court_body', { residents: opening.residents, count: opening.residents, setting: opening.setting, breakpoint: opening.breakpoint }) }}</p>
                 <p v-if="opening.opened_at" class="civ-note">{{ t('c_institutions.opening.opened_at', { at: opening.opened_at }) }}</p>
             </template>
             <EmptyState v-else icon="scale" :title="t('c_civic_frame.ju_no_creation')" :body="t('c_civic_frame.ju_no_creation_body')">

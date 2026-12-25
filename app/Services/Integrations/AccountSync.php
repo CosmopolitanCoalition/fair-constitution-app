@@ -113,7 +113,7 @@ class AccountSync
             // $mail stays null
         }
 
-        return ['ok' => true, 'message' => __(':count events and :count_2 contacts copied.', ['count' => count($events), 'count_2' => count($contacts)]).' '.($mail === null ? __('Mail was not copied: connect the account again to allow it.') : __(':count inbox messages copied.', ['count' => count($mail)])),
+        return ['ok' => true, 'message' => trans_choice('{1} :count event and :count_2 contacts copied.|[2,*] :count events and :count_2 contacts copied.', count($events), ['count' => count($events), 'count_2' => count($contacts)]).' '.($mail === null ? __('Mail was not copied: connect the account again to allow it.') : trans_choice('{1} :count inbox message copied.|[2,*] :count inbox messages copied.', count($mail), ['count' => count($mail)])),
             'events' => count($events), 'contacts' => count($contacts), 'mail' => $mail === null ? null : count($mail)];
     }
 

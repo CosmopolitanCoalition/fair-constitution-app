@@ -99,15 +99,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "journeys.progress_aria": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "journeys.start": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "journeys.steps_progress": {
     "status": "machine",
     "provider": "ollama"
   },

@@ -20,6 +20,8 @@ use App\Services\Legislature\CommitteeService;
 use App\Services\MultiJurisdictionVoteService;
 use App\Services\PublicRecordService;
 use App\Services\RoleService;
+use App\Support\CountedWords;
+use App\Support\ReaderLanguage;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -335,16 +337,16 @@ class ExecutiveFormationService
             kind: 'act',
             title: 'Executive office conversion adopted: constituent consent requested',
             body: sprintf(
-                'Act %s: dual-supermajority process %s opened across %d constituent legislature(s); '
+                'Act %s: dual-supermajority process %s opened across %s; '
                 . 'required: %d (Art. III §3 · Art. VII).%s',
                 $law->act_number,
                 (string) $process->id,
-                count($constituents),
+                CountedWords::of(count($constituents), 'constituent legislature'),
                 (int) $process->required,
                 $childless === [] ? '' : sprintf(
-                    ' %d direct child jurisdiction(s) hold no legislature and cannot consent: %s.',
-                    count($childless),
-                    implode(', ', $childless)
+                    ' %s no legislature and cannot consent: %s.',
+                    CountedWords::of(count($childless), 'direct child jurisdiction holds', 'direct child jurisdictions hold'),
+                    ReaderLanguage::list($childless)
                 )
             ),
             attrs: [

@@ -26,6 +26,7 @@ import Card from '@/Components/Ui/Card.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 import StatusBadge from '@/Components/Ui/StatusBadge.vue';
 import DataTable from '@/Components/Ui/DataTable.vue';
+import { percentText } from '@/lib/numberText.js';
 
 defineOptions({ layout: AppShellV2 });
 
@@ -130,7 +131,7 @@ function submit(item, verdict) {
             </span>
             <br />
             {{ t('c_system.translation_review.intro_a', 'The machine writes the first round. You correct it. Enough verifications move a string to') }}
-            <strong>{{ t('c_system.translation_review.community_verified', 'community-verified') }}</strong>{{ t('c_system.translation_review.intro_b', ': {quorum} readers, not one, so no single person\'s reading settles what the constitution says in this language.', { named: { quorum } }) }}
+            <strong>{{ t('c_system.translation_review.community_verified', 'community-verified') }}</strong>{{ t('c_system.translation_review.intro_b', ': {quorum} reader, not one, so no single person\'s reading settles what the constitution says in this language. | : {quorum} readers, not one, so no single person\'s reading settles what the constitution says in this language.', { named: { quorum } }) }}
         </template>
 
         <!-- who may verify, and why it is not a privilege -->
@@ -153,7 +154,7 @@ function submit(item, verdict) {
         <Card :title="t('c_system.translation_review.by_content_type', 'By content type')" :eyebrow="t('c_system.translation_review.six_kinds_eyebrow', 'six kinds of content')">
             <p class="gloss">
                 {{ t('c_system.translation_review.pick_a', 'Pick a content type to review it. Interface and page copy cover the screens; audio and captions cover the guide videos.') }}
-                <strong>{{ row.overall }}%</strong> {{ t('c_system.translation_review.pick_b', 'overall is the mean of all six. The empty ones count, which is the point of splitting them.') }}
+                <strong>{{ percentText(row.overall) }}</strong> {{ t('c_system.translation_review.pick_b', 'overall is the mean of all six. The empty ones count, which is the point of splitting them.') }}
             </p>
             <div class="lesson-list">
                 <component
@@ -173,7 +174,7 @@ function submit(item, verdict) {
                         <span class="tprog"><i :style="{ inlineSize: `${cellOf(m.id).pct}%` }" /></span>
                     </span>
                     <span class="lesson-meta" data-no-i18n>
-                        {{ cellOf(m.id).pct }}% · {{ cellOf(m.id).verifiers }} verifiers
+                        {{ percentText(cellOf(m.id).pct) }} · {{ cellOf(m.id).verifiers }} verifiers
                     </span>
                 </component>
             </div>
@@ -189,7 +190,7 @@ function submit(item, verdict) {
         <Card :title="t('c_system.translation_review.terms_title', 'Constitutional terms: {settled} of {total} settled', { named: { settled: settledTerms, total: terms.length } })">
             <p class="gloss">
                 {{ t('c_system.translation_review.terms_gloss_a', 'These words carry legal weight and must read the same everywhere. Settle them first: every string containing one inherits the choice, and re-wording one later unsettles every verdict that was given against the old wording.') }}
-                <strong>{{ t('c_system.translation_review.terms_settled_means', 'Settled means {quorum} readers agreed', { named: { quorum } }) }}</strong>{{ t('c_system.translation_review.terms_gloss_b', '. A rendering a machine proposed is a draft here too.') }}
+                <strong>{{ t('c_system.translation_review.terms_settled_means', 'Settled means {quorum} reader agreed | Settled means {quorum} readers agreed', { named: { quorum } }) }}</strong>{{ t('c_system.translation_review.terms_gloss_b', '. A rendering a machine proposed is a draft here too.') }}
             </p>
             <DataTable
                 :columns="termColumns"

@@ -151,7 +151,7 @@ class Routines
         $repeat = $d['repeat_minutes'] ?? null;
         if ($repeat !== null && $repeat !== '') {
             if (! is_numeric($repeat) || (int) $repeat < self::REPEAT_MIN || (int) $repeat > self::REPEAT_MAX) {
-                return __('A routine repeats every :repeat_min to :repeat_max minutes.', ['repeat_min' => self::REPEAT_MIN, 'repeat_max' => self::REPEAT_MAX]);
+                return trans_choice('{1} A routine repeats every :repeat_min to :repeat_max minute.|[2,*] A routine repeats every :repeat_min to :repeat_max minutes.', self::REPEAT_MAX, ['repeat_min' => self::REPEAT_MIN, 'repeat_max' => self::REPEAT_MAX]);
             }
             if (! $flow) {
                 return __('This box needs a database update before a routine can repeat.');
@@ -845,7 +845,7 @@ class Routines
         if ($rows->isEmpty()) {
             return __('Nothing else is on your calendar today.');
         }
-        $list = $rows->map(fn ($e) => __(':title at :time', ['title' => $e->title, 'time' => \App\Support\SpokenTime::time(Carbon::parse((string) $e->starts_at, 'UTC')->setTimezone($tz))]))->implode(', ');
+        $list = $rows->map(fn ($e) => __(':title at :time', ['title' => $e->title, 'time' => \App\Support\SpokenTime::time(Carbon::parse((string) $e->starts_at, 'UTC')->setTimezone($tz))]))->pipe(ReaderLanguage::list(...));
 
         return trans_choice('{1} Today you have :count thing on your calendar: :list.|[2,*] Today you have :count things on your calendar: :list.', $rows->count(), ['count' => $rows->count(), 'list' => $list]);
     }

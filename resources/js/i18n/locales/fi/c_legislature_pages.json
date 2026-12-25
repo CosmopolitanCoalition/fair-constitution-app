@@ -197,7 +197,6 @@
   "districts.giant_incomplete_title": "Tämän alueen sisällä on määrittelemättömiä yhdistettäviä lapsielementtejä",
   "districts.giant_none_title": "Ei vielä alavaalipiirejä",
   "districts.giant_overage_title": "Lapsivaalipiirit ylittävät jaetun budjetin",
-  "districts.giant_partial_title": "{assigned} / {budget} paikkaa määritetty",
   "districts.halt_autoseed": "Pysäytä automaattinen siemen",
   "districts.halt_note": "pysähtyy nykyisen alueen vahvistamisen jälkeen",
   "districts.halt_requested": "Pysäytys pyydetty — viimeistellään nykyinen alue, sitten pysähdytään…",

@@ -156,7 +156,7 @@ async function cast() {
 
                 <div v-if="outcome" class="chamcast-result" aria-live="polite">
                     <p class="chamcast-result-head">
-                        {{ t('c_shell_components.dev_chamber_cast.filed_summary', { cy: outcome.cast.yes, cn: outcome.cast.no, ca: outcome.cast.abstain, ry: outcome.requested.yes, rn: outcome.requested.no, ra: outcome.requested.abstain, eligible: outcome.eligible }) }}
+                        {{ t('c_shell_components.dev_chamber_cast.filed_summary', { cy: outcome.cast.yes, cn: outcome.cast.no, ca: outcome.cast.abstain, ry: outcome.requested.yes, rn: outcome.requested.no, ra: outcome.requested.abstain, eligible: outcome.eligible, count: outcome.eligible }) }}
                     </p>
                     <p v-for="(vals, l) in outcome.tallies" :key="l" class="chamcast-dim chamcast-note">
                         {{ t('c_shell_components.dev_chamber_cast.tally_line', { label: laneLabel(l), yes: vals.yes || 0, no: vals.no || 0, abstain: vals.abstain || 0 }) }}

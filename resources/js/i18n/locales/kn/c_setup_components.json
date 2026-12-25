@@ -123,7 +123,6 @@
   "review_issues_section.col_level": "ಮಟ್ಟ",
   "review_issues_section.col_name": "ಹೆಸರು",
   "review_issues_section.col_population": "ಜನಸಂಖ್ಯೆ",
-  "review_issues_section.coverage_line": "{total} ಅಧಿಕಾರ ವ್ಯಾಪ್ತಿಗಳಲ್ಲಿ {withPop} ಜನಸಂಖ್ಯೆಯನ್ನು ಹೊಂದಿವೆ",
   "review_issues_section.decision_saved_title": "ಈ ಸೆಷನ್‌ನಲ್ಲಿ ನಿರ್ಧಾರವನ್ನು ಉಳಿಸಲಾಗಿದೆ",
   "review_issues_section.empty_state": "ಯಾವುದೇ ಡೇಟಾ ಗುಣಮಟ್ಟದ ಸಮಸ್ಯೆಗಳು ಕಂಡುಬಂದಿಲ್ಲ. ಸೆಟಪ್ ಮುಗಿಸಲು ಸಿದ್ಧವಾಗಿದೆ.",
   "review_issues_section.heading": "ಡೇಟಾ ಗುಣಮಟ್ಟದ ವಿಮರ್ಶೆ",

@@ -526,7 +526,7 @@
   "om_records_self": "This box may not write these records. Copy them to the DNS page of your domain.",
   "om_open_mail": "Open Mail on this box",
   "hn_owner_only": "Only the owner of this box sees the addresses at home. You can practice it.",
-  "hn_count": "{n} entries for the firewall are ready.",
+  "hn_count": "{n} entry for the firewall is ready. | {n} entries for the firewall are ready.",
   "hn_no_name": "This box has no name yet. Give it one on the page Names of this box.",
   "hn_no_home": "The box does not know its address at home yet. Save it on the page Names of this box.",
   "hn_unknown": "The home address of {name} is not known here. Open this page on that box to see its entry.",

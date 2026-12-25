@@ -15,6 +15,7 @@ use App\Models\User;
 use App\Services\ElectionLifecycleService;
 use App\Services\RoleService;
 use App\Services\SettingsResolver;
+use App\Support\ReaderLanguage;
 use App\Support\SurfaceMeta;
 use App\Support\JurisdictionContext;
 use Illuminate\Http\RedirectResponse;
@@ -144,7 +145,7 @@ class ElectionController extends Controller
 
         return $members->isEmpty()
             ? $label
-            : __(':label · :members', ['label' => $label, 'members' => $members->implode(', ').$suffix]);
+            : __(':label · :members', ['label' => $label, 'members' => $members->pipe(ReaderLanguage::list(...)).$suffix]);
     }
 
     // =========================================================================

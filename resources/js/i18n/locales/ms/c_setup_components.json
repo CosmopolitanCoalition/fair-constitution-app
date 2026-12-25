@@ -123,7 +123,6 @@
   "review_issues_section.col_level": "Tahap",
   "review_issues_section.col_name": "Nama",
   "review_issues_section.col_population": "Populasi",
-  "review_issues_section.coverage_line": "{withPop} daripada {total} bidang kuasa mempunyai populasi",
   "review_issues_section.decision_saved_title": "Keputusan disimpan sesi ini",
   "review_issues_section.empty_state": "Tiada isu kualiti data dikesan. Sedia untuk tamatkan persediaan.",
   "review_issues_section.heading": "Semakan kualiti data",

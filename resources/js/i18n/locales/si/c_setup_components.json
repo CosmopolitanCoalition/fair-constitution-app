@@ -123,7 +123,6 @@
   "review_issues_section.col_level": "මට්ටම",
   "review_issues_section.col_name": "නම",
   "review_issues_section.col_population": "ජනගහනය",
-  "review_issues_section.coverage_line": "අධිකරණ බල ප්‍රදේශ {total} න් {withPop} කට ජනගහනයක් ඇත",
   "review_issues_section.decision_saved_title": "මෙම සැසිය තුළ තීරණය සුරැකි",
   "review_issues_section.empty_state": "දත්ත ගුණාත්මක භාවයේ ගැටලු හඳුනාගෙන නැත. සැකසුම අවසන් කිරීමට සූදානම්.",
   "review_issues_section.heading": "දත්ත ගුණාත්මක භාවය සමාලෝචනය",

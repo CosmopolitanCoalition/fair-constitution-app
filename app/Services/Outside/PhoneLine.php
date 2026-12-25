@@ -6,6 +6,7 @@ use App\Services\Assistant\AssistantAccess;
 use App\Services\Assistant\Locked\LockedAnswers;
 use App\Services\Credentials\ServiceUses;
 use App\Services\Integrations\Integrations;
+use App\Support\ReaderLanguage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -227,7 +228,7 @@ class PhoneLine
         $names = DB::table('outside_threads')->where('user_id', $uid)->whereIn('id', $calls->pluck('thread_id')->filter()->unique()->values()->all())->pluck('name', 'id');
         // The name comes from the contacts, so the assistant's right to read them decides whether it is said.
         $mayName = app(AssistantAccess::class)->refusal($uid, 'contacts') === null;
-        $who = $calls->map(fn ($c) => ($mayName ? ($names[$c->thread_id] ?? null) : null) ?? ($c->remote ?: __('a hidden number')))->unique()->take(self::NAMED)->implode(', ');
+        $who = $calls->map(fn ($c) => ($mayName ? ($names[$c->thread_id] ?? null) : null) ?? ($c->remote ?: __('a hidden number')))->unique()->take(self::NAMED)->pipe(ReaderLanguage::list(...));
         $left = $calls->where('status', 'voicemail')->count();
 
         return trans_choice('{1} You missed one call in the last seven days, from :who.|[2,*] You missed :count calls in the last seven days. The newest are from :who.', $calls->count(), ['who' => $who])
@@ -251,7 +252,7 @@ class PhoneLine
             return __('I do not have a number for :who.', ['who' => $who]);
         }
         if ($found->count() > 1) {
-            return __('I found more than one: :list. Say the full name.', ['list' => $found->pluck('name')->implode(', ')]);
+            return __('I found more than one: :list. Say the full name.', ['list' => $found->pluck('name')->pipe(ReaderLanguage::list(...))]);
         }
         $number = TwilioChannel::e164((string) $found[0]->phone);
 

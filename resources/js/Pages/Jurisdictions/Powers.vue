@@ -9,15 +9,18 @@
 import { computed, ref } from 'vue';
 import { useForm, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
+import { useLocaleFormat } from '@/composables/useLocaleFormat';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
 import CivicPage from '@/Components/Community/CivicPage.vue';
 import CivicChip from '@/Components/Community/CivicChip.vue';
 import FrameCard from '@/Components/Frame/FrameCard.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
 import Btn from '@/Components/Ui/Btn.vue';
+import { formatMoney } from '@/lib/money.js';
 
 defineOptions({ layout: AppShellV2 });
 const { t } = useI18n({ useScope: 'global' });
+const localeFmt = useLocaleFormat();
 
 const props = defineProps({
     place: { type: Object, required: true },
@@ -93,10 +96,10 @@ const fileAct = (act, form) => form.post(`/legislatures/${props.legislature.id}/
             <EmptyState v-if="!declarations.length && !allocations.length" icon="info" :title="t('c_personal.pwa_record_none')" />
             <ul v-else class="frame-list">
                 <li v-for="d in declarations" :key="'d' + d.id" class="frame-row">
-                    <span class="frame-row-main"><span class="frame-row-t">{{ t('c_personal.pwa_record_war', { title: d.title, date: d.declared_at.slice(0, 10) }) }}</span></span>
+                    <span class="frame-row-main"><span class="frame-row-t">{{ t('c_personal.pwa_record_war', { title: d.title, date: localeFmt.day(d.declared_at) }) }}</span></span>
                 </li>
                 <li v-for="a in allocations" :key="'a' + a.id" class="frame-row">
-                    <span class="frame-row-main"><span class="frame-row-t">{{ t('c_personal.pwa_record_allocation', { purpose: a.purpose, amount: a.amount, date: a.ends_on }) }}</span></span>
+                    <span class="frame-row-main"><span class="frame-row-t">{{ t('c_personal.pwa_record_allocation', { purpose: a.purpose, amount: formatMoney(a.amount), date: localeFmt.day(a.ends_on) }) }}</span></span>
                     <span class="frame-row-end">
                         <CivicChip v-if="a.status === 'ended'" tone="muted" icon="minus">{{ t('c_personal.pwa_status_ended') }}</CivicChip>
                         <CivicChip v-else tone="info" icon="clock">{{ t('c_personal.pwa_status_open') }}</CivicChip>

@@ -16,6 +16,7 @@ import NodeFrame from '@/Components/Node/NodeFrame.vue';
 import Btn from '@/Components/Ui/Btn.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { mwkDuration } from '@/lib/mediaWorker';
+import { listText } from '@/lib/listText.js';
 
 const props = defineProps({
     ready: Boolean, switch: Object, sizing: Object, programs: Array, kinds: Array, counts: Object, jobs: Array, can_switch: Boolean,
@@ -76,14 +77,14 @@ onBeforeUnmount(() => clearInterval(timer));
         <section class="app-setting-card" aria-labelledby="mwk-programs">
             <h3 id="mwk-programs">{{ t('c_personal.mwk_programs_title') }}</h3>
             <p v-if="!missing.length" class="muted">{{ t('c_personal.mwk_programs_all') }}</p>
-            <p v-else role="status" class="settings-notice">{{ t('c_personal.mwk_programs_missing', { names: missing.map(p => p.program).join(', ') }) }}</p>
+            <p v-else role="status" class="settings-notice">{{ t('c_personal.mwk_programs_missing', { names: listText(missing.map(p => p.program)) }) }}</p>
             <!-- Lane project-files: the app image carries ffmpeg and ffprobe once it is built again. -->
             <p v-if="missing.some(p => p.program === 'ffmpeg' || p.program === 'ffprobe')" class="muted">{{ t('c_personal.pjf_rebuild_note') }}</p>
             <ul>
                 <li v-for="p in state.programs" :key="p.program">
                     <strong>{{ p.program }}</strong>
                     <span class="settings-pill">{{ p.present ? t('c_personal.mwk_present') : t('c_personal.mwk_absent') }}</span>
-                    <span class="muted"> {{ t('c_personal.mwk_needed_by', { names: p.needed_by.join(', ') }) }}</span>
+                    <span class="muted"> {{ t('c_personal.mwk_needed_by', { names: listText(p.needed_by) }) }}</span>
                 </li>
             </ul>
         </section>
@@ -92,13 +93,13 @@ onBeforeUnmount(() => clearInterval(timer));
             <h3 id="mwk-size">{{ t('c_personal.mwk_size_title') }}</h3>
             <p class="muted">{{ t('c_personal.mwk_size_note') }}</p>
             <ul v-if="state.sizing">
-                <li>{{ t('c_personal.mwk_size_box', { cores: state.sizing.cores, mb: state.sizing.memory_mb }) }}</li>
+                <li>{{ t('c_personal.mwk_size_box', { cores: state.sizing.cores, count: state.sizing.cores, mb: state.sizing.memory_mb }) }}</li>
                 <li>{{ t('c_personal.mwk_size_jobs', { n: state.sizing.jobs }) }}</li>
                 <li>{{ t('c_personal.mwk_size_threads', { n: state.sizing.threads }) }}</li>
                 <li>{{ t('c_personal.mwk_size_piece', { time: dur(state.sizing.segment_seconds) }) }}</li>
                 <li>{{ t('c_personal.mwk_size_limit', { time: dur(state.sizing.step_seconds) }) }}</li>
             </ul>
-            <p v-if="state.sizing?.overrides?.length" class="muted">{{ t('c_personal.mwk_size_overrides', { names: state.sizing.overrides.join(', ') }) }}</p>
+            <p v-if="state.sizing?.overrides?.length" class="muted">{{ t('c_personal.mwk_size_overrides', { names: listText(state.sizing.overrides) }) }}</p>
         </section>
 
         <section class="app-setting-card" aria-labelledby="mwk-jobs">

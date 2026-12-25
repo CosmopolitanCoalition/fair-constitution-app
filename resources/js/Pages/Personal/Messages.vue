@@ -37,6 +37,7 @@ import OutsideThread from '@/Components/Outside/OutsideThread.vue';
 import OutsideStart from '@/Components/Outside/OutsideStart.vue';
 import { outsideKind } from '@/lib/outsideAddress.js';
 import { usePage } from '@inertiajs/vue3';
+import { listText } from '@/lib/listText.js';
 
 const props = defineProps({ list: Object, blocks: Array, reports: Array, groups: Object, new_encryption: Object, file_max_mb: Number, open: String, outside: String, created_room: String });
 // W-0579: the one-time status line of the rooms (a room was made, a room was left) is shown here now.
@@ -394,7 +395,7 @@ onBeforeUnmount(() => clearInterval(timer));
                     <h2 id="dmx-open">{{ current.title || t('c_personal.dmx_no_name') }}</h2>
                 </div>
                 <p class="frame-chip dmx-protect" role="note"><Icon name="lock" size="sm" />{{ current.protection === 'node_link' ? t('c_personal.mxa_enc_node_link') : protection(current.encryption) }}</p>
-                <p v-if="current.kind === 'group'" class="muted">{{ t('c_personal.dmx_people', { names: current.members.map(m => (m.me ? t('c_personal.dmx_you') : m.label)).join(', ') }) }}</p>
+                <p v-if="current.kind === 'group'" class="muted">{{ t('c_personal.dmx_people', { names: listText(current.members.map(m => (m.me ? t('c_personal.dmx_you') : m.label))) }) }}</p>
                 <p v-if="current.other_box" class="muted">{{ current.reachable ? t('c_personal.dmx_other_box', { address: current.address }) : t('c_personal.dmx_other_box_unreachable') }}</p>
                 <p v-if="matrixCall" role="status" class="car-hide"><a class="btn btn--primary" :href="matrixCall" target="_blank" rel="noopener noreferrer">{{ t('c_personal.dmx_call_matrix') }}<Icon name="external-link" size="sm" /></a></p>
                 <p v-if="current.blocked_by_me" class="frame-chip frame-chip--warn"><Icon name="alert-triangle" size="sm" />{{ t('c_personal.dmx_you_blocked') }}</p>

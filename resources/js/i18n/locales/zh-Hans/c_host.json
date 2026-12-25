@@ -55,7 +55,6 @@
   "proposals_mid": "; 角色授予审批位于",
   "proposals_none": "目前没有等待指标的项目。",
   "readiness": "主机就绪状态",
-  "readiness_checks": "{count} 就绪检查",
   "roles": "角色",
   "rollup.amber_none": "尚未报告就绪状态。",
   "rollup.amber_some": "部分就绪检查需要关注。",

@@ -1,4 +1,6 @@
 <script setup>
+import { listText } from '@/lib/listText.js';
+import { fixedText } from '@/lib/numberText.js';
 /* Lane GF3-B: the rounds of a count, as the civic flows show them (BallotCount, BoardResult). It
  * reads the display shape of App\Services\Flows\Civic\CivicFiling::display: each round elects a
  * candidate or puts one out, with the votes at its start and the votes that move. Not a step
@@ -10,13 +12,13 @@ defineProps({
     // A single winner by majority (a board chair): an elect round names the majority winner.
     majority: { type: Boolean, default: false },
 })
-const fmt = (v) => (Number.isInteger(v) ? String(v) : Number(v).toFixed(2))
+const fmt = (v) => (Number.isInteger(v) ? String(v) : fixedText(Number(v), 2))
 </script>
 
 <template>
     <div class="bro">
         <template v-if="quota">
-            <p class="fs-lede">{{ w('count_quota', { total: count.total, seats: count.seats, quota: count.quota }) }}</p>
+            <p class="fs-lede">{{ w('count_quota', { total: count.total, seats: count.seats, quota: count.quota, count: count.quota }) }}</p>
             <p class="fs-note">{{ w('count_quota_how') }}</p>
         </template>
         <ol class="bro-rounds">
@@ -40,7 +42,7 @@ const fmt = (v) => (Number.isInteger(v) ? String(v) : Number(v).toFixed(2))
                 </template>
             </li>
         </ol>
-        <p v-if="count.elected && count.elected.length" class="fs-h2" role="status">{{ w('count_elected', { names: count.elected.join(', ') }) }}</p>
+        <p v-if="count.elected && count.elected.length" class="fs-h2" role="status">{{ w('count_elected', { names: listText(count.elected) }) }}</p>
     </div>
 </template>
 

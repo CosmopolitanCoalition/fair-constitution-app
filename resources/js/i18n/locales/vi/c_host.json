@@ -55,7 +55,6 @@
   "proposals_mid": "; các phê duyệt cấp quyền vai trò nằm tại",
   "proposals_none": "Hiện không có chỉ số nào đang chờ.",
   "readiness": "Độ sẵn sàng của máy chủ",
-  "readiness_checks": "kiểm tra độ sẵn sàng {count}",
   "roles": "Vai trò",
   "rollup.amber_none": "Chưa báo cáo độ sẵn sàng.",
   "rollup.amber_some": "Một số kiểm tra độ sẵn sàng cần lưu ý.",

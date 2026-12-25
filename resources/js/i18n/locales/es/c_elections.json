@@ -232,7 +232,6 @@
   "results.download_record": "Descargar las papeletas de voto para recontar (JSON)",
   "results.droop_quota_sr": "Cuota Droop {n}",
   "results.elected_round": "electo · ronda {round}",
-  "results.elected_title": "Electos: {n} de {total} escaños",
   "results.intro": "Todos los escaños se cubren en este único recuento. Su voto pasa a su siguiente opción cuando su favorito gana con margen de sobra o es eliminado, así que ningún voto se desperdicia. Los votos escritos se cuentan igual que los de los finalistas, y el registro completo de abajo es público y auditable.",
   "results.mid_label": "Rondas {a} a {b}: despliegue cualquier ronda para ver sus transferencias de votos",
   "results.observers_caption": "Observadores registrados",

@@ -396,8 +396,8 @@ class DocketController extends Controller
         }
 
         return $case->jury_entitled
-            ? __(':size judges + jury', ['size' => (int) $panel->size])
-            : __(':size judges', ['size' => (int) $panel->size]);
+            ? trans_choice('{1} :size judge + jury|[2,*] :size judges + jury', (int) $panel->size, ['size' => (int) $panel->size])
+            : trans_choice('{1} :size judge|[2,*] :size judges', (int) $panel->size, ['size' => (int) $panel->size]);
     }
 
     /** Severity label — the court's classification once accepted, else the claim. */

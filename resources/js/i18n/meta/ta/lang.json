@@ -35,31 +35,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  ":count committee(s)": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  ":count constitutional challenges are before a court.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   ":count detached parts cannot fill :k whole-component districts — a cut is required.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  ":count elections are open right now — the approval phase is the moment to weigh in.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  ":count eligible jurisdictionally associated residents of :jurisdiction": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  ":count petitions are gathering signatures toward a referendum.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  ":count seats are open in a legislature — anyone resident may stand.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -179,10 +155,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  ":p committee seat(s) ÷ :m serving member(s) = :base placement(s) each": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   ":place chamber": {
     "status": "machine",
     "provider": "ollama"
@@ -199,20 +171,7 @@
     "status": "machine",
     "provider": "ollama"
   },
-  ":seated of :serving serving members seated": {
-    "status": "machine",
-    "reason": "laravel token mismatch",
-    "provider": "ollama"
-  },
   ":seats seats is outside the constitutional band [:hard_floor, :hard_ceiling] — above :hard_ceiling the body must be subdivided.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  ":size judges": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  ":size judges + jury": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -4222,10 +4181,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Probe: :reached/:total transport(s) reached :target.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Proceeding [:id] is past presider designation (status: :status).": {
     "status": "machine",
     "provider": "ollama"
@@ -4434,10 +4389,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Rejected pre-vote: :what of :days day(s) exceeds the :ceiling-day constitutional ceiling (resolved emergency_powers_max_days = :maxDays; hardened maximum 90).": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Rejected the adoption request.": {
     "status": "machine",
     "provider": "ollama"
@@ -4515,10 +4466,6 @@
     "provider": "ollama"
   },
   "Residency Verification Confirmation": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Residency claim [:id] has :days qualifying day(s); the resolved threshold is :threshold.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -4791,10 +4738,6 @@
     "provider": "ollama"
   },
   "Shares decide the owner side; members are shareholders.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "Shares issued: :units units to :name. Public ownership is recorded; no payment was made.": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -5670,10 +5613,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "Threshold snapshot: :count signatures.": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "Tie-Breaking Vote": {
     "status": "machine",
     "provider": "ollama"
@@ -6215,10 +6154,6 @@
     "provider": "ollama"
   },
   "candidate standing": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "cause: :cause · duration :days day(s) · methods stated": {
     "status": "machine",
     "provider": "ollama"
   },

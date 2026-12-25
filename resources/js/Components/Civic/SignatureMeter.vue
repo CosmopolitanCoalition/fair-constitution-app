@@ -14,6 +14,7 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import StatusBadge from '@/Components/Ui/StatusBadge.vue';
 import ThresholdMeter from '@/Components/Ui/ThresholdMeter.vue';
+import { writtenText } from '@/lib/numberText.js';
 
 const { t } = useI18n();
 
@@ -42,8 +43,8 @@ const met = computed(() => props.signatures >= props.threshold);
         >
             {{ t('c_civic_components.signature_meter.signatures', { count: localeFmt.number(signatures) }) }}
             <template #note>
-                <template v-if="compact">{{ t('c_civic_components.signature_meter.compact_note', { threshold: localeFmt.number(threshold), pct }) }}</template>
-                <template v-else>{{ t('c_civic_components.signature_meter.threshold_note', { threshold: localeFmt.number(threshold), pct }) }}</template>
+                <template v-if="compact">{{ t('c_civic_components.signature_meter.compact_note', { threshold: localeFmt.number(threshold), pct: writtenText(pct) }) }}</template>
+                <template v-else>{{ t('c_civic_components.signature_meter.threshold_note', { threshold: localeFmt.number(threshold), count: localeFmt.number(threshold), pct: writtenText(pct) }) }}</template>
             </template>
         </ThresholdMeter>
         <div v-if="met && !compact" class="cluster">

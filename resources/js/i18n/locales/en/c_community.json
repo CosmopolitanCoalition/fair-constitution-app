@@ -9,7 +9,7 @@
     "person_picker.searching": "Searching…",
     "person_picker.failed": "The search did not load. Try again.",
     "person_picker.none": "No person found",
-    "person_picker.count": "{count} people found",
+    "person_picker.count": "{count} person found | {count} people found",
     "person_picker.more": "More people match. Type more of the name.",
     "person_picker.results": "People found",
     "person_picker.chosen": "Chosen",

@@ -18,6 +18,7 @@ import Field from '@/Components/Ui/Field.vue';
 import RadioGroup from '@/Components/Ui/RadioGroup.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
+import { listText } from '@/lib/listText.js';
 
 const props = defineProps({ state: Object, twoFactorOn: Boolean });
 const { t } = useI18n();
@@ -91,7 +92,7 @@ const whatOptions = computed(() => [{ value: 'all', label: t('c_personal.crh_all
                     <span class="frame-row-main">
                         <span class="frame-row-t">{{ h.node }}</span>
                         <span v-if="h.status === 'active'" class="frame-row-s">{{ t('c_personal.crh_holds', { n: h.held }) }}</span>
-                        <span v-if="h.selection === 'connections'" class="frame-row-s">{{ t('c_me.crh_only_some', { list: h.connections.join(', ') }) }}</span>
+                        <span v-if="h.selection === 'connections'" class="frame-row-s">{{ t('c_me.crh_only_some', { list: listText(h.connections) }) }}</span>
                         <span v-if="h.problem" class="frame-row-s">{{ h.problem }}</span>
                     </span>
                     <span class="frame-row-end">

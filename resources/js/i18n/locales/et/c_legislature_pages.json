@@ -197,7 +197,6 @@
   "districts.giant_incomplete_title": "Selle ulatuse sees on määramata koostaseaduse lapsed",
   "districts.giant_none_title": "Alaringkondi pole veel",
   "districts.giant_overage_title": "Lapsringkondade arv ületab jaotatud eelarve",
-  "districts.giant_partial_title": "{assigned} kohta {budget}-st määratud",
   "districts.halt_autoseed": "Peata automaatset jaotust",
   "districts.halt_note": "peatub pärast praeguse ulatuse kinnitamist",
   "districts.halt_requested": "Palutud peatamine — lõpetatakse praegune ulatus ja siis peatatakse…",

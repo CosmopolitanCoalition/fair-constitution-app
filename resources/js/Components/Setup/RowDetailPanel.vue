@@ -6,6 +6,7 @@ import { useLocaleFormat } from '@/composables/useLocaleFormat';
 const localeFmt = useLocaleFormat();
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { percentText } from '@/lib/numberText.js';
 
 const { t } = useI18n()
 
@@ -212,7 +213,7 @@ watch(
                     <div :class="(detail.rollup.delta_pct ?? 0) < 0 ? 'text-status-danger' : 'text-status-warning'">
                         {{ fmtInt(detail.rollup.delta) }}
                         <span class="text-gov-fg-subtle">·</span>
-                        {{ detail.rollup.delta_pct }}%
+                        {{ percentText(detail.rollup.delta_pct) }}
                     </div>
                     <div class="text-gov-fg-muted">{{ t('c_setup_components.row_detail_panel.children', 'Children') }}</div>
                     <div class="text-gov-fg-strong">{{ t('c_setup_components.row_detail_panel.children_have_pop', { withPop: detail.rollup.children_with_pop, total: detail.rollup.child_count }) }}</div>

@@ -112,8 +112,8 @@ class IssueTradeSharesFlowTest extends TestCase
         $this->assertSame([['name' => 'Ann', 'units' => '100', 'pct' => '66.66'], ['name' => 'Sample buyer', 'units' => '50', 'pct' => '33.33']], $after['holders']);
         $this->assertSame(3, $after['owner_seats'], 'the number of owner seats does not follow the shares');
         $this->assertSame(['Ann', 'Sample buyer'], $after['voters'], 'the buyer votes for the owner seats now');
-        $this->assertSame(['buyer' => 'Sample buyer', 'units' => '50', 'total' => '100', 'code' => $after['trade']['code']], $this->line($after, 'sh_sold')['args']);
-        $this->assertSame(['owners' => 3, 'names' => 'Ann, Sample buyer', 'n' => 2], $this->line($after, 'sh_owner_side')['args']);
+        $this->assertSame(['buyer' => 'Sample buyer', 'units' => '50', 'count' => '50', 'total' => '100', 'code' => $after['trade']['code']], $this->line($after, 'sh_sold')['args']);
+        $this->assertSame(['owners' => 3, 'count' => 3, 'names' => 'Ann, Sample buyer', 'n' => 2], $this->line($after, 'sh_owner_side')['args']);
         $this->assertContains('sh_new_owner', $this->keys($after));
         $this->assertContains('sh_you_stay', $this->keys($after));
         $this->assertNotContains('sh_you_left', $this->keys($after));

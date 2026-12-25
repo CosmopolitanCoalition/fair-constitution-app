@@ -123,7 +123,6 @@
   "review_issues_section.col_level": "Līmenis",
   "review_issues_section.col_name": "Nosaukums",
   "review_issues_section.col_population": "Iedzīvotāju skaits",
-  "review_issues_section.coverage_line": "{withPop} no {total} jurisdikcijām ir iedzīvotāju skaits",
   "review_issues_section.decision_saved_title": "Lēmums saglabāts šajā sesijā",
   "review_issues_section.empty_state": "Datu kvalitātes problēmas netika konstatētas. Gatavs pabeigt konfigurēšanu.",
   "review_issues_section.heading": "Datu kvalitātes pārbaude",

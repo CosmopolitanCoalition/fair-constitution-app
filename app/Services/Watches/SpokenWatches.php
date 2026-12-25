@@ -4,6 +4,7 @@ namespace App\Services\Watches;
 
 use App\Services\Assistant\AssistantAccess;
 use App\Services\Assistant\SpokenTasks;
+use App\Support\ReaderLanguage;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
@@ -162,7 +163,7 @@ class SpokenWatches
             return __('You have no watch called :name.', ['name' => $name]);
         }
         if (count($hits) > 1) {
-            return __('More than one watch has that name: :value. Say the full name.', ['value' => implode(', ', array_map(fn ($w) => $w->name, $hits))]);
+            return __('More than one watch has that name: :value. Say the full name.', ['value' => ReaderLanguage::list(array_map(fn ($w) => $w->name, $hits))]);
         }
         $this->watches->cancel($uid, [(string) $hits[0]->id]);
 

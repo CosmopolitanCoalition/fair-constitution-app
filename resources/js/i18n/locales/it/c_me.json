@@ -16,8 +16,6 @@
   "ach_verified_body": "Si registrano quando il registro permanente mostra l'atto, come una presentazione, un insediamento o una conferma. Una voce di voto legge solo la busta sigillata che prova che hai partecipato. La tua scheda elettorale non viene mai aperta.",
   "ach_verified_title": "Primi atti civici",
   "ak_issued_none_body": "Usa il modulo qui sopra per prestare una chiave a una persona. Ogni condivisione che fai compare qui con il suo utilizzo.",
-  "ak_limit_text_day": "{used} di {max} blocchi di testo oggi",
-  "ak_limit_text_month": "{used} di {max} blocchi di testo questo mese",
   "ak_limits_note": "Impostane almeno uno. Una richiesta è una chiamata al modello. I blocchi di testo misurano quanto testo entra ed esce. Un giorno e un mese iniziano a mezzanotte UTC.",
   "ak_received_none_body": "Quando il computer, il tuo nucleo domestico o un'organizzazione condivide con te una chiave di un modello, compare qui con i suoi limiti.",
   "ak_text_day": "Blocchi di testo al giorno",

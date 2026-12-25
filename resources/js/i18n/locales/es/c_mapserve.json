@@ -5,8 +5,6 @@
   "fetch_referred": "Obtener los archivos de mapas del nodo que indica",
   "file": "Archivo: {file}",
   "link_first": "Enlace primero con ese nodo: {url}",
-  "load_progress": "Filas en {loaded} de {total} tablas. Índices creados para {indexed} de {total} tablas.",
-  "progress": "{done} de {total} archivos, {mb} de {mbTotal} MB.",
   "reason_accept_failed": "El mapa se cargó, pero no se marcó como aceptado.",
   "reason_already_here": "Este equipo ya tiene un mapa.",
   "reason_bad_checksum": "Un archivo salió mal dos veces. No coincidía con la lista.",

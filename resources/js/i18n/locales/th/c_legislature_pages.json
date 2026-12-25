@@ -197,7 +197,6 @@
   "districts.giant_incomplete_title": "ลูกที่รวมกันได้ยังไม่ถูกจัดสรรในขอบเขตนี้",
   "districts.giant_none_title": "ยังไม่มีเขตเลือกตั้งย่อย",
   "districts.giant_overage_title": "เขตเลือกตั้งลูกเกินงบประมาณที่จัดสรร",
-  "districts.giant_partial_title": "จัดสรรที่นั่งแล้ว {assigned} จาก {budget}",
   "districts.halt_autoseed": "หยุดการสุ่มเมล็ดอัตโนมัติ",
   "districts.halt_note": "หยุดหลังจากบันทึกขอบเขตปัจจุบัน",
   "districts.halt_requested": "ขอให้หยุด — กำลังจบขอบเขตปัจจุบัน แล้วจะหยุดการทำงาน…",

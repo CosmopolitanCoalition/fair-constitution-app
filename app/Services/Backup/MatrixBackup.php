@@ -136,7 +136,7 @@ class MatrixBackup
                 $this->pg->run([$bin, '--format=directory', '--jobs='.$this->store->jobs(), '--compress=6', '--snapshot='.$snapshot, '--file='.$out.'.part'], $cfg, $db,
                     function () use ($progress, $out, $db, $started, $tables) {
                         $written = count(glob("$out.part/*.dat*") ?: []);
-                        $progress && $progress(__(':db: pg_dump has written :written of about :tables table files, :started', ['db' => $db, 'written' => $written, 'tables' => $tables, 'started' => BackupStore::pace($started, min($written, $tables), max(1, $tables))]), min($written, $tables), max(1, $tables));
+                        $progress && $progress(trans_choice('{1} :db: pg_dump has written :written of about :tables table file, :started|[2,*] :db: pg_dump has written :written of about :tables table files, :started', (int) $tables, ['db' => $db, 'written' => $written, 'tables' => $tables, 'started' => BackupStore::pace($started, min($written, $tables), max(1, $tables))]), min($written, $tables), max(1, $tables));
                     });
 
                 return $this->pg->counts(DB::connection($connection));

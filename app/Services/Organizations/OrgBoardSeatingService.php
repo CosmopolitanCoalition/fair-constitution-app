@@ -14,6 +14,7 @@ use App\Models\Term;
 use App\Services\AuditService;
 use App\Services\PublicRecordService;
 use App\Services\RoleService;
+use App\Support\CountedWords;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
@@ -172,11 +173,11 @@ class OrgBoardSeatingService
 
             $record = $this->records->publish(
                 kind: 'certification',
-                title: sprintf('Board election certified — %d %s seat(s) filled', count($seated), $seatClass),
+                title: sprintf('Board election certified — %s filled', CountedWords::of(count($seated), $seatClass.' seat')),
                 body: sprintf(
-                    'Election %s certified; %d winner(s) seated on board %s with org-cycle terms ending %s (Art. III §6).',
+                    'Election %s certified; %s seated on board %s with org-cycle terms ending %s (Art. III §6).',
                     (string) $election->id,
-                    count($seated),
+                    CountedWords::of(count($seated), 'winner'),
                     (string) $board->id,
                     $window['ends_on']->toDateString()
                 ),

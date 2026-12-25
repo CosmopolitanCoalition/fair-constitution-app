@@ -205,7 +205,7 @@ class Playlists
         }
         $have = DB::table(self::ITEMS)->where('playlist_id', $id)->count();
         if ($have + count($tracks) > self::MAX_TRACKS) {
-            return __('A playlist holds at most :max_tracks tracks.', ['max_tracks' => self::MAX_TRACKS]);
+            return trans_choice('{1} A playlist holds at most :max_tracks track.|[2,*] A playlist holds at most :max_tracks tracks.', self::MAX_TRACKS, ['max_tracks' => self::MAX_TRACKS]);
         }
         $next = (int) DB::table(self::ITEMS)->where('playlist_id', $id)->max('position') + 1;
         $rows = [];

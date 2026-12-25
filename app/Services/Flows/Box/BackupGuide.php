@@ -104,7 +104,7 @@ final class BackupGuide
         foreach ($alerts->limits() as $kind => $hours) {
             $made = $alerts->madeAt($kind);
             if ($made !== null && $made->lt(now()->subHours($hours))) {
-                $lines[] = __(':kind_words did not run in the last :hours hours.', ['kind_words' => \Illuminate\Support\Str::ucfirst(__(self::KIND_WORDS[$kind] ?? 'a backup')), 'hours' => $hours]);
+                $lines[] = trans_choice('{1} :kind_words did not run in the last :hours hour.|[2,*] :kind_words did not run in the last :hours hours.', (int) $hours, ['kind_words' => \Illuminate\Support\Str::ucfirst(__(self::KIND_WORDS[$kind] ?? 'a backup')), 'hours' => $hours]);
             }
         }
         foreach ((array) $s['kinds'] as $k) {

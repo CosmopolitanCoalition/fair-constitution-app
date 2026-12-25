@@ -130,7 +130,6 @@
   "tk_import": "Importer les lignes",
   "tk_import_done": "Le fichier est importé.",
   "tk_import_note": "Choisissez un fichier CSV de vos anciennes demandes. Indiquez ensuite quelle colonne du fichier correspond à quel champ. Le fichier est importé par parties. S'il s'arrête, envoyez à nouveau le même fichier : une ligne déjà importée est ignorée.",
-  "tk_import_progress": "Lignes envoyées : {sent} sur {all}.",
   "tk_import_sums": "Lignes ajoutées : {added}. Déjà présentes : {same}. Vides : {empty}. Avec un lieu absent de la liste des lieux : {no_place}. Avec un mot d'état inconnu de ce boîtier, comptées comme demandées : {state_unknown}.",
   "tk_import_title": "Importer d'anciennes demandes",
   "tk_map_note": "Ce bloc montre combien de kits ont été demandés dans chaque lieu. Il ne montre aucun nom ni aucune adresse. Un lieu avec un petit nombre n'est pas affiché.",

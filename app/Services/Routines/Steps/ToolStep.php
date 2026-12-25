@@ -38,7 +38,7 @@ final class ToolStep extends BaseStep
             return __('The values a step reads from earlier steps must be a list of names and paths.');
         }
         if (count($map) > RoutineTools::MAX_VALUES) {
-            return __('A step reads at most :max_values values from earlier steps.', ['max_values' => RoutineTools::MAX_VALUES]);
+            return trans_choice('{1} A step reads at most :max_values value from earlier steps.|[2,*] A step reads at most :max_values values from earlier steps.', RoutineTools::MAX_VALUES, ['max_values' => RoutineTools::MAX_VALUES]);
         }
         $defs = RoutineTools::ARGS[$id] ?? null;
         $probe = is_array($step['args'] ?? null) ? $step['args'] : [];

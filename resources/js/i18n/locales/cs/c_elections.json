@@ -230,7 +230,6 @@
   "results.download_csv": "Stáhnout celý záznam o sčítání (CSV)",
   "results.droop_quota_sr": "Droopova kvóta {n}",
   "results.elected_round": "zvolen · kolo {round}",
-  "results.elected_title": "Zvoleni — {n} z {total} křesel",
   "results.intro": "Všechna křesla se zaplní v rámci tohoto jediného sčítání. Váš hlas se přesune k vaší další volbě, pokud váš favorit vyhraje s přebytkem nebo je vyřazen, takže žádný hlas nepřijde vnuk. Dopisaní kandidáti jsou započítáni stejně jako finalisté a celý záznam níže je veřejný a auditovatelný.",
   "results.mid_label": "Kola {a}–{b} — rozklikněte libovolné kolo pro zobrazení přenosů hlasů",
   "results.observers_caption": "Záznamy pozorovatelů",

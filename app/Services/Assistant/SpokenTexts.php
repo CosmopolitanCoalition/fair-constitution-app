@@ -5,6 +5,7 @@ namespace App\Services\Assistant;
 use App\Services\Assistant\Voice\CommandWords;
 use App\Services\Texts\NoTextProvider;
 use App\Services\Texts\TextProvider;
+use App\Support\ReaderLanguage;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -53,7 +54,7 @@ class SpokenTexts
             return __('I do not have a number for :to.', ['to' => $to]);
         }
         if ($found->count() > 1) {
-            return __('I found more than one: :list. Say the full name.', ['list' => $found->pluck('name')->implode(', ')]);
+            return __('I found more than one: :list. Say the full name.', ['list' => $found->pluck('name')->pipe(ReaderLanguage::list(...))]);
         }
         if ($body === '') {
             return __('What should the text say? Say text :name saying, then your words.', ['name' => $found[0]->name]);

@@ -123,7 +123,6 @@
   "review_issues_section.col_level": "Tase",
   "review_issues_section.col_name": "Nimi",
   "review_issues_section.col_population": "Rahvastik",
-  "review_issues_section.coverage_line": "{withPop} {total}-st jurisdiktsioonist on rahvastik olemas",
   "review_issues_section.decision_saved_title": "Otsus salvestatud selles sessioonis",
   "review_issues_section.empty_state": "Andmete kvaliteedefekte ei tuvastatud. Valmistus on lõpetamiseks valmis.",
   "review_issues_section.heading": "Andmete kvaliteedi ülevaatus",

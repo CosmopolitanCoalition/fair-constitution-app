@@ -127,7 +127,7 @@ function addWriteIn() {
 }
 const guidance = computed(() =>
     ranking.value.length < SEATS
-        ? t('c_operator_pages.electoral_kit.guidance_incomplete', { seats: SEATS, more: SEATS - ranking.value.length })
+        ? t('c_operator_pages.electoral_kit.guidance_incomplete', { seats: SEATS, more: SEATS - ranking.value.length, count: SEATS })
         : t('c_operator_pages.electoral_kit.guidance_complete', 'All seats covered. Extra ranks only help your vote transfer further.'),
 );
 
@@ -330,7 +330,7 @@ const countbackBars = computed(() =>
             <StvBar name="Renata Silva" :votes="null" :quota="CB_QUOTA" :scale="CB_SCALE" eliminated :chips="[t('c_operator_pages.electoral_kit.chip_removed', 'removed from the count')]" :quota-title="t('c_operator_pages.electoral_kit.droop_quota_28755', 'Droop quota 28,755')" />
 
             <h3 style="margin-block-start: var(--space-4)">{{ t('c_operator_pages.electoral_kit.live_aggregate', 'Live aggregate (ranked window)') }}</h3>
-            <p class="citation">{{ t('c_operator_pages.electoral_kit.agg_cite', { ballots: localeFmt.number(agg.ballotsSoFar), quota: localeFmt.number(agg.quotaIfClosedNow) }) }}</p>
+            <p class="citation">{{ t('c_operator_pages.electoral_kit.agg_cite', { ballots: localeFmt.number(agg.ballotsSoFar), quota: localeFmt.number(agg.quotaIfClosedNow), count: agg.ballotsSoFar }) }}</p>
             <StvBar
                 v-for="[name, votes] in agg.top"
                 :key="name"

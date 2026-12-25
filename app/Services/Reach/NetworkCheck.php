@@ -5,6 +5,7 @@ namespace App\Services\Reach;
 use App\Jobs\Node\RunNetworkCheckJob;
 use App\Services\Node\BoxAddress;
 use App\Services\Node\PublicAccess;
+use App\Support\ReaderLanguage;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -171,7 +172,7 @@ class NetworkCheck
             return self::pass('local_found', ['address' => $home]);
         }
         if ($all !== []) {
-            return self::unknown('local_container', ['addresses' => implode(', ', array_slice($all, 0, 4))]);
+            return self::unknown('local_container', ['addresses' => ReaderLanguage::list(array_slice($all, 0, 4))]);
         }
 
         return self::fail('local_none');
@@ -243,7 +244,7 @@ class NetworkCheck
         if ($via === []) {
             return self::unknown('upnp_no_answer');
         }
-        $params = ['via' => implode(', ', $via)];
+        $params = ['via' => ReaderLanguage::list($via)];
         if (isset($ctx['wan'])) {
             $params['address'] = $ctx['wan'];
         }
@@ -314,7 +315,7 @@ class NetworkCheck
             return self::fail('dns_none', ['name' => $name]);
         }
         $ctx['dns'] = $ips;
-        $list = implode(', ', array_slice($ips, 0, 4));
+        $list = ReaderLanguage::list(array_slice($ips, 0, 4));
         $pub = $ctx['public'] ?? null;
         if (($row->method ?? null) === 'address' && $pub !== null && ! in_array($pub, $ips, true)) {
             return self::fail('dns_elsewhere', ['name' => $name, 'addresses' => $list, 'address' => $pub]);
@@ -343,7 +344,7 @@ class NetworkCheck
             return self::pass('ports_open');
         }
 
-        return self::fail(count($closed) === count($ports) ? 'ports_closed' : 'ports_one_closed', ['ports' => implode(', ', $closed)]);
+        return self::fail(count($closed) === count($ports) ? 'ports_closed' : 'ports_one_closed', ['ports' => ReaderLanguage::list($closed)]);
     }
 
     /** Whether the tunnel answers as this box, when a tunnel is set. */

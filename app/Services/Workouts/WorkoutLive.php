@@ -239,7 +239,7 @@ class WorkoutLive
         }
         $this->cancelRest($userId, $row);
 
-        return ['error' => null, 'said' => __('Go. :name for :seconds seconds.', ['name' => $entry['name'], 'seconds' => $seconds])];
+        return ['error' => null, 'said' => trans_choice('{1} Go. :name for :seconds second.|[2,*] Go. :name for :seconds seconds.', (int) $seconds, ['name' => $entry['name'], 'seconds' => $seconds])];
     }
 
     /**
@@ -314,7 +314,7 @@ class WorkoutLive
             return ['error' => null, 'said' => __('That was the last set. Say end workout when you are ready.')];
         }
 
-        return ['error' => null, 'said' => $rest > 0 ? __('Set done. Rest for :rest seconds.', ['rest' => $rest]) : __('Set done.')];
+        return ['error' => null, 'said' => $rest > 0 ? trans_choice('{1} Set done. Rest for :rest second.|[2,*] Set done. Rest for :rest seconds.', (int) $rest, ['rest' => $rest]) : __('Set done.')];
     }
 
     /**

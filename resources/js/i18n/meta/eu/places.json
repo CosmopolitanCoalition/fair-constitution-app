@@ -112,17 +112,7 @@
     "reason": "provider returned nothing",
     "provider": "ollama"
   },
-  "journeys.progress_aria": {
-    "status": "machine",
-    "reason": "provider returned nothing",
-    "provider": "ollama"
-  },
   "journeys.start": {
-    "status": "machine",
-    "reason": "provider returned nothing",
-    "provider": "ollama"
-  },
-  "journeys.steps_progress": {
     "status": "machine",
     "reason": "provider returned nothing",
     "provider": "ollama"

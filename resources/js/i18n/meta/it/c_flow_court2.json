@@ -281,10 +281,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "cr_jv_votes": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "cr_jy_choose": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -370,10 +366,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "cr_jy_votes": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "cr_link_case": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -411,10 +403,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "cr_outcome_not_liable": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "cr_panel": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },

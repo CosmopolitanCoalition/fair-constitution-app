@@ -16,6 +16,7 @@ use App\Services\Organizations\OrgElectorateService;
 use App\Services\SettingsResolver;
 use App\Services\TabulationRecorder;
 use App\Services\VoteCountingService;
+use App\Support\ReaderLanguage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -83,7 +84,7 @@ final class BoardElectionGuide
                 continue;
             }
             $items[] = ['id' => (string) $r->id, 'name' => (string) $r->name,
-                'line' => self::line('be_race_item', ['org' => (string) $r->name, 'seats' => (int) $r->seats], ['side' => self::sideKey((string) $r->electorate_type)]),
+                'line' => self::line('be_race_item', ['org' => (string) $r->name, 'seats' => (int) $r->seats, 'count' => (int) $r->seats], ['side' => self::sideKey((string) $r->electorate_type)]),
                 'keep' => ['jurisdiction_id' => (string) $r->jurisdiction_id, 'election_id' => (string) $r->election_id]];
         }
         if ($items === []) {
@@ -130,11 +131,11 @@ final class BoardElectionGuide
         $side = (string) $race->electorate_type;
 
         return ['status' => 'read', 'lines' => [
-            self::line('be_seats_org', ['org' => (string) $org->name, 'owners' => (int) $board->owner_seats, 'workers' => $workerSeats]),
+            self::line('be_seats_org', ['org' => (string) $org->name, 'owners' => (int) $board->owner_seats, 'count' => (int) $board->owner_seats, 'workers' => $workerSeats]),
             self::line('be_seats_rule', ['n' => (int) $board->worker_headcount, 'min' => $min, 'par' => $par]),
-            self::line('be_seats_race', ['seats' => (int) $race->seats], ['side' => self::sideKey($side)]),
+            self::line('be_seats_race', ['seats' => (int) $race->seats, 'count' => (int) $race->seats], ['side' => self::sideKey($side)]),
             self::line($side === ElectionRace::ELECTORATE_WORKERS ? 'be_seats_who_workers' : 'be_seats_who_owners'),
-            self::line('be_seats_candidates', ['names' => implode(', ', array_column(self::candidates($raceId), 'name'))]),
+            self::line('be_seats_candidates', ['names' => ReaderLanguage::list(array_column(self::candidates($raceId), 'name'))]),
         ]];
     }
 

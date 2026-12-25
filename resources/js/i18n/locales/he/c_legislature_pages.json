@@ -197,7 +197,6 @@
   "districts.giant_incomplete_title": "ילדים ניתנים להרכבה שלא הוקצו בטווח זה",
   "districts.giant_none_title": "אין עדיין תתי-מחוזות בחירה",
   "districts.giant_overage_title": "מחוזות הבחירה הבנים עולים על התקציב שהוקצה",
-  "districts.giant_partial_title": "{assigned} מתוך {budget} מושבים הוקצו",
   "districts.halt_autoseed": "עצור זריעה אוטומטית",
   "districts.halt_note": "עוצר לאחר ביצוע הטווח הנוכחי",
   "districts.halt_requested": "התבקשה עצירה — מסייים את הטווח הנוכחי, ואז עוצר...",

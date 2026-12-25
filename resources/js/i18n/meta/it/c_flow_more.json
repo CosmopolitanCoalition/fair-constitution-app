@@ -561,11 +561,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "em_need": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "A yes vote is \"voto favorevole\", not \"voto sì\"."
-  },
   "em_next_end": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -1475,11 +1470,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "ps_mine_snapshot": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "The article before the percentage was missing and \"non lo sposta\" was literal."
-  },
   "ps_mine_where": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -1812,10 +1802,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "rf_out_other": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "rf_out_passed": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },

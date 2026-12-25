@@ -85,7 +85,7 @@ const linkTitle = computed(() => {
     const tip = electedRound
         ? t('c_institution_components.stv_bar.elected_in_round', 'elected in round {n}', { named: { n: electedRound[1] } })
         : props.votes !== null
-          ? t('c_institution_components.stv_bar.votes', '{n} votes', { named: { n: localeFmt.number(Math.round(props.votes)) } })
+          ? t('c_institution_components.stv_bar.votes', '{n} vote | {n} votes', { named: { n: localeFmt.number(Math.round(props.votes)) } })
           : null;
     return tip
         ? t('c_institution_components.stv_bar.link_title_tip', '{name}: open public profile · {tip}', { named: { name: props.name, tip } })

@@ -7,6 +7,7 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { BOX, layout, lines } from '@/lib/networkMap.js';
+import { listText } from '@/lib/listText.js';
 
 const props = defineProps({ tree: { type: Array, default: () => [] }, kindKeys: { type: Object, required: true }, stateKeys: { type: Object, required: true } });
 const { t } = useI18n();
@@ -14,7 +15,7 @@ const PAD = 4;
 const map = computed(() => layout(props.tree));
 const stateWord = s => t(props.stateKeys[s] || props.stateKeys.unknown);
 const kindWord = k => t(props.kindKeys[k] || props.kindKeys.other);
-const label = computed(() => `${t('c_personal.mon_tree_title')}. ${map.value.boxes.map(b => `${b.name}: ${stateWord(b.state)}`).join(', ')}.`);
+const label = computed(() => `${t('c_personal.mon_tree_title')}. ${listText(map.value.boxes.map(b => `${b.name}: ${stateWord(b.state)}`))}.`);
 </script>
 
 <template>

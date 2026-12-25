@@ -26,6 +26,8 @@ use NumberFormatter;
  *   ReaderLanguage::in('es', fn () => ...)      runs the code in a named language
  *   ReaderLanguage::date($when, 'D j M')        a date with day and month names of the language in use
  *   ReaderLanguage::number(1234.5, 1)           a number with the separators of the language in use
+ *   ReaderLanguage::list($names)                a list: "a, b, c" (listAnd: "a, b, and c", listOr: "a, b, or c")
+ *   ReaderLanguage::money('12.50', 'USD')       an amount with its currency in the order of the language in use
  *   ReaderLanguage::name('es')                  the English name of a language, for a model prompt
  */
 final class ReaderLanguage
@@ -150,6 +152,116 @@ final class ReaderLanguage
         $out = number_format($value, $decimals, '.', $group ? ',' : '');
 
         return $trim && str_contains($out, '.') ? rtrim(rtrim($out, '0'), '.') : $out;
+    }
+
+    /**
+     * A list a person reads or hears: "a, b, c", with the marks and words of the language in use.
+     * Empty parts are left out. The twin on a page is listText (resources/js/lib/listText.js).
+     * Never use it for text that a program reads back, for a prompt of a model or for a query.
+     *
+     * @param  iterable<mixed>  $items
+     */
+    public static function list(iterable $items, ?string $locale = null): string
+    {
+        return self::joined($items, 'list', $locale);
+    }
+
+    /** A list with the word for "and" before the last part: "a, b, and c". @param iterable<mixed> $items */
+    public static function listAnd(iterable $items, ?string $locale = null): string
+    {
+        return self::joined($items, 'and', $locale);
+    }
+
+    /** A list with the word for "or" before the last part: "a, b, or c". @param iterable<mixed> $items */
+    public static function listOr(iterable $items, ?string $locale = null): string
+    {
+        return self::joined($items, 'or', $locale);
+    }
+
+    /** @param  iterable<mixed>  $items */
+    private static function joined(iterable $items, string $kind, ?string $locale): string
+    {
+        $parts = [];
+        foreach ($items as $item) {
+            if ((string) $item !== '') {
+                $parts[] = (string) $item;
+            }
+        }
+        $locale = $locale ?? (string) app()->getLocale();
+        // [two, start, middle, end], from the CLDR rules (scripts/i18n/list_patterns.mjs).
+        [$two, $start, $middle, $end] = config('list_patterns.'.$locale.'.'.$kind) ?? config('list_patterns.'.self::speechCode($locale).'.'.$kind) ?? [', ', ', ', ', ', ', '];
+        $last = count($parts) - 1;
+        $out = $parts[0] ?? '';
+        for ($i = 1; $i <= $last; $i++) {
+            $joint = $last === 1 ? $two : ($i === $last ? $end : ($i === 1 ? $start : $middle));
+            $out .= self::jointBefore($joint, $parts[$i], self::speechCode($locale)).$parts[$i];
+        }
+
+        return $out;
+    }
+
+    /** The joint that fits the next word: Spanish "y" is "e" before an i, "o" is "u" before an o; Hebrew sets a hyphen before a foreign word. */
+    private static function jointBefore(string $joint, string $next, string $language): string
+    {
+        return match (true) {
+            $language === 'es' && $joint === ' y ' && preg_match('/^(?:i|hi(?!a|e))/iu', $next) === 1 => ' e ',
+            $language === 'es' && $joint === ' o ' && preg_match('/^(?:h?o|8|11(?!\d))/iu', $next) === 1 => ' u ',
+            $language === 'he' && str_ends_with($joint, 'ו') && preg_match('/^\p{Hebrew}/u', $next) !== 1 => $joint.'-',
+            default => $joint,
+        };
+    }
+
+    /**
+     * A number held as text ("1234567.250000"), with the separators and the digits of the language in
+     * use. String work only, so no digit is lost. $least is the fewest digits of the fraction; zeros
+     * past it are left out. Text that is not a number comes back as it is.
+     */
+    public static function numberText(string $value, int $least = 0, ?string $locale = null): string
+    {
+        $value = trim($value);
+        if (preg_match('/^(-?)(\d{1,18})(?:\.(\d+))?$/', $value, $m) !== 1) {
+            return $value;
+        }
+        $fraction = str_pad(rtrim($m[3] ?? '', '0'), $least, '0');
+        $locale = $locale ?? (string) app()->getLocale();
+        $mark = '.';
+        if ($fraction !== '' && self::speechCode($locale) !== 'en' && class_exists(NumberFormatter::class)) {
+            $f = new NumberFormatter(str_replace('-', '_', $locale), NumberFormatter::DECIMAL);
+            $mark = (string) $f->getSymbol(NumberFormatter::DECIMAL_SEPARATOR_SYMBOL);
+            $f->setAttribute(NumberFormatter::GROUPING_USED, 0);
+            $fraction = (string) preg_replace_callback('/\d/', fn ($d) => (string) $f->format((int) $d[0]), $fraction);
+        }
+
+        return $m[1].self::number((int) $m[2], 0, true, false, $locale).($fraction !== '' ? $mark.$fraction : '');
+    }
+
+    /**
+     * An amount held as text, with its currency, in the order of the language in use. $currency is a
+     * code of letters (USD) or the symbol of a currency of the box. English writes "12.50 USD" and
+     * "$12.50". The twin on a page is formatMoneyText (resources/js/lib/textFormats.js).
+     */
+    public static function money(string $amount, string $currency, int $precision = 2, ?string $locale = null): string
+    {
+        $locale = $locale ?? (string) app()->getLocale();
+        $number = self::numberText($amount, $precision, $locale);
+        $word = preg_match('/^\p{L}{2,}$/u', $currency) === 1;
+        if ($currency === '') {
+            return $number;
+        }
+        $minus = str_starts_with($number, '-');
+        $bare = $minus ? substr($number, 1) : $number;
+        if (self::speechCode($locale) === 'en' || ! class_exists(NumberFormatter::class)) {
+            return $word ? $number.' '.$currency : ($minus ? '-' : '').$currency.$bare;
+        }
+        $f = new NumberFormatter(str_replace('-', '_', $locale), NumberFormatter::CURRENCY);
+        $f->setAttribute(NumberFormatter::MIN_FRACTION_DIGITS, 0);
+        $f->setAttribute(NumberFormatter::MAX_FRACTION_DIGITS, 0);
+        // A word keeps its space beside the number; a sign stands where the "$" stands.
+        $stand = $word ? 'XX' : '$';
+        $f->setSymbol(NumberFormatter::CURRENCY_SYMBOL, $stand);
+        $one = (string) preg_replace('/\d/u', "\u{0}", (string) $f->format($minus ? -1 : 1));
+
+        return str_replace([$stand, "\u{0}"], [$currency, $bare], $one);
     }
 
     /**

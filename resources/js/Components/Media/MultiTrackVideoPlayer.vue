@@ -491,7 +491,7 @@ const playbackStatus = computed(() => {
 const posterLabel = computed(() => tr('c_media.poster_label', 'Video guide: {title}. Video not available yet.', { title: activeVideo.value.title }));
 const narratedLine = computed(() => tr(
     'c_media.narrated',
-    'Narrated in {count} languages · captions in {captions} · your language choice is remembered',
+    'Narrated in {count} language · captions in {captions} · your language choice is remembered | Narrated in {count} languages · captions in {captions} · your language choice is remembered',
     { count: audioTracks.value.length, captions: capTracks.value.length },
 ));
 

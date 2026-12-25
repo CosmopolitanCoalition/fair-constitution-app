@@ -22,6 +22,7 @@ import Icon from '@/Components/Ui/Icon.vue';
 import Field from '@/Components/Ui/Field.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import { csrfFetch } from '@/lib/csrf';
+import { listText } from '@/lib/listText.js';
 
 const props = defineProps({
     routines: { type: Array, default: () => [] },
@@ -165,7 +166,7 @@ const stepRef = id => {
     const i = draft.value.steps.findIndex(s => s.id === id);
     return i < 0 ? t('c_personal.wfe_end') : t('c_personal.wfe_step_n', { n: i + 1, title: stepTitle(draft.value.steps[i]) });
 };
-const goesTo = (s, i) => waysOut(s, i).map(w => (w.label ? `${t(`c_personal.wfe_way_${w.label}`)}: ` : '') + stepRef(w.to)).join(', ');
+const goesTo = (s, i) => listText(waysOut(s, i).map(w => (w.label ? `${t(`c_personal.wfe_way_${w.label}`)}: ` : '') + stepRef(w.to)));
 const clip = (text, n) => (text.length > n ? `${text.slice(0, n - 1)}…` : text);
 
 // ---- Changing the steps -------------------------------------------------------------------

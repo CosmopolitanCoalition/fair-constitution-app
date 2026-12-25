@@ -278,7 +278,6 @@
   "restore_place_household_desc": "Primero inicie sesión con su cuenta anterior. Después elija una copia que guarde ese equipo.",
   "restore_place_household_title": "El equipo del hogar",
   "restore_progress": "Progreso de la restauración",
-  "restore_rows": "{done} de {total} filas",
   "restore_sign_in_first": "Iniciar sesión primero",
   "restore_sign_in_next": "Su copia de seguridad se recuperó. Inicie sesión con su cuenta anterior para continuar.",
   "restore_start": "Recuperarla",

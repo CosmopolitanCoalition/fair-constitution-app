@@ -202,7 +202,7 @@ final class ChamberVoteGuide
                 $why[] = match ($reason['code']) {
                     'no_members' => self::line('leg_r_no_members'),
                     'no_quorum' => self::line('leg_r_no_quorum', ['p' => $present, 'n' => $t->serving]),
-                    default => self::line('leg_r_voted_down', ['yes' => $t->yes, 'need' => $t->required_yes]),
+                    default => self::line('leg_r_voted_down', ['yes' => $t->yes, 'need' => $t->required_yes, 'count' => $t->yes]),
                 };
             }
         }

@@ -1,7 +1,6 @@
 {
   "back": "Voltar",
   "checkin_confirmed": "Sua residência está confirmada.",
-  "checkin_days": "{days} de {window} dias",
   "checkin_left": "Dias restantes: {left}",
   "checkin_none": "Nenhuma residência declarada ainda.",
   "checkin_place": "Residência: {place}",

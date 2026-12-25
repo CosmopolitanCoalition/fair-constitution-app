@@ -123,7 +123,6 @@
   "review_issues_section.col_level": "Səviyyə",
   "review_issues_section.col_name": "Ad",
   "review_issues_section.col_population": "Əhali",
-  "review_issues_section.coverage_line": "{total} yurisdiksiyadan {withPop}-nın əhalisi var",
   "review_issues_section.decision_saved_title": "Qərar bu sessiyada yadda saxlanıldı",
   "review_issues_section.empty_state": "Heç bir məlumat keyfiyyəti problemi aşkar edilmədi. Quraşdırmanı tamamlamağa hazırdır.",
   "review_issues_section.heading": "Məlumat keyfiyyətinə baxış",

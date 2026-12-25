@@ -12,6 +12,7 @@ use App\Services\Outside\TwilioChannel;
 use App\Services\Payments\PaymentAccounts;
 use App\Services\Payments\Providers\PaymentProviders;
 use App\Support\CredentialTypes;
+use App\Support\ReaderLanguage;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -315,7 +316,7 @@ final class ConnectGuideDesk
         }
         Cache::put($key, $service, 120);
 
-        return ['text' => __('For which organization do you connect :name? You can say: :names.', ['name' => $name, 'names' => implode(', ', array_column(array_slice($found ?: $owners, 0, 8), 'label'))]), 'href' => null];
+        return ['text' => __('For which organization do you connect :name? You can say: :names.', ['name' => $name, 'names' => ReaderLanguage::list(array_column(array_slice($found ?: $owners, 0, 8), 'label'))]), 'href' => null];
     }
 
     /**

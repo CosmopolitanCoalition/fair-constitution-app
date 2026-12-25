@@ -265,7 +265,7 @@ class RoutineTools
             // A tool with no list here: a few plain name and value pairs.
             foreach ($given as $name => $value) {
                 if (count($out) >= self::MAX_VALUES) {
-                    return __('A step carries at most :max_values values.', ['max_values' => self::MAX_VALUES]);
+                    return trans_choice('{1} A step carries at most :max_values value.|[2,*] A step carries at most :max_values values.', self::MAX_VALUES, ['max_values' => self::MAX_VALUES]);
                 }
                 if (! is_string($name) || ! preg_match('/^[a-z][a-z0-9_]{0,39}$/', $name) || ! is_scalar($value)) {
                     return __('A value name has small letters, numbers and underscores only.');

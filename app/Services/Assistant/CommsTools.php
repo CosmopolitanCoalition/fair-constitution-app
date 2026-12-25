@@ -6,6 +6,7 @@ use App\Services\Integrations\Integrations;
 use App\Services\Mailboxes\Mailboxes;
 use App\Services\NodeMail\NodeMailInbox;
 use App\Services\Outside\PhoneLine;
+use App\Support\ReaderLanguage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -250,7 +251,7 @@ class CommsTools
             return ['no' => $mail ? __('I do not have an email address for :to.', ['to' => $to]) : __('I do not have a number for :to.', ['to' => $to])];
         }
         if ($found->count() > 1 && $exact->count() !== 1) {
-            return ['no' => __('I found more than one: :list. Say the full name.', ['list' => $found->pluck('name')->implode(', ')])];
+            return ['no' => __('I found more than one: :list. Say the full name.', ['list' => $found->pluck('name')->pipe(ReaderLanguage::list(...))])];
         }
         $c = $exact->count() === 1 ? $exact[0] : $found[0];
         $at = trim((string) $c->{$column});

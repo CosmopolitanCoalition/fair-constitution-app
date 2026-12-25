@@ -18,6 +18,7 @@ import Field from '@/Components/Ui/Field.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
+import { listText } from '@/lib/listText.js';
 
 const props = defineProps({ state: { type: Object, required: true } });
 const emit = defineEmits(['changed']);
@@ -68,7 +69,7 @@ const openCopy = o => post(`/settings/mesh-health/${o.server_id}/open-copy`, { j
                         <span v-if="(c.closed_batches || []).length && !(c.vote_again || []).length" class="frame-row-s">{{ t('c_personal.mrl_batch_closed', { n: c.closed_batches.reduce((s, b) => s + b.ballots, 0), node: c.node }) }}</span>
                         <template v-for="b in c.vote_again || []" :key="b.batch_id">
                             <span class="frame-row-s"><Icon name="alert-triangle" size="sm" /> {{ t('c_personal.mrl_batch_lost', { n: b.people.length, node: c.node, at: when(b.hour) }) }}</span>
-                            <span class="frame-row-s">{{ b.people.map(p => p.name || t('c_personal.mrl_batch_person')).join(', ') }}</span>
+                            <span class="frame-row-s">{{ listText(b.people.map(p => p.name || t('c_personal.mrl_batch_person'))) }}</span>
                         </template>
                     </span>
                 </li>
@@ -91,7 +92,7 @@ const openCopy = o => post(`/settings/mesh-health/${o.server_id}/open-copy`, { j
                 <li v-for="p in state.wait.proposals" :key="p.id" class="frame-row">
                     <span class="frame-row-main">
                         <span class="frame-row-t">{{ p.from ? t('c_personal.mrl_wait_from', { node: p.from, n: p.days }) : t('c_personal.mrl_wait_mine', { n: p.days }) }}</span>
-                        <span class="frame-row-s">{{ t(`c_personal.mrl_wait_status_${p.status}`) }} · {{ t('c_personal.mrl_wait_count', { yes: p.yes, no: p.no, required: p.required, nodes: p.nodes }) }}</span>
+                        <span class="frame-row-s">{{ t(`c_personal.mrl_wait_status_${p.status}`) }} · {{ t('c_personal.mrl_wait_count', { yes: p.yes, no: p.no, required: p.required, nodes: p.nodes, count: p.nodes }) }}</span>
                     </span>
                     <span v-if="p.can_answer" class="cluster">
                         <Btn variant="primary" :disabled="busy" @click="answer(p, true)">{{ t('c_personal.mrl_wait_yes') }}</Btn>

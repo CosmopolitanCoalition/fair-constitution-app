@@ -380,10 +380,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "chair_alternate_s_per_committee_via_whol_a962a43f": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "chair_calls_meeting_bill_referred_8085efb3": {
     "status": "machine",
     "provider": "ollama"
@@ -440,10 +436,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "committee_creation_act_s_scope_seat_coun_4a107b4f": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "committee_establishment_seat_assignment_b3876c60": {
     "status": "machine",
     "provider": "ollama"
@@ -481,10 +473,6 @@
     "provider": "ollama"
   },
   "committee_vacancy_or_new_committee_detec_228e65b2": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "committee_vote_s_a75cbd8c": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1544,10 +1532,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "notify_org_open_worker_track_election_fo_0f2fb2cf": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "office_altered_only_on_supermajority_of__b57a46df": {
     "status": "machine",
     "provider": "ollama"
@@ -2263,10 +2247,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "supermajority_committee_creation_act_s_p_23f53714": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "supermajority_delegation_act_5b9668bf": {
     "status": "machine",
     "provider": "ollama"
@@ -2540,14 +2520,6 @@
     "provider": "ollama"
   },
   "voting_closes_instant_multi_winner_pr_st_3e42bb2f": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "whole_legislature_rcv_for_the_seat_s_7d6063e6": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "whole_legislature_votes_chair_alternate__6236aa86": {
     "status": "machine",
     "provider": "ollama"
   },

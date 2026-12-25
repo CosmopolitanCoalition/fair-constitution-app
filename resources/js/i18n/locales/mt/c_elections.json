@@ -230,7 +230,6 @@
   "results.download_csv": "Nieżla tar-rekord sħiħ tal-għadd (CSV)",
   "results.droop_quota_sr": "Kwota Droop {n}",
   "results.elected_round": "elegġut · round {round}",
-  "results.elected_title": "Elegġut — {n} ta' {total} siġġijiet",
   "results.intro": "Kull siġġu jintlapeł f'dan l-għadd sħiħ. Il-vot tiegħek jimur għall-għażla li jmiss meta l-favorit tiegħek jew jirbaħ b'biżzixxa jew jiġi eliminat, b'hekk ebda vot ma jintimeħ. Is-skritturi huma mġudta bħal finalists, u r-rekord sħiħ hawn taħt huwa pubbliku u jistess verifikat.",
   "results.mid_label": "Rounds {a}–{b} — iktieb kwalunkat round għat-trasferimenti tal-voti",
   "results.observers_caption": "Osservaturi rreġistrati",
