@@ -29,7 +29,7 @@ class ConnectionsController extends Controller
             'scopes' => ApiKeys::SCOPES,
             'keys' => DB::table('api_keys')->where('user_id', $id)->orderByDesc('created_at')
                 ->get(['id', 'name', 'key_prefix', 'scopes', 'last_used_at', 'expires_at', 'revoked_at', 'created_at'])
-                ->map(fn ($k) => (array) $k + ['scopes' => json_decode($k->scopes, true)]),
+                ->map(fn ($k) => ['scopes' => json_decode((string) $k->scopes, true) ?: []] + (array) $k), // the left side of + wins: the list, not its JSON text
             'secrets' => $this->managed($access, (string) $id),
             'types' => \App\Support\CredentialTypes::all(),
             'shared' => $access->usableBy((string) $id)->where('access', 'granted')->values(),

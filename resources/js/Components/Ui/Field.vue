@@ -25,10 +25,18 @@ const describedBy = computed(() => {
     if (props.error) ids.push(`${fieldId.value}-error`);
     return ids.length ? ids.join(' ') : undefined;
 });
+
+/* The browser scrolls to a text field only until its first line is on the screen, so a field reached with the
+   Tab key can stand under the bar at the bottom. Here it is moved clear of the bars (scroll-padding of the page,
+   WCAG 2.4.11). A pointer already points at a part of the field that is seen, so nothing moves under it. */
+let pointer = false;
+const keepClear = (e) => {
+    if (!pointer && e.target?.matches?.('textarea, input, select')) e.target.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+};
 </script>
 
 <template>
-    <div class="field" :class="{ 'field--invalid': invalid }">
+    <div class="field" :class="{ 'field--invalid': invalid }" @pointerdown="pointer = true" @pointerup="pointer = false" @pointercancel="pointer = false" @focusout="pointer = false" @focusin="keepClear">
         <label class="field-label" :for="fieldId">
             {{ label }}<span v-if="required" aria-hidden="true"> *</span>
         </label>

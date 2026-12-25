@@ -60,7 +60,7 @@ const save = () => emit('save', { ...form.value, max_minutes: Number(form.value.
 
 <template>
     <section class="pha" aria-labelledby="pha-title">
-        <h4 id="pha-title">{{ t('c_personal.pha_title', { number: number.number }) }}</h4>
+        <h3 id="pha-title">{{ t('c_personal.pha_title', { number: number.number }) }}</h3>
         <p class="muted">{{ about.owner_type === 'organization' ? t('c_personal.pha_for_organization', { name: about.owner_name }) : t('c_personal.pha_for_person') }}</p>
         <p class="muted">{{ t('c_personal.pha_stranger_note') }}</p>
 

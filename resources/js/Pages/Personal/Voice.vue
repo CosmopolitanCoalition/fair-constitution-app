@@ -33,7 +33,7 @@ const when = m => parseTs(m.created_at).toLocaleString(locale.value, { dateStyle
 <template>
     <MePage page="workspace-voice">
         <template #intro>{{ t('c_personal.voice_intro') }}</template>
-        <FlowLaunchCards surface="workspace.voice" />
+        <FlowLaunchCards surface="workspace.voice" :level="2" />
         <div class="frame-grid">
             <section class="frame-card" aria-labelledby="vs">
                 <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="sliders" size="sm" /></span><h2 id="vs">{{ t('c_personal.voice_settings') }}</h2></div>

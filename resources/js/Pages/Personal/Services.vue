@@ -200,7 +200,7 @@ function addAnother(p) {
             </Field>
         </template>
 
-        <FlowLaunchCards v-if="!inStep" surface="connections.services" />
+        <FlowLaunchCards v-if="!inStep" surface="connections.services" :level="2" />
         <template v-if="inStep">
             <p v-if="rehearsal" class="frame-chip frame-chip--info svc-note" role="note"><Icon name="info" size="sm" />{{ t('c_setupconnect.rehearsal_note') }}</p>
             <p v-if="tiles.length" class="frame-row-s">{{ t('c_setupconnect.tiles_order') }}</p>

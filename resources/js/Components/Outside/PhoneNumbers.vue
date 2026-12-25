@@ -96,7 +96,7 @@ const numberOf = id => state.value.numbers.find(n => n.id === id)?.number || '';
         <FlowStart v-if="state.numbers.length" surface="outside.phone" flow="phone-assistant" variant="secondary" :label="t('c_flow_keys.pha_launch')" />
 
         <section class="twl-part" aria-labelledby="twl-numbers">
-            <h4 id="twl-numbers">{{ t('c_personal.twl_numbers') }}</h4>
+            <h3 id="twl-numbers">{{ t('c_personal.twl_numbers') }}</h3>
             <p v-if="!state.numbers.length" class="muted">{{ t('c_personal.twl_none') }}</p>
             <ul class="settings-list">
                 <li v-for="n in state.numbers" :key="n.id">
@@ -148,7 +148,7 @@ const numberOf = id => state.value.numbers.find(n => n.id === id)?.number || '';
         <PhoneAssistant v-if="assistantFor" :number="assistantFor" :busy="busy" @save="saveAssistant" @rule="addAssistantRule" @close="assistantFor = null" />
 
         <section v-if="rulesFor" class="twl-part" aria-labelledby="twl-rules">
-            <h4 id="twl-rules">{{ t('c_personal.twl_rules_for', { number: rulesFor.number }) }}</h4>
+            <h3 id="twl-rules">{{ t('c_personal.twl_rules_for', { number: rulesFor.number }) }}</h3>
             <p class="muted">{{ t('c_personal.twl_rules_note') }}</p>
             <p v-if="!rules.length" class="muted">{{ t('c_personal.twl_rules_none') }}</p>
             <ol class="settings-list">
@@ -200,7 +200,7 @@ const numberOf = id => state.value.numbers.find(n => n.id === id)?.number || '';
         </section>
 
         <section class="twl-part" aria-labelledby="twl-form">
-            <h4 id="twl-form">{{ form.id ? t('c_personal.twl_change_number') : t('c_personal.twl_add_number') }}</h4>
+            <h3 id="twl-form">{{ form.id ? t('c_personal.twl_change_number') : t('c_personal.twl_add_number') }}</h3>
             <p class="muted">{{ t('c_personal.twl_form_note') }} <a href="/connections">{{ t('c_personal.twl_goto_credentials') }}</a></p>
             <form @submit.prevent="save">
                 <Field :label="t('c_personal.twl_f_number')">
@@ -235,7 +235,7 @@ const numberOf = id => state.value.numbers.find(n => n.id === id)?.number || '';
         </section>
 
         <section class="twl-part" aria-labelledby="twl-calls">
-            <h4 id="twl-calls">{{ t('c_personal.twl_calls') }}</h4>
+            <h3 id="twl-calls">{{ t('c_personal.twl_calls') }}</h3>
             <p class="muted">{{ t('c_personal.twl_cost_note') }}</p>
             <p v-if="!state.calls.length" class="muted">{{ t('c_personal.twl_calls_none') }}</p>
             <ul class="settings-list">
