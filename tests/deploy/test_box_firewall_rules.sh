@@ -28,9 +28,13 @@ if [ "${1:-}" != "inside" ]; then
   # A copy on standard input, not a mount: the path of a checkout on Windows needs no translation then.
   tar -C "$REPO" -cf - scripts/ops/box_firewall.py tests/deploy/test_box_firewall_rules.sh | MSYS_NO_PATHCONV=1 docker run --rm -i \
     --cap-add NET_ADMIN --cap-add SYS_ADMIN --security-opt apparmor=unconfined --security-opt seccomp=unconfined \
-    python:3.12-slim sh -c 'mkdir /r && tar -x -C /r && apt-get update -qq >/dev/null && apt-get install -y -qq nftables iproute2 >/dev/null 2>&1; bash /r/tests/deploy/test_box_firewall_rules.sh inside'
+    python:3.12-slim sh -c 'mkdir /r && tar -x -C /r && apt-get update -qq >/dev/null; apt-get install -y -qq nftables iproute2 >/dev/null 2>&1; bash /r/tests/deploy/test_box_firewall_rules.sh inside'
   exit $?
 fi
+
+for tool in ip nft; do
+  command -v $tool >/dev/null 2>&1 || { echo "NOT RUN: $tool could not be installed in the container, so nothing was proved. Try again." >&2; exit 2; }
+done
 
 FAILS=0
 is() { if [ "$2" = "$3" ]; then echo "  PASS: $1"; else echo "  FAIL: $1 (want $3, got $2)" >&2; FAILS=$((FAILS + 1)); fi; }
@@ -111,12 +115,14 @@ cat > /tmp/stay.py <<'PY'
 import os, socket, time
 s = socket.create_connection(("192.168.1.10", 9999), 3); s.recv(5); s.settimeout(2)
 open("/tmp/open", "w").close()
-while not os.path.exists("/tmp/closed"): time.sleep(.05)
+for _ in range(1200):
+    if os.path.exists("/tmp/closed"): break
+    time.sleep(.05)
 try: s.sendall(b"still"); print("yes" if s.recv(5) else "no")
 except OSError: print("no")
 PY
 on home python3 /tmp/stay.py > /tmp/stay.out & STAY=$!
-while [ ! -e /tmp/open ]; do sleep .1; done
+for _ in $(seq 100); do [ -e /tmp/open ] && break; sleep .1; done
 echo "== (3) closed =="
 on box python3 /tmp/load.py closed; is "nft takes the closed rules" $? 0
 touch /tmp/closed; wait $STAY; is "a connection to a closed port ends" "$(cat /tmp/stay.out)" no
