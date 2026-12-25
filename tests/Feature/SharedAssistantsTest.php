@@ -71,7 +71,7 @@ class SharedAssistantsTest extends TestCase
             });
         };
         $basic('organizations', ['name' => null, 'type' => 'nonprofit', 'agent_user_id' => null, 'status' => 'active']);
-        $basic('org_memberships', ['organization_id' => null, 'user_id' => null, 'status' => 'active', 'joined_at' => null, 'ended_at' => null]);
+        $basic('org_memberships', ['organization_id' => null, 'user_id' => null, 'status' => 'active', 'accepted_at' => null, 'ended_at' => null]);
         $basic('jurisdictions', ['name' => null]);
         $basic('residency_confirmations', ['user_id' => null, 'jurisdiction_id' => null, 'is_active' => true, 'deactivated_at' => null]);
         $basic('legislatures', ['jurisdiction_id' => null, 'status' => 'active']);
@@ -112,7 +112,7 @@ class SharedAssistantsTest extends TestCase
     private function org(): string
     {
         $id = $this->row('organizations', ['name' => 'Harbor Club', 'agent_user_id' => $this->ann->id]);
-        $this->row('org_memberships', ['organization_id' => $id, 'user_id' => $this->bo->id, 'joined_at' => now()]);
+        $this->row('org_memberships', ['organization_id' => $id, 'user_id' => $this->bo->id, 'accepted_at' => now()]);
 
         return $id;
     }

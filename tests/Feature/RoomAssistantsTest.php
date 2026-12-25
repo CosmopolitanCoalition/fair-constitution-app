@@ -93,7 +93,7 @@ class RoomAssistantsTest extends TestCase
         $basic('matrix_identities', ['user_id' => null, 'matrix_localpart' => null, 'matrix_user_id' => null]);
         $basic('matrix_rooms', ['matrix_room_id' => null, 'room_type' => null, 'entity_type' => null, 'entity_id' => null, 'space_type' => null, 'is_public' => false, 'is_encrypted' => false, 'tombstoned_at' => null]);
         $basic('organizations', ['name' => null, 'type' => 'nonprofit', 'agent_user_id' => null, 'status' => 'active']);
-        $basic('org_memberships', ['organization_id' => null, 'user_id' => null, 'status' => 'active', 'joined_at' => null, 'ended_at' => null]);
+        $basic('org_memberships', ['organization_id' => null, 'user_id' => null, 'status' => 'active', 'accepted_at' => null, 'ended_at' => null]);
         $basic('jurisdictions', ['name' => null, 'adm_level' => null]);
         $basic('residency_confirmations', ['user_id' => null, 'jurisdiction_id' => null, 'is_active' => true, 'deactivated_at' => null]);
         $basic('legislatures', ['jurisdiction_id' => null, 'status' => 'active']);

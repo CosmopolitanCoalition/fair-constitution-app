@@ -131,7 +131,7 @@ class AssistantShelf
                 ...$this->ids(fn () => DB::table('board_seats as s')->join('boards as b', 'b.id', '=', 's.board_id')->where('b.boardable_type', 'organizations')->where('b.boardable_id', $owner)
                     ->where('s.status', 'seated')->whereNull('s.deleted_at')->whereNotNull('s.holder_user_id')->limit(self::PEOPLE)->pluck('s.holder_user_id')->all()),
                 ...$this->ids(fn () => DB::table('org_staff_grants')->where('organization_id', $owner)->where('task', \App\Domain\Organizations\StaffTask::ASSISTANTS)->where('status', 'active')->whereNull('deleted_at')->pluck('grantee_user_id')->all()),
-                ...($me['manage'] ? DB::table('org_memberships')->where('organization_id', $owner)->where('status', 'active')->whereNull('deleted_at')->orderBy('joined_at')->limit(self::PEOPLE)->pluck('user_id')->all() : []),
+                ...($me['manage'] ? DB::table('org_memberships')->where('organization_id', $owner)->where('status', 'active')->whereNull('deleted_at')->orderBy('accepted_at')->limit(self::PEOPLE)->pluck('user_id')->all() : []),
             ],
             default => $this->ids(fn () => DB::table('legislature_members as m')->join('legislatures as l', 'l.id', '=', 'm.legislature_id')->where('l.jurisdiction_id', $owner)
                 ->whereIn('m.status', \App\Models\LegislatureMember::CURRENT_STATUSES)->whereNull('m.deleted_at')->whereNotNull('m.user_id')->limit(self::PEOPLE)->pluck('m.user_id')->all()),
