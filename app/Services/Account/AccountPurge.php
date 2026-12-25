@@ -84,6 +84,9 @@ class AccountPurge
         // W-1113: the conversations of the assistants of a closed household. They name no person.
         $shared = fn (Builder $q, array $dead) => $q->whereNull('user_id')->whereIn('assistant_id', fn ($s) => $s->from('assistants')->select('id')->where('owner_kind', 'household')->whereIn('owner_id', $dead));
 
+        // W-1113: the person's own rows, and the rows of others on a seat that goes with the person.
+        $seated = fn (Builder $q, string $uid) => $q->where(fn ($w) => $w->where('user_id', $uid)->orWhereIn('room_assistant_id', fn ($s) => $s->from('room_assistants')->select('id')->where('user_id', $uid)));
+
         return [
             ['personal_notes', $private],
             ['personal_events', function (Builder $q, string $uid, array $dead) use ($private) {
@@ -156,6 +159,10 @@ class AccountPurge
             ['assistants', fn (Builder $q, string $uid, array $dead) => $q->where(fn ($w) => $w->where('owner_kind', 'person')->where('owner_id', $uid))
                 ->orWhere(fn ($w) => $w->where('owner_kind', 'household')->whereIn('owner_id', $dead))],
             ['assistant_marks', $own], // what the person pinned or put away in their own list
+            // W-1113: the assistants the person put into rooms, and what the person answered and asked there. Each row holds ids and times.
+            ['room_assistant_agreements', $seated],
+            ['room_assistant_turns', $seated],
+            ['room_assistants', $own],
         ];
     }
 

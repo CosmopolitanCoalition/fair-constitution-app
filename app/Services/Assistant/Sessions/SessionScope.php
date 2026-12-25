@@ -3,6 +3,7 @@
 namespace App\Services\Assistant\Sessions;
 
 use App\Services\Assistant\AssistantAccess;
+use App\Services\Assistant\ToolCatalog;
 
 /**
  * W-1113, lane 2 - what one turn knows about the assistant that answers it.
@@ -24,6 +25,15 @@ final class SessionScope
         'server_status', 'bkp_status', 'nbx_status', 'mbd_status', 'sit_status', 'nvc_problems', 'nvc_ack', 'nvc_graph',
     ];
 
+    /**
+     * The tools an assistant in a room of people may use, and only when its own tool list names their
+     * toolkit. They read and change nothing. The room is told which ones, because an answer about "my
+     * community" says where the person who asked lives.
+     */
+    public const ROOM = [
+        'community_elections', 'community_bills', 'community_meeting', 'rtn_new_laws', 'server_status', 'bkp_status', 'nbx_status', 'mbd_status', 'nvc_problems',
+    ];
+
     /** @param  ?list<string>  $toolGroups  the toolkits of the assistant. Null is every tool the person may use. */
     public function __construct(
         public readonly string $assistantId,
@@ -38,17 +48,21 @@ final class SessionScope
         public readonly ?string $speaker = null,
         public readonly bool $manages = true,
         public readonly bool $sensitive = false,
+        /** W-1113, lane 4: the seat of the assistant in a room of people, whose model answers there, and which one. */
+        public readonly ?string $room = null,
+        public readonly ?string $modelOf = null,
+        public readonly ?string $modelKey = null,
     ) {}
 
     public function shared(): bool
     {
-        return $this->ownerKind !== AssistantBook::PERSON;
+        return $this->room !== null || $this->ownerKind !== AssistantBook::PERSON;
     }
 
-    /** A named or a shared assistant has memories of its own. A throwaway one keeps none. */
+    /** A named or a shared assistant has memories of its own. A throwaway one keeps none, and in a room none is read or made. */
     public function remembers(): bool
     {
-        return $this->kept && ($this->shared() || ($this->name ?? '') !== '');
+        return $this->room === null && $this->kept && ($this->shared() || ($this->name ?? '') !== '');
     }
 
     /**
@@ -58,6 +72,9 @@ final class SessionScope
      */
     public function refusal(array $tool): ?string
     {
+        if ($this->room !== null) {
+            return in_array((string) $tool['id'], self::roomTools($this->toolGroups), true) ? null : 'shared-private';
+        }
         if ($this->toolGroups !== null && ! in_array((string) $tool['toolkit'], $this->toolGroups, true)) {
             return 'not-this-assistant';
         }
@@ -68,9 +85,20 @@ final class SessionScope
         return 'shared-private';
     }
 
+    /**
+     * The tools an assistant with this tool list has in a room. With no list of its own it has none there.
+     *
+     * @param  ?list<string>  $groups
+     * @return list<string>
+     */
+    public static function roomTools(?array $groups): array
+    {
+        return array_values(array_filter(self::ROOM, fn ($id) => in_array((string) (ToolCatalog::find($id)['toolkit'] ?? ''), $groups ?? [], true)));
+    }
+
     /** Is this tool read here from what the household of the assistant shares? */
     public function readsHousehold(string $toolId): bool
     {
-        return $this->ownerKind === 'household' && isset(AssistantAccess::SHARED_STORES[$toolId]);
+        return $this->room === null && $this->ownerKind === 'household' && isset(AssistantAccess::SHARED_STORES[$toolId]);
     }
 }

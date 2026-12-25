@@ -3572,6 +3572,16 @@ Route::middleware('auth')->prefix('civic')->name('civic.')->group(function () {
     // W-0504: an admin of the room sets who reads the earlier messages and who the admins are.
     Route::post('/rooms/{space}/rules', [\App\Http\Controllers\Civic\PrivateRoomController::class, 'rules'])
         ->whereUuid('space')->middleware('throttle:30,1,room-rules')->name('rooms.rules');
+    // W-1113: the assistants of a private room. Members read the terms and answer them; an admin adds and removes.
+    Route::controller(\App\Http\Controllers\Civic\RoomAssistantsController::class)->prefix('/rooms/{space}/assistants')->whereUuid(['space', 'seat'])
+        ->middleware('throttle:60,1,room-assistants')->name('rooms.assistants.')->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('/', 'store')->name('store');
+            Route::post('/rule', 'rule')->name('rule');
+            Route::patch('/{seat}', 'update')->name('update');
+            Route::post('/{seat}/answer', 'answer')->name('answer');
+            Route::delete('/{seat}', 'destroy')->name('destroy');
+        });
     Route::post('/matrix/private-call-token', \App\Http\Controllers\Matrix\PrivateCallTokenController::class)
         ->name('matrix.private-call-token');
 

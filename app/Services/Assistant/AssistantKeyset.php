@@ -489,6 +489,25 @@ class AssistantKeyset
         return $s === null ? null : Brain\BrainRoster::SUBKEY.$s->id;
     }
 
+    /** W-1113: the ids of the shares this person can use now. @return list<string> */
+    public function shares(string $userId): array
+    {
+        return $this->liveSubkeys($userId)->filter(fn ($s) => $this->stillRelated($s) && $this->grantLive($s))->map(fn ($s) => (string) $s->id)->values()->all();
+    }
+
+    /**
+     * W-1113: who lent this share, and the model behind it, for a room that is told which model reads it.
+     * Null when the share is not in force for this person. No key is opened.
+     *
+     * @return array{issuer_type: string, endpoint: string, model: string}|null
+     */
+    public function shareFacts(string $userId, string $subkeyId): ?array
+    {
+        $s = $this->liveSubkeys($userId)->first(fn ($s) => (string) $s->id === $subkeyId && $this->stillRelated($s) && $this->grantLive($s));
+
+        return $s === null ? null : ['issuer_type' => (string) $s->issuer_type, 'endpoint' => (string) $s->endpoint, 'model' => (string) $s->model];
+    }
+
     /** The live subkeys a person received, oldest first. */
     private function liveSubkeys(string $userId): Collection
     {

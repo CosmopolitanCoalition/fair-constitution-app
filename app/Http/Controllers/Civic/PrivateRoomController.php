@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\SocialMembership;
 use App\Models\SocialSpace;
 use App\Models\User;
+use App\Services\Assistant\Rooms\RoomAssistants;
 use App\Services\Matrix\MatrixClientService;
 use App\Services\Matrix\MatrixPostingGateService;
 use App\Services\Social\PrivateRoomService;
@@ -166,6 +167,8 @@ class PrivateRoomController extends Controller
                 $page = $this->client->getMessages($room->matrix_room_id, 'b', null, 40);
                 // W-0504: under the rule "from joining" a member reads from the time that member joined.
                 $messages = PrivateRoomService::since($this->mapMessages((array) ($page['chunk'] ?? [])), $this->rooms->sinceMs($space, $user));
+                // W-1113: a message of an assistant carries its name, so the page marks it.
+                $messages = app(RoomAssistants::class)->marked($messages);
             } catch (Throwable $e) {
                 $reachable = false;
             }
@@ -211,6 +214,8 @@ class PrivateRoomController extends Controller
             'myUserId'   => (string) $user->getKey(),
             // W-0504: who reads the earlier messages, who the admins are, and whether this person sets it.
             'rules'      => $this->rooms->rules($space, $user),
+            // W-1113: the assistants of the room: who runs the model of each one, and how the members answered.
+            'assistants' => fn () => rescue(fn () => app(RoomAssistants::class)->view($space, $user), null),
         ]);
     }
 

@@ -26,6 +26,8 @@ class AppServiceController extends Controller
                 if (is_array($event)) app(\App\Services\Notifications\AppNotificationService::class)->matrixEvent($event);
                 // Lane translate-button (W-0694): an edited or removed message keeps no translation.
                 if (is_array($event)) app(\App\Services\Messages\Translation\MessageTranslations::class)->matrixEvent($event);
+                // W-1113: a message that names an assistant of a private room is filed for it. A fault here never stops the homeserver.
+                if (is_array($event)) rescue(fn () => app(\App\Services\Assistant\Rooms\RoomTurns::class)->matrixEvent($event));
             }
             Cache::put($key, true, now()->addDay());
         }

@@ -91,6 +91,10 @@ class ExportSections
                 'assistants' => $this->rows('assistants', fn ($q) => $q->where('owner_kind', 'person')->where('owner_id', $userId)),
                 'assistant_memories' => $this->assistantMemories($userId),
                 'assistant_marks' => $this->rows('assistant_marks', fn ($q) => $q->where('user_id', $userId)),
+                // W-1113: the assistants the person put into rooms, and the person's own yes, no and requests there.
+                'room_assistants' => $this->rows('room_assistants', fn ($q) => $q->where('user_id', $userId)),
+                'room_assistant_agreements' => $this->rows('room_assistant_agreements', fn ($q) => $q->where('user_id', $userId)),
+                'room_assistant_requests' => $this->rows('room_assistant_turns', fn ($q) => $q->where('user_id', $userId)),
                 'questions' => $this->rows('assistant_questions', fn ($q) => $q->where('user_id', $userId)),
                 'memories' => $this->rows('assistant_memories', fn ($q) => $q->where('user_id', $userId)),
             ])],

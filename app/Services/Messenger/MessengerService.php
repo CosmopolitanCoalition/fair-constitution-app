@@ -179,6 +179,8 @@ class MessengerService
 
         // W-0504: the kept answer is the answer of the room. What one member may read of it is decided here, for each reader.
         $messages = PrivateRoomService::since($messages, $conversation['since_ms'] ?? null);
+        // W-1113: a message of an assistant of a private room carries its name.
+        $messages = app(\App\Services\Assistant\Rooms\RoomAssistants::class)->marked($messages);
 
         return [
             'messages' => $messages,

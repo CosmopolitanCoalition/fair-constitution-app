@@ -67,6 +67,24 @@ class MatrixPostingGateService
     }
 
     /**
+     * W-1113 - an assistant of a private room answers there under its own marked identity. The caller is the
+     * one owner of the seat (Assistant\Rooms\RoomTurns), which checked the room, the seat and the person who
+     * asked. Here the seat is checked against the room again. m.notice is the kind of message that no other
+     * assistant and no bot answers, and the mark names the message as one of an assistant in every client.
+     */
+    public function postAsAssistant(string $matrixRoomId, string $seatMxid, string $name, string $body): array
+    {
+        $seated = MatrixRoom::query()->where('matrix_room_id', $matrixRoomId)->whereNull('tombstoned_at')->where('is_public', false)
+            ->where('room_type', MatrixRoom::ROOM_USER_PRIVATE)->where('entity_type', MatrixRoom::ENTITY_SOCIAL_SPACE)
+            ->whereIn('entity_id', DB::table('room_assistants')->select('space_id')->where('matrix_user_id', $seatMxid)->whereNull('removed_at'))->exists();
+        if (! $seated) {
+            throw new ConstitutionalViolation(__('This assistant is not in that room.'), 'Art. I');
+        }
+
+        return $this->client->sendMessage($matrixRoomId, ['msgtype' => 'm.notice', 'body' => $body, 'org.statecraft.assistant' => ['name' => $name]], $seatMxid);
+    }
+
+    /**
      * A private room is reachable ONLY by its members (owner or invited), and ONLY when the room is a
      * live user_private room bound to its SocialSpace — fail-closed on an unknown / tombstoned / public /
      * non-private room, or a non-member. This is the private counterpart to assertPublicCommonsRoom:
