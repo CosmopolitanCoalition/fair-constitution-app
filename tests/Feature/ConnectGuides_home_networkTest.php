@@ -122,7 +122,7 @@ class ConnectGuides_home_networkTest extends TestCase
                 $this->assertFalse($route->isFallback, "$id: {$l['href']} is no page.");
             }
             $this->keys(['offered', 'note'], $g['organization'], "$id organization");
-            $this->assertFalse($g['organization']['offered'], "$id is not offered to an organization today.");
+            $this->assertSame($id === 'docuseal', $g['organization']['offered'], "$id: of these services an organization holds DocuSeal only.");
             $this->text($g['organization']['note'], "$id organization");
         }
     }
