@@ -201,6 +201,7 @@ class AccountPurge
         }
 
         $this->exports->removeAll($uid);
+        \App\Services\OpenSocial\OpenSocial::ownerClosed($uid); // W-1114: the outside servers are told to delete the open profile.
         // The account row stays, with the name the public record shows. It can never sign in again.
         DB::table('users')->where('id', $uid)->update(['password' => Hash::make(Str::random(40)), 'remember_token' => Str::random(60), 'updated_at' => now()]);
         DB::table('account_closures')->where('id', $closure->id)->update(['purged_at' => now(), 'updated_at' => now()]);

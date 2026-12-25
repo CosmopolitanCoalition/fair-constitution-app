@@ -294,6 +294,21 @@ Route::middleware('auth')->prefix('settings/profile-card')->group(function () {
     Route::delete('/picture', [$pc, 'removePicture'])->middleware('throttle:10,1,pfc-picture')->name('settings.profile-card.picture.remove');
 });
 
+// W-1114: the open profile of a person or an organization, which people on outside social networks can follow. The public side is routes/activitypub.php.
+Route::middleware('auth')->prefix('settings/open-social')->group(function () {
+    $op = \App\Http\Controllers\OpenSocial\OpenSocialController::class;
+    Route::get('/data', [$op, 'show'])->middleware('throttle:120,1,osp-data')->name('open-social.data');
+    Route::post('/start', [$op, 'start'])->middleware('throttle:10,1,osp-start')->name('open-social.start');
+    Route::put('/settings', [$op, 'change'])->middleware('throttle:30,1,osp-change')->name('open-social.change');
+    Route::post('/stop', [$op, 'stop'])->middleware('throttle:10,1,osp-start')->name('open-social.stop');
+    Route::get('/followers', [$op, 'followers'])->middleware('throttle:120,1,osp-followers')->name('open-social.followers');
+    Route::post('/followers/{follower}/{act}', [$op, 'decide'])->whereUuid('follower')->whereIn('act', ['accept', 'remove', 'block'])->middleware('throttle:120,1,osp-decide')->name('open-social.decide');
+    Route::post('/blocks', [$op, 'block'])->middleware('throttle:60,1,osp-block')->name('open-social.block');
+    Route::delete('/blocks/{block}', [$op, 'unblock'])->whereUuid('block')->middleware('throttle:60,1,osp-block')->name('open-social.unblock');
+    Route::get('/posts/{post}', [$op, 'post'])->whereUuid('post')->middleware('throttle:240,1,osp-post')->name('open-social.post.state');
+    Route::put('/posts/{post}', [$op, 'choose'])->whereUuid('post')->middleware('throttle:60,1,osp-choose')->name('open-social.post.choose');
+});
+
 // Addresses and domains (W-0495, W-0498): a person's mesh addresses, and own domains with their certificates and the boxes that host them.
 Route::middleware('auth')->prefix('settings/domains')->group(function () {
     $dc = \App\Http\Controllers\Personal\DomainsController::class;

@@ -51,6 +51,11 @@ return Application::configure(basePath: dirname(__DIR__))
             // Stateless: no session, no CSRF. Every /dav address needs an app password.
             Route::group([], __DIR__.'/../routes/dav.php');
 
+            // W-1114: the open social protocol (ActivityPub) for public posts of owners who switched it on.
+            // No session, no CSRF, no cookie. A message to an inbox needs the signature of its sender.
+            Route::prefix('ap')->middleware(\App\Http\Middleware\SetLocale::class)
+                ->group(__DIR__.'/../routes/activitypub.php');
+
             // W-0779: the map data and communities files of this box, for any box, when the owner allows it.
             // No session, no CSRF, no cookie. Only the names of the list answer. GET only.
             Route::middleware('throttle:600,1,map-bundle')

@@ -424,6 +424,10 @@ Schedule::command('archive:read')->everyMinute()->withoutOverlapping(10)->runInB
 // W-1114: the own new posts of the connected accounts whose owner switched that on. The run starts only while an account is due, so nothing due means one small indexed read. It waits for outside services, so the clock does not wait for it.
 Schedule::command('archive:accounts')->everyMinute()->withoutOverlapping(15)->runInBackground()->noWait()->onOneServer()
     ->when(fn () => \App\Services\OutsideArchive\Connected\ConnectedPosts::waits());
+// W-1114: public posts on their way to outside followers. The run starts only while something is due, so nothing due means three small indexed reads. It waits for outside servers, so the clock does not wait for it.
+Schedule::command('open-social:send')->everyMinute()->withoutOverlapping(10)->runInBackground()->noWait()->onOneServer()
+    ->when(fn () => \App\Services\OpenSocial\SocialSender::waits());
+Schedule::command('open-social:send --sweep')->dailyAt('04:55')->withoutOverlapping(30)->runInBackground()->onOneServer();
 Schedule::command('archive:read --sweep')->dailyAt('04:50')->withoutOverlapping(30)->runInBackground()->onOneServer();
 
 // W-1050: the state of the open toolkit orders at the print service. No open order means one small indexed read.

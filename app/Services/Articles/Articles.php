@@ -307,6 +307,7 @@ class Articles
                 DB::table('feed_posts')->where('parent_id', $row->id)->update(['scope' => $update['scope'], 'scope_ref' => $update['scope_ref'], 'updated_at' => now()]);
             }
         });
+        \App\Services\OpenSocial\SocialPosts::changed((string) $row->id); // W-1114
     }
 
     /** Publishes the draft to the audience it waits for. Returns the article as it is now. */
@@ -333,6 +334,7 @@ class Articles
             ]);
             DB::table('feed_posts')->where('parent_id', $row->id)->update(['scope' => $scope, 'scope_ref' => $ref, 'updated_at' => now()]);
         });
+        \App\Services\OpenSocial\SocialPosts::changed((string) $row->id); // W-1114: a public article goes to the outside followers of its writer.
 
         return DB::table('feed_posts')->where('id', $row->id)->first();
     }
@@ -351,6 +353,7 @@ class Articles
             ]);
             DB::table('feed_posts')->where('parent_id', $row->id)->update(['scope' => 'me', 'scope_ref' => null, 'updated_at' => now()]);
         });
+        \App\Services\OpenSocial\SocialPosts::changed((string) $row->id); // W-1114
     }
 
     /** Deletes the article with its replies and its pictures. */
@@ -360,6 +363,7 @@ class Articles
         DB::table('feed_posts')->where(fn ($w) => $w->where('id', $row->id)->orWhere('parent_id', $row->id))
             ->whereNull('deleted_at')->update(['deleted_at' => now(), 'updated_at' => now()]);
         app(PostMedia::class)->forget((string) $row->id);
+        \App\Services\OpenSocial\SocialPosts::changed((string) $row->id); // W-1114
     }
 
     /* ------------------------------------------------------------------ read */
