@@ -2234,10 +2234,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "atb_floor_hint": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "atb_grid": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -2250,10 +2246,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "atb_intro": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "atb_layer_note": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -2263,10 +2255,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "atb_layer_title": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "atb_me_title": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -2322,10 +2310,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "atb_orgs_note": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "atb_orgs_title": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -2355,10 +2339,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "atb_title": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "atb_title_hint": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -16733,38 +16713,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "lrn_settings_map_learn": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "lrn_settings_map_not": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "lrn_settings_map_s1_detail": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "lrn_settings_map_s1_do": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "lrn_settings_map_s2_detail": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "lrn_settings_map_s2_do": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "lrn_settings_map_s3_detail": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "lrn_settings_map_s3_do": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "lrn_settings_memory_learn": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -18505,38 +18453,13 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "lrn_workspace_jarvis_learn": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "lrn_workspace_jarvis_not": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "lrn_workspace_jarvis_s1_detail": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
   "lrn_workspace_jarvis_s1_do": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
-  },
-  "lrn_workspace_jarvis_s2_detail": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "lrn_workspace_jarvis_s2_do": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "lrn_workspace_jarvis_s3_detail": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "lrn_workspace_jarvis_s3_do": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "A step needs the usted command form, as the other steps."
   },
   "lrn_workspace_labels_learn": {
     "status": "machine",
