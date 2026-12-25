@@ -199,7 +199,7 @@ class AdAccounts
         $secret = $row !== null ? app(CredentialAccess::class)->open((string) $c->user_id, $row, ServiceUses::CONNECT) : null;
         $token = app(OAuthAccounts::class)->accessToken((string) $c->user_id, (string) $c->provider, $config, $secret, ServiceUses::CONNECT);
 
-        return $token === null ? null : Http::acceptJson()->withToken($token)->withUserAgent((string) config('app.name', 'Statecraft').' node');
+        return $token === null ? null : Http::acceptJson()->withToken($token)->withUserAgent((string) config('app.name', 'Statecraft'));
     }
 
     /** A kept reason in the language of the reader. @param  array{code?: string, value?: string, said?: string}  $m */

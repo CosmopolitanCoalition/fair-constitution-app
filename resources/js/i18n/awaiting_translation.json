@@ -2,7 +2,7 @@
   "note": "Made by scripts/i18n/awaiting.mjs. English text that waits for a translation; it renders as the English fallback until then. \"finished\" names each finished language and what it lacks since then. \"waiting\" names what the other languages lack. Do not edit by hand.",
   "finished": {
     "es": {
-      "texts": 2502,
+      "texts": 2508,
       "namespaces": [
         "c_connlist.json",
         "c_worklist.json"
@@ -1903,6 +1903,7 @@
         "The other box has no relay tunnel to this box.",
         "The page of this block is gone or full.",
         "The pages, pictures, products and settings of the site you name.",
+        "The paid ads you made for your posts, with their totals and results, and the last figures of your posts on other platforms.",
         "The parcel address has no name.",
         "The parcel address is not complete. Missing: :parts.",
         "The people backup always runs. You can change how often.",
@@ -2234,6 +2235,10 @@
         "this box",
         "validation.attributes.about",
         "validation.attributes.acts",
+        "validation.attributes.ad_account",
+        "validation.attributes.advertiser",
+        "validation.attributes.age_max",
+        "validation.attributes.age_min",
         "validation.attributes.agent",
         "validation.attributes.assignee",
         "validation.attributes.auto",
@@ -2284,6 +2289,7 @@
         "validation.attributes.starts",
         "validation.attributes.take_offers",
         "validation.attributes.task_id",
+        "validation.attributes.total",
         "validation.attributes.transfer_target",
         "validation.attributes.way",
         "validation.attributes.weekday",
@@ -2303,7 +2309,7 @@
       ]
     },
     "fr": {
-      "texts": 2502,
+      "texts": 2508,
       "namespaces": [
         "c_connlist.json",
         "c_worklist.json"
@@ -4204,6 +4210,7 @@
         "The other box has no relay tunnel to this box.",
         "The page of this block is gone or full.",
         "The pages, pictures, products and settings of the site you name.",
+        "The paid ads you made for your posts, with their totals and results, and the last figures of your posts on other platforms.",
         "The parcel address has no name.",
         "The parcel address is not complete. Missing: :parts.",
         "The people backup always runs. You can change how often.",
@@ -4535,6 +4542,10 @@
         "this box",
         "validation.attributes.about",
         "validation.attributes.acts",
+        "validation.attributes.ad_account",
+        "validation.attributes.advertiser",
+        "validation.attributes.age_max",
+        "validation.attributes.age_min",
         "validation.attributes.agent",
         "validation.attributes.assignee",
         "validation.attributes.auto",
@@ -4585,6 +4596,7 @@
         "validation.attributes.starts",
         "validation.attributes.take_offers",
         "validation.attributes.task_id",
+        "validation.attributes.total",
         "validation.attributes.transfer_target",
         "validation.attributes.way",
         "validation.attributes.weekday",
@@ -4604,7 +4616,7 @@
       ]
     },
     "it": {
-      "texts": 2502,
+      "texts": 2508,
       "namespaces": [
         "c_connlist.json",
         "c_worklist.json"
@@ -6505,6 +6517,7 @@
         "The other box has no relay tunnel to this box.",
         "The page of this block is gone or full.",
         "The pages, pictures, products and settings of the site you name.",
+        "The paid ads you made for your posts, with their totals and results, and the last figures of your posts on other platforms.",
         "The parcel address has no name.",
         "The parcel address is not complete. Missing: :parts.",
         "The people backup always runs. You can change how often.",
@@ -6836,6 +6849,10 @@
         "this box",
         "validation.attributes.about",
         "validation.attributes.acts",
+        "validation.attributes.ad_account",
+        "validation.attributes.advertiser",
+        "validation.attributes.age_max",
+        "validation.attributes.age_min",
         "validation.attributes.agent",
         "validation.attributes.assignee",
         "validation.attributes.auto",
@@ -6886,6 +6903,7 @@
         "validation.attributes.starts",
         "validation.attributes.take_offers",
         "validation.attributes.task_id",
+        "validation.attributes.total",
         "validation.attributes.transfer_target",
         "validation.attributes.way",
         "validation.attributes.weekday",
@@ -6905,7 +6923,7 @@
       ]
     },
     "pt": {
-      "texts": 2502,
+      "texts": 2508,
       "namespaces": [
         "c_connlist.json",
         "c_worklist.json"
@@ -8806,6 +8824,7 @@
         "The other box has no relay tunnel to this box.",
         "The page of this block is gone or full.",
         "The pages, pictures, products and settings of the site you name.",
+        "The paid ads you made for your posts, with their totals and results, and the last figures of your posts on other platforms.",
         "The parcel address has no name.",
         "The parcel address is not complete. Missing: :parts.",
         "The people backup always runs. You can change how often.",
@@ -9137,6 +9156,10 @@
         "this box",
         "validation.attributes.about",
         "validation.attributes.acts",
+        "validation.attributes.ad_account",
+        "validation.attributes.advertiser",
+        "validation.attributes.age_max",
+        "validation.attributes.age_min",
         "validation.attributes.agent",
         "validation.attributes.assignee",
         "validation.attributes.auto",
@@ -9187,6 +9210,7 @@
         "validation.attributes.starts",
         "validation.attributes.take_offers",
         "validation.attributes.task_id",
+        "validation.attributes.total",
         "validation.attributes.transfer_target",
         "validation.attributes.way",
         "validation.attributes.weekday",
@@ -9282,7 +9306,7 @@
     ],
     "page_texts": 26732,
     "root_texts": 3,
-    "server_texts": 14104,
+    "server_texts": 14110,
     "groups": [
       {
         "languages": "all",
@@ -19163,6 +19187,7 @@
           "The page-family file names :family, which is no folder of the pages.",
           "The pages open to you and the names of your connected services.",
           "The pages, pictures, products and settings of the site you name.",
+          "The paid ads you made for your posts, with their totals and results, and the last figures of your posts on other platforms.",
           "The panel and jury deliberate in private to reach a verdict.",
           "The panel announces its verdict and, where applicable, issues a sentencing order.",
           "The panel files a written opinion explaining the legal reasoning behind its ruling.",
@@ -23075,6 +23100,7 @@
           "validation.attributes.active",
           "validation.attributes.actor",
           "validation.attributes.acts",
+          "validation.attributes.ad_account",
           "validation.attributes.address",
           "validation.attributes.addresses",
           "validation.attributes.adm_levels",
@@ -23082,10 +23108,13 @@
           "validation.attributes.admin_members",
           "validation.attributes.admins",
           "validation.attributes.admit_each",
+          "validation.attributes.advertiser",
           "validation.attributes.affected_ids",
           "validation.attributes.after",
           "validation.attributes.again",
           "validation.attributes.against_user_id",
+          "validation.attributes.age_max",
+          "validation.attributes.age_min",
           "validation.attributes.agenda",
           "validation.attributes.agent",
           "validation.attributes.agent_by",
@@ -23911,6 +23940,7 @@
           "validation.attributes.tokens_per_day",
           "validation.attributes.tokens_per_month",
           "validation.attributes.toolkits",
+          "validation.attributes.total",
           "validation.attributes.total_bytes",
           "validation.attributes.track",
           "validation.attributes.track_key",
