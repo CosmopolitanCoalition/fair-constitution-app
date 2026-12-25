@@ -803,5 +803,18 @@
   "spoken_words_tool_sit_status": "How is my site; How are my sites; How is my website; How are my websites; My websites; How is the site import; How far is the site import; How is the move of my site; How far is the move of my site; Is my site public; Is my website public",
   "spoken_words_tool_sit_move": "Make the file to move my site; Make the file to move my website; Pack my site for another box; Pack my website for another box; Pack the site; Pack the website",
   "spoken_words_keywords_move_site": "site; website; move; box; transfer",
-  "spoken_words_names_move_site": "move my site; move a site to another box; bring my site to this box; bring in a moved site"
+  "spoken_words_names_move_site": "move my site; move a site to another box; bring my site to this box; bring in a moved site",
+  "spoken_words_tool_suc_where": "Where do I sign up for; Where do I sign up at; Where can I sign up for; I have no account at; I need an account at; Who gets my sign up credit; Who gets the sign up credit; Sign up credits",
+  "spoken_words_tool_suc_set": "Give my sign up credit; Send my sign up credit; Give the sign up credit; Send the sign up credit; Save the sign up code; Switch on the sign up code; Switch off the sign up code; Take away the sign up code; Show the sign up codes",
+  "spoken_words_credit_choose": "(give|send) my (sign up|signup) (credit|credits) to {name}",
+  "spoken_words_credit_default": "(give|send) the (sign up|signup) (credit|credits) of (this|the) box to {name}",
+  "spoken_words_credit_show": "show the (sign up|signup) (code|codes) of {name} to everybody",
+  "spoken_words_credit_hide": "show the (sign up|signup) (code|codes) of {name} [only] to its members [only]",
+  "spoken_words_credit_code": "save the (sign up|signup) code {value} (for|at) {name} (of|for) [the] organization {place}; save the (sign up|signup) code {value} (for|at) {name}",
+  "spoken_words_credit_on": "switch on the (sign up|signup) code (for|at) {name} (of|for) [the] organization {place}; switch on the (sign up|signup) code (for|at) {name}",
+  "spoken_words_credit_off": "switch off the (sign up|signup) code (for|at) {name} (of|for) [the] organization {place}; switch off the (sign up|signup) code (for|at) {name}",
+  "spoken_words_credit_remove": "take away the (sign up|signup) code (for|at) {name} (of|for) [the] organization {place}; take away the (sign up|signup) code (for|at) {name}",
+  "spoken_words_credit_nobody": "nobody; no one; none",
+  "spoken_words_credit_lead": "the; our; my",
+  "spoken_words_credit_box": "[the owner of] (this|the) box"
 }

@@ -53,6 +53,26 @@ Health of this box and outside accounts.
 - Words that start it: "What is connected", "Which accounts are connected", "What are my connections", "List my connections", "What did I put off", "Which connections did I put off".
 - State: Built.
 
+### Where to sign up (`suc_where`)
+
+- What it does: Say where to make an account at an outside service, and who gets the credit when the person signs up there. Give the person's words in text.
+- Reads: The list of sign-up pages, the public sign-up codes the person may see, and the receiver the person chose.
+- Writes: Nothing.
+- Approval: It reads only. It changes nothing.
+- Smallest device level: S2 (a device that speaks and shows what the owner shares).
+- Words that start it: "Where do I sign up for", "Where do I sign up at", "Where can I sign up for", "I have no account at", "I need an account at", "Who gets my sign up credit", "Who gets the sign up credit", "Sign up credits".
+- State: Built.
+
+### Sign-up credits (`suc_set`)
+
+- What it does: Choose who gets the credit when the person signs up at an outside service. The owner of the box also sets the default of the box and shows the codes of an organization to everybody. The owner and an officer save, switch or take away a public sign-up code. A card names the receiver. Nothing changes before you approve the card.
+- Reads: The receivers the person may see, and the organizations whose codes the person manages.
+- Writes: The choice of the person, the default of the box or one public code, after you approve it.
+- Approval: It asks you first. It acts only after you approve the card.
+- Smallest device level: S1 (a device that only speaks).
+- Words that start it: "Give my sign up credit", "Send my sign up credit", "Give the sign up credit", "Send the sign up credit", "Save the sign up code", "Switch on the sign up code", "Switch off the sign up code", "Take away the sign up code", "Show the sign up codes".
+- State: Built.
+
 ### Map data status (`mbd_status`)
 
 - What it does: Say whether this box holds the map and the communities of Earth, and how far a download is.

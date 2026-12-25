@@ -215,6 +215,9 @@ final class SignupCredits
         if (! NodeOperators::holds($by)) {
             return __(self::OWNER_ONLY);
         }
+        if (! self::ready()) {
+            return __('This box needs an update first.');
+        }
         if ($receiver !== null && str_starts_with($receiver, self::ORGANIZATION) && ! DB::table('signup_credit_codes')->where('owner_type', 'organization')
             ->where('owner_id', substr($receiver, strlen(self::ORGANIZATION)))->where('shown_to', 'everybody')->exists()) {
             return __('Show this organization to everybody first.');
@@ -254,6 +257,50 @@ final class SignupCredits
             ['chooser_type', 'chooser_id'], ['receiver', 'organization_id', 'updated_at']);
 
         return null;
+    }
+
+    /**
+     * Every receiver the owner of the box can make the default: key => label. An organization is there
+     * when everybody may see its codes. A receiver with no code yet gives the plain link until it has one.
+     *
+     * @return array<string, string>
+     */
+    public function defaults(User $by): array
+    {
+        $out = SignupProgrammes::defaultReceiver() === '' ? [] : [self::DEFAULT => SignupProgrammes::defaultReceiver()];
+        $out[self::NODE] = self::boxLabel();
+        foreach ($this->organizationsForOwner($by) ?? [] as $o) {
+            if ($o['everybody']) {
+                $out[self::ORGANIZATION.$o['id']] = $o['name'];
+            }
+        }
+
+        return $out + [self::NOBODY => __('Nobody')];
+    }
+
+    /**
+     * What the page Sign-up credits draws. "owner" is null for a person who does not own the box.
+     *
+     * @return array<string, mixed>
+     */
+    public function settings(User $by): array
+    {
+        $rows = fn (array $list) => array_map(fn ($key, $label) => ['key' => (string) $key, 'label' => $label], array_keys($list), $list);
+        $seen = $this->seen($by);
+        $choice = $this->choiceOf($by);
+
+        return [
+            'ready' => self::ready(),
+            // A receiver whose code is gone is no choice any more: the default stands in its place, as in a guide.
+            'choice' => $choice !== null && isset($seen[$choice]) ? $choice : null,
+            'receivers' => $rows($seen),
+            'default_label' => $seen[$this->nodeDefault() ?? self::DEFAULT] ?? $seen[self::NOBODY],
+            'programmes' => array_map(fn (string $s) => ['service' => $s, 'name' => (string) SignupProgrammes::find($s)['name'], 'receiver' => SignupProgrammes::said($s, 'receiver'),
+                'new_user' => SignupProgrammes::said($s, 'new_user'), 'terms' => SignupProgrammes::find($s)['terms'], 'checked' => SignupProgrammes::find($s)['checked']], SignupProgrammes::paying()),
+            'owner' => ! NodeOperators::holds($by) ? null : [
+                'codes' => $this->codes($by, null), 'default' => $this->nodeDefault(), 'defaults' => $rows($this->defaults($by)), 'organizations' => $this->organizationsForOwner($by),
+            ],
+        ];
     }
 
     // ── The codes ────────────────────────────────────────────────────────────────────────────

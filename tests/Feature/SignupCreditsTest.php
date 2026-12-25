@@ -4,12 +4,16 @@ namespace Tests\Feature;
 
 use App\Domain\Organizations\StaffTask;
 use App\Models\User;
+use App\Services\Assistant\AssistantService;
 use App\Services\Integrations\ConnectGuideDesk;
 use App\Services\Integrations\ConnectGuides;
 use App\Services\Integrations\Integrations;
+use App\Services\Integrations\PhoneSteps;
 use App\Services\Integrations\SetupRecipes;
 use App\Services\Integrations\SignupCredits;
 use App\Services\Integrations\SignupProgrammes;
+use App\Services\Integrations\SpokenSignups;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -351,5 +355,135 @@ class SignupCreditsTest extends TestCase
         $this->assertNotNull($this->credits()->saveCode($staff, $org, 'restream', 'abc'));
         DB::table('org_staff_grants')->insert(['id' => (string) Str::uuid(), 'organization_id' => $org, 'grantee_user_id' => $staff->id, 'task' => StaffTask::CREDENTIALS]);
         $this->assertNull($this->credits()->saveCode($staff, $org, 'restream', 'abc'));
+    }
+
+    // ── The pages and the spoken lines (builder 2) ───────────────────────────────────────────
+
+    public function test_a_person_chooses_on_the_settings_page_and_the_guide_follows(): void
+    {
+        $owner = $this->person(true);
+        $u = $this->person();
+        $org = $this->organization($this->person());
+        $this->join($org, $u);
+        $this->credits()->saveCode($owner, null, 'restream', 'box-2');
+        DB::table('signup_credit_codes')->insert(['id' => (string) Str::uuid(), 'service' => 'restream', 'owner_type' => 'organization', 'owner_id' => $org, 'code' => 'choir-3', 'is_on' => true, 'shown_to' => 'members']);
+        $this->getJson('/settings/sign-up-credits')->assertUnauthorized();
+        $this->actingAs($u);
+        $page = $this->getJson('/settings/sign-up-credits')->assertOk()->assertJsonPath('choice', null)->assertJsonPath('owner', null)
+            ->assertJsonPath('default_label', 'Cosmopolitan Party Foundation')->json();
+        $this->assertSame(['default', 'node', 'organization:'.$org, 'nobody'], array_column($page['receivers'], 'key'));
+        foreach (['default' => 'join/found-1', 'node' => 'join/box-2', 'organization:'.$org => 'join/choir-3', 'nobody' => 'signup'] as $key => $end) {
+            $this->putJson('/settings/sign-up-credits/choice', ['receiver' => $key])->assertOk()->assertJsonPath('choice', $key);
+            $this->assertSame('https://restream.io/'.$end, $this->credits()->offer($u, 'restream')['href'], $key);
+        }
+        $this->putJson('/settings/sign-up-credits/choice', ['receiver' => null])->assertOk()->assertJsonPath('choice', null);
+        $this->putJson('/settings/sign-up-credits/choice', ['receiver' => 'https://evil.example'])->assertStatus(422);
+        $this->putJson('/settings/sign-up-credits/choice', [])->assertStatus(422);
+        // A code that is gone is no choice any more.
+        $this->putJson('/settings/sign-up-credits/choice', ['receiver' => 'node'])->assertOk();
+        $this->credits()->saveCode($owner, null, 'restream', '');
+        $this->getJson('/settings/sign-up-credits')->assertJsonPath('choice', null);
+    }
+
+    public function test_the_owner_of_the_box_writes_codes_the_default_and_who_everybody_sees(): void
+    {
+        $owner = $this->person(true);
+        $agent = $this->person();
+        $org = $this->organization($agent);
+        $this->actingAs($agent);
+        foreach (['default' => ['receiver' => 'nobody'], 'code' => ['service' => 'restream', 'code' => 'abc', 'on' => true], 'organizations/'.$org => ['everybody' => true]] as $path => $body) {
+            $this->putJson('/settings/sign-up-credits/'.$path, $body)->assertForbidden();
+        }
+        $this->putJson("/organizations/$org/sign-up-credits", ['service' => 'restream', 'code' => 'choir-3', 'on' => true])->assertOk()->assertJsonPath('codes.0.code', 'choir-3');
+        $this->actingAs($owner);
+        $this->getJson("/organizations/$org/sign-up-credits")->assertOk()->assertJsonPath('codes', null);
+        $this->putJson("/organizations/$org/sign-up-credits", ['service' => 'restream', 'code' => 'mine', 'on' => true])->assertForbidden();
+        $keys = fn (array $v) => array_column($v['owner']['defaults'], 'key');
+        $this->assertSame(['default', 'node', 'nobody'], $keys($this->getJson('/settings/sign-up-credits')->json()));
+        $this->putJson('/settings/sign-up-credits/default', ['receiver' => 'organization:'.$org])->assertStatus(422);
+        $this->assertContains('organization:'.$org, $keys($this->putJson('/settings/sign-up-credits/organizations/'.$org, ['everybody' => true])->assertOk()->json()));
+        $this->putJson('/settings/sign-up-credits/default', ['receiver' => 'organization:'.$org])->assertOk()->assertJsonPath('owner.default', 'organization:'.$org)->assertJsonPath('default_label', 'River Choir');
+        $this->assertSame('https://restream.io/join/choir-3', $this->credits()->offer($this->person(), 'restream')['href']);
+        // A whole address gets the reason, not a rule about its length.
+        $said = $this->putJson('/settings/sign-up-credits/code', ['service' => 'restream', 'code' => 'https://restream.io/join/abc', 'on' => true])->assertStatus(422)->json('message');
+        $this->assertSame('Write only the code. Do not write the whole address.', $said);
+        $this->putJson('/settings/sign-up-credits/code', ['service' => 'restream', 'code' => 'box-2', 'on' => true])->assertOk()->assertJsonPath('owner.codes.0.code', 'box-2');
+        $this->putJson('/settings/sign-up-credits/code', ['service' => 'restream', 'code' => '', 'on' => false])->assertOk()->assertJsonPath('owner.codes.0.code', '');
+    }
+
+    public function test_the_spoken_words_say_the_sentences_of_the_page_and_open_its_step(): void
+    {
+        $u = $this->person();
+        $tool = app(SpokenSignups::class);
+        $said = $tool->where((string) $u->id, ['text' => 'Where do I sign up for Restream?']);
+        foreach ($this->credits()->offer($u, 'restream')['says'] as $line) {
+            $this->assertStringContainsString($line, $said['text']);
+        }
+        $this->assertSame('/connections/services/restream/setup?at=signup', $said['data']['page']['link']);
+        $this->assertStringNotContainsString('https://', $said['text']);
+        $this->assertStringContainsString('Your sign-up credit goes to: Cosmopolitan Party Foundation.', $tool->where((string) $u->id, ['text' => 'Who gets my sign-up credit?'])['text']);
+        // Every tool phrase reaches its tool through the router of the assistant.
+        $route = new \ReflectionMethod(AssistantService::class, 'viaRouter');
+        foreach (['Where do I sign up for Restream?' => SpokenSignups::WHERE, 'Who gets my sign-up credit?' => SpokenSignups::WHERE, 'Give my sign-up credit to the moon' => SpokenSignups::SET, 'Show the sign-up codes of the moon to everybody' => SpokenSignups::SET, 'Save the sign-up code box-2 for the moon' => SpokenSignups::SET, 'Take away the sign-up code for the moon' => SpokenSignups::SET] as $words => $id) {
+            $this->assertSame($id, $route->invoke(app(AssistantService::class), (string) $u->id, $words)['tool'] ?? null, $words);
+        }
+    }
+
+    public function test_the_spoken_acts_name_the_receiver_and_change_nothing_a_person_may_not_change(): void
+    {
+        $owner = $this->person(true);
+        $agent = $this->person();
+        $org = $this->organization($agent);
+        $tool = app(SpokenSignups::class);
+        $do = function (User $by, string $words) use ($tool) {
+            $card = $tool->prepared((string) $by->id, ['text' => $words]);
+
+            return [$tool->missing((string) $by->id, $card), $card, fn () => $tool->write((string) $by->id, $card)['text']];
+        };
+        [$no, $card, $go] = $do($agent, 'Give my sign-up credit to the foundation');
+        $this->assertNull($no);
+        $this->assertSame(['action' => 'choose', 'receiver' => 'Cosmopolitan Party Foundation', 'receiver_key' => 'default'], $card);
+        $go();
+        $this->assertSame('default', $this->credits()->choiceOf($agent));
+        $do($agent, 'Send my sign up credit to nobody')[2]();
+        $this->assertSame('nobody', $this->credits()->choiceOf($agent));
+        $this->assertStringContainsString('Say one of these receivers', $do($agent, 'Give my sign-up credit to the moon')[0]);
+
+        [$no, $card, $go] = $do($agent, 'Save the sign-up code Choir-3 for Restream of the organization River Choir');
+        $this->assertNull($no);
+        $this->assertSame(['Choir-3', 'Restream', 'River Choir'], [$card['code'], $card['service'], $card['organization']]);
+        $go();
+        $this->assertSame('Choir-3', $this->credits()->codes($agent, $org)[0]['code']);
+        $do($agent, 'Switch off the sign-up code for Restream of the organization River Choir')[2]();
+        $this->assertFalse($this->credits()->codes($agent, $org)[0]['on']);
+        $do($agent, 'Switch on the sign-up code for Restream of the organization River Choir')[2]();
+        $this->assertTrue($this->credits()->codes($agent, $org)[0]['on']);
+
+        // The owner of the box, and nobody else.
+        foreach (['Give the sign-up credits of this box to nobody', 'Show the sign-up codes of River Choir to everybody', 'Save the sign-up code box-2 for Restream'] as $words) {
+            $this->assertNotNull($do($agent, $words)[0], $words);
+            $this->assertNull($do($owner, $words)[0], $words);
+            $do($owner, $words)[2]();
+        }
+        $this->assertSame(['nobody', 'box-2'], [$this->credits()->nodeDefault(), $this->credits()->codes($owner, null)[0]['code']]);
+        $this->assertArrayHasKey('organization:'.$org, $this->credits()->seen($this->person()));
+        $do($owner, 'Show the sign-up codes of River Choir only to its members')[2]();
+        $this->assertArrayNotHasKey('organization:'.$org, $this->credits()->seen($this->person()));
+        $do($owner, 'Take away the sign-up code for Restream')[2]();
+        $this->assertSame('', $this->credits()->codes($owner, null)[0]['code']);
+        // The name of a card is read again from its key, so a changed name on a card changes nothing.
+        $this->assertSame('Nobody', $tool->prepared((string) $agent->id, ['action' => 'choose', 'receiver' => 'River Choir', 'receiver_key' => 'nobody'])['receiver']);
+        $this->assertStringContainsString('where you are an officer', $do($owner, 'Take away the sign-up code for Restream of the organization River Choir')[0]);
+        $this->assertStringContainsString('Write only the code', $tool->missing((string) $owner->id, ['action' => 'code', 'service' => 'Restream', 'code' => 'https://restream.io/join/x']));
+    }
+
+    public function test_a_phone_that_is_signed_in_for_one_step_keeps_the_choice_and_nothing_else(): void
+    {
+        $step = ['service' => 'restream', 'owner_type' => 'user', 'owner_id' => 'x'];
+        $may = fn (string $path, string $method) => PhoneSteps::allows(Request::create($path, $method), $step);
+        $this->assertTrue($may('/settings/sign-up-credits/choice', 'PUT'));
+        foreach ([['/settings/sign-up-credits', 'GET'], ['/settings/sign-up-credits/code', 'PUT'], ['/settings/sign-up-credits/default', 'PUT']] as [$path, $method]) {
+            $this->assertFalse($may($path, $method), $path);
+        }
     }
 }

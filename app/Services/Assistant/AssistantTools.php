@@ -70,6 +70,8 @@ class AssistantTools
         'flc_followers',
         // W-1120: the open accounts of an organization.
         'obk_accounts', 'obk_write',
+        // W-1120: the sign-up credits at outside services.
+        'suc_where', 'suc_set',
         // W-1050: the toolkit requests. An act runs only after its approval card.
         'tkr_queue', 'tkr_act',
         // Work row W-1108.
@@ -156,6 +158,9 @@ class AssistantTools
         // W-1050: the act and the request are checked before the card.
         if ($toolId === \App\Services\Organizations\Books\SpokenBooks::WRITE) {
             return app(\App\Services\Organizations\Books\SpokenBooks::class)->missing($userId, $args);
+        }
+        if ($toolId === \App\Services\Integrations\SpokenSignups::SET) {
+            return app(\App\Services\Integrations\SpokenSignups::class)->missing($userId, $args);
         }
         if ($toolId === \App\Services\Sites\Toolkit\ToolkitTools::ACT) {
             return app(\App\Services\Sites\Toolkit\ToolkitTools::class)->missing($userId, $args);
@@ -347,6 +352,9 @@ class AssistantTools
             // W-1120: what the person's organizations received and paid this year.
             'obk_accounts' => app(\App\Services\Organizations\Books\SpokenBooks::class)->tool($userId, $args),
             'obk_write' => app(\App\Services\Organizations\Books\SpokenBooks::class)->write($userId, $args),
+            // W-1120: where to sign up at a service and who gets the credit, and one act on it from an approved card.
+            'suc_where' => app(\App\Services\Integrations\SpokenSignups::class)->where($userId, $args),
+            'suc_set' => app(\App\Services\Integrations\SpokenSignups::class)->write($userId, $args),
             // W-1050: the toolkit requests of the sites the person edits, and one act from an approved card.
             'tkr_queue', 'tkr_act' => app(\App\Services\Sites\Toolkit\ToolkitTools::class)->run($userId, $permit->toolId, $args),
             // W-1109: read or change a task of a list by its number. The history names the assistant and the person.

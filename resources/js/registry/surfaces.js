@@ -148,6 +148,8 @@ const PAGE_ROWS = [
     { id: 'settings-notifier', label: 'Notifier', icon: 'flag', href: '/settings/notifier', area: 'settings', labelKey: 'c_personal.ntf_nav' },
     // Fleet 12: voice sounds (W-0731), a voice per brain (W-0732), assistant modes (W-0733) and watches (W-0737).
     { id: 'settings-voice-sounds', label: 'Voice sounds', icon: 'sliders', href: '/settings/voice-sounds', area: 'settings', labelKey: 'c_personal.vsn_title' },
+    // W-1120: who gets the credit when a person signs up at an outside service.
+    { id: 'settings-signup-credits', label: 'Sign-up credits', icon: 'link', href: '/settings/sign-up-credits', area: 'settings', labelKey: 'c_personal.suc_title' },
     { id: 'settings-assistant-voices', label: 'Assistant voices', icon: 'users', href: '/settings/assistant-voices', area: 'settings', labelKey: 'c_personal.bvc_title' },
     { id: 'settings-assistant-modes', label: 'Assistant modes', icon: 'list-checks', href: '/settings/assistant-modes', area: 'settings', labelKey: 'c_personal.amd_title' },
     { id: 'settings-watches', label: 'Watches', icon: 'flag', href: '/settings/watches', area: 'settings', labelKey: 'c_personal.wch_title' },
@@ -464,6 +466,7 @@ const SETTINGS_MENU = [
     ['services', 'workspace-services', 'set_nav_services'],
     ['connection-offer', 'settings-connection-offer', 'cnl_nav'],
     ['keys', 'workspace-connections', 'set_nav_keys'],
+    ['signup-credits', 'settings-signup-credits', 'suc_title'],
     ['assistant-keys', 'assistant-keys', 'aks_nav'],
     ['interfaces', 'settings-interfaces', 'ifc_nav'],
     ['notifications', 'settings-notifications', 'phn_nav'],
@@ -622,7 +625,7 @@ export const SETTINGS_GROUPS = [
 ];
 const SETTINGS_GROUP_OF = {
     'home': 'you', 'profile': 'you', 'audience': 'you', 'security': 'you', 'locked-area': 'you', 'my-data': 'you',
-    'relationships': 'you', 'profile-card': 'you', 'credential-homes': 'you', 'services': 'you', 'keys': 'you', 'economy-achievements': 'you',
+    'relationships': 'you', 'profile-card': 'you', 'credential-homes': 'you', 'services': 'you', 'keys': 'you', 'signup-credits': 'you', 'economy-achievements': 'you',
     'app': 'look', 'access': 'look', 'sound': 'look', 'voice-sounds': 'look', 'map': 'look',
     'assistant-voices': 'assist', 'voice-print': 'assist', 'assistant-modes': 'assist', 'memory': 'assist', 'watches': 'assist', 'tools': 'assist', 'assistant-keys': 'assist',
     'interfaces': 'screens', 'calendar-sync': 'screens', 'notifications': 'screens', 'notifier': 'screens',

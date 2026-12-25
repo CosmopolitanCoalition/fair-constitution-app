@@ -524,6 +524,8 @@ class AssistantService
             'flc_followers' => ['text' => $message],
             // W-1120: the organization is read from the person's own words.
             'obk_accounts', 'obk_write' => ['text' => $message],
+            // W-1120: the service, the receiver and the code are read from the person's own words.
+            'suc_where', 'suc_set' => ['text' => $message],
             // Rows W-0511, W-0513: the act, the kind and how often are read from the person's own words.
             'bkp_act' => ['text' => $message],
             // W-1050: the act and the request are read from the person's own words.
@@ -834,6 +836,10 @@ class AssistantService
         // W-1120: the words are resolved to one line of the accounts, so the card shows the organization and every value.
         if ($toolId === \App\Services\Organizations\Books\SpokenBooks::WRITE) {
             $args = app(\App\Services\Organizations\Books\SpokenBooks::class)->prepared($userId, $args);
+        }
+        // W-1120: the words are resolved to one act on the sign-up credits, so the card shows who gets them.
+        if ($toolId === \App\Services\Integrations\SpokenSignups::SET) {
+            $args = app(\App\Services\Integrations\SpokenSignups::class)->prepared($userId, $args);
         }
         // W-0598: a form that takes the item in front gets its id when the call left it out. The card then names that item.
         if ($toolId === 'frm_file_form') {
@@ -1172,6 +1178,10 @@ When the person tells you a lasting fact about themselves that will help later, 
                 'title' => ['type' => 'string', 'description' => 'What the money was for. Everybody reads it, so name no private person'], 'amount' => ['type' => 'string', 'description' => 'A number, for example 12.50'],
                 'currency' => ['type' => 'string', 'description' => 'Three letters, for example USD'], 'day' => ['type' => 'string', 'description' => 'YYYY-MM-DD. Leave out for today'],
                 'organization' => ['type' => 'string', 'description' => 'The name of the organization. Leave out when the person manages only one']],
+            'suc_where' => ['text' => ['type' => 'string', 'description' => 'The person\'s own words, with the name of the service, for example: where do I sign up for Restream']],
+            'suc_set' => ['action' => ['type' => 'string', 'enum' => \App\Services\Integrations\SpokenSignups::ACTS, 'description' => 'choose: who gets the credit when this person signs up. default: the same for this box, by its owner. show and hide: the owner shows the codes of an organization to everybody or to its members only. code, on, off, remove: the code of this box or of an organization'],
+                'receiver' => ['type' => 'string', 'description' => 'For choose and default: the name of the receiver, or nobody'], 'service' => ['type' => 'string', 'description' => 'For a code: the service, for example Restream'],
+                'code' => ['type' => 'string', 'description' => 'Only the code, never an address'], 'organization' => ['type' => 'string', 'description' => 'The name of the organization. Leave out for the code of this box']],
             // W-1050.
             'tkr_act' => ['action' => ['type' => 'string', 'enum' => array_keys(\App\Services\Sites\Toolkit\ToolkitTools::ACTIONS)], 'which' => ['type' => 'string', 'description' => 'The name or the place of the person who asked, as the person said it. Leave out for the next request']],
             // Work row W-1108.

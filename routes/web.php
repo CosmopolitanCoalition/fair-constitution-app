@@ -673,6 +673,18 @@ Route::middleware('auth')->group(function () {
     Route::put('/organizations/{organization}/discord-roles/levels/{level}', [$dr, 'level'])->whereUuid(['organization', 'level'])->middleware('throttle:30,1,org-discord-save')->name('organizations.discord-roles.level');
     Route::post('/organizations/{organization}/discord-roles/check', [$dr, 'check'])->whereUuid('organization')->middleware('throttle:6,1,org-discord-check')->name('organizations.discord-roles.check');
 });
+// W-1120: who gets the credit when a person signs up at an outside service: the choice of the person, the codes and the
+// default of this box (its owner), and the codes of an organization (an officer).
+Route::middleware('auth')->group(function () {
+    $suc = \App\Http\Controllers\Personal\SignupCreditsController::class;
+    Route::get('/settings/sign-up-credits', [$suc, 'show'])->middleware('throttle:120,1,suc-show')->name('settings.signup-credits');
+    Route::put('/settings/sign-up-credits/choice', [$suc, 'choose'])->middleware('throttle:60,1,suc-choose')->name('settings.signup-credits.choice');
+    Route::put('/settings/sign-up-credits/default', [$suc, 'setDefault'])->middleware('throttle:30,1,suc-default')->name('settings.signup-credits.default');
+    Route::put('/settings/sign-up-credits/code', [$suc, 'saveCode'])->middleware('throttle:30,1,suc-code')->name('settings.signup-credits.code');
+    Route::put('/settings/sign-up-credits/organizations/{organization}', [$suc, 'showOrganization'])->whereUuid('organization')->middleware('throttle:30,1,suc-org')->name('settings.signup-credits.organization');
+    Route::get('/organizations/{organization}/sign-up-credits', [$suc, 'organization'])->whereUuid('organization')->middleware('throttle:120,1,suc-org-show')->name('organizations.signup-credits');
+    Route::put('/organizations/{organization}/sign-up-credits', [$suc, 'saveOrganizationCode'])->whereUuid('organization')->middleware('throttle:30,1,suc-org-code')->name('organizations.signup-credits.code');
+});
 // W-1120: the open accounts of an organization. Everybody reads them while they are open.
 Route::prefix('organizations/{organization}/open-accounts')->whereUuid('organization')->group(function () {
     $obk = \App\Http\Controllers\Organizations\OpenBooksController::class;

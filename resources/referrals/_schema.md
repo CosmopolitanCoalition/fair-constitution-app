@@ -17,6 +17,12 @@ Your copy of the software needs one change only: `codes.json`.
 
 A code in this file is public. It is no password. Never put a key or a password here.
 
+## Codes with no changed file
+
+- The owner of a box adds codes and sets a default on the page Settings, Sign-up credits.
+- An officer adds the codes of an organization on its page, under Accounts and payments. The members can choose it at once. Everybody else can when the owner of the box allows it.
+- The choice a person saved stands first. Then the default of the box. The default of `codes.json` is the last one. "Nobody" is always in the list.
+
 ## `programmes.json`
 
 One entry for each service. The key is the id of its guide file in `resources/guides/connect`.

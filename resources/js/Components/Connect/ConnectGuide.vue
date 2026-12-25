@@ -12,6 +12,7 @@ import { router, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import WizardSteps from '@/Components/Wizard/WizardSteps.vue';
 import OwnerChoice from '@/Components/Wizard/OwnerChoice.vue';
+import SignupStep from '@/Components/Connect/SignupStep.vue';
 import CopyValue from '@/Components/Wizard/CopyValue.vue';
 import SecretInput from '@/Components/Wizard/SecretInput.vue';
 import Btn from '@/Components/Ui/Btn.vue';
@@ -249,6 +250,9 @@ onMounted(() => {
                     <p v-if="g.note" class="cg-note"><Icon name="info" size="sm" /><span>{{ g.note }}</span></p>
                     <div class="wz-actions"><Btn variant="primary" @click="next">{{ t('c_connectguide.next') }}</Btn></div>
                 </template>
+
+                <!-- W-1120: the account at the provider, and who gets the credit when the provider pays one. -->
+                <SignupStep v-else-if="step.kind === 'signup'" :offer="g.signup" @next="next" />
 
                 <template v-else-if="step.kind === 'provider'">
                     <p>{{ t('c_connectguide.provider_b') }}</p>

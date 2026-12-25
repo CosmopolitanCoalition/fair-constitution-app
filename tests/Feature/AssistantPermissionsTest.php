@@ -83,6 +83,8 @@ class AssistantPermissionsTest extends TestCase
         'flc_followers',
         // W-1120: the open accounts of an organization.
         'obk_accounts', 'obk_write',
+        // W-1120: the sign-up credits at outside services.
+        'suc_where', 'suc_set',
         // W-1050: the toolkit requests.
         'tkr_queue', 'tkr_act',
         // Work row W-1108.

@@ -5,6 +5,7 @@
      owner      who will own it (only when there is a choice)
      ask        the one question that decides the steps after it (LinkedIn: the own profile, or a Page)
      need       what the person must have
+     signup     the account at the provider, for a person who has none (only before the values are saved)
      provider   the numbered steps at the provider
      values     the values the person brings back; saving happens here
      uses       what an organization allows the account for
@@ -54,6 +55,7 @@ export function guideSteps(guide, owners = 0) {
         (guide.owner?.type || 'user') === 'user' && !guide.saved && !guide.moved && owners > 1 && { id: 'owner' },
         guide.ask && { id: 'ask' },
         (guide.need?.length || guide.note) && { id: 'need' },
+        guide.signup && !guide.saved && !guide.moved && { id: 'signup' },
         guide.provider_steps?.length && { id: 'provider' },
         (guide.fields?.length || org) && { id: 'values' },
         later(guide.provider_steps) && { id: `provider${PART_2}`, after: true },
@@ -71,7 +73,7 @@ export function stepDone(step, guide, ticks = []) {
     const ticked = ticks.includes(step.id);
     if (step.after) return (ticked && step.kind === 'provider') || (!!guide.saved && secondSaved(guide));
     switch (step.kind) {
-        case 'owner': case 'ask': case 'need': case 'provider': return ticked || !!guide.saved;
+        case 'owner': case 'ask': case 'need': case 'signup': case 'provider': return ticked || !!guide.saved;
         case 'values': return !!guide.saved;
         case 'uses': return ticked || (!!guide.saved && !!guide.signed_in);
         case 'sign_in': return !!guide.signed_in;
