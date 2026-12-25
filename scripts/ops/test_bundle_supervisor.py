@@ -655,5 +655,52 @@ class StreamSecretTest(unittest.TestCase):
         self.assertEqual(runner.joined(), ["docker compose exec -T app php artisan config:cache"])
 
 
+class MeetingKeyTest(unittest.TestCase):
+    """W-1112: the app gets the key of the meeting point through its standard input. No output names it."""
+
+    KEY = "sample-admin-key-for-tests"
+    MEETING = {**PLAN, "profile": "meeting", "services": ["meeting"]}
+
+    def give(self, answers, action="start", plan=None):
+        """answers: what each `headscale apikeys create` returns, in order, as (code, output)."""
+        calls, waits = [], []
+        left = list(answers)
+
+        def runner(cmd, check=False, timeout=0, given=None):
+            calls.append((" ".join(cmd), given))
+            if cmd[-1] == "key-needed":
+                return subprocess.CompletedProcess(cmd, 0, "yes\n", "")
+            if "apikeys" in cmd:
+                code, out = left.pop(0)
+                return subprocess.CompletedProcess(cmd, code, out, "")
+            return subprocess.CompletedProcess(cmd, 0, "Kept.\n", "")
+
+        try:
+            _, out, err = quiet(bs.give_meeting_key, action, plan or self.MEETING, runner, waits.append, 3)
+        except RuntimeError as e:
+            return calls, waits, str(e)
+        return calls, waits, out + err
+
+    def test_the_key_goes_by_standard_input_and_is_never_printed(self):
+        calls, waits, said = self.give([(1, ""), (0, self.KEY + "\n")])
+        self.assertEqual(waits, [2])
+        self.assertEqual(calls[-1], ("docker compose exec -T app php artisan node:private-network key", self.KEY))
+        self.assertNotIn(self.KEY, said)
+        self.assertFalse([c for c, _ in calls if self.KEY in c])
+
+    def test_a_program_that_makes_no_key_ends_with_a_plain_word(self):
+        calls, _, said = self.give([(1, self.KEY)] * 3)
+        self.assertEqual(said, "the meeting point did not make a key")
+        self.assertFalse([c for c, g in calls if g is not None])
+
+    def test_other_requests_ask_for_no_key(self):
+        self.assertEqual(self.give([], action="stop")[0], [])
+        self.assertEqual(self.give([], plan={**PLAN, "profile": "private-net"})[0], [])
+
+    def test_the_settings_are_written_before_the_program_starts(self):
+        steps = [" ".join(c) for c in bs.PREPARE["meeting_files"]]
+        self.assertEqual(steps, ["docker compose exec -T app php artisan node:private-network files", "docker compose --profile meeting stop meeting"])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -139,6 +139,30 @@ class BundlePrograms
             'bundles' => ['folders'],
             'estimate_mb' => 60,
         ],
+        // W-1112: the meeting point of the private network (Headscale). A start first writes its settings; the host step then makes the key the app directs it with.
+        'meeting_point' => [
+            'name' => 'Meeting point',
+            'note' => 'Helps the linked boxes find each other on the private network, and carries their traffic when there is no direct way.',
+            'profile' => 'meeting',
+            'services' => ['meeting'],
+            'folders' => ['storage/app/meeting'],
+            'probe' => ['host' => 'meeting', 'port' => 8080],
+            'bundles' => [],
+            'estimate_mb' => 100,
+            'prepare' => 'meeting_files',
+        ],
+        // W-1112: the client of the private network and the guard behind it, which lets signed messages of linked boxes in and nothing else.
+        'private_net' => [
+            'name' => 'Private network',
+            'note' => 'Brings this box onto the private network of the boxes it is linked with. It opens no port.',
+            'profile' => 'private-net',
+            'services' => ['private-net', 'private-net-pass'],
+            'folders' => ['storage/app/private-net'],
+            'probe' => null,
+            'bundles' => [],
+            'estimate_mb' => 60,
+            'prepare' => 'private_net_files',
+        ],
     ];
 
     /** How many past requests of one program the page shows. */
@@ -328,7 +352,7 @@ class BundlePrograms
     }
 
     /** The names of the fixed steps a host may run before a start. The host step holds the same list. */
-    public const PREPARE = ['matrix_setup', 'tunnel_token'];
+    public const PREPARE = ['matrix_setup', 'tunnel_token', 'meeting_files', 'private_net_files'];
 
     /**
      * What the host needs for one program: the compose profile, the services and the data folders,

@@ -1,23 +1,24 @@
-# Headscale coordinator for the CGA Phase G G-V2 tailnet test.
+# A meeting point (Headscale) on a computer WITHOUT the app, started by hand.
 #
-# Run this on ONE always-on host (instance A's box is fine — it is independent of
-# the CGA app stack). It stands up the Headscale control server; Cloudflare Tunnel
-# (run separately, with YOUR token) fronts it over HTTPS at headscale.<YOUR_DOMAIN>.
+# A box with the app does not need this file. Its own meeting point is the service "meeting" in
+# docker-compose.yml, switched on the page "Private network" (/node/network): the app writes the
+# settings, the rules and the one-time keys.
 #
 #   docker compose -f docker-compose.headscale.yml up -d
-#   docker compose -f docker-compose.headscale.yml exec headscale headscale users create cga
-#   docker compose -f docker-compose.headscale.yml exec headscale \
-#       headscale preauthkeys create --user cga --reusable --expiration 24h
+#   docker compose -f docker-compose.headscale.yml exec headscale headscale users create home
+#   docker compose -f docker-compose.headscale.yml exec headscale headscale preauthkeys create --expiration 1h --user 1
 #
-# The control plane listens on :8080 (HTTP) — do NOT expose :8080 to the internet
-# directly; put Cloudflare Tunnel (or a TLS reverse proxy) in front so the clients
-# reach it as https://headscale.<YOUR_DOMAIN>.
+# Port 8080 speaks plain http and answers on this computer only. Put a TLS proxy such as Caddy or nginx in
+# front, so that the clients reach it as https://net.<YOUR_DOMAIN> on port 443. This file publishes no other
+# port, so the traffic of two devices runs through this computer; the service "meeting" of a box with the app
+# also answers on port 3478 (UDP), and devices then find a direct way. Cloudflare's proxy and Cloudflare Tunnel do NOT work in front of it: both refuse the
+# connection the clients open (https://headscale.net/stable/ref/integration/reverse-proxy/).
 services:
   headscale:
     # Lane sec-box (W-0659): no program in the container can gain rights it did not start with.
     security_opt:
       - no-new-privileges:true
-    image: headscale/headscale:0.23.0
+    image: ${HEADSCALE_IMAGE:-headscale/headscale:0.29.9}
     container_name: cga_headscale
     restart: unless-stopped
     command: serve
@@ -25,7 +26,7 @@ services:
       - ./docker/headscale/config.yaml:/etc/headscale/config.yaml:ro
       - headscale_data:/var/lib/headscale
     ports:
-      - "127.0.0.1:8080:8080"   # bind to loopback; Cloudflare Tunnel reaches it here
+      - "127.0.0.1:8080:8080"   # this computer only; the TLS proxy asks here
 
 volumes:
   headscale_data:

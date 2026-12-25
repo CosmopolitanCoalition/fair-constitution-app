@@ -15,7 +15,8 @@ It is the sibling of scripts/ops/infra_supervisor.py and uses the same shape (--
 
 For each request:
   start   the fixed prepare step of the program, when it has one (see PREPARE), then
-          docker compose --profile <profile> up -d <services>
+          docker compose --profile <profile> up -d <services>, then for the meeting point its key
+          (give_meeting_key)
   stop    docker compose --profile <profile> stop <services>      (never rm, never -v: the data stays)
   check   nothing is changed
 
@@ -76,7 +77,8 @@ POLL_SECONDS = 5
 # The only compose profiles this step starts or stops. The app's own list must stay inside this set.
 # Lane node-mail (W-0501): "mail" is the node mail server.
 # Lane home-shares (W-0729): "folders" is the home file share.
-ALLOWED_PROFILES = {"broadcast", "voice", "tunnel", "relay", "mail", "folders", "tls"}
+# W-1112: "meeting" is the meeting point of the private network, "private-net" its client.
+ALLOWED_PROFILES = {"broadcast", "voice", "tunnel", "relay", "mail", "folders", "tls", "meeting", "private-net"}
 NAME = re.compile(r"^[a-z0-9][a-z0-9_-]{0,39}$")
 # The fixed steps a start may run first, by name. Each is a list of commands made of fixed words
 # only: nothing from the app reaches these command lines. The app's list (BundlePrograms::PREPARE)
@@ -87,6 +89,8 @@ NAME = re.compile(r"^[a-z0-9][a-z0-9_-]{0,39}$")
 # tunnel_token (W-0616): the tunnel. node:tunnel-token writes the token the owner saved on the page
 # "Reach from outside" into the owner-only file the tunnel service reads. The owner then needs no
 # terminal: Save on the page asks for this start. The command prints no token.
+# meeting_files, private_net_files (W-1112): the app writes the settings of the program first. The
+# meeting point reads its settings only at its start, so it is stopped before the start.
 PREPARE = {
     "matrix_setup": [
         ["docker", "compose", "exec", "-T", "app", "php", "artisan", "matrix:setup"],
@@ -94,6 +98,13 @@ PREPARE = {
     ],
     "tunnel_token": [
         ["docker", "compose", "exec", "-T", "app", "php", "artisan", "node:tunnel-token", "--keep-file"],
+    ],
+    "meeting_files": [
+        ["docker", "compose", "exec", "-T", "app", "php", "artisan", "node:private-network", "files"],
+        ["docker", "compose", "--profile", "meeting", "stop", "meeting"],
+    ],
+    "private_net_files": [
+        ["docker", "compose", "exec", "-T", "app", "php", "artisan", "node:private-network", "files"],
     ],
 }
 FOLDER = re.compile(r"^storage/app/[a-z0-9_-]{1,40}$")
@@ -126,12 +137,15 @@ def claim_lease() -> int:
     # compose (1), observe: inspect + stats per service and du per folder, bounded by NAME/FOLDER
     # checks to a few each; the report (1). Four services and four folders cover every program.
     observe = 4 * 2 + 4
-    return COMMAND_SECONDS * (prepare + 1 + observe + 1)
+    # After a start of the meeting point: is a key needed, make it, hand it over (give_meeting_key).
+    after = 3
+    return COMMAND_SECONDS * (prepare + 1 + after + observe + 1)
 
 
-def run(cmd: list[str], check: bool = False, timeout: int = COMMAND_SECONDS) -> subprocess.CompletedProcess:
-    """Runs one command in the application folder and returns its result."""
-    return subprocess.run(cmd, cwd=str(REPO_ROOT), capture_output=True, text=True, timeout=timeout, check=check)
+def run(cmd: list[str], check: bool = False, timeout: int = COMMAND_SECONDS, given: str | None = None) -> subprocess.CompletedProcess:
+    """Runs one command in the application folder and returns its result. "given" is its standard input."""
+    more = {} if given is None else {"input": given}
+    return subprocess.run(cmd, cwd=str(REPO_ROOT), capture_output=True, text=True, timeout=timeout, check=check, **more)
 
 
 def artisan(args: list[str], runner=run) -> str:
@@ -491,6 +505,30 @@ def ensure_stream_secret(action: str, plan: dict, runner=run, dry_run: bool = Fa
             raise RuntimeError("the settings of the app could not be read again")
 
 
+def give_meeting_key(action: str, plan: dict, runner=run, sleep=time.sleep, tries: int = 15) -> None:
+    """After a start of the meeting point (W-1112): when the app has no key to direct it with, or one
+    that ends soon, the program makes a new one and the app takes it from its standard input. The key
+    is on no command line, in no file and in no output of this step."""
+    if action != "start" or plan.get("profile") != "meeting":
+        return
+    app = ["docker", "compose", "exec", "-T", "app", "php", "artisan", "node:private-network"]
+    if artisan(["node:private-network", "key-needed"], runner).splitlines()[-1:] != ["yes"]:
+        return
+    make = ["docker", "compose", "exec", "-T", "meeting", "headscale", "apikeys", "create", "--expiration", "8760h"]
+    for left in range(tries - 1, -1, -1):
+        r = runner(make)
+        words = (r.stdout or "").split()
+        if r.returncode == 0 and words:
+            if runner([*app, "key"], given=words[-1]).returncode != 0:
+                raise RuntimeError("the app did not take the key of the meeting point")
+            print("[..] the app has the key of the meeting point")
+            return
+        if left:
+            sleep(2)
+    # The output is not named: it could hold a key.
+    raise RuntimeError("the meeting point did not make a key")
+
+
 def checked_plan(plan: dict) -> dict:
     """Refuses a plan with a profile outside ALLOWED_PROFILES or a name of an unexpected shape."""
     profile = str(plan.get("profile", ""))
@@ -609,6 +647,7 @@ def carry_out(plan: dict, runner=run, dry_run: bool = False) -> None:
                 r = runner(cmd)
                 if r.returncode != 0:
                     raise RuntimeError((r.stderr or r.stdout or "docker compose failed").strip()[-300:])
+                give_meeting_key(action, plan, runner)
         state = observe(plan, runner)
         done = {"start": "Started.", "stop": "Stopped. The data is kept.", "check": "Checked."}[action]
         report(state, True, done, request_id=request_id, runner=runner, dry_run=dry_run)

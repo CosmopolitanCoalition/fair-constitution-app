@@ -57,6 +57,8 @@ class ExposedServices
             'ports' => ['udp' => ['relay']], 'reach' => 'internet', 'least' => 'box', 'most' => 'internet', 'program' => 'relay', 'parts' => [[self::BASE, 'relay', '${RELAY_PORT:-51820}/udp']]],
         'relay_web' => ['name' => 'Pages of a relayed box', 'why' => 'Visitors of a box behind a closed router come in here. This box passes them on and cannot read them.',
             'ports' => ['tcp' => ['relay_web']], 'reach' => 'internet', 'least' => 'box', 'most' => 'internet', 'program' => 'relay', 'parts' => [[self::BASE, 'relay', '8443/tcp']]],
+        'meeting_point' => ['name' => 'Meeting point of linked boxes', 'why' => 'Linked boxes ask here which way leads to each other. The rest of their talk with it uses the secure pages.',
+            'ports' => ['udp' => ['meeting']], 'reach' => 'internet', 'least' => 'box', 'most' => 'internet', 'program' => 'meeting_point', 'parts' => [[self::BASE, 'meeting', '3478/udp']]],
         'names' => ['name' => 'Name server', 'why' => 'Others ask here for the addresses under the name of this box.',
             'ports' => ['tcp' => ['names'], 'udp' => ['names']], 'reach' => 'internet', 'least' => 'box', 'most' => 'internet', 'program' => null, 'parts' => [[self::BASE, 'names', '5353/udp'], [self::BASE, 'names', '5353/tcp']]],
         'mail' => ['name' => 'Incoming mail', 'why' => 'Other mail servers bring mail for the names of this box here.',
@@ -86,7 +88,7 @@ class ExposedServices
             'parts' => [[self::VOICE, 'whisper', '10300'], [self::VOICE, 'whisper-live', '10300'], [self::VOICE, 'piper', '10200']]],
         'device_control' => ['name' => 'Screen and sound of this box', 'why' => 'The box sets the volume, the microphone and the camera of its own screen here.',
             'ports' => ['tcp' => ['device_control']], 'reach' => 'box', 'least' => 'box', 'most' => 'box', 'program' => null, 'from' => ['python3', 'python'], 'parts' => []],
-        'meeting_point' => ['name' => 'Meeting point of linked boxes', 'why' => 'It helps linked boxes find each other on the private network.',
+        'meeting_inside' => ['name' => 'Meeting point, inner door', 'why' => 'Only the secure pages of this box pass visitors of the meeting point on to it.',
             // The web server inside this box can hold port 8080 too. The list gives a port to the first service that names it.
             'ports' => ['tcp' => [8080]], 'reach' => 'box', 'least' => 'box', 'most' => 'box', 'program' => null, 'parts' => [['docker-compose.headscale.yml', 'headscale', '8080']]],
     ];

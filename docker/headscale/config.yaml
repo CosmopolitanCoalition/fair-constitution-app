@@ -1,17 +1,13 @@
-# Headscale coordinator config for the CGA Phase G G-V2 tailnet test.
-# Headscale is the self-hosted Tailscale control server: it coordinates the
-# WireGuard mesh between the CGA instances so they peer over private 100.64/10
-# addresses (encrypted in flight) with NO inbound ports opened on your netgate.
+# Settings of Headscale for docker-compose.headscale.yml, the meeting point run by hand on a computer
+# without the app. It fits Headscale 0.29. A box with the app does not use this file: the app writes its
+# own settings (App\Services\PrivateNetwork\MeetingPoint, page /node/network).
 #
-# This config targets Headscale 0.23.x. Config KEYS have changed across versions
-# (older builds used `ip_prefixes`/`dns_config`); if `headscale serve` rejects a
-# key, check `headscale configtest` against your image's version and adjust.
-#
-# Substitute <YOUR_DOMAIN> with the Cloudflare zone you mentioned
-# (e.g. headscale.worldofstatecraft.com). server_url MUST be the HTTPS URL the
-# Tailscale clients reach the control plane on (Cloudflare Tunnel fronts it).
+# Put the public name in server_url, for example https://net.example.org. The name must lead straight to
+# this computer. Cloudflare's proxy and Cloudflare Tunnel cannot carry it: both refuse the connection the
+# clients open (https://headscale.net/stable/ref/integration/reverse-proxy/). In a Cloudflare zone the
+# record must be "DNS only".
 
-server_url: https://headscale.<YOUR_DOMAIN>
+server_url: https://net.<YOUR_DOMAIN>
 listen_addr: 0.0.0.0:8080
 metrics_listen_addr: 127.0.0.1:9090
 grpc_listen_addr: 127.0.0.1:50443
@@ -20,37 +16,53 @@ grpc_allow_insecure: false
 noise:
   private_key_path: /var/lib/headscale/noise_private.key
 
-# The tailnet address pools the CGA instances draw their stable IPs from.
 prefixes:
   v4: 100.64.0.0/10
   v6: fd7a:115c:a1e0::/48
   allocation: sequential
 
-# Use Tailscale's public DERP relays for NAT traversal — so neither box needs an
-# inbound WireGuard port. (Direct peer-to-peer is used when the network allows.)
+# The relay of this program itself, on the same name and port. The public relays of Tailscale are not used.
 derp:
   server:
-    enabled: false
-  urls:
-    - https://controlplane.tailscale.com/derpmap/default
-  auto_update_enabled: true
-  update_frequency: 24h
+    enabled: true
+    region_id: 999
+    region_code: home
+    region_name: Meeting point
+    verify_clients: true
+    stun_listen_addr: 0.0.0.0:3478
+    private_key_path: /var/lib/headscale/derp_server_private.key
+    automatically_add_embedded_derp_region: true
+  urls: []
+  paths: []
+  auto_update_enabled: false
 
 disable_check_updates: true
-ephemeral_node_inactivity_timeout: 30m
 
 database:
   type: sqlite
   sqlite:
     path: /var/lib/headscale/db.sqlite
+    write_ahead_log: true
+
+# With no rules every device reaches every other device. Set the rules before the first key:
+#   docker compose -f docker-compose.headscale.yml exec headscale headscale policy set --file <file>
+policy:
+  mode: database
 
 dns:
-  magic_dns: true
-  base_domain: cga.tailnet
+  magic_dns: false
+  base_domain: ""
+  override_local_dns: false
   nameservers:
-    global:
-      - 1.1.1.1
-      - 8.8.8.8
+    global: []
+
+unix_socket: /var/run/headscale/headscale.sock
+unix_socket_permission: "0770"
+
+logtail:
+  enabled: false
+taildrop:
+  enabled: false
 
 log:
   level: info

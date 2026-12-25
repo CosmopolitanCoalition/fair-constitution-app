@@ -76,11 +76,31 @@ class BundleDeclarations
             'kind' => 'container',
             'image' => 'nginx:1.27-alpine',
             'ports' => ['${TLS_HOST_PORT:-443}:443', '${LIVEKIT_WSS_PORT:-7443}:7443'],
-            'volumes' => ['./docker/nginx/tls-proxy.conf:/etc/nginx/conf.d/default.conf:ro', './docker/nginx/tls-app.inc:/etc/nginx/tls-app.inc:ro',
+            'volumes' => ['./docker/nginx/tls-proxy.conf:/etc/nginx/conf.d/default.conf:ro', './docker/nginx/tls-app.inc:/etc/nginx/tls-app.inc:ro', './docker/nginx/tls-meeting.inc:/etc/nginx/tls-meeting.inc:ro',
                 './docker/nginx/tls-calls.inc:/etc/nginx/tls-calls.inc:ro', './docker/nginx/tls-proxy-run.sh:/tls-proxy-run.sh:ro', './storage/app/mesh-tls:/certs:ro'],
             'environment' => [],
             'needs' => ['nginx'],
             'data' => [],
+        ],
+        // The meeting point of the private network (W-1112). Its folder holds the keys of the program.
+        'meeting_point' => [
+            'kind' => 'container',
+            'image' => 'headscale/headscale:0.29.9',
+            'ports' => ['${MEETING_STUN_PORT:-3478}:3478/udp'],
+            'volumes' => ['./storage/app/meeting/etc:/etc/headscale:ro', './storage/app/meeting/data:/var/lib/headscale'],
+            'environment' => [],
+            'needs' => ['nginx'],
+            'data' => ['./storage/app/meeting'],
+        ],
+        // The client of the private network (W-1112). It opens no port and needs no right on the network of the box.
+        'private_net' => [
+            'kind' => 'container',
+            'image' => 'tailscale/tailscale:v1.106.6',
+            'ports' => [],
+            'volumes' => ['./storage/app/private-net:/net', './docker/private-net/run.sh:/usr/local/bin/cga-private-net.sh:ro'],
+            'environment' => ['TS_NO_LOGS_NO_SUPPORT'],
+            'needs' => ['nginx'],
+            'data' => ['./storage/app/private-net'],
         ],
         // The home file share (lane home-shares, W-0729). The image is built on the box from docker/folders.
         'file_share' => [
