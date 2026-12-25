@@ -141,6 +141,8 @@ Schedule::command('mesh:cert-grant refresh')->dailyAt('03:55')->withoutOverlappi
 Schedule::command('node:tls-sites')->everyTenMinutes()->withoutOverlapping(5)->runInBackground()->onOneServer();
 // Relays of ended links end, owed "relay ended" messages are sent again, and a tunnel settings file that exists is kept in step. No relay means one small query.
 Schedule::command('node:relay-config --refresh')->everyFiveMinutes()->withoutOverlapping(5)->runInBackground()->onOneServer();
+// W-1112: the private network. The boxes ask each other, the rules follow the links, and the files of the two programs are kept in step. No choice made means one small read.
+Schedule::command('node:private-network')->everyMinute()->withoutOverlapping(10)->runInBackground()->onOneServer();
 // Lane record-translation (W-0705): pending segments of public records are translated in bounded batches. Nothing waiting means two small queries.
 Schedule::command('records:translate')->everyFiveMinutes()->withoutOverlapping(10)->runInBackground()->onOneServer();
 // Lane node-update (W-0650): the daily release check reads the newest version only when the owner switched it on. It never installs.
