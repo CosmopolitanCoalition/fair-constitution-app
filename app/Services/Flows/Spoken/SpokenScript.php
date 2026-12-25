@@ -30,6 +30,10 @@ final class SpokenScript
 
     private const DOT = "\u{093C}";
 
+    /** Two vowels of Vietnamese that carry one tone sign. It is written on the first or on the second ("xóa", "xoá"). The first is the fold(). */
+    private const TONED = ['òa' => 'oà', 'óa' => 'oá', 'ỏa' => 'oả', 'õa' => 'oã', 'ọa' => 'oạ', 'òe' => 'oè', 'óe' => 'oé', 'ỏe' => 'oẻ', 'õe' => 'oẽ', 'ọe' => 'oẹ',
+        'ùy' => 'uỳ', 'úy' => 'uý', 'ủy' => 'uỷ', 'ũy' => 'uỹ', 'ụy' => 'uỵ'];
+
     /** @var array<string, string>|null */
     private static ?array $digits = null;
 
@@ -101,9 +105,18 @@ final class SpokenScript
             foreach (self::DOTTED as $letter) {
                 self::$spelling[$letter] = self::$spelling[$letter.self::DOT] = $letter.self::DOT.'?';
             }
+            foreach (self::TONED as $one => $other) {
+                self::$spelling[$one] = self::$spelling[$other] = '(?:'.$one.'|'.$other.')';
+            }
         }
 
         return strtr($pattern, self::$spelling);
+    }
+
+    /** True when the two letters are two vowels that carry one tone sign: they stay beside one another in a pattern. */
+    public static function toned(string $two): bool
+    {
+        return isset(self::TONED[$two]) || in_array($two, self::TONED, true);
     }
 
     /** One text for every spelling of the same words, to look a word up. */
@@ -113,7 +126,7 @@ final class SpokenScript
             return $text;
         }
         if (self::$fold === null) {
-            self::$fold = ['ı' => 'i', 'ß' => 'ss', self::DOT => ''];
+            self::$fold = ['ı' => 'i', 'ß' => 'ss', self::DOT => ''] + array_flip(self::TONED);
             foreach (self::SAME as $group) {
                 $all = mb_str_split($group);
                 foreach ($all as $letter) {

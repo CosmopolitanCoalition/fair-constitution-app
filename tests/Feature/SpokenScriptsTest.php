@@ -103,6 +103,13 @@ class SpokenScriptsTest extends TestCase
             'Swahili' => ['sw', ['saa moja asubuhi' => '07:00', 'saa moja na nusu' => '07:30']],
             'Persian' => ['fa', ['ساعت هفت' => '07:00', 'ساعت هفت و نیم' => '07:30', 'ساعت ۷ و نیم شب' => '19:30']],
             'Korean' => ['ko', ['오전 일곱시' => '07:00', '일곱 시 반' => '07:30', '오후 세시 삼십분' => '15:30', '오후 3시 30분' => '15:30']],
+            'Urdu' => ['ur', ['سات بجے' => '07:00', 'ساڑھے سات بجے' => '07:30', 'سوا سات بجے' => '07:15', 'پونے آٹھ بجے' => '07:45', 'ڈیڑھ بجے' => '01:30', 'شام سات بجے' => '19:00', '۷ بجے' => '07:00', 'سات بج کر دس منٹ' => '07:10', 'آٹھ بجنے میں دس منٹ' => '07:50', 'گانا' => null]],
+            'Marathi' => ['mr', ['सात वाजता' => '07:00', 'साडेसात' => '07:30', 'साडे सात वाजता' => '07:30', 'सव्वा सात वाजता' => '07:15', 'पावणे आठ वाजता' => '07:45', 'दीड वाजता' => '01:30', 'संध्याकाळी ७ वाजता' => '19:00']],
+            'Vietnamese' => ['vi', ['bảy giờ' => '07:00', 'lúc bảy giờ rưỡi' => '07:30', 'ba giờ chiều' => '15:00', 'ba giờ rưỡi chiều' => '15:30', 'tám giờ kém năm' => '07:55', 'bảy giờ ba mươi phút' => '07:30', '7 giờ 30' => '07:30', '7h30' => null, 'bài hát' => null]],
+            'Turkish' => ['tr', ['saat yedi' => '07:00', 'yedi buçuk' => '07:30', 'akşam yedi buçukta' => '19:30', 'yediyi çeyrek geçe' => '07:15', 'sekize çeyrek var' => '07:45', 'yediyi on geçe' => '07:10', 'sekize beş var' => '07:55', 'YEDİ BUÇUK' => '07:30']],
+            'Tamil' => ['ta', ['ஏழு மணி' => '07:00', 'ஏழரை மணிக்கு' => '07:30', 'மாலை ஐந்து மணிக்கு' => '17:00', '௭ மணி' => '07:00', 'காலை ஏழேகால்' => '07:15']],
+            'Telugu' => ['te', ['ఏడు గంటలకు' => '07:00', 'ఏడున్నర గంటలకు' => '07:30', 'సాయంత్రం ఐదు గంటలకు' => '17:00', '౭ గంటలకు' => '07:00']],
+            'Filipino' => ['fil', ['alas siyete' => '07:00', 'alas-siyete y medya ng gabi' => '19:30', 'alas otso menos kuwarto' => '07:45', 'ikapito ng umaga' => '07:00']],
         ];
     }
 
@@ -146,6 +153,13 @@ class SpokenScriptsTest extends TestCase
             'Persian' => ['fa', ['۵ دقیقه' => 300, 'نیم ساعت' => 1800, 'نیم‌ساعت' => 1800]],
             'Korean' => ['ko', ['30분' => 1800, '오분' => null, '오 분' => 300]],
             'Thai' => ['th', ['ห้านาที' => 300, '๕ นาที' => 300, 'ครึ่งชั่วโมง' => 1800]],
+            'Urdu' => ['ur', ['پانچ منٹ' => 300, '۵ منٹ' => 300, 'آدھا گھنٹہ' => 1800, 'ڈیڑھ گھنٹہ' => 5400, 'ساڑھے تین گھنٹے' => 12600, 'ایک گھنٹہ اور دس منٹ' => 4200, 'چاول' => null]],
+            'Marathi' => ['mr', ['पाच मिनिटे' => 300, '५ मिनिटे' => 300, 'अर्धा तास' => 1800, 'साडेतीन तास' => 12600, 'साडे तीन तास' => 12600]],
+            'Vietnamese' => ['vi', ['năm phút' => 300, 'hai mươi lăm phút' => 1500, 'nửa tiếng' => 1800, 'hai tiếng rưỡi' => 9000, 'một giờ mười phút' => 4200]],
+            'Turkish' => ['tr', ['beş dakika' => 300, 'yirmi beş dakika' => 1500, 'yarım saat' => 1800, 'iki buçuk saat' => 9000, 'bir saat on dakika' => 4200]],
+            'Tamil' => ['ta', ['ஐந்து நிமிடங்கள்' => 300, 'அரை மணி நேரம்' => 1800, 'ஒரு மணிநேரம் பத்து நிமிடம்' => 4200]],
+            'Telugu' => ['te', ['ఐదు నిమిషాలు' => 300, 'అరగంట' => 1800, 'గంటన్నర' => 5400, 'రెండున్నర గంటలు' => 9000]],
+            'Filipino' => ['fil', ['limang minuto' => 300, 'kalahating oras' => 1800, 'dalawang oras' => 7200]],
         ];
     }
 
@@ -166,6 +180,10 @@ class SpokenScriptsTest extends TestCase
         ], fn (string $s) => SpokenLexicon::plain($s), 'plain');
         $this->assertSame(SpokenScript::fold('الثانيه'), SpokenScript::fold('الثانية'));
         $this->assertSame(SpokenScript::fold('सड़क'), SpokenScript::fold('सडक'));
+        // Vietnamese: the tone sign of two vowels stands on the one or on the other.
+        $this->assertSame(SpokenScript::fold('hủy'), SpokenScript::fold('huỷ'));
+        $this->assertMatchesRegularExpression('/^'.SpokenScript::spelling('xóa hoàn toàn').'$/u', 'xoá hoàn toàn');
+        $this->assertDoesNotMatchRegularExpression('/^'.SpokenScript::spelling('xóa').'$/u', 'xoa');
         $this->assertSame('打开tv', SpokenScript::tight('打开 tv'));
         $this->assertSame([['turn on', ''], ['turn', 'on']], SpokenScript::cuts('turn on'));
         $this->assertSame(['红色', '色的'], SpokenScript::pieces('红色的'));
@@ -219,10 +237,14 @@ class SpokenScriptsTest extends TestCase
         foreach (['zh-Hans' => ['打开厨房灯' => '厨房灯', '把厨房灯打开' => '厨房灯', '打开 TV' => 'tv', '打开tv' => 'tv', '关掉厨房灯' => null],
             'ja' => ['台所の電気をつけて' => '台所の電気', 'テレビ を オンにして' => 'テレビ'], 'de' => ['Schalte das Licht in der Küche ein' => 'licht in der küche'],
             'hi' => ['रसोई की बत्ती चालू करो' => 'रसोई की बत्ती'], 'ar' => ['شغّل ضوء المطبخ' => 'ضوء المطبخ'], 'fa' => ['چراغ آشپزخانه را روشن کن' => 'چراغ آشپزخانه'],
-            'ko' => ['거실 불 켜 줘' => '거실 불'], 'th' => ['เปิดไฟห้องครัว' => 'ไฟห้องครัว']] as $locale => $table) {
+            'ko' => ['거실 불 켜 줘' => '거실 불'], 'th' => ['เปิดไฟห้องครัว' => 'ไฟห้องครัว'],
+            'ur' => ['کچن کی بتی چلاؤ' => 'کچن کی بتی'], 'vi' => ['Bật đèn bếp lên' => 'đèn bếp', 'mở TV' => 'tv'], 'tr' => ['mutfak ışığını AÇ' => 'mutfak ışığını']] as $locale => $table) {
             $this->speak($locale);
             $this->reads($table, fn (string $s) => CommandWords::current()->name('thing_on', CommandWords::norm($s)), $locale);
         }
+        $this->speak('vi');
+        $this->reads(['khoá cửa' => 'cửa', 'khóa cửa' => 'cửa'], fn (string $s) => CommandWords::current()->name('thing_off', CommandWords::norm($s)), 'the tone sign of two vowels');
+        $this->assertTrue(CommandWords::current()->owns('thing_off'));
         $this->speak('zh-Hans');
         $this->assertTrue(PhraseOrder::startsCommand('请打开灯', ['打开']));
         $this->assertSame(['name' => '安娜', 'text' => '我晚点到'], CommandWords::current()->whole('personal_message_whole', '给安娜发消息说我晚点到。'));
@@ -238,7 +260,7 @@ class SpokenScriptsTest extends TestCase
     public function test_a_secret_is_not_kept_in_a_language_with_no_space(): void
     {
         foreach (['zh-Hans' => ['密码是secret99', '我的密码是 secret99', '密码secret99', '密码：secret99'], 'ja' => ['パスワードはsecret99です'], 'th' => ['รหัสผ่านคือsecret99'],
-            'ar' => ['كلمة المرور هي secret99'], 'hi' => ['पासवर्ड secret99'], 'de' => ['mein Passwort lautet secret99']] as $locale => $said) {
+            'ar' => ['كلمة المرور هي secret99'], 'hi' => ['पासवर्ड secret99'], 'de' => ['mein Passwort lautet secret99'], 'ur' => ['میرا پاس ورڈ secret99 ہے'], 'vi' => ['mật khẩu là secret99']] as $locale => $said) {
             $this->speak($locale);
             foreach ($said as $s) {
                 $this->assertStringNotContainsString('secret99', TurnRedactor::text($s), "$locale: $s");

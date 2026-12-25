@@ -275,7 +275,8 @@ final class CommandWords
 
     /**
      * The words said in the place of {name}, for the first entry with {name} that the plain words
-     * are. Null when no entry fits.
+     * are. Null when no entry fits. A translated list comes in any order, so there the entry that says the
+     * most itself is the right one: "bật đèn lên" is "bật {name} lên", not "bật {name}" with the name "đèn lên".
      */
     public function name(string $list, string $norm): ?string
     {
@@ -287,13 +288,17 @@ final class CommandWords
                 }
             }
         }
+        $best = null;
         foreach ($this->named[$list] as $pattern) {
             if (preg_match($pattern, $norm, $m) && ($name = trim((string) ($m[1] ?? ''))) !== '') {
-                return $name;
+                if ($this->ordered($list)) {
+                    return $name;
+                }
+                $best = $best === null || mb_strlen($name) < mb_strlen($best) ? $name : $best;
             }
         }
 
-        return null;
+        return $best;
     }
 
     /**
@@ -313,13 +318,17 @@ final class CommandWords
                 }
             }
         }
+        $best = null;
         foreach ($this->pairs[$list] as $pattern) {
             if (preg_match($pattern, $norm, $m) && ($name = trim((string) $m['name'])) !== '' && ($value = trim((string) $m['value'])) !== '') {
-                return ['name' => $name, 'value' => $value];
+                if ($this->ordered($list)) {
+                    return ['name' => $name, 'value' => $value];
+                }
+                $best = $best === null || mb_strlen($name.$value) < mb_strlen(implode('', $best)) ? ['name' => $name, 'value' => $value] : $best;
             }
         }
 
-        return null;
+        return $best;
     }
 
     /**
@@ -419,7 +428,13 @@ final class CommandWords
      */
     private function longFirst(string $list): array
     {
-        return $this->locale === 'en' || ! $this->owns($list) ? $this->entries($list) : self::longest($this->entries($list));
+        return $this->ordered($list) ? $this->entries($list) : self::longest($this->entries($list));
+    }
+
+    /** True for a list whose entries stand in the order they are tried: the English one. */
+    private function ordered(string $list): bool
+    {
+        return $this->locale === 'en' || ! $this->owns($list);
     }
 
     /** @return list<string> the patterns of the entries of a list, read once */
@@ -819,7 +834,7 @@ final class CommandWords
             if ($before !== null) {
                 // Beside a letter of a script with no spaces a space may stand or not.
                 [$a, $b] = [SpokenScript::unspaced($before), SpokenScript::unspaced($letter)];
-                $out .= ($space && ($a || $b)) || $a !== $b ? '\s*' : ($space ? $gap : "['’ʼ]?");
+                $out .= ($space && ($a || $b)) || $a !== $b ? '\s*' : ($space ? $gap : (SpokenScript::toned($before.$letter) ? '' : "['’ʼ]?"));
             }
             $out .= $letter;
             [$before, $space] = [$letter, false];

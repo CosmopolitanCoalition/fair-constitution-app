@@ -5,6 +5,8 @@
    the main part of this page made inside the page. Nothing here runs on its own, and nothing is
    stored in the browser. The picture is scaled to a bounded size before it is sent. */
 
+import { holdsSpoken } from './spokenList.js';
+
 /* The limits the browser holds itself to. The node has its own, larger limits. */
 export const PICTURE = {
     maxEdge: 1600, // the longest side, in pixels
@@ -15,19 +17,10 @@ export const PICTURE = {
     shrink: 0.75, // each step makes the longest side this much shorter
 };
 
-/* What a person says or types when they want the assistant to look. */
-const ASKS = [
-    /\blook at (my|the|this) (screen|page|display|window)\b/,
-    /\b(see|read|describe|check) (my|the|this) (screen|display)\b/,
-    /\bwhat(?: is|s) on (my|the|this) (screen|page|display)\b/,
-    /\bwhat (do|can) you see\b/,
-    /\b(take|grab) a (screenshot|picture of (my|the|this) (screen|page))\b/,
-];
-
-/* True when the words ask the assistant to look at the screen. */
-export function wantsPicture(text) {
-    const norm = String(text || '').toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, '').replace(/\s+/g, ' ').trim();
-    return norm !== '' && ASKS.some(re => re.test(norm));
+/* True when the words ask the assistant to look at the screen. The list is the text
+   c_personal.spoken_words_look_at_screen in the language of the page. */
+export function wantsPicture(text, list) {
+    return holdsSpoken(list, text);
 }
 
 /* The size a picture is drawn at: the same shape, the longest side at most maxEdge, never larger than it was. */
