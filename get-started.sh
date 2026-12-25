@@ -35,6 +35,9 @@
 # The two optional host services (setup flow W-0771, Linux + systemd only, one Y/n question):
 #   cga-bundle-supervisor.service  the program runner: it starts and stops the optional programs a
 #                                  person chooses in the app (scripts/ops/bundle_supervisor.py)
+#   cga-box-firewall.service       the firewall helper (its own question): it watches the ports of
+#                                  this box and closes it when the owner says so in the app
+#                                  (scripts/ops/box_firewall.py)
 #   statecraft-device.service      the device control of this screen (volume, microphone, camera,
 #                                  drives); a user service, enabled only when a desktop session runs
 # Opt out with --no-host-units or CGA_NO_HOST_UNITS=1.
@@ -438,6 +441,28 @@ device_unit_text() {
   text="$(cat "$src")"
   printf '%s\n' "$(fill_in "$text" '%h/statecraft-voice/app' "$APP_DIR")"
 }
+# The firewall helper (W-1112): a third optional host service. It runs as root, because only root may
+# change the firewall. It starts by watching and blocks nothing. The owner closes the box on the page
+# "What is open" (/node/exposed), and the helper opens it again after two minutes when the owner does
+# not keep it. The way out at the box: sudo python3 scripts/ops/box_firewall.py open
+firewall_unit_text() {
+  cat <<UNIT
+[Unit]
+Description=Cosmopolitan Governance App firewall helper: holds the list of open ports the owner chose in the app
+After=network.target nftables.service
+
+[Service]
+Type=simple
+WorkingDirectory=$APP_DIR
+ExecStart=/usr/bin/env python3 $APP_DIR/scripts/ops/box_firewall.py
+ExecStopPost=/usr/bin/env python3 $APP_DIR/scripts/ops/box_firewall.py settle
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+}
 # The two print modes change nothing: no .env, no Docker check, no download, no address. They
 # run here, before step 1, from the code folder (this folder or ~/fair-constitution-app).
 if [ "$BOOT_UNIT" = "print" ] || [ "$HOST_UNITS" = "print" ]; then
@@ -451,6 +476,8 @@ if [ "$BOOT_UNIT" = "print" ] || [ "$HOST_UNITS" = "print" ]; then
   fi
   say "# /etc/systemd/system/cga-bundle-supervisor.service"
   host_runner_unit_text
+  say "# /etc/systemd/system/cga-box-firewall.service"
+  firewall_unit_text
   say "# ${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user/statecraft-device.service"
   device_unit_text || say "# $(txt S0_1_run_device_unit_missing "device-control/statecraft-device.service is missing in {APP_DIR}" '{APP_DIR}' "$APP_DIR")"
   exit 0
@@ -1835,6 +1862,41 @@ DEVICE_PY
   return 0
 }
 
+# install_firewall_unit: the firewall helper (firewall_unit_text). $1 = 1 when the code changed since the
+# last run, so a running helper starts again with it. Never fatal: the box works without the helper.
+install_firewall_unit() {
+  local SUDO="" unit_tmp unit_dir="${CGA_SYSTEMD_DIR:-/etc/systemd/system}" unit had=0 changed="${1:-0}"
+  unit="$unit_dir/cga-box-firewall.service"
+  [ -f "$unit" ] && had=1
+  # A box that has the helper gave its answer at the install.
+  if [ "$had" = "0" ] && ! system_change_ok "$(txt S0_1_ask_firewall "Install the firewall helper (it uses the system package nftables)? It only watches and blocks nothing, until you close the box on the page What is open.")"; then
+    say "      $(txt S0_1_firewall_not_asked "The firewall helper is not installed. To install it later, run ./get-started.sh again and answer Y.")"
+    return 0
+  fi
+  if ! command -v python3 >/dev/null 2>&1; then
+    say "      $(txt S0_1_firewall_no_python "The firewall helper was not installed: it needs python3. Install python3, then run ./get-started.sh again.")"
+    return 0
+  fi
+  [ "$(id -u)" = "0" ] || SUDO="sudo"
+  # A unit folder of its own (CGA_SYSTEMD_DIR) means the files are made for another system: no package is installed here.
+  if [ -z "${CGA_SYSTEMD_DIR:-}" ] && ! command -v nft >/dev/null 2>&1 && [ ! -x /usr/sbin/nft ] && command -v apt-get >/dev/null 2>&1; then
+    $SUDO env DEBIAN_FRONTEND=noninteractive apt-get install -y -qq nftables >/dev/null 2>&1 || true
+  fi
+  unit_tmp="$(mktemp)"
+  firewall_unit_text > "$unit_tmp"
+  [ "$had" = "0" ] || [ "$(cat "$unit" 2>/dev/null)" = "$(cat "$unit_tmp")" ] || changed=1
+  if $SUDO install -m 0644 "$unit_tmp" "$unit" 2>/dev/null \
+     && $SUDO systemctl daemon-reload 2>/dev/null \
+     && $SUDO systemctl enable --now cga-box-firewall.service >/dev/null 2>&1; then
+    if [ "$had" = "1" ] && [ "$changed" = "1" ]; then $SUDO systemctl restart cga-box-firewall.service >/dev/null 2>&1 || true; fi
+    say "      $(txt S0_1_firewall_on "The firewall helper runs (cga-box-firewall.service). See what is open, and close the box, on the page /node/exposed.")"
+  else
+    say "      $(txt S0_1_firewall_off "The firewall helper was not installed (no permission for the system service). Run ./get-started.sh again as a person who may use sudo.")"
+  fi
+  rm -f "$unit_tmp"
+  return 0
+}
+
 # install_host_units: the two optional host services (THE TWO OPTIONAL HOST SERVICES, above).
 # A full install and a light install both offer them, after the app starts.
 # A later run restarts the program runner when its unit text changed, when this run downloaded
@@ -1878,6 +1940,7 @@ install_host_units() {
     say "      $(txt S0_1_units_runner_off "The program runner was not installed (no permission for the system service). Run it by hand:  python3 scripts/ops/bundle_supervisor.py --report-every 60")"
   fi
   rm -f "$unit_tmp"
+  install_firewall_unit "$changed"
 
   if [ "$(id -u)" = "0" ]; then
     say "      $(txt S0_1_units_device_root "The device control is a service of the person at the screen. Run ./get-started.sh as that person to install it.")"
