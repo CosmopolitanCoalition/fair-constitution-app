@@ -98,6 +98,20 @@ class BundlePrograms
             // W-0616: a start first writes the token the owner saved into the file the tunnel reads.
             'prepare' => 'tunnel_token',
         ],
+        // W-1118: a caller on a telephone joins a call of the box with a code (App\Services\Rooms\PhoneRooms). A start writes
+        // the settings (`php artisan node:phone-calls`) and then asks for the call server, which starts again with them.
+        'phone_calls' => [
+            'name' => 'Calls by telephone',
+            'note' => 'People join a call of this box from any telephone, with a code. It needs a Twilio number and an outside address.',
+            'profile' => 'phone',
+            'services' => ['phone_stream', 'livekit_sip'],
+            'folders' => [],
+            'probe' => ['host' => 'phone_stream', 'port' => 8766],
+            'bundles' => [],
+            'estimate_mb' => 150,
+            'prepare' => 'phone_calls',
+            'with' => ['call_server'],
+        ],
         'relay' => [
             'name' => 'Relay to another box',
             'note' => 'A private tunnel between this box and a box that relays for it.',
@@ -386,7 +400,7 @@ class BundlePrograms
     }
 
     /** The names of the fixed steps a host may run before a start. The host step holds the same list. */
-    public const PREPARE = ['matrix_setup', 'tunnel_token', 'bridge_whatsapp', 'bridge_signal', 'bridge_telegram', 'bridge_discord'];
+    public const PREPARE = ['matrix_setup', 'tunnel_token', 'bridge_whatsapp', 'bridge_signal', 'bridge_telegram', 'bridge_discord', 'phone_calls'];
 
     /**
      * What the host needs for one program: the compose profile, the services and the data folders,

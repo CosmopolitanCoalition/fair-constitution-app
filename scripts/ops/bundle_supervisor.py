@@ -78,7 +78,7 @@ POLL_SECONDS = 5
 # Lane node-mail (W-0501): "mail" is the node mail server.
 # Lane home-shares (W-0729): "folders" is the home file share.
 # W-1118: "bridges" holds the bridges to outside chats.
-ALLOWED_PROFILES = {"broadcast", "voice", "tunnel", "relay", "mail", "folders", "tls", "bridges"}
+ALLOWED_PROFILES = {"broadcast", "voice", "tunnel", "relay", "mail", "folders", "tls", "bridges", "phone"}
 NAME = re.compile(r"^[a-z0-9][a-z0-9_-]{0,39}$")
 # The fixed steps a start may run first, by name. Each is a list of commands made of fixed words
 # only: nothing from the app reaches these command lines. The app's list (BundlePrograms::PREPARE)
@@ -91,6 +91,8 @@ NAME = re.compile(r"^[a-z0-9][a-z0-9_-]{0,39}$")
 # terminal: Save on the page asks for this start. The command prints no token.
 # bridge_<service> (W-1118): a bridge to an outside chat service. matrix:setup --bridge makes its
 # registration, its settings and its database, and keeps every secret the box has.
+# phone_calls (W-1118): calls by telephone. node:phone-calls writes the addresses of the sound bridge and of the
+# telephone part of the call server into .env. It writes no secret.
 PREPARE = {
     "matrix_setup": [
         ["docker", "compose", "exec", "-T", "app", "php", "artisan", "matrix:setup"],
@@ -113,6 +115,10 @@ PREPARE = {
     ],
     "bridge_discord": [
         ["docker", "compose", "exec", "-T", "app", "php", "artisan", "matrix:setup", "--bridge=discord"],
+        ["docker", "compose", "exec", "-T", "app", "php", "artisan", "config:cache"],
+    ],
+    "phone_calls": [
+        ["docker", "compose", "exec", "-T", "app", "php", "artisan", "node:phone-calls"],
         ["docker", "compose", "exec", "-T", "app", "php", "artisan", "config:cache"],
     ],
 }

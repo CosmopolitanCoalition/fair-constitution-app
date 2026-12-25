@@ -62,6 +62,8 @@ class GuestHostController extends Controller
             'life' => (string) ($invite->destination['life'] ?? 'call'),
             'admit_each' => (bool) ($invite->destination['admit_each'] ?? false),
             'expires_at' => $invite->expires_at?->toIso8601String(),
+            // W-1118: the number and the code of a caller, when this person has a number for it.
+            'phone' => app(\App\Services\Rooms\PhoneRooms::class)->line($request->user(), $invite),
         ]);
     }
 

@@ -2,6 +2,7 @@
 
 namespace App\Services\Outside;
 
+use App\Services\Rooms\PhoneRooms;
 use App\Support\ReaderLanguage;
 use App\Jobs\FetchVoicemail;
 use Illuminate\Support\Facades\Cache;
@@ -171,6 +172,10 @@ class TwilioVoice
         if ($route['action'] === PhoneAttendant::ACTION) {
             // The phone assistant of the person, or the receptionist of the organization, answers the caller.
             return app(PhoneAttendant::class)->answer($channel, $call, $card);
+        }
+        if ($route['action'] === PhoneRooms::ACTION) {
+            // W-1118: the caller keys in the code of a guest link and joins that call.
+            return app(PhoneRooms::class)->ask($channel, $call);
         }
 
         return $this->dial($channel, $call, self::rounds($route['targets'])[0] ?? [], $route['ring_seconds']);
@@ -459,6 +464,9 @@ class TwilioVoice
             if ((string) $call->route_action === PhoneAttendant::ACTION) {
                 // A call the phone assistant answered is closed, and its summary is written for the owner.
                 app(PhoneAttendant::class)->ended($call, $duration);
+            }
+            if ((string) $call->route_action === PhoneRooms::ACTION) {
+                app(PhoneRooms::class)->leave($call);
             }
         }
 

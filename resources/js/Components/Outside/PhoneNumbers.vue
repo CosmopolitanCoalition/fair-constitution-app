@@ -179,10 +179,11 @@ const numberOf = id => state.value.numbers.find(n => n.id === id)?.number || '';
                     </div>
                     <p class="muted">{{ t('c_personal.twl_hours_note') }}</p>
                     <p v-if="r.action === 'attendant'" class="muted">{{ t('c_personal.pha_rule_note') }}</p>
-                    <Field v-if="!['voicemail', 'assistant', 'attendant'].includes(r.action)" :label="t('c_personal.twl_f_ring_seconds')">
+                    <p v-if="r.action === 'room'" class="muted">{{ t(phone.room_ready ? 'c_personal.twl_room_note' : 'c_personal.twl_room_not_ready') }}</p>
+                    <Field v-if="!['voicemail', 'assistant', 'attendant', 'room'].includes(r.action)" :label="t('c_personal.twl_f_ring_seconds')">
                         <template #control="{ id }"><input :id="id" class="field-input" v-model.number="r.ring_seconds" type="number" min="5" max="60"></template>
                     </Field>
-                    <CheckboxField v-if="!['voicemail', 'assistant', 'attendant'].includes(r.action)" v-model="r.voicemail_after">{{ t('c_personal.twl_f_voicemail_after') }}</CheckboxField>
+                    <CheckboxField v-if="!['voicemail', 'assistant', 'attendant', 'room'].includes(r.action)" v-model="r.voicemail_after">{{ t('c_personal.twl_f_voicemail_after') }}</CheckboxField>
                     <CheckboxField v-model="r.enabled">{{ t('c_personal.twl_f_enabled') }}</CheckboxField>
                     <div class="cluster">
                         <Btn variant="ghost" :disabled="i === 0" @click="moveRule(i, -1)">{{ t('c_personal.twl_up') }}</Btn>

@@ -51,6 +51,18 @@ class BundleDeclarations
             'needs' => [],
             'data' => [],
         ],
+        // W-1118: calls by telephone. This is the telephone part of the call server; the sound bridge beside it (phone_stream) is a
+        // program of this app. Neither publishes a port.
+        'phone_calls' => [
+            'kind' => 'container',
+            'image' => 'livekit/sip:v1.30.0',
+            'ports' => [],
+            'volumes' => ['./voice-assistant/statecraft_voice/__init__.py:/bridge/statecraft_voice/__init__.py:ro',
+                './voice-assistant/statecraft_voice/phone_stream.py:/bridge/statecraft_voice/phone_stream.py:ro', './voice-assistant/statecraft_voice/phone_room.py:/bridge/statecraft_voice/phone_room.py:ro'],
+            'environment' => ['LIVEKIT_API_KEY', 'LIVEKIT_API_SECRET', 'LIVEKIT_WS_URL'],
+            'needs' => ['livekit', 'redis_queue'],
+            'data' => [],
+        ],
         'tunnel' => [
             'kind' => 'container',
             'image' => 'cloudflare/cloudflared:latest',

@@ -2,6 +2,7 @@
 
 namespace App\Services\Outside;
 
+use App\Services\Rooms\PhoneRooms;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -24,10 +25,13 @@ use Illuminate\Support\Str;
  *
  * The rule "attendant" sends the caller to the phone assistant of the number (PhoneAttendant). While
  * the phone assistant of the number is switched off the rule is passed over, and the next rule is used.
+ *
+ * The rule "room" (W-1118) asks the caller for the code of a guest link and brings them into that call
+ * (PhoneRooms). It is passed over on a box that cannot bring a telephone call into a room.
  */
 class TelephoneRoutes
 {
-    public const ACTIONS = ['devices', 'forward', 'pbx', 'voicemail', 'assistant', 'menu', PhoneAttendant::ACTION];
+    public const ACTIONS = ['devices', 'forward', 'pbx', 'voicemail', 'assistant', 'menu', PhoneAttendant::ACTION, PhoneRooms::ACTION];
 
     /** The most rules one number holds. */
     public const MAX = 10;
@@ -182,6 +186,9 @@ class TelephoneRoutes
             if ((string) $rule->action === PhoneAttendant::ACTION && ! app(PhoneAttendant::class)->ready($channel)) {
                 continue;
             }
+            if ((string) $rule->action === PhoneRooms::ACTION && ! PhoneRooms::ready()) {
+                continue;
+            }
             if (self::matches($rule, $day, $minute)) {
                 return self::plan((string) $rule->action, $rule->target, $cfg['ring'], (int) $rule->ring_seconds, (bool) $rule->voicemail_after, (string) $rule->id);
             }
@@ -229,7 +236,7 @@ class TelephoneRoutes
             'forward', 'pbx', 'assistant' => $target ? [(string) $target] : [],
             default => [],
         };
-        if ($targets === [] && $action !== PhoneAttendant::ACTION) {
+        if ($targets === [] && ! in_array($action, [PhoneAttendant::ACTION, PhoneRooms::ACTION], true)) {
             $action = 'voicemail';
         }
 

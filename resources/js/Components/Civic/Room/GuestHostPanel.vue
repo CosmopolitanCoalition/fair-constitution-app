@@ -147,6 +147,7 @@ const lifeLabel = (value) => ({ call: t('c_guestcall.life_call'), '24h': t('c_gu
                 <li v-for="link in links" :key="link.id">
                     <p class="guest-host__url"><a :href="link.url">{{ link.url }}</a></p>
                     <p class="guest-host__note">{{ lifeLabel(link.life) }}<template v-if="link.admit_each"> · {{ t('c_guestcall.host_admit_each') }}</template></p>
+                    <p v-if="link.phone">{{ link.phone }}</p>
                     <p v-if="link.note === 'localhost_only'" class="guest-host__note">{{ t('c_guestcall.host_localhost_only') }}</p>
                     <QrCode :value="link.url" :ends-at="link.expires_at" :label="t('c_guestcall.host_qr_label')" />
                     <div class="guest-host__row">

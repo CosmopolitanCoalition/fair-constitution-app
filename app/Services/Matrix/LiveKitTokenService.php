@@ -131,6 +131,18 @@ class LiveKitTokenService
         ]);
     }
 
+    /** W-1118: a short server token that lets the box place one call of the telephone part of the call server. It opens no room and is never given to a browser. */
+    public function phoneToken(): string
+    {
+        return $this->sign([
+            'iss' => (string) config('matrix.livekit.api_key'),
+            'sub' => 'statecraft-phone',
+            'nbf' => now()->timestamp,
+            'exp' => now()->timestamp + 60,
+            'sip' => ['call' => true],
+        ]);
+    }
+
     /**
      * Build + sign the LiveKit JWT (HS256 over api_secret). Room-scoped VideoGrant, bounded lifetime.
      * A signed-in pass keeps the grant it always had; a guest pass gives its own grant and name.
