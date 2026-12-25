@@ -61,6 +61,13 @@ async function pageIn(form) {
             // The guide asks for one press before it speaks.
             if (await page.locator('.fs-tap').count()) { await page.keyboard.press('Enter'); await page.waitForTimeout(1200); }
             await page.waitForTimeout(ready === '#fs-next' ? 350 : 1200);
+            // On a busy machine a list can come later. Wait until the page stands still, at most 8 seconds.
+            await page.evaluate(() => new Promise((done) => {
+                let quiet = setTimeout(done, 400);
+                const w = new MutationObserver(() => { clearTimeout(quiet); quiet = setTimeout(done, 400); });
+                w.observe(document.body, { childList: true, subtree: true });
+                setTimeout(done, 8000);
+            }));
         },
         lost() { live = false; },
     };
