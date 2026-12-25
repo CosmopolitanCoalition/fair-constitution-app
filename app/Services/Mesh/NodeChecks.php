@@ -5,6 +5,7 @@ namespace App\Services\Mesh;
 use App\Models\FederationPeer;
 use App\Services\Federation\FederationClient;
 use Carbon\CarbonInterface;
+use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -18,7 +19,7 @@ use Illuminate\Support\Facades\Schema;
  * the signature and the trust. The result is one of:
  *
  *   answers    the node took the signed question
- *   no_answer  nothing came back
+ *   no_answer  nothing came back, or the gateway in front of the node said that the node is not there
  *   refused    the node answered, and did not accept the signature of this node
  *   links_off  the node answers, and its links to other nodes are switched off
  *   fault      something else came back
@@ -50,6 +51,12 @@ class NodeChecks
 
     private const MAX_PEERS = 200;
 
+    /** What a gateway or a tunnel service answers for a node that is switched off. */
+    private const GATEWAY = [502, 504, 520, 521, 522, 523, 524, 525, 526, 527, 530];
+
+    /** How long the question of the operator waits for a pass that is on its way. */
+    private const WAIT_SECONDS = 15;
+
     public function __construct(private readonly FederationClient $client) {}
 
     public static function ready(): bool
@@ -73,8 +80,13 @@ class NodeChecks
             return $out;
         }
         $lock = Cache::lock('mesh:node-checks', 120);
-        if (! $lock->get()) {
-            return $out; // another pass is on its way
+        try {
+            // The operator asked: the pass of the minute is let out first, then every node is asked.
+            if (! ($now ? $lock->block(self::WAIT_SECONDS) : $lock->get())) {
+                return $out; // another pass is on its way
+            }
+        } catch (LockTimeoutException) {
+            return $out;
         }
         try {
             $end = microtime(true) + $seconds;
@@ -155,6 +167,7 @@ class NodeChecks
             $result = match (true) {
                 ($said['ok'] ?? null) === true => 'answers',
                 in_array($answer->status(), [401, 403], true) => 'refused',
+                in_array($answer->status(), self::GATEWAY, true) => 'no_answer',
                 $answer->status() === 404 => 'links_off',
                 default => 'fault',
             };

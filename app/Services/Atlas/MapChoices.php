@@ -79,6 +79,9 @@ class MapChoices
     /** The most entries one read of the map takes. */
     public const MAX_ENTRIES = 2000;
 
+    /** @var array<string, array<string, string>> the groups that one read asked about, so a long list asks once for each person */
+    private array $asked = [];
+
     public function __construct(
         private readonly PlaceFacts $places,
         private readonly AtlasPeople $people,
@@ -573,6 +576,7 @@ class MapChoices
      */
     private function read(MapViewer $viewer, array $rows): array
     {
+        $this->asked = [];
         $rows = array_values(array_filter($rows, fn ($r) => in_array($r->level, ['area', 'square'], true) && $r->held_at === null && $this->sees($viewer, $r)));
         $of = fn (string $type) => array_values(array_map(fn ($r) => (string) $r->subject_id, array_filter($rows, fn ($r) => $r->subject_type === $type)));
         $marks = ['person' => $this->marks('person', $of('person')), 'organization' => $this->marks('organization', $of('organization'))];
@@ -595,11 +599,11 @@ class MapChoices
             'linked' => $viewer->kind !== 'stranger',
             'signed_in' => $viewer->kind === 'person',
             // The owner has to be in the group still, and so has the reader.
-            'household' => $viewer->kind === 'person' && array_key_exists($ref, $this->scopes()->households((string) $viewer->id))
-                && array_key_exists($ref, $this->scopes()->households((string) $row->subject_id, true)),
-            'organization' => $viewer->kind === 'person' && array_key_exists($ref, $this->scopes()->organizations((string) $viewer->id))
-                && ($row->subject_type === 'organization' || array_key_exists($ref, $this->scopes()->organizations((string) $row->subject_id))),
-            'circle' => $viewer->kind === 'person' && in_array($ref, $this->circlesOf((string) $viewer->id), true)
+            'household' => $viewer->kind === 'person' && array_key_exists($ref, $this->inGroups('households', (string) $viewer->id))
+                && array_key_exists($ref, $this->inGroups('households', (string) $row->subject_id, true)),
+            'organization' => $viewer->kind === 'person' && array_key_exists($ref, $this->inGroups('organizations', (string) $viewer->id))
+                && ($row->subject_type === 'organization' || array_key_exists($ref, $this->inGroups('organizations', (string) $row->subject_id))),
+            'circle' => $viewer->kind === 'person' && array_key_exists($ref, $this->inGroups('circles', (string) $viewer->id))
                 && $this->mayOpenTo((string) $row->subject_id, 'circle', $ref),
             default => false,
         };
@@ -696,6 +700,16 @@ class MapChoices
             array_keys($this->scopes()->households($uid)), array_keys($this->scopes()->organizations($uid)), $this->circlesOf($uid))));
     }
 
+    /** @return array<string, string> the groups of a person, asked once in one read */
+    private function inGroups(string $kind, string $uid, bool $writable = false): array
+    {
+        return $this->asked[$kind.($writable ? ':w:' : ':').$uid] ??= match ($kind) {
+            'households' => $this->scopes()->households($uid, $writable),
+            'organizations' => $this->scopes()->organizations($uid),
+            default => array_fill_keys($this->circlesOf($uid), ''),
+        };
+    }
+
     /** @return list<string> */
     private function circlesOf(string $uid): array
     {
@@ -789,18 +803,20 @@ class MapChoices
         $now = now();
         $values = ['fields' => json_encode(array_values($values['fields'])), 'held_at' => null, 'chosen_by' => $by, 'updated_at' => $now] + $values;
         $row = $this->row($type, $id);
-        $rowId = (string) ($row->id ?? Str::uuid());
+        // A person gets a new id with each save. Somebody who kept the name of an older entry cannot find
+        // the same person again under an entry with no name, or at a new home.
+        $rowId = $row === null || $type === 'person' ? (string) Str::uuid() : (string) $row->id;
         if ($row === null) {
             DB::table(self::TABLE)->insert($values + ['id' => $rowId, 'subject_type' => $type, 'subject_id' => $id,
                 'user_id' => $type === 'person' ? $id : null, 'revision' => 1, 'created_at' => $now]);
         } else {
-            DB::table(self::TABLE)->where('id', $row->id)->update($values + ['revision' => (int) $row->revision + 1]);
+            DB::table(self::TABLE)->where('id', $row->id)->update($values + ['id' => $rowId, 'revision' => (int) $row->revision + 1]);
         }
         if ($type === 'node') {
             app(ReachDocument::class)->forgetEnvelope();
         }
         // The linked boxes hear of it at once: a new entry, or that this one is gone.
-        app(MapExchange::class)->changed($rowId);
+        app(MapExchange::class)->changed(array_values(array_unique(array_filter([$row?->id, $rowId]))));
     }
 
     /** @return list<string> */

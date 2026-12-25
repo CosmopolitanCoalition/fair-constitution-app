@@ -210,6 +210,28 @@ class MeshStatusTwoBoxTest extends TestCase
         $this->assertSame([], $this->page($this->bo)['attention']['entries']);
     }
 
+    public function test_a_box_that_is_off_behind_a_tunnel_does_not_answer_and_is_still_one_entry(): void
+    {
+        app(NodeChecks::class)->run();
+        // What it ran before, and what this box refused of it in the day before, are not told beside "does not answer".
+        DB::table(NodeChecks::TABLE)->update(['app_release' => 'v0.0.1-old', 'rules_version' => 'old']);
+        DB::table('peer_refusals')->insert(['id' => (string) Str::uuid(), 'server_id' => $this->birch, 'reason' => 'refused_entry', 'path' => 'api/federation/x', 'count' => 3,
+            'first_at' => now(), 'last_at' => now()]);
+        $kinds = fn () => array_column($this->page($this->ann)['attention']['entries'], 'kind');
+        $this->assertEqualsCanonicalizing(['refused', 'version'], $kinds());
+        foreach ([502, 530] as $status) {
+            $this->travel(6)->minutes();
+            $this->boxGateway['b'] = $status;
+            app(NodeChecks::class)->run(true);
+            $this->assertSame('no_answer', DB::table(NodeChecks::TABLE)->value('result'));
+            $this->assertSame(['no_contact'], $kinds(), "the gateway said $status");
+        }
+        $this->boxGateway = [];
+        $this->travel(1)->minutes();
+        app(NodeChecks::class)->run();
+        $this->assertNotContains('no_contact', $kinds());
+    }
+
     public function test_a_check_asks_only_the_boxes_that_are_due(): void
     {
         $run = fn () => app(NodeChecks::class)->run();

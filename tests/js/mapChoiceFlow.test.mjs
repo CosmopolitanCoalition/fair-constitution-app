@@ -101,5 +101,10 @@ test('a child is told what is open, and a hidden entry after a move says why', a
     const g = await flow({ ...CHOICE, level: 'area', held: true, place: { id: 'town', name: 'Town' }, audience: 'public', review_at: '2027-12-01' });
     assert.match(g.m.text(), /Hidden, because the home place changed/);
     clean(g.m);
+    // The old place is not filled in: the person picks again near the new home.
+    await g.press('Choose how you show');
+    await g.press('Next');
+    assert.equal(g.m.find((n) => n.tag === 'input' && n.props.type === 'radio' && n.props.checked === true).length, 0);
+    assert.ok(g.m.find((n) => n.tag === 'button' && n.props.disabled === true).length >= 1, 'no way on before a place is picked');
     g.m.unmount();
 });

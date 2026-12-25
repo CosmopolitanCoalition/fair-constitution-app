@@ -54,7 +54,7 @@ function leaflet() {
     return { L: { map: () => map, geoJSON: kind('area'), rectangle: kind('rectangle') }, map, made, events };
 }
 
-async function page(answer) {
+async function page(answer, user = { id: 'u' }) {
     const asked = [];
     const lf = leaflet();
     const fetch = async (url, o = {}) => {
@@ -65,6 +65,7 @@ async function page(answer) {
     };
     const globals = { fetch, URLSearchParams, document: { documentElement: {}, getElementById: () => null }, getComputedStyle: () => ({ getPropertyValue: () => '' }) };
     const loader = createLoader({ globals, stubs: {
+        '@inertiajs/vue3': { usePage: () => ({ props: { auth: { user } } }) },
         leaflet: { default: lf.L }, 'leaflet/dist/leaflet.css': { default: '' },
         '@/lib/mapRemote.js': { attachMapRemote: () => () => {}, mapRemoteWords: () => ({}) }, '@/lib/protomapsBasemap.js': { addProtomapsBasemap: () => {} },
     } });
@@ -90,6 +91,15 @@ test('the page shades an area once, names what shows as text, and only reads', a
     await settle();
     assert.equal(p.lf.map.fits.length, 1);
     assert.ok(p.asked.every(([method]) => method === 'GET'));
+});
+
+test('the search of places needs a sign-in, so a stranger gets the map and the list without it', async () => {
+    const answer = () => ({ ok: true, status: 200, json: async () => ({ entries: ENTRIES, more: false }) });
+    const fields = (p) => p.m.find((n) => n.tag === 'input' && n.props.type === 'search').length;
+    assert.equal(fields(await page(answer)), 1);
+    const p = await page(answer, null);
+    assert.equal(fields(p), 0);
+    assert.ok(p.m.text().includes('Area: Riverton'));
 });
 
 test('an answer that does not come is said in words, with a way to try again', async () => {

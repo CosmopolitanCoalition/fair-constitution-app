@@ -55,6 +55,9 @@ class MapExchange
     /** A box that did not answer is left alone this long by the pass of each minute. */
     private const REST_SECONDS = 300;
 
+    /** The most time one pass takes. The next pass goes on with the boxes that are left. */
+    private const PASS_SECONDS = 50.0;
+
     private const JSON = JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR;
 
     public function __construct(
@@ -76,22 +79,24 @@ class MapExchange
     // ── Giving ───────────────────────────────────────────────────────────────────────────────
 
     /**
-     * An entry of this box changed. The linked boxes hear it after the answer to the person is out.
+     * Entries of this box changed. The linked boxes hear it after the answer to the person is out.
      * An entry that is no longer open is marked first, so it is taken back also when this step is lost.
+     *
+     * @param  list<string>  $entryIds
      */
-    public function changed(string $entryId): void
+    public function changed(array $entryIds): void
     {
         try {
             if (! $this->ready() || ! self::linksOn()) {
                 return;
             }
-            if ($this->choices->forBoxes([$entryId])['entries'] === []) {
-                $given = DB::table(self::SENDS)->where('entry_id', $entryId)->update(['owed' => 'remove', 'updated_at' => now()]);
-                if ($given === 0) {
-                    return; // no box was given this one
-                }
+            $open = array_keys($this->choices->forBoxes($entryIds)['entries']);
+            $gone = array_values(array_diff($entryIds, $open));
+            $given = $gone === [] ? 0 : DB::table(self::SENDS)->whereIn('entry_id', $gone)->update(['owed' => 'remove', 'updated_at' => now()]);
+            if ($open === [] && $given === 0) {
+                return; // no box was given one of these
             }
-            dispatch(fn () => app(self::class)->deliver([$entryId], null, true))->afterResponse();
+            dispatch(fn () => app(self::class)->deliver($entryIds, null, true))->afterResponse();
         } catch (\Throwable $e) {
             report($e); // The choice is saved. The pass of each minute sends it.
         }
@@ -110,7 +115,13 @@ class MapExchange
             return 0;
         }
         $done = 0;
-        foreach ($this->peers($server) as $peer) {
+        $end = microtime(true) + self::PASS_SECONDS;
+        // A box that did not answer a moment ago comes last, so it never holds up a removal on the others.
+        $peers = collect($this->peers($server))->sortBy(fn (FederationPeer $p) => Cache::has('map-entries:rest:'.$p->server_id) ? 1 : 0)->values();
+        foreach ($peers as $peer) {
+            if (microtime(true) >= $end) {
+                break;
+            }
             $rest = 'map-entries:rest:'.$peer->server_id;
             if (! $now && Cache::has($rest)) {
                 continue;
@@ -196,9 +207,11 @@ class MapExchange
         $until = now()->addDays(self::LIFE_DAYS);
         foreach ($ops as $op) {
             $row = DB::table(self::SENDS)->where('peer_server_id', $server)->where('entry_id', $op['id']);
-            $values = ['seq' => $op['seq'], 'owed' => $op['op'], 'updated_at' => now()] + ($op['op'] === 'put' ? ['digest' => $op['digest'], 'expires_at' => $until] : []);
+            // The time stays when the same message is owed already, so the status page says how long it waits.
+            (clone $row)->where(fn ($q) => $q->whereNull('owed')->orWhere('owed', '!=', $op['op']))->update(['updated_at' => now()]);
+            $values = ['seq' => $op['seq'], 'owed' => $op['op']] + ($op['op'] === 'put' ? ['digest' => $op['digest'], 'expires_at' => $until] : []);
             if ($row->update($values) === 0) {
-                DB::table(self::SENDS)->insert($values + ['id' => (string) Str::uuid(), 'peer_server_id' => $server, 'entry_id' => $op['id'], 'created_at' => now()]);
+                DB::table(self::SENDS)->insert($values + ['id' => (string) Str::uuid(), 'peer_server_id' => $server, 'entry_id' => $op['id'], 'created_at' => now(), 'updated_at' => now()]);
             }
         }
         $wire = array_map(fn ($op) => ['op' => $op['op'], 'id' => $op['id'], 'seq' => $op['seq']]
@@ -291,6 +304,10 @@ class MapExchange
                 if ($row->subject_type === 'node') {
                     $this->forgetReachEntry($peer);
                 }
+            } elseif (($op['op'] ?? null) === 'remove' && $this->room($server)) {
+                // The message that brought the entry can still be on its way. The number is kept, so that one comes too late.
+                DB::table(self::HELD)->insertOrIgnore(['id' => (string) Str::uuid(), 'source_server_id' => $server, 'entry_id' => $id, 'seq' => $op['seq'],
+                    'removed_at' => now(), 'expires_at' => now()->addDay(), 'created_at' => now(), 'updated_at' => now()]);
             }
 
             return false;
@@ -298,19 +315,25 @@ class MapExchange
         if ($row !== null && $op['seq'] <= (int) $row->seq) {
             return false; // an older message, or the same one again
         }
-        if ($row === null && DB::table(self::HELD)->where('source_server_id', $server)->count() >= self::MAX_HELD) {
+        if ($row === null && ! $this->room($server)) {
             return false;
         }
         $edges = $entry['level'] === 'square' ? $entry['square']['bounds'] : ($this->places->bounds([$entry['place']['id']])[$entry['place']['id']] ?? ['south' => null, 'west' => null, 'north' => null, 'east' => null]);
         $values = $edges + ['seq' => $op['seq'], 'subject_type' => $entry['type'], 'audience' => $audience, 'entry' => json_encode($entry, self::JSON),
             'removed_at' => null, 'expires_at' => Carbon::createFromTimestamp($until), 'updated_at' => now()];
         if ($row !== null) {
-            DB::table(self::HELD)->where('id', $row->id)->update($values);
+            // Asked again in the write: a newer message can arrive between the read above and here.
+            return DB::table(self::HELD)->where('id', $row->id)->where('seq', '<', $op['seq'])->update($values) > 0;
         } else {
             DB::table(self::HELD)->insertOrIgnore($values + ['id' => (string) Str::uuid(), 'source_server_id' => $server, 'entry_id' => $id, 'created_at' => now()]);
         }
 
         return true;
+    }
+
+    private function room(string $server): bool
+    {
+        return DB::table(self::HELD)->where('source_server_id', $server)->count() < self::MAX_HELD;
     }
 
     /** The same entry of a node can stand in its reach document, read before. It goes with this one. */
@@ -400,7 +423,8 @@ class MapExchange
     }
 
     /**
-     * An area this box knows as too small does not show, whatever the other box says.
+     * An area this box knows as too small does not show, whatever the other box says. An area it knows
+     * has the name of this box's own map data, so another box cannot call one place by the name of another.
      *
      * @param  list<array<string, mixed>>  $entries
      * @return list<array<string, mixed>>
@@ -409,11 +433,19 @@ class MapExchange
     {
         $places = $this->places->places(array_map(fn ($e) => (string) $e['place']['id'], array_filter($entries, fn ($e) => isset($e['place']['id']))));
 
-        return array_values(array_filter($entries, function ($e) use ($places) {
+        $out = [];
+        foreach ($entries as $e) {
             $known = $places[$e['place']['id'] ?? ''] ?? null;
+            if ($known !== null) {
+                if (($known['population'] ?? 0) < MapChoices::AREA_FLOOR) {
+                    continue;
+                }
+                $e['place']['name'] = $known['name'];
+            }
+            $out[] = $e;
+        }
 
-            return $known === null || ($known['population'] ?? 0) >= MapChoices::AREA_FLOOR;
-        }));
+        return $out;
     }
 
     // ── Small reads ──────────────────────────────────────────────────────────────────────────

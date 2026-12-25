@@ -6,12 +6,15 @@ export function stepsOf(level) {
     return level === 'area' || level === 'square' ? ['level', 'shape', 'audience', 'fields', 'preview'] : ['level'];
 }
 
-/** The choice a flow starts from: the saved one, with nothing ticked when there is none. */
+/**
+ * The choice a flow starts from: the saved one, with nothing ticked when there is none. After a move
+ * of the home the old place and the old square are not filled in: they are not near the new home.
+ */
 export function draftOf(choice) {
     return {
         level: choice?.level || 'hidden',
-        place: choice?.place || null,
-        square: choice?.square || null,
+        place: (!choice?.held && choice?.place) || null,
+        square: (!choice?.held && choice?.square) || null,
         audience: choice?.audience || null,
         audience_ref: choice?.audience_ref || null,
         fields: [...(choice?.fields || [])],

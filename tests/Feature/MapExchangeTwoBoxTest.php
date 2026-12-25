@@ -351,6 +351,55 @@ class MapExchangeTwoBoxTest extends TestCase
         $this->assertSame(0, $this->held());
     }
 
+    public function test_a_removal_that_comes_before_its_entry_still_wins(): void
+    {
+        $this->useBox('b');
+        $id = (string) Str::uuid();
+        $put = fn (int $seq) => ['op' => 'put', 'id' => $id, 'seq' => $seq, 'until' => now()->addDays(3)->timestamp,
+            'entry' => ['type' => 'person', 'level' => 'square', 'square' => $this->squareIn(), 'audience' => 'public']];
+        // The first message took too long on its way. The word that the entry is gone overtook it.
+        $this->receive([['op' => 'remove', 'id' => $id, 'seq' => 20]]);
+        $this->receive([$put(10)]);
+        $this->assertSame([], $this->seen('b'));
+        $this->receive([$put(30)]);
+        $this->assertCount(1, $this->seen('b'));
+    }
+
+    public function test_a_person_cannot_be_found_again_by_the_id_of_an_older_entry(): void
+    {
+        $this->area('public');
+        $named = $this->seen('b')[0];
+        $this->assertSame('Mara', $named['name']);
+        $this->choose(['level' => 'square', 'square' => $this->squareIn(), 'audience' => 'public', 'fields' => [], 'confirm_public' => true]);
+        foreach (['a', 'b'] as $box) {
+            $this->assertCount(1, $this->seen($box));
+            $this->assertNotSame($named['id'], $this->seen($box)[0]['id']);
+        }
+        $this->assertSame(1, $this->held(), 'the older entry left the other box');
+        $this->assertSame(1, DB::table('map_choices')->count());
+    }
+
+    public function test_an_area_has_the_name_of_the_map_data_of_the_box_that_shows_it(): void
+    {
+        $this->useBox('b');
+        $entry = ['type' => 'person', 'level' => 'area', 'audience' => 'public'];
+        $this->receive([
+            ['op' => 'put', 'id' => (string) Str::uuid(), 'seq' => 1, 'until' => now()->addDay()->timestamp, 'entry' => $entry + ['place' => ['id' => $this->place['town'], 'name' => 'Capital city']]],
+            ['op' => 'put', 'id' => (string) Str::uuid(), 'seq' => 1, 'until' => now()->addDay()->timestamp, 'entry' => $entry + ['place' => ['id' => (string) Str::uuid(), 'name' => 'Far town']]],
+        ]);
+        $this->assertEqualsCanonicalizing(['Town', 'Far town'], array_column(array_column($this->seen('b'), 'place'), 'name'));
+    }
+
+    public function test_the_status_page_says_how_long_an_entry_waits(): void
+    {
+        $this->boxDown['b'] = true;
+        $this->area('linked');
+        $since = DB::table('map_entry_sends')->value('updated_at');
+        $this->travel(20)->minutes();
+        app(MapExchange::class)->deliver();
+        $this->assertSame($since, DB::table('map_entry_sends')->value('updated_at'), 'a new try does not start the wait again');
+    }
+
     /** A message as Ash box would send it, handed to the service of the box in place. */
     private function receive(array $ops): array
     {

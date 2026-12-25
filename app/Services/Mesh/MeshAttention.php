@@ -167,6 +167,9 @@ class MeshAttention
             if ($node['status'] === 'blocked' || $node['status'] === 'refused') {
                 continue; // told on its own already, or the owner of this box chose it
             }
+            if ($node['status'] === 'away' && ! $sum['key']) {
+                continue; // a stopped node is one entry; the list of refused messages still holds these
+            }
             $out[] = $sum['key']
                 ? $this->entry('trust', 'bad', __(':name signs with a key this box does not know', ['name' => $node['name']]),
                     __('The box may be installed again, or somebody uses its name. Ask its owner before you connect the boxes again.'), $node, $at, self::LINKS_PAGE)
@@ -275,8 +278,8 @@ class MeshAttention
         $release = (string) config('cga.app_release');
         $out = [];
         foreach ($nodes as $n) {
-            if ($n['state'] !== 'linked' || $n['status'] === 'blocked') {
-                continue;
+            if ($n['state'] !== 'linked' || in_array($n['status'], ['blocked', 'away', 'refused'], true)) {
+                continue; // what a stopped node ran before says nothing about now
             }
             [$r, $a] = [(string) ($n['rules_version'] ?? ''), (string) ($n['app_release'] ?? '')];
             if ($r !== '' && $r !== $rules) {

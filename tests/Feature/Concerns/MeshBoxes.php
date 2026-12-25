@@ -37,6 +37,9 @@ trait MeshBoxes
     /** @var array<string, bool> a box that is switched off */
     protected array $boxDown = [];
 
+    /** @var array<string, int> a box that is switched off behind a gateway or a tunnel: the status the gateway answers */
+    protected array $boxGateway = [];
+
     /** @var list<string> a message a box answered with a fault of its own. Every test ends with none. */
     protected array $boxFaults = [];
 
@@ -133,6 +136,9 @@ trait MeshBoxes
         }
         if ($to === null || $this->boxDown[$to]) {
             throw new ConnectionException('The box is switched off.');
+        }
+        if (isset($this->boxGateway[$to])) {
+            return Http::response('error', $this->boxGateway[$to]);
         }
         $server = ['HTTP_ACCEPT' => 'application/json'];
         foreach ($r->headers() as $name => $values) {

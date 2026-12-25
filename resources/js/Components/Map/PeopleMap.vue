@@ -9,6 +9,7 @@
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { usePage } from '@inertiajs/vue3';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
 import Icon from '@/Components/Ui/Icon.vue';
@@ -120,7 +121,9 @@ async function pick(key, fromMap = false) {
     if (layer) { map.fitBounds(layer.getBounds(), { padding: [32, 32], maxZoom: 12 }); el.value?.scrollIntoView({ block: 'nearest' }); }
 }
 
-/* Going to a place by its name: the way around the map with no pointer. */
+/* Going to a place by its name: the way around the map with no pointer. The search of places needs a
+   sign-in, so a stranger gets the map and the list and no search that always finds nothing. */
+const signedIn = computed(() => Boolean(usePage().props.auth?.user));
 const query = ref(''), found = ref([]), searched = ref(false);
 async function search() {
     const q = query.value.trim();
@@ -170,7 +173,7 @@ const title = (g) => (g.place ? t('c_personal.mpl_area', { place: g.place.name }
             </Btn>
         </div>
 
-        <form class="people-map-find" role="search" @submit.prevent="search">
+        <form v-if="signedIn" class="people-map-find" role="search" @submit.prevent="search">
             <Field :label="t('c_personal.mpl_find')" :hint="t('c_personal.mpl_find_hint')">
                 <template #control="{ id, describedBy }">
                     <input :id="id" v-model="query" class="field-input" type="search" autocomplete="off" :aria-describedby="describedBy" />
