@@ -58,7 +58,6 @@
   "import_backup_panel.upload_restore": "اپلوډ او بیا رغونه",
   "import_backup_panel.uploading": "اپلوډ کیږي...",
   "jurisdiction_counts_grid.grand_total_title": "په ټولو کچو کې د نفوس مجموعي شمیر",
-  "jurisdiction_counts_grid.level_n": "کچه {level}",
   "jurisdiction_counts_grid.raster_load_hint": "د نفوس محاسبه د راسترز لوډ بشپړیدو وروسته کیږي — دا 카ونټرونه تر هغه چې د نفوس ټایلونه په ډیټابیس کې لوډ شي، په 0% کې پاتې کیږي.",
   "jurisdiction_counts_grid.sum_at_level_title": "په دې کچه کې د نفوس مجموعه",
   "jurisdiction_counts_grid.total_rows": "ټول سطرونه",

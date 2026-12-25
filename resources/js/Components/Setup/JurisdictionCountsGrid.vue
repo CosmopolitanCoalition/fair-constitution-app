@@ -3,6 +3,7 @@ const localeFmt = useLocaleFormat();
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { percentText } from '@/lib/numberText.js';
+import { levelName } from '@/lib/levelNames.js';
 
 const { t } = useI18n()
 
@@ -31,7 +32,6 @@ const entries = computed(() => {
         .sort((a, b) => Number(a) - Number(b))
         .map(k => ({
             level:    Number(k),
-            label:    raw[k]?.label ?? t('c_setup_components.jurisdiction_counts_grid.level_n', { level: k }),
             count:    raw[k]?.count ?? 0,
             with_pop: raw[k]?.with_pop ?? 0,
             sum_pop:  raw[k]?.sum_pop ?? 0,
@@ -73,7 +73,7 @@ function pct(withPop, count) {
             />
             <div class="relative">
                 <div class="text-gray-400 text-xs">
-                    {{ e.label }}
+                    {{ levelName(t, e.level) }}
                 </div>
                 <div class="text-gray-100 font-mono text-lg leading-tight">
                     {{ fmt(e.count) }}

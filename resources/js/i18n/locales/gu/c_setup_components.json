@@ -58,7 +58,6 @@
   "import_backup_panel.upload_restore": "અપલોડ અને પુનઃસ્થાપન",
   "import_backup_panel.uploading": "અપલોડ થઈ રહ્યું છે...",
   "jurisdiction_counts_grid.grand_total_title": "તમામ સ્તરો પરની વસ્તીનો કુલ સરવાળો",
-  "jurisdiction_counts_grid.level_n": "સ્તર {level}",
   "jurisdiction_counts_grid.raster_load_hint": "રાસ્ટર લોડ પૂર્ણ થયા પછી વસ્તીની ગણતરી થાય છે — જ્યાં સુધી વસ્તી ટાઇલ્સ ડેટાબેઝમાં લોડ ન થાય ત્યાં સુધી આ કાઉન્ટર્સ 0% રહેશે.",
   "jurisdiction_counts_grid.sum_at_level_title": "આ સ્તર પરની વસ્તીનો સરવાળો",
   "jurisdiction_counts_grid.total_rows": "કુલ રો",

@@ -58,7 +58,6 @@
   "import_backup_panel.upload_restore": "பதிவேற்றி மீட்டமை",
   "import_backup_panel.uploading": "பதிவேற்றப்படுகிறது…",
   "jurisdiction_counts_grid.grand_total_title": "அனைத்து நிலைகளிலும் உள்ள மக்கள் தொகையின் மொத்தக் கூட்டுத்தொகை",
-  "jurisdiction_counts_grid.level_n": "நிலை {level}",
   "jurisdiction_counts_grid.raster_load_hint": "ராஸ்டர் லோட் முடிந்த பிறகு மக்கள் தொகை கணக்கிடப்படும் — மக்கள் தொகை டைல்கள் தரவுத்தளத்தில் பதிவேற்றப்படும் வரை இந்த கவுண்டர்கள் 0% ஆக இருக்கும்.",
   "jurisdiction_counts_grid.sum_at_level_title": "இந்த நிலையில் உள்ள மக்கள் தொகையின் கூட்டுத்தொகை",
   "jurisdiction_counts_grid.total_rows": "மொத்த வரிசைகள்",

@@ -173,7 +173,6 @@ class SetupFlow
             'population' => (int) ($counts['values']['total_sum_pop'] ?? 0),
             'levels' => array_values(array_map(fn ($l) => [
                 'level' => (int) ($l['level'] ?? 0),
-                'label' => (string) ($l['label'] ?? ''),
                 'count' => (int) ($l['count'] ?? 0),
                 'with_pop' => (int) ($l['with_pop'] ?? 0),
             ], (array) ($counts['values']['by_level'] ?? []))),

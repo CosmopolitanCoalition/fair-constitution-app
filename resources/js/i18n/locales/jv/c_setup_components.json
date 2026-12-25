@@ -58,7 +58,6 @@
   "import_backup_panel.upload_restore": "Unggah & pulihake",
   "import_backup_panel.uploading": "Ngunggah…",
   "jurisdiction_counts_grid.grand_total_title": "Total kabeh populasi ing kabeh level",
-  "jurisdiction_counts_grid.level_n": "Level {level}",
   "jurisdiction_counts_grid.raster_load_hint": "Itungan populasi lumaku sawise raster load rampung — itungan iki tetep 0% nganti tile populasi rampung dimuat ing database.",
   "jurisdiction_counts_grid.sum_at_level_title": "Jumlah populasi ing level iki",
   "jurisdiction_counts_grid.total_rows": "Total baris",

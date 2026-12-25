@@ -58,7 +58,6 @@
   "import_backup_panel.upload_restore": "Yükle ve yeniden kur",
   "import_backup_panel.uploading": "Yükleniyor…",
   "jurisdiction_counts_grid.grand_total_title": "Tüm seviyelerdeki nüfusların genel toplamı",
-  "jurisdiction_counts_grid.level_n": "Seviye {level}",
   "jurisdiction_counts_grid.raster_load_hint": "Nüfus hesaplamaları raster yüklemesi tamamlandıktan sonra yapılır; nüfus karoları veritabanına yüklenene kadar bu sayaçlar %0'da kalır.",
   "jurisdiction_counts_grid.sum_at_level_title": "Bu seviyedeki nüfusların toplamı",
   "jurisdiction_counts_grid.total_rows": "Toplam satır",

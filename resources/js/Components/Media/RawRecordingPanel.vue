@@ -115,7 +115,7 @@ onBeforeUnmount(() => clearInterval(timer));
             <p v-else class="muted">{{ t('c_personal.rrc_loading') }}</p>
         </div>
 
-        <div v-if="review" class="stack" aria-labelledby="rrc-review">
+        <div v-if="review" class="stack" role="group" aria-labelledby="rrc-review">
             <h3 id="rrc-review">{{ t('c_personal.rrc_review_title') }}</h3>
             <p class="muted">{{ review.accepted ? t('c_personal.rrc_review_accepted') : t('c_personal.rrc_review_intro') }}</p>
             <p v-if="!review.lines.length" class="muted">{{ t('c_personal.rrc_review_empty') }}</p>

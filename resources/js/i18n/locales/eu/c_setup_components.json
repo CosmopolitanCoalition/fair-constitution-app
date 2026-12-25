@@ -58,7 +58,6 @@
   "import_backup_panel.upload_restore": "Igoi eta leheneratu",
   "import_backup_panel.uploading": "Igotzen…",
   "jurisdiction_counts_grid.grand_total_title": "Maila guztietako populazioen guztira",
-  "jurisdiction_counts_grid.level_n": "Maila {level}",
   "jurisdiction_counts_grid.raster_load_hint": "Populazioak raster-karga amaitzean kalkulatuko dira — kontador hauek 0%n geratuko dira populazio-koadroak datu-basean kargatu arte.",
   "jurisdiction_counts_grid.sum_at_level_title": "Maila honetako populazioen batzpena",
   "jurisdiction_counts_grid.total_rows": "Guztira lerroak",

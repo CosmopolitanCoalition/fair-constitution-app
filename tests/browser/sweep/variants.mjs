@@ -46,7 +46,9 @@ export function units(list, { sessions = ['guest', 'signed'], variants: asked = 
     for (const r of list.routes) {
         for (const p of r.pages) {
             const variants = asked.filter((v) => !VARIANTS[v].real || real === 'all' || sample.has(p.url));
-            const base = { url: p.url, uri: r.uri, components: r.components };
+            // A page that explains a closed door or a stopped program answers 403 or 503 on purpose. Its route has no parameter.
+            const says = p.answer >= 400 && !r.uri.includes('{') && (r.components || []).some((c) => c.includes('.')) ? { says: p.answer } : {};
+            const base = { url: p.url, uri: r.uri, components: r.components, ...says };
             if (r.access === 'guest') {
                 if (sessions.includes('guest')) for (const v of variants) out.push({ ...base, session: 'guest', variant: v });
                 if (sessions.includes('signed')) for (const v of variants) if (SIGNED_AGAIN.includes(v)) out.push({ ...base, session: 'signed', variant: v });

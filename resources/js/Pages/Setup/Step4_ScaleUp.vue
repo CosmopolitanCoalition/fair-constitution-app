@@ -8,6 +8,7 @@ import AppShellV2 from '@/Layouts/AppShellV2.vue'
 import SetupStepper from '@/Components/SetupStepper.vue'
 import StageBars from '@/Components/Progress/StageBars.vue'
 import { csrfFetch } from '@/lib/csrf'
+import { levelName } from '@/lib/levelNames.js'
 import { DIAL_DEFAULT, SLIDER_STEPS, clampPct, oneIn, pctFromSlider, sliderFromPct } from '@/lib/simDial'
 import { listText } from '@/lib/listText.js';
 
@@ -362,7 +363,7 @@ onBeforeUnmount(() => { if (timer) clearInterval(timer); if (clock) clearInterva
                             <span>
                                 <span v-if="l.status === 'done'" class="text-emerald-500 me-1">✓</span>
                                 <span v-else-if="l.status === 'running'" class="inline-block w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse me-1"></span>
-                                {{ l.label }}
+                                {{ levelName(t, l.adm_level) }}
                                 <span v-if="l.review" class="text-status-warning ms-1">· {{ t('c_setup.step4_scale_up.n_review', { n: n(l.review) }) }}</span>
                             </span>
                             <span class="tabular-nums">{{ layerHeadline(l) }}</span>

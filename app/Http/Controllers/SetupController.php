@@ -3142,12 +3142,6 @@ class SetupController extends Controller
             ->groupBy('h.adm_level')
             ->get()->keyBy('adm_level');
 
-        $levelLabels = [
-            0 => 'Planet', 1 => 'Countries', 2 => 'States / Provinces',
-            3 => 'Counties', 4 => 'Municipalities', 5 => 'Townships',
-            6 => 'Neighborhoods',
-        ];
-
         $singlesDoneLive = 0;
         $sweepsDoneLive  = 0;
         $byLevel = [];
@@ -3179,7 +3173,6 @@ class SetupController extends Controller
                 'key'           => "level:{$lvl}",
                 'kind'          => 'level',
                 'adm_level'     => $lvl,
-                'label'         => $levelLabels[$lvl] ?? __('Level :lvl', ['lvl' => $lvl]),
                 'total'         => $c['total'],
                 'done'          => $c['done'],
                 'running'       => $c['running'],

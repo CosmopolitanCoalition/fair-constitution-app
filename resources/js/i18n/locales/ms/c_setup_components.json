@@ -58,7 +58,6 @@
   "import_backup_panel.upload_restore": "Muat naik & pulihkan",
   "import_backup_panel.uploading": "Memuat naik…",
   "jurisdiction_counts_grid.grand_total_title": "Jumlah keseluruhan populasi merentasi semua tahap",
-  "jurisdiction_counts_grid.level_n": "Tahap {level}",
   "jurisdiction_counts_grid.raster_load_hint": "Kiraan populasi dilakukan selepas muatan raster selesai — kaunter ini kekal pada 0% sehingga jubin populasi selesai dimuatkan ke dalam pangkalan data.",
   "jurisdiction_counts_grid.sum_at_level_title": "Jumlah populasi pada tahap ini",
   "jurisdiction_counts_grid.total_rows": "Jumlah baris",

@@ -33,7 +33,7 @@ const mayBring = () => props.owners.find((o) => o.owner === owner.value)?.can_ap
         </template>
         <template v-if="owners.length > 1" #tabs><OwnerSelect v-model="owner" :owners="owners" /></template>
 
-        <FlowLaunchCards surface="me.post-archive" />
+        <FlowLaunchCards surface="me.post-archive" :level="2" />
         <ArchivePosts :owner="owner" :fresh="fresh" />
         <template v-if="mayBring()">
             <ArchiveUpload :key="`u-${owner}`" :owner="owner" :exports="exports" @changed="fresh++" />

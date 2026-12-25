@@ -214,7 +214,7 @@ useSpoken('draft', (text) => { draft.value = `${draft.value} ${text}`.trim(); })
             <Btn variant="ghost" size="sm" icon="book-open" :pressed="rules" @click="rules = !rules">{{ t('c_assistants.rules') }}</Btn>
         </template>
 
-        <FlowLaunchCards surface="workspace.assistants" />
+        <FlowLaunchCards surface="workspace.assistants" :level="2" />
         <p v-if="error" role="alert" class="field-error">{{ error }}</p>
         <p v-if="notice" role="status" class="muted">{{ notice }}</p>
 

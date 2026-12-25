@@ -58,7 +58,6 @@
   "import_backup_panel.upload_restore": "Augšupielādēt un atjaunot",
   "import_backup_panel.uploading": "Augšupielādē…",
   "jurisdiction_counts_grid.grand_total_title": "Kopējais iedzīvotāju skaits visos līmeņos",
-  "jurisdiction_counts_grid.level_n": "Līmenis {level}",
   "jurisdiction_counts_grid.raster_load_hint": "Iedzīvotāju skaits tiek aprēķināts pēc rastru ielādes pabeigšanas — šie skaitītāji paliek uz 0%, līdz iedzīvotāju plāņi ir pabeigti ielādēti datubāzē.",
   "jurisdiction_counts_grid.sum_at_level_title": "Iedzīvotāju summa šajā līmenī",
   "jurisdiction_counts_grid.total_rows": "Kopējais rindu skaits",

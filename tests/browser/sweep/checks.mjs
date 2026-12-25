@@ -126,6 +126,7 @@ export function cutText(page) {
         for (const el of document.body.querySelectorAll('*')) {
             if (![...el.childNodes].some((n) => n.nodeType === 3 && n.nodeValue.trim())) continue;
             if (el.closest('svg, script, style, noscript, option') || !S.shown(el) || S.readerOnly(el)) continue;
+            if (el.closest('[data-preview]')) continue; // the start of a message in a list: the message itself is one press away
             // The box that cuts is the element or a close parent.
             for (let box = el, up = 0; box && box !== document.body && up < 3; box = box.parentElement, up++) {
                 const cs = getComputedStyle(box);
@@ -164,13 +165,22 @@ export function unmarkedText(page, data, languageNames = []) {
             const S = window.__sweep;
             const SKIP = '.citation, .cc-citation, code, kbd, .kbd, pre, [data-no-i18n], script, style, noscript, svg text';
             const have = data.toLowerCase();
+            // The browser writes months, weekdays and list words by itself, in the language of the page: they are in no word list.
+            const made = new Set();
+            for (const loc of ['en', document.documentElement.lang || 'en']) {
+                for (const [part, days] of [['month', 31], ['weekday', 1]]) for (const style of ['long', 'short']) for (let i = 0; i < 12; i++) {
+                    const at = new Date(Date.UTC(2026, 0, 1 + i * days));
+                    try { made.add(new Intl.DateTimeFormat(loc, { [part]: style, timeZone: 'UTC' }).format(at).toLowerCase()); } catch { /* the page has a language that the browser does not know */ }
+                }
+            }
+            const byBrowser = (text) => (text.toLowerCase().match(/\p{L}+/gu) || []).every((w) => made.has(w) || w === 'am' || w === 'pm' || w === 'at' || w === 'and');
             const code = new Map();
             const server = new Map();
             const take = (raw, el, kind) => {
                 // The part between marks came from a word list. Digits, signs and ids are no text.
                 const rest = S.text(raw.replace(/⟦[^⟧]*⟧/g, ' ').replace(/⟦.*$/, ' ').replace(/^.*⟧/, ' '));
                 if (raw.includes('⟦') !== raw.includes('⟧')) return;
-                if (languages.has(rest)) return;
+                if (languages.has(rest) || byBrowser(rest)) return;
                 if ((rest.match(/\p{L}/gu) || []).length < 3 || /^(R|WF|F|I|CLK|M)-?[\dA-Z-]*$/.test(rest) || /^\S+[@/_]\S+$/.test(rest)) return;
                 const low = rest.toLowerCase();
                 const known = have.includes(low) || low.split(/[^\p{L}\p{M}\p{N}]+/u).filter((x) => x.length > 2).every((x) => have.includes(x));

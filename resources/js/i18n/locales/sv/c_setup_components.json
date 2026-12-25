@@ -58,7 +58,6 @@
   "import_backup_panel.upload_restore": "Ladda upp och återställ",
   "import_backup_panel.uploading": "Laddar upp…",
   "jurisdiction_counts_grid.grand_total_title": "Total befolkning på alla nivåer",
-  "jurisdiction_counts_grid.level_n": "Nivå {level}",
   "jurisdiction_counts_grid.raster_load_hint": "Befolkningsberäkningar sker efter att rasterladdningen är klar — dessa räknare förblir på 0 % tills befolkningsplattorna har laddats in i databasen.",
   "jurisdiction_counts_grid.sum_at_level_title": "Summa av befolkningen på denna nivå",
   "jurisdiction_counts_grid.total_rows": "Totalt antal rader",

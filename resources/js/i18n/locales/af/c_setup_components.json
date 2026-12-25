@@ -58,7 +58,6 @@
   "import_backup_panel.upload_restore": "Laai op & herstel",
   "import_backup_panel.uploading": "Laai op…",
   "jurisdiction_counts_grid.grand_total_title": "Groottotaal van bevolkings oor alle vlakke",
-  "jurisdiction_counts_grid.level_n": "Vlak {level}",
   "jurisdiction_counts_grid.raster_load_hint": "Bevolkings word bereken nadat rasterlaai voltooi is — hierdie tellers bly by 0% totdat die bevolkingstegels klaar in die databasis gelaai is.",
   "jurisdiction_counts_grid.sum_at_level_title": "Som van bevolkings op hierdie vlak",
   "jurisdiction_counts_grid.total_rows": "Totale rye",

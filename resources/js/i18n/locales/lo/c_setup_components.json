@@ -58,7 +58,6 @@
   "import_backup_panel.upload_restore": "ອັບໂຫຼດ ແລະ ຟື້ນຟູ",
   "import_backup_panel.uploading": "ກຳລັງອັບໂຫຼດ...",
   "jurisdiction_counts_grid.grand_total_title": "ຜົນລວມຂອງປະຊາກອນທຸກລະດັບ",
-  "jurisdiction_counts_grid.level_n": "ລະດັບ {level}",
   "jurisdiction_counts_grid.raster_load_hint": "ການຄິດໄລ່ປະຊາກອນຈະເລີ່ມຫຼັງຈາກໂຫຼດ raster ສຳເລັດ — ຕົວເລກເຫຼົ່ານີ້ຈະຢູ່ທີ່ 0% ຈົນກວ່າ population tiles ຈະໂຫຼດເຂົ້າຖານຂໍ້ມູນສຳເລັດ.",
   "jurisdiction_counts_grid.sum_at_level_title": "ຜົນລວມຂອງປະຊາກອນໃນລະດັບນີ້",
   "jurisdiction_counts_grid.total_rows": "ແຖວທັງໝົດ",

@@ -58,7 +58,6 @@
   "import_backup_panel.upload_restore": "Uploaden & herstellen",
   "import_backup_panel.uploading": "Uploaden…",
   "jurisdiction_counts_grid.grand_total_title": "Totaal aantal inwoners over alle niveaus",
-  "jurisdiction_counts_grid.level_n": "Niveau {level}",
   "jurisdiction_counts_grid.raster_load_hint": "Bevolking wordt berekend nadat het laden van de rasters is voltooid — deze tellers blijven op 0% totdat de bevolkingstegels in de database zijn geladen.",
   "jurisdiction_counts_grid.sum_at_level_title": "Som van de bevolking op dit niveau",
   "jurisdiction_counts_grid.total_rows": "Totaal aantal rijen",

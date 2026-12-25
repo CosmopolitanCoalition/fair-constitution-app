@@ -6,6 +6,7 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { languageName } from '@/lib/messageLanguage';
+import { listText } from '@/lib/listText.js';
 
 const props = defineProps({
     entry: { type: Object, default: null },
@@ -13,7 +14,6 @@ const props = defineProps({
     level: { type: Number, default: 4 },
 });
 const { t, locale } = useI18n();
-const list = (names) => new Intl.ListFormat(locale.value, { type: 'conjunction' }).format(names);
 const kinds = computed(() => [props.entry?.kind].flat().filter(Boolean).map((k) => t('c_personal.mpc_kind_' + k)));
 const where = computed(() => (props.entry?.place
     ? t('c_personal.mpc_see_area', { place: props.entry.place.name })
@@ -30,10 +30,10 @@ const where = computed(() => (props.entry?.place
                 <p class="frame-row-t">{{ entry.name || t('c_personal.mpc_noname_' + entry.type) }}</p>
                 <p class="frame-row-s">{{ where }}</p>
                 <p v-if="entry.box" class="frame-row-s">{{ t('c_personal.mpl_from_box', { name: entry.box }) }}</p>
-                <p v-if="kinds.length" class="frame-row-s">{{ list(kinds) }}</p>
+                <p v-if="kinds.length" class="frame-row-s">{{ listText(kinds) }}</p>
                 <p v-if="entry.community" class="frame-row-s">{{ t('c_personal.mpc_see_community', { name: entry.community }) }}</p>
-                <p v-if="entry.services" class="frame-row-s">{{ t('c_personal.mpc_see_services', { list: list(entry.services) }) }}</p>
-                <p v-if="entry.languages" class="frame-row-s">{{ t('c_personal.mpc_see_languages', { list: list(entry.languages.map((c) => languageName(c, locale))) }) }}</p>
+                <p v-if="entry.services" class="frame-row-s">{{ t('c_personal.mpc_see_services', { list: listText(entry.services) }) }}</p>
+                <p v-if="entry.languages" class="frame-row-s">{{ t('c_personal.mpc_see_languages', { list: listText(entry.languages.map((c) => languageName(c, locale))) }) }}</p>
                 <p v-if="entry.note" class="map-entry-note" dir="auto">{{ entry.note }}</p>
                 <p v-if="entry.card || entry.address" class="map-entry-link"><a :href="entry.card || entry.address">{{ entry.card ? t('c_personal.mpc_open_card') : entry.address }}</a></p>
             </div>

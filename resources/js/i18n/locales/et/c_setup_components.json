@@ -58,7 +58,6 @@
   "import_backup_panel.upload_restore": "Laadi üles ja taasta",
   "import_backup_panel.uploading": "Laaditakse üles…",
   "jurisdiction_counts_grid.grand_total_title": "Elanike arv kõigi tasandite kokkuvõtteks",
-  "jurisdiction_counts_grid.level_n": "Tasand {level}",
   "jurisdiction_counts_grid.raster_load_hint": "Elanike arv arvutatakse pärast rasterite laadimise lõpuleviimist — need loendurid jäävad 0%-le, kuni elanike plaadid on andmebaasi laaditud.",
   "jurisdiction_counts_grid.sum_at_level_title": "Elanike arv sellel tasandil",
   "jurisdiction_counts_grid.total_rows": "Ridade kogus",

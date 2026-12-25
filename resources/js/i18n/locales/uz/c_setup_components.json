@@ -58,7 +58,6 @@
   "import_backup_panel.upload_restore": "Yuklash va tiklash",
   "import_backup_panel.uploading": "Yuklanmoqda…",
   "jurisdiction_counts_grid.grand_total_title": "Barcha darajalar bo'yicha aholining umumiy jami",
-  "jurisdiction_counts_grid.level_n": "Daraja {level}",
   "jurisdiction_counts_grid.raster_load_hint": "Aholi hisob-kitobi raster yuklanishi tugagandan keyin amalga oshiriladi — aholi plitkalari ma'lumotlar bazasiga yuklanmaguncha ushbu hisoblagichlar 0% holatida qoladi.",
   "jurisdiction_counts_grid.sum_at_level_title": "Ushbu darajadagi aholining yig'indisi",
   "jurisdiction_counts_grid.total_rows": "Jami qatorlar",

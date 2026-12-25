@@ -275,10 +275,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "jurisdiction_counts_grid.level_n": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "jurisdiction_counts_grid.raster_load_hint": {
     "status": "machine",
     "provider": "ollama"

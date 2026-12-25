@@ -58,7 +58,6 @@
   "import_backup_panel.upload_restore": "Hochladen & Wiederherstellen",
   "import_backup_panel.uploading": "Hochladen…",
   "jurisdiction_counts_grid.grand_total_title": "Gesamtbevölkerung über alle Ebenen",
-  "jurisdiction_counts_grid.level_n": "Ebene {level}",
   "jurisdiction_counts_grid.raster_load_hint": "Bevölkerungsberechnungen erfolgen nach dem Laden der Raster — diese Zähler bleiben bei 0%, bis die Bevölkerungs-Kacheln in die Datenbank geladen sind.",
   "jurisdiction_counts_grid.sum_at_level_title": "Summe der Bevölkerung auf dieser Ebene",
   "jurisdiction_counts_grid.total_rows": "Gesamtzeilen",

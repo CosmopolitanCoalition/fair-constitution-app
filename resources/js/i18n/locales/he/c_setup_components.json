@@ -58,7 +58,6 @@
   "import_backup_panel.upload_restore": "העלה ושחזר",
   "import_backup_panel.uploading": "מעלה...",
   "jurisdiction_counts_grid.grand_total_title": "סך כל האוכלוסיות בכל הרמות",
-  "jurisdiction_counts_grid.level_n": "רמה {level}",
   "jurisdiction_counts_grid.raster_load_hint": "חישוב האוכלוסיות יתבצע לאחר השלמת טעינת הרסטרים — המונים אלו יישארו על 0% עד לסיום טעינת אריחי האוכלוסייה למסד הנתונים.",
   "jurisdiction_counts_grid.sum_at_level_title": "סכום האוכלוסיות ברמה זו",
   "jurisdiction_counts_grid.total_rows": "סה\"כ שורות",

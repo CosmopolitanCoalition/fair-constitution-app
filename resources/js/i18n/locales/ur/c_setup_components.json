@@ -58,7 +58,6 @@
   "import_backup_panel.upload_restore": "اپ لوڈ اور بحال کریں",
   "import_backup_panel.uploading": "اپ لوڈ ہو رہا ہے…",
   "jurisdiction_counts_grid.grand_total_title": "تمام سطحوں پر آبادی کا مجموعی ٹوٹل",
-  "jurisdiction_counts_grid.level_n": "سطح {level}",
   "jurisdiction_counts_grid.raster_load_hint": "آبادی کا حساب راسٹر لوڈ مکمل ہونے کے بعد ہوتا ہے — جب تک آبادی کے ٹائلز ڈیٹا بیس میں لوڈ نہیں ہو جاتے، یہ کاؤنٹرز 0% پر رہتے ہیں۔",
   "jurisdiction_counts_grid.sum_at_level_title": "اس سطح پر آبادی کا مجموعہ",
   "jurisdiction_counts_grid.total_rows": "کل قطاریں",

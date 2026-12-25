@@ -58,7 +58,6 @@
   "import_backup_panel.upload_restore": "Tải lên & khôi phục",
   "import_backup_panel.uploading": "Đang tải lên…",
   "jurisdiction_counts_grid.grand_total_title": "Tổng dân số ở tất cả các cấp",
-  "jurisdiction_counts_grid.level_n": "Cấp {level}",
   "jurisdiction_counts_grid.raster_load_hint": "Tính toán dân số sau khi tải raster hoàn tất — các bộ đếm này sẽ ở mức 0% cho đến khi các ô dân số được tải xong vào cơ sở dữ liệu.",
   "jurisdiction_counts_grid.sum_at_level_title": "Tổng dân số ở cấp này",
   "jurisdiction_counts_grid.total_rows": "Tổng số hàng",

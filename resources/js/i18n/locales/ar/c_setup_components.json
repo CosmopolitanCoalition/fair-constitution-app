@@ -58,7 +58,6 @@
   "import_backup_panel.upload_restore": "رفع واستعادة",
   "import_backup_panel.uploading": "جاري الرفع...",
   "jurisdiction_counts_grid.grand_total_title": "إجمالي السكان عبر جميع المستويات",
-  "jurisdiction_counts_grid.level_n": "المستوى {level}",
   "jurisdiction_counts_grid.raster_load_hint": "يتم حساب السكان بعد اكتمال تحميل الرستر — تظل هذه العدادات عند 0% حتى تنتهي عملية تحميل مربعات السكان في قاعدة البيانات.",
   "jurisdiction_counts_grid.sum_at_level_title": "مجموع السكان في هذا المستوى",
   "jurisdiction_counts_grid.total_rows": "إجمالي الصفوف",

@@ -68,7 +68,7 @@ const safe = (u) => web(u) || (typeof u === 'string' && u.startsWith('/') && !u.
         <template v-if="owners.length > 1" #tabs><OwnerSelect v-model="owner" :owners="owners" :disabled="busy" @change="editing = null; load()" /></template>
 
         <PageSays :notice="notice" :error="error" :problems="problems" />
-        <FlowLaunchCards surface="me.ads" />
+        <FlowLaunchCards surface="me.ads" :level="2" />
         <p v-if="!list && busy" role="status" class="muted">{{ t('c_outsocial.loading') }}</p>
         <section v-if="list && editing" class="frame-card car-hide" aria-labelledby="so-ad-form">
             <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="plus" size="sm" /></span><h2 id="so-ad-form">{{ editing === 'new' ? t('c_outsocial.ad_new') : t('c_outsocial.ad_change') }}</h2></div>

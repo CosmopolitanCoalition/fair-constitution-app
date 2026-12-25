@@ -58,7 +58,6 @@
   "import_backup_panel.upload_restore": "Upload & restore",
   "import_backup_panel.uploading": "Uploading…",
   "jurisdiction_counts_grid.grand_total_title": "Grand total of populations across all levels",
-  "jurisdiction_counts_grid.level_n": "Level {level}",
   "jurisdiction_counts_grid.raster_load_hint": "Populations compute after raster load completes: these counters stay at 0% until the population tiles finish loading into the database.",
   "jurisdiction_counts_grid.sum_at_level_title": "Sum of populations at this level",
   "jurisdiction_counts_grid.total_rows": "Total rows",

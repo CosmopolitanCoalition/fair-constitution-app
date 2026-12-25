@@ -66,7 +66,7 @@ async function copy(text) { try { await navigator.clipboard.writeText(text); not
         <p v-if="!view && busy" role="status" class="muted">{{ t('c_outsocial.loading') }}</p>
         <p v-if="view && !view.mine.ready">{{ t('c_outsocial.not_ready') }}</p>
         <template v-if="view?.mine.ready">
-            <FlowLaunchCards v-if="view.manage" surface="organization.discord" :subject="`organization:${organization.id}`" />
+            <FlowLaunchCards v-if="view.manage" surface="organization.discord" :subject="`organization:${organization.id}`" :level="2" />
             <section v-if="view.mine.member" class="frame-card" aria-labelledby="so-mine">
                 <div class="frame-card-head"><span class="frame-mk sp-organizations" aria-hidden="true"><Icon name="user" size="sm" /></span><h2 id="so-mine">{{ t('c_outsocial.ds_mine') }}</h2>
                     <span class="frame-chip" :class="view.mine.proved ? 'frame-chip--ok' : 'frame-chip--muted'">{{ view.mine.proved ? t('c_outsocial.ds_is_proved') : t('c_outsocial.ds_not_proved') }}</span></div>

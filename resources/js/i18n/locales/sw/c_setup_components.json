@@ -58,7 +58,6 @@
   "import_backup_panel.upload_restore": "Pakia na urejesha",
   "import_backup_panel.uploading": "Inapakia…",
   "jurisdiction_counts_grid.grand_total_title": "Jumla kuu ya idadi ya watu katika ngazi zote",
-  "jurisdiction_counts_grid.level_n": "Ngazi {level}",
   "jurisdiction_counts_grid.raster_load_hint": "Idadi ya watu huhesabiwa baada ya raster kupakiwa — vigezo hivi vitabaki 0% hadi tiles za idadi ya watu zimaleza kupakiwa kwenye kanzi data.",
   "jurisdiction_counts_grid.sum_at_level_title": "Jumla ya idadi ya watu katika ngazi hii",
   "jurisdiction_counts_grid.total_rows": "Jumla ya mistari",

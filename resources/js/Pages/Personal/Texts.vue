@@ -70,7 +70,7 @@ useSpoken('list', cmd => {
                 <ul v-else class="frame-list">
                     <li v-for="th in shown" :key="th.with">
                         <Btn variant="row" class="frame-row tx-row" :aria-current="open === th.with ? 'true' : undefined" @click="open = th.with">
-                            <span class="frame-row-main"><span class="frame-row-t">{{ th.with }}</span><span v-if="!moving" class="frame-row-s tx-preview">{{ th.messages[th.messages.length - 1]?.body }}</span></span>
+                            <span class="frame-row-main"><span class="frame-row-t">{{ th.with }}</span><span v-if="!moving" class="frame-row-s tx-preview" data-preview>{{ th.messages[th.messages.length - 1]?.body }}</span></span>
                             <Icon name="chevron-right" size="sm" />
                         </Btn>
                     </li>

@@ -59,7 +59,6 @@
   "import_backup_panel.upload_restore": "Subir y restaurar",
   "import_backup_panel.uploading": "Subiendo…",
   "jurisdiction_counts_grid.grand_total_title": "Suma total de las poblaciones de todos los niveles",
-  "jurisdiction_counts_grid.level_n": "Nivel {level}",
   "jurisdiction_counts_grid.raster_load_hint": "Las poblaciones se calculan al terminar la carga de rásteres: estos contadores permanecen en 0 % hasta que las teselas de población terminan de cargarse en la base de datos.",
   "jurisdiction_counts_grid.sum_at_level_title": "Suma de las poblaciones de este nivel",
   "jurisdiction_counts_grid.total_rows": "Filas totales",

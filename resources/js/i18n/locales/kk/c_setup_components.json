@@ -58,7 +58,6 @@
   "import_backup_panel.upload_restore": "Жүктеу және қалпына келтіру",
   "import_backup_panel.uploading": "Жүктелуде…",
   "jurisdiction_counts_grid.grand_total_title": "Барлық деңгейлер бойынша халық санының жалпы қорытындысы",
-  "jurisdiction_counts_grid.level_n": "Деңгей {level}",
   "jurisdiction_counts_grid.raster_load_hint": "Халық саны растр жүктелуі аяқталғаннан кейін есептеледі — халық плиткалары деректер қорына жүктелгенше бұл есептегіштер 0% болып қалады.",
   "jurisdiction_counts_grid.sum_at_level_title": "Осы деңгейдегі халық санының қорытындысы",
   "jurisdiction_counts_grid.total_rows": "Жалпы жолдар",

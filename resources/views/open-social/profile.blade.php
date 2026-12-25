@@ -14,7 +14,7 @@
             @if ($post['title'])<h2>{{ $post['title'] }}</h2>@endif
             {!! $post['html'] !!}
             @include('open-social.files', ['files' => $post['files']])
-            <p><a href="{{ $post['link'] }}"><time datetime="{{ $post['day'] }}">{{ $post['day'] }}</time></a></p>
+            <p><a href="{{ $post['link'] }}"><time datetime="{{ $post['day'] }}">{{ \Illuminate\Support\Carbon::parse($post['day'])->locale(app()->getLocale())->isoFormat('LL') }}</time></a></p>
         </article>
     @empty
         <p>{{ __('There is no public post here yet.') }}</p>

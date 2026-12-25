@@ -36,11 +36,6 @@ class MapQualityStats
 {
     public const CHUNK = 500;
 
-    public const LEVEL_LABELS = [
-        0 => 'Planet', 1 => 'Countries', 2 => 'States / Provinces',
-        3 => 'Counties', 4 => 'Municipalities', 5 => 'Townships', 6 => 'Neighborhoods',
-    ];
-
     private const LADDER = ['shortest', 'box', 'community_cells', 'vertical_strips', 'horizontal_strips', 'components', 'mask'];
 
     /**
@@ -307,15 +302,10 @@ class MapQualityStats
         );
 
         $seconds = round(microtime(true) - $t0, 1);
-        $labels = [];
-        foreach ($allLevels as $lvl) {
-            $labels[(string) $lvl] = self::LEVEL_LABELS[$lvl] ?? "Level {$lvl}";
-        }
 
         return [
             'computed_at'  => now()->toIso8601String(),
             'seconds'      => $seconds,
-            'level_labels' => (object) $labels,   // keyed by layer as strings, never a list
             'type_a'       => $all['type_a'],
             'type_b'       => $all['type_b'],
             'levels'       => ['all' => $all] + $levels,

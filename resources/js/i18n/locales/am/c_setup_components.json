@@ -58,7 +58,6 @@
   "import_backup_panel.upload_restore": "ጫን እና መልስ",
   "import_backup_panel.uploading": "እየተጫነ ነው…",
   "jurisdiction_counts_grid.grand_total_title": "በሁሉም ደረጃዎች ያሉ የሕዝብ ብዛት ድምር",
-  "jurisdiction_counts_grid.level_n": "ደረጃ {level}",
   "jurisdiction_counts_grid.raster_load_hint": "የሕዝብ ብዛት ስሌት የሚከናወነው የራስተር ጫና ሲጠናቀቅ ነው — የሕዝብ ካርታዎች ወደ ዳታቤዙ እስኪጫኑ ድረስ እነዚህ ቆጣሪዎች በ 0% ላይ ይቆያሉ።",
   "jurisdiction_counts_grid.sum_at_level_title": "በዚህ ደረጃ ያሉ የሕዝብ ብዛት ድምር",
   "jurisdiction_counts_grid.total_rows": "ጠቅላላ ረድፎች",

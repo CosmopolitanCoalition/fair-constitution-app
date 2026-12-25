@@ -58,7 +58,6 @@
   "import_backup_panel.upload_restore": "Llwytho ac adfer",
   "import_backup_panel.uploading": "Yn llwytho…",
   "jurisdiction_counts_grid.grand_total_title": "Cyfanswm poblogaethau ar draws pob lefel",
-  "jurisdiction_counts_grid.level_n": "Lefel {level}",
   "jurisdiction_counts_grid.raster_load_hint": "Cyfrifir poblogaethau ar ôl i'r llwytho raster gwblhau — mae'r cyfrifwyr hyn yn aros ar 0% nes bod tegelu poblogaeth yn gorffen llwytho i'r database.",
   "jurisdiction_counts_grid.sum_at_level_title": "Hafan poblogaethau ar y lefel hon",
   "jurisdiction_counts_grid.total_rows": "Cyfanswm rygloedd",

@@ -58,7 +58,6 @@
   "import_backup_panel.upload_restore": "अपलोड र पुनर्स्थापना",
   "import_backup_panel.uploading": "अपलोड हुँदै...",
   "jurisdiction_counts_grid.grand_total_title": "सबै तहहरूको जनसंख्याको कुल योग",
-  "jurisdiction_counts_grid.level_n": "तह {level}",
   "jurisdiction_counts_grid.raster_load_hint": "रास्टर लोड पूरा भएपछि जनसंख्या गणना हुन्छ — जनसंख्या टाइलहरू डाटाबेसमा लोड नभएसम्म यी काउन्टरहरू ०% मा रहन्छन्।",
   "jurisdiction_counts_grid.sum_at_level_title": "यस तहको जनसंख्याको योग",
   "jurisdiction_counts_grid.total_rows": "कुल पंक्तिहरू",

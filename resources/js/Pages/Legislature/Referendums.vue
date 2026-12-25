@@ -189,7 +189,7 @@ function resultChip(row) {
                     </Field>
                     <div class="field">
                         <span id="ref-threshold-label" class="field-label">{{ t('c_civic_leg.rf_need_label') }}</span>
-                        <p aria-labelledby="ref-threshold-label" class="rf-need">
+                        <p class="rf-need">
                             <CivicChip tone="info" icon="lock">{{ derivedThreshold }}</CivicChip>
                             <span class="civ-note">{{ t('c_civic_leg.rf_need_fixed') }}</span>
                         </p>

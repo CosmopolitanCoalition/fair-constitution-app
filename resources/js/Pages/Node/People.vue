@@ -103,7 +103,7 @@ async function resetLink(person, clear) {
 <template>
     <NodeFrame page="node-people" :title="t('c_personal.set_nav_people')">
         <template #intro>{{ t('c_personal.people_intro') }}</template>
-        <FlowLaunchCards v-if="!q && total <= 1" surface="node.people" />
+        <FlowLaunchCards v-if="!q && total <= 1" surface="node.people" :level="2" />
 
         <FrameCard :title="t('c_boxpages.pp_add_title')" mark="user-plus" space="box">
             <p class="frame-row-s">{{ t('c_boxpages.pp_add_intro') }}</p>

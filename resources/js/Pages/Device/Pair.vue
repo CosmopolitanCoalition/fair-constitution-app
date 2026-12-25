@@ -103,7 +103,7 @@ onBeforeUnmount(() => clearTimeout(timer));
 
         <template v-if="phase === 'code'">
             <p class="dvs-lead">{{ t('c_personal.dvs_pair_lead') }}</p>
-            <p class="dvs-code" aria-live="polite" :aria-label="t('c_personal.dvs_pair_code_label', { code: code.split('').join(' ') })">{{ code }}</p>
+            <p class="dvs-code" aria-live="polite"><span aria-hidden="true">{{ code }}</span><span class="visually-hidden">{{ t('c_personal.dvs_pair_code_label', { code: code.split('').join(' ') }) }}</span></p>
             <ol class="dvs-steps">
                 <li>{{ t('c_personal.dvs_pair_step_1') }}</li>
                 <li>{{ t('c_personal.dvs_pair_step_2') }} <span v-if="approveAt" class="dvs-where">{{ approveAt }}</span></li>

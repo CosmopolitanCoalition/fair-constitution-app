@@ -59,7 +59,6 @@
   "import_backup_panel.upload_restore": "Téléverser et restaurer",
   "import_backup_panel.uploading": "Téléversement…",
   "jurisdiction_counts_grid.grand_total_title": "Total général des populations de tous les niveaux",
-  "jurisdiction_counts_grid.level_n": "Niveau {level}",
   "jurisdiction_counts_grid.raster_load_hint": "Les populations sont calculées après le chargement des données matricielles : ces compteurs restent à 0 % tant que les tuiles de population ne sont pas chargées dans la base de données.",
   "jurisdiction_counts_grid.sum_at_level_title": "Somme des populations à ce niveau",
   "jurisdiction_counts_grid.total_rows": "Total des lignes",

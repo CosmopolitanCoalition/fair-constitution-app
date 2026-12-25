@@ -58,7 +58,6 @@
   "import_backup_panel.upload_restore": "ΑνέβασΗ & αποκατάσταση",
   "import_backup_panel.uploading": "ΑνέβασΗ…",
   "jurisdiction_counts_grid.grand_total_title": "Συνολικός πληθυσμός σε όλα τα επίπεδα",
-  "jurisdiction_counts_grid.level_n": "Επίπεδο {level}",
   "jurisdiction_counts_grid.raster_load_hint": "Ο υπολογισμός πληθυσμού γίνεται μετά την ολοκλήρωση της φόρτωσης raster — αυτοί οι μετρητές παραμένουν στο 0% μέχρι να ολοκληρωθεί η φόρτωση των πλακιδίων πληθυσμού στη βάση δεδομένων.",
   "jurisdiction_counts_grid.sum_at_level_title": "Άθροισμα πληθυσμών σε αυτό το επίπεδο",
   "jurisdiction_counts_grid.total_rows": "Συνολικές γραμμές",

@@ -8,6 +8,7 @@ import { useI18n } from 'vue-i18n'
 import AppShellV2 from '@/Layouts/AppShellV2.vue'
 import SetupStepper from '@/Components/SetupStepper.vue'
 import { csrfFetch } from '@/lib/csrf'
+import { levelName } from '@/lib/levelNames.js'
 import { Head, router } from '@inertiajs/vue3'
 import { compactText, fixedText, percentText } from '@/lib/numberText.js';
 
@@ -77,7 +78,7 @@ const qualityTabs = computed(() => {
     if (!q?.levels) return [{ key: 'all', label: t('c_setup.step3_districts.all_layers', 'All layers') }]
     const tabs = [{ key: 'all', label: t('c_setup.step3_districts.all_layers', 'All layers') }]
     for (const k of Object.keys(q.levels).filter(k => k !== 'all').sort((x, y) => Number(x) - Number(y))) {
-        tabs.push({ key: k, label: q.level_labels?.[k] ?? t('c_setup.step3_districts.level_n', { n: k }) })
+        tabs.push({ key: k, label: levelName(t, k) })
     }
     return tabs
 })
@@ -862,24 +863,13 @@ function pct(done, total) {
 
 // Natural level names (operator order 2026-09-04): ADM numbers are developer
 // vocabulary and never display. The lane strip and the lists show the same
-// human labels the layer bars use. Mirrors SetupController::layerBars levelLabels.
-const ADM_LABELS = [
-    t('c_setup.step3_districts.adm_0', 'Planet'), t('c_setup.step3_districts.adm_1', 'Countries'),
-    t('c_setup.step3_districts.adm_2', 'States / Provinces'), t('c_setup.step3_districts.adm_3', 'Counties'),
-    t('c_setup.step3_districts.adm_4', 'Municipalities'), t('c_setup.step3_districts.adm_5', 'Townships'),
-    t('c_setup.step3_districts.adm_6', 'Neighborhoods'),
-]
-function admLabel(level) {
-    return ADM_LABELS[level] ?? t('c_setup.step3_districts.level_n', { n: level })
-}
-
+// names the layer bars use (lib/levelNames.js).
 function layerLabel(l) {
-    // Collapsed level rows carry their canonical name from the backend
-    // (Planet, Countries, States / Provinces, ...). Legacy split rows keep
-    // the old form until the payload refreshes.
-    if (l.label) return l.label
+    // One row for each level has the name of the level. A legacy split row
+    // names its kind too, until the payload refreshes.
+    if (l.kind === 'level') return levelName(t, l.adm_level)
     const kind = l.kind === 'single' ? t('c_setup.step3_districts.leaf_councils', 'leaf councils') : t('c_setup.step3_districts.sweeps', 'sweeps')
-    return t('c_setup.step3_districts.layer_label', { level: admLabel(l.adm_level), kind })
+    return t('c_setup.step3_districts.layer_label', { level: levelName(t, l.adm_level), kind })
 }
 
 const phaseLabel = computed(() => {
@@ -1216,7 +1206,7 @@ onBeforeUnmount(() => {
                                             <a :href="`/legislatures/${w.map_slug}`" target="_blank" class="text-gov-fg-muted hover:text-gov-fg-strong underline-offset-2 hover:underline">{{ w.map_name }}</a><span class="text-gov-fg-subtle"> › </span>
                                         </template>
                                         <a :href="`/legislatures/${w.scope_slug}`" target="_blank" class="font-medium underline-offset-2 hover:underline">{{ w.scope_name }}</a>
-                                        <span v-if="w.adm_level != null" class="text-gov-fg-muted ms-1">{{ admLabel(w.adm_level) }}</span>
+                                        <span v-if="w.adm_level != null" class="text-gov-fg-muted ms-1">{{ levelName(t, w.adm_level) }}</span>
                                         <span v-if="lanePhase(w)" class="text-gov-fg-muted"> · {{ lanePhase(w) }}</span>
                                     </span>
                                     <span v-else-if="w.claim_label" class="font-medium truncate" :class="laneTone[laneLevel(w)].label">{{ w.claim_label }}</span>
@@ -1310,7 +1300,7 @@ onBeforeUnmount(() => {
                                            class="text-status-warning hover:text-[var(--status-warning-fg)] underline-offset-2 hover:underline">
                                             {{ it.jurisdiction_name }}
                                         </a>
-                                        <span class="text-gov-fg-muted"> {{ admLabel(it.adm_level) }}</span>
+                                        <span class="text-gov-fg-muted"> {{ levelName(t, it.adm_level) }}</span>
                                     </td>
                                     <td class="py-1.5 pe-2">{{ it.kind === 'sweep' ? t('c_setup.step3_districts.kind_sweep', 'sweep') : t('c_setup.step3_districts.kind_single', 'single') }}</td>
                                     <td class="py-1.5 pe-2">{{ it.status }}</td>
@@ -1370,7 +1360,7 @@ onBeforeUnmount(() => {
                                            class="text-status-danger hover:text-[var(--status-danger-fg)] underline-offset-2 hover:underline">
                                             {{ it.jurisdiction_name }}
                                         </a>
-                                        <span class="text-gov-fg-muted"> {{ admLabel(it.adm_level) }}</span>
+                                        <span class="text-gov-fg-muted"> {{ levelName(t, it.adm_level) }}</span>
                                     </td>
                                     <td class="py-1.5 pe-2">{{ it.seats_expected }}</td>
                                     <td class="py-1.5 pe-2">{{ it.seats_seated }}</td>
