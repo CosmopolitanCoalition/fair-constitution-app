@@ -243,6 +243,22 @@ class SavedChatStorageTest extends TestCase
         $this->assertStringContainsString('for the cabin', $lines[0]);
     }
 
+    public function test_a_password_in_a_chat_from_before_never_goes_to_the_model_again(): void
+    {
+        $id = $this->chat();
+        // Pair 2 is folded and pair 20 is among the newest turns, which are sent whole.
+        $this->oldMessages($id, 20, fn ($i) => in_array($i, [2, 20], true) ? "The password is Tulip-99$i for the cabin" : "question $i");
+        $this->assertTrue(app(ConversationUpkeep::class)->fold($id, (string) $this->u->id));
+        $this->say($id, 'What did I say about the cabin?');
+        $sent = collect(Http::recorded())->map(fn ($p) => json_encode($p[0]['messages']))->implode("\n");
+        $this->assertStringNotContainsString('Tulip-99', $sent);
+        // The rest of the line is still there: in the summary request, as an earlier line and among the newest turns.
+        $this->assertGreaterThanOrEqual(3, substr_count($sent, 'The password is '.TurnRedactor::MARK.' for the cabin'));
+        // A text that went through the rules before is not changed by a second pass.
+        $once = TurnRedactor::text('The password is Tulip-99 for the cabin');
+        $this->assertSame($once, TurnRedactor::text($once));
+    }
+
     public function test_an_older_chat_becomes_a_personal_assistant_and_its_messages_are_not_touched(): void
     {
         $id = (string) Str::uuid();

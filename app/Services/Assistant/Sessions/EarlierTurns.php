@@ -17,7 +17,8 @@ use Illuminate\Support\Str;
  *
  * An answer that used a tool is left out: it may repeat text that other people wrote, and such text
  * is data the approval rule must see (ReadContent). The fixed sentences that stand for a ballot
- * choice or a locked item are left out too.
+ * choice or a locked item are left out too. A saved chat from before this row holds its words as
+ * typed, so a password or a key in such a line is taken out here.
  */
 class EarlierTurns
 {
@@ -61,7 +62,7 @@ class EarlierTurns
             ->orderByRaw("($score) desc", $like)->orderByDesc('created_at')->orderBy('id')->limit(self::LINES)->get(['role', 'body', 'created_at']);
 
         return $rows->sortBy('created_at')->map(fn ($m) => substr((string) $m->created_at, 0, 10).' '
-            .($m->role === 'assistant' ? 'Assistant: ' : 'Person: ').self::around((string) $m->body, $words))->values()->all();
+            .($m->role === 'assistant' ? 'Assistant: ' : 'Person: ').self::around(TurnRedactor::text((string) $m->body), $words))->values()->all();
     }
 
     /**

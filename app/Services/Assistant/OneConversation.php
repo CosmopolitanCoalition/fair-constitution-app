@@ -378,8 +378,9 @@ class OneConversation
         \App\Services\Assistant\Upkeep\ConversationUpkeep::outsideSummary($q, $conversation);
 
         // Lane sec-injection (W-0657): the tool an answer used is kept with it, so the next turn knows that answer may repeat outside text.
-        return $q->orderByDesc('created_at')->orderByDesc('seq')->orderBy('role')->limit(self::HISTORY)->get(['role', 'body', 'tool'])
-            ->reverse()->map(fn ($m) => ['role' => (string) $m->role, 'text' => (string) $m->body, 'tool' => $m->tool !== null ? (string) $m->tool : null])->values()->all();
+        return $q->orderByDesc('created_at')->orderByDesc('seq')->orderBy('role')->limit(self::HISTORY)->get(['role', 'body', 'tool', 'seq'])
+            // A turn with no place can be from before the saved chats took secret values out (W-1113), so they are taken out here.
+            ->reverse()->map(fn ($m) => ['role' => (string) $m->role, 'text' => $m->seq === null ? TurnRedactor::text((string) $m->body) : (string) $m->body, 'tool' => $m->tool !== null ? (string) $m->tool : null])->values()->all();
     }
 
     /**

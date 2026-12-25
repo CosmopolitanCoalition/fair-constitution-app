@@ -5,6 +5,7 @@ namespace App\Services\Assistant\Upkeep;
 use App\Jobs\Assistant\FoldConversationJob;
 use App\Services\Assistant\AssistantService;
 use App\Services\Assistant\OneConversation;
+use App\Services\Assistant\TurnRedactor;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -331,8 +332,9 @@ class ConversationUpkeep
             return false;
         }
         $this->state($c, $userId, 'working');
+        // A saved chat from before W-1113 holds its words as typed. No password or key goes from there into a summary.
         $out = rescue(fn () => app(AssistantService::class)->summarize($userId, $c->summary ?? null,
-            $turns->map(fn ($m) => ['role' => (string) $m->role, 'text' => (string) $m->body])->all(), $c->brain ?? null), null, false);
+            $turns->map(fn ($m) => ['role' => (string) $m->role, 'text' => TurnRedactor::text((string) $m->body)])->all(), $c->brain ?? null), null, false);
         $text = is_array($out) ? trim((string) ($out['text'] ?? '')) : '';
         if ($text === '') {
             $this->state($c, $userId, 'failed');
