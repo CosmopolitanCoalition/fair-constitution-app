@@ -83,6 +83,15 @@ Rules the settings hold: only people of this box use a bridge; each person has r
 goes to no other box; no message text is in a log. The rooms are not end-to-end encrypted on this box, because
 the box shows them on its pages.
 
+What a test with a real Synapse and PostgreSQL 17 showed (2026-12-25). A pretend program took the place of the bridge and
+of the app. No outside account was used.
+
+- Synapse reads all six registrations. The names of the people of this box stay closed to a bridge: only `puppet` acts as a person, and it acts as nobody else.
+- A message of the outside person, a message typed on the phone and a reply of the app all reach both the app and the bridge.
+- The app gets the events of a bridged room only from the invitation of the person on. The name of the room and `m.room.create` come earlier, so the app reads them from the chat server.
+- Synapse sends an event again when an answer is lost, so the app must store each event once by its event id.
+- `m.federate` is false in the room when the bridge makes it that way. The settings above ask for that.
+
 - Telegram needs an app number and an app hash from <https://my.telegram.org/apps>. The owner saves them on the page.
 - `MATRIX_DOMAIN` must be right before the first bridge starts. It cannot change later.
 - New secrets for the bridges: `php artisan matrix:setup --bridge=signal --rotate-bridges`, then start the chat server
