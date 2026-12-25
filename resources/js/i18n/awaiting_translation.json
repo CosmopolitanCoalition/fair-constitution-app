@@ -2,7 +2,7 @@
   "note": "Made by scripts/i18n/awaiting.mjs. English text that waits for a translation; it renders as the English fallback until then. \"finished\" names each finished language and what it lacks since then. \"waiting\" names what the other languages lack. Do not edit by hand.",
   "finished": {
     "es": {
-      "texts": 2316,
+      "texts": 2327,
       "namespaces": [
         "c_connlist.json",
         "c_worklist.json"
@@ -118,7 +118,8 @@
           "spoken_live_ask_host",
           "spoken_live_ask_where",
           "spoken_live_no_ask",
-          "spoken_live_refuse_ask"
+          "spoken_live_refuse_ask",
+          "spoken_words_loop_carry"
         ],
         "c_flow_box.json": [
           "bk_often_daily",
@@ -1107,6 +1108,7 @@
           "pha_who_caller",
           "pha_words_hide",
           "pha_words_read",
+          "spoken_words_look_at_screen",
           "srp_trepstar_done",
           "srp_trepstar_f_secret",
           "srp_trepstar_key_b",
@@ -1146,6 +1148,7 @@
           "spoken_words_box_drive_open",
           "spoken_words_box_kinds",
           "spoken_words_box_sure",
+          "spoken_words_clock_hours",
           "spoken_words_code_ask",
           "spoken_words_code_decide",
           "spoken_words_code_show",
@@ -1163,6 +1166,8 @@
           "spoken_words_keywords_phone_assistant",
           "spoken_words_keywords_toolkit_printing",
           "spoken_words_keywords_work_list",
+          "spoken_words_length_number_half",
+          "spoken_words_length_whole",
           "spoken_words_lists_mail_files",
           "spoken_words_lists_mail_older",
           "spoken_words_live_ask_live",
@@ -1170,6 +1175,7 @@
           "spoken_words_mail_draft_change",
           "spoken_words_mail_draft_delete",
           "spoken_words_mail_draft_read",
+          "spoken_words_mail_reply_whole",
           "spoken_words_names_bluetooth_speaker",
           "spoken_words_names_home_names",
           "spoken_words_names_map_data",
@@ -1178,8 +1184,12 @@
           "spoken_words_names_phone_assistant",
           "spoken_words_names_toolkit_printing",
           "spoken_words_names_work_list",
+          "spoken_words_number_tens_ones",
+          "spoken_words_personal_message_whole",
+          "spoken_words_personal_post_whole",
           "spoken_words_pha_off",
           "spoken_words_pha_on",
+          "spoken_words_time_beside",
           "spoken_words_tool_bkp_act",
           "spoken_words_tool_cdw_change",
           "spoken_words_tool_cnl_connections",
@@ -1201,6 +1211,7 @@
           "spoken_words_tool_tsk_list",
           "spoken_words_toolkit_actions",
           "spoken_words_toolkit_next",
+          "spoken_words_watch_unit_before",
           "spoken_words_wl_blocked",
           "spoken_words_wl_done",
           "spoken_words_wl_give",
@@ -2117,7 +2128,7 @@
       ]
     },
     "fr": {
-      "texts": 2316,
+      "texts": 2327,
       "namespaces": [
         "c_connlist.json",
         "c_worklist.json"
@@ -2233,7 +2244,8 @@
           "spoken_live_ask_host",
           "spoken_live_ask_where",
           "spoken_live_no_ask",
-          "spoken_live_refuse_ask"
+          "spoken_live_refuse_ask",
+          "spoken_words_loop_carry"
         ],
         "c_flow_box.json": [
           "bk_often_daily",
@@ -3222,6 +3234,7 @@
           "pha_who_caller",
           "pha_words_hide",
           "pha_words_read",
+          "spoken_words_look_at_screen",
           "srp_trepstar_done",
           "srp_trepstar_f_secret",
           "srp_trepstar_key_b",
@@ -3261,6 +3274,7 @@
           "spoken_words_box_drive_open",
           "spoken_words_box_kinds",
           "spoken_words_box_sure",
+          "spoken_words_clock_hours",
           "spoken_words_code_ask",
           "spoken_words_code_decide",
           "spoken_words_code_show",
@@ -3278,6 +3292,8 @@
           "spoken_words_keywords_phone_assistant",
           "spoken_words_keywords_toolkit_printing",
           "spoken_words_keywords_work_list",
+          "spoken_words_length_number_half",
+          "spoken_words_length_whole",
           "spoken_words_lists_mail_files",
           "spoken_words_lists_mail_older",
           "spoken_words_live_ask_live",
@@ -3285,6 +3301,7 @@
           "spoken_words_mail_draft_change",
           "spoken_words_mail_draft_delete",
           "spoken_words_mail_draft_read",
+          "spoken_words_mail_reply_whole",
           "spoken_words_names_bluetooth_speaker",
           "spoken_words_names_home_names",
           "spoken_words_names_map_data",
@@ -3293,8 +3310,12 @@
           "spoken_words_names_phone_assistant",
           "spoken_words_names_toolkit_printing",
           "spoken_words_names_work_list",
+          "spoken_words_number_tens_ones",
+          "spoken_words_personal_message_whole",
+          "spoken_words_personal_post_whole",
           "spoken_words_pha_off",
           "spoken_words_pha_on",
+          "spoken_words_time_beside",
           "spoken_words_tool_bkp_act",
           "spoken_words_tool_cdw_change",
           "spoken_words_tool_cnl_connections",
@@ -3316,6 +3337,7 @@
           "spoken_words_tool_tsk_list",
           "spoken_words_toolkit_actions",
           "spoken_words_toolkit_next",
+          "spoken_words_watch_unit_before",
           "spoken_words_wl_blocked",
           "spoken_words_wl_done",
           "spoken_words_wl_give",
@@ -4232,7 +4254,7 @@
       ]
     },
     "it": {
-      "texts": 2316,
+      "texts": 2327,
       "namespaces": [
         "c_connlist.json",
         "c_worklist.json"
@@ -4348,7 +4370,8 @@
           "spoken_live_ask_host",
           "spoken_live_ask_where",
           "spoken_live_no_ask",
-          "spoken_live_refuse_ask"
+          "spoken_live_refuse_ask",
+          "spoken_words_loop_carry"
         ],
         "c_flow_box.json": [
           "bk_often_daily",
@@ -5337,6 +5360,7 @@
           "pha_who_caller",
           "pha_words_hide",
           "pha_words_read",
+          "spoken_words_look_at_screen",
           "srp_trepstar_done",
           "srp_trepstar_f_secret",
           "srp_trepstar_key_b",
@@ -5376,6 +5400,7 @@
           "spoken_words_box_drive_open",
           "spoken_words_box_kinds",
           "spoken_words_box_sure",
+          "spoken_words_clock_hours",
           "spoken_words_code_ask",
           "spoken_words_code_decide",
           "spoken_words_code_show",
@@ -5393,6 +5418,8 @@
           "spoken_words_keywords_phone_assistant",
           "spoken_words_keywords_toolkit_printing",
           "spoken_words_keywords_work_list",
+          "spoken_words_length_number_half",
+          "spoken_words_length_whole",
           "spoken_words_lists_mail_files",
           "spoken_words_lists_mail_older",
           "spoken_words_live_ask_live",
@@ -5400,6 +5427,7 @@
           "spoken_words_mail_draft_change",
           "spoken_words_mail_draft_delete",
           "spoken_words_mail_draft_read",
+          "spoken_words_mail_reply_whole",
           "spoken_words_names_bluetooth_speaker",
           "spoken_words_names_home_names",
           "spoken_words_names_map_data",
@@ -5408,8 +5436,12 @@
           "spoken_words_names_phone_assistant",
           "spoken_words_names_toolkit_printing",
           "spoken_words_names_work_list",
+          "spoken_words_number_tens_ones",
+          "spoken_words_personal_message_whole",
+          "spoken_words_personal_post_whole",
           "spoken_words_pha_off",
           "spoken_words_pha_on",
+          "spoken_words_time_beside",
           "spoken_words_tool_bkp_act",
           "spoken_words_tool_cdw_change",
           "spoken_words_tool_cnl_connections",
@@ -5431,6 +5463,7 @@
           "spoken_words_tool_tsk_list",
           "spoken_words_toolkit_actions",
           "spoken_words_toolkit_next",
+          "spoken_words_watch_unit_before",
           "spoken_words_wl_blocked",
           "spoken_words_wl_done",
           "spoken_words_wl_give",
@@ -6347,7 +6380,7 @@
       ]
     },
     "pt": {
-      "texts": 2316,
+      "texts": 2327,
       "namespaces": [
         "c_connlist.json",
         "c_worklist.json"
@@ -6463,7 +6496,8 @@
           "spoken_live_ask_host",
           "spoken_live_ask_where",
           "spoken_live_no_ask",
-          "spoken_live_refuse_ask"
+          "spoken_live_refuse_ask",
+          "spoken_words_loop_carry"
         ],
         "c_flow_box.json": [
           "bk_often_daily",
@@ -7452,6 +7486,7 @@
           "pha_who_caller",
           "pha_words_hide",
           "pha_words_read",
+          "spoken_words_look_at_screen",
           "srp_trepstar_done",
           "srp_trepstar_f_secret",
           "srp_trepstar_key_b",
@@ -7491,6 +7526,7 @@
           "spoken_words_box_drive_open",
           "spoken_words_box_kinds",
           "spoken_words_box_sure",
+          "spoken_words_clock_hours",
           "spoken_words_code_ask",
           "spoken_words_code_decide",
           "spoken_words_code_show",
@@ -7508,6 +7544,8 @@
           "spoken_words_keywords_phone_assistant",
           "spoken_words_keywords_toolkit_printing",
           "spoken_words_keywords_work_list",
+          "spoken_words_length_number_half",
+          "spoken_words_length_whole",
           "spoken_words_lists_mail_files",
           "spoken_words_lists_mail_older",
           "spoken_words_live_ask_live",
@@ -7515,6 +7553,7 @@
           "spoken_words_mail_draft_change",
           "spoken_words_mail_draft_delete",
           "spoken_words_mail_draft_read",
+          "spoken_words_mail_reply_whole",
           "spoken_words_names_bluetooth_speaker",
           "spoken_words_names_home_names",
           "spoken_words_names_map_data",
@@ -7523,8 +7562,12 @@
           "spoken_words_names_phone_assistant",
           "spoken_words_names_toolkit_printing",
           "spoken_words_names_work_list",
+          "spoken_words_number_tens_ones",
+          "spoken_words_personal_message_whole",
+          "spoken_words_personal_post_whole",
           "spoken_words_pha_off",
           "spoken_words_pha_on",
+          "spoken_words_time_beside",
           "spoken_words_tool_bkp_act",
           "spoken_words_tool_cdw_change",
           "spoken_words_tool_cnl_connections",
@@ -7546,6 +7589,7 @@
           "spoken_words_tool_tsk_list",
           "spoken_words_toolkit_actions",
           "spoken_words_toolkit_next",
+          "spoken_words_watch_unit_before",
           "spoken_words_wl_blocked",
           "spoken_words_wl_done",
           "spoken_words_wl_give",
@@ -8536,7 +8580,7 @@
       "zh-Hans",
       "zu"
     ],
-    "page_texts": 26730,
+    "page_texts": 26741,
     "root_texts": 3,
     "server_texts": 13920,
     "groups": [
