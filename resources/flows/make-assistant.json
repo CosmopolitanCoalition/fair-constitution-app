@@ -190,6 +190,21 @@
             "handsFree": true
         },
         {
+            "id": "room",
+            "kind": "info",
+            "chapter": "hear",
+            "title": "ma_room_h",
+            "lede": "ma_room_lede",
+            "say": "ma_room_say",
+            "when": {
+                "eq": [
+                    "answers.save.status",
+                    "accepted"
+                ]
+            },
+            "handsFree": true
+        },
+        {
             "id": "not-saved",
             "kind": "info",
             "chapter": "hear",

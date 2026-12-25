@@ -15,9 +15,9 @@ Opens a page on this screen or on one of your paired screens.
 
 ### Open an assistant (`ast_assistants`)
 
-- What it does: Open one of your named or shared assistants by its name, list them, make a new one, keep a throwaway one, or pin one or put one away. Give the person's words in text, for example: talk to the network administrator, list my assistants, make a writer assistant. It deletes none.
-- Reads: The names of the assistants you can read now, and whose they are.
-- Writes: Which assistant your voice talks to, a new assistant of your own, and the marks on your own list.
+- What it does: Open one of your named or shared assistants by its name, list them, make a new one, keep a throwaway one, pin one or put one away, or add one to a private room of yours, say who is in it, agree to one there or remove one. Give the person's words in text, for example: talk to the network administrator, list my assistants, make a writer assistant, add the writer assistant to the family room. It deletes none.
+- Reads: The names of the assistants you can read now, whose they are, and the assistants of your private rooms.
+- Writes: Which assistant your voice talks to, a new assistant of your own, the marks on your own list, and the assistants of a private room as its admins allow.
 - Approval: It makes a change that you can undo.
 - Smallest device level: S1 (a device that only speaks).
 - Words that start it: "List my assistants", "Which assistants do I have", "Make a new assistant", "Who am I talking to".

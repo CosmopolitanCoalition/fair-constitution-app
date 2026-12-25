@@ -2,8 +2,11 @@
 
 namespace App\Services\Assistant\Sessions;
 
+use App\Models\SocialSpace;
+use App\Models\User;
 use App\Services\Assistant\AssistantAccess;
 use App\Services\Assistant\Conversations;
+use App\Services\Assistant\Rooms\RoomAssistants;
 use App\Services\Assistant\Voice\CommandWords;
 use App\Services\Assistant\VoiceCommands;
 use App\Services\Flows\Spoken\SpokenWords;
@@ -20,6 +23,8 @@ use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
  *   "who am I talking to"                 the one that holds the voice now
  *   "make a writer assistant"             makes a personal one, from a template when the words name one
  *   "new conversation", "keep this assistant"   for the one that holds the voice now
+ *   "add the writer assistant to the family room", "which assistants are in the family room",
+ *   "i agree to the writer assistant in the family room"   the assistants of a private room (Rooms\RoomAssistants)
  *   "pin the writer assistant", "archive the writer assistant"   the marks on the person's own list
  *
  * Only a name of an assistant the person can read acts. Other words go on, so "talk to Ann" stays a
@@ -68,6 +73,12 @@ class SpokenAssistants
     {
         $this->page = null;
         $lex = CommandWords::current();
+        foreach (['add', 'remove', 'list', 'no', 'yes'] as $act) {
+            // The words name a room, so they are read before the shorter commands that can hold them.
+            if (($m = $lex->match('ast_room_'.$act, $t)) !== null) {
+                return ! $this->sessions->ready() ? null : $this->allowed($uid, fn () => $this->inRoom($uid, $act, (string) ($m['name'] ?? ''), (string) ($m['room'] ?? '')));
+            }
+        }
         $act = match (true) {
             $lex->is('ast_list', $t) => ['list', ''],
             $lex->is('ast_who', $t) => ['who', ''],
@@ -336,6 +347,90 @@ class SpokenAssistants
     private function which(array $found): string
     {
         return $this->say('say_which', ['names' => implode('. ', array_map(fn ($a) => $this->withOwner($a), $found))]);
+    }
+
+    // -- In a private room ----------------------------------------------------------------------
+
+    /**
+     * An assistant of a private room by voice. The person hears the terms with every yes and every add: who
+     * runs the model, where the messages go and what it looks up. When the person has more than one model,
+     * the page of the room opens and the model is chosen there.
+     */
+    private function inRoom(string $uid, string $act, string $name, string $room): string
+    {
+        $seats = app(RoomAssistants::class);
+        $me = User::query()->find($uid);
+        $rooms = ! $seats->ready() || $me === null ? collect() : SocialSpace::query()->where('is_private', true)
+            ->whereIn('id', DB::table('social_memberships')->select('space_id')->where('user_id', $uid)->whereNull('deleted_at'))->orderByDesc('created_at')->limit(200)->get()
+            ->filter(fn ($s) => CommandWords::norm((string) $s->title) === $room)->values();
+        if ($rooms->count() !== 1) {
+            return $this->say($rooms->isEmpty() ? 'say_room_none' : 'say_room_which', ['room' => $room]);
+        }
+        $space = $rooms->first();
+        $in = ['room' => (string) $space->title];
+        $this->page = ['title' => (string) $space->title, 'link' => $space->shortPath()];
+        if ($act === 'list') {
+            $all = $seats->view($space, $me)['seats'] ?? [];
+
+            return $all === [] ? $this->say('say_room_empty', $in)
+                : $this->say('say_room_list', $in + ['names' => implode(', ', array_column($all, 'name'))]).' '.implode(' ', array_map(fn ($s) => $s['name'].': '.$this->terms($s), $all));
+        }
+        try {
+            if ($act === 'add') {
+                $found = $this->named($uid, $name);
+                if (count($found) !== 1) {
+                    return $found === [] ? $this->say('say_none_named', ['name' => $name]) : $this->which($found);
+                }
+                $models = $seats->view($space, $me)['models'] ?? [];
+                if (count($models) > 1) {
+                    $this->show($uid, $space->shortPath(), (string) $space->title);
+
+                    return $this->say('say_room_choose', $in + ['name' => $this->title($found[0])]);
+                }
+                $id = $seats->add($space, $me, (string) $found[0]->id, (string) ($models[0]['key'] ?? ''));
+
+                return $this->say('say_room_added', $in + ['name' => $this->title($found[0])]).' '.$this->terms($this->seatOf($seats, $space, $me, $id));
+            }
+            $seat = null;
+            foreach ($seats->seats((string) $space->id) as $s) {
+                $seat = in_array($name, [CommandWords::norm((string) $s->name), CommandWords::current()->withoutTail('ast_word', CommandWords::norm((string) $s->name))], true) ? $s : $seat;
+            }
+            if ($seat === null) {
+                return $this->say('say_room_no_seat', $in + ['name' => $name]);
+            }
+            $in += ['name' => (string) $seat->name];
+            if ($act === 'remove') {
+                $seats->remove($space, $me, $seat);
+
+                return $this->say('say_room_removed', $in);
+            }
+            $seats->answer($space, $me, $seat, $act === 'yes', (string) $seat->terms_hash);
+
+            return $this->say('say_room_'.$act, $in).($act === 'yes' ? ' '.$this->terms($this->seatOf($seats, $space, $me, (string) $seat->id)) : '');
+        } catch (\DomainException $e) {
+            return $e->getMessage();
+        }
+    }
+
+    /** @return array<string, mixed> one seat as the page of the room shows it */
+    private function seatOf(RoomAssistants $seats, SocialSpace $space, User $me, string $id): array
+    {
+        return collect($seats->view($space, $me)['seats'] ?? [])->firstWhere('id', $id) ?? [];
+    }
+
+    /** What the room is told about an assistant, in the sentences the page shows. @param array<string, mixed> $seat */
+    private function terms(array $seat): string
+    {
+        if (($seat['runner'] ?? null) === null || ($seat['kind'] ?? '') === '') {
+            return $this->say('room_state_gone');
+        }
+
+        return implode(' ', array_filter([
+            $this->say('room_runs_'.$seat['kind'], ['runner' => ltrim((string) $seat['runner'], '@'), 'model' => (string) $seat['model']]),
+            $seat['host'] !== null ? $this->say('room_goes_host', ['host' => (string) $seat['host']]) : $this->say('room_goes_home'),
+            $seat['tools'] === [] ? $this->say('room_tools_none') : $this->say('room_tools', ['tools' => implode(', ', $seat['tools'])]),
+            $seat['state'] === 'ready' ? '' : $this->say('room_state_'.$seat['state']),
+        ]));
     }
 
     // -- The names ------------------------------------------------------------------------------

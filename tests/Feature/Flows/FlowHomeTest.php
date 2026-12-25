@@ -405,7 +405,8 @@ class FlowHomeTest extends TestCase
         $this->next($f, $q, 'save', 'heard');
         $this->assertSame('Editor: Texts and drafts. It keeps its own memories.', $this->getJson('/api/flows/'.$f.'/steps/heard'.$q)->assertOk()->json('words'));
         $this->next($f, $q, 'heard', 'next');
-        $this->finishPractice($f, 'next', ['tools' => 'refused', 'practice' => 'nothing']);
+        $this->next($f, $q, 'next', 'room');
+        $this->finishPractice($f, 'room', ['tools' => 'refused', 'practice' => 'nothing']);
         $this->assertSame($before, $this->rows());
 
         $walk('', 'blank', 'Quick one', 'throwaway');
