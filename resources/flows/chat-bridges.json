@@ -1,0 +1,238 @@
+{
+    "id": "chat-bridges",
+    "version": 1,
+    "title": "cb_title",
+    "spoken_names": [
+        "set up a bridge to outside chats",
+        "bring whatsapp chats to this box",
+        "connect outside chats"
+    ],
+    "keywords": [
+        "whatsapp",
+        "signal",
+        "telegram",
+        "discord",
+        "bridge",
+        "outside chats"
+    ],
+    "catalogue": "c_flow_setup",
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": [
+        "person"
+    ],
+    "audience": [
+        "person"
+    ],
+    "space": "personal",
+    "facts": [
+        "mode",
+        "signed_in"
+    ],
+    "extra_answers": [],
+    "modes": [
+        "real",
+        "practice"
+    ],
+    "practice": "sample-chat-bridges",
+    "learn": "cb_learn",
+    "minutes": 6,
+    "group": "box",
+    "launch": [
+        {
+            "surface": "node.bundles.bridges",
+            "label": "cb_launch"
+        }
+    ],
+    "done": "/node/bundles",
+    "steps": [
+        {
+            "id": "what",
+            "kind": "info",
+            "chapter": "what",
+            "title": "cb_what_h",
+            "lede": "cb_what_lede",
+            "say": "cb_what_say",
+            "handsFree": true
+        },
+        {
+            "id": "state",
+            "kind": "info",
+            "chapter": "what",
+            "title": "cb_state_h",
+            "lede": "cb_state_lede",
+            "say": "cb_state_say",
+            "read": {
+                "service": "bridge.state"
+            },
+            "screen": "LegFacts"
+        },
+        {
+            "id": "pick",
+            "kind": "own",
+            "screen": "Org2Pick",
+            "chapter": "service",
+            "title": "cb_pick_h",
+            "lede": "cb_pick_lede",
+            "say": "cb_pick_say",
+            "spoken": "org-pick",
+            "read": {
+                "service": "bridge.list"
+            },
+            "valid": {
+                "set": "answers.pick.id"
+            }
+        },
+        {
+            "id": "notice",
+            "kind": "info",
+            "chapter": "service",
+            "title": "cb_notice_h",
+            "lede": "cb_notice_lede",
+            "say": "cb_notice_say",
+            "read": {
+                "service": "bridge.notice"
+            },
+            "screen": "LegFacts"
+        },
+        {
+            "id": "app",
+            "kind": "own",
+            "screen": "SetupConnect",
+            "chapter": "key",
+            "title": "cb_app_h",
+            "lede": "cb_app_lede",
+            "say": "cb_app_say",
+            "spoken": "screen",
+            "read": {
+                "service": "bridge.console"
+            },
+            "when": {
+                "eq": [
+                    "answers.pick.app",
+                    "needed"
+                ]
+            }
+        },
+        {
+            "id": "number",
+            "kind": "input",
+            "chapter": "key",
+            "title": "cb_number_h",
+            "lede": "cb_number_lede",
+            "say": "cb_number_say",
+            "fields": [
+                {
+                    "name": "number",
+                    "type": "text",
+                    "label": "cb_number_number_label",
+                    "required": true,
+                    "max": 20
+                }
+            ],
+            "valid": {
+                "set": "answers.number.number"
+            },
+            "when": {
+                "eq": [
+                    "answers.pick.app",
+                    "needed"
+                ]
+            }
+        },
+        {
+            "id": "hash",
+            "kind": "act",
+            "chapter": "key",
+            "title": "cb_hash_h",
+            "lede": "cb_hash_lede",
+            "say": "cb_hash_say",
+            "act": {
+                "service": "bridge.telegram",
+                "label": "cb_hash_button",
+                "payload": {
+                    "number": "answers.number.number"
+                },
+                "sealed": [
+                    "token"
+                ]
+            },
+            "screen": "SetupKey",
+            "when": {
+                "eq": [
+                    "answers.pick.app",
+                    "needed"
+                ]
+            }
+        },
+        {
+            "id": "start",
+            "kind": "act",
+            "chapter": "service",
+            "title": "cb_start_h",
+            "lede": "cb_start_lede",
+            "say": "cb_start_say",
+            "act": {
+                "service": "bridge.start",
+                "label": "cb_start_button",
+                "payload": {
+                    "service": "answers.pick.id"
+                }
+            }
+        },
+        {
+            "id": "after",
+            "kind": "info",
+            "chapter": "after",
+            "title": "cb_after_h",
+            "lede": "cb_after_lede",
+            "say": "cb_after_say"
+        },
+        {
+            "id": "check",
+            "kind": "check",
+            "chapter": "check",
+            "title": "cb_check_h",
+            "lede": "cb_check_lede",
+            "say": "cb_check_say",
+            "when": {
+                "eq": [
+                    "facts.mode",
+                    "practice"
+                ]
+            },
+            "questions": [
+                {
+                    "id": "who",
+                    "q": "cb_check_who_q",
+                    "answer": "own",
+                    "options": [
+                        {
+                            "value": "all",
+                            "label": "cb_check_who_all"
+                        },
+                        {
+                            "value": "own",
+                            "label": "cb_check_who_own"
+                        }
+                    ]
+                },
+                {
+                    "id": "stop",
+                    "q": "cb_check_stop_q",
+                    "answer": "stay",
+                    "options": [
+                        {
+                            "value": "stay",
+                            "label": "cb_check_stop_stay"
+                        },
+                        {
+                            "value": "gone",
+                            "label": "cb_check_stop_gone"
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

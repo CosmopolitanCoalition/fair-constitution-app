@@ -11,6 +11,8 @@ The plain run rolls each of these that the box has. Both sides of a pair change 
   device control token               (.env, ~/.config/statecraft-device/token)
 --db-only   rolls the database password, and the replication password of a two-database setup.
 --mas-keys  rolls the MAS encryption key and the signing keys. People sign in to chat again.
+The bridges to outside chats have `php artisan matrix:setup --bridge=<name> --rotate-bridges`. Then the chat server
+and each bridge start again.
 APP_KEY has its own command, `php artisan security:rotate-app-key`, because stored data must be sealed again.
 
 A part whose program is not set up on this box is left out. A pair that does not agree stops the run
@@ -300,6 +302,8 @@ def show_list(box):
     print("APP_KEY: " + ("set, rolled with php artisan security:rotate-app-key" if env_get(box.env, "APP_KEY") else "not set"))
     print("redis password: " + ("set, changed by hand: the redis of the bundle has no password" if env_get(box.env, "REDIS_PASSWORD") else "not set"))
     print("chat admin token: " + ("set, changed by hand: the chat server gives it out" if env_get(box.env, "MATRIX_ADMIN_TOKEN") else "not set"))
+    bridges = len(re.findall(r"^MATRIX_BRIDGE_[A-Z]+_(?:AS_TOKEN|HS_TOKEN|API_SECRET|DB_PASSWORD)=\S", box.env, re.M))
+    print("secrets of the bridges to outside chats: " + ("set, rolled with php artisan matrix:setup --bridge=<name> --rotate-bridges" if bridges else "not set"))
     folders = glob.glob(os.path.join(glob.escape(os.path.dirname(os.path.abspath(box.root))), "secrets-backup-*"))
     print(f"folders with old secrets beside the repo: {len(folders)}")
     return 1 if problems else 0

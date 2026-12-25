@@ -85,6 +85,8 @@ class SecurityHiddenInstructionsTest extends TestCase
         'mbd_status',
         // Rows W-0501, W-0673: the last test of the mail line and of the names at home, from this box's own rows.
         'nbx_status',
+        // W-1118: which bridge runs, from this box's own rows.
+        'brg_status',
         // Lane follower-counts: the kept numbers of followers, from this box's own tables.
         'flc_followers', 'tkr_queue', 'sit_status',
         // W-1109: the tasks of the person's lists, from this box's own tables.

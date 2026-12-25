@@ -69,6 +69,7 @@ import signal
 import subprocess
 import sys
 import time
+from datetime import datetime
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -76,7 +77,8 @@ POLL_SECONDS = 5
 # The only compose profiles this step starts or stops. The app's own list must stay inside this set.
 # Lane node-mail (W-0501): "mail" is the node mail server.
 # Lane home-shares (W-0729): "folders" is the home file share.
-ALLOWED_PROFILES = {"broadcast", "voice", "tunnel", "relay", "mail", "folders", "tls"}
+# W-1118: "bridges" holds the bridges to outside chats.
+ALLOWED_PROFILES = {"broadcast", "voice", "tunnel", "relay", "mail", "folders", "tls", "bridges"}
 NAME = re.compile(r"^[a-z0-9][a-z0-9_-]{0,39}$")
 # The fixed steps a start may run first, by name. Each is a list of commands made of fixed words
 # only: nothing from the app reaches these command lines. The app's list (BundlePrograms::PREPARE)
@@ -87,6 +89,8 @@ NAME = re.compile(r"^[a-z0-9][a-z0-9_-]{0,39}$")
 # tunnel_token (W-0616): the tunnel. node:tunnel-token writes the token the owner saved on the page
 # "Reach from outside" into the owner-only file the tunnel service reads. The owner then needs no
 # terminal: Save on the page asks for this start. The command prints no token.
+# bridge_<service> (W-1118): a bridge to an outside chat service. matrix:setup --bridge makes its
+# registration, its settings and its database, and keeps every secret the box has.
 PREPARE = {
     "matrix_setup": [
         ["docker", "compose", "exec", "-T", "app", "php", "artisan", "matrix:setup"],
@@ -95,7 +99,25 @@ PREPARE = {
     "tunnel_token": [
         ["docker", "compose", "exec", "-T", "app", "php", "artisan", "node:tunnel-token", "--keep-file"],
     ],
+    "bridge_whatsapp": [
+        ["docker", "compose", "exec", "-T", "app", "php", "artisan", "matrix:setup", "--bridge=whatsapp"],
+        ["docker", "compose", "exec", "-T", "app", "php", "artisan", "config:cache"],
+    ],
+    "bridge_signal": [
+        ["docker", "compose", "exec", "-T", "app", "php", "artisan", "matrix:setup", "--bridge=signal"],
+        ["docker", "compose", "exec", "-T", "app", "php", "artisan", "config:cache"],
+    ],
+    "bridge_telegram": [
+        ["docker", "compose", "exec", "-T", "app", "php", "artisan", "matrix:setup", "--bridge=telegram"],
+        ["docker", "compose", "exec", "-T", "app", "php", "artisan", "config:cache"],
+    ],
+    "bridge_discord": [
+        ["docker", "compose", "exec", "-T", "app", "php", "artisan", "matrix:setup", "--bridge=discord"],
+        ["docker", "compose", "exec", "-T", "app", "php", "artisan", "config:cache"],
+    ],
 }
+# W-1118: where matrix:setup writes the registrations of the bridges, and one stamp file per bridge.
+BRIDGE_CONF = "docker/matrix/conf.d"
 FOLDER = re.compile(r"^storage/app/[a-z0-9_-]{1,40}$")
 # Lane mapserve (W-0794): the fixed host actions for the map baseline, by name. Fixed words only.
 BASELINE_ACTIONS = {
@@ -126,7 +148,9 @@ def claim_lease() -> int:
     # compose (1), observe: inspect + stats per service and du per folder, bounded by NAME/FOLDER
     # checks to a few each; the report (1). Four services and four folders cover every program.
     observe = 4 * 2 + 4
-    return COMMAND_SECONDS * (prepare + 1 + observe + 1)
+    # W-1118: the chat server and the bridge are each looked at, and started again when they are older than their settings.
+    again = 2 * 2
+    return COMMAND_SECONDS * (prepare + 1 + again + observe + 1)
 
 
 def run(cmd: list[str], check: bool = False, timeout: int = COMMAND_SECONDS) -> subprocess.CompletedProcess:
@@ -491,6 +515,47 @@ def ensure_stream_secret(action: str, plan: dict, runner=run, dry_run: bool = Fa
             raise RuntimeError("the settings of the app could not be read again")
 
 
+def started_at(container: str, runner=run) -> float | None:
+    """When a running container started, in seconds, or None when it does not run."""
+    r = runner(["docker", "inspect", "--format", "{{.State.Running}} {{.State.StartedAt}}", container])
+    m = re.match(r"^true (\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)", r.stdout.strip()) if r.returncode == 0 else None
+    return datetime.fromisoformat(m.group(1) + "+00:00").timestamp() if m else None
+
+
+def newest(paths) -> float | None:
+    """The time of the newest of these files, or None when none can be read."""
+    times = []
+    for p in paths:
+        try:
+            times.append(p.stat().st_mtime)
+        except OSError:
+            pass
+    return max(times, default=None)
+
+
+def start_again_when_older(service: str, profile: str, files, runner=run, dry_run: bool = False) -> bool:
+    """W-1118: a program reads its settings when it starts. When it runs and one of these files is newer
+    than its start, it is started again. A program that does not run is left alone."""
+    written = newest(files)
+    if written is None or dry_run:
+        return False
+    began = started_at(f"{prefix()}_{service}", runner)
+    if began is None or began > written:
+        return False
+    cmd = ["docker", "compose", "--profile", profile, "restart", service]
+    print("[..]", " ".join(cmd))
+    r = runner(cmd)
+    if r.returncode != 0:
+        raise RuntimeError(f"{service} could not be started again: " + (r.stderr or "").strip()[-200:])
+    return True
+
+
+def bridge_registrations(root: Path | None = None) -> list[Path]:
+    """The files of the bridges that the chat server reads when it starts."""
+    conf = (root or REPO_ROOT) / BRIDGE_CONF
+    return [conf / "40-bridges.yaml", *sorted((conf / "bridges").glob("*.yaml"))]
+
+
 def checked_plan(plan: dict) -> dict:
     """Refuses a plan with a profile outside ALLOWED_PROFILES or a name of an unexpected shape."""
     profile = str(plan.get("profile", ""))
@@ -601,6 +666,10 @@ def carry_out(plan: dict, runner=run, dry_run: bool = False) -> None:
             if r.returncode != 0:
                 # stdout of a prepare step can name secrets: only the end of stderr is kept.
                 raise RuntimeError(f"the step {' '.join(step[-2:])} failed: " + ((r.stderr or "").strip()[-200:] or f"exit {r.returncode}"))
+        bridge = action == "start" and plan["profile"] == "bridges"
+        if bridge:
+            # The chat server learns of the bridges only when it starts. This runs once, at the first bridge.
+            start_again_when_older("matrix", "voice", bridge_registrations(), runner, dry_run)
         if cmd is not None:
             if dry_run:
                 print("[dry-run] would run:", " ".join(cmd))
@@ -609,6 +678,10 @@ def carry_out(plan: dict, runner=run, dry_run: bool = False) -> None:
                 r = runner(cmd)
                 if r.returncode != 0:
                     raise RuntimeError((r.stderr or r.stdout or "docker compose failed").strip()[-300:])
+        if bridge:
+            for service in plan["services"]:
+                stamp = REPO_ROOT / BRIDGE_CONF / "bridges" / (service.removeprefix("bridge-") + ".stamp")
+                start_again_when_older(service, "bridges", [stamp], runner, dry_run)
         state = observe(plan, runner)
         done = {"start": "Started.", "stop": "Stopped. The data is kept.", "check": "Checked."}[action]
         report(state, True, done, request_id=request_id, runner=runner, dry_run=dry_run)

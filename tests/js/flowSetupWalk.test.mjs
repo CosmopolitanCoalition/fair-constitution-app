@@ -19,7 +19,7 @@ const read = (rel) => readFileSync(new URL('../../' + rel, import.meta.url), 'ut
 const json = (rel) => JSON.parse(read(rel));
 // Wave Q (rows W-0498, W-0824): manage-domain and box-certificates walk on the same harness.
 // Rows W-0501, W-0673: own-mail and home-names.
-const FLOWS = ['own-domain', 'manage-domain', 'box-certificates', 'reach-box', 'set-up-bundle', 'own-mail', 'home-names'];
+const FLOWS = ['own-domain', 'manage-domain', 'box-certificates', 'reach-box', 'set-up-bundle', 'own-mail', 'home-names', 'chat-bridges'];
 const CAT = englishCatalogue();
 const BOX = Object.fromEntries(Object.entries(CAT).filter(([k]) => k.startsWith('c_flow_setup.')).map(([k, v]) => [k.slice(13), v]));
 
@@ -49,6 +49,11 @@ function reply(service) {
         case 'mail.records': return { ...r, lines: [{ key: 'om_records_self' }], links: [{ key: 'om_open_mail', href: '/settings/mail' }], records: ['mx', 'a', 'spf', 'dkim', 'dmarc'].map((a) => ({ about: 'mail_' + a, type: 'TXT', host: a + '.example.org', value: 'value of ' + a })) };
         case 'names.state': return { ...r, may_act: true, lines: [{ key: 'hn_count', args: { n: 2 } }, { key: 'hn_no_home' }, { key: 'hn_unknown', args: { name: 'Cedar' } }, { key: 'hn_untested' }] };
         case 'names.entries': return { ...r, lines: [], links: [{ key: 'hn_open_page', href: '/node/local-names' }], records: [{ about: 'override', name: 'box.example.org', value: '192.0.2.9', fields: [['host', 'box'], ['parent', 'example.org'], ['ip', '192.0.2.9'], ['note', 'This box']].map(([name, value]) => ({ name, value })) }] };
+        // W-1118.
+        case 'bridge.state': return { ...r, may_act: true, lines: [{ key: 'cb_runs', args: { name: 'Signal' } }, { key: 'cb_runs_not', args: { name: 'Telegram' } }] };
+        case 'bridge.list': return { ...r, lines: [], items: ['Signal', 'Telegram'].map((name) => ({ id: name.toLowerCase(), name, line: { key: 'cb_item', args: { name } }, keep: { app: name === 'Telegram' ? 'needed' : 'none' } })) };
+        case 'bridge.notice': return { ...r, lines: [{ key: 'cb_risk', args: { text: 'It can close an account.' } }, { key: 'cb_licence', args: { name: 'Telegram', licence: 'AGPL-3.0', address: 'https://github.com/mautrix/telegram' } }] };
+        case 'bridge.console': return { ...r, records: [], lines: [], services: [{ id: 'telegram_app', name: 'Telegram', made: false, page: null, console: 'https://my.telegram.org/apps', help: null, video: null }] };
         case 'bundle.list': return { ...r, lines: [], items: [{ id: 'mail_calendar', name: 'Mail and calendar', line: { key: 'sb_item', args: { name: 'Mail and calendar' } }, lines: [{ key: 'sb_does', args: { note: 'Your mail.' } }, { key: 'sb_needs', args: { name: 'Google or Microsoft' } }], keep: { first: 'account' } }] };
         case 'bundle.first': return { ...r, name: 'An account', made: false, required: true, services: [G, MS], lines: [{ key: 'sb_conn_need', args: { name: 'An account', why: 'It holds your mail.' } }] };
         case 'bundle.second': return { ...r, name: 'Mail', made: true, required: false, services: [{ ...G, made: true }], lines: [{ key: 'sb_conn_made', args: { name: 'Mail' } }] };
@@ -126,7 +131,7 @@ const JOB = {
     'manage-domain': { domain: 'host', box: 'host', host: 'host', stop: 'stop', owner: 'alias', alias: 'alias', 'set-alias': 'alias', warn: 'remove', remove: 'remove' },
     'box-certificates': { authority: 'service', contact: 'service', save: 'service', 'key-domain': 'key', 'key-make': 'key', key: 'key', name: 'grant', box: 'grant', give: 'grant', address: 'request', ask: 'request', renew: 'renew' },
 };
-const ALL = { 'own-domain': D, 'manage-domain': MD, 'box-certificates': BC, 'reach-box': { host: { host: 'box.example.com' } }, 'own-mail': { box: BOXES, line: { value: 'tls' }, address: { host: 'home.example.org' }, service: { mx: 'mx1.example.net', spf: '' } }, 'home-names': {}, 'set-up-bundle': { pick: { id: 'mail_calendar', name: 'Mail and calendar', first: 'account', second: 'mail' }, test: { status: 'accepted' } } };
+const ALL = { 'own-domain': D, 'manage-domain': MD, 'box-certificates': BC, 'reach-box': { host: { host: 'box.example.com' } }, 'own-mail': { box: BOXES, line: { value: 'tls' }, address: { host: 'home.example.org' }, service: { mx: 'mx1.example.net', spf: '' } }, 'home-names': {}, 'chat-bridges': { pick: { id: 'telegram', name: 'Telegram', app: 'needed' }, app: { id: 'telegram_app' }, number: { number: '1234567' } }, 'set-up-bundle': { pick: { id: 'mail_calendar', name: 'Mail and calendar', first: 'account', second: 'mail' }, test: { status: 'accepted' } } };
 const WAY = { host: 'tunnel', make: 'tunnel', token: 'tunnel', port: 'name', point: 'name', test: 'tunnel', router: 'direct', start: 'direct', home: 'direct', auto: 'auto' };
 /* The way of the mail that puts a step of own-mail on the path. */
 const MAIL_WAY = { box: 'box', line: 'box', address: 'box', ask: 'box', permit: 'carry', service: 'service', 'save-service': 'service' };
@@ -252,7 +257,7 @@ test('the step that makes the DNS key shows the provider page, the help document
 
 test('each page opens its guide with one button, and the setup page shows the document, the code and the video slot', () => {
     for (const [page, surface, flow] of [['Node/Reach', 'node.reach', 'reach-box'], ['Personal/Domains', 'settings.domains', 'own-domain'], ['Personal/Domains', 'settings.domains.manage', 'manage-domain'],
-        ['Operator/Dns', 'operator.dns', 'box-certificates'], ['Node/Bundles', 'node.bundles', 'set-up-bundle'], ['Components:Mail/MailLine', 'settings.mail', 'own-mail'], ['Node/LocalNames', 'node.local-names', 'home-names']]) {
+        ['Operator/Dns', 'operator.dns', 'box-certificates'], ['Node/Bundles', 'node.bundles', 'set-up-bundle'], ['Components:Mail/MailLine', 'settings.mail', 'own-mail'], ['Node/LocalNames', 'node.local-names', 'home-names'], ['Components:Node/ChatBridges', 'node.bundles.bridges', 'chat-bridges']]) {
         const src = read(page.startsWith('Components:') ? 'resources/js/Components/' + page.slice(11) + '.vue' : 'resources/js/Pages/' + page + '.vue');
         assert.equal(src.split(`surface="${surface}"`).length, 2, page);
         assert.ok(src.includes(`flow="${flow}"`), page);

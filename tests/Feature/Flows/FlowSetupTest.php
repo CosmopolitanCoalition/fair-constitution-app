@@ -38,7 +38,7 @@ class FlowSetupTest extends TestCase
     use RefusalWords, SpokenWalk;
 
     /** The flows this test walks end to end. FlowPracticeProofTest walks every other flow file. */
-    public const WALKS = ['own-domain', 'manage-domain', 'box-certificates', 'reach-box', 'set-up-bundle', 'own-mail', 'home-names'];
+    public const WALKS = ['own-domain', 'manage-domain', 'box-certificates', 'reach-box', 'set-up-bundle', 'own-mail', 'home-names', 'chat-bridges'];
 
     private const MIGRATIONS = [
         '2026_11_02_120000_create_personal_workspace_tables', '2026_11_04_200000_create_node_choices_table', '2026_12_03_120000_create_personal_notes_table',
@@ -247,6 +247,8 @@ class FlowSetupTest extends TestCase
             // Rows W-0501, W-0673: long values to copy need a screen. A box that carries the mail of another one has none.
             'own-mail' => ['stops at records', 'stops at records', 'stops at records', 'stops at records', 'finishes'],
             'home-names' => ['stops at entries'],
+            // W-1118: the hash of the Telegram app needs a screen.
+            'chat-bridges' => ['finishes', 'stops at app'],
         ], $ends);
     }
 

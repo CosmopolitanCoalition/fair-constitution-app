@@ -1520,6 +1520,8 @@ Route::middleware('auth')->prefix('node')->group(function () {
     // Lane bundles (W-0526): the operator asks the host to start, stop or check a bundle program; anyone signed in checks its health.
     Route::post('/bundles/programs/request', [\App\Http\Controllers\Node\BundleProgramsController::class, 'request'])->middleware('throttle:20,1,jv-bundles-programs-request')->name('node.bundles.programs.request');
     Route::post('/bundles/programs/check', [\App\Http\Controllers\Node\BundleProgramsController::class, 'check'])->middleware('throttle:12,1,jv-bundles-programs-check')->name('node.bundles.programs.check');
+    // W-1118 - the owner of the box saves the Telegram app of the box for the bridge to Telegram.
+    Route::post('/bundles/bridges/telegram', [\App\Http\Controllers\Node\ChatBridgesController::class, 'telegram'])->middleware('throttle:10,1,jv-bridges-telegram')->name('node.bundles.bridges.telegram');
     // Lane bundle-check (W-0747): the check before an install or a removal, the decision on it, and the separate removal of the data.
     Route::post('/bundles/checks/install', [\App\Http\Controllers\Node\BundleCheckController::class, 'install'])->middleware('throttle:30,1,jv-bck-install')->name('node.bundles.checks.install');
     Route::post('/bundles/checks/remove', [\App\Http\Controllers\Node\BundleCheckController::class, 'removal'])->middleware('throttle:30,1,jv-bck-remove')->name('node.bundles.checks.remove');

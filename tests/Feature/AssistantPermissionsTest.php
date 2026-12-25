@@ -79,6 +79,8 @@ class AssistantPermissionsTest extends TestCase
         'mbd_status', 'mbd_get', 'mbd_stop',
         // Rows W-0501, W-0539, W-0673.
         'nbx_status', 'nbx_mail_test', 'nbx_records', 'nbx_names_test', 'nbx_tunnel',
+        // W-1118.
+        'brg_status', 'brg_start', 'brg_stop',
         // Lane follower-counts.
         'flc_followers',
         // W-1050: the toolkit requests.

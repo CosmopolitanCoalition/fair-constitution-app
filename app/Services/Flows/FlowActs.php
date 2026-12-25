@@ -195,6 +195,13 @@ class FlowActs
         'mail.offer' => ['writes' => true, 'fields' => ['box'], 'class' => Box\MailGuide::class],
         'mail.service' => ['writes' => true, 'fields' => ['mx', 'spf'], 'class' => Box\MailGuide::class],
         'mail.records' => ['writes' => false, 'fields' => [], 'class' => Box\MailGuide::class],
+        // W-1118: chat-bridges (the programs that bring outside chats into this box).
+        'bridge.state' => ['writes' => false, 'fields' => [], 'class' => Box\BridgesGuide::class],
+        'bridge.list' => ['writes' => false, 'fields' => [], 'class' => Box\BridgesGuide::class],
+        'bridge.notice' => ['writes' => false, 'fields' => [], 'class' => Box\BridgesGuide::class],
+        'bridge.console' => ['writes' => false, 'fields' => [], 'class' => Box\BridgesGuide::class],
+        'bridge.telegram' => ['writes' => true, 'fields' => ['number', 'token'], 'class' => Box\BridgesGuide::class],
+        'bridge.start' => ['writes' => true, 'fields' => ['service'], 'class' => Box\BridgesGuide::class],
         'mail.publish' => ['writes' => true, 'fields' => [], 'class' => Box\MailGuide::class],
         'names.state' => ['writes' => false, 'fields' => [], 'class' => Box\HomeNamesGuide::class],
         'names.entries' => ['writes' => false, 'fields' => [], 'class' => Box\HomeNamesGuide::class],

@@ -51,6 +51,45 @@ reach it):
 2. Establish the **`matrix.homeserver`** channel (console → Matrix section, or
    `mesh:role qualify/request/approve matrix.homeserver`).
 
+## Bridges to outside chats (W-1118)
+
+A bridge brings the WhatsApp, Signal, Telegram or Discord chats of a person into rooms of this box, and takes
+the answers back. Each bridge is a program of the mautrix project, at a fixed version, unchanged, in its own
+container. All are off until the owner of the box starts one: page **Tools to add** (`/node/bundles`), part
+**Bridges to outside chats**, or the guide `chat-bridges`, or the assistant ("start the Signal bridge").
+
+| Service | Compose service | Image | Port inside the box |
+|---|---|---|---|
+| WhatsApp | `bridge-whatsapp` | `dock.mau.dev/mautrix/whatsapp:v26.12` | 29318 |
+| Signal | `bridge-signal` | `dock.mau.dev/mautrix/signal:v26.12` | 29328 |
+| Telegram | `bridge-telegram` | `dock.mau.dev/mautrix/telegram:v26.12` | 29317 |
+| Discord | `bridge-discord` | `dock.mau.dev/mautrix/discord:v0.7.8` | 29334 |
+
+Licence: AGPL-3.0. Sources: <https://github.com/mautrix/whatsapp>, <https://github.com/mautrix/signal>,
+<https://github.com/mautrix/telegram>, <https://github.com/mautrix/discord>. SMS needs no bridge: it uses Twilio.
+
+What a start does:
+
+1. The host step runs `php artisan matrix:setup --bridge=<service>`. It keeps every secret the box has.
+   - It writes the registrations of all four bridges and one shared registration (`puppet`) to
+     `docker/matrix/conf.d/bridges/`, and their list to `docker/matrix/conf.d/40-bridges.yaml`. With `puppet` a
+     bridge writes as the person (`@u-...`), so an answer typed on the phone shows as the person's own message.
+   - It writes the settings of the bridge to `storage/app/bridge-<service>/config.yaml`.
+   - It makes one database and one database user for the bridge (`bridge_<service>`). That user owns no other database.
+2. At the first bridge the chat server starts again one time, so it reads the registrations.
+3. The bridge starts. Its memory limit is `MEM_BRIDGE` (384m). It publishes no port.
+
+Rules the settings hold: only people of this box use a bridge; each person has rooms of their own; a bridged room
+goes to no other box; no message text is in a log. The rooms are not end-to-end encrypted on this box, because
+the box shows them on its pages.
+
+- Telegram needs an app number and an app hash from <https://my.telegram.org/apps>. The owner saves them on the page.
+- `MATRIX_DOMAIN` must be right before the first bridge starts. It cannot change later.
+- New secrets for the bridges: `php artisan matrix:setup --bridge=signal --rotate-bridges`, then start the chat server
+  and the bridges again.
+- To delete the data of a bridge: stop it, then drop the database `bridge_<service>` and the folder
+  `storage/app/bridge-<service>`.
+
 ## Notes
 
 - `server_name` and the federation `self_url` are the two values peers pin — treat both as **locked**.

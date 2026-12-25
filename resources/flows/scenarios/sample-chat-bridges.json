@@ -1,0 +1,40 @@
+{
+    "id": "sample-chat-bridges",
+    "version": 1,
+    "cast": [],
+    "world": [],
+    "moves": [],
+    "prove": [
+        {
+            "name": "signal",
+            "answers": {
+                "pick": {
+                    "id": "signal",
+                    "name": "Signal",
+                    "app": "none"
+                }
+            }
+        },
+        {
+            "name": "telegram-with-its-app",
+            "answers": {
+                "pick": {
+                    "id": "telegram",
+                    "name": "Telegram",
+                    "app": "needed"
+                },
+                "app": {
+                    "id": "telegram_app"
+                },
+                "number": {
+                    "number": "1234567"
+                }
+            },
+            "sealed": {
+                "hash": {
+                    "token": "sample-dns-key-text-for-practice-only-nothing-real"
+                }
+            }
+        }
+    ]
+}
