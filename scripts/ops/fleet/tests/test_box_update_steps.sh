@@ -100,7 +100,7 @@ case "$*" in
     echo "i18n of $(cat "$S/head")" > public/i18n/en.json ;;
   "compose ps -q nginx"*) [ -d "$S/web" ] && echo web1; exit 0 ;;
   "compose config nginx"*) for f in docker/nginx/*.conf; do echo "target: /etc/nginx/conf.d/${f##*/}"; done ;;
-  "compose exec -T nginx cat"*) cat "$S/web/${*##*/}" ;;
+  "compose exec -T nginx cat"*) for last; do :; done; cat "$S/web/${last##*/}" ;;
   "compose up -d --no-deps --force-recreate nginx"*) cp docker/nginx/*.conf "$S/web/" ;;
   *) exit 0 ;;
 esac

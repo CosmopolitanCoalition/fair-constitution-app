@@ -532,7 +532,7 @@ web_settings_old() {
   [ -n "$(docker compose ps -q nginx 2>/dev/null </dev/null)" ] || return 1
   for f in docker/nginx/default.conf docker/nginx/signing.conf; do
     [ -f "$f" ] && docker compose config nginx 2>/dev/null </dev/null | grep -q "/${f##*/}\$" || continue
-    docker compose exec -T nginx cat "/etc/nginx/conf.d/${f##*/}" 2>/dev/null </dev/null | cmp -s - "$f" || return 0
+    [ "$(docker compose exec -T nginx cat "/etc/nginx/conf.d/${f##*/}" 2>/dev/null </dev/null)" = "$(cat "$f")" ] || return 0
   done
   return 1
 }
