@@ -38,6 +38,8 @@ class VoiceCommands
         'services' => '/connections/services',
         // Work row W-1108: the list of every connection with a guide.
         'offer' => '/connections/offer',
+        // W-1118: the page where a person links an own outside chat account.
+        'chatlinks' => '/connections/chats',
         // Lane timers (W-0623).
         'timers' => '/workspace/timers',
     ];

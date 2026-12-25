@@ -172,6 +172,9 @@ test('every launch surface of a flow file is placed on a page', () => {
     // W-1050: the print card of the page Toolkits.
     assert.match(read('resources/js/Pages/Personal/Toolkits.vue'), /<ToolkitPrintCard v-if/);
     pages.push(read('resources/js/Components/Sites/ToolkitPrintCard.vue'));
+    // W-1118: the bridges to outside chats of the page Tools to add.
+    assert.match(read('resources/js/Pages/Node/Bundles.vue'), /<ChatBridges :bridges/);
+    pages.push(read('resources/js/Components/Node/ChatBridges.vue'));
     // W-0622: the phone numbers part of the page People outside the mesh.
     assert.match(read('resources/js/Pages/Personal/Outside.vue'), /<PhoneNumbers :phone/);
     pages.push(read('resources/js/Components/Outside/PhoneNumbers.vue'));

@@ -238,11 +238,14 @@ Route::post('/outside/hook/{token}', [\App\Http\Controllers\Personal\OutsideCont
 
 // Lane twilio-calls (W-0622) - Twilio posts texts, calls and their reports here. No key: the token names the number and the X-Twilio-Signature is the guard.
 Route::post('/outside/twilio/{token}/{event}/{call?}', [\App\Http\Controllers\Personal\TwilioHookController::class, 'handle'])
-    ->where(['token' => '[A-Za-z0-9]{40}', 'event' => 'sms|sms-status|voice|dial|record|recording|call-status|bridge|assistant-pin|assistant|menu|attendant-lang|attendant|attendant-transfer|attendant-stream', 'call' => '[0-9a-fA-F-]{36}'])
+    ->where(['token' => '[A-Za-z0-9]{40}', 'event' => 'sms|sms-status|voice|dial|record|recording|call-status|bridge|assistant-pin|assistant|menu|attendant-lang|attendant|attendant-transfer|attendant-stream|room-code|room-wait|room-done', 'call' => '[0-9a-fA-F-]{36}'])
     ->middleware('throttle:240,1,twl-hook');
 // The phone assistant (W-0622) - the stream bridge of this box posts the sound of what a caller said and gets the spoken answer. No key: the one-call mark that the call instructions gave the stream is the guard.
 Route::post('/outside/phone-stream/{call}/turn', [\App\Http\Controllers\Personal\PhoneStreamController::class, 'turn'])
     ->whereUuid('call')->middleware('throttle:120,1,pha-stream');
+// W-1118 - the same bridge brings a caller into a call of this box: it asks for the call server one time, and then every short while if the caller may stay. The same one-call mark is the guard.
+Route::post('/outside/phone-stream/{call}/room', [\App\Http\Controllers\Personal\PhoneStreamController::class, 'room'])
+    ->whereUuid('call')->middleware('throttle:240,1,pha-room');
 // Work row W-0532 - the Alexa channel: a skill of the person posts each request here. The key of the person rides in the request (account linking).
 Route::post('/assistant/alexa', [\App\Http\Controllers\Personal\Api\AlexaApiController::class, 'handle'])
     ->middleware([\App\Http\Middleware\AlexaAccessToken::class, 'api.key:assistant:alexa', 'throttle:60,1,prs-alexa']);

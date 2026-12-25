@@ -2,6 +2,8 @@
 
 namespace App\Services\Node;
 
+use App\Services\Matrix\Bridges\BoxBridges;
+use App\Services\Matrix\Bridges\BridgeCatalog;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -96,6 +98,20 @@ class BundlePrograms
             // W-0616: a start first writes the token the owner saved into the file the tunnel reads.
             'prepare' => 'tunnel_token',
         ],
+        // W-1118: a caller on a telephone joins a call of the box with a code (App\Services\Rooms\PhoneRooms). A start writes
+        // the settings (`php artisan node:phone-calls`) and then asks for the call server, which starts again with them.
+        'phone_calls' => [
+            'name' => 'Calls by telephone',
+            'note' => 'People join a call of this box from any telephone, with a code. It needs a Twilio number and an outside address.',
+            'profile' => 'phone',
+            'services' => ['phone_stream', 'livekit_sip'],
+            'folders' => [],
+            'probe' => ['host' => 'phone_stream', 'port' => 8766],
+            'bundles' => [],
+            'estimate_mb' => 150,
+            'prepare' => 'phone_calls',
+            'with' => ['call_server'],
+        ],
         'relay' => [
             'name' => 'Relay to another box',
             'note' => 'A private tunnel between this box and a box that relays for it.',
@@ -186,6 +202,57 @@ class BundlePrograms
             'bundles' => ['signing'],
             'estimate_mb' => 400,
         ],
+        // W-1118: the bridges to outside chats (App\Services\Matrix\Bridges\BridgeCatalog holds their facts). Each is the
+        // unchanged container of its makers, under the licence AGPL-3.0. A start first runs `php artisan matrix:setup
+        // --bridge=<service>`, which makes its registration, its settings and its database, and asks for the chat server too.
+        'bridge_whatsapp' => [
+            'name' => 'WhatsApp bridge',
+            'note' => 'Brings the WhatsApp chats of a person into the chats of this box.',
+            'profile' => 'bridges',
+            'services' => ['bridge-whatsapp'],
+            'folders' => ['storage/app/bridge-whatsapp'],
+            'probe' => ['host' => 'bridge-whatsapp', 'port' => 29318],
+            'bundles' => [],
+            'estimate_mb' => 120,
+            'prepare' => 'bridge_whatsapp',
+            'with' => ['chat_calls'],
+        ],
+        'bridge_signal' => [
+            'name' => 'Signal bridge',
+            'note' => 'Brings the Signal chats of a person into the chats of this box.',
+            'profile' => 'bridges',
+            'services' => ['bridge-signal'],
+            'folders' => ['storage/app/bridge-signal'],
+            'probe' => ['host' => 'bridge-signal', 'port' => 29328],
+            'bundles' => [],
+            'estimate_mb' => 120,
+            'prepare' => 'bridge_signal',
+            'with' => ['chat_calls'],
+        ],
+        'bridge_telegram' => [
+            'name' => 'Telegram bridge',
+            'note' => 'Brings the Telegram chats of a person into the chats of this box.',
+            'profile' => 'bridges',
+            'services' => ['bridge-telegram'],
+            'folders' => ['storage/app/bridge-telegram'],
+            'probe' => ['host' => 'bridge-telegram', 'port' => 29317],
+            'bundles' => [],
+            'estimate_mb' => 120,
+            'prepare' => 'bridge_telegram',
+            'with' => ['chat_calls'],
+        ],
+        'bridge_discord' => [
+            'name' => 'Discord bridge',
+            'note' => 'Brings a Discord server or the Discord chats of a person into the chats of this box.',
+            'profile' => 'bridges',
+            'services' => ['bridge-discord'],
+            'folders' => ['storage/app/bridge-discord'],
+            'probe' => ['host' => 'bridge-discord', 'port' => 29334],
+            'bundles' => [],
+            'estimate_mb' => 120,
+            'prepare' => 'bridge_discord',
+            'with' => ['chat_calls'],
+        ],
     ];
 
     /** How many past requests of one program the page shows. */
@@ -267,6 +334,11 @@ class BundlePrograms
         }
         if (! $this->ready()) {
             return __('This box needs a database update before that can be saved.');
+        }
+        // W-1118: a bridge that lacks a value its makers ask for is not started; the sentence says what to do.
+        $bridge = $action === 'start' ? BridgeCatalog::ofProgram($programId) : null;
+        if ($bridge !== null && ($lacks = app(BoxBridges::class)->missing($bridge)) !== null) {
+            return $lacks;
         }
         $now = $at === null ? now() : \Illuminate\Support\Carbon::instance($at);
         $waiting = DB::table(self::TABLE)->where('program', $programId)->where('status', 'pending')->orderByDesc('requested_at')->first(['id', 'action']);
@@ -375,7 +447,7 @@ class BundlePrograms
     }
 
     /** The names of the fixed steps a host may run before a start. The host step holds the same list. */
-    public const PREPARE = ['matrix_setup', 'tunnel_token', 'meeting_files', 'private_net_files'];
+    public const PREPARE = ['matrix_setup', 'tunnel_token', 'meeting_files', 'private_net_files', 'bridge_whatsapp', 'bridge_signal', 'bridge_telegram', 'bridge_discord', 'phone_calls'];
 
     /**
      * What the host needs for one program: the compose profile, the services and the data folders,
@@ -657,6 +729,9 @@ class BundlePrograms
                 'id' => $id, 'name' => $program['name'], 'note' => $program['note'], 'profile' => $program['profile'],
                 'services' => $program['services'], 'folders' => $program['folders'], 'bundles' => $bundles,
                 'can_probe' => $program['probe'] !== null,
+                // W-1118: a program of other makers under a licence that asks for a link to its source.
+                'origin' => ($bridge = BridgeCatalog::ofProgram($id)) === null ? null
+                    : ['licence' => BridgeCatalog::LICENCE, 'source' => BridgeCatalog::SERVICES[$bridge]['source'], 'version' => BridgeCatalog::SERVICES[$bridge]['version']],
                 'health' => $this->health($id),
                 'figures' => $this->figures($id),
                 'requests' => $this->history($id),

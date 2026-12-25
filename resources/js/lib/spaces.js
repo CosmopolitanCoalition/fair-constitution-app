@@ -114,6 +114,7 @@ export const SPACE_RULES = [
     ['/mail', 'me'],
     ['/receptionist', 'me'],
     ['/outside', 'me'],
+    ['/bridge-chats', 'me'],
     ['/posts', 'me'],
     ['/share-in', 'me'],
     ['/approvals', 'me'],

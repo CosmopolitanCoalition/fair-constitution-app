@@ -103,6 +103,23 @@ class NoticeBridge
         ]) !== null;
     }
 
+    /** W-1118: a message of a chat that a bridge brings in (WhatsApp, Signal, Telegram, Discord). Each one is raised once. */
+    public function bridged(string $uid, string $chatId, string $messageId): bool
+    {
+        if (! $this->on()) {
+            return false;
+        }
+        $key = \App\Services\Matrix\Bridges\BridgeNotice::event($messageId);
+        if ($this->seen($uid, $key)) {
+            return true;
+        }
+
+        return $this->notifier->toPerson($uid, 'messages', 2, fn () => __('New message'), '', $key, [
+            'channels' => ['push'],
+            'push' => ['category' => 'messages', 'event' => $key, 'context' => \App\Services\Matrix\Bridges\BridgeNotice::context($chatId, $messageId)],
+        ]) !== null;
+    }
+
     /** A call in a private room rings one member. One ring a minute for each room and member. */
     public function call(string $uid, string $spaceId): bool
     {

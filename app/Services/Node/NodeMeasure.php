@@ -39,7 +39,7 @@ class NodeMeasure
     ];
 
     /** Services outside every kit. They are listed only when a measurement of them exists. */
-    public const OTHER = ['vite', 'mediamtx', 'phone_stream', 'tlsproxy'];
+    public const OTHER = ['vite', 'mediamtx', 'tlsproxy'];
 
     /** Folders of the app container that can sit on their own disk, with a short id for the page. */
     private const FOLDERS = [

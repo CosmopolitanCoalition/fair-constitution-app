@@ -53,6 +53,9 @@ class DirectMessagesController extends Controller
             'open' => is_string($open) && Str::isUuid($open) ? strtolower($open) : null,
             // W-0547: a conversation with a person who has no node opens inside this page too.
             'outside' => is_string($r->query('outside')) && Str::isUuid($r->query('outside')) ? strtolower($r->query('outside')) : null,
+            // W-1118: a chat of WhatsApp, Signal, Telegram or Discord opens inside this page too.
+            'bridge' => is_string($r->query('bridge')) && Str::isUuid($r->query('bridge')) ? strtolower($r->query('bridge')) : null,
+            'chat_links' => app(\App\Services\Matrix\Bridges\BridgeAccounts::class)->any((string) $r->user()->id),
             // W-0579: the private rooms are part of this page. The id of a room just made opens its share step.
             'created_room' => is_string($r->query('created')) && Str::isUuid($r->query('created')) ? strtolower($r->query('created')) : null,
         ]);

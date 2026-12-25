@@ -29,6 +29,8 @@ import Field from '@/Components/Ui/Field.vue';
 // Lane bundle-check (W-0747): the check before an install or a removal.
 import BundleCheck from '@/Components/Node/BundleCheck.vue';
 // W-0779, W-0793: the map data and the communities of Earth.
+// W-1118: the bridges to outside chats.
+import ChatBridges from '@/Components/Node/ChatBridges.vue';
 import MapDataCard from '@/Components/Node/MapDataCard.vue';
 import FlowStart from '@/Components/Flows/FlowStart.vue';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
@@ -36,7 +38,7 @@ import { listText } from '@/lib/listText.js';
 const lf = useLocaleFormat(); // dates and numbers in the app language
 
 const props = defineProps({
-    sets: Array, can_node: Boolean, bundles: Array, external: Array, host: Object, programs: Array, can_programs: Boolean,
+    sets: Array, can_node: Boolean, bundles: Array, external: Array, host: Object, programs: Array, can_programs: Boolean, bridges: { type: Array, default: () => [] },
     // Setup flow wave V2 (W-0781): the part 'features' (S7.1) or 'server_tools' (S7.4), and the step prop.
     part: { type: String, default: '' }, features: { type: Object, default: null }, tools: { type: Array, default: () => [] },
     calls_ready: { type: Boolean, default: false }, host_ready: { type: Boolean, default: true }, folders: { type: Object, default: null },
@@ -101,6 +103,8 @@ const toolWhy = x => x.on ? t('c_personal.bnd_tool_on') : t(`c_personal.bnd_tool
 // Lane bundles (W-0526): the programs bundles run on the box. The operator asks the box to start,
 // stop or check one. A step on the box carries out the request. Everyone can check a program.
 const programs = ref(props.programs || []);
+// W-1118: a bridge to an outside chat has its own card, with its notice and its licence.
+const plainPrograms = computed(() => programs.value.filter(p => !p.origin));
 // The result of the last live check of each program, by program id.
 const programChecks = ref({});
 const mb = bytes => Math.round((bytes || 0) / 1048576);
@@ -300,14 +304,14 @@ async function checkProgram(p) {
         </FrameCard>
 
         <!-- Lane bundles (W-0526): the programs bundles run on the box, with health, measured figures and requests. -->
-        <FrameCard v-if="programs.length" :title="t('c_personal.bnd_prog_title')" mark="gear" space="box">
+        <FrameCard v-if="plainPrograms.length" :title="t('c_personal.bnd_prog_title')" mark="gear" space="box">
             <p>{{ t('c_personal.bnd_prog_intro') }}</p>
             <p class="frame-row-s"><Icon :name="can_programs ? 'info' : 'lock'" size="sm" /> {{ can_programs ? t('c_personal.bnd_prog_host_step') : t('c_personal.bnd_prog_operator_only') }}</p>
             <p v-if="host.memory_mb !== null || host.disk_free_gb !== null" class="frame-row-s">
                 <template v-if="host.memory_mb !== null">{{ t('c_personal.bnd_host_memory', { n: host.memory_mb }) }} </template>
                 <template v-if="host.disk_free_gb !== null">{{ t('c_personal.bnd_host_disk', { n: host.disk_free_gb }) }}</template>
             </p>
-            <article v-for="p in programs" :key="p.id" class="bx-sub" :aria-labelledby="'bnd-prog-' + p.id">
+            <article v-for="p in plainPrograms" :key="p.id" class="bx-sub" :aria-labelledby="'bnd-prog-' + p.id">
                 <h3 :id="'bnd-prog-' + p.id" class="bx-h3">{{ p.name }}</h3>
                 <p class="bx-chips">
                     <span class="frame-chip" :class="'frame-chip--' + programLook(healthOf(p).state)[1]"><Icon :name="programLook(healthOf(p).state)[0]" size="sm" />{{ t(`c_personal.bnd_prog_state_${healthOf(p).state}`) }}</span>
@@ -351,6 +355,9 @@ async function checkProgram(p) {
                 </details>
             </article>
         </FrameCard>
+
+        <!-- W-1118: the bridges to outside chats. -->
+        <ChatBridges :bridges="bridges" :programs="programs" :can-program="can_programs" :busy="busy" @ask="askProgram" />
 
         <!-- Lane bundle-check (W-0747): the check before an install or a removal. -->
         <BundleCheck :programs="programs" :sets="sets" />

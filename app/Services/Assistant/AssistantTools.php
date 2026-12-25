@@ -82,6 +82,8 @@ class AssistantTools
         'pvd_list', 'pvd_remove', 'pvd_exit', 'pvd_let',
         // Row W-1115: the signing program.
         'sgn_status', 'sgn_start', 'sgn_stop', 'sgn_test',
+        // W-1118: the bridges to outside chats.
+        'brg_status', 'brg_start', 'brg_stop', 'brg_accounts', 'brg_unlink', 'brg_call', 'brg_forget',
         // Lane follower-counts.
         'flc_followers',
         // W-1050: the toolkit requests. An act runs only after its approval card.
@@ -200,6 +202,9 @@ class AssistantTools
         }
         if (in_array($toolId, \App\Services\Signing\SigningTools::ACTS, true)) {
             return app(\App\Services\Signing\SigningTools::class)->missing($userId);
+        }
+        if (in_array($toolId, ['brg_start', 'brg_stop', 'brg_unlink', 'brg_call', 'brg_forget'], true)) {
+            return app(Network\BridgeTools::class)->missing($userId, $toolId, $args);
         }
         if ($toolId !== 'schedule') {
             return null;
@@ -344,6 +349,7 @@ class AssistantTools
             'pvn_state', 'pvn_serve', 'pvn_stop', 'pvn_join', 'pvn_leave', 'pvn_move', 'pvn_itself', 'pvn_enter', 'pvn_enter_stop', 'pvn_carry' => app(Network\PrivateNetworkTools::class)->run($userId, $permit->toolId, $args),
             'pvd_list', 'pvd_remove', 'pvd_exit', 'pvd_let' => app(Network\PersonalDeviceTools::class)->run($userId, $permit->toolId, $args),
             'sgn_status', 'sgn_start', 'sgn_stop', 'sgn_test' => app(\App\Services\Signing\SigningTools::class)->run($userId, $permit->toolId),
+            'brg_status', 'brg_start', 'brg_stop', 'brg_accounts', 'brg_unlink', 'brg_call', 'brg_forget' => app(Network\BridgeTools::class)->run($userId, $permit->toolId, $args),
             'schedule' => $this->schedule($userId, $args),
             'my_organizations' => $this->organizations($userId),
             // W-0554: the media tools. They reach a speaker through the speaker output interface, or this screen.

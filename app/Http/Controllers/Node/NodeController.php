@@ -75,6 +75,8 @@ class NodeController extends Controller
             'host' => $this->hostSize(),
             // Lane bundles: the programs bundles run on the box, with health, measured figures and requests.
             'programs' => app(\App\Services\Node\BundlePrograms::class)->listing(),
+            // W-1118: the bridges to outside chats, with their notice and what each lacks.
+            'bridges' => app(\App\Services\Matrix\Bridges\BoxBridges::class)->all(),
             'can_programs' => \App\Support\DisplaySession::operator($request) && ! \App\Support\DisplaySession::isKiosk($request),
         ]);
     }

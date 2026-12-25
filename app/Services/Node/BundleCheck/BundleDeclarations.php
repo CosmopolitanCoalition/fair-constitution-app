@@ -51,6 +51,18 @@ class BundleDeclarations
             'needs' => [],
             'data' => [],
         ],
+        // W-1118: calls by telephone. This is the telephone part of the call server; the sound bridge beside it (phone_stream) is a
+        // program of this app. Neither publishes a port.
+        'phone_calls' => [
+            'kind' => 'container',
+            'image' => 'livekit/sip:v1.30.0',
+            'ports' => [],
+            'volumes' => ['./voice-assistant/statecraft_voice/__init__.py:/bridge/statecraft_voice/__init__.py:ro',
+                './voice-assistant/statecraft_voice/phone_stream.py:/bridge/statecraft_voice/phone_stream.py:ro', './voice-assistant/statecraft_voice/phone_room.py:/bridge/statecraft_voice/phone_room.py:ro'],
+            'environment' => ['LIVEKIT_API_KEY', 'LIVEKIT_API_SECRET', 'LIVEKIT_WS_URL'],
+            'needs' => ['livekit', 'redis_queue'],
+            'data' => [],
+        ],
         'tunnel' => [
             'kind' => 'container',
             'image' => 'cloudflare/cloudflared:latest',
@@ -141,6 +153,47 @@ class BundleDeclarations
             'environment' => [],
             'needs' => ['nginx'],
             'data' => ['./storage/app/mail'],
+        ],
+        // W-1118: the bridges to outside chats. None publishes a port. Each works as the account of the web server of this box.
+        'bridge_whatsapp' => [
+            'kind' => 'container',
+            'image' => 'dock.mau.dev/mautrix/whatsapp:v26.12',
+            'user' => '33:33',
+            'ports' => [],
+            'volumes' => ['./storage/app/bridge-whatsapp:/data'],
+            'environment' => ['UID', 'GID'],
+            'needs' => ['postgres', 'matrix'],
+            'data' => ['./storage/app/bridge-whatsapp'],
+        ],
+        'bridge_signal' => [
+            'kind' => 'container',
+            'image' => 'dock.mau.dev/mautrix/signal:v26.12',
+            'user' => '33:33',
+            'ports' => [],
+            'volumes' => ['./storage/app/bridge-signal:/data'],
+            'environment' => ['UID', 'GID'],
+            'needs' => ['postgres', 'matrix'],
+            'data' => ['./storage/app/bridge-signal'],
+        ],
+        'bridge_telegram' => [
+            'kind' => 'container',
+            'image' => 'dock.mau.dev/mautrix/telegram:v26.12',
+            'user' => '33:33',
+            'ports' => [],
+            'volumes' => ['./storage/app/bridge-telegram:/data'],
+            'environment' => ['UID', 'GID'],
+            'needs' => ['postgres', 'matrix'],
+            'data' => ['./storage/app/bridge-telegram'],
+        ],
+        'bridge_discord' => [
+            'kind' => 'container',
+            'image' => 'dock.mau.dev/mautrix/discord:v0.7.8',
+            'user' => '33:33',
+            'ports' => [],
+            'volumes' => ['./storage/app/bridge-discord:/data'],
+            'environment' => ['UID', 'GID'],
+            'needs' => ['postgres', 'matrix'],
+            'data' => ['./storage/app/bridge-discord'],
         ],
     ];
 

@@ -10,6 +10,9 @@ use App\Services\Feed\Posts;
 use App\Services\Household\Households;
 use App\Services\Integrations\DeviceActions;
 use App\Services\Media\SoundChoices;
+use App\Services\Matrix\Bridges\BridgeCatalog;
+use App\Services\Matrix\Bridges\BridgeChats;
+use App\Services\Matrix\Bridges\BridgeSender;
 use App\Services\Messages\DirectMessages;
 use App\Services\Node\NodeKits;
 use App\Services\Notifications\NotificationSettings;
@@ -17,12 +20,14 @@ use App\Support\ReaderLanguage;
 use App\Support\ThemeChoice;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 
 /**
  * W-0600 - five assistant tools that act for the person on their own things:
  *
  *   pac_invite    invite a person to a household the person heads
- *   pac_message   send a message to one of the person's own conversations or contacts
+ *   pac_message   send a message to one of the person's own conversations or contacts, also in a chat of
+ *                 WhatsApp, Signal, Telegram or Discord that a bridge brings in (W-1118)
  *   pac_post      write a post for a named audience
  *   pac_setting   change one setting from a fixed list of safe settings
  *   pac_device    switch one of the person's own devices on or off, or set its level
@@ -136,7 +141,8 @@ class PersonalActs
         }
         $me = $to !== '' ? User::query()->find($userId) : null;
         if ($me !== null) {
-            $one = self::pick($this->receivers($me, $to), $to)['one'];
+            $rows = $this->receivers($me, $to);
+            $one = self::bridged($rows, $to) ?? self::pick($rows, $to)['one'];
             $to = $one !== null ? (string) $one['label'] : $to;
         }
 
@@ -318,8 +324,12 @@ class PersonalActs
         if ($me === null) {
             return ['problem' => __('That is not available yet.')];
         }
-        [$receiver, $problem] = self::exactly($this->receivers($me, $to), $to, '',
+        $rows = $this->receivers($me, $to);
+        [$receiver, $problem] = self::exactly($rows, $to, '',
             __('I do not find ":to" among your conversations and contacts.', ['to' => mb_substr($to, 0, 80)]));
+        if ($receiver === null && ($hit = self::bridged($rows, $to)) !== null) {
+            $problem = __('I found :label. Say that full name and I will ask for your approval.', ['label' => $hit['label']]);
+        }
 
         return ['problem' => $problem, 'me' => $me, 'receiver' => $receiver, 'text' => $text];
     }
@@ -445,6 +455,14 @@ class PersonalActs
         $messages = app(DirectMessages::class);
         $receiver = $plan['receiver'];
         $id = $receiver['id'];
+        if ($receiver['bridge'] ?? false) {
+            // W-1118: the bridge takes it to the outside service under the person's own name.
+            $key = (string) Str::uuid();
+            $problem = app(BridgeSender::class)->send((string) $plan['me']->id, (string) $id, (string) $plan['text'], key: $key);
+            $left = DB::table('bridge_messages')->where('id', $key)->where('status', '!=', 'failed')->exists();
+
+            return $problem ?? ($left ? __('Sent to :label.', ['label' => $receiver['label']]) : __('The message did not leave this box. Try again.'));
+        }
         if ($id === null) {
             $started = $messages->start($plan['me'], (string) $receiver['email']);
             if (($started['state'] ?? '') !== 'ready' || ! isset($started['id'])) {
@@ -579,6 +597,12 @@ class PersonalActs
                 $seen[self::plain($label)] = true;
             }
         }
+        // W-1118: the chats of WhatsApp, Signal, Telegram and Discord. The name of the service stands in the label, so the card shows where the message goes.
+        foreach (app(BridgeChats::class)->list((string) $me->id, self::ROWS) as $c) {
+            if (! $c['left']) {
+                $out[] = ['label' => $c['title'].' ('.$c['service_name'].')', 'id' => $c['id'], 'email' => null, 'bridge' => true, 'title' => $c['title'], 'service' => $c['service']];
+            }
+        }
         $want = self::plain($given);
         if ($want === '' || ! Schema::hasTable('crm_contacts') || ! app(AssistantAccess::class)->reads((string) $me->id, 'contacts')) {
             return $out;
@@ -597,6 +621,23 @@ class PersonalActs
         }
 
         return $out;
+    }
+
+    /**
+     * W-1118: "Sam on WhatsApp" is the chat of that service whose name stands in the words. Null when no
+     * service is named, or when no chat or more than one fits.
+     *
+     * @param  list<array<string, mixed>>  $rows
+     * @return array<string, mixed>|null
+     */
+    private static function bridged(array $rows, string $given): ?array
+    {
+        $service = BridgeCatalog::named($given);
+        $said = ' '.self::plain((string) preg_replace('/[^\p{L}\p{M}\p{N}]+/u', ' ', $given)).' ';
+        $hits = $service === null ? [] : array_values(array_filter($rows, fn ($r) => ($r['service'] ?? null) === $service
+            && ($name = trim(self::plain((string) preg_replace('/[^\p{L}\p{M}\p{N}]+/u', ' ', (string) $r['title'])))) !== '' && str_contains($said, ' '.$name.' ')));
+
+        return count($hits) === 1 ? $hits[0] : null;
     }
 
     /**

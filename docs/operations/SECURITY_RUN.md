@@ -165,6 +165,7 @@ The sweep test fails for any route that changes data (POST, PUT, PATCH, DELETE) 
 | /api/v1/outside/hook/{token} | inbound hook | telephone provider text; token and provider signature |
 | /api/v1/outside/twilio/{token}/{event}/{call?} | inbound hook | Twilio; token and X-Twilio-Signature |
 | /api/v1/outside/phone-stream/{call}/turn | inbound hook | the stream bridge of this box posts the sound of a call; the one-call mark in the header is the guard |
+| /api/v1/outside/phone-stream/{call}/room | inbound hook | the stream bridge of this box brings a caller into a call and asks if the caller may stay (W-1118); the one-call mark in the header is the guard |
 | /api/v1/monitor/{source}/push | inbound hook | monitor push; the secret of the source is the guard |
 | /signing/webhook | inbound hook | DocuSeal says that a signer did something; the shared secret is checked in the controller, and the state is read from DocuSeal again |
 | /internal/broadcast/auth | inbound hook | the stream server; the shared secret or a push token |
@@ -335,6 +336,7 @@ the nginx and Caddy files, and the box services. The rules are pinned in
 | docker-compose.headscale.yml | headscale | 8080 | 127.0.0.1 | local | Already local. |
 | docker-compose.voice-assistant.yml | whisper, whisper-live, piper | 10300, 10301, 10200 | 127.0.0.1 | local | Already local. |
 | docker-compose.livekit-host.yml | livekit | host network | every address | network | The overlay states why: media must reach every address of the box. |
+| docker-compose.livekit-host.yml | redis_queue | 6390 to 6379 | 127.0.0.1 | local | Only with this overlay. The call server on the host network reaches the queue here for calls by telephone. |
 
 Programs on the box that are not containers:
 

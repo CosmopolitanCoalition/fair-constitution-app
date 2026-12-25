@@ -84,6 +84,8 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(\App\Services\Texts\TextProvider::class, \App\Services\Outside\OutsideTextProvider::class);
         // Lane twilio-calls (W-0547) - phone and email threads with people who have no node appear in the one list of conversations.
         $this->app->tag([\App\Services\Outside\OutsideThreadSource::class], 'messages.thread_sources');
+        // W-1118 - the chats of WhatsApp, Signal, Telegram and Discord that a bridge brings in stand in the same list.
+        $this->app->tag([\App\Services\Matrix\Bridges\BridgeThreadSource::class], 'messages.thread_sources');
         // Lane media-worker (W-0633) - the one runner of outside media programs (ffmpeg, ffprobe). Tests bind FakeMediaRunner here.
         $this->app->bind(\App\Services\Media\Worker\MediaRunner::class, \App\Services\Media\Worker\ProcessMediaRunner::class);
         // Lane media (W-0646): the PDF file of a pitch deck comes from the built-in writer. It needs no outside program.

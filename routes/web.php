@@ -1168,6 +1168,22 @@ Route::middleware('auth')->prefix('connections')->group(function () {
     Route::get('/phone/{step}', [$cof, 'phoneState'])->whereUuid('step')->middleware('throttle:120,1,cnl-phone-state')->name('connections.phone.state');
     Route::delete('/phone/{step}', [$cof, 'phoneClose'])->whereUuid('step')->name('connections.phone.close');
 });
+// W-1118: the page Outside chats. A person links an own WhatsApp, Signal or Telegram account or an own Discord bot. The page asks again every two seconds while a code waits. Ending a sign-in and taking an account away have no tight throttle (escape hatch).
+Route::middleware('auth')->prefix('connections/chats')->group(function () {
+    $clk = \App\Http\Controllers\Personal\ChatLinksController::class;
+    Route::get('/', [$clk, 'page'])->name('connections.chats');
+    Route::get('/data', [$clk, 'data'])->middleware('throttle:60,1,clk-data')->name('connections.chats.data');
+    Route::get('/needs', [$clk, 'needs'])->middleware('throttle:20,1,clk-needs')->name('connections.chats.needs');
+    Route::get('/servers', [$clk, 'servers'])->middleware('throttle:30,1,clk-servers')->name('connections.chats.servers');
+    Route::post('/servers/{server}', [$clk, 'bring'])->where('server', '[0-9]{5,25}')->middleware('throttle:20,1,clk-bring')->name('connections.chats.bring');
+    Route::delete('/accounts/{account}', [$clk, 'unlink'])->whereUuid('account')->name('connections.chats.unlink');
+    $services = array_keys(\App\Services\Matrix\Bridges\BridgeCatalog::SERVICES);
+    Route::post('/{service}/link', [$clk, 'start'])->whereIn('service', $services)->middleware('throttle:12,1,clk-start')->name('connections.chats.start');
+    Route::post('/{service}/wait', [$clk, 'wait'])->whereIn('service', $services)->middleware('throttle:120,1,clk-wait')->name('connections.chats.wait');
+    Route::post('/{service}/answer', [$clk, 'answer'])->whereIn('service', $services)->middleware('throttle:12,1,clk-answer')->name('connections.chats.answer');
+    Route::delete('/{service}/link', [$clk, 'cancel'])->whereIn('service', $services)->name('connections.chats.cancel');
+    Route::delete('/{service}/stored', [$clk, 'forget'])->whereIn('service', $services)->name('connections.chats.forget');
+});
 // Work row W-1108: the phone side. The link of the code lasts ten minutes and works one time; it signs the phone in for that one step (KeepPhoneStep).
 Route::prefix('phone-step')->group(function () {
     $pst = \App\Http\Controllers\Auth\PhoneStepController::class;
@@ -1309,6 +1325,24 @@ Route::middleware('auth')->prefix('messages')->group(function () {
     Route::post('/{id}/report', [$d, 'report'])->whereUuid('id')->middleware('throttle:10,1,dmx-report')->name('messages.report');
     Route::post('/{id}/call', [$d, 'call'])->whereUuid('id')->middleware('throttle:20,1,dmx-call')->name('messages.call');
     Route::post('/{id}/call/token', [$d, 'callToken'])->whereUuid('id')->middleware('throttle:60,1,dmx-call-token')->name('messages.call.token');
+});
+
+// W-1118: the chats of WhatsApp, Signal, Telegram and Discord of a person, one chat, its messages and files. Signed-in session only; each chat belongs to one person.
+Route::middleware('auth')->prefix('bridge-chats')->group(function () {
+    $bc = \App\Http\Controllers\Personal\BridgeChatsController::class;
+    Route::get('/', [$bc, 'index'])->middleware('throttle:120,1,bch-list')->name('bridge-chats.list');
+    Route::get('/files/{message}', [$bc, 'file'])->whereUuid('message')->middleware('throttle:240,1,bch-file')->name('bridge-chats.file');
+    Route::get('/{id}', [$bc, 'show'])->whereUuid('id')->middleware('throttle:240,1,bch-show')->name('bridge-chats.show');
+    Route::post('/{id}/messages', [$bc, 'send'])->whereUuid('id')->middleware('throttle:60,1,bch-send')->name('bridge-chats.send');
+    Route::post('/{id}/messages/{message}/again', [$bc, 'again'])->whereUuid(['id', 'message'])->middleware('throttle:30,1,bch-again')->name('bridge-chats.again');
+    Route::put('/{id}/messages/{message}', [$bc, 'edit'])->whereUuid(['id', 'message'])->middleware('throttle:30,1,bch-edit')->name('bridge-chats.edit');
+    Route::delete('/{id}/messages/{message}', [$bc, 'destroy'])->whereUuid(['id', 'message'])->middleware('throttle:60,1,bch-delete')->name('bridge-chats.destroy');
+    Route::post('/{id}/messages/{message}/mark', [$bc, 'react'])->whereUuid(['id', 'message'])->middleware('throttle:60,1,bch-mark')->name('bridge-chats.mark');
+    Route::post('/{id}/read', [$bc, 'read'])->whereUuid('id')->middleware('throttle:240,1,bch-read')->name('bridge-chats.read');
+    Route::post('/{id}/mute', [$bc, 'mute'])->whereUuid('id')->middleware('throttle:30,1,bch-mute')->name('bridge-chats.mute');
+    // A call with the people of the chat: the link goes out when the person presses Send. Ending it has no tight throttle (escape hatch).
+    Route::post('/{id}/call', [$bc, 'call'])->whereUuid('id')->middleware('throttle:20,1,bch-call')->name('bridge-chats.call');
+    Route::delete('/{id}/call', [$bc, 'endCall'])->whereUuid('id')->name('bridge-chats.call.end');
 });
 
 // Lane translate-button (W-0694): the translate control on messages in rooms and direct conversations. Signed-in session only.
@@ -1637,6 +1671,8 @@ Route::middleware('auth')->prefix('node')->group(function () {
     // Lane bundles (W-0526): the operator asks the host to start, stop or check a bundle program; anyone signed in checks its health.
     Route::post('/bundles/programs/request', [\App\Http\Controllers\Node\BundleProgramsController::class, 'request'])->middleware('throttle:20,1,jv-bundles-programs-request')->name('node.bundles.programs.request');
     Route::post('/bundles/programs/check', [\App\Http\Controllers\Node\BundleProgramsController::class, 'check'])->middleware('throttle:12,1,jv-bundles-programs-check')->name('node.bundles.programs.check');
+    // W-1118 - the owner of the box saves the Telegram app of the box for the bridge to Telegram.
+    Route::post('/bundles/bridges/telegram', [\App\Http\Controllers\Node\ChatBridgesController::class, 'telegram'])->middleware('throttle:10,1,jv-bridges-telegram')->name('node.bundles.bridges.telegram');
     // Lane bundle-check (W-0747): the check before an install or a removal, the decision on it, and the separate removal of the data.
     Route::post('/bundles/checks/install', [\App\Http\Controllers\Node\BundleCheckController::class, 'install'])->middleware('throttle:30,1,jv-bck-install')->name('node.bundles.checks.install');
     Route::post('/bundles/checks/remove', [\App\Http\Controllers\Node\BundleCheckController::class, 'removal'])->middleware('throttle:30,1,jv-bck-remove')->name('node.bundles.checks.remove');

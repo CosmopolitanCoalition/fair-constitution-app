@@ -13,6 +13,10 @@ Settings (environment):
                         passes the wss address on to it)
     PHONE_STREAM_PORT   default 8766
     PHONE_STREAM_NODE   the address of the node, default http://127.0.0.1:8080
+    PHONE_ROOM_SIP_PORT the port the call server of the box calls (UDP), default 5062
+
+A stream that carries room=1 is a caller who joins a call of the box (W-1118): phone_room.py passes the
+sound on both ways, and the node hears none of it.
 
 THE GUARD: a stream gives the id of its call and the one-call mark that the node gave the provider
 for that call. The node checks the mark on every piece. This program posts only to PHONE_STREAM_NODE;
@@ -24,12 +28,15 @@ import hashlib
 import json
 import os
 import re
+import socket
 import socketserver
 import struct
 import threading
 import time
 import urllib.error
 import urllib.request
+
+from statecraft_voice import phone_room
 
 GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"
 RATE = 8000
@@ -47,6 +54,8 @@ MAX_SECONDS = 30
 QUIET_SECONDS = 20
 # The longest call the bridge holds, whatever the stream says.
 LONGEST_CALL = 1800
+# The longest call of a caller who joined a room. The node gives the time of each call.
+LONGEST_ROOM = 14400
 # The most streams at one time, and the seconds a new stream has to name its call. The address is
 # open to the outside, so a stranger can open streams; one that names no call is closed.
 MAX_STREAMS = int(os.environ.get("PHONE_STREAM_MAX", "20"))
@@ -218,12 +227,17 @@ class Call(socketserver.StreamRequestHandler):
         self.last_word = 0.0
         self.opened = self.clock()
         self.ear = Ear()
+        self.room = None
+        self.sending = threading.Lock()
 
     def handle(self):
         try:
             self.serve()
         except (OSError, ValueError, struct.error):
             return  # the other side is gone, or what it sent is not a stream
+        finally:
+            if self.room is not None:
+                self.room.end()
 
     def serve(self):
         self.connection.settimeout(START_SECONDS)
@@ -287,9 +301,10 @@ class Call(socketserver.StreamRequestHandler):
 
     def send(self, data):
         try:
-            self.wfile.write(data)
-            self.wfile.flush()
-        except OSError:
+            with self.sending:  # the sound of a room comes from a thread of its own
+                self.wfile.write(data)
+                self.wfile.flush()
+        except (OSError, ValueError):
             pass
 
     def message(self, msg):
@@ -310,14 +325,17 @@ class Call(socketserver.StreamRequestHandler):
             self.call, self.mark = call, mark
             self.connection.settimeout(self.timeout)
             now = self.clock()
-            self.ends = now + max(5, min(LONGEST_CALL, seconds))
+            in_room = str(given.get("room", "")) == "1"
+            self.ends = now + max(5, min(LONGEST_ROOM if in_room else LONGEST_CALL, seconds))
             self.last_word = now
-            return True
+            return self.join() if in_room else True
         if event == "stop":
             return False
         if event != "media" or self.call is None:
             return True  # "connected", "mark" and the like
         now = self.clock()
+        if self.room is not None:
+            return now < self.ends and self.to_room(msg)
         if now >= self.ends:
             return self.turn(b"")  # the node says the limit and ends the call
         media = msg.get("media") if isinstance(msg.get("media"), dict) else {}
@@ -333,6 +351,35 @@ class Call(socketserver.StreamRequestHandler):
         if not self.ear.speaking and now - self.last_word >= QUIET_SECONDS:
             return self.turn(b"")
         return True
+
+    def join(self):
+        """Brings the caller into a call of the box. False when this program cannot do that."""
+        desk = getattr(self.server, "desk", None)
+        if desk is None:
+            return False
+        self.room = phone_room.Room(desk, self.node, self.call, self.mark,
+                                    lambda sound: self.send(frame(0x1, phone_room.media(self.stream, sound))), self.over)
+        self.room.start()
+        return True
+
+    def over(self):
+        """The call ended on the side of the box: the stream closes, and the provider goes on with the call."""
+        self.send(frame(0x8))
+        try:
+            self.connection.shutdown(socket.SHUT_RD)
+        except OSError:
+            pass
+
+    def to_room(self, msg):
+        """One piece of the sound of the caller, as it came."""
+        media = msg.get("media") if isinstance(msg.get("media"), dict) else {}
+        if media.get("track", "inbound") != "inbound":
+            return True
+        try:
+            self.room.hear(base64.b64decode(str(media.get("payload", "")), validate=True)[:FRAME * 50])
+        except ValueError:
+            return False
+        return not self.room.leg.closed.is_set()
 
     def turn(self, pcm):
         """Gives one piece to the node and plays its answer. False ends the stream."""
@@ -362,9 +409,10 @@ class Bridge(socketserver.ThreadingTCPServer):
     allow_reuse_address = True
     daemon_threads = True
 
-    def __init__(self, address, node):
+    def __init__(self, address, node, desk=None):
         super().__init__(address, Call)
         self.node = node
+        self.desk = desk
         self.places = threading.BoundedSemaphore(MAX_STREAMS)
 
     def process_request(self, request, client_address):
@@ -388,7 +436,12 @@ def main():
     bind = os.environ.get("PHONE_STREAM_BIND", "127.0.0.1")
     port = int(os.environ.get("PHONE_STREAM_PORT", "8766"))
     node = os.environ.get("PHONE_STREAM_NODE", "http://127.0.0.1:8080")
-    with Bridge((bind, port), node) as server:
+    try:
+        desk = phone_room.Desk(bind)
+    except OSError as e:
+        desk = None  # the phone assistant still works, and nobody joins a call by telephone
+        print("the port for calls by telephone could not be opened: %s" % e, flush=True)
+    with Bridge((bind, port), node, desk) as server:
         print("phone stream bridge on %s:%d, node %s" % (bind, port, node), flush=True)
         server.serve_forever()
 

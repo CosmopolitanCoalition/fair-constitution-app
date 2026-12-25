@@ -67,6 +67,8 @@ class TwilioNumbers
             ])->values()->all(),
             'credentials' => $this->access->usableBy($uid)->map(fn ($c) => ['id' => $c['id'], 'name' => $c['name'], 'owner' => $c['owner_label']])->values()->all(),
             'actions' => TelephoneRoutes::ACTIONS,
+            // W-1118: can a caller join a call of this box by telephone? The page says what is missing.
+            'room_ready' => \App\Services\Rooms\PhoneRooms::ready(),
         ];
     }
 }

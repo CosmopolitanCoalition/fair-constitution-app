@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Personal;
 
 use App\Http\Controllers\Controller;
 use App\Services\Outside\PhoneStream;
+use App\Services\Rooms\PhoneRooms;
 use Illuminate\Http\Request;
 
 /**
@@ -23,5 +24,16 @@ class PhoneStreamController extends Controller
         abort_if($answer === null, 403);
 
         return response()->json($answer)->header('Cache-Control', 'no-store');
+    }
+
+    /** W-1118: with a name, the caller is brought into the call. Without one, the program asks if the caller may stay. */
+    public function room(Request $request, string $call)
+    {
+        $mark = trim((string) $request->header('X-Stream-Mark', ''));
+        $name = trim((string) $request->header('X-Sip-Name', ''));
+        $rooms = app(PhoneRooms::class);
+        abort_unless($name !== '' ? $rooms->bring($call, $mark, $name) : $rooms->stays($call, $mark), 403);
+
+        return response()->json(['ok' => true])->header('Cache-Control', 'no-store');
     }
 }

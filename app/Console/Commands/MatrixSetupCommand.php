@@ -2,6 +2,9 @@
 
 namespace App\Console\Commands;
 
+use App\Services\Matrix\Bridges\BoxBridges;
+use App\Services\Matrix\Bridges\BridgeCatalog;
+use App\Services\Matrix\Bridges\BridgeSetup;
 use Illuminate\Console\Command;
 use Illuminate\Support\Str;
 use RuntimeException;
@@ -23,6 +26,12 @@ use RuntimeException;
  * provider id is part of the address MAS sends a person back to. So each value is read first, from
  * .env, then from the files, and only a missing value, or a public development value of the
  * repository, is made new. --rotate makes every value new, as the command did before.
+ *
+ * W-1118, the bridges to outside chats: --bridge=whatsapp (signal, telegram, discord; it may stand more
+ * than once) also makes the registrations of the bridges for the chat server, and the settings, the
+ * database and the database user of the named bridge (App\Services\Matrix\Bridges\BridgeSetup). The
+ * secrets of the bridges are lines of .env and are kept. --rotate-bridges makes them new and leaves the
+ * other secrets alone; it covers every bridge that is set up on the box. Without --bridge nothing of the bridges is written.
  */
 class MatrixSetupCommand extends Command
 {
@@ -36,7 +45,10 @@ class MatrixSetupCommand extends Command
         {--mas-synapse-conf-path= : Synapse MAS-delegation conf (default: docker/matrix/conf.d/20-mas.yaml)}
         {--livekit-config-path= : LiveKit config (default: docker/livekit/livekit.yaml)}
         {--print-only : show the bundle + sibling-file values, write nothing}
-        {--rotate : make every secret new, even one the box already has}';
+        {--rotate : make every secret new, even one the box already has}
+        {--bridge=* : also set up the bridge to an outside chat service: whatsapp, signal, telegram or discord}
+        {--conf-path= : the conf.d folder of the chat server (default: docker/matrix/conf.d)}
+        {--rotate-bridges : with --bridge, make the secrets of the bridges new}';
 
     protected $description = 'Generate the matched appservice/MAS/Synapse/LiveKit secret bundle for a deployment (K3-C)';
 
@@ -45,6 +57,16 @@ class MatrixSetupCommand extends Command
         $issuer = rtrim((string) ($this->option('issuer') ?: config('matrix.oidc.issuer')), '/');
         $masIssuer = rtrim((string) ($this->option('mas-issuer') ?: config('matrix.mas.issuer')), '/');
         $serverName = (string) ($this->option('server-name') ?: config('matrix.server_name'));
+
+        $bridges = array_values(array_unique(array_map('strval', (array) $this->option('bridge'))));
+        foreach ($bridges as $id) {
+            if (! isset(BridgeCatalog::SERVICES[$id])) {
+                return $this->refuse(__('There is no bridge of that name. The bridges are: :names.', ['names' => implode(', ', array_keys(BridgeCatalog::SERVICES))]));
+            }
+            if (($problem = app(BoxBridges::class)->missing($id)) !== null) {
+                return $this->refuse($problem);
+            }
+        }
 
         $envPath = (string) ($this->option('env-path') ?: base_path('.env'));
         $masPath = (string) ($this->option('mas-config-path') ?: self::masOutputPath());
@@ -79,11 +101,52 @@ class MatrixSetupCommand extends Command
         // voice-token minting. This is the "in sync across all the config files" the operator
         // runbook (docs/operator/matrix.md) documents.
         $this->applySiblingConfigs($b);
+        if ($bridges !== []) {
+            try {
+                $this->setUpBridges($bridges, $envPath, $serverName);
+            } catch (RuntimeException $e) {
+                return $this->refuse($e->getMessage());
+            }
+        }
 
         $this->report($b, $issuer, $masIssuer, $serverName, dryRun: false);
         $this->info("[OK] wrote {$envPath} (game vars) and {$masPath} (MAS config), and synced the sibling config files.");
 
         return self::SUCCESS;
+    }
+
+    /** The reason goes to the error output: the host step reads only that one, because the other output names secrets. */
+    private function refuse(string $reason): int
+    {
+        $this->getOutput()->getErrorStyle()->writeln($reason);
+
+        return self::FAILURE;
+    }
+
+    /**
+     * W-1118: the registrations of every bridge, then the settings and the database of the named ones.
+     * No value is printed.
+     *
+     * @param  list<string>  $bridges
+     */
+    private function setUpBridges(array $bridges, string $envPath, string $serverName): void
+    {
+        $setup = app(BridgeSetup::class);
+        $conf = rtrim((string) ($this->option('conf-path') ?: config('matrix.bridges.conf_path') ?: base_path('docker/matrix/conf.d')), '/');
+        $rotate = (bool) ($this->option('rotate') || $this->option('rotate-bridges'));
+        if ($rotate) {
+            // New secrets reach every bridge that is set up on this box, not only the named one.
+            $bridges = array_values(array_unique([...$bridges, ...array_filter(array_keys(BridgeCatalog::SERVICES), fn ($id) => is_file(BridgeSetup::dir($id).'/config.yaml'))]));
+        }
+        $secrets = $setup->secrets($this->readEnv($envPath), $rotate);
+        $this->upsertEnv($envPath, $secrets);
+        $setup->writeRegistrations($secrets, $serverName, $conf);
+        foreach ($bridges as $id) {
+            $setup->database($id, $secrets[BridgeSetup::env($id, 'DB_PASSWORD')]);
+            $setup->writeConfig($id, $setup->config($id, $secrets, $serverName, $id === 'telegram' ? app(BoxBridges::class)->telegramApp() : null),
+                $setup->registration($id, $secrets, $serverName), $conf);
+            $this->info("[OK] the bridge $id is set up: its registration, its settings and its database.");
+        }
     }
 
     /**

@@ -1,0 +1,183 @@
+{
+    "id": "link-outside-chat",
+    "version": 1,
+    "title": "lc_title",
+    "spoken_names": [
+        "link my whatsapp",
+        "link my signal",
+        "link my telegram",
+        "link an outside chat"
+    ],
+    "keywords": [
+        "whatsapp",
+        "signal",
+        "telegram",
+        "discord",
+        "link",
+        "my chats"
+    ],
+    "catalogue": "c_flow_setup",
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": [
+        "person"
+    ],
+    "audience": [
+        "person"
+    ],
+    "space": "personal",
+    "facts": [
+        "mode",
+        "signed_in"
+    ],
+    "extra_answers": [],
+    "modes": [
+        "real",
+        "practice"
+    ],
+    "practice": "sample-link-outside-chat",
+    "learn": "lc_learn",
+    "minutes": 5,
+    "group": "box",
+    "launch": [
+        {
+            "surface": "connections.chats",
+            "label": "lc_launch"
+        }
+    ],
+    "done": "/messages",
+    "steps": [
+        {
+            "id": "what",
+            "kind": "info",
+            "chapter": "what",
+            "title": "lc_what_h",
+            "lede": "lc_what_lede",
+            "say": "lc_what_say",
+            "handsFree": true
+        },
+        {
+            "id": "pick",
+            "kind": "own",
+            "screen": "Org2Pick",
+            "chapter": "service",
+            "title": "lc_pick_h",
+            "lede": "lc_pick_lede",
+            "say": "lc_pick_say",
+            "spoken": "org-pick",
+            "read": {
+                "service": "chatlink.list"
+            },
+            "valid": {
+                "set": "answers.pick.id"
+            }
+        },
+        {
+            "id": "notice",
+            "kind": "info",
+            "chapter": "service",
+            "title": "lc_notice_h",
+            "lede": "lc_notice_lede",
+            "say": "lc_notice_say",
+            "read": {
+                "service": "chatlink.notice"
+            },
+            "screen": "LegFacts"
+        },
+        {
+            "id": "link",
+            "kind": "own",
+            "screen": "SetupConnect",
+            "chapter": "service",
+            "title": "lc_link_h",
+            "lede": "lc_link_lede",
+            "say": "lc_link_say",
+            "spoken": "screen",
+            "read": {
+                "service": "chatlink.page"
+            }
+        },
+        {
+            "id": "state",
+            "kind": "info",
+            "chapter": "after",
+            "title": "lc_state_h",
+            "lede": "lc_state_lede",
+            "say": "lc_state_say",
+            "read": {
+                "service": "chatlink.state"
+            },
+            "screen": "LegFacts"
+        },
+        {
+            "id": "after",
+            "kind": "info",
+            "chapter": "after",
+            "title": "lc_after_h",
+            "lede": "lc_after_lede",
+            "say": "lc_after_say"
+        },
+        {
+            "id": "call",
+            "kind": "info",
+            "chapter": "after",
+            "title": "lc_call_h",
+            "lede": "lc_call_lede",
+            "say": "lc_call_say"
+        },
+        {
+            "id": "unlink",
+            "kind": "info",
+            "chapter": "after",
+            "title": "lc_unlink_h",
+            "lede": "lc_unlink_lede",
+            "say": "lc_unlink_say"
+        },
+        {
+            "id": "check",
+            "kind": "check",
+            "chapter": "check",
+            "title": "lc_check_h",
+            "lede": "lc_check_lede",
+            "say": "lc_check_say",
+            "when": {
+                "eq": [
+                    "facts.mode",
+                    "practice"
+                ]
+            },
+            "questions": [
+                {
+                    "id": "read",
+                    "q": "lc_check_read_q",
+                    "answer": "box",
+                    "options": [
+                        {
+                            "value": "none",
+                            "label": "lc_check_read_none"
+                        },
+                        {
+                            "value": "box",
+                            "label": "lc_check_read_box"
+                        }
+                    ]
+                },
+                {
+                    "id": "unlink",
+                    "q": "lc_check_unlink_q",
+                    "answer": "stay",
+                    "options": [
+                        {
+                            "value": "stay",
+                            "label": "lc_check_unlink_stay"
+                        },
+                        {
+                            "value": "gone",
+                            "label": "lc_check_unlink_gone"
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

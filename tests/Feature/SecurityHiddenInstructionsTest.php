@@ -98,6 +98,10 @@ class SecurityHiddenInstructionsTest extends TestCase
         'sgn_status',
         // Row W-1115: the documents of the person that are out for signature, from this box's own tables.
         'sgr_list',
+        // W-1118: which bridge runs, from this box's own rows.
+        'brg_status',
+        // W-1118: the state of the person's own links. The bridge gives a state word; its sentences are never read.
+        'brg_accounts',
         // Lane follower-counts: the kept numbers of followers, from this box's own tables.
         'flc_followers', 'tkr_queue', 'sit_status',
         // W-1114: the archive, the kept numbers, the ads, the open profile and the rooms, from this box's own tables.

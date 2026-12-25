@@ -149,4 +149,16 @@ return [
         'max_wait'     => (int) env('MATRIX_PROVISION_MAX_WAIT', 900),
         'give_up_hours' => (int) env('MATRIX_PROVISION_GIVE_UP_HOURS', 6),
     ],
+
+    // W-1118 - the bridges to outside chats (App\Services\Matrix\Bridges\BridgeCatalog). Each answers inside the
+    // box network only. The app asks a bridge for the sign-in of a person with its secret; `php artisan
+    // matrix:setup --bridge=<service>` makes the secret. Never send one to a page.
+    'bridges' => [
+        'conf_path' => null, // where the registrations go; null is docker/matrix/conf.d (a test names a folder of its own)
+        'data_path' => null, // where the folders of the bridges are; null is storage/app
+        'whatsapp' => ['url' => env('MATRIX_BRIDGE_WHATSAPP_URL', 'http://bridge-whatsapp:29318'), 'secret' => env('MATRIX_BRIDGE_WHATSAPP_API_SECRET')],
+        'signal' => ['url' => env('MATRIX_BRIDGE_SIGNAL_URL', 'http://bridge-signal:29328'), 'secret' => env('MATRIX_BRIDGE_SIGNAL_API_SECRET')],
+        'telegram' => ['url' => env('MATRIX_BRIDGE_TELEGRAM_URL', 'http://bridge-telegram:29317'), 'secret' => env('MATRIX_BRIDGE_TELEGRAM_API_SECRET')],
+        'discord' => ['url' => env('MATRIX_BRIDGE_DISCORD_URL', 'http://bridge-discord:29334'), 'secret' => env('MATRIX_BRIDGE_DISCORD_API_SECRET')],
+    ],
 ];

@@ -53,7 +53,7 @@ export const SPACE_DEFS = {
     community: { dirs: PAGE_DIRS, skip: PAGE_SKIP, componentSkip: COMPONENT_SKIP, sheets: SHARED_CSS, ownSheets: /community|civic-devices/ },
     me: {
         pages: [
-            ...P('Personal', `Articles AssistantKeys AssistantTools Audience BrainVoices Calendar ConnectionOffer Connections Consent Contacts ContentBoard
+            ...P('Personal', `Articles AssistantKeys AssistantTools Audience BrainVoices Calendar ChatLinks ConnectionOffer Connections Consent Contacts ContentBoard
                 ContentCuts ContentGlossary ContentProject ContentProjects ContentTranslation CredentialHomes Dashboards DavSync DeckEditor DeckPresent
                 DeckPrint EconomyAchievements Home Inbox Jarvis Labels LockedArea MapSettings Media MediaDetails Memory Messages Music MyData
                 NodeMail Notes Notifications Notifier OpenProfile Outside OutsideMoney OutsidePosts PaidAds Payments Phone Pipelines PostArchive PostCopies PostFigures Posts ProfileCard Project

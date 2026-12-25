@@ -118,6 +118,9 @@ docker/matrix/mas/config.generated.yaml
 /docker/matrix/mas/config.yaml
 /docker/matrix/mas/config.generated.yaml
 /docker/matrix/conf.d/10-cga.yaml
+# W-1118: the registrations of the bridges to outside chats, made by matrix:setup --bridge.
+/docker/matrix/conf.d/40-bridges.yaml
+/docker/matrix/conf.d/bridges/
 
 # Light install (light-install lane, W-0722): release files the installer downloads, and the release build output.
 /release/

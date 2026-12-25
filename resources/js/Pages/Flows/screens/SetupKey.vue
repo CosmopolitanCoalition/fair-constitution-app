@@ -10,6 +10,8 @@ const props = defineProps({ flow: { type: Object, required: true } })
 const w = (k, a) => props.flow.t(k, a)
 const SAMPLE = 'sample-dns-key-text-for-practice-only-nothing-real'
 const practice = computed(() => props.flow.mode === 'practice')
+// W-1118: the guide chat-bridges asks for the hash of a Telegram app on the same screen.
+const K = props.flow.step.act.service === 'bridge.telegram' ? 'cbr_hash' : 'su_key'
 const token = ref(practice.value ? SAMPLE : '')
 const rec = computed(() => props.flow.lastAct || props.flow.actRecord)
 const done = computed(() => rec.value?.status === 'accepted')
@@ -25,8 +27,8 @@ async function file() {
 <template>
     <FsHead :eyebrow="flow.chapterText" :title="w(flow.step.title)" :lede="w(flow.step.lede)" />
     <form v-if="!done" @submit.prevent="file">
-        <p v-if="practice" class="fs-note" role="note">{{ w('su_key_sample') }}</p>
-        <SecretInput v-model="token" class="fs-field" :label="w('su_key')" :hint="w('su_key_hint')" name="certificate-guide-dns-key" required :readonly="practice" />
+        <p v-if="practice" class="fs-note" role="note">{{ w(K + '_sample') }}</p>
+        <SecretInput v-model="token" class="fs-field" :label="w(K)" :hint="w(K + '_hint')" name="certificate-guide-dns-key" required :readonly="practice" />
         <div class="fs-field">
             <button type="submit" class="fs-btn fs-btn--primary" :class="{ 'fs-btn--busy': flow.busy }" :aria-disabled="flow.busy ? 'true' : 'false'">{{ flow.busy ? flow.busyText : w(flow.step.act.label) }}</button>
         </div>

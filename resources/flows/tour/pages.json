@@ -130,7 +130,8 @@
                 "close-box",
                 "private-network",
                 "own-device",
-                "signing-program"
+                "signing-program",
+                "chat-bridges"
             ]
         },
         "Operator": {
@@ -178,7 +179,8 @@
                 "move-site",
                 "first-broadcast",
                 "own-mail",
-                "sign-document"
+                "sign-document",
+                "link-outside-chat"
             ]
         },
         "Help": {

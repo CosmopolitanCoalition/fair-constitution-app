@@ -15,3 +15,10 @@ services:
     networks: !reset []
     ports: !reset []
     command: ["--config", "/etc/livekit.yaml"]
+    environment:
+      # Calls by telephone (W-1118): on the host network livekit reaches redis_queue at the port below.
+      REDIS_HOST: ${LIVEKIT_REDIS_HOST:+127.0.0.1:${LIVEKIT_REDIS_PORT:-6390}}
+  redis_queue:
+    ports:
+      # This machine only.
+      - "127.0.0.1:${LIVEKIT_REDIS_PORT:-6390}:6379"

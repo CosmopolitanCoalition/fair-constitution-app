@@ -91,6 +91,8 @@ class AssistantPermissionsTest extends TestCase
         'pvn_state', 'pvn_serve', 'pvn_stop', 'pvn_join', 'pvn_leave', 'pvn_move', 'pvn_itself', 'pvn_enter', 'pvn_enter_stop', 'pvn_carry', 'pvd_list', 'pvd_remove', 'pvd_exit', 'pvd_let',
         // Row W-1115.
         'sgn_status', 'sgn_start', 'sgn_stop', 'sgn_test',
+        // W-1118.
+        'brg_status', 'brg_start', 'brg_stop', 'brg_accounts', 'brg_unlink', 'brg_call', 'brg_forget',
         // Lane follower-counts.
         'flc_followers',
         // W-1050: the toolkit requests.

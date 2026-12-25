@@ -19,7 +19,7 @@ const read = (rel) => readFileSync(new URL('../../' + rel, import.meta.url), 'ut
 const json = (rel) => JSON.parse(read(rel));
 // Wave Q (rows W-0498, W-0824): manage-domain and box-certificates walk on the same harness.
 // Rows W-0501, W-0673: own-mail and home-names.
-const FLOWS = ['own-domain', 'manage-domain', 'box-certificates', 'reach-box', 'set-up-bundle', 'own-mail', 'home-names', 'close-box', 'private-network', 'own-device', 'signing-program'];
+const FLOWS = ['own-domain', 'manage-domain', 'box-certificates', 'reach-box', 'set-up-bundle', 'own-mail', 'home-names', 'close-box', 'private-network', 'own-device', 'signing-program', 'chat-bridges', 'link-outside-chat'];
 const CAT = englishCatalogue();
 const BOX = Object.fromEntries(Object.entries(CAT).filter(([k]) => k.startsWith('c_flow_setup.')).map(([k, v]) => [k.slice(13), v]));
 
@@ -62,6 +62,15 @@ function reply(service) {
         case 'signing.door': return { ...r, lines: [], records: [{ about: 'signing_app', value: 'https://docuseal.example.org' }], links: [{ key: 'sg_open_page', href: '/node/signing' }] };
         case 'signing.paper': return { ...r, lines: [], records: [], links: [{ key: 'sg_open_sheet', href: '/signatures/sheet.pdf' }, { key: 'sg_open_page', href: '/node/signing' }] };
         case 'signing.connect': return { ...r, lines: [], records: [{ about: 'signing_api', value: 'http://signing:3000/api' }], links: [{ key: 'sg_open_connect', href: '/connections/services/docuseal/setup?back=%2Fflows%2Fsigning-program' }] };
+        // W-1118.
+        case 'bridge.state': return { ...r, may_act: true, lines: [{ key: 'cbr_runs', args: { name: 'Signal' } }, { key: 'cbr_runs_not', args: { name: 'Telegram' } }] };
+        case 'bridge.list': return { ...r, lines: [], items: ['Signal', 'Telegram'].map((name) => ({ id: name.toLowerCase(), name, line: { key: 'cbr_item', args: { name } }, keep: { app: name === 'Telegram' ? 'needed' : 'none' } })) };
+        case 'bridge.notice': return { ...r, lines: [{ key: 'cbr_risk', args: { text: 'It can close an account.' } }, { key: 'cbr_licence', args: { name: 'Telegram', licence: 'AGPL-3.0', address: 'https://github.com/mautrix/telegram' } }] };
+        case 'bridge.console': return { ...r, records: [], lines: [], services: [{ id: 'telegram_app', name: 'Telegram', made: false, page: null, console: 'https://my.telegram.org/apps', help: null, video: null }] };
+        case 'chatlink.list': return { ...r, lines: [], items: ['Signal', 'Telegram'].map((name) => ({ id: name.toLowerCase(), name, line: { key: 'lc_item', args: { name } }, lines: name === 'Signal' ? [] : [{ key: 'lc_item_off' }] })) };
+        case 'chatlink.notice': return { ...r, lines: [{ key: 'lc_risk', args: { text: 'It can close an account.' } }, { key: 'lc_reads' }] };
+        case 'chatlink.page': return { ...r, records: [], lines: [], services: [{ id: 'signal', name: 'Signal', made: false, page: '/connections/chats?service=signal&back=%2Fflows%2Flink-outside-chat', console: null, help: null, video: null }] };
+        case 'chatlink.state': return { ...r, lines: [{ key: 'lc_line', args: { text: 'Your Signal account is linked and works.' } }] };
         case 'bundle.list': return { ...r, lines: [], items: [{ id: 'mail_calendar', name: 'Mail and calendar', line: { key: 'sb_item', args: { name: 'Mail and calendar' } }, lines: [{ key: 'sb_does', args: { note: 'Your mail.' } }, { key: 'sb_needs', args: { name: 'Google or Microsoft' } }], keep: { first: 'account' } }] };
         case 'bundle.first': return { ...r, name: 'An account', made: false, required: true, services: [G, MS], lines: [{ key: 'sb_conn_need', args: { name: 'An account', why: 'It holds your mail.' } }] };
         case 'bundle.second': return { ...r, name: 'Mail', made: true, required: false, services: [{ ...G, made: true }], lines: [{ key: 'sb_conn_made', args: { name: 'Mail' } }] };
@@ -139,7 +148,7 @@ const JOB = {
     'manage-domain': { domain: 'host', box: 'host', host: 'host', stop: 'stop', owner: 'alias', alias: 'alias', 'set-alias': 'alias', warn: 'remove', remove: 'remove' },
     'box-certificates': { authority: 'service', contact: 'service', save: 'service', 'key-domain': 'key', 'key-make': 'key', key: 'key', name: 'grant', box: 'grant', give: 'grant', address: 'request', ask: 'request', renew: 'renew' },
 };
-const ALL = { 'own-domain': D, 'manage-domain': MD, 'box-certificates': BC, 'reach-box': { host: { host: 'box.example.com' } }, 'own-mail': { box: BOXES, line: { value: 'tls' }, address: { host: 'home.example.org' }, service: { mx: 'mx1.example.net', spf: '' } }, 'home-names': {}, 'close-box': {}, 'private-network': {}, 'own-device': { which: { value: 'iphone' } }, 'signing-program': { name: { address: 'docuseal.example.org' } }, 'set-up-bundle': { pick: { id: 'mail_calendar', name: 'Mail and calendar', first: 'account', second: 'mail' }, test: { status: 'accepted' } } };
+const ALL = { 'own-domain': D, 'manage-domain': MD, 'box-certificates': BC, 'reach-box': { host: { host: 'box.example.com' } }, 'own-mail': { box: BOXES, line: { value: 'tls' }, address: { host: 'home.example.org' }, service: { mx: 'mx1.example.net', spf: '' } }, 'home-names': {}, 'close-box': {}, 'private-network': {}, 'own-device': { which: { value: 'iphone' } }, 'signing-program': { name: { address: 'docuseal.example.org' } }, 'chat-bridges': { pick: { id: 'telegram', name: 'Telegram', app: 'needed' }, app: { id: 'telegram_app' }, number: { number: '1234567' } }, 'link-outside-chat': { pick: { id: 'signal', name: 'Signal' }, link: { id: 'signal' } }, 'set-up-bundle': { pick: { id: 'mail_calendar', name: 'Mail and calendar', first: 'account', second: 'mail' }, test: { status: 'accepted' } } };
 const WAY = { host: 'tunnel', make: 'tunnel', token: 'tunnel', port: 'name', point: 'name', test: 'tunnel', router: 'direct', start: 'direct', home: 'direct', auto: 'auto' };
 /* The way of the mail that puts a step of own-mail on the path. */
 const NET_WAY = { ports: 'point', serve: 'point', join: 'join', doors: 'enter', enter: 'enter' };
@@ -288,7 +297,7 @@ test('the step that makes the DNS key shows the provider page, the help document
 
 test('each page opens its guide with one button, and the setup page shows the document, the code and the video slot', () => {
     for (const [page, surface, flow] of [['Node/Reach', 'node.reach', 'reach-box'], ['Personal/Domains', 'settings.domains', 'own-domain'], ['Personal/Domains', 'settings.domains.manage', 'manage-domain'],
-        ['Operator/Dns', 'operator.dns', 'box-certificates'], ['Node/Bundles', 'node.bundles', 'set-up-bundle'], ['Components:Mail/MailLine', 'settings.mail', 'own-mail'], ['Node/LocalNames', 'node.local-names', 'home-names'], ['Node/Exposed', 'node.exposed', 'close-box'], ['Node/PrivateNetwork', 'node.network', 'private-network'], ['Node/MyDevices', 'node.my-devices', 'own-device'], ['Node/Signing', 'node.signing', 'signing-program']]) {
+        ['Operator/Dns', 'operator.dns', 'box-certificates'], ['Node/Bundles', 'node.bundles', 'set-up-bundle'], ['Components:Mail/MailLine', 'settings.mail', 'own-mail'], ['Node/LocalNames', 'node.local-names', 'home-names'], ['Node/Exposed', 'node.exposed', 'close-box'], ['Node/PrivateNetwork', 'node.network', 'private-network'], ['Node/MyDevices', 'node.my-devices', 'own-device'], ['Node/Signing', 'node.signing', 'signing-program'], ['Components:Node/ChatBridges', 'node.bundles.bridges', 'chat-bridges'], ['Personal/ChatLinks', 'connections.chats', 'link-outside-chat']]) {
         const src = read(page.startsWith('Components:') ? 'resources/js/Components/' + page.slice(11) + '.vue' : 'resources/js/Pages/' + page + '.vue');
         assert.equal(src.split(`surface="${surface}"`).length, 2, page);
         assert.ok(src.includes(`flow="${flow}"`), page);

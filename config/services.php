@@ -49,6 +49,8 @@ return [
     // as the telephone provider reaches it. Empty on a box with no bridge: the provider then hears and speaks.
     'phone_stream' => [
         'url' => env('PHONE_STREAM_URL'),
+        // W-1118: where the call server of this box calls the same program, to bring a telephone call into a room. Inside the box network.
+        'sip_host' => env('PHONE_STREAM_SIP_HOST', 'phone-stream:5062'),
     ],
 
     // The room device service on the box (volume, microphone, camera). Set on a box with a local display.

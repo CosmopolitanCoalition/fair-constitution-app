@@ -561,6 +561,34 @@ class GuestCalls
         return $seat;
     }
 
+    /**
+     * W-1118: a person on a telephone joins by the code of a guest link (PhoneRooms). The same rules hold as for a
+     * guest in a browser: the link, the room, 'Stop new guests' and the cap. $caller names the one telephone call.
+     * Returns the seat, or a sentence the caller hears.
+     */
+    public function joinByPhone(Invite $invite, string $caller, string $name): GuestCallSeat|string
+    {
+        $ref = $this->room((string) ($invite->destination['room_kind'] ?? ''), (string) ($invite->destination['room_id'] ?? ''));
+        if (! $invite->isLive() || $invite->kind !== Invite::KIND_GUEST_CALL || $ref === null || $ref['encrypted'] || ! $ref['open'] || $ref['matrix_room_id'] === null) {
+            return __('This call has ended.');
+        }
+        if ($this->stopped($ref)) {
+            return __('The host is not taking new guests.');
+        }
+        if ($this->liveCount($ref) >= $this->cap()) {
+            return __('This call has no more guest places.');
+        }
+        $status = $this->admitsEach($invite, $ref) ? GuestCallSeat::STATUS_WAITING : GuestCallSeat::STATUS_ADMITTED;
+
+        return GuestCallSeat::query()->create([
+            'invite_id' => $invite->getKey(), 'room_kind' => $ref['kind'], 'room_entity_id' => $ref['id'], 'matrix_room_id' => $ref['matrix_room_id'],
+            'display_name' => mb_substr($name, 0, self::NAME_MAX), 'status' => $status, 'identity' => GuestCallSeat::freshIdentity(),
+            // There is no browser. No session can have this value, so no page opens this seat.
+            'browser_hash' => hash('sha256', 'telephone:'.$caller), 'address_hash' => null,
+            'admitted_at' => $status === GuestCallSeat::STATUS_ADMITTED ? now() : null, 'last_seen_at' => now(),
+        ]);
+    }
+
     /** The seats in a room that still hold a guest place. */
     public function liveCount(array $ref): int
     {
@@ -874,6 +902,8 @@ class GuestCalls
                 'life' => (string) ($invite->destination['life'] ?? 'call'),
                 'admit_each' => $this->admitsEach($invite, $ref),
                 'expires_at' => $invite->expires_at?->toIso8601String(),
+                // W-1118: the number and the code of a caller, for a link this person made.
+                'phone' => (string) $invite->inviter_user_id === (string) $user->getKey() ? app(PhoneRooms::class)->line($user, $invite) : null,
             ])->values()->all(),
             'waiting' => $seats->where('status', GuestCallSeat::STATUS_WAITING)->map(fn ($s) => $this->seatRow($s))->values()->all(),
             'guests' => $seats->where('status', GuestCallSeat::STATUS_ADMITTED)->map(fn ($s) => $this->seatRow($s))->values()->all(),

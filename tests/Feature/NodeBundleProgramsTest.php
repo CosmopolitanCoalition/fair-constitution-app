@@ -366,6 +366,23 @@ class NodeBundleProgramsTest extends TestCase
         $this->assertSame(0, DB::table(NodeMeasure::TABLE)->where('service', 'postgres')->count());
     }
 
+    public function test_calls_by_telephone_are_one_optional_program_with_no_open_port(): void
+    {
+        $compose = (string) file_get_contents(base_path('docker-compose.yml'));
+        $p = BundlePrograms::find('phone_calls');
+        $this->assertSame([['phone_stream', 'livekit_sip'], 'phone', ['call_server'], []], [$p['services'], $p['profile'], $p['with'], $p['bundles']]);
+        foreach ($p['services'] as $service) {
+            $this->assertSame(1, preg_match('/^  '.$service.':\R((?:    .*\R|\R)*?)(?=^  \S|\z)/m', $compose, $m));
+            $this->assertStringContainsString('profiles: ["phone"]', $m[1]);
+            $this->assertStringContainsString('mem_limit:', $m[1]);
+            $this->assertStringNotContainsString("\n    ports:", $m[1], 'No telephone port of the box is open to the outside.');
+        }
+        $this->assertStringContainsString('phone_room.py:/bridge/statecraft_voice/phone_room.py:ro', $compose);
+        $this->assertStringContainsString('livekit/sip:v', $compose);
+        $this->assertStringContainsString('REDIS_HOST: ${LIVEKIT_REDIS_HOST:-}', $compose, 'A box without this program starts its call server as before.');
+        $this->assertStringContainsString('"phone_calls": [', (string) file_get_contents(base_path('scripts/ops/bundle_supervisor.py')));
+    }
+
     public function test_a_check_keeps_a_waiting_start_and_a_lost_host_step_does_not_wait_for_ever(): void
     {
         $operator = $this->person('op@example.test', true);

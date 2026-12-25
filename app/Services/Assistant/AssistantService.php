@@ -587,6 +587,10 @@ class AssistantService
             'pvd_remove' => ['text' => $message],
             'pvd_exit' => Network\PersonalDeviceTools::switchWords($message),
             'pvd_let' => ['text' => $message] + Network\PersonalDeviceTools::switchWords($message),
+            // W-1118: the service of the bridge is read from the person's own words.
+            'brg_status', 'brg_start', 'brg_stop', 'brg_accounts', 'brg_unlink', 'brg_forget' => Network\BridgeTools::words($message),
+            // W-1118: the one chat that gets the link of a call, by its full name, so the card shows it.
+            'brg_call' => app(Network\BridgeTools::class)->chatWords($userId, $message),
             // W-1037.
             'sit_status', 'sit_move' => ['text' => $message],
             // W-1115: the title of the document is read from the person's own words.
@@ -1432,6 +1436,9 @@ When the person tells you a lasting fact about themselves that will help later, 
             'pvd_exit' => ['state' => ['type' => 'string', 'enum' => ['on', 'off'], 'description' => 'on: devices of the household may send their internet traffic through this box. off: stop it']],
             'pvd_let' => ['state' => ['type' => 'string', 'enum' => ['on', 'off'], 'description' => 'on: the devices of the linked box may open this box. off: stop it'],
                 'text' => ['type' => 'string', 'description' => 'The name of the linked box, in the person\'s own words']],
+            // W-1118.
+            'brg_status', 'brg_start', 'brg_stop', 'brg_accounts', 'brg_unlink', 'brg_forget' => ['service' => ['type' => 'string', 'enum' => array_keys(\App\Services\Matrix\Bridges\BridgeCatalog::SERVICES), 'description' => 'The outside chat service']],
+            'brg_call' => ['to' => ['type' => 'string', 'description' => 'The name of the outside chat and its service, for example: Sam (WhatsApp)']],
             // W-1037.
             'sit_move' => ['site' => ['type' => 'string', 'description' => 'The full name of the site. Leave out when the person has one site']],
             'sgr_send' => ['document' => ['type' => 'string', 'description' => 'The full title of the document. Leave out when only one fits'], 'people' => ['type' => 'string', 'description' => 'Only for a document of an organization: the full names of the members who sign it, with commas between them']],

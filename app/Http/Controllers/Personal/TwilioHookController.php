@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Personal;
 
+use App\Services\Rooms\PhoneRooms;
 use App\Support\ReaderLanguage;
 use App\Http\Controllers\Controller;
 use App\Services\Outside\OutsideThreads;
@@ -49,6 +50,10 @@ class TwilioHookController extends Controller
             'attendant' => app(PhoneAttendant::class)->turn($channel, (string) $call, $fields),
             'attendant-transfer' => app(PhoneAttendant::class)->transferDone($channel, (string) $call, $fields),
             'attendant-stream' => app(PhoneAttendant::class)->streamDone($channel, (string) $call, $fields),
+            // W-1118: a caller joins a call of this box: the code, the wait for the host and the end of the sound stream.
+            'room-code' => app(PhoneRooms::class)->key($channel, (string) $call, $fields),
+            'room-wait' => app(PhoneRooms::class)->wait($channel, (string) $call),
+            'room-done' => app(PhoneRooms::class)->done($channel, (string) $call),
             default => null,
         };
         abort_if($xml === null, 404);

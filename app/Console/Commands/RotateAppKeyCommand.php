@@ -14,7 +14,7 @@ use RuntimeException;
  *
  * Stores covered: instance_settings.private_key_encrypted, oidc_signing_keys.private_pem_encrypted,
  * room_broadcasts.sealed_addresses, article_mail_readers.email, personal_drafts.sealed,
- * dm_messages.body_sealed, dm_reports.copy_sealed, message_translations.translated_sealed,
+ * dm_messages.body_sealed, bridge_messages.body_sealed, dm_reports.copy_sealed, message_translations.translated_sealed,
  * web_push_keys.private_key (empty once the key is in the vault, where its owner key row covers it),
  * web_push_subscriptions.subscription, user_secrets.ciphertext (per-user vault),
  * and the broker credential file. A row that cannot be opened with the old key is counted and left alone.
@@ -64,6 +64,7 @@ class RotateAppKeyCommand extends Command
                 $report['article_mail_readers.email'] = $this->crypt('article_mail_readers', 'id', 'email', $old, $new, $dry);
                 $report['personal_drafts.sealed'] = $this->vaultColumn('personal_drafts', 'sealed', ['user_id'], fn ($r) => 'draft:'.$r->user_id, $oldKey, $newKey, $dry);
                 $report['dm_messages.body_sealed'] = $this->vaultColumn('dm_messages', 'body_sealed', ['conversation_id'], fn ($r) => 'dm:'.$r->conversation_id, $oldKey, $newKey, $dry);
+                $report['bridge_messages.body_sealed'] = $this->vaultColumn('bridge_messages', 'body_sealed', ['chat_id'], fn ($r) => 'bridge:'.$r->chat_id, $oldKey, $newKey, $dry); // W-1118
                 $report['dm_reports.copy_sealed'] = $this->vaultColumn('dm_reports', 'copy_sealed', [], fn ($r) => 'dm:report:'.$r->id, $oldKey, $newKey, $dry);
                 $report['message_translations.translated_sealed'] = $this->vaultColumn('message_translations', 'translated_sealed', ['source_kind', 'message_key'],
                     fn ($r) => 'trb:'.$r->source_kind.':'.$r->message_key, $oldKey, $newKey, $dry);

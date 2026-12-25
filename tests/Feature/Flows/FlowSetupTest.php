@@ -38,7 +38,7 @@ class FlowSetupTest extends TestCase
     use RefusalWords, SpokenWalk;
 
     /** The flows this test walks end to end. FlowPracticeProofTest walks every other flow file. */
-    public const WALKS = ['own-domain', 'manage-domain', 'box-certificates', 'reach-box', 'set-up-bundle', 'own-mail', 'home-names', 'close-box', 'private-network', 'own-device', 'signing-program'];
+    public const WALKS = ['own-domain', 'manage-domain', 'box-certificates', 'reach-box', 'set-up-bundle', 'own-mail', 'home-names', 'close-box', 'private-network', 'own-device', 'signing-program', 'chat-bridges', 'link-outside-chat'];
 
     private const MIGRATIONS = [
         '2026_11_02_120000_create_personal_workspace_tables', '2026_11_04_200000_create_node_choices_table', '2026_12_03_120000_create_personal_notes_table',
@@ -256,6 +256,10 @@ class FlowSetupTest extends TestCase
             'own-device' => ['stops at code', 'stops at code'],
             // Row W-1115: the address to copy into DocuSeal, or the two values of the tunnel, need a screen.
             'signing-program' => ['stops at open', 'stops at records'],
+            // W-1118: the hash of the Telegram app needs a screen.
+            'chat-bridges' => ['finishes', 'stops at app'],
+            // W-1118: a phone reads a code from the screen, so the link needs a screen.
+            'link-outside-chat' => ['stops at link'],
         ], $ends);
     }
 

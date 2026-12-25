@@ -90,6 +90,8 @@ export const PAGE_LEARN = {
     'workspace-outside-money': { controls: ['c_outsidemoney.read_now', 'c_outsidemoney.bank_add', 'c_outsidemoney.disconnect'], go: ['workspace-connections', 'workspace-payments'] },
     // Work row W-1108.
     'settings-connection-offer': { controls: ['c_connlist.now', 'c_connlist.later', 'c_connlist.phone'], go: ['workspace-services', 'workspace-connections'] },
+    // W-1118.
+    'settings-outside-chats': { controls: ['c_personal.clk_way', 'c_personal.clk_start', 'c_personal.clk_unlink'], go: ['node-bundles', 'outside'] },
     'workspace-connections': { controls: ['c_personal.create_key', 'c_personal.save_secret', 'c_personal.cred_stop'], go: ['workspace-services', 'workspace-security'] },
     'assistant-keys': { controls: ['c_personal.aks_save_order', 'c_personal.aks_stop_using', 'c_personal.aks_share_title'], go: ['settings-tools', 'node-assistant-start'] },
     'settings-interfaces': { controls: ['c_personal.ifc_pair_approve', 'c_personal.ifc_install_button', 'c_personal.ifc_key_create'], go: ['settings-notifications', 'device-pair'], guide: 'assistant-app' },

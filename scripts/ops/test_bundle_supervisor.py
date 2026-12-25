@@ -24,8 +24,10 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
+from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -214,6 +216,74 @@ class PrepareTest(unittest.TestCase):
         plain = bs.checked_plan({"program": "call_server", "profile": "voice", "services": ["livekit"], "folders": []})
         self.assertNotIn("prepare", plain)
         self.assertEqual(bs.prepare_commands("start", plain), [])
+
+
+BRIDGE = {"id": "req-9", "program": "bridge_signal", "action": "start", "profile": "bridges",
+          "services": ["bridge-signal"], "folders": ["storage/app/bridge-signal"], "prepare": "bridge_signal"}
+
+
+class BridgeRunner(FakeRunner):
+    """W-1118: a box where the chat server and the bridge run since a fixed time."""
+
+    def __init__(self, started="2026-12-24T10:00:00.5Z", **kw):
+        super().__init__(**kw)
+        self.started = started
+
+    def __call__(self, cmd, check=False, timeout=600):
+        done = super().__call__(cmd, check, timeout)
+        if cmd[:2] == ["docker", "inspect"] and "StartedAt" in " ".join(cmd):
+            return subprocess.CompletedProcess(cmd, 0, stdout=f"true {self.started}\n", stderr="")
+        return done
+
+
+class BridgeTest(unittest.TestCase):
+    """W-1118: the bridges to outside chats. The chat server and a bridge read their files only at a start."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = bs.REPO_ROOT
+        bs.REPO_ROOT = Path(self.tmp.name)
+        self.conf = bs.REPO_ROOT / bs.BRIDGE_CONF / "bridges"
+        self.conf.mkdir(parents=True)
+
+    def tearDown(self):
+        bs.REPO_ROOT = self.root
+        self.tmp.cleanup()
+
+    def files(self, when):
+        for p in (self.conf.parent / "40-bridges.yaml", self.conf / "signal.yaml", self.conf / "signal.stamp"):
+            p.write_text("x", encoding="utf-8")
+            t = datetime.fromisoformat(when + "+00:00").timestamp()
+            os.utime(p, (t, t))
+
+    def test_each_setup_step_names_one_bridge_and_is_fixed_words(self):
+        for name in ("whatsapp", "signal", "telegram", "discord"):
+            steps = bs.PREPARE["bridge_" + name]
+            self.assertEqual(steps[0], ["docker", "compose", "exec", "-T", "app", "php", "artisan", "matrix:setup", "--bridge=" + name])
+            self.assertEqual(steps[1][-1], "config:cache")
+
+    def test_new_files_start_the_chat_server_again_before_the_bridge_and_the_bridge_after(self):
+        self.files("2026-12-24T11:00:00")
+        runner = BridgeRunner()
+        quiet(bs.carry_out, dict(BRIDGE), runner)
+        cmds = runner.joined()
+        order = [cmds.index("docker compose exec -T app php artisan matrix:setup --bridge=signal"),
+                 cmds.index("docker compose --profile voice restart matrix"),
+                 cmds.index("docker compose --profile bridges up -d bridge-signal"),
+                 cmds.index("docker compose --profile bridges restart bridge-signal")]
+        self.assertEqual(order, sorted(order))
+
+    def test_old_files_start_nothing_again(self):
+        self.files("2026-12-24T09:00:00")
+        runner = BridgeRunner()
+        quiet(bs.carry_out, dict(BRIDGE), runner)
+        self.assertFalse(any(" restart " in c for c in runner.joined()))
+
+    def test_a_chat_server_that_does_not_run_is_left_alone_and_a_stop_never_restarts(self):
+        self.files("2026-12-24T11:00:00")
+        for plan, runner in ((dict(BRIDGE), FakeRunner()), (dict(BRIDGE, action="stop"), BridgeRunner())):
+            quiet(bs.carry_out, plan, runner)
+            self.assertFalse(any(" restart " in c for c in runner.joined()))
 
 
 class GuardTest(unittest.TestCase):
