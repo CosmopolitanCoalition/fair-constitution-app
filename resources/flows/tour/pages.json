@@ -166,7 +166,8 @@
                 "toolkit-printing",
                 "move-site",
                 "first-broadcast",
-                "own-mail"
+                "own-mail",
+                "link-outside-chat"
             ]
         },
         "Help": {

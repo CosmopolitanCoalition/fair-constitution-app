@@ -202,6 +202,11 @@ class FlowActs
         'bridge.console' => ['writes' => false, 'fields' => [], 'class' => Box\BridgesGuide::class],
         'bridge.telegram' => ['writes' => true, 'fields' => ['number', 'token'], 'class' => Box\BridgesGuide::class],
         'bridge.start' => ['writes' => true, 'fields' => ['service'], 'class' => Box\BridgesGuide::class],
+        // W-1118: link-outside-chat (a person links an own account).
+        'chatlink.list' => ['writes' => false, 'fields' => [], 'class' => Box\ChatLinkGuide::class],
+        'chatlink.notice' => ['writes' => false, 'fields' => [], 'class' => Box\ChatLinkGuide::class],
+        'chatlink.page' => ['writes' => false, 'fields' => [], 'class' => Box\ChatLinkGuide::class],
+        'chatlink.state' => ['writes' => false, 'fields' => [], 'class' => Box\ChatLinkGuide::class],
         'mail.publish' => ['writes' => true, 'fields' => [], 'class' => Box\MailGuide::class],
         'names.state' => ['writes' => false, 'fields' => [], 'class' => Box\HomeNamesGuide::class],
         'names.entries' => ['writes' => false, 'fields' => [], 'class' => Box\HomeNamesGuide::class],

@@ -1,0 +1,21 @@
+{
+    "id": "sample-link-outside-chat",
+    "version": 1,
+    "cast": [],
+    "world": [],
+    "moves": [],
+    "prove": [
+        {
+            "name": "signal",
+            "answers": {
+                "pick": {
+                    "id": "read.pick.items.1.id",
+                    "name": "read.pick.items.1.name"
+                },
+                "link": {
+                    "id": "signal"
+                }
+            }
+        }
+    ]
+}

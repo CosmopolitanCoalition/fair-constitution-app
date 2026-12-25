@@ -38,7 +38,7 @@ class FlowSetupTest extends TestCase
     use RefusalWords, SpokenWalk;
 
     /** The flows this test walks end to end. FlowPracticeProofTest walks every other flow file. */
-    public const WALKS = ['own-domain', 'manage-domain', 'box-certificates', 'reach-box', 'set-up-bundle', 'own-mail', 'home-names', 'chat-bridges'];
+    public const WALKS = ['own-domain', 'manage-domain', 'box-certificates', 'reach-box', 'set-up-bundle', 'own-mail', 'home-names', 'chat-bridges', 'link-outside-chat'];
 
     private const MIGRATIONS = [
         '2026_11_02_120000_create_personal_workspace_tables', '2026_11_04_200000_create_node_choices_table', '2026_12_03_120000_create_personal_notes_table',
@@ -249,6 +249,8 @@ class FlowSetupTest extends TestCase
             'home-names' => ['stops at entries'],
             // W-1118: the hash of the Telegram app needs a screen.
             'chat-bridges' => ['finishes', 'stops at app'],
+            // W-1118: a phone reads a code from the screen, so the link needs a screen.
+            'link-outside-chat' => ['stops at link'],
         ], $ends);
     }
 

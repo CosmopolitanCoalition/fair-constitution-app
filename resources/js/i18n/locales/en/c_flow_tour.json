@@ -178,5 +178,6 @@
   "walk_move_site__to_another_box": "A site leaves this box",
   "walk_move_site__to_this_box": "A site comes to this box",
   "walk_chat_bridges__signal": "A bridge to Signal",
-  "walk_chat_bridges__telegram_with_its_app": "A bridge to Telegram, with the app it asks for"
+  "walk_chat_bridges__telegram_with_its_app": "A bridge to Telegram, with the app it asks for",
+  "walk_link_outside_chat__signal": "A link to Signal"
 }
