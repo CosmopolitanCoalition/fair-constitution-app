@@ -555,6 +555,7 @@
   "jarvis_brain_program": "The program on this box",
   "jarvis_brain_agent": "The coding agent",
   "jarvis_brain_rules": "Built-in rules, no model",
+  "jarvis_bucket_assistants": "Assistants: make and manage the assistants of the organization",
   "jarvis_older": "Show older messages",
   "jarvis_fold_failed": "The last summary was not made. All messages are still here.",
   "jarvis_compact": "Summarize the older messages now",

@@ -292,6 +292,7 @@ const DELEGATION_BUCKETS = [
     { k: 'credentials', t: t('c_personal.oac_bucket_credentials') }, // lane org-accounts (W-0641)
     { k: 'publishing', t: t('c_personal.poj_bucket_publishing') }, // lane post-org-join
     { k: 'endorsements', t: t('c_personal.cen_bucket_endorsements') }, // lane civic-endorse
+    { k: 'assistants', t: t('c_personal.jarvis_bucket_assistants') }, // W-1113
 ];
 const bucketLabel = (k) => DELEGATION_BUCKETS.find((b) => b.k === k)?.t ?? titleize(k);
 const delegateBucket = ref('membership');

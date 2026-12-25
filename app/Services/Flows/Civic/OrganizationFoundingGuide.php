@@ -40,7 +40,7 @@ final class OrganizationFoundingGuide
         'org_codet_first', 'org_codet_parity', 'org_codet_example', 'org_codet_now',
         'org_find_empty', 'org_find_none', 'org_person', 'org_staff_none', 'org_staff_one', 'org_staff_rule',
         'org_task_profile', 'org_task_membership', 'org_task_contracts', 'org_task_documents', 'org_task_hiring', 'org_task_shares',
-        'org_task_credentials', 'org_task_publishing', 'org_task_endorsements',
+        'org_task_credentials', 'org_task_publishing', 'org_task_endorsements', 'org_task_assistants',
     ];
 
     public const WHO = ['R-03'];

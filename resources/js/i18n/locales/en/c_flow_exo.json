@@ -268,6 +268,8 @@
     "org_task_publishing_d": "Approve posts, plan broadcasts and keep the slide decks.",
     "org_task_endorsements": "Endorsements",
     "org_task_endorsements_d": "Endorse a bill, a law, a referendum, a petition or a vote for the organization.",
+    "org_task_assistants": "Assistants",
+    "org_task_assistants_d": "Make and manage the assistants the organization shares with its members.",
     "org_delegate_h": "Give the task",
     "org_delegate_lede": "The box records it. The helper can start at once. Only you, the agent, can give a task or end it.",
     "org_delegate_say": "Give the task when you are ready.",

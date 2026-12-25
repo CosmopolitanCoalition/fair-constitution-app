@@ -86,8 +86,10 @@ class ExportSections
             'assistant' => ['assistant/assistant.json' => self::json([
                 'conversations' => $this->rows('assistant_conversations', fn ($q) => $q->where('user_id', $userId)),
                 'messages' => $this->rows('assistant_messages', fn ($q) => $q->where('user_id', $userId)),
-                'summaries' => $this->rows('assistant_conversation_summaries', fn ($q) => $q->where('user_id', $userId)),
+                // W-1113: a summary of a shared conversation holds the words of other people, so it is not in here. What the person said there is.
+                'summaries' => $this->rows('assistant_conversation_summaries', fn ($q) => $q->where('user_id', $userId)->whereIn('conversation_id', fn ($s) => $s->from('assistant_conversations')->select('id')->where('user_id', $userId))),
                 'assistants' => $this->rows('assistants', fn ($q) => $q->where('owner_kind', 'person')->where('owner_id', $userId)),
+                'assistant_memories' => $this->assistantMemories($userId),
                 'questions' => $this->rows('assistant_questions', fn ($q) => $q->where('user_id', $userId)),
                 'memories' => $this->rows('assistant_memories', fn ($q) => $q->where('user_id', $userId)),
             ])],
@@ -137,6 +139,22 @@ class ExportSections
     }
 
     // ── Sections ─────────────────────────────────────────────────────────────────────────────
+
+    /** W-1113: the memories of the person's own named assistants, opened. The person asked for their own data. @return list<array<string, mixed>> */
+    private function assistantMemories(string $userId): array
+    {
+        if (! Schema::hasTable('assistant_session_memories')) {
+            return [];
+        }
+        $out = [];
+        foreach (DB::table('assistants')->where('owner_kind', 'person')->where('owner_id', $userId)->whereNull('deleted_at')->orderBy('id')->pluck('id') as $id) {
+            foreach (app(\App\Services\Assistant\Sessions\SessionMemories::class)->all((string) $id) as $m) {
+                $out[] = ['assistant_id' => (string) $id] + array_diff_key($m, ['made_by' => 1]);
+            }
+        }
+
+        return $out;
+    }
 
     private function profile(string $userId): array
     {
