@@ -16,7 +16,11 @@ class ReadOutsideMoney implements ShouldQueue
     use InteractsWithQueue;
     use Queueable;
 
-    public int $tries = 1;
+    /**
+     * A long read of an exchange outlasts the time after which the queue gives the job out again. The second
+     * one finds the read under way ("busy") and ends, so it is no failed job.
+     */
+    public int $tries = 2;
 
     public int $timeout = 600;
 

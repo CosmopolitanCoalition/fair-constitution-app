@@ -4,14 +4,17 @@ namespace Tests\Feature;
 
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\RedirectIfSetupIncomplete;
+use App\Jobs\ReadOutsideMoney;
 use App\Models\User;
 use App\Services\Account\AccountPurge;
 use App\Services\Account\ExportSections;
 use App\Services\Assistant\AssistantService;
+use App\Services\Credentials\AssetOwners;
 use App\Services\Integrations\ConnectGuideDesk;
 use App\Services\Payments\Outside\Amount;
 use App\Services\Payments\Outside\OutsideMoney;
 use App\Services\Payments\Outside\SpokenOutsideMoney;
+use App\Services\Payments\PaymentAccounts;
 use App\Services\Payments\Providers\EnableBankingProvider;
 use App\Services\Payments\Providers\SimpleFinProvider;
 use App\Services\Replication\ReplicationStores;
@@ -290,6 +293,113 @@ class OutsideMoneyTest extends TestCase
         $this->assertNull($this->look()['connections'][0]['problem'], 'the own limit is no fault');
         $this->travel(1)->days();
         $this->assertSame(1, $this->sweep()['ok']);
+    }
+
+    /** The first day the last read asked for, as days before now. */
+    private function daysAsked(): int
+    {
+        $url = Http::recorded(fn ($r) => str_contains($r->url(), 'start-date'))->last()[0]->url();
+        parse_str((string) parse_url($url, PHP_URL_QUERY), $q);
+
+        return intdiv(now()->getTimestamp() - (int) $q['start-date'], 86400);
+    }
+
+    public function test_the_lines_of_a_bank_that_was_away_for_long_leave_no_hole(): void
+    {
+        $this->saveFin();
+        $this->sweep();
+        $this->travel(1)->days();
+        $this->sweep();
+        $this->assertSame(OutsideMoney::AGAIN_DAYS + 1, $this->daysAsked());
+        // One bank asks for a new sign-in for 30 days. The other one is read all the time. SimpleFIN names the bank, or only says it in words.
+        foreach ([['errlist' => [['code' => 'con.auth', 'msg' => 'Sign in again', 'conn_id' => 'C1']]], ['errors' => ['Sign in at a bank again']]] as $said) {
+            $good = $this->fin;
+            $this->fin = $said + ['errlist' => []] + $this->fin;
+            for ($day = 0; $day < 30; $day++) {
+                $this->travel(1)->days();
+                $this->assertSame(1, $this->sweep()['ok']);
+            }
+            $this->fin = $good;
+            $this->travel(1)->days();
+            $this->sweep();
+            $this->assertGreaterThanOrEqual(30 + OutsideMoney::AGAIN_DAYS, $this->daysAsked(), 'the days of the hole are asked for again');
+            $this->travel(1)->days();
+            $this->sweep();
+            $this->assertSame(OutsideMoney::AGAIN_DAYS + 1, $this->daysAsked(), 'then a short time again');
+        }
+        // A bank the person links later at SimpleFIN gets the whole time at the next read.
+        $this->fin['accounts'][] = ['id' => 'A7', 'name' => 'New', 'conn_id' => 'C2', 'currency' => 'USD', 'balance' => '1', 'balance-date' => now()->getTimestamp(), 'transactions' => []];
+        $asked = [];
+        for ($day = 0; $day < 3; $day++) {
+            $this->travel(1)->days();
+            $this->sweep();
+            $asked[] = $this->daysAsked();
+        }
+        $this->assertSame([OutsideMoney::AGAIN_DAYS + 1, OutsideMoney::FIRST_DAYS, OutsideMoney::AGAIN_DAYS + 1], $asked);
+    }
+
+    public function test_nothing_is_read_for_an_owner_who_is_gone(): void
+    {
+        $this->saveFin();
+        Schema::dropIfExists('account_closures');
+        Schema::create('account_closures', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('user_id');
+            $t->timestampTz('reopened_at')->nullable();
+        });
+        DB::table('account_closures')->insert(['id' => (string) Str::uuid(), 'user_id' => (string) $this->u->id]);
+        $n = Http::recorded()->count();
+        $this->assertSame(['total' => 1, 'ok' => 0], $this->sweep());
+        $this->assertSame($n, Http::recorded()->count(), 'a closed account is not read');
+        DB::table('account_closures')->update(['reopened_at' => now()]);
+        $this->travel(25)->hours();
+        $this->assertSame(['total' => 1, 'ok' => 1], $this->sweep(), 'it is read again after it was opened again');
+
+        // The household of the connection ended.
+        $home = (string) Str::uuid();
+        DB::table('households')->insert(['id' => $home, 'name' => 'Made-up home', 'created_at' => now(), 'updated_at' => now()] + (Schema::hasColumn('households', 'created_by') ? ['created_by' => (string) $this->u->id] : []));
+        DB::table('payment_accounts')->update(['owner_type' => 'household', 'owner_id' => $home]);
+        $this->assertTrue(app(AssetOwners::class)->stands('household', $home));
+        DB::table('households')->update(['deleted_at' => now()]);
+        $n = Http::recorded()->count();
+        $this->travel(1)->days();
+        $this->assertSame(['total' => 1, 'ok' => 0], $this->sweep());
+        $this->assertSame($n, Http::recorded()->count());
+    }
+
+    public function test_the_test_of_the_key_stays_below_the_limit_of_the_service_too(): void
+    {
+        $this->saveFin();
+        for ($i = 0; $i < 12; $i++) {
+            $said = $this->postJson('/connections/payments/accounts/simplefin/check', $this->mine())->assertOk()->json();
+            $this->assertSame($i < 8, $said['ok']);
+        }
+        $this->assertStringContainsString('often enough today', $said['message']);
+        $this->assertSame(8, Http::recorded(fn ($r) => str_contains($r->url(), 'balances-only'))->count(), 'with 12 reads it stays below 24 in a day');
+        $this->travel(25)->hours();
+        $this->postJson('/connections/payments/accounts/simplefin/check', $this->mine())->assertOk()->assertJsonPath('ok', true);
+    }
+
+    public function test_a_connection_that_ends_during_a_run_is_not_read_and_a_job_given_out_twice_does_nothing(): void
+    {
+        $fin = $this->saveFin();
+        $bank = $this->saveBank();
+        $done = app(OutsideMoney::class)->sweep(50, function (int $n) use ($fin, $bank) {
+            if ($n === 1) {
+                $left = DB::table('outside_money_reads')->where('account_id', $fin)->exists() ? $bank : $fin;
+                $this->deleteJson(self::HOME."/$left", $this->mine() + ['forget' => true])->assertOk();
+            }
+        });
+        $this->assertSame(2, $done['total']);
+        $this->assertSame(DB::table('payment_accounts')->pluck('id')->all(), DB::table('outside_money_reads')->pluck('account_id')->all(), 'nothing is left behind of the ended one');
+
+        $id = (string) DB::table('payment_accounts')->value('id');
+        DB::table('outside_money_reads')->update(['claimed_at' => now()]);
+        $n = Http::recorded()->count();
+        $job = new ReadOutsideMoney($id, null);
+        $job->handle(app(OutsideMoney::class), app(PaymentAccounts::class));
+        $this->assertSame($n, Http::recorded()->count(), 'the first one still reads');
+        $this->assertGreaterThan(1, $job->tries, 'the queue gives a long read out again, and that is no failed job');
     }
 
     public function test_only_a_person_who_manages_the_money_sees_or_changes_it(): void

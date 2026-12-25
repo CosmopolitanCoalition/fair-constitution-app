@@ -85,14 +85,16 @@ class OutsideMoney
             ->orderByRaw('CASE WHEN r.next_at IS NULL THEN 0 ELSE 1 END')->orderBy('r.next_at')
             ->limit(max(1, min(500, $limit)))->get(['p.*']);
         $ok = 0;
-        foreach ($due as $i => $row) {
+        foreach ($due as $i => $listed) {
             if (microtime(true) >= $until) {
                 break;
             }
-            $said = $this->read($row, null);
+            // The reads before this one took time. The owner can have disconnected it, or saved another key.
+            $row = $this->keys->find((string) $listed->id);
+            $said = $row === null || $row->key_credential_id === null ? 'gone' : $this->read($row, null);
             $ok += $said === 'ok' ? 1 : 0;
             if ($step !== null) {
-                $step($i + 1, count($due), (string) $row->provider, $said);
+                $step($i + 1, count($due), (string) $listed->provider, $said);
             }
         }
 
@@ -129,7 +131,7 @@ class OutsideMoney
     }
 
     /**
-     * One read of one connection. Returns "ok", "busy" or a code of PROBLEMS.
+     * One read of one connection. Returns "ok", "busy", "no_owner" or a code of PROBLEMS.
      *
      * @param  ?string  $actorId  the person who asked for it, or null for the box itself
      */
@@ -151,6 +153,13 @@ class OutsideMoney
         $done = ['why' => 'no_answer', 'note' => null, 'read' => false];
         $next = now()->addHours((int) $form['every_hours']);
         try {
+            if (! $this->owners->stands((string) $row->owner_type, (string) $row->owner_id)) {
+                // The person closed the account, or the household or the organization ended. Nobody is there to read for.
+                $done = ['why' => $before->problem, 'note' => $before->note, 'read' => false];
+                $next = now()->addDay();
+
+                return 'no_owner';
+            }
             if ($this->left($row) < 1) {
                 // Not a fault: the last answer stays, and tomorrow the box reads again.
                 $done = ['why' => $before->problem, 'note' => $before->note, 'read' => false];
@@ -166,7 +175,7 @@ class OutsideMoney
             }
             $count = substr((string) $before->day, 0, 10) === self::today() ? (int) $before->reads_that_day : 0;
             DB::table('outside_money_reads')->where('account_id', $row->id)->update(['day' => self::today(), 'reads_that_day' => $count + 1]);
-            $done = $this->fetch($provider, $row, $shape, $before->read_at, $actorId);
+            $done = $this->fetch($provider, $row, $shape, $actorId);
 
             return $done['read'] ? 'ok' : $done['why'];
         } catch (\Throwable $e) {
@@ -185,43 +194,51 @@ class OutsideMoney
     }
 
     /** @return array{why: ?string, note: ?string, read: bool} */
-    private function fetch(ReadProvider $provider, object $row, array $shape, ?string $last, ?string $actorId): array
+    private function fetch(ReadProvider $provider, object $row, array $shape, ?string $actorId): array
     {
         $open = $this->keys->readKey($row, $actorId);
         if ($open['key'] === null) {
             return ['why' => $open['why'] ?? 'no_answer', 'note' => null, 'read' => false];
         }
-        $since = max(now()->subDays(self::FIRST_DAYS)->getTimestamp(), $last === null ? 0 : Carbon::parse($last)->subDays(self::AGAIN_DAYS)->getTimestamp());
+        $first = now()->subDays(self::FIRST_DAYS)->getTimestamp();
+        // One answer for all accounts: it goes back as far as the account that waited longest for its lines.
+        $since = min([PHP_INT_MAX, ...DB::table('outside_money_accounts')->where('account_id', $row->id)->pluck('moves_at')->map(fn ($at) => self::since($at, $first))->all()]);
+        $since = $since === PHP_INT_MAX ? $first : $since;
         $got = $provider instanceof ReadsAtOnce ? $provider->everything($shape, $open['key'], $since) : $provider->accounts($shape, $open['key']);
         $why = self::code($got['why'] ?? null);
         if (! $got['ok']) {
             return ['why' => $why ?? 'no_answer', 'note' => $got['note'] ?? null, 'read' => false];
         }
         $note = $got['note'] ?? null;
-        $first = now()->subDays(self::FIRST_DAYS)->getTimestamp();
         foreach ($got['accounts'] as $a) {
-            $listed = DB::table('outside_money_accounts')->where($this->ownerOf($row))->where('ref', $a['ref'])->value('id');
+            $listed = DB::table('outside_money_accounts')->where($this->ownerOf($row))->where('ref', $a['ref'])->first(['id', 'moves_at']);
+            $from = self::since($listed?->moves_at, $first);
             // An exchange names every coin it has. One with nothing in it and no change is not listed. One that is listed already is brought up to date.
             if ($a['amount'] === '0' && isset($a['changed']) && $a['changed'] < $first) {
                 if ($listed !== null) {
-                    $this->keep($row, $a, ['ok' => true, 'transactions' => [], 'partial' => true]);
+                    $this->keep($row, $a, ['ok' => true, 'transactions' => [], 'partial' => true], true);
                 }
 
                 continue;
             }
             $moves = ['ok' => true, 'transactions' => $a['transactions'] ?? [], 'partial' => $a['partial'] ?? false];
             if (! $provider instanceof ReadsAtOnce) {
-                // An account with no line yet starts with the whole time: it is new, or its lines did not come at the last read.
-                $known = $listed !== null && DB::table('outside_money_transactions')->where('money_account_id', $listed)->exists();
-                $moves = $provider->transactions($shape, $open['key'], $a['ref'], $known ? $since : $first);
+                $moves = $provider->transactions($shape, $open['key'], $a['ref'], $from);
                 if (! $moves['ok']) {
                     [$why, $note] = [self::code($moves['why'] ?? null) ?? 'no_answer', $a['place'] ?? $note];
                 }
             }
-            $this->keep($row, $a, $moves);
+            // A new account in the one answer for all has only the last days. It gets the whole time at the next read.
+            $this->keep($row, $a, $moves, $moves['ok'] && ! ($a['again'] ?? false) && (! $provider instanceof ReadsAtOnce || $since <= $from));
         }
 
         return ['why' => $why, 'note' => $note, 'read' => true];
+    }
+
+    /** Where a read of an account starts, from the time its lines were last read without a hole. Null: never. */
+    private static function since(?string $movesAt, int $first): int
+    {
+        return $movesAt === null ? $first : max($first, Carbon::parse($movesAt)->subDays(self::AGAIN_DAYS)->getTimestamp());
     }
 
     private static function code(?string $why): ?string
@@ -234,10 +251,13 @@ class OutsideMoney
         return ['owner_type' => (string) $row->owner_type, 'owner_id' => (string) $row->owner_id, 'provider' => (string) $row->provider];
     }
 
-    /** Keep one account and its transactions. A line that is here already is written over, so nothing stands two times. */
-    private function keep(object $row, array $a, array $moves): void
+    /**
+     * Keep one account and its transactions. A line that is here already is written over, so nothing stands two times.
+     * $whole: the lines came without a hole, so the next read goes back a short time only.
+     */
+    private function keep(object $row, array $a, array $moves, bool $whole): void
     {
-        DB::transaction(function () use ($row, $a, $moves) {
+        DB::transaction(function () use ($row, $a, $moves, $whole) {
             // The connection can end while the provider answers. Then nothing is kept.
             if (DB::table('payment_accounts')->where('id', $row->id)->lockForUpdate()->value('id') === null) {
                 return;
@@ -247,7 +267,7 @@ class OutsideMoney
                 'id' => (string) Str::uuid(), 'account_id' => $row->id, 'name' => Amount::line($a['name'] ?? '', 160), 'place' => Amount::line($a['place'] ?? '', 160) ?: null,
                 'amount' => (string) $a['amount'], 'decimals' => (int) $a['decimals'], 'currency' => (string) $a['currency'],
                 'balance_at' => ($a['at'] ?? 0) > 0 ? Carbon::createFromTimestampUTC((int) $a['at']) : null, 'read_at' => now(), 'created_at' => now(), 'updated_at' => now(),
-            ]], ['owner_type', 'owner_id', 'provider', 'ref'], ['account_id', 'name', 'place', 'amount', 'decimals', 'currency', 'balance_at', 'read_at', 'updated_at']);
+            ] + ($whole ? ['moves_at' => now()] : [])], ['owner_type', 'owner_id', 'provider', 'ref'], ['account_id', 'name', 'place', 'amount', 'decimals', 'currency', 'balance_at', 'read_at', 'updated_at', ...($whole ? ['moves_at'] : [])]);
             if (! $moves['ok']) {
                 return;
             }

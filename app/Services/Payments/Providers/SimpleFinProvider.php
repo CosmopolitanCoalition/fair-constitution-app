@@ -33,7 +33,7 @@ final class SimpleFinProvider implements ReadsAtOnce
 
     public function form(): array
     {
-        return ['every_hours' => 6, 'reads_a_day' => 12, 'ends_there' => false, 'console' => 'https://bridge.simplefin.org/', 'help' => 'https://bridge.simplefin.org/info/faq'];
+        return ['every_hours' => 6, 'reads_a_day' => 12, 'checks_a_day' => 8, 'ends_there' => false, 'console' => 'https://bridge.simplefin.org/', 'help' => 'https://bridge.simplefin.org/info/faq'];
     }
 
     public function calls(array $account): array
@@ -167,8 +167,8 @@ final class SimpleFinProvider implements ReadsAtOnce
                 'ref' => self::ref($conn === '' ? $id : $conn.':'.$id), 'name' => Amount::line($a['name'] ?? '', 160), 'place' => Amount::line($places[$conn] ?? $a['org']['name'] ?? '', 160),
                 'currency' => $code, 'at' => (int) ($a['balance-date'] ?? 0),
                 'transactions' => self::moves((array) ($a['transactions'] ?? []), $code),
-                // SimpleFIN says that the list is not whole, so a missing line says nothing.
-                'partial' => in_array($id, $short, true) || in_array($conn, $short, true),
+                // SimpleFIN says that the list is not whole, so a missing line says nothing, and a later read asks for the same time again.
+                'partial' => $late = array_intersect(['*', $id, $conn], $short) !== [], 'again' => $late,
             ];
         }
 
@@ -193,6 +193,7 @@ final class SimpleFinProvider implements ReadsAtOnce
 
     /**
      * What SimpleFIN says next to a good answer: the kind, the words for the person, and the accounts whose list is not whole.
+     * "*" stands for every account: SimpleFIN did not say which one.
      *
      * @return array{0: ?string, 1: string, 2: list<string>}
      */
@@ -207,11 +208,12 @@ final class SimpleFinProvider implements ReadsAtOnce
             }
             $why = $code === 'gen.auth' ? 'refused' : ($why ?? 'bank');
             $words[] = Amount::line($e['msg'] ?? '', 150);
-            array_push($short, ...array_filter([(string) ($e['account_id'] ?? ''), (string) ($e['conn_id'] ?? '')]));
+            array_push($short, ...(array_filter([(string) ($e['account_id'] ?? ''), (string) ($e['conn_id'] ?? '')]) ?: ['*']));
         }
         foreach ($words === [] ? (array) ($answer['errors'] ?? []) : [] as $e) {
             $why ??= 'bank';
             $words[] = Amount::line($e, 150);
+            $short[] = '*';
         }
 
         return [$why, mb_substr(implode(' ', array_unique($words)), 0, 300), $short];

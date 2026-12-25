@@ -16,6 +16,7 @@ use App\Services\Payments\Providers\ServerAddress;
 use App\Support\CredentialVault;
 use App\Support\SecretVault;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
@@ -248,6 +249,10 @@ class PaymentAccounts
         $row = $this->owners->manages($by, $ownerType, $ownerId, 'spending') ? $this->account($ownerType, $ownerId, $providerId) : null;
         $provider = PaymentProviders::find($providerId);
         if ($row !== null && $provider instanceof ReadProvider) {
+            $most = (int) PaymentProviders::form($providerId)['checks_a_day'];
+            if ($most > 0 && ! RateLimiter::attempt('money-check:'.$row->id, $most, fn () => true, 86400)) {
+                return ['ok' => false, 'message' => __('The box read this account often enough today. It reads again by itself.')];
+            }
             $read = $this->readKey($row, (string) $by->id);
 
             return $read['key'] === null ? ['ok' => false, 'message' => (string) $read['message']] : $this->ask($provider, fn () => $provider->check($this->shape($row), $read['key']), ['ok' => false]);

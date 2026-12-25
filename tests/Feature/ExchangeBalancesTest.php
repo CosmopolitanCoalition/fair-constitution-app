@@ -334,6 +334,22 @@ class ExchangeBalancesTest extends TestCase
         $this->assertContains('0.1', array_column($view['transactions'], 'amount'));
     }
 
+    public function test_a_list_that_fails_for_weeks_is_read_from_its_last_good_day(): void
+    {
+        $this->save('coinbase')->assertOk();
+        $this->assertCount(3, $this->readAgain()['transactions']);
+        $this->listStatus = 500;
+        foreach ([10, 20] as $days) {
+            $this->travelTo('2027-02-10 09:00:00');
+            $this->travel($days)->days();
+            $this->assertSame('no_answer', $this->readAgain()['connections'][0]['problem']); // the balances still come
+        }
+        // As if this line had come at Coinbase in the first days of the fault.
+        DB::table('outside_money_transactions')->where('ref', 'T1')->delete();
+        $this->listStatus = 200;
+        $this->assertContains('-0.00100000', array_column($this->readAgain()['transactions'], 'amount'));
+    }
+
     public function test_disconnect_deletes_the_key_and_says_to_delete_it_there_too(): void
     {
         $this->save('kraken')->assertOk();

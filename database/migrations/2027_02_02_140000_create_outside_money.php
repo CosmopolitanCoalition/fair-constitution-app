@@ -68,6 +68,7 @@ return new class extends Migration
                 $t->string('currency', 24);
                 $t->timestampTz('balance_at')->nullable();
                 $t->timestampTz('read_at');
+                $t->timestampTz('moves_at')->nullable(); // the last time its transactions came without a hole
                 $t->timestampsTz();
                 $t->unique(['owner_type', 'owner_id', 'provider', 'ref'], 'outside_money_accounts_ref_unique');
                 $t->index('account_id', 'outside_money_accounts_account_idx');

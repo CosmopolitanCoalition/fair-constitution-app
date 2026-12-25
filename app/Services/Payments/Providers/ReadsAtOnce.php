@@ -10,6 +10,7 @@ interface ReadsAtOnce extends ReadProvider
 {
     /**
      * The accounts as ReadProvider::accounts() gives them, each with its "transactions" since the time.
+     * "again": lines are missing that a later read can give, so the box asks for the same time again.
      *
      * @return array{ok: bool, accounts: list<array<string, mixed>>, message: string, why?: string, note?: string}
      */

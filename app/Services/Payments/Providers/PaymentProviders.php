@@ -31,12 +31,13 @@ final class PaymentProviders
      *   modes       the ways the provider can run ("sandbox", "live"). Empty: the key tells it
      *   owners      who can connect it
      *   every_hours, reads_a_day   for a provider the box reads: how often it reads by itself, and the most reads in one day
+     *   checks_a_day  the most tests of the key in one day, for a provider that counts them as reads. 0: no limit
      *   ends_there  the provider can be told that the reading ends. False: the owner ends it there too
      *   approval    the person approves the reading at each bank (ApprovedAtBank)
      *   console, help, events   for the guide: the provider's own pages, and the names of the notices the person copies there
      */
     public const FORM = ['client_id' => false, 'server' => false, 'key_file' => false, 'signing' => true, 'notice_key' => false,
-        'modes' => [], 'owners' => self::OWNERS, 'every_hours' => 24, 'reads_a_day' => 4, 'ends_there' => true, 'approval' => false, 'console' => '', 'help' => '', 'events' => []];
+        'modes' => [], 'owners' => self::OWNERS, 'every_hours' => 24, 'reads_a_day' => 4, 'checks_a_day' => 0, 'ends_there' => true, 'approval' => false, 'console' => '', 'help' => '', 'events' => []];
 
     /** @return list<string> the ids of one kind, or of every kind */
     public static function ids(?string $kind = null): array
