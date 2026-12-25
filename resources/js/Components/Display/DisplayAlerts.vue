@@ -95,9 +95,10 @@ const levelName = a => t(`c_personal.scp_level_${['info', 'warning', 'urgent'].i
 
 <style scoped>
 .dal-banners { display: grid; gap: 0.35rem; padding: 0.4rem 0.75rem; }
-.dal-banner { display: flex; align-items: center; gap: 0.75rem; padding: 0.6rem 0.9rem; border-radius: 0.75rem; border: 2px solid var(--gov-border-strong, currentColor);
+/* On a narrow phone with a large text the button goes under the words, so a word is not broken to make room for it. */
+.dal-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; padding: 0.6rem 0.9rem; border-radius: 0.75rem; border: 2px solid var(--gov-border-strong, currentColor);
     background: var(--gov-surface, Canvas); color: var(--gov-fg, CanvasText); font-size: 1.05rem; }
-.dal-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.dal-text { flex: 1 1 11rem; min-width: 0; overflow-wrap: anywhere; }
 .dal-text p { margin: 0; }
 .dal-body { opacity: 0.85; }
 .dal-warning { border-style: dashed; }
