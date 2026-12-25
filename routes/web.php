@@ -734,10 +734,20 @@ Route::middleware('auth')->prefix('posts/archive')->group(function () {
     Route::post('/uploads/{upload}/pieces', [$oa, 'piece'])->whereUuid('upload')->middleware('throttle:1200,1,jv-oa-piece')->name('posts.archive.uploads.piece');
     Route::post('/uploads/{upload}/again', [$oa, 'again'])->whereUuid('upload')->middleware('throttle:30,1,jv-oa-again')->name('posts.archive.uploads.again');
     Route::delete('/uploads/{upload}', [$oa, 'cancel'])->whereUuid('upload')->name('posts.archive.uploads.destroy');
+    Route::get('/accounts', [$oa, 'accounts'])->middleware('throttle:120,1,jv-oa-accounts')->name('posts.archive.accounts');
+    Route::put('/accounts/{account}', [$oa, 'account'])->whereUuid('account')->middleware('throttle:30,1,jv-oa-account')->name('posts.archive.accounts.update');
+    Route::post('/accounts/{account}/now', [$oa, 'accountNow'])->whereUuid('account')->middleware('throttle:12,1,jv-oa-account-now')->name('posts.archive.accounts.now');
     Route::get('/{post}', [$oa, 'show'])->whereUuid('post')->middleware('throttle:120,1,jv-oa-show')->name('posts.archive.show');
     Route::put('/{post}', [$oa, 'open'])->whereUuid('post')->middleware('throttle:60,1,jv-oa-open')->name('posts.archive.open');
     Route::delete('/{post}', [$oa, 'destroy'])->whereUuid('post')->middleware('throttle:120,1,jv-oa-remove')->name('posts.archive.destroy');
     Route::get('/{post}/files/{file}', [$oa, 'file'])->whereUuid(['post', 'file'])->middleware('throttle:600,1,jv-oa-file')->name('posts.archive.file');
+});
+
+// W-1114: the repost of an archived post or a feed post. It only fills drafts of the outside posts queue.
+Route::middleware('auth')->prefix('posts/repost')->group(function () {
+    $oa = \App\Http\Controllers\Personal\OutsideArchiveController::class;
+    Route::get('/', [$oa, 'repostPreview'])->middleware('throttle:60,1,jv-oa-repost-look')->name('posts.repost');
+    Route::post('/', [$oa, 'repost'])->middleware('throttle:30,1,jv-oa-repost')->name('posts.repost.store');
 });
 
 // Lane posts-reach (W-0541): files of a post read only by its audience, and posts kept from linked nodes.

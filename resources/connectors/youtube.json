@@ -28,6 +28,10 @@
     "scope": "https://www.googleapis.com/auth/youtube.readonly",
     "note": "YouTube rounds this number down to three figures."
   },
+  "posts": {
+    "scope": "https://www.googleapis.com/auth/youtube.readonly",
+    "note": "YouTube gives the title and the text of a video this way. The video file comes with the export from Google Takeout."
+  },
   "oauth": {
     "authorize": "https://accounts.google.com/o/oauth2/v2/auth",
     "token": "https://oauth2.googleapis.com/token",

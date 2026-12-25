@@ -32,6 +32,9 @@
       "count": "followers_count"
     }
   },
+  "posts": {
+    "scope": "read:statuses"
+  },
   "oauth": {
     "authorize": "{base_url}/oauth/authorize",
     "token": "{base_url}/oauth/token",

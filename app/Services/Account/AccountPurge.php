@@ -149,6 +149,8 @@ class AccountPurge
             ['outside_archive_posts', $held],
             ['outside_archive_files', $held],
             ['import_items', fn (Builder $q, string $uid) => $q->where('user_id', $uid)->where('kind', 'archive')],
+            ['outside_archive_accounts', $held],
+            ['outside_archive_reposts', $held],
         ];
     }
 

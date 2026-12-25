@@ -769,6 +769,7 @@ return [
         'places' => 'places',
         'plan_hash' => 'plan hash',
         'platform' => 'platform',
+        'post' => 'post',
         'platform_statement' => 'platform statement',
         'playlist_id' => 'playlist id',
         'policy' => 'policy',

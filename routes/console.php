@@ -421,6 +421,9 @@ Schedule::command('sites:search-figures')->dailyAt('04:20')->withoutOverlapping(
 // W-1114: the export files of other platforms that people sent. The run starts only while a file waits, so nothing due means one small indexed read. A read works for most of the minute and copies films, so the clock does not wait for it.
 Schedule::command('archive:read')->everyMinute()->withoutOverlapping(10)->runInBackground()->noWait()->onOneServer()
     ->when(fn () => \App\Services\OutsideArchive\ArchiveFiles::waits());
+// W-1114: the own new posts of the connected accounts whose owner switched that on. The run starts only while an account is due, so nothing due means one small indexed read. It waits for outside services, so the clock does not wait for it.
+Schedule::command('archive:accounts')->everyMinute()->withoutOverlapping(15)->runInBackground()->noWait()->onOneServer()
+    ->when(fn () => \App\Services\OutsideArchive\Connected\ConnectedPosts::waits());
 Schedule::command('archive:read --sweep')->dailyAt('04:50')->withoutOverlapping(30)->runInBackground()->onOneServer();
 
 // W-1050: the state of the open toolkit orders at the print service. No open order means one small indexed read.

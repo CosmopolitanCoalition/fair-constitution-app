@@ -23,6 +23,10 @@
     "scope": "users.read",
     "note": "X can charge your app for each read. This box reads the number one time a day."
   },
+  "posts": {
+    "scope": "tweet.read",
+    "note": "X can charge your app for each post this box reads."
+  },
   "oauth": {
     "authorize": "https://x.com/i/oauth2/authorize",
     "token": "https://api.x.com/2/oauth2/token",

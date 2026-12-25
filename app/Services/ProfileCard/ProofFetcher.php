@@ -117,6 +117,28 @@ class ProofFetcher
         return ['ok' => false, 'reason' => 'too_many_redirects'];
     }
 
+    /**
+     * W-1114: may a file be fetched from this address? A word that says why not, or the curl options that
+     * pin the read to the public number that was checked. The caller follows no redirect without asking again.
+     *
+     * @return string|array<int, mixed>
+     */
+    public function pin(string $url): string|array
+    {
+        $check = $this->allowed($url, null);
+        if ($check !== null) {
+            return $check;
+        }
+        $host = strtolower((string) parse_url($url, PHP_URL_HOST));
+        $ip = $this->publicNumber($host);
+        if (is_string($ip) && str_starts_with($ip, '!')) {
+            return substr($ip, 1);
+        }
+        $port = (int) (parse_url($url, PHP_URL_PORT) ?: 443);
+
+        return $ip === null || ! defined('CURLOPT_RESOLVE') ? [] : [CURLOPT_RESOLVE => [$host.':'.$port.':'.(str_contains($ip, ':') ? '['.$ip.']' : $ip)]];
+    }
+
     /** The reason this address may not be read, or null. $host is the host of the first address. */
     private function allowed(string $url, ?string $host): ?string
     {

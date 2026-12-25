@@ -34,6 +34,9 @@
     "count": "followers_count",
     "scope": "instagram_basic"
   },
+  "posts": {
+    "scope": "instagram_basic"
+  },
   "oauth": {
     "authorize": "https://www.facebook.com/v21.0/dialog/oauth",
     "token": "https://graph.facebook.com/v21.0/oauth/access_token",

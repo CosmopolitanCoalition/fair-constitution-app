@@ -5,8 +5,11 @@ namespace App\Http\Controllers\Personal;
 use App\Http\Controllers\Controller;
 use App\Services\Household\HouseholdFiles;
 use App\Services\OutsideArchive\ArchiveFiles;
+use App\Services\OutsideArchive\Connected\ConnectedPosts;
 use App\Services\OutsideArchive\ExportReaders;
 use App\Services\OutsideArchive\OutsideArchive;
+use App\Services\Publishing\Reposts;
+use App\Support\DisplaySession;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -25,7 +28,7 @@ class OutsideArchiveController extends Controller
     public function index(Request $r): JsonResponse
     {
         $d = $r->validate([
-            'owner' => 'nullable|string|max:40', 'platform' => ['nullable', Rule::in(ExportReaders::platforms())], 'kind' => ['nullable', Rule::in(OutsideArchive::KINDS)],
+            'owner' => 'nullable|string|max:40', 'platform' => ['nullable', Rule::in(OutsideArchive::platforms())], 'kind' => ['nullable', Rule::in(OutsideArchive::KINDS)],
             'q' => 'nullable|string|max:200', 'cursor' => 'nullable|string|max:200',
         ]);
         if (! $this->archive->ready()) {
@@ -69,7 +72,7 @@ class OutsideArchiveController extends Controller
     /** Removes everything of one platform, some at a time: "more" says to call again. */
     public function destroyPlatform(Request $r): JsonResponse
     {
-        $d = $r->validate(['owner' => 'nullable|string|max:40', 'platform' => ['required', Rule::in(ExportReaders::platforms())]]);
+        $d = $r->validate(['owner' => 'nullable|string|max:40', 'platform' => ['required', Rule::in(OutsideArchive::platforms())]]);
 
         return $this->answer($this->archive->removePlatform($r->user(), $d['owner'] ?? null, $d['platform']));
     }
@@ -110,6 +113,64 @@ class OutsideArchiveController extends Controller
     public function cancel(Request $r, string $upload): JsonResponse
     {
         return $this->answer($this->files->cancel($r->user(), $upload));
+    }
+
+    // ── The connected accounts whose own new posts come in ───────────────────────────────────
+
+    /** The connected accounts of an owner, each with the state of its read. */
+    public function accounts(Request $r, ConnectedPosts $connected): JsonResponse
+    {
+        $d = $r->validate(['owner' => 'nullable|string|max:40']);
+        $rows = $connected->listing($r->user(), $d['owner'] ?? null);
+
+        return $this->answer($rows !== null ? ['data' => $rows] : null);
+    }
+
+    /** Switches the read of one account on or off. "days" is how far back the first read goes. */
+    public function account(Request $r, ConnectedPosts $connected, string $account): JsonResponse
+    {
+        DisplaySession::refuseGuestWrite($r);
+        $d = $r->validate(['owner' => 'nullable|string|max:40', 'on' => 'required|boolean', 'days' => 'nullable|integer|min:0|max:365']);
+
+        return $this->answer($connected->change($r->user(), $d['owner'] ?? null, $account, (bool) $d['on'], isset($d['days']) ? (int) $d['days'] : null));
+    }
+
+    /** Reads one account now. */
+    public function accountNow(Request $r, ConnectedPosts $connected, string $account): JsonResponse
+    {
+        DisplaySession::refuseGuestWrite($r);
+        $d = $r->validate(['owner' => 'nullable|string|max:40']);
+
+        return $this->answer($connected->now($r->user(), $d['owner'] ?? null, $account));
+    }
+
+    // ── The repost ───────────────────────────────────────────────────────────────────────────
+
+    /** What each connected account would get of an archived post or a feed post. Nothing is saved. */
+    public function repostPreview(Request $r, Reposts $reposts): JsonResponse
+    {
+        $d = $r->validate(['source' => ['required', Rule::in(Reposts::KINDS)], 'post' => 'required|uuid', 'publish_at' => 'nullable|date']);
+
+        return $this->queued($reposts->preview($r->user(), $d['source'], $d['post'], $d['publish_at'] ?? null));
+    }
+
+    /** Makes one draft in the queue of outside posts for each chosen account. */
+    public function repost(Request $r, Reposts $reposts): JsonResponse
+    {
+        DisplaySession::refuseGuestWrite($r);
+        $d = $r->validate([
+            'source' => ['required', Rule::in(Reposts::KINDS)], 'post' => 'required|uuid', 'publish_at' => 'nullable|date', 'again' => 'nullable|boolean',
+            'targets' => 'required|array|min:1|max:'.Reposts::MOST, 'targets.*.account_kind' => 'required|string|max:12', 'targets.*.account_ref' => 'required|string|max:64',
+            'targets.*.fields' => 'nullable|array|max:20', 'targets.*.fields.*' => 'nullable|string|max:2000',
+        ]);
+
+        return $this->queued($reposts->make($r->user(), $d['source'], $d['post'], array_values($d['targets']), $d['publish_at'] ?? null, (bool) ($d['again'] ?? false)));
+    }
+
+    /** An answer of the queue. */
+    private function queued(array $out): JsonResponse
+    {
+        return response()->json(array_diff_key($out, ['ok' => 1, 'status' => 1]), $out['ok'] ? 200 : (int) $out['status']);
     }
 
     private function answer(?array $result): JsonResponse

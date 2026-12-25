@@ -10,11 +10,11 @@ use Illuminate\Support\Carbon;
  * $basis is what makes the post the same post in a second export: its id on the platform, or its
  * date and text when the export names no id. Each entry of $media is ['path' => its place in the
  * export] or ['title' => the title its file is named after] or ['link' => its address], with an
- * optional 'description'.
+ * optional 'description'. ['fetch' => address] is a file a connected account gives: the box fetches it.
  */
 final class ArchivedPost
 {
-    /** @param  list<array{path?: string, title?: string, link?: string, description?: string}>  $media */
+    /** @param  list<array{path?: string, title?: string, link?: string, fetch?: string, description?: string}>  $media */
     public function __construct(
         public readonly string $basis,
         public readonly ?Carbon $at,

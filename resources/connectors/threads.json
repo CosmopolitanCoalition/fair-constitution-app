@@ -14,6 +14,9 @@
   ],
   "api": "https://graph.threads.net/v1.0",
   "ping": "/me?fields=id,username",
+  "posts": {
+    "scope": "threads_basic"
+  },
   "oauth": {
     "authorize": "https://threads.net/oauth/authorize",
     "token": "https://graph.threads.net/oauth/access_token",

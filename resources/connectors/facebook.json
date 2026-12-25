@@ -28,6 +28,10 @@
     "count": "followers_count",
     "scope": "pages_read_engagement"
   },
+  "posts": {
+    "scope": "pages_read_engagement",
+    "note": "This reads the posts of your Facebook Page. Facebook gives the posts of a personal profile only in its export file."
+  },
   "oauth": {
     "authorize": "https://www.facebook.com/v21.0/dialog/oauth",
     "token": "https://graph.facebook.com/v21.0/oauth/access_token",

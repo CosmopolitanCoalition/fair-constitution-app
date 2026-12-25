@@ -29,6 +29,19 @@ return [
     // An export file that was not finished is removed after this many days with no change.
     'keep_days' => (int) env('CGA_ARCHIVE_KEEP_DAYS', 7),
 
+    // The own new posts of a connected account (it is off for each account until its owner switches it on).
+    // The minutes between two reads of one account.
+    'read_minutes' => (int) env('CGA_ARCHIVE_READ_MINUTES', 360),
+
+    // The most pages of posts one run asks a service for. The next run goes on from there.
+    'read_pages' => (int) env('CGA_ARCHIVE_READ_PAGES', 10),
+
+    // How many days back the first read goes when the owner names no number.
+    'back_days' => (int) env('CGA_ARCHIVE_BACK_DAYS', 30),
+
+    // The largest picture, video or sound file fetched from a service, in megabytes.
+    'fetch_mb' => (int) env('CGA_ARCHIVE_FETCH_MB', 1024),
+
     // The files an archive keeps, by the ending of the name: the kind and the type the file is sent as.
     'types' => [
         'jpg' => ['picture', 'image/jpeg'],

@@ -385,7 +385,9 @@ class OrgAccounts
         $query = ($spec['extra'] ?? []) + [
             'response_type' => 'code', ($spec['client_id_param'] ?? 'client_id') => $config['client_id'],
             'redirect_uri' => OAuthAccounts::redirectUri((string) $row->provider), 'state' => $state,
-            'scope' => FollowerCounts::scopes((string) $row->provider, (string) $spec['scopes'], $request->query('more') === 'followers', 'org_account_id', (string) $row->id),
+            'scope' => \App\Services\OutsideArchive\Connected\ConnectedPosts::scopes((string) $row->provider,
+                FollowerCounts::scopes((string) $row->provider, (string) $spec['scopes'], $request->query('more') === 'followers', 'org_account_id', (string) $row->id),
+                $request->query('more') === 'posts', 'org_account_id', (string) $row->id), // W-1114
         ] + (($spec['pkce'] ?? true) ? ['code_challenge' => OidcClient::b64url(hash('sha256', $verifier, true)), 'code_challenge_method' => 'S256'] : []);
 
         return ['ok' => true, 'url' => $spec['authorize'].(str_contains($spec['authorize'], '?') ? '&' : '?').http_build_query($query)];
@@ -457,6 +459,7 @@ class OrgAccounts
             'config' => json_encode($marks + self::noAccount($config))]);
         $this->note((string) $row->credential_id, $by, 'sign_in', 'ok');
         FollowerCounts::signedIn('org_account_id', (string) $row->id, $by); // lane follower-counts
+        \App\Services\OutsideArchive\Connected\ConnectedPosts::signedIn('org_account_id', (string) $row->id); // W-1114
 
         return null;
     }
@@ -792,11 +795,11 @@ class OrgAccounts
     /**
      * Lane follower-counts: the client that reads an account for its number of followers. $by is the officer who
      * asked, or null for the daily step of this box, which the use log names "This box". The use "read" must be on.
-     * An account added with an access token reads with that token.
+     * An account added with an access token reads with that token. $detail is what the use log says was read.
      */
-    public function reader(string $accountId, ?User $by, ?array &$refusal = null): ?PendingRequest
+    public function reader(string $accountId, ?User $by, ?array &$refusal = null, string $detail = 'followers'): ?PendingRequest
     {
-        $open = $this->gate($accountId, $by, ['read'], $refusal, 'followers');
+        $open = $this->gate($accountId, $by, ['read'], $refusal, $detail);
         if ($open === null) {
             return null;
         }

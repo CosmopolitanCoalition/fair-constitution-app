@@ -87,7 +87,7 @@ function payload() {
         account_ref: a?.ref || null,
         body: form.value.body,
         fields: form.value.fields,
-        attachments: form.value.attachments.map(f => (f.source === 'project' ? { source: 'project', item_id: f.item_id } : { source: 'folder', path: f.path })),
+        attachments: form.value.attachments.map(f => (f.source === 'folder' ? { source: 'folder', path: f.path } : { source: f.source, item_id: f.item_id })),
         publish_at: opqIsoFromLocal(form.value.publish_local),
     };
 }

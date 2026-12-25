@@ -8,6 +8,8 @@ use App\Services\Feed\Posts;
 use App\Services\Household\HouseholdFiles;
 use App\Services\Import\ImportLedger;
 use App\Services\Organizations\OrgAssets;
+use App\Services\OutsideArchive\Connected\AccountReaders;
+use App\Services\OutsideArchive\Connected\ConnectedPosts;
 use App\Services\Publishing\OrgPublishing;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
@@ -50,6 +52,12 @@ class OutsideArchive
     private ?bool $ready = null;
 
     public function __construct(private readonly ImportLedger $ledger, private readonly OrgPublishing $publishing, private readonly OrgAssets $orgs) {}
+
+    /** @return list<string> the platforms an archive can hold: from an export file or from a connected account */
+    public static function platforms(): array
+    {
+        return array_values(array_unique([...ExportReaders::platforms(), ...array_keys(AccountReaders::ALL)]));
+    }
 
     public function ready(): bool
     {
@@ -134,6 +142,12 @@ class OutsideArchive
         if ($post->at === null || $this->ledger->has($ownerId, ArchiveReader::LEDGER, $key)) {
             return false;
         }
+        $twin = $this->twin($ownerType, $ownerId, $platform, $post, $fileId !== null);
+        if ($twin !== null) {
+            $this->ledger->remember($ownerId, ArchiveReader::LEDGER, $key, $twin, null, $runId);
+
+            return false;
+        }
         $id = (string) Str::uuid();
         $now = now();
         $cut = fn (?string $v, int $max) => $v === null || $v === '' ? null : mb_substr($v, 0, $max);
@@ -155,7 +169,8 @@ class OutsideArchive
                 $title = $cut($m['title'] ?? null, 500);
                 $rows[] = [
                     'id' => (string) Str::uuid(), 'post_id' => $id, 'owner_type' => $ownerType, 'owner_id' => $ownerId, 'platform' => $platform, 'position' => $i,
-                    'state' => $path !== null || $title !== null ? 'waiting' : 'link', 'source_path' => $path, 'source_title' => $title, 'link' => $cut($m['link'] ?? null, 2000),
+                    'state' => $path !== null || $title !== null ? 'waiting' : (isset($m['fetch']) ? 'fetch' : 'link'), 'source_path' => $path, 'source_title' => $title,
+                    'link' => $cut($m['fetch'] ?? $m['link'] ?? null, 2000),
                     'description' => $cut($m['description'] ?? null, 1000), 'created_at' => $now, 'updated_at' => $now,
                 ];
             }
@@ -168,6 +183,25 @@ class OutsideArchive
 
             return true;
         });
+    }
+
+    /**
+     * The same post that came the other way. Facebook, Instagram and Threads name no id in the export file,
+     * so a post an export brought and the same post of a connected account are matched by their date and text.
+     */
+    private function twin(string $ownerType, string $ownerId, string $platform, ArchivedPost $post, bool $fromFile): ?string
+    {
+        if ($post->kind === 'message' || $post->byOther) {
+            return null;
+        }
+        $text = mb_substr($post->text, 0, self::MAX_TEXT);
+        $near = $text !== '' ? 60 : 1; // the two ways can round the time of one post in another way
+        $id = DB::table(self::POSTS)->where('owner_type', $ownerType)->where('owner_id', $ownerId)
+            ->whereBetween('posted_at', [$post->at->copy()->subSeconds($near), $post->at->copy()->addSeconds($near)])
+            ->where('platform', $platform)->where('body', $text)->where('by_other', false)->where('kind', '!=', 'message')
+            ->when($fromFile, fn ($q) => $q->whereNull('file_id'), fn ($q) => $q->whereNotNull('file_id'))->value('id');
+
+        return $id !== null ? (string) $id : null;
     }
 
     // ── Reading ──────────────────────────────────────────────────────────────────────────────
@@ -199,7 +233,7 @@ class OutsideArchive
         $last = $rows->last();
 
         return [
-            'owner' => $who[0] === 'user' ? 'me' : $who[1], 'can_manage' => $manages, 'platforms' => ExportReaders::platforms(), 'choices' => self::VISIBILITY[$who[0]],
+            'owner' => $who[0] === 'user' ? 'me' : $who[1], 'can_manage' => $manages, 'platforms' => self::platforms(), 'choices' => self::VISIBILITY[$who[0]],
             'have' => $base()->groupBy('platform')->selectRaw('platform, count(*) as n')->pluck('n', 'platform')->map(fn ($n) => (int) $n)->all(),
             'data' => $this->present($rows->all(), $manages),
             'next' => $more && $last !== null ? rtrim(strtr(base64_encode($last->posted_at.'|'.$last->id), '+/', '-_'), '=') : null,
@@ -212,6 +246,23 @@ class OutsideArchive
         $row = $this->row($user, $id);
 
         return $row !== null ? $this->present([$row], $this->manages($user, (string) $row->owner_type, (string) $row->owner_id))[0] : null;
+    }
+
+    /** The row of a post whose archive this person manages, or null. The repost reads it. */
+    public function own(User $user, string $id): ?object
+    {
+        $row = $this->row($user, $id);
+
+        return $row !== null && $this->manages($user, (string) $row->owner_type, (string) $row->owner_id) ? $row : null;
+    }
+
+    /** The text of a post with the address it shared. A post with no text gives its title. */
+    public static function wholeText(object $row): string
+    {
+        $text = trim((string) $row->body) !== '' ? (string) $row->body : (string) $row->title;
+        $link = (string) $row->shared_link;
+
+        return $link !== '' && ! str_contains($text, $link) ? trim($text."\n\n".$link) : $text;
     }
 
     /** One kept file of a post this person reads, or null. */
@@ -253,7 +304,7 @@ class OutsideArchive
     }
 
     /** A private message, and a text of another person, is never opened to others. */
-    private static function mayOpen(object $row): bool
+    public static function mayOpen(object $row): bool
     {
         return $row->kind !== 'message' && ! $row->by_other;
     }
@@ -308,11 +359,7 @@ class OutsideArchive
             return [];
         }
         $files = DB::table(self::MEDIA)->where('post_id', $row->id)->where('state', 'kept')->orderBy('position')->get();
-        $text = trim((string) $row->body) !== '' ? (string) $row->body : (string) $row->title;
-        $link = (string) $row->shared_link;
-        if ($link !== '' && ! str_contains($text, $link)) {
-            $text = trim($text."\n\n".$link);
-        }
+        $text = self::wholeText($row);
         $made = app(Posts::class)->bringIn($user, $text, Carbon::parse((string) $row->posted_at), 'public', $files->isNotEmpty());
         if (! isset($made['id'])) {
             return ['problem' => (string) ($made['problem'] ?? __('The post was not saved.'))];
@@ -381,6 +428,8 @@ class OutsideArchive
         do {
             $ids = DB::table(self::POSTS)->where('owner_type', $who[0])->where('owner_id', $who[1])->where('platform', $platform)->orderBy('id')->limit(200)->pluck('id')->all();
             if ($ids === []) {
+                app(ConnectedPosts::class)->startFromNow($who[0], $who[1], $platform); // a connected account does not bring them back
+
                 return ['removed' => $removed, 'more' => false];
             }
             DB::table(ImportLedger::ITEMS)->where('user_id', $who[1])->where('kind', ArchiveReader::LEDGER)->whereIn('item_id', $ids)->delete();

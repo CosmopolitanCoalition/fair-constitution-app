@@ -249,6 +249,7 @@ return [
     'app/Services/Organizations/OrgAccounts.php#keyClient' => 1,
     'app/Services/Organizations/OrgAccounts.php#signedIn' => 1,
     'app/Services/Outside/EmailChannel.php#hold' => 1,
+    'app/Services/OutsideArchive/Connected/FileFetcher.php#fetch' => 2,
     'app/Services/Payments/PaymentNotices.php#receive' => 2,
     'app/Services/Provision/LegislatureUnitProcessor.php#departments' => 2,
     'app/Services/Provision/LegislatureUnitProcessor.php#process' => 5,

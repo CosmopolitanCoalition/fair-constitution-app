@@ -24,6 +24,11 @@
       "where": "The name after r/ in the web address of the community."
     }
   },
+  "posts": {
+    "scope": "history",
+    "sign_in": "history",
+    "permission": "Reddit asks one more question for this. Sign in again here and allow it."
+  },
   "oauth": {
     "authorize": "https://www.reddit.com/api/v1/authorize",
     "token": "https://www.reddit.com/api/v1/access_token",
