@@ -7,6 +7,7 @@ use App\Services\Credentials\AssetOwners;
 use App\Services\Integrations\Integrations;
 use App\Services\Integrations\OAuthAccounts;
 use App\Services\Node\ReachDocument;
+use App\Services\Payments\Providers\PaymentProviders;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -150,7 +151,7 @@ class AccountsAndKeys
         return $out;
     }
 
-    /** Payment providers (Stripe, PayPal) of the person and of the bodies they act for. */
+    /** Outside money connections (payment providers, banks, exchanges) of the person and of the bodies they act for. */
     private function payments(User $user, bool $owner): array
     {
         $types = $owner ? AssetOwners::TYPES : ['user', 'household', 'organization'];
@@ -160,7 +161,7 @@ class AccountsAndKeys
             $accounts = rescue(fn () => DB::table('payment_accounts')->where('owner_type', $h['type'])->where('owner_id', $h['id'])->limit(20)->get(['id', 'provider', 'mode', 'key_credential_id']), collect(), false);
             foreach ($accounts as $a) {
                 [$o, $label] = $this->ownerOf($user, $h['type'], $h['id']);
-                $name = ucfirst((string) $a->provider).((string) $a->mode !== 'live' ? ' ('.$a->mode.')' : '');
+                $name = (PaymentProviders::find((string) $a->provider)?->name() ?? ucfirst((string) $a->provider)).((string) $a->mode !== 'live' ? ' ('.$a->mode.')' : '');
                 $out[] = $this->row('pay:'.$a->id, 'payment', $name, null, $o, $label, $a->key_credential_id ? 'ok' : 'needs', '/connections/payments');
             }
         }

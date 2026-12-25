@@ -2,8 +2,6 @@
 
 namespace App\Services\Payments\Providers;
 
-use Illuminate\Support\Facades\Http;
-
 /**
  * Lane pay-connections (W-0750): Stripe, with the owner's own secret key or restricted key.
  *
@@ -70,6 +68,22 @@ final class StripeProvider implements PaymentProvider
         return true;
     }
 
+    public function form(): array
+    {
+        return ['console' => 'https://dashboard.stripe.com/apikeys', 'help' => 'https://docs.stripe.com/webhooks',
+            'events' => [self::EVENT_CHECKOUT, self::EVENT_LATER, self::EVENT_RENEWAL, self::EVENT_REFUND]];
+    }
+
+    /** The last two end a repeat payment that people make to the owner. */
+    public function calls(array $account): array
+    {
+        return [
+            ['GET', self::API.self::CHECKOUT_PATH], ['POST', self::API.self::CHECKOUT_PATH], ['GET', self::API.self::CHECKOUT_PATH.'/*'],
+            ['GET', self::API.self::INVOICE_PAYMENTS_PATH],
+            ['POST', self::API.self::SUBSCRIPTIONS_PATH.'/*'], ['DELETE', self::API.self::SUBSCRIPTIONS_PATH.'/*'],
+        ];
+    }
+
     public function clean(array $in, bool $first, array $old): array|string
     {
         $key = trim((string) ($in['key'] ?? ''));
@@ -93,7 +107,7 @@ final class StripeProvider implements PaymentProvider
     public function check(array $account, string $key): array
     {
         try {
-            $r = Http::timeout(15)->acceptJson()->withToken($key)->get(self::API.self::CHECKOUT_PATH, ['limit' => 1]);
+            $r = MoneyCalls::client($this, $account)->withToken($key)->get(self::API.self::CHECKOUT_PATH, ['limit' => 1]);
         } catch (\Throwable) {
             return ['ok' => false, 'message' => __('Stripe did not answer. Try again later.')];
         }
@@ -127,7 +141,7 @@ final class StripeProvider implements PaymentProvider
         ];
         $fields[$recurring ? 'subscription_data' : 'payment_intent_data'] = ['metadata' => $meta];
         try {
-            $r = Http::timeout(15)->asForm()->acceptJson()->withToken($key)->post(self::API.self::CHECKOUT_PATH, $fields);
+            $r = MoneyCalls::client($this, $account)->asForm()->withToken($key)->post(self::API.self::CHECKOUT_PATH, $fields);
         } catch (\Throwable) {
             return ['ok' => false, 'message' => __('Stripe did not answer. Try again later.')];
         }
@@ -151,7 +165,7 @@ final class StripeProvider implements PaymentProvider
             return ['state' => 'failed', 'payment' => null, 'report' => null];
         }
         try {
-            $r = Http::timeout(15)->acceptJson()->withToken($key)->get(self::API.self::CHECKOUT_PATH.'/'.$ref);
+            $r = MoneyCalls::client($this, $account)->withToken($key)->get(self::API.self::CHECKOUT_PATH.'/'.$ref);
         } catch (\Throwable) {
             return ['state' => 'waiting', 'payment' => null, 'report' => null];
         }
@@ -242,7 +256,7 @@ final class StripeProvider implements PaymentProvider
         if (! preg_match('/^sub_[A-Za-z0-9]{3,100}$/', $ref)) {
             return $say(true, false, __('Stripe holds no such repeat payment.'));
         }
-        $http = Http::timeout(15)->asForm()->acceptJson()->withToken($key);
+        $http = MoneyCalls::client($this, $account)->asForm()->withToken($key);
         try {
             $r = $now ? $http->delete(self::API.self::SUBSCRIPTIONS_PATH.'/'.$ref) : $http->post(self::API.self::SUBSCRIPTIONS_PATH.'/'.$ref, ['cancel_at_period_end' => 'true']);
         } catch (\Throwable) {
@@ -263,7 +277,7 @@ final class StripeProvider implements PaymentProvider
             return ['answered' => true, 'invoice' => null];
         }
         try {
-            $r = Http::timeout(15)->acceptJson()->withToken($key)->get(self::API.self::INVOICE_PAYMENTS_PATH, ['limit' => 1, 'payment' => ['type' => 'payment_intent', 'payment_intent' => $payment]]);
+            $r = MoneyCalls::client($this, $account)->withToken($key)->get(self::API.self::INVOICE_PAYMENTS_PATH, ['limit' => 1, 'payment' => ['type' => 'payment_intent', 'payment_intent' => $payment]]);
         } catch (\Throwable) {
             return ['answered' => false, 'invoice' => null];
         }

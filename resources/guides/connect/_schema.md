@@ -92,3 +92,16 @@ The test `tests/Feature/ConnectGuidesTest.php` checks every file. It names each 
 - A new service also needs its spoken words in `ConnectGuides::SPOKEN`. A key service of an organization needs them too.
 - A guide of a thing with a page of its own (`stripe`, `paypal`, `mail_imap`, `mail_smtp`) stands in `ConnectGuidesTest::ELSEWHERE`, with its values.
 - Take the service out of `ConnectGuidesTest::OWED` when its file is there.
+
+## An outside money connection
+
+A provider of money (`stripe`, `paypal`) is no connector file. It needs these things:
+
+1. One adapter class in `app/Services/Payments/Providers`. `PaymentProvider` takes payments. `ReadProvider` reads balances and transactions.
+2. One line in `config/money.php`.
+3. One guide file here. Its `fields` are the boxes of the form, as `PaymentProviders::fields` gives them: `server`, `client_id`, `mode`, `key`, `signing`.
+4. Its spoken words in `spoken_words_connect_services` (`resources/js/i18n/locales/en/c_spoken.json`), and its values in `ConnectGuidesTest::ELSEWHERE`.
+
+The rule is in `MoneyRule`: no adapter sends, withdraws, trades or converts. An adapter names every call it makes in `calls()` and makes it with `MoneyCalls::client()`. `tests/Feature/MoneyRuleTest.php` checks every line of the list.
+
+A webhook address and a second part (`save`) are only for a provider that signs its notices.

@@ -16,6 +16,7 @@ use App\Services\Organizations\OrgMemberLevels;
 use App\Services\Organizations\OrgReferrals;
 use App\Services\Payments\Money;
 use App\Services\Payments\PaymentAccounts;
+use App\Services\Payments\Providers\PaymentProviders;
 use App\Services\Sites\Sites;
 use App\Services\Sites\SiteSearchServices;
 use App\Services\Sites\Toolkit\ToolkitPrint;
@@ -318,7 +319,8 @@ final class KeysGuide
         if (! $this->mayMoney($holder, $type, $id)) {
             return self::state(false, __('You do not manage that holder.'), null);
         }
-        $names = DB::table('payment_accounts')->where('owner_type', $type)->where('owner_id', $id)->limit(10)->pluck('provider')->map(fn ($p) => ucfirst((string) $p))->implode(', ');
+        $names = DB::table('payment_accounts')->where('owner_type', $type)->where('owner_id', $id)
+            ->whereIn('provider', PaymentProviders::ids(PaymentProviders::RECEIVE))->limit(10)->pluck('provider')->map(fn ($p) => (string) PaymentProviders::find((string) $p)?->name())->implode(', ');
 
         return $names !== '' ? self::state(true, __('Connected: :names.', ['names' => $names]), PaymentsController::hrefFor($type, $id))
             : self::state(false, __('No payment provider is connected yet. Choose the holder on the page, then follow the steps of the provider. The provider needs a key and the address for its notices.'), PaymentsController::hrefFor($type, $id));

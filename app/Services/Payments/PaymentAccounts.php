@@ -5,7 +5,11 @@ namespace App\Services\Payments;
 use App\Models\User;
 use App\Services\Credentials\AssetOwners;
 use App\Services\Credentials\CredentialAccess;
+use App\Services\Payments\Providers\MoneyProvider;
+use App\Services\Payments\Providers\MoneyRule;
 use App\Services\Payments\Providers\PaymentProviders;
+use App\Services\Payments\Providers\ReadProvider;
+use App\Services\Payments\Providers\ServerAddress;
 use App\Support\CredentialVault;
 use App\Support\SecretVault;
 use Illuminate\Support\Facades\DB;
@@ -19,7 +23,11 @@ use Illuminate\Support\Str;
  * under the holder as owner. They carry the node-only kind (CredentialAccess::ASSET_KIND): they are
  * never revealed to a person, never attached to another connection and never granted. This class is
  * the only reader. It opens a secret for one named use, "payments", and writes each opening to the
- * owner's credential log. No method returns a key.
+ * owner's credential log. No method returns a key, except to the adapter's own call.
+ *
+ * W-1117: a provider the box only reads (ReadProvider) is a row here too, with the same owner, the same
+ * sealed key and the same right. Its key is refused when it can move money: before it is stored, and
+ * again each time it is opened (readKey). The balances and the transactions are not kept here.
  *
  * Methods that change something return null when they succeed, or one plain sentence that says why not.
  */
@@ -44,7 +52,7 @@ class PaymentAccounts
     /**
      * Connect a provider for a holder, or replace its key, its signing secret or its settings.
      *
-     * @param  array<string, mixed>  $in  key, signing, client_id, mode, payer_names
+     * @param  array<string, mixed>  $in  server, key, signing, client_id, mode, payer_names
      */
     public function connect(User $by, string $ownerType, string $ownerId, string $providerId, array $in): ?string
     {
@@ -54,22 +62,36 @@ class PaymentAccounts
         if (! $this->owners->manages($by, $ownerType, $ownerId, 'spending')) {
             return __('You do not manage that holder.');
         }
-        $provider = PaymentProviders::get($providerId);
+        $provider = PaymentProviders::find($providerId);
         if ($provider === null) {
             return __('That payment provider is not known.');
         }
+        if (! PaymentProviders::allows($providerId, $ownerType)) {
+            return __('This owner cannot connect :name.', ['name' => $provider->name()]);
+        }
         $old = $this->account($ownerType, $ownerId, $providerId);
+        $problem = MoneyRule::secretNotWanted($in) ?? $this->server($provider, $old, $in);
+        if ($problem !== null) {
+            return $problem;
+        }
         $clean = $provider->clean($in, $old === null, $old !== null ? $this->shape($old) : []);
         if (is_string($clean)) {
             return $clean;
         }
         $uid = (string) $by->id;
         $id = $old !== null ? (string) $old->id : (string) Str::uuid();
+        if ($provider instanceof ReadProvider && $clean['key'] !== null) {
+            $made = $this->readingKey($provider, ['id' => $id, 'mode' => $clean['mode'], 'settings' => $clean['settings']], $clean['key']);
+            if (is_string($made)) {
+                return $made;
+            }
+            $clean = $made + $clean;
+        }
         DB::transaction(function () use ($old, $id, $uid, $ownerType, $ownerId, $providerId, $provider, $clean, $in) {
             $keyId = $old?->key_credential_id;
             $signingId = $old?->signing_credential_id;
             if ($clean['key'] !== null) {
-                $keyId = $this->seal($keyId, $uid, $ownerType, $ownerId, $providerId, __('Payment key :provider :number', ['provider' => $provider->name(), 'number' => substr($id, 0, 8)]), $clean['key']);
+                $keyId = $this->seal($keyId, $uid, $ownerType, $ownerId, $providerId, __('Payment key :provider :number', ['provider' => $provider->name(), 'number' => substr($id, 0, 8)]), $clean['key'], ! PaymentProviders::form($providerId)['key_file']);
             }
             if ($clean['signing'] !== null) {
                 $signingId = $this->seal($signingId, $uid, $ownerType, $ownerId, $providerId, __('Payment signing :provider :number', ['provider' => $provider->name(), 'number' => substr($id, 0, 8)]), $clean['signing']);
@@ -94,6 +116,85 @@ class PaymentAccounts
     }
 
     /**
+     * The address of the owner's own server, checked and in its plain form. The key goes to that address,
+     * so another address needs the key again: a person who manages the holder too cannot send a kept key
+     * to a server of their own.
+     *
+     * @param  array<string, mixed>  $in
+     */
+    private function server(MoneyProvider $provider, ?object $old, array &$in): ?string
+    {
+        $typed = trim((string) ($in['server'] ?? ''));
+        if (! PaymentProviders::form($provider->id())['server'] || $typed === '') {
+            unset($in['server']); // the adapter keeps the saved one, or asks for it
+            return null;
+        }
+        $in['server'] = ServerAddress::clean($typed);
+        if ($in['server'] === null) {
+            return __('This server address cannot be used. Type the whole address, with https:// at the start.');
+        }
+
+        return $old !== null && trim((string) ($in['key'] ?? '')) === '' && $in['server'] !== ($this->shape($old)['settings']['server'] ?? null)
+            ? __('The server address changed. Enter the key again.') : null;
+    }
+
+    /**
+     * What is kept of a typed reading key: the lasting key and the settings, or a sentence that says why it is refused.
+     *
+     * @return array{key: string, settings: array<string, string>}|string
+     */
+    private function readingKey(ReadProvider $provider, array $shape, string $typed): array|string
+    {
+        $made = $provider->connect($shape, $typed);
+        if (! $made['ok'] || ($made['key'] ?? '') === '') {
+            return $made['message'] ?? __(':name did not accept the key.', ['name' => $provider->name()]);
+        }
+        $shape['settings'] = ($made['settings'] ?? []) + $shape['settings'];
+
+        return $this->tooStrong($provider, $shape, $made['key'])['message'] ?? ['key' => $made['key'], 'settings' => $shape['settings']];
+    }
+
+    /**
+     * Why a reading key is not used: it can move money, or the provider does not say what it can do.
+     *
+     * @return array{moves: bool, message: string}|null null when the key can only read
+     */
+    private function tooStrong(ReadProvider $provider, array $shape, string $key): ?array
+    {
+        $may = $provider->permissions($shape, $key);
+
+        return match (true) {
+            $may['moves'] !== [] => ['moves' => true, 'message' => __('This key can move money: :rights. It is not kept. Make a new key at :name that can only read.', ['rights' => implode(', ', $may['moves']), 'name' => $provider->name()])],
+            ! $may['answered'] => ['moves' => false, 'message' => $may['message']],
+            default => null,
+        };
+    }
+
+    /**
+     * Open the key of a provider the box reads, for one read. Its rights are read first. A key that can
+     * move money by now is deleted and not given out.
+     *
+     * @return array{key: ?string, message: ?string}
+     */
+    public function readKey(object $account, ?string $actorId): array
+    {
+        $provider = PaymentProviders::reader((string) $account->provider);
+        $key = $provider === null ? null : $this->secret($account, 'key', $actorId);
+        if ($key === null) {
+            return ['key' => null, 'message' => __('Nothing is saved yet. Enter the key and save it first.')];
+        }
+        $bad = $this->tooStrong($provider, $this->shape($account), $key);
+        if ($bad !== null && $bad['moves']) {
+            DB::transaction(function () use ($account) {
+                DB::table('payment_accounts')->where('id', $account->id)->update(['key_credential_id' => null, 'updated_at' => now()]);
+                DB::table('user_secrets')->where('id', $account->key_credential_id)->where('kind', CredentialAccess::ASSET_KIND)->delete();
+            });
+        }
+
+        return $bad === null ? ['key' => $key, 'message' => null] : ['key' => null, 'message' => $bad['message']];
+    }
+
+    /**
      * Ask the provider whether it accepts the stored key, and say whether its notices arrive.
      *
      * @return array{ok: bool, message: string}
@@ -101,7 +202,12 @@ class PaymentAccounts
     public function check(User $by, string $ownerType, string $ownerId, string $providerId): array
     {
         $row = $this->owners->manages($by, $ownerType, $ownerId, 'spending') ? $this->account($ownerType, $ownerId, $providerId) : null;
-        $provider = PaymentProviders::get($providerId);
+        $provider = PaymentProviders::find($providerId);
+        if ($row !== null && $provider instanceof ReadProvider) {
+            $read = $this->readKey($row, (string) $by->id);
+
+            return $read['key'] === null ? ['ok' => false, 'message' => (string) $read['message']] : $provider->check($this->shape($row), $read['key']);
+        }
         $key = $row !== null && $provider !== null ? $this->secret($row, 'key', (string) $by->id) : null;
         if ($key === null) {
             return ['ok' => false, 'message' => __('Nothing is saved yet. Enter the key and save it first.')];
@@ -111,7 +217,7 @@ class PaymentAccounts
             return $out;
         }
         $rest = match (true) {
-            $row->signing_credential_id === null => __('The signing value is not saved yet. Without it the box cannot read the payment notices.'),
+            $row->signing_credential_id === null && PaymentProviders::form($providerId)['signing'] => __('The signing value is not saved yet. Without it the box cannot read the payment notices.'),
             ($row->notice_at ?? null) === null => __('No payment notice arrived yet. Make a test payment to test the notices.'),
             default => __('Payment notices arrive. The last one came on :when UTC.', ['when' => \Illuminate\Support\Carbon::parse($row->notice_at)->utc()->toDateTimeString()]),
         };
@@ -133,6 +239,12 @@ class PaymentAccounts
         $row = $this->ready() && Str::isUuid($id) ? DB::table('payment_accounts')->where('id', $id)->first() : null;
         if ($row === null || ! $this->owners->manages($by, (string) $row->owner_type, (string) $row->owner_id, 'spending')) {
             return __('That payment connection was not found.');
+        }
+        $reader = PaymentProviders::reader((string) $row->provider);
+        $key = $reader === null ? null : $this->secret($row, 'key', (string) $by->id);
+        if ($key !== null) {
+            // A provider that does not answer does not keep the connection alive: the key goes in any case.
+            rescue(fn () => $reader->disconnect($this->shape($row), $key), null, false);
         }
         DB::transaction(function () use ($row) {
             $ids = array_values(array_filter([$row->key_credential_id, $row->signing_credential_id]));
@@ -199,14 +311,16 @@ class PaymentAccounts
     /**
      * The accounts of a holder for the people who manage it. No key, only its last four characters.
      *
+     * @param  ?string  $kind  the providers that take payments (PaymentProviders::RECEIVE), those the box reads (READ), or null for both
      * @return list<array<string, mixed>>
      */
-    public function forOwner(string $ownerType, string $ownerId): array
+    public function forOwner(string $ownerType, string $ownerId, ?string $kind = PaymentProviders::RECEIVE): array
     {
         if (! $this->ready()) {
             return [];
         }
-        $rows = DB::table('payment_accounts')->where('owner_type', $ownerType)->where('owner_id', $ownerId)->orderBy('provider')->limit(10)->get();
+        $rows = DB::table('payment_accounts')->where('owner_type', $ownerType)->where('owner_id', $ownerId)
+            ->whereIn('provider', PaymentProviders::ids($kind))->orderBy('provider')->limit(50)->get();
         $hints = DB::table('user_secrets')->whereIn('id', $rows->pluck('key_credential_id')->filter()->all() ?: ['00000000-0000-0000-0000-000000000000'])->pluck('hint', 'id');
 
         return $rows->map(function ($r) use ($hints) {
@@ -214,8 +328,9 @@ class PaymentAccounts
 
             return [
                 'id' => (string) $r->id, 'provider' => (string) $r->provider, 'mode' => (string) $r->mode,
-                'key_hint' => (string) ($hints[(string) $r->key_credential_id] ?? ''), 'signing_set' => $r->signing_credential_id !== null,
+                'key_hint' => (string) ($hints[(string) $r->key_credential_id] ?? ''), 'key_set' => $r->key_credential_id !== null, 'signing_set' => $r->signing_credential_id !== null,
                 'client_id' => isset($settings['client_id']) ? (string) $settings['client_id'] : null,
+                'server' => isset($settings['server']) ? (string) $settings['server'] : null,
                 'payer_names' => (bool) $r->payer_names, 'notice_at' => isset($r->notice_at) ? (string) $r->notice_at : null, // the last signed notice
                 'notice_url' => url('/pay/notice/'.$r->notice_token),
                 'running' => app(PaymentSubscriptions::class)->running((string) $r->id), // repeat payments that still run at the provider
@@ -250,12 +365,12 @@ class PaymentAccounts
         ])->values()->all();
     }
 
-    /** Seal a value as a node-only credential of the holder. Returns the credential id. */
-    private function seal(?string $existingId, string $uid, string $ownerType, string $ownerId, string $provider, string $name, string $value): string
+    /** Seal a value as a node-only credential of the holder. A key file has no last characters worth showing. Returns the credential id. */
+    private function seal(?string $existingId, string $uid, string $ownerType, string $ownerId, string $provider, string $name, string $value, bool $hint = true): string
     {
         $existing = $existingId !== null ? DB::table('user_secrets')->where('id', $existingId)->first() : null;
         $id = $existing !== null ? (string) $existing->id : (string) Str::uuid();
-        $sealed = CredentialVault::seal($ownerType, $ownerId, $id, $value) + ['hint' => SecretVault::hint($value), 'updated_at' => now()];
+        $sealed = CredentialVault::seal($ownerType, $ownerId, $id, $value) + ['hint' => $hint ? SecretVault::hint($value) : '', 'updated_at' => now()];
         if ($existing !== null) {
             DB::table('user_secrets')->where('id', $id)->update($sealed);
         } else {

@@ -264,6 +264,40 @@ test('the person saves the key, copies the address, saves the last value and tes
     assert.deepEqual(w.m.errors, []);
 });
 
+test('an outside money connection says what the box never does, and a key file is chosen and never shown', async (t) => {
+    globalThis.document = { activeElement: null };
+    t.after(() => { delete globalThis.document; });
+    const PEM = '-----BEGIN PRIVATE KEY-----\nTUFERVVQ\n-----END PRIVATE KEY-----'; // made up
+    const bank = (more = {}) => guide({ kind: 'payments', service: 'standin_bank', name: 'Stand-in Bank', rule: 'This box never holds your money.', sign_in: false, choose: [], done: ['You see it.'], done_links: [],
+        fields: [{ key: 'server', label: 'Server address', required: true, value: '', secret: false, kept: false, placeholder: 'https://' }, { key: 'key', label: 'Key file', required: true, value: '', secret: true, file: true, kept: false }], ...more });
+    const first = await page(bank(), () => ({ body: {} }));
+    assert.match(first.m.text(), /This box never holds your money\./);
+
+    cg.keepPlace(bank(), 'values', ['need', 'provider']);
+    const w = await page(bank(), () => ({ body: {} }));
+    assert.match(w.m.text(), /Key file.*No file is chosen\./);
+    assert.equal(w.m.find((n) => n.props.type === 'password').length, 0);
+    const input = w.m.find((n) => n.tag === 'input' && n.props.type === 'file')[0];
+    const choose = async (name, text, size = text.length) => { await input.props.onChange({ target: { files: [{ name, size, text: async () => text }] } }); await w.settle(); };
+    await choose('photo.pem', 'not a key');
+    assert.match(w.m.text(), /This is not a private key file\./);
+    await choose('large.pem', PEM, 9000);
+    assert.match(w.m.text(), /This file is too large/);
+    await choose('app.pem', PEM);
+    assert.match(w.m.text(), /The file app\.pem is chosen\. Its text stays hidden\./);
+    assert.ok(!w.m.text().includes('TUFERVVQ'));
+    assert.ok(!(localStorage.dump() + sessionStorage.dump()).includes('TUFERVVQ'), 'the key is not kept in the browser');
+    w.m.find((n) => n.tag === 'input' && n.props.type === 'text')[0].props['onUpdate:modelValue']?.('https://pay.example.test');
+    await w.settle();
+    await w.submit();
+    assert.deepEqual(w.calls[0], ['PUT', '/connections/payments/accounts/standin_bank', { owner_type: 'user', owner_id: 'u1', server: 'https://pay.example.test', key: PEM }]);
+
+    const kept = bank({ saved: true, fields: bank().fields.map((f) => ({ ...f, kept: !!f.file, value: f.file ? '' : 'https://pay.example.test' })) });
+    const again = await page(kept, () => ({ body: {} }), '?at=values');
+    assert.match(again.m.text(), /A key file is kept\. Choose no file to keep it\./);
+    assert.deepEqual([...first.m.errors, ...w.m.errors, ...again.m.errors], []);
+});
+
 test('a person uses a key they stored before; an organization and payments do not get the list', async () => {
     const secrets = [{ id: 's7', name: 'My old key' }];
     cg.keepPlace(facebook(), 'values', ['need', 'provider']);

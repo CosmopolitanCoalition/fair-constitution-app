@@ -3,7 +3,8 @@
 namespace App\Services\Payments\Providers;
 
 /**
- * Lane pay-connections (W-0750): one payment provider the owner connects with its own account.
+ * Lane pay-connections (W-0750): one payment provider the owner connects with its own account. It takes
+ * payments (kind "receive"). What every outside money connection has is in MoneyProvider.
  *
  * Every address and field name of a provider is kept in its own adapter class and nowhere else.
  * The node sends the payer to the provider's hosted checkout page. The node never sees a card
@@ -11,30 +12,10 @@ namespace App\Services\Payments\Providers;
  *
  * $account is the stored account: id, mode and settings (values that are not secret).
  */
-interface PaymentProvider
+interface PaymentProvider extends MoneyProvider
 {
-    public function id(): string;
-
-    public function name(): string;
-
     /** Can a button of this provider charge every month or every year? */
     public function recurring(): bool;
-
-    /**
-     * Check what the owner typed in. $first is true when no account is stored yet, so the key is required.
-     *
-     * @param  array<string, mixed>  $in  key, signing, client_id, mode
-     * @return array{key: ?string, signing: ?string, mode: string, settings: array<string, string>}|string a plain sentence when a value is wrong
-     */
-    public function clean(array $in, bool $first, array $old): array|string;
-
-    /**
-     * One read call that shows whether the provider accepts the key. It changes nothing and moves no money.
-     * The answer never holds a part of the key.
-     *
-     * @return array{ok: bool, message: string}
-     */
-    public function check(array $account, string $key): array;
 
     /**
      * Ask the provider for a hosted checkout page.
@@ -62,6 +43,8 @@ interface PaymentProvider
      * payment it reports, or null when the notice is of a kind that reports no payment.
      *
      * @param  array<string, string>  $headers  lower-case header names
+     * @param  string  $signing  the signing value, or "" when the form of the provider has none (form "signing")
+     * @param  ?string  $key  the owner's key, only for a provider that needs it to check a notice (form "notice_key")
      * A report of a repeat payment also names it ("repeat") and its first invoice ("invoice").
      * "refund" is money the owner gave back: the ids the payment may be kept under, and the whole sum
      * given back of that payment so far.

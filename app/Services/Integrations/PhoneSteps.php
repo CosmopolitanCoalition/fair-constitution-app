@@ -131,7 +131,7 @@ final class PhoneSteps
         }
         $service = (string) $step['service'];
         $base = Integrations::base($service);
-        if (in_array($service, PaymentProviders::IDS, true)) {
+        if (PaymentProviders::has($service)) {
             return $request->is("connections/payments/$service/setup")
                 || ($request->is("connections/payments/accounts/$service", "connections/payments/accounts/$service/check")
                     && $request->input('owner_type') === $step['owner_type'] && $request->input('owner_id') === $step['owner_id']);

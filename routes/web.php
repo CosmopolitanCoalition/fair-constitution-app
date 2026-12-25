@@ -1098,9 +1098,10 @@ Route::middleware('auth')->prefix('connections/payments')->group(function () {
     Route::post('/handles', [$pc, 'addHandle'])->middleware('throttle:30,1,jv-pay-handle')->name('connections.payments.handles.add');
     Route::post('/handles/{handle}/audience', [$pc, 'handleAudience'])->whereUuid('handle')->middleware('throttle:30,1,jv-pay-handle-aud')->name('connections.payments.handles.audience');
     Route::delete('/handles/{handle}', [$pc, 'removeHandle'])->whereUuid('handle')->name('connections.payments.handles.remove');
-    Route::get('/{provider}/setup', [$pc, 'guide'])->whereIn('provider', ['stripe', 'paypal'])->name('connections.payments.setup');
-    Route::put('/accounts/{provider}', [$pc, 'saveAccount'])->whereIn('provider', ['stripe', 'paypal'])->middleware('throttle:20,1,jv-pay-account')->name('connections.payments.accounts.save');
-    Route::post('/accounts/{provider}/check', [$pc, 'checkAccount'])->whereIn('provider', ['stripe', 'paypal'])->middleware('throttle:20,1,jv-pay-check')->name('connections.payments.accounts.check');
+    // W-1117: the id of any provider of the one list (config/money.php). The controller answers 404 for another one.
+    Route::get('/{provider}/setup', [$pc, 'guide'])->where('provider', '[a-z][a-z0-9_]{0,15}')->name('connections.payments.setup');
+    Route::put('/accounts/{provider}', [$pc, 'saveAccount'])->where('provider', '[a-z][a-z0-9_]{0,15}')->middleware('throttle:20,1,jv-pay-account')->name('connections.payments.accounts.save');
+    Route::post('/accounts/{provider}/check', [$pc, 'checkAccount'])->where('provider', '[a-z][a-z0-9_]{0,15}')->middleware('throttle:20,1,jv-pay-check')->name('connections.payments.accounts.check');
     Route::delete('/accounts/{account}', [$pc, 'removeAccount'])->whereUuid('account')->name('connections.payments.accounts.remove');
     Route::post('/buttons', [$pc, 'addButton'])->middleware('throttle:30,1,jv-pay-button')->name('connections.payments.buttons.add');
     Route::post('/buttons/{button}', [$pc, 'changeButton'])->whereUuid('button')->middleware('throttle:30,1,jv-pay-button-change')->name('connections.payments.buttons.change');

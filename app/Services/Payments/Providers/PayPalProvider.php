@@ -3,7 +3,6 @@
 namespace App\Services\Payments\Providers;
 
 use App\Services\Payments\Money;
-use Illuminate\Support\Facades\Http;
 
 /**
  * Lane pay-connections (W-0750): PayPal, with the client id and the client secret of the owner's
@@ -61,6 +60,22 @@ final class PayPalProvider implements PaymentProvider
         return false;
     }
 
+    public function form(): array
+    {
+        return ['client_id' => true, 'notice_key' => true, 'modes' => ['sandbox', 'live'],
+            'console' => 'https://developer.paypal.com/dashboard/applications', 'help' => 'https://developer.paypal.com/api/rest/webhooks/',
+            'events' => [self::EVENT_CAPTURED, self::EVENT_REFUND]];
+    }
+
+    public function calls(array $account): array
+    {
+        $api = $this->base($account);
+
+        return [
+            ['POST', $api.self::TOKEN_PATH], ['POST', $api.self::ORDERS_PATH], ['POST', $api.str_replace('{id}', '*', self::CAPTURE_PATH)], ['POST', $api.self::VERIFY_PATH],
+        ];
+    }
+
     public function clean(array $in, bool $first, array $old): array|string
     {
         $key = trim((string) ($in['key'] ?? ''));
@@ -90,7 +105,7 @@ final class PayPalProvider implements PaymentProvider
     public function check(array $account, string $key): array
     {
         try {
-            $r = Http::timeout(15)->asForm()->acceptJson()->withBasicAuth((string) ($account['settings']['client_id'] ?? ''), $key)
+            $r = MoneyCalls::client($this, $account)->asForm()->withBasicAuth((string) ($account['settings']['client_id'] ?? ''), $key)
                 ->post($this->base($account).self::TOKEN_PATH, ['grant_type' => 'client_credentials']);
         } catch (\Throwable) {
             return ['ok' => false, 'message' => __('PayPal did not answer. Try again later.')];
@@ -123,7 +138,7 @@ final class PayPalProvider implements PaymentProvider
             ]]],
         ];
         try {
-            $r = Http::timeout(15)->acceptJson()->withToken($token)->post($this->base($account).self::ORDERS_PATH, $order);
+            $r = MoneyCalls::client($this, $account)->withToken($token)->post($this->base($account).self::ORDERS_PATH, $order);
         } catch (\Throwable) {
             return ['ok' => false, 'message' => __('PayPal did not answer. Try again later.')];
         }
@@ -158,7 +173,7 @@ final class PayPalProvider implements PaymentProvider
             return $no;
         }
         try {
-            $r = Http::timeout(15)->acceptJson()->withToken($token)->withBody('{}', 'application/json')
+            $r = MoneyCalls::client($this, $account)->withToken($token)->withBody('{}', 'application/json')
                 ->post($this->base($account).str_replace('{id}', $ref, self::CAPTURE_PATH));
         } catch (\Throwable) {
             return $no;
@@ -218,7 +233,7 @@ final class PayPalProvider implements PaymentProvider
         $encoded = (string) json_encode($check, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
         $payload = substr($encoded, 0, -1).',"webhook_event":'.trim($body).'}';
         try {
-            $r = Http::timeout(15)->acceptJson()->withToken($token)->withBody($payload, 'application/json')
+            $r = MoneyCalls::client($this, $account)->withToken($token)->withBody($payload, 'application/json')
                 ->post($this->base($account).self::VERIFY_PATH);
         } catch (\Throwable) {
             return null;
@@ -281,7 +296,7 @@ final class PayPalProvider implements PaymentProvider
             return null;
         }
         try {
-            $r = Http::timeout(15)->asForm()->acceptJson()->withBasicAuth($clientId, $secret)
+            $r = MoneyCalls::client($this, $account)->asForm()->withBasicAuth($clientId, $secret)
                 ->post($this->base($account).self::TOKEN_PATH, ['grant_type' => 'client_credentials']);
         } catch (\Throwable) {
             return null;

@@ -355,7 +355,7 @@ final class ConnectGuides
         return match ($service) {
             'mail_imap' => __('your mailbox'),
             'mail_smtp' => __('your mailbox for sending'),
-            default => (string) (Integrations::provider($service)['name'] ?? OrgKeyServices::find($service)['name'] ?? PaymentProviders::get($service)?->name() ?? $service),
+            default => (string) (Integrations::provider($service)['name'] ?? OrgKeyServices::find($service)['name'] ?? PaymentProviders::find($service)?->name() ?? $service),
         };
     }
 
@@ -373,7 +373,7 @@ final class ConnectGuides
     public static function href(string $service): string
     {
         return match (true) {
-            in_array($service, PaymentProviders::IDS, true) => '/connections/payments/'.$service.'/setup',
+            PaymentProviders::has($service) => '/connections/payments/'.$service.'/setup',
             in_array($service, ['mail_imap', 'mail_smtp'], true) => '/connections/setup/'.$service,
             default => '/connections/services/'.$service.'/setup',
         };

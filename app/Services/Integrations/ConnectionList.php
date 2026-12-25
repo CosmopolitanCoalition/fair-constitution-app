@@ -45,7 +45,6 @@ final class ConnectionList
         'model' => 'assistant', 'local_model' => 'assistant', 'speech_to_text' => 'assistant', 'translation' => 'assistant',
         'texts' => 'messages', 'phone' => 'messages',
         'home_assistant' => 'home', 'media' => 'home', 'tmdb' => 'home',
-        'stripe' => 'money', 'paypal' => 'money',
         'mastodon_token' => 'social',
     ];
 
@@ -79,17 +78,17 @@ final class ConnectionList
         $out = [];
         foreach (ConnectGuides::ids() as $id) {
             $p = Integrations::provider($id);
-            $pay = in_array($id, PaymentProviders::IDS, true);
+            $pay = PaymentProviders::form($id)['owners'] ?? null; // W-1117: a provider can be for persons only
             $mail = isset(ConnectGuideDesk::MAILBOXES[$id]);
             $recipe = SetupRecipes::service($id);
             $owners = [];
-            if ($p !== null || $pay || $mail) {
+            if ($p !== null || in_array('user', $pay ?? [], true) || $mail) {
                 $owners[] = 'user';
             }
-            if ($pay) {
+            if (in_array('household', $pay ?? [], true)) {
                 $owners[] = 'household';
             }
-            if ($pay || isset($org[$id])) {
+            if (in_array('organization', $pay ?? [], true) || isset($org[$id])) {
                 $owners[] = 'organization';
             }
             if ($owners === []) {
@@ -99,7 +98,7 @@ final class ConnectionList
                 'id' => $id,
                 'name' => self::nameOf($id),
                 'does' => self::doesOf($id, $p, $org[$id] ?? null),
-                'group' => self::PLACED[$id] ?? self::BY_TEMPLATE[(string) ($p['group'] ?? '')] ?? 'web',
+                'group' => ($pay !== null ? 'money' : null) ?? self::PLACED[$id] ?? self::BY_TEMPLATE[(string) ($p['group'] ?? '')] ?? 'web',
                 'owners' => $owners,
                 'tiles' => array_values(array_map('strval', (array) ($recipe['tiles'] ?? []))),
                 // A service of the box itself (Zabbix, the place search): only the owner of the box sets it up.
@@ -123,7 +122,7 @@ final class ConnectionList
     /** One connection of the list, or null. A second account ("telegram.work") is the connection of its service. */
     public static function find(string $id): ?array
     {
-        $id = isset(self::PLACED[$id]) ? $id : Integrations::base($id);
+        $id = isset(self::PLACED[$id]) || PaymentProviders::has($id) ? $id : Integrations::base($id);
         foreach (self::all() as $c) {
             if ($c['id'] === $id) {
                 return $c;
@@ -144,7 +143,7 @@ final class ConnectionList
             return ConnectGuides::href($id);
         }
 
-        return in_array($id, PaymentProviders::IDS, true)
+        return PaymentProviders::has($id)
             ? ConnectGuideDesk::paymentsHref($id, $ownerType, $ownerId)
             : OrgAccounts::guideHref($id, $ownerId);
     }
@@ -164,7 +163,7 @@ final class ConnectionList
         return match (true) {
             $id === 'mail_imap' => __('Reads the mail of a mailbox you already have, with its server and its password.'),
             $id === 'mail_smtp' => __('Sends mail from a mailbox you already have, with its server and its password.'),
-            in_array($id, PaymentProviders::IDS, true) => __('Take payments on the page of :name. The money goes to your own account there.', ['name' => ConnectGuides::nameOf($id)]),
+            PaymentProviders::has($id) => PaymentProviders::does($id),
             default => (string) ($p['does'] ?? $org['does'] ?? OrgKeyServices::find($id)['does'] ?? ''),
         };
     }
@@ -233,7 +232,7 @@ final class ConnectionList
             && (! $c['owner_only'] || $once('box', fn () => FirstStart::isOwner($by)))
             && match (true) {
                 $type === 'user' => $ownerId === (string) $by->id,
-                in_array($c['id'], PaymentProviders::IDS, true) => $once('money', fn () => $this->assets->manages($by, $type, $ownerId, 'spending')),
+                PaymentProviders::has($c['id']) => $once('money', fn () => $this->assets->manages($by, $type, $ownerId, 'spending')),
                 default => $type === 'organization' && $once('accounts', fn () => $this->accounts->mayManage($by, $ownerId)),
             };
     }
@@ -276,7 +275,7 @@ final class ConnectionList
         }
         // Only the names of the payment providers are read: a screen that waits for a phone asks this every few seconds.
         if (Schema::hasTable('payment_accounts')) {
-            array_push($has, ...DB::table('payment_accounts')->where('owner_type', $type)->where('owner_id', $ownerId)->limit(10)->pluck('provider')->all());
+            array_push($has, ...DB::table('payment_accounts')->where('owner_type', $type)->where('owner_id', $ownerId)->limit(50)->pluck('provider')->all());
         }
 
         return array_values(array_unique(array_intersect($has, ConnectGuides::ids())));

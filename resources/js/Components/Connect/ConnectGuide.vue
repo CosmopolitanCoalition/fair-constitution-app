@@ -13,6 +13,7 @@ import { useI18n } from 'vue-i18n';
 import WizardSteps from '@/Components/Wizard/WizardSteps.vue';
 import OwnerChoice from '@/Components/Wizard/OwnerChoice.vue';
 import CopyValue from '@/Components/Wizard/CopyValue.vue';
+import KeyFileInput from '@/Components/Wizard/KeyFileInput.vue';
 import SecretInput from '@/Components/Wizard/SecretInput.vue';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
@@ -247,6 +248,7 @@ onMounted(() => {
                     <ul v-if="g.need.length" class="cg-list"><li v-for="(n, i) in g.need" :key="i">{{ n }}</li></ul>
                     <p v-else>{{ t('c_connectguide.need_none', { name }) }}</p>
                     <p v-if="g.note" class="cg-note"><Icon name="info" size="sm" /><span>{{ g.note }}</span></p>
+                    <p v-if="g.rule" class="cg-note"><Icon name="lock" size="sm" /><span>{{ g.rule }}</span></p>
                     <div class="wz-actions"><Btn variant="primary" @click="next">{{ t('c_connectguide.next') }}</Btn></div>
                 </template>
 
@@ -270,7 +272,9 @@ onMounted(() => {
                         <template #control="{ id, invalid, describedBy }"><input :id="id" v-model="accountName" class="field-input" type="text" maxlength="60" autocomplete="off" :aria-invalid="invalid ? 'true' : undefined" :aria-describedby="describedBy"></template>
                     </Field>
                     <div v-for="f in fields" :key="f.key" class="cg-field">
-                        <SecretInput v-if="f.secret" v-model="values[f.key]" :label="f.label" :required="f.required && !f.kept && !(f.key === 'secret' && stored)" :placeholder="f.kept ? t('c_connectguide.key_kept') : ''"
+                        <KeyFileInput v-if="f.file" v-model="values[f.key]" :label="f.label" :required="f.required && !f.kept" :kept="f.kept"
+                                      :hint="t('c_connectguide.key_hidden')" :error="lacks.includes(f.key) ? t('c_connectguide.missing') : null" />
+                        <SecretInput v-else-if="f.secret" v-model="values[f.key]" :label="f.label" :required="f.required && !f.kept && !(f.key === 'secret' && stored)" :placeholder="f.kept ? t('c_connectguide.key_kept') : ''"
                                      :hint="t('c_connectguide.key_hidden')" :error="lacks.includes(f.key) ? t('c_connectguide.missing') : null" />
                         <Field v-else :label="f.label" :hint="f.required ? null : t('c_connectguide.optional')" :error="lacks.includes(f.key) ? t('c_connectguide.missing') : null" :required="f.required">
                             <template v-if="f.options" #control="{ id, invalid, describedBy }"><select :id="id" v-model="values[f.key]" class="select" :aria-invalid="invalid ? 'true' : undefined" :aria-describedby="describedBy"><option v-for="o in f.options" :key="o" :value="o">{{ t(`c_personal.pay_mode_${o}`) }}</option></select></template>
