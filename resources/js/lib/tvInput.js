@@ -130,10 +130,15 @@ const plainBox = r => ({ left: r.left, top: r.top, right: r.right, bottom: r.bot
 const tagOf = el => String(el?.tagName || '').toUpperCase();
 const typeOf = el => String(el?.type || '').toLowerCase();
 
+/* One stop for Tab, the arrows for the rest: the choices of a radio group, the tabs of a tab list. The
+   ones that are not the Tab stop carry tabindex -1. The arrows of a remote still reach them (W-1110). */
+const ROVING = ['radio', 'checkbox', 'tab'];
+
 /** Can the arrows land on this control? Not when it is disabled, hidden, or has no size. */
 export function canFocus(el, win = null) {
     if (!el || el.disabled) return false;
-    if (el.getAttribute?.('tabindex') === '-1' || el.getAttribute?.('aria-disabled') === 'true') return false;
+    if (el.getAttribute?.('aria-disabled') === 'true') return false;
+    if (el.getAttribute?.('tabindex') === '-1' && !(['BUTTON', 'A'].includes(tagOf(el)) && ROVING.includes(el.getAttribute?.('role')))) return false;
     if (tagOf(el) === 'INPUT' && typeOf(el) === 'hidden') return false;
     if (el.closest?.(UNREACHABLE)) return false;
     const r = el.getBoundingClientRect?.();
@@ -166,6 +171,30 @@ function tellKeyboard(doc, win, detail) {
     return !doc.dispatchEvent(new win.CustomEvent(TV_KEYBOARD_EVENT, { detail, cancelable: true }));
 }
 
+/* A person who asked for less motion gets no glide. */
+const glide = win => (win.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ? 'auto' : 'smooth');
+
+/* TEXT IS NEVER JUMPED OVER (W-1110). The scrolling box around the focused control that still has something
+   to show in the direction of an Up or Down press, when the next control stands outside that box or more
+   than half a box away. The press then scrolls, and a later press moves the focus. Without this, a person
+   with a remote could not read the words after the last control of a page. Null: the focus moves now. */
+const FAR = 0.5;
+function readFirst(active, target, dir, win) {
+    if (dir !== 'up' && dir !== 'down') return null;
+    if (typeof win.getComputedStyle !== 'function') return null;
+    const field = ['INPUT', 'SELECT', 'TEXTAREA'].includes(tagOf(active));
+    for (let box = field ? active.parentElement : active; box && !['BODY', 'HTML'].includes(tagOf(box)); box = box.parentElement) {
+        if (!/(auto|scroll)/.test(win.getComputedStyle(box)?.overflowY || '')) continue;
+        const room = dir === 'down' ? box.scrollHeight - box.clientHeight - box.scrollTop : box.scrollTop;
+        if (!(room > 1)) continue;
+        if (!box.contains(target)) return box;
+        const b = box.getBoundingClientRect(), t = target.getBoundingClientRect();
+        const away = dir === 'down' ? t.top - b.bottom : b.top - t.bottom;
+        return away > box.clientHeight * FAR ? box : null;
+    }
+    return null;
+}
+
 /* Scroll the nearest part of the page that can still move in that direction. */
 function scrollToward(el, dir, doc, win) {
     const dx = dir === 'left' ? -1 : dir === 'right' ? 1 : 0;
@@ -180,7 +209,7 @@ function scrollToward(el, dir, doc, win) {
             ? (dy > 0 ? box.scrollHeight - box.clientHeight - box.scrollTop : box.scrollTop)
             : (dx > 0 ? box.scrollWidth - box.clientWidth - Math.abs(box.scrollLeft) : Math.abs(box.scrollLeft));
         if (scrolls && room > 1) {
-            box.scrollBy({ left: dx * box.clientWidth * 0.4, top: dy * box.clientHeight * 0.4, behavior: 'smooth' });
+            box.scrollBy({ left: dx * box.clientWidth * 0.4, top: dy * box.clientHeight * 0.4, behavior: glide(win) });
             return true;
         }
         if (last) break;
@@ -268,6 +297,12 @@ function move(e, dir, doc, win) {
         const place = placeNow(doc, win);
         const near = place ? nearestTo(place, onScreen.map(el => plainBox(el.getBoundingClientRect()))) : -1;
         target = (near >= 0 ? onScreen[near] : null) || onScreen.find(el => el.closest('main, [role="main"]')) || onScreen[0] || null;
+    }
+    const box = held && target ? readFirst(active, target, dir, win) : null;
+    if (box) {
+        e.preventDefault();
+        box.scrollBy?.({ left: 0, top: (dir === 'down' ? 1 : -1) * box.clientHeight * 0.6, behavior: glide(win) });
+        return 'scroll';
     }
     if (target) {
         e.preventDefault();

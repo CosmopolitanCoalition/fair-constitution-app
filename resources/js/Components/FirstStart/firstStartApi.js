@@ -3,6 +3,7 @@
    throws an Error whose message is the server's sentence, so a step shows it
    as it is. */
 import { csrfFetch } from '@/lib/csrf';
+import { tvFocusOn } from '@/lib/tvFocus.js';
 
 export async function firstStartPost(path, body = {}, t = null) {
     const res = await csrfFetch('/first-start/' + path, {
@@ -25,7 +26,8 @@ export async function firstStartPost(path, body = {}, t = null) {
 /** Moves focus among the items of a list with the arrow keys, Home and End. Returns true when it moved. */
 export function arrowFocus(event, container, selector = '[data-tile]') {
     const keys = ['ArrowDown', 'ArrowRight', 'ArrowUp', 'ArrowLeft', 'Home', 'End'];
-    if (!container || !keys.includes(event.key)) return false;
+    // On a television the remote engine moves the focus, in the list and out of it (choiceKeys.js, W-1110).
+    if (!container || !keys.includes(event.key) || tvFocusOn()) return false;
     const items = [...container.querySelectorAll(selector)].filter((el) => !el.disabled);
     if (!items.length) return false;
     const at = items.indexOf(document.activeElement);

@@ -47,6 +47,10 @@
  *   car       a step that needs a screen says that it waits until you are parked, and shows only on
  *             "I am parked"; typing is replaced by "Say it", the voice button of this frame (the same
  *             voice entry as the car bar, Layouts/carVoice.js); no video (first-start.css).
+ *   scroll    a step whose text is longer than the screen and that holds no control is a stop for the focus
+ *             itself (row W-1110): the keyboard and the arrows of a remote scroll it. Without that a person
+ *             with no pointer could not read its end.
+ *   name      the step is named by its own title (`titleId`), also when a screen draws its own heading.
  *   overlay   while the opening tap lies over the page, the rest of the page is inert.
  *
  * Lane T1: the grand tour plays a flow on this page (the prop `tour`, FlowTourController::play). The run is
@@ -334,7 +338,7 @@ function begin() {
     if (soundState.value.all) sound.chime()
     // The greeting starts after the chime has rung out.
     setTimeout(() => sayStep(currentCaption()), soundState.value.all ? 1300 : 0)
-    nextTick(() => { focusEntry(); announceStep() })
+    nextTick(() => { readStep(); focusEntry(); announceStep() })
 }
 
 /* A screen that shows a default (light or dark, colours, text size, voice, language) registers the
@@ -560,6 +564,25 @@ const TYPING = 'textarea, input:not([type="checkbox"]):not([type="radio"]):not([
 function readTyping() {
     typing.value = step.value?.kind === 'input' || Boolean(stageEl.value?.querySelector?.(TYPING))
 }
+/* Row W-1110. The title that names the step: #fs-h, or the heading a screen draws itself. A heading with no
+ * id gets the id of the title. */
+const titleId = ref('fs-h')
+function readTitle() {
+    const h1 = stageEl.value?.querySelector?.('.fs-screen h1')
+    if (h1 && !h1.id && !document.getElementById('fs-h')) h1.id = 'fs-h'
+    // A screen that is a named section itself names the step: the same name twice says nothing more.
+    const own = h1?.closest?.('section[aria-labelledby]')
+    titleId.value = own && !own.classList?.contains('fs-screen') ? undefined : h1?.id || 'fs-h'
+}
+/* Row W-1110. True when the step is taller than the screen and holds no control: the stage is then a stop. */
+const scrollStop = ref(false)
+const CONTROL = 'a[href], button:not(:disabled):not([data-fs-next]), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), summary, [tabindex="0"]'
+function readScrollStop() {
+    const el = stageEl.value
+    scrollStop.value = Boolean(el && el.scrollHeight > el.clientHeight + 1
+        && ![...(el.querySelectorAll?.(CONTROL) || [])].some((c) => shown(c) && !c.closest?.('[inert]')))
+}
+function readStep() { readOwnNext(); readTyping(); readTitle(); readScrollStop() }
 const listening = ref(false)
 let carVoice = null
 async function sayIt() {
@@ -606,14 +629,13 @@ watch(() => state.at, async () => {
     tourRedrawn = null
     parkedShown.value = false
     await nextTick()
-    readOwnNext()
-    readTyping()
+    readStep()
     if (stageEl.value) stageEl.value.scrollTop = 0
     if (quiet || !started.value) { sound.hush(); caption.value = currentCaption(); capKey.value++ } else sayStep(currentCaption())
     focusEntry()
     if (started.value) announceStep()
 })
-watch(parkedShown, async () => { await nextTick(); readOwnNext(); readTyping(); focusEntry() })
+watch(parkedShown, async () => { await nextTick(); readStep(); focusEntry() })
 
 function onKey(e) {
     lastKeyboard.value = true
@@ -659,11 +681,11 @@ onMounted(() => {
     window.addEventListener('keydown', onKey, true)
     window.addEventListener('pointerdown', onPointer, true)
     if (stageEl.value && typeof MutationObserver !== 'undefined') {
-        ownWatch = new MutationObserver(() => { readOwnNext(); readTyping() })
+        ownWatch = new MutationObserver(readStep)
         ownWatch.observe(stageEl.value, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['disabled', 'aria-disabled', 'data-fs-next'] })
     }
-    readOwnNext()
-    readTyping()
+    readStep()
+    window.addEventListener('resize', readScrollStop)
     caption.value = currentCaption()
     nextTick(() => { focusEntry(); if (started.value) announceStep() })
     window.visualViewport?.addEventListener?.('resize', fitViewport)
@@ -678,6 +700,7 @@ onBeforeUnmount(() => {
     tourListener?.stop()
     follower.stop()
     document.documentElement.classList.remove('fs-on')
+    window.removeEventListener('resize', readScrollStop)
     window.removeEventListener('keydown', onKey, true)
     window.removeEventListener('pointerdown', onPointer, true)
     if (welcome) window.removeEventListener('scroll', keepPageStill)
@@ -756,7 +779,7 @@ onBeforeUnmount(() => {
         </aside>
 
         <div class="fs-stage-wrap" :inert="!started">
-            <main ref="stageEl" class="fs-stage" @scroll.passive="keepStageStraight">
+            <main ref="stageEl" class="fs-stage" :tabindex="scrollStop ? 0 : undefined" :aria-labelledby="scrollStop ? titleId : undefined" @scroll.passive="keepStageStraight">
                 <!-- Polish lane three: one practice banner, at the top of the step area, in the width of the step.
                      Lane F29-W5: the live region says it once per run, not this line on each step. -->
                 <FlowTourBar v-if="tour" :info="tour" :state="tourState" :watch="tourWatch" :can-listen="tourListener.supported"
@@ -788,7 +811,7 @@ onBeforeUnmount(() => {
                         <button type="button" class="fs-btn fs-btn--ghost" data-tour="summary-repeat" @click="player.repeat()">{{ t('btn_repeat') }}</button>
                     </div>
                 </section>
-                <section v-else-if="view" :key="tour ? state.at + ':' + tourDraw : state.at + (state.run?.live ? ':' + state.run.live : '')" class="fs-screen" :class="started ? (dir === 'back' ? 'in-back' : 'in-next') : ''" aria-labelledby="fs-h">
+                <section v-else-if="view" :key="tour ? state.at + ':' + tourDraw : state.at + (state.run?.live ? ':' + state.run.live : '')" class="fs-screen" :class="started ? (dir === 'back' ? 'in-back' : 'in-next') : ''" :aria-labelledby="titleId">
                     <p v-if="sampleOnly" class="fs-note" data-fs-sample>{{ t('practice_sample_screen') }}</p>
                     <div :inert="sampleOnly"><component :is="view" :flow="flow" /></div>
                     <!-- Lane D1: the source note of the step, a small disclosure. Closed until the person opens it. -->

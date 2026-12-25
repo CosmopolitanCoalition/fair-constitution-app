@@ -9,6 +9,7 @@
  */
 import { useI18n } from 'vue-i18n';
 import Icon from '@/Components/Ui/Icon.vue';
+import { tvFocusOn } from '@/lib/tvFocus.js';
 import '../../../css/cga/box-space.css';
 
 const model = defineModel({ default: null });
@@ -28,7 +29,9 @@ function pick(o) {
     const list = model.value || [];
     model.value = list.includes(o.value) ? list.filter((v) => v !== o.value) : [...list, o.value];
 }
+/* On a television the remote engine (lib/tvInput.js) moves the focus, in the cards and out of them. */
 function move(e, i) {
+    if (tvFocusOn()) return;
     const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
     if (!d) return;
     const all = [...e.currentTarget.closest('[data-choices]').querySelectorAll('button')];
