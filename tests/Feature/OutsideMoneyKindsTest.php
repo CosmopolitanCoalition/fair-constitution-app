@@ -11,6 +11,7 @@ use App\Services\Integrations\ConnectionList;
 use App\Services\Payments\PaymentAccounts;
 use App\Services\Payments\Providers\PaymentProviders;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -32,6 +33,11 @@ class OutsideMoneyKindsTest extends TestCase
 
     /** What the made-up bank says the key can do. Null: it does not answer. */
     private ?array $moves = [];
+
+    /** The made-up bank cannot be reached when it is asked for the rights, or for the lasting key. */
+    private bool $down = false;
+
+    private bool $claimDown = false;
 
     protected function setUp(): void
     {
@@ -61,8 +67,8 @@ class OutsideMoneyKindsTest extends TestCase
         $this->guideFile(['standin_bank' => ['client_id', 'key'], 'standin_shop' => ['server', 'key']]);
         Http::preventStrayRequests();
         Http::fake([
-            StandInBank::API.'/claim' => Http::response(['access' => 'made-up-access', 'until' => '2027-03-01']),
-            StandInBank::API.'/rights' => fn () => $this->moves === null ? Http::response([], 503) : Http::response(['moves' => $this->moves]),
+            StandInBank::API.'/claim' => fn () => $this->claimDown ? throw new ConnectionException('no answer') : Http::response(['access' => 'made-up-access', 'until' => '2027-03-01']),
+            StandInBank::API.'/rights' => fn () => $this->down ? throw new ConnectionException('no answer') : ($this->moves === null ? Http::response([], 503) : Http::response(['moves' => $this->moves])),
             StandInBank::API.'/*' => Http::response([]),
             'https://shop.example.test/*' => Http::response(['ok' => true]),
         ]);
@@ -178,6 +184,7 @@ class OutsideMoneyKindsTest extends TestCase
         $this->moves = ['trade', 'withdraw'];
         $said = $this->save('standin_bank', ['client_id' => 'app-1', 'key' => $this->pem()])->assertStatus(422)->json('message');
         $this->assertStringContainsString('This key can move money: trade, withdraw. It is not kept.', $said);
+        Http::assertSent(fn ($r) => $r->method() === 'DELETE' && $r->hasHeader('Authorization', 'Bearer lasting-made-up-access')); // the lasting key ends at the provider too
         $this->moves = null;
         $this->save('standin_bank', ['client_id' => 'app-1', 'key' => $this->pem()])->assertStatus(422)->assertJsonPath('message', 'Stand-in Bank did not say what the key can do.');
         $this->assertSame([0, 0], [DB::table('payment_accounts')->count(), DB::table('user_secrets')->count()]);
@@ -197,6 +204,22 @@ class OutsideMoneyKindsTest extends TestCase
         $this->assertStringContainsString('transfer', $out['message']);
         $this->assertSame(0, DB::table('user_secrets')->count());
         $this->assertNull(DB::table('payment_accounts')->value('key_credential_id'));
+    }
+
+    public function test_a_provider_that_cannot_be_reached_gives_a_plain_sentence_and_keeps_what_was_saved(): void
+    {
+        $said = 'Stand-in Bank did not answer. Try again in a moment.';
+        $values = fn () => ['client_id' => 'app-1', 'key' => $this->pem()];
+        $this->claimDown = true;
+        $this->save('standin_bank', $values())->assertStatus(422)->assertJsonPath('message', $said);
+        [$this->claimDown, $this->down] = [false, true];
+        $this->save('standin_bank', $values())->assertStatus(422)->assertJsonPath('message', $said);
+        $this->assertSame([0, 0], [DB::table('payment_accounts')->count(), DB::table('user_secrets')->count()]);
+        $this->down = false;
+        $this->save('standin_bank', $values())->assertOk();
+        $this->down = true;
+        $this->postJson('/connections/payments/accounts/standin_bank/check', $this->mine())->assertOk()->assertJsonPath('ok', false)->assertJsonPath('message', $said);
+        $this->assertSame(1, DB::table('user_secrets')->count());
     }
 
     public function test_an_owner_outside_the_list_of_the_provider_cannot_connect_it(): void

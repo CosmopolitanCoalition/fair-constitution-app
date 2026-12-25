@@ -190,7 +190,7 @@ class ConnectionListTest extends TestCase
         $by = fn (string $type) => array_column(array_filter(ConnectionList::all(), fn ($c) => in_array($type, $c['owners'], true)), 'id');
         $this->assertContains('mail_imap', $by('user'));
         $this->assertContains('hue', $by('user'));
-        $this->assertEqualsCanonicalizing(['paypal', 'stripe'], $by('household'));
+        $this->assertEqualsCanonicalizing(['btcpay', 'mollie', 'paypal', 'stripe'], $by('household'));
         $this->assertContains('mastodon_token', $by('organization'));
         $this->assertNotContains('mastodon_token', $by('user'));
     }

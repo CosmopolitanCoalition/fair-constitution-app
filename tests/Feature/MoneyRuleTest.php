@@ -128,6 +128,11 @@ class MoneyRuleTest extends TestCase
         foreach ([trim(str_repeat('abandon ', 11)).' about', trim(str_repeat("abandon\n", 24)), 'xprv'.str_repeat('A', 107), '4242 4242 4242 4242', '4242-4242-4242-4242'] as $typed) {
             $this->assertNotNull(MoneyRule::secretNotWanted(['key' => $typed]), $typed);
         }
+        // A made-up number in the two forms a wallet writes its private key.
+        foreach ([str_repeat('ab', 32), '0x'.str_repeat('1f', 32)] as $typed) {
+            $this->assertNotNull(MoneyRule::secretNotWanted(['key' => $typed]), $typed);
+            $this->assertNull(MoneyRule::secretNotWanted(['signing' => $typed]), 'a notice secret of the owner can look the same');
+        }
         foreach (['sk_test_madeup0000', 'https://pay.example.test', '1234567890123456', str_repeat('A', 30), 'the words of a normal sentence', null, true] as $typed) {
             $this->assertNull(MoneyRule::secretNotWanted(['key' => $typed]), (string) $typed);
         }

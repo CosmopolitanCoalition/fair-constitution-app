@@ -18,10 +18,6 @@
         "dues",
         "stripe",
         "paypal",
-        "btcpay",
-        "mollie",
-        "bitcoin",
-        "crypto",
         "price"
     ],
     "catalogue": "c_flow_keys",

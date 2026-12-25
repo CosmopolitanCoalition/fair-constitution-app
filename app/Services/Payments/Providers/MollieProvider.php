@@ -103,11 +103,12 @@ final class MollieProvider implements PaymentProvider
             'description' => mb_substr($button['name'], 0, 80), 'metadata' => $meta,
             'redirectUrl' => $returnUrl.'?'.http_build_query(['result' => 'paid', 'session_id' => $word]), 'cancelUrl' => $returnUrl.'?result=cancelled',
         ] + (($account['notice_url'] ?? '') !== '' ? ['webhookUrl' => $account['notice_url']] : []);
+        $post = fn (array $order) => MoneyCalls::client($this, $account)->withToken($key)->post(self::API.self::PAYMENTS_PATH, $order);
         try {
-            $r = $this->order($account, $key, $order);
+            $r = $post($order);
             if ($r->status() === 422 && $r->json('field') === 'webhookUrl') {
                 // Mollie cannot reach a box at home. Then the return of the payer reports the payment.
-                $r = $this->order($account, $key, array_diff_key($order, ['webhookUrl' => 1]));
+                $r = $post(array_diff_key($order, ['webhookUrl' => 1]));
             }
         } catch (\Throwable) {
             return ['ok' => false, 'message' => __('Mollie did not answer. Try again later.')];
@@ -121,11 +122,6 @@ final class MollieProvider implements PaymentProvider
         Cache::put(self::memo($word), $id, now()->addHours(self::RETURN_HOURS));
 
         return ['ok' => true, 'url' => $url, 'ref' => $id];
-    }
-
-    private function order(array $account, string $key, array $order): \Illuminate\Http\Client\Response
-    {
-        return MoneyCalls::client($this, $account)->withToken($key)->post(self::API.self::PAYMENTS_PATH, $order);
     }
 
     private static function memo(string $word): string

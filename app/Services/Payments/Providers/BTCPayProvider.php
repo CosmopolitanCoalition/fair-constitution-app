@@ -58,9 +58,10 @@ final class BTCPayProvider implements KeyRights, PaymentProvider
         return false;
     }
 
+    /** BTCPay lists its events in plain words, so the guide names the event in words and has no name to copy. */
     public function form(): array
     {
-        return ['server' => true, 'notice_key' => true, 'help' => 'https://docs.btcpayserver.org/', 'events' => [self::EVENT_SETTLED]];
+        return ['server' => true, 'notice_key' => true, 'help' => 'https://docs.btcpayserver.org/'];
     }
 
     public function calls(array $account): array

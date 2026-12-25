@@ -146,13 +146,34 @@ class PaymentAccounts
      */
     private function readingKey(ReadProvider $provider, array $shape, string $typed): array|string
     {
-        $made = $provider->connect($shape, $typed);
+        $made = $this->ask($provider, fn () => $provider->connect($shape, $typed), ['ok' => false]);
         if (! $made['ok'] || ($made['key'] ?? '') === '') {
             return $made['message'] ?? __(':name did not accept the key.', ['name' => $provider->name()]);
         }
         $shape['settings'] = ($made['settings'] ?? []) + $shape['settings'];
 
-        return $this->tooStrong($provider, $shape, $made['key'])['message'] ?? ['key' => $made['key'], 'settings' => $shape['settings']];
+        $bad = $this->tooStrong($provider, $shape, $made['key']);
+        if ($bad !== null && $made['key'] !== $typed) {
+            // The provider made a lasting key for this box. It is not kept, so the provider is told to end it.
+            rescue(fn () => $provider->disconnect($shape, $made['key']), null, false);
+        }
+
+        return $bad['message'] ?? ['key' => $made['key'], 'settings' => $shape['settings']];
+    }
+
+    /**
+     * Ask a provider the box reads. A call that fails, or that the rule stops, is an answer with a plain
+     * sentence and not an error page.
+     *
+     * @param  array<string, mixed>  $no  what the answer is then, next to the sentence
+     */
+    private function ask(ReadProvider $provider, \Closure $call, array $no): array
+    {
+        try {
+            return $call();
+        } catch (\Throwable) {
+            return $no + ['message' => __(':name did not answer. Try again in a moment.', ['name' => $provider->name()])];
+        }
     }
 
     /**
@@ -179,7 +200,7 @@ class PaymentAccounts
      */
     private function tooStrong(ReadProvider $provider, array $shape, string $key): ?array
     {
-        $may = $provider->permissions($shape, $key);
+        $may = $this->ask($provider, fn () => $provider->permissions($shape, $key), ['answered' => false, 'moves' => []]);
 
         return match (true) {
             $may['moves'] !== [] => ['moves' => true, 'message' => __('This key can move money: :rights. It is not kept. Make a new key at :name that can only read.', ['rights' => implode(', ', $may['moves']), 'name' => $provider->name()])],
@@ -224,7 +245,7 @@ class PaymentAccounts
         if ($row !== null && $provider instanceof ReadProvider) {
             $read = $this->readKey($row, (string) $by->id);
 
-            return $read['key'] === null ? ['ok' => false, 'message' => (string) $read['message']] : $provider->check($this->shape($row), $read['key']);
+            return $read['key'] === null ? ['ok' => false, 'message' => (string) $read['message']] : $this->ask($provider, fn () => $provider->check($this->shape($row), $read['key']), ['ok' => false]);
         }
         $key = $row !== null && $provider !== null ? $this->secret($row, 'key', (string) $by->id) : null;
         if ($key === null) {

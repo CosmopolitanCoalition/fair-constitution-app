@@ -30,7 +30,7 @@ final class PaymentProviders
      *   notice_key  the adapter needs the owner's key to check a notice
      *   modes       the ways the provider can run ("sandbox", "live"). Empty: the key tells it
      *   owners      who can connect it
-     *   console, help, events   for the guide: the provider's own pages, and the names of the notices the box reads
+     *   console, help, events   for the guide: the provider's own pages, and the names of the notices the person copies there
      */
     public const FORM = ['client_id' => false, 'server' => false, 'key_file' => false, 'signing' => true, 'notice_key' => false,
         'modes' => [], 'owners' => self::OWNERS, 'console' => '', 'help' => '', 'events' => []];

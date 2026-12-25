@@ -2,6 +2,8 @@
 
 namespace App\Services\Payments\Providers;
 
+use App\Services\Payments\CryptoAddress;
+
 /**
  * Work row W-1117. THE RULE OF THE OUTSIDE MONEY CONNECTIONS, in one place:
  *
@@ -37,9 +39,10 @@ final class MoneyRule
      */
     public static function secretNotWanted(array $in): ?string
     {
-        foreach ($in as $value) {
+        foreach ($in as $field => $value) {
             $v = is_string($value) ? trim($value) : '';
-            if (self::isSeed($v) || preg_match('/^[xyzt]prv[1-9A-HJ-NP-Za-km-z]{80,120}$/i', $v)) {
+            // The secret of a notice can be 64 random signs too, so the form of a wallet key counts only in the box of the key.
+            if (self::isSeed($v) || ($field === 'key' && CryptoAddress::isSecret($v)) || preg_match('/^[xyzt]prv[1-9A-HJ-NP-Za-km-z]{80,120}$/i', $v)) {
                 return __('This looks like the secret of a wallet. Nothing was saved. Never give it to an app or to a person: whoever has it can take the money.');
             }
             if (self::isCard($v)) {
