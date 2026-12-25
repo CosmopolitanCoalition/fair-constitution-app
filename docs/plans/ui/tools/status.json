@@ -1,54 +1,29 @@
 {
- "updated_at": "2026-12-24 15:00 Eastern",
+ "updated_at": "2026-12-25 16:07 Eastern",
  "updated_by": "desk",
  "rule": "The desk writes this file at every wave start, every merge and every wave close, then updates the page on every box. A page older than the last change on GitHub main is out of date.",
  "now": {
-  "name": "Last build wave",
-  "what": "Started on the word of the operator, 2026-12-24. Fourteen builds run at once, each with its own reviewer; the desk works on the boxes in parallel. No model training."
+  "name": "Translation: batch 0, then batch 1",
+  "what": "Batch 0 brings Spanish, Portuguese, French and Italian up to date. Batch 1 is the first pass of Chinese, Hindi, Arabic, Bengali, Russian, Urdu and Indonesian. The desk then stops and gives the measured usage and one recommendation for the other 64 languages."
  },
  "last_closed": {
-  "name": "Spanish, Portuguese, French and Italian; the last joins of wave R",
-  "when": "2026-12-24 11:00 Eastern",
-  "result": "On GitHub main 231c77d28 and on all four boxes. 486 PHP test files, 2,476 interface tests and 235 room box tests pass. Each language lacks nothing. Voice commands are tested with more than 380 sentences for each language. Repaired: elections can be certified again after a change of one number format, and a missing page answers in the language of the reader."
+  "name": "Nine ideas, the user tests on the boxes and accessibility run 2",
+  "when": "2026-12-25 16:07 Eastern",
+  "result": "The nine ideas of 2026-12-24 are built and on the boxes. Each was used as a person would use it on a box. 12 rows closed on these tests. Three stay open: W-1115 (signing), W-1119 (calls) and W-1110 (accessibility)."
  },
  "next": [
   {
-   "name": "Last build wave: waits on nothing: 33 rows",
-   "what": "The desk does these alone, after the approval.",
+   "name": "Rows that need a device, an account or a second box: 8 rows",
+   "what": "Built and tested as far as the desk can. Each names what it waits for.",
    "rows": [
-    "W-0498",
-    "W-0501",
-    "W-0511",
-    "W-0513",
-    "W-0539",
     "W-0543",
-    "W-0545",
-    "W-0547",
-    "W-0548",
     "W-0554",
     "W-0562",
-    "W-0568",
     "W-0606",
-    "W-0670",
-    "W-0673",
     "W-0677",
-    "W-0730",
-    "W-0741",
-    "W-0750",
-    "W-0779",
-    "W-0793",
-    "W-0813",
-    "W-0824",
     "W-1025",
-    "W-1026",
-    "W-1046",
-    "W-1050",
-    "W-1104",
-    "W-1105",
-    "W-1106",
-    "W-1107",
-    "W-1108",
-    "W-1109"
+    "W-1115",
+    "W-1119"
    ]
   },
   {
@@ -66,11 +41,9 @@
    ]
   },
   {
-   "name": "Translation, all languages: 1 rows",
-   "what": "One first pass for the 71 languages that wait.",
-   "rows": [
-    "W-0983"
-   ]
+   "name": "Translation, all languages",
+   "what": "Seven batches, one at a time. Batches 2 to 7 start on the word of the operator.",
+   "rows": []
   },
   {
    "name": "Release and installers: 2 rows",
@@ -135,25 +108,25 @@
   {
    "name": "Voyager",
    "role": "PC class",
-   "code": "76b0b376c",
+   "code": "this commit",
    "page": "this file"
   },
   {
    "name": "Vinculum",
    "role": "Raspberry Pi 5, test bench",
-   "code": "76b0b376c",
+   "code": "this commit",
    "page": "this file"
   },
   {
    "name": "Discovery",
    "role": "small Raspberry Pi",
-   "code": "76b0b376c",
+   "code": "this commit",
    "page": "repository only"
   },
   {
    "name": "Defiant",
    "role": "demo",
-   "code": "76b0b376c",
+   "code": "this commit",
    "page": "this file"
   },
   {

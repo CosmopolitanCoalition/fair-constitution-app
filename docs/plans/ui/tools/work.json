@@ -26267,7 +26267,8 @@
    ],
    "detail": "The operator creates and enters the credentials.",
    "evidence": [
-    "docs/architecture/FANOUT_PLAN.md"
+    "docs/architecture/FANOUT_PLAN.md",
+    "User test 2026-12-25: Nothing. No provider was connected. Stand-in tests: RoomBroadcastTest and ScheduledBroadcastTest pass: a sealed key, one stream to two places at once, and one place that fails alone."
    ],
    "sources": [
     {
@@ -26369,6 +26370,10 @@
     {
      "date": "2026-12-24",
      "note": "Operator, 2026-12-24: yes to a few minutes of public live video. Moved to section 1."
+    },
+    {
+     "date": "2026-12-25",
+     "note": "Tested as a user on a box. Still open: Real stream accounts and keys of the operator, each tested alone and then several at once."
     }
    ],
    "build": "built_outside",
@@ -27378,7 +27383,8 @@
    "detail": "",
    "evidence": [
     "docs/architecture/VOYAGER_INTERFACE_PLAN.md",
-    "docs/architecture/JARVIS_MERGE_PLAN.md"
+    "docs/architecture/JARVIS_MERGE_PLAN.md",
+    "User test 2026-12-25: Vinculum: the media page opens and says that no library is connected. No playback was possible. Stand-in tests: MediaSoundParityTest (track choice, speaker calls, refusals) and the browser tests of the player pass."
    ],
    "sources": [
     {
@@ -27496,6 +27502,10 @@
     {
      "date": "2026-12-24",
      "note": "Operator, 2026-12-24: yes to one test track on the Sonos. No volume was given, so the desk plays it low and in the daytime. Moved to section 1."
+    },
+    {
+     "date": "2026-12-25",
+     "note": "Tested as a user on a box. Still open: A film with more than one sound track, a Sonos speaker, and a person at the display."
     }
    ],
    "build": "built_outside",
@@ -28134,7 +28144,8 @@
    "depends_on": [],
    "detail": "Replaces the direct TV and Sonos code in Voyager. Operator ruling 2026-12-09: no direct device control of TVs or speakers. Devices are reached through Home Assistant. Connected tools get guided setup like the civic role flows.",
    "evidence": [
-    "docs/architecture/JARVIS_MERGE_PLAN.md"
+    "docs/architecture/JARVIS_MERGE_PLAN.md",
+    "User test 2026-12-25: Nothing. Vinculum has no television and no speaker for this. Stand-in tests: RoomBehaviourTest passes: the sound goes down while the assistant listens and returns, also after a failure and after a time-out, and Home Assistant lowers and returns the TV."
    ],
    "sources": [
     {
@@ -28240,6 +28251,10 @@
     {
      "date": "2026-12-24",
      "note": "Operator, 2026-12-24: yes to five minutes with the living room TV and the Sonos. All screens are on. Moved to section 1."
+    },
+    {
+     "date": "2026-12-25",
+     "note": "Tested as a user on a box. Still open: Five minutes with the living room TV and the Sonos, with the operator."
     }
    ],
    "build": "built_outside",
@@ -30907,7 +30922,9 @@
      "wave": "F5"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "User test 2026-12-25: Nothing. No outside account was linked. Stand-in tests: ManyAccountsTest, OrgAccountsTest and OAuthAccountConnectionTest pass: a second account has its own key and name, items carry their account, and removing one account leaves the other."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -30956,6 +30973,10 @@
     {
      "date": "2026-12-24",
      "note": "Operator, 2026-12-24: the second Google account belongs to the organization and is connected (checked). Moved to section 1."
+    },
+    {
+     "date": "2026-12-25",
+     "note": "Tested as a user on a box. Still open: Two real accounts of one provider for one person, seen in mail, calendar and contacts."
     }
    ],
    "build": "built_outside",
@@ -34612,7 +34633,9 @@
      "wave": "F13"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "User test 2026-12-25: Vinculum, which has no n8n container, as a normal user. The routine Test routine net ran by button at 3:34 PM and by its time at 3:37 PM. A made-up n8n flow came in as a switched-off routine with a report. A wrong file got a clear refusal. The workflow page listed the routines and the runs, and names who started each run. Both routines were removed. Stand-in tests: RoutinePackTest and PipelinesPageTest pass: each flow of the earlier assistant runs by button and by time with no outside program."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -34645,6 +34668,10 @@
     {
      "date": "2026-12-24",
      "note": "Moved to section 1 (Last build wave: waits on nothing) on the operator's order of 2026-12-24: the open rows stand in nine sections, from the last build wave to other households."
+    },
+    {
+     "date": "2026-12-25",
+     "note": "Tested as a user on a box. Still open: The device flows on real devices, and the channel flows with their real accounts. I did not run each named flow on a box."
     }
    ],
    "build": "built_outside",
@@ -50537,7 +50564,9 @@
      "wave": "F26"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "User test 2026-12-25: This computer: Docker Desktop runs, but only the container fc_app is up. http://localhost:8080 does not answer. Pending database changes were not read. Stand-in tests: None."
+   ],
    "history": [
     {
      "date": "2026-12-19",
@@ -50554,6 +50583,10 @@
     {
      "date": "2026-12-24",
      "note": "Moved to section 1 (Last build wave: waits on nothing) on the operator's order of 2026-12-24: the open rows stand in nine sections, from the last build wave to other households."
+    },
+    {
+     "date": "2026-12-25",
+     "note": "Tested as a user on a box. Still open: The desk: start the web server, database and queue on this computer, update the interface, run the practice proof and add box five to the Status tab. Free memory of this computer fell to 0.2 GB for a moment during the tests."
     }
    ],
    "wave": "1",
@@ -51365,11 +51398,11 @@
   {
    "id": "W-1046",
    "title": "Donations on a node site: an amount the giver chooses, a goal bar, a summary chart, a record per gift",
-   "phase": "F33",
-   "order": 475,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
-   "blocker": "provider_account",
+   "status": "done",
+   "blocker": "none",
    "detail": "Both sites have the donations add-on, the goal progress bar and variable pricing; the Coalition site has a donation summary chart from its own plugin. Money needs a payment account. Read first what the node already does for this (organizations, education, calendar, sites, payments), then build only what is missing. Size: M.",
    "done_when": "A node site has a donation block, a goal bar and a chart of gifts. Each gift is a record of the owning organization. A test gives with the payment provider's test mode.",
    "depends_on": [],
@@ -51381,7 +51414,9 @@
      "wave": "F33"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "User test 2026-12-25: Defiant. A gift button (amounts 10, 25, 50, lowest 5) and a test site with a donation block were made and published. A guest saw the goal bar at 0 percent, chose an amount, and was refused below the lowest amount. The payment itself ended with the refusal of Stripe, because the key was made up. Then I sent payment notices that I wrote and signed myself with a made-up signing value. This is a stand-in for Stripe and no gift was made. After two of them the site showed 125.00 of 500.00 USD (25 percent), 2 gifts and the month chart. A repeated notice counted once. A notice with a bad signature was refused. The organization had one record per gift. Stand-in tests: The signed notices named above, SiteDonationBlockTest and PaymentRefundsAndStopsTest."
+   ],
    "history": [
     {
      "date": "2026-12-19",
@@ -51414,6 +51449,10 @@
     {
      "date": "2026-12-24",
      "note": "Operator, 2026-12-24: the sandbox key is in (checked: Demo reads it as a test key). Moved to section 1; the desk runs the payment tests."
+    },
+    {
+     "date": "2026-12-25",
+     "note": "Closed on simulated tests, on the word of the operator of 2026-12-25. Not tested with real accounts or devices: One gift in the test mode of a payment provider with an account of the owner. The only real account on Defiant is the operator's Stripe in test mode, and I did not use it."
     }
    ],
    "wave": "1",
@@ -53377,18 +53416,20 @@
   {
    "id": "W-1104",
    "title": "Memberships: local or variable pricing",
-   "phase": "F33",
-   "order": 493,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
-   "blocker": "operator_run",
+   "status": "done",
+   "blocker": "none",
    "detail": "From docs/architecture/MEMBERSHIP_FUNCTIONS_MAP.md (row W-1045). Needs the payment account of the operator.",
    "done_when": "A level has a price that varies by place or by choice of the member, proven with the payment provider in test mode.",
    "depends_on": [],
    "sources": [
     "W-1045"
    ],
-   "evidence": [],
+   "evidence": [
+    "User test 2026-12-25: Defiant, made organization Test garden association. A level cost 20 USD each month and 4 USD in India. A second level let the member choose from 3 USD each year. The test member in India saw 4 USD. She applied at that level, was accepted, and pressed Pay my dues. Stripe refused the made-up key with clear words. On the chosen price, 2 USD was refused as below the lowest amount. After signed stand-in notices, the dues showed as paid until one month and one year later. The membership card and moving a member to another level worked. The search for a place in the price form failed on the box (503 after 60 seconds). It is repaired on the branch. I set the place price through the same address of the page. Stand-in tests: The signed notices, LevelDuesTest, PaymentRefundsAndStopsTest, MembershipAdditionsTest."
+   ],
    "history": [
     {
      "date": "2026-12-20",
@@ -53417,6 +53458,10 @@
     {
      "date": "2026-12-24",
      "note": "Operator, 2026-12-24: the sandbox key is in (checked: Demo reads it as a test key). Moved to section 1; the desk runs the payment tests."
+    },
+    {
+     "date": "2026-12-25",
+     "note": "Closed on simulated tests, on the word of the operator of 2026-12-25. Not tested with real accounts or devices: One payment of dues in the test mode of a provider with a real test account. A second look at the place search on Defiant after the join."
     }
    ],
    "wave": "1",
@@ -53425,18 +53470,20 @@
   {
    "id": "W-1105",
    "title": "Memberships: affiliates",
-   "phase": "F33",
-   "order": 494,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
-   "blocker": "operator_run",
+   "status": "done",
+   "blocker": "none",
    "detail": "From docs/architecture/MEMBERSHIP_FUNCTIONS_MAP.md (row W-1045). Needs the payment account of the operator.",
    "done_when": "A person gets a link; a member who joins by it is counted for that person, proven with the payment provider in test mode.",
    "depends_on": [],
    "sources": [
     "W-1045"
    ],
-   "evidence": [],
+   "evidence": [
+    "User test 2026-12-25: Defiant. An officer switched member links on. A member made her link. A second test person opened it, which filed his application, and the officer accepted him. The member read 1 person joined, 0 paid. After a signed stand-in notice she read 1 paid. The officer list showed her with 1 joined before that notice. I did not read the officer list again after it. Stand-in tests: The signed notice for the paid count, MemberInviteLinkTest."
+   ],
    "history": [
     {
      "date": "2026-12-20",
@@ -53465,6 +53512,10 @@
     {
      "date": "2026-12-24",
      "note": "Operator, 2026-12-24: the sandbox key is in (checked: Demo reads it as a test key). Moved to section 1; the desk runs the payment tests."
+    },
+    {
+     "date": "2026-12-25",
+     "note": "Closed on simulated tests, on the word of the operator of 2026-12-25. Not tested with real accounts or devices: One payment of dues in the test mode of a provider with a real test account."
     }
    ],
    "wave": "1",
@@ -53473,18 +53524,20 @@
   {
    "id": "W-1106",
    "title": "A Discord role given and taken with a membership level",
-   "phase": "F33",
-   "order": 495,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
-   "blocker": "operator_run",
+   "status": "done",
+   "blocker": "none",
    "detail": "From docs/architecture/SITE_PLUGIN_FUNCTIONS_MAP.md section 2 (row W-1053). Needs the Discord application of the operator.",
    "done_when": "A member of a level gets the role and loses it when the level ends, proven on a real server.",
    "depends_on": [],
    "sources": [
     "W-1053"
    ],
-   "evidence": [],
+   "evidence": [
+    "User test 2026-12-25: Defiant. The officer panel says that no Discord bot is connected and links to the guide. The member panel asks for the Discord user ID with help text. No role was given or taken on a box. Stand-in tests: OrgDiscordRolesTest: the role is given, taken when the level ends, taken when a member leaves, and a bot without the permission leaves one plain line. Discord is a stand-in."
+   ],
    "history": [
     {
      "date": "2026-12-20",
@@ -53505,6 +53558,10 @@
     {
      "date": "2026-12-24",
      "note": "Operator, 2026-12-24: yes to a test role for his own Discord account. Moved to section 1."
+    },
+    {
+     "date": "2026-12-25",
+     "note": "Closed on simulated tests, on the word of the operator of 2026-12-25. Not tested with real accounts or devices: A real Discord test server with a bot of the organization."
     }
    ],
    "wave": "1",
@@ -53514,18 +53571,20 @@
   {
    "id": "W-1107",
    "title": "The verification mark of a search service and search figures in the editor",
-   "phase": "F33",
-   "order": 496,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
-   "blocker": "operator_run",
+   "status": "done",
+   "blocker": "none",
    "detail": "From docs/architecture/SITE_PLUGIN_FUNCTIONS_MAP.md section 2 (row W-1053). Needs the search service account of the operator.",
    "done_when": "The owner enters the mark, the service verifies the site, and the editor shows the search figures.",
    "depends_on": [],
    "sources": [
     "W-1053"
    ],
-   "evidence": [],
+   "evidence": [
+    "User test 2026-12-25: Defiant. A wrong mark was refused. A made-up Google mark was saved, published, and found in the head of the front page of the test site. The figures card asks for an own verified domain and a search data connection. Stand-in tests: SiteSearchServicesTest: figures in the editor from recorded answers."
+   ],
    "history": [
     {
      "date": "2026-12-20",
@@ -53546,6 +53605,10 @@
     {
      "date": "2026-12-24",
      "note": "Operator, 2026-12-24: Search Console is connected on Demo under his own name (checked: signed in). The desk tests it. Moved to section 1."
+    },
+    {
+     "date": "2026-12-25",
+     "note": "Closed on simulated tests, on the word of the operator of 2026-12-25. Not tested with real accounts or devices: An own domain that a real search service verifies, and the search data account of the owner."
     }
    ],
    "wave": "1",
@@ -53624,11 +53687,17 @@
    "sources": [
     "operator"
    ],
-   "evidence": [],
+   "evidence": [
+    "User test 2026-12-25: Voyager (old build, GET only), as guest and as its test owner: the 24 new routes, 502 units, in desktop 1440, phone 320, en-XA, rtl, long, wide, ar, de and zh-Hans. Desktop and phone units include both themes, high contrast, largest text and the keyboard walk. The faults found there are repaired on the branch. The repairs were not seen on a box, because no box runs this branch. The sweep of the changed pages on Voyager was stopped early. Those pages were swept in the replay. Stand-in tests: Local read-only replay: a small build of 61 pages of this branch over the server data of Voyager. (1) The 24 new and 32 changed routes in desktop, phone, en-XA and long. (2) The same routes in the TV view (1920 px) and the car view (1024 px), with at most 6 addresses for each route. (3) /explore as guest in all nine variants and signed in on desktop and phone. (4) Stand-in records in all nine variants: a recording for a guest and for its host, the list of recordings, open accounts for a guest and for a manager, the record of a community assistant, the guides for Azure costs and Twilio costs of an organization, a post and a profile of the open social pages, a guest signer. The new pages have "
+   ],
    "history": [
     {
      "date": "2026-12-24",
      "note": "Row made with the permission of the operator of 2026-12-24."
+    },
+    {
+     "date": "2026-12-25",
+     "note": "Tested as a user on a box. Still open: The rule of the task (no open fault on the new pages) is met. The done condition of the row asks for more. (1) TV and car views of the older pages of the address list were not swept. The sweep tool can now do it with --variants tv,car. (2) One look at a box with this build. (3) No program can check these: a real screen reader in each language, a real television and a real car screen, a phone in a hand, the quality of the translations."
     }
    ],
    "wave": "3"
@@ -53659,10 +53728,10 @@
   {
    "id": "W-1112",
    "title": "Private network between linked nodes, with a closed box and a list of what is open",
-   "phase": "F33",
-   "order": 502,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Plan: (1) Exposed services page: make one catalogue class that owns every open port with its service, reach (this box, home, mesh, internet), reason, and the switch that closes it; show it on a new page /node/exposed linked from /node/reach, compare it with what the host step really sees, and mark an unlisted open port in red. (2) Coordinator program: add Headscale to BundlePrograms as an optional program with a pinned current version, its own public name and certificate on port 443 with no Cloudflare in front, its own built-in relay in place of the public Tailscale relays, and a backup of its data; correct the wrong Cloudflare text in the two existing files. (3) Node join: add a Tailscale client program to each node; when a node link is approved, the coordinator box sends a one-time join key over the signed node channel, and when a link ends or a node is blocked, the coordinator removes that node. (4) Access rules: generate the Headscale policy from the links, so that a node reaches only the mesh port of a linked node, a personal device reaches only the nodes of its own household, and all other traffic is refused. (5) Use the path: register the tailnet address by itself after the join, accept such an address from a peer only when the coordinator confirms that it belongs to that node, add tailnet to the secure group, and keep https and the WireGuard relay as the fallback. (6) Closed box: add a host step that writes firewall rules from the catalogue, also for container ports that pass around the normal host firewall; start in watch mode, show what would be blocked, then close on the owner's click with an automatic return to the old rules after two minutes if the owner does not confirm. (7) Personal devices: add a guided flow for a phone, a laptop and the car box that installs the Tailscale app, joins with a code from the person's own node, lists the devices, and removes a lost one. (8) Entry node: when the person's own node has no support, offer the nearest linked node that has it, chosen from the linked nodes and the public directory; it passes the encrypted stream to the home node and does not open it, by an extension of the existing relay pass. (9) Exit node: let a person send all internet traffic of a device through a node; the default is off, and when it is on, only the own household may use it. (10) Proof: test each part with stand-ins, then run it on two real boxes in two different networks and with one phone on mobile data; keep Yggdrasil as a label and add its program later only if a mesh without any coordinator is wanted. You supply: The answer on the meeting point machine; Ports 443 TCP and 3478 UDP open to the internet on that machine; A public name for it, with the Cloudflare DNS key that row W-0824 already asks for; the record must be set to DNS only; Two boxes in two different networks for the proof run, and his presence at each box when its firewall closes the first time; One phone with the Tailscale app installed from the app store, on mobile data. Size: Large, 4 build lanes: (1) exposed list and firewall, (2) Headscale coordinator, node join and access rules, (3) transport use and entry node, (4) personal devices and exit node. Lane 1 can ship alone and needs no account. Lanes 3 and 4 need lane 2.",
    "done_when": "Two nodes in different home networks exchange signed messages over the private network, with no open port at either home, and go on over https or the relay when the coordinator is stopped. A port scan from outside each box finds only the services on its exposed list, and a phone on mobile data opens its own node directly and through an entry node.",
@@ -53670,11 +53739,17 @@
    "sources": [
     "operator"
    ],
-   "evidence": [],
+   "evidence": [
+    "User test 2026-12-25: Not between Defiant and Vinculum: they are not linked, and I did not link them. Real parts seen. (1) Vinculum: a scan of all TCP ports from this computer found 22, 7880, 7881, 8080 and 8090. Each is on the list of the page What is open. (2) Defiant: the scan found 22, 139, 445, 1935, 7880, 7881 and 10050. I ran the list code of the page read-only with the real ports of the box. It agrees: 139 and 445 (Samba) and 10050 (Zabbix) come out as not on the list. The pages themselves show the port state as Not known, because the firewall helper does not run on either box. (3) tests/deploy/test_box_firewall_rules.sh passed in its throwaway container on Vinculum, exit 0. No firewall was switched on. (4) The pages /node/network, /node/exposed and /node/my-devices open for an owner on Vinculum and for a normal user on Defiant. Stand-in tests: Two throwaway boxes A and B on Vinculum, with the real app and the real Headscale 0.29.9, Tailscale 1.106.6 and HAProxy 2.9. The name net.a.nm.test and its certificate authority were made up. I started the host step by hand. All acts of a person went through the pages. Seen: the link with equal numbers, the join request and its approval, A as meeting point, B joined, both On the network, messages Over the private network. The check of A arrived at B from the private network container. With the coordinator stopped, the next message still arrived, by the home address, and B said that the meeting point does not answer. A device code was made. A throwaway Tailscale client used it as the phone: i"
+   ],
    "history": [
     {
      "date": "2026-12-24",
      "note": "Row made from the idea the operator spoke on 2026-12-24, with his word to add it. Planned by the desk the same day; no code yet. Questions: idea-mesh-network-1."
+    },
+    {
+     "date": "2026-12-25",
+     "note": "Closed on simulated tests, on the word of the operator of 2026-12-25. Not tested with real accounts or devices: A real private network between Defiant and Vinculum needs three things. An owner signed in on Defiant: the operator is the only owner there. A name with a trusted certificate for Vinculum: net.vinculum.worldofstatecraft.org does not resolve. The host helpers must run on the boxes. A real phone, a second home and the way in through a linked box were not tested."
     }
    ],
    "wave": "10"
@@ -53682,10 +53757,10 @@
   {
    "id": "W-1113",
    "title": "Assistants: named, kept sessions with their own purpose, tools, memory and members",
-   "phase": "F33",
-   "order": 503,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Plan: (1) Fix the saved chats first: move them onto the storage, secret removal, locked-item check and compaction that the main conversation uses, and load the newest messages with older ones on request. (2) Add an assistants table with owner (person, household, organization or community), name, subject, directive, tool groups, model source, keep rule and who may read, talk and manage; link each conversation to an assistant, and turn each existing saved chat into a personal assistant with no work on old message rows. (3) Add one owner class that answers who may read, talk to and manage an assistant from live membership, with these defaults: household head or organization officer manages, members talk, and access ends when membership ends. (4) Give each assistant its own tool list that can only narrow what the speaking person may do, so every act still runs as that person through the existing permission check and approval card. (5) Give each assistant its own memories, sealed with a key of its owner, and keep a person's private memories, notes, mail and calendar out of every shared session by default. (6) Build the Assistants tab in place of the present Assistant page: a list with search, pin and archive, the conversation, and a side panel for directive, tools, memories, model, context meter, summaries and members, on phone, desktop and TV. (7) Add the two keep rules: a throwaway session saves no memories and is deleted after 7 days without use, and a kept session never expires and never loses its messages; one button changes throwaway to kept. (8) Ship starting templates as data (network administrator, writer, researcher, household planner, organization secretary), and let a person open or switch to an assistant by its name in speech. (9) Let a room admin add an assistant to a private room with its own marked chat identity; it answers only when a member names it, reads only the recent messages of that room that the asking member may read, never quotes its other sessions, never answers another assistant, and has a daily limit. (10) Add shared sessions to export, account deletion, backup and the audit trail, then add tests for leaks between members, former members, tool limits, compaction and room replies, and run the full constitutional test folder. You supply: One working model connection on the test box: a Claude key, an OpenAI key or a local Ollama model. He enters any key himself.; A second person's account to try a shared session and a group chat. A test account is enough.. Size: Large, 4 build lanes: (1) storage, compaction and the faults, (2) owners, permission, tools and memory, (3) the Assistants tab and voice, (4) group chat. Lane 1 goes first. Lane 4 needs lane 2.",
    "done_when": "On a live box, a person keeps a network administrator session past 500 messages; after several compactions it still shows its newest messages and recalls an early fact, and a tool outside its list is refused. An organization member talks to a shared assistant and loses access at once when the membership ends, and an assistant in a private room answers only when it is named and shows nothing from another session.",
@@ -53693,11 +53768,17 @@
    "sources": [
     "operator"
    ],
-   "evidence": [],
+   "evidence": [
+    "User test 2026-12-25: VINCULUM. Personal assistant 'Test Netadmin' (template Network administrator, four tools): the session grew to 544 messages with about 20 summaries. No message was lost. The page showed the newest 60 and 'Show older messages' reached the first one. The early fact 'The router is in the hall closet' was recalled. The tools agenda, inbox_summary and journal were refused with 'That tool is not in the list of this assistant'. Household assistant 'Test Home Planner': the second member read the conversation and talked, the tools outside the list were refused, a memory of a member waited for a yes, and a sensitive conversation was closed for the other member. After the removal from the household the next message gave 'Conversation not found.' and the assistant left the list. Private room 'Test assistant room': the notice named who runs the model, the model name, that the messages go to a private network, the tools and the daily limit. A message that did not name it got no answer. '@Test Writer' got one answer. The secret word of its own session was not in any of the three room requests to the model that were read. 'I do not agree', the rule of every person, the daily limit and the new terms after a model change worked. After the assistant was deleted, the room showed it as stopped. DEFIANT (built-in rules, no model): 'Test Club Helper' of the organization 'Test assistants club'. A member talked and an outside person did not see it. When the organization was dissolved and the membersh Stand-in tests: The model on Vinculum was a test stand-in inside the box, not a real language model. The quality of a real summary is not proven. Tests with stand-ins: SharedAssistantsTest (one organization membership that ends, the community assistant, its public record and sensitive matters), SavedChatStorageTest, AssistantsPageTest, RoomAssistantsTest, AssistantKeysetTest. A community assistant and its public page with a conversation were NOT seen on a box. No representative could make one on Defiant because of the fault that is repaired here, and Vinculum has no jurisdiction. The end of one organization membership alone was not seen on a box either: there it ended by the dissolution of the organization."
+   ],
    "history": [
     {
      "date": "2026-12-24",
      "note": "Row made from the idea the operator spoke on 2026-12-24, with his word to add it. Planned by the desk the same day; no code yet. Questions: idea-assistants-1, idea-assistants-2."
+    },
+    {
+     "date": "2026-12-25",
+     "note": "Closed on simulated tests, on the word of the operator of 2026-12-25. Not tested with real accounts or devices: A real model on a box, for the quality of the summaries and the recall. After the update of Defiant: a representative makes a community assistant, a resident talks, and the public page is read signed out."
     }
    ],
    "wave": "10"
@@ -53705,10 +53786,10 @@
   {
    "id": "W-1114",
    "title": "Social media manager: bring data home, repost, share by open protocol, paid ads, Discord",
-   "phase": "F33",
-   "order": 504,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Plan: (1) Archive base: add one archive record per outside post (platform, outside id, original date, text, files, owner person or organization), use the existing import ledger, and keep each archive private to its owner until the owner chooses otherwise. (2) Export files: add one reader each for the official download of Facebook, Instagram, TikTok, YouTube (Google Takeout), LinkedIn, X and Discord, read large zip files in bounded resumable parts, check zip paths and sizes, and bring in pictures and videos with the posts. (3) Guided download: add a page per platform that says where to ask for the file, which format to choose and when to come back, and leave private messages and other people's data out unless the owner switches them on. (4) Read by connection: for accounts already connected with the use read, add a bounded pull of the owner's own new posts where the platform allows it, and keep the export file as the way that always works. (5) Repost: add a Repost action on an archived post or a feed post that fills existing outside drafts for the chosen platforms, shows what each platform cuts or refuses, keeps the approval per post, warns on a repeat, and never reposts another person's content by itself. (6) Open protocol: keep PostReach for private and group audiences, and add ActivityPub for public posts only, with a person or organization actor, WebFinger link, outbox, signed inbox, follow, delete, block, rate limits and protection against calls to private addresses. (7) Discord setup: extend DiscordRoleApi to read categories, channels and permissions, add groups inside an organization with members and an organization room, and show a preview where the officer maps a role to a level or group and a channel to a room before anything is written. (8) Discord people: match a Discord member to a node member only after that person links their own Discord ID, send invites only when an officer orders them, and write nothing on the Discord server. (9) Ad manager: add a separate use named ads, an ad campaign record with audience, dates and a hard total limit, a sender for one ad platform, results per campaign, and a stop button that always works. (10) Ad safety and proof: create every campaign paused, require a named officer to confirm the exact total before it starts, let the platform charge the owner's own ad account, keep no card data, mark ads apart from normal posts, and test all parts with made-up services before one real check per platform. You supply: His own export files from each platform he wants proven, kept private and never put in the public code. Made-up sample files are enough for the build.; A developer app at each platform that must be proven with a real account. The existing ruling on row W-0643 already says he registers these.; The Discord application and bot already asked for in row W-1106, plus a test server the bot may read.; A Mastodon test account and a node with a public secure web address, for the open protocol check.; An ad account at the chosen ad service with his own payment method, and a small test amount that he approves. He enters the payment details at the service himself.. Size: large, 6 build lanes: archive and export readers; read by connection and repost; ActivityPub; Discord groups and rooms; ad manager; pages, guides and tests. Build the archive and repost lanes first. Build ads last.",
    "done_when": "Tests with sample files pass for each export reader, and a second run writes nothing twice. On a real node, one imported post with a picture shows at its original date and is reposted to one real outside account, a Mastodon account follows a public node profile and receives a new post, a Discord test server becomes groups and rooms after a preview, and one ad campaign is created paused, started after a confirmation, and stopped.",
@@ -53716,11 +53797,17 @@
    "sources": [
     "operator"
    ],
-   "evidence": [],
+   "evidence": [
+    "User test 2026-12-25: Defiant, test person Priya Ingram. Sample export files of Facebook, Instagram, TikTok, YouTube, LinkedIn, X and Discord went up through the page and were read (9 posts). A second upload of the Facebook and X files gave 0 new posts. A wrong file was refused with clear words. The archive showed the original dates and the picture. Search and the filter by service worked. One post opened to Everyone was read by another test person in the feed and was gone after it was closed. The repost panel said that no connected account can take a post. The ads page and the figures page showed their empty state. A group and a room were made, entered and closed. The Discord page said that no bot is connected. Public /ap addresses from outside gave 404 JSON or 404 HTML by the Accept header, set no cookie, and refused an unsigned inbox call with 400. The open profile was refused for the test person and for the test organization with the right reason: a simulated person cannot be followed from outside. So the profile was never seen switched on, and no live profile was read from outside. Private messages in an export file were not tried on the box. Stand-in tests: OutsideArchiveReadersTest, OutsideArchiveTest, ConnectedPostsTest, RepostsTest, OpenSocialTest (profile on and off, follow, new post), OutsideAdsTest, PostFiguresTest, OrgGroupsRoomsTest, OrgDiscordSetupTest, SocialManagerTest. All outside services in them are stand-ins."
+   ],
    "history": [
     {
      "date": "2026-12-24",
      "note": "Row made from the idea the operator spoke on 2026-12-24, with his word to add it. Planned by the desk the same day; no code yet. Questions: idea-social-data-1, idea-social-data-2, idea-social-data-3."
+    },
+    {
+     "date": "2026-12-25",
+     "note": "Closed on simulated tests, on the word of the operator of 2026-12-25. Not tested with real accounts or devices: A real person on a box with a public address for the open profile and a real Mastodon follow. A real outside account for one repost. A Discord test server with a bot. An ads account for one paused, started and stopped campaign."
     }
    ],
    "wave": "10"
@@ -53739,11 +53826,17 @@
    "sources": [
     "operator"
    ],
-   "evidence": [],
+   "evidence": [
+    "User test 2026-12-25: Vinculum, in headless Chromium through a tunnel to localhost. Steps:\n1. Program off: Ann offered an agreement and Ben signed it in the app. It became Active. The page showed no signature part. An outsider got the 404 page.\n2. The owner pressed Turn on. I ran the host step by hand, because the timer of the box is broken. DocuSeal 3.4.4 started (image docuseal/docuseal:3.4.4, 533 MB, about 170 MB of memory).\n3. A stranger got 403 on the setup, sign-in and API pages of DocuSeal.\n4. The guided setup, the key, the Test button, the signature sheet, the places and the webhook worked.\n5. Ann (phone-size browser) and Ben (desktop) signed one agreement in DocuSeal. Ben confirmed in the app and it became Active.\n6. Both downloaded the signed PDF and the audit trail. The SHA-256 of the downloads was equal to the page, the database and the files on disk. Japanese and Arabic letters were correct.\n7. An outsider and the box owner got 403 on the files. A person with no sign-in went to the sign-in page.\n8. A guest signed by link with no account and got both files with the same numbers. A changed link got 403.\n9. The typed commands \"Which documents wait for my signature?\" and \"Confirm my signature\" worked. A card asked first.\n10. A withdrawal worked. An accepted change of the text ended the open request.\n11. Decline did NOT work as shipped (error 422 in DocuSeal). With the repaired header put in by the browser, it worked against the real DocuSeal and the pages said it.\n12. Program off again: / Stand-in tests: Organization contract: SignatureRequestsTest::test_a_contract_of_an_organization_is_signed_and_confirmed, with a stand-in for DocuSeal. The outside name of the signing program was a stand-in: docuseal.localhost in place of docuseal.box.example.org."
+   ],
    "history": [
     {
      "date": "2026-12-24",
      "note": "Row made from the idea the operator spoke on 2026-12-24, with his word to add it. Planned by the desk the same day; no code yet. Questions: idea-docuseal-1, idea-docuseal-2."
+    },
+    {
+     "date": "2026-12-25",
+     "note": "Tested as a user on a box. Still open: 1. One organization contract on a box with a map and a home place. Vinculum has no jurisdictions, so no organization can be founded there. 2. An update of the box to this branch, then one decline without the stand-in header. 3. Two real phones and a real outside name for the program."
     }
    ],
    "wave": "10"
@@ -53751,10 +53844,10 @@
   {
    "id": "W-1116",
    "title": "People and nodes choose how they show on the map, and one mesh status page for operators",
-   "phase": "F33",
-   "order": 506,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Plan: (1) Add one new table of map choices for a person, an organization or this node, with these fields: level (hidden, counted without a name, area, closer square), chosen place id, square, audience, shown fields and a review date; existing on/off rows keep their present meaning and no row is changed in bulk. (2) Write one service that owns the privacy rules: a person picks only from the places of their own confirmed residence chain, an area must hold at least 5,000 people or the next larger place is used, and a place with an unknown population counts as too small. (3) Make the closer level a square of at least 2 km that the person taps, let the server double the square until the average density of the place gives at least 500 people in it, store only the square, and never read location_pings or a device position for it. (4) Set the safe defaults: everyone starts hidden, a household child account can get no named pin, a node never takes the operator's home place without a clear choice, the smallest anonymous group cannot go below 3, and a change of residence hides the pin until the person chooses again. (5) Rebuild the choice part of /settings/map as a short guided flow for person, organization and node: pick the level, see the exact shape on a small map, pick the audience, tick what shows (name, picture, card link, languages, short note; for a node also its kind, community, open services and web address), then see a preview as a stranger sees it. (6) Add a zoomable people and nodes layer to the Atlas page with Leaflet and the existing simplified area shapes, where an area choice draws the shaded area with a list and never a pin at its centre; keep the count layer, load only what is in view with a fixed limit, give a text list for screen readers, and change no map data, geometry or districting code. (7) Filter every read on the server by audience with the ProfileCard and ScopeReader rules plus signed-in people and linked nodes, limit the rate of reads, and send a reader no hint that a hidden entry exists. (8) Extend the node entry in the signed reach document with area and shown fields only when its audience is public, and send linked-only node entries and allowed person entries over a separate signed peer channel with a 7 day end date, a removal message sent at once and a resend when a node was away. (9) Extend /settings/mesh-health into the one mesh status page: a map and list of linked nodes with a plain state, nodes without a shown place in the list only, and one 'Needs your attention' list from the existing sources (no contact, trust or key problem, refused messages, waiting deliveries, old copies, failed backup, certificate or domain near its end, version difference, join requests); show a short form on Node Health and link the old operator mesh page to it. (10) Add tests for the area floor, square size, child rule, residence change, audience filter, removal on a second node and stale entries, let the assistant read and change the choice after it repeats it back, and write the texts in the language files. Size: Medium, 3 build lanes: (1) choices, privacy rules and settings flow, (2) map layer and signed exchange between boxes, (3) mesh status page and attention list. Lane 2 starts after the table and rules of lane 1 are fixed. Lane 3 can run at the same time.",
    "done_when": "On two linked boxes, a test resident chooses an area, a closer square and hidden in turn, and a stranger, a signed-in person and the linked box each see only what was chosen; the entry leaves both boxes after hidden is chosen, and automated tests prove that no answer holds a position finer than the allowed square. When one box is stopped, the status page of the other box shows it as not reachable with one clear entry in the attention list, and the entry clears after the box returns.",
@@ -53762,11 +53855,17 @@
    "sources": [
     "operator"
    ],
-   "evidence": [],
+   "evidence": [
+    "User test 2026-12-25: Defiant, test users resident and member and a guest. Everybody starts hidden. Area: a place that is too small is refused, Everybody needs the tick I understand, and the preview shows three kinds of viewer. The guest and both users saw the place name only, no point. Square for signed-in people: the guest saw nothing, the member saw a 2 km square. Hide me removed the entry at once for all. Two counted people gave the number 0, so the smallest group of 3 holds. Both users are hidden again. Vinculum: the page Mesh health works with the real link to Voyager. It shows the last answer and the list of what needs attention. Only the owner has the button Check all boxes now. Stand-in tests: The two throwaway boxes with three made-up places. A linked box saw the area of a person and the area of a box, with the name of the source box. A square for signed-in people was not sent to the linked box. Hidden entries were gone on the linked box in the same check. Three counted people showed the number 3. A stopped box showed as Does not answer after the check, and the entry cleared after it returned. The assistant answered Hide me on the map, How do I show on the map, Who is on the map, Which boxes answer and Check the linked boxes. The approval was given with the button."
+   ],
    "history": [
     {
      "date": "2026-12-24",
      "note": "Row made from the idea the operator spoke on 2026-12-24, with his word to add it. Planned by the desk the same day; no code yet. Questions: idea-map-presence-1."
+    },
+    {
+     "date": "2026-12-25",
+     "note": "Closed on simulated tests, on the word of the operator of 2026-12-25. Not tested with real accounts or devices: Nothing for the row. A linked box that sees an entry of Defiant waits for a link of Defiant."
     }
    ],
    "wave": "10"
@@ -53774,10 +53873,10 @@
   {
    "id": "W-1117",
    "title": "More outside money connections: banks, crypto payments and exchanges, read or receive only",
-   "phase": "F33",
-   "order": 507,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Plan: (1) Write the rule into the code first: the app never holds money, never sends or withdraws money, never trades or converts, never asks for a bank password, a card number, a wallet seed or a private key, and never gives investment advice; a test fails if an adapter has a send, withdraw or trade method or calls an address outside its own fixed list. (2) Split the providers into two kinds: RECEIVE (the present PaymentProvider contract) and READ (a new contract with clean, check, permissions, connect, accounts, transactions since a date, and disconnect), and make the routes, the connection list and the guided setup read one provider list so that a new provider is one class, one list line and one guide. (3) Extend the account form for a server address and a private key file, keep every secret sealed, and pass each typed server address through the existing outbound address check. (4) Build BTCPay Server first as a RECEIVE provider: the owner types the address of their own server and a key limited to one store, prices stay in ordinary currency, and the signed notice makes the normal payment report; also add a crypto address handle that is display text only. (5) Add storage for READ providers: outside accounts, balances and transactions, with a whole-number amount, a decimal count and a longer currency code, unique by account and provider transaction id, and never copied to the mesh or into the game economy. (6) Build SimpleFIN Bridge as the first bank reader for the United States: the owner pastes a one-time setup token, the node exchanges it for a sealed access address, and a job reads a few times a day, far below the limit of 24 requests a day and 90 days per request. (7) Build Enable Banking as the second bank reader for Europe: a person registers their own free app, links their own accounts there and approves at the bank, and the page shows when that approval ends; offer it to persons only, because the free terms do not cover normal business use. (8) Build read-only exchange balances for Coinbase and Kraken: read the rights of the key at connection and before each daily read, and refuse and do not store a key that can trade, transfer or withdraw. (9) Add one Outside money page per owner with balances, recent transactions, last read time, a problem line with the next step, and a disconnect button that deletes the key and asks whether to delete the copied data; only people with the spending right see it, and the assistant may read it aloud only for them and may never act on it. (10) Add Mollie as the next RECEIVE provider for Europe, then add guides, Learn text, translations and recorded-answer tests for every adapter; keep Plaid, Coinbase Business and Square as later list entries that are not shown until built. You supply: No account is needed to start the build. The SimpleFIN developer page gives a demo token, and the desk can use a BTCPay test store.; For the real bank proof in the United States: a SimpleFIN Bridge subscription in his own name. The published prices differ between sources, from 50 cents per bank per month to 1.50 dollars per month, so he checks the price on the page.; For the real bank proof in Europe: a person with a European bank account who registers a free Enable Banking app. The node needs a secure web address for this.; For the exchange proof: a Coinbase or Kraken account with a view-only key, only if he has one.; For Mollie: a Mollie account with its test key, only when that step starts.. Size: Large, 4 build lanes: (1) provider kinds, list, forms, routes and the never-do test, which goes first; (2) BTCPay, the crypto address handle and Mollie; (3) read storage, the Outside money page, SimpleFIN and Enable Banking; (4) Coinbase and Kraken read-only balances. Lanes 2 and 3 can run together after lane 1. Lane 4 needs the read storage of lane 3.",
    "done_when": "On a real box, a test payment through a BTCPay test store appears once in the payment reports, and a SimpleFIN demo token shows accounts and transactions that do not double on a second read. Recorded-answer tests pass for every adapter, a key with trade or withdraw rights is refused, and the test that forbids money-moving calls passes.",
@@ -53785,11 +53884,17 @@
    "sources": [
     "operator"
    ],
-   "evidence": [],
+   "evidence": [
+    "User test 2026-12-25: Defiant. The setup pages of Stripe, BTCPay, PayPal, Mollie, SimpleFIN, Coinbase, Kraken and Enable Banking were read step by step. Wrongly formed keys were refused with clear words for all except Enable Banking, which was not tried. Well-formed made-up keys of Stripe, PayPal and Mollie are saved first, and the test step then said that the provider refused the key (401). Open accounts of the test organization: closed for a guest at first. After an officer opened them, the guest saw received 40.00, paid 12.50 and left 27.50 USD with all lines and no names. Stand-in tests: OutsideMoneyTest, OutsideMoneyKindsTest, ExchangeBalancesTest (a key that can do more than read is refused), BtcpayAndMollieTest, MoneyRuleTest (no money-moving call), OpenBooksTest, ConnectGuides_money_searchTest."
+   ],
    "history": [
     {
      "date": "2026-12-24",
      "note": "Row made from the idea the operator spoke on 2026-12-24, with his word to add it. Planned by the desk the same day; no code yet."
+    },
+    {
+     "date": "2026-12-25",
+     "note": "Closed on simulated tests, on the word of the operator of 2026-12-25. Not tested with real accounts or devices: A BTCPay test store for one test payment. The SimpleFIN demo token on a real box. I did not type it, because only keys that are already on the box may be typed."
     }
    ],
    "wave": "10"
@@ -53797,10 +53902,10 @@
   {
    "id": "W-1118",
    "title": "Chats and group calls with people on WhatsApp, Signal, Telegram, Discord and SMS",
-   "phase": "F33",
-   "order": 508,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Plan: (1) Prove one bridge first on a test node: run the WhatsApp bridge beside Synapse, link one account, and confirm that messages of a direct chat and a group reach AppServiceController and that a reply goes out under the person's own name through the current sign-in service. (2) Add each bridge as an optional program in BundlePrograms and docker-compose, off by default, as the unchanged upstream container with a fixed version, its own database, a memory limit, and a licence notice with a link to the source. (3) Extend matrix:setup so it makes the registration file and the secrets of each bridge, adds one shared registration that lets a bridge act as the person, and keeps the bridge ports inside the box. (4) Add a table that ties each bridged Matrix room to its owner, service, account and chat, with group members, and keep these rooms on this box so they never go to other nodes of the mesh. (5) Build a bridge reader and sender: AppServiceController stores the room events once per event id, a new ThreadSource puts the chats in the one list with a service badge, and media, replies, reactions, edits, deletions and read state are kept. (6) Build the link page under Connected services with the login interface of the bridge: show the QR code or pairing code, the state of the link, a reconnect notice, Unlink, and a plain warning about the account risk before the first link. (7) Show bridged chats and groups on /messages with a true privacy line (the box can read these messages), let a person's own typed message go out on Send, and keep the yes card for every message that the assistant writes. (8) Repeat the steps for Signal and Telegram, then Discord with a bot by default, and keep SMS on the existing Twilio channel because the Google Messages login is fragile. (9) Add the button Call this chat: it makes a guest link to a LiveKit room and posts it in the outside chat after the person presses Send, and an incoming outside call shows as a notice that says to answer on the phone. (10) Add the bridge databases to the backup, add health and login-lost alerts, let the owner delete a linked account with its stored chats, and write tests with a pretend bridge that cover ownership, repeats, groups and unlinking. You supply: A phone with a WhatsApp account, a phone with a Signal account and a Telegram account, each in normal use and not newly made, to scan or enter the link codes himself; One willing outside person in a direct chat and in a small group on each service, for the test; For Discord: a bot made by him in the Discord developer portal, and a server where he may add it; For SMS: his Twilio account and number connected on the node. Size: Large, 4 build lanes: bridge programs and setup; storage and message flow; link page and message pages; calls, backup and tests. The proof in step 1 comes before the lanes start.",
    "done_when": "On a real node, one person links WhatsApp, Signal and Telegram by the page, and a direct chat and a group of each service stand in the one list on /messages with messages, a photo and replies going both ways, and a second person on the same node cannot open them. A person who has only WhatsApp opens the posted link and speaks in a group call on the node.",
@@ -53808,11 +53913,17 @@
    "sources": [
     "operator"
    ],
-   "evidence": [],
+   "evidence": [
+    "User test 2026-12-25: VINCULUM. With no bridge running, a person read 'The bridge does not run on this box. Ask the owner of this box to start it.' A person who is not the owner saw no Start button and was refused by typed voice words. The owner started WhatsApp and Signal one at a time from the page (I ran the host step by hand). For each: 'Go on' was closed until the risk was accepted, then the code and the phone steps showed. The WhatsApp code changed after 60 seconds and the Signal code after 46 seconds. Cancel closed the step and the row said 'Not linked'. After the stop the page said again that the bridge does not run. Telegram: Start is closed until the app number and hash are given, the page says so, and a wrong app number is refused with a clear text. No account was paired. WhatsApp also offered a telephone number way, which was not tried. No chat, photo, reply or call was seen on a box. Stand-in tests: The linking after the scan, the direct chat and the group in the one list, files both ways, replies, that a second person and the box owner cannot open the chats, and the posted call link are proven only by tests with a stand-in chat server and stand-in bridges: ChatLinksTest, BridgedChatsTest, BridgeCallsTest, ChatBridgesTest (46 tests, all passed on this branch)."
+   ],
    "history": [
     {
      "date": "2026-12-24",
      "note": "Row made from the idea the operator spoke on 2026-12-24, with his word to add it. Planned by the desk the same day; no code yet. Questions: idea-bridges-1, idea-bridges-2."
+    },
+    {
+     "date": "2026-12-25",
+     "note": "Closed on simulated tests, on the word of the operator of 2026-12-25. Not tested with real accounts or devices: The operator's phones with WhatsApp and Signal, a Telegram app number and hash that he registers, a second person to write from each service, and a person who has only WhatsApp to open the call link."
     }
    ],
    "wave": "10"
@@ -53831,11 +53942,17 @@
    "sources": [
     "operator"
    ],
-   "evidence": [],
+   "evidence": [
+    "User test 2026-12-25: Vinculum, two contexts of one browser with fake devices and a spoken sound file. Steps:\n1. The install check held the call server (score 36 of 100). I read the findings and confirmed. The server started (image livekit/livekit-server:latest, 99.3 MB, 69 to 72 MB of memory in a call). The box kept about 3.8 GB available.\n2. Ann and Ben joined one private room. Sound and picture arrived.\n3. The small window stayed with the call on Community, Records and Calendar, and after a full reload. Microphone, camera and recording continued.\n4. Keep on top opened the window above other programs.\n5. Ann shared a screen from another page and Ben saw it.\n6. Recording: Ben was told at the start, and was asked before he joined again. \"Do not join\" kept him out. The file (3:25, sound and picture, over a reload) played for Ben. An outsider, the box owner and a person with no sign-in got 404.\n7. Transcript: the real speech service wrote the spoken words, also those after the page changes, under the pseudonym of the speaker. A correction kept the first line. An outsider got 403.\n8. Captions worked with the transcript off.\n9. Typed commands turned the transcript on and said what is on. \"Record this call\" opened the question to press Start.\n10. A call guest saw \"This call is recorded now\" before joining, was admitted, heard the call and wrote a message. As shipped, the guest first read \"This call has ended\" and got in only after a reload.\n11. The owner of the room deleted both recordings and all thre Stand-in tests: Public recording and its publication, refusal of a recording in an encrypted room, and parts with no ffmpeg: MeetingRecordingTest (10 tests, pass). The microphone, the camera, the shared screen and the speech were fake devices of the browser. Only one person spoke, so names of two speakers were not checked."
+   ],
    "history": [
     {
      "date": "2026-12-24",
      "note": "Row made from the idea the operator spoke on 2026-12-24, with his word to add it. Planned by the desk the same day; no code yet. Questions: idea-meeting-ui-1, idea-meeting-ui-2."
+    },
+    {
+     "date": "2026-12-25",
+     "note": "Tested as a user on a box. Still open: 1. Two people on two boxes in one call. 2. A public body on a box with a map, for a public recording. 3. The speaker names service (not on Vinculum). 4. An outside stream as a tile and two outside places at once: I did not start stream_ingress or the stream server, and no outside account was used. 5. An update of the box to this branch, then one more look at the repaired guest entry and transcript order."
     }
    ],
    "wave": "10"
@@ -53843,10 +53960,10 @@
   {
    "id": "W-1120",
    "title": "Referral codes for outside services, with the person choosing who gets the credit",
-   "phase": "F33",
-   "order": 510,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Plan: (1) Add one repository file, resources/referrals/programmes.json, with one entry per service: plain sign-up address, allowed host names, link pattern, code format, what the new user gets, what the receiver gets, terms address, date checked, and a state (open, needs approval, listed domains only, none). (2) Add a second repository file, resources/referrals/codes.json, with the default receiver (Cosmopolitan Party Foundation) and its public codes, so a fork replaces this one file; an empty code gives the plain link. (3) Add a small table signup_credit_codes (id, service, owner type node or organization, owner id, code, on or off, shown to members or to everybody, who added it, times), plus one saved choice per person; existing rows get no work. (4) Build one class that owns every sign-up link: it lists the receivers for a service, puts the code into the fixed pattern, checks the host name, and never accepts a full address typed by a person. (5) Set the order of receivers: the person's saved choice, then the node owner's own default if set, then the repository default; the list always includes 'Nobody', which opens the plain link. (6) Add an optional 'signup' part to the guide files and their check, first for Restream, then for each service whose programme is approved, and use the same class for any sign-up link in the older recipes. (7) Build the choice in the guide step 'I have no account yet': the default receiver is already selected, each other receiver is one tap, and the choice is kept for next time and can be changed in Settings; the spoken and typed guides say the same words. (8) Show this text beside the button, always visible: 'Paid link. If you sign up here, [service] may pay [receiver]. Your price does not change. You can choose another receiver or nobody.' Show the price sentence only when the terms confirm it, and add the new user's credit when there is one. (9) Add a Settings page for the node owner (own codes, own default, which organizations everybody may see) and a section on the organization page for officers; an organization's code is shown to its own members until the node owner shows it to everybody. (10) Keep no click record and send nothing to the receiver from the app, add tests for order, 'Nobody', bad codes, wrong hosts and visible disclosure, then translate the texts and write a short guide for forks. You supply: A Foundation account at each chosen programme, with its terms accepted by him; The public referral code or link from each programme; A payout account of the Foundation at the programmes that pay cash (n8n pays through PayPal); The accountant's answer on tax for this income. Size: Medium, 2 build lanes: (1) files, table, link class, guide check and tests; (2) choice step, settings pages, spoken words and translation.",
    "done_when": "On a test box, a person opens the Restream guide, sees the paid-link text, and gets the right link for each of four choices: the Foundation, the node owner, an organization, and nobody. Replacing codes.json changes the default with no code change, and a service with no programme shows only its plain link.",
@@ -53854,11 +53971,17 @@
    "sources": [
     "operator"
    ],
-   "evidence": [],
+   "evidence": [
+    "User test 2026-12-25: Defiant, Restream guide. With no code on the box the step shows one plain link. With a made-up code of the test organization the guide showed two choices. The organization choice gave https://restream.io/join/ plus that code and the paid-link sentence. Nobody gave the plain link with no paid-link text. An address in place of a code was refused. The guides of TMDB and n8n showed only a plain link, also at phone width. The settings page for the choice was read. The choices Foundation and node owner were NOT seen on a box, because no such code exists there and the owner page needs the operator. Stand-in tests: SignupCreditsTest with made-up codes: each of the four choices gives the right link and is kept, a changed codes file changes the default with no code change, and a service with no programme has only the plain link."
+   ],
    "history": [
     {
      "date": "2026-12-24",
      "note": "Row made from the idea the operator spoke on 2026-12-24, with his word to add it. Planned by the desk the same day; no code yet. Questions: idea-referrals-1, idea-referrals-2."
+    },
+    {
+     "date": "2026-12-25",
+     "note": "Closed on simulated tests, on the word of the operator of 2026-12-25. Not tested with real accounts or devices: The real Restream codes of the Foundation and of the node owner."
     }
    ],
    "wave": "10"
