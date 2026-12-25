@@ -184,7 +184,7 @@ class AssistantsApiController extends Controller
         abort_unless($rights['talk'] || $rights['manage'], 403, __('You can read this assistant. You cannot write to it.'));
         $d = $r->validate(['text' => ['required', 'string', 'max:500'], 'kind' => ['nullable', 'string', 'max:16']]);
         $m = $this->say(fn () => $this->memories->keep($a, $this->uid($r), $d['text'], $d['kind'] ?? null, $rights['manage'], DisplaySession::isKiosk($r)));
-        $this->sessions->audit($a, 'assistant.memory_'.($m['status'] === 'kept' ? 'kept' : 'proposed'), $this->uid($r), ['memory_id' => $m['id']]);
+        $this->sessions->audit($a, $m['status'] === 'kept' ? 'assistant.memory_kept' : 'assistant.memory_proposed', $this->uid($r), ['memory_id' => $m['id']]);
 
         return response()->json(['data' => $m], 201);
     }

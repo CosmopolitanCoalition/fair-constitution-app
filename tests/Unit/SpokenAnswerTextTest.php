@@ -150,6 +150,7 @@ class SpokenAnswerTextTest extends TestCase
             'settingValue' => ['PersonalActs::SETTINGS' => 'reads the kind of a setting'],
             'valueHelp' => ['PersonalActs::SETTINGS' => 'reads the kind of a setting'],
         ],
+        'Assistant/Sessions/AssistantBook.php' => ['groups' => ['ToolCatalog::TOOLKITS' => 'reads the ids of the toolkits']],
         'Assistant/ThisItem.php' => ['sheet' => ['ThisItem::WORDS' => 'the kind of the item in the words for the model']],
         'Assistant/ToolCatalog.php' => [
             'all' => ['ToolCatalog::TOOLS' => 'the method sends the names through App\Support\Words'],
