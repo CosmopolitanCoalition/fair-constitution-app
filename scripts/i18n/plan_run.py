@@ -43,6 +43,8 @@ Usage:
 
 export options:
   --force        every text a person has not reviewed, also those the language holds
+  --corrected F  also the texts the language holds that name a corrected term without its new word
+                 (F is JSON: {"terms": {"Quorum": {"new": "..."}}})
   --namespace NS one catalogue only
   --chunk N      most texts for each work file (default 200)
   --chars N      most characters of a work file (default: from the script of the
@@ -218,6 +220,16 @@ def write_files(folder: Folder, items: list[tuple[str, str, dict]], first: int, 
     return names
 
 
+def with_old_word(row: dict, corrected: dict[str, str]) -> list[tuple[str, str]]:
+    """The texts the language holds that name a corrected term and do not have its new word.
+    A text that a person reviewed or locked is never among them."""
+    if not corrected:
+        return []
+    waiting = {k for k, _ in row["pending"]}
+    return [(k, en) for k, en, current in row["second"] if k not in waiting and any(
+        kind == "glossary" for kind, _ in text_checks.notes(en, current, glossary=corrected))]
+
+
 def export(args, reg: dict) -> int:
     folder, second = Folder(args.out), args.which == "second"
     table = model_table.load()
@@ -229,6 +241,7 @@ def export(args, reg: dict) -> int:
     held = {(r["ns"], r["key"], r["en"], r.get("cur")) for p in plans.values() for r in p["rows"].values()}
     number = max([int(re.match(r"\d+", tid).group()) for p in plans.values() for tid in p["rows"]], default=0)
     script = reg[args.locale].get("script") or "Latn"
+    corrected = {t: r["new"] for t, r in tc.load(args.corrected)["terms"].items()} if args.corrected else {}
     items: list[tuple[str, str, dict]] = []
     copies: dict[str, dict] = {}
     already = chars = 0
@@ -238,6 +251,7 @@ def export(args, reg: dict) -> int:
             work = [(k, en, cur) for k, en, cur in second_pass.unread(args.locale, ns, row["second"])]
         else:
             work = [(k, en, None) for k, en in row["pending"]]
+            work += [(k, en, None) for k, en in with_old_word(row, corrected)]
         for key, en, cur in work:
             if (ns, key, en, cur) in held:
                 already += 1
@@ -826,6 +840,10 @@ def self_test() -> int:
           and not line_reason('Say "yes"', 'Diga "sí"')[1])
     check("bytes that are not UTF-8 do not stop the file", parse(b"1aa \xff\xfe\n2bb Dos\nEND", ids)[0]["2bb"] == "Dos")
     check("an empty file is a file without END", parse(b"", ids) == ({}, {}, [], False))
+    held = {"pending": [("c", "Quorum")], "second": [
+        ("a", "The quorum holds", "Hay quórum"), ("b", "No quorum", "Sin mayoría"), ("c", "Quorum", "Mitad"), ("d", "Save", "Guardar")]}
+    check("a corrected word opens only the held texts that lack it",
+          with_old_word(held, {"Quorum": "Quórum"}) == [("b", "No quorum")] and with_old_word(held, {}) == [])
     reg = tc.registry()
     es, ar, ja = (instructions(c, reg, False) for c in ("es", "ar", "ja"))
     check("the instructions name the plural forms of the language",
@@ -855,6 +873,7 @@ def main() -> int:
         if cmd == "export":
             p.add_argument("--pass", dest="which", choices=["first", "second"], default="first")
             p.add_argument("--force", action="store_true")
+            p.add_argument("--corrected", type=Path)
             p.add_argument("--namespace")
             p.add_argument("--chunk", type=int, default=200)
             p.add_argument("--chars", type=int)
