@@ -581,6 +581,11 @@ class RoomAssistantsTest extends TestCase
         $this->assertStringContainsString('not in the room', (string) $say($this->ann, 'remove the writer assistant from the harbor room'));
         $this->assertSame(0, DB::table('room_assistants')->whereNull('removed_at')->count());
         $this->assertStringContainsString('no room', (string) $say($this->cy, 'which assistants are in the harbor room'));
+        // A title that holds the word "room" itself is found by its whole title.
+        DB::table('social_spaces')->where('id', $this->space)->update(['title' => 'Harbor assistant room']);
+        $this->assertStringContainsString('Writer is in the room Harbor assistant room now.', (string) $say($this->ann, 'add the writer assistant to the harbor assistant room'));
+        $this->assertStringContainsString('house-model', (string) $say($this->bo, 'which assistants are in the harbor assistant room'));
+        $this->assertStringContainsString('no room', (string) $say($this->ann, 'which assistants are in the assistant room'));
     }
 
     public function test_a_closed_account_takes_its_seats_and_answers_with_it(): void

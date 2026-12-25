@@ -77,7 +77,7 @@ class SpokenAssistants
         foreach (['add', 'remove', 'list', 'no', 'yes'] as $act) {
             // The words name a room, so they are read before the shorter commands that can hold them.
             if (($m = $lex->match('ast_room_'.$act, $t)) !== null) {
-                return ! $this->sessions->ready() ? null : $this->allowed($uid, fn () => $this->inRoom($uid, $act, (string) ($m['name'] ?? ''), (string) ($m['room'] ?? '')));
+                return ! $this->sessions->ready() ? null : $this->allowed($uid, fn () => $this->inRoom($uid, $act, (string) ($m['name'] ?? ''), (string) ($m['room'] ?? ''), $t));
             }
         }
         $act = match (true) {
@@ -355,15 +355,19 @@ class SpokenAssistants
     /**
      * An assistant of a private room by voice. The person hears the terms with every yes and every add: who
      * runs the model, where the messages go and what it looks up. When the person has more than one model,
-     * the page of the room opens and the model is chosen there.
+     * the page of the room opens and the model is chosen there. $words is everything the person said.
      */
-    private function inRoom(string $uid, string $act, string $name, string $room): string
+    private function inRoom(string $uid, string $act, string $name, string $room, string $words): string
     {
         $seats = app(RoomAssistants::class);
         $me = User::query()->find($uid);
-        $rooms = ! $seats->ready() || $me === null ? collect() : SocialSpace::query()->where('is_private', true)
-            ->whereIn('id', DB::table('social_memberships')->select('space_id')->where('user_id', $uid)->whereNull('deleted_at'))->orderByDesc('created_at')->limit(200)->get()
-            ->filter(fn ($s) => CommandWords::norm((string) $s->title) === $room)->values();
+        $mine = ! $seats->ready() || $me === null ? collect() : SocialSpace::query()->where('is_private', true)
+            ->whereIn('id', DB::table('social_memberships')->select('space_id')->where('user_id', $uid)->whereNull('deleted_at'))->orderByDesc('created_at')->limit(200)->get();
+        $rooms = $mine->filter(fn ($s) => CommandWords::norm((string) $s->title) === $room)->values();
+        if ($rooms->isEmpty() && $room !== '') {
+            // The title itself can hold the word "room" ("Test room"). The command took that word away, so the whole title is looked for in what was said.
+            $rooms = $mine->filter(fn ($s) => str_contains($title = CommandWords::norm((string) $s->title), $room) && str_contains($words, $title))->values();
+        }
         if ($rooms->count() !== 1) {
             return $this->say($rooms->isEmpty() ? 'say_room_none' : 'say_room_which', ['room' => $room]);
         }

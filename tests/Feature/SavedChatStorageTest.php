@@ -243,6 +243,23 @@ class SavedChatStorageTest extends TestCase
         $this->assertStringContainsString('for the cabin', $lines[0]);
     }
 
+    public function test_a_fact_that_no_summary_holds_yet_still_reaches_the_model(): void
+    {
+        // The answer comes before the first summary, so only the messages hold the fact. Pair 2 is older than the newest turns that are sent whole.
+        $id = $this->chat();
+        $this->oldMessages($id, 20, fn ($i) => $i === 2 ? 'The router is in the hall closet' : "question $i");
+        $this->say($id, 'Where is the router?');
+        $asked = Http::recorded()->map(fn ($p) => $p[0])->first();
+        $this->assertFalse(self::isSummary($asked));
+        $sent = (string) json_encode($asked['messages']);
+        $this->assertSame(1, substr_count($sent, 'The router is in the hall closet'));
+        // The new message is not its own earlier line, and a newest turn is not given two times.
+        $this->assertSame(1, substr_count($sent, 'Where is the router?'));
+        $lines = app(EarlierTurns::class)->lines(DB::table('assistant_conversations')->find($id), 'question 20');
+        $this->assertNotEmpty($lines);
+        $this->assertStringNotContainsString('question 20', implode(' ', $lines));
+    }
+
     public function test_a_password_in_a_chat_from_before_never_goes_to_the_model_again(): void
     {
         $id = $this->chat();

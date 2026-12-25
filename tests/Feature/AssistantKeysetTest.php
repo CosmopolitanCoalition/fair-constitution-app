@@ -173,6 +173,32 @@ class AssistantKeysetTest extends TestCase
         $this->assertSame('https://203.0.113.7/v1/chat/completions', $this->lastCall()[0]);
     }
 
+    public function test_a_local_model_that_is_the_only_model_answers_without_a_saved_order(): void
+    {
+        $bo = $this->person('bo@example.test');
+        $this->connect($bo, 'local_model', 'http://10.0.0.5:11434/v1');
+        DB::table('user_integrations')->where('user_id', $bo->id)->update(['config' => json_encode(['endpoint' => 'http://10.0.0.5:11434/v1', 'model' => 'small', 'context' => '4k'])]);
+        $reply = $this->ask($bo);
+        $this->assertSame(['model', 'local'], [$reply['mode'], $reply['answered_by']]);
+        $this->assertSame('http://10.0.0.5:11434/v1/chat/completions', $this->lastCall()[0]);
+        $this->assertSame(4000, app(\App\Services\Assistant\AssistantKeyset::class)->contextSize((string) $bo->id));
+
+        // A person who left the local model out of the order keeps that choice, and so does a person who chose the built-in rules.
+        $this->actingAs($bo)->putJson('/assistant-keys/order', ['order' => ['own_key']])->assertOk();
+        $this->assertSame('rules', $this->ask($bo)['answered_by']);
+        $this->actingAs($bo)->putJson('/assistant-keys/order', ['order' => ['self_hosted']])->assertOk();
+        $this->assertSame('rules', $this->ask($bo, ['brain' => 'rules'])['answered_by']);
+    }
+
+    public function test_the_model_of_the_box_still_goes_before_a_local_model_with_no_saved_order(): void
+    {
+        config(['assistant.endpoint' => 'https://203.0.113.9/v1', 'assistant.model' => 'box-model']);
+        $bo = $this->person('bo@example.test');
+        $this->connect($bo, 'local_model', 'http://10.0.0.5:11434/v1');
+        $this->assertSame('node', $this->ask($bo)['answered_by']);
+        $this->assertSame('https://203.0.113.9/v1/chat/completions', $this->lastCall()[0]);
+    }
+
     public function test_a_spent_quota_stops_the_call_with_a_plain_sentence(): void
     {
         $op = $this->person('op@example.test', true);
