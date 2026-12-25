@@ -12,6 +12,7 @@ use App\Services\Rooms\GuestCalls;
 use App\Services\Social\PrivateRoomService;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 use Tests\TestCase;
@@ -86,6 +87,32 @@ class OrgGroupsRoomsTest extends TestCase
         $this->actingAs($agent)->deleteJson("/organizations/$org/rooms/$room")->assertOk()->assertJsonPath('rooms', []);
         $this->assertSame([], $this->inRoom('Open room'));
         $this->assertSame('archived', DB::table('social_spaces')->where('id', $room)->value('status'));
+    }
+
+    public function test_a_person_who_loses_the_membership_task_or_the_agency_leaves_the_rooms_at_once(): void
+    {
+        ['agent' => $agent, 'org' => $org] = $this->club();
+        $this->actingAs($agent)->postJson("/organizations/$org/rooms", ['name' => 'Officers', 'audience' => ['officers' => true]])->assertOk();
+        $ben = $this->person('ben@example.org');
+        $model = \App\Models\Organization::query()->findOrFail($org);
+        $rail = app(\App\Services\Organizations\OrgDelegationService::class);
+
+        Schema::table('org_staff_grants', function ($t) {
+            foreach (['granted_at', 'revoked_at'] as $c) {
+                Schema::hasColumn('org_staff_grants', $c) || $t->timestampTz($c)->nullable();
+            }
+            foreach (['granted_by_user_id', 'revoked_by_user_id', 'end_reason'] as $c) {
+                Schema::hasColumn('org_staff_grants', $c) || $t->string($c)->nullable();
+            }
+        });
+        $rail->grant($model, $agent, (string) $ben->id, \App\Domain\Organizations\StaffTask::MEMBERSHIP);
+        $this->assertSame(['agent', 'ben'], $this->inRoom('Officers'));
+        $rail->revoke($model, (string) $ben->id, \App\Domain\Organizations\StaffTask::MEMBERSHIP, $agent);
+        $this->assertSame(['agent'], $this->inRoom('Officers'));
+
+        $handler = app(\App\Domain\Forms\Handlers\OrganizationProfileManagement::class);
+        (new \ReflectionMethod($handler, 'reassignAgent'))->invoke($handler, $model, ['agent_user_id' => (string) $ben->id]);
+        $this->assertSame(['ben'], $this->inRoom('Officers'));
     }
 
     public function test_a_person_who_leaves_a_room_is_not_put_back_until_they_ask(): void

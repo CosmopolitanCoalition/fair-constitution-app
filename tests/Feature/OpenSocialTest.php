@@ -41,6 +41,9 @@ class OpenSocialTest extends TestCase
     /** @var array<string, array<string, mixed>> the profiles of the outside servers, by address */
     private array $actors = [];
 
+    /** @var array<string, string> the kind of answer an outside server gives, by address */
+    private array $kinds = [];
+
     private int $reads = 0;
 
     protected function setUp(): void
@@ -52,7 +55,13 @@ class OpenSocialTest extends TestCase
         }
         config(['cga.federation_self_url' => self::BOX, 'open_social.wait_seconds' => 60]);
         Cache::flush();
-        ProofFetcher::$resolver = fn (string $host) => str_contains($host, 'inside') ? ['10.0.0.7'] : ['93.184.216.34'];
+        ProofFetcher::$resolver = fn (string $host) => match (true) {
+            str_contains($host, 'inside') => ['10.0.0.7'],
+            str_contains($host, 'overlay') => ['100.64.3.4'],
+            str_contains($host, 'nat64') => ['64:ff9b::a00:7'],
+            str_contains($host, 'group') => ['224.0.0.251'],
+            default => ['93.184.216.34'],
+        };
         self::$keys ??= $this->pair();
         $this->actors[self::BEN] = $this->actor(self::BEN);
         Http::swap(new \Illuminate\Http\Client\Factory);
@@ -62,7 +71,7 @@ class OpenSocialTest extends TestCase
             if ($request->method() === 'GET') {
                 $this->reads++;
 
-                return isset($this->actors[$url]) ? Http::response($this->actors[$url], 200, ['Content-Type' => 'application/activity+json']) : Http::response('', 404);
+                return isset($this->actors[$url]) ? Http::response((string) json_encode($this->actors[$url]), 200, ['Content-Type' => $this->kinds[$url] ?? 'application/activity+json; charset=utf-8']) : Http::response('', 404);
             }
             $status = $this->answers[(string) parse_url($url, PHP_URL_HOST)] ?? 202;
             if ($status === 0) {
@@ -419,7 +428,17 @@ class OpenSocialTest extends TestCase
         // One account, by the name it shows.
         $this->actingAs($ann)->postJson('/settings/open-social/blocks', ['value' => '@eve@notexample.net'])->assertOk()->assertJson(['followers' => 0]);
         $this->actingAs($ann)->postJson('/settings/open-social/blocks', ['value' => 'nobody'])->assertStatus(422);
-        $this->actingAs($ann)->deleteJson('/settings/open-social/blocks/'.$state['blocks'][0]['id'])->assertOk()->assertJsonCount(1, 'blocks');
+        // The page of a profile, which is not the address of the protocol, blocks the person too, also before the first follow.
+        $gus = 'https://third.example.org/users/Gus';
+        $hal = 'https://third.example.org/users/hal';
+        $this->follow($me, $hal);
+        $this->send();
+        $this->actingAs($ann)->postJson('/settings/open-social/blocks', ['value' => 'https://third.example.org/@gus'])->assertOk()->assertJson(['followers' => 1]);
+        $this->follow($me, $gus)->assertStatus(202);
+        $this->assertSame(['Reject'], $this->send());
+        $this->assertSame([$hal], DB::table('open_social_followers')->where('state', 'on')->pluck('actor')->all());
+        $this->actingAs($ann)->postJson('/settings/open-social/blocks', ['value' => 'https://third.example.org/@Hal'])->assertOk()->assertJson(['followers' => 0]);
+        $this->actingAs($ann)->deleteJson('/settings/open-social/blocks/'.$state['blocks'][0]['id'])->assertOk()->assertJsonCount(3, 'blocks');
     }
 
     public function test_an_outside_account_that_is_deleted_blocks_or_moves_its_inbox(): void
@@ -486,7 +505,7 @@ class OpenSocialTest extends TestCase
         $this->assertSame('left', DB::table('open_social_followers')->value('state'));
 
         $this->reads = 0;
-        foreach (['https://inside.example.net/u/x', 'https://127.0.0.1/u/x', 'https://localhost/u/x', 'https://router.lan/u/x', 'https://[::1]/u/x', self::BOX.'/ap/profiles/x'] as $bad) {
+        foreach (['https://inside.example.net/u/x', 'https://127.0.0.1/u/x', 'https://localhost/u/x', 'https://router.lan/u/x', 'https://[::1]/u/x', 'https://100.64.3.4/u/x', 'https://overlay.example.net/u/x', 'https://nat64.example.net/u/x', 'https://group.example.net/u/x', self::BOX.'/ap/profiles/x'] as $bad) {
             $this->follow($me, $bad)->assertStatus(401);
         }
         $this->follow($me, 'http://social.example.net/u/x')->assertStatus(400);
@@ -498,6 +517,21 @@ class OpenSocialTest extends TestCase
         $this->write(User::query()->first(), 'News');
         $this->assertSame([], $this->send());
         $this->assertSame(0, DB::table('open_social_sends')->count());
+    }
+
+    public function test_a_file_somebody_put_on_another_server_is_not_an_account_of_it(): void
+    {
+        $me = $this->open($this->person('ann'));
+        $file = 'https://files.example.net/uploads/7.json';
+        foreach (['application/json', 'text/plain', 'application/ld+json', 'application/octet-stream'] as $kind) {
+            $this->kinds[$file] = $kind;
+            $this->follow($me, $file)->assertStatus(401);
+            $this->travel(2)->minutes();
+        }
+        $this->assertSame(0, DB::table('open_social_followers')->count());
+        $this->kinds[$file] = 'application/ld+json; profile="https://www.w3.org/ns/activitystreams"';
+        $this->follow($me, $file)->assertStatus(202);
+        $this->assertSame(1, DB::table('open_social_followers')->count());
     }
 
     public function test_the_reads_of_one_server_are_limited(): void

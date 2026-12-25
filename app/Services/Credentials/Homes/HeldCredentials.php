@@ -88,6 +88,10 @@ class HeldCredentials
             $valid[$e['id']] = $e;
         }
 
+        // W-1114: a connection that the owner no longer sends goes below. Its ads stop first, while the sign-in still stands.
+        $sent = array_filter(array_column(array_filter($connections, 'is_array'), 'provider'), 'is_string');
+        $this->stopAds($this->listOf(DB::table('credential_home_keys')->where('from_server_id', $server)->where('owner_user_id', $owner)->value('made_integrations')), $owner, $sent);
+
         DB::transaction(function () use ($server, $wire, $owner, $linkWire, $sealed, $ownerKey, $valid, $connections) {
             $keyRow = DB::table('credential_home_keys')->where('from_server_id', $server)->where('owner_user_id', $owner)->first();
             $made = $keyRow ? $this->listOf($keyRow->made_integrations) : [];
@@ -134,6 +138,9 @@ class HeldCredentials
         $wire = strtolower((string) ($body['wire_id'] ?? ''));
         $keys = 0;
         $copies = 0;
+        foreach (DB::table('credential_home_keys')->where('from_server_id', $server)->where('wire_id', $wire)->get(['owner_user_id', 'made_integrations']) as $k) {
+            $this->stopAds($this->listOf($k->made_integrations), (string) $k->owner_user_id);
+        }
         DB::transaction(function () use ($server, $wire, &$keys, &$copies) {
             foreach (DB::table('credential_home_keys')->where('from_server_id', $server)->where('wire_id', $wire)->get() as $k) {
                 $made = $this->listOf($k->made_integrations);
@@ -511,6 +518,22 @@ class HeldCredentials
         }
 
         return $keep;
+    }
+
+    /**
+     * W-1114: stops the ads that run on connections made here, outside the transaction, because it asks the service.
+     *
+     * @param  list<string>  $made  the ids of the connections
+     * @param  list<string>  $stay  the services whose connection stays
+     */
+    private function stopAds(array $made, string $owner, array $stay = []): void
+    {
+        if ($made === [] || ! Schema::hasTable('user_integrations')) {
+            return;
+        }
+        foreach (DB::table('user_integrations')->whereIn('id', $made)->where('user_id', $owner)->whereNotIn('provider', $stay)->pluck('id') as $id) {
+            \App\Services\Ads\AdCampaigns::accountGoes('connection_id', (string) $id, true);
+        }
     }
 
     private function listOf(mixed $value): array

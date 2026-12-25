@@ -2,7 +2,7 @@
   "note": "Made by scripts/i18n/awaiting.mjs. English text that waits for a translation; it renders as the English fallback until then. \"finished\" names each finished language and what it lacks since then. \"waiting\" names what the other languages lack. Do not edit by hand.",
   "finished": {
     "es": {
-      "texts": 3248,
+      "texts": 3254,
       "namespaces": [
         "c_connlist.json",
         "c_flow_social.json",
@@ -685,6 +685,11 @@
           "state_kept"
         ],
         "c_pagewords.json": [
+          "ask_ad_stop",
+          "ask_ads",
+          "ask_archive",
+          "ask_open_profile",
+          "ask_post_figures",
           "ask_task_blocked",
           "ask_task_mine"
         ],
@@ -2287,6 +2292,7 @@
         "You have no site on this box.",
         "You have no telephone number on this box yet. Add one on the page People outside the mesh, part Phone numbers. Page: :page",
         "You have no telephone number on this box yet. Add one on the page People outside the mesh, part Phone numbers. Then start this guide again.",
+        "You have too many files that are not finished. Finish or remove one first.",
         "You may not prepare ads there.",
         "You missed a call.",
         "You put this off in the setup. Its guide opens from this notice.",
@@ -2450,7 +2456,7 @@
       ]
     },
     "fr": {
-      "texts": 3248,
+      "texts": 3254,
       "namespaces": [
         "c_connlist.json",
         "c_flow_social.json",
@@ -3133,6 +3139,11 @@
           "state_kept"
         ],
         "c_pagewords.json": [
+          "ask_ad_stop",
+          "ask_ads",
+          "ask_archive",
+          "ask_open_profile",
+          "ask_post_figures",
           "ask_task_blocked",
           "ask_task_mine"
         ],
@@ -4735,6 +4746,7 @@
         "You have no site on this box.",
         "You have no telephone number on this box yet. Add one on the page People outside the mesh, part Phone numbers. Page: :page",
         "You have no telephone number on this box yet. Add one on the page People outside the mesh, part Phone numbers. Then start this guide again.",
+        "You have too many files that are not finished. Finish or remove one first.",
         "You may not prepare ads there.",
         "You missed a call.",
         "You put this off in the setup. Its guide opens from this notice.",
@@ -4898,7 +4910,7 @@
       ]
     },
     "it": {
-      "texts": 3248,
+      "texts": 3254,
       "namespaces": [
         "c_connlist.json",
         "c_flow_social.json",
@@ -5581,6 +5593,11 @@
           "state_kept"
         ],
         "c_pagewords.json": [
+          "ask_ad_stop",
+          "ask_ads",
+          "ask_archive",
+          "ask_open_profile",
+          "ask_post_figures",
           "ask_task_blocked",
           "ask_task_mine"
         ],
@@ -7183,6 +7200,7 @@
         "You have no site on this box.",
         "You have no telephone number on this box yet. Add one on the page People outside the mesh, part Phone numbers. Page: :page",
         "You have no telephone number on this box yet. Add one on the page People outside the mesh, part Phone numbers. Then start this guide again.",
+        "You have too many files that are not finished. Finish or remove one first.",
         "You may not prepare ads there.",
         "You missed a call.",
         "You put this off in the setup. Its guide opens from this notice.",
@@ -7346,7 +7364,7 @@
       ]
     },
     "pt": {
-      "texts": 3248,
+      "texts": 3254,
       "namespaces": [
         "c_connlist.json",
         "c_flow_social.json",
@@ -8029,6 +8047,11 @@
           "state_kept"
         ],
         "c_pagewords.json": [
+          "ask_ad_stop",
+          "ask_ads",
+          "ask_archive",
+          "ask_open_profile",
+          "ask_post_figures",
           "ask_task_blocked",
           "ask_task_mine"
         ],
@@ -9631,6 +9654,7 @@
         "You have no site on this box.",
         "You have no telephone number on this box yet. Add one on the page People outside the mesh, part Phone numbers. Page: :page",
         "You have no telephone number on this box yet. Add one on the page People outside the mesh, part Phone numbers. Then start this guide again.",
+        "You have too many files that are not finished. Finish or remove one first.",
         "You may not prepare ads there.",
         "You missed a call.",
         "You put this off in the setup. Its guide opens from this notice.",
@@ -9868,9 +9892,9 @@
       "zh-Hans",
       "zu"
     ],
-    "page_texts": 27387,
+    "page_texts": 27392,
     "root_texts": 3,
-    "server_texts": 14195,
+    "server_texts": 14196,
     "groups": [
       {
         "languages": "all",
@@ -22546,6 +22570,7 @@
           "You have the most programs one person can keep. Delete one first.",
           "You have the most routines this box keeps for one owner.",
           "You have the most that one list can hold. Delete one first.",
+          "You have too many files that are not finished. Finish or remove one first.",
           "You have used today's requests on the model this box shares, so I cannot look at a picture now.",
           "You have used today's requests on the model this box shares. I can still run tools by phrase. :try To keep asking free questions today, add your own model key under Settings, Services.",
           "You hold no legislature seat right now.",

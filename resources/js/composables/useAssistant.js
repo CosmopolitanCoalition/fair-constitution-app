@@ -267,6 +267,11 @@ const SUGGESTIONS = [
     ['/workspace/calendar', [['c_pagewords.ask_today', 'What is on today?'], ['c_pagewords.ask_free_hour', 'Find a free hour this week']]],
     ['/workspace/contacts', [['c_pagewords.ask_follow_up', 'Who needs a follow-up?'], ['c_pagewords.ask_find_contact', 'Find a contact']]],
     ['/workspace/inbox', [['c_pagewords.ask_inbox_summary', 'Summarize my inbox'], ['c_pagewords.ask_inbox_reply', 'Draft a reply']]],
+    // W-1114: the pages of the social media manager. Each question is one that App\Services\Assistant\Publish\SocialTools answers.
+    ['/workspace/post-archive', [['c_pagewords.ask_archive', 'What is in my archive?'], ['c_pagewords.ask_post_figures', 'How are my posts doing?']]],
+    ['/workspace/post-figures', [['c_pagewords.ask_post_figures', 'How are my posts doing?'], ['c_pagewords.ask_ads', 'How are my ads doing?']]],
+    ['/workspace/ads', [['c_pagewords.ask_ads', 'How are my ads doing?'], ['c_pagewords.ask_ad_stop', 'Stop my ad']]],
+    ['/settings/open-profile', [['c_pagewords.ask_open_profile', 'Who follows my open profile?']]],
     ['/connections', [['c_pagewords.ask_keys_unused', 'Which keys have I not used lately?']]],
     ['/node/data', [['c_pagewords.ask_data_read', 'What may the assistant read here?'], ['c_pagewords.ask_data_calendar', 'Who can see my calendar?']]],
     ['/node/sharing', [['c_pagewords.ask_link_grant', 'Explain this link grant'], ['c_pagewords.ask_lending', 'What am I lending?']]],

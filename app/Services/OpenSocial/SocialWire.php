@@ -30,13 +30,14 @@ class SocialWire
     {
         $host = strtolower((string) parse_url($url, PHP_URL_HOST));
         for ($hop = 0; $hop < 3; $hop++) {
-            [$status, $body, $next] = $this->call('GET', $url, null, $profile);
+            [$status, $body, $next, $type] = $this->call('GET', $url, null, $profile);
             if ($status >= 300 && $status < 400 && str_starts_with($next, 'https://') && strtolower((string) parse_url($next, PHP_URL_HOST)) === $host) {
                 $url = $next;
 
                 continue;
             }
-            $doc = $status === 200 ? json_decode($body, true, 32) : null;
+            // Only a document of the protocol counts. A file that somebody sent to that server is not an account of it.
+            $doc = $status === 200 && self::isDocument($type) ? json_decode($body, true, 32) : null;
 
             return is_array($doc) && ! array_is_list($doc) ? $doc : null;
         }
@@ -50,16 +51,24 @@ class SocialWire
         return $this->call('POST', $inbox, $body, $profile)[0];
     }
 
-    /** @return array{0: int, 1: string, 2: string} the status, the body and the address of a redirect */
+    private static function isDocument(string $type): bool
+    {
+        $type = strtolower($type);
+        $name = trim(explode(';', $type)[0]);
+
+        return $name === self::TYPE || ($name === 'application/ld+json' && str_contains($type, 'https://www.w3.org/ns/activitystreams'));
+    }
+
+    /** @return array{0: int, 1: string, 2: string, 3: string} the status, the body, the address of a redirect and the kind of the answer */
     private function call(string $method, string $url, ?string $body, object $profile): array
     {
         $url = explode('#', $url)[0];
         if (strtolower((string) parse_url($url, PHP_URL_HOST)) === strtolower((string) parse_url((string) $profile->base, PHP_URL_HOST))) {
-            return [400, '', '']; // this box does not call itself
+            return [400, '', '', '']; // this box does not call itself
         }
         $pin = $this->addresses->pin($url);
         if (is_string($pin)) {
-            return [$pin === 'unreachable' ? 0 : 400, '', ''];
+            return [$pin === 'unreachable' ? 0 : 400, '', '', ''];
         }
         $max = max(1, (int) config('open_social.max_kb', 256)) * 1024;
         $got = '';
@@ -84,9 +93,9 @@ class SocialWire
                 while (! $stream->eof() && $take($stream->read(65536)));
             }
 
-            return [$over && $body === null ? 400 : $r->status(), $got, trim((string) $r->header('Location'))];
+            return [$over && $body === null ? 400 : $r->status(), $got, trim((string) $r->header('Location')), (string) $r->header('Content-Type')];
         } catch (\Illuminate\Http\Client\ConnectionException) {
-            return [$over && $body === null ? 400 : 0, '', '']; // a stop at the limit ends as a broken connection too
+            return [$over && $body === null ? 400 : 0, '', '', '']; // a stop at the limit ends as a broken connection too
         }
     }
 }

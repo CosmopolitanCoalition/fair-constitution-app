@@ -370,10 +370,12 @@ class OpenSocial
         $server = strtolower(rtrim((string) preg_replace('#^https://#i', '', $value), '/'));
         $kind = preg_match('/^(?=.{4,253}$)([a-z0-9-]+\.)+[a-z0-9-]{2,}$/', $server) === 1 ? 'server' : 'account';
         if ($kind === 'account') {
-            // A name like @ann@server is known here only for an account that follows, or did.
-            $known = DB::table('open_social_followers')->where('profile_id', $p->id)->where('address', '@'.ltrim($value, '@'))->value('actor');
-            $value = $known !== null ? (string) $known : $value;
-            if (! RemoteAccounts::address($value)) {
+            // One person has several addresses: the name @ann@server, the page https://server/@ann, and the address
+            // of the protocol, which nobody sees. The name is kept, and the inbox compares it with each new follower.
+            $name = preg_match('#^https://([^/\s@]+)/@([^/\s@]+)/?$#i', $value, $m) === 1 ? "@$m[2]@$m[1]" : '@'.ltrim($value, '@');
+            if (preg_match('/^@[^@\s\/]{1,100}@([a-z0-9-]+\.)+[a-z0-9-]{2,}$/i', $name) === 1) {
+                $value = mb_strtolower($name);
+            } elseif (! RemoteAccounts::address($value)) {
                 return ['problem' => __('Write the name of a server, for example social.example.org, or the web address of a profile.')];
             }
         } else {
@@ -385,7 +387,7 @@ class OpenSocial
         $this->addBlock($p, $by, $kind, $value);
         // The followers it holds for leave now. The addresses are compared by their host, so a part of a name never matches.
         DB::table('open_social_followers')->where('profile_id', $p->id)->where('state', '!=', 'left')
-            ->when($kind === 'account', fn ($q) => $q->where('actor', $value), fn ($q) => $q->where('actor', 'like', '%'.$value.'%'))
+            ->when($kind === 'account', fn ($q) => $q->where(fn ($w) => $w->where('actor', $value)->orWhereRaw('lower(address) = ?', [$value])), fn ($q) => $q->where('actor', 'like', '%'.$value.'%'))
             ->chunkById(200, function ($rows) use ($p, $kind, $value) {
                 foreach ($rows as $f) {
                     $host = RemoteAccounts::host((string) $f->actor);

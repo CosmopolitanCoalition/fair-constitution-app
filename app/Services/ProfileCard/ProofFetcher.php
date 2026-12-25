@@ -155,6 +155,10 @@ class ProofFetcher
         if (SelfAddress::isThisMachine($url) || ! SelfAddress::isPublic($url)) {
             return 'local_address';
         }
+        $bare = trim((string) $parts['host'], '[]');
+        if (filter_var($bare, FILTER_VALIDATE_IP) !== false && ! self::onTheInternet($bare)) {
+            return 'local_address';
+        }
 
         return null;
     }
@@ -186,12 +190,35 @@ class ProofFetcher
             return '!unreachable';
         }
         foreach ($numbers as $n) {
-            if (filter_var($n, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false) {
+            if (! self::onTheInternet($n)) {
                 return '!local_address';
             }
         }
 
         return $numbers[0];
+    }
+
+    /**
+     * W-1114: true for the number of one machine on the public internet. A number of a private network, of a
+     * carrier or an overlay network (100.64.0.0/10), of a test network or of a group of machines is refused,
+     * also when it is written inside an IPv6 number.
+     */
+    private static function onTheInternet(string $number): bool
+    {
+        if (filter_var($number, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE | FILTER_FLAG_GLOBAL_RANGE) === false) {
+            return false;
+        }
+        $bytes = (string) inet_pton($number);
+        if (strlen($bytes) === 4) {
+            return ord($bytes[0]) < 224;
+        }
+        // NAT64 (64:ff9b::/96) carries an IPv4 number in its last four bytes: that number counts.
+        if (str_starts_with($bytes, "\x00\x64\xff\x9b".str_repeat("\0", 8))) {
+            return self::onTheInternet((string) inet_ntop(substr($bytes, 12)));
+        }
+
+        // The numbers in use on the public internet are 2000::/3.
+        return (ord($bytes[0]) & 0xE0) === 0x20;
     }
 
     /** Reads the body up to the limit. A body past the limit is refused. */

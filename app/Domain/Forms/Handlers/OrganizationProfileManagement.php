@@ -176,6 +176,9 @@ class OrganizationProfileManagement implements FormHandler
             $this->roles->flushUser($previous);
         }
         $this->roles->flushUser((string) $newAgent->getKey());
+        foreach (array_filter([$previous, (string) $newAgent->getKey()]) as $person) {
+            \App\Services\Organizations\Groups\OrgRoomSignal::changed((string) $org->getKey(), $person); // W-1114: the rooms of the officers
+        }
 
         return ['previous_agent' => $previous, 'agent_user_id' => (string) $newAgent->getKey()];
     }

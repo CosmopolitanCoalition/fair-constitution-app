@@ -102,6 +102,34 @@ class OutsideArchiveTest extends TestCase
         $this->assertFileDoesNotExist(ArchiveFiles::folder().'/'.$other.'.zip');
     }
 
+    public function test_stated_sizes_do_not_fill_the_box_and_a_done_run_stays_done(): void
+    {
+        $ann = $this->person('ann');
+        $begin = fn (User $u, string $name, int $bytes = 100) => $this->actingAs($u)->postJson('/posts/archive/uploads', ['name' => $name, 'bytes' => $bytes]);
+        for ($i = 0; $i < ArchiveFiles::MOST_OPEN; $i++) {
+            $last = $begin($ann, "$i.zip")->assertOk()->json('id');
+        }
+        $begin($ann, 'more.zip')->assertStatus(422);
+        $begin($ann, '0.zip')->assertOk(); // the same file goes on
+        $this->deleteJson("/posts/archive/uploads/$last")->assertOk();
+        $begin($ann, 'more.zip')->assertOk();
+
+        // A file as large as the disk was announced and never came: it holds nobody back after an hour.
+        $bo = $this->person('bo');
+        $free = (int) disk_free_space(ArchiveFiles::folder());
+        DB::table(ArchiveFiles::TABLE)->where('created_by', $ann->id)->update(['total_bytes' => $free]);
+        $begin($bo, 'b.zip')->assertStatus(422);
+        $this->travel(61)->minutes();
+        $begin($bo, 'b.zip')->assertOk();
+
+        // The file of a finished read is removed from the list. The import run keeps its true end.
+        $id = $this->bring($this->person('cat'), $this->export())['id'];
+        $row = DB::table(ArchiveFiles::TABLE)->where('id', $id)->first();
+        $this->assertSame('done', $row->state);
+        app(ArchiveFiles::class)->drop($row, 'cancelled');
+        $this->assertSame('done', DB::table('import_runs')->where('id', $row->run_id)->value('state'));
+    }
+
     public function test_a_read_stops_at_its_time_and_goes_on_from_its_place(): void
     {
         $ann = $this->person('ann');

@@ -26,6 +26,9 @@ class ArchiveFiles
     /** The states in which a file is not finished. */
     public const OPEN = ['open', 'waiting', 'reading', 'stopped', 'failed'];
 
+    /** The most unfinished files of one person. */
+    public const MOST_OPEN = 10;
+
     private const MISSING = ['missing' => true];
 
     public function __construct(private readonly OutsideArchive $archive, private readonly ImportLedger $ledger) {}
@@ -116,7 +119,11 @@ class ArchiveFiles
         if (! is_dir(self::folder())) {
             @mkdir(self::folder(), 0750, true);
         }
-        $coming = (int) DB::table(self::TABLE)->where('state', 'open')->sum(DB::raw('total_bytes - received_bytes'));
+        if (DB::table(self::TABLE)->where('created_by', (string) $user->getKey())->where('origin', 'upload')->whereIn('state', self::OPEN)->count() >= self::MOST_OPEN) {
+            return ['problem' => __('You have too many files that are not finished. Finish or remove one first.')];
+        }
+        // Only an upload that moves holds its place on the disk. A stated size alone keeps nobody else out for long.
+        $coming = (int) DB::table(self::TABLE)->where('state', 'open')->where('updated_at', '>', now()->subHour())->sum(DB::raw('total_bytes - received_bytes'));
         if (! FileCopy::fits(self::folder(), $bytes + $coming)) {
             return ['problem' => ArchiveText::reason('no_space')];
         }
@@ -142,6 +149,9 @@ class ArchiveFiles
         $size = (int) @filesize($file);
         if ($size < 1 || $size > self::pieceBytes()) {
             return ['problem' => __('This piece of the file is empty or too large.')];
+        }
+        if (! FileCopy::fits(self::folder(), $size)) {
+            return ['problem' => ArchiveText::reason('no_space')];
         }
         $target = @fopen(self::pathOf($row), 'c+b');
         if ($target === false) {
@@ -215,9 +225,9 @@ class ArchiveFiles
     /** Ends a row and removes the uploaded file. A file or folder that was already on the box is never removed. */
     public function drop(object $row, string $state, array $more = []): void
     {
-        DB::table(self::TABLE)->where('id', $row->id)->whereIn('state', self::OPEN)
+        $ended = DB::table(self::TABLE)->where('id', $row->id)->whereIn('state', self::OPEN)
             ->update($more + ['state' => $state, 'lease_until' => null, 'finished_at' => now(), 'updated_at' => now()]);
-        if ($state === 'cancelled' && $row->run_id !== null) {
+        if ($ended > 0 && $state === 'cancelled' && $row->run_id !== null) {
             $this->ledger->finish((string) $row->run_id, 'stopped');
         }
         if ($row->origin === 'upload') {

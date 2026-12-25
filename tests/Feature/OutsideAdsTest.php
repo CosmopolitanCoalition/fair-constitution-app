@@ -416,6 +416,32 @@ class OutsideAdsTest extends TestCase
         $this->assertFalse(DB::table('user_integrations')->where('user_id', $ann->id)->exists());
     }
 
+    public function test_a_connection_that_a_linked_box_takes_back_stops_its_ad_first(): void
+    {
+        [$ann, $id] = $this->running();
+        Schema::dropIfExists('credential_home_keys');
+        Schema::create('credential_home_keys', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('from_server_id');
+            $t->uuid('wire_id');
+            $t->uuid('owner_user_id');
+            $t->text('made_integrations');
+        });
+        foreach (['credential_home_copies', 'credential_home_uses'] as $table) {
+            Schema::dropIfExists($table);
+            Schema::create($table, function ($t) {
+                $t->uuid('id')->primary();
+                $t->uuid('from_server_id')->nullable();
+                $t->uuid('wire_id')->nullable();
+            });
+        }
+        [$server, $wire] = [(string) Str::uuid(), (string) Str::uuid()];
+        DB::table('credential_home_keys')->insert(['id' => (string) Str::uuid(), 'from_server_id' => $server, 'wire_id' => $wire, 'owner_user_id' => $ann->id, 'made_integrations' => json_encode([$this->row($id)->connection_id])]);
+        $this->assertSame(200, app(\App\Services\Credentials\Homes\HeldCredentials::class)->receiveRemove($server, ['wire_id' => $wire])[0]);
+        $this->assertSame(['stopped', 'account', 'PAUSED'], [$this->row($id)->state, $this->row($id)->end_reason, $this->there['c1']['state']]);
+        $this->assertFalse(DB::table('user_integrations')->where('user_id', $ann->id)->exists());
+    }
+
     public function test_an_account_that_goes_while_the_service_is_silent_says_that_the_ad_must_be_looked_at(): void
     {
         [, $id] = $this->running();

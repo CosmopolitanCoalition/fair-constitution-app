@@ -121,7 +121,7 @@ class SocialInbox
         $followers = DB::table('open_social_followers')->where('profile_id', $profile->id);
         $row = (clone $followers)->where('actor', $from->actor)->first();
         $new = $row === null || $row->state === 'left';
-        if ($this->blocked($profile, (string) $from->actor) || ($new && (clone $followers)->where('state', '!=', 'left')->count() >= max(1, (int) config('open_social.max_followers', 10000)))) {
+        if ($this->blocked($profile, (string) $from->actor, $from->address) || ($new && (clone $followers)->where('state', '!=', 'left')->count() >= max(1, (int) config('open_social.max_followers', 10000)))) {
             $this->answer($profile, (string) $from->inbox, 'Reject', (string) $from->actor, self::id($a['id'] ?? null));
 
             return;
@@ -162,10 +162,10 @@ class SocialInbox
         }
     }
 
-    private function blocked(object $profile, string $actor): bool
+    private function blocked(object $profile, string $actor, ?string $address): bool
     {
         $host = RemoteAccounts::host($actor);
-        $names = [$actor];
+        $names = array_filter([$actor, $address !== null ? mb_strtolower($address) : null]);
         // A block of a server holds for the names under it too.
         for ($h = $host; str_contains($h, '.'); $h = substr($h, strpos($h, '.') + 1)) {
             $names[] = $h;
