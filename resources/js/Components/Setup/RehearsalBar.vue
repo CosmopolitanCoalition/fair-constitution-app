@@ -4,7 +4,8 @@
  *
  * It holds the step picker by stage, Back and Next, the variant picker, the layout picker, the
  * switches (secure address, model key, internet), the clock speed and state, Notes with a count,
- * Reset and Exit. Every choice is in the address: a change emits 'go' with the new choices and
+ * Reset and Exit. It sticks to the top from 64rem on; on a smaller screen its rows would cover the
+ * step, so there it scrolls away with the page. Every choice is in the address: a change emits 'go' with the new choices and
  * the page visits the new address. The bar saves nothing.
  */
 import { computed, ref } from 'vue'
@@ -51,7 +52,7 @@ function toggle(key, event) {
 
 <template>
     <div
-        class="sticky top-0 z-30 w-full border-b border-amber-500/40 bg-gov-surface-2/95 px-3 py-2 text-sm text-gov-fg"
+        class="srh-bar w-full border-b border-amber-500/40 bg-gov-surface-2/95 px-3 py-2 text-sm text-gov-fg lg:sticky lg:top-0 lg:z-30"
         role="region"
         :aria-label="t('c_rehearsal.bar_label')"
     >
@@ -76,14 +77,14 @@ function toggle(key, event) {
 
             <label class="flex items-center gap-1">
                 <span>{{ t('c_rehearsal.bar_variant') }}</span>
-                <select class="rounded bg-gov-border px-1 py-1" :value="rehearsal.variant" @change="change('variant', $event.target.value)">
+                <select class="max-w-full rounded border border-gov-border-strong bg-gov-surface-2 px-1 py-1 text-gov-fg" :value="rehearsal.variant" @change="change('variant', $event.target.value)">
                     <option v-for="v in rehearsal.variants" :key="v" :value="v">{{ t('c_rehearsal.var_' + v) }}</option>
                 </select>
             </label>
 
             <label class="flex items-center gap-1">
                 <span>{{ t('c_rehearsal.bar_layout') }}</span>
-                <select class="rounded bg-gov-border px-1 py-1" :value="rehearsal.device ?? ''" @change="change('device', $event.target.value || null)">
+                <select class="max-w-full rounded border border-gov-border-strong bg-gov-surface-2 px-1 py-1 text-gov-fg" :value="rehearsal.device ?? ''" @change="change('device', $event.target.value || null)">
                     <option value="">{{ t('c_rehearsal.dev_any') }}</option>
                     <option v-for="d in rehearsal.devices" :key="d" :value="d">{{ t('c_rehearsal.dev_' + d) }}</option>
                 </select>
@@ -104,14 +105,14 @@ function toggle(key, event) {
 
             <label class="flex items-center gap-1">
                 <span>{{ t('c_rehearsal.bar_speed') }}</span>
-                <select class="rounded bg-gov-border px-1 py-1" :value="String(rehearsal.speed)" @change="change('speed', $event.target.value)">
+                <select class="max-w-full rounded border border-gov-border-strong bg-gov-surface-2 px-1 py-1 text-gov-fg" :value="String(rehearsal.speed)" @change="change('speed', $event.target.value)">
                     <option v-for="s in rehearsal.speeds" :key="s" :value="String(s)">{{ t('c_rehearsal.speed_' + s) }}</option>
                 </select>
             </label>
 
             <label class="flex items-center gap-1">
                 <span>{{ t('c_rehearsal.bar_state') }}</span>
-                <select class="rounded bg-gov-border px-1 py-1" :value="rehearsal.state ?? ''" @change="change('state', $event.target.value || null)">
+                <select class="max-w-full rounded border border-gov-border-strong bg-gov-surface-2 px-1 py-1 text-gov-fg" :value="rehearsal.state ?? ''" @change="change('state', $event.target.value || null)">
                     <option value="">{{ t('c_rehearsal.st_none') }}</option>
                     <option v-for="s in rehearsal.states" :key="s" :value="s">{{ t('c_rehearsal.st_' + s) }}</option>
                 </select>

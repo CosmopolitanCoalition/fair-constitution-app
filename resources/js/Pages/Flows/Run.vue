@@ -60,6 +60,7 @@
  *   a tour run records no completion, and its sample world rolls back as in every practice run.
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
+import { Head } from '@inertiajs/vue3'
 import { useI18n } from 'vue-i18n'
 import { csrfFetch } from '@/lib/csrf.js'
 import { i18n } from '@/i18n/index.js'
@@ -117,6 +118,8 @@ const componentFor = (s) => {
 }
 // Lane GF7: the look of the page, and the screen that lies over it until the person begins.
 const welcome = props.definition.presentation === 'welcome'
+/* The title of the browser page: the name of the guide. The first start says what it is; the name on its screens is the brand. */
+const pageTitle = computed(() => t(welcome ? 'page_title' : props.definition.title))
 const overlayStep = props.definition.steps.find((s) => s.overlay) || null
 const overlayView = overlayStep ? componentFor(overlayStep) : null
 
@@ -559,6 +562,15 @@ const TYPING = 'textarea, input:not([type="checkbox"]):not([type="radio"]):not([
 // An input step, or any screen that draws a text field (a new screen file is covered with no change here).
 function readTyping() {
     typing.value = step.value?.kind === 'input' || Boolean(stageEl.value?.querySelector?.(TYPING))
+    readStageStop()
+}
+/* A step with nothing to focus that is taller than the stage: the stage itself takes a Tab stop, so the
+ * arrow keys scroll the text. A step with a control, or one that fits, adds no stop. */
+const stageStop = ref(false)
+const FOCUSABLE = 'a[href], button, input, select, textarea, summary, [tabindex="0"], [contenteditable]'
+function readStageStop() {
+    const el = stageEl.value
+    stageStop.value = Boolean(el && el.scrollHeight > el.clientHeight + 1 && !el.querySelector?.(FOCUSABLE))
 }
 const listening = ref(false)
 let carVoice = null
@@ -580,6 +592,7 @@ async function sayIt() {
 function fitViewport() {
     const vv = window.visualViewport
     const el = frameEl.value
+    readStageStop()
     if (!vv || !el?.style) return
     const short = vv.height < window.innerHeight - 1
     el.style.height = short ? vv.height + 'px' : ''
@@ -690,6 +703,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
+    <Head :title="pageTitle" />
     <div class="fs" ref="frameEl" :class="{ 'fs-flow': !welcome, 'fs-hero': welcome && step?.hero, 'fs-leaving': leaving, 'fs-flow--practice': practice, 'fs-car': isCar }">
         <div class="fs-aura" aria-hidden="true" />
         <!-- Lane F29-W5: the one live region. A step is said once: its title (when the focus is elsewhere) and the assistant line. -->
@@ -756,7 +770,7 @@ onBeforeUnmount(() => {
         </aside>
 
         <div class="fs-stage-wrap" :inert="!started">
-            <main ref="stageEl" class="fs-stage" @scroll.passive="keepStageStraight">
+            <main ref="stageEl" class="fs-stage" :tabindex="stageStop ? 0 : undefined" :aria-labelledby="stageStop ? 'fs-h' : undefined" @scroll.passive="keepStageStraight">
                 <!-- Polish lane three: one practice banner, at the top of the step area, in the width of the step.
                      Lane F29-W5: the live region says it once per run, not this line on each step. -->
                 <FlowTourBar v-if="tour" :info="tour" :state="tourState" :watch="tourWatch" :can-listen="tourListener.supported"
@@ -864,8 +878,11 @@ onBeforeUnmount(() => {
 .fs-flow .fs-cap { max-width: min(100%, 22ch); overflow-wrap: anywhere; }
 :root[data-screen='tv'] .fs-flow .fs-cap { max-width: min(100%, 18ch); }
 @media (max-aspect-ratio: 1/1) and (max-width: 63.99rem), (max-width: 29.99rem) {
-    /* Here the column is a row above the step: the line takes the room beside the orb. */
-    .fs-flow .fs-cap { max-width: 100%; flex: 1 1 auto; min-width: 0; }
+    /* Here the column is a row above the step: the line takes the room beside the orb and "Say it again"
+       goes under it. A long line (a read-back) scrolls in at most a third of the screen: it never takes
+       the room of the step. */
+    .fs-flow .fs-asst { flex-wrap: wrap; align-content: flex-start; justify-content: flex-start; max-height: 34vh; max-height: 34dvh; }
+    .fs-flow .fs-cap { max-width: 100%; flex: 1 1 calc(100% - 4rem); width: 0; min-width: 0; }
 }
 
 /* A wide monitor: the step, the header and the assistant column grow with the screen. */

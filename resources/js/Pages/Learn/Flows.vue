@@ -188,11 +188,11 @@ const progressOf = (id) => (props.progress && props.progress.flows ? props.progr
 .flow-path-line { font-weight: 600; }
 .flow-path-bar { flex: 1 1 8rem; max-inline-size: 16rem; block-size: .6rem; }
 .flow-path-next { overflow-wrap: anywhere; }
-.flow-find-card { margin-block-start: var(--space-3); display: grid; gap: var(--space-2); }
+.flow-find-card { margin-block-start: var(--space-3); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
 .flow-filters { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
 .flow-filter { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); min-block-size: 2.75rem; min-width: 0; max-inline-size: 100%; }
-.flow-filter-label { font-weight: 600; }
-.flow-filter select { min-block-size: 2.75rem; inline-size: auto; max-inline-size: 100%; }
+.flow-filter-label { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.flow-filter select { min-inline-size: 0; min-block-size: 2.75rem; inline-size: auto; max-inline-size: 100%; }
 .flow-filter-mine-box { inline-size: 1.5rem; block-size: 1.5rem; }
 .flow-group-nav { margin-block-start: var(--space-4); }
 .flow-group-nav-h { margin: 0 0 var(--space-2); font-weight: 600; }

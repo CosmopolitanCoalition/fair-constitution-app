@@ -37,8 +37,10 @@ test('1: the frame is the viewport, clips, and has no transform', () => {
     assert.match(css, /html\.fs-on, html\.fs-on body \{[^}]*overflow: clip;/);
     assert.match(rule('.fs-stage-wrap'), /overflow: clip;/);
     assert.match(rule('.fs-asst'), /overflow: clip;/);
-    // The aura reaches 20% past the frame; it must not give the frame room to scroll.
-    assert.match(rule('.fs-aura'), /inset: -20%;[^}]*overflow: clip;/);
+    // The light of the aura reaches 20% past the frame. The aura itself is the size of the frame and clips,
+    // so it gives the frame nothing wider than the screen and no room to scroll.
+    assert.match(rule('.fs-aura'), /inset: 0;[^}]*overflow: clip;/);
+    assert.match(css, /\.fs-aura::before \{ content: ''; position: absolute; inset: -20%;/);
     // No rule of this file scales or moves the frame itself.
     assert.doesNotMatch(css, /\.fs\s*\{[^}]*transform: (?!none)/);
 });

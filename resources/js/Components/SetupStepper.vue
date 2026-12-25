@@ -59,11 +59,11 @@ function clickable(s) {
 </script>
 
 <template>
-    <ol class="flex items-center w-full gap-2 overflow-x-auto pb-2" :aria-label="t('c_shell_components.setup_stepper.aria_progress', 'Setup progress')">
+    <ol class="flex flex-wrap items-center w-full gap-2 pb-2" :aria-label="t('c_shell_components.setup_stepper.aria_progress', 'Setup progress')">
         <li
             v-for="(s, i) in steps"
             :key="s.n"
-            class="flex items-center flex-1 min-w-0"
+            class="flex items-center max-w-full min-w-0"
         >
             <a
                 :href="clickable(s) ? `/setup/step/${s.n}` : undefined"
@@ -88,7 +88,7 @@ function clickable(s) {
                         (s.status === 'locked' || s.status === 'skipped') && 'bg-gray-800 text-gray-600',
                     ]"
                 >{{ iconFor(s) }}</span>
-                <span class="truncate">{{ s.label }}<span v-if="s.status === 'skipped'" class="text-gray-600">{{ t('c_shell_components.setup_stepper.skipped_suffix', ' (skipped)') }}</span></span>
+                <span class="min-w-0 break-words">{{ s.label }}<span v-if="s.status === 'skipped'" class="text-gray-600">{{ t('c_shell_components.setup_stepper.skipped_suffix', ' (skipped)') }}</span></span>
             </a>
             <span
                 v-if="i < steps.length - 1"

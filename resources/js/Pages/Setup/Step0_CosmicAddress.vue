@@ -99,7 +99,7 @@ const canSubmit = computed(() =>
 </script>
 
 <template>
-    <div class="max-w-4xl mx-auto px-6 py-8 w-full">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-8 w-full">
         <Head :title="t('c_setup.step0_cosmic_address.welcome', 'Welcome to the Cosmopolitan Coalition')" />
             <SetupStepper :current="0" :completed="settings.setup_step_completed" :steps="settings.ladder" />
 
@@ -120,7 +120,7 @@ const canSubmit = computed(() =>
                  reason to expose it again later in the wizard. -->
             <ImportBackupPanel :title="t('c_setup.step0_cosmic_address.restore_title', 'Or restore from a backup')" :disabled="submitting" />
 
-            <section class="bg-gov-surface border border-gov-border rounded-lg p-6 space-y-6">
+            <section class="bg-gov-surface border border-gov-border rounded-lg p-4 sm:p-6 space-y-6">
                 <div v-if="nameIsSet">
                     <p class="block text-sm font-semibold text-gov-fg-strong mb-2">{{ t('c_personal.frs_box_name_set') }}</p>
                     <p class="text-gov-fg">{{ instanceName }}</p>
@@ -150,7 +150,7 @@ const canSubmit = computed(() =>
                         v-model="cosmicAddressId"
                         @path-change="onPathChange"
                     />
-                    <p class="text-xs text-gov-fg-muted mt-2 truncate" :title="pathBreadcrumb">
+                    <p class="text-xs text-gov-fg-muted mt-2 break-words">
                         {{ pathBreadcrumb }}
                     </p>
                 </div>
@@ -159,10 +159,10 @@ const canSubmit = computed(() =>
                     <label class="block text-sm font-semibold text-gov-fg-strong mb-2">
                         {{ t('c_setup.step0_cosmic_address.time_mode', 'Time Mode') }}
                     </label>
-                    <div class="flex gap-3">
+                    <div class="flex flex-col gap-3 sm:flex-row">
                         <label
                             :class="[
-                                'flex-1 border rounded-md p-3 cursor-pointer',
+                                'flex-1 min-w-0 border rounded-md p-3 cursor-pointer',
                                 timeMode === 'real' ? 'border-status-info bg-status-info/15' : 'border-gov-border-strong bg-gov-surface-2',
                             ]"
                         >
@@ -172,7 +172,7 @@ const canSubmit = computed(() =>
                         </label>
                         <label
                             :class="[
-                                'flex-1 border rounded-md p-3 cursor-pointer',
+                                'flex-1 min-w-0 border rounded-md p-3 cursor-pointer',
                                 timeMode === 'accelerated' ? 'border-status-info bg-status-info/15' : 'border-gov-border-strong bg-gov-surface-2',
                             ]"
                         >
