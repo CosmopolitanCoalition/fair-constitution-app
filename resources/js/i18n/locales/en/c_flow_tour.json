@@ -179,5 +179,6 @@
   "walk_move_site__to_this_box": "A site comes to this box",
   "walk_close_box__close_and_keep": "The list, the test of two minutes, and the closed box",
   "walk_private_network__join_a_box": "A box joins the network of a linked box",
-  "walk_private_network__be_the_meeting_point": "A box becomes the meeting point"
+  "walk_private_network__be_the_meeting_point": "A box becomes the meeting point",
+  "walk_private_network__come_in_through_a_linked_box": "A box comes in through a linked box"
 }

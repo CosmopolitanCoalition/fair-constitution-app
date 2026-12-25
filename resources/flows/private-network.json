@@ -6,7 +6,8 @@
         "set up the private network",
         "make a meeting point",
         "join a private network",
-        "connect my boxes privately"
+        "connect my boxes privately",
+        "come in through a linked box"
     ],
     "keywords": [
         "private network",
@@ -36,7 +37,7 @@
     ],
     "practice": "sample-private-network",
     "learn": "pn_learn",
-    "minutes": 5,
+    "minutes": 7,
     "group": "box",
     "launch": [
         {
@@ -83,6 +84,11 @@
                     "value": "point",
                     "label": "pn_way_point",
                     "desc": "pn_way_point_d"
+                },
+                {
+                    "value": "enter",
+                    "label": "pn_way_enter",
+                    "desc": "pn_way_enter_d"
                 }
             ],
             "valid": {
@@ -141,6 +147,42 @@
                 "eq": [
                     "answers.way.value",
                     "join"
+                ]
+            }
+        },
+        {
+            "id": "doors",
+            "kind": "info",
+            "chapter": "make",
+            "title": "pn_doors_h",
+            "lede": "pn_doors_lede",
+            "say": "pn_doors_say",
+            "read": {
+                "service": "net.doors"
+            },
+            "screen": "LegFacts",
+            "when": {
+                "eq": [
+                    "answers.way.value",
+                    "enter"
+                ]
+            }
+        },
+        {
+            "id": "enter",
+            "kind": "act",
+            "chapter": "make",
+            "title": "pn_enter_h",
+            "lede": "pn_enter_lede",
+            "say": "pn_enter_say",
+            "act": {
+                "service": "net.enter",
+                "label": "pn_enter_button"
+            },
+            "when": {
+                "eq": [
+                    "answers.way.value",
+                    "enter"
                 ]
             }
         },

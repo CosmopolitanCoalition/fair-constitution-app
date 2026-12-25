@@ -3,7 +3,8 @@
  * Private network (W-1112). Linked boxes reach each other on a network of their own, with no open port at
  * home. One of them is the meeting point; the others can stand ready to take its place. The owner chooses
  * here: join the network of a linked box, or make this box the meeting point. The box does the rest within
- * some minutes. Everyone else reads whether this box is on the network.
+ * some minutes. A box that nobody reaches from outside can come in through a linked box, and this box can let
+ * linked boxes in. Everyone else reads whether this box is on the network.
  */
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -22,6 +23,7 @@ const props = defineProps({
     host: { type: String, default: null }, host_fixed: Boolean, certificate: Boolean, program: { type: Object, default: null }, primary: { type: Object, default: null },
     client: { type: String, default: 'none' }, address: { type: String, default: null }, links: { type: Number, default: 0 },
     members: { type: Array, default: () => [] }, line: { type: Array, default: () => [] }, offers: { type: Array, default: () => [] },
+    paths: { type: Array, default: () => [] }, entry: { type: Object, default: null },
 });
 const { t } = useI18n();
 const lf = useLocaleFormat();
@@ -47,6 +49,12 @@ const rejoin = () => act('join', {}, t('c_personal.pvn_done_wait'));
 const leave = () => act('leave', {}, t('c_personal.pvn_done_leave'));
 const move = m => act('move', { node: m.id }, t('c_personal.pvn_done_move', { name: m.name }));
 const take = () => act('move', {}, t('c_personal.pvn_done_take'));
+const enter = d => act('enter', { node: d.id }, t('c_personal.pvn_done_enter', { name: d.name }));
+const enterStop = () => act('enter_stop', {}, t('c_personal.pvn_done_enter_stop'));
+const carryBox = (b, on) => act('carry_box', { node: b.id, on }, t(on ? 'c_personal.pvn_done_box_in' : 'c_personal.pvn_done_box_out', { name: b.name }));
+async function carry(on) {
+    if (!await act('carry', { on }, t(on ? 'c_personal.pvn_done_carry' : 'c_personal.pvn_done_carry_stop'))) turn.value++;
+}
 async function itself(on) {
     // After a refusal the switch is drawn again, so it shows what holds.
     if (!await act('by_itself', { on }, t(on ? 'c_personal.pvn_done_itself' : 'c_personal.pvn_done_not_itself'))) turn.value++;
@@ -78,6 +86,14 @@ const point = computed(() => {
     if (p.state === 'running') return p.key ? ['check', 'ok', 'c_personal.pvn_point_runs'] : ['clock', 'info', 'c_personal.pvn_point_key'];
     return p.state === 'unknown' ? ['minus', 'muted', 'c_personal.pvn_point_unknown'] : ['alert-triangle', 'warn', 'c_personal.pvn_point_stopped'];
 });
+/* The way in through a linked box: the state, and what to do about it. */
+const entry = computed(() => (state.value.entry?.ready ? state.value.entry : null));
+const wayLook = computed(() => {
+    const s = entry.value?.way?.state;
+    return s === 'on' ? ['check', 'ok'] : s === 'asked' || s === 'not_on_network' ? ['clock', 'info'] : ['alert-triangle', 'warn'];
+});
+const wayStates = ['on', 'asked', 'closed', 'name_taken', 'not_on_network', 'refused', 'full', 'no_answer', 'no_names', 'link_ended'];
+const doorAbout = d => [d.km !== null ? t('c_personal.pvn_door_km', { n: lf.number(Math.round(d.km)) }) : '', d.ms !== null ? t('c_personal.pvn_door_ms', { n: lf.number(d.ms) }) : ''].filter(Boolean).join(' · ');
 const others = computed(() => state.value.offers.filter(o => !o.used));
 const place = computed(() => state.value.members.filter(m => m.can_serve));
 </script>
@@ -186,6 +202,80 @@ const place = computed(() => state.value.members.filter(m => m.can_serve));
             </template>
         </section>
 
+        <section v-if="state.can_manage && entry && state.role !== 'none'" class="app-setting-card" aria-labelledby="pvn-way">
+            <h2 id="pvn-way">{{ t('c_personal.pvn_way_title') }}</h2>
+            <p>{{ t('c_personal.pvn_way_note') }}</p>
+            <template v-if="entry.way">
+                <p role="status" :data-way="entry.way.state"><span class="frame-chip" :class="'frame-chip--' + wayLook[1]"><Icon :name="wayLook[0]" size="sm" />{{ t(`c_personal.pvn_way_${wayStates.includes(entry.way.state) ? entry.way.state : 'closed'}`, { name: entry.way.name || '' }) }}</span></p>
+                <template v-if="entry.way.state === 'on'">
+                    <h3>{{ t('c_personal.pvn_way_urls') }}</h3>
+                    <ul class="pvn-list"><li v-for="u in entry.way.urls" :key="u"><a :href="u" data-no-i18n dir="ltr">{{ u }}</a></li></ul>
+                    <p v-if="entry.way.dns === 'made'">{{ t('c_personal.pvn_way_dns_made') }}</p>
+                </template>
+                <template v-if="entry.way.dns === 'copy' && entry.way.state !== 'link_ended'">
+                    <h3>{{ t('c_personal.pvn_way_dns_copy') }}</h3>
+                    <p>{{ t('c_personal.pvn_way_dns_note') }}</p>
+                    <ul class="pvn-list">
+                        <li v-for="r in entry.way.records" :key="r.host" data-record>
+                            <CopyValue :label="t('c_personal.pvn_way_record_name', { type: r.type })" :value="r.host" />
+                            <CopyValue :label="t('c_personal.pvn_way_record_value')" :value="r.value" />
+                        </li>
+                    </ul>
+                </template>
+                <div class="pvn-acts"><Btn variant="ghost" :disabled="busy" @click="enterStop">{{ t('c_personal.pvn_enter_stop') }}</Btn></div>
+            </template>
+            <p v-else-if="!entry.needed">{{ t('c_personal.pvn_way_own') }}</p>
+            <template v-else>
+                <p v-if="!entry.names.length">{{ t('c_personal.pvn_way_no_names_yet') }} <a href="/operator/dns">{{ t('c_personal.pvn_cert_link') }}</a></p>
+                <p v-if="!entry.doors.length">{{ t('c_personal.pvn_way_no_doors') }}</p>
+                <ul v-else class="pvn-list">
+                    <li v-for="(d, i) in entry.doors" :key="d.id" data-door>
+                        <span><strong>{{ d.name }}</strong></span>
+                        <span v-if="i === 0 && entry.doors.length > 1" class="frame-chip frame-chip--ok"><Icon name="check" size="sm" />{{ t('c_personal.pvn_door_nearest') }}</span>
+                        <span v-if="doorAbout(d)" class="muted">{{ doorAbout(d) }}</span>
+                        <Btn :variant="i === 0 ? 'primary' : 'secondary'" :disabled="busy || !entry.names.length" :aria-label="t('c_personal.pvn_enter_of', { name: d.name })" @click="enter(d)">{{ t('c_personal.pvn_enter') }}</Btn>
+                    </li>
+                </ul>
+            </template>
+            <template v-if="!entry.way && entry.needed && entry.near.length">
+                <h3>{{ t('c_personal.pvn_near_title') }}</h3>
+                <p>{{ t('c_personal.pvn_near_note') }}</p>
+                <ul class="pvn-list"><li v-for="n in entry.near" :key="n.id" data-near><span data-no-i18n dir="ltr">{{ n.name }}</span><span class="muted">{{ t('c_personal.pvn_door_km', { n: lf.number(Math.round(n.km)) }) }}</span></li></ul>
+                <p><a href="/settings/boxes">{{ t('c_personal.pvn_to_links') }}</a></p>
+            </template>
+        </section>
+
+        <section v-if="state.can_manage && entry && state.role !== 'none'" class="app-setting-card" aria-labelledby="pvn-carry">
+            <h2 id="pvn-carry">{{ t('c_personal.pvn_carry_title') }}</h2>
+            <p>{{ t('c_personal.pvn_carry_note') }}</p>
+            <p v-if="!entry.host && !entry.carries">{{ t('c_personal.pvn_carry_no_address') }}</p>
+            <div v-else class="pvn-switch"><CheckboxField :key="turn" :model-value="entry.carries" :disabled="busy" @update:model-value="carry">{{ t('c_personal.pvn_carry') }}</CheckboxField></div>
+            <template v-if="entry.carries">
+                <ul class="pvn-needs">
+                    <li><Icon name="shield" size="sm" /><span>{{ entry.forward ? t('c_personal.pvn_carry_forward', { port: entry.port, box: entry.forward }) : t('c_personal.pvn_carry_port', { port: entry.port }) }}</span></li>
+                </ul>
+                <p v-if="!entry.carried.length">{{ t('c_personal.pvn_carry_none') }}</p>
+                <ul v-else class="pvn-list">
+                    <li v-for="b in entry.carried" :key="b.id" data-carried>
+                        <span><strong>{{ b.name }}</strong></span>
+                        <span class="frame-chip" :class="b.on ? 'frame-chip--ok' : 'frame-chip--muted'"><Icon :name="b.on ? 'check' : 'minus'" size="sm" />{{ t(b.on ? 'c_personal.pvn_carry_on' : b.allowed ? 'c_personal.pvn_carry_off' : 'c_personal.pvn_carry_refused') }}</span>
+                        <span class="muted" data-no-i18n dir="ltr">{{ b.names.join(', ') }}</span>
+                        <Btn variant="ghost" :disabled="busy" :aria-label="t(b.allowed ? 'c_personal.pvn_box_out_of' : 'c_personal.pvn_box_in_of', { name: b.name })" @click="carryBox(b, !b.allowed)">{{ t(b.allowed ? 'c_personal.pvn_box_out' : 'c_personal.pvn_box_in') }}</Btn>
+                    </li>
+                </ul>
+            </template>
+        </section>
+
+        <section v-if="state.can_manage && state.role !== 'none' && state.paths?.length" class="app-setting-card" aria-labelledby="pvn-paths">
+            <h2 id="pvn-paths">{{ t('c_personal.pvn_paths_title') }}</h2>
+            <ul class="pvn-list">
+                <li v-for="p in state.paths" :key="p.id" data-path>
+                    <span><strong>{{ p.name }}</strong></span>
+                    <span class="frame-chip" :class="p.private ? 'frame-chip--ok' : 'frame-chip--muted'"><Icon :name="p.private ? 'check' : 'minus'" size="sm" />{{ t(p.private ? 'c_personal.pvn_path_private' : 'c_personal.pvn_path_before') }}</span>
+                </li>
+            </ul>
+        </section>
+
         <section class="app-setting-card" aria-labelledby="pvn-what">
             <h2 id="pvn-what">{{ t('c_personal.pvn_what_title') }}</h2>
             <ul>
@@ -193,6 +283,7 @@ const place = computed(() => state.value.members.filter(m => m.can_serve));
                 <li>{{ t('c_personal.pvn_what_linked') }}</li>
                 <li>{{ t('c_personal.pvn_what_down') }}</li>
                 <li>{{ t('c_personal.pvn_what_knows') }}</li>
+                <li>{{ t('c_personal.pvn_what_way') }}</li>
             </ul>
             <p><a href="/node/exposed">{{ t('c_personal.exp_link') }}</a></p>
         </section>

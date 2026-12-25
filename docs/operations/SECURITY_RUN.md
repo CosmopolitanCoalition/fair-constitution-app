@@ -323,6 +323,8 @@ the nginx and Caddy files, and the box services. The rules are pinned in
 | docker-compose.yml | relay | 51820/udp | every address | network | Profile `relay` only. |
 | docker-compose.yml | meeting | 3478/udp | every address | network | Profile `meeting` only: the meeting point of the private network. Its pages have no port of their own. They answer behind `tlsproxy` or the edge, and only on the paths a client needs. |
 | docker-compose.yml | private-net, private-net-pass | none | | | Profile `private-net`. Only outgoing connections. |
+| docker-compose.yml | entry-pass | 8444/tcp (8443 inside) | every address | network | Profile `entry` only: the way in for linked boxes. It reads the name in the opening of a TLS stream and passes the stream on. It holds no certificate and no key. `ENTRY_TLS_PORT` sets the port. |
+| docker-compose.yml | entry-way | none | | | Profile `entry`. It takes streams from `entry-pass` only, and only to the boxes in its list. |
 | docker-compose.yml | vite | 5173 | every address | dev | Profile `dev` only. Off on an installed box. |
 | docker-compose.yml | redis, redis_queue, app, horizon, scheduler, etl | none | | | The cache, the queue and php-fpm publish no port. |
 | docker-compose.public.yml | edge | 80, 443, 443/udp, 8448 | every address | network | The only public front of a public box. |

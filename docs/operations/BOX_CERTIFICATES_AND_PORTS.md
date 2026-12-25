@@ -37,6 +37,7 @@ Open a port only for the row that applies to the box.
 | 7882 | UDP | Router forward to the box | The internet | Calls with people outside the home. | `livekit` |
 | 443 | TCP | Router forward to the meeting point | The internet | Only a box that is a meeting point of the private network (W-1112). At home it is the same port 443 of `tlsproxy`, so the other secure pages of the box answer from outside too. | `tlsproxy`, or `edge` in `docker-compose.public.yml` |
 | 3478 (`MEETING_STUN_PORT`) | UDP | Router forward to the meeting point | The internet | Only a meeting point. Two boxes find their direct way with it. | `meeting` (profile `meeting`) |
+| 443 to 8444 (`ENTRY_TLS_PORT`) | TCP | Router forward: port 443 outside to port 8444 of the box. A public box opens 8444 itself, because its front holds 443. | The internet | Only a box that lets linked boxes come in through it (W-1112). At home the secure pages of the box go on working behind the same port. | `entry-pass` (profile `entry`) |
 | 51820 | UDP | Router forward to the relay box | The internet | Only a box that relays another box. | `relay` |
 | 8443 | TCP | Router forward to the relay box | The internet | Only a box that relays another box. | `relay` |
 | 25 | TCP | Router forward to the box | The internet | Only a box that receives mail itself, or that carries the mail of a linked box. | `mail` |
@@ -122,8 +123,8 @@ The page is `/node/network`, the guide is `/flows/private-network`. Linked boxes
 | Part | What it is |
 |---|---|
 | Meeting point | The program Headscale (compose service `meeting`, profile `meeting`). Any box can be one. One is in use at a time, the others stand ready. |
-| Client | The Tailscale client (`private-net`) and a guard (`private-net-pass`), profile `private-net`, on each box that joins. It opens no port. The guard passes only `/api/federation/`. |
-| Rules | `app/Services/PrivateNetwork/NetworkPolicy.php`. A box reaches a box only when both say that they are linked, and only on port 7480. All else is refused. |
+| Client | The Tailscale client (`private-net`) and a guard (`private-net-pass`), profile `private-net`, on each box that joins. It opens no port. The guard passes only `/api/federation/`. On port 7481 it passes the visitors of a box that comes in through a linked one, unopened. |
+| Rules | `app/Services/PrivateNetwork/NetworkPolicy.php`. A box reaches a box only when both say that they are linked, and only on port 7480. Port 7481 is open for one pair only: from the entry box to the box that chose it. All else is refused. |
 
 What a meeting point needs:
 
@@ -141,11 +142,30 @@ How the role moves:
 - A box follows only a meeting point it is linked with. The page names the boxes that would not follow.
 - While the role moves, signed messages go on over https or the relay.
 
+How the signed messages go:
+
+- A box uses the private address of another box only when two things hold: the meeting point says that the address belongs to that box, and the box itself proves it with its signature. The proof names the key of the device. A new device needs a new proof.
+- `FederationClient` tries the private way first. When nothing was sent, it uses the address it was given, so https and the relay stay the fallback. A message that may have arrived is not sent again. After a failure the private way rests for 60 seconds.
+- Only `/api/federation/` goes that way. Media streams keep their address.
+
+How a home box comes in through a linked box (the entry node):
+
+1. The box needs a name with a certificate, and it is on the private network.
+2. The owner of a linked box with a public address switches on "Let linked boxes in". That starts `entry-pass` and `entry-way` there. The router of a home box sends port 443 to port 8444 of the box.
+3. The owner of the home box selects one of the offered boxes on `/node/network`. The nearest one is first, by the public directory and by the time of its answer.
+4. The name of the home box must lead to the other box. When the home box may change the record, it does that by itself. If not, the page shows the record to copy.
+
+The entry box reads only the name in the opening of the stream. The certificate and its key stay on the home box, which also gets the address of the visitor. The entry box takes no name that it uses itself, or that another box holds.
+
+After "Stop this way in" the record still leads to the entry box, which refuses the name. Change the record when the name is used in another way.
+
+A box that also carries others over the WireGuard relay (profile `relay`) serves both kinds on the port of the relay, because a router sends port 443 to one place only.
+
 The data of the meeting point is in `storage/app/meeting/data`. A copy is made each day in `storage/app/private/meeting-copy`, and the sealed backup of the files takes it along. To put it back: stop the program, copy the three files to `storage/app/meeting/data`, start it. Without the copy nothing is lost for good: the boxes get new keys by themselves.
 
 `docker-compose.headscale.yml` is the older way to run a coordinator by hand. A box uses one of the two.
 
-Code: `app/Services/PrivateNetwork/`. Tests: `tests/Feature/PrivateNetworkTest.php`, `tests/deploy/test_private_net.sh`, `tests/js/privateNetwork.test.mjs`.
+Code: `app/Services/PrivateNetwork/`. Tests: `tests/Feature/PrivateNetworkTest.php`, `tests/Feature/PrivateNetworkWaysTest.php`, `tests/deploy/test_private_net.sh`, `tests/deploy/test_entry_way.php`, `tests/js/privateNetwork.test.mjs`.
 
 ## 7. A key that comes by a pipe, with no page
 

@@ -20,6 +20,14 @@
                     "value": "point"
                 }
             }
+        },
+        {
+            "name": "come-in-through-a-linked-box",
+            "answers": {
+                "way": {
+                    "value": "enter"
+                }
+            }
         }
     ]
 }

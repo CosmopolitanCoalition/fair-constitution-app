@@ -51,6 +51,7 @@ function reply(service) {
         case 'names.entries': return { ...r, lines: [], links: [{ key: 'hn_open_page', href: '/node/local-names' }], records: [{ about: 'override', name: 'box.example.org', value: '192.0.2.9', fields: [['host', 'box'], ['parent', 'example.org'], ['ip', '192.0.2.9'], ['note', 'This box']].map(([name, value]) => ({ name, value })) }] };
         // Row W-1112: private-network and close-box.
         case 'net.state': return { ...r, may_act: true, lines: [{ key: 'pn_none' }, { key: 'pn_offer', args: { name: 'Sample box' } }] };
+        case 'net.doors': return { ...r, may_act: true, lines: [{ key: 'pn_door_first', args: { name: 'Sample box' } }, { key: 'pn_door_more', args: { name: 'Pine box' } }], links: [{ key: 'pn_open_page', href: '/node/network' }] };
         case 'net.ports': return { ...r, lines: ['pn_dns', 'pn_port_web', 'pn_port_find', 'pn_cert_ok'].map((key) => ({ key })), records: [{ about: 'meeting', value: 'net.box.example.org' }], links: [{ key: 'pn_open_page', href: '/node/network' }] };
         case 'ports.state': return { ...r, may_act: true, lines: [{ key: 'cb_trial', args: { n: 90 } }, { key: 'cb_said_not_kept' }] };
         case 'ports.list': return { ...r, lines: [{ key: 'cb_row', args: { name: 'Pages of this box' }, keys: { reach: 'cb_r_mesh' } }, { key: 'cb_odd_who', args: { port: '9999', who: 'sample' } }] };
@@ -135,7 +136,7 @@ const JOB = {
 const ALL = { 'own-domain': D, 'manage-domain': MD, 'box-certificates': BC, 'reach-box': { host: { host: 'box.example.com' } }, 'own-mail': { box: BOXES, line: { value: 'tls' }, address: { host: 'home.example.org' }, service: { mx: 'mx1.example.net', spf: '' } }, 'home-names': {}, 'close-box': {}, 'private-network': {}, 'set-up-bundle': { pick: { id: 'mail_calendar', name: 'Mail and calendar', first: 'account', second: 'mail' }, test: { status: 'accepted' } } };
 const WAY = { host: 'tunnel', make: 'tunnel', token: 'tunnel', port: 'name', point: 'name', test: 'tunnel', router: 'direct', start: 'direct', home: 'direct', auto: 'auto' };
 /* The way of the mail that puts a step of own-mail on the path. */
-const NET_WAY = { ports: 'point', serve: 'point', join: 'join' };
+const NET_WAY = { ports: 'point', serve: 'point', join: 'join', doors: 'enter', enter: 'enter' };
 const MAIL_WAY = { box: 'box', line: 'box', address: 'box', ask: 'box', permit: 'carry', service: 'service', 'save-service': 'service' };
 const NOT = new Set(['not-yet']);
 const answersFor = (id, step) => ({ ...ALL[id], ...(NOT.has(step) ? { look: { status: 'refused' }, test: { status: 'refused' }, home: { status: 'refused' }, keep: { status: 'refused' } } : {}), ...(id === 'reach-box' ? { way: { value: WAY[step] || 'tunnel' } } : {}), ...(id === 'private-network' ? { way: { value: NET_WAY[step] || 'join' } } : {}), ...(id === 'own-mail' ? { way: { value: MAIL_WAY[step] || 'own' } } : {}), ...(JOB[id] ? { job: { value: JOB[id][step] || Object.values(JOB[id])[0] } } : {}) });

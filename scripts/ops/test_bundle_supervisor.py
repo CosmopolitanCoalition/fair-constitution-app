@@ -696,6 +696,7 @@ class MeetingKeyTest(unittest.TestCase):
     def test_other_requests_ask_for_no_key(self):
         self.assertEqual(self.give([], action="stop")[0], [])
         self.assertEqual(self.give([], plan={**PLAN, "profile": "private-net"})[0], [])
+        self.assertEqual(self.give([], plan={**PLAN, "profile": "entry"})[0], [])
 
     def test_the_settings_are_written_before_the_program_starts(self):
         steps = [" ".join(c) for c in bs.PREPARE["meeting_files"]]

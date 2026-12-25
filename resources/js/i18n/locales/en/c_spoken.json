@@ -810,6 +810,9 @@
   "spoken_words_tool_pvn_leave": "Leave the private network; Take this box off the private network",
   "spoken_words_tool_pvn_move": "Move the meeting point; Move the meeting point to; Take over the meeting point",
   "spoken_words_tool_pvn_itself": "Let the meeting point move; The meeting point moves by itself; The meeting point does not move by itself",
+  "spoken_words_tool_pvn_enter": "Let visitors come in through a linked box; Come in through the box; Use a linked box as the way in",
+  "spoken_words_tool_pvn_enter_stop": "Stop coming in through a linked box; Close the way in through the linked box",
+  "spoken_words_tool_pvn_carry": "Let linked boxes in through this box; Do not let linked boxes in through this box; Stop the way in of the box; Let the box in again",
   "spoken_words_keywords_private_network": "private network; meeting point; tailscale; headscale; vpn",
-  "spoken_words_names_private_network": "set up the private network; make a meeting point; join a private network; connect my boxes privately"
+  "spoken_words_names_private_network": "set up the private network; make a meeting point; join a private network; connect my boxes privately; come in through a linked box"
 }

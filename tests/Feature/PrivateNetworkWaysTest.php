@@ -3,11 +3,13 @@
 namespace Tests\Feature;
 
 use App\Models\FederationTransport;
+use App\Services\Assistant\Network\PrivateNetworkTools;
 use App\Services\Federation\FederationClient;
 use App\Services\Federation\InstanceIdentityService;
 use App\Services\Federation\MultiplexClient;
 use App\Services\Federation\TransportEndpoints;
 use App\Services\Federation\TransportService;
+use App\Services\Flows\Box\PrivateNetworkGuide;
 use App\Services\Node\RelayPlan;
 use App\Services\Node\TlsSites;
 use App\Services\PrivateNetwork\EntryNode;
@@ -368,6 +370,68 @@ class PrivateNetworkWaysTest extends PrivateNetworkCase
         $this->assertSame([['Pine box', 4], ['Oak box', 90]], array_map(fn ($d) => [$d['name'], (int) $d['km']], $entry['doors']));
         $this->assertSame([$fir], array_column($entry['near'], 'id'));
         $this->assertTrue($entry['needed']);
+    }
+
+    public function test_the_assistant_and_the_guide_open_the_same_way_in(): void
+    {
+        [$oak, $op] = $this->onNetwork();
+        $pine = $this->box('Pine');
+        $me = (string) $op->id;
+        $tools = app(PrivateNetworkTools::class);
+        $guide = fn (string $id) => app(PrivateNetworkGuide::class)->run($id, \App\Services\Flows\FlowHolder::person($op), []);
+        $this->certificate('elm.example.test');
+        $this->assertNotNull($tools->missing($me, 'pvn_enter', []), 'no box lets this one in yet');
+        $this->assertSame('refused', $guide('net.enter')['status']);
+        $this->assertSame(['pn_door_none'], array_column($guide('net.doors')['lines'], 'key'));
+
+        $open = ['state' => 'open', 'host' => 'oak.example.test', 'port' => 443];
+        $private = 'http://'.self::OAK.':7480';
+        $this->others[$private] = ['way' => $open, 'entry' => ['state' => 'carried', 'host' => 'oak.example.test', 'port' => 443], 'entry_end' => ['state' => 'ended']] + $this->others[$private];
+        $this->others[$pine['url']]['way'] = ['host' => 'pine.example.test'] + $open;
+        \Illuminate\Support\Facades\Cache::put('private-network-near', [['id' => $pine['server_id'], 'name' => 'pine.example.test', 'url' => $pine['url'], 'km' => 4.0]], 86400);
+        $this->travel(61)->minutes();
+        $this->minute($oak);
+        $this->assertSame([['pn_door_first', 'Pine box'], ['pn_door_more', 'Oak box']], array_map(fn ($l) => [$l['key'], $l['args']['name']], $guide('net.doors')['lines']));
+
+        // The name that is said wins over the distance.
+        $this->assertNull($tools->missing($me, 'pvn_enter', ['text' => 'come in through the oak box']));
+        $tools->run($me, 'pvn_enter', ['text' => 'come in through the oak box']);
+        $this->assertSame($oak['server_id'], $this->row()->way_server_id);
+        $this->assertStringContainsString('The way in through Oak box is not open now.', $tools->run($me, 'pvn_state', [])['text']);
+        $this->minute($oak);
+        $this->assertStringContainsString('Visitors come in through Oak box.', $tools->run($me, 'pvn_state', [])['text']);
+        $this->assertContains('pn_door_now', array_column($guide('net.state')['lines'], 'key'));
+        $tools->run($me, 'pvn_enter_stop', []);
+        $this->assertNull($this->row()->way_server_id);
+
+        // With no name the nearest one is asked, by the guide and by the assistant.
+        $this->assertSame('accepted', $guide('net.enter')['status']);
+        $this->assertSame($pine['server_id'], $this->row()->way_server_id);
+        $tools->run($me, 'pvn_enter_stop', []);
+        $tools->run($me, 'pvn_enter', []);
+        $this->assertSame($pine['server_id'], $this->row()->way_server_id);
+    }
+
+    public function test_the_assistant_lets_boxes_in_and_a_named_box_never_turns_the_whole_switch(): void
+    {
+        [$oak, $op] = $this->carrying();
+        $me = (string) $op->id;
+        $tools = app(PrivateNetworkTools::class);
+        $this->assertNotNull($tools->missing($me, 'pvn_carry', []));
+        $stop = ['state' => 'off', 'text' => 'stop the way in of the oak box'];
+        $tools->run($me, 'pvn_carry', $stop);
+        $this->assertTrue((bool) $this->row()->carries, 'Oak does not come in yet, and the others stay');
+        $this->fromBox($oak, ['type' => 'entry', 'names' => ['home.oak.example.test']])->assertJsonPath('state', 'carried');
+        $this->assertStringContainsString('These boxes come in through this one: Oak box.', $tools->run($me, 'pvn_state', [])['text']);
+        $tools->run($me, 'pvn_carry', $stop);
+        $this->assertSame([true, []], [(bool) $this->row()->carries, $this->files()[0]]);
+        $tools->run($me, 'pvn_carry', ['state' => 'on', 'text' => 'let the oak box in again']);
+        $this->assertCount(1, $this->files()[0]);
+        $tools->run($me, 'pvn_carry', ['state' => 'off']);
+        $this->assertFalse((bool) $this->row()->carries);
+        foreach (['Do not let linked boxes in through this box' => 'off', 'Do not allow it' => 'off', 'Let linked boxes in through this box' => 'on', 'Stop the way in of the box' => 'off'] as $words => $state) {
+            $this->assertSame(['state' => $state], PrivateNetworkTools::carryWords($words), $words);
+        }
     }
 
     // ── The box that carries ─────────────────────────────────────────────────────────────────

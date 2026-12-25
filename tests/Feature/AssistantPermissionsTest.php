@@ -81,7 +81,7 @@ class AssistantPermissionsTest extends TestCase
         'nbx_status', 'nbx_mail_test', 'nbx_records', 'nbx_names_test', 'nbx_tunnel',
         // Row W-1112.
         'nbx_ports', 'nbx_close', 'nbx_keep', 'nbx_open', 'nbx_port_reach',
-        'pvn_state', 'pvn_serve', 'pvn_stop', 'pvn_join', 'pvn_leave', 'pvn_move', 'pvn_itself',
+        'pvn_state', 'pvn_serve', 'pvn_stop', 'pvn_join', 'pvn_leave', 'pvn_move', 'pvn_itself', 'pvn_enter', 'pvn_enter_stop', 'pvn_carry',
         // Lane follower-counts.
         'flc_followers',
         // W-1050: the toolkit requests.

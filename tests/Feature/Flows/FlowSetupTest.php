@@ -47,7 +47,7 @@ class FlowSetupTest extends TestCase
         '2026_12_14_100000_household_decision_rule_and_successor', '2026_12_16_120000_create_assistant_tool_switches', '2026_12_17_110000_create_node_bundles_table',
         '2026_12_17_140000_create_node_public_access', '2026_12_17_160000_create_node_measure_samples', '2026_12_18_100000_create_item_audiences', '2026_12_18_150000_create_addresses_and_credential_assets',
         '2026_12_18_170000_create_node_zone_and_relays', '2026_12_25_110000_create_node_bundle_requests', '2026_12_27_100000_create_relationship_roles', '2027_01_24_170000_node_bundle_requests_lease',
-        '2027_02_03_100000_create_node_firewall', '2027_02_04_100000_create_private_network',
+        '2027_02_03_100000_create_node_firewall', '2027_02_04_100000_create_private_network', '2027_02_05_100000_private_network_ways',
     ];
 
     private string $dir;
@@ -251,7 +251,7 @@ class FlowSetupTest extends TestCase
             // Row W-1112: the whole guide is done by voice.
             'close-box' => ['finishes'],
             // The two ports and the name of a meeting point are read on a screen.
-            'private-network' => ['finishes', 'stops at ports'],
+            'private-network' => ['finishes', 'stops at ports', 'finishes'],
         ], $ends);
     }
 

@@ -253,6 +253,36 @@ Health of this box and outside accounts.
 - Words that start it: "Let the meeting point move", "The meeting point moves by itself", "The meeting point does not move by itself".
 - State: Built.
 
+### Come in through a linked box (`pvn_enter`)
+
+- What it does: Let the visitors of this box come in through a linked box that has a public address. The nearest one is used, or the one you name.
+- Reads: The linked boxes that let others in, and the names of this box.
+- Writes: The way in of this box and the DNS record of its name, after you approve it.
+- Approval: It asks you first. It acts only after you approve the card.
+- Smallest device level: S1 (a device that only speaks).
+- Words that start it: "Let visitors come in through a linked box", "Come in through the box", "Use a linked box as the way in".
+- State: Built.
+
+### Stop the way in through a linked box (`pvn_enter_stop`)
+
+- What it does: Close the way in through the linked box. Visitors from outside do not reach this box that way any more.
+- Reads: The way in of this box.
+- Writes: The way in of this box, after you approve it.
+- Approval: It asks you first. It acts only after you approve the card.
+- Smallest device level: S1 (a device that only speaks).
+- Words that start it: "Stop coming in through a linked box", "Close the way in through the linked box".
+- State: Built.
+
+### Let linked boxes in (`pvn_carry`)
+
+- What it does: Say whether linked boxes may come in through this box, for all of them or for one box that you name.
+- Reads: The linked boxes that come in through this box.
+- Writes: One switch of this box, after you approve it.
+- Approval: It asks you first. It acts only after you approve the card.
+- Smallest device level: S1 (a device that only speaks).
+- Words that start it: "Let linked boxes in through this box", "Do not let linked boxes in through this box", "Stop the way in of the box", "Let the box in again".
+- State: Built.
+
 ### Server status (`server_status`)
 
 - What it does: Read box and service health.

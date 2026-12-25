@@ -210,6 +210,8 @@ class FlowActs
         'net.ports' => ['writes' => false, 'fields' => [], 'class' => Box\PrivateNetworkGuide::class],
         'net.serve' => ['writes' => true, 'fields' => [], 'class' => Box\PrivateNetworkGuide::class],
         'net.join' => ['writes' => true, 'fields' => [], 'class' => Box\PrivateNetworkGuide::class],
+        'net.doors' => ['writes' => false, 'fields' => [], 'class' => Box\PrivateNetworkGuide::class],
+        'net.enter' => ['writes' => true, 'fields' => [], 'class' => Box\PrivateNetworkGuide::class],
         'bundle.list' => ['writes' => false, 'fields' => [], 'class' => Box\BundleGuide::class],
         'bundle.add' => ['writes' => true, 'fields' => ['bundle'], 'class' => Box\BundleGuide::class],
         'bundle.first' => ['writes' => false, 'fields' => [], 'class' => Box\BundleGuide::class],

@@ -109,3 +109,64 @@ test('no name in the way of the box: the owner reads what to do', async () => {
     assert.ok(old.m.text().includes(en('pvn_not_ready')) && !old.button(en('pvn_serve')));
     for (const note of ['closed', 'link_ended', 'not_linked']) assert.ok((await open(state({ note }))).m.text().includes(en('pvn_note_' + note)), note);
 });
+
+/* The way in through a linked box, and the boxes that come in through this one. */
+const way = (over = {}) => ({ ready: true, names: ['box.elm.example.org'], way: null, needed: true, doors: [{ id: 'a', name: 'Oak box', ms: 12, km: 3.4 }, { id: 'b', name: 'Pine box', ms: null, km: null }], near: [],
+    carries: false, host: null, port: 443, forward: 8444, program: { state: 'off', waiting: false }, carried: [], ...over });
+const member = (entry, over = {}) => state({ role: 'member', joins: true, client: 'on', primary: { id: 'a', name: 'Oak box', up: true, since: null }, offers: [{ ...oak, used: true }], entry: way(entry), paths: [{ id: 'a', name: 'Oak box', private: true }, { id: 'b', name: 'Pine box', private: false }], ...over });
+const record = { type: 'CNAME', host: 'box.elm.example.org', value: 'oak.example.org' };
+
+test('a home box comes in through the nearest linked box with one press', async () => {
+    const p = await open(member(), { ok: true, body: member({ way: { id: 'a', name: 'Oak box', state: 'asked', dns: null, urls: [], records: [record] } }) });
+    const doors = p.has('data-door').map(textIn);
+    assert.ok(doors[0].includes('Oak box') && doors[0].includes(en('pvn_door_nearest')) && doors[0].includes(en('pvn_door_km', { n: 3 })) && doors[0].includes(en('pvn_door_ms', { n: 12 })));
+    assert.ok(doors[1].includes('Pine box') && !doors[1].includes(en('pvn_door_nearest')));
+    p.m.find(n => n.props?.['aria-label'] === en('pvn_enter_of', { name: 'Oak box' }))[0].props.onClick();
+    await settle(4);
+    assert.deepEqual(p.calls, [['/node/network/act', { act: 'enter', node: 'a' }]]);
+    assert.ok(p.m.text().includes(en('pvn_way_asked', { name: 'Oak box' })) && !p.has('data-door').length && !p.has('data-record').length);
+    await p.press(en('pvn_enter_stop'));
+    assert.deepEqual(p.calls[1][1], { act: 'enter_stop' });
+});
+
+test('each state of the way in has words of its own, and a record that nobody set can be copied', async () => {
+    const at = (s, dns = 'copy') => open(member({ way: { id: 'a', name: 'Oak box', state: s, dns, urls: ['https://box.elm.example.org'], records: [record] } }));
+    for (const s of ['on', 'asked', 'closed', 'name_taken', 'not_on_network', 'refused', 'full', 'no_answer', 'no_names', 'link_ended']) {
+        const p = await at(s);
+        assert.ok(textIn(p.has('data-way')[0]).includes(en('pvn_way_' + s, { name: 'Oak box' })), s);
+        assert.equal(p.m.find(n => n.props?.href === 'https://box.elm.example.org').length, s === 'on' ? 1 : 0, s + ': the address is shown only when it works');
+        assert.equal(p.has('data-record').length, s === 'link_ended' ? 0 : 1, s);
+    }
+    assert.deepEqual((await at('on')).has('data-copy').map(n => n.props['data-copy']), ['net.elm.example.org', record.host, record.value]);
+    const made = await at('on', 'made');
+    assert.ok(made.m.text().includes(en('pvn_way_dns_made')) && !made.has('data-record').length);
+});
+
+test('no way in: the page says what is missing and names boxes near by', async () => {
+    const own = await open(member({ needed: false, host: 'elm.example.org' }));
+    assert.ok(own.m.text().includes(en('pvn_way_own')) && !own.has('data-door').length);
+    const bare = await open(member({ names: [], doors: [], near: [{ id: 'n', name: 'far.example.org', url: 'https://far.example.org', km: 41.6 }] }));
+    for (const k of ['pvn_way_no_names_yet', 'pvn_way_no_doors', 'pvn_near_title', 'pvn_carry_no_address']) assert.ok(bare.m.text().includes(en(k)), k);
+    assert.ok(textIn(bare.has('data-near')[0]).includes(en('pvn_door_km', { n: 42 })));
+    assert.equal((await open(member({ names: [] }))).button(en('pvn_enter')).props.disabled, true);
+});
+
+test('a box with a public address lets linked boxes in, and stops one of them', async () => {
+    const carried = [{ id: 'a', name: 'Oak box', names: ['box.oak.example.org'], allowed: true, on: true }, { id: 'b', name: 'Pine box', names: ['box.pine.example.org'], allowed: false, on: false }];
+    const now = member({ needed: false, host: 'elm.example.org', carries: true, carried });
+    const p = await open(now, { ok: true, body: now });
+    assert.ok(p.m.text().includes(en('pvn_carry_forward', { port: 443, box: 8444 })));
+    assert.ok((await open(member({ host: 'elm.example.org', carries: true, forward: null }))).m.text().includes(en('pvn_carry_port', { port: 443 })));
+    assert.deepEqual(p.has('data-carried').map(n => [en('pvn_carry_on'), en('pvn_carry_refused')].filter(w => textIn(n).includes(w)).length), [1, 1]);
+    p.m.find(n => n.props?.['aria-label'] === en('pvn_box_out_of', { name: 'Oak box' }))[0].props.onClick();
+    await settle(4);
+    p.m.find(n => n.props?.['aria-label'] === en('pvn_box_in_of', { name: 'Pine box' }))[0].props.onClick();
+    await settle(4);
+    assert.deepEqual(p.calls.map(c => c[1]), [{ act: 'carry_box', node: 'a', on: false }, { act: 'carry_box', node: 'b', on: true }]);
+});
+
+test('the page says for each linked box how its messages go', async () => {
+    const p = await open(member());
+    assert.deepEqual(p.has('data-path').map(n => textIn(n).includes(en('pvn_path_private'))), [true, false]);
+    assert.ok(textIn(p.has('data-path')[1]).includes(en('pvn_path_before')));
+});
