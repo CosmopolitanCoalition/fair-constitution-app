@@ -28,6 +28,8 @@
   "join_needs_home": "Confirm where you live to take part",
   "join_needs_home_body": "A resident may apply to join. Confirm where you live first.",
   "worker_needs_home_body": "A resident may register as a worker. Confirm where you live first.",
+  "join_no_members": "This organization takes no members",
+  "join_no_members_body": "It has no ownership structure on record, so it has no kind of membership.",
   "worker_waits": "It counts when the organization signs your work agreement.",
   "no_board_body": "The board appears here after its first election.",
   "board_open": "Board and elections",

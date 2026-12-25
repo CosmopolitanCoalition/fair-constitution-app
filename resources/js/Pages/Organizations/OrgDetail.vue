@@ -477,11 +477,12 @@ function contractStatusBadge(contract) {
                 <!-- Join: membership. -->
                 <section class="frame-card" aria-labelledby="org-join-h">
                     <div class="frame-card-head"><h2 id="org-join-h">{{ t('c_institutions.org_detail.become_member_title', 'Become a member') }}</h2></div>
-                    <JoinLevels v-model="membershipForm.level_id" :organization-id="organization.id" :choose="!myMembership && can.join" :member="myMembership?.status === 'active'" />
+                    <JoinLevels v-model="membershipForm.level_id" :organization-id="organization.id" :choose="!myMembership && can.join && organization.takes_members !== false" :member="myMembership?.status === 'active'" />
                     <p v-if="myMembership" class="org-state" role="status">
-                        <span class="frame-chip frame-chip--ok"><Icon name="check" size="sm" />{{ t('c_institutions.org_detail.member_banner_title', 'You are a member.') }}</span>
+                        <span v-if="myMembership.status === 'active'" class="frame-chip frame-chip--ok"><Icon name="check" size="sm" />{{ t('c_institutions.org_detail.member_banner_title', 'You are a member.') }}</span>
                         <span>{{ t('c_orgspace.membership_line', { kind: stateWord('kind', myMembership.kind), state: stateWord('join', myMembership.status) }) }}</span>
                     </p>
+                    <EmptyState v-else-if="organization.takes_members === false" icon="users" :title="t('c_orgspace.join_no_members')" :body="t('c_orgspace.join_no_members_body')" />
                     <template v-else-if="can.join">
                         <p class="org-muted">{{ t('c_institutions.org_detail.apply_join_gloss', 'Apply to join this organization. Membership begins when your request is accepted under its bylaws.') }}</p>
                         <form novalidate @submit.prevent="submitMembership">

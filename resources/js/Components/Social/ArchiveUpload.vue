@@ -27,7 +27,7 @@ async function load() {
     const j = await ask(withQuery('/posts/archive/uploads', { owner: props.owner }));
     const before = reads.value;
     rows.value = j.data || [];
-    if (before && !reads.value) emit('changed');
+    if (before && !reads.value) { notice.value = ''; emit('changed'); } // the box has read it; the list says the result
 }
 // While the box reads a file, the list says how far it is.
 function look() {

@@ -82,7 +82,7 @@ async function make(o) {
                 <form v-else-if="state.ready" class="me-form" @submit.prevent="make(row.owner)">
                     <p class="muted">{{ t('c_personal.sit_none_yet') }}</p>
                     <Field :id="`sit-title-${key(row.owner)}`" :label="t('c_personal.sit_f_site_title')"><template #control="{ id }"><input :id="id" v-model="form(row.owner).title" class="field-input" type="text" maxlength="120" required></template></Field>
-                    <Field :id="`sit-slug-${key(row.owner)}`" :label="t('c_personal.sit_f_slug')" :hint="t('c_personal.sit_slug_hint')"><template #control="{ id, describedBy }"><input :id="id" v-model="form(row.owner).slug" class="field-input" type="text" maxlength="40" pattern="[a-z0-9][a-z0-9-]{1,38}[a-z0-9]" autocomplete="off" spellcheck="false" required :aria-describedby="describedBy"></template></Field>
+                    <Field :id="`sit-slug-${key(row.owner)}`" :label="t('c_personal.sit_f_slug')" :hint="t('c_personal.sit_slug_hint')"><template #control="{ id, describedBy }"><input :id="id" v-model="form(row.owner).slug" class="field-input" type="text" maxlength="40" pattern="[a-z0-9][a-z0-9\-]{1,38}[a-z0-9]" autocomplete="off" spellcheck="false" required :aria-describedby="describedBy"></template></Field>
                     <div><Btn variant="primary" type="submit" :disabled="busy">{{ t('c_personal.sit_make') }}</Btn></div>
                 </form>
                 <!-- W-1037: a site from another box. Only an owner with no site can take one. -->

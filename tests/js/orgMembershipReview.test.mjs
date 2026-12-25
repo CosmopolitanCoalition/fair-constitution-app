@@ -19,19 +19,19 @@ const flush = async () => { await Vue.nextTick(); await Vue.nextTick(); };
 // search inputs are not rendered by the stub, but keep this as a guard.
 globalThis.document = globalThis.document || { activeElement: null };
 
-async function fixture(t, { manage = true, pendingMembers = null, agentSearch = null } = {}) {
+async function fixture(t, { manage = true, pendingMembers = null, agentSearch = null, organization = {}, myMembership = null, join = false, url = '/organizations/org1?section=members' } = {}) {
     const posts = [], visits = [];
-    const page = Vue.reactive({ url: '/organizations/org1?section=members', props: { flash: {}, errors: {} } });
+    const page = Vue.reactive({ url, props: { flash: {}, errors: {} } });
     const props = Vue.reactive({
         surface: { forms: [{ id: 'F-ORG-001', name: 'Organization Profile Management', alias: null }, { id: 'F-ORG-002', name: 'Candidate Endorsement Grant', alias: null }] },
-        organization: { id: 'org1', name: 'Guild', status: 'active', purpose: '', agent: { name: 'Agent One', is_viewer: true } },
+        organization: { id: 'org1', name: 'Guild', status: 'active', purpose: '', agent: { name: 'Agent One', is_viewer: true }, ...organization },
         machine: [],
         ownership: { structure: 'member_owned', isCgc: false, stakes: [], memberCounts: {}, structureHistory: [] },
         board: null,
         endorsements: { incoming: [], granted: [], total: 0 },
-        documents: [], contracts: [], myMembership: null, myWorker: null, jobs: [],
+        documents: [], contracts: [], myMembership, myWorker: null, jobs: [],
         pendingMembers, agentSearch,
-        can: { manage, join: false, registerWorker: false, cosign: false, steerEconomy: false },
+        can: { manage, join, registerWorker: false, cosign: false, steerEconomy: false },
     });
     const context = vm.createContext({ URL, console, Date, document: { activeElement: null } });
     const cache = new Map(), real = new Set(['Pages/Organizations/OrgDetail.vue']);
@@ -127,4 +127,22 @@ test('a non-manager sees no review or transfer controls and files nothing', asyn
     assert.equal(f.button('Transfer agency'), undefined);
     assert.equal(f.button('Search people'), undefined);
     assert.equal(f.posts.length, 0);
+});
+
+test('an application that waits is not shown as a membership', async t => {
+    const url = '/organizations/org1';
+    const waiting = await fixture(t, { url, join: true, myMembership: { kind: 'member', status: 'applied' } });
+    assert.doesNotMatch(waiting.text(), /You are a member/);
+    assert.match(waiting.text(), /Your membership as Member is waiting for a decision/);
+    const member = await fixture(t, { url, join: true, myMembership: { kind: 'member', status: 'active' } });
+    assert.match(member.text(), /You are a member/);
+});
+
+test('an organization without an ownership structure says so and offers no application', async t => {
+    const url = '/organizations/org1';
+    const none = await fixture(t, { url, join: true, organization: { takes_members: false } });
+    assert.equal(none.button('Apply for membership'), undefined);
+    assert.ok(none.nodes().some(n => n.props.title === 'This organization takes no members'));
+    const takes = await fixture(t, { url, join: true, organization: { takes_members: true } });
+    assert.ok(takes.button('Apply for membership'));
 });

@@ -185,8 +185,8 @@ class ResidencyController extends Controller
     }
 
     /**
-     * GET /civic/jurisdictions/search?q= — declare-form picker. Name/slug
-     * ILIKE, boundary required (pings must be containable), prefix matches
+     * GET /civic/jurisdictions/search?q= — declare-form picker: a name, or
+     * a name typed without accents; boundary required (pings must be containable), prefix matches
      * first, then deepest (smallest) boundaries — the contract says declare
      * the SMALLEST boundary you live inside.
      */
@@ -198,23 +198,7 @@ class ResidencyController extends Controller
             return response()->json(['results' => []]);
         }
 
-        $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $q);
-        $like    = "%{$escaped}%";
-        $prefix  = "{$escaped}%";
-
-        $rows = DB::table('jurisdictions as j')
-            ->leftJoin('jurisdictions as p', 'p.id', '=', 'j.parent_id')
-            ->whereNull('j.deleted_at')
-            ->whereNotNull('j.geom')
-            ->where(function ($query) use ($like) {
-                $query->where('j.name', 'ilike', $like)
-                    ->orWhere('j.slug', 'ilike', $like);
-            })
-            ->orderByRaw('(j.name ILIKE ?) DESC', [$prefix])
-            ->orderByDesc('j.adm_level')
-            ->orderBy('j.name')
-            ->limit(20)
-            ->get(['j.id', 'j.name', 'j.slug', 'j.adm_level', 'p.name as parent_name']);
+        $rows = $this->placesNamed(mb_strtolower(mb_substr($q, 0, 80)));
 
         return response()->json([
             'results' => $rows->map(fn ($row) => [
@@ -225,6 +209,44 @@ class ResidencyController extends Controller
                 'parent_name' => $row->parent_name,
             ]),
         ]);
+    }
+
+    /**
+     * The places for a typed name, at most 20: the exact name first, then names that start with the text, then
+     * names that hold it, and the smaller place first. Each step reads one index of names and is asked only when
+     * the steps before it found too few. One question over name and slug together walked all 951,000 rows of
+     * the demo box and stopped at the time limit, so nobody found a place there.
+     */
+    private function placesNamed(string $q): \Illuminate\Support\Collection
+    {
+        $literal = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $q);
+        $ids = fn (string $column, string $like) => DB::table('jurisdictions')->whereNull('deleted_at')
+            ->whereRaw("{$column} like ? escape '!'", [$like])->limit(60)->pluck('id')->all();
+
+        $found = [...DB::table('jurisdictions')->whereNull('deleted_at')->whereRaw('lower(name) = ?', [$q])->limit(60)->pluck('id')->all(),
+            ...$ids('lower(name)', $literal.'%')];
+        if (count(array_unique($found)) < 20) {
+            array_push($found, ...$ids('lower(name)', '%'.$literal.'%'));
+        }
+        if ($found === [] && preg_match('/^[a-z0-9 \-]+$/', $q) === 1) {
+            // A name typed without its accents ("sao paulo") stands in the slug. No index answers this, so it has a few seconds.
+            $found = rescue(fn () => DB::transaction(function () use ($ids, $q) {
+                if (DB::getDriverName() === 'pgsql') {
+                    DB::statement("SET LOCAL statement_timeout = '8s'");
+                }
+
+                return $ids('slug', '%'.str_replace(' ', '-', $q).'%');
+            }), [], false);
+        }
+
+        return DB::table('jurisdictions as j')->leftJoin('jurisdictions as p', 'p.id', '=', 'j.parent_id')
+            ->whereIn('j.id', array_values(array_unique($found)))->whereNotNull('j.geom')
+            ->get(['j.id', 'j.name', 'j.slug', 'j.adm_level', 'p.name as parent_name'])
+            ->sortBy(function ($j) use ($q) {
+                $name = mb_strtolower((string) $j->name);
+
+                return [$name === $q ? 0 : (str_starts_with($name, $q) ? 1 : 2), -(int) $j->adm_level, $name];
+            })->take(20)->values();
     }
 
     /** F-IND-003 — declare residency at the smallest containing boundary. */

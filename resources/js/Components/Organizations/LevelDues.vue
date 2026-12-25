@@ -28,10 +28,10 @@ const stopped = ref(false);
 
 onMounted(async () => {
     try {
-        const ask = (u) => csrfFetch(u, { headers: { Accept: 'application/json' } }).then((r) => (r.ok ? r.json() : {}));
+        const ask = (u) => csrfFetch(u, { headers: { Accept: 'application/json' } }).then((r) => { if (!r.ok) error.value = t('c_orgspace.mem_failed'); return r.ok ? r.json() : {}; });
         const [d, l] = await Promise.all([ask(`${base}/level-dues`), ask(`${base}/join-levels`)]);
         mine.value = d.mine || null; prices.value = d.prices || {}; levels.value = l.levels || [];
-    } catch { mine.value = null; }
+    } catch { mine.value = null; error.value = t('c_orgspace.mem_failed'); }
     loaded.value = true;
 });
 const payable = computed(() => levels.value.filter((l) => prices.value[l.id] && !l.locked));
@@ -90,7 +90,7 @@ async function pay() {
                 <p class="muted">{{ t('c_orgspace.mem_dues_where') }}</p>
             </template>
         </form>
-        <p v-else-if="mine" class="muted">{{ t('c_orgspace.mem_dues_none') }}</p>
+        <p v-else-if="mine || !error" class="muted">{{ t('c_orgspace.mem_dues_none') }}</p>
         <template v-if="mine?.repeats">
             <p class="muted">{{ t('c_zq_connect.du_repeats') }}</p>
             <Btn type="button" variant="ghost" size="sm" :disabled="busy" @click="stop">{{ t('c_zq_connect.du_stop') }}</Btn>

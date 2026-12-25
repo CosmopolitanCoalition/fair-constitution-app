@@ -113,6 +113,7 @@ watch(ownerKey, (k) => {
 const accountOf = id => (state.value.accounts || []).find(a => a.provider === id) || null;
 /* The state of one provider in words and a mark: both values saved, needs the signing value, not connected. */
 const payState = p => (!accountOf(p.id) ? 'none' : accountOf(p.id).signing_set || p.signing === false ? 'ok' : 'needs'); // some providers sign nothing
+const payWord = p => (payState(p) === 'ok' && p.signing === false ? 'c_boxspace.pay_state_key' : PAY_WORD[payState(p)]); // one key, no signing value
 const PAY_WORD = { ok: 'c_boxspace.pay_state_ok', needs: 'c_boxspace.pay_state_needs', none: 'c_boxspace.pay_state_none' };
 const payLook = p => ({ ok: ['check', 'ok'], needs: ['alert-triangle', 'warn'], none: ['minus', 'muted'] })[payState(p)];
 const guideOf = p => `/connections/payments/${p.id}/setup?${new URLSearchParams(owner())}`;
@@ -263,7 +264,7 @@ const payAddress = b => `${window.location.origin}${b.pay_url}`;
             <section v-for="p in state.providers" :key="p.id" class="wz-card" :aria-labelledby="'pay-p-' + p.id">
                 <div class="frame-card-head">
                     <h3 :id="'pay-p-' + p.id">{{ p.name }}</h3>
-                    <span class="frame-chip" :class="'frame-chip--' + payLook(p)[1]"><Icon :name="payLook(p)[0]" size="sm" />{{ t(PAY_WORD[payState(p)]) }}</span>
+                    <span class="frame-chip" :class="'frame-chip--' + payLook(p)[1]"><Icon :name="payLook(p)[0]" size="sm" />{{ t(payWord(p)) }}</span>
                 </div>
                 <dl v-if="accountOf(p.id)" class="wz-facts">
                     <template v-if="accountOf(p.id).server"><dt>{{ t('c_boxspace.pay_server') }}</dt><dd><bdi dir="ltr">{{ accountOf(p.id).server }}</bdi></dd></template>
@@ -272,14 +273,14 @@ const payAddress = b => `${window.location.origin}${b.pay_url}`;
                     <dt>{{ t('c_boxspace.pay_key_ends') }}</dt><dd>{{ accountOf(p.id).key_hint || t('c_boxspace.pay_key_none') }}</dd>
                     <dt>{{ t('c_boxspace.pay_notices') }}</dt><dd>{{ payState(p) === 'needs' ? t('c_personal.pay_signing_missing') : accountOf(p.id).notice_at ? t('c_personal.pay_notices_last', { when: day(accountOf(p.id).notice_at) }) : t(p.signing === false ? 'c_personal.pay_notices_wait' : 'c_personal.pay_notices_none') }}</dd>
                 </dl>
-                <CheckboxField v-if="accountOf(p.id)" :model-value="!!accountOf(p.id).payer_names" :disabled="busy" @update:model-value="v => savePayerNames(p, v)">{{ t('c_personal.pay_payer_names') }}</CheckboxField>
+                <CheckboxField v-if="accountOf(p.id)" :model-value="!!accountOf(p.id).payer_names" :disabled="busy" @update:model-value="v => savePayerNames(p, v)">{{ t('c_personal.pay_payer_names') }}<span class="visually-hidden"> {{ p.name }}</span></CheckboxField>
                 <p v-if="checked[p.id]" role="status" class="settings-notice" :class="{ 'settings-notice--error': !checked[p.id].ok }">{{ checked[p.id].message }}</p>
                 <p v-if="accountOf(p.id)?.running" class="settings-notice">{{ t('c_zq_connect.pay_running', { n: accountOf(p.id).running }) }}</p>
                 <div class="wz-actions">
                     <Link class="btn" :class="payState(p) === 'ok' ? 'btn--secondary' : 'btn--primary'" :href="guideOf(p)">{{ t('c_personal.srp_start') }}<span class="visually-hidden"> {{ p.name }}</span></Link>
-                    <Btn v-if="accountOf(p.id)" variant="secondary" :disabled="busy" @click="checkAccount(p)">{{ t('c_personal.pay_check') }}</Btn>
+                    <Btn v-if="accountOf(p.id)" variant="secondary" :disabled="busy" @click="checkAccount(p)">{{ t('c_personal.pay_check') }}<span class="visually-hidden"> {{ p.name }}</span></Btn>
                     <span class="wz-grow"></span>
-                    <Btn v-if="accountOf(p.id)" variant="danger" :disabled="busy" @click="removeAccount(accountOf(p.id))">{{ t('c_boxspace.wz_disconnect') }}</Btn>
+                    <Btn v-if="accountOf(p.id)" variant="danger" :disabled="busy" @click="removeAccount(accountOf(p.id))">{{ t('c_boxspace.wz_disconnect') }}<span class="visually-hidden"> {{ p.name }}</span></Btn>
                 </div>
             </section>
         </section>

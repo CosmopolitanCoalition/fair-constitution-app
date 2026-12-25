@@ -66,6 +66,7 @@
   "wz_disconnected": "{name} is disconnected.",
   "wz_done": "Done, back to Accounts and keys",
   "pay_state_ok": "Both values are saved",
+  "pay_state_key": "The key is saved",
   "pay_state_needs": "Needs the signing value",
   "pay_state_none": "Not connected",
   "pay_key_ends": "Key ends in",
