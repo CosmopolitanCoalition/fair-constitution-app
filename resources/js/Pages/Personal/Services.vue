@@ -191,6 +191,7 @@ function addAnother(p) {
         <template #intro>{{ inStep ? t(`c_setupconnect.part_${part}_b`) : t('c_personal.svc_intro') }}</template>
         <template v-if="!inStep" #actions>
             <Link class="btn btn--ghost btn--sm" href="/connections/payments"><Icon name="briefcase" size="sm" />{{ t('c_personal.pay_link') }}</Link>
+            <Link class="btn btn--ghost btn--sm" href="/connections/chats"><Icon name="message-square" size="sm" />{{ t('c_personal.clk_svc_link') }}</Link>
             <Link class="btn btn--ghost btn--sm" href="/broadcasts/send"><Icon name="play" size="sm" />{{ t('c_personal.pbr_link') }}</Link>
             <Link class="btn btn--ghost btn--sm" href="/settings"><Icon name="sliders" size="sm" />{{ t('c_me.all_settings') }}</Link>
         </template>

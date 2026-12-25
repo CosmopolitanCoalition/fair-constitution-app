@@ -198,6 +198,7 @@ return [
     'app/Services/Legislature/TypeBDistrictMapper.php#apply' => 1,
     'app/Services/Legislature/TypeBDistrictMapper.php#applyInto' => 1,
     'app/Services/Maps/GeojsonPrewarmPlanner.php#build' => 3,
+    'app/Services/Matrix/Bridges/BridgeLoginClient.php#token' => 1, // W-1118: the word Discord asks for in front of the token of a bot
     'app/Services/Matrix/Bridges/BridgeSetup.php#databaseStatements' => 4, // W-1118: parts of SQL statements
     'app/Services/Matrix/Bridges/BridgeSetup.php#databaseUri' => 1, // W-1118: the kind and the default host of the database
     'app/Services/Matrix/CarveoutEmitterService.php#emitAntispam' => 1,

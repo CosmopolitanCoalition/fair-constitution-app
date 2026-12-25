@@ -61,6 +61,7 @@
     {"id":"workspace-security","href":"/connections/security","label":"Sign-in security","area":"settings","kit":"individual","operator":false,"sandbox":false,"spoken":["security","passkeys","sign-in security","workspace security"]},
     {"id":"workspace-services","href":"/connections/services","label":"Connected services","area":"settings","kit":"individual","operator":false,"sandbox":false,"spoken":["services","connected accounts","connected services","workspace services"]},
     {"id":"settings-connection-offer","href":"/connections/offer","label":"Connections to offer","area":"settings","kit":"individual","operator":false,"sandbox":false,"spoken":["connections to offer","settings connection offer","connection offer","connection offer settings"]},
+    {"id":"settings-outside-chats","href":"/connections/chats","label":"Outside chats","area":"settings","kit":"individual","operator":false,"sandbox":false,"spoken":["outside chats","settings outside chats","outside chats settings"]},
     {"id":"workspace-payments","href":"/connections/payments","label":"Payments","area":"settings","kit":"individual","operator":false,"sandbox":false,"spoken":["payments","workspace payments"]},
     {"id":"workspace-connections","href":"/connections","label":"Connections","area":"settings","kit":"individual","operator":false,"sandbox":false,"spoken":["connections","workspace connections"]},
     {"id":"assistant-keys","href":"/assistant-keys","label":"Assistant keys","area":"settings","kit":"individual","operator":false,"sandbox":false,"spoken":["assistant keys"]},

@@ -77,6 +77,8 @@ const laneRoutes = readdirSync(path.join(root, 'routes/setup_v2')).filter((f) =>
 const NOT_PAGES = new Set([
     // W-0548: data reads of the phone page and the messages page: the recent calls, and the ways to reach somebody outside.
     '/outside/calls', '/outside/ways',
+    // W-1118: data reads of the bridged chats, of the links that need the person, and of the servers of a Discord bot.
+    '/bridge-chats', '/connections/chats/needs', '/connections/chats/servers',
     // Sign-in steps, redirects and one-time links. They send the person on and show no page of their own.
     '/oauth/authorize', '/continue', '/kiosk/enter', '/learn/guides', '/operator/console',
     // W-0666 (one sign-in): the old operator sign-in address. It sends a guest to /login and a signed-in person to /operator.
@@ -327,7 +329,7 @@ test('each menu is made from the rows', () => {
     // Desk, fleet 14 merge: Map, Economy achievements and Record translation make forty-seven items.
     // Lane account-close-export (W-0651): My data makes forty-eight.
     // Lane home-shares (W-0729, W-0723): Home folders and Your other nodes make forty-nine.
-    assert.equal(SETTINGS_NAV.length, 58); // lane names-mail added Names at home; fleet 16 added mail; fleet 17 added six; W-1050 added Toolkits; W-1108 added Connections to offer
+    assert.equal(SETTINGS_NAV.length, 59); // lane names-mail added Names at home; fleet 16 added mail; fleet 17 added six; W-1050 added Toolkits; W-1108 added Connections to offer; W-1118 added Outside chats
     assert.equal(SETTINGS_NAV.filter((item) => item.operator).length, 10);
 });
 

@@ -133,6 +133,8 @@ const PAGE_ROWS = [
     { id: 'workspace-services', label: 'Connected services', icon: 'gear', href: '/connections/services', area: 'settings' },
     // Work row W-1108: every outside service with a guide, with what is connected, put off and refused.
     { id: 'settings-connection-offer', label: 'Connections to offer', icon: 'link', href: '/connections/offer', area: 'settings', labelKey: 'c_connlist.title' },
+    // W-1118: a person links an own WhatsApp, Signal or Telegram account or an own Discord bot.
+    { id: 'settings-outside-chats', label: 'Outside chats', icon: 'message-square', href: '/connections/chats', area: 'settings', labelKey: 'c_personal.clk_title' },
     // Lane pay-connections (W-0750): payment handles, the owner's own payment provider, pay buttons and reports.
     { id: 'workspace-payments', label: 'Payments', icon: 'globe', href: '/connections/payments', area: 'settings', labelKey: 'c_personal.pay_title' },
     { id: 'workspace-connections', label: 'Connections', icon: 'lock', href: '/connections', area: 'settings' },
@@ -463,6 +465,7 @@ const SETTINGS_MENU = [
     ['security', 'workspace-security', 'set_nav_security'],
     ['services', 'workspace-services', 'set_nav_services'],
     ['connection-offer', 'settings-connection-offer', 'cnl_nav'],
+    ['outside-chats', 'settings-outside-chats', 'clk_title'], // W-1118
     ['keys', 'workspace-connections', 'set_nav_keys'],
     ['assistant-keys', 'assistant-keys', 'aks_nav'],
     ['interfaces', 'settings-interfaces', 'ifc_nav'],

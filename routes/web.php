@@ -1064,6 +1064,21 @@ Route::middleware('auth')->prefix('connections')->group(function () {
     Route::get('/phone/{step}', [$cof, 'phoneState'])->whereUuid('step')->middleware('throttle:120,1,cnl-phone-state')->name('connections.phone.state');
     Route::delete('/phone/{step}', [$cof, 'phoneClose'])->whereUuid('step')->name('connections.phone.close');
 });
+// W-1118: the page Outside chats. A person links an own WhatsApp, Signal or Telegram account or an own Discord bot. The page asks again every two seconds while a code waits. Ending a sign-in and taking an account away have no tight throttle (escape hatch).
+Route::middleware('auth')->prefix('connections/chats')->group(function () {
+    $clk = \App\Http\Controllers\Personal\ChatLinksController::class;
+    Route::get('/', [$clk, 'page'])->name('connections.chats');
+    Route::get('/data', [$clk, 'data'])->middleware('throttle:60,1,clk-data')->name('connections.chats.data');
+    Route::get('/needs', [$clk, 'needs'])->middleware('throttle:20,1,clk-needs')->name('connections.chats.needs');
+    Route::get('/servers', [$clk, 'servers'])->middleware('throttle:30,1,clk-servers')->name('connections.chats.servers');
+    Route::post('/servers/{server}', [$clk, 'bring'])->where('server', '[0-9]{5,25}')->middleware('throttle:20,1,clk-bring')->name('connections.chats.bring');
+    Route::delete('/accounts/{account}', [$clk, 'unlink'])->whereUuid('account')->name('connections.chats.unlink');
+    $services = array_keys(\App\Services\Matrix\Bridges\BridgeCatalog::SERVICES);
+    Route::post('/{service}/link', [$clk, 'start'])->whereIn('service', $services)->middleware('throttle:12,1,clk-start')->name('connections.chats.start');
+    Route::post('/{service}/wait', [$clk, 'wait'])->whereIn('service', $services)->middleware('throttle:120,1,clk-wait')->name('connections.chats.wait');
+    Route::post('/{service}/answer', [$clk, 'answer'])->whereIn('service', $services)->middleware('throttle:12,1,clk-answer')->name('connections.chats.answer');
+    Route::delete('/{service}/link', [$clk, 'cancel'])->whereIn('service', $services)->name('connections.chats.cancel');
+});
 // Work row W-1108: the phone side. The link of the code lasts ten minutes and works one time; it signs the phone in for that one step (KeepPhoneStep).
 Route::prefix('phone-step')->group(function () {
     $pst = \App\Http\Controllers\Auth\PhoneStepController::class;

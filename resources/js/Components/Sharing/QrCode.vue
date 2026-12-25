@@ -23,6 +23,8 @@ const props = defineProps({
     showText: { type: Boolean, default: true },
     // The width of the picture.
     size: { type: String, default: '12rem' },
+    // W-1118: the value is a sign-in, not an address. No text names it, and the page says itself how to scan it.
+    secret: { type: Boolean, default: false },
 });
 
 const { t } = useI18n();
@@ -39,7 +41,7 @@ const code = computed(() => {
 });
 const box = computed(() => (code.value ? code.value.size + BORDER * 2 : 0));
 const path = computed(() => (code.value ? toSvgPath(code.value.modules, BORDER) : ''));
-const alt = computed(() => [props.label || t('c_personal.qrl_alt'), props.value].join(': '));
+const alt = computed(() => (props.secret ? props.label || t('c_personal.qrl_alt') : [props.label || t('c_personal.qrl_alt'), props.value].join(': ')));
 const ends = computed(() => {
     if (props.endsAt === null || props.endsAt === '' || props.endsAt === undefined) return '';
     const d = props.endsAt instanceof Date ? props.endsAt : new Date(props.endsAt);
@@ -67,8 +69,8 @@ async function copy() {
         </svg>
         <p v-else class="qrl-note">{{ t('c_personal.qrl_too_long') }}</p>
         <figcaption>
-            <p class="qrl-note">{{ t('c_personal.qrl_scan') }}</p>
-            <div v-if="showText" class="qrl-text">
+            <p v-if="!secret" class="qrl-note">{{ t('c_personal.qrl_scan') }}</p>
+            <div v-if="showText && !secret" class="qrl-text">
                 <code class="qrl-address">{{ value }}</code>
                 <Btn variant="secondary" size="sm" @click="copy">{{ copied ? t('c_personal.qrl_copied') : t('c_personal.qrl_copy') }}</Btn>
             </div>

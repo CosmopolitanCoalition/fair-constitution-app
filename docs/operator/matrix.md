@@ -102,6 +102,17 @@ How the chats reach the pages:
 - A room that may leave this box is not shown. Its bridge must be set up again.
 - `php artisan matrix:read-bridges` reads the chats again, for example after a backup was put back.
 
+How a person links an account:
+
+- Each person opens **Outside chats** (`/connections/chats`, in Settings), or the guide `link-outside-chat`.
+  WhatsApp and Telegram take a QR code or a phone number. Signal takes a QR code. Discord takes the token of a bot,
+  never a personal account. Telegram can also take a bot.
+- The app asks the bridge for each step over the bridge's own login interface. The bridge keeps the sign-in.
+  The app keeps the service, the account number of the bridge and the state, in the table `bridge_accounts`.
+- The page says when a link needs the person again. The owner of the box does not see who linked what.
+- Unlink signs the account out of the bridge. The chats that are on this box stay.
+- A passkey question of WhatsApp and a picture puzzle of Signal cannot be answered on the page. The page says so.
+
 Rules for a bridge:
 
 - Telegram needs an app number and an app hash from <https://my.telegram.org/apps>. The owner saves them on the page.
