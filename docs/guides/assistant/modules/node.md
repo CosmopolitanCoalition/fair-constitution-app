@@ -133,6 +133,36 @@ Health of this box and outside accounts.
 - Words that start it: "Make a tunnel for", "Make the tunnel for", "Make me a tunnel for", "Open a tunnel for".
 - State: Built.
 
+### Bridges to outside chats (`brg_status`)
+
+- What it does: Say which bridges to outside chats run on this box: WhatsApp, Signal, Telegram and Discord.
+- Reads: The last report of the box on each bridge.
+- Writes: Nothing.
+- Approval: It reads only. It changes nothing.
+- Smallest device level: S2 (a device that speaks and shows what the owner shares).
+- Words that start it: "Which bridges run", "Which chat bridges run", "Status of the bridges", "Does the WhatsApp bridge run", "Does the Signal bridge run", "Does the Telegram bridge run", "Does the Discord bridge run".
+- State: Built.
+
+### Start a bridge (`brg_start`)
+
+- What it does: Start the bridge to WhatsApp, Signal, Telegram or Discord on this box. Only the owner of the box.
+- Reads: Whether the bridge has what it needs.
+- Writes: One request to start the program, after you approve it.
+- Approval: It asks you first. It acts only after you approve the card.
+- Smallest device level: S1 (a device that only speaks).
+- Words that start it: "Start the WhatsApp bridge", "Start the Signal bridge", "Start the Telegram bridge", "Start the Discord bridge", "Turn on the bridge to", "Start the bridge to".
+- State: Built.
+
+### Stop a bridge (`brg_stop`)
+
+- What it does: Stop the bridge to WhatsApp, Signal, Telegram or Discord on this box. The chats that are here stay. Only the owner of the box.
+- Reads: Nothing.
+- Writes: One request to stop the program, after you approve it.
+- Approval: It asks you first. It acts only after you approve the card.
+- Smallest device level: S1 (a device that only speaks).
+- Words that start it: "Stop the WhatsApp bridge", "Stop the Signal bridge", "Stop the Telegram bridge", "Stop the Discord bridge", "Turn off the bridge to", "Stop the bridge to".
+- State: Built.
+
 ### Server status (`server_status`)
 
 - What it does: Read box and service health.

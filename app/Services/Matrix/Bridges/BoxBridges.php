@@ -112,7 +112,7 @@ class BoxBridges
             return __('The app hash of Telegram has 32 letters and digits. Copy it again from the page of Telegram.');
         }
         $old = DB::table(self::TABLE)->where('service', 'telegram')->first();
-        $secretId = PersonalSecrets::keep($userId, self::SECRET_NAME, self::PROVIDER, $hash);
+        $secretId = PersonalSecrets::keep($userId, __(self::SECRET_NAME), self::PROVIDER, $hash);
         if ($old?->secret_id && (string) $old->secret_id !== $secretId) {
             // Another owner of the box stored it before. One copy is in use.
             DB::table('user_secrets')->where('id', $old->secret_id)->where('provider', self::PROVIDER)->delete();
