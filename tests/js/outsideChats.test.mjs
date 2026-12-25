@@ -157,6 +157,8 @@ test('the chats go with the account only when the person ticks it, and old chats
     await p.press('Yes, delete them');
     assert.deepEqual(p.calls.at(-1), { method: 'DELETE', url: '/connections/chats/signal/stored', body: null });
     assert.doesNotMatch(p.m.text(), /still on this box/);
+    row = { ...row, left: 1 };
+    assert.match((await open(PAGE, { owner: false }, () => [200, { services: [row] }])).m.text(), /1 chat of Signal is still on this box/);
 });
 
 // ── A bridged chat ──────────────────────────────────────────────────────────────────────────

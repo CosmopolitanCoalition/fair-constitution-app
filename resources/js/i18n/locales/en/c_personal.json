@@ -11632,7 +11632,7 @@
   "clk_unlink_chats": "Also delete its chats from this box",
   "clk_unlink_chats_note": "This cannot be undone. The chats stay in {name} on your phone. Backups of this box keep them until they are replaced.",
   "clk_unlinked_all": "Your {name} account is unlinked. The box deletes its chats now.",
-  "clk_left": "{n} chats of {name} are still on this box.",
+  "clk_left": "{n} chat of {name} is still on this box. | {n} chats of {name} are still on this box.",
   "clk_left_delete": "Delete these chats",
   "clk_left_yes": "Yes, delete them",
   "clk_left_no": "Keep them",

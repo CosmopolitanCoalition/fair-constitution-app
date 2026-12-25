@@ -441,6 +441,20 @@ class BridgedChatsTest extends TestCase
         // The number is the one of the first try, so a message that did arrive then is not sent twice.
         $this->assertSame("send/m.room.message/m-$m", $this->sent[0]['path']);
 
+        // A message that failed and was taken back is not sent again.
+        $this->down = true;
+        $gone = (string) Str::uuid();
+        $this->postJson("/bridge-chats/$id/messages", ['body' => 'Not this', 'key' => $gone])->assertOk();
+        $this->deleteJson("/bridge-chats/$id/messages/$gone")->assertOk();
+        $this->down = false;
+        $this->postJson("/bridge-chats/$id/messages/$gone/again")->assertStatus(422);
+        $this->assertCount(1, $this->sent);
+        // It had reached the chat server after all: the room is told that it was taken back.
+        $this->push([['content' => ['msgtype' => 'm.text', 'body' => 'Not this', 'org.statecraft.message' => $gone]] + $this->text('$late', '@u-ann:box.test', '')]);
+        $this->assertSame(["redact/\$late/d-$gone", '@u-ann:box.test'], [$this->sent[1]['path'], $this->sent[1]['as']]);
+        $this->assertSame([null, 2], [DB::table('bridge_messages')->where('id', $gone)->value('body_sealed'), DB::table('bridge_messages')->count()]);
+        array_pop($this->sent);
+
         // The bridge says the person is no longer in the chat.
         $this->push([['type' => 'm.room.member', 'room_id' => self::ROOM, 'event_id' => '$x', 'sender' => '@whatsappbot:box.test', 'state_key' => '@u-ann:box.test', 'content' => ['membership' => 'leave'], 'origin_server_ts' => 1]]);
         $this->postJson("/bridge-chats/$id/messages", ['body' => 'Hello'])->assertStatus(422);

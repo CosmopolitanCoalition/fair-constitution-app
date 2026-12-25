@@ -91,7 +91,7 @@ class BridgeSender
     public function again(string $uid, string $messageId): ?string
     {
         [$chat, $m] = $this->own($uid, $messageId);
-        if ($m === null || $m->status !== 'failed') {
+        if ($m === null || $m->status !== 'failed' || $m->removed_at !== null) {
             return __('That message was not found.');
         }
         if (($no = $this->closed($chat)) !== null) {

@@ -3,6 +3,7 @@
 namespace App\Services\Matrix\Bridges;
 
 use App\Models\User;
+use App\Services\Auth\AccountClosure;
 use App\Services\Backup\BackupAlerts;
 use App\Services\Node\BundlePrograms;
 use App\Services\Notifier\Notifier;
@@ -16,6 +17,7 @@ use Illuminate\Support\Facades\Schema;
  *
  *   links     each person with a linked account: the bridge says how it stands. A link that must be made again,
  *             or that did not connect for a day, tells its person one time. Nobody else hears of it.
+ *   closed    the links of a closed account end, so no message of the outside service arrives for it any more.
  *   programs  a bridge that its owner started and that does not run, or does not answer, on two looks in a row
  *             tells the owner of the box, one time for each stop.
  */
@@ -38,8 +40,10 @@ class BridgeWatch
             $some = DB::table(BridgeAccounts::TABLE)->when($last !== null, fn ($q) => $q->where('user_id', '>', $last))
                 ->distinct()->orderBy('user_id')->limit(100)->pluck('user_id');
             foreach ($some as $uid) {
-                $user = User::query()->find($uid);
-                if ($user !== null) {
+                $user = User::withTrashed()->find($uid);
+                if ($user !== null && ($user->trashed() || in_array((string) $user->status, AccountClosure::STATUSES, true))) {
+                    $this->signOut($user);
+                } elseif ($user !== null) {
                     rescue(fn () => $this->accounts->refresh($user));
                     $out['asked']++;
                     $out['told'] += $this->tell((string) $uid);
@@ -50,6 +54,14 @@ class BridgeWatch
         $out['stopped'] = $this->programs();
 
         return $out;
+    }
+
+    /** A closed account keeps no link. The chats that are here stay with its other data. A bridge that is down is asked again at the next look. */
+    private function signOut(User $user): void
+    {
+        foreach (DB::table(BridgeAccounts::TABLE)->where('user_id', $user->id)->pluck('id') as $id) {
+            rescue(fn () => $this->accounts->unlink($user, (string) $id));
+        }
     }
 
     /** Tells the person of each link that needs them. One time for each time the link broke. */

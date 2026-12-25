@@ -59,8 +59,10 @@ class BridgeRoomClient
         if ($key === '') {
             return false;
         }
-        Http::baseUrl(rtrim((string) config('matrix.synapse_url'), '/'))->withToken($key)->acceptJson()->connectTimeout(4)->timeout(20)
-            ->delete('/_synapse/admin/v2/rooms/'.rawurlencode($roomId), ['purge' => true, 'block' => false])->throw();
+        $answer = Http::baseUrl(rtrim((string) config('matrix.synapse_url'), '/'))->withToken($key)->acceptJson()->connectTimeout(4)->timeout(20)
+            ->delete('/_synapse/admin/v2/rooms/'.rawurlencode($roomId), ['purge' => true, 'block' => false]);
+        // A room that is gone already is no fault.
+        $answer->status() === 404 || $answer->throw();
 
         return true;
     }

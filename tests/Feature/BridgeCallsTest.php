@@ -293,6 +293,24 @@ class BridgeCallsTest extends TestCase
         $this->assertCount(2, $told);
     }
 
+    public function test_a_closed_account_keeps_no_link_and_its_chats_stay(): void
+    {
+        foreach ([[$this->ann, 'acc-1'], [$this->ben, 'acc-9']] as [$who, $account]) {
+            DB::table('bridge_accounts')->insert(['id' => (string) Str::uuid(), 'user_id' => $who->id, 'service' => 'whatsapp', 'account' => $account, 'state' => 'on', 'created_at' => now(), 'updated_at' => now()]);
+        }
+        $this->logins['acc-9'] = 'CONNECTED';
+        $this->chat($this->ann);
+        DB::table('users')->where('id', $this->ann->id)->update(['status' => 'closed']);
+        self::$runs['whatsapp'] = false;
+        app(BridgeWatch::class)->look();
+        $this->assertSame(2, DB::table('bridge_accounts')->count(), 'A bridge that is down is asked again later.');
+        self::$runs['whatsapp'] = true;
+        app(BridgeWatch::class)->look();
+        $this->assertSame([(string) $this->ben->id], DB::table('bridge_accounts')->pluck('user_id')->all());
+        $this->assertSame(['acc-9'], array_keys($this->logins), 'The bridge signed the account out.');
+        $this->assertSame(1, DB::table('bridge_chats')->count());
+    }
+
     // ── Deletion ─────────────────────────────────────────────────────────────────────────────
 
     public function test_unlink_keeps_the_chats_and_the_person_deletes_them_after(): void
@@ -401,11 +419,11 @@ class BridgeCallsTest extends TestCase
     }
 
     /** @return array{0: string, 1: string} the answer and the id of the call */
-    private function ring(object $channel, string $digit = '1'): array
+    private function ring(object $channel, string $digit = '1', string $from = '+15550100777'): array
     {
         $sid = 'CA'.str_repeat($digit, 32);
 
-        return [$this->hook($channel, 'voice', ['CallSid' => $sid, 'From' => '+15550100777']), (string) DB::table('telephone_calls')->where('external_id', $sid)->value('id')];
+        return [$this->hook($channel, 'voice', ['CallSid' => $sid, 'From' => $from]), (string) DB::table('telephone_calls')->where('external_id', $sid)->value('id')];
     }
 
     public function test_a_caller_joins_with_the_code_of_the_link_after_the_host_lets_them_in(): void
@@ -451,6 +469,13 @@ class BridgeCallsTest extends TestCase
         $this->postJson("/api/v1/outside/phone-stream/$call/room", [], ['X-Stream-Mark' => $mark])->assertForbidden();
         $this->assertStringContainsString('This call has ended', $this->hook($channel, 'room-done', [], $call));
         $this->assertNull(DB::table('guest_phone_calls')->value('stream_mark'));
+
+        // The same telephone does not come back on this link. Another one waits for the host as usual.
+        [, $second] = $this->ring($channel, '2');
+        $this->assertStringContainsString('The host ended your visit', $this->hook($channel, 'room-code', ['Digits' => $code], $second));
+        $this->assertSame(1, GuestCallSeat::query()->count());
+        [, $third] = $this->ring($channel, '3', '+15550100888');
+        $this->assertStringContainsString('room-wait/'.$third, $this->hook($channel, 'room-code', ['Digits' => $code], $third));
     }
 
     public function test_wrong_codes_end_the_call_and_a_dead_link_has_no_code(): void

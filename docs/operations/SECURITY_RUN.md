@@ -329,6 +329,7 @@ the nginx and Caddy files, and the box services. The rules are pinned in
 | docker-compose.headscale.yml | headscale | 8080 | 127.0.0.1 | local | Already local. |
 | docker-compose.voice-assistant.yml | whisper, whisper-live, piper | 10300, 10301, 10200 | 127.0.0.1 | local | Already local. |
 | docker-compose.livekit-host.yml | livekit | host network | every address | network | The overlay states why: media must reach every address of the box. |
+| docker-compose.livekit-host.yml | redis_queue | 6390 to 6379 | 127.0.0.1 | local | Only with this overlay. The call server on the host network reaches the queue here for calls by telephone. |
 
 Programs on the box that are not containers:
 

@@ -238,10 +238,15 @@ class BridgeChats
         $chatId = (string) $chat->id;
         if ($m['mark'] !== null) {
             // The echo of a message that was written here.
-            $known = DB::table('bridge_messages')->where('chat_id', $chatId)->where('id', $m['mark'])->where('direction', 'out')->first(['id', 'event_id']);
+            $known = DB::table('bridge_messages')->where('chat_id', $chatId)->where('id', $m['mark'])->where('direction', 'out')->first(['id', 'event_id', 'removed_at']);
             if ($known !== null) {
                 if ($known->event_id === null) {
                     DB::table('bridge_messages')->where('id', $known->id)->update(['event_id' => $m['event_id'], 'status' => 'sending', 'error' => null, 'updated_at' => now()]);
+                    if ($known->removed_at !== null) {
+                        // It was taken back here while nobody knew that it had left the box. Now the room hears it too.
+                        [$room, $mxid, $event, $txn] = [(string) $chat->room_id, (string) $chat->mxid, (string) $m['event_id'], 'd-'.$known->id];
+                        dispatch(fn () => app(BridgeRoomClient::class)->redact($room, $mxid, $event, $txn));
+                    }
                 }
 
                 return false;

@@ -65,6 +65,7 @@ export const ENTRY_PORTS = [
     ['docker-compose.voice-local.yml', 'livekit', '7880', 'local', 'voice test on one Windows machine'],
     ['docker-compose.voice-local.yml', 'livekit', '7881', 'local', 'voice test on one Windows machine'],
     ['docker-compose.voice-local.yml', 'livekit', '7882/udp', 'local', 'voice test on one Windows machine'],
+    ['docker-compose.livekit-host.yml', 'redis_queue', '6379', 'local', 'the queue, for a call server on the host network (calls by telephone, W-1118)'],
 ];
 
 // The services that hold data or run the queue. None of them may face the network.

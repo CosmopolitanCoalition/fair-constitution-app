@@ -223,8 +223,8 @@ onBeforeUnmount(() => { gone = true; clearTimeout(timer); document.removeEventLi
                     </li>
                 </ul>
 
-                <div v-if="s.left" class="clk-ask" role="group" :aria-label="t('c_personal.clk_left', { name: s.name, n: s.left })">
-                    <p>{{ t('c_personal.clk_left', { name: s.name, n: s.left }) }}</p>
+                <div v-if="s.left" class="clk-ask" role="group" :aria-label="t('c_personal.clk_left', { name: s.name, n: s.left }, s.left)">
+                    <p>{{ t('c_personal.clk_left', { name: s.name, n: s.left }, s.left) }}</p>
                     <div v-if="forgetting !== s.id"><Btn variant="ghost" size="sm" :disabled="busy" @click="forgetting = s.id">{{ t('c_personal.clk_left_delete') }}</Btn></div>
                     <template v-else>
                         <span role="alert">{{ t('c_personal.clk_unlink_chats_note', { name: s.name }) }}</span>

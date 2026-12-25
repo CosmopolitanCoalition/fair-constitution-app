@@ -24,6 +24,7 @@ use Illuminate\Support\Str;
  *
  * GUARDS
  *   A code belongs to one number and one guest link, and it ends with the link.
+ *   A telephone that the host removed or refused does not come back on the same link.
  *   Three wrong codes end a call. After thirty wrong codes in one hour the number asks for no code for a while.
  *   The sound stream carries a mark that is made for one call; the program shows it with each question.
  *   The host sees "Telephone" and the last three digits, never the full number.
@@ -141,6 +142,9 @@ class PhoneRooms
             DB::table('guest_phone_calls')->where('id', $rec->id)->update(['tries' => (int) $rec->tries + 1, 'updated_at' => now()]);
 
             return (int) $rec->tries + 1 >= self::TRIES ? $this->bye($call, __('That code is not right. Goodbye.')) : $this->ask($channel, $call, true);
+        }
+        if (($no = $this->turnedAway($invite, $call)) !== null) {
+            return $this->bye($call, $no);
         }
         $end = substr((string) preg_replace('/\D+/', '', (string) $call->remote), -3);
         $seat = $this->guests->joinByPhone($invite, (string) $call->id, strlen($end) === 3 ? __('Telephone :digits', ['digits' => $end]) : __('Telephone'));
@@ -268,6 +272,24 @@ class PhoneRooms
     }
 
     // ── Inside ───────────────────────────────────────────────────────────────────────────────
+
+    /** The host removed or refused this telephone on this link before. The same rule holds for a browser. A hidden number is not known again. */
+    private function turnedAway(Invite $invite, object $call): ?string
+    {
+        if (preg_match('/^\+\d{6,}$/D', (string) $call->remote) !== 1) {
+            return null;
+        }
+        $seats = DB::table('guest_phone_calls as g')->join('telephone_calls as c', 'c.id', '=', 'g.call_id')->where('g.channel_id', $call->channel_id)
+            ->where('c.remote', $call->remote)->whereNotNull('g.seat_id')->pluck('g.seat_id');
+        $status = GuestCallSeat::query()->whereIn('id', $seats->all())->where('invite_id', $invite->getKey())
+            ->whereIn('status', [GuestCallSeat::STATUS_REMOVED, GuestCallSeat::STATUS_REFUSED])->value('status');
+
+        return match ($status) {
+            GuestCallSeat::STATUS_REMOVED => __('The host ended your visit.'),
+            GuestCallSeat::STATUS_REFUSED => __('The host did not admit you.'),
+            default => null,
+        };
+    }
 
     /** @return array{0: ?object, 1: ?object, 2: ?GuestCallSeat} the call of this number, its record and its seat */
     private function load(object $channel, string $callId): array
