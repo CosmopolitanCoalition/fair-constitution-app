@@ -7,6 +7,7 @@ use App\Services\Import\ImportLedger;
 use App\Services\OutsideArchive\Readers\ExportReader;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 /**
  * W-1114. Reads one export file into the archive, in bounded runs.
@@ -336,7 +337,8 @@ class ArchiveReader
         } catch (QueryException $e) {
             // One post the database does not take must not hold back the others. When the database
             // itself is away, the next save fails too and the read goes on later from its last place.
-            report($e);
+            // The message of the error holds the text of the post, so only its code is logged.
+            Log::warning('outside archive: a post was not saved', ['file' => (string) $row->id, 'code' => (string) $e->getCode()]);
 
             return 'save';
         }
