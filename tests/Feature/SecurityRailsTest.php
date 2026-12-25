@@ -142,6 +142,8 @@ class SecurityRailsTest extends TestCase
         'internal/broadcast/auth' => ['inbound hook', 'the stream server; the shared secret or a push token'],
         'api/etl/geodata/pump-kick' => ['inbound hook', 'the geodata worker; only an active run id advances the pump'],
         'api/etl/geodata/chain-kick' => ['inbound hook', 'the geodata supervisor; a bounded, idempotent kick of a scheduled command'],
+        'ap/inbox' => ['inbound hook', 'the open social protocol (SocialInbox); the message counts only with the fresh signature of the account it names, checked before anything changes; throttled'],
+        'ap/profiles/{profile}/inbox' => ['inbound hook', 'the open social protocol (SocialInbox); the message counts only with the fresh signature of the account it names, checked before anything changes; throttled'],
         'oauth/token' => ['inbound hook', 'OIDC token; client secret and PKCE'],
         'oauth/userinfo' => ['inbound hook', 'OIDC userinfo; the bearer access token'],
         'storage/{path}' => ['framework', 'the file address of the local disk (serve on); the framework takes a write only with a signed, timed address'],

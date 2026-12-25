@@ -320,6 +320,58 @@ class OrgDiscordSetupTest extends TestCase
         $this->assertCount(1, $told);
         $this->assertSame([], $this->calls);
         $this->actingAs($ada)->postJson("/organizations/$org/discord-setup/invite", [])->assertForbidden();
+
+        // The officer gets a link that asks to join, and a text. The box posts it nowhere.
+        Schema::dropIfExists('invites');
+        Schema::create('invites', function ($t) {
+            $t->uuid('id')->primary();
+            $t->string('handle', 40)->unique();
+            $t->boolean('is_custom')->default(false);
+            $t->uuid('inviter_user_id')->nullable();
+            $t->string('kind', 32);
+            $t->text('destination');
+            $t->string('label', 160)->nullable();
+            $t->integer('max_uses')->nullable();
+            $t->integer('uses')->default(0);
+            $t->timestampTz('expires_at')->nullable();
+            $t->timestampTz('revoked_at')->nullable();
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        // An organization with a structure has members to join; the ledger of the box is not part of this test.
+        Schema::table('organizations', fn ($t) => $t->string('structure')->nullable());
+        DB::table('organizations')->update(['structure' => \App\Models\Organization::STRUCTURE_NONPROFIT]);
+        $this->mock(\App\Services\AuditService::class)->shouldIgnoreMissing()->shouldReceive('append')->andReturn(new \App\Models\AuditEntry);
+        $invite = $this->actingAs($agent)->postJson("/organizations/$org/discord-setup/invite", ['days' => 7])->assertOk()->json('invite');
+        $this->assertSame(1, DB::table('invites')->count());
+        $this->assertStringContainsString($invite['url'], $invite['text']);
+        $this->assertStringStartsWith('Garden Club has its own place now', $invite['text']);
+        $this->assertSame([], $this->calls);
+    }
+
+    public function test_the_links_and_groups_of_a_person_are_in_the_export_and_go_with_a_closed_account(): void
+    {
+        ['agent' => $agent, 'org' => $org] = $this->ready();
+        [$ada, $ben] = [$this->person('ada@example.org'), $this->person('ben@example.org')];
+        foreach ([[$ada, self::ADA], [$ben, self::BEN]] as [$u, $id]) {
+            $this->member($org, $u);
+            $this->people[$id] = ['roles' => [self::gid(2)], 'nick' => null];
+            $this->actingAs($u)->putJson("/organizations/$org/discord-roles/me", ['discord_user_id' => $id])->assertOk();
+            $this->actingAs($agent)->postJson("/organizations/$org/discord-setup/waiting/{$u->id}")->assertOk();
+        }
+        DB::table('org_discord_members')->update(['proof_code' => 'SECRETCODE']);
+        $copy = app(\App\Services\Account\ExportSections::class)->build('connections', (string) $ada->id)['connections/organization-groups.json'];
+        $this->assertStringContainsString(self::ADA, $copy);
+        $this->assertStringNotContainsString(self::BEN, $copy);
+        $this->assertStringNotContainsString('SECRETCODE', $copy);
+        $this->assertCount(1, json_decode($copy, true)['groups']);
+
+        (require base_path('database/migrations/2027_01_06_130000_create_account_exports_and_closures.php'))->up();
+        DB::table('account_closures')->insert(['id' => (string) Str::uuid(), 'user_id' => $ada->id, 'status' => 'closed', 'closed_at' => now()->subDays(40), 'purge_after' => now()->subDay(), 'created_at' => now(), 'updated_at' => now()]);
+        app(\App\Services\Account\AccountPurge::class)->work(20);
+        foreach (['org_discord_members', 'org_group_members'] as $table) {
+            $this->assertSame([(string) $ben->id], DB::table($table)->pluck('user_id')->all(), $table);
+        }
     }
 
     public function test_the_rights_of_a_channel_are_counted_as_discord_counts_them(): void
