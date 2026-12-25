@@ -67,7 +67,7 @@ abstract class MetaExport extends ExportReader
         $from = self::fix($m['sender_name'] ?? null);
         $mine = $this->me !== null && $from === $this->me;
         // The folder of a conversation is named after the people in it, with a number behind.
-        $thread = basename(dirname($part['entry']));
+        $thread = mb_scrub(basename(dirname($part['entry'])));
 
         return [new \App\Services\OutsideArchive\ArchivedPost(
             basis: self::basis('message:'.$thread, $at, $from."\0".$text."\0".($m['timestamp_ms'] ?? ''), $files[0]['path'] ?? null),

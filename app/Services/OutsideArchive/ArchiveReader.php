@@ -5,6 +5,7 @@ namespace App\Services\OutsideArchive;
 use App\Services\Import\FileCopy;
 use App\Services\Import\ImportLedger;
 use App\Services\OutsideArchive\Readers\ExportReader;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -330,7 +331,15 @@ class ArchiveReader
             return 'no_date';
         }
 
-        return $this->archive->keep((string) $row->owner_type, (string) $row->owner_id, $platform, $post, (string) $row->id, (string) $row->run_id) ? 'new' : 'known';
+        try {
+            return $this->archive->keep((string) $row->owner_type, (string) $row->owner_id, $platform, $post, (string) $row->id, (string) $row->run_id) ? 'new' : 'known';
+        } catch (QueryException $e) {
+            // One post the database does not take must not hold back the others. When the database
+            // itself is away, the next save fails too and the read goes on later from its last place.
+            report($e);
+
+            return 'save';
+        }
     }
 
     private function media(object $row, string $platform): \Illuminate\Database\Query\Builder
@@ -382,7 +391,7 @@ class ArchiveReader
 
             return 'file';
         }
-        $kept = $set(['state' => 'kept', 'kind' => $type[0], 'mime' => $type[1], 'name' => mb_substr(basename($entry), 0, 250), 'bytes' => $bytes, 'sha256' => $sha, 'path' => $rel]);
+        $kept = $set(['state' => 'kept', 'kind' => $type[0], 'mime' => $type[1], 'name' => mb_substr(mb_scrub(basename($entry)), 0, 250), 'bytes' => $bytes, 'sha256' => $sha, 'path' => $rel]);
         if ($kept === 0) {
             @unlink($full); // the post was removed while its file was copied
         }

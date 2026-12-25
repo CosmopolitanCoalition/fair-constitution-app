@@ -81,10 +81,10 @@ abstract class ExportReader
         return $at->isFuture() || $at->year < 1990 ? null : $at;
     }
 
-    /** A text value without blanks at the ends, or an empty text. */
+    /** A text value without blanks at the ends, or an empty text. A NUL character goes: the database does not take it. */
     protected static function text(mixed $value): string
     {
-        return is_scalar($value) && ! is_bool($value) ? trim(str_replace("\r\n", "\n", mb_scrub((string) $value))) : '';
+        return is_scalar($value) && ! is_bool($value) ? trim(str_replace(["\0", "\r\n"], ['', "\n"], mb_scrub((string) $value))) : '';
     }
 
     /** A web address, or null. */

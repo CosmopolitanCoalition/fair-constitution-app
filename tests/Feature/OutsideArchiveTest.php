@@ -126,6 +126,22 @@ class OutsideArchiveTest extends TestCase
         $this->assertSame('done', $reader->work($id, 5));
     }
 
+    public function test_one_post_the_database_does_not_take_does_not_hold_back_the_others(): void
+    {
+        $ann = $this->person('ann');
+        $tweet = fn (int $id, string $text) => ['tweet' => ['id_str' => (string) $id, 'created_at' => 'Wed Oct 10 20:19:24 +0000 2018', 'full_text' => $text]];
+        $path = $this->zip(['data/tweets.js' => 'window.YTD.tweets.part0 = '.json_encode([$tweet(1, "One\0 word"), $tweet(2, 'poison'), $tweet(3, 'Last')])]);
+        DB::unprepared("create trigger oa_poison before insert on outside_archive_posts when new.body = 'poison' begin select raise(abort, 'not taken'); end");
+        $run = $this->bring($ann, $path);
+        $this->assertSame(['done', 2, 1], [$run['state'], $run['counts']['new'], $run['counts']['refused']]);
+        $this->assertStringContainsString('could not be saved', $run['problems'][0]);
+        // PostgreSQL refuses a text with a NUL character, so none is kept.
+        $this->assertEqualsCanonicalizing(['One word', 'Last'], DB::table('outside_archive_posts')->pluck('body')->all());
+        // The refused post is not noted as brought in: a later read takes it.
+        DB::unprepared('drop trigger oa_poison');
+        $this->assertSame([1, 2], [($again = $this->bring($ann, $path))['counts']['new'], $again['counts']['known']]);
+    }
+
     public function test_a_full_disk_stops_the_read_and_the_owner_goes_on_later(): void
     {
         $ann = $this->person('ann');
