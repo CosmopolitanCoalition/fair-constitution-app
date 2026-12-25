@@ -58,7 +58,6 @@
   "import_backup_panel.upload_restore": "Преузми и обнови",
   "import_backup_panel.uploading": "Преузимање у току…",
   "jurisdiction_counts_grid.grand_total_title": "Укупан број становништва на свим нивоима",
-  "jurisdiction_counts_grid.level_n": "Ниво {level}",
   "jurisdiction_counts_grid.raster_load_hint": "Рачунање становништва почиње након учитавања растера — ови бројачи остају на 0% док се плочице становништва не учитају у базу података.",
   "jurisdiction_counts_grid.sum_at_level_title": "Збир становништва на овом нивоу",
   "jurisdiction_counts_grid.total_rows": "Укупно редова",

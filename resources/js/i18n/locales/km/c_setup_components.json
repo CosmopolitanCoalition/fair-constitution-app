@@ -58,7 +58,6 @@
   "import_backup_panel.upload_restore": "បង្ហោះ និងស្តារឡើងវិញ",
   "import_backup_panel.uploading": "កំពុងបង្ហោះ…",
   "jurisdiction_counts_grid.grand_total_title": "ចំនួនប្រជាជនសរុបគ្រប់កម្រិត",
-  "jurisdiction_counts_grid.level_n": "កម្រិត {level}",
   "jurisdiction_counts_grid.raster_load_hint": "ការគណនាប្រជាជននឹងធ្វើឡើងបន្ទាប់ពីការ load raster ត្រូវបានបញ្ចប់ — គិតលេខទាំងនេះនឹងនៅ 0% រហូតដល់ population tiles ត្រូវបាន load ចូលក្នុង database រួចរាល់។",
   "jurisdiction_counts_grid.sum_at_level_title": "ផលបូកនៃប្រជាជននៅកម្រិតនេះ",
   "jurisdiction_counts_grid.total_rows": "ជួរដេកសរុប",

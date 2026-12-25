@@ -136,7 +136,7 @@ onBeforeUnmount(() => {
     <main ref="root" class="dck-present" :class="{ 'is-resting': !awake && !touch, 'is-touch': touch }" data-tv-keys="own"
         @pointermove="onPointerMove" @pointerdown="onPointerMove" @focusin="wake">
         <h1 class="visually-hidden">{{ deck.name }}</h1>
-        <div ref="stage" class="dck-present__stage" tabindex="0" :aria-label="t('c_personal.dck_stage_label', { name: deck.name })" :aria-roledescription="t('c_personal.dck_slide_role')"
+        <div ref="stage" class="dck-present__stage" role="group" tabindex="0" :aria-label="t('c_personal.dck_stage_label', { name: deck.name })" :aria-roledescription="t('c_personal.dck_slide_role')"
             @pointerdown="onDown" @pointerup="onUp" @pointercancel="swipe = null">
             <div v-if="slide" class="dck-present__slide"><DeckSlide :slide="slide" /></div>
             <p v-else class="dck-present__empty">{{ t('c_personal.dck_empty') }}</p>

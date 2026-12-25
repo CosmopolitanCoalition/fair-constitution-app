@@ -58,7 +58,6 @@
   "import_backup_panel.upload_restore": "Прикачи и обнови",
   "import_backup_panel.uploading": "Прикачување…",
   "jurisdiction_counts_grid.grand_total_title": "Вкупен број на население низ сите нивоа",
-  "jurisdiction_counts_grid.level_n": "Ниво {level}",
   "jurisdiction_counts_grid.raster_load_hint": "Пресметката на населението се врши по завршувањето на вчитувањето на растерот — овие броила остануваат на 0% додека плочките за населението не се вчитаат во базата.",
   "jurisdiction_counts_grid.sum_at_level_title": "Збир на население на ова ниво",
   "jurisdiction_counts_grid.total_rows": "Вкупно редови",

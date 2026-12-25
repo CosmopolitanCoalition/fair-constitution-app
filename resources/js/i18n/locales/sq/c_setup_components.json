@@ -58,7 +58,6 @@
   "import_backup_panel.upload_restore": "Ngarko dhe rivendos",
   "import_backup_panel.uploading": "Duke ngarkuar…",
   "jurisdiction_counts_grid.grand_total_title": "Totali i popullsisë në të gjitha nivelet",
-  "jurisdiction_counts_grid.level_n": "Niveli {level}",
   "jurisdiction_counts_grid.raster_load_hint": "Llogaritja e popullsisë bëhet pas përfundimit të ngarkimit të rasterave — këto numërues qëndrojnë në 0% derisa pllakat e popullsisë të përfundojnë ngarkimin në bazën e të dhënave.",
   "jurisdiction_counts_grid.sum_at_level_title": "Shuma e popullsisë në këtë nivel",
   "jurisdiction_counts_grid.total_rows": "Totali i rreshtave",

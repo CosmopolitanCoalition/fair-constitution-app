@@ -58,7 +58,6 @@
   "import_backup_panel.upload_restore": "Хуулж оруулах & сэргээх",
   "import_backup_panel.uploading": "Хуулж оруулж байна…",
   "jurisdiction_counts_grid.grand_total_title": "Бүх түвшний нийт хүн ам",
-  "jurisdiction_counts_grid.level_n": "Түвшин {level}",
   "jurisdiction_counts_grid.raster_load_hint": "Хүн амын тооцоолол raster ачаалал дууссаны дараа хийгдэнэ — хүн амын tile-ууд мэдээллийн санд ачаалж дуусах хүртэл эдгээр тоолуур 0% хэвээр байна.",
   "jurisdiction_counts_grid.sum_at_level_title": "Энэ түвшний хүн амын нийлбэр",
   "jurisdiction_counts_grid.total_rows": "Нийт мөр",

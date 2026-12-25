@@ -19189,10 +19189,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "Level :lvl": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "Levy": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"

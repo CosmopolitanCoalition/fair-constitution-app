@@ -58,7 +58,6 @@
   "import_backup_panel.upload_restore": "আপলোড এবং পুনঃস্থাপন",
   "import_backup_panel.uploading": "আপলোড হচ্ছে…",
   "jurisdiction_counts_grid.grand_total_title": "সব স্তরের জনসংখ্যার মোট যোগফল",
-  "jurisdiction_counts_grid.level_n": "স্তর {level}",
   "jurisdiction_counts_grid.raster_load_hint": "রাস্টার লোড সম্পন্ন হওয়ার পর জনসংখ্যার হিসাব করা হয় — ডাটাবেসে পপুলেশন টাইল লোড শেষ না হওয়া পর্যন্ত এই কাউন্টারগুলো ০% থাকে।",
   "jurisdiction_counts_grid.sum_at_level_title": "এই স্তরের জনসংখ্যার যোগফল",
   "jurisdiction_counts_grid.total_rows": "মোট সারি",

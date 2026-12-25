@@ -91,7 +91,7 @@ onMounted(() => {
                     <p v-if="c.address" class="muted">{{ c.address }}</p>
                     <template v-if="c.status === 'pending'">
                         <p>{{ t('c_personal.cnn_numbers_say') }}</p>
-                        <p class="cnn-numbers" :aria-label="t('c_personal.cnn_numbers_label')"><strong>{{ c.fingerprint }}</strong></p>
+                        <p class="cnn-numbers"><span class="visually-hidden">{{ t('c_personal.cnn_numbers_label') }}</span> <strong>{{ c.fingerprint }}</strong></p>
                         <p class="muted">
                             {{ c.confirmed_here ? t('c_personal.cnn_here_yes') : t('c_personal.cnn_here_no') }}
                             · {{ c.confirmed_there ? t('c_personal.cnn_there_yes') : t('c_personal.cnn_there_no') }}

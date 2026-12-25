@@ -132,15 +132,11 @@ class SimSnapshot
             }
         }
 
-        $labels = [0 => 'Planet', 1 => 'Countries', 2 => 'States / Provinces',
-            3 => 'Counties', 4 => 'Municipalities', 5 => 'Townships',
-            6 => 'Neighborhoods', 99 => 'Other'];
         ksort($byLevel);
         foreach ($byLevel as $level => $counts) {
             $counts['pending'] = max(0, $counts['total'] - $counts['done'] - $counts['review'] - $counts['running']);
             $out['layers'][] = [
                 'key' => "level:{$level}", 'adm_level' => $level,
-                'label' => $labels[$level] ?? "Level {$level}",
                 ...$counts,
                 'status' => $counts['done'] >= $counts['total'] ? 'done'
                     : ($counts['running'] > 0 || $counts['done'] > 0 ? 'running' : 'pending'),
@@ -247,6 +243,7 @@ class SimSnapshot
                 'n'      => $n,
                 'phase'  => $phase,
                 'label'  => $label,
+                'kind'   => $phase === 'verifying' ? 'verify_scope' : ($kinds[0] ?? null), // the page has the words of each kind
                 'status' => $status,
                 'total'  => $st ? (int) $st['total'] : null,
                 'done'   => $st ? (int) $st['done'] : null,

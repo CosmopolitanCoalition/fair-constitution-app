@@ -58,7 +58,6 @@
   "import_backup_panel.upload_restore": "アップロードして復旧",
   "import_backup_panel.uploading": "アップロード中…",
   "jurisdiction_counts_grid.grand_total_title": "全レベルの人口総計",
-  "jurisdiction_counts_grid.level_n": "レベル {level}",
   "jurisdiction_counts_grid.raster_load_hint": "人口はラスターのロード完了後に計算されます。人口タイルのデータベースへのロードが完了するまで、これらのカウンターは0%のままになります。",
   "jurisdiction_counts_grid.sum_at_level_title": "このレベルの人口合計",
   "jurisdiction_counts_grid.total_rows": "総行数",

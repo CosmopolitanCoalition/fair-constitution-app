@@ -12,9 +12,12 @@ import SimTimingSummary from '@/Components/Progress/SimTimingSummary.vue'
 import SimRepairControls from '@/Components/Progress/SimRepairControls.vue'
 import { workerActivity, workerBusy, activityLabel, activitySeconds } from '@/lib/simWorkerActivity'
 import { csrfFetch } from '@/lib/csrf'
+import { levelName } from '@/lib/levelNames.js'
 import { listText } from '@/lib/listText.js';
 
-const { t } = useI18n()
+const { t, te } = useI18n()
+// The server names the kind of work. The words are in the word lists.
+const stageName = (p) => (p.kind && te(`c_setup.step5_simulate.stage_${p.kind}`) ? t(`c_setup.step5_simulate.stage_${p.kind}`) : p.label)
 
 // STEP 5 — SIMULATE (Wave 7). The page triggers the sim engine; the pump owns
 // liveness; halt / resume / roll back are the operator's controls. Same idiom
@@ -425,7 +428,7 @@ onBeforeUnmount(() => { if (timer) clearInterval(timer); if (clock) clearInterva
                             <span v-if="p.status === 'done'" class="text-status-success">✓</span>
                             <span v-else-if="p.status === 'current'" class="inline-block w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse"></span>
                             <span v-else class="inline-block w-1.5 h-1.5 rounded-full border border-gov-border-strong"></span>
-                            <span class="font-medium">{{ p.label }}</span>
+                            <span class="font-medium">{{ stageName(p) }}</span>
                             <span v-if="p.status === 'current' && p.total" class="text-status-info tabular-nums text-xs">{{ n(p.done) }} / {{ n(p.total) }}</span>
                             <div v-if="p.status === 'current' && p.total" class="flex-1 h-1 bg-gov-border rounded overflow-hidden ms-1" style="max-width:35%">
                                 <div class="h-full bg-emerald-500 transition-all duration-700" :style="{ width: pct(p.done, p.total) + '%' }"></div>
@@ -437,7 +440,7 @@ onBeforeUnmount(() => { if (timer) clearInterval(timer); if (clock) clearInterva
                                 <div class="flex justify-between text-[11px] mb-0.5" :class="l.status === 'done' ? 'text-gov-fg-muted' : 'text-gov-fg-muted'">
                                     <span>
                                         <span v-if="l.status === 'done'" class="text-emerald-500 me-1">✓</span>
-                                        {{ l.label }}
+                                        {{ levelName(t, l.adm_level) }}
                                         <span v-if="l.review" class="text-status-warning ms-1">· {{ t('c_setup.step5_simulate.n_review', { n: n(l.review) }) }}</span>
                                     </span>
                                     <span class="tabular-nums">{{ layerHeadline(l) }}</span>

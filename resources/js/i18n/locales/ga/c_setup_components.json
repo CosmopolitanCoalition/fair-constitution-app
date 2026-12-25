@@ -58,7 +58,6 @@
   "import_backup_panel.upload_restore": "Uplaodh & athbhunú",
   "import_backup_panel.uploading": "Ag uplaodh…",
   "jurisdiction_counts_grid.grand_total_title": "Iomlán na bpobail ó gach leibhéal",
-  "jurisdiction_counts_grid.level_n": "Leibhéal {level}",
   "jurisdiction_counts_grid.raster_load_hint": "Rámnhaítear pobail tar éis load raster a chríochnú — fanann na comhairleanna seo ag 0% go dtí go gcríochnaíonn uplaodh tíleán an phobail go dtí an database.",
   "jurisdiction_counts_grid.sum_at_level_title": "Iomtochar na bpobail ag an leibhéal seo",
   "jurisdiction_counts_grid.total_rows": "Sraith iomlán",

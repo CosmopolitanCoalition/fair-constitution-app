@@ -32,7 +32,7 @@ const CHIP = { new: 'info', links: 'info', linked: 'ok', ends: 'warn', left: 'mu
     <div class="so-plan">
         <p>{{ t('c_outsocial.ds_plan', { name: plan.server.name, levels: plan.makes.levels, groups: plan.makes.groups, rooms: plan.makes.rooms }) }}</p>
         <p v-if="plan.ends" class="frame-chip frame-chip--warn">{{ t('c_outsocial.ds_ends', { n: plan.ends }) }}</p>
-        <ul v-if="plan.problems.length" role="alert" class="field-error"><li v-for="p in plan.problems" :key="p">{{ p }}</li></ul>
+        <div v-if="plan.problems.length" role="alert" class="field-error"><ul><li v-for="p in plan.problems" :key="p">{{ p }}</li></ul></div>
         <section v-for="part in [{ key: 'roles', rows: plan.roles, choices: roleChoices }, { key: 'channels', rows: plan.channels, choices: channelChoices }]" :key="part.key" :aria-label="t(`c_outsocial.ds_${part.key}`)">
             <h3>{{ t(`c_outsocial.ds_${part.key}`) }}</h3>
             <p v-if="!part.rows.length" class="muted">{{ t('c_outsocial.ds_nothing') }}</p>

@@ -58,7 +58,6 @@
   "import_backup_panel.upload_restore": "Загрузить и восстановить",
   "import_backup_panel.uploading": "Загрузка…",
   "jurisdiction_counts_grid.grand_total_title": "Общая численность населения на всех уровнях",
-  "jurisdiction_counts_grid.level_n": "Уровень {level}",
   "jurisdiction_counts_grid.raster_load_hint": "Расчет населения происходит после завершения загрузки растров — эти счетчики остаются на 0%, пока плитки населения не будут загружены в базу данных.",
   "jurisdiction_counts_grid.sum_at_level_title": "Сумма населения на этом уровне",
   "jurisdiction_counts_grid.total_rows": "Всего строк",

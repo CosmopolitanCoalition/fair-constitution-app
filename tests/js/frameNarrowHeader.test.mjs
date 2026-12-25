@@ -79,8 +79,8 @@ test('on a phone the page title is a row of its own, read whole and in whole wor
         assert.equal(value('.frame-page-name', 'display', w), 'block', w + 'px: no line clamp box');
     }
     assert.match(shell, /class="frame-page-name" :title="pageTitle"/, 'on a wide screen a long title is read whole on the pointer');
-    // A wide screen keeps the two-line title of the frame design.
-    assert.equal(value('.frame-page-name', '-webkit-line-clamp', 1280), '2');
+    // A wide screen gives a long title up to four lines, so that long words are read whole.
+    assert.equal(value('.frame-page-name', '-webkit-line-clamp', 1280), '4');
     assert.equal(value('.frame-page-name', 'white-space', 1280), null);
 });
 

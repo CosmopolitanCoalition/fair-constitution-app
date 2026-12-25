@@ -75,7 +75,7 @@ test('4 and 5: the header shows the logo and the box name; the paired name is in
     assert.doesNotMatch(shell, /<span>\{\{ headerName \}\}<\/span>/);
     const css = read('resources/css/cga/frame.css');
     assert.match(css, /\.frame-head \.wordmark \{ flex: 0 100 auto; min-inline-size: 2rem; overflow: hidden; \}/);
-    assert.match(css, /\.frame-boxname \{ overflow: hidden; text-overflow: ellipsis;/);
+    assert.match(css, /\.frame-boxname \{ line-height: 2rem; \}/); // whole on its own line, or not shown (accessibility run 2)
 });
 
 test('7: Set your home opens the one named link', () => {

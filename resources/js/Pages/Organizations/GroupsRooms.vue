@@ -56,7 +56,7 @@ const forWhom = (a) => (a.members ? t('c_outsocial.rm_members') : a.officers ? t
         <p v-if="!view && busy" role="status" class="muted">{{ t('c_outsocial.loading') }}</p>
         <p v-if="view && !view.ready">{{ t('c_outsocial.not_ready') }}</p>
         <template v-if="view?.ready">
-            <FlowLaunchCards v-if="view.manage" surface="organization.groups-rooms" :subject="`organization:${organization.id}`" />
+            <FlowLaunchCards v-if="view.manage" surface="organization.groups-rooms" :subject="`organization:${organization.id}`" :level="2" />
             <section class="frame-card" aria-labelledby="so-rooms">
                 <div class="frame-card-head"><span class="frame-mk sp-organizations" aria-hidden="true"><Icon name="message-circle" size="sm" /></span><h2 id="so-rooms">{{ t('c_outsocial.rm_title') }}</h2></div>
                 <EmptyState v-if="!view.rooms.length" icon="message-circle" :title="t('c_outsocial.rm_none')" :body="view.manage ? t('c_outsocial.rm_none_officer') : t('c_outsocial.rm_none_member')" />

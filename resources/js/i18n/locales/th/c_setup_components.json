@@ -58,7 +58,6 @@
   "import_backup_panel.upload_restore": "อัปโหลดและฟื้นฟู",
   "import_backup_panel.uploading": "กำลังอัปโหลด…",
   "jurisdiction_counts_grid.grand_total_title": "จำนวนประชากรรวมทั้งหมดในทุกระดับ",
-  "jurisdiction_counts_grid.level_n": "ระดับ {level}",
   "jurisdiction_counts_grid.raster_load_hint": "การคำนวณประชากรจะเริ่มหลังจากโหลด raster เสร็จสิ้น — ตัวนับเหล่านี้จะอยู่ที่ 0% จนกว่าไทล์ประชากรจะโหลดเข้าสู่ฐานข้อมูลเสร็จสมบูรณ์",
   "jurisdiction_counts_grid.sum_at_level_title": "ผลรวมประชากรในระดับนี้",
   "jurisdiction_counts_grid.total_rows": "จำนวนแถวทั้งหมด",

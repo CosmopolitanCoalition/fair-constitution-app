@@ -58,7 +58,6 @@
   "import_backup_panel.upload_restore": "උඩුගත කර ප්‍රතිෂ්ඨාපනය කරන්න",
   "import_backup_panel.uploading": "උඩුගත වෙමින් පවතී…",
   "jurisdiction_counts_grid.grand_total_title": "සියලුම මට්ටම්වල ජනගහනවල මුළු එකතුව",
-  "jurisdiction_counts_grid.level_n": "මට්ටම {level}",
   "jurisdiction_counts_grid.raster_load_hint": "raster load එක සම්පූර්ණ වූ පසු ජනගහන ගණනය වේ — ජනගහන tiles දත්ත සමුදායට ඇතුළත් වන තෙක් මෙම ගණන් කිරීම් 0% ලෙස පවතී.",
   "jurisdiction_counts_grid.sum_at_level_title": "මෙම මට්ටමේ ජනගහනවල එකතුව",
   "jurisdiction_counts_grid.total_rows": "මුළු පේළි ගණන",

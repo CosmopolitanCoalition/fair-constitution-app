@@ -187,7 +187,7 @@ useLiveRoom({
                 <template #chat>
 
                 <TranslateNote v-if="roomId" kind="room" :source="roomId" />
-                <div v-if="roomId" ref="threadEl" class="msg-thread" :aria-label="t('c_civic.private_room.conversation', 'Conversation')" aria-live="polite">
+                <div v-if="roomId" ref="threadEl" class="msg-thread" role="log" :aria-label="t('c_civic.private_room.conversation', 'Conversation')" aria-live="polite">
                     <p v-if="messages.length === 0" class="civ-note pr-empty">
                         {{ reachable ? t('c_civic.private_room.no_messages_yet') : t('c_civic.private_room.no_messages_offline') }}
                     </p>

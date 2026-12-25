@@ -113,7 +113,7 @@ const kindIcon = k => ({ people: 'users', matrix: 'message-square', files: 'fold
         <div v-if="notice" role="status" class="wz-msg wz-msg--ok"><Icon name="check" size="sm" /><p>{{ notice }}</p></div>
         <div v-if="error" role="alert" class="wz-msg wz-msg--bad"><Icon name="alert-triangle" size="sm" /><p>{{ error }}</p></div>
         <div v-if="!state.ready" role="status" class="wz-msg"><Icon name="info" size="sm" /><p>{{ t('c_personal.bkd_not_ready') }}</p></div>
-        <FlowLaunchCards v-if="!(state.kinds || []).some((k) => k.kind === 'people' && k.last_backup)" surface="node.backups" />
+        <FlowLaunchCards v-if="!(state.kinds || []).some((k) => k.kind === 'people' && k.last_backup)" surface="node.backups" :level="2" />
 
         <FrameCard :title="t('c_boxpages.bn_title')" mark="hard-drive" space="box">
             <p class="frame-row-s">{{ t('c_boxpages.bn_note') }}</p>

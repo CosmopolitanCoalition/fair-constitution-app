@@ -74,7 +74,7 @@ const make = () => run(async () => {
                 </ul>
             </section>
         </div>
-        <FlowLaunchCards v-if="loaded && !lists.length" surface="me.worklists.empty" />
+        <FlowLaunchCards v-if="loaded && !lists.length" surface="me.worklists.empty" :level="2" />
 
         <section class="frame-card car-hide" aria-labelledby="wl-make">
             <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="plus" size="sm" /></span><h2 id="wl-make">{{ t('c_worklist.make') }}</h2></div>

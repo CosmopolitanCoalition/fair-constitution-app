@@ -219,6 +219,7 @@ async function runUnit(browser, unit, o, kept) {
     if (unit.variant === 'sign-in') {
         // The page asks for a sign-in. The guest must meet the sign-in page, not an error and not the page.
         const res = await fetch(o.base + unit.url, { redirect: 'manual', headers: { Accept: 'text/html' }, signal: AbortSignal.timeout(60_000) });
+        if ([502, 504].includes(res.status)) throw new Error(`the box answers ${res.status}`);
         const to = (res.headers.get('location') || '').replace(o.base, '');
         result.state = WALLS.includes(to.split('?')[0]) ? 'sign-in page' : 'not opened';
         if (result.state === 'not opened') result.reason = `a guest gets ${res.status}${to ? ' to ' + to : ''}, not the sign-in page`;
@@ -245,6 +246,7 @@ async function runUnit(browser, unit, o, kept) {
             answers.push(await res.text().catch(() => ''));
         });
         page.on('dialog', (d) => d.dismiss().catch(() => {}));
+        if (v.device) await page.addInitScript((d) => { try { localStorage.setItem('cga.deviceMode', d); } catch { /* storage is closed */ } }, v.device);
         await page.addInitScript(dressPage, { theme: v.theme, lang: v.lang, dir: v.dir, change: v.lang !== 'en' });
         const res = await page.goto(unit.url, { waitUntil: 'domcontentloaded', timeout: 60_000 });
         const got = new URL(page.url()).pathname;
@@ -255,7 +257,9 @@ async function runUnit(browser, unit, o, kept) {
             result.reason = WALLS.includes(got) && unit.session === 'signed' ? 'a signed-in person gets the sign-in page' : `the box sends the visitor to ${got}`;
             return result;
         }
-        if (result.http >= 400) {
+        // The program behind the web server is away for a moment. The page is read again, at the next run or now.
+        if ([502, 504].includes(result.http)) throw new Error(`the box answers ${result.http}`);
+        if (result.http >= 400 && result.http !== unit.says) {
             result.state = 'not opened';
             result.reason = `the box answers ${result.http}`;
             return result;
@@ -270,9 +274,13 @@ async function runUnit(browser, unit, o, kept) {
         if (now !== unit.url) result.shown_at = now;
         const shown = await page.evaluate(() => ({ lang: document.documentElement.lang, dir: document.documentElement.dir, title: document.title }));
         result.shown = shown;
+        if (v.device) result.device = await page.evaluate(() => document.documentElement.dataset.device || '');
         const props = await page.evaluate(() => window.__sweepProps || '');
+        // A page that the server writes itself has no app data: all its text is text of the server.
+        if (!props && unit.variant === 'en-XA') answers.push(await page.evaluate(() => document.title + ' ' + document.body.innerText + ' ' + [...document.querySelectorAll('[aria-label], [title], [placeholder], img[alt]')].map((e) => ['aria-label', 'title', 'placeholder', 'alt'].map((a) => e.getAttribute(a) || '').join(' ')).join(' ')));
         result.findings = await checkPage(page, unit, () => plainData([props, ...answers]));
-        if (shown.dir !== v.dir || (v.lang !== 'en' && shown.lang !== v.lang)) result.findings.language = { asked: `${v.lang} ${v.dir}`, shown: `${shown.lang} ${shown.dir}` };
+        // A page that the server writes itself takes a language from the server only. The test languages are no languages of the server.
+        if ((props || !v.pseudo) && (shown.dir !== v.dir || (v.lang !== 'en' && shown.lang !== v.lang))) result.findings.language = { asked: `${v.lang} ${v.dir}`, shown: `${shown.lang} ${shown.dir}` };
         result.state = 'checked';
     } finally {
         if (held.length) result.held_back = [...new Set(held)];
@@ -355,6 +363,7 @@ export async function sweep(o, print = console.log) {
     let next = 0;
     let done = 0;
     let stop = '';
+    let away = 0;
     const spent = { browser: 0, units: 0 };
     const kept = new Map(); // the files of the build and the word lists, shared by the browsers
     async function lane() {
@@ -395,6 +404,8 @@ export async function sweep(o, print = console.log) {
                         result = { version: VERSION, base: o.base, ...unit, state: 'error', reason: String(e.message).split('\n')[0].slice(0, 300) };
                     }
                 }
+                away = result.state === 'error' ? away + 1 : 0;
+                if (away >= 5) stop = 'five pages in a row did not open: the box is away';
                 result.seconds = Math.round((Date.now() - t) / 100) / 10;
                 const file = path.join(dir, fileOf(unit));
                 fs.writeFileSync(file + '.part', JSON.stringify(result, null, 1));

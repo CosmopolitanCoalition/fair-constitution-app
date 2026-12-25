@@ -58,7 +58,6 @@
   "import_backup_panel.upload_restore": "上传并恢复",
   "import_backup_panel.uploading": "上传中…",
   "jurisdiction_counts_grid.grand_total_title": "所有层级的总人口数",
-  "jurisdiction_counts_grid.level_n": "层级 {level}",
   "jurisdiction_counts_grid.raster_load_hint": "人口数在栅格加载完成后计算 — 在人口瓦片加载到数据库之前，这些计数器将保持在 0%。",
   "jurisdiction_counts_grid.sum_at_level_title": "此层级的人口总数",
   "jurisdiction_counts_grid.total_rows": "总行数",

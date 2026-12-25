@@ -2,7 +2,7 @@
   "note": "Made by scripts/i18n/awaiting.mjs. English text that waits for a translation; it renders as the English fallback until then. \"finished\" names each finished language and what it lacks since then. \"waiting\" names what the other languages lack. Do not edit by hand.",
   "finished": {
     "es": {
-      "texts": 7353,
+      "texts": 7368,
       "namespaces": [
         "c_assistants.json",
         "c_connlist.json",
@@ -3146,10 +3146,25 @@
           "operator_setup.channels_on",
           "step2_media.card_films",
           "step2_media.progress_files",
+          "step3_districts.adm_other",
           "step3_districts.right_bonus_seats",
           "step4_scale_up.building_worklist",
           "step5_simulate.readiness_verified",
-          "step5_simulate.readiness_verified_count"
+          "step5_simulate.readiness_verified_count",
+          "step5_simulate.stage_civics_scope",
+          "step5_simulate.stage_cohort_scope",
+          "step5_simulate.stage_count_election",
+          "step5_simulate.stage_election_scope",
+          "step5_simulate.stage_governance_scope",
+          "step5_simulate.stage_identity_batch",
+          "step5_simulate.stage_judiciary_scope",
+          "step5_simulate.stage_profile_research",
+          "step5_simulate.stage_repair_plan_scope",
+          "step5_simulate.stage_repair_scope",
+          "step5_simulate.stage_seat_scope",
+          "step5_simulate.stage_stipend_scope",
+          "step5_simulate.stage_training_scope",
+          "step5_simulate.stage_verify_scope"
         ],
         "c_setup_components.json": [
           "review_issues_section.coverage_line"
@@ -6207,7 +6222,7 @@
       ]
     },
     "fr": {
-      "texts": 7353,
+      "texts": 7368,
       "namespaces": [
         "c_assistants.json",
         "c_connlist.json",
@@ -9351,10 +9366,25 @@
           "operator_setup.channels_on",
           "step2_media.card_films",
           "step2_media.progress_files",
+          "step3_districts.adm_other",
           "step3_districts.right_bonus_seats",
           "step4_scale_up.building_worklist",
           "step5_simulate.readiness_verified",
-          "step5_simulate.readiness_verified_count"
+          "step5_simulate.readiness_verified_count",
+          "step5_simulate.stage_civics_scope",
+          "step5_simulate.stage_cohort_scope",
+          "step5_simulate.stage_count_election",
+          "step5_simulate.stage_election_scope",
+          "step5_simulate.stage_governance_scope",
+          "step5_simulate.stage_identity_batch",
+          "step5_simulate.stage_judiciary_scope",
+          "step5_simulate.stage_profile_research",
+          "step5_simulate.stage_repair_plan_scope",
+          "step5_simulate.stage_repair_scope",
+          "step5_simulate.stage_seat_scope",
+          "step5_simulate.stage_stipend_scope",
+          "step5_simulate.stage_training_scope",
+          "step5_simulate.stage_verify_scope"
         ],
         "c_setup_components.json": [
           "review_issues_section.coverage_line"
@@ -12412,7 +12442,7 @@
       ]
     },
     "it": {
-      "texts": 7353,
+      "texts": 7368,
       "namespaces": [
         "c_assistants.json",
         "c_connlist.json",
@@ -15556,10 +15586,25 @@
           "operator_setup.channels_on",
           "step2_media.card_films",
           "step2_media.progress_files",
+          "step3_districts.adm_other",
           "step3_districts.right_bonus_seats",
           "step4_scale_up.building_worklist",
           "step5_simulate.readiness_verified",
-          "step5_simulate.readiness_verified_count"
+          "step5_simulate.readiness_verified_count",
+          "step5_simulate.stage_civics_scope",
+          "step5_simulate.stage_cohort_scope",
+          "step5_simulate.stage_count_election",
+          "step5_simulate.stage_election_scope",
+          "step5_simulate.stage_governance_scope",
+          "step5_simulate.stage_identity_batch",
+          "step5_simulate.stage_judiciary_scope",
+          "step5_simulate.stage_profile_research",
+          "step5_simulate.stage_repair_plan_scope",
+          "step5_simulate.stage_repair_scope",
+          "step5_simulate.stage_seat_scope",
+          "step5_simulate.stage_stipend_scope",
+          "step5_simulate.stage_training_scope",
+          "step5_simulate.stage_verify_scope"
         ],
         "c_setup_components.json": [
           "review_issues_section.coverage_line"
@@ -18617,7 +18662,7 @@
       ]
     },
     "pt": {
-      "texts": 7353,
+      "texts": 7368,
       "namespaces": [
         "c_assistants.json",
         "c_connlist.json",
@@ -21761,10 +21806,25 @@
           "operator_setup.channels_on",
           "step2_media.card_films",
           "step2_media.progress_files",
+          "step3_districts.adm_other",
           "step3_districts.right_bonus_seats",
           "step4_scale_up.building_worklist",
           "step5_simulate.readiness_verified",
-          "step5_simulate.readiness_verified_count"
+          "step5_simulate.readiness_verified_count",
+          "step5_simulate.stage_civics_scope",
+          "step5_simulate.stage_cohort_scope",
+          "step5_simulate.stage_count_election",
+          "step5_simulate.stage_election_scope",
+          "step5_simulate.stage_governance_scope",
+          "step5_simulate.stage_identity_batch",
+          "step5_simulate.stage_judiciary_scope",
+          "step5_simulate.stage_profile_research",
+          "step5_simulate.stage_repair_plan_scope",
+          "step5_simulate.stage_repair_scope",
+          "step5_simulate.stage_seat_scope",
+          "step5_simulate.stage_stipend_scope",
+          "step5_simulate.stage_training_scope",
+          "step5_simulate.stage_verify_scope"
         ],
         "c_setup_components.json": [
           "review_issues_section.coverage_line"
@@ -24896,9 +24956,9 @@
       "zh-Hans",
       "zu"
     ],
-    "page_texts": 29859,
+    "page_texts": 29874,
     "root_texts": 3,
-    "server_texts": 15606,
+    "server_texts": 15605,
     "groups": [
       {
         "languages": "all",
@@ -25610,6 +25670,7 @@
             "step2_map_data.wb_unsized_parents",
             "step2_media.card_films",
             "step2_media.progress_files",
+            "step3_districts.adm_other",
             "step3_districts.bar_left",
             "step3_districts.bar_rate",
             "step3_districts.n_review",
@@ -25650,6 +25711,20 @@
             "step5_simulate.readiness_verified",
             "step5_simulate.readiness_verified_count",
             "step5_simulate.review_heading",
+            "step5_simulate.stage_civics_scope",
+            "step5_simulate.stage_cohort_scope",
+            "step5_simulate.stage_count_election",
+            "step5_simulate.stage_election_scope",
+            "step5_simulate.stage_governance_scope",
+            "step5_simulate.stage_identity_batch",
+            "step5_simulate.stage_judiciary_scope",
+            "step5_simulate.stage_profile_research",
+            "step5_simulate.stage_repair_plan_scope",
+            "step5_simulate.stage_repair_scope",
+            "step5_simulate.stage_seat_scope",
+            "step5_simulate.stage_stipend_scope",
+            "step5_simulate.stage_training_scope",
+            "step5_simulate.stage_verify_scope",
             "worker_activity.acquiring",
             "worker_activity.all_run_details",
             "worker_activity.batch_note",
@@ -30075,7 +30150,6 @@
           "Lets people sign an agreement on their phone and keeps the signed PDF with its audit trail.",
           "Lets the computers and phones of your home open your own folder and your household folder.",
           "Level",
-          "Level :lvl",
           "Levy",
           "Lie face down on the bench with the hips at the pad. Lower the upper body, then raise it until the body is straight.",
           "Lie face down. Lift the arms and legs a little off the floor and hold.",

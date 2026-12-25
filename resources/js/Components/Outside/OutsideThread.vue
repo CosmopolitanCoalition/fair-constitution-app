@@ -97,7 +97,7 @@ onBeforeUnmount(() => clearInterval(timer));
             <div v-if="isPhone" class="me-seg">
                 <Btn variant="secondary" :disabled="busy" @click="ring"><Icon name="phone" size="sm" />{{ t('c_personal.olc_call') }}</Btn>
             </div>
-            <ul class="frame-list olc-messages" role="log" aria-live="polite" :aria-label="t('c_personal.dmx_thread_label')">
+            <div role="log" aria-live="polite" :aria-label="t('c_personal.dmx_thread_label')"><ul class="frame-list olc-messages">
                 <li v-for="m in messages" :key="m.id" class="frame-row olc-msg" :class="{ 'olc-msg--out': m.direction === 'out' }">
                     <span class="frame-row-main">
                         <span class="frame-row-s">{{ m.direction === 'out' ? t('c_personal.olc_you') : who }} · {{ when(m.created_at) }}</span>
@@ -119,7 +119,7 @@ onBeforeUnmount(() => clearInterval(timer));
                         </template>
                     </span>
                 </li>
-            </ul>
+            </ul></div>
             <CarSayIt :example="t('c_me.car_ex_messages')" />
             <form class="me-form olc-reply car-hide" @submit.prevent="hold">
                 <p v-if="unsent.restored.value" role="status" class="muted">{{ t('c_personal.drf_restored') }}

@@ -58,7 +58,6 @@
   "import_backup_panel.upload_restore": "Hleðja upp og endurreisa",
   "import_backup_panel.uploading": "Hleður upp…",
   "jurisdiction_counts_grid.grand_total_title": "Heildarfjöldi íbúa á öllum stigum",
-  "jurisdiction_counts_grid.level_n": "Stig {level}",
   "jurisdiction_counts_grid.raster_load_hint": "Íbúafjöldi reiknast eftir að raster-hleðsla er lokið — þessir teljar standa í 0% þar til íbúasnið eru lokið við að hleðast í gagnagrunninn.",
   "jurisdiction_counts_grid.sum_at_level_title": "Summa íbúa á þessu stigi",
   "jurisdiction_counts_grid.total_rows": "Heildarfjöldi raða",

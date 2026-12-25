@@ -58,7 +58,6 @@
   "import_backup_panel.upload_restore": "अपलोड और पुनर्स्थापित करें",
   "import_backup_panel.uploading": "अपलोड हो रहा है…",
   "jurisdiction_counts_grid.grand_total_title": "सभी स्तरों पर जनसंख्या का कुल योग",
-  "jurisdiction_counts_grid.level_n": "स्तर {level}",
   "jurisdiction_counts_grid.raster_load_hint": "रास्टर लोड पूरा होने के बाद जनसंख्या की गणना होती है — जब तक जनसंख्या टाइल्स डेटाबेस में लोड नहीं हो जातीं, ये काउंटर 0% पर रहते हैं।",
   "jurisdiction_counts_grid.sum_at_level_title": "इस स्तर पर जनसंख्या का योग",
   "jurisdiction_counts_grid.total_rows": "कुल पंक्तियाँ",

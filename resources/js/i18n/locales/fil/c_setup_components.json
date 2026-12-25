@@ -58,7 +58,6 @@
   "import_backup_panel.upload_restore": "I-upload at ipanumbalik",
   "import_backup_panel.uploading": "Nag-uupload…",
   "jurisdiction_counts_grid.grand_total_title": "Kabuuang populasyon sa lahat ng antas",
-  "jurisdiction_counts_grid.level_n": "Antas {level}",
   "jurisdiction_counts_grid.raster_load_hint": "Kukwentahin ang mga populasyon pagkatapos makumpleto ang raster load — ang mga counter na ito ay mananatiling 0% hanggang sa matapos ang pag-load ng mga population tile sa database.",
   "jurisdiction_counts_grid.sum_at_level_title": "Kabuuan ng mga populasyon sa antas na ito",
   "jurisdiction_counts_grid.total_rows": "Kabuuang rows",

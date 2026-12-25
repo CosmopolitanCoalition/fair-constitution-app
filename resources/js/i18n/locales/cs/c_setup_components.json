@@ -58,7 +58,6 @@
   "import_backup_panel.upload_restore": "Nahrát a obnovit",
   "import_backup_panel.uploading": "Nahrávání…",
   "jurisdiction_counts_grid.grand_total_title": "Celkový součet populace na všech úrovních",
-  "jurisdiction_counts_grid.level_n": "Úroveň {level}",
   "jurisdiction_counts_grid.raster_load_hint": "Výpočet populace proběhne po dokončení načtení rastrů — tyto počítadla zůstanou na 0 %, dokud se dlaždice populace nedovřítí do databáze.",
   "jurisdiction_counts_grid.sum_at_level_title": "Součet populace na této úrovni",
   "jurisdiction_counts_grid.total_rows": "Celkový počet řádků",

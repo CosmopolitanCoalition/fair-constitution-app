@@ -58,7 +58,6 @@
   "import_backup_panel.upload_restore": "అప్‌లోడ్ & పునరుద్ధరణ",
   "import_backup_panel.uploading": "అప్‌లోడ్ చేస్తోంది…",
   "jurisdiction_counts_grid.grand_total_title": "అన్ని స్థాయిలలో జనాభాల మొత్తం",
-  "jurisdiction_counts_grid.level_n": "స్థాయి {level}",
   "jurisdiction_counts_grid.raster_load_hint": "రాస్టర్ లోడ్ పూర్తయిన తర్వాత జనాభా గణన జరుగుతుంది — జనాభా టైల్స్ డేటాబేస్‌లోకి లోడ్ అయ్యే వరకు ఈ కౌంటర్లు 0% వద్ద ఉంటాయి.",
   "jurisdiction_counts_grid.sum_at_level_title": "ఈ స్థాయిలో జనాభాల మొత్తం",
   "jurisdiction_counts_grid.total_rows": "మొత్తం వరుసలు",

@@ -58,7 +58,6 @@
   "import_backup_panel.upload_restore": "Încărcare și restabilire",
   "import_backup_panel.uploading": "Încărcare în curs…",
   "jurisdiction_counts_grid.grand_total_title": "Total general al populațiilor pe toate nivelurile",
-  "jurisdiction_counts_grid.level_n": "Nivel {level}",
   "jurisdiction_counts_grid.raster_load_hint": "Calculul populațiilor are loc după finalizarea încărcării rasterelor — aceste contoare rămân la 0% până când plăcile de populație sunt încărcate în baza de date.",
   "jurisdiction_counts_grid.sum_at_level_title": "Suma populațiilor la acest nivel",
   "jurisdiction_counts_grid.total_rows": "Total rânduri",

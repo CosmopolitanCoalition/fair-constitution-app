@@ -170,10 +170,10 @@ onMounted(() => { void store.start(); });
                             <span class="dock-win__row-top">
                                 <strong>{{ row.title }}</strong>
                                 <span v-if="row.kind === 'commons'" class="dock-win__tag">{{ t('c_dock.public', 'Public') }}</span>
-                                <span v-if="row.unread" class="dock-win__badge" :aria-label="t('c_dock.unread', { count: row.unread })">{{ row.unread }}</span>
+                                <span v-if="row.unread" class="dock-win__badge"><span aria-hidden="true">{{ row.unread }}</span><span class="visually-hidden">{{ t('c_dock.unread', { count: row.unread }) }}</span></span>
                                 <span class="dock-win__when">{{ ago(row.last_at) }}</span>
                             </span>
-                            <span class="dock-win__preview">{{ row.preview || t('c_dock.no_messages', 'No messages yet') }}</span>
+                            <span class="dock-win__preview" data-preview>{{ row.preview || t('c_dock.no_messages', 'No messages yet') }}</span>
                         </button>
                         <button v-if="unfollowable(row)" type="button" class="btn btn--ghost btn--sm" @click="store.unfollow(row.key)">{{ t('c_dock.unfollow', 'Unfollow') }}</button>
                     </li>
@@ -226,10 +226,10 @@ onMounted(() => { void store.start(); });
                     <PhoneOff :size="14" aria-hidden="true" />
                 </button>
             </template>
-            <button v-if="callOn || props.launcher" type="button" class="btn btn--secondary btn--sm dock-win__launch" :aria-expanded="false" :aria-label="callOn ? t('c_dock.expand', 'Expand call panel') : t('c_dock.messages', 'Messages')" @click="openWindow">
+            <button v-if="callOn || props.launcher" type="button" class="btn btn--secondary btn--sm dock-win__launch" :aria-expanded="false" @click="openWindow">
                 <component :is="callOn ? ChevronUp : MessageSquare" :size="16" aria-hidden="true" />
-                <template v-if="!callOn">{{ t('c_dock.messages', 'Messages') }}</template>
-                <span v-if="store.unreadTotal.value" class="dock-win__badge" :aria-label="t('c_dock.unread', { count: store.unreadTotal.value })">{{ store.unreadTotal.value }}</span>
+                <span :class="{ 'visually-hidden': callOn }">{{ callOn ? t('c_dock.expand', 'Expand call panel') : t('c_dock.messages', 'Messages') }}</span>
+                <span v-if="store.unreadTotal.value" class="dock-win__badge"><span aria-hidden="true">{{ store.unreadTotal.value }}</span><span class="visually-hidden">{{ t('c_dock.unread', { count: store.unreadTotal.value }) }}</span></span>
             </button>
         </div>
     </div>

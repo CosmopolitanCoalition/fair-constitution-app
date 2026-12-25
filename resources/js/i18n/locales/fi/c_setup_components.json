@@ -58,7 +58,6 @@
   "import_backup_panel.upload_restore": "Lataa ja palauta",
   "import_backup_panel.uploading": "Ladataan…",
   "jurisdiction_counts_grid.grand_total_title": "Väestön kokonaismäärä kaikilla tasoilla",
-  "jurisdiction_counts_grid.level_n": "Taso {level}",
   "jurisdiction_counts_grid.raster_load_hint": "Väestölaskenta tapahtuu rasterilatauksen jälkeen — nämä laskurit pysyvät nollassa, kunnes väestölaatat on ladattu tietokantaan.",
   "jurisdiction_counts_grid.sum_at_level_title": "Väestön summa tällä tasolla",
   "jurisdiction_counts_grid.total_rows": "Rivien määrä",

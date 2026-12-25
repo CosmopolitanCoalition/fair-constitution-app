@@ -58,7 +58,6 @@
   "import_backup_panel.upload_restore": "Layisha futhi ubuyisele",
   "import_backup_panel.uploading": "Kulayishwa…",
   "jurisdiction_counts_grid.grand_total_title": "Isizinda sisonke sabantu kuzo zonke izinga",
-  "jurisdiction_counts_grid.level_n": "Izinga {level}",
   "jurisdiction_counts_grid.raster_load_hint": "Ukubalwa kwabantu kwenzeka ngemuva kokulayisha i-raster — lezi zibalo zihlala ku-0% kuze kube yilapho ama-tiles abantu eqeda ukulayisha ku-datha-bhase.",
   "jurisdiction_counts_grid.sum_at_level_title": "Isihlanganiso sabantu kuleli zinga",
   "jurisdiction_counts_grid.total_rows": "Izihlalo zizonke",

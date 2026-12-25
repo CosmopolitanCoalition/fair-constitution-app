@@ -3,11 +3,15 @@
 // text size) and the second width change in the open page, so they cost no load.
 export const PHONE = { width: 320, height: 640 };
 export const DESKTOP = { width: 1440, height: 900 };
+export const TV = { width: 1920, height: 1080 };
+export const CAR = { width: 1024, height: 600 };
 
-/** lang = the locale the page takes; pseudo = the test language of the word list; real = the word list as it stands. */
+/** lang = the locale the page takes; pseudo = the test language of the word list; real = the word list as it stands; device = the kind of screen that a person chose on it (lib/deviceMode.js). */
 export const VARIANTS = {
     desktop: { at: DESKTOP, theme: 'dark', lang: 'en', dir: 'ltr' },
     phone: { at: PHONE, theme: 'light', lang: 'en', dir: 'ltr' },
+    tv: { at: TV, theme: 'dark', lang: 'en', dir: 'ltr', device: 'tv' },
+    car: { at: CAR, theme: 'dark', lang: 'en', dir: 'ltr', device: 'car' },
     'en-XA': { at: PHONE, theme: 'light', lang: 'en', dir: 'ltr', pseudo: 'en-XA' },
     rtl: { at: PHONE, theme: 'light', lang: 'ar', dir: 'rtl', pseudo: 'rtl' },
     long: { at: PHONE, theme: 'light', lang: 'de', dir: 'ltr', pseudo: 'long' },
@@ -46,7 +50,9 @@ export function units(list, { sessions = ['guest', 'signed'], variants: asked = 
     for (const r of list.routes) {
         for (const p of r.pages) {
             const variants = asked.filter((v) => !VARIANTS[v].real || real === 'all' || sample.has(p.url));
-            const base = { url: p.url, uri: r.uri, components: r.components };
+            // A page that explains a closed door or a stopped program answers 403 or 503 on purpose. Its route has no parameter.
+            const says = p.answer >= 400 && !r.uri.includes('{') && (r.components || []).some((c) => c.includes('.')) ? { says: p.answer } : {};
+            const base = { url: p.url, uri: r.uri, components: r.components, ...says };
             if (r.access === 'guest') {
                 if (sessions.includes('guest')) for (const v of variants) out.push({ ...base, session: 'guest', variant: v });
                 if (sessions.includes('signed')) for (const v of variants) if (SIGNED_AGAIN.includes(v)) out.push({ ...base, session: 'signed', variant: v });

@@ -58,7 +58,6 @@
   "import_backup_panel.upload_restore": "Feltöltés és helyreállítás",
   "import_backup_panel.uploading": "Feltöltés…",
   "jurisdiction_counts_grid.grand_total_title": "Összes lakosságszám minden szinten",
-  "jurisdiction_counts_grid.level_n": "Szint {level}",
   "jurisdiction_counts_grid.raster_load_hint": "A lakosságszám kiszámítása a raster betöltése után történik — ezek a számlálók 0%-on maradnak, amíg a lakossági csemberék be nem töltődnek az adatbázisba.",
   "jurisdiction_counts_grid.sum_at_level_title": "Lakosságszám összege ezen a szinten",
   "jurisdiction_counts_grid.total_rows": "Összes sor",

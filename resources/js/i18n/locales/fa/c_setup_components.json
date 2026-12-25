@@ -58,7 +58,6 @@
   "import_backup_panel.upload_restore": "بارگذاری و احیا",
   "import_backup_panel.uploading": "در حال بارگذاری...",
   "jurisdiction_counts_grid.grand_total_title": "مجموع کل جمعیت در تمام سطوح",
-  "jurisdiction_counts_grid.level_n": "سطح {level}",
   "jurisdiction_counts_grid.raster_load_hint": "محاسبه جمعیت پس از تکمیل بارگذاری رستر انجام می‌شود — این شمارنده‌ها تا زمان اتمام بارگذاری کاشی‌های جمعیت در پایگاه داده، روی ۰٪ می‌مانند.",
   "jurisdiction_counts_grid.sum_at_level_title": "مجموع جمعیت در این سطح",
   "jurisdiction_counts_grid.total_rows": "کل ردیف‌ها",

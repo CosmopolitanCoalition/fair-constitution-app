@@ -58,7 +58,6 @@
   "import_backup_panel.upload_restore": "ატვირთვა და აღდგენა",
   "import_backup_panel.uploading": "ატვირთვა...",
   "jurisdiction_counts_grid.grand_total_title": "მოსახლეობის საერთო რაოდენობა ყველა დონეზე",
-  "jurisdiction_counts_grid.level_n": "დონე {level}",
   "jurisdiction_counts_grid.raster_load_hint": "მოსახლეობის გამოთვლა რასტერის ჩატვირთვის შემდეგ — ეს მთვლელები რჩება 0%-ზე, სანამ მოსახლეობის ტაილების ჩატვირთვა ბაზაში დასრულდება.",
   "jurisdiction_counts_grid.sum_at_level_title": "მოსახლეობის ჯამი ამ დონეზე",
   "jurisdiction_counts_grid.total_rows": "სულ სტრიქონები",

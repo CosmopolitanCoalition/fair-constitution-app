@@ -58,7 +58,6 @@
   "import_backup_panel.upload_restore": "Ikkarika u restawra",
   "import_backup_panel.uploading": "Qed jikkarika…",
   "jurisdiction_counts_grid.grand_total_title": "Totali ġenerali ta' popolazzjonijiet f'kull livell",
-  "jurisdiction_counts_grid.level_n": "Livell {level}",
   "jurisdiction_counts_grid.raster_load_hint": "Il-popolazzjonijiet jinħisbu wara li titemm il-karikament tar-raster — dawn il-konturi jibqgħu f'0% sakemm it-tiles tal-popolazzjoni jispiċċaw ta'tkarika fid-database.",
   "jurisdiction_counts_grid.sum_at_level_title": "Somma tal-popolazzjonijiet f'dan il-livell",
   "jurisdiction_counts_grid.total_rows": "Totali rigi",

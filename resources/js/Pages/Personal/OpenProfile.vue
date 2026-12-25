@@ -60,7 +60,7 @@ const web = (u) => /^https:\/\//.test(u || '');
         <template v-if="owners.length > 1" #tabs><OwnerSelect v-model="owner" :owners="owners" :disabled="busy" @change="load" /></template>
 
         <PageSays :notice="notice" :error="error" :problems="problems" />
-        <FlowLaunchCards surface="me.open-profile" />
+        <FlowLaunchCards surface="me.open-profile" :level="2" />
         <p v-if="!view && busy" role="status" class="muted">{{ t('c_outsocial.loading') }}</p>
 
         <section v-if="view" class="frame-card" aria-labelledby="so-op">

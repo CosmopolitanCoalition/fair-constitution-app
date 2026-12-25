@@ -58,7 +58,6 @@
   "import_backup_panel.upload_restore": "Subir e restablecer",
   "import_backup_panel.uploading": "Subindo…",
   "jurisdiction_counts_grid.grand_total_title": "Total xeral de poboacións en todos os niveis",
-  "jurisdiction_counts_grid.level_n": "Nivel {level}",
   "jurisdiction_counts_grid.raster_load_hint": "O cálculo das poboacións faise tras completar a carga do raster; estes contadores permanecen ao 0% ata que as teselas de poboación rematen de cargar na base de datos.",
   "jurisdiction_counts_grid.sum_at_level_title": "Suma de poboacións neste nivel",
   "jurisdiction_counts_grid.total_rows": "Total de filas",

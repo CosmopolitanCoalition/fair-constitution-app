@@ -58,7 +58,6 @@
   "import_backup_panel.upload_restore": "Naloži in obnovi",
   "import_backup_panel.uploading": "Nalaganje…",
   "jurisdiction_counts_grid.grand_total_title": "Skupno število prebivalstva na vseh ravneh",
-  "jurisdiction_counts_grid.level_n": "Raven {level}",
   "jurisdiction_counts_grid.raster_load_hint": "Izračun prebivalstva poteka po nalaganju rastrov — števci ostanejo pri 0 %, dokler se ploščice prebivalstva ne naložijo v bazo podatkov.",
   "jurisdiction_counts_grid.sum_at_level_title": "Količina prebivalstva na tej ravni",
   "jurisdiction_counts_grid.total_rows": "Skupno vrstic",

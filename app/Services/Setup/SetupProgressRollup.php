@@ -220,12 +220,6 @@ class SetupProgressRollup
             ->orderBy('adm_level')
             ->get();
 
-        $layerLabels = [
-            0 => 'Planet', 1 => 'Countries', 2 => 'States / Provinces',
-            3 => 'Counties', 4 => 'Municipalities', 5 => 'Townships',
-            6 => 'Neighborhoods', 99 => 'Other',
-        ];
-
         $layers = [];
         foreach ($layerRows as $r) {
             $lvl     = (int) $r->adm_level;
@@ -243,7 +237,6 @@ class SetupProgressRollup
             $layers[] = [
                 'key'       => "level:{$lvl}",
                 'adm_level' => $lvl,
-                'label'     => $layerLabels[$lvl] ?? __('Level :lvl', ['lvl' => $lvl]),
                 'total'     => $tot,
                 'skipped'   => $sk,
                 'work'      => $workL,
@@ -317,16 +310,6 @@ class SetupProgressRollup
             ->orderBy('adm_level')
             ->get();
 
-        $labels = [
-            0 => 'Planet',
-            1 => 'Countries',
-            2 => 'States / Provinces',
-            3 => 'Counties',
-            4 => 'Municipalities',
-            5 => 'Townships',
-            6 => 'Neighborhoods',
-        ];
-
         $byLevel      = [];
         $byLevelMap   = [];
         $total        = 0;
@@ -337,12 +320,11 @@ class SetupProgressRollup
             $count   = (int) $r->c;
             $withPop = (int) $r->with_pop;
             $sumPop  = (int) $r->sum_pop;
-            $byLevel[]        = [
+            $byLevel[]        = [ // the page has the name of each level (lib/levelNames.js)
                 'level'    => $lvl,
                 'count'    => $count,
                 'with_pop' => $withPop,
                 'sum_pop'  => $sumPop,
-                'label'    => $labels[$lvl] ?? (__('Level :lvl', ['lvl' => $lvl])),
             ];
             $byLevelMap[$lvl] = $count;
             $total           += $count;

@@ -12,6 +12,7 @@ import { Head } from '@inertiajs/vue3'
 import { useI18n } from 'vue-i18n'
 import AppShellV2 from '@/Layouts/AppShellV2.vue'
 import { csrfFetch } from '@/lib/csrf'
+import { levelName } from '@/lib/levelNames.js'
 import { useLocaleFormat } from '@/composables/useLocaleFormat'
 
 defineOptions({
@@ -187,7 +188,7 @@ onBeforeUnmount(() => { if (timer) clearInterval(timer) })
                     </thead>
                     <tbody>
                         <tr v-for="l in sortedRows" :key="l.level" class="border-t border-gov-border">
-                            <td class="py-1">{{ l.label }}</td>
+                            <td class="py-1">{{ levelName(t, l.level) }}</td>
                             <td class="py-1">{{ fmt.number(l.count) }}</td>
                             <td class="py-1">{{ fmt.number(l.with_pop) }}</td>
                         </tr>
@@ -248,10 +249,10 @@ onBeforeUnmount(() => { if (timer) clearInterval(timer) })
             <div v-if="layers.length" class="mt-4 space-y-2">
                 <div v-for="l in layers" :key="l.key">
                     <div class="flex justify-between text-xs text-gov-fg-strong">
-                        <span>{{ l.label }}</span>
+                        <span>{{ levelName(t, l.adm_level) }}</span>
                         <span>{{ fmt.number(l.units_done ?? l.done ?? 0) }} / {{ fmt.number(l.units_total ?? l.total ?? 0) }}</span>
                     </div>
-                    <div class="h-2 bg-gov-border rounded" role="progressbar" :aria-label="l.label" :aria-valuenow="pct(l)" aria-valuemin="0" aria-valuemax="100">
+                    <div class="h-2 bg-gov-border rounded" role="progressbar" :aria-label="levelName(t, l.adm_level)" :aria-valuenow="pct(l)" aria-valuemin="0" aria-valuemax="100">
                         <div class="h-2 bg-emerald-700 rounded" :style="{ width: pct(l) + '%' }"></div>
                     </div>
                 </div>

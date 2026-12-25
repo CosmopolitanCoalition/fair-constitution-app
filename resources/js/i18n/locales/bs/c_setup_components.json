@@ -58,7 +58,6 @@
   "import_backup_panel.upload_restore": "Otpremi i obnovi",
   "import_backup_panel.uploading": "Otpremanje...",
   "jurisdiction_counts_grid.grand_total_title": "Ukupni zbir populacije na svim nivoima",
-  "jurisdiction_counts_grid.level_n": "Nivo {level}",
   "jurisdiction_counts_grid.raster_load_hint": "Kalkulacija populacije počinje nakon učitavanja rastera — ovi brojači ostaju na 0% dok se pločice populacije ne učitaju u bazu podataka.",
   "jurisdiction_counts_grid.sum_at_level_title": "Zbir populacije na ovom nivou",
   "jurisdiction_counts_grid.total_rows": "Ukupno redova",

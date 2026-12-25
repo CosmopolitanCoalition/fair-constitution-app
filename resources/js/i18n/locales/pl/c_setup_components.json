@@ -58,7 +58,6 @@
   "import_backup_panel.upload_restore": "Prześlij i przywróć",
   "import_backup_panel.uploading": "Przesyłanie…",
   "jurisdiction_counts_grid.grand_total_title": "Suma populacji na wszystkich poziomach",
-  "jurisdiction_counts_grid.level_n": "Poziom {level}",
   "jurisdiction_counts_grid.raster_load_hint": "Obliczanie populacji następuje po załadowaniu rastrów — liczniki pozostaną na poziomie 0%, dopóki kafelki populacji nie zostaną załadowane do bazy danych.",
   "jurisdiction_counts_grid.sum_at_level_title": "Suma populacji na tym poziomie",
   "jurisdiction_counts_grid.total_rows": "Suma wierszy",

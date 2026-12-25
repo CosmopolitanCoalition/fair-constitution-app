@@ -58,7 +58,6 @@
   "import_backup_panel.upload_restore": "Įkelti ir atkūrti",
   "import_backup_panel.uploading": "Keliama…",
   "jurisdiction_counts_grid.grand_total_title": "Bendras gyventojų skaičius visuose lygmenyse",
-  "jurisdiction_counts_grid.level_n": "Lygmuo {level}",
   "jurisdiction_counts_grid.raster_load_hint": "Gyventojų skaičiavimas prasideda po rastrų įkėlimo — šie skaitikliai lieka ties 0%, kol gyventojų plytelės baigiasi įkelti į duomenų bazę.",
   "jurisdiction_counts_grid.sum_at_level_title": "Gyventojų suma šiame lygmenyje",
   "jurisdiction_counts_grid.total_rows": "Viso eilučių",

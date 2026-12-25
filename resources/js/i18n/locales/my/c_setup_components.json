@@ -58,7 +58,6 @@
   "import_backup_panel.upload_restore": "upload တင်ပြီး ပြန်လည်ထူထောင်မည်",
   "import_backup_panel.uploading": "upload တင်နေသည်…",
   "jurisdiction_counts_grid.grand_total_title": "အဆင့်အားလုံးရှိ လူဦးရေ စုစုပေါင်း",
-  "jurisdiction_counts_grid.level_n": "အဆင့် {level}",
   "jurisdiction_counts_grid.raster_load_hint": "raster load ပြီးမှ လူဦးရေကို တွက်ချက်မည်ဖြစ်သည် — population tiles များ database ထဲသို့ load ဖြစ်ပြီးသည်အထိ ဤကောင်တာများသည် 0% တွင် ရှိနေမည်ဖြစ်သည်။",
   "jurisdiction_counts_grid.sum_at_level_title": "ဤအဆင့်ရှိ လူဦးရေ စုစုပေါင်း",
   "jurisdiction_counts_grid.total_rows": "စုစုပေါင်း အတန်းများ",

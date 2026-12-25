@@ -58,7 +58,6 @@
   "import_backup_panel.upload_restore": "Завантажити та відновити",
   "import_backup_panel.uploading": "Завантаження…",
   "jurisdiction_counts_grid.grand_total_title": "Загальна кількість населення на всіх рівнях",
-  "jurisdiction_counts_grid.level_n": "Рівень {level}",
   "jurisdiction_counts_grid.raster_load_hint": "Обчислення населення відбудеться після завершення завантаження растра — ці лічильники залишатимуться на рівні 0%, поки плитки населення не завантажаться в базу даних.",
   "jurisdiction_counts_grid.sum_at_level_title": "Сума населення на цьому рівні",
   "jurisdiction_counts_grid.total_rows": "Усього рядків",

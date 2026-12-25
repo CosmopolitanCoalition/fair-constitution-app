@@ -58,7 +58,6 @@
   "import_backup_panel.upload_restore": "Yüklə və bərpa et",
   "import_backup_panel.uploading": "Yüklənir…",
   "jurisdiction_counts_grid.grand_total_title": "Bütün səviyyələr üzrə əhalinin ümumi cəmi",
-  "jurisdiction_counts_grid.level_n": "Səviyyə {level}",
   "jurisdiction_counts_grid.raster_load_hint": "Əhali hesablamaları rastr yükləməsi tamamlandıqdan sonra aparılır — əhali kafeləri verilənlər bazasına yüklənənə qədər bu sayğaclar 0% olaraq qalır.",
   "jurisdiction_counts_grid.sum_at_level_title": "Bu səviyyədəki əhalinin cəmi",
   "jurisdiction_counts_grid.total_rows": "Ümumi sətirlər",

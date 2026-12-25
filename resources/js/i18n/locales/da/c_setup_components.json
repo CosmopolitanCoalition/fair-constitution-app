@@ -58,7 +58,6 @@
   "import_backup_panel.upload_restore": "Upload og genopret",
   "import_backup_panel.uploading": "Uploader…",
   "jurisdiction_counts_grid.grand_total_title": "Samlet total af populationer på alle niveauer",
-  "jurisdiction_counts_grid.level_n": "Niveau {level}",
   "jurisdiction_counts_grid.raster_load_hint": "Populationsberegning sker efter raster-indlæsning er fuldført — disse tællere forbliver på 0%, indtil populationsfliserne er indlæst i databasen.",
   "jurisdiction_counts_grid.sum_at_level_title": "Sum af populationer på dette niveau",
   "jurisdiction_counts_grid.total_rows": "Total antal rækker",

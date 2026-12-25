@@ -59,7 +59,6 @@
   "import_backup_panel.upload_restore": "Carica e ripristina",
   "import_backup_panel.uploading": "Caricamento in corso…",
   "jurisdiction_counts_grid.grand_total_title": "Totale complessivo delle popolazioni di tutti i livelli",
-  "jurisdiction_counts_grid.level_n": "Livello {level}",
   "jurisdiction_counts_grid.raster_load_hint": "Le popolazioni si calcolano al termine del caricamento dei raster: questi contatori restano allo 0% finché i riquadri di popolazione non sono caricati nel database.",
   "jurisdiction_counts_grid.sum_at_level_title": "Somma delle popolazioni di questo livello",
   "jurisdiction_counts_grid.total_rows": "Righe totali",

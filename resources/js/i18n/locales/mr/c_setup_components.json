@@ -58,7 +58,6 @@
   "import_backup_panel.upload_restore": "अपलोड आणि पुनर्स्थापना",
   "import_backup_panel.uploading": "अपलोड होत आहे…",
   "jurisdiction_counts_grid.grand_total_title": "सर्व स्तरांवरील लोकसंख्येची एकूण बेरीज",
-  "jurisdiction_counts_grid.level_n": "स्तर {level}",
   "jurisdiction_counts_grid.raster_load_hint": "रास्टर लोड पूर्ण झाल्यावर लोकसंख्येची गणना होते — जोपर्यंत लोकसंख्या टाइल्स डेटाबेसमध्ये लोड होत नाहीत तोपर्यंत हे काउंटर्स ०% राहतील.",
   "jurisdiction_counts_grid.sum_at_level_title": "या स्तरावरील लोकसंख्येची बेरीज",
   "jurisdiction_counts_grid.total_rows": "एकूण ओळी",

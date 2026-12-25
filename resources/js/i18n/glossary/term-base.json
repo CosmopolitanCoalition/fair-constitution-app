@@ -4226,5 +4226,265 @@
     },
     "pos": "noun",
     "context": "A read-only copy of another instance's record in the federation; the first step before a read-write request."
+  },
+  "Android": {
+    "do_not_translate": true,
+    "context": "The name of a product or a company."
+  },
+  "App Store": {
+    "do_not_translate": true,
+    "context": "The name of a product or a company."
+  },
+  "Bitcoin": {
+    "do_not_translate": true,
+    "context": "The name of a product or a company."
+  },
+  "Bluesky": {
+    "do_not_translate": true,
+    "context": "The name of a product or a company."
+  },
+  "BTCPay Server": {
+    "do_not_translate": true,
+    "context": "The name of a product or a company."
+  },
+  "Claude": {
+    "do_not_translate": true,
+    "context": "The name of a product or a company."
+  },
+  "Cloudflare": {
+    "do_not_translate": true,
+    "context": "The name of a product or a company."
+  },
+  "Coinbase": {
+    "do_not_translate": true,
+    "context": "The name of a product or a company."
+  },
+  "DeepL": {
+    "do_not_translate": true,
+    "context": "The name of a product or a company."
+  },
+  "Discord": {
+    "do_not_translate": true,
+    "context": "The name of a product or a company."
+  },
+  "Docker": {
+    "do_not_translate": true,
+    "context": "The name of a product or a company."
+  },
+  "DocuSeal": {
+    "do_not_translate": true,
+    "context": "The name of a product or a company."
+  },
+  "Dogecoin": {
+    "do_not_translate": true,
+    "context": "The name of a product or a company."
+  },
+  "Enable Banking": {
+    "do_not_translate": true,
+    "context": "The name of a product or a company."
+  },
+  "Ethereum": {
+    "do_not_translate": true,
+    "context": "The name of a product or a company."
+  },
+  "Facebook": {
+    "do_not_translate": true,
+    "context": "The name of a product or a company."
+  },
+  "GitHub": {
+    "do_not_translate": true,
+    "context": "The name of a product or a company."
+  },
+  "Google": {
+    "do_not_translate": true,
+    "context": "The name of a product or a company."
+  },
+  "Google Cloud": {
+    "do_not_translate": true,
+    "context": "The name of a product or a company."
+  },
+  "Google Takeout": {
+    "do_not_translate": true,
+    "context": "The name of a product or a company."
+  },
+  "Home Assistant": {
+    "do_not_translate": true,
+    "context": "The name of a product or a company."
+  },
+  "Instagram": {
+    "do_not_translate": true,
+    "context": "The name of a product or a company."
+  },
+  "iPhone": {
+    "do_not_translate": true,
+    "context": "The name of a product or a company."
+  },
+  "Kodi": {
+    "do_not_translate": true,
+    "context": "The name of a product or a company."
+  },
+  "Kraken": {
+    "do_not_translate": true,
+    "context": "The name of a product or a company."
+  },
+  "LinkedIn": {
+    "do_not_translate": true,
+    "context": "The name of a product or a company."
+  },
+  "Linux": {
+    "do_not_translate": true,
+    "context": "The name of a product or a company."
+  },
+  "Litecoin": {
+    "do_not_translate": true,
+    "context": "The name of a product or a company."
+  },
+  "LiveKit": {
+    "do_not_translate": true,
+    "context": "The name of a product or a company."
+  },
+  "Mastodon": {
+    "do_not_translate": true,
+    "context": "The name of a product or a company."
+  },
+  "mautrix": {
+    "do_not_translate": true,
+    "context": "The name of a product or a company."
+  },
+  "Microsoft": {
+    "do_not_translate": true,
+    "context": "The name of a product or a company."
+  },
+  "Microsoft Azure": {
+    "do_not_translate": true,
+    "context": "The name of a product or a company."
+  },
+  "Mollie": {
+    "do_not_translate": true,
+    "context": "The name of a product or a company."
+  },
+  "Monero": {
+    "do_not_translate": true,
+    "context": "The name of a product or a company."
+  },
+  "n8n": {
+    "do_not_translate": true,
+    "context": "The name of a product or a company."
+  },
+  "nftables": {
+    "do_not_translate": true,
+    "context": "The name of a product or a company."
+  },
+  "OBS": {
+    "do_not_translate": true,
+    "context": "The name of a product or a company."
+  },
+  "Ollama": {
+    "do_not_translate": true,
+    "context": "The name of a product or a company."
+  },
+  "OpenAI": {
+    "do_not_translate": true,
+    "context": "The name of a product or a company."
+  },
+  "PayPal": {
+    "do_not_translate": true,
+    "context": "The name of a product or a company."
+  },
+  "Pinterest": {
+    "do_not_translate": true,
+    "context": "The name of a product or a company."
+  },
+  "Play Store": {
+    "do_not_translate": true,
+    "context": "The name of a product or a company."
+  },
+  "Reddit": {
+    "do_not_translate": true,
+    "context": "The name of a product or a company."
+  },
+  "Restream": {
+    "do_not_translate": true,
+    "context": "The name of a product or a company."
+  },
+  "Roku": {
+    "do_not_translate": true,
+    "context": "The name of a product or a company."
+  },
+  "SimpleFIN": {
+    "do_not_translate": true,
+    "context": "The name of a product or a company."
+  },
+  "Solana": {
+    "do_not_translate": true,
+    "context": "The name of a product or a company."
+  },
+  "Sonos": {
+    "do_not_translate": true,
+    "context": "The name of a product or a company."
+  },
+  "Statecraft": {
+    "do_not_translate": true,
+    "context": "The name of this app."
+  },
+  "Stripe": {
+    "do_not_translate": true,
+    "context": "The name of a product or a company."
+  },
+  "Tailscale": {
+    "do_not_translate": true,
+    "context": "The name of a product or a company."
+  },
+  "Telegram": {
+    "do_not_translate": true,
+    "context": "The name of a product or a company."
+  },
+  "TikTok": {
+    "do_not_translate": true,
+    "context": "The name of a product or a company."
+  },
+  "TMDB": {
+    "do_not_translate": true,
+    "context": "The name of a product or a company."
+  },
+  "Twilio": {
+    "do_not_translate": true,
+    "context": "The name of a product or a company."
+  },
+  "Twitch": {
+    "do_not_translate": true,
+    "context": "The name of a product or a company."
+  },
+  "UniFi": {
+    "do_not_translate": true,
+    "context": "The name of a product or a company."
+  },
+  "WhatsApp": {
+    "do_not_translate": true,
+    "context": "The name of a product or a company."
+  },
+  "WordPress": {
+    "do_not_translate": true,
+    "context": "The name of a product or a company."
+  },
+  "YouTube": {
+    "do_not_translate": true,
+    "context": "The name of a product or a company."
+  },
+  "Zabbix": {
+    "do_not_translate": true,
+    "context": "The name of a product or a company."
+  },
+  "Signal": {
+    "do_not_translate": true,
+    "context": "The name of a chat service. The ordinary word signal is translated."
+  },
+  "Threads": {
+    "do_not_translate": true,
+    "context": "The name of a social network. The ordinary word thread is translated."
+  },
+  "Matrix": {
+    "do_not_translate": true,
+    "context": "The name of the chat system of a box."
   }
 }

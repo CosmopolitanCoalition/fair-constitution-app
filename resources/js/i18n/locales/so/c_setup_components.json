@@ -58,7 +58,6 @@
   "import_backup_panel.upload_restore": "Soo geli & soo celi",
   "import_backup_panel.uploading": "Soo gelinaya…",
   "jurisdiction_counts_grid.grand_total_title": "Warta guud ee dadka dhammaan heerarka",
-  "jurisdiction_counts_grid.level_n": "Heerka {level}",
   "jurisdiction_counts_grid.raster_load_hint": "Xisaabinta dadka waxay dhacdaa marka raster-ka la soo rido — tirintani waxay ahaanaysaa 0% ilaa tiles-ka dadka ay ku dhammaadaan soo gelinta database-ka.",
   "jurisdiction_counts_grid.sum_at_level_title": "Warta dadka heerkan",
   "jurisdiction_counts_grid.total_rows": "Safafkooda guud",

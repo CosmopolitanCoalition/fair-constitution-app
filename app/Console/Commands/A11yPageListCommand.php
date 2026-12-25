@@ -7,7 +7,10 @@ namespace App\Console\Commands;
 use App\Services\Flows\Box\SetupHelp;
 use App\Services\Flows\FlowRegistry;
 use App\Services\Integrations\ConnectGuides;
+use App\Services\Integrations\Integrations;
+use App\Services\Integrations\SetupRecipes;
 use App\Services\Node\FirstRun;
+use App\Services\Payments\Providers\PaymentProviders;
 use App\Support\SetupSteps;
 use Illuminate\Console\Command;
 use Illuminate\Routing\Route;
@@ -94,6 +97,9 @@ final class A11yPageListCommand extends Command
         }
         $flows = rescue(fn () => app(FlowRegistry::class)->ids(), [], false);
         $guides = rescue(fn () => ConnectGuides::ids(), [], false);
+        $pay = rescue(fn () => array_values(array_intersect(PaymentProviders::ids(), $guides)), [], false);
+        // A guide that only an organization can open has no page at the address of a person (it answers 404).
+        $own = rescue(fn () => array_values(array_filter($guides, static fn (string $id): bool => Integrations::validKey($id) && SetupRecipes::service($id) !== null)), [], false);
         $help = rescue(fn () => array_keys(SetupHelp::all()), [], false);
         $at = static fn (string $base, array $ids): array => array_map(static fn ($id): string => $base.$id, $ids);
 
@@ -103,8 +109,8 @@ final class A11yPageListCommand extends Command
             '/setup/stage/{id}' => $at('/setup/stage/', array_slice($rehearsal, 0, 2)),
             '/setup/personal/{step?}' => $at('/setup/personal/', FirstRun::STEPS),
             '/setup/step/{n}' => $at('/setup/step/', range(0, 6)),
-            '/connections/services/{provider}/setup' => array_map(static fn (string $id): string => "/connections/services/$id/setup", array_slice($guides, 0, 2)),
-            '/connections/payments/{provider}/setup' => ['/connections/payments/stripe/setup', '/connections/payments/paypal/setup'],
+            '/connections/services/{provider}/setup' => array_map(static fn (string $id): string => "/connections/services/$id/setup", array_slice($own, 0, 2)),
+            '/connections/payments/{provider}/setup' => array_map(static fn (string $id): string => "/connections/payments/$id/setup", $pay),
             '/connections/setup/{recipe}' => ['/connections/setup/mail_imap'],
             '/help/setup/{service}' => $at('/help/setup/', array_slice($help, 0, 2)),
             '/flows/{flow}' => $at('/flows/', array_slice($flows, 0, 3)),
@@ -144,6 +150,11 @@ final class A11yPageListCommand extends Command
         $is = static fn (string $end): bool => array_filter($types, static fn (string $t): bool => str_ends_with($t, $end)) !== [];
 
         if (preg_match_all('/(?:\bview|View::make|response\(\)->view)\(\s*[\'"]([A-Za-z0-9_.\-]+)[\'"]/', $source, $v) >= 1) {
+            return ['view', array_values(array_unique($v[1]))];
+        }
+        // One action that answers a page to a person and a document to a program: a helper takes the name of the view.
+        if (preg_match('/[\'"]text\/html/i', $source) === 1 && preg_match('/\bview\(\s*\$/', $source) === 1
+            && preg_match_all('/\$this->\w+\(\s*[\'"]([a-z0-9\-]+(?:\.[a-z0-9\-]+)+)[\'"]/', $source, $v) >= 1) {
             return ['view', array_values(array_unique($v[1]))];
         }
         if ($is('JsonResponse') || preg_match('/response\(\)->json\(|new JsonResponse|JsonResponse\(/', $source) === 1) {

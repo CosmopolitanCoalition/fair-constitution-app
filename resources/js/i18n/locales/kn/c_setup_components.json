@@ -58,7 +58,6 @@
   "import_backup_panel.upload_restore": "ಅಪ್‌ಲೋಡ್ ಮತ್ತು ಪುನಃಸ್ಥಾಪನೆ",
   "import_backup_panel.uploading": "ಅಪ್‌ಲೋಡ್ ಆಗುತ್ತಿದೆ…",
   "jurisdiction_counts_grid.grand_total_title": "ಎಲ್ಲಾ ಹಂತಗಳ ಜನಸಂಖ್ಯೆಯ ಒಟ್ಟು ಮೊತ್ತ",
-  "jurisdiction_counts_grid.level_n": "ಹಂತ {level}",
   "jurisdiction_counts_grid.raster_load_hint": "ರಾಸ್ಟರ್ ಲೋಡ್ ಪೂರ್ಣಗೊಂಡ ನಂತರ ಜನಸಂಖ್ಯೆಯ ಲೆಕ್ಕಾಚಾರ ನಡೆಯುತ್ತದೆ — ಜನಸಂಖ್ಯೆಯ ಟೈಲ್‌ಗಳು ಡೇಟಾಬೇಸ್‌ಗೆ ಲೋಡ್ ಆಗುವವರೆಗೆ ಈ ಕೌಂಟರ್‌ಗಳು 0% ರまಗೆ ಇರುತ್ತವೆ.",
   "jurisdiction_counts_grid.sum_at_level_title": "ಈ ಹಂತದ ಜನಸಂಖ್ಯೆಯ ಮೊತ್ತ",
   "jurisdiction_counts_grid.total_rows": "ಒಟ್ಟು ಸಾಲುಗಳು",

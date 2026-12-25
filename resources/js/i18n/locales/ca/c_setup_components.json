@@ -58,7 +58,6 @@
   "import_backup_panel.upload_restore": "Pujar i restaurar",
   "import_backup_panel.uploading": "Pujant…",
   "jurisdiction_counts_grid.grand_total_title": "Total general de poblacions de tots els nivells",
-  "jurisdiction_counts_grid.level_n": "Nivell {level}",
   "jurisdiction_counts_grid.raster_load_hint": "El càlcul de poblacions es fa després que es completi la càrrega de ràsters; aquests comptadors es mantenen al 0% fins que els mosaics de població s'hagin carregat a la base de dades.",
   "jurisdiction_counts_grid.sum_at_level_title": "Suma de poblacions en aquest nivell",
   "jurisdiction_counts_grid.total_rows": "Total de files",

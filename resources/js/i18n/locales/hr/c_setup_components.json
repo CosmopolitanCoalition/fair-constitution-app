@@ -58,7 +58,6 @@
   "import_backup_panel.upload_restore": "Prenesi i obnovi",
   "import_backup_panel.uploading": "Prijenos u tijeku…",
   "jurisdiction_counts_grid.grand_total_title": "Ukupno stanovništvo na svim razinama",
-  "jurisdiction_counts_grid.level_n": "Razina {level}",
   "jurisdiction_counts_grid.raster_load_hint": "Izračun stanovništva počinje nakon završetka učitavanja rastera — ovi brojači ostaju na 0% dok se pločice stanovništva ne učitaju u bazu podataka.",
   "jurisdiction_counts_grid.sum_at_level_title": "Zbroj stanovništva na ovoj razini",
   "jurisdiction_counts_grid.total_rows": "Ukupno redaka",
