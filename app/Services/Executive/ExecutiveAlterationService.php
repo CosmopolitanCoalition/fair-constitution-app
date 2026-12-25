@@ -12,6 +12,7 @@ use App\Models\LegislatureMember;
 use App\Models\MultiJurisdictionVote;
 use App\Services\AuditService;
 use App\Services\PublicRecordService;
+use App\Support\ReaderLanguage;
 use Illuminate\Support\Facades\Schema;
 
 /**
@@ -57,7 +58,7 @@ class ExecutiveAlterationService
 
         if ($unknown !== []) {
             throw new ConstitutionalViolation(
-                __('An alteration may change only the executive type and the seat count (not: :fields).', ['fields' => implode(', ', $unknown)]),
+                __('An alteration may change only the executive type and the seat count (not: :fields).', ['fields' => ReaderLanguage::list($unknown)]),
                 'Art. III §2'
             );
         }
@@ -212,7 +213,7 @@ class ExecutiveAlterationService
         $this->records->publish(
             kind: 'act',
             title: __('Executive office alteration approved'),
-            body: __('The constituent jurisdictions approved the change (:yes yes of :total; :required needed). The office becomes :type with :seats seat(s). The change takes effect when the office election is certified.', [
+            body: trans_choice('{1} The constituent jurisdictions approved the change (:yes yes of :total; :required needed). The office becomes :type with :seats seat. The change takes effect when the office election is certified.|[2,*] The constituent jurisdictions approved the change (:yes yes of :total; :required needed). The office becomes :type with :seats seats. The change takes effect when the office election is certified.', (int) $payload['member_count'], [
                 'yes' => (int) $process->yes_count,
                 'total' => (int) $process->constituent_total,
                 'required' => (int) $process->required,

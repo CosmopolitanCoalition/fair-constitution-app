@@ -14,6 +14,7 @@ use App\Services\ChamberVoteService;
 use App\Services\PublicRecordService;
 use App\Services\RoleService;
 use App\Services\VoteCountingService;
+use App\Support\ReaderLanguage;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -299,7 +300,7 @@ class SpeakerService
 
         if ($unknown !== []) {
             throw new ConstitutionalViolation(
-                __('Speaker ballot rankings must name serving members of this chamber (candidates = the chamber itself); unknown: :unknown.', ['unknown' => implode(', ', $unknown)]),
+                __('Speaker ballot rankings must name serving members of this chamber (candidates = the chamber itself); unknown: :unknown.', ['unknown' => ReaderLanguage::list($unknown)]),
                 'Art. II §3'
             );
         }

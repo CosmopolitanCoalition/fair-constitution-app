@@ -303,8 +303,8 @@ class FoundingNotices
         $values = ['people' => \App\Support\ReaderLanguage::number((int) $n->people_at_notice), 'seats' => \App\Support\ReaderLanguage::number((int) $n->seats_for_people)];
 
         return match ((string) $n->need) {
-            self::NEED_SEATS => __('With :people people on the mesh here, the seat rule gives :seats representatives. A suggested founding map from the real-world map is ready.', $values),
-            self::NEED_DISTRICTS => __('With :people people on the mesh here, the seat rule gives :seats representatives. That is more than one district holds, so the place needs districts. A suggested founding map from the real-world map is ready.', $values),
+            self::NEED_SEATS => trans_choice('{1} With :people person on the mesh here, the seat rule gives :seats representatives. A suggested founding map from the real-world map is ready.|[2,*] With :people people on the mesh here, the seat rule gives :seats representatives. A suggested founding map from the real-world map is ready.', (int) $n->people_at_notice, $values),
+            self::NEED_DISTRICTS => trans_choice('{1} With :people person on the mesh here, the seat rule gives :seats representatives. That is more than one district holds, so the place needs districts. A suggested founding map from the real-world map is ready.|[2,*] With :people people on the mesh here, the seat rule gives :seats representatives. That is more than one district holds, so the place needs districts. A suggested founding map from the real-world map is ready.', (int) $n->people_at_notice, $values),
             default => __('People are confirmed in two or more places inside this place. Each of those places gets equal seats on a panel. A suggested founding map from the real-world map is ready.'),
         };
     }

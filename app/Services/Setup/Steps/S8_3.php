@@ -10,6 +10,7 @@ use App\Services\Federation\MeshGateService;
 use App\Services\Identity\MeshRoleGrantService;
 use App\Support\DisplaySession;
 use App\Support\FoundingContext;
+use App\Support\ReaderLanguage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -178,7 +179,7 @@ class S8_3 extends BaseStepPage
     /** The channel names for an error, from the channel config. */
     private function labels(array $caps): string
     {
-        return implode(', ', array_map(fn (string $cap) => \App\Support\Words::of((string) (config('mesh_channels.'.$cap.'.label') ?? $cap)), $caps));
+        return ReaderLanguage::list(array_map(fn (string $cap) => \App\Support\Words::of((string) (config('mesh_channels.'.$cap.'.label') ?? $cap)), $caps));
     }
 
     /** The channels with their state. An empty list when the mesh tables cannot be read. */

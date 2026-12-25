@@ -12,6 +12,7 @@ import { csrfFetch } from '@/lib/csrf';
 import Btn from '@/Components/Ui/Btn.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import Field from '@/Components/Ui/Field.vue';
+import { listText } from '@/lib/listText.js';
 
 const props = defineProps({ household: { type: Object, required: true } });
 const emit = defineEmits(['changed']);
@@ -59,8 +60,8 @@ const detail = p => [p.details.person, p.details.name, p.details.email, p.detail
                 <li v-for="p in kit.proposals" :key="p.id">
                     <p><strong>{{ t(`c_personal.hkt_act_${p.act}`) }}</strong><span v-if="detail(p)" class="muted"> · {{ detail(p) }}</span></p>
                     <p class="muted">{{ t('c_personal.hkt_proposed_by', { name: p.by }) }}</p>
-                    <p class="muted">{{ t('c_personal.hkt_agreed_list', { names: p.agreed.join(', ') }) }}</p>
-                    <p v-if="p.waiting.length" class="muted">{{ t('c_personal.hkt_waiting_list', { names: p.waiting.join(', ') }) }}</p>
+                    <p class="muted">{{ t('c_personal.hkt_agreed_list', { names: listText(p.agreed) }) }}</p>
+                    <p v-if="p.waiting.length" class="muted">{{ t('c_personal.hkt_waiting_list', { names: listText(p.waiting) }) }}</p>
                     <div v-if="p.may_answer" class="cluster">
                         <Btn v-if="!p.i_agreed" variant="primary" :disabled="busy" @click="agree(p)">{{ t('c_personal.hkt_agree') }}</Btn>
                         <Btn variant="ghost" :disabled="busy" @click="refuse(p)">{{ p.i_agreed ? t('c_personal.hkt_withdraw') : t('c_personal.hkt_say_no') }}</Btn>
@@ -75,7 +76,7 @@ const detail = p => [p.details.person, p.details.name, p.details.email, p.detail
             <li v-for="tr in kit.succession.triggers" :key="tr.id">
                 <p><strong>{{ t(`c_personal.hkt_event_${tr.event}`) }}</strong> · {{ t('c_personal.hkt_takes_over', { name: tr.successor }) }}</p>
                 <p v-if="tr.status === 'recorded'" class="muted">{{ t('c_personal.hkt_recorded_by', { name: tr.recorded_by }) }}<template v-if="tr.note"> · {{ tr.note }}</template></p>
-                <p v-if="tr.status === 'recorded' && tr.confirmed.length" class="muted">{{ t('c_personal.hkt_confirmed_list', { names: tr.confirmed.join(', ') }) }}</p>
+                <p v-if="tr.status === 'recorded' && tr.confirmed.length" class="muted">{{ t('c_personal.hkt_confirmed_list', { names: listText(tr.confirmed) }) }}</p>
                 <div class="cluster">
                     <template v-if="tr.may_record">
                         <Field :label="t('c_personal.hkt_note')"><template #control="{ id }"><input :id="id" v-model="notes[tr.id]" maxlength="200" autocomplete="off" class="field-input"></template></Field>

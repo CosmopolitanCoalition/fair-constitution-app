@@ -62,7 +62,7 @@ class FilesRestoreCheck
         if ($keep) {
             $free = @disk_free_space($this->nearest($into));
             if ($free !== false && $free < $total * 1.05) {
-                throw new \RuntimeException(__('Not enough free disk space to keep the restored files: they need :total bytes and :free are free.', ['total' => (int) ($total * 1.05), 'free' => (int) $free]));
+                throw new \RuntimeException(trans_choice('{1} Not enough free disk space to keep the restored files: they need :total byte and :free are free.|[2,*] Not enough free disk space to keep the restored files: they need :total bytes and :free are free.', (int) ($total * 1.05), ['total' => (int) ($total * 1.05), 'free' => (int) $free]));
             }
         }
         $this->store->ensure($into);
@@ -103,7 +103,7 @@ class FilesRestoreCheck
             array_push($out['problems'], ...(array) $part['problems']);
         }
         if ($out['files'] !== (int) ($m['totals']['files'] ?? -1)) {
-            $out['problems'][] = __('The backup names :files files and :files_2 came back.', ['files' => (int) ($m['totals']['files'] ?? 0), 'files_2' => $out['files']]);
+            $out['problems'][] = trans_choice('{1} The backup names :files file and :files_2 came back.|[2,*] The backup names :files files and :files_2 came back.', (int) ($m['totals']['files'] ?? 0), ['files' => (int) ($m['totals']['files'] ?? 0), 'files_2' => $out['files']]);
         }
         if ($keep) {
             @unlink("$into/progress.json");
@@ -191,7 +191,7 @@ class FilesRestoreCheck
         }
 
         // A long list of the same fault helps nobody. The count is kept, the text is cut.
-        return ['files' => $files, 'bytes' => $bytes, 'gone' => $gone, 'problems' => count($bad) > 20 ? [...array_slice($bad, 0, 20), __(':base: :count more problems.', ['base' => $base, 'count' => (count($bad) - 20)])] : $bad] + $moved;
+        return ['files' => $files, 'bytes' => $bytes, 'gone' => $gone, 'problems' => count($bad) > 20 ? [...array_slice($bad, 0, 20), trans_choice('{1} :base: :count more problem.|[2,*] :base: :count more problems.', (int) ((count($bad) - 20)), ['base' => $base, 'count' => (count($bad) - 20)])] : $bad] + $moved;
     }
 
     /**

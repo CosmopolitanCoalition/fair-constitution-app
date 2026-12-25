@@ -225,12 +225,12 @@ class AdvocateController extends Controller
         }
 
         if ($panel->is_en_banc) {
-            return __('Full court: all :size judges', ['size' => $panel->size]);
+            return trans_choice('{1} Full court: all :size judge|[2,*] Full court: all :size judges', (int) $panel->size, ['size' => $panel->size]);
         }
 
         return $case->jury_entitled
-            ? __(':size judges + jury', ['size' => $panel->size])
-            : __(':size judges', ['size' => $panel->size]);
+            ? trans_choice('{1} :size judge + jury|[2,*] :size judges + jury', (int) $panel->size, ['size' => $panel->size])
+            : trans_choice('{1} :size judge|[2,*] :size judges', (int) $panel->size, ['size' => $panel->size]);
     }
 
     /**

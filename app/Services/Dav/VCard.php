@@ -3,6 +3,7 @@
 namespace App\Services\Dav;
 
 use App\Http\Controllers\Personal\Api\CrmApiController;
+use App\Support\PersonName;
 use Carbon\CarbonImmutable;
 
 /**
@@ -115,8 +116,8 @@ final class VCard
         $name = trim(DavText::unescape((string) (DavText::first($card, 'FN')['value'] ?? '')));
         if ($name === '' && ($n = DavText::first($card, 'N')) !== null) {
             $parts = array_map(fn ($p) => trim(DavText::unescape($p)), DavText::split((string) $n['value'], ';'));
-            // N is family;given;additional;prefix;suffix. The name is read as "given additional family".
-            $name = trim(implode(' ', array_filter([$parts[3] ?? '', $parts[1] ?? '', $parts[2] ?? '', $parts[0] ?? '', $parts[4] ?? ''], fn ($p) => $p !== '')));
+            // N is family;given;additional;prefix;suffix.
+            $name = PersonName::full($parts[1] ?? '', $parts[0] ?? '', $parts[2] ?? '', $parts[3] ?? '', $parts[4] ?? '');
         }
         $org = DavText::first($card, 'ORG');
         $organization = $org === null ? null : trim(DavText::unescape(DavText::split((string) $org['value'], ';')[0]));
@@ -184,16 +185,12 @@ final class VCard
         return $card;
     }
 
-    /** "Given Family" as the N value family;given;;; */
+    /** The full name as the N value family;given;;; */
     private static function nameParts(string $name): string
     {
-        $name = trim($name);
-        $cut = strrpos($name, ' ');
-        if ($cut === false) {
-            return DavText::escape($name).';;;;';
-        }
+        $parts = PersonName::parts($name);
 
-        return DavText::escape(substr($name, $cut + 1)).';'.DavText::escape(substr($name, 0, $cut)).';;;';
+        return DavText::escape($parts['family']).';'.DavText::escape($parts['given']).';;;';
     }
 
     private static function rev(mixed $at): string

@@ -8,6 +8,7 @@ use App\Services\Integrations\Integrations;
 use App\Services\Sites\SiteOwners;
 use App\Services\Sites\SiteRefused;
 use App\Services\Sites\SiteToolkits;
+use App\Support\ReaderLanguage;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
@@ -156,12 +157,12 @@ class ToolkitPrint
                 throw new SiteRefused(__('A product number has digits only. TrepStar shows it beside the title of each product.'));
             }
             if ($quantity < 1 || $quantity > TrepStar::MAX_PIECES) {
-                throw new SiteRefused(__('One order holds up to :n pieces.', ['n' => TrepStar::MAX_PIECES]));
+                throw new SiteRefused(trans_choice('{1} One order holds up to :n piece.|[2,*] One order holds up to :n pieces.', TrepStar::MAX_PIECES, ['n' => TrepStar::MAX_PIECES]));
             }
             $products[] = ['id' => $id, 'quantity' => $quantity];
         }
         if (array_sum(array_column($products, 'quantity')) > TrepStar::MAX_PIECES) {
-            throw new SiteRefused(__('One order holds up to :n pieces.', ['n' => TrepStar::MAX_PIECES]));
+            throw new SiteRefused(trans_choice('{1} One order holds up to :n piece.|[2,*] One order holds up to :n pieces.', TrepStar::MAX_PIECES, ['n' => TrepStar::MAX_PIECES]));
         }
         if ($way === 'trepstar' && ($integration === null || $products === [])) {
             throw new SiteRefused(__('Choose the connection and write one product number.'));
@@ -194,7 +195,7 @@ class ToolkitPrint
     {
         $this->needReady();
         if (($long = ToolkitParcel::tooLong($parts)) !== null) {
-            throw new SiteRefused(__('This part of the address is too long: :part. It holds up to :n letters.', ['part' => self::partWords()[$long], 'n' => ToolkitParcel::LONGEST[$long]]));
+            throw new SiteRefused(trans_choice('{1} This part of the address is too long: :part. It holds up to :n letter.|[2,*] This part of the address is too long: :part. It holds up to :n letters.', (int) ToolkitParcel::LONGEST[$long], ['part' => self::partWords()[$long], 'n' => ToolkitParcel::LONGEST[$long]]));
         }
         $parcel = ToolkitParcel::clean($parts);
         DB::table('site_toolkit_parcels')->upsert([['request_id' => $requestId, 'site_id' => (string) $site->id, 'created_at' => now(), 'updated_at' => now(),
@@ -531,7 +532,7 @@ class ToolkitPrint
         $words = self::partWords();
         $missing = ToolkitParcel::missing($parcel);
         if ($missing !== []) {
-            throw new SiteRefused(__('The parcel address is not complete. Missing: :parts.', ['parts' => implode(', ', array_map(fn ($k) => $words[$k], $missing))]));
+            throw new SiteRefused(__('The parcel address is not complete. Missing: :parts.', ['parts' => ReaderLanguage::list(array_map(fn ($k) => $words[$k], $missing))]));
         }
     }
 

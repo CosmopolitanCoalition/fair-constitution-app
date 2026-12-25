@@ -139,15 +139,15 @@ class MeshResync
         $facts = ['node' => $name, 'behind' => $behind, 'sent' => $sent, 'messages' => $messages];
         if ($error !== null) {
             return [null, $this->finish($id, 'working', true, $behind, $sent, $messages,
-                __(':node proved its key. This box sent :sent records and :messages messages. Then the copy stopped: :error', $facts + ['error' => $error]))];
+                trans_choice('{1} :node proved its key. This box sent :sent record and :messages messages. Then the copy stopped: :error|[2,*] :node proved its key. This box sent :sent records and :messages messages. Then the copy stopped: :error', (int) $sent, $facts + ['error' => $error]))];
         }
         if (! $drained || $waiting > 0 || $moving > 0) {
             return [null, $this->finish($id, 'working', true, $behind, $sent, $messages,
-                __(':node proved its key. It was :behind records behind. This box sent :sent records and :messages messages. More still waits and is being sent now.', $facts))];
+                trans_choice('{1} :node proved its key. It was :behind record behind. This box sent :sent records and :messages messages. More still waits and is being sent now.|[2,*] :node proved its key. It was :behind records behind. This box sent :sent records and :messages messages. More still waits and is being sent now.', (int) $behind, $facts))];
         }
 
         return [null, $this->finish($id, 'in_step', true, $behind, $sent, $messages,
-            __(':node proved its key. It was :behind records behind. This box sent :sent records and :messages messages. The two boxes are in step.', $facts))];
+            trans_choice('{1} :node proved its key. It was :behind record behind. This box sent :sent records and :messages messages. The two boxes are in step.|[2,*] :node proved its key. It was :behind records behind. This box sent :sent records and :messages messages. The two boxes are in step.', (int) $behind, $facts))];
     }
 
     /**

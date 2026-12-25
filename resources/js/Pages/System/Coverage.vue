@@ -65,7 +65,7 @@ const c = computed(() => drift.value.counts);
             tone="emergency"
             :title="t('c_system.coverage.drift_title', 'Drift detected — the registry and the app disagree')"
         >
-            {{ t('c_system.coverage.drift_body', '{dead} dead nav link(s), {tour} dead tour stop(s), {nav} unresolved surface nav(s). Details below.', { named: { dead: drift.deadNavLinks.length, tour: drift.deadTourStops.length, nav: drift.navUnresolved.length } }) }}
+            {{ t('c_system.coverage.drift_body', 'Dead nav links: {dead}. Dead tour stops: {tour}. Unresolved surface navs: {nav}. Details below.', { named: { dead: drift.deadNavLinks.length, tour: drift.deadTourStops.length, nav: drift.navUnresolved.length } }) }}
         </Banner>
         <Banner v-else tone="info" :title="t('c_system.coverage.all_clear_title', 'All clear')">
             {{ t('c_system.coverage.all_clear_body', 'Every wired registry href and tour stop resolves to a route the app serves, and every surface nav names a real menu id.') }}

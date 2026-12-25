@@ -14,6 +14,7 @@ import {
     showsDownloads, showsSampleTask, stageOpen, startClock, visitStep, withAnswers, wordKey,
 } from '../../resources/js/lib/setupRehearsal.js';
 import { jumpTo, taskAt } from '../../resources/js/lib/rehearsalClock.js';
+import { stubFor } from './lib/enI18nStub.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const read = (rel) => readFileSync(path.join(root, rel), 'utf8');
@@ -256,6 +257,7 @@ async function mountSheet(props) {
             : name === 'vue-i18n' ? { useI18n: () => ({ t }) }
             : name === '@/lib/rehearsalClock' ? await import('../../resources/js/lib/rehearsalClock.js')
             : name === '@/lib/setupRehearsal' ? await import('../../resources/js/lib/setupRehearsal.js')
+            : /\/lib\/(numberText|listText)\.js$/.test(name) ? stubFor(name)
             : { default: {} };
         return new vm.SyntheticModule(Object.keys(values), function () {
             for (const [k, v] of Object.entries(values)) this.setExport(k, v);

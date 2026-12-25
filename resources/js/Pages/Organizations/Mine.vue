@@ -40,7 +40,7 @@ async function importList(o) {
     const fd = new FormData();
     fd.append('file', f);
     const j = await post(`/organizations/${o.id}/members/import`, fd);
-    if (j) message.value = t('c_orgspace.mem_imported', { offered: j.offered, updated: j.updated, bad: j.bad_lines.length });
+    if (j) message.value = t('c_orgspace.mem_imported', { offered: j.offered, count: j.offered, updated: j.updated, bad: j.bad_lines.length });
 }
 const registryHref = pageHref('org-registry');
 const JOIN_HREF = '/setup/walk/S2.7';

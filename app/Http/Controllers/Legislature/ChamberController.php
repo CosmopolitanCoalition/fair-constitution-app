@@ -311,7 +311,7 @@ class ChamberController extends Controller
                 'desc'    => __('Committees by supermajority; faction-independent assignment follows.'),
                 'basis'   => 'Art. II §4',
                 'done_at' => $committees > 0 ? 'done' : null,
-                'note'    => $committees > 0 ? __(':count committee(s)', ['count' => $committees]) : null,
+                'note'    => $committees > 0 ? trans_choice('{1} :count committee|[2,*] :count committees', (int) $committees, ['count' => $committees]) : null,
                 'act_href' => $committees > 0 ? "/legislatures/{$legislature->id}/committees" : null,
             ],
         ];

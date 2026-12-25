@@ -14,6 +14,7 @@ import { csrfFetch } from '@/lib/csrf';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
+import { listText } from '@/lib/listText.js';
 const lf = useLocaleFormat(); // dates and numbers in the app language
 
 const props = defineProps({
@@ -164,7 +165,7 @@ const hasApplied = () => state.value.proposals.some(p => p.status === 'applied')
                 </p>
                 <p><strong>{{ p.summary }}</strong></p>
                 <p v-if="p.refusal" class="field-error">{{ p.refusal }}</p>
-                <p v-if="p.files.length" class="muted">{{ t('c_personal.lab_files', { list: p.files.join(', ') }) }}</p>
+                <p v-if="p.files.length" class="muted">{{ t('c_personal.lab_files', { list: listText(p.files) }) }}</p>
                 <p v-if="p.migration" class="muted">{{ t('c_personal.lab_migration') }}</p>
                 <ul v-if="p.checks.length" class="lab-list">
                     <li v-for="(c, i) in p.checks" :key="i">

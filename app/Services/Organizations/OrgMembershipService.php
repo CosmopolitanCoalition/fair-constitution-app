@@ -10,6 +10,7 @@ use App\Models\OrgMembership;
 use App\Models\OrgWorker;
 use App\Models\User;
 use App\Services\RoleService;
+use App\Support\ReaderLanguage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -151,7 +152,7 @@ class OrgMembershipService
 
         // The database holds a closed list of reasons. A free text here fails on a real box.
         if (! in_array($reason, OrgMembership::END_REASONS, true)) {
-            throw new \InvalidArgumentException(__('A membership ends for one of: :end_reasons.', ['end_reasons' => implode(', ', OrgMembership::END_REASONS)]));
+            throw new \InvalidArgumentException(__('A membership ends for one of: :end_reasons.', ['end_reasons' => ReaderLanguage::list(OrgMembership::END_REASONS)]));
         }
 
         $membership->forceFill([

@@ -222,7 +222,7 @@ function longDate(value) {
                 <CivicChip tone="muted" icon="building">{{ kindLabel }}</CivicChip>
                 <CivicChip :tone="statusChip.tone" :icon="statusChip.icon">{{ statusChip.text }}</CivicChip>
                 <CivicChip tone="muted" icon="users">{{ t('c_references.department.workers', { count: department.worker_count }) }}</CivicChip>
-                <CivicChip v-if="board" tone="muted" icon="landmark">{{ t('c_references.department.gov_worker_line', { gov: governorCount, worker: workerSeatCount }) }}</CivicChip>
+                <CivicChip v-if="board" tone="muted" icon="landmark">{{ t('c_references.department.gov_worker_line', { gov: governorCount, count: governorCount, worker: workerSeatCount }) }}</CivicChip>
             </p>
         </FrameCard>
 

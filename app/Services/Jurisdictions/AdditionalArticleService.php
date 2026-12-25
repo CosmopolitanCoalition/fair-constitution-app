@@ -18,6 +18,7 @@ use App\Services\EnactmentService;
 use App\Services\Executive\ExecutiveFormationService;
 use App\Services\MultiJurisdictionVoteService;
 use App\Services\PublicRecordService;
+use App\Support\ReaderLanguage;
 
 /**
  * Lane exec-articles (W-0714): the additional articles of a jurisdiction
@@ -390,7 +391,7 @@ class AdditionalArticleService
 
         if ($unknown !== []) {
             throw new ConstitutionalViolation(
-                __('An article can state settings and conditions only (not: :keys).', ['keys' => implode(', ', $unknown)]),
+                __('An article can state settings and conditions only (not: :keys).', ['keys' => ReaderLanguage::list($unknown)]),
                 'Art. VII'
             );
         }

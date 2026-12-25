@@ -8,6 +8,7 @@ use App\Services\Household\Households;
 use App\Services\Tasks\SpokenWorkList;
 use App\Services\Tasks\TaskActor;
 use App\Services\Tasks\TaskBook;
+use App\Support\ReaderLanguage;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -229,7 +230,7 @@ class SpokenTasks
         }
         $exact = $hits->filter(fn ($r) => self::words((string) $r->title) === $name)->values();
         if ($hits->count() > 1 && $exact->count() !== 1) {
-            return __('I found more than one: :list. Say more of the name.', ['list' => $hits->take(4)->pluck('title')->implode(', ')]);
+            return __('I found more than one: :list. Say more of the name.', ['list' => $hits->take(4)->pluck('title')->pipe(ReaderLanguage::list(...))]);
         }
 
         return $exact->count() === 1 ? $exact[0] : $hits[0];

@@ -165,7 +165,7 @@ function resultChip(row) {
         <!-- ==================================== put a question ========== -->
         <div v-if="can.delegate && askOpen && formMeta('F-LEG-023')" id="ref-ask">
             <FormCard :form="formMeta('F-LEG-023')" :inertia-form="delegateForm" :submit-label="t('c_civic_leg.rf_ask_submit')" @submit="submitDelegation">
-                <p class="civ-note">{{ t('c_civic_leg.rf_ask_note', { need: legislature.supermajority, serving: legislature.serving }) }}</p>
+                <p class="civ-note">{{ t('c_civic_leg.rf_ask_note', { need: legislature.supermajority, serving: legislature.serving, count: legislature.serving }) }}</p>
                 <Field :label="t('c_legislature_pages_b.referendums.question_label', 'Question put to the population')" :error="delegateForm.errors.question" required>
                     <template #control="{ id, invalid, describedBy }">
                         <textarea :id="id" v-model="delegateForm.question" class="field-input" rows="2"

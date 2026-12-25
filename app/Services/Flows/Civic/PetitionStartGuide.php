@@ -88,7 +88,7 @@ final class PetitionStartGuide
         $lines = [
             self::line('ps_place', ['place' => (string) $name]),
             self::line('ps_people', ['n' => $people]),
-            self::line('ps_rule', ['pct' => \App\Support\ReaderLanguage::number($pct, 2, false, true), 'need' => PetitionService::thresholdCount($people, $pct)]),
+            self::line('ps_rule', ['pct' => \App\Support\ReaderLanguage::number($pct, 2, false, true), 'need' => PetitionService::thresholdCount($people, $pct), 'count' => PetitionService::thresholdCount($people, $pct)]),
             self::line($resident ? 'ps_you_resident' : 'ps_you_not_resident'),
         ];
         if (! $resident) {

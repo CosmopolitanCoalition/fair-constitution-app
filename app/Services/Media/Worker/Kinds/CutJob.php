@@ -126,7 +126,7 @@ abstract class CutJob implements MediaJobKind
         }
         $max = $this->maxSeconds();
         if ($max !== null && $end - $start > $max + 0.0005) {
-            return __('A short is at most :max seconds long. Choose a range of :max seconds or less.', ['max' => (int) $max]);
+            return trans_choice('{1} A short is at most :max second long. Choose a range of :max seconds or less.|[2,*] A short is at most :max seconds long. Choose a range of :max seconds or less.', (int) $max, ['max' => (int) $max]);
         }
 
         return null;

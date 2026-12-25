@@ -11,6 +11,7 @@ import { csrfFetch } from '@/lib/csrf';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
+import { listText } from '@/lib/listText.js';
 const lf = useLocaleFormat(); // dates and numbers in the app language
 
 const props = defineProps({
@@ -137,7 +138,7 @@ const statusText = r => t(`c_personal.cpr_status_${r.status}`);
 
         <div v-if="preview" class="app-setting-card" aria-live="polite">
             <h4>{{ t('c_personal.cpr_preview_title') }}</h4>
-            <p>{{ t('c_personal.cpr_preview_counts', { add: preview.counts.add, same: preview.counts.same, differ: preview.counts.differ, skipped: preview.counts.skipped }) }}</p>
+            <p>{{ t('c_personal.cpr_preview_counts', { add: preview.counts.add, count: preview.counts.add, same: preview.counts.same, differ: preview.counts.differ, skipped: preview.counts.skipped }) }}</p>
             <p v-if="preview.files_left_out > 0" class="muted">{{ t('c_personal.cpr_files_left_out', { n: preview.files_left_out }) }}</p>
             <template v-if="preview.counts.differ > 0">
                 <fieldset>
@@ -149,7 +150,7 @@ const statusText = r => t(`c_personal.cpr_status_${r.status}`);
                 <ul class="settings-list">
                     <li v-for="row in preview.rows" :key="row.key">
                         <strong>{{ row.label || row.id }}</strong>
-                        <small class="muted"> · {{ t('c_personal.cpr_row_changed', { columns: row.columns.join(', ') }) }}</small>
+                        <small class="muted"> · {{ t('c_personal.cpr_row_changed', { columns: listText(row.columns) }) }}</small>
                         <label :for="`cpr-row-${row.key}`" class="visually-hidden">{{ t('c_personal.cpr_choice_legend') }}</label>
                         <select :id="`cpr-row-${row.key}`" v-model="rowChoice[row.key]" class="select">
                             <option :value="undefined">{{ t('c_personal.cpr_choice_same_as_all') }}</option>

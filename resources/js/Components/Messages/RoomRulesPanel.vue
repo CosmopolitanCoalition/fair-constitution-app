@@ -10,6 +10,7 @@ import { useI18n } from 'vue-i18n';
 import { csrfFetch } from '@/lib/csrf';
 import { ADMIN_MODES, HISTORIES, adminProblem, rulesBody } from '@/lib/roomRules.js';
 import Btn from '@/Components/Ui/Btn.vue';
+import { listText } from '@/lib/listText.js';
 
 const props = defineProps({
     // { history, admins, can_set, url } and the list of admins under `listName`.
@@ -43,7 +44,7 @@ watch(() => props.rules, (r) => {
 const adminNames = computed(() => {
     if (props.rules.admins === 'everyone') return t('c_personal.rrl_admins_everyone');
     const keys = props.rules[props.listName] || [];
-    return props.people.filter(p => keys.includes(p.key)).map(p => p.label).join(', ');
+    return listText(props.people.filter(p => keys.includes(p.key)).map(p => p.label));
 });
 const missing = computed(() => adminProblem(mode.value, picked.value));
 

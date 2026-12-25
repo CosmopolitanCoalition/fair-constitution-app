@@ -23,6 +23,7 @@ use App\Services\ApprovalService;
 use App\Services\Assistant\Voice\CommandWords;
 use App\Services\Flows\Civic\BoardFlow;
 use App\Support\CommunityMode;
+use App\Support\ReaderLanguage;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -178,10 +179,10 @@ class BallotTools
         $candidates = $this->candidates($race['race'], $toolId);
         [$ids, $missing] = $this->resolve($race['race'], $toolId, $candidates, $args, $text);
         if ($missing !== []) {
-            return self::say(__('I did not find these names in this race: :missing. Say each name as it is on the ballot.', ['missing' => implode(', ', $missing)]));
+            return self::say(__('I did not find these names in this race: :missing. Say each name as it is on the ballot.', ['missing' => ReaderLanguage::list($missing)]));
         }
         if ($ids === []) {
-            $names = implode(', ', array_slice(array_column($candidates, 'name'), 0, 12));
+            $names = ReaderLanguage::list(array_slice(array_column($candidates, 'name'), 0, 12));
 
             // The person asked for the ballot and named no one: the answer opens the person's own ballot page.
             return self::opens($toolId, ($cast ? __('Your ballot for :label is open to you.', ['label' => $race['label']]) : __('The open ballot for :label takes your approvals.', ['label' => $race['label']]))
@@ -817,10 +818,10 @@ class BallotTools
             $ids = array_values(array_unique(array_merge($ids, $found)));
         }
         if ($missing !== []) {
-            return self::say(__('I did not find these names on this board: :missing. Say each name as it is on the board.', ['missing' => implode(', ', $missing)]));
+            return self::say(__('I did not find these names on this board: :missing. Say each name as it is on the board.', ['missing' => ReaderLanguage::list($missing)]));
         }
         if ($ids === []) {
-            return self::opens(self::BOARD_CHAIR, __('The chair ballot of :organization is open to you. :board_chair_public :board_chair Or tell me your order. For example: cast my board chair ballot, first one name, second another name. On this board: :members.', ['organization' => $board['organization'], 'board_chair_public' => __(self::BOARD_CHAIR_PUBLIC), 'board_chair' => self::pageLine(self::BOARD_CHAIR), 'members' => implode(', ', array_slice(array_column($members, 'name'), 0, 12))]));
+            return self::opens(self::BOARD_CHAIR, __('The chair ballot of :organization is open to you. :board_chair_public :board_chair Or tell me your order. For example: cast my board chair ballot, first one name, second another name. On this board: :members.', ['organization' => $board['organization'], 'board_chair_public' => __(self::BOARD_CHAIR_PUBLIC), 'board_chair' => self::pageLine(self::BOARD_CHAIR), 'members' => ReaderLanguage::list(array_slice(array_column($members, 'name'), 0, 12))]));
         }
         $this->keep($userId, self::BOARD_CHAIR, __('Cast your board chair ballot: :organization', ['organization' => $board['organization']]),
             __('Your ranking is not shown here. Open the assistant on your own signed-in screen. The ballot card there shows your ranking in order. Approve it there. A yes given here casts nothing.'),

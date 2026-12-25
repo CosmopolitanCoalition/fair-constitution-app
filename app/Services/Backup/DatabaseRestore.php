@@ -65,7 +65,7 @@ class DatabaseRestore
                 $want = $info['rows'] ?? null;
                 $out['tables'][$table] = ['want' => (int) $want, 'loaded' => $loaded];
                 if ($want === null || $loaded !== (int) $want) {
-                    $out['problems'][] = $want === null ? __(':table: the backup names no row count.', ['table' => $table]) : __(':table: the backup names :want rows and :loaded came back.', ['table' => $table, 'want' => $want, 'loaded' => $loaded]);
+                    $out['problems'][] = $want === null ? __(':table: the backup names no row count.', ['table' => $table]) : trans_choice('{1} :table: the backup names :want row and :loaded came back.|[2,*] :table: the backup names :want rows and :loaded came back.', (int) $want, ['table' => $table, 'want' => $want, 'loaded' => $loaded]);
                 }
                 $done += $weights[$table];
                 $progress && $progress(sprintf('%s: %d rows, table %d of %d, %s', $table, $loaded, ++$n, count($written), BackupStore::pace($started, $done, $total)));

@@ -983,7 +983,7 @@ class MediaDetails
     private function said(string $status, ?int $retryAfter): string
     {
         return match ($status) {
-            'limited' => __('The catalogue asks to wait. Try again in :value seconds.', ['value' => max(1, (int) $retryAfter)]),
+            'limited' => trans_choice('{1} The catalogue asks to wait. Try again in :value second.|[2,*] The catalogue asks to wait. Try again in :value seconds.', (int) (max(1, (int) $retryAfter)), ['value' => max(1, (int) $retryAfter)]),
             'no_key' => $this->needKey(),
             'refused' => __('The catalogue refused your key. Check it under Connected services.'),
             default => __('The catalogue did not answer. Try again later.'),

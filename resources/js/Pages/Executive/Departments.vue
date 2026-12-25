@@ -26,6 +26,7 @@ import EmptyState from '@/Components/Frame/EmptyState.vue';
 import Banner from '@/Components/Ui/Banner.vue';
 import DepartmentCard from '@/Components/Executive/DepartmentCard.vue';
 import VoteTally from '@/Components/Legislature/VoteTally.vue';
+import { listText } from '@/lib/listText.js';
 import '../../../css/cga/community-courts.css';
 
 defineOptions({ layout: AppShellV2 });
@@ -113,7 +114,7 @@ function longDate(value) {
                 v-else
                 icon="building"
                 :title="t('c_civic_frame.ex_no_departments')"
-                :body="t('c_civic_courts.dp_empty_body', { kinds: CONSTITUTIONAL_KINDS.join(', ') })"
+                :body="t('c_civic_courts.dp_empty_body', { kinds: listText(CONSTITUTIONAL_KINDS) })"
             >
                 <Link :href="createDeepLink" class="btn btn--secondary btn--sm">{{ t('c_civic_courts.dp_propose') }}</Link>
             </EmptyState>

@@ -483,7 +483,7 @@ class SubdivisionDrawController extends Controller
         }
         if ($parts !== 1) {
             return response()->json([
-                'error' => __('The remainder is split into :parts pieces. Draw those separately.', ['parts' => $parts]),
+                'error' => trans_choice('{1} The remainder is split into :parts piece. Draw those separately.|[2,*] The remainder is split into :parts pieces. Draw those separately.', (int) $parts, ['parts' => $parts]),
                 'slivers_dropped' => $slivers,
             ], 422);
         }

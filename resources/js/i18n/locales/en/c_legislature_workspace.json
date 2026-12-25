@@ -62,7 +62,7 @@
   "index.results": "Results",
   "index.seated": "seated",
   "index.seats_ab": "({a} A + {b} B)",
-  "index.showing_largest": "Showing the {shown} largest chambers of {total}. Reach any other legislature by drilling to its jurisdiction in the map viewer.",
+  "index.showing_largest": "Showing the {shown} largest chamber of {total}. Reach any other legislature by drilling to its jurisdiction in the map viewer. | Showing the {shown} largest chambers of {total}. Reach any other legislature by drilling to its jurisdiction in the map viewer.",
   "index.since": "since {date}",
   "institutions": "Institutions",
   "map_intro": "Explore the districts and compare the recorded map plans for this legislature.",

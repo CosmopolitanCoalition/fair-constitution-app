@@ -7,6 +7,7 @@ use App\Services\Assistant\SpokenTasks;
 use App\Services\Credentials\ServiceUses;
 use App\Services\Integrations\Integrations;
 use App\Services\Timers\Timers;
+use App\Support\ReaderLanguage;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -179,7 +180,7 @@ class WatchSources
         $label = fn ($r) => trim(($r['name'] !== '' ? $r['name'].' ' : '').$r['kind']);
         if ($subject === '') {
             if (count($items) > 1) {
-                return ['say' => __('Which one? You have: :label.', ['label' => implode(', ', array_map($label, $items))])];
+                return ['say' => __('Which one? You have: :label.', ['label' => ReaderLanguage::list(array_map($label, $items))])];
             }
             $r = $items[0];
         } else {
@@ -371,7 +372,7 @@ class WatchSources
         }
         $names = array_slice(array_unique(array_map(fn ($i) => (string) $labelOf($i), $near)), 0, 4);
 
-        return ['say' => __('I found more than one: :names. Which one should I watch?', ['names' => implode(', ', $names)])];
+        return ['say' => __('I found more than one: :names. Which one should I watch?', ['names' => ReaderLanguage::list($names)])];
     }
 
     /** @return array{value: null, gone: string, error: bool} */

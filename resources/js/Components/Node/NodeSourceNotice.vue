@@ -11,6 +11,7 @@ import { computed } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
+import { listText } from '@/lib/listText.js';
 const lf = useLocaleFormat(); // dates and numbers in the app language
 
 const props = defineProps({ source: { type: Object, required: true } });
@@ -22,7 +23,7 @@ const answered = computed(() => (props.source.answers || []).filter(a => a.ok).m
 const silent = computed(() => (props.source.answers || []).filter(a => !a.ok));
 // A refused answer and an answer that did not arrive get different words. A refused answer is never shown.
 const refused = reason => ['signature', 'wrong_box', 'mismatch', 'stale', 'malformed', 'too_large'].includes(reason);
-const from = computed(() => (answered.value.length ? answered.value : (props.source.nodes || []).map(n => n.name)).join(', '));
+const from = computed(() => listText((answered.value.length ? answered.value : (props.source.nodes || []).map(n => n.name))));
 const readAt = computed(() => (props.source.read_at ? lf.dateTime(new Date(props.source.read_at * 1000)) : null));
 
 const why = computed(() => {

@@ -229,7 +229,7 @@ const shiftedRows = computed(() =>
                         class="clockctl-input"
                         aria-describedby="dev-clock-status"
                     />
-                    <span class="clockctl-unit">{{ t('c_shell_components.dev_clock_controls.day_unit', 'day(s)') }}</span>
+                    <span class="clockctl-unit">{{ t('c_shell_components.dev_clock_controls.day_unit', Number(days) || 0) }}</span>
                     <button type="button" class="clockctl-btn" :disabled="busy || days < 1" @click="postAdvance(false)">
                         {{ t('c_shell_components.dev_clock_controls.preview', 'Preview what would fire') }}
                     </button>
@@ -243,7 +243,7 @@ const shiftedRows = computed(() =>
             <!-- THE DRY RUN, rendered before anything moves (P3). -->
             <div v-if="plan" class="clockctl-plan">
                 <p class="clockctl-plan-head">
-                    {{ t('c_shell_components.dev_clock_controls.plan_in', { days: plan.days }) }} <strong>{{ plan.total_timers }}</strong> {{ t('c_shell_components.dev_clock_controls.plan_timers_due', 'timer(s) come due.') }}
+                    {{ t('c_shell_components.dev_clock_controls.plan_in', { days: plan.days }) }} <strong>{{ plan.total_timers }}</strong> {{ t('c_shell_components.dev_clock_controls.plan_timers_due', plan.total_timers) }}
                 </p>
 
                 <SortedRows v-if="plan.timers.length" :rows="plan.timers" :pick="false" v-slot="{ rows: sortedRows, sort: tableSort }"><table class="clockctl-table">
@@ -293,7 +293,7 @@ const shiftedRows = computed(() =>
             <!-- What actually happened, off the server's own response. -->
             <div v-if="result" class="clockctl-result" aria-live="polite">
                 <p class="clockctl-plan-head">
-                    {{ t('c_shell_components.dev_clock_controls.advanced_in', { days: result.days }) }} <strong>{{ result.fired }}</strong> {{ t('c_shell_components.dev_clock_controls.timers_fired', 'timer(s) fired') }}<span v-if="result.failed">{{ t('c_shell_components.dev_clock_controls.refused_by', { count: result.failed }) }}</span>.
+                    {{ t('c_shell_components.dev_clock_controls.advanced_in', { days: result.days }) }} <strong>{{ result.fired }}</strong> {{ t('c_shell_components.dev_clock_controls.timers_fired', Number(result.fired) || 0) }}<span v-if="result.failed">{{ t('c_shell_components.dev_clock_controls.refused_by', { count: result.failed }) }}</span>.
                 </p>
                 <ul v-if="shiftedRows.length" class="clockctl-shifted">
                     <li v-for="[key, n] in shiftedRows" :key="key"><code>{{ key }}</code>: {{ t('c_shell_components.dev_clock_controls.rows_moved', { count: n }) }}</li>

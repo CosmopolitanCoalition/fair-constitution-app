@@ -74,7 +74,7 @@ class ElectionBoardStepController extends Controller
             'urls' => ['people' => '/legislatures/'.$legislature->id.'/election-board/people', 'file' => '/legislatures/'.$legislature->id.'/election-board'],
             'words' => [
                 'title' => __('Name the members of the election board'),
-                'intro' => __('The election board of :place runs its elections. It needs :n members or more. Until it has them, the first board of the system runs the elections.', ['place' => $placeName, 'n' => $minimum]),
+                'intro' => trans_choice('{1} The election board of :place runs its elections. It needs :n member or more. Until it has them, the first board of the system runs the elections.|[2,*] The election board of :place runs its elections. It needs :n members or more. Until it has them, the first board of the system runs the elections.', (int) $minimum, ['place' => $placeName, 'n' => $minimum]),
                 'steps' => [
                     __('A member of the legislature names the people here. Every resident of the place may serve.'),
                     __('The legislature votes on the act. It needs two thirds of all serving members.'),

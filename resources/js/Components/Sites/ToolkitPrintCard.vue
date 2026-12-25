@@ -44,7 +44,7 @@ async function save() {
 }
 async function check() {
     const j = await call('/check', 'POST');
-    if (j) notice.value = t('c_zo_sites.tp_checked', { asked: j.checked.asked, changed: j.checked.changed }) + (j.checked.message ? ' ' + j.checked.message : '');
+    if (j) notice.value = t('c_zo_sites.tp_checked', { asked: j.checked.asked, count: j.checked.asked, changed: j.checked.changed }) + (j.checked.message ? ' ' + j.checked.message : '');
 }
 async function list(byMail) {
     const j = await call('/list', 'POST', { by_mail: byMail });

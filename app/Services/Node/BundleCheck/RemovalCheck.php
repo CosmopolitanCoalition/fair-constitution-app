@@ -6,6 +6,7 @@ use App\Services\Assistant\ToolCatalog;
 use App\Services\Integrations\Integrations;
 use App\Services\Node\BundlePrograms;
 use App\Services\Node\Bundles;
+use App\Support\ReaderLanguage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -92,10 +93,10 @@ class RemovalCheck
 
         $lines = [];
         if ($pages !== []) {
-            $lines[] = __('These pages stop working: :pages.', ['pages' => implode(', ', array_column($pages, 'name'))]);
+            $lines[] = __('These pages stop working: :pages.', ['pages' => ReaderLanguage::list(array_column($pages, 'name'))]);
         }
         if ($tools !== []) {
-            $lines[] = __('The assistant loses these tools: :tools.', ['tools' => implode(', ', array_column($tools, 'name'))]);
+            $lines[] = __('The assistant loses these tools: :tools.', ['tools' => ReaderLanguage::list(array_column($tools, 'name'))]);
         }
         foreach ($routines as $routine) {
             $lines[] = trans_choice('{1} Your routine ":name" uses it in :count step. That step will fail.|[2,*] Your routine ":name" uses it in :count steps. Those steps will fail.', $routine['steps'], ['name' => $routine['name']]);
@@ -106,7 +107,7 @@ class RemovalCheck
                 : trans_choice('{1} :count routine of other people on this box uses it.|[2,*] :count routines of other people on this box use it.', $others['count']);
         }
         if ($connections !== []) {
-            $lines[] = __('These connections stay but nothing here uses them then: :connections.', ['connections' => implode(', ', $connections)]);
+            $lines[] = __('These connections stay but nothing here uses them then: :connections.', ['connections' => ReaderLanguage::list($connections)]);
         }
         foreach ($parts as $part) {
             $lines[] = ucfirst($part).'.';

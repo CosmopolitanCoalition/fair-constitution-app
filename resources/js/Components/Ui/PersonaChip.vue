@@ -6,6 +6,8 @@ import { computed } from 'vue';
 import Avatar from '@/Components/Ui/Avatar.vue';
 import { useI18n } from 'vue-i18n';
 import { referenceLabel } from '@/lib/referenceLabels.js';
+import { initialsOf } from '@/lib/spaces.js';
+import { listText } from '@/lib/listText.js';
 
 const props = defineProps({
     name: { type: String, required: true },
@@ -17,12 +19,7 @@ const props = defineProps({
 const resolvedInitials = computed(
     () =>
         props.initials ??
-        props.name
-            .split(/\s+/)
-            .map((part) => part.charAt(0))
-            .join('')
-            .slice(0, 2)
-            .toUpperCase(),
+        initialsOf(props.name),
 );
 const { t } = useI18n();
 const roleLabels = computed(() => props.roles.map((role) => referenceLabel(role, { translate: (key, fallback) => t(key, fallback) })));
@@ -32,6 +29,6 @@ const roleLabels = computed(() => props.roles.map((role) => referenceLabel(role,
     <span class="persona-chip">
         <Avatar :initials="resolvedInitials" />
         {{ name }}
-        <span v-if="roles.length" class="persona-roles">{{ roleLabels.join(', ') }}</span>
+        <span v-if="roles.length" class="persona-roles">{{ listText(roleLabels) }}</span>
     </span>
 </template>

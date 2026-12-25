@@ -116,7 +116,7 @@ useLiveRoom({ keys: ['roster', 'rosterTruncated', 'displayNames', 'floorHolder',
             </div>
             <!-- W-0935: live captions, directly under the stage. Any person who may read the room turns them on. -->
             <RoomCaptions v-if="guestCall" :kind="guestCall.kind" :id="guestCall.id" />
-            <p v-if="rosterTruncated" class="civ-note">{{ t('c_rooms.roster_preview', { count: rosterLimit }, 'This view shows up to {count} assigned seats. Open the official workspace for the full membership. Other callers appear as they join.') }}</p>
+            <p v-if="rosterTruncated" class="civ-note">{{ t('c_rooms.roster_preview', { count: rosterLimit }, 'This view shows up to {count} assigned seat. Open the official workspace for the full membership. Other callers appear as they join. | This view shows up to {count} assigned seats. Open the official workspace for the full membership. Other callers appear as they join.') }}</p>
             <GuestHostPanel v-if="voice.myUserId && mayJoin && guestCall" :kind="guestCall.kind" :id="guestCall.id" />
             <!-- W-0967: the transcript of the room. Everyone sees whether it is kept. -->
             <TranscriptPanel v-if="guestCall" :kind="guestCall.kind" :id="guestCall.id" :call-room="voice.roomId || null" :signed-in="!!voice.myUserId" />

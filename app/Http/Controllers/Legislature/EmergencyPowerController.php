@@ -157,9 +157,9 @@ class EmergencyPowerController extends Controller
                     'kind'    => $proposal->proposal_kind,
                     'label'   => $invocation
                         ? (string) ($payload['label'] ?? __('Emergency declaration'))
-                        : __('Renewal: extension of :days day(s)', ['days' => (int) ($payload['extension_days'] ?? 0)]),
+                        : trans_choice('{1} Renewal: extension of :days day|[2,*] Renewal: extension of :days days', (int) ($payload['extension_days'] ?? 0), ['days' => (int) ($payload['extension_days'] ?? 0)]),
                     'summary' => $invocation
-                        ? __('cause: :cause · duration :days day(s) · methods stated', [
+                        ? trans_choice('{1} cause: :cause · duration :days day · methods stated|[2,*] cause: :cause · duration :days days · methods stated', (int) ($payload['duration_days'] ?? 0), [
                             'cause' => (string) ($payload['cause'] ?? ''),
                             'days' => (int) ($payload['duration_days'] ?? 0),
                         ])

@@ -17,6 +17,7 @@ use App\Services\EnactmentService;
 use App\Services\MultiJurisdictionVoteService;
 use App\Services\PublicRecordService;
 use App\Services\RoleService;
+use App\Support\ReaderLanguage;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -71,7 +72,7 @@ class JudiciaryFormationService
         // Committee path: the act states the bench size (≥ min_judges).
         if ($committeeJudgeCount === null || $committeeJudgeCount < $minJudges) {
             throw new ConstitutionalViolation(
-                __('A committee-nominated court states a bench of at least :min_judges judges (Art. IV §1 floor).', ['min_judges' => $minJudges]),
+                trans_choice('{1} A committee-nominated court states a bench of at least :min_judges judge (Art. IV §1 floor).|[2,*] A committee-nominated court states a bench of at least :min_judges judges (Art. IV §1 floor).', (int) $minJudges, ['min_judges' => $minJudges]),
                 'Art. IV §1'
             );
         }
@@ -99,7 +100,7 @@ class JudiciaryFormationService
     {
         if ($judgeCount < $minJudges) {
             throw new ConstitutionalViolation(
-                __('An elected judiciary elects at least :min_judges judges per race (Art. IV §1 floors the judicial race at the minimum; there is no ceiling).', ['min_judges' => $minJudges]),
+                trans_choice('{1} An elected judiciary elects at least :min_judges judge per race (Art. IV §1 floors the judicial race at the minimum; there is no ceiling).|[2,*] An elected judiciary elects at least :min_judges judges per race (Art. IV §1 floors the judicial race at the minimum; there is no ceiling).', (int) $minJudges, ['min_judges' => $minJudges]),
                 'Art. IV §1'
             );
         }
@@ -383,7 +384,7 @@ class JudiciaryFormationService
                 $childless === [] ? '' : sprintf(
                     ' %d direct child jurisdiction(s) hold no legislature and cannot consent: %s.',
                     count($childless),
-                    implode(', ', $childless)
+                    ReaderLanguage::list($childless)
                 )
             ),
             attrs: [

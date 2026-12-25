@@ -10,6 +10,7 @@ import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { levelPrice } from '@/lib/levelPrice';
+import { formatCodeMoney } from '@/lib/money.js';
 
 const props = defineProps({ organizationId: { type: String, required: true } });
 const { t, locale } = useI18n();
@@ -79,7 +80,7 @@ async function pay() {
                 <p v-if="mine.factor > 1" class="muted">{{ t('c_orgspace.mem_dues_factor', { n: mine.factor }) }}</p>
                 <template v-if="!price.amount">
                     <div v-if="price.suggested.length" class="level-dues-offered" role="group" :aria-label="t('c_orgspace.mem_dues_offered')">
-                        <Btn v-for="s in price.suggested" :key="s" type="button" size="sm" :variant="amount === s ? 'primary' : 'secondary'" :pressed="amount === s" @click="amount = s">{{ s }} {{ price.currency }}</Btn>
+                        <Btn v-for="s in price.suggested" :key="s" type="button" size="sm" :variant="amount === s ? 'primary' : 'secondary'" :pressed="amount === s" @click="amount = s">{{ formatCodeMoney(s, price.currency) }}</Btn>
                     </div>
                     <Field :label="t('c_orgspace.mem_dues_amount', { currency: price.currency })">
                         <template #control="{ id }"><input :id="id" v-model="amount" class="field-input" inputmode="decimal" maxlength="12" autocomplete="off" required></template>

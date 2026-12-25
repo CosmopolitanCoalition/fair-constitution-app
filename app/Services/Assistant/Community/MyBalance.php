@@ -4,6 +4,7 @@ namespace App\Services\Assistant\Community;
 
 use App\Services\Economy\AccountService;
 use App\Services\Economy\ResidentWalletService;
+use App\Support\ReaderLanguage;
 use App\Support\SpokenCodes;
 use App\Support\TransactionHistory;
 use Illuminate\Http\Request;
@@ -52,7 +53,7 @@ final class MyBalance
 
         $code = (string) $currency->code;
         $digits = (int) $currency->precision;
-        $text = __('Your balance is :balance :code.', ['balance' => self::amount((string) $account->balance, $digits), 'code' => $code])
+        $text = __('Your balance is :balance :code.', ['balance' => self::shown((string) $account->balance, $digits), 'code' => $code])
             .((string) $account->status !== 'open' ? ' '.__('The wallet is :status.', ['status' => SpokenCodes::word('account_status', (string) $account->status)]) : '');
 
         // The newest entries of this one account, read the way the wallet page reads them.
@@ -62,7 +63,7 @@ final class MyBalance
         } else {
             $zone = $this->places->zone($userId);
             $text .= "\n".__("Last entries:\n:list", ['list' => implode("\n", array_map(function (array $e) use ($zone, $digits, $code): string {
-                $facts = ['when' => PersonPlaces::when($e['at'], $zone) ?? __('No date'), 'amount' => self::amount((string) $e['amount'], $digits), 'code' => $code,
+                $facts = ['when' => PersonPlaces::when($e['at'], $zone) ?? __('No date'), 'amount' => self::shown((string) $e['amount'], $digits), 'code' => $code,
                     'kind' => SpokenCodes::word('entry_kind', (string) $e['kind'])];
                 $memo = trim((string) ($e['memo'] ?? ''));
 
@@ -77,6 +78,12 @@ final class MyBalance
             'entries' => array_map(fn (array $e) => ['direction' => $e['direction'], 'amount' => $e['amount'], 'kind' => $e['kind'], 'at' => $e['at']], $entries),
             'href' => self::PAGE,
         ]];
+    }
+
+    /** The amount as the person reads and hears it, with the separators of the language in use. */
+    private static function shown(string $value, int $digits): string
+    {
+        return ReaderLanguage::numberText(self::amount($value, $digits), max(0, min(12, $digits)));
     }
 
     /** An amount cut to the digits of the currency, with no rounding and no floating point. */

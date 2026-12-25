@@ -169,7 +169,7 @@ onBeforeUnmount(() => clearTimeout(timer));
             <template v-else>
                 <p class="bx-chips">
                     <span class="frame-chip" :class="state.loaded ? 'frame-chip--ok' : 'frame-chip--muted'"><Icon :name="state.loaded ? 'check' : 'minus'" size="sm" />{{ tm(state.loaded ? 'box_loaded' : 'box_not_loaded') }}</span>
-                    <span class="frame-chip" :class="state.held ? 'frame-chip--ok' : 'frame-chip--muted'"><Icon :name="state.held ? 'check' : 'minus'" size="sm" />{{ state.held ? tm('box_held', { size: sizeText(state.held.bytes), files: lf.number(state.held.files) }) : tm('box_not_held') }}</span>
+                    <span class="frame-chip" :class="state.held ? 'frame-chip--ok' : 'frame-chip--muted'"><Icon :name="state.held ? 'check' : 'minus'" size="sm" />{{ state.held ? tm('box_held', { size: sizeText(state.held.bytes), files: lf.number(state.held.files), count: lf.number(state.held.files) }) : tm('box_not_held') }}</span>
                     <span v-if="state.share.open" class="frame-chip frame-chip--ok"><Icon name="globe" size="sm" />{{ tm('box_open') }}</span>
                 </p>
 

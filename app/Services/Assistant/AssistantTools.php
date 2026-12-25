@@ -416,7 +416,7 @@ class AssistantTools
         $unread = (clone $q)->where('is_read', false)->count();
         $flagged = (clone $q)->where('is_flagged', true)->count();
         $latest = (clone $q)->where('is_read', false)->orderByDesc('received_at')->limit(3)->get(['id', 'from_name', 'subject']);
-        $text = __('You have :unread unread and :flagged flagged messages.', ['unread' => $unread, 'flagged' => $flagged]);
+        $text = trans_choice('{1} You have :unread unread and :flagged flagged message.|[2,*] You have :unread unread and :flagged flagged messages.', (int) $flagged, ['unread' => $unread, 'flagged' => $flagged]);
         if ($latest->isNotEmpty()) {
             $text .= "\n".__("Newest unread:\n:list", ['list' => $latest->map(fn ($m) => '- '.($m->from_name ?: __('Unknown')).': '.($m->subject ?: __('(no subject)')))->implode("\n")]);
         }

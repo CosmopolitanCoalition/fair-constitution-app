@@ -530,7 +530,7 @@ class MeshCopyRestore
             return __('This box has no record of when :node last answered. Press Retry for :node first.', ['node' => $name]);
         }
         if ($days > 0 && $last->gt(now()->subDays($days))) {
-            return __(':node answered on :date. This box can open :place from the copy when :node has not answered for :days days.',
+            return trans_choice('{1} :node answered on :date. This box can open :place from the copy when :node has not answered for :days day.|[2,*] :node answered on :date. This box can open :place from the copy when :node has not answered for :days days.', (int) $days,
                 ['node' => $name, 'date' => $last->toDateString(), 'place' => $place->name, 'days' => $days]);
         }
 
@@ -568,7 +568,7 @@ class MeshCopyRestore
         if ($result['left'] > 0) {
             MeshCopyApplyJob::dispatch($serverId, $rootId, $userId);
 
-            return __('This box opened :done records of :place. :left records are being opened now. This box holds :place when all are open.',
+            return trans_choice('{1} This box opened :done record of :place. :left records are being opened now. This box holds :place when all are open.|[2,*] This box opened :done records of :place. :left records are being opened now. This box holds :place when all are open.', (int) $result['applied'],
                 ['done' => $result['applied'], 'left' => $result['left'], 'place' => $place->name ?? '']);
         }
         if ($place === null || $place->authoritative_server_id === null) {
@@ -597,8 +597,8 @@ class MeshCopyRestore
                 ['node' => $name, 'place' => $place->name, 'done' => $result['applied'], 'failed' => $result['failed'] + $result['key_failures']]), 'act');
 
         return $result['failed'] + $result['key_failures'] > 0
-            ? __('This box holds :place now. It opened :done records. :failed records could not be opened. Their reasons are kept with the copy.',
+            ? trans_choice('{1} This box holds :place now. It opened :done record. :failed records could not be opened. Their reasons are kept with the copy.|[2,*] This box holds :place now. It opened :done records. :failed records could not be opened. Their reasons are kept with the copy.', (int) $result['applied'],
                 ['place' => $place->name, 'done' => $result['applied'], 'failed' => $result['failed'] + $result['key_failures']])
-            : __('This box holds :place now. It opened :done records, every record :node copied.', ['place' => $place->name, 'done' => $result['applied'], 'node' => $name]);
+            : trans_choice('{1} This box holds :place now. It opened :done record, every record :node copied.|[2,*] This box holds :place now. It opened :done records, every record :node copied.', (int) $result['applied'], ['place' => $place->name, 'done' => $result['applied'], 'node' => $name]);
     }
 }

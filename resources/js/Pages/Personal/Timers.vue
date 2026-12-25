@@ -173,7 +173,7 @@ onBeforeUnmount(() => { clearInterval(tickTimer); window.removeEventListener('cg
         <section class="frame-card" aria-labelledby="tmr-settings">
             <div class="frame-card-head"><h2 id="tmr-settings">{{ t('c_personal.tmr_settings') }}</h2></div>
             <div class="cluster tmr-form">
-                <Field :label="t('c_personal.tmr_repeat')" :hint="t('c_personal.tmr_repeat_hint', { min: limits?.repeat_min ?? 10, max: limits?.repeat_max ?? 300 })">
+                <Field :label="t('c_personal.tmr_repeat')" :hint="t('c_personal.tmr_repeat_hint', { min: limits?.repeat_min ?? 10, max: limits?.repeat_max ?? 300, count: limits?.repeat_max ?? 300 })">
                     <template #control="{ id, describedBy }"><input :id="id" v-model.number="settings.repeat_seconds" class="field-input" type="number" :min="limits?.repeat_min ?? 10" :max="limits?.repeat_max ?? 300" :aria-describedby="describedBy" /></template>
                 </Field>
                 <Field :label="t('c_personal.tmr_limit')" :hint="t('c_personal.tmr_limit_hint', { min: limits?.limit_min ?? 1, max: limits?.limit_max ?? 60 })">

@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Services\Household\SharedDisplay;
 use App\Services\Setup\Connect\ConnectStepPage;
 use App\Support\BoxChoices;
+use App\Support\ReaderLanguage;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -87,7 +88,7 @@ class S5_2a extends ConnectStepPage
             $summary[] = $data['screen_guests'] ? __('Screen guests yes') : __('Screen guests no');
         }
 
-        return ['next' => null, 'summary' => $summary === [] ? null : implode(', ', $summary), 'reload' => false];
+        return ['next' => null, 'summary' => $summary === [] ? null : ReaderLanguage::list($summary), 'reload' => false];
     }
 
     public function probe(?User $user): ?string

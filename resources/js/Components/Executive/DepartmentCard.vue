@@ -75,17 +75,17 @@ const statusBadge = computed(() => {
 const codet = computed(() => {
     const board = props.department.board;
     if (!board || board.worker_seats === 0) {
-        return { tone: 'neutral', icon: 'minus', text: t('c_institution_components.department_card.codet_below', 'below threshold'), citation: t('c_institution_components.department_card.codet_below_cite', '{n} workers below the CLK-13 minimum', { named: { n: fmt(props.department.worker_count) } }) };
+        return { tone: 'neutral', icon: 'minus', text: t('c_institution_components.department_card.codet_below', 'below threshold'), citation: t('c_institution_components.department_card.codet_below_cite', '{n} worker below the CLK-13 minimum | {n} workers below the CLK-13 minimum', { named: { n: fmt(props.department.worker_count) } }) };
     }
     if (board.worker_seats >= board.owner_seats) {
-        return { tone: 'success', icon: 'users', text: t('c_institution_components.department_card.codet_parity', 'parity'), citation: t('c_institution_components.department_card.codet_parity_cite', '{n} workers · worker seats equal owner seats · CLK-14', { named: { n: fmt(props.department.worker_count) } }) };
+        return { tone: 'success', icon: 'users', text: t('c_institution_components.department_card.codet_parity', 'parity'), citation: t('c_institution_components.department_card.codet_parity_cite', '{n} worker · worker seats equal owner seats · CLK-14 | {n} workers · worker seats equal owner seats · CLK-14', { named: { n: fmt(props.department.worker_count) } }) };
     }
     const n = board.worker_seats;
     return {
         tone: 'info',
         icon: 'users',
         text: t('c_institution_components.department_card.codet_scaling_n', { n }, n),
-        citation: t('c_institution_components.department_card.codet_scaling_cite', '{n} workers past the CLK-13 minimum', { named: { n: fmt(props.department.worker_count) } }),
+        citation: t('c_institution_components.department_card.codet_scaling_cite', '{n} worker past the CLK-13 minimum | {n} workers past the CLK-13 minimum', { named: { n: fmt(props.department.worker_count) } }),
     };
 });
 
@@ -114,7 +114,7 @@ const charterForm = computed(() => referenceLabel('F-LEG-016', { translate: (key
         <p class="cluster dc-row">
             <TagChip>{{ kindLabel }}</TagChip>
             <StatusBadge :tone="statusBadge.tone" :icon="statusBadge.icon">{{ statusBadge.text }}</StatusBadge>
-            <StatusBadge tone="info" icon="users">{{ t('c_institution_components.department_card.workers', '{n} workers', { named: { n: fmt(department.worker_count) } }) }}</StatusBadge>
+            <StatusBadge tone="info" icon="users">{{ t('c_institution_components.department_card.workers', '{n} worker | {n} workers', { named: { n: fmt(department.worker_count) } }) }}</StatusBadge>
         </p>
 
         <BoardStrip

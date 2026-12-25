@@ -43,7 +43,7 @@ const met = computed(() => props.signatures >= props.threshold);
             {{ t('c_civic_components.signature_meter.signatures', { count: localeFmt.number(signatures) }) }}
             <template #note>
                 <template v-if="compact">{{ t('c_civic_components.signature_meter.compact_note', { threshold: localeFmt.number(threshold), pct }) }}</template>
-                <template v-else>{{ t('c_civic_components.signature_meter.threshold_note', { threshold: localeFmt.number(threshold), pct }) }}</template>
+                <template v-else>{{ t('c_civic_components.signature_meter.threshold_note', { threshold: localeFmt.number(threshold), count: localeFmt.number(threshold), pct }) }}</template>
             </template>
         </ThresholdMeter>
         <div v-if="met && !compact" class="cluster">

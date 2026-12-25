@@ -19,7 +19,7 @@ class PicturesBlock extends BaseBlock
     {
         $items = is_array($input['items'] ?? null) ? array_values($input['items']) : [];
         if (count($items) > self::MAX) {
-            throw new SiteRefused(__('A picture set holds up to :max pictures.', ['max' => self::MAX]));
+            throw new SiteRefused(trans_choice('{1} A picture set holds up to :max picture.|[2,*] A picture set holds up to :max pictures.', self::MAX, ['max' => self::MAX]));
         }
         $out = [];
         foreach ($items as $item) {

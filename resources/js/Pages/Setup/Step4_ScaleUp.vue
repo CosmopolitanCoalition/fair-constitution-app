@@ -9,6 +9,7 @@ import SetupStepper from '@/Components/SetupStepper.vue'
 import StageBars from '@/Components/Progress/StageBars.vue'
 import { csrfFetch } from '@/lib/csrf'
 import { DIAL_DEFAULT, SLIDER_STEPS, clampPct, oneIn, pctFromSlider, sliderFromPct } from '@/lib/simDial'
+import { listText } from '@/lib/listText.js';
 
 const { t } = useI18n()
 
@@ -206,7 +207,7 @@ async function rollback(shells) {
         : t('c_setup.step4_scale_up.rollback_confirm_acts', 'Roll back the seats and the acts (elections, committees, departments, zero-balance treasuries). The shells stay.')
     if (!confirm(what + t('c_setup.step4_scale_up.rollback_confirm_suffix', '\n\nThe run must be halted or done. Continue?'))) return
     const r = await post('/api/setup/wizard/step4/rollback', { shells }, 'rollback')
-    if (r) notice.value = t('c_setup.step4_scale_up.notice_rolled_back', { list: Object.entries(r.deleted || {}).filter(([, v]) => v > 0).map(([k, v]) => `${k} ${localeFmt.number(v)}`).join(', ') })
+    if (r) notice.value = t('c_setup.step4_scale_up.notice_rolled_back', { list: listText(Object.entries(r.deleted || {}).filter(([, v]) => v > 0).map(([k, v]) => `${k} ${localeFmt.number(v)}`)) })
 }
 // ── THE SIMULATE CHOICE (operator order 2026-09-19) ─────────────────────────
 // Moved here from the end of Step 2: nothing in Step 3 or Step 4 reads it, so
@@ -307,7 +308,7 @@ onBeforeUnmount(() => { if (timer) clearInterval(timer); if (clock) clearInterva
                         </span>
                     </div>
                     <div class="text-gov-fg-muted text-xs mt-1" v-if="run?.baseline?.elapsed_seconds != null">
-                        {{ t('c_setup.step4_scale_up.baseline', { elapsed: fmtSecs(run.baseline.elapsed_seconds), units: n(run.baseline.units_done), lanes: run.baseline.lanes }) }}
+                        {{ t('c_setup.step4_scale_up.baseline', { elapsed: fmtSecs(run.baseline.elapsed_seconds), units: n(run.baseline.units_done), count: n(run.baseline.units_done), lanes: run.baseline.lanes }) }}
                     </div>
                     <div class="text-status-warning text-xs mt-1" v-if="data?.maps_running">{{ t('c_setup.step4_scale_up.maps_running', 'The district maps are still being drawn. Step 4 starts when the map run is done.') }}</div>
                 </div>

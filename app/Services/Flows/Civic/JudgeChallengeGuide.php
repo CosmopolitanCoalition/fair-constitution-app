@@ -159,8 +159,8 @@ final class JudgeChallengeGuide
             return ['status' => 'read', 'found' => false, 'lines' => [self::line('jc_w_none')]];
         }
         $lines = [self::line($r->remedy_kind === RemedyRecommendation::KIND_REMOVE ? 'jc_w_kind_remove' : 'jc_w_kind_modify'),
-            self::line('jc_w_remedy_due', ['date' => $r->remedy_due_at->toDateString(), 'days' => (int) $r->remedy_timeframe_days]),
-            self::line('jc_w_veto_closes', ['date' => $r->veto_closes_at->toDateString(), 'days' => (int) $r->veto_window_days]),
+            self::line('jc_w_remedy_due', ['date' => $r->remedy_due_at->toDateString(), 'days' => (int) $r->remedy_timeframe_days, 'count' => (int) $r->remedy_timeframe_days]),
+            self::line('jc_w_veto_closes', ['date' => $r->veto_closes_at->toDateString(), 'days' => (int) $r->veto_window_days, 'count' => (int) $r->veto_window_days]),
             self::line('jc_w_rule')];
         $vote = $this->overrideVote($c);
         $override = 'none';

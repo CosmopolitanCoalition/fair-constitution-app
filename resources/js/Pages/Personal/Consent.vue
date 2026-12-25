@@ -23,6 +23,7 @@ import Btn from '@/Components/Ui/Btn.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import Field from '@/Components/Ui/Field.vue';
 import LinkedShares from '@/Components/Sharing/LinkedShares.vue'; // lane linked-shares (W-0617): share one item with a linked node, and what linked nodes share with me
+import { listText } from '@/lib/listText.js';
 
 const props = defineProps({
     /** 'data' (what a person shares) or 'links' (the links of this box). Each part gets its own values. */
@@ -50,7 +51,7 @@ const day = iso => { const d = new Date(iso); return Number.isNaN(d.getTime()) ?
 // lane linked-shares (W-0617): one item with no name here shows its kind, never its id
 const ITEM_KINDS = { cal: 'calendar', note: 'note', file: 'file' };
 const whatName = w => (w.type === 'kind' ? t(`c_personal.cns_kind_${w.id}`) : (w.label || (ITEM_KINDS[w.type] ? t(`c_personal.lsh_kind_${ITEM_KINDS[w.type]}`) : t('c_me.cns_item'))));
-const verbNames = list => (list || []).map(v => t(`c_personal.cns_verb_${v}`)).join(', ');
+const verbNames = list => listText((list || []).map(v => t(`c_personal.cns_verb_${v}`)));
 // W-0503: how much a grant allows. A grant of disk or memory counts bytes; another grant counts units.
 const howMuch = g => (g.what?.type === 'kind' && ['storage', 'compute'].includes(g.what.id)
     ? t('c_personal.cns_how_much_gb', { gb: Math.round((g.amount / 1073741824) * 10) / 10 })

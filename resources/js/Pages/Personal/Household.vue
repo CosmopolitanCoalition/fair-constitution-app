@@ -43,6 +43,7 @@ import { usePage } from '@inertiajs/vue3';
 import BodyAgenda from '@/Components/Bodies/BodyAgenda.vue';
 import FlowLaunchCards from '@/Components/Flows/FlowLaunchCards.vue'; // lane GF5-C: the invite-household guide while the head lives alone
 import { pageHref } from '@/registry/surfaces.js';
+import { listText } from '@/lib/listText.js';
 const bodyPage = usePage();
 const focusId = new URLSearchParams(String(bodyPage.url || '').split('?')[1] || '').get('id');
 const allHouseholdsHref = pageHref('household');
@@ -128,7 +129,7 @@ const create = () => call('', 'POST', { name: newName.value }).then(() => { if (
 // household-of-one lane (W-0491): after joining another household the person keeps or leaves their household of one.
 const keepHome = () => call('/home/keep', 'POST', null, t('c_personal.hoo_kept'));
 const leaveHome = () => call('/home/leave', 'POST', null, t('c_personal.hoo_left'));
-const joinedNames = c => (c.joined || []).map(j => j.name).join(', ');
+const joinedNames = c => listText((c.joined || []).map(j => j.name));
 
 // Lane people (W-0789): a person with no email, added by name. The head passes a claim link on later.
 const person = ref({}); // household id -> { name, role, relationship }

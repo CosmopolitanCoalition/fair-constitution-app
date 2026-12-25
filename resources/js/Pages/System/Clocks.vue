@@ -183,7 +183,7 @@ const firesWord = (wf) => (wf ? referenceLabel(wf, { translate: (key, fallback) 
         </FrameCard>
 
         <!-- ==================================== the four families ======== -->
-        <FrameCard v-for="fam in families" :key="fam.name" :title="`${fam.label} · ${t('c_system.clocks.family_count', '{n} clocks', { named: { n: fam.rows.length } })}`">
+        <FrameCard v-for="fam in families" :key="fam.name" :title="`${fam.label} · ${t('c_system.clocks.family_count', '{n} clock | {n} clocks', { named: { n: fam.rows.length } })}`">
             <p class="civ-note">{{ fam.desc }}</p>
             <ul class="frame-list frame-card-foot">
                 <li v-for="row in fam.rows" :key="row.id" :id="'clock-' + row.id" :data-clock-in-front="clockInFront === row.id ? '' : null" :aria-current="clockInFront === row.id ? 'true' : null">

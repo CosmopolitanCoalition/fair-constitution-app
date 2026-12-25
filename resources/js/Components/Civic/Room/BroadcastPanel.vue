@@ -15,6 +15,7 @@ import ScheduledBroadcasts from '@/Components/Civic/Room/ScheduledBroadcasts.vue
 import { allowBroadcast, askCohost, broadcast, decideCohost, endBroadcast, endCohost, listBroadcasts, startBroadcast, stopBroadcast, withdrawCohost } from '@/lib/roomBroadcast.js';
 import { useSpoken } from '@/lib/spokenAct';
 import { LIVE_PART, liveAskStep, liveBroadcastChoice, liveBroadcastStep, liveCohostStep, liveHostStep, pullLine, readLiveAct } from '@/lib/liveRoomActs.js';
+import { listText } from '@/lib/listText.js';
 
 const props = defineProps({
     room: { type: String, required: true },
@@ -53,7 +54,7 @@ const problem = computed(() => (broadcast.errorKey ? t(`c_zq_connect.${broadcast
 // Everyone in the room is told when it goes out, whoever started it.
 const roomIsOut = computed(() => live.value.some((b) => b.room === props.room) || Boolean(mineHere.value));
 // Other people's broadcasts show the kind of place only: the service names and this node.
-const placesOf = (b) => [...(b.places ?? []), ...(b.on_node ? [t('c_personal.coh_this_node')] : [])].join(', ');
+const placesOf = (b) => listText([...(b.places ?? []), ...(b.on_node ? [t('c_personal.coh_this_node')] : [])]);
 const clock = computed(() => {
     const s = broadcast.seconds;
     return [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60].map((n) => String(n).padStart(2, '0')).join(':');

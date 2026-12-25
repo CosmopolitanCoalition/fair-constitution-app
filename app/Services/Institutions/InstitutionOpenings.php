@@ -281,7 +281,7 @@ class InstitutionOpenings
         $ids = $specs === [] ? [] : app(CommitteeService::class)->createManyAsSystemAct($legislature, $specs, atBreakpoint: true);
 
         return self::effect(self::CAUSE_POPULATION, count($ids) * $seats, 'legislatures', (string) $legislature->id,
-            __(':count standing committees. A member of the legislature ranks the committees to get a seat.', ['count' => count($ids)]));
+            trans_choice('{1} :count standing committee. A member of the legislature ranks the committees to get a seat.|[2,*] :count standing committees. A member of the legislature ranks the committees to get a seat.', count($ids), ['count' => count($ids)]));
     }
 
     private function executive(Legislature $legislature): array
@@ -395,7 +395,7 @@ class InstitutionOpenings
         $ids = app(DepartmentService::class)->charterManyAsSystemAct($legislature, $executive, $plans, atBreakpoint: true);
 
         return self::effect(self::CAUSE_POPULATION, count($ids), 'executives', (string) $executive->id,
-            __(':count departments. The legislature names the governors of a department; a resident asks a member.', ['count' => count($ids)]));
+            trans_choice('{1} :count department. The legislature names the governors of a department; a resident asks a member.|[2,*] :count departments. The legislature names the governors of a department; a resident asks a member.', count($ids), ['count' => count($ids)]));
     }
 
     private function electionBoard(Legislature $legislature): array

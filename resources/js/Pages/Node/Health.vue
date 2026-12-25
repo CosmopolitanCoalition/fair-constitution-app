@@ -9,6 +9,8 @@ import { useI18n } from 'vue-i18n';
 import NodeFrame from '@/Components/Node/NodeFrame.vue';
 import VoiceAccuracyCard from '@/Components/Node/VoiceAccuracyCard.vue'; // Lane voice-loop (W-0551)
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
+import { listText } from '@/lib/listText.js';
+import { fixedText, percentText } from '@/lib/numberText.js';
 const lf = useLocaleFormat(); // dates and numbers in the app language
 
 const { t } = useI18n();
@@ -34,13 +36,13 @@ async function loadMeasure() {
 onMounted(() => { load(); loadMeasure(); timer = setInterval(load, 10000); });
 onBeforeUnmount(() => clearInterval(timer));
 
-const gb = n => (n / 1073741824).toFixed(1);
+const gb = n => fixedText(n / 1073741824, 1);
 // A size in the unit a person reads most easily.
 const size = n => (n == null ? t('c_personal.nms_unknown') : n >= 1073741824 ? sizeIn(gb(n), 'GB') : sizeIn(n > 0 ? Math.max(1, Math.round(n / 1048576)) : 0, 'MB'));
 const when = iso => lf.dateTime(iso);
 const uptime = computed(() => {
     const s = snap.value?.uptime_seconds || 0;
-    return t('c_personal.health_up_fmt', { d: Math.floor(s / 86400), h: Math.floor((s % 86400) / 3600) });
+    return t('c_personal.health_up_fmt', { d: Math.floor(s / 86400), count: Math.floor(s / 86400), h: Math.floor((s % 86400) / 3600) });
 });
 const bars = computed(() => {
     if (!snap.value) return [];
@@ -61,7 +63,7 @@ const bars = computed(() => {
             <p>{{ t('c_personal.health_load') }}: {{ snap.load.join(' · ') }} ({{ t('c_personal.health_cores', { n: snap.cores }) }})</p>
             <p>{{ t('c_personal.health_uptime') }}: {{ uptime }}</p>
             <div v-for="b in bars" :key="b.key" class="hb">
-                <span>{{ b.label }}: {{ b.pct }}% <span class="muted">{{ b.detail }}</span></span>
+                <span>{{ b.label }}: {{ percentText(b.pct) }} <span class="muted">{{ b.detail }}</span></span>
                 <progress max="100" :value="b.pct" :aria-label="b.label"></progress>
             </div>
         </section>
@@ -97,7 +99,7 @@ const bars = computed(() => {
                         <td>{{ size(k.disk_bytes) }}</td>
                         <td>
                             {{ k.fits == null ? t('c_personal.nms_fit_unknown') : k.fits ? t('c_personal.nms_fits') : t('c_personal.nms_too_big') }}
-                            <span v-if="k.not_measured.length" class="muted"> {{ t('c_personal.nms_not_measured', { list: k.not_measured.join(', ') }) }}</span>
+                            <span v-if="k.not_measured.length" class="muted"> {{ t('c_personal.nms_not_measured', { list: listText(k.not_measured) }) }}</span>
                         </td>
                     </tr></tbody>
                 </table></SortedRows>
@@ -120,7 +122,7 @@ const bars = computed(() => {
                 <template v-if="measure.host.disks.length">
                     <h3>{{ t('c_personal.nms_disks_title') }}</h3>
                     <p v-for="(d, i) in measure.host.disks" :key="i">
-                        {{ d.uses.map(u => t(`c_personal.nms_use_${u}`)).join(', ') }}:
+                        {{ listText(d.uses.map(u => t(`c_personal.nms_use_${u}`))) }}:
                         {{ t('c_personal.nms_disk_line', { free: size(d.free), total: size(d.total), pct: d.pct }) }}
                     </p>
                 </template>
@@ -133,7 +135,7 @@ const bars = computed(() => {
                 <h2 id="hp">{{ t('c_personal.health_programs') }}</h2>
                 <SortedRows :rows="snap.system.processes" v-slot="{ rows: sortedRows, sort: tableSort }"><table v-stack-table class="ht">
                     <thead><tr><SortTh :sort="tableSort" col="name" scope="col">{{ t('c_personal.health_name') }}</SortTh><SortTh :sort="tableSort" col="cpu" scope="col">{{ t('c_personal.health_cpu') }}</SortTh><SortTh :sort="tableSort" col="mem" scope="col">{{ t('c_personal.health_memory') }}</SortTh></tr></thead>
-                    <tbody><tr v-for="(p, i) in sortedRows" :key="i"><td>{{ p.name }}</td><td>{{ p.cpu }}%</td><td>{{ p.mem }}%</td></tr></tbody>
+                    <tbody><tr v-for="(p, i) in sortedRows" :key="i"><td>{{ p.name }}</td><td>{{ percentText(p.cpu) }}</td><td>{{ percentText(p.mem) }}</td></tr></tbody>
                 </table></SortedRows>
             </section>
             <section class="app-setting-card" aria-labelledby="hc">

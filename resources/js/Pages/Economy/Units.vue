@@ -21,6 +21,8 @@ import FrameCard from '@/Components/Frame/FrameCard.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
 import Stat from '@/Components/Ui/Stat.vue';
 import { formatMoney, formatWhen as formatWhenRaw } from '@/lib/money.js';
+import { listText } from '@/lib/listText.js';
+import { percentText } from '@/lib/numberText.js';
 
 defineOptions({ layout: AppShellV2 });
 const { t, locale } = useI18n();
@@ -64,7 +66,7 @@ const actLabel = (a) => (!a ? null : a.act_number ? t('c_economy.units.act_label
 
 /* Basis points are a specialist unit; nobody outside finance reads "120 bps".
    The mockup's v3 copy pass made the same call — show a percentage. */
-const asPercent = (bps) => (bps === null || bps === undefined ? noneWord() : `${(bps / 100).toFixed(2)}%`);
+const asPercent = (bps) => (bps === null || bps === undefined ? noneWord() : percentText(bps / 100, 2));
 
 /* Values arrive as string | number | boolean | null. Render each honestly
    rather than stringifying a boolean into "true". */
@@ -83,11 +85,11 @@ const citation = (c) => (c ? String(c).replace(/\s*·?\s*\[[^\]]*\]\s*$/, '').tr
 
 const bounds = (b) => {
     if (!b) return null;
-    if (Array.isArray(b.allowed) && b.allowed.length) return t('c_economy.units.bounds_one_of', { list: b.allowed.join(', ') });
+    if (Array.isArray(b.allowed) && b.allowed.length) return t('c_economy.units.bounds_one_of', { list: listText(b.allowed) });
     const parts = [];
     if (b.min !== undefined && b.min !== null) parts.push(t('c_economy.units.bounds_at_least', { min: b.min }));
     if (b.max !== undefined && b.max !== null) parts.push(t('c_economy.units.bounds_at_most', { max: b.max }));
-    return parts.length ? parts.join(', ') : null;
+    return parts.length ? listText(parts) : null;
 };
 
 const page = usePage();

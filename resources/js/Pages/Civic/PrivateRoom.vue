@@ -37,6 +37,7 @@ import TranslateControl from '@/Components/Messages/TranslateControl.vue';
 import TranslateNote from '@/Components/Messages/TranslateNote.vue';
 // W-0504: the rules of the room: who reads the earlier messages, and who the admins are.
 import RoomRulesPanel from '@/Components/Messages/RoomRulesPanel.vue';
+import { initialsOf } from '@/lib/spaces.js';
 
 /* Phase-2 restyle wave: the v3 player chrome (MASTER_PLAN). */
 defineOptions({ layout: AppShellV2 });
@@ -102,8 +103,7 @@ function msgWhen(m) {
 function initials(title) {
     const t = (title || '?').trim();
     const parts = t.split(/\s+/).filter(Boolean);
-    if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
-    return t.slice(0, 2).toUpperCase();
+    return parts.length >= 2 ? initialsOf(t) : t.slice(0, 2).toUpperCase();
 }
 function leave() {
     router.post(`/civic/rooms/${props.room.id}/leave`);

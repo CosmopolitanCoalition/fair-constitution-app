@@ -15,6 +15,7 @@ import Field from '@/Components/Ui/Field.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { mwkDuration } from '@/lib/mediaWorker';
 import { pjfSendFile } from '@/lib/projectFiles';
+import { fixedText } from '@/lib/numberText.js';
 
 const props = defineProps({ projectId: { type: String, required: true } });
 const emit = defineEmits(['changed']);
@@ -26,7 +27,7 @@ const progress = ref(null); // { received, total, elapsed, left, uploadId }
 let stopAsked = false;
 
 const base = () => `/workspace/content/${props.projectId}`;
-const mb = b => (b / 1048576).toFixed(1);
+const mb = b => fixedText(b / 1048576, 1);
 const dur = s => mwkDuration(t, s);
 
 async function start() {

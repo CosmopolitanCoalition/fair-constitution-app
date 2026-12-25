@@ -151,7 +151,7 @@ async function copy(text) {
                         <span class="frame-row-s nm-value">{{ o.address }}</span>
                         <span class="frame-row-s nm-value">{{ t('c_personal.nmh_outside', { address: o.mail }) }}</span>
                         <span v-if="o.here" class="frame-row-s">{{ t('c_personal.nmh_here') }}</span>
-                        <span v-else-if="o.keep_days" class="frame-row-s">{{ t('c_personal.nmh_terms', { days: o.keep_days, mb: o.quota_mb }) }}</span>
+                        <span v-else-if="o.keep_days" class="frame-row-s">{{ t('c_personal.nmh_terms', { days: o.keep_days, count: o.keep_days, mb: o.quota_mb }) }}</span>
                     </span>
                     <span class="frame-row-end">
                         <span class="frame-chip" :class="`frame-chip--${STATES[o.status][1]}`"><Icon :name="STATES[o.status][2]" size="sm" />{{ t(STATES[o.status][0]) }}</span>

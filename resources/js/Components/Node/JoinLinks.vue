@@ -12,6 +12,7 @@ import { useLocaleFormat } from '@/composables/useLocaleFormat';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
+import { listText } from '@/lib/listText.js';
 
 const { t } = useI18n();
 const localeFmt = useLocaleFormat();
@@ -31,7 +32,7 @@ const kinds = computed(() => state.value.kinds.filter(k => !draft.value.peer_id 
 const needsTarget = computed(() => draft.value.kind !== 'community');
 const canSend = computed(() => draft.value.scopes.length > 0 && (!needsTarget.value || draft.value.target.trim() !== ''));
 const day = iso => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? '' : localeFmt.date(d); };
-const scopeNames = list => (list || []).map(s => t(`c_personal.jrq_scope_${s}`)).join(', ');
+const scopeNames = list => listText((list || []).map(s => t(`c_personal.jrq_scope_${s}`)));
 const tone = s => ({ pending: 'warning', approved: 'success', active: 'success', refused: 'danger' }[s] || 'neutral');
 
 async function call(path, method, data, done) {
@@ -139,8 +140,8 @@ const pathText = l => (l.path === 'relay' ? t('c_personal.jrq_path_relay', { via
                     <!-- Ruling 2026-12-19: the owner ends a link at any time. The page says first what the box loses. -->
                     <template v-if="l.can_end">
                         <p v-if="l.returning" class="muted" role="status">{{ t('c_personal.jrq_returning', { node: l.node }) }}</p>
-                        <p v-else-if="l.loses?.length" class="settings-notice">{{ t('c_personal.jrq_end_loses', { places: l.loses.join(', '), node: l.node }) }}</p>
-                        <p v-if="l.stays?.length" class="muted">{{ t('c_personal.jrq_end_stays', { places: l.stays.join(', '), node: l.node }) }}</p>
+                        <p v-else-if="l.loses?.length" class="settings-notice">{{ t('c_personal.jrq_end_loses', { places: listText(l.loses), node: l.node }) }}</p>
+                        <p v-if="l.stays?.length" class="muted">{{ t('c_personal.jrq_end_stays', { places: listText(l.stays), node: l.node }) }}</p>
                         <p v-if="ending === l.id" class="muted">{{ t('c_personal.jrq_end_keeps') }}</p>
                     </template>
                     <Btn variant="secondary" size="sm" v-if="l.can_end" :disabled="busy" @click="end(l)">

@@ -210,7 +210,7 @@ final class EmergencyPowersGuide
         if ($renewal !== null) {
             array_push($lines, ...match ($renewal->status) {
                 ChamberVoteProposal::STATUS_OPEN => $this->tally('em_renew_open', [], $renewal->vote_id),
-                ChamberVoteProposal::STATUS_ADOPTED => [self::line('em_renewed', ['days' => (int) (((array) $renewal->payload)['extension_days'] ?? 0),
+                ChamberVoteProposal::STATUS_ADOPTED => [self::line('em_renewed', ['days' => (int) (((array) $renewal->payload)['extension_days'] ?? 0), 'count' => (int) (((array) $renewal->payload)['extension_days'] ?? 0),
                     'date' => $power->expires_at->toDateString()])],
                 default => $this->tally('em_renew_failed', [], $renewal->vote_id),
             });

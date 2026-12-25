@@ -120,7 +120,7 @@ final class RoutineFlow
             return __('The steps must be a list.');
         }
         if ($steps === [] || count($steps) > Routines::MAX_STEPS) {
-            return __('A routine has between 1 and :max_steps steps.', ['max_steps' => Routines::MAX_STEPS]);
+            return trans_choice('{1} A routine has between 1 and :max_steps step.|[2,*] A routine has between 1 and :max_steps steps.', Routines::MAX_STEPS, ['max_steps' => Routines::MAX_STEPS]);
         }
         $ids = [];
         foreach ($steps as $s) {

@@ -3,6 +3,7 @@
 namespace App\Services\Assistant\Community;
 
 use App\Services\RepresentativesResolver;
+use App\Support\ReaderLanguage;
 
 /**
  * W-0599 - "who represents me".
@@ -65,7 +66,7 @@ final class MyRepresentatives
             }
             $names = array_map(fn (array $m) => $m['is_speaker'] ? __(':name (speaker)', ['name' => $m['name']]) : $m['name'], array_slice($g['members'], 0, self::NAME_CAP));
             $more = count($g['members']) - count($names);
-            $facts = ['place' => $g['place'], 'chamber' => $g['chamber'], 'names' => implode(', ', $names), 'more' => $more];
+            $facts = ['place' => $g['place'], 'chamber' => $g['chamber'], 'names' => ReaderLanguage::list($names), 'more' => $more];
             $lines[] = '- '.($more > 0 ? __(':place, chamber :chamber: :names and :more more.', $facts) : __(':place, chamber :chamber: :names.', $facts));
         }
         if ($left > 0) {

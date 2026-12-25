@@ -281,7 +281,7 @@ const canAppeal = computed(() => Boolean(props.can.appeal));
 const isDecidedOrSentenced = computed(() => ['decided', 'sentenced', 'closed'].includes(state.value));
 const showAppealFiling = computed(() => !isAppeal.value && isDecidedOrSentenced.value);
 const appealReason = computed(() => {
-    if (appealPeriod.value.ended) return t('c_civic_courts.cd_appeal_ended', { date: longDate(appealPeriod.value.last_day), days: appealPeriod.value.days });
+    if (appealPeriod.value.ended) return t('c_civic_courts.cd_appeal_ended', { date: longDate(appealPeriod.value.last_day), days: appealPeriod.value.days, count: appealPeriod.value.days });
     return canAppeal.value ? '' : t('c_institutions.case_detail.appeal_reason', 'Only a party to this case may appeal this judgement.');
 });
 const appealLinks = computed(() => props.case.appeals ?? []);
@@ -658,7 +658,7 @@ function submitRuling() {
             <!-- Stage 6: the jury draw -->
             <template v-else-if="activeStage === 6">
                 <template v-if="jury">
-                    <p class="cj-measure">{{ t('c_institutions.case_detail.jury_drawn_lead', { jurors: jury.jurors, alternates: jury.alternates, pool: jury.pool_label }) }}</p>
+                    <p class="cj-measure">{{ t('c_institutions.case_detail.jury_drawn_lead', { jurors: jury.jurors, count: jury.jurors, alternates: jury.alternates, pool: jury.pool_label }) }}</p>
                     <p class="civ-note">
                         {{ t('c_civic_courts.cd_jury_seed') }}
                         <Link :href="jury.seed_audit_href">{{ t('c_civic_courts.cd_check_draw') }}</Link>
@@ -778,7 +778,7 @@ function submitRuling() {
             <template v-else-if="showAppealFiling">
                 <p class="cj-measure">{{ t('c_civic_courts.cd_appeal_body') }}</p>
                 <!-- Ruling 2026-12-19 (appeal-time-limit): the last day to appeal, when a limit is in force -->
-                <p v-if="appealPeriod.last_day && !appealPeriod.ended" class="civ-note" data-testid="appeal-last-day">{{ t('c_civic_courts.cd_appeal_last_day', { date: longDate(appealPeriod.last_day), days: appealPeriod.days }) }}</p>
+                <p v-if="appealPeriod.last_day && !appealPeriod.ended" class="civ-note" data-testid="appeal-last-day">{{ t('c_civic_courts.cd_appeal_last_day', { date: longDate(appealPeriod.last_day), days: appealPeriod.days, count: appealPeriod.days }) }}</p>
                 <form class="cj-form frame-card-foot" novalidate :aria-busy="appealForm.processing" @submit.prevent="submitAppeal">
                     <Field :label="t('c_institutions.case_detail.grounds_label', 'Grounds for appeal')" :hint="t('c_institutions.case_detail.grounds_hint', 'The contradiction in law, or the error in the case.')" :error="appealForm.errors.grounds">
                         <template #control="{ id, describedBy }">

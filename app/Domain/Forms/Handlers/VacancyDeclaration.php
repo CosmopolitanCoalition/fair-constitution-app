@@ -9,6 +9,7 @@ use App\Models\LegislatureMember;
 use App\Models\User;
 use App\Services\ConstitutionalValidator;
 use App\Services\VacancyService;
+use App\Support\ReaderLanguage;
 
 /**
  * F-LEG-036 — Vacancy Declaration (chamber ops §F.1) — closes the Phase B
@@ -62,7 +63,7 @@ class VacancyDeclaration implements FormHandler
         $reason = (string) ($payload['reason'] ?? 'resigned');
 
         if (! in_array($reason, self::REASONS, true)) {
-            throw new ConstitutionalViolation(__('Vacancy reason must be one of: :reasons.', ['reasons' => implode(', ', self::REASONS)]),
+            throw new ConstitutionalViolation(__('Vacancy reason must be one of: :reasons.', ['reasons' => ReaderLanguage::list(self::REASONS)]),
                 'Art. II §5 · as implemented'
             );
         }

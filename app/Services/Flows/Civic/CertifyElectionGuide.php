@@ -10,6 +10,7 @@ use App\Models\Tabulation;
 use App\Domain\Forms\Support\RaceFootprint;
 use App\Services\Flows\FlowHolder;
 use App\Services\Flows\Practice\Rehearsal;
+use App\Support\ReaderLanguage;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -118,7 +119,7 @@ final class CertifyElectionGuide
         $names = DB::table('candidacies as c')->join('users as u', 'u.id', '=', 'c.user_id')->where('c.election_id', $election->id)
             ->where('c.status', Candidacy::STATUS_ELECTED)->orderBy('u.name')->get(['u.name', 'u.display_name'])
             ->map(fn ($r) => (string) ($r->display_name ?: $r->name))->all();
-        $lines = [self::line($names === [] ? 'cert_seated_wait' : 'cert_seated_who', ['names' => implode(', ', $names), 'n' => count($names)])];
+        $lines = [self::line($names === [] ? 'cert_seated_wait' : 'cert_seated_who', ['names' => ReaderLanguage::list($names), 'n' => count($names)])];
         if ($names !== []) {
             $lines[] = self::line('cert_seated_oath');
         }
@@ -230,11 +231,11 @@ final class CertifyElectionGuide
             ->get(['candidacy_id'])->map(fn ($r) => ['candidacy_id' => (string) $r->candidacy_id])->all();
         $shown = CivicFiling::display(['seats' => $tab->seats, 'quota' => $tab->quota, 'total_valid' => $tab->total_valid,
             'rounds' => $rounds, 'elected' => $elected], $names);
-        $lines[] = self::line('cert_count_race', ['seats' => $shown['seats'], 'total' => $shown['total'], 'quota' => $shown['quota']]);
+        $lines[] = self::line('cert_count_race', ['seats' => $shown['seats'], 'count' => $shown['seats'], 'total' => $shown['total'], 'quota' => $shown['quota']]);
         foreach ($shown['rounds'] as $r) {
             $lines[] = self::line($r['action'] === 'elect' ? 'cert_count_round_elect' : 'cert_count_round_out', ['n' => $r['n'], 'name' => $r['who']]);
         }
-        $lines[] = self::line('cert_count_elected', ['names' => implode(', ', $shown['elected'])]);
+        $lines[] = self::line('cert_count_elected', ['names' => ReaderLanguage::list($shown['elected'])]);
 
         return $lines;
     }

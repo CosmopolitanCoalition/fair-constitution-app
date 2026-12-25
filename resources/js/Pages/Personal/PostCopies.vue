@@ -21,6 +21,7 @@ import Icon from '@/Components/Ui/Icon.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
+import { fixedText } from '@/lib/numberText.js';
 
 const props = defineProps({ state: { type: Object, required: true } });
 const { t } = useI18n();
@@ -33,7 +34,7 @@ function emptyForm() {
     return { max_mb: null, ttl_hours: null, permit_minutes: null, recheck_minutes: null };
 }
 
-const mb = bytes => (Number(bytes || 0) / 1048576).toFixed(1);
+const mb = bytes => fixedText(Number(bytes || 0) / 1048576, 1);
 const when = iso => { const d = new Date(iso); return iso && !Number.isNaN(d.getTime()) ? localeFmt.dateTime(d) : ''; };
 // The four store settings, each with its label key and the value this node works out by itself.
 const FIELDS = ['max_mb', 'ttl_hours', 'permit_minutes', 'recheck_minutes'];
@@ -102,7 +103,7 @@ function save() {
             <ul v-if="state.store.nodes.length" class="frame-list">
                 <li v-for="(n, i) in state.store.nodes" :key="i" class="frame-row"><span class="frame-row-main">{{ t('c_personal.mdc_store_node', { node: n.node || t('c_personal.mdc_node_unnamed'), n: n.copies, mb: mb(n.bytes) }) }}</span></li>
             </ul>
-            <p class="muted">{{ t('c_personal.mdc_store_rules', { ttl: state.effective.ttl_hours, permit: state.effective.permit_minutes, recheck: state.effective.recheck_minutes }) }}</p>
+            <p class="muted">{{ t('c_personal.mdc_store_rules', { ttl: state.effective.ttl_hours, count: state.effective.ttl_hours, permit: state.effective.permit_minutes, recheck: state.effective.recheck_minutes }) }}</p>
         </section>
 
         <section class="frame-card" aria-labelledby="mdc-manage">

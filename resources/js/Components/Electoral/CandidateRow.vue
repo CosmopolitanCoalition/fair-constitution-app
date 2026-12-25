@@ -58,7 +58,7 @@ const noEndorsements = computed(() => orgs.value.length === 0 && individualCount
 const tags = computed(() => props.candidacy.position_tags ?? []);
 
 const linkTitle = computed(() =>
-    t('c_institution_components.candidate_row.link_title', '{name}: open public profile · {standing} · {approvals} approvals', { named: {
+    t('c_institution_components.candidate_row.link_title', '{name}: open public profile · {standing} · {approvals, count: approvals} approval | {name}: open public profile · {standing} · {approvals} approvals', { named: {
         name: props.candidacy.name,
         standing:
             props.rank === null
@@ -106,7 +106,7 @@ const linkTitle = computed(() =>
                     :org-type="org.type"
                     class="cr-org"
                 />
-                <TagChip v-if="individualCount">{{ t('c_institution_components.candidate_row.individual_endorsements', '{n} individual endorsements', { named: { n: individualCount } }) }}</TagChip>
+                <TagChip v-if="individualCount">{{ t('c_institution_components.candidate_row.individual_endorsements', '{n} individual endorsement | {n} individual endorsements', { named: { n: individualCount } }) }}</TagChip>
                 <!-- zero-endorsement candidates are first-class -->
                 <TagChip v-if="noEndorsements">{{ t('c_institution_components.candidate_row.no_endorsements', 'no endorsements') }}</TagChip>
                 <TagChip v-for="tag in tags" :key="tag">{{ tag }}</TagChip>

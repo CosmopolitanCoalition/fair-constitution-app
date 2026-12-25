@@ -679,7 +679,7 @@ class CommitteeService
                 ] + $basis;
 
                 $recordId = (string) Str::uuid7();
-                $title = __('Committee created at founding: :name (:seats seats)', ['name' => $name, 'seats' => $seats]);
+                $title = trans_choice('{1} Committee created at founding: :name (:seats seat)|[2,*] Committee created at founding: :name (:seats seats)', (int) $seats, ['name' => $name, 'seats' => $seats]);
                 $this->audit->append(
                     module: 'records',
                     event: 'published',

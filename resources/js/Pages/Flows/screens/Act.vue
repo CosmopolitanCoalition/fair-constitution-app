@@ -12,6 +12,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import FsHead from '@/Components/FirstStart/FsHead.vue'
 import CitePanel from '@/flows/CitePanel.vue'
+import { listText } from '@/lib/listText.js';
 
 const props = defineProps({ flow: { type: Object, required: true } })
 const { t: tt } = useI18n()
@@ -55,7 +56,7 @@ const review = computed(() => {
     }
     return out
 })
-const roles = computed(() => (rec.value?.who || []).map((r) => tt('c_references.role.' + r)).join(', '))
+const roles = computed(() => listText((rec.value?.who || []).map((r) => tt('c_references.role.' + r))))
 const heldCount = computed(() => Object.values(rec.value?.held || {}).reduce((a, b) => a + (Number(b) || 0), 0))
 const others = computed(() => rec.value?.others || [])
 /* What one sample person did, in words: the move's own label when it went through. */

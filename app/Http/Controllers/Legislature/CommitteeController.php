@@ -254,7 +254,7 @@ class CommitteeController extends Controller
 
         return back()->with(
             'status',
-            __('Assignment run complete: :placements placement(s), :contests contested seat(s) resolved by normalized vote share.', ['placements' => $placements, 'contests' => $contests])
+            __('Assignment run complete. Placements: :placements. Contested seats resolved by normalized vote share: :contests.', ['placements' => $placements, 'contests' => $contests])
         );
     }
 
@@ -757,8 +757,8 @@ class CommitteeController extends Controller
             'extras'          => $extras,
             'share_formula'   => $m > 0
                 ? ($extras > 0
-                    ? __(':p committee seat(s) ÷ :m serving member(s) = :base placement(s) each + :extras extra to the highest normalized vote share', ['p' => $p, 'm' => $m, 'base' => $base, 'extras' => $extras])
-                    : __(':p committee seat(s) ÷ :m serving member(s) = :base placement(s) each', ['p' => $p, 'm' => $m, 'base' => $base]))
+                    ? __('Committee seats :p ÷ serving members :m = placements each :base, and :extras extra to the highest normalized vote share', ['p' => $p, 'm' => $m, 'base' => $base, 'extras' => $extras])
+                    : __('Committee seats :p ÷ serving members :m = placements each :base', ['p' => $p, 'm' => $m, 'base' => $base]))
                 : '—',
         ];
     }

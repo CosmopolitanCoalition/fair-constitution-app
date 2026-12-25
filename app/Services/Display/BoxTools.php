@@ -4,6 +4,7 @@ namespace App\Services\Display;
 
 use App\Services\Assistant\Voice\CommandWords;
 use App\Services\Assistant\VoiceCommands;
+use App\Support\ReaderLanguage;
 use Illuminate\Support\Facades\Cache;
 
 /**
@@ -117,7 +118,7 @@ class BoxTools
         if ($drives === []) {
             return self::say(__('No USB drive is plugged in.'));
         }
-        $names = implode(', ', array_map(fn ($d) => BoxDevices::driveName($d), $drives));
+        $names = ReaderLanguage::list(array_map(fn ($d) => BoxDevices::driveName($d), $drives));
         if ($action === 'list') {
             return self::say(trans_choice('{1} One USB drive is plugged in: :names.|[2,*] :count USB drives are plugged in: :names.', count($drives), ['count' => count($drives), 'names' => $names]), ['drives' => $drives]);
         }
@@ -172,7 +173,7 @@ class BoxTools
             if ($paired === []) {
                 return self::say(__('No Bluetooth device is paired with this display. Say: pair a Bluetooth speaker.'));
             }
-            $list = implode(', ', array_map(fn ($d) => ! empty($d['connected']) ? __(':name, connected', ['name' => $d['name']]) : __(':name, not connected', ['name' => $d['name']]), $paired));
+            $list = ReaderLanguage::list(array_map(fn ($d) => ! empty($d['connected']) ? __(':name, connected', ['name' => $d['name']]) : __(':name, not connected', ['name' => $d['name']]), $paired));
 
             return self::say(__('Paired Bluetooth devices: :list.', ['list' => $list]), ['devices' => $paired]);
         }
@@ -185,7 +186,7 @@ class BoxTools
             return self::say(__('No paired Bluetooth device has that name. Say: pair a Bluetooth speaker.'));
         }
         if (count($found) > 1) {
-            return self::say(__('More than one device fits: :names. Say the name of one.', ['names' => implode(', ', array_column($found, 'name'))]));
+            return self::say(__('More than one device fits: :names. Say the name of one.', ['names' => ReaderLanguage::list(array_column($found, 'name'))]));
         }
         [$d, $no] = $this->box->act($uid, $action, (string) $found[0]['address']);
         if ($no !== null) {

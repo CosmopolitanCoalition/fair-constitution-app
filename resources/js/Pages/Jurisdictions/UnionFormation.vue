@@ -27,6 +27,7 @@ import FlowLaunchCards from '@/Components/Flows/FlowLaunchCards.vue';
 import ThresholdMeter from '@/Components/Ui/ThresholdMeter.vue';
 import { plainState } from '@/lib/plain.js';
 import { tail } from '@/lib/joinText.js';
+import { listText } from '@/lib/listText.js';
 
 defineOptions({ layout: AppShellV2 });
 
@@ -121,7 +122,7 @@ const diffRows = (diff) =>
         <p v-if="error && busyId === ''" class="civ-note" role="alert">{{ error }}</p>
         <p v-if="notice && busyId === ''" class="civ-note" role="status">{{ notice }}</p>
 
-        <FrameCard v-for="p in processes" :key="p.id" :title="kindLabel(p.kind) + ' · ' + p.applicants.map(a => a.name).join(', ') + (p.union_name ? ' · ' + p.union_name : '')">
+        <FrameCard v-for="p in processes" :key="p.id" :title="kindLabel(p.kind) + ' · ' + listText(p.applicants.map(a => a.name)) + (p.union_name ? ' · ' + p.union_name : '')">
             <div class="civ-actions">
                 <CivicChip :tone="statusChip(p.status).tone" :icon="statusChip(p.status).icon">{{ plainState(p.status) }}</CivicChip>
                 <span class="civ-note">{{ t('c_civic_frame.rd_opened_on', { date: localeFmt.date(new Date(p.opened_at)) }) }}</span>
@@ -154,7 +155,7 @@ const diffRows = (diff) =>
                 <template v-if="p.constituent_vote">
                     <dt>{{ t('c_jurisdictions.union_formation.constituent_label', 'Constituent jurisdictions') }}</dt>
                     <dd>
-                        {{ t('c_jurisdictions.union_formation.constituent_body', { yes: p.constituent_vote.yes, required: p.constituent_vote.required, total: p.constituent_vote.total }) }}
+                        {{ t('c_jurisdictions.union_formation.constituent_body', { yes: p.constituent_vote.yes, required: p.constituent_vote.required, total: p.constituent_vote.total, count: p.constituent_vote.total }) }}
                         <CivicChip :tone="statusChip(p.constituent_vote.status).tone">{{ plainState(p.constituent_vote.status) }}</CivicChip>
                     </dd>
                 </template>
@@ -177,7 +178,7 @@ const diffRows = (diff) =>
                 <p class="civ-note">{{ t('c_personal.mdl_union_copies_body', { place: p.record_copies.union }) }}</p>
                 <ul class="frame-list">
                     <li v-for="m in p.record_copies.members" :key="m.id" class="frame-row">
-                        <span class="frame-row-main"><span class="frame-row-t">{{ t('c_personal.mdl_union_copies_row', { place: m.name, committees: m.committees, orders: m.orders, court: m.court_records }) }}</span></span>
+                        <span class="frame-row-main"><span class="frame-row-t">{{ t('c_personal.mdl_union_copies_row', { place: m.name, committees: m.committees, count: m.committees, orders: m.orders, court: m.court_records }) }}</span></span>
                     </li>
                 </ul>
             </template>
@@ -217,9 +218,9 @@ const diffRows = (diff) =>
             <p>{{ t('c_jurisdictions.union_formation.founding_body', 'A legislative representative proposes the union in their own chamber; the chamber\'s supermajority opens the ratification vote tracked above.') }}</p>
 
             <template v-if="door.seat">
-                <p>{{ t('c_jurisdictions.union_formation.proposing_1', 'Proposing as a member of the ') }}<strong>{{ door.seat.jurisdiction_name }}</strong>{{ tail(t('c_jurisdictions.union_formation.proposing_2', ' legislature. Pick the partner place(s):')) }}</p>
+                <p>{{ t('c_jurisdictions.union_formation.proposing_1', 'Proposing as a member of the ') }}<strong>{{ door.seat.jurisdiction_name }}</strong>{{ tail(t('c_jurisdictions.union_formation.proposing_2', ' legislature. Pick one or more partner places:')) }}</p>
                 <fieldset v-if="door.siblings.length" class="civ-form un-fieldset">
-                    <legend class="visually-hidden">{{ t('c_jurisdictions.union_formation.proposing_2', ' legislature. Pick the partner place(s):') }}</legend>
+                    <legend class="visually-hidden">{{ t('c_jurisdictions.union_formation.proposing_2', ' legislature. Pick one or more partner places:') }}</legend>
                     <label v-for="s in door.siblings" :key="s.id" class="civ-actions">
                         <input v-model="chosenSiblings" type="checkbox" :value="s.id" />
                         {{ s.name }}

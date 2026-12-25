@@ -6,6 +6,7 @@ import { useI18n } from 'vue-i18n'
 import RowDetailPanel from './RowDetailPanel.vue'
 import SortedRows from '@/Components/Ui/SortedRows.vue'
 import SortTh from '@/Components/Ui/SortTh.vue'
+import { percentText } from '@/lib/numberText.js';
 
 const { t } = useI18n()
 
@@ -307,7 +308,7 @@ function admLabel(lvl) {
             class="text-xs font-mono text-gov-fg-muted mb-4"
         >
             {{ t('c_setup_components.review_issues_section.coverage_line', { withPop: fmtInt(review.totals.with_population), total: fmtInt(review.totals.jurisdictions) }) }}
-            (<span class="text-status-success">{{ review.totals.pct_with_population }}%</span>)
+            (<span class="text-status-success">{{ percentText(review.totals.pct_with_population) }}</span>)
         </div>
 
         <!-- Empty state -->
@@ -522,7 +523,7 @@ function admLabel(lvl) {
                                             :class="(row.delta_pct ?? 0) < 0 ? 'text-status-danger' : 'text-status-warning'"
                                             v-if="cat.key === 'aggregation_discrepancies'"
                                         >
-                                            {{ row.delta_pct }}%
+                                            {{ percentText(row.delta_pct) }}
                                         </td>
                                         <td class="px-2 py-1 text-end text-gov-fg-muted" v-if="cat.key !== 'aggregation_discrepancies'">
                                             {{ row.population != null ? fmtInt(row.population) : noneWord() }}

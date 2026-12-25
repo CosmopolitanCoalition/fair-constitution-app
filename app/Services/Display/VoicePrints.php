@@ -57,7 +57,7 @@ class VoicePrints
     public function problem($samples): ?string
     {
         if (! is_array($samples) || count($samples) < self::MIN_SAMPLES || count($samples) > self::MAX_SAMPLES) {
-            return __('Say between :min_samples and :max_samples phrases.', ['min_samples' => self::MIN_SAMPLES, 'max_samples' => self::MAX_SAMPLES]);
+            return trans_choice('{1} Say between :min_samples and :max_samples phrase.|[2,*] Say between :min_samples and :max_samples phrases.', self::MAX_SAMPLES, ['min_samples' => self::MIN_SAMPLES, 'max_samples' => self::MAX_SAMPLES]);
         }
         $dims = null;
         foreach ($samples as $s) {

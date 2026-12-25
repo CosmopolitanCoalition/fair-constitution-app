@@ -54,7 +54,7 @@ const actKey = (act) => 'c_tour.act.' + act.toLowerCase().replace(/[^a-z0-9]+/g,
 <template>
     <CivicPage :title="t('c_front.index.title', 'Walk the whole thing, in order')" :area="t('c_civic_frame.area_learning')">
         <template #intro>
-            {{ t('c_front.index.intro_a', { stops: TOUR.length, acts: acts.length }) }} {{ t('c_front.index.intro_backnext', 'Back / Next') }} {{ t('c_front.index.intro_b', 'bar rides along at the top of every screen, so you can step through the whole experience and iterate as you go. Jump in anywhere.') }}
+            {{ t('c_front.index.intro_a', { stops: TOUR.length, acts: acts.length, count: acts.length }) }} {{ t('c_front.index.intro_backnext', 'Back / Next') }} {{ t('c_front.index.intro_b', 'bar rides along at the top of every screen, so you can step through the whole experience and iterate as you go. Jump in anywhere.') }}
         </template>
         <template #actions>
             <a class="btn btn--primary" :href="tourStartHref()">

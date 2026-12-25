@@ -252,7 +252,7 @@ class CopyRestore
             return ['error' => __('This copy is stopped. Start it again first.')] + $none;
         }
         if (mb_strlen($phrase) < CopyKeyFile::MIN_PHRASE) {
-            return ['error' => __('Choose a phrase of at least :min_phrase characters.', ['min_phrase' => CopyKeyFile::MIN_PHRASE])] + $none;
+            return ['error' => trans_choice('{1} Choose a phrase of at least :min_phrase character.|[2,*] Choose a phrase of at least :min_phrase characters.', CopyKeyFile::MIN_PHRASE, ['min_phrase' => CopyKeyFile::MIN_PHRASE])] + $none;
         }
         $key = $this->seal->key((string) $copy->id);
         if ($key === null) {

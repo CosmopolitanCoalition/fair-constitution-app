@@ -232,7 +232,7 @@ class PostSender
             $wait = max(1, (int) config('outside_posts.retry_minutes', 5)) * $attempts;
             DB::table(OutsidePosts::TABLE)->where('id', $row->id)->where('state', 'sending')->update([
                 'state' => 'approved', 'lease_until' => null, 'next_attempt_at' => now()->addMinutes($wait),
-                'failure' => __('Try :attempts of :most did not work: :sentence The box tries again in :wait minutes.', ['attempts' => $attempts, 'most' => $most, 'sentence' => $sentence, 'wait' => $wait]), 'updated_at' => now(),
+                'failure' => trans_choice('{1} Try :attempts of :most did not work: :sentence The box tries again in :wait minute.|[2,*] Try :attempts of :most did not work: :sentence The box tries again in :wait minutes.', (int) $wait, ['attempts' => $attempts, 'most' => $most, 'sentence' => $sentence, 'wait' => $wait]), 'updated_at' => now(),
             ]);
             $this->posts->event((string) $row->id, null, 'retry', $sentence);
 

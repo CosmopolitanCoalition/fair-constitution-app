@@ -24,6 +24,7 @@ import SignatureMeter from '@/Components/Civic/SignatureMeter.vue';
 import CivicEndorsements from '@/Components/Civic/CivicEndorsements.vue';
 import FlowLaunchCards from '@/Components/Flows/FlowLaunchCards.vue';
 import { civicWords } from '@/Components/Community/civicWords.js';
+import { listText } from '@/lib/listText.js';
 
 defineOptions({ layout: AppShellV2 });
 const { t } = useI18n();
@@ -136,7 +137,7 @@ function signersPage(n, sort = props.signers.sort ?? '', force = false) {
             <blockquote class="pd-law">{{ petition.law_text }}</blockquote>
             <p class="civ-note">{{ t('c_civic_leg.pd_law_note') }}</p>
             <dl class="civ-facts frame-card-foot">
-                <dt>{{ t('c_civic_leg.pd_where') }}</dt><dd>{{ petition.scale.join(', ') || petition.jurisdiction.name }}</dd>
+                <dt>{{ t('c_civic_leg.pd_where') }}</dt><dd>{{ listText(petition.scale) || petition.jurisdiction.name }}</dd>
                 <dt>{{ t('c_civic_leg.pd_court') }}</dt><dd>{{ t('c_civic_leg.pd_court_value', { name: scopePlace || petition.jurisdiction.name }) }}</dd>
             </dl>
         </FrameCard>
@@ -179,7 +180,7 @@ function signersPage(n, sort = props.signers.sort ?? '', force = false) {
             <p v-else class="civ-note">{{ t('c_civic_leg.pd_signers_none') }}</p>
             <div v-if="signersPaged" class="civ-actions frame-card-foot">
                 <Btn variant="ghost" :disabled="signersBusy || signersAtFirst" @click="signersPage(signers.page - 1)">{{ t('c_civic_leg.pd_signers_prev') }}</Btn>
-                <span class="civ-note" role="status">{{ t('c_civic_leg.pd_signers_page', { page: signers.page, pages: signers.pages, total: localeFmt.number(signers.total) }) }}</span>
+                <span class="civ-note" role="status">{{ t('c_civic_leg.pd_signers_page', { page: signers.page, pages: signers.pages, total: localeFmt.number(signers.total), count: localeFmt.number(signers.total) }) }}</span>
                 <Btn variant="ghost" :disabled="signersBusy || signersAtLast" @click="signersPage(signers.page + 1)">{{ t('c_civic_leg.pd_signers_next') }}</Btn>
             </div>
         </FrameCard>

@@ -19,6 +19,7 @@ import DownloadsCard from '@/Components/Setup/DownloadsCard.vue'
 import ImportBackupPanel from '@/Components/Setup/ImportBackupPanel.vue'
 import { useSetupSubmit } from '@/composables/useSetupSubmit'
 import { taskAt } from '@/lib/rehearsalClock'
+import { fixedText } from '@/lib/numberText.js';
 
 const { t } = useI18n()
 
@@ -75,7 +76,7 @@ onMounted(() => {
 onBeforeUnmount(() => { if (ticker) clearInterval(ticker) })
 const sampleTasks = computed(() => (rehearsal.value ? [taskAt({ elapsedSeconds: elapsed.value })] : null))
 
-const gb = (bytes) => (bytes == null ? null : (bytes / 1073741824).toFixed(1))
+const gb = (bytes) => (bytes == null ? null : fixedText(bytes / 1073741824, 1))
 
 // S3.4 - where the community tools run.
 const tools = ref(props.choice || props.recommended || 'host')

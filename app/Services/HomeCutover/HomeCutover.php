@@ -100,7 +100,7 @@ class HomeCutover
             return __('Write a name for the device, up to 80 characters.');
         }
         if (DB::table('home_cutover_devices')->where('household_id', $householdId)->count() >= self::MAX_DEVICES) {
-            return __('The list holds up to :max_devices devices.', ['max_devices' => self::MAX_DEVICES]);
+            return trans_choice('{1} The list holds up to :max_devices device.|[2,*] The list holds up to :max_devices devices.', self::MAX_DEVICES, ['max_devices' => self::MAX_DEVICES]);
         }
         if (DB::table('home_cutover_devices')->where('household_id', $householdId)->whereRaw('lower(name) = ?', [mb_strtolower($name)])->exists()) {
             return __('The list has a device with that name already.');

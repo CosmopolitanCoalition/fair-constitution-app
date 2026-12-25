@@ -14,6 +14,7 @@ use App\Services\Flows\FlowRefusal;
 use App\Services\Flows\FlowRegistry;
 use App\Services\Flows\FlowRuns;
 use App\Services\Flows\Practice\PracticeCompletions;
+use App\Support\ReaderLanguage;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -684,7 +685,7 @@ class SpokenFlows
                     $say[] = $about;
                 }
                 if ($review !== []) {
-                    $say[] = $t('spoken_have', ['text' => implode(', ', $review)]);
+                    $say[] = $t('spoken_have', ['text' => ReaderLanguage::list($review)]);
                 }
                 $say[] = $t(($state['card']['id'] ?? '') !== '' ? 'spoken_real_confirm_card' : 'spoken_real_confirm');
 
@@ -699,7 +700,7 @@ class SpokenFlows
         if ($sealed !== []) {
             $say = array_merge($say, array_map('strval', (array) ($state['held_say'] ?? [])));
         } elseif (($review = $this->review($def, $row, $step)) !== []) {
-            $say[] = $t('spoken_have', ['text' => implode(', ', $review)]);
+            $say[] = $t('spoken_have', ['text' => ReaderLanguage::list($review)]);
         }
         $say[] = $t('spoken_confirm_act', ['label' => $label]);
 
@@ -891,7 +892,7 @@ class SpokenFlows
         }
         $row = $this->runs->answer($def, $row, $holder, $id, ! empty($step['many'])
             ? ['values' => array_map(fn ($i) => $values[$i], $hit)] : ['value' => $values[$hit[0]]]);
-        $chosen = implode(', ', array_map(fn ($i) => rtrim($labels[$i], '.'), $hit));
+        $chosen = ReaderLanguage::list(array_map(fn ($i) => rtrim($labels[$i], '.'), $hit));
 
         // Work row W-0971: the answer of a private step is said back in a private turn.
         return $this->advance($user, $holder, $def, $row, $state, [$t('spoken_chose', ['label' => $chosen])], ! empty($step['private']) ? ['private' => true] : []);

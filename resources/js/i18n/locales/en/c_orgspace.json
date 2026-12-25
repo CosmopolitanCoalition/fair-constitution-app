@@ -16,8 +16,8 @@
   "reg_need_home_body": "Any resident may start an organization. Confirm where you live first. You can read every organization now.",
   "reg_need_home_action": "Confirm where you live",
   "reg_none_body": "No organization is registered here yet.",
-  "reg_workers": "{n} workers",
-  "reg_endorsements": "{n} endorsements",
+  "reg_workers": "{n} worker | {n} workers",
+  "reg_endorsements": "{n} endorsement | {n} endorsements",
   "mine_none_body": "Start an organization for a club, a business, a nonprofit or a group of friends. Or join one with its code.",
   "about_title": "About this organization",
   "about_record": "This profile is a public record. Every organization type runs on the same rules. No type gives special election rights.",
@@ -95,7 +95,7 @@
   "mem_import_hint": "A CSV file. The first line names the columns: email, and level when you use levels. Each person gets an offer and becomes a member only when they accept it.",
   "mem_import_file": "Member list (CSV)",
   "mem_import_go": "Import",
-  "mem_imported": "{offered} offers made, {updated} changed, {bad} lines not read.",
+  "mem_imported": "{offered} offer made, {updated} changed, {bad} lines not read. | {offered} offers made, {updated} changed, {bad} lines not read.",
   "mem_levels_title": "Levels of membership",
   "mem_level_locked": "Takes no new member",
   "mem_badges": "Badges of membership",
@@ -169,7 +169,7 @@
   "mem_dues_renews": "Your last payment was for the time until {date}. It repeats at the payment provider, and the next payment is not reported here yet. Look at your statement before you pay again.",
   "mem_dues_level": "Level you pay for",
   "mem_dues_choose": "Choose a level",
-  "mem_dues_factor": "You pay for {n} memberships: your own and each seat you hold for others.",
+  "mem_dues_factor": "You pay for {n} membership: your own and each seat you hold for others. | You pay for {n} memberships: your own and each seat you hold for others.",
   "mem_dues_offered": "Amounts to choose from",
   "mem_dues_amount": "Amount in {currency}",
   "mem_dues_pay": "Pay my dues",
@@ -221,5 +221,5 @@
   "mem_ref_make": "Make my link",
   "mem_ref_link": "My link",
   "mem_ref_qr": "QR code of my link",
-  "mem_ref_count": "{joined} people joined by your link. {paid} of them paid dues."
+  "mem_ref_count": "{joined} person joined by your link. {paid} of them paid dues. | {joined} people joined by your link. {paid} of them paid dues."
 }

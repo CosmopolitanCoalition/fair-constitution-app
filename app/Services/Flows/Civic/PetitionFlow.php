@@ -84,7 +84,7 @@ final class PetitionFlow
             $lines[] = self::line('pt_place', ['place' => (string) $place]);
         }
         $lines[] = self::line('pt_status_'.$p->status);
-        $lines[] = self::line('pt_rule', ['need' => $need, 'pct' => \App\Support\ReaderLanguage::number((float) $p->threshold_pct, 2, false, true),
+        $lines[] = self::line('pt_rule', ['need' => $need, 'count' => $need, 'pct' => \App\Support\ReaderLanguage::number((float) $p->threshold_pct, 2, false, true),
             'pop' => (int) $p->population_basis]);
         $lines[] = self::line('pt_count', ['have' => $live, 'need' => $need]);
         $open = in_array($p->status, Petition::SIGNABLE_STATUSES, true);
@@ -154,7 +154,7 @@ final class PetitionFlow
 
             return ['status' => 'read', 'words' => '', 'lines' => $lines, 'audited' => false, 'referendum' => null];
         }
-        $lines[] = self::line('pt_b_audit', ['checked' => (int) ($audit['checked'] ?? 0), 'valid' => (int) ($audit['valid'] ?? 0),
+        $lines[] = self::line('pt_b_audit', ['checked' => (int) ($audit['checked'] ?? 0), 'count' => (int) ($audit['checked'] ?? 0), 'valid' => (int) ($audit['valid'] ?? 0),
             'need' => (int) $p->threshold_count]);
         if (empty($audit['passed'])) {
             $lines[] = self::line('pt_b_failed');

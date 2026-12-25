@@ -64,7 +64,7 @@ class Repeaters
             return __('Choose a box that is connected to this one.');
         }
         if ($places < 1 || $places > self::MAX_PLACES || $streams < 1 || $streams > self::MAX_STREAMS) {
-            return __('Choose 1 to :max_places places and 1 to :max_streams streams.', ['max_places' => self::MAX_PLACES, 'max_streams' => self::MAX_STREAMS]);
+            return trans_choice('{1} Choose 1 to :max_places place and 1 to :max_streams streams.|[2,*] Choose 1 to :max_places places and 1 to :max_streams streams.', self::MAX_PLACES, ['max_places' => self::MAX_PLACES, 'max_streams' => self::MAX_STREAMS]);
         }
         $this->write('given', $peer, ['max_places' => $places, 'max_streams' => $streams, 'granted_by_user_id' => (string) $by->id,
             'status' => 'active', 'told_at' => null, 'withdrawn_at' => null]);
@@ -136,7 +136,7 @@ class Repeaters
             return $no(__('Its owner took the permission back.'));
         }
         if (count($addresses) > (int) $repeater->max_places) {
-            return $no(__('It sends to at most :max_places places.', ['max_places' => (int) $repeater->max_places]));
+            return $no(trans_choice('{1} It sends to at most :max_places place.|[2,*] It sends to at most :max_places places.', (int) $repeater->max_places, ['max_places' => (int) $repeater->max_places]));
         }
         $peer = $this->peer((string) $repeater->peer_server_id);
         if ($peer === null || (string) $peer->public_key === '') {

@@ -32,6 +32,7 @@ import BundleCheck from '@/Components/Node/BundleCheck.vue';
 import MapDataCard from '@/Components/Node/MapDataCard.vue';
 import FlowStart from '@/Components/Flows/FlowStart.vue';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
+import { listText } from '@/lib/listText.js';
 const lf = useLocaleFormat(); // dates and numbers in the app language
 
 const props = defineProps({
@@ -185,7 +186,7 @@ async function checkProgram(p) {
                 <p class="bx-chips"><span class="frame-chip" :class="'frame-chip--' + toolLook(x.state)[1]"><Icon :name="toolLook(x.state)[0]" size="sm" />{{ t(`c_setupconnect.tools_state_${x.state}`) }}</span></p>
                 <p>{{ x.note }}</p>
                 <p class="frame-row-s">{{ toolMemory(x) }}</p>
-                <p v-if="x.with.length" class="frame-row-s">{{ t('c_setupconnect.tools_with', { names: x.with.map(toolName).join(', ') }) }}</p>
+                <p v-if="x.with.length" class="frame-row-s">{{ t('c_setupconnect.tools_with', { names: listText(x.with.map(toolName)) }) }}</p>
                 <p v-if="x.id === 'chat_calls'" class="frame-row-s">{{ t('c_setupconnect.tools_chat_note') }}</p>
                 <ChoiceCards v-model="toolWant[x.id]" :options="toolOptions(x)" :label="x.name" />
                 <template v-if="x.id === 'file_share' && folders">
@@ -313,7 +314,7 @@ async function checkProgram(p) {
                     <StateChip v-if="healthOf(p).waiting" state="pending">{{ t(`c_personal.bnd_prog_status_${healthOf(p).waiting.status}`) }}</StateChip>
                 </p>
                 <p>{{ p.note }}</p>
-                <p v-if="p.bundles.length" class="frame-row-s">{{ t('c_personal.bnd_prog_used_by', { names: p.bundles.map(x => x.name).join(', ') }) }}</p>
+                <p v-if="p.bundles.length" class="frame-row-s">{{ t('c_personal.bnd_prog_used_by', { names: listText(p.bundles.map(x => x.name)) }) }}</p>
                 <ul role="status" class="bx-marks">
                     <li v-for="(line, i) in healthOf(p).lines" :key="'h' + i"><Icon name="info" size="sm" />{{ line }}</li>
                     <li v-if="healthOf(p).reported_at" class="frame-row-s"><Icon name="clock" size="sm" />{{ t('c_personal.bnd_prog_reported_at', { when: when(healthOf(p).reported_at) }) }}</li>
@@ -361,7 +362,7 @@ async function checkProgram(p) {
                     <li v-for="p in bundles" :key="p.id" class="frame-row bx-row-wrap">
                         <span class="frame-row-main">
                             <span class="frame-row-t">{{ p.name }}</span>
-                            <span class="frame-row-s">{{ p.parts.join(', ') }}. {{ t('c_personal.bnd_programs_size', { ram: p.ram_mb, disk: p.disk_gb }) }}</span>
+                            <span class="frame-row-s">{{ listText(p.parts) }}. {{ t('c_personal.bnd_programs_size', { ram: p.ram_mb, disk: p.disk_gb }) }}</span>
                         </span>
                         <span class="frame-chip" :class="'frame-chip--' + catLook(p.status)[1]"><Icon :name="catLook(p.status)[0]" size="sm" />{{ catWord(p.status) }}</span>
                     </li>

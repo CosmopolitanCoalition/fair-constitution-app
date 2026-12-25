@@ -176,7 +176,7 @@ const storeName = (s) => (s === 'calendar' ? t('c_personal.sat_store_calendar') 
         <FrameCard :title="t('c_personal.sat_voice_title')" mark="mic" space="box">
             <p>{{ t('c_personal.sat_voice_intro') }}</p>
             <p v-if="!state.can_change" class="frame-row-s"><Icon name="lock" size="sm" /> {{ t('c_personal.sat_only_owner') }}</p>
-            <p class="frame-row-s">{{ t('c_personal.sat_voice_host', { mb: voice.host?.memory_mb ?? '-', cores: voice.host?.cores ?? '-' }) }}</p>
+            <p class="frame-row-s">{{ t('c_personal.sat_voice_host', { mb: voice.host?.memory_mb ?? '-', cores: voice.host?.cores ?? '-', count: voice.host?.cores ?? '-' }) }}</p>
             <p class="frame-row-s">{{ voice.auto_would === 'main' ? t('c_personal.sat_voice_auto_main') : t('c_personal.sat_voice_auto_here') }}</p>
             <RadioGroup :model-value="voice.choice" name="sat-voice" :label="t('c_personal.sat_voice_title')" :options="voiceOptions" @update:model-value="setVoice" />
             <p role="status" class="frame-chip frame-chip--info"><Icon name="mic" size="sm" />{{ voice.effective === 'main' ? t('c_personal.sat_voice_now_main') : t('c_personal.sat_voice_now_here') }}</p>

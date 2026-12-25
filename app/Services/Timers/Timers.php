@@ -107,7 +107,7 @@ class Timers
     private function make(string $uid, string $kind, int $seconds, Carbon $endsAt, string $name, bool $showRoom): array|string
     {
         if (DB::table(self::TABLE)->where('user_id', $uid)->whereIn('status', self::ACTIVE)->count() >= self::MAX_ACTIVE) {
-            return __('You have :max_active timers and alarms already. Cancel one first.', ['max_active' => self::MAX_ACTIVE]);
+            return trans_choice('{1} You have :max_active timer and alarms already. Cancel one first.|[2,*] You have :max_active timers and alarms already. Cancel one first.', self::MAX_ACTIVE, ['max_active' => self::MAX_ACTIVE]);
         }
         $id = (string) Str::uuid();
         DB::table(self::TABLE)->insert([

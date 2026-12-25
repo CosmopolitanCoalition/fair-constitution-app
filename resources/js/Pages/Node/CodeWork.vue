@@ -17,6 +17,7 @@ import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
+import { listText } from '@/lib/listText.js';
 const lf = useLocaleFormat(); // dates and numbers in the app language
 
 const props = defineProps({
@@ -208,8 +209,8 @@ const offerWord = s => (OFFER.includes(s) ? t(`c_personal.cdw_ost_${s}`) : s);
                 <pre v-if="live[c.id] && live[c.id].text && working(c)" tabindex="0" role="region" :aria-label="t('c_personal.cdw_live_label', { ref: c.ref })" class="cdw-pre">{{ live[c.id].text }}</pre>
 
                 <pre v-if="c.words && !working(c)" tabindex="0" role="region" :aria-label="t('c_personal.cdw_words_label', { ref: c.ref })" class="cdw-pre">{{ c.words }}</pre>
-                <p v-if="c.files.length" class="muted">{{ t('c_personal.lab_files', { list: c.files.join(', ') }) }}</p>
-                <p v-if="c.holds.length" class="muted">{{ t('c_personal.cdw_holds', { list: c.holds.join(', ') }) }}</p>
+                <p v-if="c.files.length" class="muted">{{ t('c_personal.lab_files', { list: listText(c.files) }) }}</p>
+                <p v-if="c.holds.length" class="muted">{{ t('c_personal.cdw_holds', { list: listText(c.holds) }) }}</p>
                 <p v-if="c.migration" class="muted">{{ t('c_personal.lab_migration') }}</p>
                 <p v-if="c.contained === false" class="field-error">{{ t('c_personal.cdw_ran_open') }}</p>
                 <ul v-if="c.checks.length" class="cdw-list">

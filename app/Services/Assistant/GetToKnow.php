@@ -3,6 +3,7 @@
 namespace App\Services\Assistant;
 
 use App\Services\Notifications\NotificationSettings;
+use App\Support\ReaderLanguage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -147,7 +148,7 @@ class GetToKnow
         if (in_array('help', $asked, true)) {
             $tiles = array_values(array_intersect(self::TILES, array_map('strval', (array) ($answers['help'] ?? []))));
             if ($tiles !== []) {
-                $words = implode(', ', array_map(fn ($t) => __(self::TILE_WORDS[$t]), $tiles));
+                $words = ReaderLanguage::list(array_map(fn ($t) => __(self::TILE_WORDS[$t]), $tiles));
                 $remember(__('I want help with :list.', ['list' => $words]), 'preference');
                 $note[] = __('Help me first with :list.', ['list' => $words]);
             }

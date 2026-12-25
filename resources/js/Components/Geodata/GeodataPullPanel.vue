@@ -16,6 +16,7 @@ import { useI18n } from 'vue-i18n'
 import { csrfFetch } from '@/lib/csrf'
 import LaneStrip from '@/Components/Geodata/LaneStrip.vue'
 import { tail } from '@/lib/joinText.js'
+import { percentText } from '@/lib/numberText.js';
 
 const { t } = useI18n()
 
@@ -638,7 +639,7 @@ onBeforeUnmount(() => {
                 <span class="text-gray-200 font-semibold">{{ t('c_shell_components.geodata_pull_panel.parent_chains', 'Parent chains (resolve)') }}</span>
                 <span class="text-gray-300 tabular-nums">
                     {{ localeFmt.number((resolve.total - resolve.unparented)) }} / {{ localeFmt.number(resolve.total) }}
-                    <span class="text-gray-500">· {{ resolvePct }}%</span>
+                    <span class="text-gray-500">· {{ percentText(resolvePct) }}</span>
                 </span>
             </div>
             <div class="h-3 bg-gray-800 rounded overflow-hidden">

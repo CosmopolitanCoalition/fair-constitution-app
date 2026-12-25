@@ -151,8 +151,8 @@ final class OrganizationFoundingGuide
         $lines[] = self::line('org_codet_parity', ['par' => $par]);
         $sample = max(1, $owners);
         $lines[] = self::line('org_codet_example', ['workers' => $min, 'seats' => CoDeterminationService::workerSeats($min, $sample, $min, $par),
-            'owners' => $sample]);
-        $lines[] = self::line('org_codet_now', ['workers' => (int) ($org->worker_count ?? 0),
+            'owners' => $sample, 'count' => $sample]);
+        $lines[] = self::line('org_codet_now', ['workers' => (int) ($org->worker_count ?? 0), 'count' => (int) ($org->worker_count ?? 0),
             'seats' => CoDeterminationService::workerSeats((int) ($org->worker_count ?? 0), $sample, $min, $par)]);
 
         return ['status' => 'read', 'first_worker_seat_at' => $min, 'parity_at' => $par, 'lines' => $lines];

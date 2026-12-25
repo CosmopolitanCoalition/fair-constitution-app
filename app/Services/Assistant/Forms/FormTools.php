@@ -9,6 +9,7 @@ use App\Domain\Engine\TrainingRequired;
 use App\Domain\Forms\FormRegistry;
 use App\Models\User;
 use App\Services\RoleService;
+use App\Support\ReaderLanguage;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -113,7 +114,7 @@ class FormTools
         $other = count($forms) - count($mine);
         $lines = array_map(fn ($f) => '- '.$f['name'].' ('.$f['id'].')', $mine);
         $text = $mine === []
-            ? __('Your roles allow :count forms. I cannot file any of them for you yet. You file them on their pages.', ['count' => count($forms)])
+            ? trans_choice('{1} Your roles allow :count form. I cannot file any of them for you yet. You file them on their pages.|[2,*] Your roles allow :count forms. I cannot file any of them for you yet. You file them on their pages.', count($forms), ['count' => count($forms)])
             : __("Forms I can file for you after you approve:\n:lines:value", ['lines' => implode("\n", $lines), 'value' => ($other > 0 ? "\n".__('Your roles allow :other more. You file those on their pages.', ['other' => $other]) : '')]);
 
         return ['text' => $text."\n".__('Each form still makes its own checks when it is filed.'), 'data' => ['forms' => $forms, 'roles' => $roles]];
@@ -156,7 +157,7 @@ class FormTools
                 return __('I never take a secret value or a ballot choice. Leave out ":key".', ['key' => $key]);
             }
             if (! in_array($key, $known, true)) {
-                return __(':name has no field named ":key". Its fields are: :known.', ['name' => $name, 'key' => mb_substr((string) $key, 0, 40), 'known' => implode(', ', $known)]);
+                return __(':name has no field named ":key". Its fields are: :known.', ['name' => $name, 'key' => mb_substr((string) $key, 0, 40), 'known' => ReaderLanguage::list($known)]);
             }
         }
         $ask = [];
@@ -210,7 +211,7 @@ class FormTools
             $label = (string) (collect($entry['fields'])->firstWhere('name', $key)['label'] ?? $key);
             $shown = match (true) {
                 is_bool($value) => $value ? __('yes') : __('no'),
-                is_array($value) && array_is_list($value) && $value === array_filter($value, 'is_scalar') => implode(', ', $value),
+                is_array($value) && array_is_list($value) && $value === array_filter($value, 'is_scalar') => ReaderLanguage::list($value),
                 is_array($value) => (string) json_encode($value, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
                 default => (string) $value,
             };
@@ -709,7 +710,7 @@ class FormTools
     private static function hint(array $f): string
     {
         return match (true) {
-            $f['type'] === 'choice' => '. '.__('Choose one: :choices.', ['choices' => implode(', ', array_map(fn ($c) => \App\Support\CodeWords::of((string) $c), array_values(array_filter((array) $f['choices'], fn ($c) => (string) $c !== ''))))]),
+            $f['type'] === 'choice' => '. '.__('Choose one: :choices.', ['choices' => ReaderLanguage::list(array_map(fn ($c) => \App\Support\CodeWords::of((string) $c), array_values(array_filter((array) $f['choices'], fn ($c) => (string) $c !== ''))))]),
             $f['type'] === 'boolean' => '. '.__('Say yes or no.'),
             $f['type'] === 'number' => '. '.__('Say a number.'),
             $f['source'] === 'in_front' => '. '.__('Open its page and ask again, so I can see which one you mean.'),

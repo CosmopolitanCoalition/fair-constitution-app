@@ -14,6 +14,7 @@ use App\Services\ConstitutionalValidator;
 use App\Services\Executive\ExecutiveFormationService;
 use App\Services\Flows\FlowHolder;
 use App\Services\Flows\Practice\Rehearsal;
+use App\Support\ReaderLanguage;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -103,7 +104,7 @@ final class UnionVoteGuide
             return $base + ['may_act' => false, 'offer_practice' => true, 'why' => 'no_seat', 'lines' => [self::line('un_no_seat'), self::line('gate_practice')]];
         }
         $serving = LegislatureMember::query()->where('legislature_id', (string) $leg->id)->whereIn('status', LegislatureMember::CURRENT_STATUSES)->whereNull('deleted_at')->count();
-        $lines = [self::line('un_chamber', ['place' => $this->name((string) $leg->jurisdiction_id), 'serving' => $serving])];
+        $lines = [self::line('un_chamber', ['place' => $this->name((string) $leg->jurisdiction_id), 'serving' => $serving, 'count' => $serving])];
         $union = $unionId !== null ? $this->name($unionId) : '';
         if ($union === '') {
             return $base + ['may_act' => false, 'offer_practice' => true, 'why' => 'no_union', 'lines' => array_merge($lines, [self::line('un_no_union'), self::line('gate_practice')])];
@@ -112,7 +113,7 @@ final class UnionVoteGuide
         $inside = in_array((string) $leg->jurisdiction_id, $constituents, true);
         $need = ConstitutionalValidator::supermajority($serving);
         $lines[] = self::line('un_union', ['union' => $union]);
-        $lines[] = self::line('un_constituents', ['n' => count($constituents), 'places' => implode(', ', array_map(fn ($c) => $this->name($c), array_slice($constituents, 0, 6)))]);
+        $lines[] = self::line('un_constituents', ['n' => count($constituents), 'places' => ReaderLanguage::list(array_map(fn ($c) => $this->name($c), array_slice($constituents, 0, 6)))]);
         $lines[] = $inside ? self::line('un_inside') : self::line('un_need', ['need' => $need, 'serving' => $serving]);
 
         return $base + ['may_act' => ! $inside && $constituents !== [], 'offer_practice' => $inside, 'why' => $inside ? 'inside' : null,

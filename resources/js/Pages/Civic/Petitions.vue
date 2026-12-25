@@ -23,6 +23,7 @@ import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
 import SignatureMeter from '@/Components/Civic/SignatureMeter.vue';
 import { civicWords } from '@/Components/Community/civicWords.js';
+import { percentText } from '@/lib/numberText.js';
 
 defineOptions({ layout: AppShellV2 });
 const { t } = useI18n();
@@ -119,7 +120,7 @@ function submitCreate() {
             <p class="civ-note">{{ t('c_civic_leg.pt_stops') }}</p>
             <dl class="civ-stats frame-card-foot">
                 <div><dt>{{ $t('places.petitions_in_view') }}</dt><dd>{{ localeFmt.number(petitions.length) }}</dd></div>
-                <div><dt>{{ t('c_civic_leg.pt_needed') }}</dt><dd>{{ thresholdSetting.pct }}%</dd></div>
+                <div><dt>{{ t('c_civic_leg.pt_needed') }}</dt><dd>{{ percentText(thresholdSetting.pct) }}</dd></div>
                 <div><dt>{{ t('c_civic_leg.pt_mine') }}</dt><dd>{{ localeFmt.number(mySignatures) }}</dd></div>
             </dl>
             <p class="civ-note">{{ t('c_civic_leg.pt_needed_note', { pct: thresholdSetting.pct }) }}</p>
@@ -146,7 +147,7 @@ function submitCreate() {
                        :error="create.errors.jurisdiction_id">
                     <template #control="{ id }">
                         <select :id="id" v-model="create.jurisdiction_id" class="select">
-                            <option v-for="option in createForm.scaleOptions" :key="option.id" :value="option.id">{{ t('c_civic_leg.pt_option', { name: option.name, pop: localeFmt.number(option.population) }) }}</option>
+                            <option v-for="option in createForm.scaleOptions" :key="option.id" :value="option.id">{{ t('c_civic_leg.pt_option', { name: option.name, pop: localeFmt.number(option.population), count: localeFmt.number(option.population) }) }}</option>
                         </select>
                     </template>
                 </Field>

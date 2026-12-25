@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Services\Sites\Move\SiteMoves;
 use App\Services\Sites\SiteRefused;
 use App\Services\Sites\Sites;
+use App\Support\ReaderLanguage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -60,7 +61,7 @@ class SiteTools
         }
 
         return $this->pick($rows, (string) ($args['site'] ?? '')) !== null ? null
-            : __('Which site do you mean? You edit: :names.', ['names' => implode(', ', array_slice(array_column($rows, 'title'), 0, self::LINES))]);
+            : __('Which site do you mean? You edit: :names.', ['names' => ReaderLanguage::list(array_slice(array_column($rows, 'title'), 0, self::LINES))]);
     }
 
     /**

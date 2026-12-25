@@ -976,7 +976,7 @@ class CaseController extends Controller
             'jurors' => (int) $jury->seats,
             'alternates' => (int) $jury->alternates,
             'pool_size' => (int) $jury->pool_size,
-            'pool_label' => __(':count eligible jurisdictionally associated residents of :jurisdiction', [
+            'pool_label' => trans_choice('{1} :count eligible jurisdictionally associated resident of :jurisdiction|[2,*] :count eligible jurisdictionally associated residents of :jurisdiction', (int) $jury->pool_size, [
                 'count' => \App\Support\ReaderLanguage::number((int) $jury->pool_size),
                 'jurisdiction' => $jury->eligibleJurisdiction?->name ?? __('the jurisdiction'),
             ]),

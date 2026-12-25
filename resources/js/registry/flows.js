@@ -1451,7 +1451,7 @@ export const FLOWS_BY_SURFACE = {
       "steps": [
         {
           "n": 3,
-          "action": "Committee vote(s)",
+          "action": "Committee votes",
           "prev": "Testimony / evidence / debate",
           "next": "File committee report",
           "branches": [
@@ -2084,7 +2084,7 @@ export const FLOWS_BY_SURFACE = {
           "n": 1,
           "action": "Committee vacancy or new committee detected",
           "prev": null,
-          "next": "Whole-legislature RCV for the seat(s)",
+          "next": "Whole-legislature RCV for the open seats",
           "branches": []
         }
       ]
@@ -2336,13 +2336,13 @@ export const FLOWS_BY_SURFACE = {
       "familyLabel": "The legislature",
       "total": 4,
       "minStep": 2,
-      "trigger": "Supermajority committee creation act(s) pass",
+      "trigger": "Supermajority committee creation acts pass",
       "terminal": "Committees seated via modified multi-faction preference algorithm: allocation = Total Reps / (Committees × seats per committee); ties by prior-election 1st-choice then subsequent-rank performance",
       "steps": [
         {
           "n": 2,
           "action": "Compute per-member allocation = Total Reps / (Committees × seats per committee)",
-          "prev": "Committee Creation Act(s): scope, seat count, purpose (supermajority each)",
+          "prev": "Committee Creation Acts: scope, seat count, purpose (supermajority each)",
           "next": "Submit ranked committee preferences",
           "branches": []
         }
@@ -2355,12 +2355,12 @@ export const FLOWS_BY_SURFACE = {
       "total": 2,
       "minStep": 2,
       "trigger": "Committee fully seated",
-      "terminal": "Chair + alternate(s) per committee via whole-legislature RCV",
+      "terminal": "Chair and alternates per committee via whole-legislature RCV",
       "steps": [
         {
           "n": 2,
           "action": "Seat R-12 chairs and R-13 alternates",
-          "prev": "Whole legislature votes chair + alternate(s) per committee",
+          "prev": "Whole legislature votes chair and alternates per committee",
           "next": null,
           "branches": []
         }
@@ -2451,7 +2451,7 @@ export const FLOWS_BY_SURFACE = {
           "n": 2,
           "action": "Testimony / evidence / debate",
           "prev": "Call committee meeting; set agenda",
-          "next": "Committee vote(s)",
+          "next": "Committee votes",
           "branches": []
         }
       ]
@@ -2984,12 +2984,12 @@ export const FLOWS_BY_SURFACE = {
       "familyLabel": "The legislature",
       "total": 4,
       "minStep": 1,
-      "trigger": "Supermajority committee creation act(s) pass",
+      "trigger": "Supermajority committee creation acts pass",
       "terminal": "Committees seated via modified multi-faction preference algorithm: allocation = Total Reps / (Committees × seats per committee); ties by prior-election 1st-choice then subsequent-rank performance",
       "steps": [
         {
           "n": 1,
-          "action": "Committee Creation Act(s): scope, seat count, purpose (supermajority each)",
+          "action": "Committee Creation Acts: scope, seat count, purpose (supermajority each)",
           "prev": null,
           "next": "Compute per-member allocation = Total Reps / (Committees × seats per committee)",
           "branches": []
@@ -3017,11 +3017,11 @@ export const FLOWS_BY_SURFACE = {
       "total": 2,
       "minStep": 1,
       "trigger": "Committee fully seated",
-      "terminal": "Chair + alternate(s) per committee via whole-legislature RCV",
+      "terminal": "Chair and alternates per committee via whole-legislature RCV",
       "steps": [
         {
           "n": 1,
-          "action": "Whole legislature votes chair + alternate(s) per committee",
+          "action": "Whole legislature votes chair and alternates per committee",
           "prev": null,
           "next": "Seat R-12 chairs and R-13 alternates",
           "branches": []
@@ -3039,7 +3039,7 @@ export const FLOWS_BY_SURFACE = {
       "steps": [
         {
           "n": 2,
-          "action": "Whole-legislature RCV for the seat(s)",
+          "action": "Whole-legislature RCV for the open seats",
           "prev": "Committee vacancy or new committee detected",
           "next": null,
           "branches": []
@@ -3067,7 +3067,7 @@ export const FLOWS_BY_SURFACE = {
         {
           "n": 4,
           "action": "File committee report",
-          "prev": "Committee vote(s)",
+          "prev": "Committee votes",
           "next": null,
           "branches": [
             "Continues in WF-SYS-03"
@@ -3155,12 +3155,12 @@ export const FLOWS_BY_SURFACE = {
           "n": 1,
           "action": "Headcount crosses 100 (CLK-13), interpolation step, or 2000 (CLK-14)",
           "prev": null,
-          "next": "Notify org; open worker-track election for new seat(s)",
+          "next": "Notify org; open worker-track election for the new seats",
           "branches": []
         },
         {
           "n": 2,
-          "action": "Notify org; open worker-track election for new seat(s)",
+          "action": "Notify org; open worker-track election for the new seats",
           "prev": "Headcount crosses 100 (CLK-13), interpolation step, or 2000 (CLK-14)",
           "next": "Composition changed → joint chair election by entire board",
           "branches": []
@@ -3168,7 +3168,7 @@ export const FLOWS_BY_SURFACE = {
         {
           "n": 3,
           "action": "Composition changed → joint chair election by entire board",
-          "prev": "Notify org; open worker-track election for new seat(s)",
+          "prev": "Notify org; open worker-track election for the new seats",
           "next": null,
           "branches": []
         }

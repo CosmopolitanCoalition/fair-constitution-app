@@ -109,7 +109,7 @@ const statusText = e => (STATUSES[e.status] ? t(`c_personal.ace_status_${e.statu
 // Lane R1b: the state of an export is a chip with a mark and a word.
 const statusChip = e => STATUSES[e.status] || ['frame-chip--muted', 'minus'];
 const outcomeText = h => h.outcome === 'leaves' ? t('c_personal.ace_hh_leaves', { name: h.name })
-    : h.outcome === 'closes' ? t('c_personal.ace_hh_closes', { name: h.name, days: c.value.wait_days })
+    : h.outcome === 'closes' ? t('c_personal.ace_hh_closes', { name: h.name, days: c.value.wait_days, count: c.value.wait_days })
         : h.successor ? t('c_personal.ace_hh_passes_to', { name: h.name, person: h.successor }) : t('c_personal.ace_hh_passes_first', { name: h.name });
 </script>
 
@@ -134,7 +134,7 @@ const outcomeText = h => h.outcome === 'leaves' ? t('c_personal.ace_hh_leaves', 
                     <Btn variant="primary" :disabled="busy || working" @click="startExport">{{ t('c_personal.ace_start') }}</Btn>
                 </div>
                 <p v-if="estimate" role="status">
-                    {{ t('c_personal.ace_size', { files: estimate.files, size: estimate.size }) }}
+                    {{ t('c_personal.ace_size', { files: estimate.files, count: estimate.files, size: estimate.size }) }}
                     <span v-if="estimate.free_size"> {{ t('c_personal.ace_free', { size: estimate.free_size }) }}</span>
                     <span v-if="!estimate.fits" class="frame-chip frame-chip--warn"><Icon name="alert-triangle" size="sm" />{{ t('c_personal.ace_no_room') }}</span>
                 </p>
@@ -202,7 +202,7 @@ const outcomeText = h => h.outcome === 'leaves' ? t('c_personal.ace_hh_leaves', 
                 <li v-for="h in c.households || []" :key="h.id" class="frame-row"><span class="frame-row-main"><span class="frame-row-t">{{ outcomeText(h) }}</span></span></li>
                 <li v-if="c.credentials && c.credentials.grants" class="frame-row"><span class="frame-row-main"><span class="frame-row-t">{{ t('c_personal.ace_happens_shared', { count: c.credentials.grants }) }}</span></span></li>
                 <li v-if="roles.board_seats || roles.staff_tasks || roles.memberships || roles.legislature_seats" class="frame-row">
-                    <span class="frame-row-main"><span class="frame-row-t">{{ t('c_personal.ace_happens_roles', { seats: roles.board_seats || 0, tasks: roles.staff_tasks || 0, memberships: roles.memberships || 0, offices: roles.legislature_seats || 0 }) }}</span></span>
+                    <span class="frame-row-main"><span class="frame-row-t">{{ t('c_personal.ace_happens_roles', { seats: roles.board_seats || 0, count: roles.board_seats || 0, tasks: roles.staff_tasks || 0, memberships: roles.memberships || 0, offices: roles.legislature_seats || 0 }) }}</span></span>
                 </li>
                 <li v-if="c.copies" class="frame-row"><span class="frame-row-main"><span class="frame-row-t">{{ t('c_personal.ace_happens_copies', { count: c.copies }) }}</span></span></li>
                 <li class="frame-row"><span class="frame-row-main"><span class="frame-row-t">{{ t('c_personal.ace_happens_kept', { days: c.wait_days }) }}</span></span></li>

@@ -147,7 +147,7 @@ class PanelService
 
             if (count($seatedThisPanel) < $size) {
                 throw new ConstitutionalViolation(
-                    __('After recusals only :count cleared judges remain. A panel of :size cannot be seated (Art. IV §4).', ['count' => count($seatedThisPanel), 'size' => $size]),
+                    trans_choice('{1} After recusals only :count cleared judge remains. A panel of :size cannot be seated (Art. IV §4).|[2,*] After recusals only :count cleared judges remain. A panel of :size cannot be seated (Art. IV §4).', count($seatedThisPanel), ['count' => count($seatedThisPanel), 'size' => $size]),
                     'Art. IV §4'
                 );
             }

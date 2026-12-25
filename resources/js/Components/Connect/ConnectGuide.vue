@@ -20,6 +20,7 @@ import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { accountPage, answered, choiceBody, choicesUrl, forgetPlace, goodWords, guideKey, guideSteps, guideUrls, isOrgAccount, keepDraft, keepPlace, keptDraft, keptPlace, missing, openChoices, partOf, resumeAt, saveBody, stepDone, stepWaits, testBody } from '@/lib/connectGuide.js';
+import { listText } from '@/lib/listText.js';
 import '../../../css/cga/box-space.css';
 
 const props = defineProps({
@@ -177,7 +178,7 @@ const useChoice = () => run(async () => {
     picks[c.field] = answer.value;
     pickNames[c.field] = list.items.find((i) => i.id === answer.value)?.name || '';
     // The channel "news" of the server "Choir" is kept as "Choir, news".
-    const label = pickNames[c.field] && [...(c.needs || []).map((k) => pickNames[k]), pickNames[c.field]].filter(Boolean).join(', ');
+    const label = pickNames[c.field] && listText([...(c.needs || []).map((k) => pickNames[k]), pickNames[c.field]].filter(Boolean));
     if (c.saves) { await call(guideUrls(g.value).save, isOrg ? 'PATCH' : 'PUT', choiceBody(g.value, c.field, answer.value, label)); ticks.value = ticks.value.filter((x) => x !== 'test'); await reload(); }
     next();
 });

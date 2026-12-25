@@ -83,7 +83,7 @@ class EmergencyPowerService
 
         if ($days < 1 || $days > $ceiling) {
             throw new ConstitutionalViolation(
-                __('Rejected pre-vote: :what of :days day(s) exceeds the :ceiling-day constitutional ceiling (resolved emergency_powers_max_days = :maxDays; hardened maximum 90).', ['what' => $what, 'days' => $days, 'ceiling' => $ceiling, 'maxDays' => $resolvedMaxDays]),
+                trans_choice('{1} Rejected pre-vote: :what of :days day exceeds the :ceiling-day constitutional ceiling (resolved emergency_powers_max_days = :maxDays; hardened maximum 90).|[2,*] Rejected pre-vote: :what of :days days exceeds the :ceiling-day constitutional ceiling (resolved emergency_powers_max_days = :maxDays; hardened maximum 90).', (int) $days, ['what' => $what, 'days' => $days, 'ceiling' => $ceiling, 'maxDays' => $resolvedMaxDays]),
                 'Art. II §7'
             );
         }
@@ -276,7 +276,7 @@ class EmergencyPowerService
 
         if (! self::renewedExpiry($power->expires_at, $extensionDays, now(), $maxDays)->greaterThan($power->expires_at)) {
             throw new ConstitutionalViolation(
-                __('This renewal would not move the end of the powers. They end on :date already, and a renewal reaches at most :days days after the day of its vote.', ['date' => $power->expires_at->toDateString(), 'days' => min(EmergencyPower::HARD_MAX_DAYS, max(1, $maxDays))]),
+                trans_choice('{1} This renewal would not move the end of the powers. They end on :date already, and a renewal reaches at most :days day after the day of its vote.|[2,*] This renewal would not move the end of the powers. They end on :date already, and a renewal reaches at most :days days after the day of its vote.', (int) (min(EmergencyPower::HARD_MAX_DAYS, max(1, $maxDays))), ['date' => $power->expires_at->toDateString(), 'days' => min(EmergencyPower::HARD_MAX_DAYS, max(1, $maxDays))]),
                 'Art. II §7'
             );
         }

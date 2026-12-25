@@ -9,6 +9,7 @@ import AppShellV2 from '@/Layouts/AppShellV2.vue'
 import SetupStepper from '@/Components/SetupStepper.vue'
 import { csrfFetch } from '@/lib/csrf'
 import { Head, router } from '@inertiajs/vue3'
+import { compactText, fixedText, percentText } from '@/lib/numberText.js';
 
 const { t } = useI18n()
 
@@ -86,12 +87,12 @@ const qualityBlock = computed(() => {
     return q.levels?.[qualityTab.value] ?? q.levels?.all ?? q
 })
 const qualityAt = computed(() => autoscale.value?.quality_computed_at ?? null)
-function qpct(a, b) { a = Number(a || 0); b = Number(b || 0); return b > 0 ? (100 * a / b).toFixed(1) + '%' : '0%' }
+function qpct(a, b) { a = Number(a || 0); b = Number(b || 0); return b > 0 ? percentText(100 * a / b, 1) : '0%' }
 function qpop(n) {
     n = Number(n || 0)
-    if (n >= 1e9) return (n / 1e9).toFixed(2) + 'B'
-    if (n >= 1e6) return (n / 1e6).toFixed(2) + 'M'
-    if (n >= 1e3) return (n / 1e3).toFixed(1) + 'K'
+    if (n >= 1e9) return compactText(n, 2)
+    if (n >= 1e6) return compactText(n, 2)
+    if (n >= 1e3) return compactText(n, 1)
     return String(n)
 }
 function qnum(n) { return localeFmt.number(Number(n || 0)) }
@@ -178,7 +179,7 @@ const qualityColumns = computed(() => {
                     title: t('c_setup.step3_districts.sec_equality', 'Population Equality'),
                     sub: t('c_setup.step3_districts.sub_districts', { n: qnum(a.equality.district_count) }),
                     tip: t('c_setup.step3_districts.tip_a_equality', 'Measures how evenly each district\'s population-per-seat matches the ideal "one person, one vote" standard. Lower deviation means each vote carries more equal weight. Includes every composite district on the planet; at-large single districts have no deviation by construction.'),
-                    rightLabel: t('c_setup.step3_districts.right_avg', 'Avg'), rightValue: `${a.equality.avg_pct}%`, rightClass: 'text-status-success',
+                    rightLabel: t('c_setup.step3_districts.right_avg', 'Avg'), rightValue: percentText(a.equality.avg_pct), rightClass: 'text-status-success',
                     rows: [
                         popRow('good', t('c_setup.step3_districts.row_eq_good', 'Good (≤5%):'), a.equality.good_count, a.equality.district_count, a.equality.good_pop, a.equality.pop),
                         popRow('warn', t('c_setup.step3_districts.row_eq_ok', 'OK (5–10%):'), a.equality.ok_count, a.equality.district_count, a.equality.ok_pop, a.equality.pop),
@@ -197,7 +198,7 @@ const qualityColumns = computed(() => {
                 {
                     title: t('c_setup.step3_districts.sec_compactness', 'Shape Compactness'),
                     tip: t('c_setup.step3_districts.tip_a_compactness', 'Measures whether the district\'s outer boundary is compact or irregular using the Convex Hull Ratio: district area divided by the area of its convex hull (1.0 = perfectly convex).'),
-                    rightLabel: t('c_setup.step3_districts.right_mean', 'Mean'), rightValue: a.compactness.mean.toFixed(3), rightClass: 'text-gov-fg-strong',
+                    rightLabel: t('c_setup.step3_districts.right_mean', 'Mean'), rightValue: fixedText(a.compactness.mean, 3), rightClass: 'text-gov-fg-strong',
                     rows: [
                         popRow('good', t('c_setup.step3_districts.row_compact', 'Compact (≥0.70):'), a.compactness.compact_count, a.compactness.count, a.compactness.compact_pop, a.compactness.pop),
                         popRow('warn', t('c_setup.step3_districts.row_moderate', 'Moderate (0.50–0.70):'), a.compactness.moderate_count, a.compactness.count, a.compactness.moderate_pop, a.compactness.pop),

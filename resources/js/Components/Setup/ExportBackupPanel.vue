@@ -4,6 +4,7 @@ import { rateIn, sizeIn } from '@/lib/fileSize.js';
 const localeFmt = useLocaleFormat();
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { percentText } from '@/lib/numberText.js';
 
 const { t } = useI18n()
 
@@ -256,7 +257,7 @@ onBeforeUnmount(() => {
                         </div>
                         <div class="text-xs text-gov-fg-muted mt-1 flex flex-wrap gap-x-3">
                             <span v-if="exportPercent(e) != null">
-                                {{ exportPercent(e).toFixed(1) }}%
+                                {{ percentText(exportPercent(e), 1) }}
                             </span>
                             <span v-if="e.progress.bytes_written">
                                 {{ formatBytes(e.progress.bytes_written) }}<template v-if="e.progress.estimated_total_bytes"> / ~{{ formatBytes(e.progress.estimated_total_bytes) }}</template>

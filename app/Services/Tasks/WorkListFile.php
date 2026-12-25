@@ -79,7 +79,7 @@ class WorkListFile
             return __('This is not a list of work. The file is JSON and holds a list named "items".');
         }
         if (count($doc->items) > self::MAX_ROWS) {
-            return __('The file has more than :n rows.', ['n' => self::MAX_ROWS]);
+            return trans_choice('{1} The file has more than :n row.|[2,*] The file has more than :n rows.', self::MAX_ROWS, ['n' => self::MAX_ROWS]);
         }
         $items = $places = $problems = [];
         foreach ($doc->items as $i => $item) {
@@ -115,7 +115,7 @@ class WorkListFile
                 return __('":key" is not text', ['key' => $key]);
             }
             if (mb_strlen((string) $v) > $max) {
-                return __('":key" is longer than :n signs', ['key' => $key, 'n' => $max]);
+                return trans_choice('{1} ":key" is longer than :n sign|[2,*] ":key" is longer than :n signs', (int) $max, ['key' => $key, 'n' => $max]);
             }
         }
         if (! is_string($item->status ?? null) || preg_match('/^[a-z0-9_]{1,24}$/', $item->status) !== 1) {

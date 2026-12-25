@@ -55,7 +55,7 @@ class ImportRunner
         $listed = LocalSource::files($root, $kind->endings(), self::maxFiles());
         $files = $listed['files'];
         if ($listed['more']) {
-            $say(__('The folder holds more than :value files. This run reads the first :value in name order.', ['value' => self::maxFiles()]));
+            $say(trans_choice('{1} The folder holds more than :value file. This run reads the first :value in name order.|[2,*] The folder holds more than :value files. This run reads the first :value in name order.', (int) self::maxFiles(), ['value' => self::maxFiles()]));
         }
 
         $runId = null;
@@ -131,19 +131,19 @@ class ImportRunner
 
         if ($stopped) {
             $flush($next + $seen);
-            $message = __('Stopped after :seen files. Run the same line again to go on.', ['seen' => $seen]);
+            $message = trans_choice('{1} Stopped after :seen file. Run the same line again to go on.|[2,*] Stopped after :seen files. Run the same line again to go on.', (int) $seen, ['seen' => $seen]);
             if ($runId !== null) {
                 $this->ledger->finish($runId, 'stopped', $message);
             }
         } else {
             if ($runId !== null) {
                 $flush($total);
-                $this->ledger->finish($runId, 'done', $ctx->refused > 0 ? __(':refused items could not be brought in.', ['refused' => $ctx->refused]) : null);
+                $this->ledger->finish($runId, 'done', $ctx->refused > 0 ? trans_choice('{1} :refused item could not be brought in.|[2,*] :refused items could not be brought in.', (int) $ctx->refused, ['refused' => $ctx->refused]) : null);
                 $this->state->clear($userId, $kind->kind(), $root);
             }
             $message = $dry
-                ? __('Dry run: :written items would be written, :skipped were brought in before. Nothing was written.', ['written' => $ctx->written, 'skipped' => $ctx->skipped])
-                : __('Done: :written items written, :skipped were brought in before, :refused could not be brought in.', ['written' => $ctx->written, 'skipped' => $ctx->skipped, 'refused' => $ctx->refused]);
+                ? trans_choice('{1} Dry run: :written item would be written, :skipped were brought in before. Nothing was written.|[2,*] Dry run: :written items would be written, :skipped were brought in before. Nothing was written.', (int) $ctx->written, ['written' => $ctx->written, 'skipped' => $ctx->skipped])
+                : trans_choice('{1} Done: :written item written, :skipped were brought in before, :refused could not be brought in.|[2,*] Done: :written items written, :skipped were brought in before, :refused could not be brought in.', (int) $ctx->written, ['written' => $ctx->written, 'skipped' => $ctx->skipped, 'refused' => $ctx->refused]);
         }
         $totals = $runId !== null ? $this->ledger->run($runId) : null;
 

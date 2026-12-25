@@ -12,6 +12,7 @@ import FrameCard from '@/Components/Frame/FrameCard.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { parseTs } from '@/lib/workspaceApi';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
+import { listText } from '@/lib/listText.js';
 
 const props = defineProps({ organizationId: { type: String, required: true } });
 const { t } = useI18n();
@@ -81,7 +82,7 @@ onMounted(() => call('GET', ''));
         <p v-if="!view.grants.length" class="muted">{{ t('c_personal.hrl_ocg_no_grants') }}</p>
         <ul v-else class="settings-list">
             <li v-for="g in view.grants" :key="g.id">
-                <p><strong>{{ g.grantee }}</strong> <span class="muted">· {{ g.credential }} · {{ g.uses.map(useLabel).join(', ') }}</span></p>
+                <p><strong>{{ g.grantee }}</strong> <span class="muted">· {{ g.credential }} · {{ listText(g.uses.map(useLabel)) }}</span></p>
                 <p class="muted">
                     {{ g.by_agent ? t('c_personal.hrl_ocg_by_agent', { name: g.granted_by }) : t('c_personal.hrl_ocg_by_staff', { name: g.granted_by }) }}
                     <template v-if="g.revoked_at"> · {{ t('c_personal.hrl_ocg_ended_on', { date: when(g.revoked_at) }) }}</template>

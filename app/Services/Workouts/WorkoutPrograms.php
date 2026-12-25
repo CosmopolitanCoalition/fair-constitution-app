@@ -376,7 +376,7 @@ class WorkoutPrograms
             return [[], __('A program needs at least one day.')];
         }
         if (count($days) > self::MAX_DAYS) {
-            return [[], __('A program can have at most :max_days days.', ['max_days' => self::MAX_DAYS])];
+            return [[], trans_choice('{1} A program can have at most :max_days day.|[2,*] A program can have at most :max_days days.', self::MAX_DAYS, ['max_days' => self::MAX_DAYS])];
         }
         $made = [];
         $outDays = [];
@@ -395,7 +395,7 @@ class WorkoutPrograms
                 return [[], __('The exercises of ":day_name" are not readable.', ['day_name' => $dayName])];
             }
             if (count($list) > self::MAX_EXERCISES_PER_DAY) {
-                return [[], __('A day can have at most :max_exercises_per_day exercises.', ['max_exercises_per_day' => self::MAX_EXERCISES_PER_DAY])];
+                return [[], trans_choice('{1} A day can have at most :max_exercises_per_day exercise.|[2,*] A day can have at most :max_exercises_per_day exercises.', self::MAX_EXERCISES_PER_DAY, ['max_exercises_per_day' => self::MAX_EXERCISES_PER_DAY])];
             }
             $outList = [];
             foreach ($list as $e) {

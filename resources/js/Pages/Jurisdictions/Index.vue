@@ -304,7 +304,7 @@ async function activateSelected() {
             await activateRow(j)
             if (j.legislature_id && j.has_board) done++
         }
-        bulkMsg.value = t('c_jurisdictions.index.activated_n', { done, total: selectedCount.value })
+        bulkMsg.value = t('c_jurisdictions.index.activated_n', { done, total: selectedCount.value, count: queued })
         selected.value = {}
     } finally {
         bulkBusy.value = false
@@ -325,7 +325,7 @@ async function activateSelectedChildren() {
             await activateChildren(j)
             if ((rowErr.value[j.id] || '').startsWith('queued')) queued++
         }
-        bulkMsg.value = t('c_jurisdictions.index.queued_n', { queued, total: selectedCount.value })
+        bulkMsg.value = t('c_jurisdictions.index.queued_n', { queued, total: selectedCount.value, count: queued })
         selected.value = {}
     } finally {
         bulkBusy.value = false

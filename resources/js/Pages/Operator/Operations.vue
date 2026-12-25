@@ -15,6 +15,7 @@ import Btn from '@/Components/Ui/Btn.vue';
 import OperatorAccess from '@/Components/Node/OperatorAccess.vue';
 import Field from '@/Components/Ui/Field.vue';
 import StatusBadge from '@/Components/Ui/StatusBadge.vue';
+import { listText } from '@/lib/listText.js';
 
 /* This page sits in the box page frame (Node/NodeFrame): it sets the tab title and the one page heading. */
 
@@ -238,7 +239,7 @@ const fmtDate = (iso) => (iso ? localeFmt.date(new Date(iso)) : noneWord());
                         </li>
                     </ul>
                     <p v-if="s.grants && s.grants.length" class="muted">
-                        {{ t('c_operator_pages.operations.grants_ready', 'Delivered grants ready to issue:') }} <span class="ndp-value">{{ s.grants.join(', ') }}</span>
+                        {{ t('c_operator_pages.operations.grants_ready', 'Delivered grants ready to issue:') }} <span class="ndp-value">{{ listText(s.grants) }}</span>
                     </p>
                 </template>
 

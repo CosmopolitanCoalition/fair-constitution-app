@@ -541,7 +541,7 @@ class SessionService
                 if ($targetClosesAt === null || ! Carbon::instance($targetClosesAt)->greaterThan(now())
                     || Carbon::instance($targetClosesAt)->greaterThan($target->opened_at->copy()->addHours((int) $bounds['max']))) {
                     throw new ConstitutionalViolation(
-                        __('The new closing time of this vote is later than now and at most :max hours after the vote opened.', ['max' => (int) $bounds['max']]),
+                        trans_choice('{1} The new closing time of this vote is later than now and at most :max hour after the vote opened.|[2,*] The new closing time of this vote is later than now and at most :max hours after the vote opened.', (int) $bounds['max'], ['max' => (int) $bounds['max']]),
                         $bounds['citation']
                     );
                 }

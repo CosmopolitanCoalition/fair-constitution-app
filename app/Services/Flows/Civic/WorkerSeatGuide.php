@@ -145,7 +145,7 @@ final class WorkerSeatGuide
             $owners = (int) $b->owner_seats;
             $seats = CoDeterminationService::workerSeats($workers, $owners, $min, $par);
             $next = CoDeterminationService::nextStep($seats, $owners, $min, $par);
-            $lines[] = self::line('wr_seats_rule_now', ['seats' => $seats, 'owners' => $owners]);
+            $lines[] = self::line('wr_seats_rule_now', ['seats' => $seats, 'count' => $seats, 'owners' => $owners]);
             $lines[] = $next !== null ? self::line($seats === 0 ? 'wr_seats_none_yet' : 'wr_seats_next', ['next' => $next]) : self::line('wr_seats_equal');
         }
         $lines[] = self::line('wr_seats_place', ['place' => $place]);

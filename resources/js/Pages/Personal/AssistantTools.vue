@@ -25,6 +25,7 @@ import Icon from '@/Components/Ui/Icon.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 import { draftChip, draftPhrases, dryView } from '@/lib/toolDrafts.js'; // work row W-0525: the dry run and the drafted tools
+import { listText } from '@/lib/listText.js';
 const lf = useLocaleFormat(); // dates and numbers in the app language
 
 const props = defineProps({
@@ -244,7 +245,7 @@ async function flip(kind, id, on, box = null) {
                                 <span class="frame-chip" :class="'frame-chip--' + tried.tone"><Icon :name="tried.icon" size="sm" />{{ t('c_personal.tdr_out_' + tried.outcome) }}</span>
                                 <p v-if="tried.outcome === 'would_change'">{{ tried.asksFirst ? t('c_personal.tdr_would_ask') : t('c_personal.tdr_would_act') }}</p>
                                 <p v-if="tried.said" class="at-said">{{ tried.said }}</p>
-                                <p v-if="tried.values.length" class="frame-row-s">{{ t('c_personal.tdr_values', { values: tried.values.join(', ') }) }}</p>
+                                <p v-if="tried.values.length" class="frame-row-s">{{ t('c_personal.tdr_values', { values: listText(tried.values) }) }}</p>
                             </div>
                         </form>
                     </div>
@@ -262,7 +263,7 @@ async function flip(kind, id, on, box = null) {
                     <span class="frame-row-main">
                         <span class="frame-row-t">{{ d.name }}</span>
                         <span class="frame-row-s">{{ d.does }}</span>
-                        <span class="frame-row-s">{{ d.routine ? t('c_personal.tdr_starts', { routine: d.routine }) : t('c_personal.tdr_routine_gone') }} · {{ t('c_personal.tdr_phrases', { phrases: d.phrases.join(', ') }) }}</span>
+                        <span class="frame-row-s">{{ d.routine ? t('c_personal.tdr_starts', { routine: d.routine }) : t('c_personal.tdr_routine_gone') }} · {{ t('c_personal.tdr_phrases', { phrases: listText(d.phrases) }) }}</span>
                     </span>
                     <span class="frame-row-end">
                         <span class="frame-chip" :class="'frame-chip--' + draftChip(d.state).tone"><Icon :name="draftChip(d.state).icon" size="sm" />{{ t('c_personal.tdr_state_' + draftChip(d.state).state) }}</span>

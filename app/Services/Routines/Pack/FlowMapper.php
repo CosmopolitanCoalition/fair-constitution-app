@@ -113,8 +113,8 @@ final class FlowMapper
             $cut = count($this->steps) - Routines::MAX_STEPS + 1;
             $this->steps = array_slice($this->steps, 0, Routines::MAX_STEPS - 1);
             $this->lines = array_slice($this->lines, 0, Routines::MAX_STEPS - 1);
-            $this->marked(__('The flow had :cut more steps than a routine holds. They were left out.', ['cut' => $cut]));
-            $this->leftOut[] = __(':cut steps at the end of the flow were left out, because a routine holds at most :max_steps steps.', ['cut' => $cut, 'max_steps' => Routines::MAX_STEPS]);
+            $this->marked(trans_choice('{1} The flow had :cut more step than a routine holds. It was left out.|[2,*] The flow had :cut more steps than a routine holds. They were left out.', (int) $cut, ['cut' => $cut]));
+            $this->leftOut[] = trans_choice('{1} :cut step at the end of the flow was left out, because a routine holds at most :max_steps steps.|[2,*] :cut steps at the end of the flow were left out, because a routine holds at most :max_steps steps.', (int) $cut, ['cut' => $cut, 'max_steps' => Routines::MAX_STEPS]);
         }
 
         return [
@@ -185,10 +185,10 @@ final class FlowMapper
         }
         $m = max(Routines::REPEAT_MIN, min(Routines::REPEAT_MAX, (int) $minutes));
         if ($m !== (int) $minutes) {
-            $this->leftOut[] = __('The flow repeated every :minutes minutes. A routine repeats every :repeat_min to :repeat_max minutes, so it repeats every :value minutes.', ['minutes' => (int) $minutes, 'repeat_min' => Routines::REPEAT_MIN, 'repeat_max' => Routines::REPEAT_MAX, 'value' => $m]);
+            $this->leftOut[] = trans_choice('{1} The flow repeated every :minutes minute. A routine repeats every :repeat_min to :repeat_max minutes, so it repeats every :value minutes.|[2,*] The flow repeated every :minutes minutes. A routine repeats every :repeat_min to :repeat_max minutes, so it repeats every :value minutes.', (int) $minutes, ['minutes' => (int) $minutes, 'repeat_min' => Routines::REPEAT_MIN, 'repeat_max' => Routines::REPEAT_MAX, 'value' => $m]);
         }
 
-        return ['repeat_minutes' => $m, 'said' => __('Starts every :value minutes.', ['value' => $m])];
+        return ['repeat_minutes' => $m, 'said' => trans_choice('{1} Starts every :value minute.|[2,*] Starts every :value minutes.', (int) $m, ['value' => $m])];
     }
 
     /** @param  mixed  $steps */

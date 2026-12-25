@@ -89,7 +89,7 @@ const STATE_BADGE = {
 function stateBadge(row) {
     return STATE_BADGE[row.state] ?? STATE_BADGE.below;
 }
-const intro = computed(() => t('c_institutions.co_determination.intro_before', { min: localeFmt.number(props.clk13.value), parity: localeFmt.number(props.clk14.value) })
+const intro = computed(() => t('c_institutions.co_determination.intro_before', { min: localeFmt.number(props.clk13.value), parity: localeFmt.number(props.clk14.value), count: localeFmt.number(props.clk14.value) })
     + ' ' + t('c_institutions.co_determination.intro_em', 'co-determination')
     + t('c_institutions.co_determination.intro_after', '. The same scale applies to private companies, Common Good Corporations, and government departments.'));
 </script>

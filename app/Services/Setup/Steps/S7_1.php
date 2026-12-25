@@ -67,7 +67,7 @@ class S7_1 extends ConnectStepPage
             throw new HttpResponseException(response()->json(['error' => __($problem)], 422));
         }
 
-        return ['next' => null, 'summary' => __(':count tools active', ['count' => count($chosen)]), 'reload' => false];
+        return ['next' => null, 'summary' => trans_choice('{1} :count tool active|[2,*] :count tools active', count($chosen), ['count' => count($chosen)]), 'reload' => false];
     }
 
     public function probe(?User $user): ?string

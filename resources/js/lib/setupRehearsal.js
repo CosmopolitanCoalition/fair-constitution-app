@@ -10,7 +10,8 @@
  * Each function takes the storage as an argument (window.localStorage by default), so node --test
  * passes a fake one.
  *
- * This file has no imports. */
+ * This file imports only the plain text formats. */
+import { formatList, pageLanguage } from './textFormats.js';
 
 export const PREFIX = 'setup.rehearsal.';
 export const NOTES_KEY = PREFIX + 'notes';
@@ -181,8 +182,8 @@ function valueWords(key, value, words) {
     if (value === true) return words.yes;
     if (value === false) return words.no;
     if (value === null || value === undefined) return '';
-    if (Array.isArray(value)) return value.map((v) => valueWords(key, v, words)).filter((v) => v !== '').join(', ');
-    if (typeof value === 'object') return Object.values(value).map((v) => valueWords(key, v, words)).filter((v) => v !== '').join(', ');
+    if (Array.isArray(value)) return formatList(value.map((v) => valueWords(key, v, words)).filter((v) => v !== ''), pageLanguage());
+    if (typeof value === 'object') return formatList(Object.values(value).map((v) => valueWords(key, v, words)).filter((v) => v !== ''), pageLanguage());
     if (LANGUAGE_FIELDS.includes(key) && String(value) !== '') return languageName(value, words.lang);
     // A list id such as 'calendar_mail' shows as words.
     if (typeof value === 'string' && /^[a-z0-9]+(_[a-z0-9]+)+$/.test(value)) return value.replace(/_/g, ' ');

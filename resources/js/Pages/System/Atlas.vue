@@ -43,6 +43,7 @@ import FrameCard from '@/Components/Frame/FrameCard.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
 import Banner from '@/Components/Ui/Banner.vue';
 import Icon from '@/Components/Ui/Icon.vue';
+import { compactText, percentText } from '@/lib/numberText.js';
 
 defineOptions({ layout: AppShellV2 });
 
@@ -87,14 +88,14 @@ function dash(n) {
 // rendering the District Mapper and Jurisdictions/Show use.
 function formatPop(n) {
     if (n == null) return '—';
-    if (n >= 1_000_000_000) return (n / 1_000_000_000).toFixed(1) + 'B';
-    if (n >= 1_000_000) return (n / 1_000_000).toFixed(1) + 'M';
-    if (n >= 1_000) return (n / 1_000).toFixed(0) + 'K';
+    if (n >= 1_000_000_000) return compactText(n, 1);
+    if (n >= 1_000_000) return compactText(n, 1);
+    if (n >= 1_000) return compactText(n, 0);
     return localeFmt.number(n);
 }
 
 function pct(n, places = 2) {
-    return n == null ? '—' : Number(n).toFixed(places) + '%';
+    return n == null ? '—' : percentText(Number(n), places);
 }
 
 function admLabel(level) {
@@ -214,7 +215,7 @@ function nodeTitle(n) {
     return [
         n.label,
         n.operator ? t('c_system.atlas.node_operator', 'operator {name}', { named: { name: n.operator } }) : null,
-        t('c_system.atlas.node_residents', '{n} residents', { named: { n: dash(n.residents) } }),
+        t('c_system.atlas.node_residents', '{n} resident | {n} residents', { named: { n: dash(n.residents) } }),
         n.uptimePct == null ? null : t('c_system.atlas.node_up', '{pct}% up', { named: { pct: n.uptimePct } }),
     ]
         .filter(Boolean)
@@ -843,7 +844,7 @@ const heroStats = computed(() => {
                             </td>
                             <td :data-label="t('c_system.atlas.col_role', 'Role')">{{ n.role || '—' }}</td>
                             <td :data-label="t('c_system.atlas.col_residents', 'Residents')" class="mono">{{ dash(n.residents) }}</td>
-                            <td :data-label="t('c_system.atlas.col_uptime', 'Uptime')" class="mono">{{ n.uptimePct == null ? '—' : `${n.uptimePct}%` }}</td>
+                            <td :data-label="t('c_system.atlas.col_uptime', 'Uptime')" class="mono">{{ n.uptimePct == null ? '—' : percentText(n.uptimePct) }}</td>
                             <td :data-label="t('c_system.atlas.col_sync', 'Sync')" class="mono">{{ dash(n.syncSeq) }}</td>
                         </tr>
                     </tbody>

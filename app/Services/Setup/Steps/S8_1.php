@@ -71,7 +71,7 @@ class S8_1 extends BaseStepPage
 
         return [
             'next' => null,
-            'summary' => __(':count places', ['count' => $counts['places']]),
+            'summary' => trans_choice('{1} :count place|[2,*] :count places', (int) $counts['places'], ['count' => $counts['places']]),
             'reload' => false,
         ];
     }

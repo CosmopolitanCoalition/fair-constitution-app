@@ -31,6 +31,7 @@ import BackupPlans from '@/Components/Node/BackupPlans.vue';
 import BackupDriveChoice from '@/Components/Node/BackupDriveChoice.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { whenText } from '@/lib/boxPages.js';
+import { fixedText } from '@/lib/numberText.js';
 
 const props = defineProps({ ready: Boolean, can_manage: Boolean, target_set: Boolean, target: Object, kinds: Array, database: Object, make: Object, plans: Object, drive: Object });
 const { t, locale } = useI18n();
@@ -99,9 +100,9 @@ const when = v => whenText(v, t('c_personal.bkd_none_yet'), locale.value);
 const mb = n => {
     const b = Number(n) || 0;
     if (b < 1024) return t('c_personal.bkr_size_bytes_fmt', { n: b });
-    if (b < 1048576) return t('c_personal.bkr_size_kb_fmt', { kb: (b / 1024).toFixed(b < 10240 ? 1 : 0) });
-    if (b < 1073741824) return t('c_personal.bkd_size_fmt', { mb: (b / 1048576).toFixed(1) });
-    return t('c_personal.bkr_size_gb_fmt', { gb: (b / 1073741824).toFixed(1) });
+    if (b < 1048576) return t('c_personal.bkr_size_kb_fmt', { kb: fixedText(b / 1024, b < 10240 ? 1 : 0) });
+    if (b < 1073741824) return t('c_personal.bkd_size_fmt', { mb: fixedText(b / 1048576, 1) });
+    return t('c_personal.bkr_size_gb_fmt', { gb: fixedText(b / 1073741824, 1) });
 };
 const kindIcon = k => ({ people: 'users', matrix: 'message-square', files: 'folder' }[k] || 'box');
 </script>

@@ -11,6 +11,7 @@ use App\Services\Integrations\Integrations;
 use App\Services\Monitoring\MonitorReadFailed;
 use App\Services\Monitoring\MonitorSources;
 use App\Services\Monitoring\UniFiAdapter;
+use App\Support\ReaderLanguage;
 use App\Support\SpokenTime;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Cache;
@@ -247,7 +248,7 @@ class NetworkTools
             return trans_choice('{1} The watched device :name is online.|[2,*] All :count watched devices are online.', $rows->count(), ['name' => self::clean((string) $rows[0]->name), 'count' => $rows->count()]);
         }
 
-        return trans_choice('{1} The device :off is offline.|[2,*] :count devices are offline: :off.', count($off), ['count' => count($off), 'off' => implode(', ', $off)]);
+        return trans_choice('{1} The device :off is offline.|[2,*] :count devices are offline: :off.', count($off), ['count' => count($off), 'off' => ReaderLanguage::list($off)]);
     }
 
     // ── Acknowledge ───────────────────────────────────────────────────────────────────────────
@@ -754,7 +755,7 @@ class NetworkTools
         $count = count($choices);
         $choices = array_values(array_unique($choices));
         $shown = array_slice($choices, 0, self::CHOICES);
-        $list = count($shown) > 1 ? __(':first, or :last', ['first' => implode(', ', array_slice($shown, 0, -1)), 'last' => end($shown)]) : (string) ($shown[0] ?? '');
+        $list = ReaderLanguage::listOr($shown);
 
         $named = ['count_words' => isset(self::COUNT_WORDS[$count]) ? __(self::COUNT_WORDS[$count]) : (string) $count, 'list' => $list];
 

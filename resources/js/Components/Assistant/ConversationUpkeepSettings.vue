@@ -48,7 +48,7 @@ function save() {
         <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
         <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
         <form v-if="state" class="cluster" @submit.prevent="save">
-            <Field :label="t('c_personal.cvu_percent')" :hint="t('c_personal.cvu_percent_hint', { node: state.settings.node_percent, context: fmt.number(state.meter.context_tokens), limit: fmt.number(state.meter.limit_tokens) })">
+            <Field :label="t('c_personal.cvu_percent')" :hint="t('c_personal.cvu_percent_hint', { node: state.settings.node_percent, context: fmt.number(state.meter.context_tokens), count: fmt.number(state.meter.context_tokens), limit: fmt.number(state.meter.limit_tokens) })">
                 <template #control="{ id }"><input :id="id" class="field-input" v-model="form.percent" type="number" min="10" max="90" step="5" inputmode="numeric" :placeholder="String(state.settings.node_percent)"></template>
             </Field>
             <Field :label="t('c_personal.cvu_first')" :hint="t('c_personal.cvu_first_hint', { cap: fmt.number(state.settings.first_cap) })">
@@ -63,7 +63,7 @@ function save() {
         </form>
         <p v-if="state && !state.guide_notes.length" class="muted">{{ t('c_personal.cvu_no_guide') }} <Link href="/workspace/notes">{{ t('c_personal.cvu_notes_link') }}</Link></p>
         <p v-if="state?.first" :class="state.first.cut ? 'field-error' : 'muted'">
-            {{ state.first.cut ? t('c_personal.cvu_first_cut', { chars: fmt.number(state.first.chars), cap: fmt.number(state.first.cap) }) : t('c_personal.cvu_first_fits', { chars: fmt.number(state.first.chars), cap: fmt.number(state.first.cap) }) }}
+            {{ state.first.cut ? t('c_personal.cvu_first_cut', { chars: fmt.number(state.first.chars), count: fmt.number(state.first.chars), cap: fmt.number(state.first.cap) }) : t('c_personal.cvu_first_fits', { chars: fmt.number(state.first.chars), count: fmt.number(state.first.chars), cap: fmt.number(state.first.cap) }) }}
         </p>
     </section>
 </template>

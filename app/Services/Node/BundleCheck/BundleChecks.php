@@ -4,6 +4,7 @@ namespace App\Services\Node\BundleCheck;
 
 use App\Services\Node\BundlePrograms;
 use App\Services\Node\Bundles;
+use App\Support\ReaderLanguage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -241,7 +242,7 @@ class BundleChecks
         if ($places === []) {
             return [422, __('It keeps no data folder on the box.')];
         }
-        $text = __('Removal of the data is recorded. The host step does not delete folders. On the box, in the application folder, delete: :places.', ['places' => implode(', ', $places)]);
+        $text = __('Removal of the data is recorded. The host step does not delete folders. On the box, in the application folder, delete: :places.', ['places' => ReaderLanguage::list($places)]);
         $id = $this->record('remove_data', (string) $removalCheck->subject_kind, (string) $removalCheck->subject, (string) $removalCheck->subject_name, null,
             ['places' => $places, 'removal_check' => (string) $removalCheck->id, 'text' => $text], $userId);
         DB::table(self::TABLE)->where('id', $id)->update(['decision' => 'confirmed', 'decided_by' => $userId, 'decided_at' => now()]);

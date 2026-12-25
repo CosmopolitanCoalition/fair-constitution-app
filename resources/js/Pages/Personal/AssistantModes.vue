@@ -19,6 +19,7 @@ import Field from '@/Components/Ui/Field.vue';
 import { csrfFetch } from '@/lib/csrf';
 // Lane voice-join: the default mode of each room.
 import RoomDefaultModes from '@/Components/Modes/RoomDefaultModes.vue';
+import { listText } from '@/lib/listText.js';
 
 const props = defineProps({
     modes: Array, households: Array, toolkits: Array, display: Object,
@@ -124,7 +125,7 @@ const sourceLabel = m => t(`c_personal.amd_source_${m.source === 'household' ? '
                         <span v-if="state.display && state.display.default === m.key" class="frame-chip frame-chip--info"><Icon name="house" />{{ t('c_personal.amd_default_here') }}</span>
                     </p>
                     <p class="amd-say"><Icon name="mic" /> {{ t('c_personal.amd_say', { name: m.name.toLowerCase() }) }}</p>
-                    <p v-if="m.primed.length" class="hh-note">{{ t('c_personal.amd_words') }} {{ m.primed.join(', ') }}</p>
+                    <p v-if="m.primed.length" class="hh-note">{{ t('c_personal.amd_words') }} {{ listText(m.primed) }}</p>
                     <div v-if="!state.guest" class="hh-actions">
                         <Btn v-if="state.display" variant="primary" size="sm" :disabled="busy" @click="useHere(m)">{{ t('c_personal.amd_use_here') }}</Btn>
                         <Btn v-if="state.display && !m.dictation" variant="secondary" size="sm" :disabled="busy" @click="defaultHere(m)">{{ t('c_personal.amd_make_default') }}</Btn>

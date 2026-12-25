@@ -74,7 +74,7 @@ class AppealPeriod
         }
 
         throw new ConstitutionalViolation(
-            __('The time to appeal this case has ended. The appeal period in force is :days days from the day the case closed. The last day was :date.', [
+            trans_choice('{1} The time to appeal this case has ended. The appeal period in force is :days day from the day the case closed. The last day was :date.|[2,*] The time to appeal this case has ended. The appeal period in force is :days days from the day the case closed. The last day was :date.', (int) $this->daysFor($case), [
                 'days' => (int) $this->daysFor($case),
                 'date' => $this->lastDay($case)->toDateString(),
             ]),

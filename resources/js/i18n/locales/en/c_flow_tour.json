@@ -1,7 +1,7 @@
 {
   "title": "The grand tour",
   "intro": "Every guide, one after another. A voice reads each step and the text is on the screen. The tour gives the sample answers itself.",
-  "count": "{flows} guides in {chapters} chapters.",
+  "count": "{flows} guide in {chapters} chapters. | {flows} guides in {chapters} chapters.",
   "boundary_h": "Sample people and sample places",
   "boundary": "The tour is the one place where sample people and sample places appear. Each one is made for a step and removed after it. Nothing a tour does is saved. Outside the tour and the practice of a guide, every page shows the real records of this box.",
   "start": "Start the tour",

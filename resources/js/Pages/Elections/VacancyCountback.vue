@@ -258,7 +258,7 @@ const maxDays = computed(() => props.vacancy.window?.max_days ?? 180);
                     <CivicChip v-else-if="winnerFound" tone="muted" icon="minus">{{ t('c_civic_frame.ra_vc_not_taken') }}</CivicChip>
                     <CivicChip v-else tone="muted" icon="clock">{{ t('c_civic_frame.ra_vc_pending') }}</CivicChip>
                 </p>
-                <p class="ra-gap">{{ t('c_civic_frame.ra_vc_exhausted_body', { min: minDays, max: maxDays }) }}</p>
+                <p class="ra-gap">{{ t('c_civic_frame.ra_vc_exhausted_body', { min: minDays, max: maxDays, count: maxDays }) }}</p>
 
                 <dl v-if="specialElection" class="civ-facts ra-gap">
                     <dt>{{ t('c_civic_frame.ra_vc_special') }}</dt>

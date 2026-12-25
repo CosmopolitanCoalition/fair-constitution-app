@@ -412,7 +412,7 @@ class AuthorityHandovers
             $days = max($days, app(MeshSettings::class)->daysFor((string) $row->jurisdiction_id));
         }
 
-        return __('This box is handing its places back to :node and takes no changes for them now. The link ends when :node confirms. If :node does not answer for :days days, the link ends then and the places stay readable on this box.',
+        return trans_choice('{1} This box is handing its places back to :node and takes no changes for them now. The link ends when :node confirms. If :node does not answer for :days day, the link ends then and the places stay readable on this box.|[2,*] This box is handing its places back to :node and takes no changes for them now. The link ends when :node confirms. If :node does not answer for :days days, the link ends then and the places stay readable on this box.', (int) $days,
             ['node' => $link->peer_name ?? '', 'days' => $days]);
     }
 
@@ -456,7 +456,7 @@ class AuthorityHandovers
                 $ended[$link] = true;
             }
             $days = $wait->daysFor((string) $row->jurisdiction_id);
-            $reason = __(':node did not answer for :days days. The link has ended. :place stays readable on this box and takes no changes. This box hands :place back when :node answers.',
+            $reason = trans_choice('{1} :node did not answer for :days day. The link has ended. :place stays readable on this box and takes no changes. This box hands :place back when :node answers.|[2,*] :node did not answer for :days days. The link has ended. :place stays readable on this box and takes no changes. This box hands :place back when :node answers.', (int) $days,
                 ['node' => $row->peer_name, 'days' => $days, 'place' => $row->place_name]);
             DB::table(self::TABLE)->where('id', $row->id)->where('status', 'sending')->update(['reason' => mb_substr($reason, 0, 500), 'updated_at' => now()]);
             $this->publish((string) $row->jurisdiction_id, (string) $row->id, __('Link ended while the other node did not answer'), $reason, 'act');

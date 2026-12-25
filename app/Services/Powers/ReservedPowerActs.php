@@ -107,7 +107,7 @@ class ReservedPowerActs
                 $legislature,
                 'ordinary',
                 __('Age of consent and majority: :years', ['years' => $years]),
-                __('The age of consent and majority in this jurisdiction and every place inside it is :years years, for all purposes except voting and standing for office. No age limits voting or standing for office (Art. V §5).', ['years' => $years]),
+                trans_choice('{1} The age of consent and majority in this jurisdiction and every place inside it is :years year, for all purposes except voting and standing for office. No age limits voting or standing for office (Art. V §5).|[2,*] The age of consent and majority in this jurisdiction and every place inside it is :years years, for all purposes except voting and standing for office. No age limits voting or standing for office (Art. V §5).', (int) $years, ['years' => $years]),
                 $vote,
             );
             $ages = app(AgeOfMajority::class);

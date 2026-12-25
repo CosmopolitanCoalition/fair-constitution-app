@@ -20,6 +20,7 @@ import LabelFilter from '@/Components/Labels/LabelFilter.vue';
 import ItemLabels from '@/Components/Labels/ItemLabels.vue';
 // W-0568, W-0547: the connected mailboxes, and the account a new mail goes out from.
 import MailboxList from '@/Components/Mail/MailboxList.vue';
+import { listText } from '@/lib/listText.js';
 
 const { t, locale } = useI18n();
 const { accountName, reload: readNames } = useAccountNames(); // lane many-accounts
@@ -103,7 +104,7 @@ const openFile = f => run(async () => {
 const size = n => (n >= 1048576 ? sizeIn((n / 1048576).toFixed(1), 'MB') : sizeIn(Math.max(1, Math.round(n / 1024)), 'KB'));
 const flag = m => run(async () => { await wapi(`/mail/messages/${m.id}`, 'PATCH', { is_flagged: !m.is_flagged }); m.is_flagged = !m.is_flagged; await count(); });
 const stamp = v => parseTs(v).toLocaleString(locale.value, { dateStyle: 'medium', timeStyle: 'short' });
-const addresses = d => (typeof d.to_addresses === 'string' ? JSON.parse(d.to_addresses) : d.to_addresses).join(', ');
+const addresses = d => listText((typeof d.to_addresses === 'string' ? JSON.parse(d.to_addresses) : d.to_addresses));
 
 const save = () => run(async () => {
     const to = draft.value.to.split(/[\s,;]+/).filter(Boolean);

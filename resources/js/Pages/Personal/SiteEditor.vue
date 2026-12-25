@@ -523,7 +523,7 @@ async function removeSite() {
         <!-- W-1050: the toolkit requests have a page of their own. -->
         <section v-if="state.toolkit && state.toolkit.ready" class="frame-card" aria-labelledby="sit-toolkits">
             <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="mail" size="sm" /></span><h2 id="sit-toolkits">{{ t('c_zo_sites.tkp_title') }}</h2></div>
-            <p class="muted">{{ t('c_zo_sites.tkp_editor_note', { asked: state.toolkit.counts.asked, approved: state.toolkit.counts.approved }) }}</p>
+            <p class="muted">{{ t('c_zo_sites.tkp_editor_note', { asked: state.toolkit.counts.asked, count: state.toolkit.counts.asked, approved: state.toolkit.counts.approved }) }}</p>
             <div><Link :href="`/settings/toolkits?site=${state.id}`" class="btn btn--ghost btn--sm">{{ t('c_zo_sites.tkp_open') }}</Link></div>
         </section>
         <!-- W-1107: the verification marks of the search services and the search figures. -->

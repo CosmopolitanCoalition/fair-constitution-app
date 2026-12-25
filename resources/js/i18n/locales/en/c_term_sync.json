@@ -4,7 +4,7 @@
   "appointed_scope": "Serving appointments recorded in this exact place. These use their own appointment dates.",
   "appointed_terms": "Active appointed terms",
   "appointment_record": "Appointment",
-  "appointment_settings": "Configured appointment lengths: civil {civil} years; judicial {judicial} years. Each row shows its actual recorded expiry.",
+  "appointment_settings": "Configured appointment lengths: civil {civil} year; judicial {judicial} years. Each row shows its actual recorded expiry. | Configured appointment lengths: civil {civil} years; judicial {judicial} years. Each row shows its actual recorded expiry.",
   "audit_entry": "Audit entry {number}",
   "browse_world": "Browse the world",
   "chamber": "Chamber",

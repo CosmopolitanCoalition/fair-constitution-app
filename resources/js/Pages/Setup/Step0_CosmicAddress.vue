@@ -7,6 +7,7 @@ import SetupStepper from '@/Components/SetupStepper.vue'
 import CosmicAddressPicker from '@/Components/CosmicAddressPicker.vue'
 import ImportBackupPanel from '@/Components/Setup/ImportBackupPanel.vue'
 import { csrfFetch } from '@/lib/csrf'
+import { fixedText } from '@/lib/numberText.js';
 
 // Setup wizard: minimal chrome (header + footer, no sidebar), wide canvas.
 defineOptions({
@@ -52,7 +53,7 @@ const electionCycleText = computed(() => {
     if (seconds < 3600) return t('c_setup.step0_cosmic_address.cycle_minutes', { n: Math.round(seconds / 60) })
     if (seconds < 86400) return t('c_setup.step0_cosmic_address.cycle_hours_n', { n: Math.round(seconds / 3600) }, Math.round(seconds / 3600))
     if (seconds < 604800) return t('c_setup.step0_cosmic_address.cycle_days_n', { n: Math.round(seconds / 86400) }, Math.round(seconds / 86400))
-    return t('c_setup.step0_cosmic_address.cycle_years', { n: (seconds / 31536000).toFixed(1) })
+    return t('c_setup.step0_cosmic_address.cycle_years', { n: fixedText(seconds / 31536000, 1) })
 })
 
 function onPathChange(path) {

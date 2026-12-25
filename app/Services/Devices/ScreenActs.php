@@ -7,6 +7,7 @@ use App\Services\Assistant\VoiceCommands;
 use App\Services\Household\Households;
 use App\Services\Node\NodeKits;
 use App\Support\DisplaySession;
+use App\Support\ReaderLanguage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -114,7 +115,7 @@ class ScreenActs
         if ($page === null && ($item = NamedItems::find($said, $userId)) !== null) {
             // Work row W-0913: the words name an item of the public record (a bill, a case, an election, an organization, a community).
             if (isset($item['many'])) {
-                return self::refuse(__('More than one fits: :many. Say the full name of one.', ['many' => Str::limit(implode(', ', $item['many']), 300, '')]), 'many-items');
+                return self::refuse(__('More than one fits: :many. Say the full name of one.', ['many' => Str::limit(ReaderLanguage::list($item['many']), 300, '')]), 'many-items');
             }
             if (! isset($item['page'])) {
                 return self::refuse(__('I found no :none with that name.', ['none' => $item['none']]), 'unknown-item');
@@ -283,7 +284,7 @@ class ScreenActs
             return self::refuse(__('The screen does not know that key.'), 'unknown-key');
         }
         if ($kind === 'text' && ($value === '' || mb_strlen($value) > self::REMOTE_TEXT_MAX || preg_match('/[\x00-\x08\x0B-\x1F\x7F]/', $value) === 1)) {
-            return self::refuse(__('Type up to :remote_text_max characters.', ['remote_text_max' => self::REMOTE_TEXT_MAX]), 'bad-text');
+            return self::refuse(trans_choice('{1} Type up to :remote_text_max character.|[2,*] Type up to :remote_text_max characters.', self::REMOTE_TEXT_MAX, ['remote_text_max' => self::REMOTE_TEXT_MAX]), 'bad-text');
         }
         $screen = null;
         foreach ($this->screens($userId) as $s) {
@@ -650,7 +651,7 @@ class ScreenActs
     /** @param list<array{id: string, name: string, kind: string, own: bool}> $screens */
     private static function names(array $screens): string
     {
-        return implode(', ', array_slice(array_values(array_unique(array_column($screens, 'name'))), 0, 8));
+        return ReaderLanguage::list(array_slice(array_values(array_unique(array_column($screens, 'name'))), 0, 8));
     }
 
     /** The person on a screen, as a value that does not name them. */

@@ -20,6 +20,7 @@ import SecretInput from '@/Components/Wizard/SecretInput.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 import FlowStart from '@/Components/Flows/FlowStart.vue';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
+import { listText } from '@/lib/listText.js';
 const lf = useLocaleFormat(); // dates and numbers in the app language
 
 const props = defineProps({
@@ -242,7 +243,7 @@ const saveStep = () => send(step.choice === 'later' ? { choice: 'later' } : { ch
             <section v-if="state.ready" class="app-setting-card" aria-labelledby="tmk-title" data-tunnel-maker>
                 <h2 id="tmk-title">{{ t('c_personal.tmk_title') }}</h2>
                 <p class="muted">{{ t('c_personal.tmk_note') }}</p>
-                <p v-if="(state.key_domains || []).length">{{ t('c_personal.tmk_has_key') }} <strong data-no-i18n>{{ state.key_domains.join(', ') }}</strong></p>
+                <p v-if="(state.key_domains || []).length">{{ t('c_personal.tmk_has_key') }} <strong data-no-i18n>{{ listText(state.key_domains) }}</strong></p>
                 <form class="tun-form" @submit.prevent="makeTunnel">
                     <Field :label="t('c_personal.tun_host_label')">
                         <template #control="{ id }"><input :id="id" v-model="maker.host" class="field-input" type="text" required maxlength="300" autocomplete="off" spellcheck="false" data-no-i18n placeholder="home.example.org"></template>

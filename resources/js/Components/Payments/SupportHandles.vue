@@ -9,6 +9,7 @@
  */
 import { onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { formatCodeMoney } from '@/lib/money.js';
 
 const props = defineProps({
     ownerType: { type: String, required: true },
@@ -19,7 +20,7 @@ const data = ref({ handles: [], buttons: [] });
 
 const safe = url => (typeof url === 'string' && url.startsWith('https://') ? url : null);
 const isLocal = url => typeof url === 'string' && /^\/pay\/[0-9a-f-]{36}$/.test(url);
-const amountText = b => (b.amount ? `${b.amount} ${b.currency}` : t('c_personal.pay_amount_open'));
+const amountText = b => (b.amount ? formatCodeMoney(b.amount, b.currency) : t('c_personal.pay_amount_open'));
 const intervalText = b => t(`c_personal.pay_interval_${b.interval}`);
 
 onMounted(async () => {

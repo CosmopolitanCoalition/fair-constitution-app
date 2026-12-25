@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Services\Flows\FlowHolder;
 use App\Services\Flows\Practice\Rehearsal;
 use App\Services\Links\JoinLinks;
+use App\Support\ReaderLanguage;
 
 /**
  * The services of the leave-mesh guide (resources/flows/leave-mesh.json). Operator ruling
@@ -57,10 +58,10 @@ final class LeaveMeshGuide
             if (! empty($l['returning'])) {
                 $line .= ' '.__('It is handing its places back to :box. The link ends when :box confirms.', ['box' => $box]);
             } elseif (! empty($l['loses'])) {
-                $line .= ' '.__('If you end that link, this box hands :loses back to :box first.', ['loses' => implode(', ', $l['loses']), 'box' => $box]);
+                $line .= ' '.__('If you end that link, this box hands :loses back to :box first.', ['loses' => ReaderLanguage::list($l['loses']), 'box' => $box]);
             }
             if (! empty($l['stays'])) {
-                $line .= __(' :stays will stay with :box.', ['stays' => implode(', ', $l['stays']), 'box' => $box]);
+                $line .= __(' :stays will stay with :box.', ['stays' => ReaderLanguage::list($l['stays']), 'box' => $box]);
             }
             $words[] = $line;
         }

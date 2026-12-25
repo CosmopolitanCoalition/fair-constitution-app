@@ -16,6 +16,7 @@ use App\Services\Organizations\OrgAssets;
 use App\Services\Publishing\OutsidePosts;
 use App\Services\Publishing\PlatformRules;
 use App\Services\Publishing\PostAccounts;
+use App\Support\ReaderLanguage;
 use App\Support\SpokenTime;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -412,8 +413,8 @@ class PublishTools
         $facts = ['name' => $name, 'project' => $project->name, 'slides' => $slides, 'by' => $by];
 
         return ['text' => $made
-            ? __('The deck ":name" is in the new project :project, with :slides slides. :by Open it on the project page to change it. Nothing left this box.', $facts)
-            : __('The deck ":name" is in :project, with :slides slides. :by Open it on the project page to change it. Nothing left this box.', $facts),
+            ? trans_choice('{1} The deck ":name" is in the new project :project, with :slides slide. :by Open it on the project page to change it. Nothing left this box.|[2,*] The deck ":name" is in the new project :project, with :slides slides. :by Open it on the project page to change it. Nothing left this box.', $slides, $facts)
+            : trans_choice('{1} The deck ":name" is in :project, with :slides slide. :by Open it on the project page to change it. Nothing left this box.|[2,*] The deck ":name" is in :project, with :slides slides. :by Open it on the project page to change it. Nothing left this box.', $slides, $facts),
             'data' => ['deck_id' => $deckId, 'project_id' => (string) $project->id]];
     }
 
@@ -463,7 +464,7 @@ class PublishTools
             [$ownerKind, $ownerId] = ContentProjects::owner($p);
             $postOwner = $ownerKind === MediaOwnerFolder::PERSON ? 'user' : 'organization';
             if ($this->posts->ready()) {
-                $out['accounts'] = implode(', ', array_map(fn ($a) => (string) $a['label'], $this->accounts->choices($postOwner, $ownerId)));
+                $out['accounts'] = ReaderLanguage::list(array_map(fn ($a) => (string) $a['label'], $this->accounts->choices($postOwner, $ownerId)));
             }
             $llm = $this->models->forOwner($ownerKind, $ownerId, (string) $user->getKey());
             $out['written_by'] = $llm !== null ? __('your own model connection, one text for each platform') : __('no model connection, so one plain text from the title and the description');
@@ -474,7 +475,7 @@ class PublishTools
             if ($llm !== null && $this->transcriptItem($p) !== null) {
                 $uses[] = __('the transcript');
             }
-            $out['uses'] = implode(', ', $uses);
+            $out['uses'] = ReaderLanguage::list($uses);
             if (count(array_filter($seen, fn ($r) => self::plain((string) $r['name']) === self::plain((string) $p->name))) > 1) {
                 $out['project_id'] = (string) $p->id;
             }
@@ -587,7 +588,7 @@ class PublishTools
         if ($made === []) {
             return ['text' => __('No draft could be saved. Open the Outside posts page and try there.'), 'data' => []];
         }
-        $facts = ['count' => count($made), 'name' => $p->name, 'names' => implode(', ', $names), 'page' => self::PAGE];
+        $facts = ['count' => count($made), 'name' => $p->name, 'names' => ReaderLanguage::list($names), 'page' => self::PAGE];
 
         return ['text' => $plan['post_owner'] === 'user'
             ? trans_choice('{1} I made :count draft for :name: :names. Nothing is sent. Each post waits for your approval on the Outside posts page (:page). Add a time and the files there, then approve each post.|[2,*] I made :count drafts for :name: :names. Nothing is sent. Each post waits for your approval on the Outside posts page (:page). Add a time and the files there, then approve each post.', count($made), $facts)
@@ -1277,7 +1278,7 @@ class PublishTools
     {
         $names = array_map(fn ($r) => (string) $r['name'], array_slice($rows, 0, 8));
 
-        $list = implode(', ', $names);
+        $list = ReaderLanguage::list($names);
 
         return count($rows) > 8 ? __(':list and more', ['list' => $list]) : $list;
     }

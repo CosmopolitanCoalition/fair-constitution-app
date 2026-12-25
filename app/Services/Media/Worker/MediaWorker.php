@@ -3,6 +3,7 @@
 namespace App\Services\Media\Worker;
 
 use App\Jobs\Media\RunMediaJobStep;
+use App\Support\ReaderLanguage;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -87,7 +88,7 @@ class MediaWorker
         }
         $missing = $this->programs->missingFor($made);
         if ($missing !== []) {
-            return ['error' => __('This box does not have the program :missing. The box operator adds it first.', ['missing' => implode(' '.__('or').' ', $missing)])];
+            return ['error' => __('This box does not have the program :missing. The box operator adds it first.', ['missing' => ReaderLanguage::listOr($missing)])];
         }
         if ($this->folder->root($ownerKind, $ownerId) === null) {
             return ['error' => $ownerKind === MediaOwnerFolder::PERSON

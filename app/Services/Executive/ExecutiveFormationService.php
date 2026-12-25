@@ -20,6 +20,7 @@ use App\Services\Legislature\CommitteeService;
 use App\Services\MultiJurisdictionVoteService;
 use App\Services\PublicRecordService;
 use App\Services\RoleService;
+use App\Support\ReaderLanguage;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -344,7 +345,7 @@ class ExecutiveFormationService
                 $childless === [] ? '' : sprintf(
                     ' %d direct child jurisdiction(s) hold no legislature and cannot consent: %s.',
                     count($childless),
-                    implode(', ', $childless)
+                    ReaderLanguage::list($childless)
                 )
             ),
             attrs: [

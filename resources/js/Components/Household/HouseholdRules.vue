@@ -14,6 +14,7 @@ import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { csrfFetch } from '@/lib/csrf';
 import { parseTs } from '@/lib/workspaceApi';
+import { listText } from '@/lib/listText.js';
 
 const props = defineProps({ household: { type: Object, required: true }, choice: { type: Object, default: null } });
 const emit = defineEmits(['changed', 'chosen']);
@@ -55,7 +56,7 @@ async function answer(rule) {
 const detail = q => {
     const d = q.details || {};
     const parts = [d.person, d.name, d.email, d.kind, d.event, d.days, d.setting ? settingName(d.setting) : ''];
-    if (d.rules) parts.push(Object.entries(d.rules).map(([k, v]) => `${settingName(k)}: ${ruleName(v)}`).join(', '));
+    if (d.rules) parts.push(listText(Object.entries(d.rules).map(([k, v]) => `${settingName(k)}: ${ruleName(v)}`)));
     return parts.filter(Boolean).join(' · ');
 };
 </script>

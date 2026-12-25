@@ -318,7 +318,7 @@ function runPetitionAudit(row) {
                     <span class="frame-row-main">
                         <span class="frame-row-t">{{ row.label }}</span>
                         <span class="frame-row-s">
-                            {{ t('c_elections.board.cert_summary', '{r} rounds · {s} seats', { named: { r: row.rounds, s: row.seats } }) }} ·
+                            {{ t('c_elections.board.cert_summary', '{r, count: r} round · {s} seats | {r} rounds · {s} seats', { named: { r: row.rounds, s: row.seats } }) }} ·
                             {{ row.tabulation_complete ? t('c_elections.board.tab_complete', 'tabulation complete') : t('c_elections.board.tab_progress', 'tabulation in progress') }}
                         </span>
                         <span class="bc-chips">
@@ -368,7 +368,7 @@ function runPetitionAudit(row) {
                 <li v-for="row in petitionAudits" :key="row.petition_id" class="frame-row bc-row">
                     <span class="frame-row-main">
                         <a :href="row.href" class="frame-row-t">{{ row.title }}</a>
-                        <span class="frame-row-s">{{ t('c_elections.board.sig_counts', '{live} live signatures · threshold {threshold}', { named: { live: localeFmt.number(row.signatures), threshold: localeFmt.number(row.threshold_count) } }) }}</span>
+                        <span class="frame-row-s">{{ t('c_elections.board.sig_counts', '{live, count: live} live signature · threshold {threshold} | {live} live signatures · threshold {threshold}', { named: { live: localeFmt.number(row.signatures), threshold: localeFmt.number(row.threshold_count) } }) }}</span>
                         <span v-if="row.result" class="frame-row-s">
                             {{ t('c_elections.board.sig_result', '{valid} of {checked} valid ({pct}%)', { named: { valid: localeFmt.number(row.result.valid), checked: localeFmt.number(row.result.checked), pct: row.result.pct_valid } }) }} ·
                             {{ row.result.still_above ? t('c_elections.board.still_above', 'still above threshold') : t('c_civic_frame.bc_below') }}

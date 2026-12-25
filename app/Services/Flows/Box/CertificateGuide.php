@@ -12,6 +12,7 @@ use App\Services\Federation\MeshCertRequests;
 use App\Services\Flows\FlowHolder;
 use App\Services\Flows\Practice\Rehearsal;
 use App\Services\Node\TlsSites;
+use App\Support\ReaderLanguage;
 
 /**
  * W-0498, W-0824: the services of the box-certificates guide (resources/flows/box-certificates.json).
@@ -82,10 +83,10 @@ final class CertificateGuide
         }
         if ($owner && ! Rehearsal::open()) {
             $names = array_values(array_unique(array_map(fn ($p) => (string) $p['name'], array_filter(app(TlsSites::class)->pairs(), fn ($p) => $p['source'] === 'mesh'))));
-            $lines[] = $names === [] ? ['key' => 'bc_names_none'] : ['key' => 'bc_names', 'args' => ['names' => implode(', ', array_slice($names, 0, 10))]];
+            $lines[] = $names === [] ? ['key' => 'bc_names_none'] : ['key' => 'bc_names', 'args' => ['names' => ReaderLanguage::list(array_slice($names, 0, 10))]];
             $rights = array_slice(app(CertGrantStore::class)->fqdns(), 0, 10);
             if ($rights !== []) {
-                $lines[] = ['key' => 'bc_rights', 'args' => ['names' => implode(', ', $rights)]];
+                $lines[] = ['key' => 'bc_rights', 'args' => ['names' => ReaderLanguage::list($rights)]];
             }
         }
 
@@ -191,7 +192,7 @@ final class CertificateGuide
 
         return ['status' => 'accepted', 'words' => $r['due'] === 0
             ? __('No certificate of this box ends soon. The box checks each night.')
-            : __(':n certificates were renewed.', ['n' => $r['renewed']])];
+            : trans_choice('{1} :n certificate was renewed.|[2,*] :n certificates were renewed.', (int) $r['renewed'], ['n' => $r['renewed']])];
     }
 
     /** @return array{0: string, 1: string, 2: ?string} the domain, the label and the full name, or null when one part is not a name */

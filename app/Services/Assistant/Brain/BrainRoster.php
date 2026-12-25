@@ -359,7 +359,7 @@ class BrainRoster
         $keep = isset($d['keep_seconds']) && $d['keep_seconds'] !== null ? (int) $d['keep_seconds'] : null;
         $min = (int) config('assistant.brain_voices.keep_min_s', 30);
         if ($keep !== null && ($brainKey !== self::LOCAL || $keep < $min)) {
-            return $brainKey !== self::LOCAL ? __('Only the local model is kept loaded.') : __('Use at least :min seconds.', ['min' => $min]);
+            return $brainKey !== self::LOCAL ? __('Only the local model is kept loaded.') : trans_choice('{1} Use at least :min second.|[2,*] Use at least :min seconds.', (int) $min, ['min' => $min]);
         }
         $values = ['voice' => $voice, 'spoken_name' => $spoken !== '' ? mb_substr($spoken, 0, 60) : null, 'paid' => (bool) ($d['paid'] ?? false), 'keep_seconds' => $keep, 'updated_at' => now()];
         if (DB::table('assistant_brain_voices')->where('user_id', $userId)->where('brain', $brainKey)->exists()) {

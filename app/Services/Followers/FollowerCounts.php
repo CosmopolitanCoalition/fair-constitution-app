@@ -10,6 +10,7 @@ use App\Services\Integrations\OAuthAccounts;
 use App\Services\Integrations\ProviderWords;
 use App\Services\Organizations\OrgAccounts;
 use App\Services\ProfileCard\ProofFetcher;
+use App\Support\ReaderLanguage;
 use App\Support\Words;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
@@ -407,7 +408,7 @@ class FollowerCounts
                 return self::number(data_get($i, $list['count']));
             }
         }
-        $names = implode(', ', array_slice(array_map(fn ($i) => (string) data_get($i, $list['name']), $items), 0, 12));
+        $names = ReaderLanguage::list(array_slice(array_map(fn ($i) => (string) data_get($i, $list['name']), $items), 0, 12));
 
         return $target === '' ? ['target', 'target', null, null, $names] : ['target', 'target_wrong', $target, null, $names];
     }

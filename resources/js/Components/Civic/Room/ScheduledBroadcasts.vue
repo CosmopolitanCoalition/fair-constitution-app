@@ -12,6 +12,7 @@ import { CalendarClock } from 'lucide-vue-next';
 import Btn from '@/Components/Ui/Btn.vue';
 import { broadcast, endBroadcast } from '@/lib/roomBroadcast.js';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
+import { listText } from '@/lib/listText.js';
 const lf = useLocaleFormat(); // dates and numbers in the app language
 
 const props = defineProps({
@@ -217,7 +218,7 @@ onBeforeUnmount(() => clearInterval(poll));
                     <span class="rounded-full bg-black/10 px-2 py-0.5 text-xs dark:bg-white/10">{{ statusText(s) }}</span>
                     <span v-if="s.owner" class="text-xs text-gray-300">{{ tx('for_owner', { name: s.owner }) }}</span>
                 </div>
-                <p class="text-xs text-gray-300">{{ [...(s.targets ?? []).map((x) => x.name), ...(s.on_node ? [tx('this_node')] : [])].join(', ') }}</p>
+                <p class="text-xs text-gray-300">{{ listText([...(s.targets ?? []).map((x) => x.name), ...(s.on_node ? [tx('this_node')] : [])]) }}</p>
                 <p v-if="s.last_error && s.status !== 'done' && s.status !== 'cancelled'" class="text-xs text-amber-300" role="alert">{{ s.last_error }}</p>
                 <div class="mt-1 flex flex-wrap gap-3 text-xs">
                     <button v-if="s.mine && s.status === 'running' && s.broadcast_live" type="button" class="underline" @click="stopNow(s)">{{ tx('stop') }}</button>

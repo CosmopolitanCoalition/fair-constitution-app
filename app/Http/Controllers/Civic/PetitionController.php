@@ -133,7 +133,7 @@ class PetitionController extends Controller
         return back()->with(
             'status',
             __('Petition registered. Signature gathering opens immediately.')
-            . ($threshold !== null ? ' '.__('Threshold snapshot: :count signatures.', ['count' => $threshold]) : '')
+            . ($threshold !== null ? ' '.trans_choice('{1} Threshold snapshot: :count signature.|[2,*] Threshold snapshot: :count signatures.', (int) $threshold, ['count' => $threshold]) : '')
             . ($petitionId !== null ? ' '.__('Track it at /civic/petitions/:id.', ['id' => $petitionId]) : '')
         );
     }

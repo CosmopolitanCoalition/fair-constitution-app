@@ -20,6 +20,7 @@ import Icon from '@/Components/Ui/Icon.vue';
 // Lane copies-restore: the panel that reads a copy back, and the key file out and in.
 import CopyRestorePanel from '@/Components/Personal/CopyRestorePanel.vue';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
+import { fixedText } from '@/lib/numberText.js';
 const lf = useLocaleFormat(); // dates and numbers in the app language
 async function reloadLists() {
     try {
@@ -66,9 +67,9 @@ const when = v => (v ? lf.dateTime(v) : t('c_personal.rep_never'));
 const HEALTH = { good: ['check', 'ok'], sending: ['clock', 'info'], bad: ['alert-triangle', 'warn'], failing: ['alert-triangle', 'warn'], silent: ['alert-triangle', 'warn'], stopping: ['clock', 'muted'], stopped: ['minus', 'muted'] };
 const health = h => HEALTH[h] || ['minus', 'muted'];
 function size(bytes) {
-    if (bytes >= 1073741824) return t('c_personal.rep_size_gb', { n: (bytes / 1073741824).toFixed(1) });
-    if (bytes >= 1048576) return t('c_personal.rep_size_mb', { n: (bytes / 1048576).toFixed(1) });
-    return t('c_personal.rep_size_kb', { n: (bytes / 1024).toFixed(1) });
+    if (bytes >= 1073741824) return t('c_personal.rep_size_gb', { n: fixedText(bytes / 1073741824, 1) });
+    if (bytes >= 1048576) return t('c_personal.rep_size_mb', { n: fixedText(bytes / 1048576, 1) });
+    return t('c_personal.rep_size_kb', { n: fixedText(bytes / 1024, 1) });
 }
 
 async function call(path, body, tag, done) {

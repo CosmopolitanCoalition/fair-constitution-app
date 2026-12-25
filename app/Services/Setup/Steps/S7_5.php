@@ -8,6 +8,7 @@ use App\Services\Notifier\NotifierSettings;
 use App\Services\Routines\Routines;
 use App\Services\Routines\RoutineTools;
 use App\Services\Setup\Connect\ConnectStepPage;
+use App\Support\ReaderLanguage;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -88,7 +89,7 @@ class S7_5 extends ConnectStepPage
             $summary[] = __('Digest at :time', ['time' => $time]);
         }
 
-        return ['next' => null, 'summary' => $summary === [] ? __('Not now') : implode(', ', $summary), 'reload' => false];
+        return ['next' => null, 'summary' => $summary === [] ? __('Not now') : ReaderLanguage::list($summary), 'reload' => false];
     }
 
     public function probe(?User $user): ?string

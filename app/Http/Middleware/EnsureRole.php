@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Domain\Engine\Contracts\ResolvesRoles;
+use App\Support\ReaderLanguage;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -27,7 +28,7 @@ class EnsureRole
     {
         $held = $this->roles->rolesFor($request->user());
 
-        abort_if(array_intersect($codes, $held) === [], 403, __('Missing required role: :codes', ['codes' => implode(' '.__('or').' ', $codes)]));
+        abort_if(array_intersect($codes, $held) === [], 403, __('Missing required role: :codes', ['codes' => ReaderLanguage::listOr($codes)]));
 
         return $next($request);
     }

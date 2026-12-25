@@ -59,7 +59,7 @@ class PackImporter
         }
         if (count($data['flows']) > self::MAX_FLOWS) {
             $reports[] = ['key' => 'more', 'name' => __('More flows'), 'group' => 'tools', 'routine_id' => null, 'trigger' => '', 'lines' => [], 'fills' => [],
-                'left_out' => [__(':count more flows were not brought in. One package brings in at most :max_flows flows. Bring the others in with a second file.', ['count' => (count($data['flows']) - self::MAX_FLOWS), 'max_flows' => self::MAX_FLOWS])],
+                'left_out' => [trans_choice('{1} :count more flow was not brought in. One package brings in at most :max_flows flows. Bring the others in with a second file.|[2,*] :count more flows were not brought in. One package brings in at most :max_flows flows. Bring the others in with a second file.', (int) ((count($data['flows']) - self::MAX_FLOWS)), ['count' => (count($data['flows']) - self::MAX_FLOWS), 'max_flows' => self::MAX_FLOWS])],
                 'problem' => __('Not brought in.')];
         }
 

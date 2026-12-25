@@ -19,6 +19,7 @@ import Btn from '@/Components/Ui/Btn.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 import WhoCanSee from '@/Components/Sharing/WhoCanSee.vue';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
+import { listText } from '@/lib/listText.js';
 const lf = useLocaleFormat(); // dates and numbers in the app language
 
 const props = defineProps({
@@ -34,7 +35,7 @@ function saved(name, data) {
     open.value[name] = (data?.rings || []).length > 0;
 }
 function ringNames(rings) {
-    return rings.map((r) => t(`c_personal.aud_ring_${r}`)).join(', ');
+    return listText(rings.map((r) => t(`c_personal.aud_ring_${r}`)));
 }
 
 // The busy times of one person who opened them to the reader. Start and end only.
@@ -119,7 +120,7 @@ const ITEM_PAGES = [
                 <li v-for="p in shared" :key="p.id" class="frame-row aud-row">
                     <span class="frame-row-main">
                         <span class="frame-row-t">{{ p.name }}</span>
-                        <span class="frame-row-s">{{ p.classes.map((c) => t(`c_personal.aud_class_${c}`)).join(', ') }}</span>
+                        <span class="frame-row-s">{{ listText(p.classes.map((c) => t(`c_personal.aud_class_${c}`))) }}</span>
                         <span v-if="busyState[p.id] === 'failed'" role="alert" class="field-error"><Icon name="alert-triangle" size="sm" /> {{ t('c_personal.aud_busy_failed') }}</span>
                         <span v-if="busyState[p.id] === 'done'" role="status" class="aud-busy">
                             <span v-if="!busy[p.id].length" class="frame-row-s">{{ t('c_personal.aud_busy_none') }}</span>

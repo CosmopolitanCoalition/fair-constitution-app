@@ -129,9 +129,9 @@ class MediaImport
             }
             if ($limit > 0 && $steps >= $limit) {
                 $this->worker->pause($jobId);
-                $this->ledger->finish($runId, 'stopped', __('Stopped after :steps steps. Run the same line again to go on.', ['steps' => $steps]));
+                $this->ledger->finish($runId, 'stopped', trans_choice('{1} Stopped after :steps step. Run the same line again to go on.|[2,*] Stopped after :steps steps. Run the same line again to go on.', (int) $steps, ['steps' => $steps]));
 
-                return $this->result('stopped', $runId, $jobId, __('Stopped after :steps steps. Run the same line again to go on.', ['steps' => $steps]));
+                return $this->result('stopped', $runId, $jobId, trans_choice('{1} Stopped after :steps step. Run the same line again to go on.|[2,*] Stopped after :steps steps. Run the same line again to go on.', (int) $steps, ['steps' => $steps]));
             }
             if ($row->state === 'queued') {
                 return $this->result('waiting', $runId, $jobId, __('The copy waits for a free place in the media worker. It runs on its own. The import page shows its counts.'));

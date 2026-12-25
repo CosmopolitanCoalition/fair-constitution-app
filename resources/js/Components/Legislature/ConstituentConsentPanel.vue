@@ -36,6 +36,7 @@ import DataTable from '@/Components/Ui/DataTable.vue';
 import StatusBadge from '@/Components/Ui/StatusBadge.vue';
 import ThresholdMeter from '@/Components/Ui/ThresholdMeter.vue';
 import VoteTally from '@/Components/Legislature/VoteTally.vue';
+import { listText } from '@/lib/listText.js';
 
 const { t } = useI18n();
 
@@ -100,7 +101,7 @@ const namesParenthetical = computed(() => {
     const names = consents.value.slice(0, 7).map(jurName);
     if (!names.length) return '';
     const more = Math.max(0, (props.process.total ?? names.length) - names.length);
-    return ` (${names.join(', ')}${more > 0 ? t('c_institution_components.constituent_consent_panel.more', ' + {n} more', { named: { n: more } }) : ''})`;
+    return ` (${listText(names)}${more > 0 ? t('c_institution_components.constituent_consent_panel.more', ' + {n} more', { named: { n: more } }) : ''})`;
 });
 
 const leftCaption = computed(

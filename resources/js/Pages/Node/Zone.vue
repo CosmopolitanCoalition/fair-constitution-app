@@ -12,6 +12,7 @@ import { csrfFetch } from '@/lib/csrf';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
+import { listText } from '@/lib/listText.js';
 
 const props = defineProps({
     ready: Boolean, can_manage: Boolean, name: String, origin: String, ipv4: String, ipv4_saved: String, ipv6: String, lan_ipv4: String, ttl: Number,
@@ -72,7 +73,7 @@ const fullName = n => (n === '@' ? state.value.origin : `${n}.${state.value.orig
                 <dt>{{ t('c_personal.znr_zone_name') }}</dt>
                 <dd><strong data-no-i18n>{{ state.origin }}</strong></dd>
                 <dt>{{ t('c_personal.znr_public_address') }}</dt>
-                <dd>{{ state.ipv4 || state.ipv6 ? [state.ipv4, state.ipv6].filter(Boolean).join(', ') : t('c_personal.znr_no_address') }}</dd>
+                <dd>{{ state.ipv4 || state.ipv6 ? listText([state.ipv4, state.ipv6].filter(Boolean)) : t('c_personal.znr_no_address') }}</dd>
                 <dt>{{ t('c_personal.znr_home_address') }}</dt>
                 <dd>{{ state.lan_ipv4 || t('c_personal.znr_none') }}</dd>
             </dl>

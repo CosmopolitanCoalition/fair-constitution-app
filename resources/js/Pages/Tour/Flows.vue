@@ -55,7 +55,7 @@ const branchesOf = (f) => ((f.walks || []).length > 1 ? f.walks : []);
 
 <template>
     <CivicPage :title="w('title')" :area="t('c_civic_frame.area_learning')">
-        <template #intro>{{ w('intro') }} {{ w('count', { flows: count, chapters: chapters.length }) }} {{ w('branches_count', { n: stops }) }}</template>
+        <template #intro>{{ w('intro') }} {{ w('count', { flows: count, chapters: chapters.length, count }) }} {{ w('branches_count', { n: stops }) }}</template>
         <template #actions>
             <template v-if="signed_in">
                 <Link v-if="resumeFlow" class="btn btn--primary" :href="href(resumeFlow.id, resume_walk)" @click="unlockAudio">

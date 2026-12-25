@@ -370,7 +370,7 @@ class FederationConsoleController extends Controller
 
         return back()
             ->with('mesh_probe', $result)
-            ->with('status', __('Probe: :reached/:total transport(s) reached :target.', ['reached' => $result['reached'], 'total' => $result['total'], 'target' => $result['target']]));
+            ->with('status', trans_choice('{1} Probe: :reached/:total transport reached :target.|[2,*] Probe: :reached/:total transports reached :target.', (int) $result['total'], ['reached' => $result['reached'], 'total' => $result['total'], 'target' => $result['target']]));
     }
 
     /**

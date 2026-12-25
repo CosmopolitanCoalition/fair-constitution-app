@@ -138,7 +138,7 @@ function resetToLive() {
 <template>
     <div class="stack cds-root">
         <p v-if="entityLabel" class="cc-small cds-flush">
-            <strong class="cds-entity">{{ entityLabel }}</strong>{{ tail(t('c_references.co_det_scale.entity_line', { workers: fmt(workers), owner: ownerSeats })) }}
+            <strong class="cds-entity">{{ entityLabel }}</strong>{{ tail(t('c_references.co_det_scale.entity_line', { workers: fmt(workers), count: fmt(workers), owner: ownerSeats })) }}
         </p>
 
         <!-- explorer slider -->
@@ -201,7 +201,7 @@ function resetToLive() {
                 {{ text('workforce_projection', 'Projection — live seats update when the workforce changes') }}
             </StatusBadge>
             <Btn variant="secondary" size="sm" icon="refresh-cw" @click="resetToLive">
-                {{ t('c_references.co_det_scale.reset_to_live', { workers: fmt(workers), seats: workerSeats }) }}
+                {{ t('c_references.co_det_scale.reset_to_live', { workers: fmt(workers), count: fmt(workers), seats: workerSeats }) }}
             </Btn>
         </div>
 

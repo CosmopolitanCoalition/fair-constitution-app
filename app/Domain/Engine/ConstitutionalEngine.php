@@ -13,6 +13,7 @@ use App\Services\Education\TrainingGateService;
 use App\Services\Demo\DemoSessionService;
 use App\Support\DemoMode;
 use App\Domain\Engine\TrainingRequired;
+use App\Support\ReaderLanguage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use RuntimeException;
@@ -278,7 +279,7 @@ class ConstitutionalEngine
 
         if ($class === null) {
             throw new RuntimeException(
-                __('Form [:canonical] has no handler yet: Phase A implements :count forms.', ['canonical' => $canonical, 'count' => count(FormRegistry::HANDLERS)])
+                trans_choice('{1} Form [:canonical] has no handler yet: Phase A implements :count form.|[2,*] Form [:canonical] has no handler yet: Phase A implements :count forms.', count(FormRegistry::HANDLERS), ['canonical' => $canonical, 'count' => count(FormRegistry::HANDLERS)])
             );
         }
 
@@ -316,7 +317,7 @@ class ConstitutionalEngine
 
         if (array_intersect($required, $held) === []) {
             throw new ConstitutionalViolation(
-                __('Filing :canonical requires role :required; actor holds [:held].', ['canonical' => $canonical, 'required' => implode(' '.__('or').' ', $required), 'held' => implode(', ', $held)]),
+                __('Filing :canonical requires role :required; actor holds [:held].', ['canonical' => $canonical, 'required' => ReaderLanguage::listOr($required), 'held' => ReaderLanguage::list($held)]),
                 'CGA Roles & Forms Chart'
             );
         }

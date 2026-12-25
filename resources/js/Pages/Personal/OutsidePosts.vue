@@ -18,6 +18,7 @@ import Icon from '@/Components/Ui/Icon.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { opqByDay, opqDataUrl, opqIsoFromLocal, opqLocalInput, opqTextLeft } from '@/lib/outsidePosts.js';
+import { listText } from '@/lib/listText.js';
 
 const props = defineProps({ queue: Object, owners: Array, is_operator: Boolean });
 const { t, locale } = useI18n();
@@ -363,7 +364,7 @@ async function resetRules(p) {
                 <li v-for="p in platforms" :key="p.key" class="frame-row opq-post">
                     <div class="frame-row-main">
                         <span class="frame-row-t">{{ p.name }}</span>
-                        <span class="frame-row-s">{{ t('c_personal.opq_rules_line', { text: p.rules.text_max ?? '-', files: p.rules.files_max ?? '-', formats: (p.rules.formats || []).join(', ') || '-' }) }}</span>
+                        <span class="frame-row-s">{{ t('c_personal.opq_rules_line', { text: p.rules.text_max ?? '-', count: p.rules.text_max ?? '-', files: p.rules.files_max ?? '-', formats: listText((p.rules.formats || [])) || '-' }) }}</span>
                         <form v-if="is_operator && ruleEdit === p.key" class="me-form opq-rule-form" @submit.prevent="saveRules">
                             <div class="me-form-pair">
                                 <Field :label="t('c_personal.opq_rules_text_max')">

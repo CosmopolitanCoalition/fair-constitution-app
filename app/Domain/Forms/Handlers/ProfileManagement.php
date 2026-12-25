@@ -5,6 +5,7 @@ namespace App\Domain\Forms\Handlers;
 use App\Domain\Forms\Contracts\FormHandler;
 use App\Models\SocialProfile;
 use App\Models\User;
+use App\Support\ReaderLanguage;
 use InvalidArgumentException;
 
 /**
@@ -78,7 +79,7 @@ class ProfileManagement implements FormHandler
 
         if ($userChanges === [] && $socialChanges === []) {
             throw new InvalidArgumentException(
-                __('F-IND-002 requires at least one profile field: :value.', ['value' => implode(', ', [...self::ALLOWED_FIELDS, ...self::SOCIAL_FIELDS])])
+                __('F-IND-002 requires at least one profile field: :value.', ['value' => ReaderLanguage::list([...self::ALLOWED_FIELDS, ...self::SOCIAL_FIELDS])])
             );
         }
 
@@ -153,7 +154,7 @@ class ProfileManagement implements FormHandler
             $bio = trim((string) $changes['bio']);
 
             if (mb_strlen($bio) > self::BIO_MAX) {
-                throw new InvalidArgumentException(__('A bio is at most :bio_max characters.', ['bio_max' => self::BIO_MAX]));
+                throw new InvalidArgumentException(trans_choice('{1} A bio is at most :bio_max character.|[2,*] A bio is at most :bio_max characters.', self::BIO_MAX, ['bio_max' => self::BIO_MAX]));
             }
 
             $out['bio'] = $bio;
@@ -169,7 +170,7 @@ class ProfileManagement implements FormHandler
 
             if (! in_array($visibility, $allowed, true)) {
                 throw new InvalidArgumentException(
-                    __('Visibility is one of: :allowed.', ['allowed' => implode(', ', $allowed)])
+                    __('Visibility is one of: :allowed.', ['allowed' => ReaderLanguage::list($allowed)])
                 );
             }
 

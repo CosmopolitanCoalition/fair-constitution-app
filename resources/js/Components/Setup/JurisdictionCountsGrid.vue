@@ -2,6 +2,7 @@
 const localeFmt = useLocaleFormat();
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { percentText } from '@/lib/numberText.js';
 
 const { t } = useI18n()
 
@@ -84,7 +85,7 @@ function pct(withPop, count) {
                 >
                     {{ fmt(e.with_pop) }} {{ t('c_setup_components.jurisdiction_counts_grid.with_pop', 'w/ pop') }}
                     <span v-if="pct(e.with_pop, e.count) != null" class="text-gray-600">
-                        ({{ pct(e.with_pop, e.count) }}%)
+                        ({{ percentText(pct(e.with_pop, e.count)) }})
                     </span>
                 </div>
                 <div
@@ -112,7 +113,7 @@ function pct(withPop, count) {
                 >
                     {{ fmt(totalWithPop) }} {{ t('c_setup_components.jurisdiction_counts_grid.with_pop', 'w/ pop') }}
                     <span v-if="pct(totalWithPop, total) != null" class="text-gray-600">
-                        ({{ pct(totalWithPop, total) }}%)
+                        ({{ percentText(pct(totalWithPop, total)) }})
                     </span>
                 </div>
                 <div

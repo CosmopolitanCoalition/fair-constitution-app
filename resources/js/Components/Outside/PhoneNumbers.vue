@@ -18,6 +18,7 @@ import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 import PhoneAssistant from '@/Components/Outside/PhoneAssistant.vue';
 import FlowStart from '@/Components/Flows/FlowStart.vue';
+import { listText } from '@/lib/listText.js';
 
 const props = defineProps({ phone: { type: Object, default: () => ({}) } });
 const emit = defineEmits(['changed']);
@@ -114,7 +115,7 @@ const numberOf = id => state.value.numbers.find(n => n.id === id)?.number || '';
                     </div>
                     <p v-if="n.assistant?.enabled" class="muted">{{ n.assistant.route ? t('c_personal.pha_state_on') : t('c_personal.pha_state_no_rule') }}</p>
                     <p v-if="n.credential" class="muted">{{ t('c_personal.twl_uses', { name: n.credential, account: n.account }) }}</p>
-                    <p class="muted">{{ n.ring.length ? t('c_personal.twl_rings', { list: n.ring.join(', ') }) : t('c_personal.twl_rings_none') }}</p>
+                    <p class="muted">{{ n.ring.length ? t('c_personal.twl_rings', { list: listText(n.ring) }) : t('c_personal.twl_rings_none') }}</p>
                     <div class="cluster">
                         <Btn variant="secondary" :disabled="busy || !n.ready" @click="ask(n, 'check')">{{ t('c_personal.twl_check') }}</Btn>
                         <Btn variant="primary" :disabled="busy || !n.ready || !n.reachable" @click="ask(n, 'connect')">{{ t('c_personal.twl_connect') }}</Btn>

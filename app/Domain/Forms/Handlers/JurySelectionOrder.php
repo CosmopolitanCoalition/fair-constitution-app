@@ -60,7 +60,7 @@ class JurySelectionOrder implements FormHandler
             'filing_kind' => CaseFiling::KIND_JURY_ORDER,
             'filed_by_user_id' => (string) $actor->getKey(),
             'filed_by_role' => 'R-19',
-            'title' => __('Jury selection order: :seats jurors + :alternates alternates drawn (seed published)', ['seats' => (int) $jury->seats, 'alternates' => (int) $jury->alternates]),
+            'title' => trans_choice('{1} Jury selection order: :seats juror + :alternates alternates drawn (seed published)|[2,*] Jury selection order: :seats jurors + :alternates alternates drawn (seed published)', (int) $jury->seats, ['seats' => (int) $jury->seats, 'alternates' => (int) $jury->alternates]),
             'enforce_attach_window' => false,
         ]);
 

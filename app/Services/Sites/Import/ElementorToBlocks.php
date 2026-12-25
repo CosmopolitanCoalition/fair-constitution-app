@@ -80,7 +80,7 @@ final class ElementorToBlocks
     private function element(array $el, int $depth): void
     {
         if ($depth > self::MAX_DEPTH) {
-            $this->notMapped[] = __('a layout nested deeper than :max levels', ['max' => self::MAX_DEPTH]);
+            $this->notMapped[] = trans_choice('{1} a layout nested deeper than :max level|[2,*] a layout nested deeper than :max levels', self::MAX_DEPTH, ['max' => self::MAX_DEPTH]);
 
             return;
         }

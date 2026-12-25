@@ -161,7 +161,7 @@ function fmtDate(iso) {
         <template v-if="active.length">
             <FrameCard v-for="power in active" :key="power.id" :title="t('c_legislature_pages.emergency_powers.active_title', { label: power.label })">
                 <!-- The clock: a countdown in words. -->
-                <div class="em-clock" role="timer" :aria-label="t('c_civic_leg.em_clock_aria', { left: daysLeft(power), date: fmtDate(power.expires_at) })">
+                <div class="em-clock" role="timer" :aria-label="t('c_civic_leg.em_clock_aria', { left: daysLeft(power), count: daysLeft(power), date: fmtDate(power.expires_at) })">
                     <span class="em-clock-mark" aria-hidden="true"><Icon name="clock" /></span>
                     <span class="em-clock-main">
                         <span class="em-clock-big">{{ t('c_civic_leg.em_days_left', { n: daysLeft(power) }, daysLeft(power)) }}</span>
@@ -258,7 +258,7 @@ function fmtDate(iso) {
         <!-- ==================================== invoke =================== -->
         <div v-if="can.invoke && invokeOpen && formMeta('F-LEG-024')" id="em-invoke">
             <FormCard :form="formMeta('F-LEG-024')" :inertia-form="invoke" :submit-label="t('c_legislature_pages.emergency_powers.put_invocation', 'Put invocation to a vote')" @submit="submitInvoke">
-                <p class="civ-note">{{ t('c_civic_leg.em_invoke_note', { need: legislature.supermajority, serving: legislature.serving }) }}</p>
+                <p class="civ-note">{{ t('c_civic_leg.em_invoke_note', { need: legislature.supermajority, serving: legislature.serving, count: legislature.serving }) }}</p>
                 <div class="civ-split">
                     <RadioGroup v-model="invoke.cause" :label="t('c_civic_leg.em_cause_label')" :options="causeOptions" />
                     <Field :label="t('c_legislature_pages.emergency_powers.duration_label', 'Duration (days)')" :hint="t('c_civic_leg.em_duration_hint', { max: invokeForm.maxDays })" :error="durationError" required>

@@ -72,7 +72,7 @@ class JurySeatingOrder implements FormHandler
                 'filing_kind' => CaseFiling::KIND_JURY_ORDER,
                 'filed_by_user_id' => (string) $actor->getKey(),
                 'filed_by_role' => 'R-19',
-                'title' => __('Jury seating order: :jurors jurors and :alternates alternates seated', ['jurors' => $seated['jurors'], 'alternates' => $seated['alternates']]),
+                'title' => trans_choice('{1} Jury seating order: :jurors juror and :alternates alternates seated|[2,*] Jury seating order: :jurors jurors and :alternates alternates seated', (int) $seated['jurors'], ['jurors' => $seated['jurors'], 'alternates' => $seated['alternates']]),
                 'enforce_attach_window' => false,
             ]);
 

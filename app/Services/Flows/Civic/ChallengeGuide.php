@@ -156,7 +156,7 @@ final class ChallengeGuide
 
         return ['status' => 'read', 'found' => true, 'kind' => (string) $r->remedy_kind, 'lines' => [
             self::line($kind),
-            self::line('chg_r_windows', ['remedy' => (int) $r->remedy_timeframe_days, 'veto' => (int) $r->veto_window_days]),
+            self::line('chg_r_windows', ['remedy' => (int) $r->remedy_timeframe_days, 'count' => (int) $r->remedy_timeframe_days, 'veto' => (int) $r->veto_window_days]),
         ]];
     }
 

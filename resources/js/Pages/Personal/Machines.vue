@@ -18,6 +18,7 @@ import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
+import { listText } from '@/lib/listText.js';
 
 const props = defineProps({ ready: Boolean, sources: Array, owners: Array, setup: Object });
 const { t } = useI18n();
@@ -244,7 +245,7 @@ const dropSecret = s => act(async () => {
                         <h3>{{ t('c_personal.mon_push_title') }}</h3>
                         <p>{{ t('c_personal.mon_push_body') }}</p>
                         <p><code>{{ s.push.path }}</code></p>
-                        <p class="muted">{{ t('c_personal.mon_push_fields', { fields: Object.values(s.push.fields).join(', ') }) }}</p>
+                        <p class="muted">{{ t('c_personal.mon_push_fields', { fields: listText(Object.values(s.push.fields)) }) }}</p>
                         <p v-if="s.push.on" class="muted">{{ t('c_personal.mon_push_hint', { hint: s.push.hint }) }}</p>
                         <Field v-if="freshSecret[s.id]" :label="t('c_personal.mon_push_secret')" :hint="t('c_personal.mon_push_once')">
                             <template #control="{ id }"><input :id="id" class="field-input" type="text" readonly :value="freshSecret[s.id]"></template>

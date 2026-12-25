@@ -245,7 +245,7 @@ final class KeysGuide
         }
         $f = DB::table('site_search_figures')->where('site_id', $site->id)->first();
 
-        return ['status' => 'accepted', 'words' => __(':clicks clicks and :views views in the last 28 days.', ['clicks' => (int) $f->clicks, 'views' => (int) $f->views])];
+        return ['status' => 'accepted', 'words' => trans_choice('{1} :clicks click and :views views in the last 28 days.|[2,*] :clicks clicks and :views views in the last 28 days.', (int) $f->clicks, ['clicks' => (int) $f->clicks, 'views' => (int) $f->views])];
     }
 
     // ── Toolkits (W-1050) ────────────────────────────────────────────────────────────────────
@@ -501,7 +501,7 @@ final class KeysGuide
         $n = $this->signedIn($holder, $kind)->count();
 
         return self::state($n > 1, match (true) {
-            $n > 1 => __('You have :n accounts of this service.', ['n' => $n]),
+            $n > 1 => trans_choice('{1} You have :n account of this service.|[2,*] You have :n accounts of this service.', $n, ['n' => $n]),
             $n === 1 => __('You have one account. Open the card ":name", type a name such as Work under "Add another account", and sign in with the other account.', ['name' => $name]),
             default => __('You have no account of this service yet. Connect the first one, then add the second one.'),
         }, $n > 0 ? '/connections/services' : '/connections/services/'.$kind.'/setup');
@@ -523,6 +523,6 @@ final class KeysGuide
             }
         }
 
-        return ['status' => 'accepted', 'words' => __('All :n accounts answered.', ['n' => $rows->count()])];
+        return ['status' => 'accepted', 'words' => trans_choice('{1} All :n account answered.|[2,*] All :n accounts answered.', (int) $rows->count(), ['n' => $rows->count()])];
     }
 }

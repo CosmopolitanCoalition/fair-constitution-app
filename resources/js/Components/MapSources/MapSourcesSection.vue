@@ -97,7 +97,7 @@ async function stopBaseline() {
 }
 
 const mb = n => lf.number(Math.round((n || 0) / 1048576));
-const eta = s => (s >= 3600 ? t('c_mapserve.eta_hours', { h: Math.floor(s / 3600), m: Math.round((s % 3600) / 60) }) : t('c_mapserve.eta_minutes', { m: Math.max(1, Math.round(s / 60)) }));
+const eta = s => (s >= 3600 ? t('c_mapserve.eta_hours', { h: Math.floor(s / 3600), count: Math.floor(s / 3600), m: Math.round((s % 3600) / 60) }) : t('c_mapserve.eta_minutes', { m: Math.max(1, Math.round(s / 60)) }));
 // A stopped or failed load of the files here can start again, even after its first tables hold rows.
 const canResumeLoad = computed(() => canCopy.value && !baselineRunning.value && !!baseline.value?.resumable);
 const canFetchFrom = n => canCopy.value && (!here.value.loaded || canResumeLoad.value) && !baselineRunning.value && (n.baseline_files || (n.serve_from || []).length > 0);

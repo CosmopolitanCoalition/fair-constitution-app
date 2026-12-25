@@ -342,7 +342,7 @@
                             <span v-else class="text-emerald-400">✓</span>
                             <span v-if="props.stats?.population_equality?.avg_deviation_pct !== undefined"
                                   class="text-gray-400 hidden md:inline">
-                                {{ t('c_legislature_pages.districts.pill_eq', { pct: Number(props.stats.population_equality.avg_deviation_pct).toFixed(1) }) }}
+                                {{ t('c_legislature_pages.districts.pill_eq', { pct: fixedText(Number(props.stats.population_equality.avg_deviation_pct), 1) }) }}
                             </span>
                             <span v-if="props.stats?.contiguity" class="text-gray-400 hidden md:inline">
                                 {{ t('c_legislature_pages.districts.pill_contig', { a: props.stats.contiguity.contiguous_count, b: props.stats.contiguity.contiguous_count + props.stats.contiguity.non_contiguous_count }) }}
@@ -384,7 +384,7 @@
                                         <span class="shrink-0">⛔</span>
                                         <span>
                                             <a @click.prevent="drillTo(ov.scope_id)" href="#" class="underline hover:text-red-300 cursor-pointer">{{ ov.scope_name }}</a>:
-                                            {{ t('c_legislature_pages.districts.deep_overage', { actual: ov.actual, budget: ov.budget, delta: (ov.delta > 0 ? '+' : '') + ov.delta }) }}
+                                            {{ t('c_legislature_pages.districts.deep_overage', { actual: ov.actual, count: ov.actual, budget: ov.budget, delta: (ov.delta > 0 ? '+' : '') + ov.delta }) }}
                                         </span>
                                     </div>
                                     <div v-for="sc in (props.flags.incomplete_scopes ?? [])" :key="'is-' + sc.scope_id"
@@ -515,7 +515,7 @@
                                         </HelpBox>
                                     </div>
                                     <span class="text-gray-400 text-[10px] shrink-0">
-                                        {{ t('c_legislature_pages.districts.avg', 'Avg') }} <span :class="qualityColor(props.stats.population_equality.avg_deviation_pct, 3, 7)">{{ props.stats.population_equality.avg_deviation_pct }}%</span>
+                                        {{ t('c_legislature_pages.districts.avg', 'Avg') }} <span :class="qualityColor(props.stats.population_equality.avg_deviation_pct, 3, 7)">{{ percentText(props.stats.population_equality.avg_deviation_pct) }}</span>
                                     </span>
                                 </div>
 
@@ -527,7 +527,7 @@
                                             <span class="text-gray-400 whitespace-nowrap">{{ t('c_legislature_pages.districts.eq_good', 'Good (≤5%):') }}</span>
                                             <span class="text-gray-200">
                                                 {{ props.stats.population_equality.tiers.good.count }}
-                                                ({{ props.stats.population_equality.tiers.good.pct }}%)
+                                                ({{ percentText(props.stats.population_equality.tiers.good.pct) }})
                                             </span>
                                             <span class="text-gray-300 ms-auto whitespace-nowrap">
                                                 {{ formatPop(props.stats.population_equality.tiers.good.population) }} {{ t('c_legislature_pages.districts.pop_word', 'pop') }}
@@ -539,7 +539,7 @@
                                             <span class="text-gray-400 whitespace-nowrap">{{ t('c_legislature_pages.districts.eq_ok', 'OK (5-10%):') }}</span>
                                             <span class="text-gray-200">
                                                 {{ props.stats.population_equality.tiers.ok.count }}
-                                                ({{ props.stats.population_equality.tiers.ok.pct }}%)
+                                                ({{ percentText(props.stats.population_equality.tiers.ok.pct) }})
                                             </span>
                                             <span class="text-gray-300 ms-auto whitespace-nowrap">
                                                 {{ formatPop(props.stats.population_equality.tiers.ok.population) }} {{ t('c_legislature_pages.districts.pop_word', 'pop') }}
@@ -551,7 +551,7 @@
                                             <span class="text-gray-400 whitespace-nowrap">{{ t('c_legislature_pages.districts.eq_bad', 'Bad (>10%):') }}</span>
                                             <span class="text-gray-200">
                                                 {{ props.stats.population_equality.tiers.bad.count }}
-                                                ({{ props.stats.population_equality.tiers.bad.pct }}%)
+                                                ({{ percentText(props.stats.population_equality.tiers.bad.pct) }})
                                             </span>
                                             <span class="text-gray-300 ms-auto whitespace-nowrap">
                                                 {{ formatPop(props.stats.population_equality.tiers.bad.population) }} {{ t('c_legislature_pages.districts.pop_word', 'pop') }}
@@ -581,7 +581,7 @@
                                                 {{ props.stats.population_equality.most_over.district_label }}
                                             </a>
                                             <span class="text-emerald-400">
-                                                (-{{ props.stats.population_equality.most_over.deviation_pct }}%)
+                                                (-{{ percentText(props.stats.population_equality.most_over.deviation_pct) }})
                                             </span>
                                         </div>
                                         <div>
@@ -592,7 +592,7 @@
                                                 {{ props.stats.population_equality.most_under.district_label }}
                                             </a>
                                             <span class="text-red-400">
-                                                (+{{ props.stats.population_equality.most_under.deviation_pct }}%)
+                                                (+{{ percentText(props.stats.population_equality.most_under.deviation_pct) }})
                                             </span>
                                         </div>
                                     </div>
@@ -616,7 +616,7 @@
                                     <div class="flex items-baseline gap-1">
                                         <span class="text-emerald-400">&#9632;</span>
                                         <span class="text-gray-400 whitespace-nowrap">{{ t('c_legislature_pages.districts.sc_compact', 'Compact (≥0.70):') }}</span>
-                                        <span class="text-gray-200">{{ props.stats.shape_compactness.tiers.good.count }} ({{ props.stats.shape_compactness.tiers.good.pct }}%)</span>
+                                        <span class="text-gray-200">{{ props.stats.shape_compactness.tiers.good.count }} ({{ percentText(props.stats.shape_compactness.tiers.good.pct) }})</span>
                                         <span class="text-gray-300 ms-auto whitespace-nowrap">
                                             {{ formatPop(props.stats.shape_compactness.tiers.good.population) }} {{ t('c_legislature_pages.districts.pop_word', 'pop') }}
                                             ({{ pct(props.stats.shape_compactness.tiers.good.population, props.stats.shape_compactness.total_population) }})
@@ -625,7 +625,7 @@
                                     <div class="flex items-baseline gap-1">
                                         <span class="text-amber-400">&#9632;</span>
                                         <span class="text-gray-400 whitespace-nowrap">{{ t('c_legislature_pages.districts.sc_moderate', 'Moderate (0.50–0.70):') }}</span>
-                                        <span class="text-gray-200">{{ props.stats.shape_compactness.tiers.ok.count }} ({{ props.stats.shape_compactness.tiers.ok.pct }}%)</span>
+                                        <span class="text-gray-200">{{ props.stats.shape_compactness.tiers.ok.count }} ({{ percentText(props.stats.shape_compactness.tiers.ok.pct) }})</span>
                                         <span class="text-gray-300 ms-auto whitespace-nowrap">
                                             {{ formatPop(props.stats.shape_compactness.tiers.ok.population) }} {{ t('c_legislature_pages.districts.pop_word', 'pop') }}
                                             ({{ pct(props.stats.shape_compactness.tiers.ok.population, props.stats.shape_compactness.total_population) }})
@@ -634,7 +634,7 @@
                                     <div class="flex items-baseline gap-1">
                                         <span class="text-red-400">&#9632;</span>
                                         <span class="text-gray-400 whitespace-nowrap">{{ t('c_legislature_pages.districts.sc_irregular', 'Irregular (<0.50):') }}</span>
-                                        <span class="text-gray-200">{{ props.stats.shape_compactness.tiers.bad.count }} ({{ props.stats.shape_compactness.tiers.bad.pct }}%)</span>
+                                        <span class="text-gray-200">{{ props.stats.shape_compactness.tiers.bad.count }} ({{ percentText(props.stats.shape_compactness.tiers.bad.pct) }})</span>
                                         <span class="text-gray-300 ms-auto whitespace-nowrap">
                                             {{ formatPop(props.stats.shape_compactness.tiers.bad.population) }} {{ t('c_legislature_pages.districts.pop_word', 'pop') }}
                                             ({{ pct(props.stats.shape_compactness.tiers.bad.population, props.stats.shape_compactness.total_population) }})
@@ -897,7 +897,7 @@
                                 </span>
                             </div>
                             <div class="text-amber-300/80 mb-1">
-                                {{ t('c_legislature_pages.districts.plan_summary', { d: autoseedPlan.districts.length, s: autoseedSeatTotal, q: formatPop(autoseedPlan.quota), p: formatPop(autoseedPlan.total_pop) }) }}
+                                {{ t('c_legislature_pages.districts.plan_summary', { d: autoseedPlan.districts.length, count: autoseedPlan.districts.length, s: autoseedSeatTotal, q: formatPop(autoseedPlan.quota), p: formatPop(autoseedPlan.total_pop) }) }}
                             </div>
                             <div class="flex items-center gap-1.5 px-1.5 text-[10px] text-gray-300">
                                 <span class="w-2 shrink-0"></span>
@@ -915,8 +915,8 @@
                                     <span class="tabular-nums text-gray-200 w-8 text-end shrink-0">{{ d.seats }}</span>
                                     <span class="tabular-nums text-gray-400 w-12 text-end shrink-0">{{ formatPop(d.pop) }}</span>
                                     <span class="tabular-nums w-10 text-end shrink-0"
-                                          :class="qualityColor(Math.abs(d.per_seat_deviation_pct), 5, 10)">{{ d.per_seat_deviation_pct.toFixed(1) }}%</span>
-                                    <span class="tabular-nums text-gray-300 w-8 text-end shrink-0">{{ d.convex_hull_ratio.toFixed(2) }}</span>
+                                          :class="qualityColor(Math.abs(d.per_seat_deviation_pct), 5, 10)">{{ percentText(d.per_seat_deviation_pct, 1) }}</span>
+                                    <span class="tabular-nums text-gray-300 w-8 text-end shrink-0">{{ fixedText(d.convex_hull_ratio, 2) }}</span>
                                 </div>
                             </div>
                             <!-- Committing over live drawn districts 422s without explicit
@@ -1109,10 +1109,10 @@
                                     })() }}
                                 </span>
                                 <span class="text-xs text-gray-300 tabular-nums w-12 text-end shrink-0">
-                                    {{ (row.district.fractional_seats > 0
+                                    {{ fixedText(row.district.fractional_seats > 0
                                         ? row.district.fractional_seats
                                         : row.district.members.reduce((s, m) => s + m.fractional_seats, 0)
-                                    ).toFixed(2) }}
+                                    , 2) }}
                                 </span>
                                 <span class="text-gray-300 text-xs transition-transform shrink-0"
                                       :class="selectedDistrictId === row.district.id ? 'rotate-90' : ''">›</span>
@@ -1168,7 +1168,7 @@
                                               :class="!pendingValid ? 'bg-red-900 text-red-300'
                                                     : pendingFloor  ? 'bg-orange-900 text-orange-300'
                                                     :                 'bg-emerald-900 text-emerald-300'">
-                                            <span>{{ pendingFractionalTotal.toFixed(2) }} → {{ pendingSeats }} {{ t('c_legislature_pages.districts.seats_word', 'seats') }}
+                                            <span>{{ fixedText(pendingFractionalTotal, 2) }} → {{ pendingSeats }} {{ t('c_legislature_pages.districts.seats_word', 'seats') }}
                                             <span v-if="!pendingValid"> {{ t('c_legislature_pages.districts.exceeds_9', '✗ exceeds 9') }}</span>
                                             <span v-else-if="pendingFloor"> {{ t('c_legislature_pages.districts.floor_flag', '⚑ floor') }}</span></span>
                                             <span v-if="suboptimalConfig &&
@@ -1232,7 +1232,7 @@
                                     <span class="text-gray-300 tabular-nums w-20 text-end shrink-0">{{ member.population > 0 ? formatPop(member.population) : '—' }}</span>
                                     <span class="tabular-nums w-12 text-end shrink-0"
                                           :class="member.fractional_seats > SEAT_CEILING ? 'text-red-400' : 'text-gray-400'">
-                                        {{ member.fractional_seats.toFixed(2) }}
+                                        {{ fixedText(member.fractional_seats, 2) }}
                                     </span>
                                     <button v-if="isGiantChild(member) && member.child_count > 0"
                                             @click.stop="drillTo(member.id)"
@@ -1280,7 +1280,7 @@
                                         return ms > 0 ? formatPop(ms) : '—'
                                     })() }}
                                 </span>
-                                <span class="text-gray-300 tabular-nums w-12 text-end shrink-0">{{ Number(row.district.fractional_seats).toFixed(2) }}</span>
+                                <span class="text-gray-300 tabular-nums w-12 text-end shrink-0">{{ fixedText(Number(row.district.fractional_seats), 2) }}</span>
                                 <span class="text-gray-300 text-xs transition-transform w-4 text-center shrink-0"
                                       :class="expandedNestedDistricts[row.district.id] ? 'rotate-90' : ''">›</span>
                             </div>
@@ -1350,7 +1350,7 @@
                             <span class="tabular-nums w-12 text-end shrink-0"
                                   :class="seatClass(seatsOf(row.giant))">{{ seatsOf(row.giant) }}</span><!-- Seats -->
                             <span class="text-gray-400 tabular-nums w-20 text-end shrink-0">{{ row.giant.population > 0 ? formatPop(row.giant.population) : '—' }}</span><!-- Population -->
-                            <span class="text-gray-300 tabular-nums w-12 text-end shrink-0">{{ row.giant.fractional_seats.toFixed(2) }}</span>
+                            <span class="text-gray-300 tabular-nums w-12 text-end shrink-0">{{ fixedText(row.giant.fractional_seats, 2) }}</span>
                             <span class="text-gray-300 text-xs transition-transform w-4 text-center shrink-0"
                                   :class="expandedNodes[row.giant.id] ? 'rotate-90' : ''">›</span>
                             <button @click.stop="drillTo(row.giant.id)"
@@ -1419,7 +1419,7 @@
                                           :class="!pendingValid ? 'bg-red-900 text-red-300'
                                                 : pendingFloor  ? 'bg-orange-900 text-orange-300'
                                                 :                 'bg-emerald-900 text-emerald-300'">
-                                        <span>{{ pendingFractionalTotal.toFixed(2) }} → {{ pendingSeats }} {{ t('c_legislature_pages.districts.seats_word', 'seats') }}
+                                        <span>{{ fixedText(pendingFractionalTotal, 2) }} → {{ pendingSeats }} {{ t('c_legislature_pages.districts.seats_word', 'seats') }}
                                         <span v-if="!pendingValid"> ✗</span>
                                         <span v-else-if="pendingFloor"> ⚑</span></span>
                                         <span v-if="suboptimalConfig &&
@@ -1461,7 +1461,7 @@
                             <span class="flex-1 truncate text-gray-300">{{ child.name }}</span>
                             <span class="text-gray-300 tabular-nums shrink-0">{{ formatPop(child.population) }}</span>
                             <span class="tabular-nums shrink-0 text-gray-300">
-                                {{ child.fractional_seats.toFixed(2) }}
+                                {{ fixedText(child.fractional_seats, 2) }}
                             </span>
                         </div>
                     </div>
@@ -1560,7 +1560,7 @@
                         <div class="absolute inset-0 flex items-center justify-center">
                             <span v-if="mapLoadPercent > 0"
                                   class="text-white text-sm font-bold tabular-nums leading-none">
-                                {{ mapLoadPercent }}%
+                                {{ percentText(mapLoadPercent) }}
                             </span>
                             <span v-else class="text-blue-400 text-lg leading-none">…</span>
                         </div>
@@ -1780,6 +1780,7 @@ import { webBackgroundInsteadOfLocal, webBackgroundForMissingLocal } from '@/lib
 import L from 'leaflet'
 import { attachMapRemote, mapRemoteWords } from '@/lib/mapRemote'
 import { tail } from '@/lib/joinText.js'
+import { compactText, fixedText, percentText } from '@/lib/numberText.js';
 import 'leaflet/dist/leaflet.css'
 import '@/lib/leafletDraw'
 import 'leaflet-draw/dist/leaflet.draw.css'
@@ -2508,12 +2509,12 @@ function contigColor(isContiguous) {
 function devLabel(dev) {
     if (dev == null) return t('c_legislature_pages.districts.dev_unknown', 'Dev ?')
     const sign = dev >= 0 ? '+' : ''
-    return t('c_legislature_pages.districts.dev_value', { value: `${sign}${dev.toFixed(1)}%` })
+    return t('c_legislature_pages.districts.dev_value', { value: `${sign}${percentText(dev, 1)}` })
 }
 function shapeLabel(chr) {
     if (chr == null) return t('c_legislature_pages.districts.chr_dash', 'CHR —')
     const tier = chr >= 0.70 ? t('c_legislature_pages.districts.tier_compact', 'Compact') : chr >= 0.50 ? t('c_legislature_pages.districts.tier_moderate', 'Moderate') : t('c_legislature_pages.districts.tier_irregular', 'Irregular')
-    return t('c_legislature_pages.districts.shape_value', { chr: chr.toFixed(3), tier })
+    return t('c_legislature_pages.districts.shape_value', { chr: fixedText(chr, 3), tier })
 }
 function integrityColor(hasIntegrity) {
     if (hasIntegrity === true)  return '#34d399'
@@ -2527,7 +2528,7 @@ function integrityLabel(hasIntegrity) {
 }
 function chrLabel(chr) {   // short form for map badges where space is tight
     if (chr == null) return '—'
-    return chr.toFixed(3)
+    return fixedText(chr, 3)
 }
 function contigLabel(isContiguous) {
     if (isContiguous === true)  return t('c_legislature_pages.districts.contig_yes', '✓ Contig')
@@ -2637,7 +2638,7 @@ function buildJursLabelHtml(child) {
         const further  = nextDist > curDist
 
         const sigStr = isInPending ? '−' : '+'
-        const numStr = frac.toFixed(2)
+        const numStr = fixedText(frac, 2)
         const arrow  = closer ? '▲' : further ? '▼' : '↔'
         const color  = closer ? '#4ade80' : further ? '#f87171' : '#94a3b8'
 
@@ -2664,7 +2665,7 @@ function buildJursLabelHtml(child) {
     return `<div class="jurisdiction-name-label" style="font-weight:${fw};opacity:${opacity}">`
          + `${child.name}<br>`
          + `<span class="jurisdiction-pop-label">${formatPop(child.population)}</span>`
-         + `<span class="jurisdiction-rep-label"> · ${frac.toFixed(2)}</span>`
+         + `<span class="jurisdiction-rep-label"> · ${fixedText(frac, 2)}</span>`
          + deltaHtml
          + `</div>`
 }
@@ -3614,13 +3615,13 @@ function formatPop(n) {
     // PRECISION (operator order 2026-09-02): the sidebar rounded 2,361 and
     // 1,806 both to "2K" and hid a 30% difference behind a 9/7 split.
     // Below a million the exact figure shows; above it, two decimals.
-    if (n >= 1_000_000_000) return (n / 1_000_000_000).toFixed(2) + 'B'
-    if (n >= 1_000_000)     return (n / 1_000_000).toFixed(2) + 'M'
+    if (n >= 1_000_000_000) return compactText(n, 2)
+    if (n >= 1_000_000)     return compactText(n, 2)
     return localeFmt.number(Math.round(n))
 }
 function pct(n, total, decimals = 1) {
     if (!total || total <= 0) return '0%'
-    return (n / total * 100).toFixed(decimals) + '%'
+    return percentText(n / total * 100, decimals)
 }
 // ── Session heartbeat ─────────────────────────────────────────────────────
 // Drawing sessions run for hours; a light ping keeps the session warm while
@@ -5177,7 +5178,7 @@ async function createDistrictFromPending() {
         cancelEdit()
         selectedDistrictId.value = d.id
         restyleAll()
-        showStatus('success', t('c_legislature_pages.districts.toast_district_created', { seats: d.seats, jurisdictions: jids.length }))
+        showStatus('success', t('c_legislature_pages.districts.toast_district_created', { seats: d.seats, count: d.seats, jurisdictions: jids.length }))
         // Converge to server truth (2026-08-28 stale-screen fix): the optimistic
         // surgery above gives instant feedback, but only the awaited authoritative
         // reload guarantees the list, counters and layers match the server —
@@ -5232,7 +5233,7 @@ async function moveByList({ placeId, fromId, toId }) {
         selectedDistrictId.value = toId
         restyleAll()
         showStatus('success', t('c_personal.dle_saved', {
-            place: place.name, from: from.name ?? '', fromSeats: fromAfter?.seats ?? '', to: toName, toSeats: data.district?.seats ?? '',
+            place: place.name, from: from.name ?? '', fromSeats: fromAfter?.seats ?? '', count: fromAfter?.seats ?? '', to: toName, toSeats: data.district?.seats ?? '',
         }), 8000)
     } catch (e) {
         console.error('moveByList:', e)
@@ -5549,7 +5550,7 @@ async function runMassDisband(scope) {
         })
         const data = await resp.json()
         if (!resp.ok) { showStatus('error', data.error ?? t('c_legislature_pages.districts.err_clear', 'Clear failed')); return }
-        showStatus('success', t('c_legislature_pages.districts.toast_clear', { deleted: data.districts_deleted, scopes: data.scopes_processed }))
+        showStatus('success', t('c_legislature_pages.districts.toast_clear', { deleted: data.districts_deleted, count: data.districts_deleted, scopes: data.scopes_processed }))
         // Stop polling before navigating — prevents double router.visit()
         clearInterval(massStatusTimer)
         massStatusTimer = null
@@ -5777,7 +5778,7 @@ async function reinitMapLayers() {
                     const lines = [
                         `<strong>${c.name}</strong>`,
                         t('c_legislature_pages.districts.tip_pop', { n: localeFmt.number(c.population) }),
-                        t('c_legislature_pages.districts.tip_fractional', { n: c.fractional_seats.toFixed(2) }),
+                        t('c_legislature_pages.districts.tip_fractional', { n: fixedText(c.fractional_seats, 2) }),
                     ]
                     if (isGiant) {
                         lines.push(`<em style="color:#94a3b8">${t('c_legislature_pages.districts.tip_expand', 'Expand in sidebar to see sub-districts')}</em>`)
@@ -6019,7 +6020,7 @@ async function reinitMapLayers() {
             const dev = dist.seats > 0 ? (totalFrac / dist.seats - 1) * 100 : null
             _districtLabelData.push({
                 distId: dist.id, center, name: dist.name, seats: dist.seats,
-                popStr: formatPop(totalPop), fracStr: totalFrac.toFixed(2), color,
+                popStr: formatPop(totalPop), fracStr: fixedText(totalFrac, 2), color,
                 chr:          dist.convex_hull_ratio != null ? dist.convex_hull_ratio : null,
                 isContiguous: dist.is_contiguous    != null ? dist.is_contiguous    : null,
                 hasIntegrity: dist.has_integrity    != null ? dist.has_integrity    : null,
@@ -6164,7 +6165,7 @@ async function reinitMapLayers() {
                     name:    distName,
                     seats,
                     popStr:  displayPop > 0 ? formatPop(displayPop) : '—',
-                    fracStr: distFrac > 0 ? Number(distFrac).toFixed(2) : '—',
+                    fracStr: distFrac > 0 ? fixedText(Number(distFrac), 2) : '—',
                     color,
                     chr:          feat.properties.convex_hull_ratio ?? null,
                     isContiguous: feat.properties.is_contiguous ?? null,

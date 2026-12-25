@@ -5,6 +5,7 @@ namespace App\Services\Timers;
 use App\Services\Assistant\AssistantAccess;
 use App\Services\Assistant\SpokenTasks;
 use App\Services\Assistant\Voice\CommandWords;
+use App\Support\ReaderLanguage;
 use App\Support\SpokenTime;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -169,7 +170,7 @@ class SpokenTimers
             return $parts[0];
         }
 
-        return __('You have :count timers.', ['count' => count($pick)]).' '.implode(' ', $parts);
+        return trans_choice('{1} You have :count timer.|[2,*] You have :count timers.', count($pick), ['count' => count($pick)]).' '.implode(' ', $parts);
     }
 
     /** One timer as a sentence: what it is and how long is left. */
@@ -201,7 +202,7 @@ class SpokenTimers
             return $pick;
         }
         if (count($pick) > 1) {
-            return __('You have :count timers: :value. Say which one.', ['count' => count($pick), 'value' => implode(', ', array_map(fn ($r) => self::spokenName($r), $pick))]);
+            return trans_choice('{1} You have :count timer: :value. Say which one.|[2,*] You have :count timers: :value. Say which one.', count($pick), ['count' => count($pick), 'value' => ReaderLanguage::list(array_map(fn ($r) => self::spokenName($r), $pick))]);
         }
         $r = $pick[0];
         $done = match ($act) {

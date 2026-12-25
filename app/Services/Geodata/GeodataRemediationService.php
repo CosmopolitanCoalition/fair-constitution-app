@@ -1010,7 +1010,7 @@ class GeodataRemediationService
 
         $missing = array_values(array_diff($slugs, $rows->keys()->all()));
         if ($missing !== []) {
-            throw new \InvalidArgumentException(__('Unknown or deleted jurisdiction slug(s): :missing.', ['missing' => implode(', ', $missing)]));
+            throw new \InvalidArgumentException(__('Unknown or deleted jurisdiction slugs: :missing.', ['missing' => implode(', ', $missing)]));
         }
 
         return $rows->values()->all();

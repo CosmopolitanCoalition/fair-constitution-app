@@ -58,7 +58,7 @@ class MilitaryAllocations
         $purpose = trim((string) ($payload['purpose'] ?? ''));
         // budget_lines.line is varchar(160): the purpose becomes the budget line.
         if ($purpose === '' || mb_strlen($purpose) > self::PURPOSE_MAX) {
-            throw new ConstitutionalViolation(__('An allocation names what the money is for, in at most :max characters.', ['max' => self::PURPOSE_MAX]), 'CGA Forms Catalog (F-LEG-046)');
+            throw new ConstitutionalViolation(trans_choice('{1} An allocation names what the money is for, in at most :max character.|[2,*] An allocation names what the money is for, in at most :max characters.', self::PURPOSE_MAX, ['max' => self::PURPOSE_MAX]), 'CGA Forms Catalog (F-LEG-046)');
         }
         // military_allocations.amount and appropriations.amount are numeric(18,2).
         $amount = trim((string) ($payload['amount'] ?? ''));

@@ -28,6 +28,7 @@ import RankList from '@/Components/Electoral/RankList.vue';
 import VoteTally from '@/Components/Legislature/VoteTally.vue';
 import VoteCastList from '@/Components/Legislature/VoteCastList.vue';
 import { legWords } from '@/Components/Community/legWords.js';
+import { listText } from '@/lib/listText.js';
 
 defineOptions({ layout: AppShellV2 });
 const { t } = useI18n();
@@ -66,8 +67,8 @@ const shareLine = computed(() => {
     const a = props.allocation;
     if (!a?.total_reps) return t('c_civic_leg.cm_share_none');
     return a.extras > 0
-        ? t('c_civic_leg.cm_share_extra', { seats: a.total_seats, reps: a.total_reps, base: a.base, extras: a.extras })
-        : t('c_civic_leg.cm_share', { seats: a.total_seats, reps: a.total_reps, base: a.base });
+        ? t('c_civic_leg.cm_share_extra', { seats: a.total_seats, count: a.total_seats, reps: a.total_reps, base: a.base, extras: a.extras })
+        : t('c_civic_leg.cm_share', { seats: a.total_seats, count: a.total_seats, reps: a.total_reps, base: a.base });
 });
 
 /* ------------------------------------------------ creation -------------- */
@@ -213,7 +214,7 @@ function launchChairBallot(committee) {
         <FrameCard
             v-for="proposal in pendingProposals"
             :key="proposal.proposal_id"
-            :title="t('c_legislature_pages.committees.creation_vote_title', { name: proposal.name, seats: proposal.seats })"
+            :title="t('c_legislature_pages.committees.creation_vote_title', { name: proposal.name, seats: proposal.seats, count: proposal.seats })"
         >
             <p v-if="proposal.purpose" class="civ-note">{{ proposal.purpose }}</p>
             <VoteTally
@@ -250,8 +251,8 @@ function launchChairBallot(committee) {
                         </span>
                         <span v-if="committee.by_kind" class="frame-row-s">
                             {{ committee.split_basis
-                                ? t('c_personal.cmr_split_line', { a: committee.by_kind.type_a, b: committee.by_kind.type_b, ca: committee.split_basis.type_a, cb: committee.split_basis.type_b })
-                                : t('c_personal.cmr_split_line_unrecorded', { a: committee.by_kind.type_a, b: committee.by_kind.type_b }) }}
+                                ? t('c_personal.cmr_split_line', { a: committee.by_kind.type_a, count: committee.by_kind.type_a, b: committee.by_kind.type_b, ca: committee.split_basis.type_a, cb: committee.split_basis.type_b })
+                                : t('c_personal.cmr_split_line_unrecorded', { a: committee.by_kind.type_a, count: committee.by_kind.type_a, b: committee.by_kind.type_b }) }}
                         </span>
                         <span v-if="committee.purpose" class="frame-row-s">{{ committee.purpose }}</span>
                         <span v-if="committee.created_by" class="frame-row-s">{{ t('c_civic_leg.cm_created_by', { summary: committee.created_by.summary }) }}</span>
@@ -346,8 +347,8 @@ function launchChairBallot(committee) {
                             <li v-for="(contest, i) in contests" :key="i" class="frame-row">
                                 <span class="frame-row-main">
                                     <span class="frame-row-t">{{ contest.committee }}<template v-if="contest.kind && contest.kind !== 'all'"> · {{ seatKindWord(contest.kind) || contest.kind }}</template></span>
-                                    <span class="frame-row-s">{{ t('c_civic_leg.cm_won', { list: contest.winners.map((w) => `${w.name} (${w.share})`).join(', ') }) }}</span>
-                                    <span class="frame-row-s">{{ t('c_civic_leg.cm_lost', { list: contest.losers.map((l) => `${l.name} (${l.share})`).join(', ') }) }}</span>
+                                    <span class="frame-row-s">{{ t('c_civic_leg.cm_won', { list: listText(contest.winners.map((w) => `${w.name} (${w.share})`)) }) }}</span>
+                                    <span class="frame-row-s">{{ t('c_civic_leg.cm_lost', { list: listText(contest.losers.map((l) => `${l.name} (${l.share})`)) }) }}</span>
                                 </span>
                             </li>
                         </ul>

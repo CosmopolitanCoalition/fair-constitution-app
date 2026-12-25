@@ -418,7 +418,7 @@ class TwilioVoice
         // The end-of-call report may have counted this call as missed already. It is counted as unread once.
         $counted = $call->status === 'missed';
         // Lane reader-language: a queue worker fetches the recording. The line is in the language of the owner of the number.
-        $body = ReaderLanguage::as((string) $call->user_id, fn () => $seconds ? __('Voicemail, :seconds seconds.', ['seconds' => $seconds]) : __('Voicemail.'));
+        $body = ReaderLanguage::as((string) $call->user_id, fn () => $seconds ? trans_choice('{1} Voicemail, :seconds second.|[2,*] Voicemail, :seconds seconds.', (int) $seconds, ['seconds' => $seconds]) : __('Voicemail.'));
         $this->mark(DB::table('telephone_calls')->where('id', $call->id)->first(), 'voicemail', $body, ! $counted);
         if ($counted && $call->thread_id) {
             DB::table('outside_threads')->where('id', $call->thread_id)->update(['last_at' => now(), 'last_preview' => $body, 'updated_at' => now()]);

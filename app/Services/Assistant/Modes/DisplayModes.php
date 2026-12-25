@@ -4,6 +4,7 @@ namespace App\Services\Assistant\Modes;
 
 use App\Services\Display\ScreenGuard;
 use App\Support\DisplaySession;
+use App\Support\ReaderLanguage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -266,7 +267,7 @@ class DisplayModes
     {
         $names = array_map(fn ($m) => strtolower((string) $m['name']), $modes);
 
-        return __('There is no mode called :said. You can say :names mode.', ['said' => trim($said), 'names' => implode(', ', array_slice($names, 0, 8))]);
+        return __('There is no mode called :said. You can say :names mode.', ['said' => trim($said), 'names' => ReaderLanguage::list(array_slice($names, 0, 8))]);
     }
 
     /**

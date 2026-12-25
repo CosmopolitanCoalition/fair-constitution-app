@@ -2,6 +2,7 @@
 
 namespace App\Services\Publishing;
 
+use App\Support\ReaderLanguage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -113,8 +114,8 @@ class PlatformRules
         $max = $withFiles ? (int) $rules['text_max_with_files'] : (isset($rules['text_max']) ? (int) $rules['text_max'] : null);
         if ($max !== null && $length > $max) {
             $out[] = $withFiles
-                ? __('The text has :length characters. :name takes at most :max when the post carries files.', ['length' => $length, 'name' => $name, 'max' => $max])
-                : __('The text has :length characters. :name takes at most :max.', ['length' => $length, 'name' => $name, 'max' => $max]);
+                ? trans_choice('{1} The text has :length character. :name takes at most :max when the post carries files.|[2,*] The text has :length characters. :name takes at most :max when the post carries files.', (int) $length, ['length' => $length, 'name' => $name, 'max' => $max])
+                : trans_choice('{1} The text has :length character. :name takes at most :max.|[2,*] The text has :length characters. :name takes at most :max.', (int) $length, ['length' => $length, 'name' => $name, 'max' => $max]);
         }
 
         // The number of files.
@@ -144,7 +145,7 @@ class PlatformRules
             if ($most !== 0 && $kinds !== [] && ! in_array($kind, $kinds, true)) {
                 $out[] = __(':name does not take this kind of file: :kind_word (:file_name).', ['name' => $name, 'kind_word' => $this->kindWord($kind), 'file_name' => $fileName]);
             } elseif ($most !== 0 && $formats !== [] && ! in_array($ext, $formats, true)) {
-                $out[] = __(':name does not take the file format :value (:file_name). It takes: :formats.', ['name' => $name, 'value' => ($ext === '' ? __('(none)') : '.'.$ext), 'file_name' => $fileName, 'formats' => implode(', ', $formats)]);
+                $out[] = __(':name does not take the file format :value (:file_name). It takes: :formats.', ['name' => $name, 'value' => ($ext === '' ? __('(none)') : '.'.$ext), 'file_name' => $fileName, 'formats' => ReaderLanguage::list($formats)]);
             }
             $bytes = isset($f['bytes']) && is_numeric($f['bytes']) ? (int) $f['bytes'] : null;
             if ($bytes !== null) {
@@ -168,7 +169,7 @@ class PlatformRules
             }
         }
         if (! empty($rules['one_kind']) && count(array_intersect(array_keys($perKind), self::KINDS)) > 1) {
-            $out[] = __(':name takes one kind of file in a post. This post mixes :value.', ['name' => $name, 'value' => array_reduce(array_map(fn ($k) => $this->kindWord((string) $k, false, true), array_keys($perKind)), fn (?string $all, string $one) => $all === null ? $one : __(':first and :last', ['first' => $all, 'last' => $one]))]);
+            $out[] = __(':name takes one kind of file in a post. This post mixes :value.', ['name' => $name, 'value' => ReaderLanguage::listAnd(array_map(fn ($k) => $this->kindWord((string) $k, false, true), array_keys($perKind)))]);
         }
 
         // More values the platform needs.
@@ -182,7 +183,7 @@ class PlatformRules
                 $out[] = __(':name needs a value for ":label".', ['name' => $name, 'label' => $label]);
             }
             if (isset($field['max']) && mb_strlen($value) > (int) $field['max']) {
-                $out[] = __('The ":label" has :value characters. :name takes at most :max.', ['label' => $label, 'value' => mb_strlen($value), 'name' => $name, 'max' => (int) $field['max']]);
+                $out[] = trans_choice('{1} The ":label" has :value character. :name takes at most :max.|[2,*] The ":label" has :value characters. :name takes at most :max.', (int) mb_strlen($value), ['label' => $label, 'value' => mb_strlen($value), 'name' => $name, 'max' => (int) $field['max']]);
             }
         }
 

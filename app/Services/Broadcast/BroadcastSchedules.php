@@ -99,7 +99,7 @@ class BroadcastSchedules
             return ['error' => __('The end time must come after the start time.'), 'status' => 422];
         }
         if ($starts->diffInMinutes($ends, true) > self::MAX_HOURS * 60) {
-            return ['error' => __('A scheduled broadcast can be at most :max_hours hours long.', ['max_hours' => self::MAX_HOURS]), 'status' => 422];
+            return ['error' => trans_choice('{1} A scheduled broadcast can be at most :max_hours hour long.|[2,*] A scheduled broadcast can be at most :max_hours hours long.', self::MAX_HOURS, ['max_hours' => self::MAX_HOURS]), 'status' => 422];
         }
         // Lane post-org-join: one room holds one scheduled broadcast at a time. A schedule that ends when the next one starts does not overlap.
         if ($this->overlaps($room, $starts, $ends)) {

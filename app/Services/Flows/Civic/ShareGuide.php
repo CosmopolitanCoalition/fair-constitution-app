@@ -16,6 +16,7 @@ use App\Services\Flows\FlowHolder;
 use App\Services\Flows\Practice\Rehearsal;
 use App\Services\TabulationRecorder;
 use App\Services\VoteCountingService;
+use App\Support\ReaderLanguage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -153,14 +154,14 @@ final class ShareGuide
             }
         }
         $holders = [];
-        $lines = [bccomp($total, '0', 6) > 0 ? self::line('sh_total', ['org' => (string) $o->name, 'total' => self::number($total)])
+        $lines = [bccomp($total, '0', 6) > 0 ? self::line('sh_total', ['org' => (string) $o->name, 'total' => self::number($total), 'count' => self::number($total)])
             : self::line('sh_total_none', ['org' => (string) $o->name])];
         foreach ($rows as $r) {
             $units = bcadd((string) $r->units, '0', 6);
             $pct = bccomp($total, '0', 6) > 0 ? self::number(bcdiv(bcmul($units, '100', 6), $total, 2)) : '0';
             $h = ['name' => $names[$r->holder_type.':'.$r->holder_id] ?? '?', 'units' => self::number($units), 'pct' => $pct];
             $holders[] = $h;
-            $lines[] = self::line('sh_holder', $h);
+            $lines[] = self::line('sh_holder', $h + ['count' => $h['units']]);
         }
         if ($count > self::HOLDERS) {
             $lines[] = self::line('sh_more_holders');
@@ -171,15 +172,15 @@ final class ShareGuide
         $voters = DB::table('org_memberships as m')->join('users as u', 'u.id', '=', 'm.user_id')->where('m.organization_id', (string) $o->id)
             ->where('m.kind', $class)->where('m.status', OrgMembership::STATUS_ACTIVE)->whereNull('m.deleted_at')
             ->orderBy('u.name')->orderBy('u.id')->limit(self::HOLDERS)->pluck('u.name')->map(fn ($v) => (string) $v)->all();
-        $lines[] = $seats !== null ? self::line('sh_owner_side', ['owners' => (int) $seats, 'names' => implode(', ', $voters), 'n' => count($voters)])
-            : self::line('sh_no_board', ['names' => implode(', ', $voters), 'n' => count($voters)]);
+        $lines[] = $seats !== null ? self::line('sh_owner_side', ['owners' => (int) $seats, 'count' => (int) $seats, 'names' => ReaderLanguage::list($voters), 'n' => count($voters)])
+            : self::line('sh_no_board', ['names' => ReaderLanguage::list($voters), 'n' => count($voters)]);
 
         // Who holds the owner seats: the rows of the board.
         $seated = $seats === null ? [] : DB::table('board_seats as s')->join('users as u', 'u.id', '=', 's.holder_user_id')->where('s.board_id', $o->board_id)
             ->where('s.seat_class', BoardSeat::CLASS_OWNER_ELECTED)->where('s.status', BoardSeat::STATUS_SEATED)->whereNull('s.deleted_at')
             ->orderBy('u.name')->orderBy('u.id')->limit(self::HOLDERS)->pluck('u.name')->map(fn ($v) => (string) $v)->all();
         if ($seats !== null) {
-            $lines[] = $seated === [] ? self::line('sh_seats_empty') : self::line('sh_seats_held', ['names' => implode(', ', $seated)]);
+            $lines[] = $seated === [] ? self::line('sh_seats_empty') : self::line('sh_seats_held', ['names' => ReaderLanguage::list($seated)]);
         }
 
         return ['total' => self::number($total), 'holders' => $holders, 'more' => max(0, $count - self::HOLDERS),
@@ -315,10 +316,10 @@ final class ShareGuide
                 $buyer = (string) (DB::table('users')->where('id', $offer->buyer_holder_id)->value('name') ?? '?');
                 $total = self::number(bcmul((string) $offer->units, (string) $offer->price_per_unit, 6));
                 $trade = ['status' => 'filled', 'buyer' => $buyer, 'units' => $units, 'total' => $total, 'code' => $code];
-                $lines[] = self::line('sh_sold', ['buyer' => $buyer, 'units' => $units, 'total' => $total, 'code' => $code]);
+                $lines[] = self::line('sh_sold', ['buyer' => $buyer, 'units' => $units, 'count' => $units, 'total' => $total, 'code' => $code]);
             } else {
                 $trade = ['status' => 'open', 'units' => $units, 'price' => $price, 'code' => $code];
-                $lines[] = self::line('sh_offer_open', ['units' => $units, 'price' => $price, 'code' => $code]);
+                $lines[] = self::line('sh_offer_open', ['units' => $units, 'count' => $units, 'price' => $price, 'code' => $code]);
                 $lines[] = self::line('sh_offer_wait');
             }
         }

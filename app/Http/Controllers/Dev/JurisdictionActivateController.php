@@ -61,7 +61,7 @@ class JurisdictionActivateController extends Controller
 
                 if ($residents < $threshold) {
                     return back()->withErrors([
-                        'activate' => __('CLK-06 not met: :residents verified resident(s), threshold :threshold. Force to bypass (dev only).', ['residents' => $residents, 'threshold' => $threshold]),
+                        'activate' => trans_choice('{1} CLK-06 not met: :residents verified resident, threshold :threshold. Force to bypass (dev only).|[2,*] CLK-06 not met: :residents verified residents, threshold :threshold. Force to bypass (dev only).', (int) $residents, ['residents' => $residents, 'threshold' => $threshold]),
                     ]);
                 }
 

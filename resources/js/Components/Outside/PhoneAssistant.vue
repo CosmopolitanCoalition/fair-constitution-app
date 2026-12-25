@@ -11,6 +11,7 @@ import { useI18n } from 'vue-i18n';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
+import { listText } from '@/lib/listText.js';
 
 const props = defineProps({
     number: { type: Object, required: true },
@@ -128,7 +129,7 @@ const save = () => emit('save', { ...form.value, max_minutes: Number(form.value.
                         <span :lang="code">{{ languageName(code) }}</span>
                     </CheckboxField>
                 </div>
-                <p v-if="form.languages.length" class="muted">{{ t('c_personal.pha_languages_order', { list: form.languages.map(languageName).join(', ') }) }}</p>
+                <p v-if="form.languages.length" class="muted">{{ t('c_personal.pha_languages_order', { list: listText(form.languages.map(languageName)) }) }}</p>
             </fieldset>
 
             <fieldset class="pha-part">

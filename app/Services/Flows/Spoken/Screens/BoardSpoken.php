@@ -44,7 +44,7 @@ final class BoardSpoken implements SpokenScreen
         }
         $say[] = $step->t('bc_board_owner', ['n' => $side('owner')]).'.';
         $say[] = $step->t('bc_board_worker', ['n' => $side('worker')]).'.';
-        $say[] = $step->t('bc_board_why', ['workers' => $got['workers'] ?? '', 'min' => $got['first_worker_seat_at'] ?? '', 'par' => $got['parity_at'] ?? '']);
+        $say[] = $step->t('bc_board_why', ['workers' => $got['workers'] ?? '', 'count' => $got['workers'] ?? '', 'min' => $got['first_worker_seat_at'] ?? '', 'par' => $got['parity_at'] ?? '']);
         $say[] = $step->t('bc_board_rule', ['n' => $got['worker_seats_by_rule'] ?? '']);
         if ($why === 'chair') {
             $say[] = $step->t('bc_board_chair', ['name' => $got['chair'] ?? '']);

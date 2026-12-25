@@ -14,6 +14,7 @@ import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
+import { listText } from '@/lib/listText.js';
 const lf = useLocaleFormat(); // dates and numbers in the app language
 
 const props = defineProps({ ready: Boolean, can_manage: Boolean, on: Boolean, settings: Object, problem: String, limits: Object, runs: Array, on_host: Boolean, question_problem: String });
@@ -131,7 +132,7 @@ const when = v => (v ? lf.dateTime(v) : '');
                 </p>
                 <p><strong>{{ t('c_personal.cab_asked') }}</strong> {{ run.request }}</p>
                 <pre tabindex="0" role="region" :aria-label="t('c_frame.scroll_box')" v-if="run.output" class="cab-output">{{ run.output }}</pre>
-                <p v-if="run.tools_used.length" class="muted">{{ t('c_personal.cab_tools_fmt', { list: run.tools_used.join(', ') }) }}</p>
+                <p v-if="run.tools_used.length" class="muted">{{ t('c_personal.cab_tools_fmt', { list: listText(run.tools_used) }) }}</p>
                 <ul v-if="run.writes.length" class="cab-rules">
                     <li v-for="(w, i) in run.writes" :key="i">{{ w.path }} · {{ t(`c_personal.cab_write_${w.status.replaceAll('-', '_')}`) }}</li>
                 </ul>

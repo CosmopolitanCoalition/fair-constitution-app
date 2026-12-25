@@ -28,7 +28,7 @@ final class WaitStep extends BaseStep
         }
         if ($hasMinutes) {
             if (! is_numeric($minutes) || (int) $minutes < 1 || (int) $minutes > RoutineFlow::maxWaitMinutes()) {
-                return __('A wait step waits between 1 and :value minutes.', ['value' => RoutineFlow::maxWaitMinutes()]);
+                return trans_choice('{1} A wait step waits between 1 and :value minute.|[2,*] A wait step waits between 1 and :value minutes.', (int) RoutineFlow::maxWaitMinutes(), ['value' => RoutineFlow::maxWaitMinutes()]);
             }
 
             return ['minutes' => (int) $minutes];
@@ -45,7 +45,7 @@ final class WaitStep extends BaseStep
         $wake = self::wakeAt($step, $run->tz);
         $local = $wake->copy()->setTimezone($run->tz)->format('H:i');
         if ($run->dry) {
-            return ['outcome' => 'dry', 'reason' => 'dry-run', 'said' => isset($step['minutes']) ? __('Would wait :minutes minutes.', ['minutes' => $step['minutes']]) : __('Would wait until :local.', ['local' => $local])];
+            return ['outcome' => 'dry', 'reason' => 'dry-run', 'said' => isset($step['minutes']) ? trans_choice('{1} Would wait :minutes minute.|[2,*] Would wait :minutes minutes.', (int) $step['minutes'], ['minutes' => $step['minutes']]) : __('Would wait until :local.', ['local' => $local])];
         }
 
         return ['outcome' => 'waiting', 'reason' => 'wait', 'said' => __('The routine waits until :local. The steps after it run then.', ['local' => $local]),

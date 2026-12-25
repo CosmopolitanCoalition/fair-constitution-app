@@ -1,5 +1,7 @@
 import { localeFormat } from '@/composables/useLocaleFormat';
 import { noneWord } from '@/lib/emptyValue.js';
+import { activeLocale } from '@/lib/listText.js';
+import { formatMoneyText, formatNumberText } from '@/lib/textFormats.js';
 /**
  * Money formatting for the economy surfaces.
  *
@@ -23,43 +25,26 @@ import { noneWord } from '@/lib/emptyValue.js';
  * "45.123456" keeps all six. Money is never quietly rounded away on screen.
  */
 
-/** Group the integer part in threes: "1234567" → "1,234,567". String work only. */
-function groupThousands(intPart) {
-    const negative = intPart.startsWith('-');
-    const digits = negative ? intPart.slice(1) : intPart;
-    const grouped = digits.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-    return negative ? `-${grouped}` : grouped;
-}
-
 /**
- * Format a money string for display.
+ * Format a money string for display, in the order and with the separators of the language of the page.
  *
  * @param {string|null|undefined} amount  e.g. "45.000000"
- * @param {object|null|undefined} currency  { symbol, precision } — may be null
+ * @param {object|null|undefined} currency  { symbol, precision } or { code, precision } — may be null
  * @returns {string} always printable, never throws
  */
 export function formatMoney(amount, currency = null) {
-    const symbol = currency?.symbol ?? '';
-    const precision = Number.isInteger(currency?.precision) ? currency.precision : 2;
+    return formatMoneyText(amount, currency, activeLocale());
+}
 
-    if (amount === null || amount === undefined || amount === '') {
-        return `${symbol}—`;
-    }
+/** The digits after the point that the server sent: "12.50" has two, "1200" of a currency with no smaller unit has none. */
+const digitsOf = (amount) => (String(amount ?? '').split('.')[1] ?? '').length;
 
-    const raw = String(amount).trim();
-    if (!/^-?\d+(\.\d+)?$/.test(raw)) {
-        // Not a shape we recognise — show it rather than mangle or throw.
-        return `${symbol}${raw}`;
-    }
+/** An amount alone, for a sentence that holds the currency beside it. */
+export const formatAmount = (amount) => formatNumberText(amount ?? '', activeLocale(), digitsOf(amount)) ?? String(amount ?? '');
 
-    const [intPart, fracRaw = ''] = raw.split('.');
-
-    // Trim trailing zeros, but never below the currency's precision.
-    let frac = fracRaw.replace(/0+$/, '');
-    while (frac.length < precision) frac += '0';
-
-    const whole = groupThousands(intPart);
-    return frac.length > 0 ? `${symbol}${whole}.${frac}` : `${symbol}${whole}`;
+/** An amount in a currency of the world: "12.50 USD" in English, "12,50 USD" in German. */
+export function formatCodeMoney(amount, code) {
+    return formatMoney(amount, { code, precision: digitsOf(amount) });
 }
 
 /** True when a money string is exactly zero, whatever its trailing zeros. */
@@ -76,21 +61,14 @@ export function isZeroMoney(amount) {
  */
 export function formatQuantity(q) {
     if (q === null || q === undefined || q === '') return noneWord();
-    const raw = String(q).trim();
-    if (!/^-?\d+(\.\d+)?$/.test(raw)) return raw;
-    if (!raw.includes('.')) return groupThousands(raw);
-    const [intPart, fracRaw] = raw.split('.');
-    const frac = fracRaw.replace(/0+$/, '');
-    const whole = groupThousands(intPart);
-    return frac.length ? `${whole}.${frac}` : whole;
+    return formatNumberText(q, activeLocale()) ?? String(q).trim();
 }
 
 /** Plain integer counts: 1234 → "1,234". Null-safe. */
 export function formatCount(n) {
     if (n === null || n === undefined || n === '') return noneWord();
     const raw = String(n).trim();
-    if (!/^-?\d+$/.test(raw)) return raw;
-    return groupThousands(raw);
+    return /^-?\d+$/.test(raw) ? formatNumberText(raw, activeLocale()) : raw;
 }
 
 /**

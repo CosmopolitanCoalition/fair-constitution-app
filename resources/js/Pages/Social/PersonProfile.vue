@@ -535,7 +535,7 @@ function submitWithdrawEndorsement() {
             <template v-if="cand">
                 <FrameCard :title="t('c_gap_civic_social.person_profile.platform_statement', 'Platform statement')">
                     <p class="civ-note">
-                        {{ t('c_gap_civic_social.person_profile.candidacy_record_for', { display: person.display }) }}<template v-if="race"> {{ t('c_gap_civic_social.person_profile.candidacy_race_detail', { label: race.label, seats: race.seats }) }}</template>.
+                        {{ t('c_gap_civic_social.person_profile.candidacy_record_for', { display: person.display }) }}<template v-if="race"> {{ t('c_gap_civic_social.person_profile.candidacy_race_detail', { label: race.label, seats: race.seats, count: race.seats }) }}</template>.
                         {{ t('c_gap_civic_social.person_profile.candidacy_not_separate', 'A candidacy is not a separate identity: it is this same profile, carried onto the ballot.') }}
                     </p>
                     <p v-if="cand.incumbent || cand.withdrawn" class="civ-actions">

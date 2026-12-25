@@ -571,7 +571,7 @@ class MirrorService
     public function unownedJurisdictionReason(): ?string
     {
         if (DB::table('jurisdictions')->whereNull('authoritative_server_id')->exists()) {
-            return __('Seed authority stamp left jurisdiction(s) unowned');
+            return __('Seed authority stamp left one or more jurisdictions unowned');
         }
 
         return null;

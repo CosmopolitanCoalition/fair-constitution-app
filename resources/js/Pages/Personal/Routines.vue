@@ -21,6 +21,7 @@ import Btn from '@/Components/Ui/Btn.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 import Field from '@/Components/Ui/Field.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
+import { listText } from '@/lib/listText.js';
 
 const props = defineProps({ routines: Array, kinds: Array, max_steps: Number, home_assistant: Boolean, timezone: String, tools: { type: Array, default: () => [] }, tool_values_max: { type: Number, default: 8 } });
 const { t, locale } = useI18n();
@@ -95,7 +96,7 @@ const answerRun = async (r, choice) => { if (await call(`/runs/${r.last_run.id}/
 const checkAgain = () => call('/check', 'POST');
 // A value in words: the label the tool gives it when the tool is known, never the bare value name alone.
 const argLabel = (s, k) => toolsById.value[s.tool]?.args?.find(d => d.name === k)?.label || k;
-const valueWords = s => Object.entries(s.args || {}).map(([k, v]) => `${argLabel(s, k)}: ${v === true ? t('c_personal.rtn_yes') : v}`).join(', ');
+const valueWords = s => listText(Object.entries(s.args || {}).map(([k, v]) => `${argLabel(s, k)}: ${v === true ? t('c_personal.rtn_yes') : v}`));
 const asks = r => (r.last_run?.status === 'waiting' && r.last_run.question?.state === 'open' ? r.last_run.question : null);
 const isWaiting = r => r.last_run?.status === 'waiting' && r.last_run.approval;
 // A run may have been approved on another screen. The page looks once when it opens.
@@ -166,7 +167,7 @@ async function fillRoutine(flow) {
 onMounted(async () => { const j = await packCall('/templates', 'GET'); if (j) templates.value = j.templates; });
 const whenWords = r => {
     if (!r.run_at) return t('c_personal.vrt_when_never');
-    const days = r.days.length ? r.days.map(d => t(`c_personal.vrt_day_${d}`)).join(', ') : t('c_personal.vrt_every_day');
+    const days = r.days.length ? listText(r.days.map(d => t(`c_personal.vrt_day_${d}`))) : t('c_personal.vrt_every_day');
     return t('c_personal.vrt_when_at', { time: r.run_at, days });
 };
 const expires = r => new Date(r.last_run.approval.expires_at).toLocaleTimeString(lang(), { hour: '2-digit', minute: '2-digit' });

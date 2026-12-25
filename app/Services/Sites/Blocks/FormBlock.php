@@ -34,7 +34,7 @@ class FormBlock extends BaseBlock
             throw new SiteRefused(__('Add a field to the form.'));
         }
         if (count($raw) > self::MAX_FIELDS) {
-            throw new SiteRefused(__('A form holds up to :max_fields fields.', ['max_fields' => self::MAX_FIELDS]));
+            throw new SiteRefused(trans_choice('{1} A form holds up to :max_fields field.|[2,*] A form holds up to :max_fields fields.', self::MAX_FIELDS, ['max_fields' => self::MAX_FIELDS]));
         }
         $fields = [];
         $used = [];

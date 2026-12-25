@@ -2,6 +2,7 @@
 
 namespace App\Services\Legislature;
 
+use App\Support\ReaderLanguage;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -357,7 +358,7 @@ class MinutesDraftBuilder
         foreach (['present' => 'Present', 'compelled' => 'Compelled to attend', 'excused' => 'Excused', 'absent' => 'Absent'] as $status => $label) {
             $who = array_column(array_filter($attendance['members'], fn ($m) => $m['status'] === $status), 'name');
             if ($who !== []) {
-                $lines[] = '- '.$label.' ('.count($who).'): '.implode(', ', $who).'.';
+                $lines[] = '- '.$label.' ('.count($who).'): '.ReaderLanguage::list($who).'.';
             }
         }
         if ($attendance['members'] === []) {
@@ -398,7 +399,7 @@ class MinutesDraftBuilder
                     }
                     $parts = [];
                     foreach ($groups as $value => $who) {
-                        $parts[] = $value.': '.implode(', ', $who);
+                        $parts[] = $value.': '.ReaderLanguage::list($who);
                     }
                     $lines[] = '   '.__('Roll call. :parts.', ['parts' => implode('. ', $parts)]);
                 }

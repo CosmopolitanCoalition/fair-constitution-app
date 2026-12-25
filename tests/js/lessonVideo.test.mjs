@@ -13,6 +13,7 @@ import test from 'node:test';
 import vm from 'node:vm';
 import * as Vue from 'vue';
 import { parse, compileScript } from '@vue/compiler-sfc';
+import { stubFor } from './lib/enI18nStub.mjs';
 import { EDUCATION_BY_SURFACE } from '../../resources/js/registry/education.js';
 
 const rootPath = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -108,6 +109,7 @@ async function mountLesson(t, { surfaceId, video, videoBaseUrl = null, instance 
         vue: Vue,
         '@inertiajs/vue3': { Link, router: { post() {} } },
         'vue-i18n': { useI18n: () => ({ t: (key, fallback) => dict[key] ?? fallback ?? key, locale: Vue.ref('en') }) },
+        '@/lib/numberText.js': stubFor('@/lib/numberText.js'),
     };
     const cache = new Map();
     // The community kit (CivicPage and its parts) replaced PageScaffold in the 2026-12-18 redesign.

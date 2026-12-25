@@ -117,7 +117,7 @@ const byLabel = m => answeredLabel(m, t);
                 </div>
                 <template v-if="current">
                     <p class="muted jv-meta">
-                        {{ t('c_me.jv_usage', { turns: count(current.turns), tin: count(current.tokens_in), tout: count(current.tokens_out) }) }}
+                        {{ t('c_me.jv_usage', { turns: count(current.turns), count: count(current.turns), tin: count(current.tokens_in), tout: count(current.tokens_out) }) }}
                         <span v-if="current.compacted_count"> · {{ t('c_personal.jarvis_compacted', { n: count(current.compacted_count) }) }}</span>
                     </p>
                     <form v-if="showChat" class="me-form jv-settings" @submit.prevent="saveChat">

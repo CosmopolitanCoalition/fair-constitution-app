@@ -176,7 +176,7 @@ function translationChip(tr) {
     return {
         tone: done ? 'ok' : 'warn',
         icon: done ? 'check' : 'clock',
-        label: t('c_system.public_records.languages_count', '{done}/{total} languages', { named: { done: tr.done, total: tr.total } }),
+        label: t('c_system.public_records.languages_count', '{done}/{total, count: total} language | {done}/{total} languages', { named: { done: tr.done, total: tr.total } }),
     };
 }
 

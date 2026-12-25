@@ -6,6 +6,7 @@ use App\Services\Assistant\Approvals;
 use App\Services\Assistant\VoiceCommands;
 use App\Services\Flows\Spoken\SpokenLexicon;
 use App\Services\Flows\Spoken\SpokenWords;
+use App\Support\ReaderLanguage;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -293,7 +294,7 @@ class PageVoice
             }
         }
         $lines = $sealed ? [$this->t($uid, 'spoken_page_sealed')] : [];
-        $lines[] = $names === [] ? $this->t($uid, 'spoken_page_help_empty') : $this->t($uid, 'spoken_page_help', ['list' => implode(', ', $names)]);
+        $lines[] = $names === [] ? $this->t($uid, 'spoken_page_help_empty') : $this->t($uid, 'spoken_page_help', ['list' => ReaderLanguage::list($names)]);
         $lines[] = $this->t($uid, 'spoken_page_help_more');
 
         return implode(' ', $lines);
@@ -322,7 +323,7 @@ class PageVoice
     {
         [$kind, $found] = $this->find($controls, $name, self::TAKES[$verb] ?? []);
         if ($kind === 'many' && in_array($verb, ['press', 'tab'], true)) {
-            return $this->t($uid, 'spoken_page_two', ['name' => $name, 'list' => implode(', ', array_slice(array_unique(array_column($found, 'n')), 0, 5))]);
+            return $this->t($uid, 'spoken_page_two', ['name' => $name, 'list' => ReaderLanguage::list(array_slice(array_unique(array_column($found, 'n')), 0, 5))]);
         }
         if ($kind !== 'one') {
             return null;

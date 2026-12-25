@@ -224,7 +224,7 @@ final class FlowExpression
             return __('A path starts with steps, values or trigger. ":path" does not.', ['path' => mb_substr($path, 0, 40)]);
         }
         if (count($parts) - 1 > self::MAX_DEPTH) {
-            return __('A path has at most :max_depth parts after its first word.', ['max_depth' => self::MAX_DEPTH]);
+            return trans_choice('{1} A path has at most :max_depth part after its first word.|[2,*] A path has at most :max_depth parts after its first word.', self::MAX_DEPTH, ['max_depth' => self::MAX_DEPTH]);
         }
 
         return null;

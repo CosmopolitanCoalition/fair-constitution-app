@@ -4,6 +4,7 @@ namespace App\Services\Mailboxes;
 
 use App\Services\NodeMail\MimeReader;
 use App\Services\Outside\OutsideThreads;
+use App\Support\ReaderLanguage;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -85,7 +86,7 @@ class MailboxCopy
             return $no('other', self::STOPPED, $new);
         }
 
-        return $r['ok'] ? ['ok' => true, 'reason' => 'ok', 'message' => __(':new new messages copied.', ['new' => $new]), 'mail' => $new] : $no($r['reason'], $r['message'], $new);
+        return $r['ok'] ? ['ok' => true, 'reason' => 'ok', 'message' => trans_choice('{1} :new new message copied.|[2,*] :new new messages copied.', (int) $new, ['new' => $new]), 'mail' => $new] : $no($r['reason'], $r['message'], $new);
     }
 
     /** @param array{uid: int, raw: string, is_read: bool, is_flagged: bool, received_at: \Carbon\CarbonImmutable} $m */
@@ -94,7 +95,7 @@ class MailboxCopy
         $mail = $this->mime->read($m['raw']);
         $text = $mail['text'];
         if ($mail['files'] !== []) {
-            $text .= "\n\n".__('Files in the mailbox: :value.', ['value' => implode(', ', array_map(fn ($f) => mb_substr($f['name'], 0, 120), array_slice($mail['files'], 0, 20)))]);
+            $text .= "\n\n".__('Files in the mailbox: :value.', ['value' => ReaderLanguage::list(array_map(fn ($f) => mb_substr($f['name'], 0, 120), array_slice($mail['files'], 0, 20)))]);
         }
 
         // The files are named for the mail page. A message that was cut can have more files, so its list is left open and the page asks the mailbox.

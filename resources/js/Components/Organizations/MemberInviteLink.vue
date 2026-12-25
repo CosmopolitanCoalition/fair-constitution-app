@@ -64,7 +64,7 @@ const rows = computed(() => (all.value?.members || []).map((m, i) => ({ key: i, 
                     <Field :label="t('c_orgspace.mem_ref_link')"><template #control="{ id }"><input :id="id" :value="mine.url" class="field-input" readonly @focus="$event.target.select()"></template></Field>
                     <QrCode :value="mine.url" :show-text="false" :label="t('c_orgspace.mem_ref_qr')" />
                 </template>
-                <p role="status">{{ t('c_orgspace.mem_ref_count', { joined: mine.joined, paid: mine.paid }) }}</p>
+                <p role="status">{{ t('c_orgspace.mem_ref_count', { joined: mine.joined, count: mine.joined, paid: mine.paid }) }}</p>
             </template>
         </template>
     </div>

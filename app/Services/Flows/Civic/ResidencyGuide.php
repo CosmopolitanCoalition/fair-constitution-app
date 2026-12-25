@@ -10,6 +10,7 @@ use App\Services\Flows\FlowHolder;
 use App\Services\Flows\Practice\Rehearsal;
 use App\Services\Flows\Practice\Worlds\CitizenWorlds;
 use App\Services\ResidencyService;
+use App\Support\ReaderLanguage;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -132,7 +133,7 @@ final class ResidencyGuide
                 ->where('rc.user_id', (string) $holder->userId())->where('rc.claim_id', (string) $claim->id)->where('rc.is_active', true)
                 ->orderBy('rc.depth')->limit(12)->pluck('j.name')->map(fn ($n) => (string) $n)->all();
             if ($names !== []) {
-                $lines[] = $line('res_home_chain', ['places' => implode(', ', $names)]);
+                $lines[] = $line('res_home_chain', ['places' => ReaderLanguage::list($names)]);
             }
             $lines[] = $line('res_home_rights');
         } else {

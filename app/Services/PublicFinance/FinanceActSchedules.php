@@ -260,7 +260,7 @@ class FinanceActSchedules
     {
         return [
             __('Borrowing act: :purpose', ['purpose' => $s['purpose']]),
-            __('This act authorises the treasury of this jurisdiction to borrow up to :amount for :term_months months, for this purpose: :purpose. The treasury officers may draw only what a lender has committed and never more than this amount.', ['amount' => $s['amount'], 'term_months' => $s['term_months'], 'purpose' => $s['purpose']]),
+            trans_choice('{1} This act authorises the treasury of this jurisdiction to borrow up to :amount for :term_months month, for this purpose: :purpose. The treasury officers may draw only what a lender has committed and never more than this amount.|[2,*] This act authorises the treasury of this jurisdiction to borrow up to :amount for :term_months months, for this purpose: :purpose. The treasury officers may draw only what a lender has committed and never more than this amount.', (int) $s['term_months'], ['amount' => $s['amount'], 'term_months' => $s['term_months'], 'purpose' => $s['purpose']]),
         ];
     }
 

@@ -5,6 +5,7 @@ namespace App\Services\FirstStart\Steps;
 use App\Services\FirstStart\FirstStartContext;
 use App\Services\FirstStart\FirstStartStep;
 use App\Support\Appearance;
+use App\Support\ReaderLanguage;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -39,7 +40,7 @@ class AppearanceStep implements FirstStartStep
     {
         $values = Appearance::clean($values);
         if ($values === []) {
-            throw ValidationException::withMessages(['theme' => __('Send at least one of: :fields.', ['fields' => implode(', ', array_keys(Appearance::FIELDS))])]);
+            throw ValidationException::withMessages(['theme' => __('Send at least one of: :fields.', ['fields' => ReaderLanguage::list(array_keys(Appearance::FIELDS))])]);
         }
         if ($ctx->hasPerson() && Schema::hasTable('node_choices')) {
             Appearance::savePersonal((string) $ctx->userId(), $values);

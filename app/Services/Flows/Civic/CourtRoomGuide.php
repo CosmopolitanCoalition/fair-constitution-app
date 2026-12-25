@@ -126,7 +126,7 @@ final class CourtRoomGuide
         }
         $lines = [$v->decided_by === Verdict::BY_JURY
             ? self::line('cr_verdict_jury', [], ['outcome' => 'cr_outcome_'.$v->outcome])
-            : self::line('cr_verdict_panel', ['for' => (int) $v->panel_vote_for, 'against' => (int) $v->panel_vote_against], ['outcome' => 'cr_outcome_'.$v->outcome])];
+            : self::line('cr_verdict_panel', ['for' => (int) $v->panel_vote_for, 'count' => (int) $v->panel_vote_for, 'against' => (int) $v->panel_vote_against], ['outcome' => 'cr_outcome_'.$v->outcome])];
         if (is_string($v->summary) && trim($v->summary) !== '') {
             $lines[] = self::line('cr_finding', ['text' => trim($v->summary)]);
         }
@@ -179,7 +179,7 @@ final class CourtRoomGuide
             return ['status' => 'read', 'words' => '', 'lines' => $lines, 'links' => [], 'found' => true, 'may_act' => false,
                 'why' => 'none', 'offer_practice' => ! Rehearsal::open()] + $this->tag();
         }
-        $lines[] = self::line('cr_jy_drawn', ['pool' => (int) $jury->pool_size, 'seats' => (int) $jury->seats, 'alternates' => (int) $jury->alternates]);
+        $lines[] = self::line('cr_jy_drawn', ['pool' => (int) $jury->pool_size, 'seats' => (int) $jury->seats, 'count' => (int) $jury->seats, 'alternates' => (int) $jury->alternates]);
         $lines[] = self::line('cr_jy_seat_'.($member->seat_kind === JuryMember::SEAT_ALTERNATE ? 'alternate' : 'juror'));
         $lines[] = self::line('cr_jy_status_'.$member->screening_status);
         $room = $case->status === CourtCase::STATUS_DELIBERATION;
@@ -475,7 +475,7 @@ final class CourtRoomGuide
         $ended = $period->hasEnded($case);
         $open = in_array($case->status, CaseService::APPEALABLE_STATUSES, true) && ! $ended;
         $lines[] = $ended
-            ? self::line('cr_ap_time_ended', ['date' => $last->toDateString(), 'days' => (int) $period->daysFor($case)])
+            ? self::line('cr_ap_time_ended', ['date' => $last->toDateString(), 'days' => (int) $period->daysFor($case), 'count' => (int) $period->daysFor($case)])
             : self::line($open ? 'cr_ap_open' : match ($case->status) {
                 CourtCase::STATUS_APPEALED => 'cr_ap_appealed',
                 // Row W-1009: the appeal ended and the verdict is in force.
@@ -483,7 +483,7 @@ final class CourtRoomGuide
                 default => 'cr_ap_closed',
             });
         if ($open && $last !== null) {
-            $lines[] = self::line('cr_ap_last_day', ['date' => $last->toDateString(), 'days' => (int) $period->daysFor($case)]);
+            $lines[] = self::line('cr_ap_last_day', ['date' => $last->toDateString(), 'days' => (int) $period->daysFor($case), 'count' => (int) $period->daysFor($case)]);
         }
         $links = [];
         foreach (CourtCase::query()->where('appeal_of_case_id', (string) $case->id)->orderBy('created_at')->limit(self::ENTRIES)->get() as $a) {

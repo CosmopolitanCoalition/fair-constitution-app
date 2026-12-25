@@ -5,6 +5,7 @@ namespace App\Services\Organizations;
 use App\Models\Organization;
 use App\Models\User;
 use App\Services\AuditService;
+use App\Support\ReaderLanguage;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 use RuntimeException;
@@ -113,7 +114,7 @@ class OrgSettingsService
         } elseif ($rule['type'] === 'choice') {
             // Lane org-proceedings: a choice setting takes one of its listed words.
             if (! is_string($value) || ! in_array($value, $rule['options'] ?? [], true)) {
-                throw new InvalidArgumentException(__('[:key] takes one of: :options.', ['key' => $key, 'options' => implode(', ', $rule['options'] ?? [])]));
+                throw new InvalidArgumentException(__('[:key] takes one of: :options.', ['key' => $key, 'options' => ReaderLanguage::list($rule['options'] ?? [])]));
             }
         }
 

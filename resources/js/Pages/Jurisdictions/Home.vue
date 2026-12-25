@@ -34,6 +34,8 @@ import PlaceHolderNote from '@/Components/Federation/PlaceHolderNote.vue';
 import DemoDisplayBands from '@/Components/Demo/DemoDisplayBands.vue';
 // W-1094: the map population, the people on the mesh, the simulation mark and the founding notices.
 import PlacePeopleCard from '@/Components/Community/PlacePeopleCard.vue';
+import { listText } from '@/lib/listText.js';
+import { percentText } from '@/lib/numberText.js';
 
 defineOptions({ layout: AppShellV2 });
 const { t } = useI18n({ useScope: 'global' });
@@ -91,7 +93,7 @@ const activation = computed(() => {
 // Reach: verified residents over the measured population (legitimacy_snapshots).
 const reachPct = computed(() => {
     const m = props.reach?.ratio_micro;
-    return typeof m === 'number' ? `${(m / 10000).toFixed(m >= 100000 ? 0 : 1)}%` : null;
+    return typeof m === 'number' ? percentText(m / 10000, m >= 100000 ? 0 : 1) : null;
 });
 
 /* The tools, grouped by their key (the group names arrive translated, so the key decides). */
@@ -128,7 +130,7 @@ const electionStage = computed(() => {
         <template #intro>
             <template v-if="parent">{{ t('c_gap_elections_jurisdictions.home.intro_child', '{name} is a {kind} in {parent}.', { named: { name: j.name, kind, parent: parent.name } }) }}</template>
             <template v-else>{{ t('c_gap_elections_jurisdictions.home.intro_root', '{name} is the whole world of this instance.', { named: { name: j.name } }) }}</template>
-            <template v-if="people"> {{ t('c_gap_elections_jurisdictions.home.people_live', 'About {people} people live here.', { named: { people } }) }}</template>
+            <template v-if="people"> {{ t('c_gap_elections_jurisdictions.home.people_live', 'About {people} person live here. | About {people} people live here.', { named: { people } }) }}</template>
         </template>
         <template #actions>
             <Link :href="map_href" class="btn btn--primary"><Icon name="map-pin" size="sm" />{{ t('c_gap_elections_jurisdictions.home.open_map', 'Open the map') }}</Link>
@@ -222,7 +224,7 @@ const electionStage = computed(() => {
                         <Link :href="`/jurisdictions/${c.slug}`" class="frame-row">
                             <span class="frame-row-main">
                                 <span class="frame-row-t"><AdmChip :level="c.adm_level" :label="c.name" /></span>
-                                <span class="frame-row-s">{{ c.population > 0 ? t('c_gap_elections_jurisdictions.home.people_count', '{n} people', { named: { n: fmt(c.population) } }) : t('c_gap_elections_jurisdictions.home.population_unmeasured', 'population not measured') }}</span>
+                                <span class="frame-row-s">{{ c.population > 0 ? t('c_gap_elections_jurisdictions.home.people_count', '{n} person | {n} people', { named: { n: fmt(c.population) } }) : t('c_gap_elections_jurisdictions.home.population_unmeasured', 'population not measured') }}</span>
                             </span>
                             <Icon name="chevron-right" size="sm" class="civ-row-chev" />
                         </Link>
@@ -262,7 +264,7 @@ const electionStage = computed(() => {
                     <template v-if="meta?.continent"><dt>{{ t('c_gap_elections_jurisdictions.home.fact_continent', 'Continent') }}</dt><dd>{{ meta.continent }}</dd></template>
                     <template v-if="meta?.unsdg_region"><dt>{{ t('c_gap_elections_jurisdictions.home.fact_un_region', 'UN region') }}</dt><dd>{{ meta.unsdg_region }}<template v-if="meta.unsdg_subregion"> · {{ meta.unsdg_subregion }}</template></dd></template>
                     <template v-if="meta?.world_bank_income_group"><dt>{{ t('c_gap_elections_jurisdictions.home.fact_income_group', 'Income group') }}</dt><dd>{{ meta.world_bank_income_group }}</dd></template>
-                    <template v-if="j.adm_level > 0 && j.official_languages && j.official_languages.length"><dt>{{ t('c_gap_elections_jurisdictions.home.fact_languages', 'Languages') }}</dt><dd>{{ j.official_languages.join(', ') }}</dd></template>
+                    <template v-if="j.adm_level > 0 && j.official_languages && j.official_languages.length"><dt>{{ t('c_gap_elections_jurisdictions.home.fact_languages', 'Languages') }}</dt><dd>{{ listText(j.official_languages) }}</dd></template>
                     <template v-if="j.iso_code"><dt>{{ t('c_gap_elections_jurisdictions.home.fact_code', 'Code') }}</dt><dd>{{ j.iso_code }}</dd></template>
                     <template v-if="j.source"><dt>{{ t('c_gap_elections_jurisdictions.home.fact_boundary_source', 'Boundary source') }}</dt><dd>{{ String(j.source).replace(/_/g, ' ') }}<template v-if="meta?.year_represented"> · {{ meta.year_represented }}</template></dd></template>
                     <template v-if="j.population_year"><dt>{{ t('c_gap_elections_jurisdictions.home.fact_population_figures', 'Population figures') }}</dt><dd>{{ j.population_year }}</dd></template>

@@ -97,7 +97,7 @@ const statusChip = (status) => ({ active: { tone: 'ok', icon: 'check' }, pending
             <FrameCard v-for="section in termSections" :key="section.key" :title="section.title">
                 <p class="civ-note">{{ section.detail }}</p>
                 <p v-if="section.key === 'appointed' && appointmentYears" class="civ-note">
-                    {{ text('appointment_settings', appointmentYears) }}
+                    {{ text('appointment_settings', { ...appointmentYears, count: appointmentYears.civil }) }}
                 </p>
                 <ul v-if="section.page.rows.length" class="frame-list frame-card-foot">
                     <li v-for="(row, ri) in section.page.rows" :key="row.id ?? ri">

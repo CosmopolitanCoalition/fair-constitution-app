@@ -14,6 +14,7 @@ import FrameCard from '@/Components/Frame/FrameCard.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
 import SpacePages from '@/Components/Frame/SpacePages.vue';
 import { backupWhen, initialsOf, peerState } from '@/lib/spaces.js';
+import { fixedText } from '@/lib/numberText.js';
 
 const props = defineProps({
     is_owner: { type: Boolean, default: false },
@@ -27,7 +28,7 @@ const props = defineProps({
     backups: { type: Object, default: null },
 });
 const { t } = useI18n({ useScope: 'global' });
-const gb = (n) => (n / 1e9).toFixed(n >= 1e11 ? 0 : 1);
+const gb = (n) => fixedText(n / 1e9, n >= 1e11 ? 0 : 1);
 const usedPct = computed(() => (props.storage ? Math.round(((props.storage.total - props.storage.free) / props.storage.total) * 100) : 0));
 const backupLine = computed(() => {
     const b = props.backups;

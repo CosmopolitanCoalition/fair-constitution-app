@@ -28,6 +28,7 @@
    This file holds data and plain functions only, so a test runs it with no browser.
    ============================================================================ */
 
+import { pageLanguage, personInitials } from './textFormats.js';
 /**
  * Lane F2: the page that sets a person's home place, opened from "Set your home" on the Community
  * home. Today it is the residency page. Lane build/wn-who-where adds the place step of first start
@@ -405,14 +406,9 @@ export function registryPagesOf(id, pages, areas) {
     return groups;
 }
 
-/** The two letters of a name, for a picture when there is none. */
+/** The two letters of a name, for a picture when there is none. The one owner is personInitials (textFormats). */
 export function initialsOf(name) {
-    return String(name || '')
-        .split(/\s+/)
-        .filter(Boolean)
-        .slice(0, 2)
-        .map((w) => w[0].toUpperCase())
-        .join('');
+    return personInitials(name, pageLanguage());
 }
 
 /* The states a linked box can be in (App\Models\FederationPeer::STATUS_*). Each one has plain words

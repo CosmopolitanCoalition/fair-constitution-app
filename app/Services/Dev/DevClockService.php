@@ -303,7 +303,7 @@ class DevClockService
         // ~200 years. Not a constitutional limit — a guard against a typo
         // silently firing every timer in the world.
         if ($days > 73_000) {
-            throw new RuntimeException(__(':days days is almost certainly a typo — cap is 73,000 (about 200 years).', ['days' => $days]));
+            throw new RuntimeException(trans_choice('{1} :days day is almost certainly a typo — cap is 73,000 (about 200 years).|[2,*] :days days is almost certainly a typo — cap is 73,000 (about 200 years).', (int) $days, ['days' => $days]));
         }
     }
 }

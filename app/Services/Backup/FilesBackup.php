@@ -73,7 +73,7 @@ class FilesBackup
         // One part is on the disk twice for a moment: its archive and the sealed archive.
         $needs = (int) (($total - $doneBytes) * 1.05) + min($partBytes, $total);
         if ($free !== false && $free < $needs) {
-            throw new \RuntimeException(__('Not enough free disk space for the file backup: it needs :needs bytes and :free are free.', ['needs' => $needs, 'free' => (int) $free]));
+            throw new \RuntimeException(trans_choice('{1} Not enough free disk space for the file backup: it needs :needs byte and :free are free.|[2,*] Not enough free disk space for the file backup: it needs :needs bytes and :free are free.', (int) $needs, ['needs' => $needs, 'free' => (int) $free]));
         }
         $started = microtime(true);
         $startBytes = $doneBytes;

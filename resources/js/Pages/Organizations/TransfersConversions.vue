@@ -31,6 +31,7 @@ import SpaceHead from '@/Components/Frame/SpaceHead.vue';
 import FrameCard from '@/Components/Frame/FrameCard.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
 import VoteTally from '@/Components/Legislature/VoteTally.vue';
+import { formatMoney } from '@/lib/money.js';
 
 /* Phase-2 restyle wave: the v3 player chrome (MASTER_PLAN). */
 defineOptions({ layout: AppShellV2 });
@@ -203,7 +204,7 @@ function consentBadge(at) {
                     </div>
                     <p v-if="acq.compensation?.fair_market_floor" class="og-chips">
                         <span class="frame-chip frame-chip--info"><Icon name="shield" size="sm" />{{ t('c_orgspace_gov.floor_protected') }}</span>
-                        <span class="og-muted">{{ t('c_orgspace_gov.compensation_line', { amount: acq.compensation.amount ?? noneWord(), floor: acq.compensation.fair_market_floor }) }}</span>
+                        <span class="og-muted">{{ t('c_orgspace_gov.compensation_line', { amount: acq.compensation.amount ? formatMoney(acq.compensation.amount) : noneWord(), floor: formatMoney(acq.compensation.fair_market_floor) }) }}</span>
                     </p>
                     <div v-if="acq.governor_offers?.length">
                         <p class="og-muted">{{ t('c_institutions.transfers_conversions.governor_offers_note', 'Founding governor seats offered to the prior board') }}</p>

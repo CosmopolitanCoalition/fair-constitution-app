@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Services\Backup\BackupDelivery;
 use App\Services\Node\Update\NodeUpdates;
 use App\Services\Setup\Connect\ConnectStepPage;
+use App\Support\ReaderLanguage;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -98,7 +99,7 @@ class S6_2 extends ConnectStepPage
             $summary[] = __('Second backup place: :kind', ['kind' => $kind]);
         }
 
-        return ['next' => null, 'summary' => $summary === [] ? null : implode(', ', $summary), 'reload' => false];
+        return ['next' => null, 'summary' => $summary === [] ? null : ReaderLanguage::list($summary), 'reload' => false];
     }
 
     public function probe(?User $user): ?string

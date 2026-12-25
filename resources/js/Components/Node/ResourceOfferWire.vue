@@ -12,6 +12,7 @@ import { csrfFetch } from '@/lib/csrf';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
+import { listText } from '@/lib/listText.js';
 
 const { t } = useI18n();
 const blankState = () => ({
@@ -119,7 +120,7 @@ onMounted(load);
             <ul class="settings-list">
                 <li v-for="n in state.settings.nodes" :key="n.link_id">
                     <p><strong>{{ n.node || n.who }}</strong>
-                        <span class="muted"> · {{ n.roles.length ? n.roles.map(r => t(`c_personal.rof_role_${r}`)).join(', ') : t('c_personal.rof_no_role') }}</span></p>
+                        <span class="muted"> · {{ n.roles.length ? listText(n.roles.map(r => t(`c_personal.rof_role_${r}`))) : t('c_personal.rof_no_role') }}</span></p>
                     <div v-if="state.settings.owner" class="cluster">
                         <CheckboxField v-for="r in state.settings.roles" :key="r" :model-value="(roleDraft[n.link_id] || []).includes(r)" :value="r"
                             @update:model-value="tickRole(n.link_id, r, $event)">{{ t(`c_personal.rof_role_${r}`) }}</CheckboxField>

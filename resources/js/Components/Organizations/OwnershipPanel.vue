@@ -19,6 +19,7 @@ import DataTable from '@/Components/Ui/DataTable.vue';
 import LogRow from '@/Components/Ui/LogRow.vue';
 import Stat from '@/Components/Ui/Stat.vue';
 import TagChip from '@/Components/Ui/TagChip.vue';
+import { percentText } from '@/lib/numberText.js';
 
 const { t } = useI18n();
 
@@ -127,7 +128,7 @@ const fmt = (n) => localeFmt.number(Number(n));
                 <span v-if="holderWord(row.holder.type)" class="citation own-block">{{ holderWord(row.holder.type) }}</span>
             </template>
             <template #cell-units="{ row }">{{ fmt(row.units) }}</template>
-            <template #cell-pct="{ row }">{{ row.pct }}%</template>
+            <template #cell-pct="{ row }">{{ percentText(row.pct) }}</template>
         </DataTable>
         <p v-else class="gloss">{{ t('c_institution_components.ownership_panel.no_stakes', 'No ownership stakes on record for this structure.') }}</p>
 

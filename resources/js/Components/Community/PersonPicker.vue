@@ -133,7 +133,7 @@ const statusText = computed(() => {
     if (loading.value) return t('c_community.person_picker.searching', 'Searching…');
     if (failed.value) return t('c_community.person_picker.failed', 'The search did not load. Try again.');
     if (searched.value && !people.value.length) return t('c_community.person_picker.none', 'No person found');
-    if (searched.value) return t('c_community.person_picker.count', '{count} people found', { named: { count: people.value.length } });
+    if (searched.value) return t('c_community.person_picker.count', '{count} person found | {count} people found', { named: { count: people.value.length } });
     return '';
 });
 </script>

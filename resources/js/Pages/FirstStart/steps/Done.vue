@@ -5,6 +5,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import FsHead from '@/Components/FirstStart/FsHead.vue'
+import { listText } from '@/lib/listText.js';
 
 const props = defineProps({ flow: { type: Object, required: true } })
 const { t } = useI18n()
@@ -36,7 +37,7 @@ const lines = computed(() => {
         const all = sound ? sound.all !== false : hearing.sounds !== false
         const parts = [t('c_firststart.done_sound_all', { state: on(all) })]
         if (sound) parts.push(t('c_firststart.done_sound_music', { state: on(all && sound.music !== false) }))
-        out.push([t('c_firststart.done_sound'), parts.join(', ')])
+        out.push([t('c_firststart.done_sound'), listText(parts)])
     }
     if (hearing) {
         const vol = Object.entries({ quieter: 75, normal: 100, louder: 130 }).reduce((best, [k, v]) => (Math.abs(v - hearing.volume) < Math.abs(best[1] - hearing.volume) ? [k, v] : best), ['normal', 100])[0]
@@ -50,11 +51,11 @@ const lines = computed(() => {
     if (a.value.home?.member) out.push([t('c_firststart.done_home'), t('c_firststart.home_' + a.value.home.member)])
     if (a.value.home?.household?.name) out.push([t('c_firststart.done_household'), a.value.home.household.name])
     const uses = a.value.uses?.uses || []
-    if (uses.length) out.push([t('c_firststart.done_uses'), uses.map((u) => t('c_firststart.use_' + u)).join(', ')])
+    if (uses.length) out.push([t('c_firststart.done_uses'), listText(uses.map((u) => t('c_firststart.use_' + u)))])
     const places = a.value.places?.places || []
     const where = a.value.where
     if (places.length) {
-        out.push([t('c_firststart.done_places'), places.map((p) => (p.mode === 'move' ? p.label + ' (' + t('c_firststart.places_on_move') + ')' : p.label)).join(', ')])
+        out.push([t('c_firststart.done_places'), listText(places.map((p) => (p.mode === 'move' ? p.label + ' (' + t('c_firststart.places_on_move') + ')' : p.label)))])
     } else if (where?.mode === 'move') {
         out.push([t('c_firststart.done_where'), t('c_firststart.places_on_move')])
     } else if (where?.label && !where.skipped) {
@@ -62,7 +63,7 @@ const lines = computed(() => {
     } else if (where?.skipped) {
         out.push([t('c_firststart.done_where'), t('c_firststart.done_where_skipped')])
     }
-    if (a.value.people?.invited?.length) out.push([t('c_firststart.done_people'), a.value.people.invited.map((p) => p.name).join(', ')])
+    if (a.value.people?.invited?.length) out.push([t('c_firststart.done_people'), listText(a.value.people.invited.map((p) => p.name))])
     if (a.value.orgstart?.name) out.push([t('c_firststart.done_org'), a.value.orgstart.name])
     if (a.value.reach?.chosen) out.push([t('c_firststart.done_reach'), t('c_firststart.done_reach_' + a.value.reach.chosen, a.value.reach.chosen)])
     if (typeof a.value.community?.community_on === 'boolean') out.push([t('c_firststart.done_community'), on(a.value.community.community_on)])
