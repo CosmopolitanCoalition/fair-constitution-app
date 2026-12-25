@@ -39,7 +39,35 @@ final class OrgKeyServices
             'does' => 'Sends a live stream to Twitch.', 'secret' => 'Primary stream key from the Twitch dashboard', 'fields' => [], 'uses' => ['stream']],
         ['id' => 'facebook_key', 'provider' => 'facebook_key', 'name' => 'Facebook Live (stream key)',
             'does' => 'Sends a live stream to Facebook.', 'secret' => 'Stream key from Facebook Live Producer', 'fields' => [], 'uses' => ['stream']],
+        // W-1120: what the organization pays for a service, read into its open accounts (Books\CostReader).
+        ['id' => 'twilio_costs', 'provider' => 'twilio_costs', 'name' => 'Twilio costs',
+            'does' => 'Reads each month what the organization pays Twilio, for its open accounts.',
+            'secret' => 'Secret of the API key', 'fields' => [['key' => 'account_sid', 'label' => 'Account SID', 'required' => true, 'form' => 'code'], ['key' => 'key_sid', 'label' => 'SID of the API key', 'required' => true, 'form' => 'code']],
+            'uses' => ['read']],
+        ['id' => 'azure_costs', 'provider' => 'azure_costs', 'name' => 'Microsoft Azure costs',
+            'does' => 'Reads each month what the organization pays Microsoft Azure, for its open accounts.',
+            'secret' => 'Client secret of the app registration', 'fields' => [['key' => 'tenant', 'label' => 'Directory (tenant) ID', 'required' => true, 'form' => 'code'],
+                ['key' => 'client_id', 'label' => 'Application (client) ID', 'required' => true, 'form' => 'code'], ['key' => 'subscription_id', 'label' => 'Subscription ID', 'required' => true, 'form' => 'code']],
+            'uses' => ['read']],
     ];
+
+    /**
+     * W-1120: how a service is called that only an organization can add. It has no connector file, so no
+     * person is offered it. The parts are those of a connector file (ConnectorTemplates).
+     */
+    private const CALLS = [
+        'twilio_costs' => ['id' => 'twilio_costs', 'api' => 'https://api.twilio.com/2010-04-01/Accounts/{account_sid}', 'auth' => ['type' => 'basic', 'username_field' => 'key_sid'],
+            'ping' => '/Usage/Records/ThisMonth.json?Category=totalprice&PageSize=1', 'docs' => 'https://www.twilio.com/docs/usage/api/usage-record'],
+        'azure_costs' => ['id' => 'azure_costs', 'api' => 'https://management.azure.com',
+            'auth' => ['type' => 'client_credentials', 'token' => 'https://login.microsoftonline.com/{tenant}/oauth2/v2.0/token', 'scope' => 'https://management.azure.com/.default'],
+            'ping' => '/subscriptions/{subscription_id}?api-version=2022-12-01', 'docs' => 'https://learn.microsoft.com/en-us/rest/api/cost-management/query/usage'],
+    ];
+
+    /** The calls of a service that only an organization can add, or null. */
+    public static function calls(string $provider): ?array
+    {
+        return self::CALLS[$provider] ?? null;
+    }
 
     /**
      * Every key service, in the shape the organization page reads. No secret is in it.
@@ -98,6 +126,7 @@ final class OrgKeyServices
             'https' => str_starts_with(strtolower($value), 'https://') && filter_var($value, FILTER_VALIDATE_URL) !== false
                 ? null : __(':label must be a web address that starts with https://.', ['label' => $label]),
             'rtmp' => preg_match('#^rtmps?://[^\s/]+#i', $value) === 1 ? null : __(':label must start with rtmp:// or rtmps://.', ['label' => $label]),
+            'code' => preg_match('/^[A-Za-z0-9-]{1,64}$/', $value) === 1 ? null : __(':label has letters, digits and hyphens only.', ['label' => $label]),
             'digits' => preg_match('/^\d{1,24}$/', $value) === 1 ? null : __(':label must be a number.', ['label' => $label]),
             default => null,
         };

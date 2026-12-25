@@ -2,6 +2,7 @@
 
 namespace App\Services\Sites\Blocks;
 
+use App\Services\Organizations\Books\OpenBooks;
 use App\Services\Payments\Money;
 use App\Services\Payments\PaymentButtons;
 use App\Services\Payments\PaymentReports;
@@ -60,6 +61,7 @@ class DonateBlock extends BaseBlock
         $sum = app(PaymentReports::class)->gifts($ctx->ownerType, $ctx->ownerId, $card['id'], $card['currency'], $from, $end);
         $goal = (int) Money::parse((string) ($data['goal'] ?? ''), $card['currency']);
         $url = $ctx->nodeUrl((string) $card['pay_url']);
+        $books = app(OpenBooks::class)->beside($ctx->ownerType, $ctx->ownerId);
         $most = max([1, ...array_column($sum['months'], 'minor')]);
 
         return [
@@ -69,6 +71,8 @@ class DonateBlock extends BaseBlock
             'raised' => Money::show($sum['raised'], $card['currency']), 'gifts' => $sum['gifts'],
             'goal' => $goal > 0 ? Money::show($goal, $card['currency']) : null,
             'percent' => $goal > 0 ? intdiv($sum['raised'] * 100, $goal) : null,
+            // W-1120: what the organization pays, beside the request for a gift, while its accounts are open.
+            'books' => $books === null ? null : ['href' => $ctx->nodeUrl($books['href']), 'paid' => implode(', ', $books['paid'])],
             'months' => ($data['chart'] ?? true) ? array_map(fn (array $m) => [
                 'name' => Carbon::parse($m['month'].'-01', 'UTC')->locale(app()->getLocale())->isoFormat('MMMM YYYY'),
                 'amount' => Money::show($m['minor'], $card['currency']), 'width' => intdiv($m['minor'] * 100, $most),

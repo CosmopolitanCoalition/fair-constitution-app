@@ -30,6 +30,10 @@
         <p>{{ $b['interval'] === 'month' ? __('The gift repeats every month.') : __('The gift repeats every year.') }}</p>
     @endif
 @endif
+@if ($b['books'] !== null)
+    <p>{{ $b['books']['paid'] === '' ? __('No cost is written down for this year yet.') : __('Paid out this year: :amounts.', ['amounts' => $b['books']['paid']]) }}
+        <a href="{{ $b['books']['href'] }}">{{ __('See every receipt and every cost') }}</a></p>
+@endif
 @if ($b['months'] !== [])
     <table class="site-gifts">
         <caption>{{ __('Gifts by month') }}</caption>

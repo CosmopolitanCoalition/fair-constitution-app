@@ -674,6 +674,15 @@ Route::middleware('auth')->group(function () {
     Route::post('/organizations/{organization}/discord-roles/check', [$dr, 'check'])->whereUuid('organization')->middleware('throttle:6,1,org-discord-check')->name('organizations.discord-roles.check');
 });
 // Lane org-proceedings (W-0697, W-0699): the motions, meetings and internal disputes of an organization or a household.
+// W-1120: the open accounts of an organization. Everybody reads them while they are open.
+Route::prefix('organizations/{organization}/open-accounts')->whereUuid('organization')->group(function () {
+    $obk = \App\Http\Controllers\Organizations\OpenBooksController::class;
+    Route::get('/', [$obk, 'show'])->middleware('throttle:120,1,org-books')->name('organizations.books');
+    Route::put('/', [$obk, 'save'])->middleware(['auth', 'throttle:20,1,org-books-save'])->name('organizations.books.save');
+    Route::post('/lines', [$obk, 'add'])->middleware(['auth', 'throttle:60,1,org-books-add'])->name('organizations.books.add');
+    Route::delete('/lines/{entry}', [$obk, 'takeBack'])->whereUuid('entry')->middleware(['auth', 'throttle:60,1,org-books-back'])->name('organizations.books.back');
+    Route::post('/read', [$obk, 'read'])->middleware(['auth', 'throttle:6,1,org-books-read'])->name('organizations.books.read');
+});
 Route::get('/organizations/{organization}/proceedings', [\App\Http\Controllers\Proceedings\BodyProceedingsController::class, 'organization'])
     ->whereUuid('organization')->middleware('throttle:60,1,opr-read')->name('proceedings.organization');
 Route::post('/organizations/{organization}/proceedings', [\App\Http\Controllers\Proceedings\BodyProceedingsController::class, 'actOrganization'])

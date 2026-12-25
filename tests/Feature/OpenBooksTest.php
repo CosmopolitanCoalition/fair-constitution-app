@@ -1,0 +1,225 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Services\Organizations\Books\CostReader;
+use App\Services\Organizations\Books\OpenBooks;
+use App\Services\Organizations\OrgAccounts;
+use Illuminate\Http\Client\Request as OutRequest;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Schema;
+use Tests\TestCase;
+
+/**
+ * W-1120: the open accounts of an organization: the payments of this box, the lines written by hand,
+ * the costs read from Twilio and Azure, and the words beside a donation request. Runs on the sqlite
+ * fixture connection. Stripe, Twilio and Azure are test doubles. Every key and id is made up.
+ */
+class OpenBooksTest extends TestCase
+{
+    use MoneyFixture, SiteBuildHelpers, SitesFixture;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        foreach (['org_book_entries', 'org_open_books', 'org_accounts'] as $t) {
+            Schema::dropIfExists($t);
+        }
+        $this->moneyTables();
+        foreach (['2026_12_30_100000_create_org_accounts', '2027_01_24_200200_organizations_carried_by', '2027_02_03_110000_create_org_open_books'] as $m) {
+            (require base_path("database/migrations/$m.php"))->up();
+        }
+        Carbon::setTestNow('2027-02-10 12:00:00');
+    }
+
+    protected function tearDown(): void
+    {
+        Carbon::setTestNow();
+        parent::tearDown();
+    }
+
+    private function url(string $org): string
+    {
+        return "/organizations/$org/open-accounts";
+    }
+
+    private function open(object $agent, string $org, array $more = []): void
+    {
+        $this->actingAs($agent)->putJson($this->url($org), ['open' => true] + $more)->assertOk()->assertJsonPath('books.open', true);
+    }
+
+    private function line(array $more = []): array
+    {
+        return $more + ['kind' => 'cost', 'title' => 'Google Cloud', 'amount' => '12.50', 'currency' => 'USD', 'day' => '2027-01-31'];
+    }
+
+    public function test_accounts_stay_closed_until_an_officer_opens_them_and_the_two_community_organizations_start_open(): void
+    {
+        $agent = $this->person('agent@example.org');
+        $org = $this->madeOrg($agent, 'Garden Club');
+        $this->actingAs($agent)->postJson($this->url($org).'/lines', $this->line())->assertOk();
+        $this->signOut();
+        $closed = $this->getJson($this->url($org))->assertOk()->json();
+        $this->assertSame([false, null, null, [], null], [$closed['open'], $closed['costs'], $closed['receipts'], $closed['sums'], $closed['settings']]);
+        $stranger = $this->person('stranger@example.org');
+        $this->actingAs($stranger)->putJson($this->url($org), ['open' => true])->assertForbidden();
+        $this->actingAs($stranger)->postJson($this->url($org).'/lines', $this->line())->assertForbidden();
+        $this->actingAs($stranger)->postJson($this->url($org).'/read')->assertForbidden();
+        $this->open($agent, $org, ['intro' => 'Every cent, for everybody.']);
+        $this->signOut();
+        $this->getJson($this->url($org))->assertJsonPath('intro', 'Every cent, for everybody.')->assertJsonPath('costs.lines.0.title', 'Google Cloud')->assertJsonPath('can_manage', false)->assertJsonPath('settings', null);
+        $this->get($this->url($org))->assertOk();
+        $this->getJson($this->url('00000000-0000-4000-8000-000000000000'))->assertNotFound();
+
+        DB::table('organizations')->where('id', $org)->update(['carried_by' => 'template']);
+        DB::table('org_open_books')->delete();
+        $this->getJson($this->url($org))->assertJsonPath('open', true);
+        $this->actingAs($agent)->putJson($this->url($org), ['open' => false])->assertOk();
+        $this->signOut();
+        $this->getJson($this->url($org))->assertJsonPath('open', false);
+    }
+
+    public function test_every_payment_of_the_box_is_a_receipt_with_no_payer_and_a_donation_request_shows_the_costs(): void
+    {
+        $agent = $this->person('agent@example.org');
+        $org = $this->madeOrg($agent, 'Garden Club');
+        $this->connectStripe($agent, 'organization', $org);
+        $gift = $this->payButton($agent, 'organization', $org, ['name' => 'Give', 'kind' => 'gift', 'suggested' => ['10']]);
+        $plain = $this->payButton($agent, 'organization', $org, ['name' => 'Seeds', 'amount' => '4']);
+        $this->fakeStripe();
+        $this->postJson("/pay/$gift/checkout", ['amount' => '25'])->assertOk();
+        $this->stripeNotice($this->payAtStripe(), 'evt_1')->assertOk();
+        $this->postJson("/pay/$plain/checkout")->assertOk();
+        $this->stripeNotice($this->payAtStripe(), 'evt_2')->assertOk();
+        DB::table('payment_reports')->where('button_id', $gift)->update(['refunded_minor' => 500, 'payer_name' => 'Pat Payer']);
+        $this->actingAs($agent)->putJson($this->url($org), ['open' => true, 'button_id' => $plain])->assertStatus(422);
+        $this->open($agent, $org, ['button_id' => $gift]);
+        $this->postJson($this->url($org).'/lines', $this->line(['amount' => '30']))->assertOk();
+        $this->postJson($this->url($org).'/lines', $this->line(['kind' => 'receipt', 'title' => 'Restream sign-up credits of 2026', 'amount' => '10', 'currency' => 'EUR', 'day' => '2027-02-01']))->assertOk();
+        $this->signOut();
+
+        $r = $this->getJson($this->url($org))->assertOk();
+        $this->assertStringNotContainsString('Pat', $r->getContent());
+        $view = $r->json();
+        $this->assertEqualsCanonicalizing([['A donation', '20.00 USD'], ['A payment', '4.00 USD'], ['Restream sign-up credits of 2026', '10.00 EUR']],
+            array_map(fn ($l) => [$l['title'], $l['amount']], $view['receipts']['lines']));
+        $this->assertSame([['currency' => 'EUR', 'received' => '10.00 EUR', 'paid' => '0.00 EUR', 'left' => '10.00 EUR', 'short' => false],
+            ['currency' => 'USD', 'received' => '24.00 USD', 'paid' => '30.00 USD', 'left' => '-6.00 USD', 'short' => true]], $view['sums']);
+        $this->assertSame(['name' => 'Give', 'href' => "/pay/$gift"], $view['donate']);
+        $this->assertSame([['title' => 'Google Cloud', 'amount' => '30.00 USD']], $view['by_service']);
+
+        // The donation block of the site of the organization says the same.
+        $site = $this->madeSite($agent, 'garden', 'Garden Club', 'organization', $org);
+        $this->saveBlocks($agent, $site, $site['front_page_id'], [['kind' => 'donate', 'data' => ['button' => $gift]]])->assertOk();
+        $this->publishMade($agent, $site);
+        $this->signOut();
+        $this->get('/site/garden')->assertOk()->assertSee('Paid out this year: 30.00 USD.')->assertSee('href="'.$this->url($org).'"', false);
+        $this->actingAs($agent)->putJson($this->url($org), ['open' => false])->assertOk();
+        $this->signOut();
+        $this->get('/site/garden')->assertOk()->assertDontSee('Paid out this year')->assertDontSee('open-accounts');
+    }
+
+    public function test_a_line_needs_an_amount_and_a_day_and_a_line_taken_back_stays_with_its_mark(): void
+    {
+        $agent = $this->person('agent@example.org');
+        $org = $this->madeOrg($agent, 'Garden Club');
+        $this->open($agent, $org);
+        foreach ([['amount' => '0'], ['amount' => 'much'], ['amount' => '-5'], ['day' => '2027-02-30'], ['day' => '2028-01-01'], ['currency' => 'XXX'], ['kind' => 'gift'], ['title' => ' ']] as $bad) {
+            $this->postJson($this->url($org).'/lines', $this->line($bad))->assertStatus(422);
+        }
+        $this->postJson($this->url($org).'/lines', $this->line())->assertOk();
+        $id = $this->postJson($this->url($org).'/lines', $this->line(['title' => 'Wrong', 'amount' => '99', 'day' => '2027-02-02']))->json('books.costs.lines.0.id');
+        $other = $this->madeOrg($agent, 'Other');
+        $this->deleteJson($this->url($other)."/lines/$id")->assertStatus(422);
+        $v = $this->deleteJson($this->url($org)."/lines/$id")->assertOk()->json('books');
+        $this->assertSame([true, 'Wrong'], [$v['costs']['lines'][0]['taken_back'], $v['costs']['lines'][0]['title']]);
+        $this->assertSame('12.50 USD', $v['sums'][0]['paid']);
+        $this->deleteJson($this->url($org)."/lines/$id")->assertStatus(422);
+        // The years and the pages.
+        for ($i = 0; $i < OpenBooks::PER_PAGE; $i++) {
+            app(OpenBooks::class)->add($agent, $org, 'cost', "Line $i", '1', 'USD', '2025-06-01');
+        }
+        app(OpenBooks::class)->add($agent, $org, 'cost', 'First', '1', 'USD', '2025-05-01');
+        $v = $this->getJson($this->url($org).'?year=2025')->json();
+        $this->assertSame([[2027, 2026, 2025], true, OpenBooks::PER_PAGE], [$v['years'], $v['costs']['more'], count($v['costs']['lines'])]);
+        $v = $this->getJson($this->url($org).'?year=2025&costs=2')->json();
+        $this->assertSame([false, 'First'], [$v['costs']['more'], $v['costs']['lines'][0]['title']]);
+    }
+
+    private function account(object $agent, string $org, string $service, array $config): string
+    {
+        return (string) $this->actingAs($agent)->postJson("/organizations/$org/accounts", ['service' => $service, 'name' => $service, 'config' => $config, 'client_secret' => 'made-up-secret'])->assertCreated()->json('id');
+    }
+
+    public function test_the_costs_are_read_from_twilio_and_azure_and_a_month_is_never_counted_twice(): void
+    {
+        $agent = $this->person('agent@example.org');
+        $org = $this->madeOrg($agent, 'Garden Club');
+        $price = '7.105';
+        $azure = 200;
+        $asked = [];
+        Http::fake(function (OutRequest $r) use (&$price, &$azure, &$asked) {
+            $asked[] = $r->url();
+            if (str_starts_with($r->url(), 'https://api.twilio.com/2010-04-01/Accounts/AC0made0up/Usage/Records/Monthly.json')) {
+                $this->assertSame('Basic '.base64_encode('SK0made0up:made-up-secret'), $r->header('Authorization')[0]);
+
+                return Http::response(['usage_records' => [['start_date' => '2027-02-01', 'price' => $price, 'price_unit' => 'usd'], ['start_date' => '2027-01-01', 'price' => '3', 'price_unit' => 'usd'], ['start_date' => '2026-12-01', 'price' => '0', 'price_unit' => 'usd']]]);
+            }
+            if ($r->url() === 'https://login.microsoftonline.com/made-up-tenant/oauth2/v2.0/token') {
+                return Http::response(['access_token' => 'made-up-token', 'expires_in' => 3600]);
+            }
+            if (str_starts_with($r->url(), 'https://management.azure.com/subscriptions/made-up-sub/providers/Microsoft.CostManagement/query')) {
+                $this->assertSame('Bearer made-up-token', $r->header('Authorization')[0]);
+
+                return Http::response(['properties' => ['columns' => [['name' => 'Cost'], ['name' => 'BillingMonth'], ['name' => 'Currency']], 'rows' => [[41.239, '2027-02-01T00:00:00', 'EUR'], [40, '2027-01-01T00:00:00', 'EUR']]]], $azure);
+            }
+
+            return Http::response([], 404);
+        });
+        $twilio = $this->account($agent, $org, 'twilio_costs', ['account_sid' => 'AC0made0up', 'key_sid' => 'SK0made0up']);
+        $this->account($agent, $org, 'azure_costs', ['tenant' => 'made-up-tenant', 'client_id' => 'made-up-client', 'subscription_id' => 'made-up-sub']);
+        $this->postJson("/organizations/$org/accounts", ['service' => 'twilio_costs', 'name' => 'x', 'config' => ['account_sid' => '../x', 'key_sid' => 'SK1'], 'client_secret' => 'y'])->assertStatus(422);
+
+        $j = $this->postJson($this->url($org).'/read')->assertOk()->json();
+        $this->assertSame([true, true], array_column($j['said'], 'ok'));
+        $this->assertFalse($j['books']['open'], 'A reading opens nothing.');
+        $lines = fn ($b) => array_map(fn ($l) => [$l['day'], $l['title'], $l['amount'], $l['source']], $b['costs']['lines']);
+        $this->assertEqualsCanonicalizing([['2027-02-10', 'Twilio costs', '7.11 USD', 'read'], ['2027-01-31', 'Twilio costs', '3.00 USD', 'read'], ['2027-02-10', 'Microsoft Azure costs', '41.24 EUR', 'read'], ['2027-01-31', 'Microsoft Azure costs', '40.00 EUR', 'read']], $lines($j['books']));
+        $this->assertStringContainsString('StartDate=2026-03-01', implode(' ', $asked));
+        $this->assertStringNotContainsString('made-up-secret', json_encode($j));
+        $this->deleteJson($this->url($org).'/lines/'.$j['books']['costs']['lines'][0]['id'])->assertStatus(422);
+
+        // The daily step reads the month that still runs again, only while the accounts are open. One service that fails stops nothing.
+        $price = '9';
+        $azure = 500;
+        $daily = fn () => app(CostReader::class)->daily(app(OpenBooks::class));
+        $this->assertSame(0, $daily());
+        $this->open($agent, $org);
+        Carbon::setTestNow('2027-02-12 05:10:00');
+        $this->assertSame(1, $daily());
+        $v = $this->getJson($this->url($org))->json();
+        $this->assertCount(4, $v['costs']['lines']);
+        $this->assertContains(['2027-02-12', 'Twilio costs', '9.00 USD', 'read'], $lines($v));
+        $this->assertContains(['2027-02-10', 'Microsoft Azure costs', '41.24 EUR', 'read'], $lines($v));
+        $this->assertSame([true, false], array_column($v['settings']['accounts'], 'ok'));
+        $this->assertNotNull($v['settings']['accounts'][1]['read_at'], 'the day of the last good reading stays');
+
+        // The officer switches the use off: nothing is read any more.
+        $this->patchJson("/organizations/$org/accounts/$twilio", ['uses' => []])->assertOk();
+        $this->assertSame([false, false], array_column($this->postJson($this->url($org).'/read')->json('said'), 'ok'));
+    }
+
+    public function test_the_test_of_a_cost_account_calls_the_service(): void
+    {
+        $agent = $this->person('agent@example.org');
+        $org = $this->madeOrg($agent, 'Garden Club');
+        Http::fake(['https://api.twilio.com/2010-04-01/Accounts/AC1/Usage/Records/ThisMonth.json*' => Http::response(['usage_records' => []]), '*' => Http::response([], 404)]);
+        $id = $this->account($agent, $org, 'twilio_costs', ['account_sid' => 'AC1', 'key_sid' => 'SK1']);
+        $this->postJson("/organizations/$org/accounts/$id/check")->assertOk()->assertJsonPath('ok', true);
+        $offer = collect(OrgAccounts::services())->keyBy('id');
+        $this->assertSame([['read'], 'accounts'], [$offer['azure_costs']['uses'], $offer['azure_costs']['group']]);
+        $this->assertNotNull($offer['twilio_costs']['note']);
+    }
+}
