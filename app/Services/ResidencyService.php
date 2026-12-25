@@ -336,7 +336,7 @@ class ResidencyService implements ResidencyHandlerDelegate
             \App\Jobs\HandleOfficeholderRelocationJob::dispatch((string) $claim->user_id)->afterCommit();
 
             // W-1116: a move hides the map entry of the person until the person chooses again.
-            app(\App\Services\Atlas\MapChoices::class)->residenceChanged((string) $claim->user_id);
+            app(\App\Services\Atlas\MapChoiceMove::class)->residenceChanged((string) $claim->user_id);
         }
 
         // ── Privacy purge: raw coordinates never outlive verification ───────

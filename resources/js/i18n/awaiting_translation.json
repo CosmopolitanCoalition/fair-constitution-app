@@ -2,7 +2,7 @@
   "note": "Made by scripts/i18n/awaiting.mjs. English text that waits for a translation; it renders as the English fallback until then. \"finished\" names each finished language and what it lacks since then. \"waiting\" names what the other languages lack. Do not edit by hand.",
   "finished": {
     "es": {
-      "texts": 2549,
+      "texts": 2551,
       "namespaces": [
         "c_connlist.json",
         "c_worklist.json"
@@ -1988,6 +1988,8 @@
         "The mail server is on. The box starts it now. The first start can take some minutes.",
         "The mail server of this box",
         "The mailbox does not hold this mail any more.",
+        "The map shows you as the area :place, with your name.",
+        "The map shows you as the area :place, without your name.",
         "The member level \":level\" could not be made in this organization. :why",
         "The members of one organization see this.",
         "The message is kept. Tell the caller that it is passed on.",
@@ -2350,7 +2352,7 @@
       ]
     },
     "fr": {
-      "texts": 2549,
+      "texts": 2551,
       "namespaces": [
         "c_connlist.json",
         "c_worklist.json"
@@ -4336,6 +4338,8 @@
         "The mail server is on. The box starts it now. The first start can take some minutes.",
         "The mail server of this box",
         "The mailbox does not hold this mail any more.",
+        "The map shows you as the area :place, with your name.",
+        "The map shows you as the area :place, without your name.",
         "The member level \":level\" could not be made in this organization. :why",
         "The members of one organization see this.",
         "The message is kept. Tell the caller that it is passed on.",
@@ -4698,7 +4702,7 @@
       ]
     },
     "it": {
-      "texts": 2549,
+      "texts": 2551,
       "namespaces": [
         "c_connlist.json",
         "c_worklist.json"
@@ -6684,6 +6688,8 @@
         "The mail server is on. The box starts it now. The first start can take some minutes.",
         "The mail server of this box",
         "The mailbox does not hold this mail any more.",
+        "The map shows you as the area :place, with your name.",
+        "The map shows you as the area :place, without your name.",
         "The member level \":level\" could not be made in this organization. :why",
         "The members of one organization see this.",
         "The message is kept. Tell the caller that it is passed on.",
@@ -7046,7 +7052,7 @@
       ]
     },
     "pt": {
-      "texts": 2549,
+      "texts": 2551,
       "namespaces": [
         "c_connlist.json",
         "c_worklist.json"
@@ -9032,6 +9038,8 @@
         "The mail server is on. The box starts it now. The first start can take some minutes.",
         "The mail server of this box",
         "The mailbox does not hold this mail any more.",
+        "The map shows you as the area :place, with your name.",
+        "The map shows you as the area :place, without your name.",
         "The member level \":level\" could not be made in this organization. :why",
         "The members of one organization see this.",
         "The message is kept. Tell the caller that it is passed on.",
@@ -9470,7 +9478,7 @@
     ],
     "page_texts": 26901,
     "root_texts": 3,
-    "server_texts": 13968,
+    "server_texts": 13970,
     "groups": [
       {
         "languages": "all",
@@ -18998,6 +19006,8 @@
           "The map is not ready on this node yet.",
           "The map is proposed. A chamber vote is open.",
           "The map is recorded.",
+          "The map shows you as the area :place, with your name.",
+          "The map shows you as the area :place, without your name.",
           "The mark is on the front page now. Press \"Verify\" at the search service.",
           "The mark is saved. Publish the site, so the search service can see it.",
           "The market page shows what is offered and what each thing costs.",

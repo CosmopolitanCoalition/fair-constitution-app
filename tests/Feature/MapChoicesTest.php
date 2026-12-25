@@ -7,6 +7,7 @@ use App\Http\Middleware\RedirectIfSetupIncomplete;
 use App\Models\User;
 use App\Services\Atlas\AtlasPeople;
 use App\Services\Atlas\AtlasPoints;
+use App\Services\Atlas\MapChoiceMove;
 use App\Services\Atlas\MapChoices;
 use App\Services\Atlas\MapSquare;
 use App\Services\Atlas\MapViewer;
@@ -429,7 +430,7 @@ class MapChoicesTest extends TestCase
         $this->live($uid, 'port');
         // The read itself sees the new home, also before the hook has run.
         $this->assertNull($this->choices()->entry(MapViewer::person((string) Str::uuid()), 'person', $uid));
-        $this->choices()->residenceChanged($uid);
+        app(MapChoiceMove::class)->residenceChanged($uid);
         $this->assertTrue($this->choices()->state($ann, 'person', $uid)['held']);
         // A return to the old home does not show the old entry again.
         $this->live($uid, 'town');
@@ -442,9 +443,9 @@ class MapChoicesTest extends TestCase
         $this->assertNull($this->choices()->choose($ann, 'person', $uid, ['level' => 'counted']));
         $this->assertTrue(app(AtlasPeople::class)->isOn($uid));
         $this->live($uid, 'port');
-        $this->choices()->residenceChanged($uid);
+        app(MapChoiceMove::class)->residenceChanged($uid);
         $this->assertFalse(app(AtlasPeople::class)->isOn($uid));
-        $this->assertStringContainsString('MapChoices::class)->residenceChanged((string) $claim->user_id)', (string) file_get_contents(app_path('Services/ResidencyService.php')));
+        $this->assertStringContainsString('MapChoiceMove::class)->residenceChanged((string) $claim->user_id)', (string) file_get_contents(app_path('Services/ResidencyService.php')));
     }
 
     public function test_the_levels_never_show_together_and_the_older_switches_keep_their_meaning(): void

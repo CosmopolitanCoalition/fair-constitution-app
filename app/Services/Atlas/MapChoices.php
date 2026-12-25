@@ -34,7 +34,7 @@ use Illuminate\Support\Str;
  *   - A place with fewer people than the floor, or with an unknown number, is too small. The next
  *     larger place is used.
  *   - A child of a household is hidden or counted. A named entry is not offered and not shown.
- *   - After a move of the home the entry is hidden until the owner chooses again.
+ *   - After a move of the home the entry is hidden until the owner chooses again (MapChoiceMove).
  *   - Every read goes through entry() or layer(). A reader outside the audience gets the same answer
  *     as for somebody who never chose: nothing.
  *
@@ -44,7 +44,7 @@ use Illuminate\Support\Str;
  */
 class MapChoices
 {
-    public const TABLE = 'map_choices';
+    public const TABLE = MapChoiceMove::TABLE;
 
     public const SELF = AtlasPoints::SELF;
 
@@ -304,25 +304,6 @@ class MapChoices
             return;
         }
         $this->write($type, $id, self::blank('hidden'), $by);
-    }
-
-    /**
-     * The confirmed home of a person changed (ResidencyService). The entry is hidden until the
-     * person chooses again. A count made with a choice is taken back too.
-     */
-    public function residenceChanged(string $userId): void
-    {
-        if (! $this->ready()) {
-            return;
-        }
-        $row = $this->row('person', $userId);
-        if ($row === null || $row->level === 'hidden') {
-            return;
-        }
-        DB::table(self::TABLE)->where('id', $row->id)->update(['held_at' => now(), 'revision' => (int) $row->revision + 1, 'updated_at' => now()]);
-        if ($row->level === 'counted') {
-            $this->people->optOut($userId);
-        }
     }
 
     /** The account of a person is closed: nothing of the person stays on the map. */
