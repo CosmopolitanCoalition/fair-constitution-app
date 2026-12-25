@@ -84,7 +84,7 @@ const bootstrapBoardActive = () =>
                 <Stat :label="t('c_jurisdictions.bootstrap.threshold_note', 'critical population threshold')" :value="localeFmt.number(threshold.required)" />
             </div>
             <p>
-                {{ t('c_jurisdictions.bootstrap.verified_of', { verified: localeFmt.number(threshold.verified), required: localeFmt.number(threshold.required) }) }}
+                {{ t('c_jurisdictions.bootstrap.verified_of', { verified: localeFmt.number(threshold.verified), required: localeFmt.number(threshold.required), count: threshold.required }) }}
                 <CivicChip v-if="threshold.verified >= threshold.required" tone="ok" icon="check">{{ t('c_jurisdictions.bootstrap.badge_complete', 'Complete') }}</CivicChip>
                 <CivicChip v-else tone="muted" icon="clock">{{ t('c_jurisdictions.bootstrap.badge_pending', 'Pending') }}</CivicChip>
             </p>

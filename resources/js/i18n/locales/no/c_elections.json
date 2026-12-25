@@ -230,7 +230,6 @@
   "results.download_csv": "Last ned full opptellingslogg (CSV)",
   "results.droop_quota_sr": "Droop-kvote {n}",
   "results.elected_round": "valgt · runde {round}",
-  "results.elected_title": "Valgt — {n} av {total} seter",
   "results.intro": "Hvert sete fylles i denne ene opptellingen. Stemmen din går til ditt neste valg når din favoritt enten vinner med margin eller blir eliminert, slik at ingen stemmer går tapt. Skriveinnføringer telles nøyaktig som finalister, og den fullstendige loggen nedenfor er offentlig og kan revideres.",
   "results.mid_label": "Runder {a}–{b} — utvid en runde for å se stemmeoverføringer",
   "results.observers_caption": "Registrerte observatører",

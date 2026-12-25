@@ -348,7 +348,7 @@ class MinutesDraftBuilder
             false => 'not met',
             default => 'not counted',
         };
-        $lines[] = __('Quorum: :quorum. :present of :serving_at_open serving members present. Quorum needs :quorum_required.', ['quorum' => $quorum, 'present' => $present, 'serving_at_open' => ($head['serving_at_open'] ?? count($attendance['members'])), 'quorum_required' => $head['quorum_required'] ?? '-']);
+        $lines[] = trans_choice('{1} Quorum: :quorum. :present of :serving_at_open serving member present. Quorum needs :quorum_required.|[2,*] Quorum: :quorum. :present of :serving_at_open serving members present. Quorum needs :quorum_required.', (int) ($head['serving_at_open'] ?? count($attendance['members'])), ['quorum' => $quorum, 'present' => $present, 'serving_at_open' => ($head['serving_at_open'] ?? count($attendance['members'])), 'quorum_required' => $head['quorum_required'] ?? '-']);
         if (($head['guests_present'] ?? 0) > 0) {
             // Guests have no account and no seat. They hold no act in the minutes, only this count.
             $lines[] = __('Guests present: :guests_present.', ['guests_present' => $head['guests_present']]);

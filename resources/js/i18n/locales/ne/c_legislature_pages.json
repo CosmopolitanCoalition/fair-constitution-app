@@ -202,7 +202,6 @@
   "districts.giant_incomplete_title": "यस दायरा भित्र विनियोजन नभएका कम्पोजिटेबल सन्तानहरू",
   "districts.giant_none_title": "अहिलेसम्म कुनै उप-निर्वाचन क्षेत्रहरू छैनन्",
   "districts.giant_overage_title": "सन्तान निर्वाचन क्षेत्रहरू विनियोजित बजेट भन्दा बढी छन्",
-  "districts.giant_partial_title": "{budget} मध्ये {assigned} सिटहरू विनियोजित",
   "districts.halt_autoseed": "अटोसिड रोक्नुहोस्",
   "districts.halt_note": "वर्तमान दायरा कमिट भएपछि रोकिन्छ",
   "districts.halt_requested": "रोक्न अनुरोध गरिएको छ — वर्तमान दायरा पूरा गरी, त्यसपछि रोकिँदैछ…",

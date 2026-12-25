@@ -628,10 +628,6 @@
     "provider": "second-pass:claude-sonnet-5-6",
     "second_pass_reason": "\"Up\" is the uptime of the node; \"actif à 99 %\" reads as partly active, and the uptime column already says \"Disponibilité\"."
   },
-  "atlas.nodes_alive_of": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "atlas.nodes_operators": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -1707,10 +1703,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "coverage.stat_wired": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "coverage.tour_ok": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },

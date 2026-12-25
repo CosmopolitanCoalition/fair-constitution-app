@@ -123,7 +123,6 @@
   "review_issues_section.col_level": "स्तर",
   "review_issues_section.col_name": "नाम",
   "review_issues_section.col_population": "जनसंख्या",
-  "review_issues_section.coverage_line": "{total} में से {withPop} अधिकार-क्षेत्रों की जनसंख्या है",
   "review_issues_section.decision_saved_title": "निर्णय इस सत्र में सहेजा गया",
   "review_issues_section.empty_state": "डेटा गुणवत्ता की कोई समस्या नहीं मिली। सेटअप पूरा करने के लिए तैयार।",
   "review_issues_section.heading": "डेटा गुणवत्ता समीक्षा",

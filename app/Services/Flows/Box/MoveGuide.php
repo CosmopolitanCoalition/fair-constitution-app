@@ -65,7 +65,7 @@ final class MoveGuide
             $move === null => self::state(false, __('There is no file of this site yet. Go back and make it.'), null),
             $move['file'] => self::state(true, __('The file is ready. Download it on the page of the site.'), $page),
             $move['state'] === 'failed' => self::state(false, $move['message'], $page),
-            default => self::state(false, __('The box makes the file: :done of :total parts are done.', ['done' => $move['done'], 'total' => $move['total']]), $page),
+            default => self::state(false, trans_choice('{1} The box makes the file: :done of :total part is done.|[2,*] The box makes the file: :done of :total parts are done.', (int) $move['total'], ['done' => $move['done'], 'total' => $move['total']]), $page),
         };
     }
 

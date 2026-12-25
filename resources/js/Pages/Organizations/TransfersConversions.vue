@@ -269,7 +269,7 @@ function consentBadge(at) {
                     <span class="frame-row-end">
                         <span v-if="row.status === 'adopted'" class="frame-chip frame-chip--ok"><Icon name="check" size="sm" />{{ t('c_institutions.transfers_conversions.adopted', 'adopted') }}</span>
                         <template v-else>
-                            <span class="frame-chip frame-chip--info"><Icon name="users" size="sm" />{{ t('c_institutions.transfers_conversions.holders_consent', { consented: row.consented, holders: row.holders }) }}</span>
+                            <span class="frame-chip frame-chip--info"><Icon name="users" size="sm" />{{ t('c_institutions.transfers_conversions.holders_consent', { consented: row.consented, holders: row.holders, count: row.holders }) }}</span>
                             <button v-if="!row.i_consented && row.status === 'proposed'" type="button" class="btn btn--primary btn--sm" @click="consentRestructure(row.consent_url)">{{ t('c_institutions.transfers_conversions.consent_btn', 'Consent') }}</button>
                             <span v-else-if="row.i_consented" class="frame-chip frame-chip--ok"><Icon name="check" size="sm" />{{ t('c_orgspace_gov.you_consented') }}</span>
                         </template>

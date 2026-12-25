@@ -230,7 +230,6 @@
   "results.download_csv": "I-download ang buong rekord ng pagbilang (CSV)",
   "results.droop_quota_sr": "Droop quota {n}",
   "results.elected_round": "nahalal · round {round}",
-  "results.elected_title": "Nahalal — {n} sa {total} na puwesto",
   "results.intro": "Lahat ng puwesto ay napupunan sa iisang pagbilang na ito. Ang iyong boto ay lilipat sa susunod mong pinili kapag ang paborito mo ay nanalo na may sobrang boto o na-eliminate, kaya walang nasasayang na boto. Ang mga write-in ay binibilang gaya ng mga finalist, at ang buong rekord sa ibaba ay pampubliko at maaaring i-awdit.",
   "results.mid_label": "Rounds {a}–{b} — i-expand ang anumang round para sa mga transfer ng boto",
   "results.observers_caption": "Mga opisyal na tagamasid",

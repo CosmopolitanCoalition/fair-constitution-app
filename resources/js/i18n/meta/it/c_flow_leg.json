@@ -85,10 +85,6 @@
     "provider": "second-pass:claude-sonnet-5-6",
     "second_pass_reason": "\"in aula nella camera\" was a clumsy literal phrase."
   },
-  "cm_b_need": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "cm_b_none": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -628,10 +624,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "pt_check_who_q": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "pt_count": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -1630,10 +1622,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "sp_q_not_counted": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "sp_q_present": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },

@@ -1887,7 +1887,7 @@ class SetupController extends Controller
             $m['live'] = [
                 'label'   => $labels === []
                     ? (count($cats) === 0 ? __('scan starting: 6 detectors')
-                                          : __(':count detectors done', ['count' => count($cats)]))
+                                          : trans_choice('{1} :count detector done|[2,*] :count detectors done', count($cats), ['count' => count($cats)]))
                     : trans_choice('{1} :labels — :flags_so_far flag|[2,*] :labels — :flags_so_far flags', (int) $flagsSoFar, ['labels' => implode(' · ', array_slice($labels, 0, 3)), 'flags_so_far' => \App\Support\ReaderLanguage::number($flagsSoFar)]),
                 'current' => $current,
                 'total'   => $totalUnits,

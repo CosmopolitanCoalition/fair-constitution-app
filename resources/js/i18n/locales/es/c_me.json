@@ -16,8 +16,6 @@
   "ach_verified_body": "Se marcan cuando el registro permanente muestra el acto, como una presentación, una toma de escaño o una confirmación. Una entrada de votación lee solo el sobre sellado que demuestra que usted participó. Su papeleta de voto nunca se abre.",
   "ach_verified_title": "Primeros pasos cívicos",
   "ak_issued_none_body": "Use el formulario de arriba para prestar una clave a una persona. Cada uso compartido que haga aparece aquí con su consumo.",
-  "ak_limit_text_day": "{used} de {max} fragmentos de texto hoy",
-  "ak_limit_text_month": "{used} de {max} fragmentos de texto este mes",
   "ak_limits_note": "Fije al menos uno. Una solicitud es una llamada al modelo. Los fragmentos de texto miden cuánto texto entra y sale. El día y el mes empiezan a medianoche UTC.",
   "ak_received_none_body": "Cuando el equipo, su hogar o una organización compartan con usted una clave de modelo, aparece aquí con sus límites.",
   "ak_text_day": "Fragmentos de texto cada día",

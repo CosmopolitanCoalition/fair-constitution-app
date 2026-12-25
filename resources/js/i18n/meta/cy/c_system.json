@@ -627,10 +627,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "atlas.nodes_alive_of": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "atlas.nodes_operators": {
     "status": "machine",
     "provider": "ollama"
@@ -1687,10 +1683,6 @@
     "provider": "ollama"
   },
   "coverage.stat_wired": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "coverage.tour_ok": {
     "status": "machine",
     "provider": "ollama"
   },

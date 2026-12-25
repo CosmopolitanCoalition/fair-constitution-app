@@ -711,10 +711,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "case_docket.cases_shown": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "case_docket.claim_label": {
     "status": "machine",
     "provider": "ollama"
@@ -2478,10 +2474,6 @@
     "provider": "ollama"
   },
   "transfers_conversions.governor_offers_note": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "transfers_conversions.holders_consent": {
     "status": "machine",
     "provider": "ollama"
   },

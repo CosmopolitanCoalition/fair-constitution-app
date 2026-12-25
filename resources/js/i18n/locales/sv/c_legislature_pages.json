@@ -202,7 +202,6 @@
   "districts.giant_incomplete_title": "Otilldelade sammansättningsbara underobjekt inom detta område",
   "districts.giant_none_title": "Inga under-valkretsar än",
   "districts.giant_overage_title": "Under-valkretsar överstiger tilldelad budget",
-  "districts.giant_partial_title": "{assigned} av {budget} platser tilldelade",
   "districts.halt_autoseed": "Stoppa autoseed",
   "districts.halt_note": "stoppar efter att nuvarande område bekräftats",
   "districts.halt_requested": "Stopp begärt — slutför nuvarande område, stoppar sedan…",

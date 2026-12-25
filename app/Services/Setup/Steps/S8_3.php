@@ -141,7 +141,7 @@ class S8_3 extends BaseStepPage
 
         return [
             'next' => null,
-            'summary' => __(':on of :all channels on', ['on' => $on, 'all' => count(InstanceCapability::CHANNELS)]),
+            'summary' => trans_choice('{1} :on of :all channel on|[2,*] :on of :all channels on', count(InstanceCapability::CHANNELS), ['on' => $on, 'all' => count(InstanceCapability::CHANNELS)]),
             'reload' => false,
         ];
     }

@@ -696,7 +696,7 @@ class CaseController extends Controller
             'seats' => $seats,
             'open_seats' => $standing['open'],
             'open_reason' => $standing['open'] > 0
-                ? __(':seated of :size judges of this panel still sit on the court. A panel is odd in number, so it takes no vote now. The open seat is filled from the other judges of the court at the next act of the panel. With no other judge, the panel waits until the court seats one.', ['seated' => $standing['seated'], 'size' => $standing['size']])
+                ? trans_choice('{1} :seated of :size judge of this panel still sits on the court. A panel is odd in number, so it takes no vote now. The open seat is filled from the other judges of the court at the next act of the panel. With no other judge, the panel waits until the court seats one.|[2,*] :seated of :size judges of this panel still sit on the court. A panel is odd in number, so it takes no vote now. The open seat is filled from the other judges of the court at the next act of the panel. With no other judge, the panel waits until the court seats one.', (int) $standing['size'], ['seated' => $standing['seated'], 'size' => $standing['size']])
                 : null,
             'severity' => (string) $panel->severity_basis,
             // ENGINE snapshots — the CLK-16 hard constraint, read off the row.

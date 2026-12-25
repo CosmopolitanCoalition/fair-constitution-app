@@ -5,8 +5,6 @@
   "fetch_referred": "Récupérer les fichiers de carte depuis le nœud indiqué",
   "file": "Fichier : {file}",
   "link_first": "Établissez d'abord une liaison avec ce nœud : {url}",
-  "load_progress": "Lignes dans {loaded} tables sur {total}. Index créés pour {indexed} tables sur {total}.",
-  "progress": "{done} fichiers sur {total}, {mb} Mo sur {mbTotal}.",
   "reason_accept_failed": "La carte est chargée, mais elle n'a pas été marquée comme acceptée.",
   "reason_already_here": "Ce boîtier contient déjà une carte.",
   "reason_bad_checksum": "Un fichier est arrivé erroné deux fois. Il ne correspondait pas à la liste.",

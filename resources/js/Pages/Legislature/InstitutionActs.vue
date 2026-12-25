@@ -92,7 +92,7 @@ function openConsent(process) { if (process.canOpen) send(process.open_url, {});
             <p v-if="constituents"><Link :href="filingUrl">{{ t('c_legislature_pages_b.institution_acts.all_processes', 'All conversion processes') }}</Link></p>
             <p v-if="!processes?.records.length">{{ t('c_legislature_pages_b.institution_acts.no_processes', 'No executive or court conversion processes for this legislature on this page.') }}</p>
             <article v-for="process in processes?.records" :key="process.id" class="act-record">
-                <h3>{{ process.name }}</h3><p>{{ process.status }} · {{ t('c_legislature_pages_b.institution_acts.consent_tally', { yes: process.yes, required: process.required, total: process.total }) }}</p>
+                <h3>{{ process.name }}</h3><p>{{ process.status }} · {{ t('c_legislature_pages_b.institution_acts.consent_tally', { yes: process.yes, required: process.required, total: process.total, count: process.required }) }}</p>
                 <Link :href="process.href">{{ t('c_legislature_pages_b.institution_acts.browse_decisions', 'Browse constituent decisions') }}</Link>
                 <p v-if="process.local_result">{{ t('c_legislature_pages_b.institution_acts.local_result', { result: process.local_result }) }}</p>
                 <button v-if="process.canOpen" type="button" :disabled="busy" @click="openConsent(process)">{{ t('c_legislature_pages_b.institution_acts.open_consent', 'Open this legislature’s consent vote') }}</button>

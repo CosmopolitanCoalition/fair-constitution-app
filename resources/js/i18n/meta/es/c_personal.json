@@ -196,10 +196,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "ace_progress_line": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "ace_ready_line": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -1423,14 +1419,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "aks_label_hint": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "aks_limit_requests_per_day": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "aks_limit_requests_per_month": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -3065,10 +3053,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "bkd_progress_fmt": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "bkd_region": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -3950,10 +3934,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "bxf_copy_started": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "bxf_counts": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -7035,10 +7015,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "cvu_settings_link": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "cvu_size": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -12256,10 +12232,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "imp_progress": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "imp_reads": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -12285,10 +12257,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "imp_runs_mine": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "imp_sent": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -20382,10 +20350,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "mdp_group": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "mdp_guest": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -22123,10 +22087,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "mrl_wait_count": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "mrl_wait_desk": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -22490,10 +22450,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "msr_rows": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "msr_rows_of": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -25266,10 +25222,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "nwc_chunks": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "nwc_col_actions": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -27315,10 +27267,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "opr_rule_majority": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "opr_rule_needs": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -31572,10 +31520,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "rep_checked_bad": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "rep_checked_good": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -31736,10 +31680,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "rep_owner_me": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "rep_parts": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -32600,10 +32540,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "rpk_group_tools": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "rpk_import_done": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -33643,11 +33579,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "rso_copy_elsewhere_line": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "\"su {store}\" breaks with a plural store such as tareas; this matches \"Su copia de {store}\"."
-  },
   "rso_copy_grant": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -34418,10 +34349,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "rtr_partial": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "rtr_promise_active": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -34735,10 +34662,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "sat_store_tasks": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "sat_sync_away": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -36481,10 +36404,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "shr_page_alt": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "shr_page_count": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -41828,14 +41747,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "vin_check_err": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "vin_check_files": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "vin_check_films": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },

@@ -148,7 +148,7 @@ onBeforeUnmount(() => clearTimeout(timer));
                     <span><strong>{{ c.target }}</strong></span>
                     <progress :value="c.bytes_done" :max="Math.max(1, c.bytes_total)" :aria-label="t('c_personal.bxf_percent', { n: c.percent })" />
                     <span class="muted">
-                        {{ t(`c_personal.bxf_state_${c.status}`) }} · {{ t('c_personal.bxf_counts', { done: c.files_done, total: c.files_total, part: sizeText(c.bytes_done), whole: sizeText(c.bytes_total), n: c.percent }) }}
+                        {{ t(`c_personal.bxf_state_${c.status}`) }} · {{ t('c_personal.bxf_counts', { count: c.files_total, done: c.files_done, total: c.files_total, part: sizeText(c.bytes_done), whole: sizeText(c.bytes_total), n: c.percent }) }}
                         <template v-if="c.status === 'running' && c.current"> · {{ c.current }}</template>
                         <template v-if="c.left_seconds"> · {{ t('c_personal.bxf_left', { time: timeText(c.left_seconds) }) }}</template>
                     </span>

@@ -70,7 +70,7 @@
   "ch_juror": "A juror and a witness",
   "ch_organizations": "Organizations",
   "ch_mesh": "The mesh of boxes",
-  "branches_count": "The tour has {n} stops. A guide with more than one branch plays each branch.",
+  "branches_count": "The tour has {n} stop. A guide with more than one branch plays each branch. | The tour has {n} stops. A guide with more than one branch plays each branch.",
   "branches_h": "The branches of {title}",
   "branch_place": "Branch {n} of {of}",
   "branch_pick": "Go to a branch of this guide",

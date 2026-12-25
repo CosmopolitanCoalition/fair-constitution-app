@@ -203,7 +203,7 @@ final class ReferendumGuide
             self::line('rf_out_count', ['yes' => $yes, 'no' => $no, 'pct' => $pct]),
             self::line($super ? 'rf_out_need_super' : 'rf_out_need_majority', ['required' => $required, 'cast' => $needs['cast'], 'count' => $needs['cast']]),
             self::line($passed ? 'rf_out_passed' : ($super && $yes >= $needs['majority'] ? 'rf_out_failed_super' : 'rf_out_failed'),
-                ['yes' => $yes, 'required' => $required]),
+                ['yes' => $yes, 'required' => $required, 'count' => $yes]),
         ];
 
         return ['passed' => $passed, 'threshold' => (string) $q->threshold, 'yes' => $yes, 'no' => $no, 'pct' => $pct,

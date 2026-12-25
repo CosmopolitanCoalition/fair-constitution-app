@@ -123,7 +123,6 @@
   "review_issues_section.col_level": "רמה",
   "review_issues_section.col_name": "שם",
   "review_issues_section.col_population": "אוכלוסייה",
-  "review_issues_section.coverage_line": "{withPop} מתוך {total} תחום שיפוט כוללים אוכלוסייה",
   "review_issues_section.decision_saved_title": "ההחלטה נשמרה במפגש זה",
   "review_issues_section.empty_state": "לא זוהו בעיות באיכות הנתונים. מוכן לסיום ההגדרה.",
   "review_issues_section.heading": "סקירת איכות נתונים",

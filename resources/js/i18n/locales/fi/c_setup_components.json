@@ -123,7 +123,6 @@
   "review_issues_section.col_level": "Taso",
   "review_issues_section.col_name": "Nimi",
   "review_issues_section.col_population": "Väkiluku",
-  "review_issues_section.coverage_line": "{withPop} / {total} hallintoalueella on väkiluku",
   "review_issues_section.decision_saved_title": "Päätös tallennettu tässä istunnossa",
   "review_issues_section.empty_state": "Tietojen laatuongelmia ei havaittu. Valmiina viimeistelemään asetukset.",
   "review_issues_section.heading": "Tietojen laadun tarkistus",

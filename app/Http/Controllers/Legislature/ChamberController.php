@@ -257,7 +257,7 @@ class ChamberController extends Controller
                 'desc'    => __('Every elected member takes the oath; the seat flips elected → seated.'),
                 'basis'   => 'Art. II §1',
                 'done_at' => $servingCount > 0 && $seatedCount === $servingCount ? 'all-seated' : null,
-                'note'    => __(':seated of :serving serving members seated', ['seated' => $seatedCount, 'serving' => $servingCount]),
+                'note'    => trans_choice('{1} :seated of :serving serving member seated|[2,*] :seated of :serving serving members seated', (int) $servingCount, ['seated' => $seatedCount, 'serving' => $servingCount]),
                 'act_href' => null,
             ],
             [

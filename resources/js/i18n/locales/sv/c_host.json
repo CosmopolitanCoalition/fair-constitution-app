@@ -55,7 +55,6 @@
   "proposals_mid": "; godkännanden av rolltilldelning finns på",
   "proposals_none": "Ingenting väntar på en mätare just nu.",
   "readiness": "Värdens beredskap",
-  "readiness_checks": "{count} beredskapskontroller",
   "roles": "Roller",
   "rollup.amber_none": "Beredskap har inte rapporterats.",
   "rollup.amber_some": "Vissa beredskapskontroller kräver åtgärd.",

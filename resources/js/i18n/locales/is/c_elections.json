@@ -230,7 +230,6 @@
   "results.download_csv": "Hlaða niður fullri teljingarskrár (CSV)",
   "results.droop_quota_sr": "Droop-kvóti {n}",
   "results.elected_round": "kjörinn · umferð {round}",
-  "results.elected_title": "Kjörinn — {n} af {total} sætum",
   "results.intro": "Öll sæti fyllast í þessari einu teljingu. Atkvæði þitt flytst til næsta valkosts þegar uppáhversframbjóðandinn vinnur með aukna atkvæði eða er útilokaður, svo enginn atkvæðaseðill glatist. Skrifaðir frambjóðendur eru taldir nákvæmlega eins og lokaframbjóðendur, og fulla skráin hér að neðan er opinber og endurskoðunarbeitt.",
   "results.mid_label": "Umferðir {a}–{b} — opna hverja umferð til að sjá atkvæðafærslur",
   "results.observers_caption": "Skráðir ábótamenn",

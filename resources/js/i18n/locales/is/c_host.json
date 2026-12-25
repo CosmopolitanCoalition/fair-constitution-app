@@ -55,7 +55,6 @@
   "proposals_mid": "; samþykktir á hlutverkagjöf eru á",
   "proposals_none": "Ekkert bíður eftir mælingum að augnablikinu.",
   "readiness": "Búnaður hýslunnar",
-  "readiness_checks": "{count} athuganir á búnaði",
   "roles": "Hlutverk",
   "rollup.amber_none": "Búnaður hefur ekki verið tilkynnt.",
   "rollup.amber_some": "Sumar athuganir á búnaði þurfa athygli.",

@@ -44,7 +44,7 @@ async function remove(p) {
             <div class="frame-card-head">
                 <span class="frame-mk sp-me" aria-hidden="true"><Icon name="image" size="sm" /></span>
                 <h2 id="shr-list">{{ t('c_personal.shr_page_title') }}</h2>
-                <span v-if="list.length" class="frame-chip"><Icon name="image" size="sm" />{{ t('c_personal.shr_page_count', { n: list.length, max }) }}</span>
+                <span v-if="list.length" class="frame-chip"><Icon name="image" size="sm" />{{ t('c_personal.shr_page_count', { n: list.length, max, count: max }) }}</span>
             </div>
             <EmptyState v-if="!list.length" icon="image" :title="t('c_me.scp_none_title')" :body="t('c_personal.shr_page_empty')">
                 <a class="btn btn--ghost btn--sm" href="/workspace/jarvis"><Icon name="sparkles" size="sm" />{{ t('c_me.scp_open_assistant') }}</a>

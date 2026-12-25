@@ -129,7 +129,7 @@
                  "that's everything" (world-scale chain scans run to thousands). -->
             <div v-if="flagsTruncated"
                  class="mb-2 px-2 py-1.5 rounded border border-amber-800 bg-amber-950/40 text-[11px] text-amber-200">
-                {{ t('c_shell_components.geodata_flag_queue.truncated', { count: flags.length, total: flagsTotal, status: statusFilter }) }}
+                {{ t('c_shell_components.geodata_flag_queue.truncated', { count: flags.length, total: flagsTotal, status: statusFilter }, flagsTotal) }}
             </div>
 
             <!-- Flags grouped by category. Each heading carries the Map Health

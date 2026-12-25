@@ -230,7 +230,6 @@
   "results.download_csv": "Pakua rekodi kamili ya hesabu (CSV)",
   "results.droop_quota_sr": "Kigezo cha Droop {n}",
   "results.elected_round": "amechaguliwa · raundi {round}",
-  "results.elected_title": "Amechaguliwa — {n} ya viti {total}",
   "results.intro": "Kila kiti hujazwa katika hesabu hii moja. Kura yako huhamia chaguo lako linalofuata wakati chaguo lako kuu linaposhinda kukiwa na ziada au linapoondolewa, hivyo hakuna kura inayopotea. Majina yaliyoandikwa huhesabiwa kama finalists, na rekodi kamili hapa chini ni ya umma na inaweza kukaguliwa.",
   "results.mid_label": "Raundi {a}–{b} — panua raundi yoyote kuona uhamishaji wa kura",
   "results.observers_caption": "Waangalizi wa rekodi",

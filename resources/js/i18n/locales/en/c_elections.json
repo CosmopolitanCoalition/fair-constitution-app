@@ -232,7 +232,7 @@
   "results.download_record": "Download the ballots to recount (JSON)",
   "results.droop_quota_sr": "Droop quota {n}",
   "results.elected_round": "elected · round {round}",
-  "results.elected_title": "Elected: {n} of {total} seats",
+  "results.elected_title": "Elected: {n} of {total} seat | Elected: {n} of {total} seats",
   "results.intro": "Every seat fills in this single count. Your vote moves to your next choice when your favorite either wins with room to spare or is eliminated, so no vote is wasted. Write-ins are counted exactly like finalists, and the full record below is public and auditable.",
   "results.mid_label": "Rounds {a} to {b}: expand any round for its vote transfers",
   "results.observers_caption": "Observers of record",

@@ -55,7 +55,6 @@
   "proposals_mid": "; aprovimet për dhënien e roleve ndodhen në",
   "proposals_none": "Asgjë nuk po pret për një matës aktualisht.",
   "readiness": "Gatishmëria e pritësit",
-  "readiness_checks": "kontrollet e gatishmërisë {count}",
   "roles": "Role",
   "rollup.amber_none": "Gatishmëria nuk është raportuar.",
   "rollup.amber_some": "Disa kontrolle të gatishmërisë kërkojnë vëmendje.",

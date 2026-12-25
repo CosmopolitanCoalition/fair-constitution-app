@@ -55,7 +55,6 @@
   "proposals_mid": "; lomu piešķiršanas apstiprinājumi atrodas",
   "proposals_none": "Šobrīd mērītājiem nav gaidījušu darbību.",
   "readiness": "Sērtas gatavība",
-  "readiness_checks": "{count} gatavības pārbaudes",
   "roles": "Lomas",
   "rollup.amber_none": "Gatavība nav ziņota.",
   "rollup.amber_some": "Dažām gatavības pārbaudēm nepieciešama uzmanība.",

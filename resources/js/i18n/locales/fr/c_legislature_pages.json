@@ -212,7 +212,6 @@
   "districts.giant_incomplete_title": "Collectivités regroupables non attribuées dans ce périmètre",
   "districts.giant_none_title": "Aucune sous-circonscription pour l'instant",
   "districts.giant_overage_title": "Les circonscriptions filles dépassent le budget réparti",
-  "districts.giant_partial_title": "Sièges attribués : {assigned} sur {budget}",
   "districts.halt_autoseed": "Arrêter le tracé auto",
   "districts.halt_note": "s'arrête après la validation du périmètre en cours",
   "districts.halt_requested": "Arrêt demandé : fin du périmètre en cours, puis arrêt…",

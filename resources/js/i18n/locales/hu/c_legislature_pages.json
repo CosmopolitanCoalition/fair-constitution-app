@@ -202,7 +202,6 @@
   "districts.giant_incomplete_title": "Kiosztatlan összetesítbarek ebben a körben",
   "districts.giant_none_title": "Még nincsenek al-választókerületek",
   "districts.giant_overage_title": "Az al-választókerületek meghaladják a kiosztott keretet",
-  "districts.giant_partial_title": "{assigned} kiosztva {budget} mandátumból",
   "districts.halt_autoseed": "Autóseed leállítása",
   "districts.halt_note": "megáll a jelenlegi kör lezárása után",
   "districts.halt_requested": "Leállítás kért — a jelenlegi kör befejezése, majd leállít...",

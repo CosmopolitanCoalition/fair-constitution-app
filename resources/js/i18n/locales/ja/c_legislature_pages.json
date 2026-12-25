@@ -202,7 +202,6 @@
   "districts.giant_incomplete_title": "このスコープ内で割り当てられていない合成可能な子要素があります",
   "districts.giant_none_title": "下位選挙区はまだありません",
   "districts.giant_overage_title": "子選挙区が割り当て予算を超えています",
-  "districts.giant_partial_title": "{budget} 議席中 {assigned} 議席が割り当て済み",
   "districts.halt_autoseed": "オートシードを停止",
   "districts.halt_note": "現在のスコープの確定後に停止します",
   "districts.halt_requested": "停止リクエストを受信 — 現在のスコープを完了して停止します…",

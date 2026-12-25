@@ -246,10 +246,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  ":chamber did not reach quorum: :present of :serving serving members took part.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   ":chamber has no members yet: hold an election. Nothing was refused; there is nobody seated to consider it.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -284,10 +280,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  ":count detectors done": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   ":count districts out of the [:floor,:ceiling] band": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -301,14 +293,6 @@
     "status": "machine",
     "provider": "second-pass:claude-sonnet-5-6",
     "second_pass_reason": "constituents here are places"
-  },
-  ":count of :seats seats filled. Refill by whole-house RCV (WF-LEG-13).": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  ":count of :total signed entries did not arrive on the first send. The retry delivered them.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
   },
   ":count orphaned row(s) at ADM:level (:code)": {
     "status": "machine",
@@ -379,10 +363,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   ":event, :place": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  ":failed of :due certificates were not renewed. The old certificates stay in use. The box tries again each night.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -603,27 +583,11 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  ":have of :need signatures": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   ":head\n:items\nPage: :href": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
   ":item: a sub-menu item, shown in the one menu row": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  ":jurisdiction at-large, :seats seats": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  ":jurisdiction, :seats seats": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  ":jurisdiction, district :number · :seats seats": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -1265,10 +1229,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  ":on of :all channels on": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   ":order_no struck by the court (:docket_no)": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -1522,14 +1482,6 @@
     "provider": "second-pass:claude-sonnet-5-6",
     "second_pass_reason": "\"con elezione\" is not Italian and \"insediato\" agreed with an unknown gender."
   },
-  ":seated of :serving serving members seated": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  ":seated of :size judges of this panel still sit on the court. A panel is odd in number, so it takes no vote now. The open seat is filled from the other judges of the court at the next act of the panel. With no other judge, the panel waits until the court seats one.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   ":seats seats is outside the constitutional band [:hard_floor, :hard_ceiling] — above :hard_ceiling the body must be subdivided.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -1680,10 +1632,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   ":value:jurisdiction legislature": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  ":votes of :seated jurors had voted": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -10625,10 +10573,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "Cloudflare refused the purge (answer :status). :sent of :count addresses were purged.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "Cloudflare refused the token.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -18037,10 +17981,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "It follows a moving name (:tag). What you get can change at any time.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "It got :yes yes votes. It needed :required_yes.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -28028,10 +27968,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "Quorum met, published to the public record.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "Quorum: :quorum. :present of :serving_at_open serving members present. Quorum needs :quorum_required.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -41023,10 +40959,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "The panel of this case is not full: :seated of :size judges are seated, and the court has no other judge to seat. A panel is odd in number, so it does not vote until the court seats a judge in the open seat.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "The panel records its verdict before the opinion that decides this case.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -53546,10 +53478,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "a row of :count columns, shown one after another": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "a site keeps pictures only": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -53571,10 +53499,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "ab wheel": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "about :count hours left": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },

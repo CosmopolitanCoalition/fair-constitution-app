@@ -230,7 +230,6 @@
   "results.download_csv": "Muat turun rekod kiraan penuh (CSV)",
   "results.droop_quota_sr": "Kuota Droop {n}",
   "results.elected_round": "terpilih · pusingan {round}",
-  "results.elected_title": "Terpilih — {n} daripada {total} kerusi",
   "results.intro": "Setiap kerusi diisi dalam satu kiraan ini. Undi anda berpindah ke pilihan seterusnya apabila calon kegemaran anda menang dengan lebihan atau tersingkir, jadi tiada undi terbazir. Penulisan calon dikira sama seperti finalis, dan rekod penuh di bawah adalah awam dan boleh diaudit.",
   "results.mid_label": "Pusingan {a}–{b} — kembangkan mana-mana pusingan untuk pemindahan undinya",
   "results.observers_caption": "Pemerhati berdaftar",

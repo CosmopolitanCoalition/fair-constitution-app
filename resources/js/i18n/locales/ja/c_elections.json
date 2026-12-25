@@ -230,7 +230,6 @@
   "results.download_csv": "全集計記録をダウンロード (CSV)",
   "results.droop_quota_sr": "ドループ定数 {n}",
   "results.elected_round": "当選 · ラウンド {round}",
-  "results.elected_title": "当選 — {total} 議席中 {n} 議席",
   "results.intro": "すべての議席はこの単一の集計で埋まります。お気に入りの候補者が余裕を持って当選するか、あるいは脱落した場合、あなたの票は次の選択肢に移動するため、票が無駄になりません。書き込み投票は最終候補者と同様にカウントされ、以下の全記録は公開され監査可能です。",
   "results.mid_label": "ラウンド {a}–{b} — 各ラウンドを展開して票の転送を確認",
   "results.observers_caption": "登録オブザーバー",

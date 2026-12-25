@@ -55,7 +55,6 @@
   "proposals_mid": "; as aprobacións de concesión de roles están en",
   "proposals_none": "Non hai nada á espera dun medidor neste momento.",
   "readiness": "Disponibilidade do anfitrión",
-  "readiness_checks": "comprobacións de disponibilidade {count}",
   "roles": "Roles",
   "rollup.amber_none": "Non se informou da disponibilidade.",
   "rollup.amber_some": "Algunhas comprobacións de disponibilidade requiren atención.",

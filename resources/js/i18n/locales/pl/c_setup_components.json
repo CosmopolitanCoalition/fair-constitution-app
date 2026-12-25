@@ -123,7 +123,6 @@
   "review_issues_section.col_level": "Poziom",
   "review_issues_section.col_name": "Nazwa",
   "review_issues_section.col_population": "Populacja",
-  "review_issues_section.coverage_line": "{withPop} z {total} jurysdykcji posiada populację",
   "review_issues_section.decision_saved_title": "Decyzja zapisana w tej sesji",
   "review_issues_section.empty_state": "Nie wykryto problemów z jakością danych. Gotowe do zakończenia konfiguracji.",
   "review_issues_section.heading": "Przegląd jakości danych",

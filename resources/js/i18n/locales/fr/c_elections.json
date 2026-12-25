@@ -232,7 +232,6 @@
   "results.download_record": "Télécharger les bulletins à recompter (JSON)",
   "results.droop_quota_sr": "Quota de Droop : {n}",
   "results.elected_round": "élu · tour {round}",
-  "results.elected_title": "Élus : {n} sur {total} sièges",
   "results.intro": "Tous les sièges sont pourvus dans ce seul dépouillement. Votre voix passe au choix suivant quand votre favori gagne avec de la marge ou est éliminé : aucune voix n'est perdue. Les noms ajoutés sont comptés exactement comme les finalistes, et le procès-verbal complet ci-dessous est public et vérifiable.",
   "results.mid_label": "Tours {a} à {b} : développez un tour pour voir les reports de voix",
   "results.observers_caption": "Observateurs inscrits",

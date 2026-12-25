@@ -202,7 +202,6 @@
   "districts.giant_incomplete_title": "Pairteáir comhpháirteacha neassignta laistigh den scóp seo",
   "districts.giant_none_title": "Níl fo-cheantair ann fós",
   "districts.giant_overage_title": "Sárú ceantair na gc pháirteanna an buiséad assignta",
-  "districts.giant_partial_title": "{assigned} as {budget} suíochán assignta",
   "districts.halt_autoseed": "Stop autoseed",
   "districts.halt_note": "stopann tar éis commit na scóipe reatha",
   "districts.halt_requested": "Iarradh stopa — ag críochnú an scóipe reatha, ansin stopadh…",

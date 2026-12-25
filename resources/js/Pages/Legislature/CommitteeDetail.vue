@@ -273,7 +273,7 @@ function submitReport() {
         <FrameCard id="committee-meeting" :title="t('c_legislature_pages.committee_detail.meeting_title', 'Meeting')">
             <p class="civ-note">{{ t('c_civic_leg.cd_meeting_rule') }}</p>
             <!-- Ruling committee-no-chair: a quorum of the members meets with the next member in rank order as chair for the day. -->
-            <p v-if="presence.members" class="civ-note">{{ t('c_civic_leg.cd_presence', { present: presence.present, members: presence.members, needed: presence.needed }) }}</p>
+            <p v-if="presence.members" class="civ-note">{{ t('c_civic_leg.cd_presence', { count: presence.members, present: presence.present, members: presence.members, needed: presence.needed }) }}</p>
             <!-- Work row W-1060: presence is the own mark of each member. Nobody confirms a mark. The page names who marked. -->
             <p v-if="presence.members" class="civ-note" data-presence-rule>{{ t('c_civic_leg.cd_presence_own_mark') }}</p>
             <p v-if="presence.marked && presence.marked.length" class="civ-note" data-presence-marked>{{ t('c_civic_leg.cd_presence_marked_today', { names: listText(presence.marked) }) }}</p>

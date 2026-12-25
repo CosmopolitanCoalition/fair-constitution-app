@@ -202,7 +202,6 @@
   "districts.giant_incomplete_title": "Nepřidělené složitelné potomky v tomto rozsahu",
   "districts.giant_none_title": "Zatím žádné podobvody",
   "districts.giant_overage_title": "Podobvody překračují přidělený rozpočet",
-  "districts.giant_partial_title": "Priděleno {assigned} z {budget} křesel",
   "districts.halt_autoseed": "Zastavit automatické seedování",
   "districts.halt_note": "zastaví po potvrzení aktuálního rozsahu",
   "districts.halt_requested": "Požadováno zastavení — dokončování aktuálního rozsahu, poté zastavení…",

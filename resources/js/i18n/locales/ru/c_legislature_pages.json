@@ -202,7 +202,6 @@
   "districts.giant_incomplete_title": "Неназначенные объединяемые дочерние элементы в этой области",
   "districts.giant_none_title": "Подокругов пока нет",
   "districts.giant_overage_title": "Дочерние округа превышают распределенный бюджет",
-  "districts.giant_partial_title": "назначено {assigned} из {budget} мест",
   "districts.halt_autoseed": "Остановить автозаполнение",
   "districts.halt_note": "остановка после фиксации текущей области",
   "districts.halt_requested": "Запрошена остановка — завершение текущей области, затем остановка…",

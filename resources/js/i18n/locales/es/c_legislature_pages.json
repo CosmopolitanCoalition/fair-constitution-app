@@ -212,7 +212,6 @@
   "districts.giant_incomplete_title": "Jurisdicciones hijas sin asignar que se pueden combinar en este ámbito",
   "districts.giant_none_title": "Todavía no hay subdistritos",
   "districts.giant_overage_title": "Los distritos hijos superan el presupuesto repartido",
-  "districts.giant_partial_title": "{assigned} de {budget} escaños asignados",
   "districts.halt_autoseed": "Detener generación automática",
   "districts.halt_note": "se detiene después de confirmar el ámbito actual",
   "districts.halt_requested": "Detención solicitada: terminando el ámbito actual y luego se detiene…",

@@ -212,7 +212,7 @@
   "districts.giant_incomplete_title": "Unassigned compositable children within this scope",
   "districts.giant_none_title": "No sub-districts yet",
   "districts.giant_overage_title": "Child districts exceed apportioned budget",
-  "districts.giant_partial_title": "{assigned} of {budget} seats assigned",
+  "districts.giant_partial_title": "{assigned} of {budget} seat assigned | {assigned} of {budget} seats assigned",
   "districts.halt_autoseed": "Halt autoseed",
   "districts.halt_note": "stops after current scope commits",
   "districts.halt_requested": "Halt requested: finishing current scope, then stopping…",

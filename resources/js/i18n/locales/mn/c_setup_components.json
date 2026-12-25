@@ -123,7 +123,6 @@
   "review_issues_section.col_level": "Түвшин",
   "review_issues_section.col_name": "Нэр",
   "review_issues_section.col_population": "Хүн ам",
-  "review_issues_section.coverage_line": "{total} харьяаллын {withPop} нь хүн амтай",
   "review_issues_section.decision_saved_title": "Шийдвэрийг энэ сессид хадгаллаа",
   "review_issues_section.empty_state": "Өгөгдлийн чанарт алдаа илрээгүй. Тохиргоог дуусгахад бэлэн.",
   "review_issues_section.heading": "Өгөгдлийн чанарын хяналт",

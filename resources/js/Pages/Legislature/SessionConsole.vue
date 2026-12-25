@@ -633,7 +633,7 @@ function adjourn() {
                             <p class="civ-note ses-gap">{{ t('c_civic_frame.ses_waiting') }}</p>
                             <!-- Ruling waiting-question-timer: the day it expires, and the members who ask that it be put. -->
                             <p v-if="motion.expires_on" class="civ-note">{{ t('c_civic_frame.ses_expires', { date: motion.expires_on }) }}</p>
-                            <p v-if="motion.demands_needed" class="civ-note">{{ t('c_civic_frame.ses_demands', { n: motion.demands, needed: motion.demands_needed }) }}</p>
+                            <p v-if="motion.demands_needed" class="civ-note">{{ t('c_civic_frame.ses_demands', { n: motion.demands, needed: motion.demands_needed, count: motion.demands_needed }) }}</p>
                             <div v-if="motion.can_demand && can.vote" class="civ-actions ses-gap">
                                 <Btn variant="secondary" size="sm" :disabled="putting === motion.id" @click="demandQuestion(motion.id)">{{ t('c_civic_frame.ses_demand') }}</Btn>
                             </div>

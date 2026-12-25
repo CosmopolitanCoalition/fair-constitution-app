@@ -55,7 +55,6 @@
   "proposals_mid": "; godkendelser af rolleuddelinger findes på",
   "proposals_none": "Intet venter på en måler lige nu.",
   "readiness": "Værts-parathed",
-  "readiness_checks": "{count} parathedstjek",
   "roles": "Roller",
   "rollup.amber_none": "Parathed er ikke blevet rapporteret.",
   "rollup.amber_some": "Nogle parathedstjek kræver opmærksomhed.",

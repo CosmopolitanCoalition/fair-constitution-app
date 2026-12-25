@@ -202,7 +202,6 @@
   "districts.giant_incomplete_title": "이 범위 내에 할당되지 않은 구성 가능한 자식 요소가 있음",
   "districts.giant_none_title": "아직 하위 선거구가 없음",
   "districts.giant_overage_title": "자식 선거구가 배분된 예산을 초과함",
-  "districts.giant_partial_title": "의석 {assigned} / {budget} 할당됨",
   "districts.halt_autoseed": "자동 시드 중단",
   "districts.halt_note": "현재 범위 커밋 후 중지",
   "districts.halt_requested": "중단 요청됨 — 현재 범위를 마무리한 후 중지합니다…",

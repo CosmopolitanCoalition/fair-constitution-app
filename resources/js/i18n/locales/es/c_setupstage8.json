@@ -1,7 +1,6 @@
 {
   "back": "Volver",
   "checkin_confirmed": "Su domicilio está confirmado.",
-  "checkin_days": "{days} de {window} días",
   "checkin_left": "Faltan {left} días",
   "checkin_none": "Todavía no hay ningún domicilio declarado.",
   "checkin_place": "Domicilio: {place}",

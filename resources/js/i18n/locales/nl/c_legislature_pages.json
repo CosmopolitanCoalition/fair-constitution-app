@@ -202,7 +202,6 @@
   "districts.giant_incomplete_title": "Niet-toegewezen samenstelbare kinderen binnen dit bereik",
   "districts.giant_none_title": "Nog geen sub-kiesdistricten",
   "districts.giant_overage_title": "Kind-kiesdistricten overschrijden toegewezen budget",
-  "districts.giant_partial_title": "{assigned} van {budget} zetels toegewezen",
   "districts.halt_autoseed": "Autoseed stoppen",
   "districts.halt_note": "stopt na bevestiging van huidig bereik",
   "districts.halt_requested": "Stopzetten aangevraagd — huidig bereik afronden, daarna stoppen…",

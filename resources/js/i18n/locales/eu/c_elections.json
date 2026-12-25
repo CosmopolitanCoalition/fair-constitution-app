@@ -230,7 +230,6 @@
   "results.download_csv": "Deskargatu zenbaketa-erregistro osoa (CSV)",
   "results.droop_quota_sr": "Droop kuota {n}",
   "results.elected_round": "hautatua · rondoa {round}",
-  "results.elected_title": "Hautatua — {total} eserlekuetatik {n}",
   "results.intro": "Eserleku guztiak zenbaketa bakarraren bidez betetzen dira. Zure botoa hurrengo aukerara pasatzen da zure gogokoena irabazten badu (margenarekin) edo ezbazteratzen bada, botoik ez galtzeko. Idazketak finalistak bezalaxe zenbatzen dira, eta beheko erregistro osoa publikoa eta auditagarria da.",
   "results.mid_label": "Rondoak {a}–{b} — zabaldu edozein rondo boto-transferentziak ikusteko",
   "results.observers_caption": "Erregistroko behatzaileak",

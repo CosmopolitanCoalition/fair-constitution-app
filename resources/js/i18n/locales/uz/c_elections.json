@@ -230,7 +230,6 @@
   "results.download_csv": "To'liq sanoq yozuvini yuklab olish (CSV)",
   "results.droop_quota_sr": "Druup kvotasi {n}",
   "results.elected_round": "saylandi · raund {round}",
-  "results.elected_title": "Saylandi — {total} ta o'rindan {n} tasi",
   "results.intro": "Har bir o'rin ushbu yagona sanoqda to'ldiriladi. Sizning ovozingiz, tanlagan nomzodingiz ortiqcha ovozlar bilan g'alaba qozonganda yoki yo'q qilganda, keyingi tanlovingizga o'tadi, shuning uchun hech bir ovoz isrof bo'lmaydi. Qo'lda yozilgan nomzodlar finalistlar kabi sanaladi va quyidagi to'liq yozuv ommaviy va audit qilinadigandir.",
   "results.mid_label": "Raundlar {a}–{b} — ovozlar o'tkazilishini ko'rish uchun istalgan raundni kengaytiring",
   "results.observers_caption": "Rasmiy kuzatuvchilar",

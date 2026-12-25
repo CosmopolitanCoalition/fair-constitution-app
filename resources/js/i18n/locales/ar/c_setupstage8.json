@@ -1,7 +1,6 @@
 {
   "back": "العودة",
   "checkin_confirmed": "تم تأكيد منزلك",
-  "checkin_days": "{days} من {window} أيام",
   "checkin_left": "{left} أيام متبقية",
   "checkin_none": "لم يتم الإعلان عن أي منزل بعد",
   "checkin_place": "الموطن: {place}",

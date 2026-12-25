@@ -226,7 +226,7 @@ async function bringIn() {
             </template></Field>
             <p v-if="!columnsReady(match)" class="muted">{{ t('c_zo_sites.tk_match_need') }}</p>
             <div><Btn variant="primary" type="submit" :disabled="importing || busy || !columnsReady(match)">{{ t('c_zo_sites.tk_import') }}</Btn></div>
-            <p v-if="importing || sent" role="status">{{ t('c_zo_sites.tk_import_progress', { sent, all: file.rows.length }) }}</p>
+            <p v-if="importing || sent" role="status">{{ t('c_zo_sites.tk_import_progress', { sent, all: file.rows.length, count: file.rows.length }) }}</p>
             <p v-if="sums" role="status">{{ t('c_zo_sites.tk_import_sums', { ...sums, count: sums.added }) }}</p>
         </form>
     </section>

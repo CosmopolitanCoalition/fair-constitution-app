@@ -202,7 +202,6 @@
   "districts.giant_incomplete_title": "इस दायरे में गैर-आवंटित कंपोजिटेबल चिल्ड्रन",
   "districts.giant_none_title": "अभी तक कोई उप-निर्वाचन क्षेत्र नहीं",
   "districts.giant_overage_title": "चाइल्ड निर्वाचन क्षेत्र आवंटित बजट से अधिक हैं",
-  "districts.giant_partial_title": "{budget} में से {assigned} सीटें आवंटित",
   "districts.halt_autoseed": "ऑटोसीड रोकें",
   "districts.halt_note": "वर्तमान दायरे के कमिट होने के बाद रुकता है",
   "districts.halt_requested": "रोकने का अनुरोध — वर्तमान दायरा पूरा कर रहा है, फिर रुक रहा है…",

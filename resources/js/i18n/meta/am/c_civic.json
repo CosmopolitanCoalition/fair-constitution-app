@@ -191,10 +191,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "home.qualifying_days": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "home.qualifying_label": {
     "status": "machine",
     "provider": "ollama"
@@ -339,10 +335,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "journey.progress_aria": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "journey.progress_yours": {
     "status": "machine",
     "provider": "ollama"
@@ -356,10 +348,6 @@
     "provider": "ollama"
   },
   "journey.sign_in_save": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "journey.steps_done": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -803,10 +791,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "relocation.away_meter": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "relocation.away_meter_label": {
     "status": "machine",
     "provider": "ollama"
@@ -880,10 +864,6 @@
     "provider": "ollama"
   },
   "relocation.move_in_progress": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "relocation.new_claim_meter": {
     "status": "machine",
     "provider": "ollama"
   },
@@ -1004,10 +984,6 @@
     "provider": "ollama"
   },
   "residency.days_checked_label": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "residency.days_checked_meter": {
     "status": "machine",
     "provider": "ollama"
   },

@@ -1334,7 +1334,7 @@
                                       :title="giantStatusCache.get(row.giant.id)?.clean               ? t('c_legislature_pages.districts.giant_clean_title', 'All sub-districts complete, no issues')
                                             : giantStatusCache.get(row.giant.id)?.progress === 'undistricted' ? t('c_legislature_pages.districts.giant_none_title', 'No sub-districts yet')
                                             : giantStatusCache.get(row.giant.id)?.progress === 'partial'
-                                                ? t('c_legislature_pages.districts.giant_partial_title', { assigned: giantStatusCache.get(row.giant.id)?.assigned, budget: giantStatusCache.get(row.giant.id)?.budget })
+                                                ? t('c_legislature_pages.districts.giant_partial_title', { count: giantStatusCache.get(row.giant.id)?.budget, assigned: giantStatusCache.get(row.giant.id)?.assigned, budget: giantStatusCache.get(row.giant.id)?.budget })
                                             : t('c_legislature_pages.districts.giant_full_title', { budget: giantStatusCache.get(row.giant.id)?.budget })">
                                     {{ giantStatusCache.get(row.giant.id)?.clean               ? '✓'
                                      : giantStatusCache.get(row.giant.id)?.progress === 'undistricted' ? '○'

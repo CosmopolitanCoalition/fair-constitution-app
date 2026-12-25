@@ -55,7 +55,6 @@
   "proposals_mid": "; ロール付与の承認は以下にあります",
   "proposals_none": "現在、メーターの待機はありません。",
   "readiness": "ホストの準備状態",
-  "readiness_checks": "{count} 個の準備チェック",
   "roles": "ロール",
   "rollup.amber_none": "準備状態が報告されていません。",
   "rollup.amber_some": "一部の準備チェックに注意が必要です。",

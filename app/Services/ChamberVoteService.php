@@ -1349,7 +1349,7 @@ class ChamberVoteService
         if (! ($lane['quorate'] ?? false)) {
             return [
                 'code'    => 'no_quorum',
-                'message' => __(':chamber did not reach quorum: :present of :serving serving members took part.', ['chamber' => $chamber, 'present' => (int) ($lane['present'] ?? 0), 'serving' => (int) $lane['serving']]),
+                'message' => trans_choice('{1} :chamber did not reach quorum: :present of :serving serving member took part.|[2,*] :chamber did not reach quorum: :present of :serving serving members took part.', (int) $lane['serving'], ['chamber' => $chamber, 'present' => (int) ($lane['present'] ?? 0), 'serving' => (int) $lane['serving']]),
             ];
         }
 

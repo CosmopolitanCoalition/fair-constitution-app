@@ -202,7 +202,6 @@
   "districts.giant_incomplete_title": "Bu sahədə təyin edilməmiş birləşdirilə bilən alt elementlər var",
   "districts.giant_none_title": "Hələ alt dairələr yoxdur",
   "districts.giant_overage_title": "Alt dairələr ayrılmış büdcəni aşır",
-  "districts.giant_partial_title": "{budget} kürsüdən {assigned}-ı təyin edildi",
   "districts.halt_autoseed": "Avtomatik toxumlamanı dayandır",
   "districts.halt_note": "cari sahə təsdiqləndikdən sonra dayanır",
   "districts.halt_requested": "Dayandırma tələb olundu — cari sahə tamamlanır, sonra dayanır…",

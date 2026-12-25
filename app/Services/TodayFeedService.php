@@ -269,7 +269,7 @@ class TodayFeedService
                 'jurisdiction' => $name,
                 'pill'         => [
                     'tone'  => 'wait',
-                    'label' => __(':have of :need signatures', [
+                    'label' => trans_choice('{1} :have of :need signature|[2,*] :have of :need signatures', (int) $petition->threshold_count, [
                         'have' => \App\Support\ReaderLanguage::number((int) $petition->live_signatures_count),
                         'need' => \App\Support\ReaderLanguage::number((int) $petition->threshold_count),
                     ]),

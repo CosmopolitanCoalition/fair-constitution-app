@@ -161,7 +161,7 @@ final class OrganizationMeetingGuide
         foreach ($motions->where('status', ChamberVote::STATUS_OPEN) as $m) {
             $lines[] = self::line('om_motion', ['text' => (string) $m->text]);
             $lines[] = self::line('om_votes', ['yes' => (int) $m->yes, 'no' => (int) $m->no, 'abstain' => (int) $m->abstain,
-                'needed' => (int) $m->required_yes, 'serving' => (int) $m->serving]);
+                'needed' => (int) $m->required_yes, 'count' => (int) $m->required_yes, 'serving' => (int) $m->serving]);
             if ($this->mayVote($m, (string) $holder->userId())) {
                 $waits = true;
             } else {

@@ -230,7 +230,6 @@
   "results.download_csv": "Shkarko regjistrin e plotë të numërimit (CSV)",
   "results.droop_quota_sr": "Kuota Droop {n}",
   "results.elected_round": "i zgjedhur · raundi {round}",
-  "results.elected_title": "I zgjedhur — {n} nga {total} vendet",
   "results.intro": "Çdo vend plotësohet në këtë numërim të vetëm. Vota juaj kalon te zgjedhja juaj e radhës kur kandidati juaj i preferuar ose fiton me hapësirë të mjaftueshme ose eliminohet, kështu që asnjë votë nuk shpërdorohet. Kandidatët e shkruar numërohen saktësisht si finalistët, dhe regjistri i plotë më poshtë është publik dhe i auditueshëm.",
   "results.mid_label": "Raundet {a}–{b} — zgjeroni çdo raund për transferimet e votave",
   "results.observers_caption": "Vëzhgues të regjistruar",

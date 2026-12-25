@@ -7,10 +7,6 @@
     "status": "machine",
     "provider": "nllb"
   },
-  "checkin_days": {
-    "status": "machine",
-    "provider": "nllb"
-  },
   "checkin_left": {
     "status": "machine",
     "provider": "nllb"

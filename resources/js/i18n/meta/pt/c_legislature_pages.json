@@ -868,10 +868,6 @@
     "provider": "second-pass:claude-sonnet-5-6",
     "second_pass_reason": "\"Os distritos abaixo\" reads as \"the districts below on the screen\"; budget is \"orçamento\" on this page."
   },
-  "districts.giant_partial_title": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "districts.halt_autoseed": {
     "status": "machine",
     "provider": "second-pass:claude-sonnet-5-6",

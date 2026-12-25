@@ -202,7 +202,6 @@
   "districts.giant_incomplete_title": "Mga compositable child na hindi naitalaga sa saklaw na ito",
   "districts.giant_none_title": "Wala pang mga sub-distrito",
   "districts.giant_overage_title": "Ang mga child district ay lumampas sa nakalaang budget",
-  "districts.giant_partial_title": "{assigned} ng {budget} na puwesto ang naitalaga",
   "districts.halt_autoseed": "Itigil ang autoseed",
   "districts.halt_note": "hihinto pagkatapos i-commit ang kasalukuyang saklaw",
   "districts.halt_requested": "Hiningi ang paghinto — tinatapos ang kasalukuyang saklaw, pagkatapos ay hihinto…",

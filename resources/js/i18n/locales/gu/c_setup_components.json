@@ -123,7 +123,6 @@
   "review_issues_section.col_level": "સ્તર",
   "review_issues_section.col_name": "નામ",
   "review_issues_section.col_population": "વસ્તી",
-  "review_issues_section.coverage_line": "{total} માંથી {withPop} અધિકારક્ષેત્રમાં વસ્તી છે",
   "review_issues_section.decision_saved_title": "આ સત્રમાં નિર્ણય સાચવવામાં આવ્યો",
   "review_issues_section.empty_state": "ડેટા ગુણવત્તાની કોઈ સમસ્યા મળી નથી. સેટઅપ પૂર્ણ કરવા માટે તૈયાર.",
   "review_issues_section.heading": "ડેટા ગુણવત્તા સમીક્ષા",

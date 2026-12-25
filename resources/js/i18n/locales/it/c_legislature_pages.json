@@ -212,7 +212,6 @@
   "districts.giant_incomplete_title": "Giurisdizioni figlie componibili non assegnate in questo ambito",
   "districts.giant_none_title": "Ancora nessun sottocollegio",
   "districts.giant_overage_title": "I collegi elettorali figli superano la quota ripartita",
-  "districts.giant_partial_title": "{assigned} di {budget} seggi assegnati",
   "districts.halt_autoseed": "Ferma generazione",
   "districts.halt_note": "si ferma dopo il salvataggio dell'ambito in corso",
   "districts.halt_requested": "Arresto richiesto: termine dell'ambito in corso, poi stop…",

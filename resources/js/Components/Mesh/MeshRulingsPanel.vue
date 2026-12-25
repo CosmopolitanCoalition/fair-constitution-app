@@ -92,7 +92,7 @@ const openCopy = o => post(`/settings/mesh-health/${o.server_id}/open-copy`, { j
                 <li v-for="p in state.wait.proposals" :key="p.id" class="frame-row">
                     <span class="frame-row-main">
                         <span class="frame-row-t">{{ p.from ? t('c_personal.mrl_wait_from', { node: p.from, n: p.days }) : t('c_personal.mrl_wait_mine', { n: p.days }) }}</span>
-                        <span class="frame-row-s">{{ t(`c_personal.mrl_wait_status_${p.status}`) }} · {{ t('c_personal.mrl_wait_count', { yes: p.yes, no: p.no, required: p.required, nodes: p.nodes }) }}</span>
+                        <span class="frame-row-s">{{ t(`c_personal.mrl_wait_status_${p.status}`) }} · {{ t('c_personal.mrl_wait_count', { yes: p.yes, no: p.no, required: p.required, nodes: p.nodes, count: p.nodes }) }}</span>
                     </span>
                     <span v-if="p.can_answer" class="cluster">
                         <Btn variant="primary" :disabled="busy" @click="answer(p, true)">{{ t('c_personal.mrl_wait_yes') }}</Btn>

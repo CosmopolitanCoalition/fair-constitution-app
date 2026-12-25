@@ -3,9 +3,10 @@
 // The form of a counted text follows its number, whatever name the page gives it and also when the
 // number is already written for the reader (resources/js/i18n/countOf.js). The app's own t(). DB-free.
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { registerViteAlias } from './lib/viteAlias.mjs';
-import { countOf, numberOf, withCount } from '../../resources/js/i18n/countOf.js';
+import { WHOLES, countOf, numberOf, withCount } from '../../resources/js/i18n/countOf.js';
 
 registerViteAlias();
 const { i18n } = await import('../../resources/js/i18n/index.js');
@@ -24,6 +25,19 @@ test('the count is n or count, or the only number', () => {
     assert.equal(countOf({ n: 'unknown' }), 100);
     assert.equal(countOf({ a: 2, b: 3 }), null);
     assert.equal(countOf(null), null);
+});
+
+test('a part of a whole takes the word of the whole, on the page and on the server', () => {
+    assert.equal(countOf({ done: 1, total: 9 }), 9);
+    assert.equal(countOf({ done: '0', total: '1' }), 1);
+    assert.equal(countOf({ yes: 4, required: 5, serving: 7 }), 7);
+    assert.equal(countOf({ n: 1, total: 9 }), 1, 'n and count come first');
+    assert.equal(countOf({ done: 3, total: '-' }), 100);
+    const t = (...a) => i18n.global.t(...a);
+    assert.equal(t('c_frame.setup_count', { done: 1, total: 1 }), '1 of 1 step closed');
+    assert.equal(t('c_frame.setup_count', { done: 1, total: 4 }), '1 of 4 steps closed');
+    const php = readFileSync(new URL('../../app/Support/PagePlural.php', import.meta.url), 'utf8').match(/WHOLES = \[([^\]]+)\]/)[1].replace(/['\s]/g, '').split(',');
+    assert.deepEqual(php, WHOLES);
 });
 
 test('t() gives the right form for every way a page calls it', () => {

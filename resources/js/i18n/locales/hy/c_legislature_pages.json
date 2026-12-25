@@ -202,7 +202,6 @@
   "districts.giant_incomplete_title": "Այս շրջանակի ներսում կան չնշանակված կոմպոզիտ հիմանկետներ",
   "districts.giant_none_title": "Ենթատարածքներ դեռ չկան",
   "districts.giant_overage_title": "Ենթատարածքները գերազանցում են հատկացված բյուջեն",
-  "districts.giant_partial_title": "նշանակված է {assigned} տեղ {budget}-ից",
   "districts.halt_autoseed": "Կանգնեցնել ավտոսերտումը",
   "districts.halt_note": "կանգնում է ընթացիկ շրջանակի հաստատումից հետո",
   "districts.halt_requested": "Հարցում է ներկայացված կանգնեցման մասին. ավարտվում է ընթացիկ շրջանակը, ապա կանգնում է…",

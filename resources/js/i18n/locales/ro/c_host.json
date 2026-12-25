@@ -55,7 +55,6 @@
   "proposals_mid": "; aprobările pentru acordarea rolurilor se află în",
   "proposals_none": "Nu există indicatori în așteptare în acest moment.",
   "readiness": "Pregătirea gazdei",
-  "readiness_checks": "verificări de pregătire {count}",
   "roles": "Roluri",
   "rollup.amber_none": "Pregătirea nu a fost raportată.",
   "rollup.amber_some": "Unele verificări de pregătire necesită atenție.",

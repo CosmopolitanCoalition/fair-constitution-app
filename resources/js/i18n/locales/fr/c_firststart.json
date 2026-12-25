@@ -278,7 +278,6 @@
   "restore_place_household_desc": "Connectez-vous d'abord avec votre ancien compte. Choisissez ensuite une copie que le boîtier du foyer conserve.",
   "restore_place_household_title": "Le boîtier du foyer",
   "restore_progress": "Progression de la restauration",
-  "restore_rows": "{done} sur {total} lignes",
   "restore_sign_in_first": "Se connecter d'abord",
   "restore_sign_in_next": "Votre sauvegarde est restaurée. Connectez-vous avec votre ancien compte pour continuer.",
   "restore_start": "Restaurer",

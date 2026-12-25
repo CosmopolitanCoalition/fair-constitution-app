@@ -281,10 +281,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "bootstrap.verified_of": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "bootstrap.world_title": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -1489,19 +1485,11 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "index.subtree_title": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "index.toolbar_title": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
   "index.total_count": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "progress.awaiting_banner": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },

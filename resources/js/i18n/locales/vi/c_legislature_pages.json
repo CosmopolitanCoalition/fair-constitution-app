@@ -202,7 +202,6 @@
   "districts.giant_incomplete_title": "Các thành phần con có thể hợp nhất chưa được phân bổ trong phạm vi này",
   "districts.giant_none_title": "Chưa có khu vực bầu cử con",
   "districts.giant_overage_title": "Các khu vực bầu cử con vượt quá ngân sách phân bổ",
-  "districts.giant_partial_title": "{assigned} trên {budget} ghế đã phân bổ",
   "districts.halt_autoseed": "Dừng tự động gieo hạt",
   "districts.halt_note": "dừng sau khi phạm vi hiện tại được xác nhận",
   "districts.halt_requested": "Đã yêu cầu dừng — đang hoàn tất phạm vi hiện tại, sau đó sẽ dừng…",

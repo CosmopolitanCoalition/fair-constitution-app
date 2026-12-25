@@ -162,7 +162,7 @@ final class BoardMeetingGuide
         if ($motion !== null) {
             $lines[] = self::line('bm_motion_open', ['text' => (string) $motion->text]);
             $lines[] = self::line('bm_votes', ['yes' => (int) $motion->yes, 'no' => (int) $motion->no, 'abstain' => (int) $motion->abstain,
-                'needed' => (int) $motion->required_yes, 'serving' => (int) $motion->serving]);
+                'needed' => (int) $motion->required_yes, 'count' => (int) $motion->required_yes, 'serving' => (int) $motion->serving]);
             if ($waits === null) {
                 $lines[] = self::line('bm_vote_cast');
             }

@@ -525,10 +525,6 @@
     "provider": "second-pass:claude-sonnet-5-6",
     "second_pass_reason": "\"a parti\" is not Italian usage."
   },
-  "tk_import_progress": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "tk_import_sums": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"

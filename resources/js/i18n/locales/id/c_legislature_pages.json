@@ -202,7 +202,6 @@
   "districts.giant_incomplete_title": "Anak komposabel yang tidak ditetapkan dalam cakupan ini",
   "districts.giant_none_title": "Belum ada sub-daerah pemilihan",
   "districts.giant_overage_title": "Daerah pemilihan anak melebihi anggaran yang dialokasikan",
-  "districts.giant_partial_title": "{assigned} dari {budget} kursi ditetapkan",
   "districts.halt_autoseed": "Hentikan autoseed",
   "districts.halt_note": "berhenti setelah cakupan saat ini dikomit",
   "districts.halt_requested": "Permintaan penghentian — menyelesaikan cakupan saat ini, lalu berhenti…",

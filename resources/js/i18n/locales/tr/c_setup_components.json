@@ -123,7 +123,6 @@
   "review_issues_section.col_level": "Seviye",
   "review_issues_section.col_name": "İsim",
   "review_issues_section.col_population": "Nüfus",
-  "review_issues_section.coverage_line": "{total} yetki alanından {withPop} tanesinin nüfusu var",
   "review_issues_section.decision_saved_title": "Karar bu oturumda kaydedildi",
   "review_issues_section.empty_state": "Veri kalitesi sorunu tespit edilmedi. Kurulumu bitirmeye hazır.",
   "review_issues_section.heading": "Veri kalitesi incelemesi",

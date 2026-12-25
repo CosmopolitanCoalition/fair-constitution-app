@@ -604,7 +604,7 @@ class ContentTools
             return trans_choice('{1} about :count minute left|[2,*] about :count minutes left', $minutes, ['count' => $minutes]);
         }
 
-        return __('about :count hours left', ['count' => round($seconds / 3600, 1)]);
+        return trans_choice('{1} about :count hour left|[2,*] about :count hours left', round($seconds / 3600, 1), ['count' => round($seconds / 3600, 1)]);
     }
 
     private function hasPublished(): bool

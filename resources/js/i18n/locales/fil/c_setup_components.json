@@ -123,7 +123,6 @@
   "review_issues_section.col_level": "Antas",
   "review_issues_section.col_name": "Pangalan",
   "review_issues_section.col_population": "Populasyon",
-  "review_issues_section.coverage_line": "{withPop} sa {total} na mga hurisdiksyon ang may populasyon",
   "review_issues_section.decision_saved_title": "Na-save ang desisyon sa sesyong ito",
   "review_issues_section.empty_state": "Walang nakitang isyu sa kalidad ng data. Handa nang tapusin ang setup.",
   "review_issues_section.heading": "Rebisyon ng kalidad ng data",

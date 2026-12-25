@@ -55,7 +55,6 @@
   "proposals_mid": "; zatwierdzenia nadania ról znajdują się w",
   "proposals_none": "Żaden wskaźnik nie oczekuje obecnie na działanie.",
   "readiness": "Gotowość hosta",
-  "readiness_checks": "sprawdzenia gotowości {count}",
   "roles": "Role",
   "rollup.amber_none": "Nie zgłoszono gotowości.",
   "rollup.amber_some": "Niektóre sprawdzenia gotowości wymagają uwagi.",

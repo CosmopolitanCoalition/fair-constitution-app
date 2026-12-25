@@ -230,7 +230,6 @@
   "results.download_csv": "Laai volledige tellingrekord af (CSV)",
   "results.droop_quota_sr": "Droop-kwota {n}",
   "results.elected_round": "verkies · rondte {round}",
-  "results.elected_title": "Verkies — {n} van {total} setels",
   "results.intro": "Elke setel word in hierdie enkele telling gevul. Jou stem skuif na jou volgende keuse wanneer jou gunsteling óf wen met oorblywende stemme óf uitgeskakel word, sodat geen stem vermors word nie. Skryf-ins word presies soos finaliste getel, en die volledige rekord hieronder is openbaar en ouditeerbaar.",
   "results.mid_label": "Rondes {a}–{b} — brei enige rondte uit vir sy stemoordragte",
   "results.observers_caption": "Waarnemers van rekord",

@@ -123,7 +123,6 @@
   "review_issues_section.col_level": "Lefel",
   "review_issues_section.col_name": "Enw",
   "review_issues_section.col_population": "Poblogaeth",
-  "review_issues_section.coverage_line": "{withPop} o {total} awdurdodaethau sydd â phoblogaeth",
   "review_issues_section.decision_saved_title": "Penderfyniad wedi'i gadw yn y sesiwn hon",
   "review_issues_section.empty_state": "Nid oes problemau ansawd data wedi'u canfod. Yn barod i orffen setup.",
   "review_issues_section.heading": "Adolygiad ansawd data",

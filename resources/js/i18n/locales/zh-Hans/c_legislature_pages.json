@@ -202,7 +202,6 @@
   "districts.giant_incomplete_title": "此范围内的可组合子项未分配",
   "districts.giant_none_title": "尚无子选区",
   "districts.giant_overage_title": "子选区超过分配预算",
-  "districts.giant_partial_title": "已分配 {assigned} 个（共 {budget} 个）席位",
   "districts.halt_autoseed": "停止自动种子",
   "districts.halt_note": "在当前范围提交后停止",
   "districts.halt_requested": "已请求停止 — 完成当前范围后停止…",

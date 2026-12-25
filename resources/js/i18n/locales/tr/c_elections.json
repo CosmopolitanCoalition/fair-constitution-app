@@ -230,7 +230,6 @@
   "results.download_csv": "Tam sayım kaydını indir (CSV)",
   "results.droop_quota_sr": "Droop kotası {n}",
   "results.elected_round": "seçildi · tur {round}",
-  "results.elected_title": "Seçildi — {total} sandalyeden {n} tanesi",
   "results.intro": "Her sandalye bu tek sayımda dolar. Favori adayınız ya fazlasıyla kazandığında ya da elendiğinde oyunuz bir sonraki tercihinize geçer, böylece hiçbir oy boşa gitmez. Yazılan adaylar finalistlerle aynı şekilde sayılır ve aşağıdaki tam kayıt kamuya açıktır ve denetlenebilir.",
   "results.mid_label": "Turlar {a}–{b} — oy aktarımları için herhangi bir turu genişletin",
   "results.observers_caption": "Kayıtlı gözlemciler",

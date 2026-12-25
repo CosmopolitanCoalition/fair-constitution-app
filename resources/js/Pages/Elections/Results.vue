@@ -205,7 +205,7 @@ const phaseBadge = computed(() => ({
 
         <template v-if="stv">
             <!-- ===================================== elected ============= -->
-            <FrameCard :title="t('c_elections.results.elected_title', 'Elected: {n} of {total} seats', { named: { n: stv.elected.length, total: stv.seats } })">
+            <FrameCard :title="t('c_elections.results.elected_title', 'Elected: {n} of {total} seats', { named: { n: stv.elected.length, total: stv.seats, count: stv.seats } })">
                 <ul class="frame-list">
                     <li v-for="winner in stv.elected" :key="winner.candidacy_id" class="frame-row">
                         <PersonaChip :name="winner.name" />

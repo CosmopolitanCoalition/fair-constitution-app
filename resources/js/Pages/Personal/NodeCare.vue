@@ -219,7 +219,7 @@ function runDrill() {
                             <td>{{ size(c.bytes) }}</td>
                             <td>
                                 <StatusBadge :tone="c.confirmed ? 'success' : (c.status === 'failed' ? 'danger' : 'neutral')">{{ t(`c_personal.nwc_copy_${c.status}`) }}</StatusBadge>
-                                <span v-if="c.status === 'sending'" class="muted"> {{ t('c_personal.nwc_chunks', { n: c.acked, m: c.chunks }) }}</span>
+                                <span v-if="c.status === 'sending'" class="muted"> {{ t('c_personal.nwc_chunks', { n: c.acked, m: c.chunks, count: c.chunks }) }}</span>
                                 <span v-if="c.error" class="muted"> {{ c.error }}</span>
                             </td>
                             <td><Btn v-if="operator" variant="secondary" :disabled="busy" @click="removeCopy(c)">{{ t('c_personal.nwc_remove') }}</Btn></td>

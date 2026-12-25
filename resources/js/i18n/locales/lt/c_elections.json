@@ -230,7 +230,6 @@
   "results.download_csv": "Atsisiųsti visą skaičiavimo įrašą (CSV)",
   "results.droop_quota_sr": "Droopo kvota {n}",
   "results.elected_round": "išrinktas · raundas {round}",
-  "results.elected_title": "Išrinkti — {n} iš {total} vietų",
   "results.intro": "Kiekviena vieta užpildoma šio vieno skaičiavimo metu. Jūsų balsas pereina kitam pasirinkimui, kai jūsų mėgstamiausias kandidatas arba laimi su pertekliu, arba yra pašalinamas, tad joks balsas nėra iššvaistytas. Įrašyti kandidatai skaičiuojami taip pat kaip ir finalistai, o žemiau esantis visas įrašas yra viešas ir audituojamas.",
   "results.mid_label": "Raundai {a}–{b} — išplėskite bet kurį raundą ir pamatykite balsų perkėlimus",
   "results.observers_caption": "Oficialūs stebėtojai",

@@ -202,7 +202,6 @@
   "districts.giant_incomplete_title": "Utildelte sammensatte underenheter innenfor dette omfanget",
   "districts.giant_none_title": "Ingen underkretser ennå",
   "districts.giant_overage_title": "Underkretser overstiger tildelt budsjett",
-  "districts.giant_partial_title": "{assigned} av {budget} seter tildelt",
   "districts.halt_autoseed": "Stopp autoseed",
   "districts.halt_note": "stopper etter at gjeldende omfang er bekreftet",
   "districts.halt_requested": "Stopp forespurt — fullfører gjeldende omfang, stopper deretter…",

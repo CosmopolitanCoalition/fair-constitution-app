@@ -275,10 +275,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "bootstrap.verified_of": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "bootstrap.world_title": {
     "status": "machine",
     "provider": "ollama"
@@ -1468,19 +1464,11 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "index.subtree_title": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "index.toolbar_title": {
     "status": "machine",
     "provider": "ollama"
   },
   "index.total_count": {
-    "status": "machine",
-    "provider": "ollama"
-  },
-  "progress.awaiting_banner": {
     "status": "machine",
     "provider": "ollama"
   },

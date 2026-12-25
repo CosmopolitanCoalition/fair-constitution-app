@@ -202,7 +202,6 @@
   "districts.giant_incomplete_title": "Неразпределени съставни елементи в този обхват",
   "districts.giant_none_title": "Все още няма подрайони",
   "districts.giant_overage_title": "Подрайоните надвишават разпределения бюджет",
-  "districts.giant_partial_title": "Разпределени са {assigned} от {budget} места",
   "districts.halt_autoseed": "Спри автоматичното засяване",
   "districts.halt_note": "спира след потвърждаване на текущия обхват",
   "districts.halt_requested": "Поискано е спиране — завършване на текущия обхват, след което спиране…",

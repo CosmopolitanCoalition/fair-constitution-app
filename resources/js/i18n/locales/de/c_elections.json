@@ -230,7 +230,6 @@
   "results.download_csv": "Vollständigen Auszählungsprotokoll herunterladen (CSV)",
   "results.droop_quota_sr": "Droop-Quote {n}",
   "results.elected_round": "gewählt · Runde {round}",
-  "results.elected_title": "Gewählt — {n} von {total} Sitzen",
   "results.intro": "Jeder Sitz wird in dieser einen Auszählung besetzt. Ihre Stimme geht an Ihre nächste Wahl, wenn Ihr Favorit entweder mit Überschuss gewinnt oder ausscheidet, sodass keine Stimme verloren geht. Schreib-Einträge werden genau wie Finalisten gezählt, und das vollständige Protokoll unten ist öffentlich und prüfbar.",
   "results.mid_label": "Runden {a}–{b} — jede Runde für Stimmenübertragungen erweitern",
   "results.observers_caption": "Eingetragene Beobachter",

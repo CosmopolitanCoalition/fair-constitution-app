@@ -230,7 +230,7 @@
   "bq_change_label": "Change the plan: {kind}",
   "bq_make_label": "Back up now: {kind}",
   "bq_make_started": "The backup starts within a minute. The box checks it when it is done.",
-  "bq_tables_fmt": "{done} of {total} tables",
+  "bq_tables_fmt": "{done} of {total} table | {done} of {total} tables",
   "bq_test": "Test a restore",
   "bq_test_label": "Test a restore: {kind}",
   "bq_test_started": "The restore test starts within a minute.",

@@ -128,7 +128,7 @@ final class EmergencyPowersGuide
         $lanes = app(ChamberVoteService::class)->lanesFor(ChamberVote::BODY_LEGISLATURE, (string) $leg->id, 'emergency_invoke');
         array_push($lines, ...GuideChamber::byChamber($lanes, 'em', fn (array $t) => [
             self::line('em_serving', ['n' => $t['serving'] ?? 0]),
-            self::line('em_need', ['need' => $t['required_yes'] ?? 0, 'n' => $t['serving'] ?? 0]),
+            self::line('em_need', ['need' => $t['required_yes'] ?? 0, 'count' => $t['required_yes'] ?? 0, 'n' => $t['serving'] ?? 0]),
         ]));
         $lines[] = self::line('em_ceiling', ['days' => self::ceiling($leg)]);
         $live = $this->live($leg);

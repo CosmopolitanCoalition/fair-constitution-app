@@ -168,7 +168,7 @@ const tableRows = r => Object.entries(r.tables || {});
                     <li v-for="[name, row] in tableRows(latest)" :key="name">
                         {{ t(`c_personal.msr_table_${name}`) }}:
                         <span class="muted">{{ t(`c_personal.msr_table_state_${row.status}`) }}</span>
-                        <small class="muted"> {{ row.total ? t('c_personal.msr_rows_of', { n: lf.number(row.rows), total: lf.number(row.total) }) : t('c_personal.msr_rows', { n: lf.number(row.rows) }) }}</small>
+                        <small class="muted"> {{ row.total ? t('c_personal.msr_rows_of', { n: lf.number(row.rows), total: lf.number(row.total), count: row.total }) : t('c_personal.msr_rows', { n: lf.number(row.rows) }) }}</small>
                     </li>
                 </ul>
                 <p v-if="latest.state === 'done'" class="muted">{{ t('c_personal.msr_done_next') }}</p>

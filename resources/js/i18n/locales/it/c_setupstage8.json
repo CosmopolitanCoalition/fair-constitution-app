@@ -1,7 +1,6 @@
 {
   "back": "Indietro",
   "checkin_confirmed": "La tua casa è confermata.",
-  "checkin_days": "{days} di {window} giorni",
   "checkin_left": "Giorni rimasti: {left}",
   "checkin_none": "Ancora nessuna casa dichiarata.",
   "checkin_place": "Casa: {place}",

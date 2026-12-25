@@ -1248,7 +1248,7 @@ onBeforeUnmount(() => {
                                 </span>
                             </div>
                             <div class="text-xs text-status-success">
-                                {{ t('c_setup.step2_media.card_films', { n: media.inventory.subjects_with_master, total: media.inventory.subjects_total }) }}
+                                {{ t('c_setup.step2_media.card_films', { n: media.inventory.subjects_with_master, total: media.inventory.subjects_total, count: media.inventory.subjects_total }) }}
                             </div>
                             <div class="text-gov-fg-muted text-[11px] mt-1">
                                 {{ t('c_setup.step2_media.card_tracks', { a: media.inventory.audio_tracks, c: media.inventory.caption_tracks }) }}

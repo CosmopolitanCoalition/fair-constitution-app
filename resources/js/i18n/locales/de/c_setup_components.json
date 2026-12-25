@@ -123,7 +123,6 @@
   "review_issues_section.col_level": "Ebene",
   "review_issues_section.col_name": "Name",
   "review_issues_section.col_population": "Bevölkerung",
-  "review_issues_section.coverage_line": "{withPop} von {total} Gebietskörperschaften haben Bevölkerungsdaten",
   "review_issues_section.decision_saved_title": "Entscheidung in dieser Sitzung gespeichert",
   "review_issues_section.empty_state": "Keine Datenqualitätsprobleme erkannt. Setup bereit zum Abschluss.",
   "review_issues_section.heading": "Überprüfung der Datenqualität",

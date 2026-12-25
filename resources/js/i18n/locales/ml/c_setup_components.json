@@ -123,7 +123,6 @@
   "review_issues_section.col_level": "ലെവൽ",
   "review_issues_section.col_name": "പേര്",
   "review_issues_section.col_population": "ജനസംഖ്യ",
-  "review_issues_section.coverage_line": "{total} അധികാരപരിധികളിൽ {withPop} എണ്ണത്തിന് ജനസംഖ്യയുണ്ട്",
   "review_issues_section.decision_saved_title": "തീരുമാനം ഈ സെഷനിൽ സേവ് ചെയ്തു",
   "review_issues_section.empty_state": "ഡാറ്റാ ഗുണനിലവാര പ്രശ്നങ്ങൾ ഒന്നും കണ്ടെത്തിയില്ല. സെറ്റപ്പ് പൂർത്തിയാക്കാൻ തയ്യാറാണ്.",
   "review_issues_section.heading": "ഡാറ്റാ ഗുണനിലവാര പരിശോധന",

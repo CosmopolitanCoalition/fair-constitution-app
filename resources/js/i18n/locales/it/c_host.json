@@ -77,7 +77,6 @@
   "proposals_mid": "; le approvazioni delle concessioni di ruolo sono in",
   "proposals_none": "Ora nulla è in attesa di un contatore.",
   "readiness": "Stato di preparazione dell'host",
-  "readiness_checks": "{count} controlli di preparazione",
   "roles": "Ruoli",
   "rollup.amber_none": "Lo stato di preparazione non è stato segnalato.",
   "rollup.amber_some": "Alcuni controlli di preparazione richiedono attenzione.",

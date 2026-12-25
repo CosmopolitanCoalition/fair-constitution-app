@@ -187,7 +187,7 @@ final class CertificateGuide
         }
         $r = app(MeshCertRequests::class)->renewDue();
         if ($r['failed'] > 0) {
-            return ['status' => 'refused', 'reason' => __(':failed of :due certificates were not renewed. The old certificates stay in use. The box tries again each night.', ['failed' => $r['failed'], 'due' => $r['due']])];
+            return ['status' => 'refused', 'reason' => trans_choice('{1} :failed of :due certificate was not renewed. The old certificate stays in use. The box tries again each night.|[2,*] :failed of :due certificates were not renewed. The old certificates stay in use. The box tries again each night.', (int) $r['due'], ['failed' => $r['failed'], 'due' => $r['due']])];
         }
 
         return ['status' => 'accepted', 'words' => $r['due'] === 0

@@ -5,8 +5,6 @@
   "fetch_referred": "Scarica i file della mappa dal nodo indicato",
   "file": "File: {file}",
   "link_first": "Prima crea un collegamento con quel nodo: {url}",
-  "load_progress": "Righe in {loaded} tabelle su {total}. Indici creati per {indexed} tabelle su {total}.",
-  "progress": "{done} file su {total}, {mb} MB su {mbTotal}.",
   "reason_accept_failed": "La mappa è stata caricata, ma non è stata segnata come accettata.",
   "reason_already_here": "Questo computer contiene già una mappa.",
   "reason_bad_checksum": "Un file è risultato errato due volte. Non corrispondeva all'elenco.",

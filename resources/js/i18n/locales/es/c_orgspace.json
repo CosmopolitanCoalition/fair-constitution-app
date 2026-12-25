@@ -178,7 +178,6 @@
   "mem_seats_hint": "Usted paga las cuotas de cada plaza. Usted da una plaza a una persona mediante su dirección de correo electrónico. La persona pasa a ser miembro cuando acepta. Puede recuperar una plaza en cualquier momento.",
   "mem_seats_save": "Guardar el número de plazas",
   "mem_seats_saved": "El número de plazas se guardó.",
-  "mem_seats_used": "{used} de {seats} plazas están asignadas.",
   "member_tools": "Para miembros",
   "members_signin": "Inicie sesión para ver esta parte",
   "members_signin_body": "La lista de miembros está disponible para las personas con la sesión iniciada.",

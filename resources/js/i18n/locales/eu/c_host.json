@@ -55,7 +55,6 @@
   "proposals_mid": "; rol-baimen onaytzeak hemen daude",
   "proposals_none": "Ez dago orainik neurtzaile bat zain",
   "readiness": "Host prestutasuna",
-  "readiness_checks": "{count} prestutasun egiaztapenak",
   "roles": "Rolak",
   "rollup.amber_none": "Ez da prestutasunik bilduta",
   "rollup.amber_some": "Prestutasun egiaztapen batzuek arreta behar dute",

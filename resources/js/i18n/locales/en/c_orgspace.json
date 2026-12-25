@@ -112,7 +112,7 @@
   "mem_seats_count": "Number of seats",
   "mem_seats_save": "Save the number of seats",
   "mem_seats_saved": "The number of seats is saved.",
-  "mem_seats_used": "{used} of {seats} seats are given.",
+  "mem_seats_used": "{used} of {seats} seat is given. | {used} of {seats} seats are given.",
   "mem_seat_waiting": "A person who did not answer yet",
   "mem_seat_member": "Member on your seat",
   "mem_seat_offered": "Seat offered",

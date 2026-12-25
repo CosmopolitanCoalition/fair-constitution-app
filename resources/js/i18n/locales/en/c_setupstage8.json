@@ -77,7 +77,7 @@
     "home_page": "Open the residency page",
     "checkin_title": "Check in from home",
     "checkin_place": "Home: {place}",
-    "checkin_days": "{days} of {window} days",
+    "checkin_days": "{days} of {window} day | {days} of {window} days",
     "checkin_left": "{left} day left | {left} days left",
     "checkin_ready": "Your days are complete. Confirm your home on the residency page.",
     "checkin_confirmed": "Your home is confirmed.",

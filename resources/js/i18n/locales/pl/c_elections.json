@@ -230,7 +230,6 @@
   "results.download_csv": "Pobierz pełny rejestr liczenia (CSV)",
   "results.droop_quota_sr": "Kwota Droopa {n}",
   "results.elected_round": "wybrany · runda {round}",
-  "results.elected_title": "Wybrano — {n} z {total} mandatów",
   "results.intro": "Każdy mandat zostaje obsadzony w tym jednym liczeniu. Twój głos przechodzi na kolejny wybór, gdy Twój faworyt wygrywa z nadwyżką lub zostaje wyeliminowany, więc żaden głos nie jest zmarnowany. Wpisy własne są liczone tak samo jak finaliści, a pełny rejestr poniżej jest publiczny i podlega audytowi.",
   "results.mid_label": "Rundy {a}–{b} — rozwiń dowolną rundę, aby zobaczyć przeniesione głosy",
   "results.observers_caption": "Zarejestrowani obserwatorzy",

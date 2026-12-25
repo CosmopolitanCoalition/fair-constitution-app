@@ -202,7 +202,6 @@
   "districts.giant_incomplete_title": "Ushbu doiradagi taqsimlanmagan kompozit farzandlar",
   "districts.giant_none_title": "Hali kichik okruglar yo'q",
   "districts.giant_overage_title": "Kichik okruglar taqsimlangan budjetdan oshib ketdi",
-  "districts.giant_partial_title": "{budget} tadan {assigned} ta o'rin taqsimlandi",
   "districts.halt_autoseed": "Avtoseedni to'xtatish",
   "districts.halt_note": "joriy doira tasdiqlangandan so'ng to'xtaydi",
   "districts.halt_requested": "To'xtatish so'raldi — joriy doira yakunlanmoqda, so'ng to'xtaydi…",

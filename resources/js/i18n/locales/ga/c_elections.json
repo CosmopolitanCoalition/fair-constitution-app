@@ -230,7 +230,6 @@
   "results.download_csv": "Íoslaodh taifead iomlán an chomhaireamh (CSV)",
   "results.droop_quota_sr": "Cuóta Droop {n}",
   "results.elected_round": "toghtha · rann {round}",
-  "results.elected_title": "Toghtha — {n} as {total} suíochán",
   "results.intro": "Líontar gach suíochán sa chomhaireamh singil seo. Bogann do vót go dtí an rogha chéad pháistí eile nuair a bhuaileann do rogha is fearr le spás nó nuair a bhaintear iad, ionas nach wastear vót nào. Comhaireamhtar scríobh-isteach go díreach cosúil le finalists, agus tá an taifead iomlán thíos poiblí agus iniúchta.",
   "results.mid_label": "Ranna {a}–{b} — leathnaigh rann ar bith le haghaidh aistrithe vót",
   "results.observers_caption": "Aireoirí taifeadta",

@@ -123,7 +123,6 @@
   "review_issues_section.col_level": "Рівень",
   "review_issues_section.col_name": "Назва",
   "review_issues_section.col_population": "Населення",
-  "review_issues_section.coverage_line": "{withPop} з {total} юрисдикцій мають дані про населення",
   "review_issues_section.decision_saved_title": "Рішення збережено в цій сесії",
   "review_issues_section.empty_state": "Проблем із якістю даних не виявлено. Готово до завершення налаштування.",
   "review_issues_section.heading": "Перевірка якості даних",

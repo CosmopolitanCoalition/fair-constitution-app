@@ -232,7 +232,6 @@
   "results.download_record": "Baixar as cédulas para recontar (JSON)",
   "results.droop_quota_sr": "Cota Droop {n}",
   "results.elected_round": "eleito · rodada {round}",
-  "results.elected_title": "Eleitos: {n} de {total} assentos",
   "results.intro": "Todos os assentos são preenchidos nesta única contagem. O voto passa para a próxima escolha quando o seu favorito vence com folga ou é eliminado, assim nenhum voto se perde. Nomes por escrito são contados exatamente como os finalistas, e o registro completo abaixo é público e auditável.",
   "results.mid_label": "Rodadas {a} a {b}: abra qualquer rodada para ver as transferências de votos",
   "results.observers_caption": "Observadores registrados",

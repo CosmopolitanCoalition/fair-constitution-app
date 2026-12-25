@@ -123,7 +123,6 @@
   "review_issues_section.col_level": "Nivå",
   "review_issues_section.col_name": "Navn",
   "review_issues_section.col_population": "Befolkning",
-  "review_issues_section.coverage_line": "{withPop} av {total} jurisdiksjoner har befolkning",
   "review_issues_section.decision_saved_title": "Beslutning lagret i denne økten",
   "review_issues_section.empty_state": "Ingen problemer med datakvalitet funnet. Klar til å fullføre oppsettet.",
   "review_issues_section.heading": "Gjennomgang av datakvalitet",

@@ -172,10 +172,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  ":seated of :serving serving members seated": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   ":seats seats is outside the constitutional band [:hard_floor, :hard_ceiling] — above :hard_ceiling the body must be subdivided.": {
     "status": "machine",
     "reason": "laravel token mismatch",

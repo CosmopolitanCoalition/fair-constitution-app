@@ -202,7 +202,6 @@
   "districts.giant_incomplete_title": "በዚህ ክልል ውስጥ ያልተመደቡ የሚቀናጁ ልጆች",
   "districts.giant_none_title": "ገና ምንም ንዑስ ወረዳዎች የሉም",
   "districts.giant_overage_title": "የልጅ ወረዳዎች ከተመደበው በጀት ይበልጣሉ",
-  "districts.giant_partial_title": "ከ {budget} መቀመጫዎች ውስጥ {assigned} ተመድበዋል",
   "districts.halt_autoseed": "አውቶሲድ አቁም",
   "districts.halt_note": "አሁን ካለው ክልል ስምምነት በኋላ ይቆማል",
   "districts.halt_requested": "ማቆም ተጠይቋል — አሁን ያለውን ክልል አጠናቅቆ ከዚያ ይቆማል…",

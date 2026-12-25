@@ -230,7 +230,6 @@
   "results.download_csv": "Prenesi celoten zapis številca (CSV)",
   "results.droop_quota_sr": "Droopov kvota {n}",
   "results.elected_round": "izvoljen · krog {round}",
-  "results.elected_title": "Izvoljen — {n} od {total} sedežev",
   "results.intro": "Vsi sedeži se zapolnijo v tej edni številci. Vaš glas se prestavi na naslednjo izbiro, ko vaš prvi izbiran ali zanižnim presežkom zmaga ali pa je izločen, zato noben glas ni zapravljen. Vpisani kandidati se štejejo enako kot finalisti, celoten spodnji zapis pa je javen in revizibilen.",
   "results.mid_label": "Krogi {a}–{b} — razširite kateri koli krog za prenose glasov",
   "results.observers_caption": "Registrirani opazovalci",

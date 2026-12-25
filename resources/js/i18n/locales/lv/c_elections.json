@@ -230,7 +230,6 @@
   "results.download_csv": "Lejupielādēt pilnu skaitīšanas ierakstu (CSV)",
   "results.droop_quota_sr": "Droopa kvota {n}",
   "results.elected_round": "izvēlēts · kārta {round}",
-  "results.elected_title": "Izvēlēti — {n} no {total} vietām",
   "results.intro": "Katra vieta tiek aizpildīta šajā vienā skaitīšanā. Jūsu balss pāriet jūsu nākamajai izvēlei, ja jūsu iecienītākais kandidāts uzvar ar rezervi vai tiek izslēgts, tādēļ neviena balss nav izšķīrdusi. Ierakstītie kandidāti tiek skaitīti tāpat kā finālisti, un pilns ieraksts zemāk ir publisks un auditablejs.",
   "results.mid_label": "Kārtas {a}–{b} — paplašiniet jebkuru kārtu, lai redzētu balsu nodošanos",
   "results.observers_caption": "Reģistrētie novērotāji",

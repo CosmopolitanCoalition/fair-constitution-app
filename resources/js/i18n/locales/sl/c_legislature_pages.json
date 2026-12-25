@@ -202,7 +202,6 @@
   "districts.giant_incomplete_title": "Nedodeljeni sestavljivi podrejenci v tem obsegu",
   "districts.giant_none_title": "Še ni podokrajev",
   "districts.giant_overage_title": "Podokraji presegajo razdeljeni proračun",
-  "districts.giant_partial_title": "Dodeljenih {assigned} od {budget} sedežev",
   "districts.halt_autoseed": "Ustavite samodejno sejanje",
   "districts.halt_note": "ustavi po potrditvi trenutnega obsega",
   "districts.halt_requested": "Zahtevano ustavitev — zaključek trenutnega obsega, nato ustavitev…",

@@ -115,7 +115,7 @@ const ruleWord = r => t(`c_personal.opr_rule_${r}`);
         <section class="app-setting-card" aria-labelledby="opr-rules">
             <h3 id="opr-rules">{{ t('c_personal.opr_rules') }}</h3>
             <p>{{ t('c_personal.opr_rule_now', { rule: ruleWord(state.rule) }) }}</p>
-            <p class="muted">{{ t('c_personal.opr_rule_needs', { yes: state.thresholds.required_yes, of: state.thresholds.serving }) }}</p>
+            <p class="muted">{{ t('c_personal.opr_rule_needs', { yes: state.thresholds.required_yes, of: state.thresholds.serving, count: state.thresholds.required_yes }) }}</p>
             <p>{{ state.public ? t('c_personal.opr_public_now') : t('c_personal.opr_private_now') }}</p>
             <p v-if="state.public_fixed" class="muted">{{ t('c_personal.opr_public_fixed') }}</p>
             <p v-if="isBoard" class="muted">{{ t('c_personal.opr_rule_of_org') }}</p>

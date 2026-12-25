@@ -229,7 +229,6 @@
   "results.download_csv": "ሙሉ የቆጠራ መዝገብን አውርድ (CSV)",
   "results.droop_quota_sr": "የድሩፕ ኮታ {n}",
   "results.elected_round": "ተመረጠ · ዙር {round}",
-  "results.elected_title": "ተመረጠ — ከ {total} መቀመጫዎች {n}",
   "results.intro": "እያንዳንዱ መቀመጫ በዚህ አንድ ቆጠራ ይሞላል። የሚመርጡት ሰው በትርፍ ድምፅ ሲያሸንፍ ወይም ከውድድር ሲወጣ፣ ድምፅዎ ወደ ቀጣዩ ምርጫዎ ይተላለፋል፤ ስለዚህ ምንም ድምፅ አይባክንም። በጽሁፍ የገቡ ስሞች ልክ እንደ መጨረሻ ተወዳዳሪዎች ይቆጠራሉ፣ እና ከታች ያለው ሙሉ መዝገብ ለሕዝብ ክፍት እና ሊመረመር የሚችል ነው።",
   "results.mid_label": "ዙሮች {a}–{b} — የድምፅ ዝውውሮችን ለማየት የፈለጉትን ዙር ያስፋፉ",
   "results.observers_caption": "የተመዘገቡ ታዛቢዎች",

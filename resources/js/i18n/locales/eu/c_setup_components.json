@@ -123,7 +123,6 @@
   "review_issues_section.col_level": "Maila",
   "review_issues_section.col_name": "Izena",
   "review_issues_section.col_population": "Populazioa",
-  "review_issues_section.coverage_line": "{total} jurisdikzioetatik {withPop}k dute populazioa",
   "review_issues_section.decision_saved_title": "Erduezioa saio honetan gorde da",
   "review_issues_section.empty_state": "Ez da datuen kalitate-arazorik detektatu. Konfigurazioa amaitzeko prest.",
   "review_issues_section.heading": "Datuen kalitate-berrikuspena",

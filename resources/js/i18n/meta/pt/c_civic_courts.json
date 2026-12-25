@@ -542,10 +542,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "cd_djc_count": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "cd_djc_file": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -622,10 +618,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "cd_jsilent_note": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "cd_jsplit_end": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -637,11 +629,6 @@
   "cd_jsplit_new_jury": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
-  },
-  "cd_jsplit_note": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "\"Não está de acordo\" reads as the jury objecting to something; the same page says \"não chegou a acordo\"."
   },
   "cd_jsplit_reason_label": {
     "status": "machine",
@@ -668,10 +655,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "cd_jtime_set": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "cd_jtime_until": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -905,10 +888,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "cd_vote_by_jury": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "cd_vote_count": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -1653,10 +1632,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "jv_vote_count": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "jv_vote_mine": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -1839,10 +1814,6 @@
     "status": "machine",
     "provider": "second-pass:claude-sonnet-5-6",
     "second_pass_reason": "Settled term for a finding; the rest of the page says \"decisão\"."
-  },
-  "tr_full_court": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
   },
   "tr_heard_by": {
     "status": "machine",

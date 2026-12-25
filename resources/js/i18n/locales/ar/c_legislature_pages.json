@@ -202,7 +202,6 @@
   "districts.giant_incomplete_title": "أبناء قابلون للتركيب غير معينين ضمن هذا النطاق",
   "districts.giant_none_title": "لا توجد دوائر فرعية بعد",
   "districts.giant_overage_title": "الدوائر الفرعية تتجاوز الميزانية المخصصة",
-  "districts.giant_partial_title": "تم تعيين {assigned} من {budget} مقاعد",
   "districts.halt_autoseed": "إيقاف البذر التلقائي",
   "districts.halt_note": "يتوقف بعد اعتماد النطاق الحالي",
   "districts.halt_requested": "تم طلب الإيقاف — جاري إنهاء النطاق الحالي، ثم التوقف...",

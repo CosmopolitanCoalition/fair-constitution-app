@@ -232,7 +232,6 @@
   "results.download_record": "Scarica schede elettorali da ricontare (JSON)",
   "results.droop_quota_sr": "Quoziente Droop {n}",
   "results.elected_round": "eletto · turno {round}",
-  "results.elected_title": "Eletti: {n} su {total} seggi",
   "results.intro": "Tutti i seggi si riempiono in questo unico conteggio. Il tuo voto passa alla scelta successiva quando il tuo preferito vince con voti in eccesso o viene eliminato, così nessun voto va sprecato. I candidati aggiunti a mano si contano esattamente come i finalisti, e il verbale completo qui sotto è pubblico e verificabile.",
   "results.mid_label": "Turni da {a} a {b}: apri un turno per vedere i suoi trasferimenti di voti",
   "results.observers_caption": "Osservatori ufficiali",

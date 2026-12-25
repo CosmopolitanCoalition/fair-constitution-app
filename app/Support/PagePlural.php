@@ -7,12 +7,15 @@ namespace App\Support;
  * spoken path of the guided flows. The forms stand as the pages write them, 'one seat | {n} seats'.
  *
  * The form follows the rules of resources/js/i18n/locales.generated.js, and the count follows the rule of
- * resources/js/i18n/countOf.js: n or count, or the only number among the values. A text of the
+ * resources/js/i18n/countOf.js: n or count, or the only number among the values, or the whole of a part. A text of the
  * server itself has its own forms ('{1} ...|[2,*] ...', trans_choice()).
  */
 final class PagePlural
 {
     private const GENERAL = 100.0;
+
+    /** The names of a whole, in their order: '{done} of {total} steps'. The same list as countOf.js. */
+    public const WHOLES = ['total', 'threshold', 'window', 'serving', 'size', 'max', 'limit'];
 
     /** The one form of the text that fits its values. A text with one form comes back as it is. */
     public static function pick(string $text, array $values, ?string $locale = null): string
@@ -33,6 +36,13 @@ final class PagePlural
             }
         }
         $numbers = array_values(array_filter(array_map(self::numberOf(...), $values), fn ($v) => $v !== null));
+        if (count($numbers) > 1) {
+            foreach (self::WHOLES as $name) {
+                if (array_key_exists($name, $values)) {
+                    return self::numberOf($values[$name]) ?? self::GENERAL;
+                }
+            }
+        }
 
         return count($numbers) === 1 ? $numbers[0] : null;
     }

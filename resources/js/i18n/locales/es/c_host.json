@@ -75,7 +75,6 @@
   "proposals_mid": "; las aprobaciones de concesión de roles están en",
   "proposals_none": "Ahora nada espera a un indicador.",
   "readiness": "Preparación del anfitrión",
-  "readiness_checks": "{count} comprobaciones de preparación",
   "roles": "Roles",
   "rollup.amber_none": "No se ha informado la preparación.",
   "rollup.amber_some": "Algunas comprobaciones de preparación requieren atención.",

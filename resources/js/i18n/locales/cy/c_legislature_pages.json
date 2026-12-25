@@ -202,7 +202,6 @@
   "districts.giant_incomplete_title": "Plant cyfansoddiad heb eu neu o fewn y scop hwn",
   "districts.giant_none_title": "Dim is-dosbarths eto",
   "districts.giant_overage_title": "Mae dosbarths plant yn mynd lamp y cyllideb wedi'i rannu",
-  "districts.giant_partial_title": "{assigned} o {budget} o seddau wedi'u neu",
   "districts.halt_autoseed": "Atal autoseed",
   "districts.halt_note": "yn stopio ar ôl i'r scop cyfredol gymhwys",
   "districts.halt_requested": "Gofyn am atal — yn gorffen y scop cyfredol, yna'n stopio…",

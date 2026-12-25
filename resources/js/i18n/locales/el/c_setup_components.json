@@ -123,7 +123,6 @@
   "review_issues_section.col_level": "Επίπεδο",
   "review_issues_section.col_name": "Όνομα",
   "review_issues_section.col_population": "Πληθυσμός",
-  "review_issues_section.coverage_line": "{withPop} από {total} δικαιοδοσίες έχουν πληθυσμό",
   "review_issues_section.decision_saved_title": "Η απόφαση αποθηκεύτηκε σε αυτή τη συνεδρία",
   "review_issues_section.empty_state": "Δεν ανιχνεύθηκαν προβλήματα ποιότητας δεδομένων. Έτοιμοι για ολοκλήρωση της ρύθμισης.",
   "review_issues_section.heading": "Έλεγχος ποιότητας δεδομένων",

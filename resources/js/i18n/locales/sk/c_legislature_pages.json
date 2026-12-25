@@ -202,7 +202,6 @@
   "districts.giant_incomplete_title": "Nepridelené kombinovateľné podprvky v tomto rozsahu",
   "districts.giant_none_title": "Zatiaľ žiadne podobvody",
   "districts.giant_overage_title": "Podobvody presahujú pridelený rozpočet",
-  "districts.giant_partial_title": "Pridelených {assigned} z {budget} kresiel",
   "districts.halt_autoseed": "Zastaviť automatické osievanie",
   "districts.halt_note": "zastaví po potvrdení aktuálneho rozsahu",
   "districts.halt_requested": "Požiadané zastavenie — dokončovanie aktuálneho rozsahu, potom zastavenie…",

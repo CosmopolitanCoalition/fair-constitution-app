@@ -123,7 +123,6 @@
   "review_issues_section.col_level": "Ravень",
   "review_issues_section.col_name": "Ime",
   "review_issues_section.col_population": "Prebivalstvo",
-  "review_issues_section.coverage_line": "{withPop} od {total} jurisdikcij ima prebivalstvo",
   "review_issues_section.decision_saved_title": "Odločitev shranjena v tej seji",
   "review_issues_section.empty_state": "Kakovostnih težav s podatki ni zaznano. Pripravljeno za zaključek nastavitve.",
   "review_issues_section.heading": "Pregled kakovosti podatkov",

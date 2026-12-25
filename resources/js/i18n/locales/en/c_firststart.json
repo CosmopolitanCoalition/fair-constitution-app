@@ -176,7 +176,7 @@
   "restore_starting": "Starting...",
   "restore_sign_in_first": "Sign in first",
   "restore_progress": "Restore progress",
-  "restore_rows": "{done} of {total} rows",
+  "restore_rows": "{done} of {total} row | {done} of {total} rows",
   "restore_state_queued": "Waiting to start...",
   "restore_state_running": "Bringing your backup back, one batch at a time...",
   "restore_state_done": "Done. Your backup is back on this box.",

@@ -202,7 +202,6 @@
   "districts.giant_incomplete_title": "Bu kapsamda atanmamış birleştirilebilir alt öğeler",
   "districts.giant_none_title": "Henüz alt seçim bölgesi yok",
   "districts.giant_overage_title": "Alt seçim bölgeleri tahsis edilen bütçeyi aşıyor",
-  "districts.giant_partial_title": "{budget} sandalyeden {assigned} tanesi atandı",
   "districts.halt_autoseed": "Otomatik tohumlamayı durdur",
   "districts.halt_note": "mevcut kapsam onaylandıktan sonra durur",
   "districts.halt_requested": "Durdurma istendi — mevcut kapsam bitiriliyor, ardından durduruluyor…",

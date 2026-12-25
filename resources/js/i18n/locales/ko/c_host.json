@@ -55,7 +55,6 @@
   "proposals_mid": "; 역할 부여 승인은 다음에서 확인 가능합니다",
   "proposals_none": "현재 측정값을 기다리는 항목이 없습니다.",
   "readiness": "호스트 준비 상태",
-  "readiness_checks": "{count} 준비 상태 확인",
   "roles": "역할",
   "rollup.amber_none": "준비 상태가 보고되지 않았습니다.",
   "rollup.amber_some": "일부 준비 상태 확인에 주의가 필요합니다.",

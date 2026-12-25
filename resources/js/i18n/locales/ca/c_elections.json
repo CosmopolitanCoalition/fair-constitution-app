@@ -230,7 +230,6 @@
   "results.download_csv": "Descarregar el registre complet del recompte (CSV)",
   "results.droop_quota_sr": "Quota de Droop {n}",
   "results.elected_round": "elegit · ronda {round}",
-  "results.elected_title": "Elegits — {n} de {total} escocs",
   "results.intro": "Cada escó s'omple en aquest recompte únic. El vostre vot passa a la següent opció quan el vostre preferit guanya amb marge o és eliminat, així no es perd cap vot. Les candidatures escrites es compten exactament com els finalistes, i el registre complet a continuació és públic i auditable.",
   "results.mid_label": "Rondes {a}–{b} — amplieu qualsevol ronda per veure les transferències de vots",
   "results.observers_caption": "Observadors registrats",

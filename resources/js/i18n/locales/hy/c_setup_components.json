@@ -123,7 +123,6 @@
   "review_issues_section.col_level": "Մակարդակ",
   "review_issues_section.col_name": "Անվանում",
   "review_issues_section.col_population": "Բնակչություն",
-  "review_issues_section.coverage_line": "{withPop} իրավասության տարածքներից {total}-ն ունեն բնակչություն",
   "review_issues_section.decision_saved_title": "Որոշումը պահպանված է այս նիստում",
   "review_issues_section.empty_state": "Տվյալների որակի խնդիրներ չեն հայտնաբերվել: Պատրաստ է կարգավորումն ավարտելու համար:",
   "review_issues_section.heading": "Տվյալների որակի վերանայում",

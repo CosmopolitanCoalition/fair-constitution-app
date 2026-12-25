@@ -55,7 +55,6 @@
   "proposals_mid": "; rollarni tasdiqlash quyidagilarda joylashgan",
   "proposals_none": "Hozirda hech bir ko'rsatkich kutayotgan yo'q.",
   "readiness": "Host tayyorgarligi",
-  "readiness_checks": "{count} tayyorgarlik tekshiruvlari",
   "roles": "Rollar",
   "rollup.amber_none": "Tayyorgarlik haqida ma'lumot berilmagan.",
   "rollup.amber_some": "Ba'zi tayyorgarlik tekshiruvlari e'tibor talab qiladi.",

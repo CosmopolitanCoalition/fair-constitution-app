@@ -123,7 +123,6 @@
   "review_issues_section.col_level": "အဆင့်",
   "review_issues_section.col_name": "အမည်",
   "review_issues_section.col_population": "လူဦးရေ",
-  "review_issues_section.coverage_line": "စီရင်ပိုင်ခွင့်နယ်မြေ {total} ခုအနက် {withPop} ခုတွင် လူဦးရေရှိသည်",
   "review_issues_section.decision_saved_title": "ဤ session တွင် ဆုံးဖြတ်ချက်ကို သိမ်းဆည်းပြီး",
   "review_issues_section.empty_state": "ဒေတာအရည်အသွေး ပြဿနာမရှိပါ။ Setup အပြီးသတ်ရန် အဆင်သင့်ဖြစ်ပြီ။",
   "review_issues_section.heading": "ဒေတာအရည်အသွေး ပြန်လည်သုံးသပ်ချက်",

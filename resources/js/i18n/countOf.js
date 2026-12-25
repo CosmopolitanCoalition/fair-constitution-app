@@ -9,12 +9,15 @@
  *   countOf({ seats: 5 })              5      the only number among the values
  *   countOf({ n: '1,234', name: 'A' }) 1234   n and count come first
  *   countOf({ n: 'unknown' })          100    no number under n: the general form
- *   countOf({ a: 2, b: 3 })            null   two numbers: the call gives its count
+ *   countOf({ done: 3, total: 9 })     9      a part of a whole: the word belongs to the whole
+ *   countOf({ a: 2, b: 3 })            null   two other numbers: the call gives its count
  *
  * The server has the same rule for the words of the guided flows (App\Support\PagePlural).
  */
 const NUMBER = /^[-−+]?\p{Nd}[\p{Nd}\s.,'’٫٬\u00a0\u202f]*$/u;
 const GENERAL = 100;
+/** The names of a whole, in their order: '{done} of {total} steps'. App\Support\PagePlural holds the same list. */
+export const WHOLES = ['total', 'threshold', 'window', 'serving', 'size', 'max', 'limit'];
 
 /** The value of one decimal digit of any script: the ten digits of a script stand in order. */
 function digit(ch) {
@@ -37,6 +40,9 @@ export function numberOf(value) {
 export function countOf(values) {
     if (!values || typeof values !== 'object' || Array.isArray(values)) return null;
     for (const name of ['count', 'n']) if (name in values) return numberOf(values[name]) ?? GENERAL;
+    if (Object.values(values).filter((v) => numberOf(v) !== null).length > 1) {
+        for (const name of WHOLES) if (name in values) return numberOf(values[name]) ?? GENERAL;
+    }
     const numbers = Object.values(values).map(numberOf).filter((v) => v !== null);
     return numbers.length === 1 ? numbers[0] : null;
 }

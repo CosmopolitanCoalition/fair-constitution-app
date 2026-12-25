@@ -55,7 +55,6 @@
   "proposals_mid": "; godkjenninger av rolle-tildeling finnes på",
   "proposals_none": "Ingenting venter på en måler akkurat nå.",
   "readiness": "Vertsberedskap",
-  "readiness_checks": "{count} beredskapskontroller",
   "roles": "Roller",
   "rollup.amber_none": "Beredskap er ikke rapportert.",
   "rollup.amber_some": "Noen beredskapskontroller krever oppmerksomhet.",

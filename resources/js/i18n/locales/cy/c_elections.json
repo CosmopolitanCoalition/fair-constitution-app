@@ -230,7 +230,6 @@
   "results.download_csv": "Llwyso cofnod llawn y cyfrif (CSV)",
   "results.droop_quota_sr": "Cwota Droop {n}",
   "results.elected_round": "etholwyd · rownd {round}",
-  "results.elected_title": "Etholwyd — {n} o {total} seddau",
   "results.intro": "Mae pob sedd yn cael ei llenwi yn y cyfrif sengl hwn. Mae eich pleidlediad yn symud i'ch dewis nesaf pan fydd eich dewis ffafrog yn ennill gyda lle i wneud hynny neu pan fydd yn cael ei dileu, fel nad oes unrhyw bleidlediad sy'n cael ei golli. Mae ysgrifennu i mewn yn cael ei gyfrif yn union fel y rhai terfynol, ac mae'r cofnod llawn isod yn gyhoeddus ac yn archwilgadwy.",
   "results.mid_label": "Rowndau {a}–{b} — ehanghachu unrhyw rownd am ei trosglwyddiadau pleidlediad",
   "results.observers_caption": "Syndirion cofrestredig",

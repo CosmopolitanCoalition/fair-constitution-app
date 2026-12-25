@@ -5,8 +5,6 @@
   "fetch_referred": "Buscar os arquivos do mapa no nó indicado",
   "file": "Arquivo: {file}",
   "link_first": "Primeiro crie o vínculo com esse nó: {url}",
-  "load_progress": "Linhas em {loaded} de {total} tabelas. Índices criados em {indexed} de {total} tabelas.",
-  "progress": "{done} de {total} arquivos, {mb} de {mbTotal} MB.",
   "reason_accept_failed": "O mapa foi carregado, mas não foi marcado como aceito.",
   "reason_already_here": "Este equipamento já tem um mapa.",
   "reason_bad_checksum": "Um arquivo saiu errado duas vezes. Não correspondia à lista.",

@@ -55,7 +55,6 @@
   "proposals_mid": "; les aprovacions de concessió de rols estan a",
   "proposals_none": "No hi ha cap mesurador esperant en aquest moment.",
   "readiness": "Preparació de l'host",
-  "readiness_checks": "controls de preparació {count}",
   "roles": "Rols",
   "rollup.amber_none": "No s'ha informat de la preparació.",
   "rollup.amber_some": "Alguns controls de preparació requereixen atenció.",

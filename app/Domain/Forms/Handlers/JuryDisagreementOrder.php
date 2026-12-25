@@ -109,7 +109,7 @@ class JuryDisagreementOrder implements FormHandler
         }
 
         $note = isset($payload['reason']) && is_string($payload['reason']) && trim($payload['reason']) !== '' ? trim($payload['reason']) : null;
-        $voted = __(':votes of :seated jurors had voted', ['votes' => $count['votes_cast'], 'seated' => $count['seated']]);
+        $voted = trans_choice('{1} :votes of :seated juror had voted|[2,*] :votes of :seated jurors had voted', (int) $count['seated'], ['votes' => $count['votes_cast'], 'seated' => $count['seated']]);
         $out = ['case_id' => (string) $case->id, 'action' => $action, 'votes_cast' => $count['votes_cast'], 'seated' => $count['seated']];
 
         // Work row W-1059: more time with no number of days, for a jury that has no time yet, takes the default of the place.

@@ -123,7 +123,6 @@
   "review_issues_section.col_level": "កម្រិត",
   "review_issues_section.col_name": "ឈ្មោះ",
   "review_issues_section.col_population": "ចំនួនប្រជាជន",
-  "review_issues_section.coverage_line": "ដែនសមត្ថកិច្ច {withPop} នៃ {total} មានចំនួនប្រជាជន",
   "review_issues_section.decision_saved_title": "ការសម្រេចចិត្តត្រូវបានរក្សាទុកក្នុងវគ្គនេះ",
   "review_issues_section.empty_state": "មិនមានបញ្ហាកualitasទិន្នន័យត្រូវបានរកឃើញទេ។ រួចរាល់ក្នុងការបញ្ចប់ការរៀបចំ។",
   "review_issues_section.heading": "ការពិនិត្យគុណភាពទិន្នន័យ",

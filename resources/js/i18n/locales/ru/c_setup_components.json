@@ -123,7 +123,6 @@
   "review_issues_section.col_level": "Уровень",
   "review_issues_section.col_name": "Название",
   "review_issues_section.col_population": "Население",
-  "review_issues_section.coverage_line": "{withPop} из {total} юрисдикций имеют данные о населении",
   "review_issues_section.decision_saved_title": "Решение сохранено в этой сессии",
   "review_issues_section.empty_state": "Проблем с качеством данных не обнаружено. Можно завершить настройку.",
   "review_issues_section.heading": "Проверка качества данных",

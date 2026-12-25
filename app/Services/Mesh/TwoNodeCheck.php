@@ -451,7 +451,7 @@ class TwoNodeCheck
         }
         $left = $this->owedCount($grantId);
         if ($left === 0) {
-            return $this->ok(StoredText::of(':count of :total signed entries did not arrive on the first send. The retry delivered them.', ['count' => $owed, 'total' => $total]));
+            return $this->ok(StoredText::choice('{1} :count of :total signed entry did not arrive on the first send. The retry delivered it.|[2,*] :count of :total signed entries did not arrive on the first send. The retry delivered them.', $total, ['count' => $owed, 'total' => $total]));
         }
 
         return $this->fault(StoredText::choice('{1} :count signed entry did not reach the other node after a retry. It stays owed, and consent:resend sends it later.|[2,*] :count signed entries did not reach the other node after a retry. They stay owed, and consent:resend sends them later.', $left));

@@ -431,13 +431,13 @@ class BallotController extends Controller
         $jurisdiction = $race->jurisdiction?->name ?? __('Race');
 
         if ($race->isAtLarge()) {
-            return __(':jurisdiction at-large, :seats seats', ['jurisdiction' => $jurisdiction, 'seats' => $race->seats]);
+            return trans_choice('{1} :jurisdiction at-large, :seats seat|[2,*] :jurisdiction at-large, :seats seats', (int) $race->seats, ['jurisdiction' => $jurisdiction, 'seats' => $race->seats]);
         }
 
         $number = $race->district?->district_number;
 
         return $number !== null
-            ? __(':jurisdiction, district :number · :seats seats', ['jurisdiction' => $jurisdiction, 'number' => $number, 'seats' => $race->seats])
-            : __(':jurisdiction, :seats seats', ['jurisdiction' => $jurisdiction, 'seats' => $race->seats]);
+            ? trans_choice('{1} :jurisdiction, district :number · :seats seat|[2,*] :jurisdiction, district :number · :seats seats', (int) $race->seats, ['jurisdiction' => $jurisdiction, 'number' => $number, 'seats' => $race->seats])
+            : trans_choice('{1} :jurisdiction, :seats seat|[2,*] :jurisdiction, :seats seats', (int) $race->seats, ['jurisdiction' => $jurisdiction, 'seats' => $race->seats]);
     }
 }

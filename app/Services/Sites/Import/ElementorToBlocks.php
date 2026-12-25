@@ -89,7 +89,7 @@ final class ElementorToBlocks
         if ($type !== 'widget') {
             $columns = array_filter($children, fn ($c) => is_array($c) && ($c['elType'] ?? '') === 'column');
             if (count($columns) > 1) {
-                $this->notMapped[] = __('a row of :count columns, shown one after another', ['count' => count($columns)]);
+                $this->notMapped[] = trans_choice('{1} a row of :count column, shown one after another|[2,*] a row of :count columns, shown one after another', count($columns), ['count' => count($columns)]);
             }
             foreach ($children as $child) {
                 if (is_array($child)) {

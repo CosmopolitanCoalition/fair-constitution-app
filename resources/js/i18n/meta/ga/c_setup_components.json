@@ -532,10 +532,6 @@
     "status": "machine",
     "provider": "ollama"
   },
-  "review_issues_section.coverage_line": {
-    "status": "machine",
-    "provider": "ollama"
-  },
   "review_issues_section.decision_saved_title": {
     "status": "machine",
     "provider": "ollama"

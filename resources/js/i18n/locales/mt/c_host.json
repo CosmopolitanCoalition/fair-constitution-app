@@ -55,7 +55,6 @@
   "proposals_mid": "; l-approvazzjonijiet tal-għotta ta' ruoli jinsabu fuq",
   "proposals_none": "Xejn qed jistejna meter bħalissa.",
   "readiness": "Prontituda tal-host",
-  "readiness_checks": "verifiki ta' prontituda {count}",
   "roles": "Ruoli",
   "rollup.amber_none": "Il-prontituda mhux irrapportata.",
   "rollup.amber_some": "Xi verifiki ta' prontituda jeħtiġu attenzjoni.",

@@ -55,7 +55,6 @@
   "proposals_mid": "; rol təyinatı təsdiqləri burada yerləşir",
   "proposals_none": "Hazırda heç bir göstərici gözləmir.",
   "readiness": "Host hazırlığı",
-  "readiness_checks": "{count} hazırlıq yoxlaması",
   "roles": "Rollar",
   "rollup.amber_none": "Hazırlıq barədə məlumat verilməyib.",
   "rollup.amber_some": "Bəzi hazırlıq yoxlamaları diqqət tələb edir.",

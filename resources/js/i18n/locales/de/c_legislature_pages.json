@@ -202,7 +202,6 @@
   "districts.giant_incomplete_title": "Nicht zugewiesene zusammengesetzte Unterelemente in diesem Bereich",
   "districts.giant_none_title": "Noch keine Unter-Wahlkreise",
   "districts.giant_overage_title": "Unter-Wahlkreise übersteigen das zugewiesene Budget",
-  "districts.giant_partial_title": "{assigned} von {budget} Sitzen zugewiesen",
   "districts.halt_autoseed": "Auto-Seed stoppen",
   "districts.halt_note": "stoppt nach Abschluss des aktuellen Bereichs",
   "districts.halt_requested": "Stopp angefordert — schließt aktuellen Bereich ab, dann Stopp…",

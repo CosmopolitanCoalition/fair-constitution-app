@@ -230,7 +230,6 @@
   "results.download_csv": "Laadi alla täielik loendamise register (CSV)",
   "results.droop_quota_sr": "Droopi kvoot {n}",
   "results.elected_round": "valitud · ring {round}",
-  "results.elected_title": "Valitud — {n} kohta {total}-st",
   "results.intro": "Iga koht täidetakse selles üksikus loendamises. Teie hääl liigub järgmise valiku juurde, kui teie eelistatud kandidaat kas võidab ülekvootiga või langeb välja, et ükski hääl ei lähe raisku. Kirjalikud kandidaadid loetakse täpselt nagu finalistid ja allpoolne täielik register on avalik ning auditeeritav.",
   "results.mid_label": "Ringid {a}–{b} — laiendage ringi, et näha häältel ülekandeid",
   "results.observers_caption": "Registreeritud vaatlejad",

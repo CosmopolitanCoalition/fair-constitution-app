@@ -230,7 +230,6 @@
   "results.download_csv": "Tam sayım qeydini yüklə (CSV)",
   "results.droop_quota_sr": "Droop kvotası {n}",
   "results.elected_round": "seçilib · raund {round}",
-  "results.elected_title": "Seçilib — {total} kürsüdən {n}-ı",
   "results.intro": "Hər bir kürsü bu tək sayımda doldurulur. Sizin səsiniiz, seçdiyiniz namizəd ya artıqlıqla qalib gəldikdə, ya da kənarlaşdırıldıqda növbəti seçiminə keçir, beləliklə heç bir səs itmir. Əllə yazılanlar finalistlər kimi sayılır və aşağıdakı tam qeyd ictimai və audit edilə biləndir.",
   "results.mid_label": "Raundlar {a}–{b} — səs ötürmələrini görmək üçün hər hansı raundu genişləndirin",
   "results.observers_caption": "Qeydiyyatda olan müşahidəçilər",

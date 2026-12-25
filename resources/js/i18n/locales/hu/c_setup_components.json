@@ -123,7 +123,6 @@
   "review_issues_section.col_level": "Szint",
   "review_issues_section.col_name": "Név",
   "review_issues_section.col_population": "Lakosság",
-  "review_issues_section.coverage_line": "{withPop} a {total} joghatóságban van lakossága",
   "review_issues_section.decision_saved_title": "Döntés mentve ebben a munkamenetben",
   "review_issues_section.empty_state": "Nem észleltek adatminőségi problémákat. A beállítás befejezhető.",
   "review_issues_section.heading": "Adatminőségi felülvizsgálat",
