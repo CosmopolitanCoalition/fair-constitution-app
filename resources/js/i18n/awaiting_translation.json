@@ -2,7 +2,7 @@
   "note": "Made by scripts/i18n/awaiting.mjs. English text that waits for a translation; it renders as the English fallback until then. \"finished\" names each finished language and what it lacks since then. \"waiting\" names what the other languages lack. Do not edit by hand.",
   "finished": {
     "es": {
-      "texts": 2669,
+      "texts": 2670,
       "namespaces": [
         "c_connlist.json",
         "c_worklist.json"
@@ -1668,6 +1668,7 @@
         "Ask the coding agent of this box for a change of its code, or say where the newest change request stands. Give the person's words in text, for example: change the code so that the task page shows the due day, how is my code change going, show my code changes. To file a change whose words have another form, give the change in request. Only an owner of the box can ask. The owner reads and approves each change on the code changes page; this tool cannot approve one.",
         "Ask the host of this room first. The room is on another box.",
         "Ask this box to download the map and the communities of Earth from another box, in the background. Only the owner of the box.",
+        "Audit trail",
         "Backups: run, plan and test",
         "Blocked",
         "Blocked by: :blocker.",
@@ -2470,7 +2471,7 @@
       ]
     },
     "fr": {
-      "texts": 2669,
+      "texts": 2670,
       "namespaces": [
         "c_connlist.json",
         "c_worklist.json"
@@ -4136,6 +4137,7 @@
         "Ask the coding agent of this box for a change of its code, or say where the newest change request stands. Give the person's words in text, for example: change the code so that the task page shows the due day, how is my code change going, show my code changes. To file a change whose words have another form, give the change in request. Only an owner of the box can ask. The owner reads and approves each change on the code changes page; this tool cannot approve one.",
         "Ask the host of this room first. The room is on another box.",
         "Ask this box to download the map and the communities of Earth from another box, in the background. Only the owner of the box.",
+        "Audit trail",
         "Backups: run, plan and test",
         "Blocked",
         "Blocked by: :blocker.",
@@ -4938,7 +4940,7 @@
       ]
     },
     "it": {
-      "texts": 2669,
+      "texts": 2670,
       "namespaces": [
         "c_connlist.json",
         "c_worklist.json"
@@ -6604,6 +6606,7 @@
         "Ask the coding agent of this box for a change of its code, or say where the newest change request stands. Give the person's words in text, for example: change the code so that the task page shows the due day, how is my code change going, show my code changes. To file a change whose words have another form, give the change in request. Only an owner of the box can ask. The owner reads and approves each change on the code changes page; this tool cannot approve one.",
         "Ask the host of this room first. The room is on another box.",
         "Ask this box to download the map and the communities of Earth from another box, in the background. Only the owner of the box.",
+        "Audit trail",
         "Backups: run, plan and test",
         "Blocked",
         "Blocked by: :blocker.",
@@ -7406,7 +7409,7 @@
       ]
     },
     "pt": {
-      "texts": 2669,
+      "texts": 2670,
       "namespaces": [
         "c_connlist.json",
         "c_worklist.json"
@@ -9072,6 +9075,7 @@
         "Ask the coding agent of this box for a change of its code, or say where the newest change request stands. Give the person's words in text, for example: change the code so that the task page shows the due day, how is my code change going, show my code changes. To file a change whose words have another form, give the change in request. Only an owner of the box can ask. The owner reads and approves each change on the code changes page; this tool cannot approve one.",
         "Ask the host of this room first. The room is on another box.",
         "Ask this box to download the map and the communities of Earth from another box, in the background. Only the owner of the box.",
+        "Audit trail",
         "Backups: run, plan and test",
         "Blocked",
         "Blocked by: :blocker.",
@@ -9950,7 +9954,7 @@
     ],
     "page_texts": 26917,
     "root_texts": 3,
-    "server_texts": 14086,
+    "server_texts": 14087,
     "groups": [
       {
         "languages": "all",
@@ -12394,6 +12398,7 @@
           "Audit drain aborted: :abort_reason",
           "Audit history",
           "Audit running again",
+          "Audit trail",
           "Auth Token",
           "Auth token",
           "Authority Handover Act",

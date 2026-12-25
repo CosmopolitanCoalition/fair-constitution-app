@@ -8520,6 +8520,7 @@
     "Signatures": "Signatures",
     "Signatures are revocable until the audit (status: :status).": "Signatures are revocable until the audit (status: :status).",
     "Signatures needed: :count": "Signatures needed: :count",
+    "Audit trail": "Audit trail",
     "Signed": "Signed",
     "Signed grant, both boxes reachable.": "Signed grant, both boxes reachable.",
     "Signed. Not confirmed in the app yet.": "Signed. Not confirmed in the app yet.",

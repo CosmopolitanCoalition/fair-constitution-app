@@ -721,7 +721,7 @@ class SignatureRequests
         $name = trim((string) preg_replace('/[^\p{L}\p{M}\p{N} ._-]+/u', ' ', $title), ' .');
 
         return mb_substr($name === '' ? 'document' : $name, 0, 80).match ($which) {
-            'signed' => ' - signed', 'audit' => ' - audit trail', default => ''
+            'signed' => ' - '.__('Signed'), 'audit' => ' - '.__('Audit trail'), default => ''
         }.'.pdf';
     }
 

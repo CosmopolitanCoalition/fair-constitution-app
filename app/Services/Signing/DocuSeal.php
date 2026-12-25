@@ -96,7 +96,7 @@ final class DocuSeal
         try {
             $r = Http::timeout(120)->withOptions(['allow_redirects' => ['max' => 3], 'progress' => function ($total, $done) {
                 if (max($total, $done) > self::MOST_BYTES) {
-                    throw new \RuntimeException('too large');
+                    throw new \RuntimeException('size');
                 }
             }])->get($url);
         } catch (\Throwable) {
