@@ -109,12 +109,17 @@ class NodeChecks
     private function due(bool $now): array
     {
         $rows = $this->rows();
-        $peers = FederationPeer::query()->whereNotNull('public_key')->orderBy('created_at')->limit(self::MAX_PEERS)->get()
+        $linked = FederationPeer::query()->whereNotNull('public_key')->orderBy('created_at')->limit(self::MAX_PEERS)->get()
             ->filter(fn (FederationPeer $p) => $p->isTrusted() && trim((string) $p->url) !== '')
-            ->filter(fn (FederationPeer $p) => $now || $this->isDue($p, $rows[strtolower((string) $p->server_id)] ?? null))
             ->filter(fn (FederationPeer $p) => ! PeerBlocks::blocks((string) $p->server_id));
+        // The last result of a node whose link ended or was blocked says nothing any more.
+        $gone = array_diff(array_keys($rows), $linked->map(fn (FederationPeer $p) => strtolower((string) $p->server_id))->all());
+        if ($gone !== []) {
+            DB::table(self::TABLE)->whereIn('server_id', $gone)->delete();
+        }
 
-        return $peers->sortBy(fn (FederationPeer $p) => (string) ($rows[strtolower((string) $p->server_id)]->checked_at ?? ''))->values()->all();
+        return $linked->filter(fn (FederationPeer $p) => $now || $this->isDue($p, $rows[strtolower((string) $p->server_id)] ?? null))
+            ->sortBy(fn (FederationPeer $p) => (string) ($rows[strtolower((string) $p->server_id)]->checked_at ?? ''))->values()->all();
     }
 
     private function isDue(FederationPeer $peer, ?object $row): bool

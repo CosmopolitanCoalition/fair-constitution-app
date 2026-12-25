@@ -119,6 +119,7 @@
                 "add-person",
                 "back-up-box",
                 "join-mesh",
+                "mesh-status",
                 "leave-mesh",
                 "connect-account",
                 "reach-box",

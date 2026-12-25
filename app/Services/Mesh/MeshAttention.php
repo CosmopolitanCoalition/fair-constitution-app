@@ -51,8 +51,6 @@ class MeshAttention
 
     private const TONES = ['bad' => 0, 'warn' => 1, 'info' => 2];
 
-    public const PAGE = '/settings/mesh-health';
-
     private const LINKS_PAGE = '/settings/sharing?part=links';
 
     /**
@@ -161,7 +159,7 @@ class MeshAttention
             if ($server === '' || $node === null) {
                 if ($sum['count'] >= self::STRANGER_COUNT) {
                     $out[] = $this->entry('refused', 'info', __('Boxes that are not linked sent messages'),
-                        __('This box refused :count messages in the last day. You need to do nothing.', ['count' => $sum['count']]), null, $at, self::PAGE.'#refused');
+                        __('This box refused :count messages in the last day. You need to do nothing.', ['count' => $sum['count']]), null, $at, MeshHealth::PAGE.'#refused');
                 }
 
                 continue;
@@ -173,7 +171,7 @@ class MeshAttention
                 ? $this->entry('trust', 'bad', __(':name signs with a key this box does not know', ['name' => $node['name']]),
                     __('The box may be installed again, or somebody uses its name. Ask its owner before you connect the boxes again.'), $node, $at, self::LINKS_PAGE)
                 : $this->entry('refused', 'warn', __('This box refused messages of :name', ['name' => $node['name']]),
-                    __('This box refused :count messages in the last day. The list of refused messages says why.', ['count' => $sum['count']]), $node, $at, self::PAGE.'#refused');
+                    __('This box refused :count messages in the last day. The list of refused messages says why.', ['count' => $sum['count']]), $node, $at, MeshHealth::PAGE.'#refused');
         }
 
         return $out;
@@ -189,7 +187,7 @@ class MeshAttention
         foreach ($view['copy']['to'] ?? [] as $c) {
             if ($c['last_error'] !== null && ! $quiet((string) $c['server_id'])) {
                 $out[] = $this->entry('old_copy', 'warn', $title((string) $c['node']), __('The records of the communities did not arrive there.').' '.$c['last_error'],
-                    $nodes[$c['server_id']] ?? null, WaitingDeliveries::iso($c['last_sent_at']), self::PAGE.'#copies');
+                    $nodes[$c['server_id']] ?? null, WaitingDeliveries::iso($c['last_sent_at']), MeshHealth::PAGE.'#copies');
             }
         }
         if (Schema::hasTable('node_copy_homes') && Schema::hasTable('node_copies')) {
@@ -319,6 +317,6 @@ class MeshAttention
     private function entry(string $kind, string $tone, string $title, string $text, ?array $node, ?string $at, ?string $href = null): array
     {
         return ['kind' => $kind, 'tone' => $tone, 'title' => $title, 'text' => trim($text), 'server_id' => $node['server_id'] ?? null, 'at' => $at,
-            'href' => $href ?? self::PAGE.'#box-'.($node['server_id'] ?? '')];
+            'href' => $href ?? MeshHealth::PAGE.'#box-'.($node['server_id'] ?? '')];
     }
 }

@@ -85,6 +85,8 @@
   "walk_back_up_box__second_now": "The second copy is made now",
   "walk_map_data__get_the_files": "This box gets the files",
   "walk_map_data__share_the_files": "Other boxes may get the files here",
+  "walk_mesh_status__ask_now": "All boxes are asked now",
+  "walk_mesh_status__look_later": "Look again later",
   "walk_chamber_vote__pass": "The vote passes",
   "walk_chamber_vote__quorum": "Too few members are present, and the vote does not count",
   "walk_file_case__file_a_civil_case": "A resident files a civil case",

@@ -17,6 +17,7 @@ import Icon from '@/Components/Ui/Icon.vue';
 import Btn from '@/Components/Ui/Btn.vue';
 import NodeBlockPanel from '@/Components/Mesh/NodeBlockPanel.vue'; // lane node-block-receipts
 import AttentionList from '@/Components/Mesh/AttentionList.vue'; // work row W-1116
+import FlowLaunchCards from '@/Components/Flows/FlowLaunchCards.vue';
 import StatusChip from '@/Components/Mesh/StatusChip.vue';
 import NodesMap from '@/Components/Map/NodesMap.vue';
 import MeshRulingsPanel from '@/Components/Mesh/MeshRulingsPanel.vue'; // work rows W-0996 and W-0998
@@ -81,6 +82,7 @@ onBeforeUnmount(() => clearInterval(timer));
                 <AttentionList :attention="state.attention" on-page />
                 <div v-if="state.can_check" class="frame-card-foot"><Btn variant="primary" :disabled="busy" @click="check"><Icon name="refresh-cw" size="sm" />{{ t('c_personal.mst_check') }}</Btn></div>
             </FrameCard>
+            <FlowLaunchCards surface="settings.mesh-health" />
             <FrameCard v-if="state.nodes.length" :title="t('c_personal.mst_map_title')" mark="map-pin" space="box" more="/settings/map" :more-label="t('c_personal.mst_map_mine')">
                 <NodesMap :state="state" />
             </FrameCard>

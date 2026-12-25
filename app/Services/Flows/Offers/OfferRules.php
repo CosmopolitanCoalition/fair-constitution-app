@@ -46,6 +46,7 @@ final class OfferRules
         'backup' => 'the owner, and no backup of the people yet',
         'map-data' => 'the owner, and the box does not hold the map of Earth yet',
         'box-link' => 'the owner, and no link to another box',
+        'mesh-down' => 'the owner, and a linked box did not answer the last question of this box',
         'account' => 'no outside account connected',
         'voice' => 'no choice of how the assistant answers',
     ];

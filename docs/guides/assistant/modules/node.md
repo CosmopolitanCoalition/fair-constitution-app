@@ -53,6 +53,26 @@ Health of this box and outside accounts.
 - Words that start it: "What is connected", "Which accounts are connected", "What are my connections", "List my connections", "What did I put off", "Which connections did I put off".
 - State: Built.
 
+### Status of the linked boxes (`msh_status`)
+
+- What it does: Say which linked box answers and what needs attention: a box that does not answer, a key that is not accepted, messages that wait. The owner of the box also hears about copies, backups, certificates, domains, versions and requests to join.
+- Reads: The state of the linked boxes and the list of what needs attention, as you see them on the page of the linked boxes.
+- Writes: Nothing.
+- Approval: It reads only. It changes nothing.
+- Smallest device level: S1 (a device that only speaks).
+- Words that start it: "Which boxes answer", "Are the linked boxes on", "Are all boxes on", "Is every box on", "How are the linked boxes", "How are the other boxes", "Mesh status", "What needs my attention on this box", "What needs attention on the box".
+- State: Built.
+
+### Check the linked boxes now (`msh_check`)
+
+- What it does: Ask every linked box now if it is there, and send the messages that wait again. Only the owner of the box.
+- Reads: The state of the linked boxes.
+- Writes: The result of the check, and the messages that waited, sent again. It runs after your approval.
+- Approval: It asks you first. It acts only after you approve the card.
+- Smallest device level: S1 (a device that only speaks).
+- Words that start it: "Check the linked boxes", "Check all boxes now", "Check the other boxes", "Ask the other boxes now", "Try the other boxes again", "Send the waiting messages again".
+- State: Built.
+
 ### Map data status (`mbd_status`)
 
 - What it does: Say whether this box holds the map and the communities of Earth, and how far a download is.

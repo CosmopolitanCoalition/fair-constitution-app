@@ -13,6 +13,7 @@ use App\Services\Backup\BackupStatus;
 use App\Services\Credentials\DomainAssets;
 use App\Services\Mesh\MeshAttention;
 use App\Services\Mesh\MeshHealth;
+use App\Services\Mesh\MeshStatusTools;
 use App\Services\Mesh\NodeChecks;
 use App\Services\Mesh\PeerContact;
 use App\Services\Mesh\WaitingDeliveries;
@@ -193,7 +194,7 @@ class MeshStatusTwoBoxTest extends TestCase
             $this->assertStringContainsString('Messages that wait for it: 1.', $entry['text']);
             $this->assertSame($page['nodes'][0]['last_answer_at'], $entry['at']);
         }
-        $this->actingAs($this->ann)->getJson('/settings/mesh-health/brief')->assertOk()->assertExactJson(['ready' => true, 'linked' => 1, 'answer' => 0,
+        $this->actingAs($this->ann)->getJson('/settings/mesh-health/brief')->assertOk()->assertExactJson(['ready' => true, 'enabled' => true, 'linked' => 1, 'answer' => 0,
             'attention' => ['entries' => [$entry], 'count' => 1]]);
 
         // The box is back. The next check of the minute finds it, and the entry is gone. What waited is told until it is delivered.
@@ -243,6 +244,7 @@ class MeshStatusTwoBoxTest extends TestCase
         DB::table('peer_blocks')->insert(['id' => (string) Str::uuid(), 'server_id' => $this->birch, 'reason' => 'Test', 'blocked_by_name' => 'Ann', 'blocked_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
         $this->app->forgetInstance(NodeChecks::class);
         $this->assertSame(0, app(NodeChecks::class)->run(true)['asked']);
+        $this->assertSame(0, DB::table(NodeChecks::TABLE)->count(), 'the old result of a blocked box goes');
         DB::table('peer_blocks')->delete();
         DB::table('federation_peers')->update(['status' => 'defederated']);
         $this->assertSame(0, app(NodeChecks::class)->run(true)['asked']);
@@ -342,6 +344,21 @@ class MeshStatusTwoBoxTest extends TestCase
         $this->assertStringNotContainsString('example.test"', json_encode($page['attention']));
         $brief = $this->actingAs($this->ann)->getJson('/settings/mesh-health/brief')->assertOk()->json();
         $this->assertSame([3, 7], [count($brief['attention']['entries']), $brief['attention']['count']]);
+    }
+
+    public function test_the_assistant_says_what_the_page_says_and_only_the_owner_checks(): void
+    {
+        $tools = fn (string $by, string $tool) => app(MeshStatusTools::class)->run($by, $tool)['text'];
+        $this->boxDown['b'] = true;
+        app(NodeChecks::class)->run();
+        $this->assertSame('0 of 1 linked boxes answer. This needs your attention: Birch box does not answer.', $tools((string) $this->bo->id, 'msh_status'));
+        $before = $this->asked();
+        $this->assertSame('Only the owner of this box can do this.', $tools((string) $this->bo->id, 'msh_check'));
+        $this->boxDown['b'] = false;
+        $this->assertSame($before, $this->asked());
+        $this->assertSame('Boxes asked: 1. Boxes that answered: 1. 1 of 1 linked boxes answer. Nothing needs your attention.', $tools((string) $this->ann->id, 'msh_check'));
+        DB::table('federation_peers')->delete();
+        $this->assertSame('This box is not linked with another box. Nothing needs your attention.', $tools((string) $this->bo->id, 'msh_status'));
     }
 
     public function test_the_map_of_the_boxes_shows_what_each_box_chose_and_no_more(): void

@@ -69,7 +69,7 @@ export const PAGE_LEARN = {
     'settings-audience': { controls: ['c_personal.aud_classes_title', 'c_personal.aur_fields_title', 'c_personal.aud_busy_show'], go: ['workspace-calendar', 'workspace-notes'] },
     'settings-locked-area': { controls: ['c_personal.lck_methods', 'c_personal.lck_unlock', 'c_personal.lck_release'], go: ['workspace-notes', 'workspace-security'] },
     'settings-join-approval': { controls: ['c_personal.jap_set_open', 'c_personal.jap_set_approve', 'c_personal.jap_history_title'], go: ['node-sharing'] },
-    'settings-mesh-health': { controls: ['c_personal.mhl_all_title', 'c_personal.mhl_retry_one'], go: ['node-sharing'] },
+    'settings-mesh-health': { controls: ['c_personal.mhl_all_title', 'c_personal.mhl_retry_one', 'c_personal.mst_attention_title'], go: ['node-sharing', 'node-health'] },
     'settings-two-node-check': { controls: ['c_personal.tnc_run', 'c_personal.tnc_latest_title', 'c_personal.tnc_copy'], go: ['node-sharing'] },
     'settings-sites': { controls: ['c_personal.sit_make', 'c_personal.sit_edit'], go: ['settings-articles', 'settings-domains'] },
     'settings-toolkits': { controls: ['c_zo_sites.tk_parcel_edit', 'c_zo_sites.tp_title', 'c_zo_sites.tk_import_title'], go: ['settings-sites'] },

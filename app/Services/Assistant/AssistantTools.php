@@ -66,6 +66,8 @@ class AssistantTools
         'cdw_change',
         // Rows W-0779, W-0793.
         'mbd_status', 'mbd_get', 'mbd_stop',
+        // Work row W-1116: the linked boxes.
+        'msh_status', 'msh_check',
         // Rows W-0501, W-0539, W-0673: the mail line, the mail records, the names at home and the tunnel of this box.
         'nbx_status', 'nbx_mail_test', 'nbx_records', 'nbx_names_test', 'nbx_tunnel',
         // Lane follower-counts.
@@ -298,6 +300,7 @@ class AssistantTools
             'mpc_read' => app(\App\Services\Atlas\SpokenMapChoice::class)->read($userId),
             'mpc_set' => app(\App\Services\Atlas\SpokenMapChoice::class)->run($userId, $args),
             'mpc_who' => app(\App\Services\Atlas\SpokenMapChoice::class)->who($userId, $args),
+            'msh_status', 'msh_check' => app(\App\Services\Mesh\MeshStatusTools::class)->run($userId, $permit->toolId),
             // Rows W-0779, W-0793: the map data and the communities of Earth. The get and the stop ran through an approval first.
             'mbd_status', 'mbd_get', 'mbd_stop' => app(\App\Services\Node\MapDataTools::class)->run($userId, $permit->toolId),
             'nbx_status', 'nbx_mail_test', 'nbx_records', 'nbx_names_test', 'nbx_tunnel' => app(Network\BoxNameTools::class)->run($userId, $permit->toolId, $args),

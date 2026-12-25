@@ -33,6 +33,8 @@ use Illuminate\Support\Str;
  */
 class MeshHealth
 {
+    public const PAGE = '/settings/mesh-health';
+
     /** The most known nodes the page lists. */
     private const LIST_LIMIT = 100;
 
@@ -112,15 +114,15 @@ class MeshHealth
     /**
      * The short form for the page of this box: how many linked nodes answer, and the first things that need attention.
      *
-     * @return array{ready: bool, linked: int, answer: int, attention: array{entries: list<array<string, mixed>>, count: int}}
+     * @return array{ready: bool, enabled: bool, linked: int, answer: int, attention: array{entries: list<array<string, mixed>>, count: int}}
      */
-    public function brief(bool $operator, ?User $by = null): array
+    public function brief(bool $operator, ?User $by = null, int $first = 3): array
     {
         $v = $this->view($operator, $by);
         $linked = array_filter($v['nodes'], fn ($n) => $n['state'] === 'linked' && $n['status'] !== 'blocked');
 
-        return ['ready' => $v['ready'], 'linked' => count($linked), 'answer' => count(array_filter($linked, fn ($n) => $n['status'] === 'answers')),
-            'attention' => ['entries' => array_slice($v['attention']['entries'], 0, 3), 'count' => $v['attention']['count']]];
+        return ['ready' => $v['ready'], 'enabled' => $v['enabled'], 'linked' => count($linked), 'answer' => count(array_filter($linked, fn ($n) => $n['status'] === 'answers')),
+            'attention' => ['entries' => array_slice($v['attention']['entries'], 0, $first), 'count' => $v['attention']['count']]];
     }
 
     /**

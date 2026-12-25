@@ -19,7 +19,9 @@ const LOOKS = {
 };
 export const STATUSES = Object.keys(LOOKS);
 export const statusLook = (status) => LOOKS[status] ?? LOOKS.unknown;
-export const statusKey = (status) => 'c_personal.mst_status_' + (LOOKS[status] ? status : 'unknown');
+/* The words the page already had. */
+const WORDS = { answers: 'mhl_health_good', trouble: 'mhl_health_trouble', unknown: 'mhl_health_unknown', starting: 'mhl_state_starting', ended: 'mhl_state_ended' };
+export const statusKey = (status) => 'c_personal.' + (WORDS[LOOKS[status] ? status : 'unknown'] ?? 'mst_status_' + status);
 
 /** An entry of the list of things that need attention: its mark, its tone and the word for how serious it is. */
 export const toneLook = (tone) => ({ bad: { icon: 'alert-triangle', tone: 'danger', key: 'c_personal.mst_tone_bad' }, warn: { icon: 'alert-triangle', tone: 'warn', key: 'c_personal.mst_tone_warn' } }[tone]

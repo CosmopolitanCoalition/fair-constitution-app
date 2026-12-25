@@ -1,0 +1,184 @@
+{
+    "id": "mesh-status",
+    "version": 1,
+    "title": "ms_title",
+    "spoken_names": [
+        "look at the linked boxes",
+        "which box answers",
+        "a box does not answer",
+        "guide to the linked boxes"
+    ],
+    "keywords": [
+        "status",
+        "linked",
+        "stopped",
+        "offline",
+        "attention",
+        "problem",
+        "reachable"
+    ],
+    "catalogue": "c_flow_box",
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": [
+        "person"
+    ],
+    "audience": [
+        "person"
+    ],
+    "space": "personal",
+    "facts": [
+        "mode",
+        "signed_in"
+    ],
+    "extra_answers": [],
+    "modes": [
+        "real",
+        "practice"
+    ],
+    "practice": "sample-mesh-status",
+    "learn": "ms_learn",
+    "minutes": 4,
+    "group": "box",
+    "launch": [
+        {
+            "surface": "settings.mesh-health",
+            "label": "ms_launch"
+        }
+    ],
+    "offer": [
+        {
+            "empty": "mesh-down",
+            "reason": "ms_offer_down"
+        }
+    ],
+    "done": "/settings/mesh-health",
+    "steps": [
+        {
+            "id": "what",
+            "kind": "info",
+            "chapter": "what",
+            "title": "ms_what_h",
+            "lede": "ms_what_lede",
+            "say": "ms_what_say",
+            "handsFree": true
+        },
+        {
+            "id": "now",
+            "kind": "info",
+            "chapter": "what",
+            "title": "ms_now_h",
+            "lede": "ms_now_lede",
+            "say": "ms_now_say",
+            "read": {
+                "service": "meshstatus.read"
+            },
+            "handsFree": true
+        },
+        {
+            "id": "why",
+            "kind": "info",
+            "chapter": "what",
+            "title": "ms_why_h",
+            "lede": "ms_why_lede",
+            "say": "ms_why_say",
+            "handsFree": true
+        },
+        {
+            "id": "do",
+            "kind": "choice",
+            "chapter": "do",
+            "title": "ms_do_h",
+            "say": "ms_do_say",
+            "options": [
+                {
+                    "value": "ask",
+                    "label": "ms_do_ask",
+                    "desc": "ms_do_ask_d"
+                },
+                {
+                    "value": "later",
+                    "label": "ms_do_later",
+                    "desc": "ms_do_later_d"
+                }
+            ],
+            "valid": {
+                "set": "answers.do.value"
+            },
+            "handsFree": true
+        },
+        {
+            "id": "ask",
+            "kind": "act",
+            "chapter": "do",
+            "title": "ms_ask_h",
+            "lede": "ms_ask_lede",
+            "say": "ms_ask_say",
+            "act": {
+                "service": "meshstatus.check",
+                "label": "ms_ask_button"
+            },
+            "when": {
+                "eq": [
+                    "answers.do.value",
+                    "ask"
+                ]
+            }
+        },
+        {
+            "id": "after",
+            "kind": "info",
+            "chapter": "do",
+            "title": "ms_after_h",
+            "lede": "ms_after_lede",
+            "say": "ms_after_say",
+            "handsFree": true
+        },
+        {
+            "id": "check",
+            "kind": "check",
+            "chapter": "check",
+            "title": "ms_check_h",
+            "lede": "ms_check_lede",
+            "say": "ms_check_say",
+            "when": {
+                "eq": [
+                    "facts.mode",
+                    "practice"
+                ]
+            },
+            "questions": [
+                {
+                    "id": "goes",
+                    "q": "ms_check_goes_q",
+                    "answer": "self",
+                    "options": [
+                        {
+                            "value": "self",
+                            "label": "ms_check_goes_self"
+                        },
+                        {
+                            "value": "hand",
+                            "label": "ms_check_goes_hand"
+                        }
+                    ]
+                },
+                {
+                    "id": "waits",
+                    "q": "ms_check_waits_q",
+                    "answer": "kept",
+                    "options": [
+                        {
+                            "value": "kept",
+                            "label": "ms_check_waits_kept"
+                        },
+                        {
+                            "value": "lost",
+                            "label": "ms_check_waits_lost"
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

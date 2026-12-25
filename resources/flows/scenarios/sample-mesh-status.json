@@ -1,0 +1,25 @@
+{
+    "id": "sample-mesh-status",
+    "version": 1,
+    "cast": [],
+    "world": [],
+    "moves": [],
+    "prove": [
+        {
+            "name": "ask-now",
+            "answers": {
+                "do": {
+                    "value": "ask"
+                }
+            }
+        },
+        {
+            "name": "look-later",
+            "answers": {
+                "do": {
+                    "value": "later"
+                }
+            }
+        }
+    ]
+}

@@ -208,6 +208,9 @@ class FlowActs
         'bundle.second' => ['writes' => false, 'fields' => [], 'class' => Box\BundleGuide::class],
         'bundle.check' => ['writes' => true, 'fields' => ['bundle'], 'class' => Box\BundleGuide::class],
         // Rows W-0779, W-0793: the map data and the communities of Earth.
+        // W-1116: the guide of the linked boxes (resources/flows/mesh-status.json).
+        'meshstatus.read' => ['writes' => false, 'fields' => [], 'class' => Box\MeshStatusGuide::class],
+        'meshstatus.check' => ['writes' => true, 'fields' => [], 'class' => Box\MeshStatusGuide::class],
         'mapdata.state' => ['writes' => false, 'fields' => [], 'class' => Box\MapDataGuide::class],
         'mapdata.get' => ['writes' => true, 'fields' => [], 'class' => Box\MapDataGuide::class],
         'mapdata.share' => ['writes' => true, 'fields' => [], 'class' => Box\MapDataGuide::class],

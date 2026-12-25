@@ -79,6 +79,7 @@ class AssistantPermissionsTest extends TestCase
         'cdw_change',
         // Rows W-0779, W-0793.
         'mbd_status', 'mbd_get', 'mbd_stop',
+        'msh_status', 'msh_check',
         // Rows W-0501, W-0539, W-0673.
         'nbx_status', 'nbx_mail_test', 'nbx_records', 'nbx_names_test', 'nbx_tunnel',
         // Lane follower-counts.

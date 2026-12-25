@@ -97,7 +97,7 @@ const NOT_PAGES = new Set([
     '/settings/join-approval/data',
     // Data reads of fleet 7. Each feeds a section of an existing page.
     '/household/across', '/posts/linked', '/settings/linked-shares', '/workspace/linked-shares',
-    '/node/offers/wire', '/settings/copies/restores', '/settings/mesh-health/data', '/node/kind/data',
+    '/node/offers/wire', '/settings/copies/restores', '/settings/mesh-health/data', '/settings/mesh-health/brief', '/node/kind/data',
     '/settings/two-node-check/data', '/settings/two-node-check/export',
     // Data reads of fleet 8.
     '/settings/interfaces/devices', '/display/place', '/display/speaker', '/settings/voice-print/data', '/settings/relationships/data',
