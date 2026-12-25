@@ -685,7 +685,6 @@
   "sim_console.electorate_modelled": "modellált választókar",
   "sim_console.err_verb": "Nem sikerült {verb} a futást.",
   "sim_console.err_verb_status": "Nem sikerült {verb} a futást ({status}).",
-  "sim_console.gap_line": "A típusú {a} · választókerületi bontás {drawn}",
   "sim_console.h1": "Szimulált világ — betöltő motor",
   "sim_console.halt_requested": "Megállítást kérték — a munkások a következő igényhatárnál állnak meg, sosem egy elem közepén. A jelző törlésével a futás pontosan ott folytatódik, ahol abbontak.",
   "sim_console.halt_run": "Futás leállítása",

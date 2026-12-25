@@ -272,7 +272,6 @@
   "geodata_repair_modal.cancel": "Ceal",
   "geodata_repair_modal.cascade_hint": "Gan é seo, diúltaítear sraith a ghearradh a bhfuil páistí beo ann fós.",
   "geodata_repair_modal.cascade_label": "Cascade — scrios an subtree go léir faoi",
-  "geodata_repair_modal.child_count": "{count} páiste(anna)",
   "geodata_repair_modal.confirm_label": "Clódaigh an slug chun dearbhú",
   "geodata_repair_modal.confirm_subtree": " (subtree san áireamh)",
   "geodata_repair_modal.merge_body_after": " maith léir; bogann páistí gach ball íseach chuige agus déanann sé soft-scrios ar na ballaí íseacha (taifeadta, athbhunúite).",

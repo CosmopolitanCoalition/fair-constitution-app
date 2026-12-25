@@ -685,7 +685,6 @@
   "sim_console.electorate_modelled": "pengundi dimodelkan",
   "sim_console.err_verb": "Tidak dapat {verb} larian.",
   "sim_console.err_verb_status": "Tidak dapat {verb} larian ({status}).",
-  "sim_console.gap_line": "jenis A {a} · lukisan kawasan pilihan raya {drawn}",
   "sim_console.h1": "Dunia simulasi — enjin populate",
   "sim_console.halt_requested": "Henti diminta — pekerja berhenti pada sempadan tuntutan seterusnya, bukan di tengah item. Mengosongkan bendera akan menyambung tepat di tempat ia berhenti.",
   "sim_console.halt_run": "Henti larian",

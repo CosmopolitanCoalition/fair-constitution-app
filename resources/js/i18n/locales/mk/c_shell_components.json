@@ -272,7 +272,6 @@
   "geodata_repair_modal.cancel": "Откажи",
   "geodata_repair_modal.cascade_hint": "Без ова, бришењето на ред што сè уште има активни потомци е одбиено.",
   "geodata_repair_modal.cascade_label": "Каскадно — избриши го и целото поддрво под него",
-  "geodata_repair_modal.child_count": "{count} потомок/и",
   "geodata_repair_modal.confirm_label": "Внесете го слагот (slug) за потврда",
   "geodata_repair_modal.confirm_subtree": " (вклучено поддрво)",
   "geodata_repair_modal.merge_body_after": " члентот преживува; сите потомци на пониските членови се префрлаат кај него, а пониските членови се меко избришани (забележани, можно е враќање).",

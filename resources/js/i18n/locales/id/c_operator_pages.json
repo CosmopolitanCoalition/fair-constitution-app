@@ -685,7 +685,6 @@
   "sim_console.electorate_modelled": "pemilih yang dimodelkan",
   "sim_console.err_verb": "Tidak dapat {verb} proses.",
   "sim_console.err_verb_status": "Tidak dapat {verb} proses ({status}).",
-  "sim_console.gap_line": "tipe A {a} · penarikan daerah pemilihan {drawn}",
   "sim_console.h1": "Dunia simulasi — mesin pengisian",
   "sim_console.halt_requested": "Penghentian diminta — pekerja berhenti pada batas klaim berikutnya, tidak pernah di tengah item. Menghapus bendera akan melanjutkan tepat di tempat pemberhentian.",
   "sim_console.halt_run": "Hentikan proses",

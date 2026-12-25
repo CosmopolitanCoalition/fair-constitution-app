@@ -449,7 +449,6 @@
   "public_records.field_statement": "कथन",
   "public_records.field_statement_hint": "एक बार जमा होने के बाद, एक कथन को बदला जा सकता है लेकिन उसे संपादित या वापस नहीं लिया जा सकता।",
   "public_records.filter_label": "सार्वजनिक रिकॉर्ड को फ़िल्टर करें",
-  "public_records.intro": "आपके अधिकार-क्षेत्रों में दिया गया हर कथन, विधेयक, वोट और स्पष्टीकरण — रिकॉर्ड होते ही प्रकाशित, किसी के भी द्वारा पठनीय, और कभी भी संपादित नहीं। यह वही सतह है जिसे संविधान \"सार्वजनिक और आसानी से उपलब्ध रिकॉर्ड\" कहता है।",
   "public_records.kind_act": "अधिनियम",
   "public_records.kind_bill": "विधेयक",
   "public_records.kind_certification": "प्रमाणन",

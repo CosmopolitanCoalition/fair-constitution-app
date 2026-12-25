@@ -685,7 +685,6 @@
   "sim_console.electorate_modelled": "رائے دہندگان کا ماڈل",
   "sim_console.err_verb": "رن {verb} نہیں ہو سکا۔",
   "sim_console.err_verb_status": "رن {verb} نہیں ہو سکا ({status})۔",
-  "sim_console.gap_line": "ٹائپ A {a} · حلقوں کی لکیریں {drawn}",
   "sim_console.h1": "سیمیولیٹڈ دنیا — پاپولیٹ انجن",
   "sim_console.halt_requested": "روکنے کی درخواست — ورکرز اپنے اگلے کلیم باؤنڈری پر رکیں گے، کسی آئٹم کے درمیان میں نہیں۔ فلیگ ہٹانے سے وہ وہیں سے شروع کریں گے جہاں رکے تھے۔",
   "sim_console.halt_run": "رن روکیں",

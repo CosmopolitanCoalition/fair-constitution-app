@@ -272,7 +272,6 @@
   "geodata_repair_modal.cancel": "Khansela",
   "geodata_repair_modal.cascade_hint": "Ngaphandle kwalokhu, ukususa umugqa osenabantwana abaphilayo akunqashwa.",
   "geodata_repair_modal.cascade_label": "Cascade — sula nazo zonke izigaba ezingaphansi kwayo",
-  "geodata_repair_modal.child_count": "{count} ingane(ane)",
   "geodata_repair_modal.confirm_label": "Bhala i-slug ukuqinisekisa",
   "geodata_repair_modal.confirm_subtree": " (kuhlanganiswe isigaba esingaphansi)",
   "geodata_repair_modal.merge_body_after": " ilungu lisala; abantwana bowo wonke amalungu angaphansi bayiswa kulo, kanti amalungu angaphansi asulwa ngokuthambile (kurekhodiwe, kungabuyiselwa).",

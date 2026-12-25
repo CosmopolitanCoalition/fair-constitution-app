@@ -80,7 +80,7 @@ class S7_5 extends ConnectStepPage
             if ($problem !== null) {
                 throw new HttpResponseException(response()->json(['error' => __($problem)], 422));
             }
-            $summary[] = __('Brief at :time', ['time' => $time]);
+            $summary[] = __('Daily briefing at :time', ['time' => $time]);
         }
         if (! empty($data['digest'])) {
             $time = (string) ($data['time'] ?? self::DEFAULT_TIME);

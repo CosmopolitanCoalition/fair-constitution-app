@@ -272,7 +272,6 @@
   "geodata_repair_modal.cancel": "Avbryt",
   "geodata_repair_modal.cascade_hint": "Utan detta nekas borttagning av en rad som fortfarande har aktiva underordnade.",
   "geodata_repair_modal.cascade_label": "Kaskad — ta även bort hela underträdet under",
-  "geodata_repair_modal.child_count": "{count} underordnad(e)",
   "geodata_repair_modal.confirm_label": "Skriv slug för att bekräfta",
   "geodata_repair_modal.confirm_subtree": " (underträd inkluderat)",
   "geodata_repair_modal.merge_body_after": " medlem överlever; alla underordnade medlemmars barn flyttas till denna och de underordnade medlemmarna mjukraderas (registreras, kan återställas).",

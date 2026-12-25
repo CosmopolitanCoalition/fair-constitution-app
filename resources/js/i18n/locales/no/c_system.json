@@ -449,7 +449,6 @@
   "public_records.field_statement": "Uttalelse",
   "public_records.field_statement_hint": "Når en uttalelse er sendt inn, kan den erstattes, men aldri redigeres eller trekkes tilbake.",
   "public_records.filter_label": "Filtrer det offentlige registeret",
-  "public_records.intro": "Hver uttalelse, hvert lovforslag, hver stemme og hver forklaring i dine jurisdiksjoner — publisert i det øyeblikket det registreres, lesbart for alle, og aldri redigert i ettertid. Dette er flaten Forfatningen kaller \"offentlige og lett tilgjengelige registre\".",
   "public_records.kind_act": "Vedtak",
   "public_records.kind_bill": "Lovforslag",
   "public_records.kind_certification": "Sertifisering",

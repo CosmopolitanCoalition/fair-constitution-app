@@ -685,7 +685,6 @@
   "sim_console.electorate_modelled": "אוכלוסייה בוחרת מודלית",
   "sim_console.err_verb": "לא ניתן היה {verb} את ההרצה.",
   "sim_console.err_verb_status": "לא ניתן היה {verb} את ההרצה ({status}).",
-  "sim_console.gap_line": "סוג A {a} · שרטוט מחוזות בחירה {drawn}",
   "sim_console.h1": "עולם סימולציה — מנוע אכלוס",
   "sim_console.halt_requested": "התקבלה בקשת עצירה — העובדים יעצרו בגבול התביעה הבא שלהם, לעולם לא באמצע פריט. ביטול הדגל יחזיר את הפעילות בדיוק מהנקודה שבה היא נעצרה.",
   "sim_console.halt_run": "עצור הרצה",

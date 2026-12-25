@@ -272,7 +272,6 @@
   "geodata_repair_modal.cancel": "రద్దు చేయి",
   "geodata_repair_modal.cascade_hint": "ఇది లేకుండా, ఇంకా చైల్డ్ రోస్ ఉన్న రోను తొలగించడం నిరాకరించబడుతుంది.",
   "geodata_repair_modal.cascade_label": "కాస్కేడ్ — దాని కింద ఉన్న మొత్తం సబ్ ట్రీని కూడా తొలగించండి",
-  "geodata_repair_modal.child_count": "{count} చైల్డ్(లు)",
   "geodata_repair_modal.confirm_label": "ధృవీకరించడానికి స్లగ్ టైప్ చేయండి",
   "geodata_repair_modal.confirm_subtree": " (సబ్ ట్రీతో కలిపి)",
   "geodata_repair_modal.merge_body_after": " సభ్యుడు మిగిలి ఉంటాడు; ప్రతి దిగువ సభ్యుని చైల్డ్స్ దీనికి మారుతాయి మరియు దిగువ సభ్యులు సాఫ్ట్-డిలీట్ చేయబడతారు (రికార్డ్ చేయబడింది, పునరుద్ధరించవచ్చు).",

@@ -272,7 +272,6 @@
   "geodata_repair_modal.cancel": "Ghairi",
   "geodata_repair_modal.cascade_hint": "Bila hii, kufuta mstari ambao bado una watoto hai kunakataliwa.",
   "geodata_repair_modal.cascade_label": "Cascade — pia futa mti mzima wa chini yake",
-  "geodata_repair_modal.child_count": "mtoto {count}",
   "geodata_repair_modal.confirm_label": "Andika slug ili kuthibitisha",
   "geodata_repair_modal.confirm_subtree": " (ikiwemo mti wa chini)",
   "geodata_repair_modal.merge_body_after": " mwanachama anabaki; watoto wa kila mwanachama wa chini wanahamia kwake na wanachama wa chini wanafutwa kwa muda (rekodi inabaki, inaweza kurudishwa).",

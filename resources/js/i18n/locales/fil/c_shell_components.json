@@ -272,7 +272,6 @@
   "geodata_repair_modal.cancel": "Kanselahin",
   "geodata_repair_modal.cascade_hint": "Kung wala ito, tatanggiin ang pag-prune sa row na may mga aktibong anak.",
   "geodata_repair_modal.cascade_label": "Cascade — burahin din ang buong subtree sa ilalim nito",
-  "geodata_repair_modal.child_count": "{count} na anak",
   "geodata_repair_modal.confirm_label": "I-type ang slug para kumpirmahin",
   "geodata_repair_modal.confirm_subtree": " (kasama ang subtree)",
   "geodata_repair_modal.merge_body_after": " miyembro ang mananatili; ang mga anak ng bawat mas mababang miyembro ay lilipat dito at ang mga mas mababang miyembro ay i-soft-delete (nakatala, maaaring ibalik).",

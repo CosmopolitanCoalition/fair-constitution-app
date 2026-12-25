@@ -300,7 +300,7 @@ class TwilioVoice
 
     private function askPin(object $channel, object $call, bool $again): string
     {
-        $say = $again ? __('That PIN is not right. Enter your PIN, then the hash key.') : __('Enter your PIN, then the hash key.');
+        $say = $again ? __('That PIN is not right. Enter your PIN, then press the hash key.') : __('Enter your PIN, then press the hash key.');
 
         return self::twiml(
             '<Gather input="dtmf" finishOnKey="#" timeout="10" numDigits="8" action="'.self::x(TwilioChannel::hook($channel, 'assistant-pin', (string) $call->id)).'">'

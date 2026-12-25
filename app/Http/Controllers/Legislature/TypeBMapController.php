@@ -659,7 +659,7 @@ class TypeBMapController extends Controller
         $jids  = array_values(array_filter((array) $request->input('jurisdiction_ids', [])));
         $mapId = (string) $request->input('map_id', '');
         if ($jids === []) {
-            return response()->json(['error' => __('No constituents selected.')], 422);
+            return response()->json(['error' => __('No constituent jurisdictions selected.')], 422);
         }
 
         $grouping = $this->editableDraft($legId, $mapId);

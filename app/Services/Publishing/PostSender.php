@@ -113,7 +113,7 @@ class PostSender
         }
         if ($approver === null || ! $this->posts->mayApprove($approver, (string) $row->owner_type, (string) $row->owner_id)) {
             // Lane post-org-join: the send fails, the approval goes, and nothing is tried again until someone approves again.
-            return $this->failWithoutApproval($row, __('The person who approved this post may no longer approve for its owner, so nothing was sent. It needs a new approval.'));
+            return $this->failWithoutApproval($row, __('The person who approved this post is no longer allowed to approve for its owner, so nothing was sent. It needs a new approval.'));
         }
 
         // The rules, again, just before it goes.

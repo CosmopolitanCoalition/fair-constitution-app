@@ -86,7 +86,7 @@
     "host_intro": "Let other boxes join your community?",
     "host_approve": "Approve each box",
     "host_approve_note": "You see each request and say yes or no.",
-    "host_open": "Open",
+    "host_open": "Open to every box",
     "host_open_note": "Your choice is saved. For now each box still waits for your yes.",
     "host_waiting": "Requests waiting: {count}",
     "host_queue": "See the requests",

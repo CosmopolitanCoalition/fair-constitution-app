@@ -685,7 +685,6 @@
   "sim_console.electorate_modelled": "cử tri mô phỏng",
   "sim_console.err_verb": "Không thể {verb} lượt chạy.",
   "sim_console.err_verb_status": "Không thể {verb} lượt chạy ({status}).",
-  "sim_console.gap_line": "loại A {a} · vẽ khu vực bầu cử {drawn}",
   "sim_console.h1": "Thế giới mô phỏng — công cụ đổ dữ liệu",
   "sim_console.halt_requested": "Yêu cầu dừng — các tiến trình sẽ dừng tại ranh giới yêu cầu tiếp theo, không dừng giữa chừng. Xóa cờ này để tiếp tục chính xác tại nơi đã dừng.",
   "sim_console.halt_run": "Dừng lượt chạy",

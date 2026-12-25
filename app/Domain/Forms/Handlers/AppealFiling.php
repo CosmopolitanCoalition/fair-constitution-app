@@ -117,7 +117,7 @@ class AppealFiling implements FormHandler
         $court = $original->judiciary;
 
         if ($court === null) {
-            throw new ConstitutionalViolation(__('The original case has no court of record to appeal from.'), 'Art. IV §4');
+            throw new ConstitutionalViolation(__('The original case names no court, so there is no decision to appeal from.'), 'Art. IV §4');
         }
 
         // Court chain lane (W-0707): the appeal goes to the court of the

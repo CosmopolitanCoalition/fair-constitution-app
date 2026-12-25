@@ -22,7 +22,6 @@
   "narrated": "Narracion në {count} gjuhë · titra në {captions} · zgjedhja juaj e gjuhës mbahet mend",
   "next_film": "Filmi tjetër",
   "play_pause": "Luaj ose ndalo",
-  "port_note": "Një port besnik i player-it me shumë pista të Koalicionit. Asnjë media nuk dërgohet në këtë version. Skena është një placeholder i etiketuar. Luaj realisht sapo të konfigurohet një host media.",
   "poster_label": "Udhëzues video: {title}. Videoja nuk është ende e disponueshme.",
   "previous_film": "Filmi paraprak",
   "seek": "Kërko",

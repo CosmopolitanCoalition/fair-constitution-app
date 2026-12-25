@@ -685,7 +685,6 @@
   "sim_console.electorate_modelled": "codbixiyeyaasha lagu moodelleeyay",
   "sim_console.err_verb": "Lama {verb} karin socodka.",
   "sim_console.err_verb_status": "Lama {verb} karin socodka ({status}).",
-  "sim_console.gap_line": "nooca A {a} · sawirka degmooyinka {drawn}",
   "sim_console.h1": "Dunid moodelleysan — matoorka dadka gelinta",
   "sim_console.halt_requested": "Joojin ayaa la codsaday — shaqaaluhu waxay joogsanayaan xadka sheegashadooda xigta, marna ma joogsadaan bartamaha shayga. Tirtirista calaamadda waxay dib u bilaabaysaa meeshii ay ku joogsatay.",
   "sim_console.halt_run": "Jooji socodka",

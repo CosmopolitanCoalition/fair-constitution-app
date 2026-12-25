@@ -805,7 +805,7 @@ class MeetingTranscripts
             foreach ($page['lines'] as $line) {
                 $fix = $line['corrections'] === [] ? null : end($line['corrections']);
                 $text = $fix === null ? $line['original'] : $fix['original'].' ['.__('corrected').']';
-                $who = $line['speaker'] ?? __('Speaker not known');
+                $who = $line['speaker'] ?? __('Person speaking not known');
                 $a = max(0, Carbon::parse($line['starts_at'])->getTimestamp() - $start);
                 $b = max($a + 1, Carbon::parse($line['ends_at'])->getTimestamp() - $start);
                 $write($vtt
@@ -927,7 +927,7 @@ class MeetingTranscripts
         $bySpeaker = [];
         foreach ($page as $line) {
             $fix = $fixes->get($line->id);
-            $bySpeaker[(string) ($line->speaker_name ?? 'Speaker not known')][] = '['.substr(self::iso($line->starts_at), 11, 8).'] '.($fix === null ? $line->text : $fix->text.' [corrected]');
+            $bySpeaker[(string) ($line->speaker_name ?? 'Person speaking not known')][] = '['.substr(self::iso($line->starts_at), 11, 8).'] '.($fix === null ? $line->text : $fix->text.' [corrected]');
         }
         $engine = app(ConstitutionalEngine::class);
         $made = 0;

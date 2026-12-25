@@ -22,7 +22,6 @@
   "narrated": "Kerronta {count} kielellä · kuvatekstit {captions} kielellä · kielivalintasi tallennetaan",
   "next_film": "Seuraava elokuva",
   "play_pause": "Toista tai tauota",
-  "port_note": "Koalition moniraitasoittimen tarkka versio. Tässä koossa ei ole mediatiedostoja. Näyttämö on vain paikkamerkki. Se toimii, kun mediasovitus on määritetty.",
   "poster_label": "Videopohjainen opas: {title}. Video ei ole vielä saatavilla.",
   "previous_film": "Edellinen elokuva",
   "seek": "Etsi",

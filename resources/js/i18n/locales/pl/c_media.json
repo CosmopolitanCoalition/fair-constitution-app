@@ -22,7 +22,6 @@
   "narrated": "Lektor w {count} językach · napisy w {captions} · wybór języka zostanie zapamiętany",
   "next_film": "Następny film",
   "play_pause": "Odtwórz lub wstrzymaj",
-  "port_note": "Wierna kopia wielościeżkowego odtwarzacza Koalicji. Ta wersja nie zawiera mediów. Scena jest etykietą zastępczą. Odtwarzanie rozpocznie się po skonfigurowaniu hosta mediów.",
   "poster_label": "Przewodnik wideo: {title}. Wideo jeszcze niedostępne.",
   "previous_film": "Poprzedni film",
   "seek": "Przewiń",

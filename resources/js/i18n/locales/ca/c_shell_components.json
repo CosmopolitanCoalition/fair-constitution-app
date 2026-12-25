@@ -272,7 +272,6 @@
   "geodata_repair_modal.cancel": "Cancel·lar",
   "geodata_repair_modal.cascade_hint": "Sense això, es denega l'eliminació d'una fila que encara té fills actius.",
   "geodata_repair_modal.cascade_label": "Cascada — esborra també tot el subarbre inferior",
-  "geodata_repair_modal.child_count": "{count} fill(s)",
   "geodata_repair_modal.confirm_label": "Escriu el slug per confirmar",
   "geodata_repair_modal.confirm_subtree": " (subarbre inclòs)",
   "geodata_repair_modal.merge_body_after": " el membre sobreviu; els fills de cada membre inferior es mouen cap a ell i els membres inferiors s'eliminen amb un esborrat suau (registrat, revertible).",

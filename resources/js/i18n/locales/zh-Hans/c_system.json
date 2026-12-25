@@ -449,7 +449,6 @@
   "public_records.field_statement": "声明",
   "public_records.field_statement_hint": "提交后，声明可以被取代，但不能编辑或撤回。",
   "public_records.filter_label": "筛选公共记录",
-  "public_records.intro": "您辖区内的每项声明、议案、投票和解释 —— 在记录瞬间发布，任何人均可阅读，且绝不原地编辑。这就是宪法所称的“公开且易于获取的记录”。",
   "public_records.kind_act": "法案",
   "public_records.kind_bill": "议案",
   "public_records.kind_certification": "认证",

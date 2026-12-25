@@ -599,6 +599,6 @@ class MeshCopyRestore
         return $result['failed'] + $result['key_failures'] > 0
             ? __('This box holds :place now. It opened :done records. :failed records could not be opened. Their reasons are kept with the copy.',
                 ['place' => $place->name, 'done' => $result['applied'], 'failed' => $result['failed'] + $result['key_failures']])
-            : __('This box holds :place now. It opened :done records, every record :node copied.', ['place' => $place->name, 'done' => $result['applied'], 'node' => $name]);
+            : __('This box holds :place now. It opened :done records. These are all the records that :node copied.', ['place' => $place->name, 'done' => $result['applied'], 'node' => $name]);
     }
 }

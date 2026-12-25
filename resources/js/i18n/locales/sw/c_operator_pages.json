@@ -685,7 +685,6 @@
   "sim_console.electorate_modelled": "idadi ya wapiga kura iliyokadiriwa",
   "sim_console.err_verb": "Hakuweza {verb} mchakato huu.",
   "sim_console.err_verb_status": "Hakuweza {verb} mchakato huu ({status}).",
-  "sim_console.gap_line": "aina A {a} · mchoro wa jimbo {drawn}",
   "sim_console.h1": "Ulimwengu wa mfano — injini ya kujaza",
   "sim_console.halt_requested": "Ombi la kusimamisha — wafanyakazi watasimama kwenye mpaka wa madai yao, si katikati ya kipengele. Kufuta alama hii kutaanzisha tena pale walipoishia.",
   "sim_console.halt_run": "Simamisha mchakato",

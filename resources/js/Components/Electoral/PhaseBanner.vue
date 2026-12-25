@@ -77,8 +77,8 @@ const visible = computed(() => props.phase !== 'approval' || props.context === '
     >
         <template v-if="phase === 'ranked'">
             {{ t('c_institution_components.phase_banner.open_ranked_lead', 'The ranked window is open:') }}
-            <a v-if="links.rankedBallot" :href="links.rankedBallot">{{ t('c_institution_components.phase_banner.rank_now', 'rank your ballot now') }}</a>
-            <template v-else>{{ t('c_institution_components.phase_banner.rank_now', 'rank your ballot now') }}</template>.
+            <a v-if="links.rankedBallot" :href="links.rankedBallot">{{ t('c_institution_components.phase_banner.rank_now', 'rank the candidates on your ballot now') }}</a>
+            <template v-else>{{ t('c_institution_components.phase_banner.rank_now', 'rank the candidates on your ballot now') }}</template>.
         </template>
         <template v-else>
             {{ t('c_institution_components.phase_banner.open_tabulating_lead', 'Tabulation is under way:') }}

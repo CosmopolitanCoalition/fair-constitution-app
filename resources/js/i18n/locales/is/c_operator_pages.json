@@ -685,7 +685,6 @@
   "sim_console.electorate_modelled": "líkan af kjörfundnum",
   "sim_console.err_verb": "Get ekki {verb} keyrsluna.",
   "sim_console.err_verb_status": "Get ekki {verb} keyrsluna ({status}).",
-  "sim_console.gap_line": "gerð A {a} · dæmisteikning {drawn}",
   "sim_console.h1": "Hert heimur — fyllingarvél",
   "sim_console.halt_requested": "Stöðvun beðin — vinnuaðilar stöðvast við næsta mörkum kröfunnar, aldrei mitt í atriðinu. Núllstilling á merkinu heldur áfram þar sem stöðvunin átti sér stað.",
   "sim_console.halt_run": "Stöðva keyrslu",

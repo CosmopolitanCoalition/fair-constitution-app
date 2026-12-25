@@ -22,7 +22,6 @@
   "narrated": "Korrut f'{count} lingwi · kaptions f'{captions} · l-għażla tal-lingwa tiegħek tkun immemorizzata",
   "next_film": "Film li jmiss",
   "play_pause": "Play jew pause",
-  "port_note": "Port fedeli tal-player multi-track tal-Koalizzjoni. Ma hemm xejk mid-media f'din il-build. L-istad huwa placeholder tikkettat. Jintuċċa verament meta jkun konfigurat host tal-media.",
   "poster_label": "Guida tal-video: {title}. Il-video għaddu mhux disponibbli.",
   "previous_film": "Film preċedenti",
   "seek": "Cerca",

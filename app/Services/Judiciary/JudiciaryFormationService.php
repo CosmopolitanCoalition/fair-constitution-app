@@ -85,7 +85,7 @@ class JudiciaryFormationService
             return null;
         }
         if (mb_strlen($subject) > 64) {
-            throw new ConstitutionalViolation(__('The subject of a court is at most 64 characters.'), 'Art. IV §1');
+            throw new ConstitutionalViolation(__('The subject matter of a court is at most 64 characters.'), 'Art. IV §1');
         }
 
         return $subject;

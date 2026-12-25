@@ -685,7 +685,6 @@
   "sim_console.electorate_modelled": "zamodelowany elektorat",
   "sim_console.err_verb": "Nie udało się {verb} uruchomienia.",
   "sim_console.err_verb_status": "Nie udało się {verb} uruchomienia ({status}).",
-  "sim_console.gap_line": "typ A {a} · rysowanie okręgów {drawn}",
   "sim_console.h1": "Świat symulowany — silnik populacji",
   "sim_console.halt_requested": "Zażądano zatrzymania — pracownicy zatrzymają się na kolejnej granicy roszczenia, nigdy w trakcie przetwarzania elementu. Wyczyszczenie flagi wznawia pracę dokładnie w miejscu zatrzymania.",
   "sim_console.halt_run": "Zatrzymaj uruchomienie",

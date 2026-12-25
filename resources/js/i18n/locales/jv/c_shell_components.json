@@ -272,7 +272,6 @@
   "geodata_repair_modal.cancel": "Batal",
   "geodata_repair_modal.cascade_hint": "Tanpa iki, pambuburan baris sing isih duwe anak ora diizinke.",
   "geodata_repair_modal.cascade_label": "Kaskade — hapus kabeh subtree ing ngisore",
-  "geodata_repair_modal.child_count": "{count} anak",
   "geodata_repair_modal.confirm_label": "Ketik slug kanggo konfirmasi",
   "geodata_repair_modal.confirm_subtree": " (subtree kalebu)",
   "geodata_repair_modal.merge_body_after": " anggota tetep ana; kabeh anak saka anggota ngisor pindah mrene lan anggota ngisor dihapus alus (dicathet, bisa dibalekake).",

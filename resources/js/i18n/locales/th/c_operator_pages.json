@@ -685,7 +685,6 @@
   "sim_console.electorate_modelled": "แบบจำลองผู้มีสิทธิเลือกตั้ง",
   "sim_console.err_verb": "ไม่สามารถ {verb} การทำงานได้",
   "sim_console.err_verb_status": "ไม่สามารถ {verb} การทำงานได้ ({status})",
-  "sim_console.gap_line": "ประเภท A {a} · การวาดเขตเลือกตั้ง {drawn}",
   "sim_console.h1": "โลกจำลอง — เครื่องมือสร้างข้อมูล",
   "sim_console.halt_requested": "มีการร้องขอให้หยุด — ผู้ปฏิบัติงานจะหยุดที่ขอบเขตการอ้างสิทธิ์ถัดไป โดยจะไม่หยุดกลางรายการ การล้างแฟล็กจะทำให้เริ่มทำงานต่อจากจุดที่หยุดพอดี",
   "sim_console.halt_run": "หยุดการทำงาน",

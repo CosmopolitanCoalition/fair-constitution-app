@@ -272,7 +272,6 @@
   "geodata_repair_modal.cancel": "Abbrechen",
   "geodata_repair_modal.cascade_hint": "Ohne dies wird das Entfernen einer Zeile, die noch aktive Kinder hat, verweigert.",
   "geodata_repair_modal.cascade_label": "Kaskadieren — auch den gesamten darunter liegenden Teilbaum löschen",
-  "geodata_repair_modal.child_count": "{count} Kind(er)",
   "geodata_repair_modal.confirm_label": "Slug eingeben zur Bestätigung",
   "geodata_repair_modal.confirm_subtree": " (Teilbaum inklusive)",
   "geodata_repair_modal.merge_body_after": " Mitglied bleibt bestehen; die Kinder jedes untergeordneten Mitglieds werden darauf übertragen und die untergeordneten Mitglieder werden soft-gelöscht (protokolliert, rückgängig machbar).",

@@ -64,8 +64,26 @@ A full Spanish export was measured on 2026-12-24: 57,060 texts, 288 work files (
 
 - A work file holds at most 200 texts and at most a number of characters. The number comes from the script of the language and the token estimates in `model_table.json`, for an answer of about 8,000 tokens. `--chunk` and `--chars` change both.
 - A work line is `17kf Text ## place`. An answer line is `17kf Translated text`. The last line is `END`. The two letters of an id come from the text, so an answer on the wrong line is refused.
+- The part after `##` is the place of the text, for a text of one or two words also its key, and a `NOTE` on its meaning. Translators follow the note and do not write it.
 - Word lists (`spoken_words_*`) are in their own files and have their own rules.
 - The folder is under `storage/app`. It is not in git.
+
+### Notes on the meaning
+
+The first four languages misread about 255 English texts, because a word had two meanings or a sentence could be read two ways. Most of these texts were reworded. The others have a note.
+
+The notes are in `resources/js/i18n/glossary/notes.json`, in English, for all languages:
+
+| Part | What it holds | Where a translator sees it |
+|---|---|---|
+| `words` | A word of the app and what it means here | `instructions.md`, section Meanings |
+| `rules` | Rules of writing for every language, for example the gender of an inserted name | the same section |
+| `texts` | The note of an exact English text | behind the text |
+| `keys` | The note of one place, `namespace:key` | behind the text. It wins over a note in `texts` |
+
+The settled terms in `instructions.md` have their `context` of `term-base.json` behind them.
+The paid road and its second pass get `words` and `rules`. They do not get the notes of single texts.
+`tests/js/i18nNotes.test.mjs` fails when a note has lost its text.
 
 ### What a fault costs
 

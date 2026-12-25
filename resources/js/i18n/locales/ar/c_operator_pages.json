@@ -685,7 +685,6 @@
   "sim_console.electorate_modelled": "الناخبون الممثلون",
   "sim_console.err_verb": "تعذر {verb} التشغيل.",
   "sim_console.err_verb_status": "تعذر {verb} التشغيل ({status}).",
-  "sim_console.gap_line": "نوع أ {a} · رسم الدوائر {drawn}",
   "sim_console.h1": "عالم محاكى — محرك التعبئة",
   "sim_console.halt_requested": "تم طلب الإيقاف — يتوقف العاملون عند حدود المطالبة التالية، وليس في منتصف العنصر. يؤدي مسح العلامة إلى الاستئناف من نقطة التوقف بالضبط.",
   "sim_console.halt_run": "إيقاف التشغيل",

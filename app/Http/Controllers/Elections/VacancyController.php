@@ -143,7 +143,7 @@ class VacancyController extends Controller
         $board = $this->activeBoardFor(null, (string) $vacancy->jurisdiction_id);
         $standing = $this->boardActorFor($request->user(), $board);
 
-        abort_if($standing === false, 403, __('Certifying a countback requires standing on the election board.'));
+        abort_if($standing === false, 403, __('Only a member of the election board can certify a countback.'));
 
         if (in_array($vacancy->status, [Vacancy::STATUS_DETECTED, Vacancy::STATUS_DECLARED], true)) {
             $vacancy = $this->vacancies->runCountback($vacancy);

@@ -39,7 +39,7 @@ class ToolCatalog
 
     /** Toolkits: groups of tools a person can switch as one. */
     public const TOOLKITS = [
-        'calendar' => ['name' => 'Calendar', 'note' => 'Reads your events and books new ones.'],
+        'calendar' => ['name' => 'Calendar', 'note' => 'Reads your events and adds new ones.'],
         'mail' => ['name' => 'Mail', 'note' => 'Reads your inbox and drafts replies.'],
         'tasks' => ['name' => 'Tasks', 'note' => 'Reads, adds and changes tasks.'],
         'people' => ['name' => 'Contacts', 'note' => 'Finds people in your contacts.'],

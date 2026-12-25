@@ -272,7 +272,6 @@
   "geodata_repair_modal.cancel": "Цуцлах",
   "geodata_repair_modal.cascade_hint": "Үүнгүйгээр, идэвхтэй хүүхэд бүхий мөрийг устгахаас татгалзана.",
   "geodata_repair_modal.cascade_label": "Каскад — доорх бүх дэд модыг мөн устгах",
-  "geodata_repair_modal.child_count": "{count} хүүхэд",
   "geodata_repair_modal.confirm_label": "Баталгаажуулахын тулд slug-ыг бичнэ үү",
   "geodata_repair_modal.confirm_subtree": " (дэд мод багтсан)",
   "geodata_repair_modal.merge_body_after": " гишүүн үлдэнэ; доод гишүүдийн бүх хүүхдүүд рүү шилжинэ бөгөөд доод гишүүдийг зөөлөн устгана (бүртгэгдэх, сэргээгдэх боломжтой).",

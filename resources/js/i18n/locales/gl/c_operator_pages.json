@@ -685,7 +685,6 @@
   "sim_console.electorate_modelled": "electorado modelado",
   "sim_console.err_verb": "Non se puido {verb} a execución.",
   "sim_console.err_verb_status": "Non se puido {verb} a execución ({status}).",
-  "sim_console.gap_line": "tipo A {a} · debuxo de distritos {drawn}",
   "sim_console.h1": "Mundo simulado — motor de poblamiento",
   "sim_console.halt_requested": "Parada solicitada — os traballadores detéñense no seu próximo límite de reclamación, nunca a metade dun elemento. Ao borrar a sinalización, retómase exactamente onde parou.",
   "sim_console.halt_run": "Detener execución",

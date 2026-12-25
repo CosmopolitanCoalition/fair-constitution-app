@@ -272,7 +272,6 @@
   "geodata_repair_modal.cancel": "Бас тарту",
   "geodata_repair_modal.cascade_hint": "Бұлсыз белсенді балалары бар жолды өшіру мүмкін емес.",
   "geodata_repair_modal.cascade_label": "Каскад — астындағы бүкіл кіші ағашты да өшіру",
-  "geodata_repair_modal.child_count": "{count} бала(лар)",
   "geodata_repair_modal.confirm_label": "Растау үшін slug-ты жазыңыз",
   "geodata_repair_modal.confirm_subtree": " (кіші ағашты қоса алғанда)",
   "geodata_repair_modal.merge_body_after": " мүше қалады; төменгі әрбір мүшенің балалары оған ауысады және төменгі мүшелер жұмсақ өшіріледі (жазылады, қайтаруға болады).",

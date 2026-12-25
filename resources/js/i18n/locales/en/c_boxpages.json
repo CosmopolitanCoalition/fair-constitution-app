@@ -82,7 +82,7 @@
   "dns_cert_until": "Good until {date} ({n} days left)",
   "dns_cert_good": "Good",
   "dns_cert_soon": "Ends soon",
-  "dns_cert_expired": "Ended",
+  "dns_cert_expired": "Expired",
   "dns_ledger_title": "Certificates this box issued",
   "dns_ledger_body": "Every certificate this box ever issued for another box. Rows are only added, never changed.",
   "dns_ledger_line": "Issued {issued}. Good until {until}.",

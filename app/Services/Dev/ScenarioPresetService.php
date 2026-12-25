@@ -55,7 +55,7 @@ class ScenarioPresetService
                 'command' => 'elections:demo',
                 'args' => ['slug' => self::SM],
                 'lights' => ['election:approval', 'election:ranked', 'election:certifying', 'bicameral'],
-                'detail' => __('Approval → finalists → ranked → certified, real ballots, real count. San Marino seats both chambers.'),
+                'detail' => __('Approval → finalists → ranked → certified, real ballots, real count. San Marino fills the seats of both chambers.'),
             ],
             'election-instant' => [
                 'label' => __('Land a finished election (certified + successor open)'),

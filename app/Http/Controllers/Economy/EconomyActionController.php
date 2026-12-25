@@ -183,7 +183,7 @@ class EconomyActionController extends Controller
             'offer_id' => $offer,
         ]);
 
-        return back()->with('status', __('Withdrawn. The offer is off the floor; nothing moved.'));
+        return back()->with('status', __('Withdrawn. The offer is no longer on the market. No shares and no money moved.'));
     }
 
     public function registerAsset(Request $request): RedirectResponse

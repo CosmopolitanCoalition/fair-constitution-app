@@ -102,7 +102,7 @@ useLiveRoom({ keys: ['roster', 'rosterTruncated', 'displayNames', 'floorHolder',
                 <Link href="/login" class="btn btn--secondary">{{ text('sign_in', 'Sign in') }}</Link>
             </div>
             <p v-if="private && !callAvailable" class="civ-note" role="status">{{ text('institution.no_live_call', 'No call is live in this room right now.') }}</p>
-            <p v-if="canJoin === false" class="civ-note" role="status">{{ text('institution.read_only_public_body', 'This is a public body. Its meeting is readable by every resident; joining the call and the floor belong to its seated members.') }}</p>
+            <p v-if="canJoin === false" class="civ-note" role="status">{{ text('institution.read_only_public_body', 'This is a public body. Its meeting is readable by every resident; only its seated members can join the call and speak.') }}</p>
             <p v-if="!private && !voice.roomId" class="civ-actions" role="status">
                 <span class="civ-note">{{ text('room_unavailable_retry', 'The call room is not available yet. Its seats and official workspace remain available.') }}</span>
                 <a :href="roomHref" class="btn btn--ghost btn--sm">{{ text('retry_room', 'Retry room') }}</a>

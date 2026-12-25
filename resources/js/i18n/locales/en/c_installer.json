@@ -719,7 +719,7 @@
   "S0_1_kiosk_service": "Service: {ROOT}{UNIT}",
   "S0_1_kiosk_staged_under_nothing_else": "Staged under {STAGE}. Nothing else on this computer was changed.",
   "S0_1_kiosk_desktop_login_screen_switched": "The desktop login screen is switched off from the next start.",
-  "S0_1_kiosk_box_has_desktop_login": "This box has a desktop login screen. It can take the screen from the display.",
+  "S0_1_kiosk_box_has_desktop_login": "This box has a desktop login screen. It can take the screen from the Statecraft display.",
   "S0_1_kiosk_set_replace_display_manager": "Set REPLACE_DISPLAY_MANAGER=yes in {CONF} and run this script again to switch it off.",
   "S0_1_kiosk_desktop_login_screen_stays": "the desktop login screen stays on, so it can take the screen. Set REPLACE_DISPLAY_MANAGER=yes in {CONF} and run this script again.",
   "S0_1_kiosk_restart_box_start_screen": "Restart the box to start the screen.",

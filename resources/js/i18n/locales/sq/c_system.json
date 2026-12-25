@@ -449,7 +449,6 @@
   "public_records.field_statement": "Deklaratë",
   "public_records.field_statement_hint": "Pasi dorëzohet, një deklaratë mund të zëvendësohet, por kurrë të mos editohet ose të tërhiqet.",
   "public_records.filter_label": "Filtro regjistrin publik",
-  "public_records.intro": "Çdo deklaratë, projektligj, votë dhe shpjegim i bërë në juridiksionet tuaja — i publikuar në momentin e regjistrimit, i lexueshëm për këdo dhe kurrë i edituar. Kjo është sipërfaqja që Kushtetuta e quan \"regjistra publikë dhe të disponueshëm\".",
   "public_records.kind_act": "Akt",
   "public_records.kind_bill": "Projektligj",
   "public_records.kind_certification": "Certifikim",

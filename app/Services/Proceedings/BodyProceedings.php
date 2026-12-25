@@ -562,7 +562,7 @@ class BodyProceedings
                 throw new RuntimeException(__('Every hearer must be a member of this body.'));
             }
             if ($hearer === (string) $case->filed_by || $hearer === (string) $case->against_user_id) {
-                throw new RuntimeException(__('A side of the dispute does not hear it.'));
+                throw new RuntimeException(__('A side of the dispute cannot judge it.'));
             }
         }
         DB::table('body_cases')->where('id', $case->id)->update(['hearers' => json_encode($hearers), 'hearers_named_by' => (string) $by->id,

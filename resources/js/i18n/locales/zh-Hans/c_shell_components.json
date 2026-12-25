@@ -272,7 +272,6 @@
   "geodata_repair_modal.cancel": "取消",
   "geodata_repair_modal.cascade_hint": "如果没有此项，将拒绝修剪仍有活动子项的行。",
   "geodata_repair_modal.cascade_label": "级联 — 同时删除其下方的整个子树",
-  "geodata_repair_modal.child_count": "{count} 个子项",
   "geodata_repair_modal.confirm_label": "输入别名以确认",
   "geodata_repair_modal.confirm_subtree": " (包含子树)",
   "geodata_repair_modal.merge_body_after": " 成员保留；所有较低级成员的子项将移至该成员，且较低级成员将被软删除（已记录，可恢复）。",

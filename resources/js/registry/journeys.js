@@ -41,7 +41,7 @@ export const JOURNEYS = [
         yourPart: 'you do this one: register, declare where you live, and let your presence confirm it',
         rail: ['Register', 'Declare where you live', 'Presence confirms', 'Residency confirmed', 'You appear at every level', 'Rights switch on'],
         rooms: [],
-        earn: 'every place you turn out to belong to will greet you as someone who knows the ropes',
+        earn: 'every place you turn out to belong to will greet you as someone who knows how things work here',
     },
     {
         id: 'election', cls: 'gov-itself', clsLabel: CLASS_LABELS['gov-itself'],
@@ -50,7 +50,7 @@ export const JOURNEYS = [
         yourPart: 'you vote this one: approve the candidates you trust, then rank them when the window opens',
         rail: ['Approval', 'Candidate forum', 'Finalist cutoff', 'Ranked vote', 'Count', 'Seated', 'First session'],
         rooms: ['Candidate forum'],
-        earn: 'the candidate forum will greet you as someone who knows the ropes',
+        earn: 'the candidate forum will greet you as someone who knows how things work here',
     },
     {
         id: 'committee-session', cls: 'gov-itself', clsLabel: CLASS_LABELS['gov-itself'],
@@ -59,7 +59,7 @@ export const JOURNEYS = [
         yourPart: null,
         rail: ['Convene', 'Quorum', 'Agenda', 'Testimony', 'Motion', 'Committee vote', 'Report'],
         rooms: ['Committee hearing'],
-        earn: 'the committee hearing will greet you as someone who knows the ropes',
+        earn: 'the committee hearing will greet you as someone who knows how things work here',
     },
     {
         id: 'bill', cls: 'gov-itself', clsLabel: CLASS_LABELS['gov-itself'],
@@ -68,7 +68,7 @@ export const JOURNEYS = [
         yourPart: null,
         rail: ['Introduced', 'Committee', 'Floor reading', 'Floor vote', 'Enacted', 'Published'],
         rooms: ['Legislative session'],
-        earn: 'the legislative session will greet you as someone who knows the ropes',
+        earn: 'the legislative session will greet you as someone who knows how things work here',
     },
     {
         id: 'court-case', cls: 'gov-itself', clsLabel: CLASS_LABELS['gov-itself'],
@@ -77,7 +77,7 @@ export const JOURNEYS = [
         yourPart: null,
         rail: ['Filed', 'Panel', 'Hearings', 'Evidence', 'Jury', 'Arguments', 'Deliberation', 'Judgment', 'Opinion'],
         rooms: ['Court hearing'],
-        earn: 'the court hearing will greet you as someone who knows the ropes',
+        earn: 'the court hearing will greet you as someone who knows how things work here',
     },
     {
         id: 'budget', cls: 'gov-itself', clsLabel: CLASS_LABELS['gov-itself'],
@@ -86,7 +86,7 @@ export const JOURNEYS = [
         yourPart: 'you watch this one: the chamber writes it, and every disbursement lands on a ledger you can read',
         rail: ['Revenue', 'Budget bill', 'Appropriations', 'Disbursement', 'Ledger'],
         rooms: ['Legislative session'],
-        earn: 'the legislative session will greet you as someone who knows the ropes',
+        earn: 'the legislative session will greet you as someone who knows how things work here',
     },
     {
         id: 'start-org', cls: 'orgs-people', clsLabel: CLASS_LABELS['orgs-people'],
@@ -95,7 +95,7 @@ export const JOURNEYS = [
         yourPart: 'you do this one: register the organization, write the charter, and seat the first board',
         rail: ['Register', 'Charter', 'First board', 'Onboard', 'Market (opt.)'],
         rooms: ['Board meeting'],
-        earn: 'the board meeting will greet you as someone who knows the ropes',
+        earn: 'the board meeting will greet you as someone who knows how things work here',
     },
     {
         id: 'board-meeting', cls: 'orgs-people', clsLabel: CLASS_LABELS['orgs-people'],
@@ -104,7 +104,7 @@ export const JOURNEYS = [
         yourPart: null,
         rail: ['Convene', 'Composition', 'Motions', 'Board vote', 'Minutes'],
         rooms: ['Board meeting'],
-        earn: 'the board meeting will greet you as someone who knows the ropes',
+        earn: 'the board meeting will greet you as someone who knows how things work here',
     },
     {
         id: 'form-a-group', cls: 'people', clsLabel: CLASS_LABELS.people,
@@ -113,7 +113,7 @@ export const JOURNEYS = [
         yourPart: 'you do this one: start the group, invite your neighbours, and call the first meeting',
         rail: ['Create', 'Discuss', 'Call a meeting', 'Decide', 'Next steps (opt.)'],
         rooms: ['Group meeting'],
-        earn: 'the group meeting will greet you as someone who knows the ropes',
+        earn: 'the group meeting will greet you as someone who knows how things work here',
     },
     {
         id: 'mutual-aid', cls: 'people', clsLabel: CLASS_LABELS.people,
@@ -122,7 +122,7 @@ export const JOURNEYS = [
         yourPart: 'you do this one: post a request for help, or answer a neighbour’s',
         rail: ['Post request', 'A neighbor responds', 'Coordinate', 'Resolved'],
         rooms: ['Group meeting'],
-        earn: 'the group meeting will greet you as someone who knows the ropes',
+        earn: 'the group meeting will greet you as someone who knows how things work here',
     },
     {
         id: 'petition-to-referendum', cls: 'gov-orgs-people', clsLabel: CLASS_LABELS['gov-orgs-people'],
@@ -131,7 +131,7 @@ export const JOURNEYS = [
         yourPart: 'you do this one: sign (or start) the petition, then vote when the referendum opens',
         rail: ['Petition', 'Signatures', 'Reaches legislature', 'Referendum', 'Town hall', 'Vote', 'Result'],
         rooms: ['Referendum town hall'],
-        earn: 'the referendum town hall will greet you as someone who knows the ropes',
+        earn: 'the referendum town hall will greet you as someone who knows how things work here',
     },
     {
         id: 'public-service', cls: 'gov-orgs-people', clsLabel: CLASS_LABELS['gov-orgs-people'],
@@ -140,7 +140,7 @@ export const JOURNEYS = [
         yourPart: null,
         rail: ['Charter CGC', 'Board of Governors', 'Serves the public', 'Monopoly path (opt.)'],
         rooms: ['Legislative session'],
-        earn: 'the legislative session will greet you as someone who knows the ropes',
+        earn: 'the legislative session will greet you as someone who knows how things work here',
     },
     {
         id: 'stipend-and-tax', cls: 'gov-orgs-people', clsLabel: CLASS_LABELS['gov-orgs-people'],
@@ -149,7 +149,7 @@ export const JOURNEYS = [
         yourPart: 'this one comes to you: the stipend lands in your wallet, and you file the tax side yourself',
         rail: ['Stipend run', 'Your receipt', 'Tax filing', 'Public ledger'],
         rooms: [],
-        earn: 'the places this journey touches will greet you as someone who knows the ropes',
+        earn: 'the places this journey touches will greet you as someone who knows how things work here',
     },
     {
         id: 'two-governments', cls: 'gov-gov', clsLabel: CLASS_LABELS['gov-gov'],
@@ -158,7 +158,7 @@ export const JOURNEYS = [
         yourPart: null,
         rail: ['Discover a peer', 'Trust each other’s records', 'Trade talks', 'Union or border'],
         rooms: ['Referendum town hall'],
-        earn: 'the referendum town hall will greet you as someone who knows the ropes',
+        earn: 'the referendum town hall will greet you as someone who knows how things work here',
     },
     /* Setup flow wave V1 (W-0774): medals only. The store of setup is setup_progress; the server
        completes these when every row of the scope is done or skipped. Status 'awarded': no

@@ -272,7 +272,6 @@
   "geodata_repair_modal.cancel": "Cancel",
   "geodata_repair_modal.cascade_hint": "Heb hyn, bydd tynnu rhes sydd ag plant byw yn cael ei wrthod.",
   "geodata_repair_modal.cascade_label": "Cascade — dileu'r cyfan-greigiau o dan ei gwymili hefyd",
-  "geodata_repair_modal.child_count": "{count} plentyn(ion)",
   "geodata_repair_modal.confirm_label": "Type'r slug i gadarnhau",
   "geodata_repair_modal.confirm_subtree": " (gan gynnwys creigiau)",
   "geodata_repair_modal.merge_body_after": " a yw; mae plant pob aelod is yn symud ato ac mae'r aelodau is yn cael eu dileu'n feddal (cofnodedig, gall y gweithred gael ei adfer).",

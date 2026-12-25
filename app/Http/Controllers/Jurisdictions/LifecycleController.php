@@ -596,7 +596,7 @@ class LifecycleController extends Controller
             [__('Legislature constitutes'), __('The certified winners take their seats.')],
             [__('Executive branch established'), __('The legislature delegates or elects its executive.')],
             [__('Judiciary established'), __('The courts are appointed.')],
-            [__('Full governance achieved'), __('Every branch stands; the place is self-governing.')],
+            [__('Full governance achieved'), __('Every branch of government is in place. The place is self-governing.')],
         ];
 
         $firstPending = null;

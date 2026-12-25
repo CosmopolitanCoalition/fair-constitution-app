@@ -272,7 +272,6 @@
   "geodata_repair_modal.cancel": "Отмена",
   "geodata_repair_modal.cascade_hint": "Без этого удаление строки, у которой есть активные дочерние элементы, запрещено.",
   "geodata_repair_modal.cascade_label": "Каскадно — также удалить всё поддерево под ней",
-  "geodata_repair_modal.child_count": "{count} дочерн. эл.",
   "geodata_repair_modal.confirm_label": "Введите slug для подтверждения",
   "geodata_repair_modal.confirm_subtree": " (включая поддерево)",
   "geodata_repair_modal.merge_body_after": " член сохраняется; все дочерние элементы более низких членов переходят к нему, а сами низшие члены удаляются мягко (записываются, с возможностью отмены).",

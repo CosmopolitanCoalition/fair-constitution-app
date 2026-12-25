@@ -685,7 +685,6 @@
   "sim_console.electorate_modelled": "modelovaný voličský zbor",
   "sim_console.err_verb": "Nepodarilo sa {verb} spustenie.",
   "sim_console.err_verb_status": "Nepodarilo sa {verb} spustenie ({status}).",
-  "sim_console.gap_line": "typ A {a} · kreslenie obvodov {drawn}",
   "sim_console.h1": "Simulovaný svet — engine pre populáciu",
   "sim_console.halt_requested": "Požiadané zastavenie — pracovníci zastavia pri najbližšej hranici nároku, nikdy v polovici položky. Vymazanie vlajky obnoví proces presne tam, kde zastal.",
   "sim_console.halt_run": "Zastaviť spustenie",

@@ -22,7 +22,6 @@
   "narrated": "Yn cael ei hithu yn {count} iaith · captiynau yn {captions} · cofir eich dewis iaith",
   "next_film": "Ffilm nesaf",
   "play_pause": "Chwarae neu oedi",
-  "port_note": "Port ffyddlon o chwaraewr llinellu amryfiol y Gymdeithas. Nid oes cyfryngau yn y build hwn. Mae'r llwy staged yn drosgybliad wedi'i labelu. Bydd yn chwarae go iawn unwaith y caiff gwyrddydd cyfryngau ei gyfiguro.",
   "poster_label": "Hwyllydd fideo: {title}. Nid yw'r fideo ar gael eto.",
   "previous_film": "Ffilm flaenorol",
   "seek": "Ceisio",

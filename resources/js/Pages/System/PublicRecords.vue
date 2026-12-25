@@ -194,7 +194,7 @@ function dateOf(iso) {
             <Link href="/system/audit-chain" class="btn btn--ghost">{{ t('c_system.public_records.audit_chain_link', 'The audit chain') }}</Link>
         </template>
         <template #about>
-            <p>{{ t('c_system.public_records.intro', 'Every statement, bill, vote, and explanation made in your jurisdictions, published the moment it is recorded, readable by anyone, and never edited in place. This is the surface the constitution calls "public and readily available records".') }}</p>
+            <p>{{ t('c_system.public_records.intro', 'Every statement, bill, vote, and explanation made in your jurisdictions, published the moment it is recorded, readable by anyone, and never changed later. This is the surface the constitution calls "public and readily available records".') }}</p>
             <p>{{ t('c_system.public_records.this_page', 'This page') }} {{ t('c_system.public_records.vs_body_a', 'is the curated register citizens read: statements, votes with explanations, acts, certifications; corrections append superseding entries.') }}
                 {{ t('c_system.public_records.audit_chain_link', 'The audit chain') }} {{ t('c_system.public_records.vs_body_b', 'is the raw hash-linked log auditors verify: every state transition including rejections, payload hashes, and chain verification; nothing ever supersedes there.') }}</p>
             <p>{{ t('c_civic_frame.rc_pr_never_suspended') }} <span class="citation" data-no-i18n>Art. II §2</span></p>

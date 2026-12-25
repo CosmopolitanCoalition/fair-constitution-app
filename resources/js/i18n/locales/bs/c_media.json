@@ -22,7 +22,6 @@
   "narrated": "Naracija na {count} jezicima · titlovi na {captions} · vaš izbor jezika je zapamćen",
   "next_film": "Sljedeći film",
   "play_pause": "Reprodukcija ili pauza",
-  "port_note": "Vjerna implementacija višetrakasnog plejera Koalicije. Nijedan medij nije uključen u ovu verziju. Scena je samo oznaka. Počeće raditi kada se konfiguriše medijski host.",
   "poster_label": "Video vodič: {title}. Video još nije dostupan.",
   "previous_film": "Prethodni film",
   "seek": "Pretraživanje",

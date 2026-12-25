@@ -272,7 +272,6 @@
   "geodata_repair_modal.cancel": "Kanselleer",
   "geodata_repair_modal.cascade_hint": "Sonder dit word die snoei van 'n ry wat steeds lewendige kinders het, geweier.",
   "geodata_repair_modal.cascade_label": "Kaskade — skrap ook die hele subboom daaronder",
-  "geodata_repair_modal.child_count": "{count} kind(ers)",
   "geodata_repair_modal.confirm_label": "Tik die slug om te bevestig",
   "geodata_repair_modal.confirm_subtree": " (subboom ingesluit)",
   "geodata_repair_modal.merge_body_after": " lid oorleef; elke laer lid se kinders skuif daarna toe en die laer lede word sag-geskrap (gestoor, omkeerbaar).",

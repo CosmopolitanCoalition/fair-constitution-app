@@ -124,7 +124,7 @@ class ModerationFlipService
             if ($operator === null || ! $operator->isActive()) {
                 return FlipDecision::refused(
                     $jurisdictionId, $carveOut, $seated, 'refused',
-                    __('A bootstrap rights-protection removal must be relayed by an ACTIVE operator board (R-08).')
+                    __('Before a government exists, a removal of content that protects the rights of a person must be relayed by an ACTIVE operator board (R-08).')
                 );
             }
 

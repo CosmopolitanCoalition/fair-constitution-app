@@ -272,7 +272,6 @@
   "geodata_repair_modal.cancel": "Odustani",
   "geodata_repair_modal.cascade_hint": "Bez ovoga, brisanje reda koji još ima aktivne potomke nije dopušteno.",
   "geodata_repair_modal.cascade_label": "Kaskadno — također izbriši cijeli podstablo ispod njega",
-  "geodata_repair_modal.child_count": "{count} potomak/potomci",
   "geodata_repair_modal.confirm_label": "Upišite slug za potvrdu",
   "geodata_repair_modal.confirm_subtree": " (uključujući podstablo)",
   "geodata_repair_modal.merge_body_after": " član preživljava; potomci svakog nižeg člana prelaze na njega, a niži članovi su soft-obrisani (zapisani, povratljivi).",

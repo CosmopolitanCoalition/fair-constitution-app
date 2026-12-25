@@ -685,7 +685,6 @@
   "sim_console.electorate_modelled": "hauteslekua modelatu",
   "sim_console.err_verb": "Ezin izan da run-a {verb}.",
   "sim_console.err_verb_status": "Ezin izan da run-a {verb} ({status}).",
-  "sim_console.gap_line": "A moteko {a} · barrutuen marrazketa {drawn}",
   "sim_console.h1": "Mundu simulatua — populate motorra",
   "sim_console.halt_requested": "Geldialdia eskatu da — langileak hurrengo eskaera-mugaan geldituko dira, inoiz ez item baten erdian. Flag-a garbitzeak gelditu zen tokian berriz hasten du.",
   "sim_console.halt_run": "Gelditu run-a",

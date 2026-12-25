@@ -685,7 +685,6 @@
   "sim_console.electorate_modelled": "mallinnettu äänestäjäkunta",
   "sim_console.err_verb": "Ajoa ei voitu {verb}.",
   "sim_console.err_verb_status": "Ajoa ei voitu {verb} ({status}).",
-  "sim_console.gap_line": "tyyppi A {a} · vaalipiirien jako {drawn}",
   "sim_console.h1": "Simuloitu maailma — täyttömoottori",
   "sim_console.halt_requested": "Pysäytyspyyntö — työntekijät pysähtyvät seuraavaan vaatimusrajaan, ei koskaan kohteen puolivälissä. Lipun tyhjentäminen jatkaa täsmälleen siitä, mihin se pysähtyi.",
   "sim_console.halt_run": "Pysäytä ajo",

@@ -685,7 +685,6 @@
   "sim_console.electorate_modelled": "ಮಾದರಿ ಮತದಾರರು",
   "sim_console.err_verb": "ರನ್ {verb} ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.",
   "sim_console.err_verb_status": "ರನ್ {verb} ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ ({status}).",
-  "sim_console.gap_line": "ಟೈಪ್ A {a} · ಕ್ಷೇತ್ರಗಳ ಎಳೆತ {drawn}",
   "sim_console.h1": "ಅನುಕೃತ ಜಗತ್ತು — ಜನಸಂಖ್ಯೆ ತುಂಬಿಸುವ ಎಂಜಿನ್",
   "sim_console.halt_requested": "ನಿಲ್ಲಿಸಲು ವಿನಂತಿಸಲಾಗಿದೆ — ಕೆಲಸಗಾರರು ತಮ್ಮ ಮುಂದಿನ ಕ್ಲೈಮ್ ಬೌಂಡರಿಯಲ್ಲಿ ನಿಲ್ಲುತ್ತಾರೆ, ಐಟಂ ಮಧ್ಯದಲ್ಲಿಲ್ಲ. ಫ್ಲಾಗ್ ಅನ್ನು ತೆರವುಗೊಳಿಸಿದರೆ ನಿಂತಲ್ಲೇ ಪುನರಾರಂಭವಾಗುತ್ತದೆ.",
   "sim_console.halt_run": "ರನ್ ನಿಲ್ಲಿಸಿ",

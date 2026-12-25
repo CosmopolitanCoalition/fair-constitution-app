@@ -688,7 +688,7 @@
   "sim_console.electorate_modelled": "electorate modelled",
   "sim_console.err_verb": "Could not {verb} the run.",
   "sim_console.err_verb_status": "Could not {verb} the run ({status}).",
-  "sim_console.gap_line": "type A {a} · districts draw {drawn}",
+  "sim_console.gap_line": "type A seats: {a} · seats of the drawn districts: {drawn}",
   "sim_console.h1": "Simulated world: populate engine",
   "sim_console.halt_requested": "Halt requested: workers stop at their next claim boundary, never mid-item. Clearing the flag resumes exactly where it stopped.",
   "sim_console.halt_run": "Halt run",

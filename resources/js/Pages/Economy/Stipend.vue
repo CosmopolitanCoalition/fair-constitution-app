@@ -54,7 +54,7 @@ const classLabels = computed(() => ({
     },
     office_holder: {
         label: t('c_economy.stipend.office_holder_label', 'Office holder'),
-        basis: t('c_economy.stipend.office_holder_basis', 'Holds a serving civic office: legislator, executive, judge, board.'),
+        basis: t('c_economy.stipend.office_holder_basis', 'Holds a civic office now: legislator, member of the executive, judge or board member.'),
         who: t('c_economy.stipend.office_holder_who', 'Every civic role-holder, no subset. A bump ends the day the duty ends.'),
     },
 }));

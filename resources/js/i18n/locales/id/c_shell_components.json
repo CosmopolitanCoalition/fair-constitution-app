@@ -272,7 +272,6 @@
   "geodata_repair_modal.cancel": "Batal",
   "geodata_repair_modal.cascade_hint": "Tanpa ini, penghapusan baris yang masih memiliki anak aktif akan ditolak.",
   "geodata_repair_modal.cascade_label": "Kaskade — hapus juga seluruh sub-pohon di bawahnya",
-  "geodata_repair_modal.child_count": "{count} anak",
   "geodata_repair_modal.confirm_label": "Ketik slug untuk konfirmasi",
   "geodata_repair_modal.confirm_subtree": " (termasuk sub-pohon)",
   "geodata_repair_modal.merge_body_after": " anggota bertahan; semua anak dari anggota yang lebih rendah dipindahkan ke sana dan anggota yang lebih rendah dihapus sementara (dicatat, dapat dikembalikan).",

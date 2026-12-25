@@ -272,7 +272,6 @@
   "geodata_repair_modal.cancel": "Hủy",
   "geodata_repair_modal.cascade_hint": "Nếu không có điều này, việc xóa một hàng vẫn còn các con đang hoạt động sẽ bị từ chối.",
   "geodata_repair_modal.cascade_label": "Xóa phân cấp — xóa toàn bộ cây con bên dưới",
-  "geodata_repair_modal.child_count": "{count} con",
   "geodata_repair_modal.confirm_label": "Nhập slug để xác nhận",
   "geodata_repair_modal.confirm_subtree": " (bao gồm cả cây con)",
   "geodata_repair_modal.merge_body_after": " thành viên được giữ lại; con của mọi thành viên cấp thấp hơn sẽ chuyển sang thành viên này và các thành viên cấp thấp hơn sẽ bị xóa mềm (được ghi lại, có thể khôi phục).",

@@ -449,7 +449,6 @@
   "public_records.field_statement": "بیانیه",
   "public_records.field_statement_hint": "بیانیه پس از ارسال می‌تواند جایگزین شود، اما هرگز قابل ویرایش یا پس گرفتن نیست.",
   "public_records.filter_label": "فیلتر کردن سابقه عمومی",
-  "public_records.intro": "هر بیانیه، لایحه، رأی و توضیحی که در قلمروهای شما ارائه شود — در لحظه ثبت منتشر می‌شود، برای همه قابل خواندن است و هرگز در جای خود ویرایش نمی‌شود. این همان سطحی است که قانون اساسی آن را «سوابق عمومی و به‌راحتی در دسترس» می‌نامد.",
   "public_records.kind_act": "مصوبه",
   "public_records.kind_bill": "لایحه",
   "public_records.kind_certification": "گواهی",

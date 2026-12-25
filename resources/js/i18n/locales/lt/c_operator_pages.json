@@ -685,7 +685,6 @@
   "sim_console.electorate_modelled": "modeliuojami rinkėjai",
   "sim_console.err_verb": "Nepavyko {verb} vykdymo.",
   "sim_console.err_verb_status": "Nepavyko {verb} vykdymo ({status}).",
-  "sim_console.gap_line": "A tipo {a} · apygardų brėžimas {drawn}",
   "sim_console.h1": "Simuliuojamas pasaulis — populiacijos variklis",
   "sim_console.halt_requested": "Užprašyta sustabdyti — darbininkai sustoja prie kitos pretenzijos ribos, niekada ne elemento viduryje. Pašalinus žymę, darbas resumed tiksliai ten, kur buvo sustabdytas.",
   "sim_console.halt_run": "Sustabdyti vykdymą",

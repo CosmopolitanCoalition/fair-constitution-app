@@ -272,7 +272,6 @@
   "geodata_repair_modal.cancel": "បោះបង់",
   "geodata_repair_modal.cascade_hint": "បើគ្មានចំណុចនេះ ការលុបជួរដែលមានកូននៅរស់នឹងត្រូវបដិសេធ។",
   "geodata_repair_modal.cascade_label": "Cascade — លុបមែកធាងរងទាំងអស់នៅក្រោមវា",
-  "geodata_repair_modal.child_count": "កូន {count}",
   "geodata_repair_modal.confirm_label": "វាយបញ្ចូល slug ដើម្បីបញ្ជាក់",
   "geodata_repair_modal.confirm_subtree": " (រួមទាំងមែកធាងរង)",
   "geodata_repair_modal.merge_body_after": " សមាជិកនៅរស់; កូនរបស់សមាជិកក្រោមទាំងអស់នឹងផ្លាស់ទៅកាន់សមាជិកនោះ ហើយសមាជិកក្រោមនឹងត្រូវលុបបែប soft-delete (មានកំណត់ត្រា អាចស្តារឡើងវិញបាន)។",

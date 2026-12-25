@@ -449,7 +449,6 @@
   "public_records.field_statement": "声明",
   "public_records.field_statement_hint": "一度提出された声明は、差し替えは可能ですが、編集や撤回はできません。",
   "public_records.filter_label": "公的記録をフィルタリング",
-  "public_records.intro": "管轄区域内で行われたすべての声明、法案、投票、および説明。記録された瞬間に公開され、誰でも閲覧でき、直接編集されることはありません。これが憲法でいう「公開され、容易に利用可能な記録」です。",
   "public_records.kind_act": "議決",
   "public_records.kind_bill": "法案",
   "public_records.kind_certification": "認証",

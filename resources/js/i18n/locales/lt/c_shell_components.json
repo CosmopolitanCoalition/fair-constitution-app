@@ -272,7 +272,6 @@
   "geodata_repair_modal.cancel": "Atšaukti",
   "geodata_repair_modal.cascade_hint": "Be šio nustatymo eilutės, kurios vis dar yra gyvi vaikai, ištrynimas yra neatmetamas.",
   "geodata_repair_modal.cascade_label": "Kaskada — taip pat ištrinti visą po jos esantį šaką",
-  "geodata_repair_modal.child_count": "{count} vaikas (-ai)",
   "geodata_repair_modal.confirm_label": "Įveskite nuorodą (slug), kad patvirtintumėte",
   "geodata_repair_modal.confirm_subtree": " (įskaitant šaką)",
   "geodata_repair_modal.merge_body_after": " narys išlieka; visi žemesnių narių vaikai pereina pas jį, o žemesni nariai yra šveliai ištrinami (įrašomi, galima atkurti).",

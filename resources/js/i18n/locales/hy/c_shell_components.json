@@ -272,7 +272,6 @@
   "geodata_repair_modal.cancel": "Չեղարկել",
   "geodata_repair_modal.cascade_hint": "Առանց սրա, այն տողի հեռացումը, որն ունի ակտիվ զավարակներ, մերժվում է:",
   "geodata_repair_modal.cascade_label": "Կասկադային — հեռացնել նաև դրա տակ գտնվող ամբողջ ենթածառը",
-  "geodata_repair_modal.child_count": "{count} զավարակ(ներ)",
   "geodata_repair_modal.confirm_label": "Հաստատելու համար մուտքագրեք slug-ը",
   "geodata_repair_modal.confirm_subtree": " (ներառյալ ենթածառը)",
   "geodata_repair_modal.merge_body_after": " անդամը մնում է; բոլոր ստորադաս անդամների զավարակները տեղափոխվում են դրա մոտ, իսկ ստորադաս անդամները ջնջվում են փափկորեն (գրանցվում են, հնարավոր է վերականգնել):",

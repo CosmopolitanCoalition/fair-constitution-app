@@ -685,7 +685,6 @@
   "sim_console.electorate_modelled": "модельденген сайлаушылар",
   "sim_console.err_verb": "Іске қосуды {verb} мүмкін болмады.",
   "sim_console.err_verb_status": "Іске қосуды {verb} мүмкін болмады ({status}).",
-  "sim_console.gap_line": "А түрі {a} · округтерді сызу {drawn}",
   "sim_console.h1": "Симуляцияланған әлем — толтыру қозғалтқышы",
   "sim_console.halt_requested": "Тоқтату сұралды — жұмысшылар келесі талап шегінде тоқтайды, элемент ортасында емес. Белгіні тазалау тоқтаған жерінен қайта бастайды.",
   "sim_console.halt_run": "Іске қосуды тоқтату",

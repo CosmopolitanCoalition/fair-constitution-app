@@ -449,7 +449,6 @@
   "public_records.field_statement": "بيان",
   "public_records.field_statement_hint": "بمجرد تقديمه، يمكن استبدال البيان ولكن لا يمكن تعديله أو سحبه أبداً.",
   "public_records.filter_label": "تصفية السجل العام",
-  "public_records.intro": "كل بيان، ومشروع قانون، وتصويت، وتفسير يتم في ولاياتك القضائية — يُنشر في لحظة تسجيله، ويكون متاحاً للقراءة للجميع، ولا يُعدل أبداً في مكانه. هذا هو السطح الذي يسميه الدستور \"سجلات عامة ومتاحة بسهولة\".",
   "public_records.kind_act": "تشريع",
   "public_records.kind_bill": "مشروع قانون",
   "public_records.kind_certification": "شهادة توثيق",

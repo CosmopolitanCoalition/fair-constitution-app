@@ -84,7 +84,7 @@ const onSecond = (event) => apply(setLevel(state.value, 1, event.target.value));
     <label v-if="pick && Object.keys(cols).length && list.length > 1" class="table-sort-pick table-sort-pick--stack">
         <span>{{ t('c_ui_a.data_table.sort_label', 'Sort') }}</span>
         <select :value="picked" @change="onPick">
-            <option value="">{{ t('c_ui_a.data_table.sort_none', 'First order') }}</option>
+            <option value="">{{ t('c_ui_a.data_table.sort_none', 'Original order') }}</option>
             <template v-for="(c, key) in cols" :key="key">
                 <option :value="key">{{ c.label || key }} ▲</option>
                 <option :value="'-' + key">{{ c.label || key }} ▼</option>

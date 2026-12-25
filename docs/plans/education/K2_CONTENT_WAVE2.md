@@ -348,7 +348,7 @@ translation/translation-home→`system/translations`, shared/clocks→`system/cl
 |---|---|---|---|
 | 1 | Add the people it is with | You choose who is in — that choice is the only membership rule there is. Nobody approves the group, and nobody outside it can read it. | Art. I |
 | 2 | Name it if you want to | The name is for the people in it. It appears in no register and no public list — an unnamed group is exactly as real as a named one. | — |
-| 3 | Start the conversation | Nothing files anywhere when you press start. The absence of a form is the point: your private associations are not the government's to record. | — |
+| 3 | Start the conversation | Nothing is filed when you press start. There is no form, and that is on purpose: the government has no right to record your private associations. | — |
 | 4 | Let it outgrow itself — if it ever wants to | A group that finds a lasting purpose can register as an organization and gain a public home, durable membership, and elections of its own. That step is always the group's choice, never a requirement. | F-IND-012 · Art. III |
 
 ---

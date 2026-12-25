@@ -282,7 +282,7 @@ class PersonalActs
         }
         $names = self::listed($mine);
         [$household, $problem] = self::exactly($mine, self::str($args, 'household'),
-            __('Name the household. You are the head of: :names.', ['names' => $names]),
+            __('Say which household. You are the head of: :names.', ['names' => $names]),
             __('You are not the head of a household with that name. You are the head of: :names.', ['names' => $names]));
 
         return ['problem' => $problem, 'household' => $household, 'email' => $email, 'role' => $role];

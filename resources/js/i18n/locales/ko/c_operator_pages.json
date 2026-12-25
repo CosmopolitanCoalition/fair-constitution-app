@@ -685,7 +685,6 @@
   "sim_console.electorate_modelled": "모델링된 유권자",
   "sim_console.err_verb": "실행을 {verb}할 수 없습니다.",
   "sim_console.err_verb_status": "실행을 {verb}할 수 없습니다 ({status}).",
-  "sim_console.gap_line": "유형 A {a} · 선거구 획정 {drawn}",
   "sim_console.h1": "시뮬레이션 세계 — 생성 엔진",
   "sim_console.halt_requested": "중단 요청됨 — 작업자는 다음 청구 경계에서 멈추며, 항목 중간에 멈추지 않습니다. 플래그를 해제하면 멈춘 지점에서 정확히 재개됩니다.",
   "sim_console.halt_run": "실행 중단",

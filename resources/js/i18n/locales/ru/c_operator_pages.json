@@ -685,7 +685,6 @@
   "sim_console.electorate_modelled": "модель электората",
   "sim_console.err_verb": "Не удалось {verb} запуск.",
   "sim_console.err_verb_status": "Не удалось {verb} запуск ({status}).",
-  "sim_console.gap_line": "тип A {a} · границы округов {drawn}",
   "sim_console.h1": "Симулируемый мир — движок заполнения",
   "sim_console.halt_requested": "Запрошена остановка — рабочие остановятся на следующей границе заявки, не прерывая обработку элемента. Сброс флага возобновит работу с того же места.",
   "sim_console.halt_run": "Остановить запуск",

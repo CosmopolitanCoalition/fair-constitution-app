@@ -34,7 +34,7 @@ class PostAccounts
     /** The sentences of a send whose approver may no longer use the organization's account. The post needs a new approval. */
     public const APPROVER_GONE = 'The person who approved this post no longer has an account here, so nothing was sent. It needs a new approval.';
 
-    public const APPROVER_LEFT = 'The person who approved this post may no longer use the accounts of the organization, so nothing was sent. It needs a new approval.';
+    public const APPROVER_LEFT = 'The person who approved this post is no longer allowed to use the accounts of the organization, so nothing was sent. It needs a new approval.';
 
     public function __construct(private readonly PlatformRules $rules, private readonly CredentialAccess $access) {}
 

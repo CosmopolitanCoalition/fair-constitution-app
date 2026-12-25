@@ -63,7 +63,7 @@ const yourPart = computed(() => {
 const earnLine = computed(
     () => (display.value?.earn
         ? t('c_journeys.' + props.journey.id + '.earn', display.value.earn)
-        : t('c_civic.journey.earn_default', 'the places this journey touches will greet you as someone who knows the ropes')),
+        : t('c_civic.journey.earn_default', 'the places this journey touches will greet you as someone who knows how things work here')),
 );
 
 /* Steps arrive as objects; a legacy string step still renders as a label. */

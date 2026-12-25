@@ -49,7 +49,6 @@
   "hearing_intro": "Jälgige istungit, nägege, kellel on sõnuomigus, ja lugege avalikku registrit.",
   "in_call": "Kõnes",
   "institution.no_live_call": "Selles ruumis ei ole hetkel aktiivset kõne.",
-  "institution.read_only_public_body": "See on avalik organ. Selle istungit saab lugeda iga elanik; kõnesse liitumine ja sõnuomigus kuuluvad selle istuvate liikmete valdusse.",
   "institution_intro": "Jälgige ruumi, liituge vestlusega ja jälgige selle ametlikku registrit.",
   "invite_witness_aria": "Kutsuge {name} tunnistajakohale",
   "live_call": "Live-kõne",

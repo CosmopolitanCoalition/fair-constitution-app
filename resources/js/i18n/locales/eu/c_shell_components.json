@@ -272,7 +272,6 @@
   "geodata_repair_modal.cancel": "취소",
   "geodata_repair_modal.cascade_hint": "Honek gabe, seme aktiboak dituen lerroa ezabastea ukatu egingo da.",
   "geodata_repair_modal.cascade_label": "Kaskadea — ezabatu ere azpian dagoen azohagi guztia",
-  "geodata_repair_modal.child_count": "{count} seme(ak)",
   "geodata_repair_modal.confirm_label": "Idatzi slug-a berresteko",
   "geodata_repair_modal.confirm_subtree": " (azohagia barne)",
   "geodata_repair_modal.merge_body_after": " kideak bizirik geratzen da; kide beheerako seme guztiak hara aldatzen dira eta kide beheerak soft-delete egiten dira (erregistratuta eta berki gantzaileak).",

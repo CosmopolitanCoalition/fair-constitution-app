@@ -449,7 +449,6 @@
   "public_records.field_statement": "Tuyên bố",
   "public_records.field_statement_hint": "Khi đã nộp, một tuyên bố có thể được thay thế nhưng không bao giờ được chỉnh sửa hoặc rút lại.",
   "public_records.filter_label": "Lọc hồ sơ công khai",
-  "public_records.intro": "Mọi tuyên bố, dự luật, lượt bỏ phiếu và giải trình tại các khu vực quản hạt của bạn — được công bố ngay khi được ghi nhận, bất kỳ ai cũng có thể đọc và không bao giờ bị chỉnh sửa trực tiếp. Đây là bề mặt mà Hiến pháp gọi là \"hồ sơ công khai và sẵn có\".",
   "public_records.kind_act": "quyết định",
   "public_records.kind_bill": "dự luật",
   "public_records.kind_certification": "Chứng nhận",

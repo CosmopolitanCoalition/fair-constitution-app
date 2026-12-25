@@ -272,7 +272,6 @@
   "geodata_repair_modal.cancel": "ರದ್ದುಮಾಡಿ",
   "geodata_repair_modal.cascade_hint": "ಇದಿಲ್ಲದೆ, ಇನ್ನೂ ಸಕ್ರಿಯ ಮಕ್ಕಳಿರುವ ಸಾಲನ್ನು ತೆಗೆದುಹಾಕಲು ಸಾಧ್ಯವಿಲ್ಲ.",
   "geodata_repair_modal.cascade_label": "ಕ್ಯಾಸ್ಕೇಡ್ — ಅದರ ಕೆಳಗಿರುವ ಸಂಪೂರ್ಣ ಉಪವೃಕ್ಷವನ್ನು ಸಹ ಅಳಿಸಿಹಾಕಿ",
-  "geodata_repair_modal.child_count": "{count} ಮಗು(ಗಳು)",
   "geodata_repair_modal.confirm_label": "ದೃಢೀಕರಿಸಲು ಸ್ಲಗ್ ಅನ್ನು ಟೈಪ್ ಮಾಡಿ",
   "geodata_repair_modal.confirm_subtree": " (ಉಪವೃಕ್ಷ ಸೇರಿದಂತೆ)",
   "geodata_repair_modal.merge_body_after": " ಸದಸ್ಯ ಉಳಿಯುತ್ತಾರೆ; ಕೆಳಗಿನ ಪ್ರತಿಯೊಬ್ಬ ಸದಸ್ಯರ ಮಕ್ಕಳು ಅವರ ಬಳಿಗೆ ವರ್ಗಾವಣೆಯಾಗುತ್ತಾರೆ ಮತ್ತು ಕೆಳಗಿನ ಸದಸ್ಯರನ್ನು ಸಾಫ್ಟ್-ಡಿಲೀಟ್ ಮಾಡಲಾಗುತ್ತದೆ (ದಾಖಲಿಸಲಾಗುತ್ತದೆ, ಮರುಸ್ಥಾಪಿಸಬಹುದು).",

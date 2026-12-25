@@ -685,7 +685,6 @@
   "sim_console.electorate_modelled": "modelirano glasačko tijelo",
   "sim_console.err_verb": "Nije bilo moguće {verb} pokretanje.",
   "sim_console.err_verb_status": "Nije bilo moguće {verb} pokretanje ({status}).",
-  "sim_console.gap_line": "tip A {a} · crtanje izbornih jedinica {drawn}",
   "sim_console.h1": "Simulirani svijet — mehanizam popunjavanja",
   "sim_console.halt_requested": "Zatraženo zaustavljanje — radnici staju na sljedećoj granici zahtjeva, nikada usred stavke. Brisanje zastavice nastavlja točno tamo gdje je stalo.",
   "sim_console.halt_run": "Zaustavi pokretanje",

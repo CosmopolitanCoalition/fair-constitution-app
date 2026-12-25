@@ -685,7 +685,6 @@
   "sim_console.electorate_modelled": "निर्वाचक मंडल मॉडल",
   "sim_console.err_verb": "रन को {verb} नहीं किया जा सका।",
   "sim_console.err_verb_status": "रन को {verb} नहीं किया जा सका ({status})।",
-  "sim_console.gap_line": "टाइप A {a} · निर्वाचन क्षेत्र ड्रा {drawn}",
   "sim_console.h1": "सिम्युलेटेड दुनिया — पॉप्युलेट इंजन",
   "sim_console.halt_requested": "रोकने का अनुरोध किया गया — वर्कर अपनी अगली क्लेम बाउंड्री पर रुकेंगे, आइटम के बीच में नहीं। फ्लैग हटाने पर यह ठीक वहीं से शुरू होगा जहाँ यह रुका था।",
   "sim_console.halt_run": "रन रोकें",

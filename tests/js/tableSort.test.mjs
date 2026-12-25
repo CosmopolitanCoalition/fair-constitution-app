@@ -159,7 +159,7 @@ test('Ui/DataTable: a press on a column head sorts the rows and tells the state'
 
     sortButton(heads(root)[0]).props.onClick({ shiftKey: false }); await Vue.nextTick();
     assert.deepEqual(bodyRows(root).map((r) => r[0]), ['Cora', 'abel', 'Bo'], 'a third press gives the first order back');
-    assert.equal(status(root), 'The table is in its first order.');
+    assert.equal(status(root), 'The table is in its original order.');
 
     // Count, then Name with Shift: two columns.
     sortButton(heads(root)[1]).props.onClick({ shiftKey: false }); await Vue.nextTick();

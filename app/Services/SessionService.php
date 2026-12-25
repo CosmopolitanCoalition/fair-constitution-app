@@ -438,7 +438,7 @@ class SessionService
 
             if ($item['locked'] ?? false) {
                 throw new ConstitutionalViolation(
-                    __('Filings may not insert locked agenda items. The locked head is engine-composed.'),
+                    __('Filings may not insert locked agenda items. The program makes the locked items at the start of the agenda.'),
                     'Art. II §2'
                 );
             }
@@ -808,7 +808,7 @@ class SessionService
         $ids = array_values(array_unique(array_map('strval', $motionIds)));
 
         if (count($ids) < 2) {
-            throw new ConstitutionalViolation(__('Name two or more waiting questions to join.'), 'Art. II §3 · as implemented');
+            throw new ConstitutionalViolation(__('Say which two or more waiting questions to join.'), 'Art. II §3 · as implemented');
         }
 
         return DB::transaction(function () use ($ids, $speaker) {

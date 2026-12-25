@@ -152,7 +152,7 @@ class MeshConsoleController extends Controller
                 'consent_leg' => $leg,
                 'a' => [
                     'label' => __('Meter A: the operator board'),
-                    'explain' => __('While no government is seated for the scope, the vetted operator board attests. Scaling consent: 1 operator ⇒ 1, 2 ⇒ both, 3+ ⇒ two-thirds of active operators.'),
+                    'explain' => __('While no government is seated for the scope, the vetted operator board attests. The number of yes votes needed grows with the number of operators: 1 operator ⇒ 1, 2 ⇒ both, 3+ ⇒ two-thirds of active operators.'),
                     'applies' => $leg === 'operator',
                     'active_operators' => OperatorAccount::query()
                         ->where('status', OperatorAccount::STATUS_ACTIVE)->whereNull('deleted_at')->count(),

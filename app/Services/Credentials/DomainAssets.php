@@ -55,7 +55,7 @@ class DomainAssets
     public const SOON_DAYS = 30;
 
     /** The note on a listed domain that another holder proved first. */
-    private const TAKEN_NOTE = 'Another owner has already proved this domain on this box.';
+    private const TAKEN_NOTE = 'Another owner has already verified this domain on this box.';
 
     /** The most boxes one domain is granted to. */
     private const MAX_BOXES = 20;

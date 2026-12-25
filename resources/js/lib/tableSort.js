@@ -153,7 +153,7 @@ export function sortRows(rows, state, accessors = {}) {
  */
 export function sortWords(state, labels, t) {
     const list = state || [];
-    if (!list.length) return t('c_ui_a.data_table.sort_cleared', 'The table is in its first order.');
+    if (!list.length) return t('c_ui_a.data_table.sort_cleared', 'The table is in its original order.');
     const one = (s) => (s.dir === 'desc'
         ? t('c_ui_a.data_table.sorted_descending', 'Sorted by {column}, descending.', { named: { column: labels[s.key] ?? s.key } })
         : t('c_ui_a.data_table.sorted_ascending', 'Sorted by {column}, ascending.', { named: { column: labels[s.key] ?? s.key } }));

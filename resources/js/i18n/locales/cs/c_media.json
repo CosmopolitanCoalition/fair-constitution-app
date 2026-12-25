@@ -22,7 +22,6 @@
   "narrated": "Dabováno v {count} jazycích · titulky v {captions} · vaše volba jazyka je uložena",
   "next_film": "Další film",
   "play_pause": "Přehrát nebo pozastavit",
-  "port_note": "Věrný port vícestopého přehrávače Koalice. Tato verze neobsahuje žádná média. Scéna je pouze označený zástupný symbol. Skutečné přehrávání začne po konfiguraci hostitele médií.",
   "poster_label": "Průvodce videem: {title}. Video zatím není k dispozici.",
   "previous_film": "Předchozí film",
   "seek": "Vyhledat",

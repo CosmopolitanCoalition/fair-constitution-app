@@ -272,7 +272,6 @@
   "geodata_repair_modal.cancel": "Batal",
   "geodata_repair_modal.cascade_hint": "Tanpa ieu, pamutusan baris anu masih gaduh turunan aktif bakal ditolak.",
   "geodata_repair_modal.cascade_label": "Kaskade — hapus ogé sakabéh sub-tangkal di handapna",
-  "geodata_repair_modal.child_count": "{count} turunan",
   "geodata_repair_modal.confirm_label": "Ketik slug pikeun konfirmasi",
   "geodata_repair_modal.confirm_subtree": " (kaasup sub-tangkal)",
   "geodata_repair_modal.merge_body_after": " anggota salamet; sakabéh turunan anggota di handapna pindah ka dieu sarta anggota di handapna dihapus sacara soft-delete (dicatet, bisa dibalikeun).",

@@ -22,7 +22,6 @@
   "narrated": "Verteld in {count} talen · ondertiteling in {captions} · je taalkeuze wordt onthouden",
   "next_film": "Volgende film",
   "play_pause": "Afspelen of pauzeren",
-  "port_note": "Een getrouwe poort van de multi-track speler van de Coalitie. Geen media in deze build. Het podium is een gelabelde placeholder. Het werkt echt zodra een mediahost is geconfigureerd.",
   "poster_label": "Videogids: {title}. Video nog niet beschikbaar.",
   "previous_film": "Vorige film",
   "seek": "Zoeken",

@@ -685,7 +685,6 @@
   "sim_console.electorate_modelled": "modellerat väljarkår",
   "sim_console.err_verb": "Kunde inte {verb} körningen.",
   "sim_console.err_verb_status": "Kunde inte {verb} körningen ({status}).",
-  "sim_console.gap_line": "typ A {a} · valkretsindelning {drawn}",
   "sim_console.h1": "Simulerad värld — befolkningsmotor",
   "sim_console.halt_requested": "Stopp begärt — arbetare stannar vid nästa anspräksgräns, aldrig mitt i ett objekt. Rensa flaggan för att återuppta exakt där det stannade.",
   "sim_console.halt_run": "Stoppa körning",

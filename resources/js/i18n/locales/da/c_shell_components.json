@@ -272,7 +272,6 @@
   "geodata_repair_modal.cancel": "Annuller",
   "geodata_repair_modal.cascade_hint": "Uden dette afvises beskæring af en række, der stadig har aktive underpunkter.",
   "geodata_repair_modal.cascade_label": "Kaskade — slet også hele undertræet under det",
-  "geodata_repair_modal.child_count": "{count} underpunkt(er)",
   "geodata_repair_modal.confirm_label": "Indtast slug for at bekræfte",
   "geodata_repair_modal.confirm_subtree": " (undertræ inkluderet)",
   "geodata_repair_modal.merge_body_after": " medlem overlever; alle underordnede medlemmers underpunkter flyttes til dette, og de underordnede medlemmer slettes blødt (registreres, kan fortrydes).",

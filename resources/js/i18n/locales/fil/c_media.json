@@ -22,7 +22,6 @@
   "narrated": "Isinalaysay sa {count} na wika · mga caption sa {captions} · natatandaan ang iyong piniling wika",
   "next_film": "Susunod na pelikula",
   "play_pause": "I-play o i-pause",
-  "port_note": "Isang tapat na port ng multi-track player ng Koalisyon. Walang media sa build na ito. Ang stage ay isang labelled placeholder. Gagana ito kapag may na-configure nang media host.",
   "poster_label": "Gabay sa video: {title}. Hindi pa available ang video.",
   "previous_film": "Naunang pelikula",
   "seek": "Hanapin",

@@ -685,7 +685,6 @@
   "sim_console.electorate_modelled": "моделиран електорат",
   "sim_console.err_verb": "Немогуће је {verb} извршавање.",
   "sim_console.err_verb_status": "Немогуће је {verb} извршавање ({status}).",
-  "sim_console.gap_line": "тип А {a} · цртање изборних јединица {drawn}",
   "sim_console.h1": "Симулирани свет — мотор за насељавање",
   "sim_console.halt_requested": "Затражен је заустављење — радници стају на следећој граници захтева, никада усред ставки. Брисање заставе наставља тачно одатле где је стало.",
   "sim_console.halt_run": "Заустави извршавање",

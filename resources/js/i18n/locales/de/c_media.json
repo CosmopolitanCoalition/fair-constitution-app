@@ -22,7 +22,6 @@
   "narrated": "Vertont in {count} Sprachen · Untertitel in {captions} · Ihre Sprachwahl wird gespeichert",
   "next_film": "Nächster Film",
   "play_pause": "Abspielen oder Pause",
-  "port_note": "Ein originalgetreuer Port des Multi-Track-Players der Koalition. In diesem Build sind keine Medien enthalten. Die Bühne ist ein beschrifteter Platzhalter. Die Wiedergabe startet, sobald ein Media-Host konfiguriert ist.",
   "poster_label": "Video-Guide: {title}. Video noch nicht verfügbar.",
   "previous_film": "Vorheriger Film",
   "seek": "Suchen",

@@ -272,7 +272,6 @@
   "geodata_repair_modal.cancel": "Loobu",
   "geodata_repair_modal.cascade_hint": "Ilma sellel ilma rida, millel on veel aktiivseid altüksuseid, ei saa kustutada.",
   "geodata_repair_modal.cascade_label": "Kaskad — kustuta ka kogu selle allolev alupuu",
-  "geodata_repair_modal.child_count": "{count} altüksus(ed)",
   "geodata_repair_modal.confirm_label": "Kinnitamiseks trükki tunniste",
   "geodata_repair_modal.confirm_subtree": " (sh alupuu)",
   "geodata_repair_modal.merge_body_after": " liige jääb alles; kõik madalamate liikmete altüksused liidetakse sellega ja madalamad liikmed kustutatakse pehmelt (salvestatud, taastatav).",

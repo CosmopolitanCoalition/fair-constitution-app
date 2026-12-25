@@ -272,7 +272,6 @@
   "geodata_repair_modal.cancel": "Ləğv et",
   "geodata_repair_modal.cascade_hint": "Bu olmadan, hələ də aktiv alt elementləri olan sətirin silinməsi rədd edilir.",
   "geodata_repair_modal.cascade_label": "Kaskad — altındakı bütün alt ağacı da sil",
-  "geodata_repair_modal.child_count": "{count} alt element",
   "geodata_repair_modal.confirm_label": "Təsdiq etmək üçün slug-ı yazın",
   "geodata_repair_modal.confirm_subtree": " (alt ağac daxil olmaqla)",
   "geodata_repair_modal.merge_body_after": " üzv qalır; hər bir aşağı üzvün alt elementləri ona keçir və aşağı üzvlər yumşaq şəkildə silinir (qeyd edilir, bərpa edilə bilər).",

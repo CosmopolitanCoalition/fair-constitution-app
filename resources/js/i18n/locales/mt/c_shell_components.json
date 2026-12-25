@@ -272,7 +272,6 @@
   "geodata_repair_modal.cancel": "Kansella",
   "geodata_repair_modal.cascade_hint": "Mingħajr dan, it-tneħħija ta' riga li għadha għandha tfal attivi hija rrifjutata.",
   "geodata_repair_modal.cascade_label": "Kaskata — imħaħħar ukoll is-subarbru kollu taħtu",
-  "geodata_repair_modal.child_count": "{count} tful",
   "geodata_repair_modal.confirm_label": "Ikteb is-slug biex tikkonferma",
   "geodata_repair_modal.confirm_subtree": " (inkluż is-subarbru)",
   "geodata_repair_modal.merge_body_after": " membru jibqa'; t-tfal ta' kull membru aktara baxxu jintrasferiti għalih u l-membri aktar baxxi jitneħħu b'mod soft (reġistrati, jistgħu jirritornaw).",

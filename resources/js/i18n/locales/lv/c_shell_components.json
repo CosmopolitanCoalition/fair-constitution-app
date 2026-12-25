@@ -272,7 +272,6 @@
   "geodata_repair_modal.cancel": "Atcelt",
   "geodata_repair_modal.cascade_hint": "Bez šī, rindu dzēšana, kam vēl ir aktīvi bērni, netiek pieļauta.",
   "geodata_repair_modal.cascade_label": "Kaskāde — izdzēst arī visu apakštreevi zem tās",
-  "geodata_repair_modal.child_count": "{count} bērns(-i)",
   "geodata_repair_modal.confirm_label": "Ierakstiet slug, lai apstiprinātu",
   "geodata_repair_modal.confirm_subtree": " (iekļaujot apakštreevi)",
   "geodata_repair_modal.merge_body_after": " loceklis paliek; visu zemāko locekļu bērni tiek pārcelti uz tā, un zemākie locekļi tiek mīksti izdzēsti (ierakstīti, atsauktami).",

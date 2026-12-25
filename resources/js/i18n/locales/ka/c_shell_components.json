@@ -272,7 +272,6 @@
   "geodata_repair_modal.cancel": "გაუქმება",
   "geodata_repair_modal.cascade_hint": "ამის გარეშე, იმ სტრიქონის წაშლა, რომელსაც ჯერ კიდევ ჰყავს აქტიური შვილები, აიკრძალება.",
   "geodata_repair_modal.cascade_label": "კასკადური — წაშალოს მთელი ქვესტრიქონების ხეც",
-  "geodata_repair_modal.child_count": "{count} შვილი",
   "geodata_repair_modal.confirm_label": "დასადასტურებლად ჩაწერეთ სლაგის (slug) სახელი",
   "geodata_repair_modal.confirm_subtree": " (ქვეხე შედის)",
   "geodata_repair_modal.merge_body_after": " წევრი რჩება; ყველა ქვემო წევრის შვილები გადადის მასზე, ხოლო ქვემო წევრები რბილად იშლება (ინახება და აღდგენადია).",
