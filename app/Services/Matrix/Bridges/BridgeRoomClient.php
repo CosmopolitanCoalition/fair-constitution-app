@@ -40,6 +40,31 @@ class BridgeRoomClient
         $this->http($mxid)->post(self::room($roomId).'/join', (object) [])->throw();
     }
 
+    /** The person goes out of the room and takes it off their list. A person who is out already stays out. */
+    public function leave(string $roomId, string $mxid): void
+    {
+        foreach (['/leave', '/forget'] as $step) {
+            $answer = $this->http($mxid)->post(self::room($roomId).$step, (object) []);
+            in_array($answer->status(), [403, 404], true) || $answer->throw();
+        }
+    }
+
+    /**
+     * Takes a room with all its messages off the chat server. Only a key of an administrator of the chat server can
+     * do it (MATRIX_ADMIN_TOKEN). A box without that key keeps the room, and nobody of the box is in it. False: no key.
+     */
+    public function purge(string $roomId): bool
+    {
+        $key = (string) config('matrix.admin_token');
+        if ($key === '') {
+            return false;
+        }
+        Http::baseUrl(rtrim((string) config('matrix.synapse_url'), '/'))->withToken($key)->acceptJson()->connectTimeout(4)->timeout(20)
+            ->delete('/_synapse/admin/v2/rooms/'.rawurlencode($roomId), ['purge' => true, 'block' => false])->throw();
+
+        return true;
+    }
+
     /** @return list<array<string, mixed>>|null every state event of the room, or null when the person is not in it */
     public function state(string $roomId, string $mxid): ?array
     {

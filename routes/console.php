@@ -444,5 +444,8 @@ Schedule::call(function (): void {
 // A folder of a person or an organization that a worker made as root goes back to the account of the website.
 Schedule::call(fn () => \App\Support\PrivateFilesOwner::giveBack())->name('private-files-owner')->everyFiveMinutes()->withoutOverlapping(5);
 
+// W-1118: how the links to outside chats stand, and whether the bridges run. No linked account means one small query.
+Schedule::command('matrix:check-bridges')->everyFifteenMinutes()->withoutOverlapping(30)->runInBackground()->onOneServer();
+
 // THE CLOCK: every entry above gets the presence guard. Keep this the last line of the file.
 \App\Support\Clock\ClockGuard::apply(app(\Illuminate\Console\Scheduling\Schedule::class));

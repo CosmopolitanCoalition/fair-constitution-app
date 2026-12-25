@@ -17,6 +17,7 @@ import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 import CarSayIt from '@/Components/Ui/CarSayIt.vue';
+import ChatCall from '@/Components/Outside/ChatCall.vue';
 
 const props = defineProps({
     id: { type: String, required: true },
@@ -33,7 +34,7 @@ const PICTURES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/a
 const FILMS = ['video/mp4', 'video/webm', 'video/quicktime'];
 const SOUNDS = ['audio/ogg', 'audio/mpeg', 'audio/mp4', 'audio/aac', 'audio/webm', 'audio/wav'];
 
-const chat = ref(null), members = ref([]), messages = ref([]), more = ref(false);
+const chat = ref(null), members = ref([]), messages = ref([]), more = ref(false), call = ref(null);
 const busy = ref(false), error = ref(''), lost = ref(false);
 const text = ref(''), replyTo = ref(null), editing = ref(null), file = ref(null), fileInput = ref(null), signFor = ref('');
 const list = ref(null);
@@ -78,6 +79,7 @@ function take(j, end = false) {
     messages.value = [...old, ...j.messages];
     members.value = j.members;
     chat.value = j.chat;
+    call.value = j.call || null;
     if (stay) toEnd();
     markRead();
 }
@@ -134,7 +136,7 @@ async function sign(m, mark) { signFor.value = ''; await act(`/messages/${m.id}/
 watch(text, () => { if (!busy.value) sendKey = null; });
 
 function reset() {
-    chat.value = null; members.value = []; messages.value = []; more.value = false; lost.value = false; error.value = '';
+    chat.value = null; members.value = []; messages.value = []; more.value = false; call.value = null; lost.value = false; error.value = '';
     replyTo.value = null; editing.value = null; held = ''; file.value = null; signFor.value = ''; sendKey = null;
 }
 watch(() => props.id, () => { reset(); load(); });
@@ -162,6 +164,8 @@ onBeforeUnmount(() => clearInterval(timer));
                 <Btn v-if="more" variant="secondary" size="sm" :disabled="busy" @click="older">{{ t('c_personal.dmx_earlier') }}</Btn>
             </div>
 
+            <ChatCall v-if="call" :chat="chat" :call="call" :busy="busy" :run="(method, data = null) => act('/call', method, data, true)" />
+
             <div ref="list" class="bth-list" role="log" aria-live="polite" tabindex="0" :aria-label="t('c_personal.dmx_thread_label')">
                 <p v-if="!messages.length" class="muted">{{ t('c_personal.dmx_thread_empty') }}</p>
                 <article v-for="m in messages" :key="m.id" class="bth-msg" :class="{ 'bth-mine': m.mine }">
@@ -180,6 +184,7 @@ onBeforeUnmount(() => clearInterval(timer));
                             <audio v-else-if="SOUNDS.includes(mime(m))" controls preload="none" :src="m.file.href" :aria-label="t('c_personal.bth_sound', { name: who(m) })"></audio>
                             <p v-else><a :href="m.file.href" download><Icon name="file-text" size="sm" /> {{ m.file.name }}</a> <span v-if="m.file.bytes" class="muted">{{ size(m.file.bytes) }}</span></p>
                         </template>
+                        <p v-if="m.kind === 'call'"><Icon name="phone" size="sm" /> {{ t('c_personal.bcl_incoming', { name: chat.service_name }) }}</p>
                         <p v-if="m.body" class="bth-body" dir="auto">{{ m.body }}</p>
                         <p v-if="m.error" class="muted">{{ m.error }}</p>
                         <div v-if="m.marks.length" class="me-seg">

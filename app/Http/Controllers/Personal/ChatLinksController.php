@@ -75,7 +75,18 @@ class ChatLinksController extends Controller
     public function unlink(Request $r, string $account): JsonResponse
     {
         DisplaySession::refuseGuestWrite($r);
-        $no = $this->accounts->unlink($r->user(), $account);
+        $d = $r->validate(['chats' => 'nullable|boolean']);
+        $no = $this->accounts->unlink($r->user(), $account, (bool) ($d['chats'] ?? false));
+        abort_if($no !== null, 422, (string) $no);
+
+        return $this->state($r);
+    }
+
+    /** Deletes the chats of a service that stayed here after its account was unlinked. */
+    public function forget(Request $r, string $service): JsonResponse
+    {
+        DisplaySession::refuseGuestWrite($r);
+        $no = $this->accounts->forget($r->user(), $service);
         abort_if($no !== null, 422, (string) $no);
 
         return $this->state($r);

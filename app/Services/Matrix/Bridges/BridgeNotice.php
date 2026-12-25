@@ -74,13 +74,17 @@ class BridgeNotice
             return null;
         }
         $words = __('You have a new message in :name.', ['name' => BridgeCatalog::SERVICES[$chat->service]['name'] ?? $chat->service]);
-        $notice = ['url' => self::path((string) $chat->id), 'tag' => 'wos-'.$delivery->event_key, 'title' => __('New message'), 'body' => $words];
+        if ($m->kind === 'call') {
+            // A bridge carries no call. The notice says where to answer.
+            $words = __('Someone calls you on :name. Answer on your phone.', ['name' => BridgeCatalog::SERVICES[$chat->service]['name'] ?? $chat->service]);
+        }
+        $notice = ['url' => self::path((string) $chat->id), 'tag' => 'wos-'.$delivery->event_key, 'title' => $m->kind === 'call' ? __('Incoming call') : __('New message'), 'body' => $words];
         if (! ($this->settings->of($uid)['previews'] ?? false)) {
             return $notice;
         }
         $who = (string) (DB::table('bridge_members')->where('chat_id', $chat->id)->where('mxid', $m->sender)->value('name') ?: $chat->title);
         $title = $chat->kind === 'group' && $chat->title !== '' && $chat->title !== $who ? $who.' · '.$chat->title : $who;
-        $text = BridgeChats::preview((string) $m->kind, $m->body_sealed === null ? '' : (string) SecretVault::open('bridge:'.$chat->id, (string) $m->body_sealed), $m->media);
+        $text = $m->kind === 'call' ? '' : BridgeChats::preview((string) $m->kind, $m->body_sealed === null ? '' : (string) SecretVault::open('bridge:'.$chat->id, (string) $m->body_sealed), $m->media);
 
         return ['title' => $title !== '' ? Str::limit($title, 60) : __('New message'), 'body' => $text !== '' ? Str::limit($text, 120) : $words] + $notice;
     }

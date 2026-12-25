@@ -28,6 +28,8 @@ const steps = reactive({}); // the open sign-in of a service, by its id
 const form = ref(null); // the link a person prepares: { service, way, agreed, account }
 const starting = ref('');
 const unlinking = ref(''); // the account a person was asked about
+const chatsToo = ref(false); // the chats go with the account
+const forgetting = ref(''); // the service whose old chats a person was asked about
 const servers = ref(null), serversAnswer = ref(true);
 let timer = null, gone = false;
 
@@ -127,9 +129,18 @@ const seen = () => { if (!document.hidden && waiting().length) ask(); };
 /* ---- Taking a link away ---- */
 async function unlink(s, a) {
     busy.value = true;
-    const j = await api(`/accounts/${a.id}`, 'DELETE');
+    const j = await api(`/accounts/${a.id}`, 'DELETE', chatsToo.value ? { chats: true } : null);
     busy.value = false;
-    if (j) { unlinking.value = ''; notice.value = t('c_personal.clk_unlinked', { name: s.name }); take(j.services); }
+    if (j) { unlinking.value = ''; notice.value = t(chatsToo.value ? 'c_personal.clk_unlinked_all' : 'c_personal.clk_unlinked', { name: s.name }); take(j.services); }
+}
+/* The chats that stayed here after the last account of a service was unlinked. */
+async function forget(s) {
+    busy.value = true;
+    const j = await api(`/${s.id}/stored`, 'DELETE');
+    busy.value = false;
+    if (!j) return;
+    forgetting.value = ''; notice.value = t('c_personal.clk_forgotten', { name: s.name });
+    take(j.services.map(x => (x.id === s.id ? { ...x, left: 0 } : x))); // the box deletes them one after another
 }
 
 /* ---- The servers of a Discord bot ---- */
@@ -198,10 +209,12 @@ onBeforeUnmount(() => { gone = true; clearTimeout(timer); document.removeEventLi
                         </span>
                         <span v-if="unlinking !== a.id" class="frame-row-end">
                             <Btn v-if="s.runs && ['needs', 'ended'].includes(a.state) && !steps[s.id]" variant="primary" size="sm" :disabled="busy" @click="prepare(s, a.id)">{{ t('c_personal.clk_relink') }}</Btn>
-                            <Btn variant="ghost" size="sm" :disabled="busy" :aria-label="t('c_personal.clk_unlink_label', { name: accountName(s, a) })" @click="unlinking = a.id">{{ t(a.state === 'ended' ? 'c_personal.clk_remove' : 'c_personal.clk_unlink') }}</Btn>
+                            <Btn variant="ghost" size="sm" :disabled="busy" :aria-label="t('c_personal.clk_unlink_label', { name: accountName(s, a) })" @click="unlinking = a.id; chatsToo = false">{{ t(a.state === 'ended' ? 'c_personal.clk_remove' : 'c_personal.clk_unlink') }}</Btn>
                         </span>
                         <span v-else class="clk-ask" role="group" :aria-label="t('c_personal.clk_unlink_label', { name: s.name })">
                             <span role="alert">{{ t('c_personal.clk_unlink_ask', { name: s.name }) }}</span>
+                            <CheckboxField v-model="chatsToo">{{ t('c_personal.clk_unlink_chats') }}</CheckboxField>
+                            <span v-if="chatsToo" class="muted">{{ t('c_personal.clk_unlink_chats_note', { name: s.name }) }}</span>
                             <span class="me-seg">
                                 <Btn variant="danger" size="sm" :disabled="busy" @click="unlink(s, a)">{{ t('c_personal.clk_unlink_yes') }}</Btn>
                                 <Btn variant="ghost" size="sm" @click="unlinking = ''">{{ t('c_personal.clk_unlink_no') }}</Btn>
@@ -209,6 +222,18 @@ onBeforeUnmount(() => { gone = true; clearTimeout(timer); document.removeEventLi
                         </span>
                     </li>
                 </ul>
+
+                <div v-if="s.left" class="clk-ask" role="group" :aria-label="t('c_personal.clk_left', { name: s.name, n: s.left })">
+                    <p>{{ t('c_personal.clk_left', { name: s.name, n: s.left }) }}</p>
+                    <div v-if="forgetting !== s.id"><Btn variant="ghost" size="sm" :disabled="busy" @click="forgetting = s.id">{{ t('c_personal.clk_left_delete') }}</Btn></div>
+                    <template v-else>
+                        <span role="alert">{{ t('c_personal.clk_unlink_chats_note', { name: s.name }) }}</span>
+                        <span class="me-seg">
+                            <Btn variant="danger" size="sm" :disabled="busy" @click="forget(s)">{{ t('c_personal.clk_left_yes') }}</Btn>
+                            <Btn variant="ghost" size="sm" @click="forgetting = ''">{{ t('c_personal.clk_left_no') }}</Btn>
+                        </span>
+                    </template>
+                </div>
 
                 <template v-if="s.runs">
                     <ChatLinkStep v-if="steps[s.id]" :service="s" :step="steps[s.id]" :busy="busy" @answer="v => answer(s, v)" @cancel="cancel(s)" />

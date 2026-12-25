@@ -1078,6 +1078,7 @@ Route::middleware('auth')->prefix('connections/chats')->group(function () {
     Route::post('/{service}/wait', [$clk, 'wait'])->whereIn('service', $services)->middleware('throttle:120,1,clk-wait')->name('connections.chats.wait');
     Route::post('/{service}/answer', [$clk, 'answer'])->whereIn('service', $services)->middleware('throttle:12,1,clk-answer')->name('connections.chats.answer');
     Route::delete('/{service}/link', [$clk, 'cancel'])->whereIn('service', $services)->name('connections.chats.cancel');
+    Route::delete('/{service}/stored', [$clk, 'forget'])->whereIn('service', $services)->name('connections.chats.forget');
 });
 // Work row W-1108: the phone side. The link of the code lasts ten minutes and works one time; it signs the phone in for that one step (KeepPhoneStep).
 Route::prefix('phone-step')->group(function () {
@@ -1222,6 +1223,9 @@ Route::middleware('auth')->prefix('bridge-chats')->group(function () {
     Route::post('/{id}/messages/{message}/mark', [$bc, 'react'])->whereUuid(['id', 'message'])->middleware('throttle:60,1,bch-mark')->name('bridge-chats.mark');
     Route::post('/{id}/read', [$bc, 'read'])->whereUuid('id')->middleware('throttle:240,1,bch-read')->name('bridge-chats.read');
     Route::post('/{id}/mute', [$bc, 'mute'])->whereUuid('id')->middleware('throttle:30,1,bch-mute')->name('bridge-chats.mute');
+    // A call with the people of the chat: the link goes out when the person presses Send. Ending it has no tight throttle (escape hatch).
+    Route::post('/{id}/call', [$bc, 'call'])->whereUuid('id')->middleware('throttle:20,1,bch-call')->name('bridge-chats.call');
+    Route::delete('/{id}/call', [$bc, 'endCall'])->whereUuid('id')->name('bridge-chats.call.end');
 });
 
 // Lane translate-button (W-0694): the translate control on messages in rooms and direct conversations. Signed-in session only.

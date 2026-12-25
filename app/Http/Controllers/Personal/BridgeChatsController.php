@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Personal;
 
 use App\Http\Controllers\Controller;
 use App\Services\Household\HouseholdFiles;
+use App\Services\Matrix\Bridges\BridgeCalls;
 use App\Services\Matrix\Bridges\BridgeChats;
 use App\Services\Matrix\Bridges\BridgeRoomClient;
 use App\Services\Matrix\Bridges\BridgeSender;
@@ -21,7 +22,7 @@ class BridgeChatsController extends Controller
     /** The kinds of a file that a page may show in place. Every other file is only saved: a page or a drawing can hold a script. */
     private const SHOWN = ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/avif', 'audio/ogg', 'audio/mpeg', 'audio/mp4', 'audio/aac', 'audio/webm', 'audio/wav', 'video/mp4', 'video/webm', 'video/quicktime'];
 
-    public function __construct(private readonly BridgeChats $chats, private readonly BridgeSender $sender) {}
+    public function __construct(private readonly BridgeChats $chats, private readonly BridgeSender $sender, private readonly BridgeCalls $calls) {}
 
     public function index(Request $r): JsonResponse
     {
@@ -90,6 +91,24 @@ class BridgeChatsController extends Controller
         return $this->view($r, $id);
     }
 
+    /** Posts a link to a call in the chat. The page showed the message, and the person pressed Send. */
+    public function call(Request $r, string $id): JsonResponse
+    {
+        DisplaySession::refuseGuestWrite($r);
+        $d = $r->validate(['text' => 'nullable|string|max:'.BridgeCalls::MAX_TEXT, 'key' => 'nullable|uuid']);
+
+        return $this->after($r, $id, $this->calls->open($r->user(), $id, $d['text'] ?? null, $d['key'] ?? null, $r));
+    }
+
+    /** Ends the link of the call. It is never refused to the owner of the chat. */
+    public function endCall(Request $r, string $id): JsonResponse
+    {
+        DisplaySession::refuseGuestWrite($r);
+        $this->calls->end($r->user(), $id);
+
+        return $this->after($r, $id, null);
+    }
+
     /** The file of a message, for the owner of the chat. It comes from the chat server through this answer, so its address is never shown. */
     public function file(Request $r, string $message): Response
     {
@@ -123,6 +142,6 @@ class BridgeChatsController extends Controller
         $view = $this->chats->view((string) $r->user()->id, $id, $before);
         abort_if($view === null, 404);
 
-        return response()->json($view);
+        return response()->json($view + ['call' => $this->calls->state((string) $r->user()->id, $id, $r)]);
     }
 }

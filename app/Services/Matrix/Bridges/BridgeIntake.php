@@ -301,12 +301,16 @@ class BridgeIntake
             $body = self::withoutQuote($body);
         }
         $mine = $sender === $chat->mxid;
+        // Somebody calls the person on the outside service. A bridge carries no call, so the chat says where to answer. The English words of the bridge go.
+        if (! $mine && ($content['com.beeper.action_message']['type'] ?? null) === 'call') {
+            [$kind, $body] = ['call', ''];
+        }
         $this->chats->store($chat, [
             'event_id' => (string) $event['event_id'], 'mark' => $mine && Str::isUuid($content[self::MARK] ?? null) ? $content[self::MARK] : null,
             'sender' => $sender, 'direction' => $mine ? 'out' : 'in', 'kind' => $kind, 'body' => $body, 'media' => $media,
             'reply_to' => is_string($reply) ? mb_substr($reply, 0, 255) : null, 'at_ms' => (int) ($event['origin_server_ts'] ?? 0),
-            // A line of the bridge itself (a changed setting of the chat) rings no phone.
-            'quiet' => self::isBot($sender),
+            // A line of the bridge itself (a changed setting of the chat) rings no phone. A call does, also when the bridge writes the line.
+            'quiet' => self::isBot($sender) && $kind !== 'call',
         ]);
     }
 

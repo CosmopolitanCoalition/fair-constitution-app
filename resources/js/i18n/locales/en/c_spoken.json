@@ -652,6 +652,8 @@
   "spoken_words_tool_brg_status": "Which bridges run; Which chat bridges run; Status of the bridges; Does the WhatsApp bridge run; Does the Signal bridge run; Does the Telegram bridge run; Does the Discord bridge run",
   "spoken_words_tool_brg_accounts": "Which chat accounts are linked; Is my WhatsApp linked; Is my Signal linked; Is my Telegram linked; Is my Discord linked; Does my WhatsApp link work",
   "spoken_words_tool_brg_unlink": "Unlink my WhatsApp; Unlink my Signal; Unlink my Telegram; Unlink my Discord; Take my WhatsApp off this box; Take my Signal off this box",
+  "spoken_words_tool_brg_call": "Send a call link to; Post a call link in; Post a call link to; Send the link of a call to; Start a group call with",
+  "spoken_words_tool_brg_forget": "Delete my WhatsApp chats from this box; Delete my Signal chats from this box; Delete my Telegram chats from this box; Delete my Discord chats from this box; Delete the chats of my WhatsApp",
   "spoken_words_tool_brg_start": "Start the WhatsApp bridge; Start the Signal bridge; Start the Telegram bridge; Start the Discord bridge; Turn on the bridge to; Start the bridge to",
   "spoken_words_tool_brg_stop": "Stop the WhatsApp bridge; Stop the Signal bridge; Stop the Telegram bridge; Stop the Discord bridge; Turn off the bridge to; Stop the bridge to",
   "spoken_words_keywords_add_person": "new account; invite; people; user",

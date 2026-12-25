@@ -2,6 +2,7 @@
 
 namespace App\Services\Matrix\Bridges;
 
+use App\Jobs\Matrix\ForgetBridgeChatsJob;
 use App\Models\User;
 use App\Services\Matrix\MatrixIdentityProvisioner;
 use Illuminate\Http\Client\ConnectionException;
@@ -52,7 +53,7 @@ class BridgeAccounts
     /**
      * Every service with its bridge, the accounts of this person and a sign-in that is open.
      *
-     * @return list<array{id: string, name: string, risk: string, runs: bool, answers: bool, ways: list<string>, accounts: list<array{id: string, name: string, state: string}>, open: ?array<string, mixed>}>
+     * @return list<array{id: string, name: string, risk: string, runs: bool, answers: bool, ways: list<string>, accounts: list<array{id: string, name: string, state: string}>, open: ?array<string, mixed>, left: int}>
      */
     public function all(User $user): array
     {
@@ -64,7 +65,7 @@ class BridgeAccounts
             $names = array_column($live ?? [], 'name', 'account');
             $out[] = ['id' => $id, 'name' => $s['name'], 'risk' => $s['risk'], 'runs' => $runs, 'answers' => ! $runs || $live !== null, 'ways' => self::WAYS[$id],
                 'accounts' => array_map(fn ($a) => ['id' => (string) $a->id, 'name' => (string) ($names[$a->account] ?? ''), 'state' => (string) $a->state], $this->rows((string) $user->id, $id)),
-                'open' => $runs ? $this->shown($this->held($user, $id)) : null];
+                'open' => $runs ? $this->shown($this->held($user, $id)) : null, 'left' => $this->left((string) $user->id, $id)];
         }
 
         return $out;
@@ -232,10 +233,11 @@ class BridgeAccounts
     // ── Taking a link away ───────────────────────────────────────────────────────────────────
 
     /**
-     * Signs the account out of the bridge and takes it off the list. The chats that are on this box stay.
+     * Signs the account out of the bridge and takes it off the list. The chats that are on this box stay,
+     * or the queue deletes them when the person asks for that ($chatsToo).
      * Returns a sentence when it cannot, else null.
      */
-    public function unlink(User $user, string $accountId): ?string
+    public function unlink(User $user, string $accountId, bool $chatsToo = false): ?string
     {
         $row = collect($this->rows((string) $user->id))->firstWhere('id', $accountId);
         if ($row === null) {
@@ -258,6 +260,31 @@ class BridgeAccounts
             }
         }
         DB::table(self::TABLE)->where('id', $row->id)->where('user_id', $user->id)->delete();
+        if ($chatsToo) {
+            // With another account of the service still linked, only the chats of this one go.
+            ForgetBridgeChatsJob::dispatch((string) $user->id, $service, $this->rows((string) $user->id, $service) === [] ? null : (string) $row->account);
+        }
+
+        return null;
+    }
+
+    /** How many chats of a service stay on this box after its last account was unlinked. */
+    public function left(string $uid, string $service): int
+    {
+        return $this->rows($uid, $service) === [] ? app(BridgeChats::class)->count($uid, $service) : 0;
+    }
+
+    /** Deletes the chats that stayed on this box. Returns a sentence when it cannot, else null. */
+    public function forget(User $user, string $service): ?string
+    {
+        $name = BridgeCatalog::SERVICES[$service]['name'] ?? null;
+        if ($name === null || $this->rows((string) $user->id, $service) !== []) {
+            return $name === null ? __('That account is not linked.') : __('Your :name account is still linked. Unlink it first.', ['name' => $name]);
+        }
+        if ($this->left((string) $user->id, $service) === 0) {
+            return __('There are no :name chats of yours on this box.', ['name' => $name]);
+        }
+        ForgetBridgeChatsJob::dispatch((string) $user->id, $service);
 
         return null;
     }

@@ -135,6 +135,30 @@ test('unlink asks first and says that the chats stay; a Discord bot brings a ser
     assert.ok(p.buttons('Link Discord').length);
 });
 
+test('the chats go with the account only when the person ticks it, and old chats are deleted after a question', async () => {
+    let row = service('signal', 'Signal', { accounts: [{ id: 's1', name: '', state: 'on' }] });
+    const p = await open(PAGE, { owner: false }, c => {
+        if (c.url.endsWith('/accounts/s1')) row = { ...row, accounts: [], left: 3 };
+        return [200, { services: [row] }];
+    });
+    await p.press('Unlink Signal account');
+    assert.doesNotMatch(p.m.text(), /This cannot be undone/);
+    const box = p.m.find(n => n.tag === 'input' && n.props.type === 'checkbox').at(-1);
+    assert.ok(box, 'a box to tick');
+    box.props.onChange({ target: { checked: true } });
+    await settle(3);
+    assert.match(p.m.text(), /This cannot be undone\. The chats stay in Signal on your phone\./);
+    await p.press('Yes, unlink');
+    assert.deepEqual(p.calls.at(-1), { method: 'DELETE', url: '/connections/chats/accounts/s1', body: { chats: true } });
+
+    assert.match(p.m.text(), /3 chats of Signal are still on this box/);
+    await p.press('Delete these chats');
+    assert.ok(!p.calls.some(c => c.url.endsWith('/stored')), 'nothing is deleted before the yes');
+    await p.press('Yes, delete them');
+    assert.deepEqual(p.calls.at(-1), { method: 'DELETE', url: '/connections/chats/signal/stored', body: null });
+    assert.doesNotMatch(p.m.text(), /still on this box/);
+});
+
 // ── A bridged chat ──────────────────────────────────────────────────────────────────────────
 
 const THREAD = 'resources/js/Components/Outside/BridgeThread.vue';
@@ -222,6 +246,42 @@ test('signs, a change, taking back, mute, earlier messages, and a chat the perso
     assert.equal(left.tag('textarea').length, 0);
     const none = await open(THREAD, { id: 'c1' }, () => [404, {}]);
     assert.match(none.m.text(), /This chat is not here/);
+});
+
+test('Call this chat shows the message first, posts a link after Send, and the call can be ended', async () => {
+    const state = { on: true, reach: 'home', secure: true, number: '+15550100001', live: null };
+    let call = state;
+    const p = await open(THREAD, { id: 'c1' }, c => {
+        if (c.url.endsWith('/read')) return [200, { ok: true }];
+        if (c.url.endsWith('/call')) call = c.method === 'DELETE' ? state : { ...state, live: { path: '/r/room1?guests=1', link: 'https://home.example.org/i/x', until: '2027-02-04T10:00:00Z' } };
+        return [200, chat([msg('m1', { kind: 'call', body: '' })], {}, { call })];
+    });
+    assert.match(p.m.text(), /Incoming call\. Answer it on your phone, in Signal\./);
+    await p.press('Call this chat');
+    assert.ok(!p.calls.some(c => c.url.endsWith('/call')), 'nothing goes out before Send');
+    assert.match(p.m.text(), /This link opens only in your home network/);
+    assert.match(p.m.text(), /\+15550100001/);
+    const form = p.m.find(n => n.tag === 'form' && n.props['aria-label'] === 'Call this chat')[0];
+    await form.props.onSubmit({ preventDefault() {} });
+    await settle(8);
+    const sent = p.calls.find(c => c.url.endsWith('/call'));
+    assert.deepEqual([sent.method, sent.url, sent.body.text], ['POST', '/bridge-chats/c1/call', 'Come to my call. Open this link. You need no account and no app.']);
+    assert.ok(sent.body.key, 'one key for one press');
+    const go = p.m.find(n => n.tag === 'a' && words(n) === 'Go to the call')[0];
+    assert.equal(go.props.href, '/r/room1?guests=1');
+    await p.press('End the link');
+    assert.equal(p.calls.filter(c => c.url.endsWith('/call')).at(-1).method, 'DELETE');
+    assert.ok(p.buttons('Call this chat').length);
+});
+
+test('a chat on a box without a call server shows no call button, and one with no outside address says what is missing', async () => {
+    const at = call => open(THREAD, { id: 'c1' }, c => [200, c.url.endsWith('/read') ? { ok: true } : chat([msg('m1')], {}, { call })]);
+    const off = await at({ on: false, reach: 'any', secure: true, number: null, live: null });
+    assert.equal(off.buttons('Call this chat').length, 0);
+    const none = await at({ on: true, reach: 'none', secure: false, number: null, live: null });
+    await none.press('Call this chat');
+    assert.match(none.m.text(), /This box has no address that other people can open/);
+    assert.equal(none.m.find(n => n.tag === 'form' && n.props['aria-label'] === 'Call this chat')[0].children.filter(n => n.tag === 'button').length, 0);
 });
 
 test('the messages page opens a bridged chat in place, and the page is in the menus', () => {

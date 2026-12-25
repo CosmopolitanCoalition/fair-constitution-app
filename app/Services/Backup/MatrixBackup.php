@@ -2,6 +2,7 @@
 
 namespace App\Services\Backup;
 
+use App\Services\Matrix\Bridges\BridgeCatalog;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -39,6 +40,9 @@ class MatrixBackup
      * The databases to back up, by name, each with the connection that reaches it. A database that
      * is not on the server is listed under `absent`.
      *
+     * W-1118: the database of each bridge to outside chats comes along. A box has a bridge only when its owner
+     * started one, so a bridge with no database is left out and is not absent.
+     *
      * @return array{present: array<string, string>, absent: list<string>}
      */
     public function sources(): array
@@ -47,7 +51,9 @@ class MatrixBackup
         $cfg = (array) config("database.connections.$base", []);
         $present = [];
         $absent = [];
-        foreach ((array) config('backup.matrix.databases', []) as $db) {
+        $chat = (array) config('backup.matrix.databases', []);
+        $bridges = array_diff(array_column(BridgeCatalog::SERVICES, 'database'), $chat);
+        foreach ([...$chat, ...$bridges] as $db) {
             if (! preg_match('/^[A-Za-z0-9_]+$/', (string) $db)) {
                 $absent[] = (string) $db;
 
@@ -59,7 +65,7 @@ class MatrixBackup
                 $there = false;
             }
             if (! $there) {
-                $absent[] = $db;
+                in_array($db, $bridges, true) || $absent[] = $db;
 
                 continue;
             }

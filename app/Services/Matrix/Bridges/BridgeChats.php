@@ -125,19 +125,26 @@ class BridgeChats
         return is_array($media) ? ['mxid' => (string) $m->mxid, 'url' => (string) $media['url'], 'name' => (string) $media['name'], 'mime' => (string) $media['mime']] : null;
     }
 
-    /** @return array<string, mixed> */
-    private function shape(object $c): array
+    /** The name a page shows for a chat. */
+    public function title(object $c): string
     {
         $title = trim((string) $c->title);
         if ($title === '') {
             // A chat with no name of its own is named by its people.
             $title = implode(', ', DB::table('bridge_members')->where('chat_id', $c->id)->where('mxid', '!=', $c->mxid)->whereNull('left_at')->where('name', '!=', '')->orderBy('name')->limit(4)->pluck('name')->all());
         }
+
+        return $title !== '' ? $title : (BridgeCatalog::SERVICES[$c->service]['name'] ?? (string) $c->service);
+    }
+
+    /** @return array<string, mixed> */
+    private function shape(object $c): array
+    {
         $service = BridgeCatalog::SERVICES[$c->service]['name'] ?? (string) $c->service;
 
         return [
             'id' => (string) $c->id, 'service' => (string) $c->service, 'service_name' => $service, 'kind' => (string) $c->kind,
-            'title' => $title !== '' ? $title : $service, 'unread' => (int) $c->unread, 'last_ms' => (int) $c->last_ms,
+            'title' => $this->title($c), 'unread' => (int) $c->unread, 'last_ms' => (int) $c->last_ms,
             'muted' => $c->muted_at !== null, 'left' => $c->left_at !== null,
             // The page says how a chat is protected with this fact: the box can read these messages.
             'readable_here' => true, 'end_to_end' => false,
@@ -176,7 +183,7 @@ class BridgeChats
         }
 
         return match ($kind) {
-            'image' => __('Picture'), 'sticker' => __('Sticker'), 'video' => __('Video'), 'audio' => __('Sound'), 'voice' => __('Voice message'), 'location' => __('Place'),
+            'call' => __('Incoming call'), 'image' => __('Picture'), 'sticker' => __('Sticker'), 'video' => __('Video'), 'audio' => __('Sound'), 'voice' => __('Voice message'), 'location' => __('Place'),
             'file' => (string) ((json_decode((string) $media, true)['name'] ?? '') ?: __('File')),
             default => '',
         };
@@ -327,23 +334,37 @@ class BridgeChats
 
     /**
      * Deletes the stored chats of one service, or of one linked account of it, with their messages. The chats
-     * on the phone stay. Small steps, so a long history holds no lock for long. Returns the count of chats.
+     * on the phone stay. Small steps, so a long history holds no lock for long. $after gets the room and the
+     * person of each chat that went (BridgeForget). Returns the count of chats.
      */
-    public function forget(string $uid, string $service, ?string $account = null): int
+    public function forget(string $uid, string $service, ?string $account = null, ?\Closure $after = null): int
     {
         if (! $this->ready()) {
             return 0;
         }
-        $ids = DB::table('bridge_chats')->where('user_id', $uid)->where('service', $service)->when($account !== null, fn ($q) => $q->where('account', $account))->pluck('id');
-        foreach ($ids as $id) {
+        $chats = $this->stored($uid, $service, $account)->get(['id', 'room_id', 'mxid']);
+        foreach ($chats as $chat) {
+            $id = $chat->id;
             foreach (['bridge_messages', 'bridge_reactions', 'bridge_members'] as $table) {
                 while (($some = DB::table($table)->where('chat_id', $id)->limit(1000)->pluck('id'))->isNotEmpty()) {
                     DB::table($table)->whereIn('id', $some->all())->delete();
                 }
             }
             DB::table('bridge_chats')->where('id', $id)->delete();
+            $after && $after($chat);
         }
 
-        return $ids->count();
+        return $chats->count();
+    }
+
+    /** How many chats of this service are on this box for the person. */
+    public function count(string $uid, string $service): int
+    {
+        return $this->ready() ? $this->stored($uid, $service)->count() : 0;
+    }
+
+    private function stored(string $uid, string $service, ?string $account = null): \Illuminate\Database\Query\Builder
+    {
+        return DB::table('bridge_chats')->where('user_id', $uid)->where('service', $service)->when($account !== null, fn ($q) => $q->where('account', $account));
     }
 }

@@ -532,6 +532,25 @@ class BridgedChatsTest extends TestCase
         $this->assertNull($words(), 'A chat that was read gives no notice any more.');
     }
 
+    public function test_a_call_of_the_outside_service_says_to_answer_on_the_phone(): void
+    {
+        $this->invite();
+        DB::table('web_push_subscriptions')->insert($this->device());
+        $call = fn (string $id, string $from, int $at) => $this->text($id, $from, 'Incoming call. Use the WhatsApp app to answer.', ['msgtype' => 'm.notice', 'com.beeper.action_message' => ['type' => 'call', 'call_type' => 'voice']], now()->getTimestampMs() + $at);
+        $this->push([$call('$1', '@whatsapp_sam:box.test', 0)]);
+        $m = $this->open()['messages'][0];
+        $this->assertSame(['call', ''], [$m['kind'], $m['body']], 'The page says it in the language of the person.');
+        $row = DB::table('web_push_deliveries')->sole();
+        $words = app(BridgeNotice::class)->payload($row, DB::table('web_push_subscriptions')->first(), json_decode($row->context, true));
+        $this->assertSame(['Incoming call', 'Someone calls you on WhatsApp. Answer on your phone.'], [$words['title'], $words['body']]);
+        $this->assertSame('Incoming call', app(BridgeChats::class)->list((string) $this->ann->id)[0]['preview']);
+
+        // The bridge itself writes the line in some groups: it still rings. A call the person makes does not.
+        $this->push([$call('$2', '@whatsappbot:box.test', 10), $call('$3', '@u-ann:box.test', 20)]);
+        $this->assertSame(['call', 'call', 'notice'], array_column($this->open()['messages'], 'kind'));
+        $this->assertSame(2, DB::table('web_push_deliveries')->count());
+    }
+
     public function test_the_assistant_names_the_service_and_sends_only_after_the_yes(): void
     {
         $this->invite();
