@@ -34,7 +34,7 @@ import { ALL, DESKTOP, PHONE, VARIANTS, fileOf, slice, units } from './variants.
 import { PAGE_LIST } from './pages.mjs';
 import { LOCALES } from '../../../resources/js/i18n/locales.generated.js';
 
-export const VERSION = 1;
+export const VERSION = 2;
 const GB = 1024 ** 3;
 const NEED_FREE = Number(process.env.CGA_SWEEP_MIN_FREE_GB || 0.6) * GB; // below this no new page starts
 const PER_BROWSER = Number(process.env.CGA_SWEEP_BROWSER_GB || 0.6) * GB;
@@ -130,6 +130,23 @@ function dressPage({ theme, lang, dir, change }) {
     });
 }
 
+/** The texts of the server word list (lang/en.json), and a test whether a text on the page is one of them. */
+let serverWords = null;
+export function inServerWords(text) {
+    if (!serverWords) {
+        const flat = (s) => s.replace(/\s+/g, ' ').trim();
+        const all = Object.values(JSON.parse(fs.readFileSync(new URL('../../../lang/en.json', import.meta.url), 'utf8'))).filter((v) => typeof v === 'string').flatMap((v) => v.split('|')).map(flat);
+        serverWords = {
+            exact: new Set(all),
+            open: all.filter((v) => /:[a-z_]+/i.test(v) && /\p{L}{3}/u.test(v.replace(/:[a-z_]+/gi, ''))).map((v) => new RegExp('^' + v.split(/:[a-z_]+/i).map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.+?') + '$', 'iu')),
+        };
+    }
+    return serverWords.exact.has(text) || serverWords.open.some((re) => re.test(text));
+}
+
+/** Data as the page shows it: a JSON text holds \\u200e and \\/ where the page holds the sign itself. */
+const plainData = (parts) => parts.map((x) => { try { return JSON.stringify(JSON.parse(x)); } catch { return x; } }).join('\n').replace(/\\"/g, '"').replace(/\\n/g, ' ').replace(/\s+/g, ' ');
+
 /** Wait until the app is on the page, or say why it is not. */
 async function settle(page) {
     const state = await page
@@ -186,6 +203,7 @@ async function checkPage(page, unit, data) {
     r.cut = await cutText(page);
     if (v.real) r.axe = await axe(page);
     if (unit.variant === 'en-XA') r.no_mark = await unmarkedText(page, data(), LOCALES.map((l) => l.endonym));
+    if (r.no_mark) for (const p of r.no_mark.server.parts) p.in_server_words = inServerWords(p.text);
     await page.setViewportSize(v.at.width === PHONE.width ? DESKTOP : PHONE);
     await sleep(150);
     r.other_width = { width: DESKTOP.width, too_wide: await tooWide(page), cut: await cutText(page) };
@@ -250,7 +268,7 @@ async function runUnit(browser, unit, o, kept) {
         const shown = await page.evaluate(() => ({ lang: document.documentElement.lang, dir: document.documentElement.dir, title: document.title }));
         result.shown = shown;
         const props = await page.evaluate(() => window.__sweepProps || '');
-        result.findings = await checkPage(page, unit, () => (props + '\n' + answers.join('\n')).replace(/\\\//g, '/').replace(/\s+/g, ' '));
+        result.findings = await checkPage(page, unit, () => plainData([props, ...answers]));
         if (shown.dir !== v.dir || (v.lang !== 'en' && shown.lang !== v.lang)) result.findings.language = { asked: `${v.lang} ${v.dir}`, shown: `${shown.lang} ${shown.dir}` };
         result.state = 'checked';
     } finally {

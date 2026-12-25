@@ -175,7 +175,7 @@ export function unmarkedText(page, data, languageNames = []) {
                 const low = rest.toLowerCase();
                 const known = have.includes(low) || low.split(/[^\p{L}\p{M}\p{N}]+/u).filter((x) => x.length > 2).every((x) => have.includes(x));
                 const to = known ? server : code;
-                if (!to.has(rest)) to.set(rest, { text: rest.slice(0, 120), where: S.where(el), in: kind });
+                if (!to.has(rest)) to.set(rest, { text: rest.slice(0, 400), where: S.where(el), in: kind });
             };
             const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
             for (let n = walk.nextNode(); n; n = walk.nextNode()) {
@@ -202,6 +202,8 @@ function markControls() {
     const sel = 'a[href], button, input:not([type=hidden]), select, textarea, summary, iframe, audio[controls], video[controls], [contenteditable=""], [contenteditable=true], [tabindex]';
     const list = [];
     const radios = new Set();
+    // A field that has the focus from the start would look the same before and after.
+    document.activeElement?.blur?.();
     for (const el of document.querySelectorAll(sel)) {
         if (el.disabled || el.tabIndex < 0 || el.closest('[inert]') || !S.shown(el)) continue;
         if (el.tagName === 'SUMMARY' && el !== el.closest('details')?.querySelector(':scope > summary')) continue;
@@ -219,7 +221,6 @@ function markControls() {
     }
     window.__sweepList = list;
     window.scrollTo(0, 0);
-    document.activeElement?.blur?.();
     // Start before the first element of the page.
     const start = document.createElement('span');
     start.tabIndex = -1;

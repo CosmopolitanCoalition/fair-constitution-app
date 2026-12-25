@@ -38,7 +38,7 @@ export function faultsOf(r) {
     cut(f.other_width?.cut, 'second width');
     cut(f.largest_text?.cut, 'largest text');
     f.no_mark?.code.parts.forEach((p) => add('text not in the word lists', p.where, p.text, { in: p.in }));
-    f.no_mark?.server.parts.forEach((p) => add('text from the server (a name, a record or a server sentence)', p.where, p.text, { in: p.in }));
+    f.no_mark?.server.parts.forEach((p) => add(p.in_server_words ? 'text from the server, in its word list' : 'text from the server, not in its word list (a name, a record or a fixed sentence)', p.where, p.text, { in: p.in }));
     const k = f.keyboard;
     if (k) {
         if (k.trap) add('keyboard trap', k.trap.where, k.trap.kind);
