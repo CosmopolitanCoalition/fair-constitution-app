@@ -70,7 +70,7 @@ A full Spanish export was measured on 2026-12-24: 57,060 texts, 288 work files (
 
 ### Notes on the meaning
 
-The first four languages misread about 255 English texts, because a word had two meanings or a sentence could be read two ways. Most of these texts were reworded. The others have a note.
+The first four languages misread 325 English texts (`storage/app/i18n-plan/grade/multi.txt`), mostly because a word had two meanings or a sentence could be read two ways. Most of these texts were reworded. The others have a note.
 
 The notes are in `resources/js/i18n/glossary/notes.json`, in English, for all languages:
 
