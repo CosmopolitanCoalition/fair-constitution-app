@@ -81,6 +81,8 @@ class AccountPurge
             }
         };
 
+        $held = fn (Builder $q, string $uid) => $q->where('owner_type', 'user')->where('owner_id', $uid);
+
         return [
             ['personal_notes', $private],
             ['personal_events', function (Builder $q, string $uid, array $dead) use ($private) {
@@ -142,6 +144,11 @@ class AccountPurge
             ['flow_runs', $run],
             // W-1103: the account picture. New entries go at the end: a stopped run keeps its place by number.
             ['account_pictures', $own],
+            // W-1114: the archive of own posts from other platforms. The files on the disk go with each row.
+            ['outside_archive_media', $held],
+            ['outside_archive_posts', $held],
+            ['outside_archive_files', $held],
+            ['import_items', fn (Builder $q, string $uid) => $q->where('user_id', $uid)->where('kind', 'archive')],
         ];
     }
 
@@ -156,7 +163,7 @@ class AccountPurge
         $removed = 0;
         while ((int) $state['t'] < count($plan)) {
             [$table, $filter] = $plan[(int) $state['t']];
-            if (Schema::hasTable($table) && Schema::hasColumn($table, $table === 'labels' ? 'owner_id' : 'user_id')) {
+            if (Schema::hasTable($table) && Schema::hasColumn($table, in_array($table, ['labels', 'follower_sources'], true) || str_starts_with($table, 'outside_archive_') ? 'owner_id' : 'user_id')) {
                 do {
                     if (microtime(true) >= $until) {
                         $this->saveState((string) $closure->id, $state);
@@ -169,6 +176,9 @@ class AccountPurge
                         $ids = $q->orderBy('id')->limit($batch)->pluck('id')->all();
                         if ($table === 'household_files' && $ids !== []) {
                             $this->dropHouseholdFiles($ids);
+                        }
+                        if (str_starts_with($table, 'outside_archive_') && $ids !== []) {
+                            $this->dropArchiveFiles($table, $ids);
                         }
                         $n = $ids === [] ? 0 : DB::table($table)->whereIn('id', $ids)->delete();
                     } else {
@@ -213,6 +223,20 @@ class AccountPurge
         $disk = (string) config('household.files.disk', 'local');
         foreach (DB::table('household_files')->whereIn('id', $ids)->pluck('path') as $path) {
             rescue(fn () => Storage::disk($disk)->delete((string) $path), null, false);
+        }
+    }
+
+    /** W-1114: the kept files of an archive, and the export files that were not read to the end. */
+    private function dropArchiveFiles(string $table, array $ids): void
+    {
+        if ($table === 'outside_archive_media') {
+            foreach (DB::table($table)->whereIn('id', $ids)->whereNotNull('path')->pluck('path') as $path) {
+                @unlink(\App\Services\OutsideArchive\OutsideArchive::full((string) $path));
+            }
+        } elseif ($table === 'outside_archive_files') {
+            foreach (DB::table($table)->whereIn('id', $ids)->where('origin', 'upload')->get(['id', 'origin', 'path']) as $row) {
+                @unlink(\App\Services\OutsideArchive\ArchiveFiles::pathOf($row));
+            }
         }
     }
 

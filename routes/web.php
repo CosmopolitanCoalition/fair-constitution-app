@@ -724,6 +724,22 @@ Route::middleware('auth')->prefix('posts/sources')->group(function () {
     Route::put('/', [$fs, 'remember'])->middleware('throttle:60,1,jv-fsr-save')->name('posts.sources.remember');
 });
 
+// W-1114: the archive of own posts from other platforms, and the export files on their way in.
+Route::middleware('auth')->prefix('posts/archive')->group(function () {
+    $oa = \App\Http\Controllers\Personal\OutsideArchiveController::class;
+    Route::get('/', [$oa, 'index'])->middleware('throttle:120,1,jv-oa-list')->name('posts.archive');
+    Route::delete('/', [$oa, 'destroyPlatform'])->middleware('throttle:60,1,jv-oa-clear')->name('posts.archive.clear');
+    Route::get('/uploads', [$oa, 'uploads'])->middleware('throttle:120,1,jv-oa-uploads')->name('posts.archive.uploads');
+    Route::post('/uploads', [$oa, 'begin'])->middleware('throttle:30,1,jv-oa-begin')->name('posts.archive.uploads.store');
+    Route::post('/uploads/{upload}/pieces', [$oa, 'piece'])->whereUuid('upload')->middleware('throttle:1200,1,jv-oa-piece')->name('posts.archive.uploads.piece');
+    Route::post('/uploads/{upload}/again', [$oa, 'again'])->whereUuid('upload')->middleware('throttle:30,1,jv-oa-again')->name('posts.archive.uploads.again');
+    Route::delete('/uploads/{upload}', [$oa, 'cancel'])->whereUuid('upload')->name('posts.archive.uploads.destroy');
+    Route::get('/{post}', [$oa, 'show'])->whereUuid('post')->middleware('throttle:120,1,jv-oa-show')->name('posts.archive.show');
+    Route::put('/{post}', [$oa, 'open'])->whereUuid('post')->middleware('throttle:60,1,jv-oa-open')->name('posts.archive.open');
+    Route::delete('/{post}', [$oa, 'destroy'])->whereUuid('post')->middleware('throttle:120,1,jv-oa-remove')->name('posts.archive.destroy');
+    Route::get('/{post}/files/{file}', [$oa, 'file'])->whereUuid(['post', 'file'])->middleware('throttle:600,1,jv-oa-file')->name('posts.archive.file');
+});
+
 // Lane posts-reach (W-0541): files of a post read only by its audience, and posts kept from linked nodes.
 Route::middleware('auth')->prefix('posts')->group(function () {
     $pr = \App\Http\Controllers\Personal\PostReachController::class;

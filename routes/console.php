@@ -418,6 +418,11 @@ Schedule::command('sites:move clean')->dailyAt('04:35')->withoutOverlapping(30)-
 // W-1107: the search figures of the sites that have a search data connection. No connection means one small indexed read.
 Schedule::command('sites:search-figures')->dailyAt('04:20')->withoutOverlapping(60)->runInBackground()->onOneServer();
 
+// W-1114: the export files of other platforms that people sent. The run starts only while a file waits, so nothing due means one small indexed read.
+Schedule::command('archive:read')->everyMinute()->withoutOverlapping(10)->runInBackground()->onOneServer()
+    ->when(fn () => \App\Services\OutsideArchive\ArchiveFiles::waits());
+Schedule::command('archive:read --sweep')->dailyAt('04:50')->withoutOverlapping(30)->runInBackground()->onOneServer();
+
 // W-1050: the state of the open toolkit orders at the print service. No open order means one small indexed read.
 Schedule::command('sites:toolkit-orders')->hourly()->withoutOverlapping(30)->runInBackground()->onOneServer();
 

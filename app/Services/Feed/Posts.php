@@ -120,12 +120,13 @@ class Posts
      * W-0827: writes a post the person wrote on another platform, with the date of the original
      * post. The audience is only the person, or everyone on this box. No other audience is taken:
      * a household, an organization, a circle or a community did not see the post when it was written.
+     * $hasFiles says that pictures or videos follow, so the post may have no text.
      * Answers ['id' => id] or ['problem' => sentence].
      */
-    public function bringIn(User $by, string $body, \DateTimeInterface $postedAt, string $scope = 'me'): array
+    public function bringIn(User $by, string $body, \DateTimeInterface $postedAt, string $scope = 'me', bool $hasFiles = false): array
     {
         $body = mb_substr(trim($body), 0, self::MAX_BODY);
-        if ($body === '') {
+        if ($body === '' && ! $hasFiles) {
             return ['problem' => __('The post has no text.')];
         }
         if (! in_array($scope, ['me', 'public'], true)) {

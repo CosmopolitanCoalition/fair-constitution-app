@@ -29,7 +29,7 @@ use Illuminate\Support\Facades\Storage;
 class ExportSections
 {
     /** The sections in the order the job writes them. */
-    public const SECTIONS = ['profile', 'notes', 'contacts', 'calendar', 'tasks', 'messages', 'routines', 'labels', 'assistant', 'timers', 'settings', 'connections', 'households'];
+    public const SECTIONS = ['profile', 'notes', 'contacts', 'calendar', 'tasks', 'messages', 'routines', 'labels', 'assistant', 'timers', 'settings', 'connections', 'households', 'archive'];
 
     /** A column whose name matches this holds a secret or a key. It is never exported. */
     private const SECRET_COLUMN = '/(hash|cipher|secret|token|password|wrapped|sealed|^key$|_key$|^hint$|remember)/i';
@@ -56,8 +56,9 @@ class ExportSections
         'settings/settings.json' => 'Your own settings.',
         'connections/connections.json' => 'The outside services you connected, your stored keys by name, and your devices. No secret is in this file.',
         'households/households.json' => 'The households you are in and your role in each.',
+        'posts/archive.json' => 'The posts you brought in from other platforms, with their original dates.',
         'files/index.json' => 'Every file in the files folder, where it came from, and its size.',
-        'files/' => 'Your files: message attachments, files you added to a household, files of your posts, and your media when you chose it.',
+        'files/' => 'Your files: message attachments, files you added to a household, files of your posts and of your archive, and your media when you chose it.',
     ];
 
     public function __construct(private readonly PersonalMediaFolder $media) {}
@@ -93,6 +94,11 @@ class ExportSections
             'settings' => ['settings/settings.json' => self::json($this->settings($userId))],
             'connections' => ['connections/connections.json' => self::json($this->connections($userId))],
             'households' => ['households/households.json' => self::json($this->households($userId))],
+            // W-1114: the archive of own posts from other platforms.
+            'archive' => ['posts/archive.json' => self::json([
+                'posts' => $this->rows('outside_archive_posts', fn ($q) => $q->where('owner_type', 'user')->where('owner_id', $userId)),
+                'files' => $this->rows('outside_archive_media', fn ($q) => $q->where('owner_type', 'user')->where('owner_id', $userId)),
+            ])],
             default => [],
         };
     }
@@ -125,6 +131,12 @@ class ExportSections
             $disk = (string) config('posts.files.disk', 'local');
             foreach (DB::table('feed_post_files')->where('user_id', $userId)->whereNull('deleted_at')->orderBy('id')->cursor() as $f) {
                 $out[] = $this->diskEntry('post', $disk, (string) $f->path, 'files/posts/'.$f->post_id.'/'.$f->id.'-'.self::safe((string) $f->name), (int) $f->bytes);
+            }
+        }
+        if (Schema::hasTable('outside_archive_media')) {
+            $disk = (string) config('outside_archive.disk', 'local');
+            foreach (DB::table('outside_archive_media')->where('owner_type', 'user')->where('owner_id', $userId)->where('state', 'kept')->orderBy('id')->cursor() as $f) {
+                $out[] = $this->diskEntry('archive', $disk, (string) $f->path, 'files/archive/'.$f->platform.'/'.$f->post_id.'/'.$f->id.'-'.self::safe((string) $f->name), (int) $f->bytes);
             }
         }
         if ($includeMedia) {

@@ -10822,6 +10822,8 @@
   "rrl_not_admin": "Only an admin of this room changes these rules.",
   "imp_kind_posts": "Posts from another platform",
   "imp_kind_posts_does": "Each post of the file outbox.json of a Mastodon account export becomes a post of yours, at the date you wrote it. Only you read the posts. Add --public and everyone on this box reads them. You can also send the file on the Posts page.",
+  "imp_kind_archive": "Posts, pictures and videos from a social platform",
+  "imp_kind_archive_does": "Give the zip file that Facebook, Instagram, TikTok, YouTube, LinkedIn, X or Discord made for you. Your posts, pictures and videos come into your archive at their original dates. Only you read them. Private messages and texts of other people stay out. Add --messages or --others to bring them in too.",
   "pim_title": "Bring in your posts from another platform",
   "pim_hint": "Ask the other platform for an export of your account. A Mastodon export holds the file outbox.json. Each post you wrote comes in at the date you wrote it. Answers to other people and boosts are left out. Pictures and videos are not brought in.",
   "pim_file": "The file outbox.json",
