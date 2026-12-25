@@ -3,6 +3,7 @@
 namespace App\Services\Organizations\Books;
 
 use App\Models\User;
+use App\Services\Articles\Articles;
 use App\Services\Credentials\AssetOwners;
 use App\Services\Node\TemplateOrganizations;
 use App\Services\Payments\Money;
@@ -31,6 +32,9 @@ class OpenBooks
 
     /** The lines of one page of one list. */
     public const PER_PAGE = 50;
+
+    /** The newest articles beside the accounts. */
+    private const LOG = 5;
 
     private const NOT_YET = 'This box needs an update first.';
 
@@ -92,7 +96,7 @@ class OpenBooks
         $year = $year === null ? $now : max(2000, min($now, $year));
         $out = ['organization' => ['id' => $id, 'name' => (string) $org->name, 'is_cgc' => (bool) ($org->is_cgc ?? false), 'purpose' => $org->purpose ?? null],
             'open' => $open, 'can_manage' => $may, 'year' => $year, 'years' => [], 'intro' => (string) ($row->intro ?? ''), 'sums' => [], 'by_service' => [],
-            'receipts' => null, 'costs' => null, 'donate' => null, 'settings' => null, 'today' => now('UTC')->toDateString()];
+            'receipts' => null, 'costs' => null, 'log' => [], 'donate' => null, 'settings' => null, 'today' => now('UTC')->toDateString()];
         if (! $open && ! $may) {
             return $out;
         }
@@ -101,6 +105,8 @@ class OpenBooks
         $out['by_service'] = $this->byTitle($id, $year);
         $out['receipts'] = $this->lines($id, 'receipt', $year, (int) ($pages['receipts'] ?? 1));
         $out['costs'] = $this->lines($id, 'cost', $year, (int) ($pages['costs'] ?? 1));
+        // The development log: the newest public articles of the organization, the same as on the blog of its site.
+        $out['log'] = array_map(fn (array $a) => ['title' => $a['title'], 'summary' => $a['summary'], 'day' => $a['date'], 'href' => '/articles/'.$a['slug']], app(Articles::class)->blog('organization', $id, 1, self::LOG)['articles']);
         $out['donate'] = $this->donate($id, $row->button_id ?? null);
         if ($may) {
             $out['settings'] = [
@@ -271,7 +277,20 @@ class OpenBooks
         }
         $title = trim($title);
         $currency = strtoupper(trim($currency));
-        $why = match (true) {
+        if (($why = $this->wrong($kind, $title, $amount, $currency, $day)) !== null) {
+            return $why;
+        }
+        DB::table('org_book_entries')->insert(['id' => $id = (string) Str::uuid(), 'organization_id' => strtolower($organizationId), 'kind' => $kind, 'title' => $title,
+            'note' => trim($note) === '' ? null : mb_substr(trim($note), 0, 300), 'amount_minor' => Money::parse($amount, $currency), 'currency' => $currency, 'day' => $day,
+            'source' => 'hand', 'added_by' => (string) $by->id, 'created_at' => now(), 'updated_at' => now()]);
+
+        return ['id' => $id];
+    }
+
+    /** What is wrong with the values of a line, in words, or null. */
+    public function wrong(string $kind, string $title, string $amount, string $currency, string $day): ?string
+    {
+        return match (true) {
             ! in_array($kind, self::KINDS, true) => __('Say if the organization received or paid the money.'),
             $title === '' || mb_strlen($title) > 120 => __('Write what the money was for, in 120 characters or fewer.'),
             ! Money::known($currency) => __('Choose a currency from the list.'),
@@ -280,14 +299,6 @@ class OpenBooks
             $day > now('UTC')->addDay()->toDateString() => __('The day is not in the future.'),
             default => null,
         };
-        if ($why !== null) {
-            return $why;
-        }
-        DB::table('org_book_entries')->insert(['id' => $id = (string) Str::uuid(), 'organization_id' => strtolower($organizationId), 'kind' => $kind, 'title' => $title,
-            'note' => trim($note) === '' ? null : mb_substr(trim($note), 0, 300), 'amount_minor' => Money::parse($amount, $currency), 'currency' => $currency, 'day' => $day,
-            'source' => 'hand', 'added_by' => (string) $by->id, 'created_at' => now(), 'updated_at' => now()]);
-
-        return ['id' => $id];
     }
 
     /** Take back a line written by hand. It stays on the page with its mark and counts in no sum. */

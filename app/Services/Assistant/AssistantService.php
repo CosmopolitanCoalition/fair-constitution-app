@@ -523,7 +523,7 @@ class AssistantService
             // Lane follower-counts: the service and whose accounts are read from the person's own words.
             'flc_followers' => ['text' => $message],
             // W-1120: the organization is read from the person's own words.
-            'obk_accounts' => ['text' => $message],
+            'obk_accounts', 'obk_write' => ['text' => $message],
             // Rows W-0511, W-0513: the act, the kind and how often are read from the person's own words.
             'bkp_act' => ['text' => $message],
             // W-1050: the act and the request are read from the person's own words.
@@ -830,6 +830,10 @@ class AssistantService
         // W-1050: the words are resolved to one toolkit request, so the card shows the person, the place and the kind of order.
         if ($toolId === \App\Services\Sites\Toolkit\ToolkitTools::ACT) {
             $args = app(\App\Services\Sites\Toolkit\ToolkitTools::class)->prepared($userId, $args);
+        }
+        // W-1120: the words are resolved to one line of the accounts, so the card shows the organization and every value.
+        if ($toolId === \App\Services\Organizations\Books\SpokenBooks::WRITE) {
+            $args = app(\App\Services\Organizations\Books\SpokenBooks::class)->prepared($userId, $args);
         }
         // W-0598: a form that takes the item in front gets its id when the call left it out. The card then names that item.
         if ($toolId === 'frm_file_form') {
@@ -1164,6 +1168,10 @@ When the person tells you a lasting fact about themselves that will help later, 
             'flc_followers' => ['text' => ['type' => 'string', 'description' => 'The person\'s own words, for example: how many people follow us on Instagram, how many followers do I have']],
             // W-1120.
             'obk_accounts' => ['text' => ['type' => 'string', 'description' => 'The person\'s own words, with the name of the organization when they said one, for example: what did the Garden Club pay this year']],
+            'obk_write' => ['action' => ['type' => 'string', 'enum' => \App\Services\Organizations\Books\SpokenBooks::ACTS, 'description' => 'cost: the organization paid money. receipt: it received money. read: read the costs of its connected services now'],
+                'title' => ['type' => 'string', 'description' => 'What the money was for. Everybody reads it, so name no private person'], 'amount' => ['type' => 'string', 'description' => 'A number, for example 12.50'],
+                'currency' => ['type' => 'string', 'description' => 'Three letters, for example USD'], 'day' => ['type' => 'string', 'description' => 'YYYY-MM-DD. Leave out for today'],
+                'organization' => ['type' => 'string', 'description' => 'The name of the organization. Leave out when the person manages only one']],
             // W-1050.
             'tkr_act' => ['action' => ['type' => 'string', 'enum' => array_keys(\App\Services\Sites\Toolkit\ToolkitTools::ACTIONS)], 'which' => ['type' => 'string', 'description' => 'The name or the place of the person who asked, as the person said it. Leave out for the next request']],
             // Work row W-1108.

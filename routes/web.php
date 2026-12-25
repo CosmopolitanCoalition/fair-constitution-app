@@ -673,7 +673,6 @@ Route::middleware('auth')->group(function () {
     Route::put('/organizations/{organization}/discord-roles/levels/{level}', [$dr, 'level'])->whereUuid(['organization', 'level'])->middleware('throttle:30,1,org-discord-save')->name('organizations.discord-roles.level');
     Route::post('/organizations/{organization}/discord-roles/check', [$dr, 'check'])->whereUuid('organization')->middleware('throttle:6,1,org-discord-check')->name('organizations.discord-roles.check');
 });
-// Lane org-proceedings (W-0697, W-0699): the motions, meetings and internal disputes of an organization or a household.
 // W-1120: the open accounts of an organization. Everybody reads them while they are open.
 Route::prefix('organizations/{organization}/open-accounts')->whereUuid('organization')->group(function () {
     $obk = \App\Http\Controllers\Organizations\OpenBooksController::class;
@@ -683,6 +682,7 @@ Route::prefix('organizations/{organization}/open-accounts')->whereUuid('organiza
     Route::delete('/lines/{entry}', [$obk, 'takeBack'])->whereUuid('entry')->middleware(['auth', 'throttle:60,1,org-books-back'])->name('organizations.books.back');
     Route::post('/read', [$obk, 'read'])->middleware(['auth', 'throttle:6,1,org-books-read'])->name('organizations.books.read');
 });
+// Lane org-proceedings (W-0697, W-0699): the motions, meetings and internal disputes of an organization or a household.
 Route::get('/organizations/{organization}/proceedings', [\App\Http\Controllers\Proceedings\BodyProceedingsController::class, 'organization'])
     ->whereUuid('organization')->middleware('throttle:60,1,opr-read')->name('proceedings.organization');
 Route::post('/organizations/{organization}/proceedings', [\App\Http\Controllers\Proceedings\BodyProceedingsController::class, 'actOrganization'])

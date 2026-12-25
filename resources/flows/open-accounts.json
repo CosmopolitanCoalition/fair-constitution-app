@@ -1,0 +1,204 @@
+{
+    "id": "open-accounts",
+    "version": 1,
+    "title": "ob_title",
+    "spoken_names": [
+        "open the accounts of my organization",
+        "open accounting",
+        "show our accounts to everybody",
+        "set up open accounts"
+    ],
+    "keywords": [
+        "accounts",
+        "costs",
+        "receipts",
+        "donations",
+        "transparency"
+    ],
+    "catalogue": "c_flow_keys",
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": [
+        "person"
+    ],
+    "audience": [
+        "person"
+    ],
+    "space": "organizations",
+    "facts": [
+        "mode",
+        "signed_in"
+    ],
+    "extra_answers": [],
+    "modes": [
+        "real",
+        "practice"
+    ],
+    "practice": "sample-open-accounts",
+    "learn": "ob_learn",
+    "minutes": 5,
+    "group": "founder",
+    "launch": [
+        {
+            "surface": "organizations.open-accounts",
+            "label": "ob_launch"
+        }
+    ],
+    "done": "/organizations/mine",
+    "steps": [
+        {
+            "id": "what",
+            "kind": "info",
+            "chapter": "what",
+            "title": "ob_what_h",
+            "lede": "ob_what_lede",
+            "say": "ob_what_say",
+            "handsFree": true
+        },
+        {
+            "id": "org",
+            "kind": "own",
+            "screen": "Org2Pick",
+            "chapter": "pick",
+            "title": "ob_org_h",
+            "lede": "ob_org_lede",
+            "say": "ob_org_say",
+            "spoken": "org-pick",
+            "read": {
+                "service": "books.orgs"
+            },
+            "valid": {
+                "set": "answers.org.id"
+            }
+        },
+        {
+            "id": "costs",
+            "kind": "own",
+            "screen": "BoxHandover",
+            "chapter": "connect",
+            "title": "ob_costs_h",
+            "lede": "ob_costs_lede",
+            "say": "ob_costs_say",
+            "spoken": "screen",
+            "read": {
+                "service": "books.costs"
+            }
+        },
+        {
+            "id": "button",
+            "kind": "own",
+            "screen": "BoxHandover",
+            "chapter": "connect",
+            "title": "ob_button_h",
+            "lede": "ob_button_lede",
+            "say": "ob_button_say",
+            "spoken": "screen",
+            "read": {
+                "service": "books.button"
+            }
+        },
+        {
+            "id": "open",
+            "kind": "own",
+            "screen": "BoxHandover",
+            "chapter": "test",
+            "title": "ob_open_h",
+            "lede": "ob_open_lede",
+            "say": "ob_open_say",
+            "spoken": "screen",
+            "read": {
+                "service": "books.open"
+            }
+        },
+        {
+            "id": "test",
+            "kind": "act",
+            "chapter": "test",
+            "title": "ob_test_h",
+            "lede": "ob_test_lede",
+            "say": "ob_test_say",
+            "act": {
+                "service": "books.test",
+                "label": "ob_test_button",
+                "payload": {
+                    "organization_id": "answers.org.id"
+                }
+            }
+        },
+        {
+            "id": "works",
+            "kind": "info",
+            "chapter": "test",
+            "title": "ob_works_h",
+            "lede": "ob_works_lede",
+            "say": "ob_works_say",
+            "when": {
+                "eq": [
+                    "answers.test.status",
+                    "accepted"
+                ]
+            },
+            "handsFree": true
+        },
+        {
+            "id": "not-yet",
+            "kind": "info",
+            "chapter": "test",
+            "title": "ob_not_yet_h",
+            "lede": "ob_not_yet_lede",
+            "say": "ob_not_yet_say",
+            "when": {
+                "ne": [
+                    "answers.test.status",
+                    "accepted"
+                ]
+            }
+        },
+        {
+            "id": "check",
+            "kind": "check",
+            "chapter": "check",
+            "title": "ob_check_h",
+            "lede": "ob_check_lede",
+            "say": "ob_check_say",
+            "when": {
+                "eq": [
+                    "facts.mode",
+                    "practice"
+                ]
+            },
+            "questions": [
+                {
+                    "id": "name",
+                    "q": "ob_check_name_q",
+                    "answer": "no",
+                    "options": [
+                        {
+                            "value": "no",
+                            "label": "ob_check_name_no"
+                        },
+                        {
+                            "value": "yes",
+                            "label": "ob_check_name_yes"
+                        }
+                    ]
+                },
+                {
+                    "id": "wrong",
+                    "q": "ob_check_wrong_q",
+                    "answer": "back",
+                    "options": [
+                        {
+                            "value": "back",
+                            "label": "ob_check_wrong_back"
+                        },
+                        {
+                            "value": "gone",
+                            "label": "ob_check_wrong_gone"
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

@@ -13,6 +13,7 @@ import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import Field from '@/Components/Ui/Field.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
 import FrameCard from '@/Components/Frame/FrameCard.vue';
+import FlowStart from '@/Components/Flows/FlowStart.vue';
 import OrganizationNav from '@/Components/Organizations/OrganizationNav.vue';
 import { csrfFetch } from '@/lib/csrf';
 
@@ -103,7 +104,20 @@ const lists = computed(() => [
             </FrameCard>
         </template>
 
+        <FrameCard v-if="shown && (books.log.length || books.can_manage)" :title="t('c_orgspace.obk_log')">
+            <ul v-if="books.log.length" class="frame-list">
+                <li v-for="a in books.log" :key="a.href" class="frame-row"><span class="frame-row-main">
+                    <Link class="frame-row-t" :href="a.href">{{ a.title }}</Link>
+                    <span class="frame-row-s"><time v-if="a.day" :datetime="a.day">{{ day(a.day) }}</time></span>
+                    <span v-if="a.summary" class="frame-row-s">{{ a.summary }}</span>
+                </span></li>
+            </ul>
+            <p v-else class="muted">{{ t('c_orgspace.obk_log_none') }}</p>
+            <div v-if="books.can_manage" class="frame-card-foot"><Btn :as="Link" variant="secondary" href="/settings/articles">{{ t('c_orgspace.obk_log_write') }}</Btn></div>
+        </FrameCard>
+
         <template v-if="books.settings">
+            <FlowStart surface="organizations.open-accounts" flow="open-accounts" variant="secondary" :label="t('c_flow_keys.ob_launch')" />
             <FrameCard :title="t('c_orgspace.obk_add_title')">
                 <form class="obk-form" @submit.prevent="add">
                     <Field :label="t('c_orgspace.obk_kind')"><template #control="{ id }"><select :id="id" v-model="line.kind" class="select">

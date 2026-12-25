@@ -10,7 +10,7 @@ const line = (over = {}) => ({ id: 'e1', day: '2027-01-31', title: 'Google Cloud
 const books = (over = {}) => ({ organization: { id: 'o1', name: 'Garden Club', is_cgc: false, purpose: null }, open: true, can_manage: false, year: 2027, years: [2027, 2026], intro: 'Every cent.', today: '2027-02-10',
     sums: [{ currency: 'USD', received: '24.00 USD', paid: '30.00 USD', left: '-6.00 USD', short: true }], by_service: [{ title: 'Google Cloud', amount: '30.00 USD' }],
     receipts: { page: 1, more: true, lines: [line({ id: 'r1', title: 'A donation', amount: '20.00 USD', source: 'box' })] }, costs: { page: 1, more: false, lines: [line(), line({ id: 'e2', title: 'Wrong', taken_back: true })] },
-    donate: { name: 'Give now', href: '/pay/b1' }, settings: null, ...over });
+    log: [{ title: 'Release 12', summary: 'The map is faster.', day: '2027-02-01', href: '/articles/release-12' }], donate: { name: 'Give now', href: '/pay/b1' }, settings: null, ...over });
 const settings = { button_id: null, buttons: [], currencies: ['USD', 'EUR'], accounts: [{ id: 'a1', name: 'Our Twilio', service: 'Twilio costs', read_at: '2027-02-10T05:10:00Z', ok: false }], connect: [{ name: 'Twilio costs', href: '/connections/services/twilio_costs/setup' }] };
 const textOf = (n) => (n.type === 'text' ? n.text : (n.children || []).map(textOf).join(''));
 
@@ -33,6 +33,8 @@ test('a visitor reads the accounts and the donation button beside them, and sees
     const text = m.text();
     for (const w of ['Garden Club', 'Every cent.', '24.00 USD', '30.00 USD', 'Paid more than received', 'A donation', 'Google Cloud', 'Taken back. It does not count.', 'No person who gave']) assert.ok(text.includes(w), w);
     assert.deepEqual(m.find((n) => n.tag === 'a' && textOf(n).includes('Give now')).map((a) => a.props.href), ['/pay/b1']);
+    assert.equal(m.find((n) => n.tag === 'a' && textOf(n) === 'Release 12')[0].props.href, '/articles/release-12');
+    assert.equal(m.find((n) => n.tag === 'a' && n.props.href === '/settings/articles').length, 0);
     assert.equal(m.find((n) => n.tag === 'form').length, 0);
     assert.equal(buttons('Take back').length, 0);
     await buttons('Older lines')[0].props.onClick({});

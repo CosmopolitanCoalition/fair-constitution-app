@@ -82,7 +82,7 @@ class AssistantPermissionsTest extends TestCase
         // Lane follower-counts.
         'flc_followers',
         // W-1120: the open accounts of an organization.
-        'obk_accounts',
+        'obk_accounts', 'obk_write',
         // W-1050: the toolkit requests.
         'tkr_queue', 'tkr_act',
         // Work row W-1108.

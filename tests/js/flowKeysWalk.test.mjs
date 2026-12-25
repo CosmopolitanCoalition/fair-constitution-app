@@ -15,16 +15,16 @@ import { englishCatalogue } from './lib/enI18nStub.mjs';
 
 const read = (rel) => readFileSync(new URL('../../' + rel, import.meta.url), 'utf8');
 const json = (rel) => JSON.parse(read(rel));
-const FLOWS = ['discord-roles', 'site-search', 'move-site', 'take-payments', 'first-broadcast', 'second-account', 'toolkit-printing'];
+const FLOWS = ['discord-roles', 'site-search', 'move-site', 'take-payments', 'first-broadcast', 'second-account', 'toolkit-printing', 'open-accounts'];
 const CAT = englishCatalogue();
 const BOX = Object.fromEntries(Object.entries(CAT).filter(([k]) => k.startsWith('c_flow_keys.')).map(([k, v]) => [k.slice(12), v]));
 
 /* ---- The read services, in the shapes their PHP services answer. ---- */
-const PICKS = { 'keys.orgs': {}, 'keys.sites': {}, 'keys.owners': { type: 'organization' } };
+const PICKS = { 'keys.orgs': {}, 'books.orgs': {}, 'keys.sites': {}, 'keys.owners': { type: 'organization' } };
 function reply(service) {
     const r = { service, status: 'read' };
     if (PICKS[service]) return { ...r, lines: [], items: [{ id: 'x-1', name: 'Garden club', keep: PICKS[service], line: { key: 'ke_item', args: { name: 'Garden club' } } }] };
-    if (/^(keys|move)\.[a-z]+$/.test(service)) return { ...r, done: false, words: 'Not connected yet.', page: '/connections/payments' };
+    if (/^(keys|move|books)\.[a-z]+$/.test(service)) return { ...r, done: false, words: 'Not connected yet.', page: '/connections/payments' };
     throw new Error('no shape for ' + service);
 }
 
@@ -138,7 +138,7 @@ test('a job with a key opens its own page, and no guide has a field', async () =
 test('each guide has its button on its page', () => {
     for (const [file, surface, flow] of [['Components/Organizations/DiscordRoles', 'organizations.discord-roles', 'discord-roles'], ['Components/Sites/SearchServicesCard', 'sites.search', 'site-search'], ['Components/Sites/ToolkitPrintCard', 'sites.toolkits', 'toolkit-printing'],
         ['Components/Sites/SiteMoveOut', 'sites.move', 'move-site'], ['Pages/Personal/Sites', 'settings.sites', 'move-site'],
-        ['Pages/Personal/Payments', 'connections.payments', 'take-payments'], ['Pages/Personal/StreamIn', 'broadcasts.send', 'first-broadcast']]) {
+        ['Pages/Organizations/OpenAccounts', 'organizations.open-accounts', 'open-accounts'], ['Pages/Personal/Payments', 'connections.payments', 'take-payments'], ['Pages/Personal/StreamIn', 'broadcasts.send', 'first-broadcast']]) {
         assert.ok(read('resources/js/' + file + '.vue').includes(`surface="${surface}" flow="${flow}"`), file);
         assert.ok(json('resources/flows/' + flow + '.json').launch.some((l) => l.surface === surface), flow);
     }

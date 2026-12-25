@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Services\Assistant\AssistantService;
+use App\Services\Flows\Box\BooksGuide;
+use App\Services\Flows\FlowHolder;
 use App\Services\Organizations\Books\CostReader;
 use App\Services\Organizations\Books\OpenBooks;
 use App\Services\Organizations\Books\SpokenBooks;
@@ -230,5 +232,56 @@ class OpenBooksTest extends TestCase
         $offer = collect(OrgAccounts::services())->keyBy('id');
         $this->assertSame([['read'], 'accounts'], [$offer['azure_costs']['uses'], $offer['azure_costs']['group']]);
         $this->assertNotNull($offer['twilio_costs']['note']);
+    }
+
+    public function test_the_assistant_writes_a_line_after_its_card_and_only_for_a_person_who_manages_the_money(): void
+    {
+        $agent = $this->person('agent@example.org');
+        $org = $this->madeOrg($agent, 'Garden Club');
+        $u = (string) $agent->id;
+        $tool = app(SpokenBooks::class);
+        $said = $tool->prepared($u, ['text' => 'Write down a cost of 12.50 dollars for Google Cloud.']);
+        $this->assertSame(['action' => 'cost', 'organization' => 'Garden Club', 'title' => 'Google Cloud', 'amount' => '12.50', 'currency' => 'USD', 'day' => '2027-02-10', 'organization_id' => $org], $said);
+        $this->assertNull($tool->missing($u, $said));
+        $this->assertSame(0, DB::table('org_book_entries')->count(), 'the words alone write nothing');
+        $this->assertStringContainsString('The line is written in the accounts of Garden Club.', $tool->write($u, $said)['text']);
+        $this->assertSame(['cost', 'Google Cloud', 1250, 'USD'], array_values((array) DB::table('org_book_entries')->first(['kind', 'title', 'amount_minor', 'currency'])));
+
+        // Two organizations: the name decides, and with no name the assistant asks.
+        $this->madeOrg($agent, 'River Choir');
+        $this->assertNotNull($tool->missing($u, ['text' => 'Add a receipt of 5 euros from the book sale']));
+        $two = $tool->prepared($u, ['text' => 'Add a receipt of 5 euros from the book sale to the accounts of the Garden Club']);
+        $this->assertSame(['receipt', 'the book sale', '5', 'EUR', $org], [$two['action'], $two['title'], $two['amount'], $two['currency'], $two['organization_id']]);
+        $this->assertSame(['read', $org], array_values(array_intersect_key($tool->prepared($u, ['text' => 'Read our running costs of the Garden Club']), ['action' => 1, 'organization_id' => 1])));
+        $this->assertNotNull($tool->missing($u, ['text' => 'Write down a cost']));
+        $this->assertNotNull($tool->missing($u, ['action' => 'cost', 'title' => 'Paper', 'amount' => 'much', 'currency' => 'USD', 'organization' => 'Garden Club']));
+
+        // The name on the card is the name of the organization the line goes to, whatever the call said.
+        $mixed = $tool->prepared($u, ['organization_id' => $org, 'organization' => 'River Choir', 'action' => 'cost']);
+        $this->assertSame(['Garden Club', $org], [$mixed['organization'], $mixed['organization_id']]);
+        $this->assertNotNull($tool->missing($u, ['organization_id' => $org]), 'an id alone is no act');
+
+        // A stranger with the card of the agent writes nothing.
+        $stranger = $this->person('stranger@example.org');
+        $this->assertNotNull($tool->missing((string) $stranger->id, ['text' => 'Write down a cost of 12.50 dollars for Google Cloud in the accounts of the Garden Club']));
+        $this->assertSame('Only a person who manages the organization does this.', $tool->write((string) $stranger->id, $said)['text']);
+        $this->assertSame(1, DB::table('org_book_entries')->count());
+    }
+
+    public function test_the_guide_reads_each_step_and_looks_at_the_page_as_a_visitor(): void
+    {
+        $agent = $this->person('agent@example.org');
+        $org = $this->madeOrg($agent, 'Garden Club');
+        $guide = app(BooksGuide::class);
+        $as = fn ($who, string $id) => $guide->run($id, FlowHolder::person($who), ['answers' => ['org' => ['id' => $org]], 'organization_id' => $org]);
+        $this->assertSame([$org], array_column($as($agent, 'books.orgs')['items'], 'id'));
+        $this->assertSame([false, false, false], array_map(fn ($s) => $as($agent, $s)['done'], ['books.costs', 'books.button', 'books.open']));
+        $this->assertSame('refused', $as($agent, 'books.test')['status']);
+        $this->open($agent, $org);
+        $this->postJson($this->url($org).'/lines', $this->line())->assertOk();
+        $this->assertSame([true, false, true], array_map(fn ($s) => $as($agent, $s)['done'], ['books.costs', 'books.button', 'books.open']));
+        $this->assertStringContainsString('paid 12.50 USD', $as($agent, 'books.test')['words']);
+        $stranger = $this->person('stranger@example.org');
+        $this->assertSame([[], false, 'refused'], [$as($stranger, 'books.orgs')['items'], $as($stranger, 'books.costs')['done'], $as($stranger, 'books.test')['status']]);
     }
 }

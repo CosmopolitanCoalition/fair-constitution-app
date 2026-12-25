@@ -139,7 +139,8 @@
                 "board-chair-vote",
                 "worker-representation",
                 "issue-trade-shares",
-                "discord-roles"
+                "discord-roles",
+                "open-accounts"
             ]
         },
         "Pay": {

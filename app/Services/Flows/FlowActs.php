@@ -209,6 +209,12 @@ class FlowActs
         'mapdata.get' => ['writes' => true, 'fields' => [], 'class' => Box\MapDataGuide::class],
         'mapdata.share' => ['writes' => true, 'fields' => [], 'class' => Box\MapDataGuide::class],
         // Rows W-1106, W-1107, W-0750, W-0543, W-0606: the guides whose one missing part is a key or a sign-in of the person.
+        // W-1120: the guide to the open accounts of an organization.
+        'books.orgs' => ['writes' => false, 'fields' => [], 'class' => Box\BooksGuide::class],
+        'books.costs' => ['writes' => false, 'fields' => [], 'class' => Box\BooksGuide::class],
+        'books.button' => ['writes' => false, 'fields' => [], 'class' => Box\BooksGuide::class],
+        'books.open' => ['writes' => false, 'fields' => [], 'class' => Box\BooksGuide::class],
+        'books.test' => ['writes' => true, 'fields' => ['organization_id'], 'class' => Box\BooksGuide::class],
         'keys.orgs' => ['writes' => false, 'fields' => [], 'class' => Box\KeysGuide::class],
         'keys.bot' => ['writes' => false, 'fields' => [], 'class' => Box\KeysGuide::class],
         'keys.roles' => ['writes' => false, 'fields' => [], 'class' => Box\KeysGuide::class],
