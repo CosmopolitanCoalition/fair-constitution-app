@@ -77,6 +77,8 @@ final class Scenarios
         // Lane GF5-C (Flows\Home\HomeWorlds): a sample screen waiting to be paired, a sample event today.
         'screen' => ['with' => ['name'], 'names' => ['name']],
         'event' => ['with' => ['title', 'at'], 'names' => ['title']],
+        // Work row W-1116 (Flows\Home\HomeWorlds): a sample town the person lives in, large enough to show as an area.
+        'map-home' => ['with' => ['town'], 'names' => ['town']],
         // Lane GF11 (Flows\Box\BoxWorlds): a request to link from a sample box.
         'box-link' => ['with' => ['name'], 'names' => ['name']],
         'box-peer-link' => ['with' => ['name'], 'names' => ['name']],
@@ -440,7 +442,7 @@ final class Scenarios
                 'town', 'open-election', 'advocate-case' => app(Worlds\CitizenWorlds::class)->build(
                     (string) $thing['make'], (array) ($thing['with'] ?? []), $holder, $cast, (string) $s['id'], (string) ($thing['as'] ?? $i)),
                 'leg-session', 'leg-sitting', 'leg-committee', 'leg-petition' => app(Worlds\LegislatureWorlds::class)->build((string) $thing['make'], $for, $cast, (array) ($thing['with'] ?? [])),
-                'screen', 'event' => app(\App\Services\Flows\Home\HomeWorlds::class)->build((string) $thing['make'], $for, (array) ($thing['with'] ?? [])),
+                'screen', 'event', 'map-home' => app(\App\Services\Flows\Home\HomeWorlds::class)->build((string) $thing['make'], $for, (array) ($thing['with'] ?? [])),
                 'box-link', 'box-peer-link' => app(\App\Services\Flows\Box\BoxWorlds::class)->build((string) $thing['make'], $for, (array) ($thing['with'] ?? [])),
                 'exo-executive', 'exo-count', 'exo-town', 'exo-chamber' => app(Worlds\ExoWorlds::class)->build((string) $thing['make'], $for, $cast, (array) ($thing['with'] ?? [])),
                 'heard-case', 'jury-case', 'witness-case', 'appeal-case' => app(Worlds\CourtRoomWorlds::class)->build((string) $thing['make'], $holder->user, $cast, (array) ($thing['with'] ?? [])),

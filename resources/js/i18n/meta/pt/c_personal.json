@@ -2250,10 +2250,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "atb_hide": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "atb_intro": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -2270,46 +2266,9 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "atb_me_note": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "atb_me_off": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "atb_me_off_said": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "atb_me_on": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "atb_me_on_said": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "atb_me_put": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "atb_me_remove": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "atb_me_title": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
-  },
-  "atb_node_list": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "atb_node_note": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "'Lugar de origem' is a birthplace; the home place is where the person lives."
   },
   "atb_node_off": {
     "status": "machine",
@@ -2328,15 +2287,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "atb_node_place_chosen": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "atb_node_place_hint": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "'Lugar de origem' is a birthplace; the same page already says 'lugar de residência'."
-  },
-  "atb_node_place_move": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -2397,10 +2347,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "atb_saved": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "atb_show": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },

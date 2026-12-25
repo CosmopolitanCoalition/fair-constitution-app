@@ -10252,10 +10252,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "Choose a smallest group between 1 and :max_k_floor people.": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "Choose a sound or video file.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"

@@ -143,6 +143,9 @@ class FlowActs
         // W-1109: the guide that makes a task list (resources/flows/work-list.json).
         'worklists.make' => ['writes' => true, 'fields' => ['name', 'numbers', 'title'], 'class' => Home\WorkListGuide::class],
         'worklists.read' => ['writes' => false, 'fields' => [], 'class' => Home\WorkListGuide::class],
+        // W-1116: the guide of the map choice (resources/flows/map-presence.json).
+        'mapchoice.save' => ['writes' => true, 'fields' => ['level', 'who', 'sure', 'name'], 'class' => Home\MapPresenceGuide::class],
+        'mapchoice.read' => ['writes' => false, 'fields' => [], 'class' => Home\MapPresenceGuide::class],
         'calendar.day' => ['writes' => false, 'fields' => [], 'class' => Home\CalendarGuide::class],
         // Work row W-0967: the caption language of a person, for the meeting-transcript guide.
         'transcript.captions' => ['writes' => true, 'fields' => ['choice'], 'class' => Home\TranscriptGuide::class],

@@ -144,7 +144,7 @@ export const PAGE_LEARN = {
     'device-car': { controls: ['c_personal.dvs_car_lead', 'c_personal.dvs_car_send'], go: ['settings-interfaces'], guide: 'assistant-app' },
     'settings-notifier': { controls: ['c_personal.ntf_save', 'c_personal.ntf_presence_mark_home', 'c_personal.ntf_record_refresh'], go: ['settings-watches', 'settings-notifications'] },
     'settings-watches': { controls: ['c_personal.wch_new_save', 'c_personal.wch_cancel', 'c_personal.wch_refresh'], go: ['settings-notifier'] },
-    'settings-map': { controls: ['c_personal.atb_me_put', 'c_personal.atb_show', 'c_personal.atb_node_list'], go: ['atlas', 'profile-settings'] },
+    'settings-map': { controls: ['c_personal.mpc_person_start', 'c_personal.mpc_person_hide', 'c_personal.mpc_node_start'], go: ['atlas', 'profile-settings'] },
     'settings-economy-achievements': { controls: ['c_personal.mls_eco_all', 'c_personal.mls_eco_show'], go: ['profile-settings'] },
     'settings-record-translation': { controls: ['c_personal.rtr_find_language', 'c_personal.rtr_save', 'c_personal.rtr_retry'], go: ['settings-interfaces'] },
     'settings-calendar-sync': { controls: ['c_personal.dav_make', 'c_personal.dav_copy', 'c_personal.dav_revoke'], go: ['workspace-calendar', 'workspace-contacts'] },

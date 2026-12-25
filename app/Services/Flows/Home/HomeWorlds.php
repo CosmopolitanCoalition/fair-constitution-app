@@ -8,6 +8,7 @@ use App\Services\Flows\Practice\Rehearsal;
 use App\Services\Flows\Practice\Scenarios;
 use App\Services\Personal\CalendarBooking;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 /**
  * Lane GF5-C: the sample things of the home flows' practice scenarios (Practice\Scenarios builders
@@ -17,6 +18,8 @@ use Illuminate\Support\Facades\DB;
  *           screen makes it, with the fixed sample code SAMPLE_CODE so the page can name it.
  *   event   one event on the person's own calendar today, booked through CalendarBooking (the
  *           same path the calendar-event flow and the Calendar page use).
+ *   map-home  a sample town of 40000 people the person lives in, the smallest place of their home, so
+ *           the map guide has an area to show (W-1116).
  */
 final class HomeWorlds
 {
@@ -42,6 +45,7 @@ final class HomeWorlds
 
         return match ($make) {
             'screen' => $this->screen((string) ($with['name'] ?? __('Sample screen'))),
+            'map-home' => $this->mapHome($for, (string) ($with['town'] ?? __('Sample town'))),
             'event' => $this->event($for, (string) ($with['title'] ?? __('Sample event')), (string) ($with['at'] ?? '17:00')),
         };
     }
@@ -54,6 +58,22 @@ final class HomeWorlds
         self::$screen = ['build' => Scenarios::$builds, 'name' => $name, 'code' => self::SAMPLE_CODE];
 
         return ['name' => $name, 'code' => self::SAMPLE_CODE];
+    }
+
+    private function mapHome(?User $for, string $town): array
+    {
+        if ($for === null) {
+            return [];
+        }
+        $id = (string) Str::uuid();
+        DB::table('jurisdictions')->insert(['id' => $id, 'name' => $town, 'slug' => 'practice-'.$id, 'adm_level' => 90, 'population' => 40000,
+            'is_active' => true, 'created_at' => now(), 'updated_at' => now()]
+            // The count needs a point. The sample town has one in the open sea, and it goes with the rehearsal.
+            + (DB::connection()->getDriverName() === 'pgsql' ? ['centroid' => DB::raw('ST_SetSRID(ST_MakePoint(0, 0), 4326)')] : []));
+        DB::table('residency_confirmations')->insert(['id' => (string) Str::uuid(), 'user_id' => (string) $for->getKey(), 'jurisdiction_id' => $id,
+            'days_confirmed' => 30, 'confirmed_at' => now(), 'is_active' => true]);
+
+        return ['town' => $town];
     }
 
     private function event(?User $for, string $title, string $at): array

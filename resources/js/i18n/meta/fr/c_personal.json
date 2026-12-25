@@ -2248,10 +2248,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "atb_hide": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "atb_intro": {
     "status": "machine",
     "provider": "second-pass:claude-sonnet-5-6",
@@ -2269,48 +2265,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "atb_me_note": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "The sentence about fewer people was badly built."
-  },
-  "atb_me_off": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "atb_me_off_said": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "atb_me_on": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "atb_me_on_said": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "atb_me_put": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "atb_me_remove": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "atb_me_title": {
     "status": "machine",
     "provider": "second-pass:claude-sonnet-5-6",
     "second_pass_reason": "Same spelling of atlas as in the rest of the file."
-  },
-  "atb_node_list": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "atb_node_note": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "Home place is lieu de résidence elsewhere in the file, and it is the operator's place."
   },
   "atb_node_off": {
     "status": "machine",
@@ -2329,14 +2287,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "atb_node_place_chosen": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "atb_node_place_hint": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "atb_node_place_move": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -2397,10 +2347,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "atb_saved": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "atb_show": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },

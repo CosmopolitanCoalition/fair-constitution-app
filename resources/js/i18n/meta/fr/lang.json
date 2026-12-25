@@ -10294,11 +10294,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "Choose a smallest group between 1 and :max_k_floor people.": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "\"Un plus petit groupe\" means a smaller group, not the smallest size allowed."
-  },
   "Choose a sound or video file.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"

@@ -3,7 +3,7 @@
     "version": 2,
     "chapters": [
         { "id": "box", "title": "ch_box", "flows": ["first-start", "voice-setup", "add-person", "connect-account", "set-up-bundle", "map-data", "reach-box", "own-domain", "manage-domain", "box-certificates", "home-names", "own-mail", "second-account", "take-payments", "phone-assistant", "site-search", "move-site", "toolkit-printing", "back-up-box"] },
-        { "id": "household", "title": "ch_household", "flows": ["invite-household", "pair-screen", "bluetooth-speaker", "add-task", "calendar-event", "work-list", "make-routine", "first-broadcast"] },
+        { "id": "household", "title": "ch_household", "flows": ["invite-household", "pair-screen", "bluetooth-speaker", "add-task", "calendar-event", "work-list", "map-presence", "make-routine", "first-broadcast"] },
         { "id": "resident", "title": "ch_resident", "flows": ["become-resident", "first-live-room", "meeting-transcript", "speak-in-hall", "sign-petition", "start-petition", "ranked-ballot", "vote-referendum", "endorse-candidate", "stand-for-office", "make-agreement"] },
         { "id": "legislator", "title": "ch_legislator", "flows": ["chamber-vote", "propose-bill", "budget-act", "committee-preferences", "emergency-powers", "nominate-judge", "union-vote", "sitting-member"] },
         { "id": "speaker", "title": "ch_speaker", "flows": ["speaker-session", "sitting-clerk", "committee-meeting"] },

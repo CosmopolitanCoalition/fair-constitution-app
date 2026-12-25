@@ -13,6 +13,26 @@ Changes one of a short list of your own settings, after you approve it.
 
 ## Tools
 
+### How you show on the map (`mpc_read`)
+
+- What it does: Say how the person shows on the map and who sees it. The operator also hears it for this box.
+- Reads: Your own map choice.
+- Writes: Nothing.
+- Approval: It reads only. It changes nothing.
+- Smallest device level: S1 (a device that only speaks).
+- Words that start it: "How do I show on the map", "How am I shown on the map", "Who sees me on the map", "Am I on the map", "My map choice".
+- State: Built.
+
+### Change how you show on the map (`mpc_set`)
+
+- What it does: Hide the person on the map, count them without a name, or show them as a whole area of their confirmed home. A closer square is picked on the Map settings page.
+- Reads: Your own map choice and the names of the places of your confirmed home.
+- Writes: Your map choice, after you approve the sentence that says what will show and who sees it.
+- Approval: It asks you first. It acts only after you approve the card.
+- Smallest device level: S1 (a device that only speaks).
+- Words that start it: "Hide me on the map", "Hide me from the map", "Take me off the map", "Count me on the map", "Put me on the map", "Show me on the map", "Change how I show on the map", "Hide this box on the map", "Hide the box on the map", "Take this box off the map", "Show this box on the map".
+- State: Built.
+
 ### Change one of my settings (`pac_setting`)
 
 - What it does: Change one of these settings of yours: theme, language, time zone, notification choices, quiet hours, captions. It never changes a password, a key, a sharing setting or a security setting.

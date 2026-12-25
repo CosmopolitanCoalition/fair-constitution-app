@@ -60,6 +60,8 @@ class AssistantTools
         'bkp_status',
         // Rows W-0511, W-0513.
         'bkp_act',
+        // Work row W-1116.
+        'mpc_read', 'mpc_set',
         // Work row W-1111: ask for a change of the code of this box, and hear where it stands.
         'cdw_change',
         // Rows W-0779, W-0793.
@@ -150,6 +152,10 @@ class AssistantTools
         // Rows W-0511, W-0513: the owner right, the kind and how often are checked before the card.
         if ($toolId === \App\Services\Backup\SpokenBackups::TOOL) {
             return app(\App\Services\Backup\SpokenBackups::class)->missing($userId, $args);
+        }
+        // W-1116: every rule of a map choice is asked before the card.
+        if ($toolId === \App\Services\Atlas\SpokenMapChoice::SET) {
+            return app(\App\Services\Atlas\SpokenMapChoice::class)->missing($userId, $args);
         }
         // W-1050: the act and the request are checked before the card.
         if ($toolId === \App\Services\Sites\Toolkit\ToolkitTools::ACT) {
@@ -288,6 +294,9 @@ class AssistantTools
                 ? app(\App\Services\Flows\Box\BackupGuide::class)->words() : __(\App\Services\Flows\Box\BackupGuide::NOT_OWNER), 'data' => []],
             // Rows W-0511, W-0513: a backup now, its plan, a restore test, and the backup drive.
             'bkp_act' => app(\App\Services\Backup\SpokenBackups::class)->run($userId, $args),
+            // Work row W-1116: how the person shows on the map. The change ran through an approval first.
+            'mpc_read' => app(\App\Services\Atlas\SpokenMapChoice::class)->read($userId),
+            'mpc_set' => app(\App\Services\Atlas\SpokenMapChoice::class)->run($userId, $args),
             // Rows W-0779, W-0793: the map data and the communities of Earth. The get and the stop ran through an approval first.
             'mbd_status', 'mbd_get', 'mbd_stop' => app(\App\Services\Node\MapDataTools::class)->run($userId, $permit->toolId),
             'nbx_status', 'nbx_mail_test', 'nbx_records', 'nbx_names_test', 'nbx_tunnel' => app(Network\BoxNameTools::class)->run($userId, $permit->toolId, $args),

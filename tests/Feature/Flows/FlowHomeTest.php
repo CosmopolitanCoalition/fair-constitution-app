@@ -6,6 +6,7 @@ use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\RedirectIfSetupIncomplete;
 use App\Models\AuditEntry;
 use App\Models\User;
+use App\Services\Atlas\ResidencePoint;
 use App\Services\AuditService;
 use App\Services\Devices\DevicePairing;
 use App\Services\Flows\FlowRegistry;
@@ -27,7 +28,7 @@ use Tests\TestCase;
 
 /**
  * Lane GF5-C - the home and personal flows (resources/flows/make-routine.json, pair-screen.json,
- * invite-household.json, calendar-event.json, work-list.json).
+ * invite-household.json, calendar-event.json, work-list.json, map-presence.json).
  *
  * One test per flow. Each walks practice end to end through the flow API, as the page does: every
  * read, every act through the real service (Routines, Devices\PairApproval, Households,
@@ -45,7 +46,7 @@ class FlowHomeTest extends TestCase
     use RefusalWords, SpokenWalk;
 
     /** The flows this test walks end to end. FlowPracticeProofTest walks every other flow file. */
-    public const WALKS = ['calendar-event', 'invite-household', 'make-routine', 'pair-screen', 'work-list'];
+    public const WALKS = ['calendar-event', 'invite-household', 'make-routine', 'map-presence', 'pair-screen', 'work-list'];
 
     private const MIGRATIONS = [
         '2026_11_02_120000_create_personal_workspace_tables', '2026_11_04_200000_create_node_choices_table', '2026_12_03_120000_create_personal_notes_table',
@@ -56,7 +57,7 @@ class FlowHomeTest extends TestCase
         '2026_12_16_110000_create_assistant_refusals_table', '2026_12_16_120000_create_assistant_tool_switches',
         '2026_12_17_120000_create_device_pairings', '2026_12_19_130000_add_layout_to_device_pairings', '2026_12_22_130000_create_screen_acts',
         '2026_12_27_180000_device_owner_room_level', '2027_01_05_100000_create_sign_in_tries',
-        '2027_02_01_130000_tasks_hold_a_work_list',
+        '2027_02_01_130000_tasks_hold_a_work_list', '2027_01_04_210000_create_atlas_boot_tables', '2027_02_03_100000_create_map_choices',
     ];
 
     protected function setUp(): void
@@ -94,6 +95,36 @@ class FlowHomeTest extends TestCase
             $t->timestampTz('revoked_at')->nullable();
             $t->timestampsTz();
             $t->softDeletesTz();
+        });
+        // W-1116: the places and the homes the map guide reads. The point of a place is a PostGIS read.
+        foreach (['jurisdictions', 'residency_confirmations', 'atlas_settings', 'atlas_people_optins', 'atlas_people_cells', 'atlas_listed_points', 'map_choices'] as $table) {
+            Schema::dropIfExists($table);
+        }
+        Schema::create('jurisdictions', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('parent_id')->nullable();
+            $t->string('name');
+            $t->string('slug')->nullable();
+            $t->integer('adm_level')->default(0);
+            $t->bigInteger('population')->nullable();
+            $t->boolean('is_active')->default(true);
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        Schema::create('residency_confirmations', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('user_id');
+            $t->uuid('jurisdiction_id');
+            $t->integer('days_confirmed')->default(0);
+            $t->timestampTz('confirmed_at')->nullable();
+            $t->boolean('is_active')->default(true);
+        });
+        $this->app->instance(ResidencePoint::class, new class extends ResidencePoint
+        {
+            public function forPlace(string $jurisdictionId): ?array
+            {
+                return [10.0, 20.0];
+            }
         });
         foreach (self::MIGRATIONS as $m) {
             (require base_path("database/migrations/$m.php"))->up();
@@ -412,6 +443,45 @@ class FlowHomeTest extends TestCase
         $this->assertSame('person', DB::table('task_history')->sole()->by_kind);
     }
 
+    /** W-1116: the guide of the map choice. */
+    public function test_map_presence_practice_leaves_nothing_then_real_mode_saves_the_choice(): void
+    {
+        $ann = $this->person('Ann');
+        $this->actingAs($ann);
+        $f = 'map-presence';
+        $q = '?mode=practice';
+        $before = $this->rows();
+        $this->answer($f, $q, 'level', ['value' => 'area']);
+        $this->next($f, $q, 'level', 'who');
+        $this->answer($f, $q, 'who', ['value' => 'public']);
+        $this->next($f, $q, 'who', 'sure');
+        $this->answer($f, $q, 'sure', ['value' => 'yes']);
+        $this->next($f, $q, 'sure', 'name');
+        $this->answer($f, $q, 'name', ['value' => 'yes']);
+        $this->next($f, $q, 'name', 'save');
+        $before = $this->rows();
+        $said = 'Shown on the map as the area Sample town. Anybody on the internet can see and copy this.';
+        $this->postJson('/api/flows/'.$f.'/acts/save'.$q)->assertOk()->assertJsonPath('act.status', 'accepted')->assertJsonPath('act.words', $said);
+        $this->assertSame($before, $this->rows());
+        $this->next($f, $q, 'save', 'heard');
+        $this->assertSame($said, $this->getJson('/api/flows/'.$f.'/steps/heard'.$q)->assertOk()->json('words'));
+        $this->next($f, $q, 'heard', 'next');
+        $this->finishPractice($f, 'next', ['start' => 'hidden', 'move' => 'hides']);
+
+        // For real, in a town of her own. "No" to everybody keeps it to the people signed in here.
+        $town = (string) Str::uuid();
+        DB::table('jurisdictions')->insert(['id' => $town, 'name' => 'Riverton', 'adm_level' => 3, 'population' => 9000]);
+        DB::table('residency_confirmations')->insert(['id' => (string) Str::uuid(), 'user_id' => (string) $ann->id, 'jurisdiction_id' => $town]);
+        $this->answer($f, '', 'level', ['value' => 'area']);
+        $this->answer($f, '', 'who', ['value' => 'public']);
+        $this->answer($f, '', 'sure', ['value' => 'no']);
+        $this->answer($f, '', 'name', ['value' => 'no']);
+        $this->next($f, '', 'name', 'save');
+        $this->postJson('/api/flows/'.$f.'/acts/save')->assertOk()->assertJsonPath('act.words', 'Shown on the map as the area Riverton. People signed in on this box see this.');
+        $row = DB::table('map_choices')->sole();
+        $this->assertSame(['area', $town, 'signed_in', '[]'], [$row->level, $row->place_id, $row->audience, $row->fields]);
+    }
+
     public function test_the_proof_walks_of_the_four_scenarios_run_and_leave_nothing(): void
     {
         $ann = $this->person('Ann');
@@ -444,7 +514,7 @@ class FlowHomeTest extends TestCase
         foreach ($walked as $id => $walks) {
             $ends[$id] = array_values(array_unique(array_map(fn ($w) => $w['end'] === 'finished' ? 'finishes' : 'stops at '.$w['at'], $walks)));
         }
-        $this->assertSame(['calendar-event' => ['finishes'], 'invite-household' => ['stops at link'], 'make-routine' => ['finishes'], 'pair-screen' => ['stops at where'], 'work-list' => ['finishes']], $ends);
+        $this->assertSame(['calendar-event' => ['finishes'], 'invite-household' => ['stops at link'], 'make-routine' => ['finishes'], 'map-presence' => ['finishes'], 'pair-screen' => ['stops at where'], 'work-list' => ['finishes']], $ends);
         // The time by voice is kept as a time field keeps it.
         $run = DB::table('flow_runs')->where('flow_id', 'calendar-event')->first();
         $this->assertSame(['time' => '09:00'], json_decode((string) $run->answers, true)['time'], 'the last walk said "9 am"');
