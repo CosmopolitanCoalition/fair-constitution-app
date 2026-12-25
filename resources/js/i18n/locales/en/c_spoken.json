@@ -814,5 +814,11 @@
   "spoken_words_tool_pvn_enter_stop": "Stop coming in through a linked box; Close the way in through the linked box",
   "spoken_words_tool_pvn_carry": "Let linked boxes in through this box; Do not let linked boxes in through this box; Stop the way in of the box; Let the box in again",
   "spoken_words_keywords_private_network": "private network; meeting point; tailscale; headscale; vpn",
-  "spoken_words_names_private_network": "set up the private network; make a meeting point; join a private network; connect my boxes privately; come in through a linked box"
+  "spoken_words_names_private_network": "set up the private network; make a meeting point; join a private network; connect my boxes privately; come in through a linked box",
+  "spoken_words_tool_pvd_list": "Which of my phones are on the private network; Which devices are on the private network; Is my phone on the private network",
+  "spoken_words_tool_pvd_remove": "Take the device off the private network; I lost my phone; Remove the phone from the private network",
+  "spoken_words_tool_pvd_exit": "Send the internet through this box; Let the devices use the internet through this box; Do not send the internet through this box; Switch off the exit node",
+  "spoken_words_tool_pvd_let": "Let the devices of the box open this box; Do not let the devices of the box open this box",
+  "spoken_words_keywords_own_device": "phone away from home; exit node; device on the network",
+  "spoken_words_names_own_device": "add my phone to the network; add my computer to the network; open the box from my phone; open the box from everywhere"
 }

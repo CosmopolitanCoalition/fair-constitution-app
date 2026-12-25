@@ -175,7 +175,7 @@ class PrivateNetworkTools
     }
 
     /** @return array{state?: string} */
-    private static function said(string $message, string $off, string $on): array
+    public static function said(string $message, string $off, string $on): array
     {
         $text = ' '.mb_strtolower($message).' ';
         foreach (['off' => $off, 'on' => $on] as $state => $list) {

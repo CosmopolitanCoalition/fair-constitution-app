@@ -38,7 +38,7 @@ class FlowSetupTest extends TestCase
     use RefusalWords, SpokenWalk;
 
     /** The flows this test walks end to end. FlowPracticeProofTest walks every other flow file. */
-    public const WALKS = ['own-domain', 'manage-domain', 'box-certificates', 'reach-box', 'set-up-bundle', 'own-mail', 'home-names', 'close-box', 'private-network'];
+    public const WALKS = ['own-domain', 'manage-domain', 'box-certificates', 'reach-box', 'set-up-bundle', 'own-mail', 'home-names', 'close-box', 'private-network', 'own-device'];
 
     private const MIGRATIONS = [
         '2026_11_02_120000_create_personal_workspace_tables', '2026_11_04_200000_create_node_choices_table', '2026_12_03_120000_create_personal_notes_table',
@@ -47,7 +47,7 @@ class FlowSetupTest extends TestCase
         '2026_12_14_100000_household_decision_rule_and_successor', '2026_12_16_120000_create_assistant_tool_switches', '2026_12_17_110000_create_node_bundles_table',
         '2026_12_17_140000_create_node_public_access', '2026_12_17_160000_create_node_measure_samples', '2026_12_18_100000_create_item_audiences', '2026_12_18_150000_create_addresses_and_credential_assets',
         '2026_12_18_170000_create_node_zone_and_relays', '2026_12_25_110000_create_node_bundle_requests', '2026_12_27_100000_create_relationship_roles', '2027_01_24_170000_node_bundle_requests_lease',
-        '2027_02_03_100000_create_node_firewall', '2027_02_04_100000_create_private_network', '2027_02_05_100000_private_network_ways',
+        '2027_02_03_100000_create_node_firewall', '2027_02_04_100000_create_private_network', '2027_02_05_100000_private_network_ways', '2027_02_06_100000_private_network_devices',
     ];
 
     private string $dir;
@@ -252,6 +252,8 @@ class FlowSetupTest extends TestCase
             'close-box' => ['finishes'],
             // The two ports and the name of a meeting point are read on a screen.
             'private-network' => ['finishes', 'stops at ports', 'finishes'],
+            // The code of a device is a secret, so it is on a screen only.
+            'own-device' => ['stops at code', 'stops at code'],
         ], $ends);
     }
 

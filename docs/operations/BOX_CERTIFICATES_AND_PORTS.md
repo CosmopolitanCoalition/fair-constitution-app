@@ -123,8 +123,8 @@ The page is `/node/network`, the guide is `/flows/private-network`. Linked boxes
 | Part | What it is |
 |---|---|
 | Meeting point | The program Headscale (compose service `meeting`, profile `meeting`). Any box can be one. One is in use at a time, the others stand ready. |
-| Client | The Tailscale client (`private-net`) and a guard (`private-net-pass`), profile `private-net`, on each box that joins. It opens no port. The guard passes only `/api/federation/`. On port 7481 it passes the visitors of a box that comes in through a linked one, unopened. |
-| Rules | `app/Services/PrivateNetwork/NetworkPolicy.php`. A box reaches a box only when both say that they are linked, and only on port 7480. Port 7481 is open for one pair only: from the entry box to the box that chose it. All else is refused. |
+| Client | The Tailscale client (`private-net`) and a guard (`private-net-pass`), profile `private-net`, on each box that joins. It opens no port. The guard passes only `/api/federation/`. On port 7481 it passes the visitors of a box that comes in through a linked one, unopened. On ports 443 and 80 it takes the phones and computers of the household. All of these ports are inside the private network only. |
+| Rules | `app/Services/PrivateNetwork/NetworkPolicy.php`. A box reaches a box only when both say that they are linked, and only on port 7480. Port 7481 is open for one pair only: from the entry box to the box that chose it. A phone or computer reaches ports 80 and 443 of its own box, and of a box whose owner lets it in. No box reaches a device. All else is refused. |
 
 What a meeting point needs:
 
@@ -165,7 +165,18 @@ The data of the meeting point is in `storage/app/meeting/data`. A copy is made e
 
 `docker-compose.headscale.yml` is the older way to run a coordinator by hand. A box uses one of the two.
 
-Code: `app/Services/PrivateNetwork/`. Tests: `tests/Feature/PrivateNetworkTest.php`, `tests/Feature/PrivateNetworkWaysTest.php`, `tests/deploy/test_private_net.sh`, `tests/deploy/test_entry_way.php`, `tests/js/privateNetwork.test.mjs`.
+How a phone or computer of the household joins (page `/node/my-devices`, guide `/flows/own-device`):
+
+1. The box is on the private network. The owner of the box, or a grown member of the household of the owner, selects "Make the code". The code works once and ends after an hour. It is shown to that person only, and is in no table and no log.
+2. The person installs the Tailscale app, puts in the address of the meeting point and then the code. No account of the Tailscale company is needed.
+3. The device opens the box at `my.<name of the box>`. The box writes that DNS record (type A, the address of the box on the private network) when it may. If not, the page shows the record to copy. The certificate must cover the name (section 5). Without one the page shows `http://` and the address: the private network encrypts the way, but the browser gives no microphone and no camera there. A public box is opened at its public name.
+4. A lost device is removed on the page. Its key and its place end at the meeting point at once, or as soon as the meeting point answers again.
+
+When the role of the meeting point moves, a box follows by itself. A phone cannot: the page then says "Needs a new code".
+
+The internet through the home (the exit node) is off until the owner switches it on, on the same page. Then the box offers itself with `--advertise-exit-node`, and the rules let only the devices that may open this box use it (`autogroup:internet`, `via` this box). That group holds no address of a home network, so a device does not reach other machines at the home this way.
+
+Code: `app/Services/PrivateNetwork/`. Tests: `tests/Feature/PrivateNetworkTest.php`, `tests/Feature/PrivateNetworkWaysTest.php`, `tests/Feature/PrivateNetworkDevicesTest.php`, `tests/js/myDevices.test.mjs`, `tests/deploy/test_private_net.sh`, `tests/deploy/test_entry_way.php`, `tests/js/privateNetwork.test.mjs`.
 
 ## 7. A key that comes by a pipe, with no page
 

@@ -3,8 +3,11 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Services\Assistant\Network\PersonalDeviceTools;
 use App\Services\Federation\InstanceIdentityService;
 use App\Services\Federation\NodeRecords;
+use App\Services\Flows\Box\OwnDeviceGuide;
+use App\Services\Flows\FlowHolder;
 use App\Services\Node\TlsSites;
 use App\Services\PrivateNetwork\MeetingPoint;
 use App\Services\PrivateNetwork\NetworkPolicy;
@@ -442,6 +445,54 @@ class PrivateNetworkDevicesTest extends PrivateNetworkCase
         $this->actingAs($op)->get('/node/my-devices')->assertOk()->assertInertia(fn (Assert $p) => $p->component('Node/MyDevices', false)->where('may', true)->where('on', true)->has('devices', 1)->missing('code'));
         auth()->logout();
         $this->getJson('/node/my-devices/data')->assertUnauthorized();
+    }
+
+    public function test_the_assistant_lists_and_removes_devices_and_turns_the_switches(): void
+    {
+        $op = $this->leading();
+        $oak = $this->box('Oak');
+        $adult = $this->person(false);
+        $this->family($op, $adult);
+        $this->add($adult, 'Blue phone')->assertOk();
+        $this->add($op, 'Work laptop', 'linux')->assertOk();
+        $tools = app(PersonalDeviceTools::class);
+        [$me, $their] = [(string) $op->id, (string) $adult->id];
+
+        $this->assertStringContainsString('Blue phone, Work laptop', $tools->run($me, 'pvd_list', [])['text']);
+        $this->assertStringNotContainsString('Work laptop', $tools->run($their, 'pvd_list', [])['text']);
+        // A device is never guessed, and a person removes only their own.
+        $this->assertStringContainsString('Blue phone', (string) $tools->missing($their, 'pvd_remove', ['text' => 'i lost my phone']));
+        $this->assertNotNull($tools->missing($their, 'pvd_remove', ['text' => 'remove the work laptop']));
+        $tools->run($their, 'pvd_remove', ['text' => 'take the blue phone off the private network']);
+        $this->assertSame(['Work laptop'], DB::table('node_network_devices')->pluck('name')->all());
+
+        // The switches are for the owner, and need a yes or a no.
+        foreach (['pvd_exit', 'pvd_let'] as $tool) {
+            $this->assertNotNull($tools->missing($their, $tool, ['state' => 'on', 'text' => 'oak box']));
+            $this->assertNotNull($tools->missing($me, $tool, ['text' => 'oak box']));
+        }
+        $this->assertSame(['state' => 'off'], PersonalDeviceTools::switchWords('Do not send the internet through this box'));
+        $this->assertSame(['state' => 'on'], PersonalDeviceTools::switchWords('Let the devices use the internet through this box'));
+        $tools->run($me, 'pvd_exit', ['state' => 'on']);
+        $this->assertTrue((bool) $this->row()->exits);
+        $this->assertNotNull($tools->missing($me, 'pvd_let', ['state' => 'on', 'text' => 'let the devices in']));
+        $tools->run($me, 'pvd_let', ['state' => 'on', 'text' => 'let the devices of the oak box open this box']);
+        $this->assertSame([$oak['server_id']], json_decode((string) $this->row()->lets_in, true));
+    }
+
+    public function test_the_guide_says_how_it_stands_and_holds_no_code(): void
+    {
+        $guide = app(OwnDeviceGuide::class);
+        $keys = fn (User $who) => array_column($guide->run('dev.state', FlowHolder::person($who), [])['lines'], 'key');
+        $op = $this->person();
+        $this->assertSame(['od_no_network_owner'], $keys($op));
+        $this->assertSame(['od_not_you'], $keys($this->person(false)));
+        $op = $this->leading();
+        $this->assertSame(['od_ready', 'od_no_device', 'od_address'], $keys($op));
+        $code = $this->add($op)->json('code.key');
+        $said = $guide->run('dev.state', FlowHolder::person($op), []);
+        $this->assertContains('od_is_waiting', array_column($said['lines'], 'key'));
+        $this->assertStringNotContainsString($code, (string) json_encode($said));
     }
 
     public function test_a_box_before_its_database_update_works_as_before(): void

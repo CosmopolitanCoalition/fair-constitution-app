@@ -541,6 +541,10 @@ class AssistantService
             'pvn_join', 'pvn_move', 'pvn_enter' => ['text' => $message],
             'pvn_itself' => Network\PrivateNetworkTools::switchWords($message),
             'pvn_carry' => ['text' => $message] + Network\PrivateNetworkTools::carryWords($message),
+            // Row W-1112: the phones and computers of the household. The device or the box is named in the person's own words.
+            'pvd_remove' => ['text' => $message],
+            'pvd_exit' => Network\PersonalDeviceTools::switchWords($message),
+            'pvd_let' => ['text' => $message] + Network\PersonalDeviceTools::switchWords($message),
             // W-1037.
             'sit_status', 'sit_move' => ['text' => $message],
             // Lane network-voice (W-0738): the network tools read the problem, the measure, the range and the device from the person's own words.
@@ -1194,6 +1198,10 @@ When the person tells you a lasting fact about themselves that will help later, 
             'pvn_itself' => ['state' => ['type' => 'string', 'enum' => ['on', 'off'], 'description' => 'on: the role moves by itself when the meeting point is gone. off: it stays until the owner moves it']],
             'pvn_carry' => ['state' => ['type' => 'string', 'enum' => ['on', 'off'], 'description' => 'on: let linked boxes come in through this box. off: stop it'],
                 'text' => ['type' => 'string', 'description' => 'The name of one box, when the person speaks of one box only. Leave out for all of them']],
+            'pvd_remove' => ['text' => ['type' => 'string', 'description' => 'The name of the phone or computer, in the person\'s own words']],
+            'pvd_exit' => ['state' => ['type' => 'string', 'enum' => ['on', 'off'], 'description' => 'on: devices of the household may send their internet traffic through this box. off: stop it']],
+            'pvd_let' => ['state' => ['type' => 'string', 'enum' => ['on', 'off'], 'description' => 'on: the devices of the linked box may open this box. off: stop it'],
+                'text' => ['type' => 'string', 'description' => 'The name of the linked box, in the person\'s own words']],
             // W-1037.
             'sit_move' => ['site' => ['type' => 'string', 'description' => 'The full name of the site. Leave out when the person has one site']],
             // Lane network-voice (W-0738).

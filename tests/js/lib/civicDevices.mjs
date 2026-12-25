@@ -79,7 +79,7 @@ export const SPACE_DEFS = {
         // Left out: Setup Step2 (map data), Step3 (districts), Step4 (scale up), Steps/CommunityData (map data),
         // Step5 (the simulation), System/Coverage* (geodata), Dev/* (developer kits), Demo/SimConsole.
         pages: [
-            ...P('Node', 'AssistantShared AssistantStart Backups Bundles ChangeLab CodeWork CodingAgent Commands CommunityDormant Data Exposed Health Home Kind KitOff Lab LocalNames MediaWorker Parity People PrivateNetwork Reach Update Zone'),
+            ...P('Node', 'AssistantShared AssistantStart Backups Bundles ChangeLab CodeWork CodingAgent Commands CommunityDormant Data Exposed Health Home Kind KitOff Lab LocalNames MediaWorker MyDevices Parity People PrivateNetwork Reach Update Zone'),
             ...P('Operator', 'Dns Home Identity Mesh Moderation NodeProfile Operations Roles Versioning'),
             ...P('Setup', 'Bootstrap JoinHost ModeFork OperatorSetup PersonalFirstRun Rehearsal RehearsalSheet SetupFlow StageCard Step0_CosmicAddress Step1_Constants Step6_Confirm Steps/ConnectStep Steps/FirstCall Steps/JoinSteps Steps/Stage8'),
             ...P('Personal', 'Boxes Copies Domains ImportTools Machines MeshHealth NetworkGraph NodeCare OwnSync RecordTranslationSettings RunsWhere TwoNodeCheck'),

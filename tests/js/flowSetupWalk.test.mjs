@@ -19,7 +19,7 @@ const read = (rel) => readFileSync(new URL('../../' + rel, import.meta.url), 'ut
 const json = (rel) => JSON.parse(read(rel));
 // Wave Q (rows W-0498, W-0824): manage-domain and box-certificates walk on the same harness.
 // Rows W-0501, W-0673: own-mail and home-names.
-const FLOWS = ['own-domain', 'manage-domain', 'box-certificates', 'reach-box', 'set-up-bundle', 'own-mail', 'home-names', 'close-box', 'private-network'];
+const FLOWS = ['own-domain', 'manage-domain', 'box-certificates', 'reach-box', 'set-up-bundle', 'own-mail', 'home-names', 'close-box', 'private-network', 'own-device'];
 const CAT = englishCatalogue();
 const BOX = Object.fromEntries(Object.entries(CAT).filter(([k]) => k.startsWith('c_flow_setup.')).map(([k, v]) => [k.slice(13), v]));
 
@@ -53,6 +53,7 @@ function reply(service) {
         case 'net.state': return { ...r, may_act: true, lines: [{ key: 'pn_none' }, { key: 'pn_offer', args: { name: 'Sample box' } }] };
         case 'net.doors': return { ...r, may_act: true, lines: [{ key: 'pn_door_first', args: { name: 'Sample box' } }, { key: 'pn_door_more', args: { name: 'Pine box' } }], links: [{ key: 'pn_open_page', href: '/node/network' }] };
         case 'net.ports': return { ...r, lines: ['pn_dns', 'pn_port_web', 'pn_port_find', 'pn_cert_ok'].map((key) => ({ key })), records: [{ about: 'meeting', value: 'net.box.example.org' }], links: [{ key: 'pn_open_page', href: '/node/network' }] };
+        case 'dev.state': return { ...r, may_act: true, lines: [{ key: 'od_ready' }, { key: 'od_is_waiting', args: { name: 'Sample phone' } }, { key: 'od_address', args: { address: 'https://my.box.example.org' } }], links: [{ key: 'od_open_page', href: '/node/my-devices' }] };
         case 'ports.state': return { ...r, may_act: true, lines: [{ key: 'cb_trial', args: { n: 90 } }, { key: 'cb_said_not_kept' }] };
         case 'ports.list': return { ...r, lines: [{ key: 'cb_row', args: { name: 'Pages of this box' }, keys: { reach: 'cb_r_mesh' } }, { key: 'cb_odd_who', args: { port: '9999', who: 'sample' } }] };
         case 'ports.blocked': return { ...r, lines: [{ key: 'cb_stop_outside_tried', args: { name: 'Remote sign-in', port: '22' } }] };
@@ -133,7 +134,7 @@ const JOB = {
     'manage-domain': { domain: 'host', box: 'host', host: 'host', stop: 'stop', owner: 'alias', alias: 'alias', 'set-alias': 'alias', warn: 'remove', remove: 'remove' },
     'box-certificates': { authority: 'service', contact: 'service', save: 'service', 'key-domain': 'key', 'key-make': 'key', key: 'key', name: 'grant', box: 'grant', give: 'grant', address: 'request', ask: 'request', renew: 'renew' },
 };
-const ALL = { 'own-domain': D, 'manage-domain': MD, 'box-certificates': BC, 'reach-box': { host: { host: 'box.example.com' } }, 'own-mail': { box: BOXES, line: { value: 'tls' }, address: { host: 'home.example.org' }, service: { mx: 'mx1.example.net', spf: '' } }, 'home-names': {}, 'close-box': {}, 'private-network': {}, 'set-up-bundle': { pick: { id: 'mail_calendar', name: 'Mail and calendar', first: 'account', second: 'mail' }, test: { status: 'accepted' } } };
+const ALL = { 'own-domain': D, 'manage-domain': MD, 'box-certificates': BC, 'reach-box': { host: { host: 'box.example.com' } }, 'own-mail': { box: BOXES, line: { value: 'tls' }, address: { host: 'home.example.org' }, service: { mx: 'mx1.example.net', spf: '' } }, 'home-names': {}, 'close-box': {}, 'private-network': {}, 'own-device': { which: { value: 'iphone' } }, 'set-up-bundle': { pick: { id: 'mail_calendar', name: 'Mail and calendar', first: 'account', second: 'mail' }, test: { status: 'accepted' } } };
 const WAY = { host: 'tunnel', make: 'tunnel', token: 'tunnel', port: 'name', point: 'name', test: 'tunnel', router: 'direct', start: 'direct', home: 'direct', auto: 'auto' };
 /* The way of the mail that puts a step of own-mail on the path. */
 const NET_WAY = { ports: 'point', serve: 'point', join: 'join', doors: 'enter', enter: 'enter' };
@@ -229,6 +230,28 @@ test('the token field is plain text, and the token goes with the act only; pract
     }
 });
 
+test('the code of a device stays on the screen: practice asks nothing, and the run never holds it', async () => {
+    for (const mode of ['real', 'practice']) {
+        const { m, net } = await show('own-device', 'code', mode);
+        const input = m.find((n) => n.tag === 'input')[0];
+        assert.equal(input.props.type, 'text');
+        m.find((n) => n.tag === 'form')[0].props.onSubmit({ preventDefault: noop });
+        await settle(12);
+        const asked = net.sent.filter(([p]) => p === '/node/my-devices/act');
+        assert.equal(asked.length, mode === 'real' ? 1 : 0, mode);
+        if (mode === 'practice') {
+            assert.ok(m.text().includes('sample-code-for-practice-only') && m.text().includes('https://net.sample-domain.example'));
+            assert.ok(m.text().includes(CAT['c_personal.pdv_step_server_iphone']));
+        } else {
+            assert.equal(asked[0][1].kind, 'iphone');
+            // The stand-in answers with no code: the step says so in words.
+            assert.ok(m.text().includes(BOX.od_code_failed));
+        }
+        assert.ok(!net.sent.some(([p, b]) => p.startsWith('/api/flows/') && JSON.stringify(b).includes('sample-code')), mode);
+        m.unmount();
+    }
+});
+
 test('the DNS key field is plain text, and the key goes with the act only; practice sends the sample', async () => {
     const KEY = 'typed-text-of-the-test';
     for (const mode of ['real', 'practice']) {
@@ -260,7 +283,7 @@ test('the step that makes the DNS key shows the provider page, the help document
 
 test('each page opens its guide with one button, and the setup page shows the document, the code and the video slot', () => {
     for (const [page, surface, flow] of [['Node/Reach', 'node.reach', 'reach-box'], ['Personal/Domains', 'settings.domains', 'own-domain'], ['Personal/Domains', 'settings.domains.manage', 'manage-domain'],
-        ['Operator/Dns', 'operator.dns', 'box-certificates'], ['Node/Bundles', 'node.bundles', 'set-up-bundle'], ['Components:Mail/MailLine', 'settings.mail', 'own-mail'], ['Node/LocalNames', 'node.local-names', 'home-names'], ['Node/Exposed', 'node.exposed', 'close-box'], ['Node/PrivateNetwork', 'node.network', 'private-network']]) {
+        ['Operator/Dns', 'operator.dns', 'box-certificates'], ['Node/Bundles', 'node.bundles', 'set-up-bundle'], ['Components:Mail/MailLine', 'settings.mail', 'own-mail'], ['Node/LocalNames', 'node.local-names', 'home-names'], ['Node/Exposed', 'node.exposed', 'close-box'], ['Node/PrivateNetwork', 'node.network', 'private-network'], ['Node/MyDevices', 'node.my-devices', 'own-device']]) {
         const src = read(page.startsWith('Components:') ? 'resources/js/Components/' + page.slice(11) + '.vue' : 'resources/js/Pages/' + page + '.vue');
         assert.equal(src.split(`surface="${surface}"`).length, 2, page);
         assert.ok(src.includes(`flow="${flow}"`), page);

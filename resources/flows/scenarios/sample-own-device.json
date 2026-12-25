@@ -1,0 +1,25 @@
+{
+    "id": "sample-own-device",
+    "version": 1,
+    "cast": [],
+    "world": [],
+    "moves": [],
+    "prove": [
+        {
+            "name": "add-a-phone",
+            "answers": {
+                "which": {
+                    "value": "android"
+                }
+            }
+        },
+        {
+            "name": "add-a-computer",
+            "answers": {
+                "which": {
+                    "value": "windows"
+                }
+            }
+        }
+    ]
+}

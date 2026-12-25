@@ -70,6 +70,8 @@ class AssistantTools
         'nbx_ports', 'nbx_close', 'nbx_keep', 'nbx_open', 'nbx_port_reach',
         // Row W-1112: the private network between linked boxes.
         'pvn_state', 'pvn_serve', 'pvn_stop', 'pvn_join', 'pvn_leave', 'pvn_move', 'pvn_itself', 'pvn_enter', 'pvn_enter_stop', 'pvn_carry',
+        // Row W-1112: the phones and computers of the household on it.
+        'pvd_list', 'pvd_remove', 'pvd_exit', 'pvd_let',
         // Lane follower-counts.
         'flc_followers',
         // W-1050: the toolkit requests. An act runs only after its approval card.
@@ -164,6 +166,9 @@ class AssistantTools
         }
         if ($toolId !== 'nbx_ports' && in_array($toolId, Network\BoxPortTools::TOOLS, true)) {
             return app(Network\BoxPortTools::class)->missing($userId, $toolId, $args);
+        }
+        if ($toolId !== 'pvd_list' && in_array($toolId, Network\PersonalDeviceTools::TOOLS, true)) {
+            return app(Network\PersonalDeviceTools::class)->missing($userId, $toolId, $args);
         }
         if ($toolId !== 'pvn_state' && in_array($toolId, Network\PrivateNetworkTools::TOOLS, true)) {
             return app(Network\PrivateNetworkTools::class)->missing($userId, $toolId, $args);
@@ -303,6 +308,7 @@ class AssistantTools
             'nbx_status', 'nbx_mail_test', 'nbx_records', 'nbx_names_test', 'nbx_tunnel' => app(Network\BoxNameTools::class)->run($userId, $permit->toolId, $args),
             'nbx_ports', 'nbx_close', 'nbx_keep', 'nbx_open', 'nbx_port_reach' => app(Network\BoxPortTools::class)->run($userId, $permit->toolId, $args),
             'pvn_state', 'pvn_serve', 'pvn_stop', 'pvn_join', 'pvn_leave', 'pvn_move', 'pvn_itself', 'pvn_enter', 'pvn_enter_stop', 'pvn_carry' => app(Network\PrivateNetworkTools::class)->run($userId, $permit->toolId, $args),
+            'pvd_list', 'pvd_remove', 'pvd_exit', 'pvd_let' => app(Network\PersonalDeviceTools::class)->run($userId, $permit->toolId, $args),
             'schedule' => $this->schedule($userId, $args),
             'my_organizations' => $this->organizations($userId),
             // W-0554: the media tools. They reach a speaker through the speaker output interface, or this screen.

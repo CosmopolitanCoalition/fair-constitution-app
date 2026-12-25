@@ -285,6 +285,7 @@ const place = computed(() => state.value.members.filter(m => m.can_serve));
                 <li>{{ t('c_personal.pvn_what_knows') }}</li>
                 <li>{{ t('c_personal.pvn_what_way') }}</li>
             </ul>
+            <p><a href="/node/my-devices">{{ t('c_personal.pdv_link') }}</a></p>
             <p><a href="/node/exposed">{{ t('c_personal.exp_link') }}</a></p>
         </section>
     </NodeFrame>

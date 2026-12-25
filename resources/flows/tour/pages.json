@@ -126,7 +126,8 @@
                 "map-data",
                 "home-names",
                 "close-box",
-                "private-network"
+                "private-network",
+                "own-device"
             ]
         },
         "Operator": {

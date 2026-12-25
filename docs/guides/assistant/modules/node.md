@@ -283,6 +283,46 @@ Health of this box and outside accounts.
 - Words that start it: "Let linked boxes in through this box", "Do not let linked boxes in through this box", "Stop the way in of the box", "Let the box in again".
 - State: Built.
 
+### Devices on the private network (`pvd_list`)
+
+- What it does: Say which of your phones and computers are on the private network, and which need a new code.
+- Reads: Your devices on the private network.
+- Writes: Nothing.
+- Approval: It reads only. It changes nothing.
+- Smallest device level: S2 (a device that speaks and shows what the owner shares).
+- Words that start it: "Which of my phones are on the private network", "Which devices are on the private network", "Is my phone on the private network".
+- State: Built.
+
+### Remove a device from the private network (`pvd_remove`)
+
+- What it does: Take one of your phones or computers off the private network, for example a lost phone.
+- Reads: Your devices on the private network.
+- Writes: The list of devices, after you approve it.
+- Approval: It asks you first. It acts only after you approve the card.
+- Smallest device level: S1 (a device that only speaks).
+- Words that start it: "Take the device off the private network", "I lost my phone", "Remove the phone from the private network".
+- State: Built.
+
+### Internet through this box (`pvd_exit`)
+
+- What it does: Say whether the devices of the household may send all their internet traffic through this box.
+- Reads: The private network of this box.
+- Writes: One switch of this box, after you approve it.
+- Approval: It asks you first. It acts only after you approve the card.
+- Smallest device level: S1 (a device that only speaks).
+- Words that start it: "Send the internet through this box", "Let the devices use the internet through this box", "Do not send the internet through this box", "Switch off the exit node".
+- State: Built.
+
+### Let devices of a linked box in (`pvd_let`)
+
+- What it does: Say whether the phones and computers of a linked box of your household may open this box.
+- Reads: The boxes that are linked with this box.
+- Writes: One switch of this box, after you approve it.
+- Approval: It asks you first. It acts only after you approve the card.
+- Smallest device level: S1 (a device that only speaks).
+- Words that start it: "Let the devices of the box open this box", "Do not let the devices of the box open this box".
+- State: Built.
+
 ### Server status (`server_status`)
 
 - What it does: Read box and service health.
