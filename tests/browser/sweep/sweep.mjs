@@ -15,6 +15,8 @@
 //   --browsers n       at most n browsers (default: what the free memory allows, 2 at the most)
 //   --minutes n        start no new page after n minutes. The next run goes on from there.
 //   --again            check pages that are done already once more
+//   --browser-args "a b"  more arguments for the start of the browser, for example
+//                      "--disable-gpu --disable-software-rasterizer" on a computer with a weak graphics driver
 //   --plan             print the number of pages, units and slices, and stop
 //
 // Results: FOLDER/pages/<address>__<session>__<variant>.json, one file for each unit. A unit with a
@@ -49,7 +51,7 @@ function options(argv) {
         const name = argv[i].slice(2);
         o[name] = ['again', 'plan'].includes(name) ? true : argv[++i];
     }
-    const known = ['base', 'out', 'slice', 'pages', 'variants', 'sessions', 'list', 'state', 'browsers', 'minutes', 'again', 'plan', 'channel', 'real'];
+    const known = ['base', 'out', 'slice', 'pages', 'variants', 'sessions', 'list', 'state', 'browsers', 'minutes', 'again', 'plan', 'channel', 'real', 'browser-args'];
     for (const k of Object.keys(o)) if (!known.includes(k)) throw new Error(`unknown option: --${k}`);
     return o;
 }
@@ -275,6 +277,14 @@ async function runUnit(browser, unit, o, kept) {
     } finally {
         if (held.length) result.held_back = [...new Set(held)];
         if (errors.length) result.page_errors = [...new Set(errors)].slice(0, 10);
+        // The box renews the sign-in on each page. A browser keeps the renewed cookie, so the kept sign-in does too.
+        if (unit.session === 'signed' && result.state === 'checked') {
+            const state = await context.storageState().catch(() => null);
+            if (state?.cookies.length) {
+                fs.writeFileSync(o.state + '.part', JSON.stringify(state), { mode: 0o600 });
+                fs.renameSync(o.state + '.part', o.state);
+            }
+        }
         await context.close().catch(() => {});
     }
     return result;
@@ -350,7 +360,7 @@ export async function sweep(o, print = console.log) {
     async function lane() {
         let browser = null;
         let used = 0;
-        const open = () => chromium.launch({ headless: true, ...which, args: ['--disable-dev-shm-usage', '--mute-audio'] });
+        const open = () => chromium.launch({ headless: true, ...which, args: ['--disable-dev-shm-usage', '--mute-audio', ...String(o['browser-args'] || '').split(' ').filter(Boolean)] });
         try {
             while (next < todo.length && !stop) {
                 if (Date.now() > stopAt) { stop = 'the time is up'; break; }
