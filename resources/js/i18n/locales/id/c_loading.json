@@ -1,6 +1,8 @@
 {
   "dismiss": "Abaikan",
   "failed": "Permintaan tidak dapat diselesaikan. Silakan coba lagi.",
+  "go_back": "Kembali",
+  "home": "Beranda",
   "loading": "Memuat…",
   "refresh": "Segarkan untuk mencoba lagi",
   "slow": "Masih memuat…",

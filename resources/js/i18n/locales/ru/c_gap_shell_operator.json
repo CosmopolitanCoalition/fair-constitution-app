@@ -5,11 +5,13 @@
   "app_footer.verified": "подтверждено",
   "app_shell.settings": "Настройки",
   "app_shell_v2.guest_after": "— высказывайтесь, голосуйте и баллотируйтесь на должность после подтверждения вашего места жительства.",
-  "app_shell_v2.guest_public": "Эти разбирательства являются публичной записью (Art. II §2).",
+  "app_shell_v2.guest_public": "Ход этого заседания вносится в публичный реестр (Art. II §2).",
   "app_shell_v2.guest_signup": "Зарегистрируйтесь, чтобы принять участие",
   "app_shell_v2.guest_title": "Вы просматриваете как гость",
   "app_shell_v2.log_in": "Войти",
   "app_shell_v2.log_out": "Выйти",
+  "app_shell_v2.paired_screen": "{device}, владелец экрана: {node}",
+  "app_shell_v2.paired_screen_room": "{device}, комната: {room}, владелец экрана: {node}",
   "app_shell_v2.register": "Регистрация",
   "app_shell_v2.settings": "Настройки"
 }

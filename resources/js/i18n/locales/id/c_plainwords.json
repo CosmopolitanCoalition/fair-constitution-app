@@ -1,0 +1,19 @@
+{
+  "board_seat": "Kursi dewan pengurus",
+  "cite_finalist_cutoff": "CLK-21 · batas penentuan finalis",
+  "cite_finalist_cutoff_art": "CLK-21 · batas penentuan finalis · Art. II §2",
+  "cite_reg_closed": "CLK-18 · ditutup pada batas penentuan finalis · dibuka lagi saat hasil disahkan",
+  "cite_reg_open": "CLK-18 · terbuka sejak hasil terakhir disahkan",
+  "codet_below_first": "0 (di bawah batas kursi pekerja pertama)",
+  "codet_owner_seats": "kursi pemilik",
+  "codet_w_means": "W adalah jumlah pekerja. Rumus berlaku mulai dari {min} pekerja.",
+  "codet_worker_seats": "kursi pekerja",
+  "holder_organization": "Organisasi",
+  "holder_person": "Orang",
+  "holder_place": "Tempat",
+  "none": "Tidak ada",
+  "not_counted": "Tidak dihitung",
+  "not_set": "Belum diatur",
+  "profile_short": "Profil …{ref}",
+  "structure_chip": "Struktur: {name}"
+}

@@ -1,7 +1,20 @@
 {
-  "association_scope": "آپ کی رہائشی انجمنوں کے مباحثے دکھائے جا رہے ہیں۔",
+  "association_scope": "آپ کی سکونت کی جگہوں کی گفتگو دکھائی جا رہی ہے۔",
   "governance": "گورننس کے مباحثے",
+  "live_rooms": "براہ راست کمرے",
   "messages": "پیغامات",
+  "person_picker.change": "تبدیل کریں",
+  "person_picker.chosen": "منتخب",
+  "person_picker.count": "{count} شخص ملا | {count} لوگ ملے",
+  "person_picker.failed": "تلاش لوڈ نہیں ہوئی۔ دوبارہ کوشش کریں۔",
+  "person_picker.label": "کسی شخص کو تلاش کریں",
+  "person_picker.more": "مزید لوگ ملتے ہیں۔ نام کا کچھ اور حصہ ٹائپ کریں۔",
+  "person_picker.none": "کوئی شخص نہیں ملا",
+  "person_picker.placeholder": "نام ٹائپ کریں",
+  "person_picker.remove": "ہٹائیں: {name}",
+  "person_picker.remove_short": "ہٹائیں",
+  "person_picker.results": "ملنے والے لوگ",
+  "person_picker.searching": "تلاش جاری ہے…",
   "public": "عوامی مباحثے",
   "title": "کمیونٹی"
 }

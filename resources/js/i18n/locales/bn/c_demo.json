@@ -4,7 +4,7 @@
   "demo_activity_member_seated": "{person} জেলা {district}-এর জন্য আসন গ্রহণ করেছেন।",
   "demo_activity_order_issued": "{person} একটি নির্বাহী আদেশ জারি করেছেন।",
   "demo_activity_org_registered": "{person} একটি নতুন সংগঠন নিবন্ধন করেছেন।",
-  "demo_activity_petition_opened": "একটি আবেদন খোলা হয়েছে এবং এতে {count}টি স্বাক্ষর আছে।",
+  "demo_activity_petition_opened": "একটি পিটিশন খোলা হয়েছে, স্বাক্ষর: {count}।",
   "demo_activity_ruling_issued": "বিচারক {person} একটি রায় দিয়েছেন।",
   "demo_activity_vote_held": "আইনসভা ভোট দিয়েছে: পক্ষে {yes}, বিপক্ষে {no}।",
   "demo_days_ago": "{n} দিন আগে",

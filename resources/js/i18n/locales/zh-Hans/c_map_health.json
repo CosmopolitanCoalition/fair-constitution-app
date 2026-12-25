@@ -23,7 +23,7 @@
   "nature.informational.text": "测量",
   "nature.reality.hint": "忠实记录的地理信息——通常接受。",
   "nature.reality.text": "现实世界",
-  "nature.structural.hint": "树结构本身错误——对此采取行动。",
+  "nature.structural.hint": "层级树本身有错误。请处理。",
   "nature.structural.text": "结构性",
   "orphaned_rows.label": "孤立行",
   "orphaned_rows.measures": "没有活跃父级的活跃辖区——要么完全没有父级，要么父级已被删除。",

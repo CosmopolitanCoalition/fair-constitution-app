@@ -1,0 +1,23 @@
+{
+  "cpo_circle_empty": "Belum ada orang di lingkaran ini. Tambahkan seseorang dengan alamat emailnya.",
+  "cpo_empty_body": "Tulis postingan di atas dan pilih siapa yang membacanya. Postingan dari orang dan grup Anda juga tampil di sini.",
+  "cpo_empty_sources_body": "Pilih Semua sumber, atau sumber lain, untuk melihat lebih banyak postingan.",
+  "lpo_following_none_body": "Buka artikel dari penulis yang Anda sukai dan tekan Ikuti di halamannya. Artikel barunya lalu tampil di sini.",
+  "lpo_none_body": "Mulai artikel dengan judul. Artikel tetap menjadi draf yang hanya Anda baca sampai Anda menerbitkannya.",
+  "lpo_not_ready_t": "Artikel belum siap",
+  "mdc_empty_uses": "Biarkan kosong untuk memakai {n}.",
+  "mdc_held_none_body": "Server tampil di sini setelah mengambil gambar atau video dari salah satu postingan Anda.",
+  "olc_channels_none_b": "Tambahkan akun email atau layanan telepon di bawah. Pesan dari orang di luar jaringan node lalu masuk ke sini.",
+  "olc_channels_none_t": "Belum ada saluran",
+  "olc_no_account_b": "Hubungkan akun email di Layanan. Lalu tambahkan di sini sebagai saluran.",
+  "olc_none_t": "Belum ada utas",
+  "opq_add": "Tambahkan",
+  "opq_no_posts_body": "Tulis postingan di atas dan simpan. Postingan itu menunggu persetujuan dan waktunya di sini.",
+  "share_none_body": "Percakapan dimulai saat Anda menulis kepada seseorang atau ke sebuah ruang di Pesan.",
+  "sit_analytics_none_t": "Tidak ada analitik yang terhubung",
+  "sit_no_pictures_b": "Tambahkan gambar di bawah. Lalu blok gambar dapat menampilkannya.",
+  "sit_no_pictures_t": "Belum ada gambar",
+  "sites_no_owner_b": "Anda tidak memiliki profil, rumah tangga, atau organisasi yang dapat memiliki situs di sini.",
+  "sites_no_owner_t": "Tidak ada situs yang dapat dibuat",
+  "sites_not_ready_t": "Situs belum siap"
+}

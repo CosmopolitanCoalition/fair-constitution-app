@@ -137,7 +137,7 @@
   },
   "G9_sees": {
     "status": "machine",
-    "provider": "nllb"
+    "provider": "plan:claude-opus-5-6"
   },
   "G9_title": {
     "status": "machine",
@@ -685,7 +685,7 @@
   },
   "S5_2_c3": {
     "status": "machine",
-    "provider": "nllb"
+    "provider": "plan:claude-opus-5-6"
   },
   "S5_2_c4": {
     "status": "machine",

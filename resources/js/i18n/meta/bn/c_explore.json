@@ -53,7 +53,7 @@
   },
   "instant": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "intro": {
     "status": "machine",
@@ -91,6 +91,14 @@
     "status": "machine",
     "provider": "ollama"
   },
+  "link.chamber-room": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "link.committee-rooms": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "link.committees": {
     "status": "machine",
     "provider": "ollama"
@@ -98,6 +106,10 @@
   "link.court": {
     "status": "machine",
     "provider": "ollama"
+  },
+  "link.court-rooms": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "link.districts": {
     "status": "machine",
@@ -147,6 +159,10 @@
     "status": "machine",
     "provider": "ollama"
   },
+  "link.sessions": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "link.speaker": {
     "status": "machine",
     "provider": "ollama"
@@ -182,6 +198,10 @@
   "resident.title": {
     "status": "machine",
     "provider": "ollama"
+  },
+  "room_guide_examples": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "room_heading": {
     "status": "machine",

@@ -1,0 +1,22 @@
+{
+  "app_description": "你的消息、通话、日历、任务和笔记，和你所在社区的公民生活。",
+  "app_name": "World of Statecraft",
+  "app_short_name": "Statecraft",
+  "offline_box": "这台设备目前没有连接到你的主机。连接恢复后，应用会自动重新打开。",
+  "offline_home": "首页",
+  "offline_private": "这台设备不保存你的私人页面的副本。连接恢复之前，你在这里做的任何操作都不会保存。",
+  "offline_retry": "重试",
+  "offline_state": "这台设备已离线。",
+  "offline_title": "需要连接",
+  "offline_trying": "正在重试。",
+  "offline_where": "连接后可以前往：",
+  "push_not_now": "以后再说",
+  "push_open_call": "打开通话",
+  "push_update": "你有一条更新。打开应用查看。",
+  "shortcut_calendar": "日历",
+  "shortcut_messages": "消息和通话",
+  "shortcut_messages_short": "消息",
+  "shortcut_notes": "笔记",
+  "shortcut_notifications": "通知",
+  "shortcut_tasks": "任务"
+}

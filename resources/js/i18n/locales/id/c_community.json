@@ -1,7 +1,20 @@
 {
-  "association_scope": "Menampilkan diskusi dari asosiasi kependudukan Anda.",
+  "association_scope": "Menampilkan diskusi dari tempat domisili Anda.",
   "governance": "Diskusi tata kelola",
+  "live_rooms": "Ruang langsung",
   "messages": "Pesan",
+  "person_picker.change": "Ubah",
+  "person_picker.chosen": "Dipilih",
+  "person_picker.count": "{count} orang ditemukan",
+  "person_picker.failed": "Pencarian tidak termuat. Coba lagi.",
+  "person_picker.label": "Cari orang",
+  "person_picker.more": "Ada lebih banyak orang yang cocok. Ketik nama lebih lengkap.",
+  "person_picker.none": "Tidak ada orang yang ditemukan",
+  "person_picker.placeholder": "Ketik nama",
+  "person_picker.remove": "Hapus {name}",
+  "person_picker.remove_short": "Hapus",
+  "person_picker.results": "Orang yang ditemukan",
+  "person_picker.searching": "Mencari…",
   "public": "Diskusi publik",
   "title": "Komunitas"
 }

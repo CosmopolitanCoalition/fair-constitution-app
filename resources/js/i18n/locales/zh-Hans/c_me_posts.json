@@ -1,0 +1,23 @@
+{
+  "cpo_circle_empty": "这个圈子里还没有人。用电子邮件地址添加一个人。",
+  "cpo_empty_body": "在上面写帖子，并选择谁可以阅读。你所属的人际圈和群组的帖子也会显示在这里。",
+  "cpo_empty_sources_body": "选择“所有来源”或另一个来源，即可查看更多帖子。",
+  "lpo_following_none_body": "打开你喜欢的作者的文章，在文章页面点按“关注”。作者的新文章就会显示在这里。",
+  "lpo_none_body": "写下标题，开始一篇文章。发布之前，它一直是只有你能阅读的草稿。",
+  "lpo_not_ready_t": "文章功能尚未就绪",
+  "mdc_empty_uses": "留空则使用 {n}。",
+  "mdc_held_none_body": "其他主机获取你帖子中的图片或视频后，会显示在这里。",
+  "olc_channels_none_b": "在下面添加邮件账户或电话服务。之后，节点网络以外的人发来的消息会显示在这里。",
+  "olc_channels_none_t": "还没有渠道",
+  "olc_no_account_b": "在“服务”中关联邮件账户，再把它作为渠道添加到这里。",
+  "olc_none_t": "还没有会话",
+  "opq_add": "添加",
+  "opq_no_posts_body": "在上面写帖子并保存。它会在这里等待批准和发布时间。",
+  "share_none_body": "在“消息”中写信给某人或某个房间，对话就会开始。",
+  "sit_analytics_none_t": "没有关联分析服务",
+  "sit_no_pictures_b": "在下面添加图片，图片区块就可以显示它。",
+  "sit_no_pictures_t": "还没有图片",
+  "sites_no_owner_b": "你没有可以在这里拥有网站的个人资料、家庭或组织。",
+  "sites_no_owner_t": "没有可以创建的网站",
+  "sites_not_ready_t": "网站功能尚未就绪"
+}

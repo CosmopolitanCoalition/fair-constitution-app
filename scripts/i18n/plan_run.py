@@ -475,7 +475,13 @@ _QUOTED = re.compile(r"^\s*([\"“„«「『]).*([\"”“»」』])\s*$")
 def line_reason(en: str, answer: str) -> tuple[str, str | None]:
     """The text of an answer line, and what is wrong with it as a line: signs of
     the file format that would reach a page."""
-    if answer.count(BREAK) != one_line(en.strip()).count(BREAK):
+    whole = one_line(en.strip())
+    if text_checks.is_plural(en, True) or text_checks.is_plural(en):
+        breaks = {f.count(BREAK) for f in text_checks.split_forms(whole)}     # each form on its own
+        lost = any(f.count(BREAK) not in breaks for f in text_checks.split_forms(answer))
+    else:
+        lost = answer.count(BREAK) != whole.count(BREAK)
+    if lost:
         return answer, f"a line break {BREAK} is lost or added"
     if "##" in answer and "##" not in en:
         return answer, "the sign ## is left in the text"
@@ -838,6 +844,9 @@ def self_test() -> int:
     check("a copied sign of the file format is refused",
           line_reason("Close", "Cerrar ##button")[1] and line_reason("Close", '"Cerrar"')[1]
           and not line_reason('Say "yes"', 'Diga "sí"')[1])
+    check("line breaks count per plural form",
+          line_reason("{n} a\n\nGo? | {n} b\n\nGo?", "[0] a⏎⏎? | [0] b⏎⏎? | [0] c⏎⏎?")[1] is None
+          and line_reason("{n} a\n\nGo? | {n} b\n\nGo?", "[0] a⏎⏎? | [0] b? | [0] c⏎⏎?")[1])
     check("bytes that are not UTF-8 do not stop the file", parse(b"1aa \xff\xfe\n2bb Dos\nEND", ids)[0]["2bb"] == "Dos")
     check("an empty file is a file without END", parse(b"", ids) == ({}, {}, [], False))
     held = {"pending": [("c", "Quorum")], "second": [

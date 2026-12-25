@@ -4,12 +4,14 @@
   "app_footer.report_issue": "مسئلے کی اطلاع دیں",
   "app_footer.verified": "تصدیق شدہ",
   "app_shell.settings": "ترتیبات",
-  "app_shell_v2.guest_after": "— اپنی رہائش کی تصدیق کے بعد بات کریں، ووٹ دیں، اور عہدے کے لیے کھڑے ہوں۔",
+  "app_shell_v2.guest_after": ": آپ کی سکونت کی تصدیق کے بعد بات کریں، ووٹ دیں اور عہدے کے لیے امیدوار بنیں۔",
   "app_shell_v2.guest_public": "یہ کارروائی عوامی ریکارڈ (Art. II §2) ہے۔",
   "app_shell_v2.guest_signup": "شرکت کے لیے سائن اپ کریں",
   "app_shell_v2.guest_title": "آپ بطور مہمان دیکھ رہے ہیں",
   "app_shell_v2.log_in": "لاگ ان",
   "app_shell_v2.log_out": "لاگ آؤٹ",
+  "app_shell_v2.paired_screen": "{device}، {node} کی ایک اسکرین",
+  "app_shell_v2.paired_screen_room": "{room} میں {device}، {node} کی ایک اسکرین",
   "app_shell_v2.register": "رجسٹر کریں",
   "app_shell_v2.settings": "ترتیبات"
 }

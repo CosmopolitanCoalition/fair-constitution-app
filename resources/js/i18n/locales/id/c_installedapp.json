@@ -1,0 +1,22 @@
+{
+  "app_description": "Pesan, panggilan, kalender, tugas, dan catatan Anda, serta kehidupan kewargaan komunitas Anda.",
+  "app_name": "World of Statecraft",
+  "app_short_name": "Statecraft",
+  "offline_box": "Perangkat ini tidak terhubung ke server Anda saat ini. Aplikasi terbuka lagi dengan sendirinya saat koneksi kembali.",
+  "offline_home": "Beranda",
+  "offline_private": "Perangkat ini tidak menyimpan salinan halaman privat Anda. Apa pun yang Anda lakukan di sini tidak tersimpan sampai koneksi kembali.",
+  "offline_retry": "Coba lagi",
+  "offline_state": "Perangkat ini luring.",
+  "offline_title": "Koneksi diperlukan",
+  "offline_trying": "Mencoba lagi.",
+  "offline_where": "Tujuan Anda saat terhubung:",
+  "push_not_now": "Nanti saja",
+  "push_open_call": "Buka panggilan",
+  "push_update": "Ada kabar baru untuk Anda. Buka aplikasi untuk melihatnya.",
+  "shortcut_calendar": "Kalender",
+  "shortcut_messages": "Pesan dan panggilan",
+  "shortcut_messages_short": "Pesan",
+  "shortcut_notes": "Catatan",
+  "shortcut_notifications": "Notifikasi",
+  "shortcut_tasks": "Tugas"
+}

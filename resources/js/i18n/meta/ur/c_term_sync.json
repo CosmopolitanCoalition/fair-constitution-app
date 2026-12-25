@@ -21,7 +21,7 @@
   },
   "appointment_settings": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "audit_entry": {
     "status": "machine",
@@ -125,7 +125,7 @@
   },
   "place_elected_scope": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "place_home": {
     "status": "machine",
@@ -169,7 +169,7 @@
   },
   "role_board_governor": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "role_board_seat": {
     "status": "machine",

@@ -1,0 +1,22 @@
+{
+  "app_description": "আপনার মেসেজ, কল, ক্যালেন্ডার, কাজ ও নোট, আর আপনার কমিউনিটিগুলোর নাগরিক জীবন।",
+  "app_name": "World of Statecraft",
+  "app_short_name": "Statecraft",
+  "offline_box": "এই ডিভাইসের এখন আপনার বক্সের সঙ্গে সংযোগ নেই। সংযোগ ফিরে এলে অ্যাপ নিজে থেকেই আবার খুলবে।",
+  "offline_home": "হোম",
+  "offline_private": "এই ডিভাইস আপনার ব্যক্তিগত পৃষ্ঠার কোনো কপি রাখে না। সংযোগ ফিরে আসা পর্যন্ত এখানে আপনি যা করেন, তার কিছুই সেভ হয় না।",
+  "offline_retry": "আবার চেষ্টা করুন",
+  "offline_state": "এই ডিভাইস অফলাইনে আছে।",
+  "offline_title": "সংযোগ দরকার",
+  "offline_trying": "আবার চেষ্টা হচ্ছে।",
+  "offline_where": "সংযোগ থাকলে যেখানে যেতে পারেন:",
+  "push_not_now": "এখন না",
+  "push_open_call": "কলটি খুলুন",
+  "push_update": "আপনার জন্য নতুন খবর আছে। দেখতে অ্যাপ খুলুন।",
+  "shortcut_calendar": "ক্যালেন্ডার",
+  "shortcut_messages": "মেসেজ ও কল",
+  "shortcut_messages_short": "মেসেজ",
+  "shortcut_notes": "নোট",
+  "shortcut_notifications": "নোটিফিকেশন",
+  "shortcut_tasks": "কাজ"
+}

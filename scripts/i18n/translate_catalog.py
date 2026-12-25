@@ -1415,7 +1415,8 @@ def qa(source: str, out: str | None, script: str = "Latn", key: str | None = Non
     tally = (lambda found: sorted(set(found))) if plural else sorted
     if tally(PLACEHOLDER.findall(source)) != tally(PLACEHOLDER.findall(out)):
         return "placeholder mismatch"
-    if tally(LARAVEL_TOKEN.findall(source)) != tally(LARAVEL_TOKEN.findall(out)):
+    server_tokens = text_checks._SERVER_TOKEN.findall
+    if tally(server_tokens(source)) != tally(server_tokens(out)):
         return "laravel token mismatch"
     if tally(ID_TOKEN.findall(source)) != tally(ID_TOKEN.findall(out)):
         return "ID token altered"
@@ -1762,6 +1763,13 @@ def self_test() -> int:
     check("a Korean counter on a Laravel token is not a mismatch", qa(":count seats are open", ":count개의 좌석이 열려 있습니다", "Kore") is None)
     check("an Armenian case ending on an ID token is not an alteration", qa("See CLK-06 for the clock.", "Տես CLK-06-ը ժամացույցի համար։", "Armn") is None)
     check("a changed ID token is still caught", qa("See CLK-06.", "Տես CLK-07-ը։", "Armn") == "ID token altered")
+    check("a value that touches a word is a token in every script",
+          qa("Voicemail:value.", "وائس میل:value۔", "Arab") is None
+          and qa("Voicemail:value.", "Buzón de voz.", "Latn") == "laravel token mismatch")
+    tagged = "{n} zip with ui/<name>.json. | {n} zips with ui/<name>.json."
+    check("tags count per plural form, not over the whole text",
+          text_checks.forms_html_reason(tagged, "{n} a ui/<name>. | {n} b ui/<name>. | {n} c ui/<name>.", False) is None
+          and text_checks.forms_html_reason(tagged, "{n} a ui/<name>. | {n} b. | {n} c ui/<name>.", False) is not None)
     check("a dropped Laravel token is still caught", qa(":count seats", "좌석", "Kore") == "laravel token mismatch")
     m2, k2 = mask(cite)
     check("en-dash citation range masks whole",

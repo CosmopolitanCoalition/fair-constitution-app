@@ -7,9 +7,13 @@
     "status": "machine",
     "provider": "nllb"
   },
+  "checkin_days": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "checkin_left": {
     "status": "machine",
-    "provider": "nllb"
+    "provider": "plan:claude-opus-5-6"
   },
   "checkin_none": {
     "status": "machine",
@@ -21,7 +25,7 @@
   },
   "checkin_ready": {
     "status": "machine",
-    "provider": "nllb"
+    "provider": "plan:claude-opus-5-6"
   },
   "checkin_title": {
     "status": "machine",
@@ -109,7 +113,7 @@
   },
   "home_elsewhere": {
     "status": "machine",
-    "provider": "nllb"
+    "provider": "plan:claude-opus-5-6"
   },
   "home_intro": {
     "status": "machine",
@@ -125,7 +129,7 @@
   },
   "home_page": {
     "status": "machine",
-    "provider": "nllb"
+    "provider": "plan:claude-opus-5-6"
   },
   "home_rule_instant": {
     "status": "machine",
@@ -133,7 +137,7 @@
   },
   "home_rule_window": {
     "status": "machine",
-    "provider": "nllb"
+    "provider": "plan:claude-opus-5-6"
   },
   "home_search": {
     "status": "machine",
@@ -173,7 +177,7 @@
   },
   "host_open": {
     "status": "machine",
-    "provider": "nllb"
+    "provider": "plan:claude-opus-5-6"
   },
   "host_open_note": {
     "status": "machine",
@@ -249,7 +253,7 @@
   },
   "rule_appointment_years": {
     "status": "machine",
-    "provider": "nllb"
+    "provider": "plan:claude-opus-5-6"
   },
   "rule_district_seats": {
     "status": "machine",
@@ -257,11 +261,11 @@
   },
   "rule_election_interval_months": {
     "status": "machine",
-    "provider": "nllb"
+    "provider": "plan:claude-opus-5-6"
   },
   "rule_emergency_days": {
     "status": "machine",
-    "provider": "nllb"
+    "provider": "plan:claude-opus-5-6"
   },
   "rule_initiative_petition_threshold_pct": {
     "status": "machine",
@@ -269,7 +273,7 @@
   },
   "rule_judges": {
     "status": "machine",
-    "provider": "nllb"
+    "provider": "plan:claude-opus-5-6"
   },
   "rule_judiciary_is_elected": {
     "status": "machine",
@@ -277,7 +281,7 @@
   },
   "rule_meeting_days": {
     "status": "machine",
-    "provider": "nllb"
+    "provider": "plan:claude-opus-5-6"
   },
   "rule_quorum": {
     "status": "machine",
@@ -285,7 +289,7 @@
   },
   "rule_residency_confirmation_days": {
     "status": "machine",
-    "provider": "nllb"
+    "provider": "plan:claude-opus-5-6"
   },
   "rule_supermajority": {
     "status": "machine",
@@ -293,7 +297,7 @@
   },
   "rule_type_b_seats_per_child": {
     "status": "machine",
-    "provider": "nllb"
+    "provider": "plan:claude-opus-5-6"
   },
   "rule_voting": {
     "status": "machine",
@@ -309,7 +313,7 @@
   },
   "rules_closed": {
     "status": "machine",
-    "provider": "nllb"
+    "provider": "plan:claude-opus-5-6"
   },
   "rules_hard": {
     "status": "machine",
@@ -360,6 +364,10 @@
     "status": "machine",
     "provider": "nllb"
   },
+  "walk_calls_off": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "walk_courts_intro": {
     "status": "machine",
     "provider": "nllb"
@@ -383,6 +391,22 @@
   "walk_finish": {
     "status": "machine",
     "provider": "nllb"
+  },
+  "walk_guest_failed": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "walk_guest_note": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "walk_invite_guest": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "walk_join_guest": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "walk_market": {
     "status": "machine",

@@ -1,7 +1,20 @@
 {
   "association_scope": "Показаны обсуждения ассоциаций по месту жительства.",
   "governance": "Обсуждения управления",
+  "live_rooms": "Комнаты в прямом эфире",
   "messages": "Сообщения",
+  "person_picker.change": "Изменить",
+  "person_picker.chosen": "Выбрано",
+  "person_picker.count": "Найден {count} человек | Найдено {count} человека | Найдено {count} человек",
+  "person_picker.failed": "Поиск не загрузился. Попробуйте ещё раз.",
+  "person_picker.label": "Найти человека",
+  "person_picker.more": "Подходящих людей больше. Введите имя полнее.",
+  "person_picker.none": "Никто не найден",
+  "person_picker.placeholder": "Введите имя",
+  "person_picker.remove": "Убрать: {name}",
+  "person_picker.remove_short": "Убрать",
+  "person_picker.results": "Найденные люди",
+  "person_picker.searching": "Поиск…",
   "public": "Публичные обсуждения",
   "title": "Сообщество"
 }

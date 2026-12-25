@@ -19,7 +19,7 @@
   "home.largest_inside": "内部最大的地点",
   "home.open_map": "打开地图",
   "home.people_count": "{n} 人",
-  "home.people_live": "这里大约居住着 {people} 人。",
+  "home.people_live": "约有 {people} 人住在这里。",
   "home.places_inside_title": "内部地点",
   "home.population_unmeasured": "人口未测量",
   "home.region_dataset": "区域与数据集",

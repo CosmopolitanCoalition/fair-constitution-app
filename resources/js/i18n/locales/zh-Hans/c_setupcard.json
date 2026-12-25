@@ -4,8 +4,10 @@
   "card_error": "设置步骤列表没有加载. 稍后再试一次.",
   "card_intro": "这些部分仍然是开放的. 每个都可以稍后做.",
   "card_park": "不是现在.",
+  "card_progress": "已完成 {done} 个步骤，共 {total} 个",
   "card_skip": "跳过",
   "card_stages": "设置阶段",
+  "card_steps": "步骤（{n}）",
   "card_title": "完成设置",
   "card_undo": "无效",
   "overview_intro": "每个设置阶段和每一步的状态. 打开一个步骤,再跑一次.",
@@ -17,6 +19,7 @@
   "stage_no_page": "这个步骤还没有自己的页面. 你可以跳过或稍后回来.",
   "stage_no_page_later": "这个步骤还没有自己的页面. 稍后回来吧.",
   "stage_not_saved": "这并没有拯救. 再试一次.",
+  "stage_open_owner": "打开包含它的页面",
   "stage_resume": "简历",
   "stage_saved": "拯救了.",
   "stage_set_once": "这是一次设置. 这里不能改变.",
@@ -30,5 +33,6 @@
   "state_skipped": "跳过了",
   "tile_rehearse_body": "通过样本答案来完成整个设置. 没有什么可以保存.",
   "tile_setup": "设置",
-  "tile_setup_body": "查看每一个设置阶段,然后再运行一个阶段."
+  "tile_setup_body": "查看每一个设置阶段,然后再运行一个阶段.",
+  "wallet_days_left": "再签到 {n} 天，你的社区钱包就会开放。"
 }

@@ -16,6 +16,9 @@
     "demo": {
         "label": "示意控件——仅用于演示，不属于应用程序的一部分",
         "rtl": "从右到左翻转",
-        "pseudo": "伪本地化"
+        "pseudo": "伪本地化",
+        "session_notice_title": "演示世界",
+        "session_notice_body": "你在这里做的每项更改只在这次登录会话中有效。退出登录或会话结束时，更改会撤销。",
+        "session_notice_dismiss": "关闭"
     }
 }

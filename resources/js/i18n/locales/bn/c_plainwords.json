@@ -1,0 +1,19 @@
+{
+  "board_seat": "বোর্ডের আসন",
+  "cite_finalist_cutoff": "CLK-21 · চূড়ান্ত প্রার্থী বাছাই",
+  "cite_finalist_cutoff_art": "CLK-21 · চূড়ান্ত প্রার্থী বাছাই · Art. II §2",
+  "cite_reg_closed": "CLK-18 · চূড়ান্ত প্রার্থী বাছাইয়ের সময় বন্ধ হয় · ফলাফল প্রত্যয়িত হলে আবার খোলে",
+  "cite_reg_open": "CLK-18 · সর্বশেষ ফলাফল প্রত্যয়নের পর থেকে খোলা",
+  "codet_below_first": "০ (প্রথম কর্মী আসনের সীমার নিচে)",
+  "codet_owner_seats": "মালিক আসন",
+  "codet_w_means": "W হলো কর্মীর সংখ্যা। {min} জন কর্মী থেকে সূত্রটি খাটে। | W হলো কর্মীর সংখ্যা। {min} জন কর্মী থেকে সূত্রটি খাটে।",
+  "codet_worker_seats": "কর্মী আসন",
+  "holder_organization": "সংগঠন",
+  "holder_person": "ব্যক্তি",
+  "holder_place": "জায়গা",
+  "none": "কোনোটি নয়",
+  "not_counted": "গণনা হয়নি",
+  "not_set": "ঠিক করা হয়নি",
+  "profile_short": "প্রোফাইল …{ref}",
+  "structure_chip": "কাঠামো: {name}"
+}

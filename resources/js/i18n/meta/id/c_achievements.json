@@ -1,7 +1,7 @@
 {
   "achievement.ach_bog_001": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "achievement.ach_bog_002": {
     "status": "machine",
@@ -41,7 +41,7 @@
   },
   "achievement.ach_can_005": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "achievement.ach_can_006": {
     "status": "machine",
@@ -57,7 +57,7 @@
   },
   "achievement.ach_civ_003": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "achievement.ach_civ_004": {
     "status": "machine",
@@ -65,7 +65,7 @@
   },
   "achievement.ach_civ_005": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "achievement.ach_civ_006": {
     "status": "machine",
@@ -113,7 +113,7 @@
   },
   "achievement.ach_elb_001": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "achievement.ach_elb_002": {
     "status": "machine",
@@ -133,27 +133,27 @@
   },
   "achievement.ach_exe_001": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "achievement.ach_exe_002": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "achievement.ach_exe_003": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "achievement.ach_exe_004": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "achievement.ach_exe_005": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "achievement.ach_exe_006": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "achievement.ach_fed_001": {
     "status": "machine",
@@ -209,7 +209,7 @@
   },
   "achievement.ach_jud_012": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "achievement.ach_jur_001": {
     "status": "machine",
@@ -221,7 +221,7 @@
   },
   "achievement.ach_jur_003": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "achievement.ach_jur_004": {
     "status": "machine",
@@ -237,7 +237,7 @@
   },
   "achievement.ach_jur_007": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "achievement.ach_jur_008": {
     "status": "machine",
@@ -257,11 +257,11 @@
   },
   "achievement.ach_jur_012": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "achievement.ach_jur_013": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "achievement.ach_jur_014": {
     "status": "machine",
@@ -269,7 +269,7 @@
   },
   "achievement.ach_jur_015": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "achievement.ach_jur_016": {
     "status": "machine",
@@ -365,7 +365,7 @@
   },
   "achievement.ach_leg_013": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "achievement.ach_leg_014": {
     "status": "machine",
@@ -373,7 +373,7 @@
   },
   "achievement.ach_leg_015": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "achievement.ach_org_001": {
     "status": "machine",
@@ -397,23 +397,23 @@
   },
   "achievement.ach_org_006": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "achievement.ach_org_007": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "achievement.ach_org_008": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "achievement.ach_org_009": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "achievement.ach_org_010": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "achievement.ach_org_011": {
     "status": "machine",
@@ -521,7 +521,7 @@
   },
   "achievement.tour.board_meeting": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "achievement.tour.budget": {
     "status": "machine",
@@ -530,6 +530,10 @@
   "achievement.tour.committee_session": {
     "status": "machine",
     "provider": "ollama"
+  },
+  "achievement.tour.community_walk": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "achievement.tour.court_case": {
     "status": "machine",
@@ -543,6 +547,10 @@
     "status": "machine",
     "provider": "ollama"
   },
+  "achievement.tour.get_started": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "achievement.tour.mutual_aid": {
     "status": "machine",
     "provider": "ollama"
@@ -554,6 +562,10 @@
   "achievement.tour.public_service": {
     "status": "machine",
     "provider": "ollama"
+  },
+  "achievement.tour.set_up_your_node": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "achievement.tour.start_org": {
     "status": "machine",

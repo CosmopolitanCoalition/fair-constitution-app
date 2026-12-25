@@ -4,12 +4,14 @@
   "app_footer.report_issue": "الإبلاغ عن مشكلة",
   "app_footer.verified": "موثق",
   "app_shell.settings": "الإعدادات",
-  "app_shell_v2.guest_after": "— تحدث، وصوّت، وترشّح للمنصب بمجرد تأكيد الإقامة الخاصة بك.",
+  "app_shell_v2.guest_after": ": التحدث والتصويت والترشح للمناصب بعد تأكيد محل إقامتك.",
   "app_shell_v2.guest_public": "هذه الإجراءات جزء من السجل العام (Art. II §2).",
   "app_shell_v2.guest_signup": "سجل للمشاركة",
   "app_shell_v2.guest_title": "أنت تتصفح كضيف",
   "app_shell_v2.log_in": "تسجيل الدخول",
   "app_shell_v2.log_out": "تسجيل الخروج",
+  "app_shell_v2.paired_screen": "{device}، شاشة من {node}",
+  "app_shell_v2.paired_screen_room": "{device} في {room}، شاشة من {node}",
   "app_shell_v2.register": "تسجيل",
   "app_shell_v2.settings": "الإعدادات"
 }

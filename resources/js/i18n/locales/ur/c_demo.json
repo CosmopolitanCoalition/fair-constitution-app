@@ -4,7 +4,7 @@
   "demo_activity_member_seated": "{person} نے ضلع {district} کے لیے نشست سنبھالی۔",
   "demo_activity_order_issued": "{person} نے ایک انتظامی حکم جاری کیا۔",
   "demo_activity_org_registered": "{person} نے ایک نئی تنظیم رجسٹر کی۔",
-  "demo_activity_petition_opened": "ایک پٹیشن کھولی گئی ہے اور اس پر {count} دستخط ہیں۔",
+  "demo_activity_petition_opened": "ایک عوامی پٹیشن کھلی ہے اور اس پر دستخط: {count}۔",
   "demo_activity_ruling_issued": "جج {person} نے ایک فیصلہ جاری کیا۔",
   "demo_activity_vote_held": "مقننہ نے ووٹ دیا: {yes} حق میں، {no} مخالفت میں۔",
   "demo_days_ago": "{n} دن پہلے",

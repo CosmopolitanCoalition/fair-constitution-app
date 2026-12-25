@@ -1,7 +1,20 @@
 {
-  "association_scope": "عرض المناقشات من جمعيات الإقامة الخاصة بك.",
+  "association_scope": "تُعرض المناقشات من الأماكن المرتبطة بمحل إقامتك.",
   "governance": "مناقشات الحوكمة",
+  "live_rooms": "الغرف المباشرة",
   "messages": "الرسائل",
+  "person_picker.change": "تغيير",
+  "person_picker.chosen": "تم الاختيار",
+  "person_picker.count": "لم يُعثر على أي شخص | عُثر على شخص واحد | عُثر على شخصين | عُثر على {count} أشخاص | عُثر على {count} شخصاً | عُثر على {count} شخص",
+  "person_picker.failed": "لم يُحمَّل البحث. يُرجى إعادة المحاولة.",
+  "person_picker.label": "البحث عن شخص",
+  "person_picker.more": "يوجد أشخاص آخرون مطابقون. يمكنك كتابة جزء أكبر من الاسم.",
+  "person_picker.none": "لم يُعثر على أي شخص",
+  "person_picker.placeholder": "كتابة اسم",
+  "person_picker.remove": "إزالة {name}",
+  "person_picker.remove_short": "إزالة",
+  "person_picker.results": "الأشخاص الذين عُثر عليهم",
+  "person_picker.searching": "جارٍ البحث…",
   "public": "مناقشات عامة",
   "title": "المجتمع"
 }

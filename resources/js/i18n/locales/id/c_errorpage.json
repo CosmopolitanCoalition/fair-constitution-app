@@ -1,0 +1,18 @@
+{
+  "back_home": "Ke beranda",
+  "back_to": "Kembali ke {name}",
+  "broken_body": "Ini kesalahan server, bukan kesalahan Anda.",
+  "broken_title": "Terjadi kesalahan di server ini",
+  "busy_body": "Ini masalah server, bukan kesalahan Anda. Server akan segera kembali.",
+  "busy_title": "Server ini sedang sibuk atau diperbarui",
+  "closed_body": "Anda dapat melihat bahwa halaman ini ada, tetapi Anda tidak boleh membukanya.",
+  "closed_title": "Halaman ini tertutup bagi Anda",
+  "closed_who": "Hanya orang yang dituju yang boleh membukanya: misalnya pemilik server ini, anggota rumah tangga atau organisasi yang memilikinya, atau pemegang suatu jabatan. Minta salah satu dari mereka untuk menambahkan Anda.",
+  "go_back": "Kembali",
+  "missing_body": "Alamatnya mungkin sudah lama, atau mungkin salah ketik.",
+  "missing_next": "Kembali ke beranda ruang ini dan buka halaman itu dari menunya.",
+  "missing_title": "Halaman ini tidak ada di sini",
+  "sign_in": "Masuk",
+  "try_again": "Coba lagi",
+  "try_again_note": "Coba lagi dalam satu menit. Jika terus terjadi, beri tahu pemilik server ini."
+}

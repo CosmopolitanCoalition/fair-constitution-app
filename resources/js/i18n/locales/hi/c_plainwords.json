@@ -1,0 +1,19 @@
+{
+  "board_seat": "बोर्ड सीट",
+  "cite_finalist_cutoff": "CLK-21 · अंतिम उम्मीदवार तय होने की सीमा",
+  "cite_finalist_cutoff_art": "CLK-21 · अंतिम उम्मीदवार तय होने की सीमा · Art. II §2",
+  "cite_reg_closed": "CLK-18 · अंतिम उम्मीदवार तय होने पर बंद · नतीजे प्रमाणित होने पर फिर खुलेगा",
+  "cite_reg_open": "CLK-18 · पिछले नतीजे प्रमाणित होने के बाद से खुला",
+  "codet_below_first": "0 (पहली कर्मचारी सीट की सीमा से कम)",
+  "codet_owner_seats": "मालिक सीटें",
+  "codet_w_means": "W कर्मचारियों की संख्या है। यह सूत्र {min} कर्मचारी से लागू होता है। | W कर्मचारियों की संख्या है। यह सूत्र {min} कर्मचारियों से लागू होता है।",
+  "codet_worker_seats": "कर्मचारी सीटें",
+  "holder_organization": "संगठन",
+  "holder_person": "व्यक्ति",
+  "holder_place": "जगह",
+  "none": "कोई नहीं",
+  "not_counted": "गिना नहीं गया",
+  "not_set": "सेट नहीं है",
+  "profile_short": "प्रोफ़ाइल …{ref}",
+  "structure_chip": "ढाँचा: {name}"
+}

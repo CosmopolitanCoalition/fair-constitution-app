@@ -25,19 +25,19 @@
   },
   "act_on_findings_b2ef65fa": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "act_passes_only_when_population_apportio_25272418": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "act_to_reorganize_dissolve_or_sell_cgc_o_4d66d807": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "activate_powers_start_clk_03_countdown_n_b09d9291": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "adjourn_publish_minutes_records_9fbfa075": {
     "status": "machine",
@@ -45,7 +45,7 @@
   },
   "admission_on_supermajority_of_applicant__6e3595a3": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "adopt_ethics_code_applying_to_all_electe_709898a2": {
     "status": "machine",
@@ -73,11 +73,11 @@
   },
   "all_constituents_encompassing_jurisdicti_53f4d86c": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "all_constituents_of_the_intermediary_agr_95570d6c": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "amend_eaf42427": {
     "status": "machine",
@@ -157,7 +157,7 @@
   },
   "appointed_judiciary_creation_confirmatio_c1715d9e": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "appointment_votes_for_members_96e26625": {
     "status": "machine",
@@ -221,7 +221,7 @@
   },
   "bill_introduced_in_jurisdiction_with_con_39fbeb7e": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "bill_lifecycle_unicameral_239d32a8": {
     "status": "machine",
@@ -241,23 +241,23 @@
   },
   "board_elections_owner_worker_tracks_7c2a499d": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "board_of_governors_appointment_9d79815b": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "board_seated_per_current_co_determinatio_65ed3484": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "board_terms_expire_or_composition_change_7b9fbb47": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "board_terms_expire_or_composition_change_d86aa066": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "bootstrap_first_election_daaddcc5": {
     "status": "machine",
@@ -265,7 +265,7 @@
   },
   "bootstrap_system_or_f_leg_012_election_b_63a62401": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "both_entities_agree_to_transfer_166ea2f3": {
     "status": "machine",
@@ -345,7 +345,7 @@
   },
   "cause_shown_post_certification_or_board__070f1cc6": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "censure_recorded_346b8404": {
     "status": "machine",
@@ -353,7 +353,7 @@
   },
   "certify_countback_winner_d4bc27a7": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "certify_outcome_e44d6884": {
     "status": "machine",
@@ -365,11 +365,11 @@
   },
   "cgc_creation_act_32af4f9b": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "cgc_creation_act_charter_goods_services__551cf92e": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "cgc_reorganization_sale_dissolution_7c30bd28": {
     "status": "machine",
@@ -378,6 +378,10 @@
   "cgc_reorganized_dissolved_or_sold_to_pri_a6929c35": {
     "status": "machine",
     "provider": "ollama"
+  },
+  "chair_and_alternates_per_committee_via_w_a18c0ebd": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "chair_calls_meeting_bill_referred_8085efb3": {
     "status": "machine",
@@ -435,6 +439,10 @@
     "status": "machine",
     "provider": "ollama"
   },
+  "committee_creation_acts_scope_seat_count_b6b4b1f4": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "committee_establishment_seat_assignment_b3876c60": {
     "status": "machine",
     "provider": "ollama"
@@ -479,13 +487,17 @@
     "status": "machine",
     "provider": "ollama"
   },
+  "committee_votes_ed11334b": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "committees_seated_via_modified_multi_fac_7259987c": {
     "status": "machine",
     "provider": "ollama"
   },
   "common_good_corporation_creation_5a15cf28": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "compel_attendance_of_absent_members_855871bc": {
     "status": "machine",
@@ -513,7 +525,7 @@
   },
   "composition_changed_joint_chair_election_c31d1295": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "compute_per_member_allocation_total_reps_dbe8d996": {
     "status": "machine",
@@ -521,7 +533,7 @@
   },
   "confirm_or_correct_travel_vs_move_option_438ab18e": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "confirm_schedule_ranked_window_dates_and_3a6ab109": {
     "status": "machine",
@@ -553,7 +565,7 @@
   },
   "constitutional_challenge_law_remedy_0fde1733": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "constitutional_petition_proceeds_to_ball_2eb8969b": {
     "status": "machine",
@@ -621,19 +633,19 @@
   },
   "conversion_to_cgc_with_fair_market_share_0c17b520": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "conversion_to_elected_executive_office_4db65cb9": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "conversion_to_elected_judiciary_c5f623d6": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "convert_to_common_good_corporation_offer_bb5697d3": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "countback_fails_to_yield_replacement_869fff40": {
     "status": "machine",
@@ -641,7 +653,7 @@
   },
   "court_created_with_defined_jurisdiction__6c3650d8": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "court_operational_advocate_registration__ef7c8982": {
     "status": "machine",
@@ -665,7 +677,7 @@
   },
   "create_proper_election_board_183e9f3d": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "critical_population_of_verified_resident_2a91d1d3": {
     "status": "machine",
@@ -689,7 +701,7 @@
   },
   "declare_residency_intent_in_a_jurisdicti_3fd3abb7": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "denied_reasons_published_reapply_appeal_6e787055": {
     "status": "machine",
@@ -697,7 +709,7 @@
   },
   "department_creation_act_charter_which_ex_c6639ad4": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "department_creation_act_legislative_vote_aec20b4b": {
     "status": "machine",
@@ -709,7 +721,7 @@
   },
   "department_exists_with_unfilled_board_se_fe1d24cd": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "department_reporting_cycle_00b2e1d4": {
     "status": "machine",
@@ -753,7 +765,7 @@
   },
   "dissolve_intermediary_incorporate_its_ac_0ee39c41": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "dissolve_wind_down_3e8ffdb8": {
     "status": "machine",
@@ -761,7 +773,7 @@
   },
   "draft_executive_order_or_policy_proposal_99fe86dd": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "draw_contiguous_equal_population_subdivi_f87550f3": {
     "status": "machine",
@@ -769,7 +781,7 @@
   },
   "each_nominates_an_equal_number_of_judges_a2de4aa6": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "each_session_resolve_as_first_order_of_b_e3db1c36": {
     "status": "machine",
@@ -781,27 +793,27 @@
   },
   "elect_speaker_supermajority_rcv_fde69ab8": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "elected_court_countback_special_election_58cc6e98": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "elected_executive_office_exists_and_term_cffb8506": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "elected_executive_office_term_expires_lo_6d5bc0f0": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "elected_judiciary_exists_and_term_expire_f4b0d90e": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "elected_judiciary_term_expires_lockstep_31e145b3": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "elected_office_created_committee_5_via_p_07e956e1": {
     "status": "machine",
@@ -809,7 +821,7 @@
   },
   "election_board_constitution_6f0f5ffe": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "election_results_certified_213c36bc": {
     "status": "machine",
@@ -917,55 +929,55 @@
   },
   "executive_committee_delegation_act_super_78c4761d": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "executive_committee_delegation_e1b66b1e": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "executive_election_30dfcf87": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "executive_initiative_within_delegated_au_4024acee": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "executive_office_creation_act_supermajor_aa9f86ec": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "executive_office_modification_act_drafte_11d26d4a": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "executive_office_modification_e93941e0": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "executive_order_policy_proposal_f4536584": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "executive_oversight_concern_68bcb7c2": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "executive_s_good_faith_competence_ethics_6eb87541": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "executives_enforce_outcome_298df09f": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "executives_uphold_constitutional_order_a_4f0d5186": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "exhausted_countback_failed_special_elect_4e5cbb39": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "export_jurisdiction_s_logical_partition__4e8c73dd": {
     "status": "machine",
@@ -1069,7 +1081,7 @@
   },
   "first_legislature_certified_bootstrap_bo_a1a0907d": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "first_meeting_after_election_or_motion_t_ecfd3e14": {
     "status": "machine",
@@ -1105,7 +1117,7 @@
   },
   "fully_organized_legislature_seated_speak_744a184c": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "future_alignment_questionnaire_match_use_677c4b40": {
     "status": "machine",
@@ -1137,11 +1149,11 @@
   },
   "governor_removal_50a22823": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "governor_removed_and_replacement_appoint_f47fc102": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "handle_held_offices_roles_tied_to_old_ju_5bb27ad4": {
     "status": "machine",
@@ -1173,7 +1185,7 @@
   },
   "if_jurisdiction_has_constituents_superma_6490c080": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "impeachment_censure_expulsion_1e1e483f": {
     "status": "machine",
@@ -1181,7 +1193,7 @@
   },
   "implement_charter_acts_rules_of_the_depa_1b1cf80f": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "implementation_rules_and_public_reports__99cc531a": {
     "status": "machine",
@@ -1193,7 +1205,7 @@
   },
   "independent_election_board_seated_bootst_442375d0": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "independent_transparent_signature_audit_ccb6b620": {
     "status": "machine",
@@ -1209,7 +1221,7 @@
   },
   "individual_files_residency_declaration_0a874720": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "individual_model_rcv_winner_top_4_runner_0fe82978": {
     "status": "machine",
@@ -1217,7 +1229,7 @@
   },
   "inform_legislature_which_laws_err_recomm_e3e44fe0": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "initial_hearing_scheduling_advocate_appe_66b64ed6": {
     "status": "machine",
@@ -1233,7 +1245,7 @@
   },
   "instantiate_bootstrap_election_board_fla_e7302988": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "intercept_every_state_transition_pre_com_984c774b": {
     "status": "machine",
@@ -1241,7 +1253,7 @@
   },
   "intermediary_dissolves_its_acts_incorpor_c548ccdb": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "introduce_bill_with_text_scale_scope_def_65db2faf": {
     "status": "machine",
@@ -1313,15 +1325,15 @@
   },
   "judiciary_conversion_act_supermajority_302a4bd8": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "judiciary_creation_act_supermajority_jur_90337d22": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "judiciary_operational_r_03_applies_29864f6a": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "jurisdiction_bootstrap_06d16b9b": {
     "status": "machine",
@@ -1361,7 +1373,7 @@
   },
   "legislative_executive_and_judicial_terms_7c3bf7e3": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "legislative_finding_monopolistic_control_73948725": {
     "status": "machine",
@@ -1405,7 +1417,7 @@
   },
   "meet_art_vii_ratification_thresholds_inc_76e6dfdf": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "membership_shareholding_or_worker_contra_839ea8ff": {
     "status": "machine",
@@ -1429,7 +1441,7 @@
   },
   "modify_repeal_referendum_act_7369928b": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "monopoly_open_market_acquisition_8591b5c1": {
     "status": "machine",
@@ -1445,11 +1457,11 @@
   },
   "motion_resolved_per_rules_of_order_table_30b36c26": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "motion_to_modify_repeal_a_referendum_ori_45905550": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "move_new_threshold_clock_starts_8aa46cc5": {
     "status": "machine",
@@ -1505,7 +1517,7 @@
   },
   "nominate_field_experts_to_board_of_gover_aa39a7cc": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "nominations_at_first_meeting_or_replacem_0a5358d3": {
     "status": "machine",
@@ -1531,9 +1543,13 @@
     "status": "machine",
     "provider": "ollama"
   },
+  "notify_org_open_worker_track_election_fo_09e7e143": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "office_altered_only_on_supermajority_of__b57a46df": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "officeholder_relocating_vacancy_declared_ec7c63e4": {
     "status": "machine",
@@ -1541,7 +1557,7 @@
   },
   "on_enactment_update_setting_with_act_lin_f7ec4101": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "onboarding_identity_verification_f703d896": {
     "status": "machine",
@@ -1569,7 +1585,7 @@
   },
   "order_issued_within_delegated_scope_engi_ce1e1004": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "organization_registration_7891e348": {
     "status": "machine",
@@ -1593,7 +1609,7 @@
   },
   "outgoing_records_sealed_referendum_act_p_83c816f4": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "owner_member_decision_or_judicial_order_0ff33449": {
     "status": "machine",
@@ -1617,7 +1633,7 @@
   },
   "pass_election_board_creation_act_3797e626": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "passed_enacted_d68e3b35": {
     "status": "machine",
@@ -1653,7 +1669,7 @@
   },
   "path_c_neither_occurs_by_window_close_ju_642a1c19": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "path_c_window_closes_without_action_6683a8eb": {
     "status": "machine",
@@ -1661,7 +1677,7 @@
   },
   "peer_discovery_border_settlement_a223500b": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "petition_constitutionality_review_0adf00d4": {
     "status": "machine",
@@ -1689,7 +1705,7 @@
   },
   "politically_neutral_expert_governors_sea_5d1efeec": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "politically_neutral_speaker_seated_by_su_8940062a": {
     "status": "machine",
@@ -1705,7 +1721,7 @@
   },
   "population_supermajority_act_in_same_ter_97f5edee": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "population_votes_a33385b4": {
     "status": "machine",
@@ -1713,7 +1729,7 @@
   },
   "post_election_acts_are_ordinary_law_simp_d5bcf463": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "powers_upheld_narrowed_or_struck_civic_p_b4f526e4": {
     "status": "machine",
@@ -1773,11 +1789,11 @@
   },
   "provision_department_workspace_reporting_a0be39b3": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "public_enterprise_with_charter_executive_3df031df": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "public_readily_available_immutable_recor_3dbe562a": {
     "status": "machine",
@@ -1813,7 +1829,7 @@
   },
   "question_resolved_at_matching_threshold__96a3cc80": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "queue_to_next_jurisdiction_wide_ballot_2fe75d41": {
     "status": "machine",
@@ -1901,7 +1917,7 @@
   },
   "records_also_drive_taxes_resources_appor_2699d684": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "recount_audit_4744144c": {
     "status": "machine",
@@ -1929,15 +1945,15 @@
   },
   "referendum_act_modified_repealed_unless__df1c1f6b": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "referendum_delegation_act_passes_or_vali_69afa8b2": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "referendum_delegation_act_supermajority_e4eacde1": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "referendum_delegation_f8c5a442": {
     "status": "machine",
@@ -1985,7 +2001,7 @@
   },
   "rejected_constituent_renominates_edf84dff": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "rejected_renominate_7b91f6d3": {
     "status": "machine",
@@ -2045,15 +2061,15 @@
   },
   "residency_establishment_f7a49331": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "residency_verifications_change_counts_pr_53e8bcec": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "residency_verifications_continuously_upd_6746aff7": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "resolve_full_nesting_stack_via_point_in__3ece8cc3": {
     "status": "machine",
@@ -2073,7 +2089,7 @@
   },
   "retire_bootstrap_board_if_present_transf_359b4e59": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "review_against_jurisdiction_qualificatio_5f96a95a": {
     "status": "machine",
@@ -2089,7 +2105,7 @@
   },
   "run_countback_5bdc199f": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "run_general_election_steps_3_to_8_of_wf__097c05d3": {
     "status": "machine",
@@ -2105,7 +2121,7 @@
   },
   "schedule_first_executive_election_synced_0fa06b4f": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "schedule_judicial_elections_synced_to_te_95b7b6e1": {
     "status": "machine",
@@ -2125,15 +2141,15 @@
   },
   "seat_r_18_governors_politically_neutral__eb4b200d": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "seat_refilled_by_countback_else_special__a8a9b733": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "seat_refilled_by_nomination_confirmation_c454e0c8": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "seats_max_clk_07_wf_ele_06_subdivision_291ba988": {
     "status": "machine",
@@ -2157,7 +2173,7 @@
   },
   "setting_updated_within_hardened_min_max__552bc743": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "settle_obligations_terminate_memberships_7e35776a": {
     "status": "machine",
@@ -2169,19 +2185,19 @@
   },
   "speaker_calls_session_90_day_interval_cl_cc5f78db": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "speaker_compels_attendance_session_proce_36f23bd6": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "speaker_election_replacement_785e19ce": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "speaker_must_call_session_before_day_90_9c207deb": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "special_election_f124fc03": {
     "status": "machine",
@@ -2193,7 +2209,7 @@
   },
   "stand_up_board_wf_exe_05_analog_co_deter_b3b652f4": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "stand_up_local_server_instance_request_a_6371b4ee": {
     "status": "machine",
@@ -2243,13 +2259,17 @@
     "status": "machine",
     "provider": "ollama"
   },
+  "supermajority_committee_creation_acts_pa_0199fa9c": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "supermajority_delegation_act_5b9668bf": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "supermajority_judiciary_creation_act_9470b000": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "supermajority_motion_during_same_term_23b33d9c": {
     "status": "machine",
@@ -2257,15 +2277,15 @@
   },
   "supermajority_of_constituent_jurisdictio_63e918af": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "supermajority_of_constituent_jurisdictio_9833dc97": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "supermajority_of_constituent_jurisdictio_f874e391": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "supermajority_of_individuals_approve_def_8cbb903f": {
     "status": "machine",
@@ -2273,11 +2293,11 @@
   },
   "supermajority_of_legislature_supermajori_048ae28a": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "supermajority_of_legislature_supermajori_a3f5b180": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "supermajority_rcv_0ddfa927": {
     "status": "machine",
@@ -2285,15 +2305,15 @@
   },
   "supermajority_referendum_delegation_act_d9705991": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "supermajority_removal_or_censure_speaker_6820f669": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "supermajority_removal_vote_parity_for_re_33328dbf": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "sustained_pings_outside_current_jurisdic_c2dd0b5d": {
     "status": "machine",
@@ -2345,11 +2365,11 @@
   },
   "the_executive_0259bc36": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "the_judiciary_c80a18d3": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "the_legislature_c1a403c0": {
     "status": "machine",
@@ -2369,11 +2389,11 @@
   },
   "tie_speaker_casts_tie_breaking_vote_only_69d5c9ed": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "tier_1_constituents_elect_new_legislatur_4e5860dd": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "tier_1_hold_elections_to_form_new_legisl_751e9189": {
     "status": "machine",
@@ -2381,7 +2401,7 @@
   },
   "tier_2_if_no_insufficient_constituents_c_807a4f1f": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "tier_3_individuals_gather_however_they_c_ef3c8bb8": {
     "status": "machine",
@@ -2409,7 +2429,7 @@
   },
   "two_phase_continuous_approval_endorsemen_3d4a74e8": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "unconstitutional_invalidated_terminal_7a0ec663": {
     "status": "machine",
@@ -2441,7 +2461,7 @@
   },
   "vacancy_countback_19da1133": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "vacancy_declared_4050d8f5": {
     "status": "machine",
@@ -2501,7 +2521,7 @@
   },
   "verified_individual_record_eligible_to_d_bf54fa63": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "verified_resident_count_crosses_critical_86ec6c9b": {
     "status": "machine",
@@ -2519,6 +2539,14 @@
     "status": "machine",
     "provider": "ollama"
   },
+  "whole_legislature_rcv_for_the_open_seats_fa4ef826": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "whole_legislature_votes_chair_and_altern_c2d25b96": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "winner_r_10_seated_politically_neutral_v_a37e241b": {
     "status": "machine",
     "provider": "ollama"
@@ -2529,7 +2557,7 @@
   },
   "worker_elected_board_seats_added_on_unif_d2e01182": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "worker_elected_seats_via_stv_2c01733e": {
     "status": "machine",

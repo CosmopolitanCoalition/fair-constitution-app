@@ -1,4 +1,32 @@
 {
+  "asked_box": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "asked_call_host": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "asked_guest": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "asked_head": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "asked_host": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "asked_nobody": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "asked_person": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "bar_all": {
     "status": "machine",
     "provider": "nllb"
@@ -163,6 +191,26 @@
     "status": "machine",
     "provider": "nllb"
   },
+  "dl_go_on": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "dl_jump_done": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "dl_sample": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "dl_stage8_waits": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "dl_title": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "jump_almost": {
     "status": "machine",
     "provider": "nllb"
@@ -178,6 +226,22 @@
   "jump_start": {
     "status": "machine",
     "provider": "nllb"
+  },
+  "kind_deeper": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "kind_fixed": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "kind_offered": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "kind_required": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "last_step": {
     "status": "machine",
@@ -242,6 +306,18 @@
   "nt_verdict": {
     "status": "machine",
     "provider": "nllb"
+  },
+  "repeat_long": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "repeat_once": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "repeat_yes": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "rsn_asked": {
     "status": "machine",
@@ -319,9 +395,29 @@
     "status": "machine",
     "provider": "nllb"
   },
+  "st_stopped": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "step_hidden": {
     "status": "machine",
     "provider": "nllb"
+  },
+  "typed_line": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "typed_no": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "typed_title": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "typed_yes": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "var_call_guest": {
     "status": "machine",

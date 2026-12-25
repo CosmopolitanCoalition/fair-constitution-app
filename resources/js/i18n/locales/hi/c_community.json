@@ -1,7 +1,20 @@
 {
   "association_scope": "आपके निवास संघों की चर्चाएं दिखाई जा रही हैं।",
   "governance": "शासन चर्चाएं",
+  "live_rooms": "लाइव रूम",
   "messages": "संदेश",
+  "person_picker.change": "बदलें",
+  "person_picker.chosen": "चुने गए",
+  "person_picker.count": "{count} व्यक्ति मिला | {count} लोग मिले",
+  "person_picker.failed": "खोज लोड नहीं हुई। फिर कोशिश करें।",
+  "person_picker.label": "व्यक्ति खोजें",
+  "person_picker.more": "और भी लोग मेल खाते हैं। नाम के और अक्षर लिखें।",
+  "person_picker.none": "कोई व्यक्ति नहीं मिला",
+  "person_picker.placeholder": "नाम लिखें",
+  "person_picker.remove": "{name} को हटाएँ",
+  "person_picker.remove_short": "हटाएँ",
+  "person_picker.results": "मिले हुए लोग",
+  "person_picker.searching": "खोज जारी है…",
   "public": "सार्वजनिक चर्चाएं",
   "title": "समुदाय"
 }

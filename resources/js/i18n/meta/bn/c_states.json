@@ -121,7 +121,7 @@
   },
   "constitutional_challenge.finding_issued": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "constitutional_challenge.judicial_remedy_applied": {
     "status": "machine",
@@ -237,7 +237,7 @@
   },
   "individual_onboarding.residency_declared": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "motion.adopted": {
     "status": "machine",

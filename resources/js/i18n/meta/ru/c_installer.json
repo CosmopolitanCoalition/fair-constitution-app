@@ -1,0 +1,3918 @@
+{
+  "S0_0_again": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_0_compose_apt": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_0_guide": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_0_guide_again": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_0_header": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_0_installing": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_0_missing": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_0_missing_group": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_0_missing_linux": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_0_missing_mac": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_0_no_compose": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_0_not_running": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_0_not_running_win": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_0_question": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_0_start_desktop": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_0_start_linux": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_app_key": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_ask_boot": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_ask_earlyoom": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_ask_firewall": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_ask_host_units": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_ask_memctl": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_boot_failed": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_boot_log": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_boot_no_systemd": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_boot_not_asked": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_boot_off": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_boot_on": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_boot_on_loud": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_boxdev_absent": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_boxdev_done": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_boxdev_file_not_written": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_boxdev_group": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_boxdev_headset_later": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_boxdev_installing": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_boxdev_name_account": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_boxdev_no_account": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_boxdev_no_bluetooth": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_boxdev_no_group": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_boxdev_no_headset": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_boxdev_not_installed": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_boxdev_removed": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_boxdev_run_as_root": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_boxdev_stage_needs_folder": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_boxdev_staged": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_boxdev_start": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_boxdev_unknown_option": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_boxdev_user_needs_name": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_build": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_build_kept": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_build_prebuilt": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_build_retry": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_build_swapped": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_account_could_not_made": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_account_could_not_named": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_account_name_not_plain": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_account_on_card": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_already_collected_packages": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_already_unpacked": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_box_not_arm64_box": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_card_carries_no_container": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_card_has_file_for": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_card_image_could_not": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_card_marked_as_raspberry": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_card_says_what": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_cga_pi_account_not": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_cga_pi_hostname_not": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_cga_pi_node_url": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_cga_pi_node_url_for": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_cga_pi_set_pi5": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_cga_pi_spare_mb": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_cga_pi_tool_image": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_check_failed": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_check_ok": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_checking_finished_image_and": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_checking_programs_and_raspberry": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_checksum_list_files_on": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_checksum_list_names_every": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_cloud_init_off": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_code_could_not_read": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_code_folder_not_git": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_code_screen_and_voice": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_code_with_built_interface": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_collected_packages_mb": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_collected_python_packages": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_collecting_packages_pi_installs": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_container_images_on_card": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_copying_statecraft_files_card": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_docker_among_packages_card": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_docker_not_among_packages": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_downloading_packages": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_dry_run_files_screen": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_dry_run_image_would": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_dry_run_raspberry_pi": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_every_file_card_equals": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_every_point_holds": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_file_card_differs_from": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_file_missing": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_file_packages_list_stick": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_file_system_could_not": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_file_system_image_has": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_files_could_not_copied": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_files_need_mb_image": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_files_not_made": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_finished_image_failed_its": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_first_start_armed": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_first_start_could_not": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_first_start_has_not": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_first_start_script_on": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_free_on_card_image": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_host_name": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_host_name_not_plain": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_image_at_mb_its": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_image_could_not_compressed": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_image_could_not_copied": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_image_could_not_made": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_image_could_not_moved": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_image_has_no_partition": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_image_not_raspberry_pi": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_kernel_line_could_not": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_kernel_line_one_line": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_kernel_line_switches_memory": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_keyboard_question_raspberry_pi": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_layer_over_image_could": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_map_baseline_with_its": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_mode_debs_wheels_build": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_no_account_has_password": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_no_image_at": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_no_login_key_on": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_no_loop_device": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_no_memory_layer": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_no_package_list_at": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_no_proc_for_package": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_no_raspberry_pi_os": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_no_requirements_file": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_no_settings_file_build": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_node_address": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_node_what": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_note_put": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_note_wait": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_note_what": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_package_folder_could_not": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_package_list_card_could": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_package_list_card_empty": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_package_list_names_no": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_package_lists_could_not": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_packages_could_not_collected": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_packages_could_not_copied": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_packages_could_not_downloaded": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_partition_image_could_not": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_password_account_could_not": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_password_account_locked": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_points_failed": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_program_xz_missing": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_program_xz_missing_cga": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_programs_image_work_could": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_python_packages_could_not": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_python_packages_wake_word": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_raspberry_pi_os_image": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_raspberry_pi_os_image_could": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_raspberry_pi_os_image_could_not": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_reading_package_lists_sources": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_remote_login_ssh_not": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_screen_programs_among_packages": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_service_file_could_not": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_service_file_first_start": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_set_cga_pi_os": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_set_cga_pi_os_sha256": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_set_pi3_write_address": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_set_pi5_or_pi3": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_shell_account_could_not": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_system_part_image_could": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_unpacking_raspberry_pi_os": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_wake_word_packages_on": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_work_folder_could_not": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_write_card_16_gb": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_writing_card_image_files": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_card_writing_statecraft_files_card": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_clock_ok": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_clock_stacked": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_account_has_no_default": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_address": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_address_gets_in_now": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_all_three_names_answer": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_already_there": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_arch_amd64_or_arm64": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_box_has_no_owner": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_box_removed_three_address": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_cost_about_us_month": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_cost_you_chose_another": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_costs_money_from_first": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_data_disk_needs_another": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_data_gb_number_64": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_debian_13_image_was": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_delete_data_disk": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_delete_group_every_part": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_delete_machine": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_delete_network": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_delete_network_rule": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_delete_network_rules": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_delete_rule_old_address": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_delete_ssh_key_at": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_deletes_box_its_disk": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_disks": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_disks_could_not_read": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_dns_minutes_number": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_done_in_seconds": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_dry_run_nothing_changed": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_dry_run_steps_shown": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_email_not_email_address": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_everybody_can_reach_https": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_fill_in_first_boot": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_first_boot_file_larger": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_first_boot_sh_with": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_first_start_screen_answers": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_get_fixed_public_address": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_give_fixed_address_machine": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_give_public_address_back": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_give_public_ssh_key": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_group_was_not_made": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_host_full_name_in": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_let_everybody_reach_certificate": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_let_everybody_reach_pages": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_let_everybody_reach_sound": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_let_everybody_use_faster": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_let_own_address_reach": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_let_own_address_use": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_let_your_new_address": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_let_your_new_address_in": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_machine": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_machine_could_not_read": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_machine_not_machine_type": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_machine_on": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_machine_was_not_made": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_make_group_holds_every": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_make_machine_its_data": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_make_network_box_everything": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_make_network_rules_everything": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_makes_machine_costs_money": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_name_address_box_name": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_name_google_cloud_project": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_name_takes_small_letters": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_needs_value": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_network_rule_port": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_network_rules_could_not": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_no_public_ssh_key": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_no_screen_yet": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_not_public_ssh_key": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_not_there": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_not_yet_install_goes": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_not_yet_minutes": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_open_https_first_start": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_parts_box": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_point_three_names_at": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_program_provider_not_installed": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_project_not_project_id": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_provider_did_not_say": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_public_address_could_not": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_ref_not_branch_or": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_region_not_region_name": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_sign_in_aws_first": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_sign_in_azure_first": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_sign_in_google_cloud": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_statecraft_box_for_https": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_step_did_not_work": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_steps_here_and_their": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_steps_on_machine_and": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_still_costs": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_stopped_nothing_was_changed": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_switch_on_machine_service": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_then_wait_at_most": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_three_names_point_at": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_type_name": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_unknown_command": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_unknown_option": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_usage_arch": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_usage_create": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_usage_data_gb": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_usage_dns_minutes": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_usage_dry_run": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_usage_email": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_usage_force": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_usage_head": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_usage_machine": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_usage_map_builder": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_usage_name": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_usage_open": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_usage_owner": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_usage_owner_ip": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_usage_project": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_usage_ref": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_usage_region": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_usage_remove": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_usage_ssh_key": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_usage_status": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_usage_yes": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_wait_until_first_start": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_wait_until_machine_gone": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_wait_until_machine_on": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_waiting_for_minutes": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_cloud_your_own_network_address": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_db_all_applied": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_db_app_not_ready": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_db_apply": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_db_apply_unknown": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_db_password": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_db_status_unknown": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_db_still_pending": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_db_wait_app": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_derived_boot": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_dev_profile": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_docker_guide_app": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_earlyoom_off": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_earlyoom_on": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_firewall_no_python": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_firewall_not_asked": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_firewall_off": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_firewall_on": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_full_here": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_host_cores_changed": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_host_ram_changed": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_kiosk_account_made_no_password": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_kiosk_box_devices": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_kiosk_box_has_desktop_login": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_kiosk_browser_rules_could_not": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_kiosk_browser_rules_in_each": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_kiosk_browser_rules_off_lock": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_kiosk_cage_still_absent_after": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_kiosk_changed": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_kiosk_desktop_login_screen_stays": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_kiosk_desktop_login_screen_switched": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_kiosk_display_session_removed_settings": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_kiosk_example_settings_file_absent": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_kiosk_installing": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_kiosk_installing_2": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_kiosk_kiosk_browser_policy_sh": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_kiosk_kiosk_screen_wait_sh": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_kiosk_kiosk_user_not_valid": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_kiosk_layout_must_standard_or": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_kiosk_lock_browser_must_yes": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_kiosk_no_browser_found_install": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_kiosk_no_change": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_kiosk_no_known_package_program": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_kiosk_no_settings_file_at": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_kiosk_node_url_must_look": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_kiosk_node_url_not_set": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_kiosk_not_up": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_kiosk_not_up_short": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_kiosk_note_account_has_shell": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_kiosk_note_call_on_screen": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_kiosk_note_desk_tool_port": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_kiosk_note_screen_share_programs": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_kiosk_on_box_with_no": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_kiosk_programs_could_not_installed": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_kiosk_reloaded": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_kiosk_remove_device_on_node": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_kiosk_restart_box_start_screen": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_kiosk_restarted": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_kiosk_room_user_sh_scripts": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_kiosk_run_script_as_root": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_kiosk_runs": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_kiosk_screen_could_not_started": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_kiosk_screen_could_not_started_again": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_kiosk_screen_only_account_needs": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_kiosk_screen_shows_short_code": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_kiosk_script_needs_systemd_systemctl": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_kiosk_service": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_kiosk_set_replace_display_manager": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_kiosk_settings": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_kiosk_settings_written_from_box": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_kiosk_settle": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_kiosk_stage_needs_folder": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_kiosk_staged_under_nothing_else": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_kiosk_start_program_with": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_kiosk_started": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_kiosk_these_programs_absent_install": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_kiosk_tty1": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_kiosk_tty1_how": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_kiosk_unknown_option": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_kiosk_up": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_kiosk_voice_in_room_comes": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_lan": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_language_ask": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_language_list": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_language_unknown": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_light_act_create_env_from_the": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_light_act_download_the_images_no": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_light_act_install_compressed_memory_swap": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_light_act_load_or_update_the": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_light_act_make_release_folder": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_light_act_restart_the_worker_and": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_light_act_start_the_six_light": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_light_act_store_the_settings_for": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_light_act_unpack_interface": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_light_app_image": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_light_checked_image_on_box": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_light_checked_matches_checksum_list": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_light_compressed_memory_swap_already": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_light_compressed_memory_swap_could": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_light_computer_below_smallest_size": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_light_computer_prebuilt_images_for": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_light_could_not_read_latest": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_light_could_not_read_memory": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_light_data_on_normal_write": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_light_data_on_sd_card": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_light_database_and_logs_set": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_light_docker_checks_image_against": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_light_download_failed_check_network": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_light_downloading": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_light_dry_run_and_from": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_light_dry_run_nothing_was": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_light_dry_run_step": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_light_dry_run_would_check": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_light_dry_run_would_choose": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_light_dry_run_would_download": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_light_dry_run_would_read": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_light_dry_run_would_read_app": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_light_dry_run_would_set": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_light_full_install_needs_about": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_light_host_community_install_on": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_light_images_txt_does_not": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_light_images_txt_does_not_name": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_light_interface_files_have_no": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_light_local": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_light_local_failed": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_light_memory_budget_for_app": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_light_memory_mb_processor_type": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_light_no_change_swap": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_light_no_release_could_read": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_light_ready": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_light_refused_app_image_on": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_light_refused_does_not_match": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_light_release": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_light_step": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_light_step_disk": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_light_step_done": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_light_step_download": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_light_step_image": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_light_step_measure": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_light_step_release": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_light_step_settings": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_light_step_start": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_light_step_swap": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_light_step_unpack": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_light_swap_on_sd_card": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_light_usb_disk_or_ssd": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_light_using_file_here": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_light_version_not_version_name": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_light_your_own_tools_and": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_limits_loose": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_limits_no_memory": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_limits_no_swap": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_live_checking_files_stick_live": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_live_checking_no_disk_pc": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_live_checking_system_runs_from": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_live_checksum_list_does_not": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_live_checksum_list_stick_missing": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_live_code_could_not_opened": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_live_disk_pc_mounted_live": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_live_file_name_checksum_list": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_live_image_layer_could_not": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_live_image_lists_could_not": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_live_install_statecraft_on_pc": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_live_memory_folder_docker_could": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_live_memory_live_mode_needs": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_live_next_start": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_live_opening_container_images_on": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_live_opening_screen": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_live_opening_statecraft_code_every": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_live_pc_has_too_little": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_live_program_store_stick_could": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_live_starting_every_part_statecraft": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_live_statecraft_already_runs_in": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_live_statecraft_runs_in_live": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_live_stick_does_not_carry": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_live_swap_area_disk_in": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_live_system_was_not_started": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_logs": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_loop_memory": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_loop_none": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_loop_oom_inside": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_loop_other": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_loop_summary": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_loop_watch": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_map_app": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_map_data_full": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_map_data_hold": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_map_data_out": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_map_env": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_map_found": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_mem_below": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_mem_below_floor": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_mem_cap_below_floor": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_mem_changed": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_mem_col_cap": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_mem_col_env": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_mem_col_floor": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_mem_col_need": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_mem_col_part": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_mem_facts_new": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_mem_fits": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_mem_floor": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_mem_floor_kept": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_mem_floor_light": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_mem_floor_show": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_mem_kept_hand": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_mem_kept_order": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_mem_needs": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_mem_off": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_mem_open": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_mem_order": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_mem_order_floors": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_mem_order_none": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_mem_order_rest": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_mem_pin_below_floor": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_mem_plan_changed": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_mem_provisional": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_mem_row_changed": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_mem_show": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_mem_show_light": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_mem_svc_app": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_mem_svc_edge": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_mem_svc_etl": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_mem_svc_horizon": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_mem_svc_livekit": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_mem_svc_mas": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_mem_svc_matrix": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_mem_svc_nginx": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_mem_svc_piper": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_mem_svc_postgres": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_mem_svc_redis_cache": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_mem_svc_redis_queue": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_mem_svc_scheduler": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_mem_svc_vite": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_mem_svc_whisper": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_mem_svc_whisper_live": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_mem_title": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_mem_voice": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_mem_voice_joined": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_mem_voice_over": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_mem_why_empty": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_mem_why_geodata_work": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_mem_why_joined": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_mem_why_kept": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_mem_why_map_loaded": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_mem_why_mapping_work": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_mem_why_pin": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_mem_why_public": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_mem_why_raw_files": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_mem_why_satellite": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_memctl_done": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_memctl_failed": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_memctl_how": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_memctl_no_file": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_memctl_not_asked": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_memctl_off": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_memctl_recreate": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_memctl_recreate_failed": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_memctl_restart": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_minutes": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_no_release": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_pi_checked": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_pi_checking_files_card": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_pi_file_card_changed": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_pi_file_card_missing": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_pi_files_card_not_at": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_pi_first_start_pi_finished": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_pi_installing_programs_card_screen": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_pi_next_start": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_pi_node_pi": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_pi_package_list_card_could": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_pi_pi_does_not_know": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_pi_pi_ready_screen_shows": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_pi_programs_card_could_not": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_pi_putting_scripts_screen_and": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_pi_python_packages_could_not": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_pi_setting_up_screen_pi": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_pi_setting_up_voice_satellite": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_pi_voice_satellite_not_complete": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_pi_voice_satellite_set_up": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_pi_write_node_address": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_ready": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_rederive_caps": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_rederive_done": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_rederive_pg": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_rederive_redis": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_rederive_start": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_rederive_up": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_rederived": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_1_programs": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_2_services_run_with": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_3_sound_session_pipewire": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_4_microphone_speaker_and": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_5_python_environment_voice": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_6_voice_and_device": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_7_speech_text_and": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_8_assistant_model": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_9_screen_and_sound": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_absent_update_code_folder": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_all_programs_there": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_already_made_with_current": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_apt_get_said": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_ask": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_check_note_time_date": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_compose_file_already_holds": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_compose_file_in_could": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_compose_file_now": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_could_not_do": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_could_not_start_run": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_could_not_written": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_docker_absent_so_whisper": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_every_step_done": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_finished": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_home_folder_not_found": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_installed": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_installing_waits_at_most": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_linger_already_on": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_linger_could_not_turned": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_linger_on": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_made_and_requirements_installed": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_microphone_not_in_sound": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_microphone_not_in_sound_session": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_microphone_there": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_microphone_there_2": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_model_set_in_env": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_no_microphone_found_in": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_no_model_set_in": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_no_speaker_found_in": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_no_speech_service_installed": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_no_terminal_ask_with": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_no_voice_assistant_folder": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_node_address_must_look": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_node_answers_each_request": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_node_answers_its_voice": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_node_answers_its_voice_calls": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_node_at_answered_its": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_node_at_did_not": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_node_at_has_no": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_node_url_not_set": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_not_done": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_not_valid_account_name": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_nothing_was_changed": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_pair_voice_with_person": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_programs_could_not_installed": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_programs_could_not_installed_apt": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_proof_feed": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_pw_dump_and_pactl": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_python_environment_could_not": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_python_environment_was_not": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_realtime_service_sound_rtkit": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_realtime_service_sound_rtkit_did": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_realtime_service_sound_set": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_room_account_cannot_root": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_room_speech_must_box": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_room_speech_node_reads": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_room_voice_for_account": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_run_as_or_as": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_screen_run_sudo_kiosk": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_screen_runs_as_not": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_screen_runs_as_so": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_session_did_not_start": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_settle": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_skipped_room_no_docker": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_sound_chosen_absent": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_sound_env": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_sound_env_keep": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_sound_failed": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_sound_kept": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_sound_missing": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_sound_no_hdmi": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_sound_no_session": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_sound_no_tools": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_sound_none": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_sound_profile": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_sound_set": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_sound_tv_hint": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_sound_used": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_speaker_there": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_speech_text_and_speech": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_started_models_download_once": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_steps_for_person": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_there_no_account_on": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_there_no_env_in": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_these_programs_absent_install": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_unit_absent_in_code": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_unit_no_enable": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_unit_no_journal": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_unit_no_start": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_unit_not_up": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_unit_not_up_short": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_unit_restarted": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_unit_runs": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_unit_started": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_unit_turned_on": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_up_date": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_voice_needs_its_own": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_voice_settings_could_not": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_voice_waits": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_whisper_whisper_live_and": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_room_written": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_run_app_containers_had_trouble": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_run_app_not_running_next": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_run_arm_computer_detected_selected": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_run_boot_check_done": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_run_boot_check_measuring_host": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_run_boot_for_installed_box": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_run_box_light_install_run": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_run_box_was_light_install": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_run_chat_config_files_were": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_run_chat_services_did_not": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_run_clock_registry_was_not": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_run_computer_gets_full_install": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_run_computer_gets_light_install": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_run_config_cache_did_not": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_run_config_cache_did_not_run": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_run_could_not_check_for": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_run_could_not_connect_update": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_run_device_unit_missing": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_run_dry_run_would_ask": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_run_folder_and_could_not": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_run_host_changed_and_env": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_run_host_changed_recreating_running": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_run_host_unchanged_home_network": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_run_host_unchanged_nothing_re": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_run_interface_build_failed_under": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_run_memory_plan_changed_recreating": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_run_memory_sized_from_host": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_run_migration_failed_run_docker": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_run_need_either_git_or": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_run_node_identity_was_not": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_run_python3_or_openssl_missing": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_run_rebuilding_config_cache_required": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_run_recreate_failed_env_already": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_run_run_dry_run_from": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_run_run_from_inside_code": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_run_schema_load_failed_run": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_run_setting_up_clocks_and": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_run_started_open_in_your": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_run_starting_again_inside_docker": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_run_sudo_missing_run_once": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_run_update_check_skipped_boot": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_run_update_check_skipped_no": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_run_update_check_skipped_rederive": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_schema": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_screen_opens": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_screen_starting": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_screen_wait": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_slow": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_slow_open": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_start_retry": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_step1": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_step2": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_step2_found": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_step2_here": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_step2_zip": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_step3": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_step3_keep": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_step4": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_step4_light": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_step5": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_stick_boot_menu_also_has": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_stick_cga_live_suite_not": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_stick_cga_usb_account_not": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_stick_cga_usb_app_dir": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_stick_cga_usb_arch_amd64": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_stick_cga_usb_arch_dir": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_stick_cga_usb_board_pi": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_stick_cga_usb_debian_image": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_stick_cga_usb_debs_dir": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_stick_cga_usb_hostname_not": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_stick_cga_usb_sudo_firstboot": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_stick_checking_code_ready_libraries": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_stick_checking_every_map_baseline": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_stick_checking_programs": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_stick_checking_programs_and_debian": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_stick_code_file_could_not": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_stick_collecting_debian_packages_box": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_stick_container_image_could_not": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_stick_container_image_not_on": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_stick_container_image_not_on_box": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_stick_debian_image_differs_from": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_stick_debian_packages_could_not": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_stick_dry_run_files_would": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_stick_dry_run_live_system": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_stick_dry_run_stick_files": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_stick_file_could_not_moved": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_stick_file_light_lib_sh": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_stick_file_live_system_differs": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_stick_file_missing": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_stick_file_missing_beside_script": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_stick_files_at_with_checksum": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_stick_image_at_write_stick": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_stick_image_could_not_written": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_stick_image_file": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_stick_image_file_could_not": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_stick_image_name_not_plain": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_stick_installed_libraries_not_libraries": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_stick_interface_could_not_copied": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_stick_interface_not_built_public": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_stick_libraries_could_not_copied": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_stick_libraries_not_installed_vendor": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_stick_light_install_could_not": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_stick_live_system_already_made": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_stick_live_system_at_run": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_stick_live_system_could_not": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_stick_live_system_has_no": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_stick_locale_not_plain": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_stick_making_light_install_its": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_stick_making_live_system_in": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_stick_making_program_store_container": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_stick_map_baseline_file": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_stick_map_baseline_file_could": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_stick_map_baseline_file_differs": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_stick_map_data_left_out": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_stick_menu_install": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_stick_menu_start": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_stick_menu_try": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_stick_no_container_image_named": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_stick_no_debian_image_at": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_stick_no_map_baseline_manifest": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_stick_pc_started_from_erases": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_stick_program_missing": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_stick_program_store_live_system": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_stick_prompt_install": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_stick_prompt_try": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_stick_saving_container_images": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_stick_set_cga_debian_iso": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_stick_set_cga_debian_iso_sha256": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_stick_stick_files_hold_no": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_stick_texts_interface_not_built": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_stick_tracked_files_could_not": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_stick_writing_answer_file_install": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_stick_writing_checksum_list_and": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_stick_writing_checksum_list_live": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_stopped": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_stopped_screen": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_units_device_cache": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_units_device_later": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_units_device_no_address": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_units_device_no_person": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_units_device_not_written": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_units_device_on": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_units_device_root": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_units_device_settings": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_units_device_waits": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_units_no_python": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_units_not_asked": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_units_room_ask": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_units_room_auto_no": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_units_room_auto_yes": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_units_room_partial": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_units_runner_off": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_units_runner_on": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_units_runner_restart_failed": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_units_runner_restarted": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_units_screen_ask": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_units_screen_partial": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_update_applied": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_update_apply": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_update_check": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_update_connect": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_update_downloaded": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_usb_account_could_not_join": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_usb_base_loaded_tables_every": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_usb_base_tables_loaded_state": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_usb_baseline_folder_app_already": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_usb_baseline_folder_could_not": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_usb_box_ready_screen_shows": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_usb_checked": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_usb_checking_files_stick": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_usb_checksum_list_payload_sha256": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_usb_code_could_not_unpacked": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_usb_code_folder_could_not": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_usb_container_image_could_not": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_usb_docker_did_not_start": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_usb_file_name_checksum_list": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_usb_file_stick_changed": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_usb_file_stick_missing": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_usb_files_stick_not_at": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_usb_finishing": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_usb_first_start_box_finished": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_usb_installing_programs_stick_docker": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_usb_libraries_could_not_put": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_usb_load_base_did_not": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_usb_load_base_failed_lines": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_usb_load_left_no_list": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_usb_loading_base_communities_and": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_usb_loading_container_image": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_usb_map_baseline_files_could": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_usb_map_baseline_has_no": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_usb_map_data_later": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_usb_network_and_package_sources": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_usb_network_service_did_not": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_usb_next_start": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_usb_package_list_stick_could": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_usb_pc_gets_light_install": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_usb_programs_stick_could_not": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_usb_putting_map_baseline_files": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_usb_putting_statecraft_code_in": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_usb_screen_could_not_set": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_usb_setting_up_screen_box": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_usb_starting_every_part_statecraft": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_usb_state_unknown": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_usb_statecraft_did_not_start": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_usb_tables_hold_row_count": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_usb_waiting_for_statecraft_start": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_waiting": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_win_build_failed": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_win_full_here": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_win_git_failed": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_win_mem_floor": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_win_mem_sized": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_win_no_bash": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_win_retry": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_win_set_aside": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_win_skip_nopull": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_win_skip_rederive": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_win_start_failed": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_win_zip_failed": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_windows_branch": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_windows_branch_name_not_plain": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_windows_build": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_windows_checking_docker_desktop": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_windows_checking_git_windows": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_windows_checking_install_folder": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_windows_checking_windows_part_runs": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_windows_checking_windows_pc": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_windows_code_could_not_be": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_windows_code_folder_already": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_windows_default_names_ports_nothing": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_windows_did_not_answer_seconds": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_windows_disk_install_folder_has": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_windows_docker_desktop_could_not": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_windows_docker_desktop_installed_but": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_windows_docker_desktop_installed_sign": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_windows_docker_desktop_not_installed": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_windows_docker_desktop_not_installed_pc": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_windows_done_s": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_windows_download_folder_not_ours": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_windows_ended_well_built": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_windows_engine_answers": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_windows_engine_answers_started_s": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_windows_folder_holds_files_not": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_windows_folder_holds_no_get": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_windows_get_started_ps1_ended": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_windows_get_started_ps1_ended_well": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_windows_git_answers": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_windows_git_could_not_be": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_windows_git_installed_open_new": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_windows_git_not_installed_pc": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_windows_git_not_installed_run": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_windows_install_script_started_run": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_windows_installed_engine_off": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_windows_mb_memory_gb_free": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_windows_name_in_use": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_windows_no_built_interface_no": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_windows_other_prefix": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_windows_pc_has_every_part": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_windows_port_number_1024_65535": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_windows_port_use_pc_another": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_windows_prefix_1_16_small": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_windows_prefix_web_port": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_windows_putting_code_folder": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_windows_reading_memory_free_disk": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_windows_starting_app_get_started": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_windows_statecraft_installed_first_start": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_windows_step_times_are": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_windows_virtualization_off": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_windows_waiting_first_start_screen": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_windows_whole_install_took_s": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_windows_windows_32_bit_docker": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_windows_windows_build_docker_desktop": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_windows_writing_container_prefix_ports": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_windows_wsl_answers": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_windows_wsl_not_pc_open": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_windows_wsl_not_switched_open": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_windows_wsl_switched_on": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_windows_wsl_switching_on": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_wizard": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  }
+}

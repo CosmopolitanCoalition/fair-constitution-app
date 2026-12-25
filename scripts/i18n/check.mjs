@@ -64,7 +64,7 @@ const WARN_ONLY = argv.includes('--warn-only');
 const ID_TOKEN   = /(?<![A-Za-z0-9])(?:R|WF|F|I|CLK)-[\dA-Z]+(?:-[\dA-Z]+)*(?![0-9A-Z])/g;
 const CITATION   = /Art\.\s*[IVXLC]+(?:\s*§\s*\d+)?/g;
 const PLACEHOLDER = /(?<!\{')\{([A-Za-z_$][\w$]*)\}/g;
-const SERVER_TOKEN = /(?<![A-Za-z0-9_:]):[A-Za-z_][A-Za-z0-9_]*/g;
+const SERVER_TOKEN = /(?<![A-Za-z0-9_:]):[A-Za-z_][A-Za-z0-9_]*|(?<=[A-Za-z0-9_]):value(?:_\d+)?(?![A-Za-z0-9_])/g;
 const CONDITION   = /^\s*(?:\{[-\d,*.]+\}|\[[-\d,*.]+\])/;
 const TAG         = /<(\/?)([A-Za-z][\w-]*)((?:\s[^<>]*)?\/?)>/g;
 const isServer    = (k) => k.startsWith('lang:');
@@ -277,7 +277,9 @@ for (const code of allLocales) {
         if (!list) {
             const fault = pluralFault(src, tgt, server, need);
             if (fault) fail('C9-plural', code, k.split(':')[0], k, fault);
-            if (tagsOf(src) !== tagsOf(tgt)) fail('C10-tags', code, k.split(':')[0], k, `en[${tagsOf(src)}] vs ${code}[${tagsOf(tgt)}]`);
+            /* A language has another number of plural forms: tags are held per form. */
+            const wanted = plural ? forms(src).map(tagsOf) : [tagsOf(src)];
+            if ((plural ? forms(tgt).map(tagsOf) : [tagsOf(tgt)]).some((t) => !wanted.includes(t))) fail('C10-tags', code, k.split(':')[0], k, `en[${tagsOf(src)}] vs ${code}[${tagsOf(tgt)}]`);
         }
         if (ps.join('|') !== pt.join('|')) {
             fail('C3-placeholder', code, k.split(':')[0], k, `en[${ps.join(',')}] vs ${code}[${pt.join(',')}]`);

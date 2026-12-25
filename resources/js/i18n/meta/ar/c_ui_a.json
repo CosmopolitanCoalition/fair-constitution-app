@@ -31,13 +31,81 @@
     "status": "machine",
     "provider": "ollama"
   },
+  "confirmed_by.biometric": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "confirmed_by.label": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "confirmed_by.screen": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "confirmed_by.unknown": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "confirmed_by.voice": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "confirmed_by.voice_print": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "data_table.ascending": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "data_table.caption_scrollable": {
     "status": "machine",
     "provider": "ollama"
   },
+  "data_table.descending": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "data_table.scrollable_table": {
     "status": "machine",
     "provider": "ollama"
+  },
+  "data_table.sort_cleared": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "data_table.sort_label": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "data_table.sort_none": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "data_table.sort_place": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "data_table.sort_then": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "data_table.sort_then_none": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "data_table.sorted_and": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "data_table.sorted_ascending": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "data_table.sorted_descending": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "history_pager.first_page": {
     "status": "machine",

@@ -1,7 +1,20 @@
 {
-  "association_scope": "আপনার বাসস্থান অ্যাসোসিয়েশনের আলোচনাগুলো দেখানো হচ্ছে।",
+  "association_scope": "আপনার বসবাসের জায়গাগুলোর আলোচনা দেখানো হচ্ছে।",
   "governance": "শাসন সংক্রান্ত আলোচনা",
+  "live_rooms": "লাইভ রুম",
   "messages": "মেসেজ",
+  "person_picker.change": "বদলান",
+  "person_picker.chosen": "বেছে নেওয়া",
+  "person_picker.count": "{count} জনকে পাওয়া গেছে | {count} জনকে পাওয়া গেছে",
+  "person_picker.failed": "খোঁজার ফল আসেনি। আবার চেষ্টা করুন।",
+  "person_picker.label": "একজনকে খুঁজুন",
+  "person_picker.more": "আরও মানুষের সঙ্গে মেলে। নামের আরও কিছুটা লিখুন।",
+  "person_picker.none": "কাউকে পাওয়া যায়নি",
+  "person_picker.placeholder": "একটি নাম লিখুন",
+  "person_picker.remove": "সরান: {name}",
+  "person_picker.remove_short": "সরান",
+  "person_picker.results": "যাঁদের পাওয়া গেছে",
+  "person_picker.searching": "খোঁজা হচ্ছে…",
   "public": "প্রকাশ্য আলোচনা",
   "title": "কমিউনিটি"
 }

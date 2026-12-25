@@ -4,12 +4,14 @@
   "app_footer.report_issue": "সমস্যা রিপোর্ট করুন",
   "app_footer.verified": "যাচাইকৃত",
   "app_shell.settings": "সেটিংস",
-  "app_shell_v2.guest_after": "— আপনার বাসস্থান নিশ্চিত হলে কথা বলুন, ভোট দিন এবং পদের জন্য প্রার্থী হন।",
-  "app_shell_v2.guest_public": "এই কার্যক্রমগুলো পাবলিক রেকর্ড (Art. II §2)।",
+  "app_shell_v2.guest_after": ": আপনার বসবাস নিশ্চিত হলে কথা বলুন, ভোট দিন এবং পদের জন্য প্রার্থী হন।",
+  "app_shell_v2.guest_public": "এই কার্যক্রম প্রকাশ্য রেকর্ড (Art. II §2)।",
   "app_shell_v2.guest_signup": "অংশ নিতে সাইন আপ করুন",
   "app_shell_v2.guest_title": "আপনি গেস্ট হিসেবে দেখছেন",
   "app_shell_v2.log_in": "লগ ইন",
   "app_shell_v2.log_out": "লগ আউট",
+  "app_shell_v2.paired_screen": "{device}, {node}-এর একটি স্ক্রিন",
+  "app_shell_v2.paired_screen_room": "{room}-এ {device}, {node}-এর একটি স্ক্রিন",
   "app_shell_v2.register": "রেজিস্টার",
   "app_shell_v2.settings": "সেটিংস"
 }

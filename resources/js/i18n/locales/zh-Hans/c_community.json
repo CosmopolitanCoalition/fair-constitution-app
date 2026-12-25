@@ -1,7 +1,20 @@
 {
-  "association_scope": "正在显示您所属居住资格协会的讨论。",
+  "association_scope": "正在显示你居民身份所属各地的讨论。",
   "governance": "治理讨论",
+  "live_rooms": "实时房间",
   "messages": "消息",
+  "person_picker.change": "更改",
+  "person_picker.chosen": "已选择",
+  "person_picker.count": "找到 {count} 人",
+  "person_picker.failed": "搜索没有加载成功。请重试。",
+  "person_picker.label": "查找人员",
+  "person_picker.more": "还有更多人符合。请把姓名输入得更完整。",
+  "person_picker.none": "没有找到人员",
+  "person_picker.placeholder": "输入姓名",
+  "person_picker.remove": "移除 {name}",
+  "person_picker.remove_short": "移除",
+  "person_picker.results": "找到的人员",
+  "person_picker.searching": "正在搜索…",
   "public": "公共讨论",
   "title": "社区"
 }

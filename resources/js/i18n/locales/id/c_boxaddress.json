@@ -1,0 +1,6 @@
+{
+  "note_lan": "Tautan ini memakai alamat jaringan rumah Anda agar ponsel dapat membukanya.",
+  "note_localhost_only": "Tautan ini hanya berfungsi di komputer ini. Buka halaman ini dari alamat jaringan rumah, atau siapkan Jangkauan.",
+  "qr_label": "Kode QR tautan rumah tangga",
+  "qr_summary": "Tampilkan tautan sebagai kode QR"
+}

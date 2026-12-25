@@ -57,7 +57,7 @@
   },
   "arrival_hub.placesHint": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "arrival_hub.register": {
     "status": "machine",
@@ -81,7 +81,7 @@
   },
   "arrival_hub.rolesHint": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "arrival_hub.setup": {
     "status": "machine",

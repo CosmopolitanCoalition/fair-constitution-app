@@ -35,7 +35,7 @@
   "demo_label_made_up": "بيانات مختلَقة",
   "demo_label_made_up_body": "هذا المكان ليس له حكومة بعد. كل ما في الأسفل مختلَق لإظهار شكل الصفحات.",
   "demo_label_member_district": "الدائرة {n}",
-  "demo_label_residents": "{n} من السكان",
+  "demo_label_residents": "عدد السكان: {n}",
   "demo_label_seats": "{n} مقاعد",
   "demo_more": "و{n} آخرون",
   "demo_note_chamber_below_band": "في هذا المكان أقل من خمسة سكان، لذلك للمجلس مقعد واحد لكل ساكن.",

@@ -1,0 +1,19 @@
+{
+  "board_seat": "بورڈ کی نشست",
+  "cite_finalist_cutoff": "CLK-21 · حتمی امیدواروں کا انتخاب",
+  "cite_finalist_cutoff_art": "CLK-21 · حتمی امیدواروں کا انتخاب · Art. II §2",
+  "cite_reg_closed": "CLK-18 · حتمی امیدواروں کے انتخاب پر بند ہوتا ہے · نتائج کی تصدیق پر دوبارہ کھلتا ہے",
+  "cite_reg_open": "CLK-18 · پچھلے نتائج کی تصدیق سے کھلا ہے",
+  "codet_below_first": "0 (کارکنوں کی پہلی نشست کی حد سے کم)",
+  "codet_owner_seats": "مالکان کی نشستیں",
+  "codet_w_means": "W کارکنوں کی تعداد ہے۔ فارمولا {min} کارکن سے لاگو ہوتا ہے۔ | W کارکنوں کی تعداد ہے۔ فارمولا {min} کارکنوں سے لاگو ہوتا ہے۔",
+  "codet_worker_seats": "کارکنوں کی نشستیں",
+  "holder_organization": "تنظیم",
+  "holder_person": "شخص",
+  "holder_place": "جگہ",
+  "none": "کوئی نہیں",
+  "not_counted": "گنتی نہیں ہوئی",
+  "not_set": "سیٹ نہیں",
+  "profile_short": "پروفائل …{ref}",
+  "structure_chip": "ڈھانچہ: {name}"
+}

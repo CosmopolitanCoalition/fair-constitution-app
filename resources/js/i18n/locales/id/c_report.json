@@ -1,0 +1,10 @@
+{
+  "file_private": "Ajukan secara pribadi ke node ini",
+  "github_notice": "Laporan perangkat lunak dapat dibuka di GitHub untuk para pengembang. Anda akan meninjau dan mengirim laporan di sana dengan akun GitHub. Laporan di GitHub dapat bersifat publik: cantumkan hanya rincian perangkat lunak, bukan pesan pribadi, kata sandi, atau informasi pribadi.",
+  "guest_edit": "Anda dapat menulis laporan di bawah. Untuk mengirimnya secara pribadi ke node ini, masuk dengan tombol di bawah; draf Anda akan tetap ada saat Anda kembali.",
+  "long_report": "Salin rincian ini sebelum membuka GitHub",
+  "long_report_hint": "Laporan ini terlalu panjang untuk tautan yang sudah terisi. Pilih dan salin semua rincian ini, lalu tempel ke deskripsi laporan GitHub. Laporan lengkap Anda disimpan di sini.",
+  "open_github": "Buka laporan di GitHub",
+  "sign_in_private": "Masuk untuk mengajukan secara pribadi",
+  "storage_unavailable": "Peramban Anda tidak dapat menyimpan draf ini selama proses masuk. Salin laporan Anda sebelum memakai tautan Masuk di bagian atas halaman."
+}

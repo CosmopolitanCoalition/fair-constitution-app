@@ -24,7 +24,10 @@ from pathlib import Path
 ESCAPED = re.compile(r"\{'[|{}@]'\}")
 _LITERAL = re.compile(r"\{\s*'(?:[^'\\\n]|\\.)*'\s*\}")
 _VUE_TOKEN = re.compile(r"(?<!\{')\{([A-Za-z_$][\w$]*)\}")
-_SERVER_TOKEN = re.compile(r"(?<![A-Za-z0-9_:]):[A-Za-z_][A-Za-z0-9_]*")
+# A name after a letter is text ("import:media"), but :value stands there as a
+# token ("Voicemail:value."), and other scripts must not read it differently.
+_SERVER_TOKEN = re.compile(r"(?<![A-Za-z0-9_:]):[A-Za-z_][A-Za-z0-9_]*"
+                           r"|(?<=[A-Za-z0-9_]):value(?:_\d+)?(?![A-Za-z0-9_])")
 
 # ─── The forms of a text ──────────────────────────────────────────────────────
 # A bar separates plural forms, in the browser (vue-i18n) and on the server
@@ -300,6 +303,19 @@ def html_reason(source: str, out: str) -> str | None:
     return None
 
 
+def forms_html_reason(source: str, out: str, server: bool) -> str | None:
+    """html_reason for each plural form on its own: a language has another count
+    of forms, so tags are never counted over the whole text."""
+    if not is_plural(source, server):
+        return html_reason(source, out)
+    wanted = split_forms(source)
+    for form in split_forms(out):
+        reasons = [html_reason(w, form) for w in wanted]
+        if all(reasons):
+            return reasons[-1]
+    return None
+
+
 def marker_reason(source: str, out: str) -> str | None:
     if len(MARKER.findall(out)) > len(MARKER.findall(source)):
         return "a marker like [0] was not put back"
@@ -354,7 +370,7 @@ def refuse(source: str, out: str, *, server: bool, locale: str | None, family: s
         reason = compile_reason(out) or added_reason(source, out)
     if reason or word_list:
         return reason
-    reason = plural_reason(source, out, server, locale, family) or html_reason(source, out)
+    reason = plural_reason(source, out, server, locale, family) or forms_html_reason(source, out, server)
     if reason:
         return reason
     # The place comes from a read of every page, so it is asked for only when the

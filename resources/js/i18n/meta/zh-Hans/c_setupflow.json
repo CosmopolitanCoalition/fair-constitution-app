@@ -136,9 +136,8 @@
     "provider": "nllb"
   },
   "G9_sees": {
-    "status": "review",
-    "reason": "sentence count fell 2 -> 1",
-    "provider": "nllb"
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "G9_title": {
     "status": "machine",
@@ -173,9 +172,8 @@
     "provider": "nllb"
   },
   "R2_sees": {
-    "status": "review",
-    "reason": "sentence count fell 3 -> 2",
-    "provider": "nllb"
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "R2_title": {
     "status": "machine",
@@ -718,9 +716,8 @@
     "provider": "nllb"
   },
   "S5_3_sees": {
-    "status": "review",
-    "reason": "sentence count fell 2 -> 1",
-    "provider": "nllb"
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "S5_3_title": {
     "status": "machine",

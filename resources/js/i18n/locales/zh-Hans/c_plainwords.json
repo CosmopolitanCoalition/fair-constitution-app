@@ -1,0 +1,19 @@
+{
+  "board_seat": "理事会席位",
+  "cite_finalist_cutoff": "CLK-21 · 决选名单截止",
+  "cite_finalist_cutoff_art": "CLK-21 · 决选名单截止 · Art. II §2",
+  "cite_reg_closed": "CLK-18 · 在决选名单截止时关闭 · 结果认证后重新开放",
+  "cite_reg_open": "CLK-18 · 自上次结果认证后一直开放",
+  "codet_below_first": "0（未达到第一个员工席位的人数）",
+  "codet_owner_seats": "所有者席位",
+  "codet_w_means": "W 是员工人数。员工达到 {min} 人时开始使用这个公式。",
+  "codet_worker_seats": "员工席位",
+  "holder_organization": "组织",
+  "holder_person": "个人",
+  "holder_place": "地方",
+  "none": "无",
+  "not_counted": "未计票",
+  "not_set": "未设置",
+  "profile_short": "个人资料 …{ref}",
+  "structure_chip": "结构：{name}"
+}

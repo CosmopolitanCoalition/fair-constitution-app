@@ -1,0 +1,22 @@
+{
+  "app_description": "آپ کے پیغامات، کالز، کیلنڈر، کام اور نوٹس، اور آپ کی کمیونٹیز کی شہری زندگی۔",
+  "app_name": "World of Statecraft",
+  "app_short_name": "Statecraft",
+  "offline_box": "اس وقت اس ڈیوائس کا آپ کے باکس سے کنکشن نہیں ہے۔ کنکشن واپس آنے پر ایپ خود دوبارہ کھل جاتی ہے۔",
+  "offline_home": "ہوم",
+  "offline_private": "یہ ڈیوائس آپ کے نجی صفحات کی کاپی نہیں رکھتی۔ کنکشن واپس آنے تک یہاں کیا گیا کوئی کام محفوظ نہیں ہوتا۔",
+  "offline_retry": "دوبارہ کوشش کریں",
+  "offline_state": "یہ ڈیوائس آف لائن ہے۔",
+  "offline_title": "کنکشن ضروری ہے",
+  "offline_trying": "دوبارہ کوشش ہو رہی ہے۔",
+  "offline_where": "کنکشن ہونے پر کہاں جائیں:",
+  "push_not_now": "ابھی نہیں",
+  "push_open_call": "کال کھولیں",
+  "push_update": "آپ کے لیے ایک نئی اطلاع ہے۔ اسے دیکھنے کے لیے ایپ کھولیں۔",
+  "shortcut_calendar": "کیلنڈر",
+  "shortcut_messages": "پیغامات اور کالز",
+  "shortcut_messages_short": "پیغامات",
+  "shortcut_notes": "نوٹس",
+  "shortcut_notifications": "اطلاعات",
+  "shortcut_tasks": "کام"
+}
