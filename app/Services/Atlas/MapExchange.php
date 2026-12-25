@@ -333,6 +333,28 @@ class MapExchange
      */
     public function layer(MapViewer $viewer, int $limit, ?MapView $view = null): array
     {
+        return array_map(fn ($e) => array_diff_key($e, ['server_id' => 0]), $this->seen($viewer, $limit, $view));
+    }
+
+    /**
+     * How each linked box shows itself to this reader, for the mesh status page. A box that shows no
+     * place to the reader is not in the answer.
+     *
+     * @return array<string, array<string, mixed>> server id => entry
+     */
+    public function boxes(MapViewer $viewer): array
+    {
+        $out = [];
+        foreach ($this->seen($viewer, self::MAX_PEERS, null, 'node') as $e) {
+            $out[$e['server_id']] ??= array_diff_key($e, ['server_id' => 0]);
+        }
+
+        return $out;
+    }
+
+    /** The entries of layer(), or of one kind only, each with the server id of its box. @return list<array<string, mixed>> */
+    private function seen(MapViewer $viewer, int $limit, ?MapView $view, ?string $type = null): array
+    {
         if ($viewer->kind === 'box' || ! $this->ready()) {
             return [];
         }
@@ -349,13 +371,14 @@ class MapExchange
             return [];
         }
         $q = DB::table(self::HELD)->whereIn('source_server_id', array_keys($names))->whereNull('removed_at')->where('expires_at', '>', now())
+            ->when($type !== null, fn ($t) => $t->where('subject_type', $type))
             ->whereIn('audience', $viewer->kind === 'person' ? ['linked', 'public'] : ['public']);
         $view?->narrow($q);
         $out = [];
         foreach ($q->orderByDesc('updated_at')->limit(max(1, $limit))->get(['source_server_id', 'entry']) as $r) {
             $entry = json_decode((string) $r->entry, true);
             if (is_array($entry)) {
-                $out[] = $entry + ['box' => $names[strtolower((string) $r->source_server_id)]];
+                $out[] = $entry + ['box' => $names[strtolower((string) $r->source_server_id)], 'server_id' => strtolower((string) $r->source_server_id)];
             }
         }
         // A node that opened its entry to everybody also says it in its reach document. The entry that came
@@ -368,7 +391,7 @@ class MapExchange
                 $place = $entry['place']['id'] ?? null;
                 $edges = $entry['square']['bounds'] ?? ($place === null ? null : ($this->places->bounds([$place])[$place] ?? null));
                 if ($view === null || $view->touches($edges)) {
-                    $out[] = $entry + ['box' => $names[$server]];
+                    $out[] = $entry + ['box' => $names[$server], 'server_id' => $server];
                 }
             }
         }

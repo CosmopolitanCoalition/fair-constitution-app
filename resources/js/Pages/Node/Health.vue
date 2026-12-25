@@ -7,6 +7,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import NodeFrame from '@/Components/Node/NodeFrame.vue';
+import MeshBrief from '@/Components/Mesh/MeshBrief.vue'; // Work row W-1116
 import VoiceAccuracyCard from '@/Components/Node/VoiceAccuracyCard.vue'; // Lane voice-loop (W-0551)
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 const lf = useLocaleFormat(); // dates and numbers in the app language
@@ -74,6 +75,8 @@ const bars = computed(() => {
             </p>
             <Link href="/node/backups">{{ t('c_personal.bkd_health_open') }}</Link>
         </section>
+        <!-- Work row W-1116: the linked boxes in short, and the way to their page. -->
+        <MeshBrief />
         <section v-if="measureRead" class="app-setting-card" aria-labelledby="hm">
             <h2 id="hm">{{ t('c_personal.nms_title') }}</h2>
             <p v-if="!measure" class="muted">{{ t('c_personal.nms_none') }}</p>

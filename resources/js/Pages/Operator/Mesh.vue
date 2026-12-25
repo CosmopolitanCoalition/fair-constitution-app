@@ -160,6 +160,8 @@ const syncColumns = [
         <!-- This mark switches on the shared control sizes for this page (resources/css/cga/node-pages.css). -->
         <span class="ndp-page" hidden></span>
         <p><Link href="/operator/federation">{{ t('c_operator_pages.mesh.open_controls', 'Open connection, invitation, and access controls') }}</Link></p>
+        <!-- Work row W-1116: the state of the linked boxes has one page. This page holds the records of the sync. -->
+        <p><Link href="/settings/mesh-health">{{ t('c_operator_pages.mesh.open_status', 'Open the page of the linked boxes: which box answers, the map, and what needs your attention') }}</Link></p>
         <template #intro>
             {{ t('c_operator_pages.mesh.intro', 'How your node finds its peers, carries their records, and survives a hostile network: the federation layer the citizen game rides on.') }}
         </template>

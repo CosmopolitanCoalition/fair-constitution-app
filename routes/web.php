@@ -1753,6 +1753,9 @@ Route::middleware('auth')->prefix('settings/mesh-health')->group(function () {
     $mh = \App\Http\Controllers\Node\MeshHealthController::class;
     Route::get('/', [$mh, 'page'])->name('settings.mesh-health');
     Route::get('/data', [$mh, 'data'])->middleware('throttle:60,1,jv-mesh-health-data')->name('settings.mesh-health.data');
+    // W-1116: the short form for the Box health page, and the question to every linked node now.
+    Route::get('/brief', [$mh, 'brief'])->middleware('throttle:60,1,mesh-health-brief')->name('settings.mesh-health.brief');
+    Route::post('/check', [$mh, 'check'])->middleware('throttle:6,1,mesh-health-check')->name('settings.mesh-health.check');
     Route::post('/retry', [$mh, 'retryAll'])->middleware('throttle:12,1,jv-mesh-health-retry')->name('settings.mesh-health.retry');
     Route::post('/{id}/retry', [$mh, 'retry'])->whereUuid('id')->middleware('throttle:30,1,jv-mesh-health-retry-one')->name('settings.mesh-health.retry-one');
     // Work rows W-0996 and W-0998 (rulings of 2026-12-19, night): a resync with one node, the wait of the mesh that the node operators agree on, and opening a place from the copy when its node does not answer. The node operator only.

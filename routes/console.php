@@ -113,6 +113,8 @@ Schedule::command('federation:copy:push')->everyMinute()->withoutOverlapping(10)
 Schedule::command('own-sync:catch-up')->everyMinute()->withoutOverlapping(5)->runInBackground()->onOneServer();
 // Work row W-1116: map entries go to the linked nodes, a hidden one is taken back there, and a passed one goes. A node that was away is tried again after five minutes.
 Schedule::command('atlas:map-entries')->everyMinute()->withoutOverlapping(10)->runInBackground()->onOneServer();
+// Work row W-1116: ask each linked node if it is there, so the mesh status page shows one that stopped. A node that answered in the last five minutes is not asked.
+Schedule::command('mesh:check-nodes')->everyMinute()->withoutOverlapping(5)->runInBackground()->onOneServer();
 // Consent ledger entries that another node has not received yet are sent again. Nothing owed means one small query.
 Schedule::command('consent:resend')->everyFiveMinutes()->withoutOverlapping(5)->runInBackground()->onOneServer();
 // resource-offers lane (W-0506): offers, answers and endings that a linked node has not received yet are sent again. Nothing owed means one small query.

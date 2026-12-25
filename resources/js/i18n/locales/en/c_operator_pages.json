@@ -376,6 +376,7 @@
   "mesh.no_sync": "No sync entries yet. The ledger starts writing the moment a peer carries records to or from this box.",
   "mesh.no_transports": "No transports advertised yet. Peers can still reach this box at its federation URL below, but registering transports gives the mesh fallback rungs when that URL fails.",
   "mesh.open_controls": "Open connection, invitation, and access controls",
+  "mesh.open_status": "Open the page of the linked boxes: which box answers, the map, and what needs your attention",
   "mesh.outbound": "Outbound",
   "mesh.page_title": "Peers and sync",
   "mesh.peer_border": "Border settled",
