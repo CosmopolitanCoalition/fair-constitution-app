@@ -64,7 +64,7 @@ onBeforeUnmount(() => clearInterval(timer));
         <p v-if="!state.ready" role="status" class="settings-notice">{{ t('c_personal.mwk_not_ready') }}</p>
 
         <section class="app-setting-card" aria-labelledby="mwk-switch">
-            <h3 id="mwk-switch">{{ t('c_personal.mwk_switch_title') }}</h3>
+            <h2 id="mwk-switch">{{ t('c_personal.mwk_switch_title') }}</h2>
             <p><span class="settings-pill">{{ isOn ? t('c_personal.mwk_is_on') : t('c_personal.mwk_is_off') }}</span></p>
             <p class="muted">{{ isOn ? t('c_personal.mwk_on_note') : t('c_personal.mwk_off_note') }}</p>
             <div v-if="state.can_switch && state.ready" class="cluster">
@@ -75,7 +75,7 @@ onBeforeUnmount(() => clearInterval(timer));
         </section>
 
         <section class="app-setting-card" aria-labelledby="mwk-programs">
-            <h3 id="mwk-programs">{{ t('c_personal.mwk_programs_title') }}</h3>
+            <h2 id="mwk-programs">{{ t('c_personal.mwk_programs_title') }}</h2>
             <p v-if="!missing.length" class="muted">{{ t('c_personal.mwk_programs_all') }}</p>
             <p v-else role="status" class="settings-notice">{{ t('c_personal.mwk_programs_missing', { names: listText(missing.map(p => p.program)) }) }}</p>
             <!-- Lane project-files: the app image carries ffmpeg and ffprobe once it is built again. -->
@@ -90,7 +90,7 @@ onBeforeUnmount(() => clearInterval(timer));
         </section>
 
         <section class="app-setting-card" aria-labelledby="mwk-size">
-            <h3 id="mwk-size">{{ t('c_personal.mwk_size_title') }}</h3>
+            <h2 id="mwk-size">{{ t('c_personal.mwk_size_title') }}</h2>
             <p class="muted">{{ t('c_personal.mwk_size_note') }}</p>
             <ul v-if="state.sizing">
                 <li>{{ t('c_personal.mwk_size_box', { cores: state.sizing.cores, count: state.sizing.cores, mb: state.sizing.memory_mb }) }}</li>
@@ -103,7 +103,7 @@ onBeforeUnmount(() => clearInterval(timer));
         </section>
 
         <section class="app-setting-card" aria-labelledby="mwk-jobs">
-            <h3 id="mwk-jobs">{{ t('c_personal.mwk_jobs_title') }}</h3>
+            <h2 id="mwk-jobs">{{ t('c_personal.mwk_jobs_title') }}</h2>
             <p class="muted">{{ t('c_personal.mwk_counts', state.counts || {}) }}</p>
             <p v-if="!open" class="muted">{{ t('c_personal.mwk_no_jobs') }}</p>
             <ul v-else>

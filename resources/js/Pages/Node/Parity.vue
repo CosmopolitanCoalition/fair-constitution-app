@@ -102,7 +102,7 @@ async function copy() {
         <p v-if="!state.ready" role="status" class="settings-notice">{{ t('c_personal.pty_not_ready') }}</p>
 
         <section class="app-setting-card" aria-labelledby="pty-how">
-            <h3 id="pty-how">{{ t('c_personal.pty_how_title') }}</h3>
+            <h2 id="pty-how">{{ t('c_personal.pty_how_title') }}</h2>
             <p class="muted">{{ t('c_personal.pty_how_built') }}</p>
             <p class="muted">{{ t('c_personal.pty_how_seen') }}</p>
             <p class="muted">{{ t('c_personal.pty_how_source') }}</p>
@@ -111,7 +111,7 @@ async function copy() {
         </section>
 
         <section class="app-setting-card" aria-labelledby="pty-list">
-            <h3 id="pty-list">{{ t('c_personal.pty_list_title') }}</h3>
+            <h2 id="pty-list">{{ t('c_personal.pty_list_title') }}</h2>
             <div class="cluster pty-filters">
                 <CheckboxField v-model="onlyNotSeen" name="only_not_seen">{{ t('c_personal.pty_filter_not_seen') }}</CheckboxField>
                 <CheckboxField v-model="onlyNoPage" name="only_no_page">{{ t('c_personal.pty_filter_no_page') }}</CheckboxField>
@@ -121,7 +121,7 @@ async function copy() {
             <p v-if="!byGroup.length" class="muted">{{ t('c_personal.pty_empty') }}</p>
 
             <div v-for="g in byGroup" :key="g.group" class="pty-group">
-                <h4>{{ groupName(g.group) }}</h4>
+                <h3>{{ groupName(g.group) }}</h3>
                 <div class="pty-scroll">
                     <SortedRows :rows="g.rows" v-slot="{ rows: sortedRows, sort: tableSort }"><table v-stack-table class="pty-table">
                         <thead>
@@ -179,7 +179,7 @@ async function copy() {
         </section>
 
         <section class="app-setting-card" aria-labelledby="pty-package">
-            <h3 id="pty-package">{{ t('c_personal.pty_package_title') }}</h3>
+            <h2 id="pty-package">{{ t('c_personal.pty_package_title') }}</h2>
             <p class="muted">{{ t('c_personal.pty_package_note') }}</p>
             <div tabindex="0" role="region" :aria-label="t('c_frame.scroll_box')" class="pty-scroll">
                 <SortedRows :rows="state.package" v-slot="{ rows: sortedRows, sort: tableSort }"><table v-stack-table class="pty-table">
@@ -207,7 +207,7 @@ async function copy() {
 
         <!-- Lane routine-pack (W-0677): each flow of a feature package, its routine, and whether it is covered. -->
         <section class="app-setting-card" aria-labelledby="rpk-flows">
-            <h3 id="rpk-flows">{{ t('c_personal.rpk_parity_title') }}</h3>
+            <h2 id="rpk-flows">{{ t('c_personal.rpk_parity_title') }}</h2>
             <p class="muted">{{ t('c_personal.rpk_parity_note') }}</p>
             <p v-if="!(state.flows || []).length" class="muted">{{ t('c_personal.rpk_parity_none') }}</p>
             <div v-else class="pty-scroll">

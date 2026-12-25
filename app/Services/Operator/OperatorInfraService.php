@@ -82,8 +82,8 @@ class OperatorInfraService
             'summary' => __('This box\'s mesh identity and the federation tuning knobs.'),
             'doc' => 'docs/operator/federation.md',
             'items' => [
-                $this->item('server_id', 'Server ID', $settings->server_id, self::TIER_LOCKED, __('This box\'s stable mesh identity (Ed25519-rooted); never changes.')),
-                $this->item('federation_self_url', 'Self URL', config('cga.federation_self_url'), self::TIER_LOCKED, __('Advertised to peers at handshake and pinned by them. A change requires a re-handshake.')),
+                $this->item('server_id', __('Server ID'), $settings->server_id, self::TIER_LOCKED, __('This box\'s stable mesh identity (Ed25519-rooted); never changes.')),
+                $this->item('federation_self_url', __('Self URL'), config('cga.federation_self_url'), self::TIER_LOCKED, __('Advertised to peers at handshake and pinned by them. A change requires a re-handshake.')),
                 $this->item('schema_version', __('Schema version'), config('cga.schema_version'), self::TIER_LOCKED, __('Must match peers for FF&C sync; bumped only by a migration.')),
                 $this->item('federation_enabled', __('Federation enabled'), $settings->federation_enabled ? __('yes') : __('no'), self::TIER_INSTANT, __('Master gate: is this box reachable on the mesh.'), 'bool'),
                 $this->item('heartbeat_minutes', __('Heartbeat interval (min)'), config('cga.federation_heartbeat_minutes'), self::TIER_INSTANT, __('How often the self-draining heartbeat pulls peer tails.'), 'int', $this->settings->isOverridden('heartbeat_minutes')),

@@ -51,7 +51,7 @@ function when(v) {
         <p v-if="!ready" role="status" class="settings-notice">{{ t('c_personal.acl_lab_not_ready') }}</p>
 
         <section v-if="ready" class="app-setting-card" aria-labelledby="acl-lab-new">
-            <h3 id="acl-lab-new">{{ t('c_personal.acl_lab_new_title') }}</h3>
+            <h2 id="acl-lab-new">{{ t('c_personal.acl_lab_new_title') }}</h2>
             <form class="acl-lab-form" @submit.prevent="save">
                 <Field :label="t('c_personal.acl_lab_kind')">
                     <template #control="{ id }"><select :id="id" class="select" v-model="form.kind">
@@ -73,7 +73,7 @@ function when(v) {
         </section>
 
         <section class="app-setting-card" aria-labelledby="acl-lab-list">
-            <h3 id="acl-lab-list">{{ t('c_personal.acl_lab_list_title') }}</h3>
+            <h2 id="acl-lab-list">{{ t('c_personal.acl_lab_list_title') }}</h2>
             <p class="muted">{{ t('c_personal.acl_lab_list_note') }}</p>
             <p v-if="!notes.length">{{ t('c_personal.acl_lab_empty') }}</p>
             <ul v-else class="acl-lab-list">

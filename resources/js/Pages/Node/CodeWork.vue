@@ -125,7 +125,7 @@ const offerWord = s => (OFFER.includes(s) ? t(`c_personal.cdw_ost_${s}`) : s);
         <p v-if="!state.ready" role="status" class="settings-notice">{{ t('c_personal.cdw_not_ready') }}</p>
 
         <section class="app-setting-card" aria-labelledby="cdw-what">
-            <h3 id="cdw-what">{{ t('c_personal.cdw_what_title') }}</h3>
+            <h2 id="cdw-what">{{ t('c_personal.cdw_what_title') }}</h2>
             <ol class="cdw-list">
                 <li>{{ t('c_personal.cdw_what_1') }}</li>
                 <li>{{ t('c_personal.cdw_what_2') }}</li>
@@ -139,7 +139,7 @@ const offerWord = s => (OFFER.includes(s) ? t(`c_personal.cdw_ost_${s}`) : s);
 
         <template v-if="state.ready && state.enabled">
             <section class="app-setting-card" aria-labelledby="cdw-ask">
-                <h3 id="cdw-ask">{{ t('c_personal.cdw_ask_title') }}</h3>
+                <h2 id="cdw-ask">{{ t('c_personal.cdw_ask_title') }}</h2>
                 <p v-if="!state.box.reached" class="field-error">{{ t('c_personal.lab_box_unreached') }} {{ state.box.error }}</p>
                 <template v-else-if="!state.box.agent">
                     <p>{{ t('c_personal.cdw_no_agent') }}</p>
@@ -181,7 +181,7 @@ const offerWord = s => (OFFER.includes(s) ? t(`c_personal.cdw_ost_${s}`) : s);
         </template>
 
         <section v-if="state.ready" class="app-setting-card" aria-labelledby="cdw-changes">
-            <h3 id="cdw-changes">{{ t('c_personal.cdw_changes_title') }}</h3>
+            <h2 id="cdw-changes">{{ t('c_personal.cdw_changes_title') }}</h2>
             <Field v-if="state.two_factor_on" :label="t('c_personal.lab_code')" :hint="t('c_personal.cdw_code_hint')">
                 <template #control="{ id }"><input :id="id" v-model="code" class="field-input" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="20"></template>
             </Field>
@@ -190,10 +190,10 @@ const offerWord = s => (OFFER.includes(s) ? t(`c_personal.cdw_ost_${s}`) : s);
             </div>
             <p v-if="!state.changes.length">{{ t('c_personal.cdw_changes_none') }}</p>
             <article v-for="c in state.changes" :key="c.id" class="cdw-item" :aria-labelledby="`cdw-c-${c.id}`">
-                <h4 :id="`cdw-c-${c.id}`" class="cdw-head">
+                <h3 :id="`cdw-c-${c.id}`" class="cdw-head">
                     <span class="settings-pill">{{ statusWord(c.status) }}</span>
                     <span>{{ c.summary || c.request }}</span>
-                </h4>
+                </h3>
                 <p class="muted">
                     <span data-no-i18n>{{ c.ref }}</span> · {{ when(c.created_at) }} ·
                     <template v-if="c.origin === 'linked'">{{ t('c_personal.cdw_from_box', { box: c.peer_name || '' }) }}</template>
@@ -301,7 +301,7 @@ const offerWord = s => (OFFER.includes(s) ? t(`c_personal.cdw_ost_${s}`) : s);
 
         <template v-if="state.ready && state.enabled">
             <section class="app-setting-card" aria-labelledby="cdw-notes">
-                <h3 id="cdw-notes">{{ t('c_personal.cdw_notes_title') }}</h3>
+                <h2 id="cdw-notes">{{ t('c_personal.cdw_notes_title') }}</h2>
                 <p>{{ t('c_personal.cdw_notes_body') }}</p>
                 <form class="cdw-form" @submit.prevent="tell">
                     <Field :label="t('c_personal.cdw_note_to')">
@@ -324,7 +324,7 @@ const offerWord = s => (OFFER.includes(s) ? t(`c_personal.cdw_ost_${s}`) : s);
             </section>
 
             <section class="app-setting-card" aria-labelledby="cdw-agents">
-                <h3 id="cdw-agents">{{ t('c_personal.cdw_agents_title') }}</h3>
+                <h2 id="cdw-agents">{{ t('c_personal.cdw_agents_title') }}</h2>
                 <p>{{ t('c_personal.cdw_agents_body') }}</p>
                 <ul class="cdw-list">
                     <li v-for="a in state.agents" :key="a.id">
@@ -342,7 +342,7 @@ const offerWord = s => (OFFER.includes(s) ? t(`c_personal.cdw_ost_${s}`) : s);
             </section>
 
             <section class="app-setting-card" aria-labelledby="cdw-rules">
-                <h3 id="cdw-rules">{{ t('c_personal.cdw_rules_title') }}</h3>
+                <h2 id="cdw-rules">{{ t('c_personal.cdw_rules_title') }}</h2>
                 <form class="cdw-form" @submit.prevent="saveRules">
                     <CheckboxField v-model="rules.review_needed"><span>{{ t('c_personal.cdw_rule_review') }}</span></CheckboxField>
                     <CheckboxField v-model="rules.take_offers"><span>{{ t('c_personal.cdw_rule_offers') }}</span></CheckboxField>

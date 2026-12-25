@@ -2,7 +2,7 @@
   "note": "Made by scripts/i18n/awaiting.mjs. English text that waits for a translation; it renders as the English fallback until then. \"finished\" names each finished language and what it lacks since then. \"waiting\" names what the other languages lack. Do not edit by hand.",
   "finished": {
     "es": {
-      "texts": 2667,
+      "texts": 2668,
       "namespaces": [
         "c_connlist.json",
         "c_worklist.json"
@@ -1847,6 +1847,7 @@
         "Say which outside services are connected, put off or not wanted. Put one off with a reminder tonight, tomorrow, at the weekend or next week, say no to one, or offer one again.",
         "Says how your sites, their imports and their moves are, and makes the file that moves a site to another box after you approve it.",
         "Seed authority stamp left one or more jurisdictions unowned",
+        "Self URL",
         "Sends mail from a mailbox you already have, with its server and its password.",
         "Set the product number of the toolkit first.",
         "Someone left you a voicemail.",
@@ -2524,7 +2525,7 @@
       ]
     },
     "fr": {
-      "texts": 2667,
+      "texts": 2668,
       "namespaces": [
         "c_connlist.json",
         "c_worklist.json"
@@ -4369,6 +4370,7 @@
         "Say which outside services are connected, put off or not wanted. Put one off with a reminder tonight, tomorrow, at the weekend or next week, say no to one, or offer one again.",
         "Says how your sites, their imports and their moves are, and makes the file that moves a site to another box after you approve it.",
         "Seed authority stamp left one or more jurisdictions unowned",
+        "Self URL",
         "Sends mail from a mailbox you already have, with its server and its password.",
         "Set the product number of the toolkit first.",
         "Someone left you a voicemail.",
@@ -5046,7 +5048,7 @@
       ]
     },
     "it": {
-      "texts": 2667,
+      "texts": 2668,
       "namespaces": [
         "c_connlist.json",
         "c_worklist.json"
@@ -6891,6 +6893,7 @@
         "Say which outside services are connected, put off or not wanted. Put one off with a reminder tonight, tomorrow, at the weekend or next week, say no to one, or offer one again.",
         "Says how your sites, their imports and their moves are, and makes the file that moves a site to another box after you approve it.",
         "Seed authority stamp left one or more jurisdictions unowned",
+        "Self URL",
         "Sends mail from a mailbox you already have, with its server and its password.",
         "Set the product number of the toolkit first.",
         "Someone left you a voicemail.",
@@ -7568,7 +7571,7 @@
       ]
     },
     "pt": {
-      "texts": 2667,
+      "texts": 2668,
       "namespaces": [
         "c_connlist.json",
         "c_worklist.json"
@@ -9413,6 +9416,7 @@
         "Say which outside services are connected, put off or not wanted. Put one off with a reminder tonight, tomorrow, at the weekend or next week, say no to one, or offer one again.",
         "Says how your sites, their imports and their moves are, and makes the file that moves a site to another box after you approve it.",
         "Seed authority stamp left one or more jurisdictions unowned",
+        "Self URL",
         "Sends mail from a mailbox you already have, with its server and its password.",
         "Set the product number of the toolkit first.",
         "Someone left you a voicemail.",
@@ -10166,7 +10170,7 @@
     ],
     "page_texts": 26861,
     "root_texts": 3,
-    "server_texts": 13971,
+    "server_texts": 13972,
     "groups": [
       {
         "languages": "all",
@@ -17606,6 +17610,7 @@
           "Select the event of a payment that arrives some days later.",
           "Select the event of a refund.",
           "Select the organization’s current board.",
+          "Self URL",
           "Self-selecting replication: encrypted copies, proofs, repair, revoke",
           "Send",
           "Send a live room out to a streaming service, and keep your own list of broadcasts.",

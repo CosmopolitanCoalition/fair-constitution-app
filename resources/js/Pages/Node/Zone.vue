@@ -67,7 +67,7 @@ const fullName = n => (n === '@' ? state.value.origin : `${n}.${state.value.orig
         <p v-if="!state.ready" role="status" class="settings-notice">{{ t('c_personal.znr_not_ready') }}</p>
 
         <section class="app-setting-card" aria-labelledby="znr-now">
-            <h3 id="znr-now">{{ t('c_personal.znr_now_title') }}</h3>
+            <h2 id="znr-now">{{ t('c_personal.znr_now_title') }}</h2>
             <p v-if="!state.name">{{ t('c_personal.znr_no_name') }}</p>
             <dl v-else class="znr">
                 <dt>{{ t('c_personal.znr_zone_name') }}</dt>
@@ -82,10 +82,10 @@ const fullName = n => (n === '@' ? state.value.origin : `${n}.${state.value.orig
         </section>
 
         <section v-if="state.name" class="app-setting-card" aria-labelledby="znr-records">
-            <h3 id="znr-records">{{ t('c_personal.znr_records_title') }}</h3>
+            <h2 id="znr-records">{{ t('c_personal.znr_records_title') }}</h2>
             <p v-if="!grouped.length" class="muted">{{ t('c_personal.znr_records_none') }}</p>
             <div v-for="g in grouped" :key="g.id" class="znr-group">
-                <h4>{{ t(`c_personal.znr_group_${g.id}`) }}</h4>
+                <h3>{{ t(`c_personal.znr_group_${g.id}`) }}</h3>
                 <p class="muted">{{ t(`c_personal.znr_group_${g.id}_note`) }}</p>
                 <ul class="znr-list">
                     <li v-for="(r, i) in g.rows" :key="g.id + i">
@@ -98,7 +98,7 @@ const fullName = n => (n === '@' ? state.value.origin : `${n}.${state.value.orig
         </section>
 
         <section v-if="state.name && state.children?.length" class="app-setting-card" aria-labelledby="znr-children">
-            <h3 id="znr-children">{{ t('c_personal.znr_children_title') }}</h3>
+            <h2 id="znr-children">{{ t('c_personal.znr_children_title') }}</h2>
             <p class="muted">{{ t('c_personal.znr_children_note') }}</p>
             <ul class="znr-list">
                 <li v-for="c in state.children" :key="c.server_id">
@@ -114,7 +114,7 @@ const fullName = n => (n === '@' ? state.value.origin : `${n}.${state.value.orig
 
         <template v-if="state.can_manage && state.ready">
             <section class="app-setting-card" aria-labelledby="znr-edit">
-                <h3 id="znr-edit">{{ t('c_personal.znr_edit_title') }}</h3>
+                <h2 id="znr-edit">{{ t('c_personal.znr_edit_title') }}</h2>
                 <p class="muted">{{ t('c_personal.znr_edit_note') }}</p>
                 <form class="znr-form" @submit.prevent="save">
                     <Field :label="t('c_personal.znr_ipv4_label')">
@@ -151,7 +151,7 @@ const fullName = n => (n === '@' ? state.value.origin : `${n}.${state.value.orig
             </section>
 
             <section v-if="state.name" class="app-setting-card" aria-labelledby="znr-export">
-                <h3 id="znr-export">{{ t('c_personal.znr_export_title') }}</h3>
+                <h2 id="znr-export">{{ t('c_personal.znr_export_title') }}</h2>
                 <p class="muted">{{ t('c_personal.znr_export_note', { folder: state.export_dir }) }}</p>
                 <ol class="znr-steps">
                     <li>{{ t('c_personal.znr_export_a') }} <code class="znr-cmd" data-no-i18n>{{ state.commands?.export }}</code></li>
@@ -165,7 +165,7 @@ const fullName = n => (n === '@' ? state.value.origin : `${n}.${state.value.orig
         </template>
 
         <section class="app-setting-card" aria-labelledby="znr-relay">
-            <h3 id="znr-relay">{{ t('c_personal.znr_relay_title') }}</h3>
+            <h2 id="znr-relay">{{ t('c_personal.znr_relay_title') }}</h2>
             <p class="muted">{{ t('c_personal.znr_relay_note') }}</p>
             <p v-if="!state.relay?.relays?.length" class="muted">{{ t('c_personal.znr_relay_none') }}</p>
             <ul v-else class="znr-list">
@@ -183,7 +183,7 @@ const fullName = n => (n === '@' ? state.value.origin : `${n}.${state.value.orig
 
             <template v-if="state.can_manage">
                 <div v-if="state.relay?.can_offer?.length" class="znr-group">
-                    <h4>{{ t('c_personal.znr_offer_title') }}</h4>
+                    <h3>{{ t('c_personal.znr_offer_title') }}</h3>
                     <p class="muted">{{ t('c_personal.znr_offer_note') }}</p>
                     <ul class="znr-list">
                         <li v-for="l in state.relay.can_offer" :key="l.link_id">
@@ -193,7 +193,7 @@ const fullName = n => (n === '@' ? state.value.origin : `${n}.${state.value.orig
                     </ul>
                 </div>
                 <div v-if="state.relay?.can_ask?.length" class="znr-group">
-                    <h4>{{ t('c_personal.znr_ask_title') }}</h4>
+                    <h3>{{ t('c_personal.znr_ask_title') }}</h3>
                     <p class="muted">{{ t('c_personal.znr_ask_note') }}</p>
                     <ul class="znr-list">
                         <li v-for="l in state.relay.can_ask" :key="l.link_id">
@@ -203,7 +203,7 @@ const fullName = n => (n === '@' ? state.value.origin : `${n}.${state.value.orig
                     </ul>
                 </div>
                 <div class="znr-group">
-                    <h4>{{ t('c_personal.znr_tunnel_title') }}</h4>
+                    <h3>{{ t('c_personal.znr_tunnel_title') }}</h3>
                     <p class="muted">{{ t('c_personal.znr_tunnel_note', { folder: state.relay?.folder }) }}</p>
                     <ol class="znr-steps">
                         <li>{{ t('c_personal.znr_tunnel_a') }} <code class="znr-cmd" data-no-i18n>{{ state.relay?.commands?.write }}</code></li>

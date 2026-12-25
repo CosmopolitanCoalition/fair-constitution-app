@@ -5,6 +5,9 @@
  * It draws the same button as a column head of Ui/DataTable: a press sorts by the column, a
  * second press turns the order, a third ends the sort, and a press with the Shift key adds the
  * column to the sort. Classes and other attributes go to the <th>.
+ *
+ * A control that belongs to the head (Ui/Hint) goes in the #beside slot. It stands next to the sort
+ * button, never in it: a button inside a button cannot be reached or read (WCAG 4.1.2).
  */
 import { onBeforeUnmount, onMounted, onUpdated, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -43,5 +46,6 @@ onBeforeUnmount(() => props.sort.forget(props.col));
             <span v-if="sort.place(col)" class="table-sort__place" data-no-i18n aria-hidden="true">{{ sort.place(col) }}</span>
             <span v-if="sort.place(col) > 1" class="visually-hidden">{{ t('c_ui_a.data_table.sort_place', 'Sort level {n}', { named: { n: sort.place(col) } }) }}, {{ sort.dir(col) === 'desc' ? t('c_ui_a.data_table.descending', 'descending') : t('c_ui_a.data_table.ascending', 'ascending') }}</span>
         </button>
+        <slot name="beside" />
     </th>
 </template>
