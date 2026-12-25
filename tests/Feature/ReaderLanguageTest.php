@@ -351,7 +351,7 @@ class ReaderLanguageTest extends TestCase
         foreach ([
             'app/Services/Routines/Routines.php' => ['ReaderLanguage::as($userId, fn () => $this->runIn(', 'ReaderLanguage::as((string) $run->user_id, fn () => $this->resume('],
             'app/Services/Watches/Watches.php' => ['ReaderLanguage::as((string) $w->user_id, fn () => $this->checkIn('],
-            'app/Services/Outside/TwilioVoice.php' => ['ReaderLanguage::as((string) $call->user_id, fn () => $seconds ? __(\'Voicemail'],
+            'app/Services/Outside/TwilioVoice.php' => ['ReaderLanguage::as((string) $call->user_id, fn () => $seconds ? trans_choice(\'{1} Voicemail'],
             'app/Services/Mailboxes/MailboxOut.php' => ['ReaderLanguage::as((string) $draft->user_id, fn () => $this->deliver('],
             'app/Services/Broadcast/BroadcastSchedules.php' => ['ReaderLanguage::as((string) $s->user_id, fn () => $this->attemptStart('],
             'app/Services/Publishing/PostSender.php' => ['ReaderLanguage::as((string) $row->approved_by, fn () => $this->sendClaimed(', 'ReaderLanguage::as($approvedBy, '],
