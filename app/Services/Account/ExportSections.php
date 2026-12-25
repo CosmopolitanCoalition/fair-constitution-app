@@ -48,6 +48,8 @@ class ExportSections
         'tasks/tasks.json' => 'Your task lists, your tasks, and the history of your tasks.',
         'messages/conversations.json' => 'The conversations you are in, with who is in each one.',
         'messages/<conversation>.json' => 'The messages of one conversation, oldest first.',
+        'messages/bridged/chats.json' => 'Your chats of WhatsApp, Signal, Telegram and Discord that stand on this box.',
+        'messages/bridged/<chat>.json' => 'The messages of one of those chats, oldest first.',
         'messages/mail.json' => 'The mail the box keeps for you, and your drafts.',
         'routines/routines.json' => 'Your routines and their recent runs.',
         'labels/labels.json' => 'Your labels, tags and projects, and what each one is on.',
@@ -218,6 +220,21 @@ class ExportSections
             $out['messages/'.$cid.'.json'] = self::json($messages);
         }
         $out['messages/conversations.json'] = self::json($list);
+        // W-1118: the chats of WhatsApp, Signal, Telegram and Discord that stand on this box.
+        if (Schema::hasTable('bridge_chats')) {
+            $bridged = [];
+            foreach (DB::table('bridge_chats')->where('user_id', $userId)->orderBy('id')->cursor() as $c) {
+                $names = DB::table('bridge_members')->where('chat_id', $c->id)->pluck('name', 'mxid')->all();
+                $bridged[] = ['id' => (string) $c->id, 'service' => $c->service, 'kind' => $c->kind, 'title' => $c->title, 'members' => array_values(array_filter($names))];
+                $messages = [];
+                foreach (DB::table('bridge_messages')->where('chat_id', $c->id)->whereNull('removed_at')->orderBy('at_ms')->orderBy('id')->cursor() as $m) {
+                    $messages[] = ['from' => $names[$m->sender] ?? '', 'mine' => $m->direction === 'out', 'kind' => $m->kind, 'body' => (string) SecretVault::open('bridge:'.$c->id, (string) $m->body_sealed),
+                        'file' => json_decode((string) $m->media, true)['name'] ?? null, 'at' => \Illuminate\Support\Carbon::createFromTimestampMs((int) $m->at_ms)->toIso8601String()];
+                }
+                $out['messages/bridged/'.$c->id.'.json'] = self::json($messages);
+            }
+            $out['messages/bridged/chats.json'] = self::json($bridged);
+        }
         $out['messages/mail.json'] = self::json([
             'mail' => $this->rows('mail_messages', fn ($q) => $q->where('user_id', $userId)),
             'drafts' => $this->rows('mail_drafts', fn ($q) => $q->where('user_id', $userId)),

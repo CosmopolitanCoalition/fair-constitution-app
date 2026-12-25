@@ -1194,6 +1194,21 @@ Route::middleware('auth')->prefix('messages')->group(function () {
     Route::post('/{id}/call/token', [$d, 'callToken'])->whereUuid('id')->middleware('throttle:60,1,dmx-call-token')->name('messages.call.token');
 });
 
+// W-1118: the chats of WhatsApp, Signal, Telegram and Discord of a person, one chat, its messages and files. Signed-in session only; each chat belongs to one person.
+Route::middleware('auth')->prefix('bridge-chats')->group(function () {
+    $bc = \App\Http\Controllers\Personal\BridgeChatsController::class;
+    Route::get('/', [$bc, 'index'])->middleware('throttle:120,1,bch-list')->name('bridge-chats.list');
+    Route::get('/files/{message}', [$bc, 'file'])->whereUuid('message')->middleware('throttle:240,1,bch-file')->name('bridge-chats.file');
+    Route::get('/{id}', [$bc, 'show'])->whereUuid('id')->middleware('throttle:240,1,bch-show')->name('bridge-chats.show');
+    Route::post('/{id}/messages', [$bc, 'send'])->whereUuid('id')->middleware('throttle:60,1,bch-send')->name('bridge-chats.send');
+    Route::post('/{id}/messages/{message}/again', [$bc, 'again'])->whereUuid(['id', 'message'])->middleware('throttle:30,1,bch-again')->name('bridge-chats.again');
+    Route::put('/{id}/messages/{message}', [$bc, 'edit'])->whereUuid(['id', 'message'])->middleware('throttle:30,1,bch-edit')->name('bridge-chats.edit');
+    Route::delete('/{id}/messages/{message}', [$bc, 'destroy'])->whereUuid(['id', 'message'])->middleware('throttle:60,1,bch-delete')->name('bridge-chats.destroy');
+    Route::post('/{id}/messages/{message}/mark', [$bc, 'react'])->whereUuid(['id', 'message'])->middleware('throttle:60,1,bch-mark')->name('bridge-chats.mark');
+    Route::post('/{id}/read', [$bc, 'read'])->whereUuid('id')->middleware('throttle:240,1,bch-read')->name('bridge-chats.read');
+    Route::post('/{id}/mute', [$bc, 'mute'])->whereUuid('id')->middleware('throttle:30,1,bch-mute')->name('bridge-chats.mute');
+});
+
 // Lane translate-button (W-0694): the translate control on messages in rooms and direct conversations. Signed-in session only.
 Route::middleware('auth')->prefix('message-translation')->group(function () {
     $mt = \App\Http\Controllers\Personal\MessageTranslationController::class;

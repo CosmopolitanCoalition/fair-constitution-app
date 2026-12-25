@@ -70,6 +70,9 @@ class CarGlance
             ->sum(fn ($r) => max(0, (int) $r->last_seq - (int) $r->last_read_seq)), 0);
         $texts = (int) $this->part(fn () => DB::table('outside_threads')->where('user_id', $uid)->where('unread', '>', 0)
             ->orderByDesc('last_at')->limit(self::THREAD_CAP)->pluck('unread')->sum(), 0);
+        // W-1118: the chats of WhatsApp, Signal, Telegram and Discord count as texts from outside. A muted chat does not count.
+        $texts += (int) $this->part(fn () => \Illuminate\Support\Facades\Schema::hasTable('bridge_chats') ? DB::table('bridge_chats')->where('user_id', $uid)->where('unread', '>', 0)->whereNull('muted_at')
+            ->orderByDesc('last_ms')->limit(self::THREAD_CAP)->pluck('unread')->sum() : 0, 0);
         $mail = (int) $this->part(fn () => DB::table('mail_messages')->where('user_id', $uid)->whereNull('deleted_at')->where('is_read', false)->count(), 0);
 
         return ['total' => $messages + $texts + $mail, 'messages' => $messages, 'texts' => $texts, 'mail' => $mail];

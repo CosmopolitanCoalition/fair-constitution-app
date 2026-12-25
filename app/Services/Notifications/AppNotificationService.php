@@ -346,6 +346,10 @@ class AppNotificationService
         if ($delivery->category === 'messages' && isset($context['outside_message_id'])) {
             return app(\App\Services\Outside\OutsideNotice::class)->payload($delivery, $device, $context);
         }
+        // W-1118: a message of a bridged chat is checked again and worded by BridgeNotice.
+        if ($delivery->category === 'messages' && isset($context['bridge_message_id'])) {
+            return app(\App\Services\Matrix\Bridges\BridgeNotice::class)->payload($delivery, $device, $context);
+        }
         if ($delivery->category === 'messages' && isset($context['path'])) {
             return ['title' => __('World of Statecraft'), 'body' => __('You have a new message.'),
                 'url' => self::localPath($context['path'], '/civic/rooms'), 'tag' => 'wos-'.$delivery->event_key];
