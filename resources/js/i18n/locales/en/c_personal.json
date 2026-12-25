@@ -5752,6 +5752,7 @@
   "oac_use_upload": "Upload media",
   "oac_use_stream": "Stream live",
   "oac_use_roles": "Give and take roles",
+  "oac_use_sign": "Send documents for signature",
   "oac_uses_legend": "What the account may be used for",
   "oac_save_uses": "Save the uses",
   "oac_saved": "Saved.",

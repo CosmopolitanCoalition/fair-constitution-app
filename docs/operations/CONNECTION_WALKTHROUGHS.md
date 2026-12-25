@@ -2928,6 +2928,8 @@ These names were read in DocuSeal 2.3.5 on 2026-12-24. The fixed version of the 
 
 A person who has a key of their own connects it in the same way. Their documents then use their own key.
 
+An organization can have its own DocuSeal too. An officer opens the page of the organization, **Accounts**, **DocuSeal (signatures)**, and pastes the key there. The use **Send documents for signature** must stay on. The contracts and documents of the organization then use that DocuSeal.
+
 #### 8.7 Common errors
 
 | Message | Fix |

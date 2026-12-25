@@ -10,6 +10,7 @@ use App\Services\Flows\FlowHolder;
 use App\Services\Integrations\Integrations;
 use App\Services\Node\Bundles;
 use App\Services\Node\BundlePrograms;
+use App\Services\Organizations\OrgAccounts;
 use App\Services\Signing\SigningProgram;
 use App\Services\Signing\SigningTools;
 use App\Services\Sites\SiteHosts;
@@ -45,7 +46,7 @@ class SigningProgramTest extends TestCase
     {
         parent::setUp();
         $this->withoutVite();
-        foreach (['users', 'instance_settings'] as $table) {
+        foreach (['org_staff_grants', 'org_memberships', 'organizations', 'users', 'instance_settings'] as $table) {
             Schema::dropIfExists($table);
         }
         Schema::create('users', function ($t) {
@@ -70,9 +71,37 @@ class SigningProgramTest extends TestCase
         });
         DB::table('instance_settings')->insert(['id' => (string) Str::uuid(), 'instance_name' => 'Test box', 'created_at' => now(), 'updated_at' => now()]);
         foreach (['2026_11_02_120000_create_personal_workspace_tables', '2026_12_03_140000_create_user_integrations_table', '2026_12_12_140000_owned_credentials',
-            '2026_12_12_160000_signin_providers_and_two_factor', '2026_12_12_230000_credential_types', '2026_12_17_140000_create_node_public_access', '2026_12_25_110000_create_node_bundle_requests'] as $m) {
+            '2026_12_12_160000_signin_providers_and_two_factor', '2026_12_12_230000_credential_types', '2026_12_17_140000_create_node_public_access', '2026_12_25_110000_create_node_bundle_requests', '2026_12_30_100000_create_org_accounts'] as $m) {
             (require base_path("database/migrations/$m.php"))->up();
         }
+        // The organization tables, with only the columns the officer and staff checks read.
+        Schema::create('organizations', function ($t) {
+            $t->uuid('id')->primary();
+            $t->string('name');
+            $t->string('status')->default('active');
+            $t->uuid('agent_user_id')->nullable();
+            $t->uuid('parent_organization_id')->nullable();
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        Schema::create('org_memberships', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('organization_id');
+            $t->uuid('user_id');
+            $t->string('status')->default('active');
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        Schema::create('org_staff_grants', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('organization_id');
+            $t->uuid('grantee_user_id');
+            $t->string('task');
+            $t->string('status')->default('active');
+            $t->uuid('granted_by_user_id')->nullable();
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
         $this->withoutMiddleware([RedirectIfSetupIncomplete::class, ValidateCsrfToken::class, HandleInertiaRequests::class]);
         Cache::flush();
         Http::fake(function (Request $r) {
@@ -306,6 +335,64 @@ class SigningProgramTest extends TestCase
         DB::table('users')->where('id', $op->id)->update(['is_operator' => false]);
         $this->assertNull($s->connectionFor((string) $bo->id));
         $this->assertNotNull($s->connectionFor((string) $ann->id));
+    }
+
+    // ─── The connection of an organization ───────────────────
+
+    public function test_a_document_of_an_organization_goes_to_the_docuseal_of_that_organization(): void
+    {
+        $officer = $this->person('officer@example.test');
+        $member = $this->person('member@example.test');
+        $org = (string) Str::uuid();
+        DB::table('organizations')->insert(['id' => $org, 'name' => 'Riverside Choir', 'agent_user_id' => $officer->id, 'created_at' => now(), 'updated_at' => now()]);
+        DB::table('org_memberships')->insert(['id' => (string) Str::uuid(), 'organization_id' => $org, 'user_id' => $member->id, 'created_at' => now(), 'updated_at' => now()]);
+        $s = $this->signing();
+        $this->connect($officer, ['base_url' => 'https://api.docuseal.com', 'plan' => 'yes']);
+
+        // An officer pastes the key one time. A bad address, a wrong number and a member are refused.
+        $at = "/organizations/$org/accounts";
+        $body = fn (array $config, string $key = self::KEY) => ['service' => 'docuseal', 'name' => 'Choir signatures', 'config' => $config, 'client_secret' => $key];
+        $this->actingAs($member)->postJson($at, $body(['base_url' => 'http://192.168.1.60:3000/api']))->assertForbidden();
+        $this->actingAs($officer)->postJson($at, $body(['base_url' => 'file:///etc/passwd']))->assertStatus(422);
+        $this->postJson($at, $body(['base_url' => 'http://192.168.1.60:3000/api', 'template_id' => 'seven']))->assertStatus(422);
+        $made = $this->postJson($at, $body(['base_url' => 'http://192.168.1.60:3000/api', 'template_id' => '7']))->assertCreated();
+        $this->assertStringNotContainsString(self::KEY, $made->getContent());
+        $id = (string) $made->json('id');
+
+        // A document of the organization uses it. The person's own document keeps the person's own key.
+        $this->assertSame(['account' => $id], $s->connectionFor((string) $officer->id, $org)['ref']);
+        $this->assertSame([false, true], [$s->paidFor((string) $officer->id, $org), $s->paidFor((string) $officer->id)]);
+        $this->assertSame([7, null], [$s->sheetFor((string) $officer->id, $org), $s->sheetFor((string) $officer->id)]);
+        $this->assertTrue($s->clientFor((string) $officer->id, $org)->get('/templates')->successful());
+        $this->assertSame('http://192.168.1.60:3000/api/templates', end($this->asked)->url());
+        $s->clientFor((string) $officer->id)->get('/templates');
+        $this->assertSame('https://api.docuseal.com/templates', end($this->asked)->url());
+        $this->assertNull($s->connectionFor((string) $member->id, $org), 'a member with no task in the organization does not use its key');
+
+        // The box reads the result of a sent document at the same place, with nobody signed in.
+        $this->assertTrue($s->clientOf(['account' => $id])->get('/submissions/1')->successful());
+        $accounts = app(OrgAccounts::class);
+        $this->assertNull($accounts->reader($id, null), 'the use "sign" does not open the account for reading');
+        // The organization switches the use off: nothing is sent and nothing is read with the key.
+        $this->patchJson("$at/$id", ['uses' => []])->assertOk();
+        $this->assertNull($s->clientOf(['account' => $id]));
+        $this->assertNull($accounts->signer($id, $officer));
+        $this->assertSame('https://api.docuseal.com', $s->connectionFor((string) $officer->id, $org)['config']['base_url']);
+    }
+
+    public function test_the_guide_of_an_organization_tests_the_key_and_offers_the_sheets(): void
+    {
+        $officer = $this->person('officer@example.test');
+        $org = (string) Str::uuid();
+        DB::table('organizations')->insert(['id' => $org, 'name' => 'Riverside Choir', 'agent_user_id' => $officer->id, 'created_at' => now(), 'updated_at' => now()]);
+        $this->actingAs($officer)->get("/connections/services/docuseal/setup?owner=organization&id=$org")->assertOk()
+            ->assertInertia(fn (AssertableInertia $p) => $p->where('guide.owner.id', $org)->where('guide.fields', fn ($f) => collect($f)->pluck('key')->sort()->implode(' ') === 'base_url plan secret'));
+        $add = fn (string $name, string $url, string $key) => (string) $this->postJson("/organizations/$org/accounts", ['service' => 'docuseal', 'name' => $name, 'config' => ['base_url' => $url], 'client_secret' => $key])->assertCreated()->json('id');
+        $good = $add('Good', 'http://192.168.1.60:3000/api', self::KEY);
+        $this->postJson("/organizations/$org/accounts/$good/check")->assertOk()->assertJsonPath('ok', true);
+        $this->getJson("/organizations/$org/accounts/$good/choices?choice=0")->assertOk()->assertJsonPath('items.0.name', 'Signature sheet');
+        $this->postJson("/organizations/$org/accounts/".$add('Page', 'http://192.168.1.60:3000', self::KEY).'/check')->assertJsonPath('ok', false);
+        $this->postJson("/organizations/$org/accounts/".$add('Wrong', 'http://192.168.1.60:3000/api', 'a-wrong-key').'/check')->assertJsonPath('ok', false);
     }
 
     // ─── The page, the guide and the assistant ───────────────

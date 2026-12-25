@@ -5,7 +5,7 @@ namespace App\Services\Organizations;
 /**
  * Lane post-org-join (W-0641). The services an organization adds with a key or a bot token, and not
  * with a sign-in at the provider: a Discord webhook, a Discord bot, a Telegram bot, a Mastodon access
- * token and the stream keys.
+ * token, the stream keys and the API key of a DocuSeal.
  *
  * Each entry names the service the account is stored as ("provider", the same name a person's own
  * connection of that service uses, so the post queue and its senders know it), the plain settings it
@@ -39,6 +39,13 @@ final class OrgKeyServices
             'does' => 'Sends a live stream to Twitch.', 'secret' => 'Primary stream key from the Twitch dashboard', 'fields' => [], 'uses' => ['stream']],
         ['id' => 'facebook_key', 'provider' => 'facebook_key', 'name' => 'Facebook Live (stream key)',
             'does' => 'Sends a live stream to Facebook.', 'secret' => 'Stream key from Facebook Live Producer', 'fields' => [], 'uses' => ['stream']],
+        // Row W-1115: a DocuSeal of the organization takes its contracts and documents. The connector is resources/connectors/docuseal.json.
+        ['id' => 'docuseal', 'provider' => 'docuseal', 'name' => 'DocuSeal (signatures)',
+            'does' => 'People sign the contracts and documents of the organization on their phone.', 'secret' => 'API key', 'fields' => [
+                ['key' => 'base_url', 'label' => 'Address of the API', 'required' => true, 'form' => 'address'],
+                ['key' => 'plan', 'label' => 'Is this a paid key (DocuSeal Pro)? Type yes or no', 'required' => false],
+                ['key' => 'template_id', 'label' => 'Number of the signature sheet', 'required' => false, 'form' => 'digits'],
+            ], 'uses' => ['sign']],
     ];
 
     /**
@@ -98,6 +105,7 @@ final class OrgKeyServices
             'https' => str_starts_with(strtolower($value), 'https://') && filter_var($value, FILTER_VALIDATE_URL) !== false
                 ? null : __(':label must be a web address that starts with https://.', ['label' => $label]),
             'rtmp' => preg_match('#^rtmps?://[^\s/]+#i', $value) === 1 ? null : __(':label must start with rtmp:// or rtmps://.', ['label' => $label]),
+            'address' => \App\Services\Integrations\Integrations::safeUrl($value) ? null : __('That address is not allowed.'),
             'digits' => preg_match('/^\d{1,24}$/', $value) === 1 ? null : __(':label must be a number.', ['label' => $label]),
             default => null,
         };

@@ -117,7 +117,7 @@
     }
   ],
   "organization": {
-    "offered": false,
-    "note": "An organization cannot hold this connection now. A person connects it, or the owner of the box connects it for everybody."
+    "offered": true,
+    "note": "The key belongs to the organization. Keep the use \"Send documents for signature\" on. The contracts and documents of the organization then use this DocuSeal."
   }
 }

@@ -47,7 +47,7 @@ use Illuminate\Support\Str;
 class OrgAccounts
 {
     /** The named uses an organization switches on for each account, in the order the page shows them. */
-    public const USES = ['read', 'post', 'upload', 'stream', 'roles'];
+    public const USES = ['read', 'post', 'upload', 'stream', 'roles', 'sign'];
 
     /** How many accounts one organization may hold, and how many of one service. */
     public const PER_ORGANIZATION = 40;
@@ -88,6 +88,7 @@ class OrgAccounts
             'upload' => __('Upload media'),
             'stream' => __('Stream live'),
             'roles' => __('Give and take roles'), // W-1106: the Discord role of a membership level
+            'sign' => __('Send documents for signature'), // W-1115: DocuSeal
             default => $use,
         };
     }
@@ -167,7 +168,7 @@ class OrgAccounts
         $recipe = SetupRecipes::service((string) ($p['id'] ?? $service));
 
         return [
-            'group' => in_array($service, ['google', 'microsoft'], true) ? 'accounts' : (in_array('stream', self::usesOf($service), true) && OrgKeyServices::find($service) !== null ? 'live' : (string) ($p['group'] ?? 'social')),
+            'group' => in_array($service, ['google', 'microsoft'], true) ? 'accounts' : (in_array('sign', self::usesOf($service), true) ? 'signing' : (in_array('stream', self::usesOf($service), true) && OrgKeyServices::find($service) !== null ? 'live' : (string) ($p['group'] ?? 'social'))),
             'console' => $recipe['console'] ?? null, 'docs' => $p['docs'] ?? null,
             'scopes' => $p['oauth']['scopes'] ?? null, 'note' => self::noteOf($service),
         ];
@@ -243,7 +244,7 @@ class OrgAccounts
             'payments_href' => app(AssetOwners::class)->manages($by, 'organization', $organizationId, 'spending') ? PaymentsController::hrefFor('organization', $organizationId) : null,
             'uses' => array_map(fn ($u) => ['key' => $u, 'label' => self::useLabel($u)], self::USES),
             'services' => $manage ? self::services() : [],
-            'groups' => $manage ? array_intersect_key(ConnectorTemplates::groups(), ['accounts' => 1, 'social' => 1, 'messaging' => 1]) + ['live' => __('Live stream with a key')] : [],
+            'groups' => $manage ? array_intersect_key(ConnectorTemplates::groups(), ['accounts' => 1, 'social' => 1, 'messaging' => 1]) + ['live' => __('Live stream with a key'), 'signing' => __('Signatures')] : [],
             'accounts' => $rows->map(fn ($r) => ['followers' => $followers[(string) $r->id] ?? null] + $this->present($r, $names, $manage))->values()->all(),
         ];
     }
@@ -805,6 +806,17 @@ class OrgAccounts
     }
 
     /**
+     * Row W-1115: the client of a DocuSeal of the organization. $by is the person who sends a document for signature,
+     * or null for this box itself, which reads the result of a document that was sent. The use "sign" must be on.
+     */
+    public function signer(string $accountId, ?User $by, ?array &$refusal = null): ?PendingRequest
+    {
+        $open = $this->gate($accountId, $by, ['sign'], $refusal);
+
+        return $open === null ? null : $this->keyClient($open['row']);
+    }
+
+    /**
      * Read the account at the provider once: the test call of the service. This is a use named "read".
      *
      * @return array{ok: bool, code: int, message: string}
@@ -857,6 +869,9 @@ class OrgAccounts
             return ['ok' => false, 'code' => 200, 'message' => __('The service did not answer.')];
         }
         $this->note((string) $row->credential_id, $by, 'test', $r->successful() ? 'ok' : 'refused');
+        if ($r->successful() && ! empty($p['json']) && ! is_array($r->json())) { // W-1115: a web page is not the service
+            return ['ok' => false, 'code' => 200, 'message' => __('The address answers, but not as this service. Check the address and the port.')];
+        }
         $this->keepAnswer($row, $p['oauth'] ?? null, (string) ($p['oauth']['ping'] ?? ''), $r);
 
         return self::answered($r, self::serviceOf($row), [$secret]);
@@ -1007,8 +1022,8 @@ class OrgAccounts
                 return $refuse(422, __('That use is not known.'), __('Unknown use.'), $use);
             }
         }
-        // Null is this box itself (reader(), for the daily number). It only reads, and only what the organization allows.
-        if ($by === null ? $uses !== ['read'] || $this->standing((string) $row->organization_id) === null : ! $this->mayUseAccounts($by, (string) $row->organization_id)) {
+        // Null is this box itself: the daily number (reader()) and the result of a sent document (signer()). Only what the organization allows.
+        if ($by === null ? ! in_array($uses, [['read'], ['sign']], true) || $this->standing((string) $row->organization_id) === null : ! $this->mayUseAccounts($by, (string) $row->organization_id)) {
             return $refuse(403, __('Only an officer or a staff member of the organization uses its accounts.'), __('Not an officer or staff member.'), $uses[0]);
         }
         $allowed = self::doableUses($row);

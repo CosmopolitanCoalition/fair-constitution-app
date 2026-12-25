@@ -2,7 +2,7 @@
   "note": "Made by scripts/i18n/awaiting.mjs. English text that waits for a translation; it renders as the English fallback until then. \"finished\" names each finished language and what it lacks since then. \"waiting\" names what the other languages lack. Do not edit by hand.",
   "finished": {
     "es": {
-      "texts": 2567,
+      "texts": 2571,
       "namespaces": [
         "c_connlist.json",
         "c_worklist.json"
@@ -1112,6 +1112,7 @@
           "mln_way_title",
           "mln_way_tls",
           "mln_way_tunnel",
+          "oac_use_sign",
           "olc_call_placed",
           "olc_loading",
           "olc_need_setup",
@@ -1826,6 +1827,7 @@
         "Paid key",
         "Paired Bluetooth devices: :list.",
         "People sign an agreement or a document of an organization on their phone. The signed PDF and its audit trail come back to this box. The free edition runs on your own box. A paid key of your own works too.",
+        "People sign the contracts and documents of the organization on their phone.",
         "Pick a device of the list.",
         "Please say that again.",
         "Please say your message now.",
@@ -1878,6 +1880,7 @@
         "Say which of your sites are public or a draft, and how far an import or a move of a site is.",
         "Say which outside services are connected, put off or not wanted. Put one off with a reminder tonight, tomorrow, at the weekend or next week, say no to one, or offer one again.",
         "Says how your sites, their imports and their moves are, and makes the file that moves a site to another box after you approve it.",
+        "Send documents for signature",
         "Sends mail from a mailbox you already have, with its server and its password.",
         "Set the product number of the toolkit first.",
         "Sign an agreement on a phone and keep the signed PDF with its audit trail.",
@@ -1982,6 +1985,7 @@
         "The import of :name is done.",
         "The import of :name stopped: :why",
         "The import of :name waits for its files.",
+        "The key belongs to the organization. Keep the use \"Send documents for signature\" on. The contracts and documents of the organization then use this DocuSeal.",
         "The key may not change the DNS record of :name. Make a key with the right to edit DNS.",
         "The last test of the mail line and of the names at home.",
         "The list :name is made. First task: :task.",
@@ -2368,7 +2372,7 @@
       ]
     },
     "fr": {
-      "texts": 2567,
+      "texts": 2571,
       "namespaces": [
         "c_connlist.json",
         "c_worklist.json"
@@ -3478,6 +3482,7 @@
           "mln_way_title",
           "mln_way_tls",
           "mln_way_tunnel",
+          "oac_use_sign",
           "olc_call_placed",
           "olc_loading",
           "olc_need_setup",
@@ -4192,6 +4197,7 @@
         "Paid key",
         "Paired Bluetooth devices: :list.",
         "People sign an agreement or a document of an organization on their phone. The signed PDF and its audit trail come back to this box. The free edition runs on your own box. A paid key of your own works too.",
+        "People sign the contracts and documents of the organization on their phone.",
         "Pick a device of the list.",
         "Please say that again.",
         "Please say your message now.",
@@ -4244,6 +4250,7 @@
         "Say which of your sites are public or a draft, and how far an import or a move of a site is.",
         "Say which outside services are connected, put off or not wanted. Put one off with a reminder tonight, tomorrow, at the weekend or next week, say no to one, or offer one again.",
         "Says how your sites, their imports and their moves are, and makes the file that moves a site to another box after you approve it.",
+        "Send documents for signature",
         "Sends mail from a mailbox you already have, with its server and its password.",
         "Set the product number of the toolkit first.",
         "Sign an agreement on a phone and keep the signed PDF with its audit trail.",
@@ -4348,6 +4355,7 @@
         "The import of :name is done.",
         "The import of :name stopped: :why",
         "The import of :name waits for its files.",
+        "The key belongs to the organization. Keep the use \"Send documents for signature\" on. The contracts and documents of the organization then use this DocuSeal.",
         "The key may not change the DNS record of :name. Make a key with the right to edit DNS.",
         "The last test of the mail line and of the names at home.",
         "The list :name is made. First task: :task.",
@@ -4734,7 +4742,7 @@
       ]
     },
     "it": {
-      "texts": 2567,
+      "texts": 2571,
       "namespaces": [
         "c_connlist.json",
         "c_worklist.json"
@@ -5844,6 +5852,7 @@
           "mln_way_title",
           "mln_way_tls",
           "mln_way_tunnel",
+          "oac_use_sign",
           "olc_call_placed",
           "olc_loading",
           "olc_need_setup",
@@ -6558,6 +6567,7 @@
         "Paid key",
         "Paired Bluetooth devices: :list.",
         "People sign an agreement or a document of an organization on their phone. The signed PDF and its audit trail come back to this box. The free edition runs on your own box. A paid key of your own works too.",
+        "People sign the contracts and documents of the organization on their phone.",
         "Pick a device of the list.",
         "Please say that again.",
         "Please say your message now.",
@@ -6610,6 +6620,7 @@
         "Say which of your sites are public or a draft, and how far an import or a move of a site is.",
         "Say which outside services are connected, put off or not wanted. Put one off with a reminder tonight, tomorrow, at the weekend or next week, say no to one, or offer one again.",
         "Says how your sites, their imports and their moves are, and makes the file that moves a site to another box after you approve it.",
+        "Send documents for signature",
         "Sends mail from a mailbox you already have, with its server and its password.",
         "Set the product number of the toolkit first.",
         "Sign an agreement on a phone and keep the signed PDF with its audit trail.",
@@ -6714,6 +6725,7 @@
         "The import of :name is done.",
         "The import of :name stopped: :why",
         "The import of :name waits for its files.",
+        "The key belongs to the organization. Keep the use \"Send documents for signature\" on. The contracts and documents of the organization then use this DocuSeal.",
         "The key may not change the DNS record of :name. Make a key with the right to edit DNS.",
         "The last test of the mail line and of the names at home.",
         "The list :name is made. First task: :task.",
@@ -7100,7 +7112,7 @@
       ]
     },
     "pt": {
-      "texts": 2567,
+      "texts": 2571,
       "namespaces": [
         "c_connlist.json",
         "c_worklist.json"
@@ -8210,6 +8222,7 @@
           "mln_way_title",
           "mln_way_tls",
           "mln_way_tunnel",
+          "oac_use_sign",
           "olc_call_placed",
           "olc_loading",
           "olc_need_setup",
@@ -8924,6 +8937,7 @@
         "Paid key",
         "Paired Bluetooth devices: :list.",
         "People sign an agreement or a document of an organization on their phone. The signed PDF and its audit trail come back to this box. The free edition runs on your own box. A paid key of your own works too.",
+        "People sign the contracts and documents of the organization on their phone.",
         "Pick a device of the list.",
         "Please say that again.",
         "Please say your message now.",
@@ -8976,6 +8990,7 @@
         "Say which of your sites are public or a draft, and how far an import or a move of a site is.",
         "Say which outside services are connected, put off or not wanted. Put one off with a reminder tonight, tomorrow, at the weekend or next week, say no to one, or offer one again.",
         "Says how your sites, their imports and their moves are, and makes the file that moves a site to another box after you approve it.",
+        "Send documents for signature",
         "Sends mail from a mailbox you already have, with its server and its password.",
         "Set the product number of the toolkit first.",
         "Sign an agreement on a phone and keep the signed PDF with its audit trail.",
@@ -9080,6 +9095,7 @@
         "The import of :name is done.",
         "The import of :name stopped: :why",
         "The import of :name waits for its files.",
+        "The key belongs to the organization. Keep the use \"Send documents for signature\" on. The contracts and documents of the organization then use this DocuSeal.",
         "The key may not change the DNS record of :name. Make a key with the right to edit DNS.",
         "The last test of the mail line and of the names at home.",
         "The list :name is made. First task: :task.",
@@ -9540,9 +9556,9 @@
       "zh-Hans",
       "zu"
     ],
-    "page_texts": 26893,
+    "page_texts": 26894,
     "root_texts": 3,
-    "server_texts": 14008,
+    "server_texts": 14011,
     "groups": [
       {
         "languages": "all",
@@ -15960,6 +15976,7 @@
           "People here",
           "People hours",
           "People sign an agreement or a document of an organization on their phone. The signed PDF and its audit trail come back to this box. The free edition runs on your own box. A paid key of your own works too.",
+          "People sign the contracts and documents of the organization on their phone.",
           "People still have addresses under this name. Remove those first.",
           "People type home addresses here, and the box sends each one to this service. The rules of the public Nominatim server say: send no personal data.",
           "People you name",
@@ -17049,6 +17066,7 @@
           "Send all your calls to voicemail? Say yes or no.",
           "Send an email",
           "Send at least one of: :fields.",
+          "Send documents for signature",
           "Send it as a text",
           "Send it on Telegram",
           "Send it on WhatsApp",
@@ -18944,6 +18962,7 @@
           "The jury votes when the court orders deliberation.",
           "The jury votes while the case is in deliberation.",
           "The kept numbers of followers of your organizations and of your own connections.",
+          "The key belongs to the organization. Keep the use \"Send documents for signature\" on. The contracts and documents of the organization then use this DocuSeal.",
           "The key belongs to the organization. Keep the use \"Stream live\" on. The people who may use the accounts of the organization can then choose this place in a room.",
           "The key does not belong to this backup. Give the key of the box that made it.",
           "The key file cannot be read.",

@@ -9,6 +9,7 @@ use App\Services\Node\BundlePrograms;
 use App\Services\Node\PublicAccess;
 use App\Services\Node\SelfAddress;
 use App\Services\Node\TunnelMaker;
+use App\Services\Organizations\OrgAccounts;
 use App\Support\BoxChoices;
 use App\Support\DisplaySession;
 use Illuminate\Http\Client\PendingRequest;
@@ -28,9 +29,9 @@ use Illuminate\Support\Str;
  *   its door        only the owner of this box opens the administration of the program. The app gives one
  *                   pass for one use (door), the name of the program changes it into a cookie (enter),
  *                   and nginx asks for each request whether the cookie still stands (passes).
- *   its connection  which DocuSeal takes the documents of a person. A person's own connection comes first
- *                   (a paid key is tied to one person). Else the connection the owner of the box chose
- *                   serves everybody here.
+ *   its connection  which DocuSeal takes a document. A document of an organization goes to the DocuSeal of that
+ *                   organization first. Then comes the person's own connection (a paid key is tied to one
+ *                   person). Else the connection the owner of the box chose serves everybody here.
  *
  * With the program off and no connection, nothing in the app changes: signing inside the app stays as it is.
  * No key is ever in an answer of this class.
@@ -200,37 +201,58 @@ class SigningProgram
     // ─── The connection ──────────────────────────────────────
 
     /**
-     * Which DocuSeal takes the documents of this person: their own connection, else the one that serves the box.
+     * Which DocuSeal takes a document. A document of an organization goes to the DocuSeal of that organization, when
+     * it has one and this person may use it. Else the person's own connection, else the one that serves the box.
+     * "ref" names the connection without a key. A sent document keeps it, so its result is read at the same place.
      *
-     * @return array{user_id: string, provider: string, own: bool, config: array<string, mixed>}|null
+     * @return array{ref: array{account?: string, user_id?: string, provider?: string}, own: bool, config: array<string, mixed>}|null
      */
-    public function connectionFor(?string $userId): ?array
+    public function connectionFor(?string $userId, ?string $organizationId = null): ?array
     {
+        if ($userId !== null && $organizationId !== null && ($by = User::query()->find($userId)) !== null) {
+            $accounts = app(OrgAccounts::class);
+            $may = array_column(array_filter($accounts->usable($by, $organizationId, 'sign'), fn ($a) => $a['service'] === self::PROVIDER), 'id');
+            foreach ($accounts->listed($organizationId) as $a) {
+                if (in_array($a['id'], $may, true)) {
+                    return ['ref' => ['account' => $a['id']], 'own' => false, 'config' => $a['config']];
+                }
+            }
+        }
         $own = $userId === null ? null : $this->rowOf($userId);
         $row = $own ?? $this->servingRow();
 
-        return $row === null ? null : ['user_id' => (string) $row->user_id, 'provider' => (string) $row->provider, 'own' => $own !== null,
+        return $row === null ? null : ['ref' => ['user_id' => (string) $row->user_id, 'provider' => (string) $row->provider], 'own' => $own !== null,
             'config' => json_decode((string) $row->config, true) ?: []];
     }
 
-    /** A client of the DocuSeal that takes the documents of this person, or null. The key stays inside the client. */
-    public function clientFor(?string $userId): ?PendingRequest
+    /** A client that sends a document of this person or of this organization, or null. The key stays inside the client. */
+    public function clientFor(?string $userId, ?string $organizationId = null): ?PendingRequest
     {
-        $c = $this->connectionFor($userId);
+        $ref = $this->connectionFor($userId, $organizationId)['ref'] ?? null;
+        if (isset($ref['account'])) {
+            return app(OrgAccounts::class)->signer($ref['account'], User::query()->find($userId));
+        }
 
-        return $c === null ? null : app(Integrations::class)->client($c['user_id'], $c['provider']);
+        return $ref === null ? null : $this->clientOf($ref);
     }
 
-    /** Does the connection of this person have a paid plan? A paid plan takes a whole PDF by the API; a free one signs the sheet. */
-    public function paidFor(?string $userId): bool
+    /** A client of the connection a sent document went through ("ref" of connectionFor), or null when it ended. This box reads the result with it. */
+    public function clientOf(array $ref): ?PendingRequest
     {
-        return self::yes((string) ($this->connectionFor($userId)['config']['plan'] ?? ''));
+        return isset($ref['account']) ? app(OrgAccounts::class)->signer((string) $ref['account'], null)
+            : app(Integrations::class)->client((string) ($ref['user_id'] ?? ''), (string) ($ref['provider'] ?? ''));
     }
 
-    /** The template of the signature sheet in the DocuSeal of this person, or null. */
-    public function sheetFor(?string $userId): ?int
+    /** Does the connection have a paid plan? A paid plan takes a whole PDF by the API; a free one signs the sheet. */
+    public function paidFor(?string $userId, ?string $organizationId = null): bool
     {
-        $id = trim((string) ($this->connectionFor($userId)['config']['template_id'] ?? ''));
+        return self::yes((string) ($this->connectionFor($userId, $organizationId)['config']['plan'] ?? ''));
+    }
+
+    /** The template of the signature sheet in the DocuSeal that takes the document, or null. */
+    public function sheetFor(?string $userId, ?string $organizationId = null): ?int
+    {
+        $id = trim((string) ($this->connectionFor($userId, $organizationId)['config']['template_id'] ?? ''));
 
         return ctype_digit($id) && (int) $id > 0 ? (int) $id : null;
     }
@@ -239,9 +261,9 @@ class SigningProgram
      * The link a signer opens. A DocuSeal on this box gives its own saved name, whatever address DocuSeal
      * itself was set up with. Another DocuSeal gives the link of its answer ("embed_src").
      */
-    public function signerLink(?string $userId, string $slug, ?string $given = null): ?string
+    public function signerLink(?string $userId, string $slug, ?string $given = null, ?string $organizationId = null): ?string
     {
-        $api = rtrim((string) ($this->connectionFor($userId)['config']['base_url'] ?? ''), '/');
+        $api = rtrim((string) ($this->connectionFor($userId, $organizationId)['config']['base_url'] ?? ''), '/');
         $host = $this->address();
         if ($api === self::LOCAL_API && $host !== null && preg_match('/^[A-Za-z0-9_-]{6,64}$/', $slug) === 1) {
             return 'https://'.$host.'/s/'.$slug;
