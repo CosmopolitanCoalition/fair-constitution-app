@@ -48,7 +48,7 @@ export const COMMON_WORDS = {
     'workspace-notes': ['notebook', 'journal'],
     'workspace-pipelines': ['automations'],
     'workspace-devices': ['smart home', 'lights'],
-    'workspace-jarvis': ['assistant', 'chat with the assistant'],
+    'workspace-jarvis': ['assistant', 'my assistants', 'chat with the assistant'],
     'workspace-security': ['security', 'passkeys'],
     'workspace-services': ['services', 'connected accounts'],
     'settings-home': ['preferences', 'options'],

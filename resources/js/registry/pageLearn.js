@@ -51,7 +51,7 @@ export const PAGE_LEARN = {
     'workspace-content-board': { controls: ['c_personal.cbd_owner', 'c_personal.cbd_all_projects', 'c_personal.cbd_job_failed'], go: ['workspace-content'] },
     'workspace-posts': { controls: ['c_personal.opq_save_new', 'c_personal.opq_check', 'c_personal.opq_approve'], go: ['workspace-connections'] },
     'workspace-media-details': { controls: ['c_personal.mdt_start', 'c_personal.mdt_wrong', 'c_personal.mdt_add_key'], go: ['workspace-media', 'workspace-services'] },
-    'workspace-jarvis': { controls: ['c_personal.jarvis_send', 'c_personal.jarvis_new', 'c_personal.jarvis_chat_settings'], go: ['settings-tools', 'workspace-questions'] },
+    'workspace-jarvis': { controls: ['c_assistants.send', 'c_assistants.new', 'c_assistants.panel_open'], go: ['settings-tools', 'workspace-questions'] },
     'workspace-questions': { controls: ['c_personal.q_send', 'c_personal.q_defer', 'c_personal.q_save'], go: ['workspace-jarvis', 'workspace-notes'] },
     'workspace-notes': { controls: ['c_personal.notes_save', 'c_personal.notes_pin', 'c_personal.lck_lock_note'], go: ['settings-locked-area'] },
     'workspace-labels': { controls: ['c_personal.lbl_save', 'c_personal.lbl_change', 'c_personal.lbl_restore'], go: ['workspace-notes', 'workspace-tasks'] },

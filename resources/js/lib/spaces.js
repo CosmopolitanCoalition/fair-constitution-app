@@ -298,7 +298,7 @@ export const SPACES = [
             // The person's own personal room (W-0545). On a box display the remote reaches it from this menu.
             ['room', '/civic/rooms/mine', 'c_frame.pg_me_room', 'My room'],
             ['media', '/workspace/media', 'c_frame.pg_me_media', 'Media'],
-            ['assistant', '/workspace/jarvis', 'c_frame.pg_me_assistant', 'Assistant'],
+            ['assistant', '/workspace/jarvis', 'c_frame.pg_me_assistant', 'Assistants'],
             ['keys', '/keys?owner=me', 'c_frame.pg_keys', 'Accounts and keys'],
             ['settings', '/settings', 'c_frame.pg_settings', 'Settings'],
         ],

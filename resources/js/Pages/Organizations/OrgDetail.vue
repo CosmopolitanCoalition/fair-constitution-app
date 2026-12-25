@@ -611,6 +611,10 @@ function contractStatusBadge(contract) {
                         <span class="frame-row-main"><span class="frame-row-t">{{ t('c_orgspace.sec_proceedings') }}</span><span class="frame-row-s">{{ t('c_orgspace.proceedings_line') }}</span></span>
                         <span class="frame-row-end"><Link :href="`/organizations/${organization.id}/proceedings`" class="btn btn--ghost btn--sm">{{ t('c_orgspace.open') }}</Link></span>
                     </li>
+                    <li v-if="page.props.auth?.user" class="frame-row">
+                        <span class="frame-row-main"><span class="frame-row-t">{{ t('c_assistants.title') }}</span><span class="frame-row-s">{{ t('c_assistants.org_line') }}</span></span>
+                        <span class="frame-row-end"><Link :href="`/workspace/jarvis?owner_kind=organization&owner_id=${organization.id}`" class="btn btn--ghost btn--sm">{{ t('c_orgspace.open') }}<span class="visually-hidden">: {{ t('c_assistants.title') }}</span></Link></span>
+                    </li>
                 </ul>
                 <!-- Lane place-links: the organization's contact list, for its members. -->
                 <p><Link :href="`/institution-maps/organization/${organization.id}`">{{ t('c_institutions.maps.open_org') }}</Link></p>

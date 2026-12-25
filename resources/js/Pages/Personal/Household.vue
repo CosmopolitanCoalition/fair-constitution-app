@@ -393,7 +393,8 @@ const many = () => (shownHouseholds() || []).length > 1;
             <FrameCard v-for="h in shownHouseholds()" :key="h.id" :title="many() ? h.name : t('c_hhpages.tab_rules')">
                 <BodyAgenda v-if="focusId" :src="`/household/${h.id}/home`" />
                 <!-- Lane org-proceedings (W-0699): the household's motions, meetings and internal disputes. -->
-                <p><Link :href="`/household/${h.id}/proceedings`" class="btn btn--secondary btn--sm">{{ t('c_personal.opr_link') }}</Link></p>
+                <p><Link :href="`/household/${h.id}/proceedings`" class="btn btn--secondary btn--sm">{{ t('c_personal.opr_link') }}</Link>
+                    <Link :href="`/workspace/jarvis?owner_kind=household&owner_id=${h.id}`" class="btn btn--secondary btn--sm">{{ t('c_assistants.title') }}</Link></p>
 
                 <!-- household-rules lane (W-0719): with per-setting rules the household chooses one or two people for each setting. Without them the preset shows as before. -->
                 <!-- household-of-one lane (W-0491): with one adult nothing is asked. The choice comes when a second adult joins. -->

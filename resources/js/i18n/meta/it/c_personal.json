@@ -12494,10 +12494,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "jarvis_brain": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "jarvis_brain_follow": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -12546,23 +12542,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "jarvis_chat_settings": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "jarvis_compact": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "jarvis_compacted": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "jarvis_empty": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "\"Ancora niente di detto\" is not natural Italian."
-  },
   "jarvis_guide": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -12575,15 +12554,7 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "jarvis_list": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "jarvis_main_no_answer": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "jarvis_memory": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -12595,27 +12566,11 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "jarvis_role": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "jarvis_role_hint": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "jarvis_save": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "jarvis_say": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "jarvis_send": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "jarvis_summary": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
