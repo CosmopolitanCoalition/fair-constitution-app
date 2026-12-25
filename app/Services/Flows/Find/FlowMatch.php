@@ -4,6 +4,7 @@ namespace App\Services\Flows\Find;
 
 use App\Services\Assistant\Voice\CommandWords;
 use App\Services\Flows\Spoken\SpokenAnswers;
+use App\Services\Flows\Spoken\SpokenScript;
 use App\Services\Flows\Spoken\SpokenWords;
 
 /**
@@ -122,7 +123,13 @@ final class FlowMatch
         $out = [];
         // Words of a name that tell no flow from another, in the person's language and in English: the id of a flow is English.
         $small = array_flip(array_merge(CommandWords::current()->words('guide_small'), CommandWords::for('en')->words('guide_small')));
-        foreach (explode(' ', $norm) as $w) {
+        // A script with no spaces: the small words go out where they stand, and the rest gives its pairs of letters.
+        if (SpokenScript::unspaced($norm)) {
+            $cut = array_filter(array_map('strval', array_keys($small)), [SpokenScript::class, 'unspaced']);
+            usort($cut, fn ($a, $b) => mb_strlen($b) <=> mb_strlen($a));
+            $norm = $cut === [] ? $norm : (string) preg_replace('/'.implode('|', array_map(fn ($x) => preg_quote($x, '/'), $cut)).'/u', ' ', $norm);
+        }
+        foreach (SpokenScript::pieces($norm) as $w) {
             if ($w === '' || isset($small[$w])) {
                 continue;
             }

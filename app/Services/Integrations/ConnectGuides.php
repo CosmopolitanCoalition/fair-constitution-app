@@ -333,7 +333,7 @@ final class ConnectGuides
         }
         // The words and the word between them take turns in this list: words, " for ", words.
         $lex = CommandWords::current();
-        $all = preg_split('/( '.$lex->part('connect_for').' )/u', $lex->withoutTail('connect_tail', self::plain($words)), -1, PREG_SPLIT_DELIM_CAPTURE) ?: [];
+        $all = preg_split('/('.CommandWords::SPACE_BEFORE.$lex->part('connect_for').CommandWords::SPACE_AFTER.')/u', $lex->withoutTail('connect_tail', self::plain($words)), -1, PREG_SPLIT_DELIM_CAPTURE) ?: [];
         for ($i = intdiv(count($all), 2); $i > 0; $i--) {
             if (($service = self::asked(implode('', array_slice($all, 0, 2 * $i - 1)))) !== null) {
                 return [$service, implode('', array_slice($all, 2 * $i))];

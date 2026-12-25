@@ -160,7 +160,7 @@ class MusicRooms
                 continue;
             }
             // Whole words only: "it" is not the kitchen.
-            $score = $have === $said ? 2 : (str_contains(' '.$have.' ', ' '.$said.' ') ? 1 : 0);
+            $score = $have === $said ? 2 : (\App\Services\Flows\Spoken\SpokenScript::holds($have, $said) ? 1 : 0);
             if ($score > 0 && ($best === null || $score > $best[0])) {
                 $best = [$score, $room];
             }

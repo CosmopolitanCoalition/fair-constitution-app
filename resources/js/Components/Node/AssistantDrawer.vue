@@ -19,7 +19,7 @@ import { roomLoopState } from '@/composables/roomVoiceState';
 import { readAloud, stopReading } from '@/lib/readAloud.js'; // W-0524: read a reply aloud on request
 import { VOICE_EVENT, voiceKeyStart } from '@/lib/voiceKey.js'; // W-0924: the voice key of a remote
 
-const { t, locale } = useI18n();
+const { t, tm, locale } = useI18n();
 const page = usePage();
 /* Work row W-0867: a guide the typed chat started opens on this screen (useAssistant sends the event). */
 const openGuide = (e) => { const href = e?.detail?.href; if (typeof href === 'string' && /^\/(?!\/)/.test(href)) router.visit(href); };
@@ -82,7 +82,7 @@ function submit() {
     const text = draft.value.trim();
     if (!text) return;
     draft.value = '';
-    if (canPicture.value && wantsPicture(text)) { ask.value = { text, keep: false, problem: '', busy: false }; return; }
+    if (canPicture.value && wantsPicture(text, tm('c_personal.spoken_words_look_at_screen'))) { ask.value = { text, keep: false, problem: '', busy: false }; return; }
     send(text, { path: path.value, title: title.value });
 }
 function offerPicture() {

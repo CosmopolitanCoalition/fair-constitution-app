@@ -192,19 +192,31 @@ class WatchWords
      */
     public static function number(string $words): ?array
     {
-        $w = array_values(array_filter(explode(' ', trim($words)), fn ($x) => $x !== ''));
+        $words = trim((string) preg_replace('/ +/', ' ', $words));
         // "minus 5 degrees": the voice loop drops a "-" sign, so the sign is a word.
         $lex = CommandWords::current();
-        $sign = 1.0;
-        if ($lex->is('number_minus', $w[0] ?? '')) {
-            [$sign, $w] = [-1.0, array_slice($w, 1)];
-        }
-        $digits = preg_match('/^\d{1,5}$/', $w[0] ?? '') === 1;
-        $got = TimerWords::number($w, 0);
+        $plain = $lex->withoutLead('number_minus', $words);
+        $sign = $plain === $words ? 1.0 : -1.0;
+        // The unit may stand before the number: "百分之九十" is ninety percent.
+        $before = $lex->after('watch_unit_before', $plain);
+        $plain = $before['rest'] ?? $plain;
+        $digits = preg_match('/^\d{1,5}(?!\d)/', $plain) === 1;
+        $got = TimerWords::start($plain);
         if ($got === null) {
             return null;
         }
-        [$value, $i] = $got;
+        [$value, $rest] = $got;
+        $rest = trim($rest);
+        // "2 point 5", "二点五": the word may touch the number after it.
+        $point = $lex->withoutLead('number_point', $rest);
+        if ($point !== $rest) {
+            $rest = $lex->words('number_point')[0].' '.\App\Services\Flows\Spoken\SpokenAnswers::digitsApart($point);
+            if (preg_match('/^\d/', $point) !== 1 && ($after = TimerWords::start($point)) !== null) {
+                $rest = $lex->words('number_point')[0].' '.(int) $after[0].' '.trim($after[1]);
+            }
+        }
+        $w = $rest === '' ? [] : preg_split('/ +|(?<=\d)(?=[^\d ])/u', $rest, -1, PREG_SPLIT_NO_EMPTY);
+        $i = 0;
         if ($lex->is('number_point', $w[$i] ?? '') && preg_match('/^\d{1,6}$/', $w[$i + 1] ?? '')) {
             $value = (float) ($value.'.'.$w[$i + 1]);
             $i += 2;
@@ -225,7 +237,7 @@ class WatchWords
         }
         $value *= $sign;
 
-        return ['value' => (float) $value, 'unit' => $lex->value('watch_units', $w[$i] ?? '')];
+        return ['value' => (float) $value, 'unit' => $lex->value('watch_units', $w[$i] ?? '') ?? ($before === null ? null : '%')];
     }
 
     /** The unit in words, as a watch says it. */

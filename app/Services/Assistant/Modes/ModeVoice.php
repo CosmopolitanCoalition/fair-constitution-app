@@ -2,6 +2,9 @@
 
 namespace App\Services\Assistant\Modes;
 
+use App\Services\Flows\Spoken\SpokenLexicon;
+use App\Services\Flows\Spoken\SpokenScript;
+
 /**
  * W-0733 - the spoken side of assistant modes, for one turn of the room voice loop.
  *
@@ -89,8 +92,9 @@ class ModeVoice
             if ($np === '' || $np === $said) {
                 continue;
             }
-            $close = strlen($np) >= 6 && substr_count($np, ' ') === substr_count($said, ' ')
-                && levenshtein($said, $np) <= max(1, intdiv(strlen($np), 8));
+            // The letters are counted, not the bytes. In a script where a letter is a syllable or a word, one other letter is another word.
+            $close = mb_strlen($np) >= 6 && ! SpokenScript::unspaced($np) && substr_count($np, ' ') === substr_count($said, ' ')
+                && levenshtein(...self::oneByte($said, $np)) <= max(1, intdiv(mb_strlen($np), 8));
             if (str_replace(' ', '', $said) === str_replace(' ', '', $np) || $close) {
                 return (string) $p;
             }
@@ -118,6 +122,18 @@ class ModeVoice
         return $joined ? implode(' ', $out) : $message;
     }
 
+    /** @return array{0: string, 1: string} the two texts with one byte for each letter, so that a distance counts letters */
+    private static function oneByte(string $a, string $b): array
+    {
+        if (! preg_match('/[^\x00-\x7F]/', $a.$b)) {
+            return [$a, $b];
+        }
+        $map = array_flip(array_values(array_unique(mb_str_split($a.$b))));
+        $of = fn (string $s): string => implode('', array_map(fn ($l) => chr($map[$l] % 256), mb_str_split($s)));
+
+        return [$of($a), $of($b)];
+    }
+
     /**
      * The dictated words without the words that end the dictation, and whether they were said.
      *
@@ -126,13 +142,15 @@ class ModeVoice
      */
     public static function splitEnd(string $message, array $endWords): array
     {
-        $text = trim($message);
+        $text = SpokenScript::composed(trim($message));
         foreach ($endWords as $end) {
             $parts = array_filter(explode(' ', self::norm((string) $end)), fn ($w) => $w !== '');
             if ($parts === []) {
                 continue;
             }
-            $pattern = '/(?:^|[\s,.;:!?]+)'.implode('[\s,.;:!?]+', array_map(fn ($w) => preg_quote($w, '/'), $parts)).'[\s,.;:!?]*$/iu';
+            $mark = '[\s,.;:!?،؛؟۔।॥。、，；：！？…]';
+            $free = '(?<=['.SpokenLexicon::NO_SPACE.'])|(?=['.SpokenLexicon::NO_SPACE.'])';
+            $pattern = '/(?:^|'.$mark.'+|'.$free.')'.SpokenScript::spelling(implode('(?:'.$mark.'+|'.$free.')', array_map(fn ($w) => preg_quote($w, '/'), $parts))).$mark.'*$/iu';
             if (preg_match($pattern, $text)) {
                 return [trim((string) preg_replace($pattern, '', $text)), true];
             }
@@ -149,7 +167,7 @@ class ModeVoice
         $lex = \App\Services\Assistant\Voice\CommandWords::current();
         foreach (self::SPOKEN_MARKS as $code => $mark) {
             foreach ($lex->wordsFor('mark_words', $code) as $said) {
-                $text = (string) preg_replace('/[\s,]*(?<![\p{L}\p{M}\p{N}_])'.str_replace(' ', \App\Services\Assistant\Voice\CommandWords::TYPED_GAP, (string) $said).'(?![\p{L}\p{M}\p{N}_])[\s,.]*/iu', trim($mark) === '' ? $mark : $mark.' ', $text);
+                $text = (string) preg_replace('/[\s,،，、]*'.\App\Services\Assistant\Voice\CommandWords::BEFORE.SpokenScript::spelling(str_replace(' ', \App\Services\Assistant\Voice\CommandWords::TYPED_GAP, SpokenScript::loose((string) $said, '\s*'))).\App\Services\Assistant\Voice\CommandWords::AFTER.'[\s,.،，、。۔।]*/iu', trim($mark) === '' ? $mark : $mark.' ', $text);
             }
         }
 

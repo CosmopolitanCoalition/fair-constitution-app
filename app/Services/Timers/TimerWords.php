@@ -4,6 +4,8 @@ namespace App\Services\Timers;
 
 use App\Services\Assistant\Voice\CommandWords;
 use App\Services\Flows\Spoken\SpokenAnswers;
+use App\Services\Flows\Spoken\SpokenLexicon;
+use App\Services\Flows\Spoken\SpokenScript;
 use App\Support\ReaderLanguage;
 use Illuminate\Support\Carbon;
 
@@ -20,6 +22,12 @@ class TimerWords
      */
     public static function duration(string $words): ?int
     {
+        // A unit or a small word may touch the digits: "30분", "5min". The words are read as they stand first.
+        return self::lengthOf($words) ?? (($apart = SpokenAnswers::digitsApart($words)) === $words ? null : self::lengthOf($apart));
+    }
+
+    private static function lengthOf(string $words): ?int
+    {
         $lex = CommandWords::current();
         $rest = trim($words);
         if ($rest === '') {
@@ -33,6 +41,13 @@ class TimerWords
 
                 continue;
             }
+            // A length with a name of its own: "a quarter of an hour", "डेढ़ घंटा", "anderthalb stunden", "полчаса".
+            if (($whole = self::first('length_whole', $rest)) !== null) {
+                $total += $whole[0];
+                [$unit, $rest] = [null, $whole[1]];
+
+                continue;
+            }
             // "half an hour", "half a minute"
             if (($m = $lex->after('length_half_of', $rest, ['unit' => 'length_units'])) !== null) {
                 $total += 0.5 * (int) $lex->number('length_units', $m['unit']);
@@ -42,7 +57,16 @@ class TimerWords
             }
             $num = self::read($rest, true);
             if ($num === null) {
-                return null;
+                // Some languages say the unit first: "dakika tano" is five minutes.
+                $first = self::first('length_units', $rest);
+                $num = $first === null ? null : self::read($first[1], false);
+                if ($num === null) {
+                    return null;
+                }
+                $total += $num[0] * $first[0];
+                [$unit, $rest] = [$first[0], $num[1]];
+
+                continue;
             }
             [$value, $rest] = $num;
             $before = $unit;
@@ -86,6 +110,16 @@ class TimerWords
     }
 
     /**
+     * The number at the start of a sentence with a value, and the words after it: "80 ms" and "80毫秒" are 80 and the unit.
+     *
+     * @return array{0: float, 1: string}|null
+     */
+    public static function start(string $words): ?array
+    {
+        return self::read(SpokenAnswers::digitsApart(trim($words)), false);
+    }
+
+    /**
      * The number at the start of the words, and the words after it.
      *
      * @return array{0: float, 1: string}|null
@@ -93,17 +127,31 @@ class TimerWords
     private static function read(string $words, bool $article): ?array
     {
         $lex = CommandWords::current();
-        if (preg_match('/^(\d{1,5})(?: (.*))?$/u', $words, $m)) {
+        // "Two and a half hours", "साढ़े तीन घंटे", "dreieinhalb stunden", "两个半小时": the half has its own place in each language.
+        $number = ['number' => [null, implode('|', array_filter([$lex->anyOf('length_ones'), '\d{1,3}']))]];
+        if (($m = $lex->after('length_number_half', $words, $number)) !== null && self::first('length_units', $m['rest']) !== null
+            && ($n = ctype_digit($m['number'] ?? '') ? (int) $m['number'] : $lex->number('length_ones', $m['number'] ?? '')) !== null) {
+            return [$n + 0.5, $m['rest']];
+        }
+        if (($got = self::first('length_ones', $words, true)) !== null) {
+            // A row of the table that starts with digits ("7時"): it is read before the digits alone.
+        } elseif (preg_match('/^(\d{1,5})(?:(?: |(?=['.SpokenLexicon::NO_SPACE.']))(.*))?$/u', $words, $m)) {
             $got = [(int) $m[1], $m[2] ?? ''];
         } elseif ($article && ($m = $lex->after('length_couple', $words)) !== null) {
             // "a couple of minutes"
             $got = [2, $m['rest']];
         } elseif ($article && ($m = $lex->after('length_a', $words)) !== null) {
             $got = [1, $m['rest']];
-        } elseif (($got = self::first('length_ones', $words)) === null && ($got = self::first('length_tens', $words)) !== null) {
-            $one = $got[0] < 100 ? self::first('length_ones', $got[1]) : null;
-            if ($one !== null && $one[0] > 0 && $one[0] < 10) {
-                $got = [$got[0] + $one[0], $one[1]];
+        } else {
+            $got = self::first('length_ones', $words);
+            $tens = self::first('length_tens', $words);
+            // "九十" is ninety, and not nine with more words: the table that reads more of the words is right.
+            if ($tens !== null && ($got === null || strlen($tens[1]) < strlen($got[1]))) {
+                $got = $tens;
+                $one = $got[0] < 100 ? self::first('length_ones', $got[1]) : null;
+                if ($one !== null && $one[0] > 0 && $one[0] < 10) {
+                    $got = [$got[0] + $one[0], $one[1]];
+                }
             }
         }
         if ($got === null) {
@@ -118,14 +166,20 @@ class TimerWords
     }
 
     /** @return array{0: int, 1: string}|null the number of the entry of a table at the start of the words, and the words after it */
-    private static function first(string $table, string $words): ?array
+    private static function first(string $table, string $words, bool $digits = false): ?array
     {
+        if ($digits && (! preg_match('/^\d/', $words) || ! preg_match('/[^\x00-\x7F]/', $words))) {
+            return null;
+        }
         $lex = CommandWords::current();
-        $said = explode(' ', $words);
-        // The longest entry that stands there: "treinta y cinco" before "treinta".
-        for ($n = min(count($said), 5); $n > 0; $n--) {
-            if (($value = $lex->number($table, implode(' ', array_slice($said, 0, $n)))) !== null) {
-                return [$value, implode(' ', array_slice($said, $n))];
+        // The longest entry that stands there: "treinta y cinco" before "treinta". Five words, or in a script with no
+        // spaces the letters of a word, are the most an entry holds.
+        foreach (SpokenScript::cuts($words) as [$start, $rest]) {
+            if (substr_count($start, ' ') > 4 || mb_strlen($start) > 40 || ($digits && ctype_digit($start))) {
+                continue;
+            }
+            if (($value = $lex->number($table, $start)) !== null) {
+                return [$value, $rest];
             }
         }
 
@@ -139,6 +193,11 @@ class TimerWords
      */
     public static function clock(string $words, string $tz, ?Carbon $now = null): ?Carbon
     {
+        return self::clockOf($words, $tz, $now) ?? (($apart = SpokenAnswers::digitsApart($words)) === $words ? null : self::clockOf($apart, $tz, $now));
+    }
+
+    private static function clockOf(string $words, string $tz, ?Carbon $now): ?Carbon
+    {
         $now = ($now ?? now())->copy()->setTimezone($tz);
         $lex = CommandWords::current();
         $said = SpokenAnswers::hoursApart(trim($words));
@@ -150,10 +209,12 @@ class TimerWords
         $t = $lex->swap('day_tomorrow', $half);
         $tomorrow = $t !== $half;
         $t = $lex->swap('day_today', $t);
-        $t = $lex->swap('clock_oclock', $t);
         // The half of the day may stand before the hour: "mañana por la mañana a las siete".
         $half = preg_match('/#([ap])m/', $t, $p) ? $p[1].'m' : null;
-        $t = $lex->withoutLead('time_lead', trim((string) preg_replace(['/#[ap]m/', '/ +/'], ['', ' '], $t)));
+        $bare = fn (string $x): string => $lex->withoutLead('time_lead', trim((string) preg_replace(['/#[ap]m/', '/ +/'], ['', ' '], $x)));
+        // A word of the hour may stand inside the time ("三点半", "সাতটা বেজে দশ মিনিট"): the time beside an hour is read with it first.
+        $whole = $bare($t);
+        $t = $bare($lex->swap('clock_oclock', $t));
         // Words of the night stand in both lists ("undici di notte"): the hour says which half it is.
         $half = SpokenAnswers::atNight($t, $half, $half === 'am' && $lex->swap('time_pm', $said, '#pm') !== $said);
         if ($t === '' && ! $midnight) {
@@ -163,14 +224,18 @@ class TimerWords
             [$h, $m, $half] = [0, 0, 'am'];
         } elseif ($lex->is('time_noon', $t)) {
             [$h, $m, $half] = [12, 0, 'pm'];
-        } elseif (($beside = SpokenAnswers::besideHour($t)) !== null) {
+        } elseif (($beside = SpokenAnswers::besideHour($t) ?? ($whole === $t ? null : SpokenAnswers::besideHour($whole))) !== null) {
             [$h, $m] = $beside;
+            // "Quarter to one" is 12:45 or 0:45. The hour before one is twelve on a clock of twelve hours.
+            // "Minuit et demi" names the hour 0 itself: it is 0:30 only.
+            $twelve = $h === 0 && ($beside[2] ?? null) !== 0;
+            $h = $twelve && $half !== null ? 12 : $h;
         } else {
             if (preg_match('/^(\d{1,2})(\d{2})$/', $t, $p)) {
                 // "730" or "1930"
                 [$h, $m, $rest] = [(int) $p[1], (int) $p[2], ''];
             } else {
-                $num = self::read($t, false);
+                $num = self::first('clock_hours', $t) ?? self::read($t, false);
                 if ($num === null) {
                     return null;
                 }
@@ -192,11 +257,13 @@ class TimerWords
                 return null;
             }
         }
+        // "15 uhr nachmittags" and "下午15点" hold the half of the day already.
+        $half = $half === 'pm' && $h > 12 && SpokenAnswers::halfBesideLateHour() ? null : $half;
         if ($m < 0 || $m > 59 || $h < 0 || $h > 23 || ($half !== null && ($h < 1 || $h > 12) && ! ($h === 0 && $half === 'am'))) {
             return null;
         }
         $hours = $half === null
-            ? ($h >= 1 && $h < 12 ? [$h, $h + 12] : [$h % 24])
+            ? ($h >= 1 && $h < 12 ? [$h, $h + 12] : ($twelve ?? false ? [0, 12] : [$h % 24]))
             : [$half === 'pm' ? ($h % 12) + 12 : $h % 12];
         $best = null;
         foreach ($hours as $hour) {

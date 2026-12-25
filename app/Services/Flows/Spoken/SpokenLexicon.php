@@ -127,6 +127,14 @@ final class SpokenLexicon
 
     private string $tail = '';
 
+    /** The polite words of a script with no spaces, which touch the answer ("请下一步", "下一步吧"). Empty for every other language. */
+    private string $leadJoined = '';
+
+    private string $tailJoined = '';
+
+    /** The small words after which a sentence goes on, at the end of the words (list spoken_words_loop_carry). Empty when the language has no list. */
+    private string $carry = '';
+
     /** The sentences the voice loop says outside a flow: the keys spoken_loop_* of the catalogue, and ENGLISH in lines.py. */
     public const LOOP = ['miss', 'time', 'date', 'dictate_start', 'dictate_empty', 'dictate_message', 'dictate_notes', 'dictate_failed', 
         'learn_no_model', 'learn_no_node', 'learn_press', 'learn_say', 'learn_unheard', 'learn_failed', 'learn_done', 'phrase_1', 'phrase_2', 'phrase_3'];
@@ -194,6 +202,12 @@ final class SpokenLexicon
             $entries = array_values(array_filter(array_map(fn ($e) => self::compile($e, false), self::entries($text))));
             $this->loop[$kind] = $entries === [] ? '^(?!)$' : '^(?:'.implode('|', $entries).')$';
         }
+        // A language with no list of its own is not served the English one: the loop then keeps its own words.
+        $carry = array_values(array_unique(array_merge([], ...array_map([self::class, 'alternatives'], self::entries((string) $words->raw($this->locale, 'spoken_words_loop_carry'))))));
+        if ($carry !== []) {
+            $free = array_filter($carry, [SpokenScript::class, 'unspaced']);
+            $this->carry = '(?:(?:^| )(?:'.SpokenScript::spelling(implode('|', $carry)).')'.($free === [] ? '' : '|(?:'.implode('|', $free).')').')$';
+        }
         $this->joins = array_values(array_filter(array_map([self::class, 'plain'], self::entries($read('page_to')))));
         usort($this->joins, fn ($a, $b) => strlen($b) <=> strlen($a));
         foreach (['numbers', 'ordinals'] as $kind) {
@@ -213,8 +227,17 @@ final class SpokenLexicon
         }
         $lead = array_values(array_filter(array_map([self::class, 'plain'], self::entries($read('lead')))));
         $tail = array_values(array_filter(array_map([self::class, 'plain'], self::entries($read('tail')))));
-        $this->lead = $lead === [] ? '' : '^(?:'.implode('|', $lead).') (?=\S)';
-        $this->tail = $tail === [] ? '' : ' (?:'.implode('|', $tail).')$';
+        $this->lead = $lead === [] ? '' : '^(?:'.SpokenScript::spelling(implode('|', $lead)).') (?=\S)';
+        $this->tail = $tail === [] ? '' : ' (?:'.SpokenScript::spelling(implode('|', $tail)).')$';
+        // Written with letters only (no \p), so the loop reads the same pattern.
+        $joined = function (array $small): string {
+            $small = array_values(array_filter($small, [SpokenScript::class, 'unspaced']));
+            usort($small, fn ($a, $b) => strlen($b) <=> strlen($a));
+
+            return implode('|', $small);
+        };
+        $this->leadJoined = ($small = $joined($lead)) === '' ? '' : '^(?:'.$small.') ?(?=\S)';
+        $this->tailJoined = ($small = $joined($tail)) === '' ? '' : '(?<=\S) ?(?:'.$small.')$';
         foreach (['reprompt' => 'spoken_still_there', 'parked' => 'spoken_parked', 'act_yes_or_no' => 'spoken_act_yes_or_no'] as $name => $key) {
             $this->say[$name] = (string) ($words->raw($this->locale, $key) ?? $words->raw('en', $key) ?? '');
         }
@@ -275,8 +298,26 @@ final class SpokenLexicon
         if ($this->tail !== '') {
             $norm = (string) preg_replace('/'.$this->tail.'/u', '', $norm);
         }
+        // In a script with no spaces "好的" is a yes and not "好" with more words: words that are a whole entry stay whole.
+        foreach ([$this->leadJoined, $this->tailJoined] as $joined) {
+            if ($joined !== '' && ! $this->isEntry($norm)) {
+                $norm = (string) preg_replace('/'.$joined.'/u', '', $norm);
+            }
+        }
 
         return trim($norm);
+    }
+
+    /** True when the words are a whole entry of a list of the guides. */
+    private function isEntry(string $norm): bool
+    {
+        foreach ($this->re as $pattern) {
+            if (preg_match('/'.$pattern.'/u', $norm) === 1) {
+                return true;
+            }
+        }
+
+        return isset($this->numbers[$norm]);
     }
 
     /** True when the normalized words are a whole entry of the list of this kind. */
@@ -300,7 +341,7 @@ final class SpokenLexicon
     /** A number word of the language ("two", "second", "to" said alone), or null. Digits are read by the caller. */
     public function number(string $word): ?int
     {
-        return $this->numbers[$word] ?? null;
+        return $this->numbers[$word] ?? self::folded($this->numbers, $word);
     }
 
     /**
@@ -309,7 +350,32 @@ final class SpokenLexicon
      */
     public function cardinal(string $word): ?int
     {
-        return $this->cardinals[$word] ?? null;
+        return $this->cardinals[$word] ?? self::folded($this->cardinals, $word);
+    }
+
+    /** The number of a word that speech to text wrote in another spelling ("الثانيه" for "الثانية"). */
+    private static function folded(array $numbers, string $word): ?int
+    {
+        $want = SpokenScript::fold($word);
+        if (! preg_match('/[^\x00-\x7F]/', $word)) {
+            return null;
+        }
+        foreach ($numbers as $w => $n) {
+            if (SpokenScript::fold((string) $w) === $want) {
+                return $n;
+            }
+        }
+
+        return null;
+    }
+
+    /** @return list<string> the counting words, the longest first, for words that are written with no space between them */
+    public function numberWords(): array
+    {
+        $words = array_map('strval', array_keys($this->cardinals));
+        usort($words, fn ($a, $b) => strlen($b) <=> strlen($a));
+
+        return $words;
     }
 
     /** The first entry of the yes list or the no list: the word an option labelled yes or no is read as. */
@@ -405,9 +471,9 @@ final class SpokenLexicon
             'own' => array_values(array_unique($this->own)),
             'control' => array_intersect_key($this->re, array_flip(self::CONTROLS)),
             'yes' => $this->re['yes'], 'no' => $this->re['no'], 'act_yes' => $this->re['act_yes'], 'noise' => $this->re['noise'],
-            'number' => '^(?:'.implode('|', array_merge($numbers, ['\d{1,3}'])).')$',
+            'number' => '^(?:'.SpokenScript::spelling(implode('|', array_merge($numbers, ['\d{1,3}']))).')$',
             'lead' => $this->lead, 'tail' => $this->tail,
-        ] + $this->intents() + ['say' => $this->say, 'clock' => $this->clock()] + [
+        ] + array_filter(['lead_joined' => $this->leadJoined, 'tail_joined' => $this->tailJoined, 'carry' => $this->carry]) + $this->intents() + ['say' => $this->say, 'clock' => $this->clock()] + [
             // Lane V1 (W-0993): the free sentences of a civic act, each with the guide it opens for real.
             'acts' => array_map(fn ($flow) => [$this->acts[$flow], $flow], array_values(self::ACTS)),
             // Lane V1 (W-0973, W-0962): the words for the page in front, and the words of a ballot.
@@ -427,9 +493,18 @@ final class SpokenLexicon
         $at = Carbon::parse('2024-01-01 09:00:00', 'UTC')->locale($this->locale);   // a Monday
         $half = fn (int $hour) => $this->locale === 'en' ? ($hour < 12 ? 'A M' : 'P M') : $at->copy()->setTime($hour, 0)->isoFormat('A');
 
+        $form = (string) ($at->getIsoFormats()['LT'] ?? 'H:mm');
+        $twelve = str_contains($form, 'h');
+        // The part of the day at each hour, for a language with more than two of them ("सुबह", "दोपहर", "शाम", "रात").
+        $halves = $twelve ? array_map($half, range(0, 23)) : [];
+
         return [
-            'hours' => str_contains((string) ($at->getIsoFormats()['LT'] ?? 'H:mm'), 'h') ? 12 : 24,
+            'hours' => $twelve ? 12 : 24,
             'am' => $half(9), 'pm' => $half(21),
+        ] + array_filter([
+            'halves' => count(array_unique($halves)) > 2 ? $halves : null,
+            'half_first' => $twelve && preg_match('/^[^h]*[Aa]/', $form) === 1 ? true : null,
+        ]) + [
             'days' => array_map(fn (int $n) => $at->copy()->addDays($n)->translatedFormat('l'), range(0, 6)),
             'months' => array_map(fn (int $n) => $at->copy()->addMonths($n)->translatedFormat('F'), range(0, 11)),
         ];
@@ -460,10 +535,12 @@ final class SpokenLexicon
         $started = false;
         $named = false;
         $elided = false;
+        $before = '';
         foreach ($m as [, $space, $tok]) {
             $optional = false;
             // Two parts with no space between them in the list are said with or without one. After an apostrophe a space stands.
-            $sep = $space === '' && ! $elided ? ' ?' : ' ';
+            // A script with no spaces is heard without one, also when the list was written with one.
+            $sep = ($space === '' && ! $elided) || self::touches($before, $tok) ? ' ?' : ' ';
             $elided = self::elided($tok);
             if ($tok === '{name}') {
                 $part = '(.+?)';
@@ -483,14 +560,21 @@ final class SpokenLexicon
             }
             if ($optional) {
                 // At the start nothing is before it. The part after it says whether a space stands between.
-                $out .= $started ? '(?:'.$sep.$part.')?' : '(?:'.$part.(self::noSpace($tok) ? ' ?' : ' ').')?';
+                $out .= $started ? '(?:'.$sep.$part.')?' : '(?:'.$part.(SpokenScript::unspaced($tok) ? ' ?' : ' ').')?';
             } else {
                 $out .= ($started ? $sep : '').$part;
                 $started = true;
             }
+            $before = $tok;
         }
 
-        return $started && $named === $capture ? $out : null;
+        return $started && $named === $capture ? SpokenScript::spelling($out) : null;
+    }
+
+    /** True when no space need stand between two parts of an entry: one of them is of a script that writes none. */
+    public static function touches(string $before, string $tok): bool
+    {
+        return $before !== '' && (SpokenScript::unspaced($before) || SpokenScript::unspaced($tok));
     }
 
     /**
@@ -527,7 +611,9 @@ final class SpokenLexicon
      */
     public static function longestFirst(array $choices): array
     {
-        usort($choices, fn ($a, $b) => substr_count($b, ' ') <=> substr_count($a, ' '));
+        // A script with no spaces has no count of words: there the longer choice comes first ("把那个" before "把").
+        usort($choices, fn ($a, $b) => SpokenScript::unspaced($a) && SpokenScript::unspaced($b)
+            ? mb_strlen($b) <=> mb_strlen($a) : substr_count($b, ' ') <=> substr_count($a, ' '));
 
         return $choices;
     }
@@ -540,7 +626,7 @@ final class SpokenLexicon
      */
     public static function pattern(string $words): string
     {
-        return implode(' ?', array_filter(array_map([self::class, 'plain'], preg_split("/['’ʼ]/u", $words) ?: []), fn ($w) => $w !== ''));
+        return SpokenScript::loose(implode(' ?', array_filter(array_map([self::class, 'plain'], preg_split("/['’ʼ]/u", $words) ?: []), fn ($w) => $w !== '')));
     }
 
     /** True when a part of an entry ends with an apostrophe: "l'" in "l'{name}". */
@@ -566,10 +652,11 @@ final class SpokenLexicon
         return (string) preg_replace("/(?<=[bcdfghjklmnpqrstvwxz]|qu)['’ʼ](?=[aeiouhà-æè-öø-ÿœ][\p{L}\p{M}]|\d)/iu", ' ', $text);
     }
 
-    /** Lower case, every mark a space, and no apostrophe inside a word: the words only. */
+    /** Lower case, every mark a space, no apostrophe inside a word, and the digits of every script as 0 to 9: the words only. */
     public static function plain(string $text): string
     {
-        $t = mb_strtolower(str_replace(['’', "'", 'ʼ'], '', self::apart($text)));
+        // One written form for each letter and the digits 0 to 9 in every script (SpokenScript). The small letter of "İ" is "i".
+        $t = str_replace("i\u{0307}", 'i', mb_strtolower(str_replace(['’', "'", 'ʼ'], '', self::apart(SpokenScript::letters($text)))));
         $t = (string) preg_replace('/[^\p{L}\p{M}\p{N}]+/u', ' ', $t);
 
         return trim((string) preg_replace('/\s+/u', ' ', $t));

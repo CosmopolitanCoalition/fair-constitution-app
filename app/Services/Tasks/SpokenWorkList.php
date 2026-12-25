@@ -324,7 +324,7 @@ class SpokenWorkList
             $name = CommandWords::norm($d['give']);
             $lex = CommandWords::current();
             $people = collect($this->book->people($uid, $list));
-            $hits = $lex->is('wl_me', $name) ? $people->where('id', $uid) : $people->filter(fn ($p) => str_contains(' '.CommandWords::norm($p['name']).' ', " $name "));
+            $hits = $lex->is('wl_me', $name) ? $people->where('id', $uid) : $people->filter(fn ($p) => \App\Services\Flows\Spoken\SpokenScript::holds(CommandWords::norm($p['name']), $name));
             if ($lex->is('wl_nobody', $name)) {
                 $set['assignee'] = null;
             } elseif ($hits->count() !== 1) {

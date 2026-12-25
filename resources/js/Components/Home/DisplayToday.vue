@@ -21,6 +21,7 @@ import { useDisplayShell } from '@/composables/useDisplayShell';
 import Btn from '@/Components/Ui/Btn.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import Field from '@/Components/Ui/Field.vue';
+import { apart } from '@/lib/bidi.js';
 
 const props = defineProps({
     kiosk: Boolean, guest: Boolean, display_key: String,
@@ -116,7 +117,7 @@ const alertState = a => (a.dismissed_at ? ['check', 'muted', t('c_personal.scp_a
                             <span class="frame-row-main">
                                 <span class="frame-row-t">{{ tool.name }}</span>
                                 <span class="frame-row-s">{{ tool.does }}</span>
-                                <span v-if="tool.phrase" class="frame-row-s">{{ t('c_personal.scp_tools_say', { phrase: tool.phrase }) }}</span>
+                                <span v-if="tool.phrase" class="frame-row-s">{{ t('c_personal.scp_tools_say', { phrase: apart(tool.phrase) }) }}</span>
                             </span>
                             <span v-if="tool.needs_approval" class="frame-chip frame-chip--info"><Icon name="shield" size="sm" />{{ t('c_personal.scp_tools_asks') }}</span>
                             <Icon v-if="tool.href" name="chevron-right" />

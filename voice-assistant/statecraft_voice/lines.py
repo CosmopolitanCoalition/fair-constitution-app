@@ -63,7 +63,11 @@ def time_line(at=None):
     if clock.get("hours") == 24:
         return line("time", time="%d:%02d" % (at.hour, at.minute))
     half = str(clock.get("pm") or "P M") if at.hour >= 12 else str(clock.get("am") or "A M")
-    return line("time", time="%d:%02d %s" % (at.hour % 12 or 12, at.minute, half))
+    # Some languages have more than two parts of a day (Hindi, Bengali), and some say the part before the hour.
+    parts = _names("halves", 24)
+    half = parts[at.hour] if parts else half
+    hour = "%d:%02d" % (at.hour % 12 or 12, at.minute)
+    return line("time", time="%s %s" % ((half, hour) if clock.get("half_first") else (hour, half)))
 
 
 def date_line(at=None):

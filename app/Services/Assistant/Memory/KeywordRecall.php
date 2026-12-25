@@ -51,8 +51,8 @@ class KeywordRecall implements MemoryRecall
         preg_match_all('/[\p{L}\p{M}\p{N}]+/u', SpokenLexicon::plain($text), $found);
         $out = [];
         $lex = CommandWords::current();
-        foreach ($found[0] as $w) {
-            if (mb_strlen($w) < 3 || $lex->isEither(self::STOP, $w)) {
+        foreach (\App\Services\Flows\Spoken\SpokenScript::pieces(implode(' ', $found[0])) as $w) {
+            if (mb_strlen($w) < (\App\Services\Flows\Spoken\SpokenScript::unspaced($w) ? 2 : 3) || $lex->isEither(self::STOP, $w)) {
                 continue;
             }
             $out[] = mb_strlen($w) > 3 && str_ends_with($w, 's') ? mb_substr($w, 0, -1) : $w;

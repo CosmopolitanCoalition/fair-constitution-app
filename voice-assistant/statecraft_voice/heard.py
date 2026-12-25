@@ -18,6 +18,12 @@ import time
 import uuid
 
 
+try:
+    from . import script
+except ImportError:   # run as a plain file from the voice-assistant folder
+    from statecraft_voice import script
+
+
 def send(text, speak=False, show=False, loop=None, screen=None, pause=time.sleep):
     """One phrase. `loop` and `screen` are the modules of the voice loop; a test gives stand-ins."""
     if loop is None or screen is None:
@@ -61,7 +67,7 @@ def send(text, speak=False, show=False, loop=None, screen=None, pause=time.sleep
         if speak:
             loop.say(speech, voice=res.get("voice"))
         else:
-            pause(min(4.0, 0.5 + 0.05 * len(speech.split())))
+            pause(min(4.0, 0.5 + 0.05 * len(script.tokens(speech))))
     tell("idle")
     return out
 

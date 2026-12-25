@@ -35,6 +35,9 @@ final class SpokenAnswers
      *   answer_last, answer_not, answer_and   "the last one", "not", and the words between two choices
      *   day_today, day_tomorrow   a day
      *   time_*               a time of day; time_numbers is the table of its number words, 0 to 59
+     *   time_beside          a table: words with {hour}, and the minutes they add to that hour ("half past {hour}=30",
+     *                        German "halb {hour}=-30"); a row with no {hour} is a whole time in minutes ("half past one=90")
+     *   clock_hours          a table of the hours alone, for a language that says them in another form than a number
      */
 
     /** The word lists of the language of this turn. */
@@ -81,16 +84,24 @@ final class SpokenAnswers
     {
         $t = self::norm($said);
         $w = self::lists();
-        $t = trim((string) preg_replace('/^(?:'.$w->part('answer_number_lead').' )?(?:'.$w->part('answer_number_before').' )*/u', '', $t));
-        // "The second one": a last "one" after another word is not the number.
-        if (str_contains($t, ' ')) {
-            $t = trim((string) preg_replace('/ '.$w->part('answer_number_after').'$/u', '', $t));
+        $lex = SpokenLexicon::current();
+        $known = function (string $x) use ($lex, $w): ?int {
+            // "Twenty one" is a number of its own, not "twenty" and the small word "one".
+            $n = preg_match('/^\d{1,3}$/', $x) ? (int) $x : ($lex->number($x) ?? $w->number('command_numbers', $x));
+
+            return $n === 0 && $x !== '0' ? null : $n;
+        };
+        // In a script with no spaces a small word may be a part of the number word: the whole word is read first.
+        if (SpokenScript::unspaced($t) && ($n = $known($t)) !== null) {
+            return $n;
         }
-        if (preg_match('/^\d{1,3}$/', $t)) {
-            return (int) $t;
+        $t = $w->withoutLead('answer_number_before', $w->withoutLead('answer_number_lead', $t), true);
+        if (($n = $known($t)) !== null) {
+            return $n;
         }
 
-        return SpokenLexicon::current()->number($t);
+        // "The second one": a last "one" after another word is not the number.
+        return $known($w->withoutTail('answer_number_after', $t));
     }
 
     /**
@@ -142,7 +153,7 @@ final class SpokenAnswers
         }
         $t = end($forms);
         // The first words of the label. (A label with more words after it is not taken: "yes, but not today" is not a yes.)
-        $hit = array_keys(array_filter($norms, fn ($l) => $l !== '' && str_starts_with($l.' ', $t.' ')));
+        $hit = array_keys(array_filter($norms, fn ($l) => $l !== '' && str_starts_with($l.' ', $t.(SpokenScript::unspaced($t) ? '' : ' '))));
         if (count($hit) === 1) {
             return ['one', array_values($hit)];
         }
@@ -152,8 +163,7 @@ final class SpokenAnswers
         // The words. A "not" that no label holds turns the answer round: ask again.
         $words = self::words($t);
         $sets = array_map(fn ($l) => self::words($l, false), $norms);
-        $not = self::lists()->words('answer_not');
-        if (array_intersect($not, explode(' ', $t)) !== [] && array_filter($sets, fn ($s) => array_intersect($not, $s) !== []) === []) {
+        if (self::lists()->holds('answer_not', $t) && array_filter($norms, fn ($l) => self::lists()->holds('answer_not', $l)) === []) {
             return ['none', []];
         }
         if ($words === []) {
@@ -189,7 +199,7 @@ final class SpokenAnswers
      */
     public static function options(string $said, array $labels, array $values = []): array
     {
-        $parts = array_values(array_filter(array_map('trim', preg_split('/\s*(?:,|;|\b'.self::lists()->part('answer_and').'\b)\s*/iu', $said) ?: [])));
+        $parts = array_values(array_filter(array_map('trim', preg_split('/\s*(?:[,;،؛、，；]|'.CommandWords::BEFORE.self::lists()->part('answer_and').CommandWords::AFTER.')\s*/iu', $said) ?: [])));
         if (count($parts) < 2) {
             return self::option($said, $labels, $values);
         }
@@ -226,7 +236,7 @@ final class SpokenAnswers
      */
     public static function names(string $said, array $names): array
     {
-        $tokens = array_values(array_filter(explode(' ', self::norm($said)), fn ($w) => $w !== ''));
+        $tokens = array_values(array_filter(explode(' ', self::parted(self::norm($said), $names)), fn ($w) => $w !== ''));
         $sets = array_map(fn ($n) => array_values(array_filter(explode(' ', self::norm((string) $n)), fn ($w) => $w !== '')), $names);
         $count = count($names);
         // A word every name holds ("sample", "candidate") tells no name from another.
@@ -236,7 +246,10 @@ final class SpokenAnswers
                 return [];
             }
 
-            return array_keys(array_filter($sets, fn ($s) => in_array($w, $s, true)));
+            $hit = array_keys(array_filter($sets, fn ($s) => in_array($w, $s, true)));
+            // "山田" is a part of "山田太郎": with no space between the parts of a name two letters of it name the person.
+            return $hit !== [] || ! SpokenScript::unspaced($w) || mb_strlen($w) < 2 ? $hit
+                : array_keys(array_filter($sets, fn ($s) => array_filter($s, fn ($x) => str_contains($x, $w)) !== []));
         };
         $near = function (string $w) use ($sets, $common): array {
             if (mb_strlen($w) < 4 || is_numeric($w)) {
@@ -336,15 +349,49 @@ final class SpokenAnswers
         return ['order' => $order, 'unknown' => array_values(array_unique($unknown)), 'two' => array_values(array_unique($two)), 'twice' => array_values(array_unique($twice))];
     }
 
+    /**
+     * Words of a script with no spaces, parted at the names, the small words of an order and the numbers
+     * that stand in them: "先安娜然后李明" is "先 安娜 然后 李明". Words of every other script are not changed.
+     *
+     * @param  list<string>  $names
+     */
+    private static function parted(string $norm, array $names): string
+    {
+        if (! SpokenScript::unspaced($norm)) {
+            return $norm;
+        }
+        $known = [];
+        foreach ($names as $name) {
+            $whole = self::norm((string) $name);
+            $known[SpokenScript::tight($whole)] = $whole;
+            foreach (explode(' ', $whole) as $one) {
+                $known[$one] ??= $one;
+            }
+        }
+        foreach ([...self::lists()->words('answer_order_small'), ...SpokenLexicon::current()->numberWords()] as $one) {
+            $known[$one] ??= $one;
+        }
+        unset($known['']);
+        $words = array_map('strval', array_keys($known));
+        usort($words, fn ($a, $b) => mb_strlen($b) <=> mb_strlen($a));
+        $pattern = '/'.implode('|', array_map(fn ($w) => preg_quote($w, '/'), array_filter($words, [SpokenScript::class, 'unspaced']))).'|\d+/u';
+
+        return trim((string) preg_replace('/ +/', ' ', (string) preg_replace_callback($pattern, fn (array $m) => ' '.($known[$m[0]] ?? $m[0]).' ', $norm)));
+    }
+
     /** A number said for a number field ("12", "twelve", "3.5"), or null. */
     public static function amount(string $said): int|float|null
     {
-        $t = trim(str_replace(',', '.', mb_strtolower(trim($said))), " .\t\n");
+        // The Arabic marks of a number: "٣٫٥" is 3.5 and "١٬٥٠٠" is 1500.
+        $t = trim(str_replace([',', '٫', '٬'], ['.', '.', ''], mb_strtolower(trim(SpokenScript::letters($said)))), " .\t\n");
         if (is_numeric($t)) {
             return $t + 0;
         }
 
-        return SpokenLexicon::current()->cardinal(self::norm($said));
+        $t = self::norm($said);
+
+        // A number above the counting words of the guides ("fünfunddreißig") is a row of the numbers of a command, or its tens and ones.
+        return SpokenLexicon::current()->cardinal($t) ?? self::lists()->number('command_numbers', $t);
     }
 
     /** A day said for a date field ("today", "tomorrow", "2027-01-31"), as YYYY-MM-DD in the person's time zone, or null. */
@@ -377,8 +424,24 @@ final class SpokenAnswers
      */
     public static function time(string $said): ?string
     {
+        $norm = self::norm($said);
+
+        // A small word may touch the digits: "7시 30분", "7টায়", "7de". It is read whole first.
+        return self::clockOf($norm) ?? (($apart = self::digitsApart($norm)) === $norm ? null : self::clockOf($apart));
+    }
+
+    /** The digits with a space between them and a letter that touches them. A letter of a script with no spaces needs none. */
+    public static function digitsApart(string $t): string
+    {
+        $letter = '(?!['.SpokenLexicon::NO_SPACE.'])[\p{L}\p{M}]';
+
+        return (string) preg_replace('/(?<=\d)(?='.$letter.')|(?<=[\p{L}\p{M}])(?<!['.SpokenLexicon::NO_SPACE.'])(?=\d)/u', ' ', $t);
+    }
+
+    private static function clockOf(string $norm): ?string
+    {
         $w = self::lists();
-        $t = (string) preg_replace('/^'.$w->part('time_lead').' /u', '', self::hoursApart(self::norm($said)));
+        $t = $w->withoutLead('time_lead', self::hoursApart($norm));
         if ($w->is('time_noon', $t)) {
             return '12:00';
         }
@@ -396,36 +459,60 @@ final class SpokenAnswers
         $t = trim($t);
         $half = '';
         $night = false;
-        if (preg_match('/^(.+?) '.$w->part('time_am').'$/u', $t, $m)) {
-            [$half, $night, $t] = ['am', $w->is('time_pm', trim(mb_substr($t, mb_strlen($m[1])))), $m[1]];
-        } elseif (preg_match('/^(.+?) '.$w->part('time_pm').'$/u', $t, $m)) {
-            [$half, $t] = ['pm', $m[1]];
+        // The half of the day stands after the time, or before it ("下午三点半", "सुबह सात बजे", "am abend um acht").
+        foreach (['time_am' => 'am', 'time_pm' => 'pm'] as $list => $which) {
+            $rest = $w->withoutTail($list, $t);
+            $rest = $rest !== $t ? $rest : $w->withoutLead($list, $t);
+            if ($rest !== $t) {
+                $night = $which === 'am' && ($w->withoutTail('time_pm', $t) !== $t || $w->withoutLead('time_pm', $t) !== $t);
+                [$half, $t] = [$which, $w->withoutLead('time_lead', $rest)];
+                break;
+            }
         }
         $half = self::atNight($t, $half, $night);
-        $t = trim((string) preg_replace('/ '.$w->part('time_oclock').'$/u', '', $t));
-        if (preg_match('/^(\d{1,2})(?: (\d{2}))?(?: 00)?$/', $t, $m)) {
-            return FlowClock::of((int) $m[1], isset($m[2]) ? (int) $m[2] : 0, $half);
+        $of = function (int $h, int $min) use ($half): ?string {
+            // "15 uhr nachmittags" holds the half of the day already.
+            return FlowClock::of($h, $min, ($half === 'pm' && $h > 12 && self::halfBesideLateHour()) || $h === 0 ? '' : $half);
+        };
+        if (($said = self::besideHour($t)) !== null) {
+            [$h, $min] = $said;
+
+            return $of($h === 0 && $half !== '' ? 12 : $h, $min);
+        }
+        $t = $w->withoutTail('time_oclock', $t);
+        if (preg_match('/^(\d{1,2})(?: (\d{2}))?(?: 00)?$/', $t, $m) && (isset($m[2]) || $w->value('clock_hours', $m[1]) === null)) {
+            return $of((int) $m[1], isset($m[2]) ? (int) $m[2] : 0);
         }
         if (preg_match('/^(\d{1,2})(\d{2})$/', $t, $m)) {
-            return FlowClock::of((int) $m[1], (int) $m[2], $half);
+            return $of((int) $m[1], (int) $m[2]);
         }
         if (($said = self::besideHour($t)) !== null) {
             [$h, $min] = $said;
 
-            return FlowClock::of($h === 0 && $half !== '' ? 12 : $h, $min, $half);
+            return $of($h === 0 && $half !== '' ? 12 : $h, $min);
         }
         // Words: the hour, then the minutes. The longest hour that leaves good minutes ("twenty one fifteen" is 21:15).
-        $words = explode(' ', $t);
-        for ($k = min(4, count($words)); $k >= 1; $k--) {
-            $h = self::clockNumber(array_slice($words, 0, $k));
-            $rest = array_slice($words, $k);
-            $min = $rest === [] ? 0 : self::clockNumber($rest, true);
+        foreach (SpokenScript::cuts($t) as [$first, $rest]) {
+            $h = self::hourNumber($first);
+            $min = $rest === '' ? 0 : self::clockNumber(explode(' ', $rest), true);
             if ($h !== null && $min !== null && $h <= 23) {
-                return FlowClock::of($h, $min, $half);
+                return $of($h, $min);
             }
         }
 
         return null;
+    }
+
+    /** True where people say the half of the day beside an hour of the 24 hour clock. In English "thirteen pm" is a word heard wrong. */
+    public static function halfBesideLateHour(): bool
+    {
+        return self::lists()->locale !== 'en';
+    }
+
+    /** The hour a word names: a row of clock_hours ("третьего", "السابعة", "saa moja"), else a number, or null. */
+    public static function hourNumber(string $words): ?int
+    {
+        return self::lists()->number('clock_hours', $words) ?? self::clockNumber(explode(' ', $words));
     }
 
     /** The mark of an hour that stands on the digits comes off: "7h30" is "7 30", "19h" is "19". Its words are in the list time_oclock. */
@@ -445,10 +532,12 @@ final class SpokenAnswers
         if (! $both || $half !== 'am') {
             return $half;
         }
-        $words = explode(' ', $t);
         $h = null;
-        for ($k = min(4, count($words)); $k >= 1 && $h === null; $k--) {
-            $h = self::clockNumber(array_slice($words, 0, $k));
+        foreach (SpokenScript::cuts($t) as [$first]) {
+            $h = self::hourNumber($first);
+            if ($h !== null) {
+                break;
+            }
         }
 
         return $h !== null && $h >= 6 && $h < 12 ? 'pm' : 'am';
@@ -459,7 +548,7 @@ final class SpokenAnswers
      * "ten past nine", "twenty minutes to six", "siete y media", "ocho menos cuarto". Each language puts the hour and
      * the minutes in its own order, in the lists time_after_hour and time_before_hour. TimerWords reads it for an alarm.
      *
-     * @return array{0: int, 1: int}|null
+     * @return array{0: int, 1: int, 2?: int}|null the hour, the minutes, and the hour that was named
      */
     public static function besideHour(string $t): ?array
     {
@@ -469,25 +558,53 @@ final class SpokenAnswers
             return null;
         }
         // An hour of the table is read whole first: "vinte e uma e trinta" is 21:30.
-        $hour = ['hour' => ['time_numbers', '\d{1,2}']];
+        $hour = ['hour' => [null, implode('|', array_filter([$w->anyOf('clock_hours', 'time_numbers'), '\d{1,2}']))]];
+        // "Half past {hour}=30", "halb {hour}=-30", "half past one=90": the row says the minutes that are added to the hour.
+        foreach ($w->measures('time_beside', $t, $hour) as [$add, $m]) {
+            if (! isset($m['hour'])) {
+                return $add >= 0 && $add < 1440 ? [intdiv($add, 60), $add % 60] : null;
+            }
+            $h = self::hourNumber($m['hour']);
+            if ($h !== null && $h <= 23 && $add > -60 && $add < 60) {
+                return [...self::moved($h, 0, $add), $h];
+            }
+        }
         foreach (['time_after_hour' => true, 'time_before_hour' => false] as $list => $after) {
             foreach ([...$w->matches($list, $t, $hour), ...$w->matches($list, $t)] as $m) {
-                $isHalf = $w->is('time_half', $m['minutes']);
+                $isHalf = $w->is('time_half', $m['minutes'] ?? '');
                 $min = match (true) {
+                    ($m['minutes'] ?? '') === '' => null,
                     $isHalf => 30,
                     $w->is('time_quarter', $m['minutes']) => 15,
                     default => self::clockNumber(explode(' ', $m['minutes'])),
                 };
-                $h = self::clockNumber(explode(' ', $m['hour']));
-                if ($min === null || $h === null || $h > 23 || $min < 1 || $min > 59 || ($isHalf && ! $after)) {
+                $said = $m['hour'] ?? '';
+                if ($min === null || $said === '' || $min < 1 || $min > 59 || ($isHalf && ! $after)) {
                     continue;
                 }
-
-                return $after ? [$h, $min] : [$h === 0 ? 23 : $h - 1, 60 - $min];
+                $h = self::hourNumber($said);
+                if ($h !== null && $h <= 23) {
+                    return [...self::moved($h, 0, $after ? $min : -$min), $h];
+                }
+                // "Fünf vor halb acht": the minutes are counted from a half hour.
+                foreach ($h === null && $said !== $t ? $w->measures('time_beside', $said, $hour) : [] as [$add, $x]) {
+                    $base = isset($x['hour']) ? self::hourNumber($x['hour']) : null;
+                    if ($base !== null && $base <= 23 && $add > -60 && $add < 60) {
+                        return [...self::moved($base, $add, $after ? $min : -$min), $base];
+                    }
+                }
             }
         }
 
         return null;
+    }
+
+    /** @return array{0: int, 1: int} an hour moved by minutes. The hour before 0 is 23. */
+    private static function moved(int $h, int $add, int $more): array
+    {
+        $all = ($h * 60 + $add + $more + 1440) % 1440;
+
+        return [intdiv($all, 60), $all % 60];
     }
 
     /**
@@ -499,10 +616,12 @@ final class SpokenAnswers
     private static function clockNumber(array $words, bool $minutes = false): ?int
     {
         $lists = self::lists();
-        if ($minutes && count($words) === 2 && $lists->is('time_oh', $words[0])) {
-            $n = self::clockNumber([$words[1]]);
+        $all = implode(' ', $words);
+        if ($minutes && ($rest = $lists->withoutLead('time_oh', $all)) !== $all) {
+            // "Seven oh five", "七点零五".
+            $n = self::clockNumber(explode(' ', $rest));
 
-            return $n !== null && $n <= 9 ? $n : null;
+            return $n !== null && $n <= 9 ? $n : ($lists->number('time_numbers', $all));
         }
         // A number of several words that stands in the list as a whole: "treinta y cinco".
         if (count($words) > 1 && ($n = $lists->number('time_numbers', implode(' ', $words))) !== null) {
@@ -534,7 +653,11 @@ final class SpokenAnswers
     {
         $out = [];
         $small = $dropSmall ? self::lists()->words('answer_small') : [];
-        foreach (explode(' ', $norm) as $w) {
+        if ($small !== []) {
+            // With no spaces the small words are taken out where they stand.
+            $norm = self::lists()->without('answer_small', $norm);
+        }
+        foreach (SpokenScript::pieces($norm, ! $dropSmall) as $w) {
             if ($w === '' || ($dropSmall && in_array($w, $small, true))) {
                 continue;
             }

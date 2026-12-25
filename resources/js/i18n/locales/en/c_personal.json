@@ -1263,6 +1263,7 @@
   "afl_nav": "Assistant for everyone",
   "afl_nav_hint": "The model this box shares",
   "shr_offer": "Show my screen",
+  "spoken_words_look_at_screen": "look at (my|the|this) (screen|page|display|window); (see|read|describe|check) (my|the|this) (screen|display); (whats|what is) on (my|the|this) (screen|page|display); what (do|can) you see; (take|grab) a screenshot; (take|grab) a picture of (my|the|this) (screen|page)",
   "shr_default_ask": "What is on my screen?",
   "shr_card": "Share a picture of your screen?",
   "shr_explain": "The assistant gets one picture, for this answer only. Nothing is taken until you press a share button. Check what is on the screen before you share it.",

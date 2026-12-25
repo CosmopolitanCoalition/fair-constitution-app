@@ -126,7 +126,7 @@ onBeforeUnmount(() => {
             <p v-if="!shown.length" class="room-captions__wait">{{ w('live_waiting') }}</p>
             <p v-for="line in shown" :key="line.id" class="room-captions__line">
                 <strong>{{ line.speaker || w('unknown_speaker') }}</strong>
-                <span>{{ line.text }}</span>
+                <span dir="auto">{{ line.text }}</span>
             </p>
         </div>
     </section>

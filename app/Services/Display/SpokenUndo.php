@@ -54,12 +54,12 @@ class SpokenUndo
     public function before(string $userId, string $t): ?array
     {
         $lex = CommandWords::current();
-        if (preg_match('/^'.$lex->part('undo_message_words').'\b/u', $t)) {
+        if (preg_match('/^'.$lex->part('undo_message_words').CommandWords::AFTER.'/u', $t)) {
             return ['kind' => 'message', 'prior' => null, 'inverse' => null];
         }
 
         return rescue(fn () => $this->mode($userId, $t) ?? $this->room($userId, $t) ?? $this->home($userId, $t), null, false)
-            ?? (! $lex->is('undo_page_step', $t) && preg_match('/^'.$lex->part('undo_action_words').'\b/u', $t) ? ['kind' => 'device', 'prior' => null, 'inverse' => null] : null);
+            ?? (! $lex->is('undo_page_step', $t) && preg_match('/^'.$lex->part('undo_action_words').CommandWords::AFTER.'/u', $t) ? ['kind' => 'device', 'prior' => null, 'inverse' => null] : null);
     }
 
     /**

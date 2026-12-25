@@ -16,31 +16,34 @@ CARRY = {
 }
 
 
-def unfinished(words):
-    """True when the words so far stop where a sentence goes on."""
+def unfinished(words, carry=None):
+    """True when the words so far stop where a sentence goes on. carry is the pattern of the small words
+    of the person's language, as the node served it (list loop_carry), or None: the words above."""
     t = (words or "").strip()
     if not t:
         return False
-    if t.endswith("...") or t.endswith(",") or t.endswith("-"):
+    if t.endswith(("...", "…", ",", "-", "،", "、", "，", "؛")):
         return True
-    if t[-1] in ".?!":
+    if t[-1] in ".?!。？！؟।॥۔｡":
         return False
+    if carry is not None:
+        return bool(carry.search(t.lower()))
     w = re.findall(r"[a-z']+", t.lower())
     return bool(w) and w[-1] in CARRY
 
 
-def pause_needed(words, cfg):
+def pause_needed(words, cfg, carry=None):
     """Seconds of quiet that end the request after these words."""
     base = int(cfg["silence_ms"]) / 1000.0
-    if unfinished(words):
+    if unfinished(words, carry):
         return max(base, int(cfg["mid_sentence_ms"]) / 1000.0)
     return base
 
 
-def ended(quiet_s, total_s, words, cfg, max_s=None):
+def ended(quiet_s, total_s, words, cfg, max_s=None, carry=None):
     """'limit' when the request ran out of time, 'pause' on a real pause, else None: keep listening."""
     if total_s >= float(max_s or cfg["listen_max_s"]):
         return "limit"
-    if quiet_s >= pause_needed(words, cfg):
+    if quiet_s >= pause_needed(words, cfg, carry):
         return "pause"
     return None

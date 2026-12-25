@@ -15,6 +15,7 @@ import { router } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import { useDeviceMode } from '@/lib/deviceMode.js';
 import Icon from '@/Components/Ui/Icon.vue';
+import { apart } from '@/lib/bidi.js';
 
 defineProps({
     /** An example of what to say on this page ("add a task: buy milk"). */
@@ -39,6 +40,6 @@ function sayIt() {
 <template>
     <div v-if="mode === 'car'" class="car-say car-only" data-car-say>
         <button type="button" class="btn btn--primary" @click="sayIt"><Icon name="mic" size="sm" />{{ t('c_frame.car_say') }}</button>
-        <p v-if="example">{{ t('c_frame.car_say_hint', { example }) }}</p>
+        <p v-if="example">{{ t('c_frame.car_say_hint', { example: apart(example) }) }}</p>
     </div>
 </template>

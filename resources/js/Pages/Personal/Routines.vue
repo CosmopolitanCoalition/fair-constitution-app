@@ -22,6 +22,7 @@ import Icon from '@/Components/Ui/Icon.vue';
 import Field from '@/Components/Ui/Field.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import { listText } from '@/lib/listText.js';
+import { apart } from '@/lib/bidi.js';
 
 const props = defineProps({ routines: Array, kinds: Array, max_steps: Number, home_assistant: Boolean, timezone: String, tools: { type: Array, default: () => [] }, tool_values_max: { type: Number, default: 8 } });
 const { t, locale } = useI18n();
@@ -197,7 +198,7 @@ const expires = r => new Date(r.last_run.approval.expires_at).toLocaleTimeString
                     <div class="frame-row-main">
                         <span class="frame-row-t">{{ r.name }}</span>
                         <span class="frame-row-s">{{ whenWords(r) }}</span>
-                        <span class="frame-row-s">{{ t('c_personal.vrt_say_name', { name: r.name }) }}<template v-if="r.phrase"> {{ t('c_personal.vrt_say_phrase', { phrase: r.phrase }) }}</template></span>
+                        <span class="frame-row-s">{{ t('c_personal.vrt_say_name', { name: apart(r.name) }) }}<template v-if="r.phrase"> {{ t('c_personal.vrt_say_phrase', { phrase: apart(r.phrase) }) }}</template></span>
                         <span v-if="r.needs" class="frame-row-s">{{ t('c_me_routines.rpk_need_off', { need: t(`c_me_routines.rpk_need_${r.needs}`) }) }} <Link href="/connections/services">{{ t('c_me_routines.rpk_need_link') }}</Link></span>
 
                         <details class="rtn-more">

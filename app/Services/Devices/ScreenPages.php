@@ -177,7 +177,7 @@ class ScreenPages
     /** What a person said, in lower case, without "my", "the" and the word "page". */
     public static function normalize(string $said): string
     {
-        $s = trim((string) preg_replace('/\s+/', ' ', (string) preg_replace('/[^\p{L}\p{M}\p{N}\- ]+/u', ' ', mb_strtolower($said))));
+        $s = trim((string) preg_replace('/\s+/', ' ', (string) preg_replace('/[^\p{L}\p{M}\p{N}\- ]+/u', ' ', mb_strtolower(\App\Services\Flows\Spoken\SpokenScript::letters($said)))));
         // The names of the registry are English, so their small words come off in every language.
         $lex = \App\Services\Assistant\Voice\CommandWords::current();
         foreach ($lex->locale === 'en' ? [$lex] : [$lex, \App\Services\Assistant\Voice\CommandWords::for('en')] as $of) {

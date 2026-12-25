@@ -83,13 +83,21 @@ test('the search stops at the smallest readable size and gives nothing', () => {
     assert.equal(encodeWithin(() => null, 800, 600), null);
 });
 
+const LOOK = JSON.parse(await readFile(new URL('resources/js/i18n/locales/en/c_personal.json', root), 'utf8')).spoken_words_look_at_screen;
+
 test('the words that ask for a look are known, and other words are not', () => {
     for (const yes of ['Look at my screen', 'look at this page, please', "What's on my screen?", 'What is on this page', 'Can you see my screen?', 'what do you see', 'Take a screenshot', 'read my screen']) {
-        assert.equal(wantsPicture(yes), true, yes);
+        assert.equal(wantsPicture(yes, LOOK), true, yes);
     }
     for (const no of ['What is on today?', 'Add a task look at the roof', 'Summarize my inbox', 'page my brother', '', null]) {
-        assert.equal(wantsPicture(no), false, String(no));
+        assert.equal(wantsPicture(no, LOOK), false, String(no));
     }
+    assert.equal(wantsPicture('look at my screen', undefined), false, 'no list, no picture');
+});
+
+test('the drawer reads the list of the language of the page', async () => {
+    const drawer = await readFile(new URL('resources/js/Components/Node/AssistantDrawer.vue', root), 'utf8');
+    assert.match(drawer, /wantsPicture\(text, tm\('c_personal\.spoken_words_look_at_screen'\)\)/);
 });
 
 test('the browser limits sit inside what the node accepts', async () => {
