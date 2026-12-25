@@ -34,4 +34,5 @@ The set-up guides of the ways to reach the assistant are one folder up: [app.md]
 | [Machines and network](network.md) | Reads the open Zabbix problems, acknowledges one after you approve it, graphs a measure and finds the access point of a device. | 4 |
 | [Routines](routines.md) | Lists your routines with how each one starts, and starts one by its name. | 1 |
 | [Websites](sites.md) | Says how your sites, their imports and their moves are, and makes the file that moves a site to another box after you approve it. | 2 |
+| [Documents to sign](signatures.md) | Says which documents wait for your signature, and sends, confirms or cancels one after you approve it. You sign by your own hand in the signing program. | 4 |
 | [Guides](guides.md) | Starts a guide, for practice or for real, and reads its steps. A real act shows a card, and nothing is filed before you approve that card. | 1 |

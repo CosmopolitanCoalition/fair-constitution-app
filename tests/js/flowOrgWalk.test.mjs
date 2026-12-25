@@ -21,7 +21,7 @@ import { englishCatalogue } from './lib/enI18nStub.mjs';
 
 const read = (rel) => readFileSync(new URL('../../' + rel, import.meta.url), 'utf8');
 const json = (rel) => JSON.parse(read(rel));
-const FLOWS = ['join-organization', 'board-election', 'worker-representation', 'make-agreement', 'endorse-candidate', 'issue-trade-shares'];
+const FLOWS = ['join-organization', 'board-election', 'worker-representation', 'make-agreement', 'endorse-candidate', 'issue-trade-shares', 'sign-document'];
 const CAT = englishCatalogue();
 const ORG = Object.fromEntries(Object.entries(CAT).filter(([k]) => k.startsWith('c_flow_org.')).map(([k, v]) => [k.slice('c_flow_org.'.length), v]));
 
@@ -32,11 +32,12 @@ const GUIDES = {
     agree: 'app/Services/Flows/Civic/AgreementGuide.php',
     endorse: 'app/Services/Flows/Civic/EndorsementGuide.php',
     shares: 'app/Services/Flows/Civic/ShareGuide.php', // W-0897
+    paper: 'app/Services/Flows/Civic/SignDocumentGuide.php', // W-1115
 };
 const keysOf = (file) => [...read(file).match(/KEYS = \[([\s\S]*?)\];/)[1].matchAll(/'([a-z0-9_]+)'/g)].map((m) => m[1]);
 const SAMPLE = { name: 'Sample workshop', org: 'Sample workshop', seats: 2, owners: 3, workers: 2, n: 1200, min: 'M', par: 'P', names: 'Sample A, Sample B',
     next: 1500, place: 'Sampleton', title: 'Sample garden share', body: 'Sample clause text.',
-    units: '50', total: '150', pct: '33.33', price: '2', code: 'SMPL0', buyer: 'Sample buyer' }; // W-0897 the shares and the trade
+    units: '50', total: '150', pct: '33.33', price: '2', code: 'SMPL0', buyer: 'Sample buyer', done: 1, all: 2, state: 'Waiting for signatures.' }; // W-0897 the shares and the trade
 const KEY_ARGS = { jo_org: { type: 'jo_type_business' }, jo_org_takes: { kind: 'jo_kind_member' }, be_race_item: { side: 'be_side_owner' },
     be_seats_race: { side: 'be_side_worker' }, ag_change_item: { kind: 'ag_change_edit' } };
 const line = (key) => ({ key, args: { ...SAMPLE }, keys: KEY_ARGS[key] || {} });
@@ -46,6 +47,7 @@ const PICKS = {
     'workers.employers': ['wr_employer', { vote: true, race_id: 'r-1', jurisdiction_id: 'j-1' }], 'agree.people': ['ag_person', {}],
     'agree.changes': ['ag_change_item', {}], 'endorse.candidacies': ['en_item', { checked: true }], 'endorse.requests': ['en_req_item', { candidacy_id: 'c-1' }],
     'shares.companies': ['sh_company', {}],
+    'paper.waiting': ['sd_item', {}], 'paper.sendable': ['sd_item', { type: 'resident' }],
 };
 
 function facts(service, mode, subject, count = 3) {

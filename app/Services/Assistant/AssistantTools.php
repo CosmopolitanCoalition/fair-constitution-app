@@ -80,6 +80,8 @@ class AssistantTools
         'pha_calls', 'pha_switch',
         // W-1037.
         'sit_status', 'sit_move',
+        // W-1115: documents out for signature.
+        'sgr_list', 'sgr_send', 'sgr_confirm', 'sgr_cancel',
     ];
 
     /** Lane locked-assistant (W-0608): what the running call may know about the person's locked area. Set by run(). */
@@ -144,6 +146,10 @@ class AssistantTools
         // W-1037: the site to move is one the person edits.
         if (in_array($toolId, SiteTools::TOOLS, true)) {
             return app(SiteTools::class)->missing($userId, $toolId, $args);
+        }
+        // W-1115: the document, the right and the signers are checked before the card.
+        if (in_array($toolId, \App\Services\Signing\SignatureTools::TOOLS, true)) {
+            return app(\App\Services\Signing\SignatureTools::class)->missing($userId, $toolId, $args);
         }
         // Work row W-0677: the channel, the receiver, the words and the connection are checked before the card.
         if ($toolId === \App\Services\Outside\ChannelSend::TOOL) {
@@ -353,6 +359,8 @@ class AssistantTools
             'pha_calls', 'pha_switch' => app(\App\Services\Outside\SpokenPhoneAssistant::class)->tool($userId, $permit->toolId, $args),
             // W-1037: the state of the person's sites, or the file that moves one to another box (after approval).
             'sit_status', 'sit_move' => app(SiteTools::class)->run($userId, $permit->toolId, $args),
+            // W-1115: the documents of the person, or one act on one of them (after approval).
+            'sgr_list', 'sgr_send', 'sgr_confirm', 'sgr_cancel' => app(\App\Services\Signing\SignatureTools::class)->run($userId, $permit->toolId, $args),
             default => ['text' => __('That tool is not built yet.'), 'data' => []],
         });
     }

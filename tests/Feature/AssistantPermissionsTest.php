@@ -93,6 +93,8 @@ class AssistantPermissionsTest extends TestCase
         'pha_calls', 'pha_switch',
         // W-1037.
         'sit_status', 'sit_move',
+        // W-1115.
+        'sgr_list', 'sgr_send', 'sgr_confirm', 'sgr_cancel',
     ];
 
     protected function setUp(): void

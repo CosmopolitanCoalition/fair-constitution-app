@@ -85,6 +85,7 @@ const PAGE_ROWS = [
     { id: 'workspace-media', label: 'Media', icon: 'film', href: '/workspace/media', area: 'workspace' },
     { id: 'workspace-music', label: 'Music', icon: 'music', href: '/workspace/music', area: 'workspace', labelKey: 'c_personal.mus_title' },
     { id: 'workspace-timers', label: 'Timers and alarms', icon: 'clock', href: '/workspace/timers', area: 'workspace', labelKey: 'c_personal.tmr_title' },
+    { id: 'workspace-signatures', label: 'Documents to sign', icon: 'file-text', href: '/signatures', area: 'workspace', labelKey: 'c_personal.sgn_title' },
     // Lanes workout-model (W-0625) and workout-mode (W-0628): the workouts page and workout mode for the TV and the phone.
     { id: 'workspace-workouts', label: 'Workouts', icon: 'list-checks', href: '/workspace/workouts', area: 'workspace', labelKey: 'c_personal.wkm_title' },
     { id: 'workspace-workout-mode', label: 'Workout mode', icon: 'clock', href: '/workspace/workouts/live', area: 'workspace', labelKey: 'c_personal.wkt_title' },

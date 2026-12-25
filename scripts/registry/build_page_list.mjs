@@ -39,6 +39,7 @@ export const COMMON_WORDS = {
     'workspace-tasks': ['to-do', 'to-dos', 'to do', 'to dos', 'todo', 'todos', 'to-do list', 'todo list', 'reminders', 'chores'],
     'workspace-task-lists': ['work lists', 'my task lists', 'numbered lists'],
     'workspace-calendar': ['schedule', 'diary', 'events', 'appointments'],
+    'workspace-signatures': ['signatures', 'papers to sign', 'my signatures'],
     'workspace-contacts': ['address book', 'phone book'],
     'workspace-inbox': ['emails', 'e-mail', 'e mail'],
     'workspace-messages': ['direct messages'],

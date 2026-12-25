@@ -10,6 +10,8 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Validation\Rule;
+use Inertia\Inertia;
+use Inertia\Response as Page;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
@@ -19,6 +21,22 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 class SignatureRequestController extends Controller
 {
     public function __construct(private readonly SignatureRequests $requests) {}
+
+    /** The page "Documents to sign": what waits for this person, and what was signed or sent before. */
+    public function page(Request $r): Page
+    {
+        return Inertia::render('Personal/Signatures', ['requests' => $this->requests->listed($r->user())]);
+    }
+
+    /** The members a sender can pick for a document of an organization. */
+    public function members(Request $r, string $subject): JsonResponse
+    {
+        $d = $r->validate(['q' => 'nullable|string|max:120']);
+        $people = $this->requests->memberChoices($r->user(), $subject, (string) ($d['q'] ?? ''));
+        abort_if($people === null, 403, __('Only a party sends this document for signature.'));
+
+        return $this->json(['people' => $people]);
+    }
 
     public function send(Request $r): JsonResponse
     {

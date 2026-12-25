@@ -44,6 +44,7 @@ export const PAGE_LEARN = {
     'workspace-media': { controls: ['c_personal.md_up', 'c_personal.mdt_open', 'c_personal.svc_goto'], go: ['workspace-music', 'workspace-media-details'] },
     'workspace-music': { controls: ['c_personal.mus_search_go', 'c_personal.mus_make_list', 'c_personal.mus_where'], go: ['settings-sound'] },
     'workspace-timers': { controls: ['c_personal.tmr_start', 'c_personal.tmr_set_alarm', 'c_personal.tmr_show_room'], go: ['workspace-calendar'] },
+    'workspace-signatures': { controls: ['c_personal.sgn_start', 'c_personal.sgn_sign', 'c_personal.sgn_confirm'], go: ['agreements'] },
     'workspace-workouts': { controls: ['c_personal.wkm_new_program', 'c_personal.wkm_start_free', 'c_personal.wkt_open_mode'], go: ['workspace-workout-mode'] },
     'workspace-workout-mode': { controls: ['c_personal.wkt_set_done', 'c_personal.wkt_next', 'c_personal.wkt_end'], go: ['workspace-workouts'] },
     'workspace-content': { controls: ['c_personal.mwk_make', 'c_personal.mwk_show_archived', 'c_personal.cbd_open_board'], go: ['workspace-content-board'] },

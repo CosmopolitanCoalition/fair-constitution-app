@@ -89,7 +89,7 @@ class FlowTourTest extends TestCase
         $this->assertSame('first-start', $tour->order()[0]);
         $this->assertSame('leave-mesh', $tour->order()[count($tour->order()) - 1]);
         $around = $tour->around('chamber-vote');
-        $this->assertSame('make-agreement', $around['prev']);
+        $this->assertSame('sign-document', $around['prev']);
         $this->assertSame('propose-bill', $around['next']);
         $this->assertSame('legislator', $tour->chapterOf('chamber-vote'));
         $this->assertNull($tour->around('leave-mesh')['next']);

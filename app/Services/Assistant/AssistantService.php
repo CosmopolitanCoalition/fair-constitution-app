@@ -537,6 +537,8 @@ class AssistantService
             'nbx_tunnel' => Network\BoxNameTools::words($best['tool'], $message),
             // W-1037.
             'sit_status', 'sit_move' => ['text' => $message],
+            // W-1115: the title of the document is read from the person's own words.
+            'sgr_send', 'sgr_confirm', 'sgr_cancel' => ['text' => $message],
             // Lane network-voice (W-0738): the network tools read the problem, the measure, the range and the device from the person's own words.
             'nvc_problems', 'nvc_ack', 'nvc_graph', 'nvc_ap' => ['text' => $message],
             // Lane voice-join: the screen tools read the layout, the tile, the page and the mode from the person's own words.
@@ -816,6 +818,10 @@ class AssistantService
         // W-1037: the site is read from the words, so the card shows its full name.
         if (in_array($toolId, SiteTools::TOOLS, true)) {
             $args = app(SiteTools::class)->prepared($userId, $toolId, $args);
+        }
+        // W-1115: the card shows the full title of the document, and who signs a document of an organization.
+        if (in_array($toolId, \App\Services\Signing\SignatureTools::TOOLS, true)) {
+            $args = app(\App\Services\Signing\SignatureTools::class)->prepared($userId, $toolId, $args);
         }
         // Work row W-0915: a name is resolved to the contact and its address or number, so the card says where it goes.
         if (in_array($toolId, CommsTools::TOOLS, true)) {
@@ -1183,6 +1189,8 @@ When the person tells you a lasting fact about themselves that will help later, 
             'nbx_tunnel' => ['host' => ['type' => 'string', 'description' => 'The full name people use for this box, for example home.example.org']],
             // W-1037.
             'sit_move' => ['site' => ['type' => 'string', 'description' => 'The full name of the site. Leave out when the person has one site']],
+            'sgr_send' => ['document' => ['type' => 'string', 'description' => 'The full title of the document. Leave out when only one fits'], 'people' => ['type' => 'string', 'description' => 'Only for a document of an organization: the full names of the members who sign it, with commas between them']],
+            'sgr_confirm', 'sgr_cancel' => ['document' => ['type' => 'string', 'description' => 'The full title of the document. Leave out when only one fits']],
             // Lane network-voice (W-0738).
             'nvc_ack' => ['problem' => ['type' => 'string', 'description' => 'Words from the name of the open problem or of its machine, for example disk']],
             'nvc_graph' => ['measure' => ['type' => 'string', 'description' => 'Words from the name of the Zabbix measure, for example WAN'], 'range' => ['type' => 'string', 'enum' => array_keys(Network\NetworkTools::RANGES)]],

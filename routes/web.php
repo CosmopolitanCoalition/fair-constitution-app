@@ -1877,6 +1877,8 @@ Route::withoutMiddleware('web')->prefix('signing')->group(function () {
 // Row W-1115 - documents out for signature: agreements, contracts and documents of an organization. Each answer is for the people who sign and the parties only.
 Route::middleware('auth')->prefix('signatures')->group(function () {
     $sr = \App\Http\Controllers\Signing\SignatureRequestController::class;
+    Route::get('/', [$sr, 'page'])->name('signatures.page');
+    Route::get('/members/{subject}', [$sr, 'members'])->whereUuid('subject')->middleware('throttle:60,1,sgr-read')->name('signatures.members');
     Route::get('/waiting', [$sr, 'waiting'])->middleware('throttle:60,1,sgr-read')->name('signatures.waiting');
     Route::get('/sheet.pdf', [$sr, 'sheet'])->middleware('throttle:20,1,sgr-sheet')->name('signatures.sheet');
     Route::get('/for/{type}/{subject}', [$sr, 'subject'])->whereIn('type', \App\Services\Signing\SignatureSubjects::TYPES)->whereUuid('subject')->middleware('throttle:60,1,sgr-read')->name('signatures.subject');

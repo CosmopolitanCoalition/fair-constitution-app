@@ -136,6 +136,41 @@ class SignatureSubjects
         return true;
     }
 
+    /**
+     * What this person can send for signature now, newest first. "people" says that the sender names who signs.
+     *
+     * @return list<array{type: string, id: string, title: string, people: bool}>
+     */
+    public function sendable(User $by, int $limit = 20): array
+    {
+        $uid = (string) $by->id;
+        $mine = fn (string $task) => DB::table('organizations as o')->whereNull('o.deleted_at')->where(fn ($q) => $q->where('o.agent_user_id', $uid)
+            ->orWhereIn('o.id', DB::table('org_staff_grants')->where('grantee_user_id', $uid)->where('task', $task)->where('status', 'active')->whereNull('deleted_at')->select('organization_id')))->select('o.id');
+        $found = [
+            [self::RESIDENT, DB::table('resident_agreement_signers as s')->join('resident_agreements as a', 'a.id', '=', 's.agreement_id')->where('s.signer_user_id', $uid)->whereIn('a.status', ['offered', 'active'])
+                ->whereNull('a.deleted_at')->orderByDesc('a.created_at')->limit($limit)->pluck('a.id')],
+            [self::CONTRACT, DB::table('org_contracts')->whereNull('deleted_at')->whereIn('status', ['draft', 'offered', 'active'])
+                ->where(fn ($q) => $q->where(fn ($c) => $c->where('counterparty_type', 'users')->where('counterparty_id', $uid))->orWhereIn('organization_id', $mine(StaffTask::CONTRACTS)))
+                ->orderByDesc('created_at')->limit($limit)->pluck('id')],
+            // The newest version of each document. An older version is not signed any more.
+            [self::DOCUMENT, DB::table('org_document_packages as p')->join('org_document_package_versions as v', 'v.package_id', '=', 'p.id')->whereNull('p.deleted_at')->where('p.status', 'active')
+                ->whereIn('p.organization_id', $mine(StaffTask::DOCUMENTS))
+                ->whereNotExists(fn ($n) => $n->from('org_document_package_versions as n')->whereColumn('n.package_id', 'v.package_id')->whereColumn('n.version_no', '>', 'v.version_no'))
+                ->orderByDesc('v.created_at')->limit($limit)->pluck('v.id')],
+        ];
+        $out = [];
+        foreach ($found as [$type, $ids]) {
+            foreach ($ids as $id) {
+                $s = $this->find($type, (string) $id);
+                if ($s !== null && $s['open'] && $this->maySend($s, $by)) {
+                    $out[] = ['type' => $type, 'id' => (string) $id, 'title' => $s['title'], 'people' => $type === self::DOCUMENT];
+                }
+            }
+        }
+
+        return $out;
+    }
+
     private function resident(string $id): ?array
     {
         $a = DB::table('resident_agreements')->where('id', $id)->first();

@@ -87,6 +87,8 @@ class SecurityHiddenInstructionsTest extends TestCase
         'nbx_status',
         // Row W-1115: the state of the signing program, from this box's own rows.
         'sgn_status',
+        // Row W-1115: the documents of the person that are out for signature, from this box's own tables.
+        'sgr_list',
         // Lane follower-counts: the kept numbers of followers, from this box's own tables.
         'flc_followers', 'tkr_queue', 'sit_status',
         // W-1109: the tasks of the person's lists, from this box's own tables.

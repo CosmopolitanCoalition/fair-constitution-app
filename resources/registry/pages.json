@@ -23,6 +23,7 @@
     {"id":"workspace-media","href":"/workspace/media","label":"Media","area":"workspace","kit":"individual","operator":false,"sandbox":false,"spoken":["shows","songs","media","workspace media"]},
     {"id":"workspace-music","href":"/workspace/music","label":"Music","area":"workspace","kit":"individual","operator":false,"sandbox":false,"spoken":["music","workspace music"]},
     {"id":"workspace-timers","href":"/workspace/timers","label":"Timers and alarms","area":"workspace","kit":"individual","operator":false,"sandbox":false,"spoken":["timers and alarms","workspace timers","timers"]},
+    {"id":"workspace-signatures","href":"/signatures","label":"Documents to sign","area":"workspace","kit":"individual","operator":false,"sandbox":false,"spoken":["signatures","papers to sign","documents to sign","workspace signatures"]},
     {"id":"workspace-workouts","href":"/workspace/workouts","label":"Workouts","area":"workspace","kit":"individual","operator":false,"sandbox":false,"spoken":["workouts","workspace workouts"]},
     {"id":"workspace-workout-mode","href":"/workspace/workouts/live","label":"Workout mode","area":"workspace","kit":"individual","operator":false,"sandbox":false,"spoken":["workout mode","workspace workout mode"]},
     {"id":"workspace-content","href":"/workspace/content","label":"Content projects","area":"workspace","kit":"individual","operator":false,"sandbox":false,"spoken":["content projects","workspace content","content"]},

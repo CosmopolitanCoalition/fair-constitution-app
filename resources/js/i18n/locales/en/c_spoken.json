@@ -801,5 +801,11 @@
   "spoken_words_tool_sit_status": "How is my site; How are my sites; How is my website; How are my websites; My websites; How is the site import; How far is the site import; How is the move of my site; How far is the move of my site; Is my site public; Is my website public",
   "spoken_words_tool_sit_move": "Make the file to move my site; Make the file to move my website; Pack my site for another box; Pack my website for another box; Pack the site; Pack the website",
   "spoken_words_keywords_move_site": "site; website; move; box; transfer",
-  "spoken_words_names_move_site": "move my site; move a site to another box; bring my site to this box; bring in a moved site"
+  "spoken_words_names_move_site": "move my site; move a site to another box; bring my site to this box; bring in a moved site",
+  "spoken_words_tool_sgr_list": "Which documents wait for my signature; What documents do I have to sign; Do I have something to sign; My documents to sign; Who has not signed yet; Has everybody signed",
+  "spoken_words_tool_sgr_send": "Send for signature; Send the agreement for signature; Send my agreement for signature; Send the contract for signature; Send the document for signature; Send it for signature",
+  "spoken_words_tool_sgr_confirm": "Confirm my signature; Confirm the signature; I confirm my signature",
+  "spoken_words_tool_sgr_cancel": "Cancel the signature request; Cancel the document for signature; Take back the document for signature",
+  "spoken_words_keywords_sign_document": "signature; sign; document; agreement; phone",
+  "spoken_words_names_sign_document": "sign a document; sign my documents; send a document for signature; sign on my phone"
 }

@@ -23,6 +23,7 @@ import Icon from '@/Components/Ui/Icon.vue';
 import Banner from '@/Components/Ui/Banner.vue';
 import Btn from '@/Components/Ui/Btn.vue';
 import TradeTabs from '@/Components/Economy/TradeTabs.vue';
+import SignatureSection from '@/Components/Signing/SignatureSection.vue';
 import { formatWhen as formatWhenRaw } from '@/lib/money.js';
 import { tail } from '@/lib/joinText.js';
 
@@ -150,6 +151,9 @@ const REDLINE_KIND = computed(() => ({
         <FrameCard :title="t('c_economy.agreement_detail.terms_title', 'The terms')">
             <p class="agr-terms-full">{{ agreement.terms_full }}</p>
         </FrameCard>
+
+        <!-- W-1115: signatures by phone. Shows nothing with no signing program -->
+        <SignatureSection type="org_contract" :id="agreement.id" />
 
         <!-- ----------------------------------------------- negotiation -->
         <FrameCard :title="t('c_economy.agreement_detail.negotiation_title', 'Negotiation')">

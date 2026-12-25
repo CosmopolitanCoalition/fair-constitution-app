@@ -2933,7 +2933,19 @@ A person who has a key of their own connects it in the same way. Their documents
 
 An organization can have its own DocuSeal too. An officer opens the page of the organization, **Accounts**, **DocuSeal (signatures)**, and pastes the key there. The use **Send documents for signature** must stay on. The contracts and documents of the organization then use that DocuSeal.
 
-#### 8.7 Common errors
+#### 8.7 Send, sign and download
+
+1. Open the agreement, or open the organization and its contract or document. Under **Signatures by phone**, press **Send for signature**. Only a party sees this part, and only when a signing program is connected.
+2. For a document of an organization, pick the members who sign it. A person with no account is a guest: give the name, and a mail address when DocuSeal must send the link. Without an address, give the guest the link or the code that the page shows.
+3. Each signer gets a notification. It opens https://demo.worldofstatecraft.org/signatures . The signer reads the document, presses **Sign in DocuSeal**, signs, and comes back.
+4. Press **Confirm my signature**. The signature counts in the app then, and not before.
+5. When everybody has signed, each party downloads the signed PDF and the audit trail on the same page. **Numbers that prove the files** shows the SHA-256 of each file.
+
+When the text changes after it was sent, the request ends. Send the new text again.
+
+The guide **Sign or send a document** goes through these steps, for real or for practice. The assistant takes "Which documents wait for my signature", "Send the agreement for signature" and "Confirm my signature". It shows a card before each act, and it never signs for a person.
+
+#### 8.8 Common errors
 
 | Message | Fix |
 |---|---|
@@ -2942,7 +2954,7 @@ An organization can have its own DocuSeal too. An officer opens the page of the 
 | The signing program is off | Press **Turn on**. When nothing happens for two minutes, the host step of the box does not run. |
 | This page is for the owner of this box | A signer opened a part of the link. The whole link is needed. |
 
-#### 8.8 What was proved with the free edition
+#### 8.9 What was proved with the free edition
 
 This was run on 2026-12-24 with DocuSeal 2.3.5 in a closed test network, behind `docker/nginx/signing.conf`. Version 3.4.4 was not run there. Its list of addresses was read.
 

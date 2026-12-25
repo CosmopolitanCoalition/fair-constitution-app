@@ -44,6 +44,9 @@ class SignatureRequests
 
     public const FILES = ['document', 'signed', 'audit'];
 
+    /** The page with the documents of one person. A guest reads a document there: the page of an agreement is for its parties only. */
+    public const PAGE = '/signatures';
+
     /** The most guests on one document, and the most open requests of one person. */
     public const GUESTS = 5;
 
@@ -199,9 +202,7 @@ class SignatureRequests
         }
         if ($subject['type'] === SignatureSubjects::DOCUMENT && $memberIds !== []) {
             $ids = array_values(array_unique(array_map('strval', $memberIds)));
-            $members = count($ids) > SignatureSheet::PEOPLE || array_filter($ids, fn ($v) => ! Str::isUuid($v)) !== [] ? collect() : DB::table('users as u')->whereIn('u.id', $ids)->whereNull('u.deleted_at')
-                ->where(fn ($q) => $q->whereExists(fn ($m) => $m->from('org_memberships as m')->whereColumn('m.user_id', 'u.id')->where('m.organization_id', $subject['organization_id'])->where('m.status', 'active')->whereNull('m.deleted_at'))
-                    ->orWhereExists(fn ($o) => $o->from('organizations as o')->whereColumn('o.agent_user_id', 'u.id')->where('o.id', $subject['organization_id'])))->pluck('u.name', 'u.id');
+            $members = count($ids) > SignatureSheet::PEOPLE || array_filter($ids, fn ($v) => ! Str::isUuid($v)) !== [] ? collect() : $this->members((string) $subject['organization_id'])->whereIn('u.id', $ids)->pluck('u.name', 'u.id');
             if (count($members) !== count($ids)) {
                 return __('Pick members of the organization, ten people at the most. A person who is no member signs as a guest.');
             }
@@ -376,7 +377,7 @@ class SignatureRequests
             if ($subject !== null && $this->subjects->awaits($subject, (string) $row->user_id, (string) $row->party)) {
                 $title = (string) $told->title;
                 rescue(fn () => app(Notifier::class)->toPerson((string) $row->user_id, 'signature', 2, fn () => __('Confirm your signature'),
-                    fn () => __('You signed ":title". It counts when you confirm it in the app.', ['title' => $title]), 'signature-confirm:'.$requestId, ['open' => $subject['href']]), null, false);
+                    fn () => __('You signed ":title". It counts when you confirm it in the app.', ['title' => $title]), 'signature-confirm:'.$requestId, ['open' => self::PAGE]), null, false);
             }
         }
     }
@@ -550,21 +551,76 @@ class SignatureRequests
         return ['can_send' => $may && $why === null, 'why_not' => $why, 'connected' => $this->program->connectionFor((string) $by->id, $subject['organization_id']) !== null, 'requests' => $rows];
     }
 
+    /** True when the page of an organization shows signatures by phone: a signing program serves this person there, or a document went out before. */
+    public function offered(User $by, string $organizationId): bool
+    {
+        return self::ready() && ($this->program->connectionFor((string) $by->id, $organizationId) !== null
+            || DB::table('signature_requests')->where('organization_id', $organizationId)->where('requested_by_user_id', $by->id)->exists());
+    }
+
     /** The documents that wait for this person: to sign, or to confirm. @return list<array<string, mixed>> */
     public function waiting(User $by): array
     {
         if (! self::ready()) {
             return [];
         }
-        if (! empty($by->email_verified_at)) {
-            // A guest who made an account later finds the documents here.
-            foreach (DB::table('signature_request_signers')->where('email', mb_strtolower((string) $by->email))->whereNull('user_id')->limit(50)->pluck('request_id') as $id) {
-                $this->bindGuests((string) $id);
-            }
-        }
+        $this->findMine($by);
 
         return DB::table('signature_requests as r')->join('signature_request_signers as s', 's.request_id', '=', 'r.id')->where('s.user_id', $by->id)->whereIn('r.status', ['open', 'completed'])->whereNull('s.confirmed_at')
             ->orderByDesc('r.created_at')->limit(50)->get(['r.*'])->map(fn ($r) => $this->present($r, $by))->filter(fn ($r) => $r['my']['link'] !== null || $r['my']['needs_confirm'])->values()->all();
+    }
+
+    /**
+     * The documents of this person, newest first: the ones to sign, the signed ones, and the ones this person sent.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function listed(User $by): array
+    {
+        if (! self::ready()) {
+            return [];
+        }
+        $this->findMine($by);
+
+        return DB::table('signature_requests as r')->where('r.status', '!=', 'failed')
+            ->where(fn ($q) => $q->where('r.requested_by_user_id', $by->id)->orWhereIn('r.id', DB::table('signature_request_signers')->where('user_id', $by->id)->select('request_id')))
+            ->orderByDesc('r.created_at')->orderBy('r.id')->limit(40)->get()->filter(fn ($r) => $this->mayRead($r, $by))->map(fn ($r) => $this->present($r, $by))->values()->all();
+    }
+
+    /**
+     * The members a sender can pick for a document of an organization, by a part of the name. Null when this person may not send it.
+     *
+     * @return list<array{id: string, name: string}>|null
+     */
+    public function memberChoices(User $by, string $versionId, string $words): ?array
+    {
+        $subject = $this->subjects->find(SignatureSubjects::DOCUMENT, $versionId);
+        if ($subject === null || ! $this->subjects->maySend($subject, $by)) {
+            return null;
+        }
+        $like = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], mb_strtolower(trim($words))).'%';
+
+        return $this->members((string) $subject['organization_id'])->whereRaw("lower(u.name) LIKE ? ESCAPE '!'", [$like])->orderBy('u.name')->orderBy('u.id')->limit(20)->get(['u.id', 'u.name'])
+            ->map(fn ($u) => ['id' => (string) $u->id, 'name' => (string) $u->name])->all();
+    }
+
+    /** The active members of an organization, and its agent. */
+    private function members(string $organizationId): \Illuminate\Database\Query\Builder
+    {
+        return DB::table('users as u')->whereNull('u.deleted_at')
+            ->where(fn ($q) => $q->whereIn('u.id', DB::table('org_memberships')->where('organization_id', $organizationId)->where('status', 'active')->whereNull('deleted_at')->select('user_id'))
+                ->orWhereIn('u.id', DB::table('organizations')->where('id', $organizationId)->whereNotNull('agent_user_id')->select('agent_user_id')));
+    }
+
+    /** A guest who made an account later finds the own documents: the confirmed mail address joins them. */
+    private function findMine(User $by): void
+    {
+        if (empty($by->email_verified_at)) {
+            return;
+        }
+        foreach (DB::table('signature_request_signers')->where('email', mb_strtolower((string) $by->email))->whereNull('user_id')->limit(50)->pluck('request_id') as $id) {
+            $this->bindGuests((string) $id);
+        }
     }
 
     /**
@@ -613,6 +669,8 @@ class SignatureRequests
         $subject ??= $this->subjects->find((string) $row->subject_type, (string) $row->subject_id);
         $same = $subject !== null && SignatureSubjects::fingerprint($subject) === $row->text_sha256;
         $sender = $uid === (string) $row->requested_by_user_id;
+        // The page of an agreement or a contract opens for its parties only. The page of an organization opens for everybody.
+        $opens = $subject !== null && ($subject['type'] === SignatureSubjects::DOCUMENT || $this->subjects->isParty($subject, $uid));
         $mine = null;
         $people = [];
         foreach (DB::table('signature_request_signers')->where('request_id', $row->id)->orderBy('position')->get() as $s) {
@@ -631,7 +689,7 @@ class SignatureRequests
             $files[$which] = $row->{$which.'_path'} === null ? null : ['href' => '/signatures/'.$row->id.'/files/'.$which, 'bytes' => (int) $row->{$which.'_bytes'}, 'sha256' => (string) $row->{$which.'_sha256'}];
         }
 
-        return ['id' => (string) $row->id, 'title' => (string) $row->title, 'subject' => ['type' => (string) $row->subject_type, 'id' => (string) $row->subject_id, 'href' => $subject['href'] ?? null],
+        return ['id' => (string) $row->id, 'title' => (string) $row->title, 'subject' => ['type' => (string) $row->subject_type, 'id' => (string) $row->subject_id, 'href' => $opens ? $subject['href'] : null],
             'status' => (string) $row->status, 'words' => self::statusWords($row), 'whole' => $row->way === 'whole', 'same_text' => $same, 'sent_by_me' => $sender,
             'sent_at' => self::iso($row->sent_at), 'completed_at' => self::iso($row->completed_at), 'checked_at' => self::iso($row->checked_at),
             'problem' => $row->status === 'open' && $row->last_problem !== null ? self::problemWords((string) $row->last_problem) : null,
@@ -680,7 +738,7 @@ class SignatureRequests
     private function tell(string $requestId, string $senderId, array $subject): void
     {
         foreach (DB::table('signature_request_signers')->where('request_id', $requestId)->whereNotNull('user_id')->where('user_id', '!=', $senderId)->pluck('user_id') as $userId) {
-            rescue(fn () => app(Notifier::class)->toPerson((string) $userId, 'signature', 2, fn () => __('A document waits for your signature'), fn () => $subject['title'], 'signature:'.$requestId, ['open' => $subject['href']]), null, false);
+            rescue(fn () => app(Notifier::class)->toPerson((string) $userId, 'signature', 2, fn () => __('A document waits for your signature'), fn () => $subject['title'], 'signature:'.$requestId, ['open' => self::PAGE]), null, false);
         }
     }
 

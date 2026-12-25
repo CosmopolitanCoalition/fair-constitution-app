@@ -4,6 +4,8 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use App\Services\Account\ExportSections;
+use App\Services\Flows\Civic\SignDocumentGuide;
+use App\Services\Flows\FlowHolder;
 use App\Services\Notifier\Notifier;
 use App\Services\Redlines\RedlineService;
 use App\Services\Redlines\ResidentAgreementService;
@@ -11,6 +13,7 @@ use App\Services\Signing\Paper\Papers;
 use App\Services\Signing\Paper\SignatureSheet;
 use App\Services\Signing\SignatureRequests;
 use App\Services\Signing\SignatureSubjects;
+use App\Services\Signing\SignatureTools;
 use App\Services\Signing\SigningProgram;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -455,7 +458,130 @@ class SignatureRequestsTest extends TestCase
         app(Papers::class)->write(['title' => 'Συμφωνία', 'facts' => [], 'sections' => []]);
     }
 
+    // ─── The pages, the assistant and the guide (lane 3) ─────
+
+    public function test_the_page_shows_a_person_the_own_documents_only(): void
+    {
+        $this->get('/signatures')->assertRedirect();
+        $this->connect();
+        $r = $this->send($this->ann, 'resident', $this->agreement());
+        $page = fn (User $u) => $this->actingAs($u)->get('/signatures')->assertOk()->viewData('page');
+        $this->assertSame('Personal/Signatures', $page($this->ben)['component']);
+        $this->assertSame([$r], array_column($page($this->ann)['props']['requests'], 'id'));
+        $ben = $page($this->ben)['props']['requests'][0];
+        $this->assertSame('https://docuseal.example.org/s/slug41x2', $ben['my']['link']);
+        $this->assertStringStartsWith('/economy/resident-agreements', $ben['subject']['href']);
+        $this->assertSame([], $page($this->eve)['props']['requests']);
+        $this->assertContains([(string) $this->ben->id, 'A document waits for your signature', 'signature:'.$r], $this->told);
+    }
+
+    public function test_the_sender_of_a_document_picks_members_by_name_and_nobody_else_reads_the_members(): void
+    {
+        [$org, $version] = $this->paper();
+        DB::table('org_memberships')->insert(['id' => (string) Str::uuid(), 'organization_id' => $org, 'user_id' => $this->ben->id, 'kind' => 'member', 'status' => 'active', 'applied_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
+        $this->actingAs($this->ann)->getJson("/signatures/members/$version?q=BEN")->assertOk()->assertExactJson(['people' => [['id' => (string) $this->ben->id, 'name' => 'Ben Resident']]]);
+        $this->getJson("/signatures/members/$version?q=%25")->assertOk()->assertExactJson(['people' => []]);
+        $this->getJson("/signatures/members/$version?q=Eve")->assertExactJson(['people' => []]);
+        foreach ([$this->ben, $this->eve] as $who) {
+            $this->actingAs($who)->getJson("/signatures/members/$version?q=ann")->assertForbidden();
+        }
+        $this->assertSame([['org_document', $version, true]], array_map(fn ($s) => [$s['type'], $s['id'], $s['people']], array_values(array_filter(app(SignatureSubjects::class)->sendable($this->ann), fn ($s) => $s['type'] === 'org_document'))));
+        $this->assertSame([], app(SignatureSubjects::class)->sendable($this->eve));
+    }
+
+    public function test_the_page_of_an_organization_offers_signatures_only_with_a_signing_program(): void
+    {
+        [$org] = $this->paper();
+        $this->assertFalse($this->requests()->offered($this->ann, $org));
+        $this->connect();
+        $this->assertTrue($this->requests()->offered($this->ann, $org));
+    }
+
+    public function test_the_assistant_sends_and_confirms_one_named_document_and_says_no_link(): void
+    {
+        $tools = app(SignatureTools::class);
+        $ann = (string) $this->ann->id;
+        $ben = (string) $this->ben->id;
+        $this->assertSame('You have no document to send for signature.', $tools->missing((string) $this->eve->id, 'sgr_send', ['document' => 'Trade pact']));
+        $this->connect();
+        $id = $this->agreement();
+        $args = $tools->prepared($ann, 'sgr_send', ['text' => 'Send the trade pact for signature']);
+        $this->assertSame(['document' => 'Trade pact'], $args);
+        $this->assertNull($tools->missing($ann, 'sgr_send', $args));
+        $this->assertStringContainsString('Trade pact', (string) $tools->missing($ann, 'sgr_send', ['document' => 'Another paper']));
+        $this->assertStringContainsString('out for signature', $tools->run($ann, 'sgr_send', $args)['text']);
+        $r = (string) DB::table('signature_requests')->where('subject_id', $id)->value('id');
+
+        $said = $tools->run($ben, 'sgr_list', []);
+        $this->assertStringContainsString('"Trade pact" waits for your signature.', $said['text']);
+        $this->assertStringNotContainsString('slug41', json_encode($said));
+        $this->assertSame('No document waits for a signature.', $tools->run((string) $this->eve->id, 'sgr_list', [])['text']);
+        $this->assertSame('No signature waits for your confirmation.', $tools->missing($ben, 'sgr_confirm', $args));
+        $this->seal->sign('41', 2);
+        $this->requests()->check($r);
+        $this->assertNull($tools->missing($ben, 'sgr_confirm', $args));
+        $tools->run($ben, 'sgr_confirm', $args);
+        $this->assertSame('active', DB::table('resident_agreements')->where('id', $id)->value('status'));
+        $this->assertNotNull($tools->missing((string) $this->eve->id, 'sgr_cancel', $args));
+        $this->assertStringContainsString('cancelled', $tools->run($ann, 'sgr_cancel', $args)['text']);
+        $this->assertSame('cancelled', $this->row($r)->status);
+    }
+
+    public function test_the_assistant_asks_who_signs_a_document_of_an_organization(): void
+    {
+        $this->connect();
+        [$org, $version] = $this->paper();
+        foreach ([$this->ben, $this->person('Ben Resident Junior')] as $u) {
+            DB::table('org_memberships')->insert(['id' => (string) Str::uuid(), 'organization_id' => $org, 'user_id' => $u->id, 'kind' => 'member', 'status' => 'active', 'applied_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
+        }
+        $tools = app(SignatureTools::class);
+        $title = app(SignatureSubjects::class)->find('org_document', $version)['title'];
+        $ask = fn (string $people) => $tools->missing((string) $this->ann->id, 'sgr_send', ['document' => $title, 'people' => $people]);
+        $this->assertStringContainsString('Who signs it?', (string) $ask(''));
+        $this->assertStringContainsString('Eve Outsider', (string) $ask('Eve Outsider'));
+        $this->assertStringContainsString('More than one member', (string) $ask('Ben'));
+        $this->assertNull($ask('Ben Resident, Ann Resident'), 'a full name fits one person');
+        $tools->run((string) $this->ann->id, 'sgr_send', ['document' => $title, 'people' => 'Ben Resident']);
+        $this->assertSame([(string) $this->ben->id], DB::table('signature_request_signers')->pluck('user_id')->map(fn ($v) => (string) $v)->all());
+    }
+
+    public function test_the_guide_goes_from_the_waiting_document_to_the_confirmation_and_holds_no_link(): void
+    {
+        $this->connect();
+        $id = $this->agreement();
+        $guide = app(SignDocumentGuide::class);
+        $as = fn (User $u, string $service, array $p = []) => $guide->run($service, FlowHolder::person($u), $p);
+        $this->assertSame([[$id, 'resident']], array_map(fn ($i) => [$i['id'], $i['keep']['type']], $as($this->ann, 'paper.sendable')['items']));
+        $this->assertSame('accepted', $as($this->ann, 'paper.send', ['document' => $id, 'type' => 'resident'])['status']);
+        $wait = $as($this->ben, 'paper.waiting');
+        $r = $wait['items'][0]['id'];
+        $this->assertSame(['refused', 'refused'], [$as($this->ben, 'paper.look', ['document' => $r])['status'], $as($this->eve, 'paper.look', ['document' => $r])['status']]);
+        $one = $as($this->ben, 'paper.one', ['answers' => ['pick' => ['id' => $r]]]);
+        $this->assertSame('/signatures', $one['link']['href']);
+        $this->assertStringNotContainsString('slug41', json_encode([$wait, $one, $as($this->ben, 'paper.kept')]));
+        $this->seal->sign('41', 2);
+        $this->assertSame('accepted', $as($this->ben, 'paper.look', ['document' => $r])['status']);
+        $this->assertSame('accepted', $as($this->ben, 'paper.confirm', ['document' => $r])['status']);
+        $this->assertSame('active', DB::table('resident_agreements')->where('id', $id)->value('status'));
+        $this->assertSame([['key' => 'sd_gone']], $as($this->eve, 'paper.one', ['answers' => ['pick' => ['id' => $r]]])['lines']);
+        $words = json_decode((string) file_get_contents(resource_path('js/i18n/locales/en/c_flow_org.json')), true);
+        foreach (SignDocumentGuide::KEYS as $key) {
+            $this->assertArrayHasKey($key, $words);
+        }
+    }
+
     // ─── Helpers ─────────────────────────────────────────────
+
+    /** @return array{0: string, 1: string} The organization of Ann with one document: the organization and the version. */
+    private function paper(): array
+    {
+        [$org] = $this->contract();
+        [$package, $version] = [(string) Str::uuid(), (string) Str::uuid()];
+        DB::table('org_document_packages')->insert(['id' => $package, 'organization_id' => $org, 'key' => 'house', 'name' => 'House rules', 'kind' => 'other', 'status' => 'active']);
+        DB::table('org_document_package_versions')->insert(['id' => $version, 'package_id' => $package, 'version_no' => 1, 'content' => 'Shut the door.', 'created_at' => now()]);
+
+        return [$org, $version];
+    }
 
     private function requests(): SignatureRequests
     {
