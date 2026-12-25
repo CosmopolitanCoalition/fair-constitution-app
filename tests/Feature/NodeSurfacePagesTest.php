@@ -233,6 +233,9 @@ class NodeSurfacePagesTest extends TestCase
         $this->get('/connections')->assertInertia(fn (Assert $p) => $p->component('Personal/Connections')
             ->has('scopes')->has('keys', 0)->has('secrets', 0)->has('types')->has('shared', 0)->has('incoming', 0)
             ->has('organizations', 0)->where('twoFactorOn', false)->has('pending', 0));
+        // A key gives its scopes as a list. As JSON text the page of its owner did not draw: no title and no h1.
+        \App\Support\ApiKeys::issue($operator->id, 'My phone', ['dav'], null);
+        $this->actingAs($operator)->get('/connections')->assertInertia(fn (Assert $p) => $p->has('keys', 1)->where('keys.0.scopes', ['dav'])->where('keys.0.name', 'My phone'));
 
         $this->get('/connections/security')->assertInertia(fn (Assert $p) => $p->component('Personal/Security')
             ->where('twoFactor.on', false)->where('twoFactor.recovery_left', 0)->has('passkeys', 0)->has('identities', 0)->has('available', 0)

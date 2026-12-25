@@ -99,7 +99,7 @@ function runDrill() {
 
         <!-- Who watches this node. -->
         <section class="app-setting-card" aria-labelledby="nwc-watched">
-            <h3 id="nwc-watched">{{ t('c_personal.nwc_watched_title') }}</h3>
+            <h2 id="nwc-watched">{{ t('c_personal.nwc_watched_title') }}</h2>
             <p class="muted">{{ t('c_personal.nwc_watched_intro') }}</p>
             <p v-if="!watches.watched_by.length" class="muted">{{ t('c_personal.nwc_watched_none') }}</p>
             <ul v-else class="nwc-list">
@@ -112,7 +112,7 @@ function runDrill() {
                 </li>
             </ul>
             <form v-if="operator" class="nwc-form" @submit.prevent="askWatch">
-                <h4>{{ t('c_personal.nwc_ask_title') }}</h4>
+                <h3>{{ t('c_personal.nwc_ask_title') }}</h3>
                 <p v-if="!watches.links.length" class="muted">
                     {{ t('c_personal.nwc_no_links') }} <Link href="/settings/sharing?part=links">{{ t('c_personal.nwc_no_links_go') }}</Link>
                 </p>
@@ -133,7 +133,7 @@ function runDrill() {
                 </template>
             </form>
             <form v-if="operator && watches.watched_by.some(w => w.status === 'active')" class="nwc-form" @submit.prevent="goQuiet">
-                <h4>{{ t('c_personal.nwc_quiet_title') }}</h4>
+                <h3>{{ t('c_personal.nwc_quiet_title') }}</h3>
                 <p class="muted">{{ t('c_personal.nwc_quiet_intro') }}</p>
                 <Field id="nwc-quiet-minutes" :label="t('c_personal.nwc_quiet_minutes')">
                     <template #control="{ id }"><input :id="id" v-model.number="quiet.minutes" type="number" min="1" max="1440" class="field-input"></template>
@@ -148,7 +148,7 @@ function runDrill() {
 
         <!-- What this node watches. -->
         <section class="app-setting-card" aria-labelledby="nwc-watching">
-            <h3 id="nwc-watching">{{ t('c_personal.nwc_watching_title') }}</h3>
+            <h2 id="nwc-watching">{{ t('c_personal.nwc_watching_title') }}</h2>
             <p v-if="!watches.watching.length" class="muted">{{ t('c_personal.nwc_watching_none') }}</p>
             <div v-for="w in watches.watching" :key="w.id" class="nwc-item">
                 <p class="cluster">
@@ -176,7 +176,7 @@ function runDrill() {
 
         <!-- Copies of this node on a copy home. -->
         <section class="app-setting-card" aria-labelledby="nwc-copies">
-            <h3 id="nwc-copies">{{ t('c_personal.nwc_copies_title') }}</h3>
+            <h2 id="nwc-copies">{{ t('c_personal.nwc_copies_title') }}</h2>
             <p class="muted">{{ t('c_personal.nwc_copies_intro') }}</p>
             <p class="settings-notice">{{ t('c_personal.nwc_key_where') }}</p>
             <form v-if="operator" class="nwc-form" @submit.prevent="chooseHome">
@@ -232,7 +232,7 @@ function runDrill() {
 
         <!-- The restore drill. -->
         <section v-if="operator && allCopies.length" class="app-setting-card" aria-labelledby="nwc-drill">
-            <h3 id="nwc-drill">{{ t('c_personal.nwc_drill_title') }}</h3>
+            <h2 id="nwc-drill">{{ t('c_personal.nwc_drill_title') }}</h2>
             <p class="muted">{{ t('c_personal.nwc_drill_intro') }}</p>
             <form class="nwc-form" @submit.prevent="runDrill">
                 <Field id="nwc-drill-copy" :label="t('c_personal.nwc_drill_copy')"><template #control="{ id }"><select :id="id" v-model="drill.copy_id" required class="select">
@@ -277,7 +277,7 @@ function runDrill() {
 
         <!-- Copies this node keeps for other nodes. -->
         <section class="app-setting-card" aria-labelledby="nwc-held">
-            <h3 id="nwc-held">{{ t('c_personal.nwc_held_title') }}</h3>
+            <h2 id="nwc-held">{{ t('c_personal.nwc_held_title') }}</h2>
             <p class="muted">{{ t('c_personal.nwc_held_intro', { space: size(state.hold_settings?.space_bytes || 0), keep: state.hold_settings?.keep || 0 }) }}</p>
             <p v-if="!(state.held || []).length" class="muted">{{ t('c_personal.nwc_held_none') }}</p>
             <ul v-else class="nwc-list">

@@ -71,7 +71,8 @@
 .hh-choice-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
 .hh-speaker { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .hh-speaker > .hh-choice { flex: 1 1 min(100%, 22rem); min-inline-size: 0; }
-.hh-choice .frame-row-main { flex: 1; min-inline-size: 0; }
+/* The words keep a readable column: a chip that does not fit beside them goes to the next line. */
+.hh-choice .frame-row-main { flex: 1 1 7rem; min-inline-size: 0; }
 .hh-choice { flex-wrap: wrap; }
 .hh-sr { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .hh-bullets { margin: var(--space-2) 0; padding-inline-start: var(--space-5); }

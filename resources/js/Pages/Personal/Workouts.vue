@@ -476,6 +476,8 @@ onMounted(load);
 <style scoped>
 .wkm-msg { justify-self: start; }
 .wkm-wrap { flex-wrap: wrap; }
+/* The words keep a readable column: long buttons go under them, they never squeeze them to one letter. */
+.wkm-wrap > .frame-row-main { flex: 1 1 14rem; }
 .wkm-top { align-items: flex-start; }
 .wkm-gap { margin-block-start: var(--space-4); }
 .wkm-day { display: grid; gap: var(--space-2); align-content: start; min-inline-size: 0; border: 1px solid var(--gov-border); border-radius: var(--radius-lg); padding: var(--space-3); margin: 0; }
