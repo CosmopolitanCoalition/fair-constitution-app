@@ -16,6 +16,7 @@ use App\Models\MatrixRoom;
 use App\Models\PanelJudge;
 use App\Models\SocialSpace;
 use App\Models\User;
+use App\Services\Organizations\Groups\OrgRooms;
 use App\Services\Invites\InviteService;
 use App\Services\Matrix\LiveKitTokenService;
 use App\Services\Matrix\MatrixClientService;
@@ -239,7 +240,9 @@ class GuestCalls
         }
 
         return match ($ref['kind']) {
-            'private' => ($space = SocialSpace::query()->find($ref['id'])) !== null && app(PrivateRoomService::class)->isMember($space, $user),
+            // W-1114: in a room of an organization only its officers bring a guest.
+            'private' => ($space = SocialSpace::query()->find($ref['id'])) !== null && app(PrivateRoomService::class)->isMember($space, $user)
+                && (($org = OrgRooms::organizationOf($space)) === null || OrgRooms::hosts($org, $user)),
             'board' => ($board = Board::query()->find($ref['id'])) !== null && app(BoardRoomAccess::class)->allows($user, $board),
             default => true, // a public meeting: any signed-in person may join it, so any signed-in person may invite
         };
@@ -253,13 +256,22 @@ class GuestCalls
         }
         try {
             return match ($ref['kind']) {
-                'private' => (string) SocialSpace::query()->whereKey($ref['id'])->value('owner_user_id') === (string) $user->getKey(),
+                'private' => $this->hostsPrivateRoom($user, (string) $ref['id']),
                 'committee' => $this->isCommitteeChair($user, $ref['id']),
                 default => (bool) (app(RoomFloorService::class)->view($ref['kind'], $ref['id'], $user)['canPreside'] ?? false),
             };
         } catch (Throwable) {
             return false;
         }
+    }
+
+    /** The owner of a private room, or an officer of the organization the room belongs to (W-1114). */
+    private function hostsPrivateRoom(User $user, string $id): bool
+    {
+        $space = SocialSpace::query()->find($id);
+        $org = OrgRooms::organizationOf($space);
+
+        return $org !== null ? OrgRooms::hosts($org, $user) : $space !== null && (string) $space->owner_user_id === (string) $user->getKey();
     }
 
     private function isCommitteeChair(User $user, string $meetingId): bool

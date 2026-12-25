@@ -7,6 +7,7 @@ use App\Models\SocialMembership;
 use App\Models\SocialSpace;
 use App\Models\User;
 use App\Services\Matrix\MatrixRoomCreationService;
+use App\Services\Organizations\Groups\OrgRooms;
 use App\Services\Rooms\RoomRules;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -193,7 +194,10 @@ class PrivateRoomService
         }
         $store = $this->roomRules();
         $rule = $store->of(RoomRules::PRIVATE_ROOM, (string) $space->id, RoomRules::ALL, $this->ownerId($space));
-        $admins = $store->admins($rule, array_keys($members), $this->ownerId($space));
+        // W-1114: a room of an organization has no owner. Its officers are the admins.
+        $org = OrgRooms::organizationOf($space);
+        $admins = $org !== null ? ['admins' => RoomRules::FEW, 'admin_ids' => OrgRooms::hostsAmong($org, array_map('strval', array_keys($members)))]
+            : $store->admins($rule, array_keys($members), $this->ownerId($space));
 
         return [
             'history' => $rule['history'],
@@ -226,6 +230,9 @@ class PrivateRoomService
             return ['problem' => __('Choose who reads the earlier messages.'), 'status' => 422];
         }
         $mode = $data['admins'] ?? null;
+        if ($mode !== null && OrgRooms::organizationOf($space) !== null) {
+            return ['problem' => __('The officers of the organization are the admins of this room.'), 'status' => 422];
+        }
         $ids = null;
         if ($mode !== null) {
             $ids = [];
@@ -262,6 +269,12 @@ class PrivateRoomService
     public function leave(SocialSpace $space, User $user): void
     {
         if ((string) $space->owner_user_id === (string) $user->getKey()) {
+            return;
+        }
+        // W-1114: a person who leaves a room of an organization is not put back.
+        if (OrgRooms::organizationOf($space) !== null) {
+            OrgRooms::left($space, $user);
+
             return;
         }
 

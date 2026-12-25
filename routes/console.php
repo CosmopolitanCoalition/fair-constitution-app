@@ -436,6 +436,9 @@ Schedule::command('sites:toolkit-orders')->hourly()->withoutOverlapping(30)->run
 // W-1106: the Discord roles of membership levels that a change missed. No member with a Discord ID means one small read.
 Schedule::command('discord:roles-sweep')->hourly()->withoutOverlapping(30)->runInBackground()->onOneServer();
 
+// W-1114: the groups that follow a Discord role, and the rooms of organizations. No linked member and no room means two small reads. It waits for Discord, so the clock does not wait for it.
+Schedule::command('org:rooms-sweep')->hourlyAt(20)->withoutOverlapping(30)->runInBackground()->noWait()->onOneServer();
+
 // W-1104: the repeat payments of ended memberships a provider has not ended yet. None open means one small indexed read.
 Schedule::command('payments:subscriptions-sweep')->hourly()->withoutOverlapping(30)->runInBackground()->onOneServer();
 

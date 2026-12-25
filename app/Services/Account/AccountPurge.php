@@ -151,6 +151,10 @@ class AccountPurge
             ['import_items', fn (Builder $q, string $uid) => $q->where('user_id', $uid)->where('kind', 'archive')],
             ['outside_archive_accounts', $held],
             ['outside_archive_reposts', $held],
+            // W-1114: the Discord account a member linked, and the groups and rooms of organizations.
+            ['org_discord_members', $own],
+            ['org_group_members', $own],
+            ['org_room_leaves', $own],
         ];
     }
 

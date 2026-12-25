@@ -38,6 +38,7 @@ final class DiscordRoleSignal
      */
     public static function changed(string $organizationId, string $userId): void
     {
+        \App\Services\Organizations\Groups\OrgRoomSignal::changed($organizationId, $userId); // W-1114: the rooms and groups of the person
         if (! self::ready() || ! Str::isUuid($organizationId) || ! Str::isUuid($userId)) {
             return;
         }

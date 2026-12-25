@@ -93,7 +93,11 @@ class ExportSections
             ])],
             'timers' => ['timers/timers.json' => self::json($this->rows('person_timers', fn ($q) => $q->where('user_id', $userId)))],
             'settings' => ['settings/settings.json' => self::json($this->settings($userId))],
-            'connections' => ['connections/connections.json' => self::json($this->connections($userId))],
+            // W-1114: with the groups of organizations the person is in, and the Discord account they linked there.
+            'connections' => ['connections/connections.json' => self::json($this->connections($userId)), 'connections/organization-groups.json' => self::json([
+                'groups' => $this->rows('org_group_members', fn ($q) => $q->where('user_id', $userId)),
+                'discord' => $this->rows('org_discord_members', fn ($q) => $q->where('user_id', $userId)->select(['id', 'organization_id', 'discord_user_id', 'created_at'])),
+            ])],
             'households' => ['households/households.json' => self::json($this->households($userId))],
             // W-1114: the archive of own posts from other platforms.
             'archive' => ['posts/archive.json' => self::json([

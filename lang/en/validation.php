@@ -982,6 +982,7 @@ return [
         'speed' => 'speed',
         'spf' => 'sender name',
         'spoken_name' => 'spoken name',
+        'stamp' => 'preview',
         'start' => 'start',
         'starts' => 'start time',
         'starts_at' => 'starts at',

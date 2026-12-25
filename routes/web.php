@@ -687,6 +687,35 @@ Route::middleware('auth')->group(function () {
     Route::put('/organizations/{organization}/discord-roles/me', [$dr, 'mine'])->whereUuid('organization')->middleware('throttle:20,1,org-discord-save')->name('organizations.discord-roles.mine');
     Route::put('/organizations/{organization}/discord-roles/levels/{level}', [$dr, 'level'])->whereUuid(['organization', 'level'])->middleware('throttle:30,1,org-discord-save')->name('organizations.discord-roles.level');
     Route::post('/organizations/{organization}/discord-roles/check', [$dr, 'check'])->whereUuid('organization')->middleware('throttle:6,1,org-discord-check')->name('organizations.discord-roles.check');
+    // W-1114: groups and rooms of an organization, and the setup of both from a Discord server.
+    Route::prefix('/organizations/{organization}')->whereUuid(['organization', 'group', 'member', 'room', 'setup', 'link'])->group(function () {
+        $og = \App\Http\Controllers\Organizations\OrgGroupsController::class;
+        Route::get('/groups', [$og, 'show'])->middleware('throttle:120,1,org-groups')->name('organizations.groups');
+        Route::post('/groups', [$og, 'create'])->middleware('throttle:60,1,org-groups-save')->name('organizations.groups.create');
+        Route::put('/groups/{group}', [$og, 'change'])->middleware('throttle:60,1,org-groups-save')->name('organizations.groups.change');
+        Route::delete('/groups/{group}', [$og, 'remove'])->middleware('throttle:60,1,org-groups-save')->name('organizations.groups.remove');
+        Route::get('/groups/{group}/members', [$og, 'members'])->middleware('throttle:120,1,org-group-members')->name('organizations.groups.members');
+        Route::put('/groups/{group}/members/{member}', [$og, 'add'])->middleware('throttle:120,1,org-group-people')->name('organizations.groups.members.add');
+        Route::delete('/groups/{group}/members/{member}', [$og, 'take'])->middleware('throttle:120,1,org-group-people')->name('organizations.groups.members.take');
+        Route::post('/rooms', [$og, 'createRoom'])->middleware('throttle:60,1,org-rooms-save')->name('organizations.rooms.create');
+        Route::put('/rooms/{room}', [$og, 'changeRoom'])->middleware('throttle:60,1,org-rooms-save')->name('organizations.rooms.change');
+        Route::delete('/rooms/{room}', [$og, 'closeRoom'])->middleware('throttle:60,1,org-rooms-save')->name('organizations.rooms.close');
+        Route::post('/rooms/{room}/enter', [$og, 'enterRoom'])->middleware('throttle:60,1,org-rooms-enter')->name('organizations.rooms.enter');
+
+        $ds = \App\Http\Controllers\Organizations\OrgDiscordSetupController::class;
+        Route::get('/discord-setup', [$ds, 'show'])->middleware('throttle:120,1,org-dsetup')->name('organizations.discord-setup');
+        Route::post('/discord-setup', [$ds, 'read'])->middleware('throttle:10,1,org-dsetup-read')->name('organizations.discord-setup.read');
+        Route::get('/discord-setup/waiting', [$ds, 'waiting'])->middleware('throttle:10,1,org-dsetup-waiting')->name('organizations.discord-setup.waiting');
+        Route::post('/discord-setup/waiting/{member}', [$ds, 'confirm'])->middleware('throttle:60,1,org-dsetup-save')->name('organizations.discord-setup.confirm');
+        Route::post('/discord-setup/invite', [$ds, 'invite'])->middleware('throttle:10,1,org-dsetup-invite')->name('organizations.discord-setup.invite');
+        Route::post('/discord-setup/ask', [$ds, 'ask'])->middleware('throttle:10,1,org-dsetup-invite')->name('organizations.discord-setup.ask');
+        Route::post('/discord-setup/me/{way}', [$ds, 'prove'])->whereIn('way', ['code', 'check', 'account'])->middleware('throttle:20,1,org-dsetup-me')->name('organizations.discord-setup.prove');
+        Route::delete('/discord-setup/links/{link}', [$ds, 'unlink'])->middleware('throttle:60,1,org-dsetup-save')->name('organizations.discord-setup.unlink');
+        Route::get('/discord-setup/{setup}', [$ds, 'preview'])->middleware('throttle:120,1,org-dsetup')->name('organizations.discord-setup.preview');
+        Route::put('/discord-setup/{setup}', [$ds, 'choose'])->middleware('throttle:120,1,org-dsetup-choose')->name('organizations.discord-setup.choose');
+        Route::post('/discord-setup/{setup}/apply', [$ds, 'apply'])->middleware('throttle:10,1,org-dsetup-apply')->name('organizations.discord-setup.apply');
+        Route::delete('/discord-setup/{setup}', [$ds, 'forget'])->middleware('throttle:30,1,org-dsetup-save')->name('organizations.discord-setup.forget');
+    });
 });
 // Lane org-proceedings (W-0697, W-0699): the motions, meetings and internal disputes of an organization or a household.
 Route::get('/organizations/{organization}/proceedings', [\App\Http\Controllers\Proceedings\BodyProceedingsController::class, 'organization'])

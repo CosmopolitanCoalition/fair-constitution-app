@@ -161,11 +161,16 @@ class Broadcasts
         };
     }
 
-    /** True when the person owns this private room. A public room has no host. */
+    /** True when the person owns this private room, or is an officer of its organization. A public room has no host. */
     public function hosts(User $user, string $room): bool
     {
         $space = $room !== '' ? MatrixRoom::query()->where('matrix_room_id', $room)->where('entity_type', MatrixRoom::ENTITY_SOCIAL_SPACE)->value('entity_id') : null;
-        $owner = $space ? DB::table('social_spaces')->where('id', $space)->value('owner_user_id') : null;
+        $row = $space ? DB::table('social_spaces')->where('id', $space)->first() : null;
+        // W-1114: the officers host a room of their organization.
+        if (($row->owner_org_id ?? null) !== null) {
+            return \App\Services\Organizations\Groups\OrgRooms::hosts((string) $row->owner_org_id, $user);
+        }
+        $owner = $row->owner_user_id ?? null;
 
         return $owner !== null && (string) $owner === (string) $user->getKey();
     }

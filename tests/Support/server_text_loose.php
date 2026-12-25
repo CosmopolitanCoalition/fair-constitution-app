@@ -246,7 +246,7 @@ return [
     'app/Services/OpenSocial/SocialWire.php#call' => 1,
     'app/Services/Organizations/CoalitionSeedService.php#ensure' => 2,
     'app/Services/Organizations/CoalitionSeedService.php#teardown' => 1,
-    'app/Services/Organizations/Discord/HttpDiscordRoleApi.php#list' => 2,
+    'app/Services/Organizations/Discord/HttpDiscordRoleApi.php#get' => 2,
     'app/Services/Organizations/Discord/HttpDiscordRoleApi.php#send' => 2,
     'app/Services/Organizations/OrgAccounts.php#client' => 1,
     'app/Services/Organizations/OrgAccounts.php#keyClient' => 1,
