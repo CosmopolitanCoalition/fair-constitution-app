@@ -238,6 +238,8 @@ class GuestCallController extends Controller
         return $extra + [
             'room' => $ref === null ? null : ['kind' => $ref['kind'], 'title' => $ref['title'], 'private' => $ref['private'], 'open' => $ref['open'], 'encrypted' => $ref['encrypted']],
             'public_meeting' => $recorded,
+            // Work row W-1119: a guest is told before the entry that the call is recorded now.
+            'recorded' => $ref !== null && app(\App\Services\Recordings\MeetingRecordings::class)->active($ref) !== null,
             'secure' => $request->isSecure(),
             'signed_in' => $request->user() !== null,
             'suggested_name' => $request->user()?->display_name ?: null,

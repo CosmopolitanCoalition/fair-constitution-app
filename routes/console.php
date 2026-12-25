@@ -119,6 +119,8 @@ Schedule::command('offers:resend')->everyFiveMinutes()->withoutOverlapping(5)->r
 Schedule::command('code:resend-offers')->everyFiveMinutes()->withoutOverlapping(5)->runInBackground()->onOneServer();
 // Work row W-0967: pieces of meeting audio whose queue message was lost are queued again, and the transcripts of ended meetings close. Nothing waiting means two small queries.
 Schedule::command('transcripts:pump')->everyMinute()->withoutOverlapping(5)->runInBackground()->onOneServer();
+// Work row W-1119: a recording ends when its meeting closed or its device is silent, and the work on the files of an ended one is queued again when its message was lost. Nothing waiting means two small queries.
+Schedule::command('recordings:pump')->everyMinute()->withoutOverlapping(5)->runInBackground()->onOneServer();
 // Work row W-0936: the files of docket attachments that left with a demo session are removed from the disk. Nothing to remove means one small query.
 Schedule::command('cases:purge-attachments')->hourly()->withoutOverlapping(10)->runInBackground()->onOneServer();
 // Lane GF8: one notice for each role a person gained, naming the guide for it. Only people with a notice device; bounded chunks.

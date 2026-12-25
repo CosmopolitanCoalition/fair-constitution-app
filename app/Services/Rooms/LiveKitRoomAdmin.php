@@ -88,6 +88,22 @@ class LiveKitRoomAdmin
         return $count;
     }
 
+    /**
+     * Work row W-1119: facts of the running call that every person in it gets at once from the call server, also a call
+     * guest and a person of another box. An empty call has nobody to tell, so a missing room counts as told.
+     *
+     * @param  array<string, bool|string>  $facts
+     */
+    public function tellRoom(string $room, array $facts): bool
+    {
+        $response = $this->call('UpdateRoomMetadata', $room, ['room' => $room, 'metadata' => $facts === [] ? '' : json_encode($facts)]);
+        if ($response->successful() || $this->notFound($response)) {
+            return true;
+        }
+
+        throw new RuntimeException(__('The call server did not answer (HTTP :status).', ['status' => $response->status()]));
+    }
+
     /** The room service address: the call server address inside the box, as http or https. */
     public function baseUrl(): string
     {

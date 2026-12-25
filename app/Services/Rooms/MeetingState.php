@@ -8,6 +8,9 @@ use App\Models\MatrixRoom;
 use App\Models\User;
 use App\Services\Broadcast\Broadcasts;
 use App\Services\Broadcast\Cohosts;
+use App\Services\Recordings\MeetingRecordings;
+use App\Services\Recordings\RecordingFiles;
+use App\Services\Recordings\RecordingSizing;
 use App\Services\Transcripts\LiveCaptions;
 use App\Services\Transcripts\MeetingTranscripts;
 use Illuminate\Support\Facades\DB;
@@ -19,7 +22,7 @@ use RuntimeException;
  * spoken words (Voice\CallWindowVoice) and the assistant tools (MeetingTools) all read this class.
  *
  * A PART OF A MEETING (an "item") says:
- *   key          transcript | captions | broadcast (KEYS names the order; a later part adds its own key)
+ *   key          transcript | recording | captions | broadcast (KEYS names the order; a later part adds its own key)
  *   on           the part runs now in this room. Every person in the call sees it
  *   mine         it runs for or by this person
  *   by           who turned it on, or null
@@ -27,13 +30,20 @@ use RuntimeException;
  *   can_on       this person may turn it on now
  *   can_off      this person may turn it off now
  *   needs        what the act of this moment asks for: 'reason' (a written reason to turn it off),
- *                'places' (the places a broadcast goes to), or null
+ *                'places' (the places a broadcast goes to), 'publish' (what happens with a recording at
+ *                the end), or null
  *   others       broadcasts of other people that this person ends by turning it off. An own one ends first
  *   why          one plain sentence when this person may not change it, or null
+ *
+ * The recording says also: id (the recording that runs), audience ('members' or 'public'), auto (it is
+ * published by itself at the end), waits (its device sends nothing now), hours (the room on the disk) and
+ * past (the address of the earlier recordings this person may watch).
  *
  * NO RULE IS HERE. Each part has its owner and its rules stay there:
  *   transcript   MeetingTranscripts and TranscriptPower: the presiding role or the owner of the room.
  *                Off in a public body: only with the power the body gave, and with a reason
+ *   recording    MeetingRecordings: the presiding person or the owner of the room starts it from the browser
+ *                (lib/callRecording.js); that person and the host end it
  *   captions     LiveCaptions: any person who may read the room, for that person. Nobody is told who
  *                reads captions; the room sees only that somebody does
  *   broadcast    Broadcasts and Cohosts: a person in the room starts an own one; its owner, the host
@@ -50,12 +60,14 @@ class MeetingState
 {
     public const TRANSCRIPT = 'transcript';
 
+    public const RECORDING = 'recording';
+
     public const CAPTIONS = 'captions';
 
     public const BROADCAST = 'broadcast';
 
     /** The parts, in the order a person sees them. */
-    public const KEYS = [self::TRANSCRIPT, self::CAPTIONS, self::BROADCAST];
+    public const KEYS = [self::TRANSCRIPT, self::RECORDING, self::CAPTIONS, self::BROADCAST];
 
     /** The body or private room behind a call room: the entity of the Matrix room => the kind of GuestCalls. */
     private const KINDS = [
@@ -71,6 +83,7 @@ class MeetingState
         private readonly LiveCaptions $captions,
         private readonly Broadcasts $broadcasts,
         private readonly Cohosts $cohosts,
+        private readonly MeetingRecordings $recordings,
     ) {}
 
     // =========================================================================
@@ -129,6 +142,7 @@ class MeetingState
             'kind' => $ref['kind'] ?? null, 'id' => $ref['id'] ?? null,
             'items' => array_values(array_filter([
                 $ref === null ? null : $this->transcript($user, $ref),
+                $ref === null ? $this->recordingAway($user, $place) : $this->recording($user, $ref),
                 $ref === null ? null : $this->captionsOf($user, $ref),
                 $this->broadcast($user, $place),
             ])),
@@ -151,7 +165,7 @@ class MeetingState
         $names = $seat->isAdmitted() ? [] : ['by' => null];
 
         return ['room' => 'guest:'.$seat->getKey(), 'kind' => null, 'id' => null,
-            'items' => array_map(fn (array $item) => ['why' => $needs, 'can_on' => false, 'can_off' => false, 'needs' => null] + $names + $item, $view['items'])];
+            'items' => array_map(fn (array $item) => ['why' => $needs, 'can_on' => false, 'can_off' => false, 'needs' => null] + $names + (array_key_exists('past', $item) ? ['past' => null, 'hours' => null] : []) + $item, $view['items'])];
     }
 
     /** One part of a view, or null. */
@@ -196,6 +210,48 @@ class MeetingState
                 default => __('Only the presiding person or the owner of this room changes this.'),
             },
         ]);
+    }
+
+    /** @return array<string, mixed>|null */
+    private function recording(?User $user, array $ref): ?array
+    {
+        if (! $this->recordings->ready()) {
+            return null;
+        }
+        $r = $this->recordings->active($ref);
+        $may = $this->recordings->mayTurn($user, $ref);
+        $mine = $r !== null && $user !== null && (string) $r->started_by_user_id === (string) $user->getKey();
+        $closed = $r === null ? $this->recordings->closed($ref) : null;
+        $canOn = $r === null && $may && $closed === null;
+        $canOff = $r !== null && ($mine || $may);
+        $by = (string) ($r->started_by_user_id ?? '');
+        $private = $r === null ? (bool) $ref['private'] : (bool) $r->is_private;
+
+        return self::row(self::RECORDING, [
+            'on' => $r !== null, 'mine' => $mine, 'by' => $by === '' ? null : (CandidacyPanel::displayNames([$by])[$by] ?? null),
+            'can_on' => $canOn, 'can_off' => $canOff, 'needs' => $canOn ? 'publish' : null,
+            'why' => $canOn || $canOff ? null : ($r === null && $closed !== null ? $closed : __('Only the presiding person or the owner of this room changes this.')),
+            'id' => $mine ? (string) $r->id : null, 'audience' => $private ? 'members' : 'public',
+            'auto' => $r === null ? ! $private : $r->publish === MeetingRecordings::AUTO, 'waits' => $r !== null && $this->recordings->waits($r),
+            'hours' => $canOn ? app(RecordingSizing::class)->hours(app(RecordingFiles::class)->root()) : null,
+            'past' => $this->recordings->hasPast($user, $ref) ? '/recordings?'.http_build_query(['kind' => $ref['kind'], 'id' => $ref['id']]) : null,
+        ]);
+    }
+
+    /** The sign for a person of this box in a room of another box, while its recording runs there. @return array<string, mixed>|null */
+    private function recordingAway(?User $user, array $place): ?array
+    {
+        $far = $user === null || $place['room'] === '' ? null : $this->cohosts->awayView($user, $place['room']);
+
+        return ($far['recorded'] ?? false) === true ? self::row(self::RECORDING, ['on' => true, 'why' => __('The box of this room makes the recording.')]) : null;
+    }
+
+    /** Is this room of this box recorded now? For the other box of a person in the call (Cohosts). */
+    public function recorded(string $room): bool
+    {
+        $ref = $this->place($room)['ref'];
+
+        return $ref !== null && $this->recordings->active($ref) !== null;
     }
 
     /** @return array<string, mixed> */
@@ -285,6 +341,17 @@ class MeetingState
         }
         if ($ref === null) {
             throw new RuntimeException(__('This room has no such part.'));
+        }
+        if ($key === self::RECORDING) {
+            if ($on) {
+                throw new RuntimeException(__('The recording starts in the call window. The picture comes from your browser.'));
+            }
+            $r = $this->recordings->active($ref);
+            if ($r !== null) {
+                $this->recordings->stop($by, $r);
+            }
+
+            return;
         }
         if ($key === self::CAPTIONS) {
             $on ? $this->captions->want($by, $ref) : $this->captions->stop($by, $ref);

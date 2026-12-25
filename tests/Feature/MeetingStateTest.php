@@ -2,24 +2,13 @@
 
 namespace Tests\Feature;
 
-use App\Models\MatrixRoom;
-use App\Models\PublicRecord;
-use App\Models\User;
 use App\Services\Assistant\MeetingTools;
 use App\Services\Assistant\Voice\CallWindowVoice;
-use App\Services\Matrix\MatrixPostingGateService;
-use App\Services\PublicRecordService;
 use App\Services\Rooms\MeetingState;
 use App\Services\Transcripts\LiveCaptions;
 use App\Services\Transcripts\MeetingTranscripts;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
-use Tests\Feature\Rooms\GuestCallFixture;
+use Tests\Feature\Rooms\MeetingFixture;
 use Tests\TestCase;
 
 /**
@@ -29,161 +18,7 @@ use Tests\TestCase;
  */
 class MeetingStateTest extends TestCase
 {
-    use GuestCallFixture;
-
-    /** @var list<string> the users the room gate refuses */
-    public static array $refused = [];
-
-    protected function setUp(): void
-    {
-        parent::setUp();
-        self::$refused = [];
-        Cache::flush();
-        Storage::fake('local');
-        Http::fake(fn () => Http::response([], 404)); // no stream server and no speech service answers
-        config(['room_broadcast.secret' => 'test-stream-server-secret', 'room_broadcast.pipes' => sys_get_temp_dir().'/mt-'.Str::random(6)]);
-        $this->setUpGuestCalls();
-        foreach (['matrix_rooms', 'social_spaces', 'dock_states', 'social_profiles'] as $table) {
-            Schema::dropIfExists($table);
-        }
-        Schema::create('matrix_rooms', function ($t) {
-            $t->uuid('id')->primary();
-            $t->string('matrix_room_id');
-            $t->string('entity_type')->nullable();
-            $t->uuid('entity_id')->nullable();
-            $t->uuid('jurisdiction_id')->nullable();
-            $t->timestampTz('tombstoned_at')->nullable();
-            $t->timestampsTz();
-            $t->softDeletesTz();
-        });
-        Schema::create('social_spaces', function ($t) {
-            $t->uuid('id')->primary();
-            $t->uuid('owner_user_id')->nullable();
-        });
-        Schema::create('social_profiles', function ($t) {
-            $t->uuid('id')->primary();
-            $t->uuid('user_id');
-            $t->string('display_name')->nullable();
-            $t->string('handle')->nullable();
-            $t->string('visibility')->default('public');
-            $t->timestampsTz();
-            $t->softDeletesTz();
-        });
-        // The motions of a legislature, with the columns the Motion model writes. A migration below adds rule_payload.
-        Schema::create('motions', function ($t) {
-            $t->uuid('id')->primary();
-            $t->uuid('session_id');
-            $t->uuid('bill_id')->nullable();
-            $t->uuid('moved_by_member_id')->nullable();
-            $t->uuid('seconded_by_member_id')->nullable();
-            $t->text('text')->nullable();
-            $t->string('kind');
-            $t->string('status');
-            $t->uuid('vote_id')->nullable();
-            $t->text('amendment_text')->nullable();
-            $t->timestampTz('expires_at')->nullable();
-            $t->text('put_demands')->nullable();
-            $t->integer('priority')->nullable();
-            $t->uuid('consolidated_into_id')->nullable();
-            $t->uuid('target_vote_id')->nullable();
-            $t->timestampTz('target_closes_at')->nullable();
-            $t->timestampsTz();
-            $t->softDeletesTz();
-        });
-        Schema::create('legislature_sessions', function ($t) {
-            $t->uuid('id')->primary();
-            $t->uuid('legislature_id');
-        });
-        Schema::create('legislatures', function ($t) {
-            $t->uuid('id')->primary();
-            $t->uuid('jurisdiction_id')->nullable();
-        });
-        Schema::create('households', function ($t) {
-            $t->uuid('id')->primary();
-            $t->string('name');
-            $t->softDeletesTz();
-        });
-        Schema::create('household_members', function ($t) {
-            $t->uuid('id')->primary();
-            $t->uuid('household_id');
-            $t->uuid('user_id');
-            $t->string('role')->default('adult');
-            $t->string('status')->default('active');
-            $t->timestampTz('joined_at')->nullable();
-        });
-        Schema::create('committee_meetings', function ($t) {
-            $t->uuid('id')->primary();
-            $t->uuid('committee_id');
-        });
-        Schema::create('cases', function ($t) {
-            $t->uuid('id')->primary();
-            $t->uuid('judiciary_id');
-        });
-        foreach (['2026_11_02_120000_create_personal_workspace_tables', '2026_12_03_140000_create_user_integrations_table', '2026_12_12_140000_owned_credentials',
-            '2026_11_02_130000_create_dock_states_table', '2026_12_13_110000_create_room_broadcasts_table', '2027_01_17_100000_create_meeting_transcripts_tables',
-            '2027_01_19_110000_transcript_off_power_and_service_choices', '2027_01_29_160000_create_room_broadcast_refusals', '2027_01_31_110000_broadcast_place_states', '2027_02_01_110000_create_room_cohosts'] as $file) {
-            (require base_path('database/migrations/'.$file.'.php'))->up();
-        }
-        if (! Route::has('meeting.state')) {
-            Route::middleware('web')->group(base_path('routes/setup_v2/meeting.php'));
-            app('router')->getRoutes()->refreshNameLookups();
-        }
-        $this->mock(PublicRecordService::class, fn ($m) => $m->shouldReceive('publish')->andReturnUsing(fn () => (new PublicRecord)->forceFill(['id' => (string) Str::uuid()])));
-        $this->app->bind(MatrixPostingGateService::class, fn () => new class extends MatrixPostingGateService
-        {
-            public function __construct() {}
-
-            public function assertMayAccessPrivateRoom(User $actor, string $matrixRoomId): void
-            {
-                if (in_array((string) $actor->getKey(), MeetingStateTest::$refused, true)) {
-                    throw new \RuntimeException('no');
-                }
-            }
-
-            public function assertMayAccessCommons(User $actor, string $jurisdictionId, ?string $matrixRoomId = null): void {}
-        });
-    }
-
-    /** A room with its Matrix room row, so the call room names it. */
-    private function room(string $kind, array $hosts = [], array $members = [], array $facts = []): array
-    {
-        $ref = $this->aRoom($kind, $facts, $hosts, $members);
-        $entity = ['legislature' => MatrixRoom::ENTITY_LEGISLATURE, 'private' => MatrixRoom::ENTITY_SOCIAL_SPACE][$kind];
-        DB::table('matrix_rooms')->insert(['id' => (string) Str::uuid(), 'matrix_room_id' => $ref['matrix_room_id'], 'entity_type' => $entity, 'entity_id' => $ref['id'], 'created_at' => now(), 'updated_at' => now()]);
-        if ($kind === 'private') {
-            DB::table('social_spaces')->insert(['id' => $ref['id'], 'owner_user_id' => $hosts === [] ? null : (string) $hosts[0]->id]);
-        }
-
-        return $ref;
-    }
-
-    private function state(?User $who, array $ref): array
-    {
-        $this->asGuest();
-        $answer = ($who === null ? $this : $this->actingAs($who))->getJson('/rooms/meeting?room='.urlencode($ref['matrix_room_id']))->assertOk()->json();
-
-        return $answer + ['by_key' => array_column($answer['items'], null, 'key')];
-    }
-
-    private function turn(User $who, array $ref, string $item, bool $on, array $more = [])
-    {
-        return $this->actingAs($who)->postJson('/rooms/meeting', ['room' => $ref['matrix_room_id'], 'item' => $item, 'on' => $on] + $more);
-    }
-
-    private function onAir(User $by, array $ref): string
-    {
-        $id = (string) Str::uuid();
-        DB::table('room_broadcasts')->insert(['id' => $id, 'user_id' => (string) $by->id, 'room' => $ref['matrix_room_id'], 'title' => 'T', 'source' => 'browser', 'status' => 'live',
-            'targets' => '[]', 'started_at' => now(), 'last_chunk_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
-
-        return $id;
-    }
-
-    private function inCall(User $who, array $ref, int $agoSeconds = 0): void
-    {
-        DB::table('dock_states')->updateOrInsert(['user_id' => (string) $who->id], ['state' => json_encode(['call' => ['beat' => now()->subSeconds($agoSeconds)->getTimestampMs(),
-            'descriptor' => ['mode' => 'private', 'room' => $ref['matrix_room_id'], 'jurisdictionId' => $ref['id'], 'title' => $ref['title']]]]), 'updated_at' => now()]);
-    }
+    use MeetingFixture;
 
     public function test_the_transcript_says_who_turned_it_on_and_who_may_change_it(): void
     {
