@@ -226,7 +226,8 @@ class TimerWords
         } elseif (($beside = SpokenAnswers::besideHour($t) ?? ($whole === $t ? null : SpokenAnswers::besideHour($whole))) !== null) {
             [$h, $m] = $beside;
             // "Quarter to one" is 12:45 or 0:45. The hour before one is twelve on a clock of twelve hours.
-            $twelve = $h === 0;
+            // "Minuit et demi" names the hour 0 itself: it is 0:30 only.
+            $twelve = $h === 0 && ($beside[2] ?? null) !== 0;
             $h = $twelve && $half !== null ? 12 : $h;
         } else {
             if (preg_match('/^(\d{1,2})(\d{2})$/', $t, $p)) {

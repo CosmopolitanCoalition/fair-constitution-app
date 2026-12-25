@@ -81,9 +81,10 @@ class Loop(unittest.TestCase):
         w = served("hi")
         halves = ["रात"] * 4 + ["सुबह"] * 8 + ["दोपहर"] * 4 + ["शाम"] * 4 + ["रात"] * 4
         w["clock"].update({"hours": 12, "halves": halves, "half_first": True})
-        with mock.patch.dict(flows.WORDS, {"w": flows.compile_words(w)}):
-            self.assertIn("शाम 5:30", lines.time_line(datetime.datetime(2027, 1, 20, 17, 30)))
-            self.assertIn("सुबह 7:05", lines.time_line(datetime.datetime(2027, 1, 20, 7, 5)))
+        self.addCleanup(lines.take, None)
+        lines.take(w["say"], w["clock"])
+        self.assertIn("शाम 5:30", lines.time_line(datetime.datetime(2027, 1, 20, 17, 30)))
+        self.assertIn("सुबह 7:05", lines.time_line(datetime.datetime(2027, 1, 20, 7, 5)))
 
 
 if __name__ == "__main__":

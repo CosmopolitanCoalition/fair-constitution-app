@@ -542,7 +542,7 @@ final class SpokenAnswers
      * "ten past nine", "twenty minutes to six", "siete y media", "ocho menos cuarto". Each language puts the hour and
      * the minutes in its own order, in the lists time_after_hour and time_before_hour. TimerWords reads it for an alarm.
      *
-     * @return array{0: int, 1: int}|null
+     * @return array{0: int, 1: int, 2?: int}|null the hour, the minutes, and the hour that was named
      */
     public static function besideHour(string $t): ?array
     {
@@ -560,7 +560,7 @@ final class SpokenAnswers
             }
             $h = self::hourNumber($m['hour']);
             if ($h !== null && $h <= 23 && $add > -60 && $add < 60) {
-                return self::moved($h, 0, $add);
+                return [...self::moved($h, 0, $add), $h];
             }
         }
         foreach (['time_after_hour' => true, 'time_before_hour' => false] as $list => $after) {
@@ -578,13 +578,13 @@ final class SpokenAnswers
                 }
                 $h = self::hourNumber($said);
                 if ($h !== null && $h <= 23) {
-                    return self::moved($h, 0, $after ? $min : -$min);
+                    return [...self::moved($h, 0, $after ? $min : -$min), $h];
                 }
                 // "Fünf vor halb acht": the minutes are counted from a half hour.
                 foreach ($h === null && $said !== $t ? $w->measures('time_beside', $said, $hour) : [] as [$add, $x]) {
                     $base = isset($x['hour']) ? self::hourNumber($x['hour']) : null;
                     if ($base !== null && $base <= 23 && $add > -60 && $add < 60) {
-                        return self::moved($base, $add, $after ? $min : -$min);
+                        return [...self::moved($base, $add, $after ? $min : -$min), $base];
                     }
                 }
             }

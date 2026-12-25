@@ -123,6 +123,14 @@ class SpokenScriptsTest extends TestCase
         $this->reads($table, fn (string $s) => TimerWords::clock(SpokenAnswers::norm($s), 'UTC', $now)?->format('H:i'), $locale);
     }
 
+    public function test_the_hour_before_one_is_noon_or_midnight(): void
+    {
+        $this->speak('de');
+        $at = fn (string $now) => TimerWords::clock(SpokenAnswers::norm('viertel vor eins'), 'UTC', Carbon::parse("2027-01-20 $now", 'UTC'))?->format('H:i');
+        $this->assertSame('12:45', $at('08:00:00'));
+        $this->assertSame('00:45', $at('20:00:00'));
+    }
+
     /** @return array<string, array{0: string, 1: array<string, ?int>}> */
     public static function lengths(): array
     {
