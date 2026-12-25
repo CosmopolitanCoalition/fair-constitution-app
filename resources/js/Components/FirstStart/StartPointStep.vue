@@ -40,7 +40,8 @@ function go() {
 }
 
 function onKey(e) {
-    if (e.key === 'Enter' && chosen.value) {
+    // Enter on the chosen one goes on. Enter on another one (a remote moved there) chooses it.
+    if (e.key === 'Enter' && chosen.value && (e.target?.closest?.('[data-choice]')?.dataset.choice ?? chosen.value) === chosen.value) {
         e.preventDefault()
         go()
         return

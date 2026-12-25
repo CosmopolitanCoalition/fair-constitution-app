@@ -17,6 +17,7 @@
 import { computed, onBeforeUnmount, ref, useId, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import Icon from '@/Components/Ui/Icon.vue';
+import { tvFocusOn } from '@/lib/tvFocus.js';
 
 const props = defineProps({
     /** The chosen account id ('' when none), or a list of ids with `multiple`. */
@@ -110,6 +111,8 @@ function remove(id) {
 
 function onKey(e) {
     const n = people.value.length;
+    // On a television an arrow past the ends of the list, or with no list, leaves the field (lib/tvInput.js).
+    if (tvFocusOn() && ((e.key === 'ArrowDown' && active.value >= n - 1) || (e.key === 'ArrowUp' && active.value <= 0))) return;
     if (e.key === 'ArrowDown') {
         e.preventDefault();
         open.value = true;

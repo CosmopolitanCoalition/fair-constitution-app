@@ -11,6 +11,7 @@
  */
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { tvFocusOn } from '@/lib/tvFocus.js';
 
 const props = defineProps({
     card: { type: Object, required: true },
@@ -26,6 +27,8 @@ const nowHref = computed(() => props.card.href || '/flows/' + props.card.id);
 const practiceHref = computed(() => props.card.practice_href || '/flows/' + props.card.id + '?mode=practice');
 
 function onKey(ev) {
+    // On a television the remote engine moves the focus: past the last row too, and Back goes back.
+    if (tvFocusOn()) return;
     if (['ArrowDown', 'ArrowUp', 'Home', 'End', 'Escape'].includes(ev.key)) {
         ev.preventDefault?.();
         emit('move', ev.key);

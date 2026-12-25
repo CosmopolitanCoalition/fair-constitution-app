@@ -97,6 +97,8 @@ html.fs-on, html.fs-on body { height: 100%; overflow: hidden; overflow: clip; ov
   padding: 2rem 2.5rem; display: flex; flex-direction: column; justify-content: safe center; }
 :root[data-screen='tv'] .fs-stage, :root[data-screen='touch'] .fs-stage { scrollbar-width: none; }
 :root[data-screen='tv'] .fs-stage::-webkit-scrollbar, :root[data-screen='touch'] .fs-stage::-webkit-scrollbar { display: none; }
+/* A long step with no control takes the focus itself, so the keys can scroll it (W-1110). Its ring is inside: the wrap clips. */
+.fs-stage:focus-visible, :root[data-screen='tv'] .fs .fs-stage:focus-visible { outline: 3px solid var(--gov-focus); outline-offset: -4px; box-shadow: none; }
 .fs-screen { width: 100%; max-width: 46rem; margin-inline: auto; }
 .fs-screen.in-next { animation: fs-innext .45s ease-out; }
 .fs-screen.in-back { animation: fs-inback .45s ease-out; }
@@ -194,7 +196,7 @@ html.fs-on, html.fs-on body { height: 100%; overflow: hidden; overflow: clip; ov
   padding: 1rem 2.5rem calc(1rem + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--gov-border); }
 .fs-nav .fs-spacer { flex: 1; }
 .fs-nav { min-width: 0; }
-.fs-nav .fs-hint-tv { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fs-nav .fs-hint-tv { flex: 0 1 auto; min-width: 0; line-height: 1.25; }
 /* A screen with its own buttons: the nav Next presses the screen's go-on button, which hides here. */
 .fs-stage [data-fs-next] { display: none; }
 .fs-hint-tv { display: none; color: var(--gov-fg-muted); font-size: .875rem; }
@@ -233,6 +235,11 @@ html.fs-on, html.fs-on body { height: 100%; overflow: hidden; overflow: clip; ov
 :root[data-screen='tv'] .fs.fs-hero .fs-cap { max-width: 40ch; }
 :root[data-screen='tv'] .fs.fs-hero .fs-orb { width: min(10rem, 20vh); height: min(10rem, 20vh); }
 :root[data-screen='tv'] .fs-screen { max-width: 52rem; }
+/* A television of 720 lines (W-1110): the ball gives its room to the words and to Say it again. */
+@media (max-height: 50rem) {
+  :root[data-screen='tv'] .fs-orb { width: 4.5rem; height: 4.5rem; }
+  :root[data-screen='tv'] .fs-asst { gap: .75rem; }
+}
 :root[data-screen='tv'] .fs-hint-tv { display: inline; }
 :root[data-screen='tv'] .fs :focus-visible { outline: 5px solid var(--gov-focus); outline-offset: 5px; }
 :root[data-screen='tv'] .fs-opt:focus-visible, :root[data-screen='tv'] .fs-switch:focus-visible { transform: scale(1.03); border-color: var(--gov-focus); }
@@ -243,7 +250,9 @@ html.fs-on, html.fs-on body { height: 100%; overflow: hidden; overflow: clip; ov
   .fs { grid-template-areas: "top" "asst" "stage" "nav"; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto; }
   .fs-top { padding: .5rem 1rem; padding-inline-end: 7rem; gap: .75rem; }
   .fs-brand span { display: none; }
-  .fs-prog-bar { max-width: none; }
+  .fs-prog-bar { max-width: none; min-width: 3rem; }
+  /* The chapter name takes a second line before it is cut (W-1110). */
+  .fs-prog-ch { white-space: normal; line-height: 1.25; }
   .fs-asst { flex-direction: row; text-align: start; justify-content: flex-start; gap: .75rem; padding: .6rem 1rem; border: 0; border-bottom: 1px solid var(--gov-border); }
   .fs-orb { width: 3.25rem; height: 3.25rem; }
   .fs-cap-who { display: none; }
@@ -312,6 +321,13 @@ html.fs-on, html.fs-on body { height: 100%; overflow: hidden; overflow: clip; ov
    stay; the brand words and the TV hint go. */
 :root[data-device='car'] .fs { --fs-target: var(--target-min, 4.5rem); }
 :root[data-device='car'] .fs-btn { font-size: 1.25rem; }
+/* The screen of a car is low (W-1110): on the opening page the ball stands beside the words, so the step under it
+   has room to be read. */
+@media (max-height: 50rem) {
+  :root[data-device='car'] .fs.fs-hero .fs-asst { flex-direction: row; justify-content: center; gap: 1rem; padding-top: .5rem; }
+  :root[data-device='car'] .fs.fs-hero .fs-orb { width: 4rem; height: 4rem; }
+  :root[data-device='car'] .fs.fs-hero .fs-cap-who { display: none; }
+}
 :root[data-device='car'] .fs-brand span, :root[data-device='car'] .fs-hint-tv { display: none; }
 :root[data-device='car'] .fs-stage :is(textarea, input:not([type='checkbox'], [type='radio'], [type='range'], [type='hidden'], [type='button'], [type='submit'])) { display: none !important; }
 :root[data-device='car'] .fs-stage :is(.fs-field, label):has(> :is(textarea, input:not([type='checkbox'], [type='radio'], [type='range'], [type='hidden'], [type='button'], [type='submit']))) { display: none !important; }

@@ -39,6 +39,7 @@ import AppFooter from '@/Components/Shell/AppFooter.vue';
 import JarvisOverlay from '@/Components/Jarvis/JarvisOverlay.vue';
 import DisplayAlerts from '@/Components/Display/DisplayAlerts.vue';
 import OnScreenKeyboard from '@/Components/Display/OnScreenKeyboard.vue';
+import { useScrollStop } from '@/lib/scrollStop.js';
 import TvInputHost from '@/Components/Display/TvInputHost.vue';
 import ConnectionLine from '@/Components/Frame/ConnectionLine.vue';
 import FrameSearch from '@/Components/Frame/FrameSearch.vue';
@@ -182,6 +183,8 @@ provide('cga:learn-target', '#learn-content-' + useId());
 
 const continueHref = computed(() => '/continue?to=' + encodeURIComponent(page.url ?? '/'));
 
+/* Row W-1110: a page of words alone is a stop for the keyboard, so it scrolls with no pointer. */
+const [mainEl, mainStop] = useScrollStop();
 const mainClass = computed(() => ({
     'main--wide': props.variant === 'wide',
     'main--flush': props.variant === 'flush',
@@ -574,7 +577,7 @@ onBeforeUnmount(() => {
 
         <!-- Lane V1: every page in the shell takes voice commands by the names of its own controls. -->
         <PageVoice />
-        <main id="main" class="main-content" :class="mainClass">
+        <main id="main" ref="mainEl" class="main-content" :class="mainClass" :tabindex="mainStop ? 0 : undefined">
             <template v-if="!lean">
                 <JarvisOverlay v-if="page.props.jarvis && !framed" />
                 <!-- The display parts of a shared screen. The old screen bar was a second menu; the frame has one. -->

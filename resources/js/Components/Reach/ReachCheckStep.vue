@@ -11,7 +11,7 @@
  *                 anyone else reads the newest run.
  *   showContinue  show the way choice and the Continue button (default true).
  *   initial       a run object to show first (the reach page passes its newest run).
- *   headingLevel  2 or 3 (default 2).
+ *   headingLevel  1, 2 or 3 (default 2). 1 where the check is the whole screen (the first start).
  *   canRun        false hides the run button for a person who is not the node operator (default true).
  * Emits:
  *   done({ way, reason, chosen, router, check_id })  way is reachable, open_ports or tunnel;
@@ -45,8 +45,8 @@ let polls = 0;
 const POLL_MS = 1500;
 const MAX_POLLS = 240;
 
-const headingTag = computed(() => (props.headingLevel === 3 ? 'h3' : 'h2'));
-const subTag = computed(() => (props.headingLevel === 3 ? 'h4' : 'h3'));
+const headingTag = computed(() => ({ 1: 'h1', 3: 'h3' }[props.headingLevel] || 'h2'));
+const subTag = computed(() => ({ 1: 'h2', 3: 'h4' }[props.headingLevel] || 'h3'));
 const going = computed(() => ['queued', 'running'].includes(run.value?.status));
 const rows = computed(() => run.value?.checks || []);
 const finished = computed(() => rows.value.filter(r => ['pass', 'fail', 'unknown'].includes(r.state)).length);

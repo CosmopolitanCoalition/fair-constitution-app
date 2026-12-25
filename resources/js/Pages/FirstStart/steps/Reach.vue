@@ -14,5 +14,5 @@ async function done(v) {
 </script>
 
 <template>
-    <ReachCheckStep :can-run="flow.signedIn" :autostart="flow.signedIn" @done="done" />
+    <ReachCheckStep :heading-level="1" :can-run="flow.signedIn" :autostart="flow.signedIn" @done="done" />
 </template>

@@ -14,6 +14,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { csrfFetch } from '@/lib/csrf';
 import { playItem } from '@/lib/player';
+import { tvFocusOn } from '@/lib/tvFocus.js';
 import Btn from '@/Components/Ui/Btn.vue';
 import { fixedText } from '@/lib/numberText.js';
 
@@ -95,6 +96,8 @@ function onKey(ev) {
     if (ev.altKey || ev.ctrlKey || ev.metaKey) return;
     const rows = [...(listEl.value?.querySelectorAll('[data-bxf-row]') || [])];
     const at = rows.indexOf(document.activeElement);
+    // On a television the remote engine moves between the rows and out of the list (lib/tvInput.js).
+    if (tvFocusOn() && ev.key.startsWith('Arrow')) return;
     const go = n => { const r = rows[Math.max(0, Math.min(rows.length - 1, at + n))]; r?.focus(); };
     const keys = { ArrowDown: () => go(1), ArrowUp: () => go(at < 0 ? 0 : -1), PageDown: nextPage, PageUp: prevPage, Backspace: () => { if (path.value) up(); else return false; } };
     const run = keys[ev.key];

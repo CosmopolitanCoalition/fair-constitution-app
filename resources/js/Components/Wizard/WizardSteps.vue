@@ -9,6 +9,7 @@
  * then read by a screen reader only, so a long name never squeezes into a number's width.
  */
 import { useI18n } from 'vue-i18n';
+import { tvFocusOn } from '@/lib/tvFocus.js';
 
 defineProps({
     /** [{ label, done }] */
@@ -19,7 +20,9 @@ defineProps({
 const emit = defineEmits(['go']);
 const { t } = useI18n({ useScope: 'global' });
 
+/* On a television the remote engine (lib/tvInput.js) moves the focus, in the steps and out of them. */
 function move(e, i, n) {
+    if (tvFocusOn()) return;
     const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
     if (!d) return;
     const next = e.currentTarget.closest('ol')?.querySelectorAll('button')[Math.min(Math.max(i + d, 0), n - 1)];
