@@ -7,6 +7,7 @@ use App\Http\Middleware\RedirectIfSetupIncomplete;
 use App\Models\User;
 use App\Services\Account\AccountPurge;
 use App\Services\Account\ExportSections;
+use App\Services\Assistant\AssistantService;
 use App\Services\Integrations\ConnectGuideDesk;
 use App\Services\Payments\Outside\Amount;
 use App\Services\Payments\Outside\OutsideMoney;
@@ -472,6 +473,10 @@ class OutsideMoneyTest extends TestCase
         $this->assertStringContainsString(self::HOME, $said['text']);
         $this->assertStringNotContainsString(self::PASSWORD, (string) json_encode($said));
         $this->assertSame($n, Http::recorded()->count(), 'a spoken answer calls no bank');
+        $route = new \ReflectionMethod(AssistantService::class, 'viaRouter');
+        foreach (['What is my bank balance?', 'My bank accounts', 'Read my bank transactions'] as $words) {
+            $this->assertSame(SpokenOutsideMoney::TOOL, $route->invoke(app(AssistantService::class), (string) $this->u->id, $words)['tool'] ?? null, $words);
+        }
         $acts = array_filter(\App\Services\Assistant\ToolCatalog::all(), fn ($t) => $t['toolkit'] === 'outside_money');
         $this->assertSame(['R'], array_values(array_unique(array_column($acts, 'class'))));
     }
@@ -484,12 +489,23 @@ class OutsideMoneyTest extends TestCase
         $file = (new \ReflectionMethod(ExportSections::class, 'outsideMoney'))->invoke(app(ExportSections::class), $uid)['connections/outside_money.json'];
         $this->assertStringContainsString('Pay of January', $file);
         $this->assertStringNotContainsString(self::PASSWORD, $file);
-        $plan = collect((new \ReflectionMethod(AccountPurge::class, 'plan'))->invoke(app(AccountPurge::class)))->filter(fn ($p) => str_starts_with($p[0], 'outside_money_') || $p[0] === 'payment_accounts');
-        $this->assertCount(5, $plan);
-        foreach ($plan as [$table, $of]) {
-            $of(DB::table($table), $uid)->delete();
+        DB::table('payment_accounts')->insert(['provider' => 'stripe', 'id' => (string) Str::uuid(), 'notice_token' => 'made-up'] + array_diff_key((array) DB::table('payment_accounts')->first(), ['id' => 1]));
+        Schema::dropIfExists('account_closures');
+        Schema::create('account_closures', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('user_id');
+            foreach (['purge_after', 'reopened_at', 'purged_at'] as $at) {
+                $t->timestampTz($at)->nullable();
+            }
+            $t->text('purge_state')->nullable();
+            $t->timestampsTz();
+        });
+        DB::table('account_closures')->insert(['id' => (string) Str::uuid(), 'user_id' => $uid, 'purge_after' => now()->subDay()]);
+        $this->assertSame(1, app(AccountPurge::class)->work()['finished']);
+        foreach (['outside_money_transactions', 'outside_money_accounts', 'outside_money_approvals', 'outside_money_reads'] as $table) {
             $this->assertSame(0, DB::table($table)->count(), $table);
         }
+        $this->assertSame(['stripe'], DB::table('payment_accounts')->pluck('provider')->all(), 'the accounts that take payments stay with their reports, as before');
         $this->assertStringNotContainsString('outside_money', (string) file_get_contents((new \ReflectionClass(ReplicationStores::class))->getFileName()), 'the copies stay on this box');
     }
 

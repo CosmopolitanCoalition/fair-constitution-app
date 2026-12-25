@@ -28,8 +28,8 @@ use Illuminate\Support\Str;
  */
 class AccountPurge
 {
-    /** A table of the plan has one of these columns. */
-    private const OWNER_COLUMNS = ['user_id', 'owner_id', 'account_id', 'money_account_id'];
+    /** The column that names the person in a table of the plan, when it is not user_id. */
+    private const OWNER_COLUMNS = ['labels' => 'owner_id', 'outside_money_transactions' => 'money_account_id', 'outside_money_accounts' => 'owner_id', 'outside_money_approvals' => 'account_id', 'outside_money_reads' => 'account_id', 'payment_accounts' => 'owner_id'];
 
     public function __construct(private readonly DataExport $exports) {}
 
@@ -169,7 +169,7 @@ class AccountPurge
         $removed = 0;
         while ((int) $state['t'] < count($plan)) {
             [$table, $filter] = $plan[(int) $state['t']];
-            if (Schema::hasTable($table) && array_filter(self::OWNER_COLUMNS, fn ($c) => Schema::hasColumn($table, $c)) !== []) {
+            if (Schema::hasTable($table) && Schema::hasColumn($table, self::OWNER_COLUMNS[$table] ?? 'user_id')) {
                 do {
                     if (microtime(true) >= $until) {
                         $this->saveState((string) $closure->id, $state);
