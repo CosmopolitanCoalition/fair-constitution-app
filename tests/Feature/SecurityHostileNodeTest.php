@@ -100,6 +100,7 @@ class SecurityHostileNodeTest extends TestCase
         ['GET', '/api/federation/post-reach', 'pinned', 'Posts offered under a link. Throttled.'],
         ['GET', '/api/federation/post-reach/file', 'pinned', 'Files of posts offered under a link. Throttled.'],
         ['POST', '/api/federation/relay', 'pinned', 'Relay over an approved link.'],
+        ['POST', '/api/federation/private-network', 'pinned', 'Private network over an approved link. The join key is sealed to the box that asks. Throttled.'],
         // W-0508.
         ['POST', '/api/federation/hosted-inbox', 'pinned', 'Community link and a place below this one. Each request about an inbox is signed with the key of the person. Mail is sealed. Throttled.'],
         ['POST', '/api/federation/assistant-relay', 'pinned', 'Model calls under a shared key, with limits. Throttled.'],

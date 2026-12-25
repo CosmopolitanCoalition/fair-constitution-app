@@ -133,6 +133,196 @@ Health of this box and outside accounts.
 - Words that start it: "Make a tunnel for", "Make the tunnel for", "Make me a tunnel for", "Open a tunnel for".
 - State: Built.
 
+### What is open on this box (`nbx_ports`)
+
+- What it does: Say which services of this box answer, from where, and which open port is not on the list.
+- Reads: What the firewall helper saw on this box.
+- Writes: Nothing.
+- Approval: It reads only. It changes nothing.
+- Smallest device level: S2 (a device that speaks and shows what the owner shares).
+- Words that start it: "What is open on this box", "Which ports are open", "Is the box closed", "How is the firewall".
+- State: Built.
+
+### Close the box (`nbx_close`)
+
+- What it does: Close this box to everything that is not on its list. It opens again after two minutes unless you keep it closed.
+- Reads: The list of services of this box.
+- Writes: The firewall of this box, after you approve it.
+- Approval: It asks you first. It acts only after you approve the card.
+- Smallest device level: S1 (a device that only speaks).
+- Words that start it: "Close the box to all else", "Close this box", "Switch on the firewall".
+- State: Built.
+
+### Keep the box closed (`nbx_keep`)
+
+- What it does: Keep this box closed after you saw that it still works. Only in the two minutes after you closed it.
+- Reads: The state of the firewall.
+- Writes: The firewall of this box, after you approve it.
+- Approval: It asks you first. It acts only after you approve the card.
+- Smallest device level: S1 (a device that only speaks).
+- Words that start it: "Keep the box closed", "Keep it closed", "Keep the firewall on".
+- State: Built.
+
+### Stop blocking (`nbx_open`)
+
+- What it does: Let the firewall of this box only watch again, so nothing is blocked.
+- Reads: The state of the firewall.
+- Writes: The firewall of this box, after you approve it.
+- Approval: It asks you first. It acts only after you approve the card.
+- Smallest device level: S1 (a device that only speaks).
+- Words that start it: "Stop blocking", "Open the firewall", "Switch off the firewall", "Let the firewall only watch".
+- State: Built.
+
+### Who reaches a service (`nbx_port_reach`)
+
+- What it does: Say from where one service of this box may be reached: this box only, at home, linked boxes, or everywhere.
+- Reads: The list of services of this box.
+- Writes: The list of services and the firewall, after you approve it.
+- Approval: It asks you first. It acts only after you approve the card.
+- Smallest device level: S1 (a device that only speaks).
+- Words that start it: "Change who reaches a service", "Let everybody reach", "Let only my home reach", "Let linked boxes reach".
+- State: Built.
+
+### State of the private network (`pvn_state`)
+
+- What it does: Say whether this box is on the private network, which box is the meeting point, and which boxes are there.
+- Reads: The private network of this box.
+- Writes: Nothing.
+- Approval: It reads only. It changes nothing.
+- Smallest device level: S2 (a device that speaks and shows what the owner shares).
+- Words that start it: "How is the private network", "Is this box on the private network", "Which box is the meeting point", "Who is on the private network".
+- State: Built.
+
+### Be the meeting point (`pvn_serve`)
+
+- What it does: Make this box a meeting point of the private network. The first one is in use, the others stand ready.
+- Reads: The name of this box.
+- Writes: The two programs of the private network on this box, after you approve it.
+- Approval: It asks you first. It acts only after you approve the card.
+- Smallest device level: S1 (a device that only speaks).
+- Words that start it: "Make this box a meeting point", "Make this box the meeting point", "Start the meeting point".
+- State: Built.
+
+### Stop the meeting point (`pvn_stop`)
+
+- What it does: Stop the meeting point on this box. A box that stands ready takes the role.
+- Reads: The private network of this box.
+- Writes: The meeting point on this box, after you approve it.
+- Approval: It asks you first. It acts only after you approve the card.
+- Smallest device level: S1 (a device that only speaks).
+- Words that start it: "Stop the meeting point", "Switch off the meeting point".
+- State: Built.
+
+### Join the private network (`pvn_join`)
+
+- What it does: Bring this box onto the private network of a linked box. Give the name of the box when more than one offers it.
+- Reads: The meeting points of linked boxes.
+- Writes: The private network of this box, after you approve it.
+- Approval: It asks you first. It acts only after you approve the card.
+- Smallest device level: S1 (a device that only speaks).
+- Words that start it: "Join the private network", "Use the meeting point of", "Put this box on the private network".
+- State: Built.
+
+### Leave the private network (`pvn_leave`)
+
+- What it does: Take this box off the private network. Linked boxes still reach it the way they did before.
+- Reads: The private network of this box.
+- Writes: The private network of this box, after you approve it.
+- Approval: It asks you first. It acts only after you approve the card.
+- Smallest device level: S1 (a device that only speaks).
+- Words that start it: "Leave the private network", "Take this box off the private network".
+- State: Built.
+
+### Move the meeting point (`pvn_move`)
+
+- What it does: Give the role of the meeting point to another box that stands ready, or take it to this box when the other one is gone.
+- Reads: The boxes on the private network.
+- Writes: Which box is the meeting point, after you approve it.
+- Approval: It asks you first. It acts only after you approve the card.
+- Smallest device level: S1 (a device that only speaks).
+- Words that start it: "Move the meeting point", "Move the meeting point to", "Take over the meeting point".
+- State: Built.
+
+### Move the role by itself (`pvn_itself`)
+
+- What it does: Say whether this box takes the role of the meeting point by itself when the other box is gone.
+- Reads: The private network of this box.
+- Writes: One switch of this box, after you approve it.
+- Approval: It asks you first. It acts only after you approve the card.
+- Smallest device level: S1 (a device that only speaks).
+- Words that start it: "Let the meeting point move", "The meeting point moves by itself", "The meeting point does not move by itself".
+- State: Built.
+
+### Come in through a linked box (`pvn_enter`)
+
+- What it does: Let the visitors of this box come in through a linked box that has a public address. The nearest one is used, or the one you name.
+- Reads: The linked boxes that let others in, and the names of this box.
+- Writes: The way in of this box and the DNS record of its name, after you approve it.
+- Approval: It asks you first. It acts only after you approve the card.
+- Smallest device level: S1 (a device that only speaks).
+- Words that start it: "Let visitors come in through a linked box", "Come in through the box", "Use a linked box as the way in".
+- State: Built.
+
+### Stop the way in through a linked box (`pvn_enter_stop`)
+
+- What it does: Close the way in through the linked box. Visitors from outside do not reach this box that way any more.
+- Reads: The way in of this box.
+- Writes: The way in of this box, after you approve it.
+- Approval: It asks you first. It acts only after you approve the card.
+- Smallest device level: S1 (a device that only speaks).
+- Words that start it: "Stop coming in through a linked box", "Close the way in through the linked box".
+- State: Built.
+
+### Let linked boxes in (`pvn_carry`)
+
+- What it does: Say whether linked boxes may come in through this box, for all of them or for one box that you name.
+- Reads: The linked boxes that come in through this box.
+- Writes: One switch of this box, after you approve it.
+- Approval: It asks you first. It acts only after you approve the card.
+- Smallest device level: S1 (a device that only speaks).
+- Words that start it: "Let linked boxes in through this box", "Do not let linked boxes in through this box", "Stop the way in of the box", "Let the box in again".
+- State: Built.
+
+### Devices on the private network (`pvd_list`)
+
+- What it does: Say which of your phones and computers are on the private network, and which need a new code.
+- Reads: Your devices on the private network.
+- Writes: Nothing.
+- Approval: It reads only. It changes nothing.
+- Smallest device level: S2 (a device that speaks and shows what the owner shares).
+- Words that start it: "Which of my phones are on the private network", "Which devices are on the private network", "Is my phone on the private network".
+- State: Built.
+
+### Remove a device from the private network (`pvd_remove`)
+
+- What it does: Take one of your phones or computers off the private network, for example a lost phone.
+- Reads: Your devices on the private network.
+- Writes: The list of devices, after you approve it.
+- Approval: It asks you first. It acts only after you approve the card.
+- Smallest device level: S1 (a device that only speaks).
+- Words that start it: "Take the device off the private network", "I lost my phone", "Remove the phone from the private network".
+- State: Built.
+
+### Internet through this box (`pvd_exit`)
+
+- What it does: Say whether the devices of the household may send all their internet traffic through this box.
+- Reads: The private network of this box.
+- Writes: One switch of this box, after you approve it.
+- Approval: It asks you first. It acts only after you approve the card.
+- Smallest device level: S1 (a device that only speaks).
+- Words that start it: "Send the internet through this box", "Let the devices use the internet through this box", "Do not send the internet through this box", "Switch off the exit node".
+- State: Built.
+
+### Let devices of a linked box in (`pvd_let`)
+
+- What it does: Say whether the phones and computers of a linked box of your household may open this box.
+- Reads: The boxes that are linked with this box.
+- Writes: One switch of this box, after you approve it.
+- Approval: It asks you first. It acts only after you approve the card.
+- Smallest device level: S1 (a device that only speaks).
+- Words that start it: "Let the devices of the box open this box", "Do not let the devices of the box open this box".
+- State: Built.
+
 ### Server status (`server_status`)
 
 - What it does: Read box and service health.

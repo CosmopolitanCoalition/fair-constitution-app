@@ -1,0 +1,33 @@
+{
+    "id": "sample-private-network",
+    "version": 1,
+    "cast": [],
+    "world": [],
+    "moves": [],
+    "prove": [
+        {
+            "name": "join-a-box",
+            "answers": {
+                "way": {
+                    "value": "join"
+                }
+            }
+        },
+        {
+            "name": "be-the-meeting-point",
+            "answers": {
+                "way": {
+                    "value": "point"
+                }
+            }
+        },
+        {
+            "name": "come-in-through-a-linked-box",
+            "answers": {
+                "way": {
+                    "value": "enter"
+                }
+            }
+        }
+    ]
+}

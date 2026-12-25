@@ -42,7 +42,7 @@ class MeshProbeService
             $startedMs = (int) (microtime(true) * 1000);
 
             try {
-                $resp = $this->client->get($rung['url'], '/api/federation/identity', [], $timeout);
+                $resp = $this->client->get($rung['url'], '/api/federation/identity', [], $timeout, ['exact' => true]);
             } catch (\Throwable $e) {
                 $out[] = $rung + ['reachable' => false, 'latency_ms' => null, 'http_status' => null, 'version' => '', 'version_match' => null, 'error' => $e->getMessage()];
 

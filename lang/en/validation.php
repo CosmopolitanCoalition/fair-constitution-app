@@ -820,6 +820,7 @@ return [
         'rate' => 'rate',
         'rate_kbps' => 'rate kbps',
         'rationale' => 'rationale',
+        'reach' => 'reach',
         'read_aloud' => 'read aloud',
         'reads' => 'reads',
         'reason' => 'reason',

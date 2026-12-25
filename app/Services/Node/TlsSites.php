@@ -92,8 +92,14 @@ class TlsSites
         if ($host === '') {
             return null;
         }
+
+        return $this->coveringIn($this->served(), $host);
+    }
+
+    private function coveringIn(array $served, string $host): ?array
+    {
         $wild = null;
-        foreach ($this->served() as $pair) {
+        foreach ($served as $pair) {
             if ($pair['pattern'] === $host) {
                 return $pair;
             }
@@ -142,16 +148,33 @@ class TlsSites
 
             return implode("\n", $lines)."\n";
         }
+        // W-1112: the meeting point of the private network has a name of its own. Its requests go to its program, not to the app.
+        $meeting = $this->meetingHost();
+        // W-1112: the same names on the port where the streams arrive that came in through another box.
+        $also = $this->passedOn() ? implode("\n    ", ['', 'listen 7482 ssl proxy_protocol;', 'set_real_ip_from 0.0.0.0/0;', 'set_real_ip_from ::/0;', 'real_ip_header proxy_protocol;']) : '';
         foreach ($served as $i => $pair) {
             $names = $pair['pattern'] === $pair['name'] ? $pair['name'] : $pair['pattern'].' '.$pair['name'];
             $cert = self::MOUNT.'/'.$pair['file'];
             array_push($lines,
                 'server {',
-                '    listen 443 ssl'.($i === 0 ? ' default_server' : '').';',
+                '    listen 443 ssl'.($i === 0 ? ' default_server' : '').';'.$also,
                 '    server_name '.$names.';',
                 '    ssl_certificate     '.$cert.'.crt;',
                 '    ssl_certificate_key '.$cert.'.key;',
-                '    include /etc/nginx/tls-app.inc;',
+                '    include /etc/nginx/'.($pair['pattern'] === $meeting ? 'tls-meeting.inc' : 'tls-app.inc').';',
+                '}',
+            );
+        }
+        $pair = $meeting === null ? null : $this->coveringIn($served, $meeting);
+        if ($pair !== null && $pair['pattern'] !== $meeting) {
+            $cert = self::MOUNT.'/'.$pair['file'];
+            array_push($lines,
+                'server {',
+                '    listen 443 ssl;'.$also,
+                '    server_name '.$meeting.';',
+                '    ssl_certificate     '.$cert.'.crt;',
+                '    ssl_certificate_key '.$cert.'.key;',
+                '    include /etc/nginx/tls-meeting.inc;',
                 '}',
             );
         }
@@ -168,6 +191,39 @@ class TlsSites
         );
 
         return implode("\n", $lines)."\n";
+    }
+
+    /** Do streams arrive here that another program passes on with the address of the visitor in front? */
+    private function passedOn(): bool
+    {
+        try {
+            $row = \App\Services\PrivateNetwork\PrivatePath::ready() ? app(\App\Services\PrivateNetwork\NetworkStore::class)->row() : null;
+
+            return $row !== null && ($row->way_server_id !== null || $row->carries
+                // The phones and computers of the household arrive on that port too.
+                || (\App\Services\PrivateNetwork\PersonalDevices::ready() && \Illuminate\Support\Facades\DB::table(\App\Services\PrivateNetwork\PersonalDevices::TABLE)->exists()));
+        } catch (\Throwable $e) {
+            report($e);
+
+            return false;
+        }
+    }
+
+    /** The name of the meeting point while this box is one, else null. A public box serves it with its own front. */
+    private function meetingHost(): ?string
+    {
+        try {
+            $store = app(\App\Services\PrivateNetwork\NetworkStore::class);
+            if (\App\Services\PrivateNetwork\MeetingPoint::publicHostname() !== null || ! $store->ready() || ! ($row = $store->row())->serving) {
+                return null;
+            }
+
+            return app(\App\Services\PrivateNetwork\MeetingPoint::class)->host($row);
+        } catch (\Throwable $e) {
+            report($e);
+
+            return null;
+        }
     }
 
     /** A DNS name with letters, numbers, hyphens and dots only. It is safe inside the list file. */

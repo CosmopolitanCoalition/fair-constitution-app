@@ -65,6 +65,7 @@ services:
           - ${PUBLIC_HOSTNAME:?}
           - auth.${PUBLIC_HOSTNAME:?}
           - rtc.${PUBLIC_HOSTNAME:?}
+          - net.${PUBLIC_HOSTNAME:?}
 
 volumes:
   caddy_data:

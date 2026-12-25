@@ -3,6 +3,8 @@
 namespace App\Services\Federation;
 
 use App\Services\Mesh\PeerContact;
+use App\Services\PrivateNetwork\PrivatePath;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 
@@ -26,21 +28,25 @@ class FederationClient
      * `stream` => true in $options leaves the body unread: the caller reads as much as it allows
      * (a map file page, W-0794). The contact note then reads the status only.
      *
-     * @param  array{stream?: bool}  $options
+     * W-1112: a message to a linked box goes over the private network when that box is there, and over the
+     * given address when it is not. `exact` => true sends it to the given address only. The transport ladder
+     * uses that, because it tries each address itself.
+     *
+     * @param  array{stream?: bool, exact?: bool}  $options
      */
     public function get(string $baseUrl, string $path, array $query = [], ?int $timeoutSeconds = null, array $options = []): Response
     {
         $target = $path.($query !== [] ? '?'.http_build_query($query) : '');
 
-        return $this->send('GET', $baseUrl, $target, '', $timeoutSeconds, ($options['stream'] ?? false) === true);
+        return $this->send('GET', $baseUrl, $target, '', $timeoutSeconds, ($options['stream'] ?? false) === true, ($options['exact'] ?? false) === true);
     }
 
-    /** A caller that must not wait long passes its own timeout in seconds. Null keeps the default. */
-    public function post(string $baseUrl, string $path, array $payload = [], ?int $timeoutSeconds = null): Response
+    /** A caller that must not wait long passes its own timeout in seconds. Null keeps the default. For $options see get(). */
+    public function post(string $baseUrl, string $path, array $payload = [], ?int $timeoutSeconds = null, array $options = []): Response
     {
         $body = json_encode($payload, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 
-        return $this->send('POST', $baseUrl, $path, (string) $body, $timeoutSeconds);
+        return $this->send('POST', $baseUrl, $path, (string) $body, $timeoutSeconds, false, ($options['exact'] ?? false) === true);
     }
 
     /**
@@ -67,13 +73,16 @@ class FederationClient
 
             return $socks !== null && $socks !== '' ? (string) $socks : null;
         }
+        if (PrivatePath::addressIn($url) !== null) {
+            return PrivatePath::proxy();
+        }
 
         $proxy = config('cga.federation_proxy');
 
         return $proxy !== null && $proxy !== '' ? (string) $proxy : null;
     }
 
-    private function send(string $method, string $baseUrl, string $requestTarget, string $body, ?int $timeoutSeconds = null, bool $stream = false): Response
+    private function send(string $method, string $baseUrl, string $requestTarget, string $body, ?int $timeoutSeconds = null, bool $stream = false, bool $exact = false): Response
     {
         // Lane node-block-receipts (W-0691): nothing is signed or sent to a node this node blocked.
         // The caller's queue keeps the message owed, as for a node that cannot be reached.
@@ -100,13 +109,32 @@ class FederationClient
             $headers[PeerSignatureV2::AUDIENCE_HEADER] = $audience;
         }
 
-        $url = rtrim($baseUrl, '/').$requestTarget;
-
         // WAN-tunable (Phase G, G8b): a real cross-NAT link needs more than the LAN
         // 20s. An explicit override lets a cheap maintenance probe use a SHORT timeout
         // (CLK-20) so a dead rung never spends the full tail budget. The signing seam is
         // unchanged either way — only how long we wait for the survivor.
         $timeout = max(1, $timeoutSeconds ?? (int) config('cga.federation_http_timeout_seconds', 60));
+
+        // mesh-health lane (W-0619): the answer or the failure of the other node is noted on its row for the mesh health page.
+        try {
+            // W-1112: the private network first. The same signed bytes go over the given address when nothing was sent there.
+            // A long file keeps the given address: a stream that breaks half way cannot change its way.
+            $private = $exact || $stream ? null : app(PrivatePath::class)->routeFor($baseUrl, $requestTarget);
+            $response = ($private === null ? null : $this->tryPrivate($method, $private, $requestTarget, $headers, $body, $timeout))
+                ?? $this->dial($method, $baseUrl, $requestTarget, $headers, $body, $timeout, $stream);
+        } catch (\Throwable $e) {
+            PeerContact::failed($baseUrl, $e);
+            throw $e;
+        }
+        PeerContact::answered($baseUrl, $response, ! $stream);
+
+        return $response;
+    }
+
+    /** One request over one address. */
+    private function dial(string $method, string $baseUrl, string $requestTarget, array $headers, string $body, int $timeout, bool $stream = false): Response
+    {
+        $url = rtrim($baseUrl, '/').$requestTarget;
         $request = Http::withHeaders($headers)->timeout($timeout)->acceptJson();
 
         // Route .onion (and any globally-proxied) traffic through the SOCKS seam.
@@ -115,20 +143,40 @@ class FederationClient
         if ($proxy !== null) {
             $request = $request->withOptions(['proxy' => $proxy]);
         }
+        if (PrivatePath::addressIn($url) !== null) {
+            // The private network answers fast or not at all. The given address must still get its turn.
+            $request = $request->connectTimeout(min(5, $timeout));
+        }
         if ($stream) {
             $request = $request->withOptions(['stream' => true]);
         }
 
-        // mesh-health lane (W-0619): the answer or the failure of the other node is noted on its row for the mesh health page.
-        try {
-            $response = $method === 'GET' ? $request->get($url) : $request->withBody($body, 'application/json')->post($url);
-        } catch (\Throwable $e) {
-            PeerContact::failed($baseUrl, $e);
-            throw $e;
-        }
-        PeerContact::answered($baseUrl, $response, ! $stream);
+        return $method === 'GET' ? $request->get($url) : $request->withBody($body, 'application/json')->post($url);
+    }
 
-        return $response;
+    /**
+     * W-1112: the request over the private network, or null when it did not reach the other box. A request
+     * that was sent and got no answer is not sent a second time: the other box may have done it already.
+     */
+    private function tryPrivate(string $method, string $url, string $requestTarget, array $headers, string $body, int $timeout): ?Response
+    {
+        try {
+            $response = $this->dial($method, $url, $requestTarget, $headers, $body, $timeout);
+            // The guard of the other box answers 503 in its own words when its web server is away. The app answers in JSON.
+            if ($response->status() !== 503 || str_contains(strtolower($response->header('Content-Type')), 'json')) {
+                return $response;
+            }
+        } catch (ConnectionException $e) {
+            $cause = $e->getPrevious();
+            $context = $cause instanceof \GuzzleHttp\Exception\ConnectException || $cause instanceof \GuzzleHttp\Exception\RequestException ? $cause->getHandlerContext() : [];
+            if ($method !== 'GET' && ($context['request_size'] ?? 0) > 0) {
+                app(PrivatePath::class)->rest($url);
+                throw $e;
+            }
+        }
+        app(PrivatePath::class)->rest($url);
+
+        return null;
     }
 
     /**

@@ -125,8 +125,8 @@ class MultiplexClient
 
         try {
             $resp = strtoupper($method) === 'GET'
-                ? $this->client->get($cand['url'], $path, $payload, $timeoutSeconds)
-                : $this->client->post($cand['url'], $path, $payload);
+                ? $this->client->get($cand['url'], $path, $payload, $timeoutSeconds, ['exact' => true])
+                : $this->client->post($cand['url'], $path, $payload, null, ['exact' => true]);
 
             $this->markHealthy($serverId, $cand['transport'], $cand['url'], (int) round((hrtime(true) - $startedNs) / 1e6));
 

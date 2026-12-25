@@ -1,0 +1,182 @@
+{
+    "id": "own-device",
+    "version": 1,
+    "title": "od_title",
+    "spoken_names": [
+        "add my phone to the network",
+        "add my computer to the network",
+        "open the box from my phone",
+        "open the box from everywhere"
+    ],
+    "keywords": [
+        "phone away from home",
+        "exit node",
+        "device on the network"
+    ],
+    "catalogue": "c_flow_setup",
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": [
+        "person"
+    ],
+    "audience": [
+        "person"
+    ],
+    "space": "personal",
+    "facts": [
+        "mode",
+        "signed_in"
+    ],
+    "extra_answers": [],
+    "modes": [
+        "real",
+        "practice"
+    ],
+    "practice": "sample-own-device",
+    "learn": "od_learn",
+    "minutes": 4,
+    "group": "box",
+    "launch": [
+        {
+            "surface": "node.my-devices",
+            "label": "od_launch"
+        }
+    ],
+    "done": "/node/my-devices",
+    "steps": [
+        {
+            "id": "what",
+            "kind": "info",
+            "chapter": "what",
+            "title": "od_what_h",
+            "lede": "od_what_lede",
+            "say": "od_what_say",
+            "handsFree": true
+        },
+        {
+            "id": "state",
+            "kind": "info",
+            "chapter": "what",
+            "title": "od_state_h",
+            "lede": "od_state_lede",
+            "say": "od_state_say",
+            "read": {
+                "service": "dev.state"
+            },
+            "screen": "LegFacts"
+        },
+        {
+            "id": "which",
+            "kind": "choice",
+            "chapter": "make",
+            "title": "od_which_h",
+            "say": "od_which_say",
+            "options": [
+                {
+                    "value": "android",
+                    "label": "od_which_android",
+                    "desc": "od_which_android_d"
+                },
+                {
+                    "value": "iphone",
+                    "label": "od_which_iphone",
+                    "desc": "od_which_iphone_d"
+                },
+                {
+                    "value": "windows",
+                    "label": "od_which_windows",
+                    "desc": "od_which_windows_d"
+                },
+                {
+                    "value": "mac",
+                    "label": "od_which_mac",
+                    "desc": "od_which_mac_d"
+                },
+                {
+                    "value": "linux",
+                    "label": "od_which_linux",
+                    "desc": "od_which_linux_d"
+                }
+            ],
+            "valid": {
+                "set": "answers.which.value"
+            }
+        },
+        {
+            "id": "code",
+            "kind": "own",
+            "screen": "DeviceCode",
+            "chapter": "make",
+            "title": "od_code_h",
+            "lede": "od_code_lede",
+            "say": "od_code_say",
+            "spoken": "screen"
+        },
+        {
+            "id": "after",
+            "kind": "info",
+            "chapter": "after",
+            "title": "od_after_h",
+            "lede": "od_after_lede",
+            "say": "od_after_say",
+            "read": {
+                "service": "dev.state"
+            },
+            "screen": "LegFacts"
+        },
+        {
+            "id": "exit",
+            "kind": "info",
+            "chapter": "after",
+            "title": "od_exit_h",
+            "lede": "od_exit_lede",
+            "say": "od_exit_say"
+        },
+        {
+            "id": "check",
+            "kind": "check",
+            "chapter": "check",
+            "title": "od_check_h",
+            "lede": "od_check_lede",
+            "say": "od_check_say",
+            "when": {
+                "eq": [
+                    "facts.mode",
+                    "practice"
+                ]
+            },
+            "questions": [
+                {
+                    "id": "lost",
+                    "q": "od_check_lost_q",
+                    "answer": "remove",
+                    "options": [
+                        {
+                            "value": "remove",
+                            "label": "od_check_lost_remove"
+                        },
+                        {
+                            "value": "wait",
+                            "label": "od_check_lost_wait"
+                        }
+                    ]
+                },
+                {
+                    "id": "code",
+                    "q": "od_check_code_q",
+                    "answer": "me",
+                    "options": [
+                        {
+                            "value": "all",
+                            "label": "od_check_code_all"
+                        },
+                        {
+                            "value": "me",
+                            "label": "od_check_code_me"
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

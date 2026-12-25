@@ -321,6 +321,10 @@ the nginx and Caddy files, and the box services. The rules are pinned in
 | docker-compose.yml | livekit | 7880, 7881, 7882/udp | every address | network | Voice and video. Media must reach the box. A public box binds 7880 to 127.0.0.1. |
 | docker-compose.yml | tlsproxy | 443, 7443 | every address | network | Profile `tls` only (a LAN rig). |
 | docker-compose.yml | relay | 51820/udp | every address | network | Profile `relay` only. |
+| docker-compose.yml | meeting | 3478/udp | every address | network | Profile `meeting` only: the meeting point of the private network. Its pages have no port of their own. They answer behind `tlsproxy` or the edge, and only on the paths a client needs. |
+| docker-compose.yml | private-net, private-net-pass | none | | | Profile `private-net`. Only outgoing connections. Inside the private network it takes signed messages (7480), visitors of an entry box (7481) and the devices of the household (80, 443). When the owner switches it on, it sends the internet traffic of those devices out. |
+| docker-compose.yml | entry-pass | 8444/tcp (8443 inside) | every address | network | Profile `entry` only: the way in for linked boxes. It reads the name in the opening of a TLS stream and passes the stream on. It holds no certificate and no key. `ENTRY_TLS_PORT` sets the port. |
+| docker-compose.yml | entry-way | none | | | Profile `entry`. It takes streams from `entry-pass` only, and only to the boxes in its list. |
 | docker-compose.yml | vite | 5173 | every address | dev | Profile `dev` only. Off on an installed box. |
 | docker-compose.yml | redis, redis_queue, app, horizon, scheduler, etl | none | | | The cache, the queue and php-fpm publish no port. |
 | docker-compose.public.yml | edge | 80, 443, 443/udp, 8448 | every address | network | The only public front of a public box. |
@@ -338,6 +342,8 @@ Programs on the box that are not containers:
 | voice-assistant (statecraft_voice) | nothing | Connects to 127.0.0.1 (speech services) and to the node. |
 | kiosk scripts, display installer | nothing | |
 | a model server (for example port 11434) | not in this repository | `check_box.sh` marks it CHECK when it faces the network. |
+
+The page `/node/exposed` shows this list on a running box beside what really listens, and it closes the rest (`BOX_CERTIFICATES_AND_PORTS.md`, "What is open, and the firewall of the box"). For the port scan of this run, scan the box from outside and from home, and compare each answer with that page.
 
 ### Fixes made (ports and containers)
 

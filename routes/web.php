@@ -1851,6 +1851,31 @@ Route::middleware('auth')->prefix('node/local-names')->group(function () {
     Route::post('/check', [$ln, 'check'])->middleware('throttle:6,1,jv-node-local-names')->name('node.local-names.check');
 });
 
+// W-1112 - what is open: the services of this box that listen, what the firewall helper sees, and the switch that closes the box. Anyone signed in reads the list; what the box really does, and every act, are for the node operator.
+Route::middleware('auth')->prefix('node/exposed')->group(function () {
+    $xp = \App\Http\Controllers\Node\ExposedController::class;
+    Route::get('/', [$xp, 'page'])->name('node.exposed');
+    Route::get('/data', [$xp, 'data'])->middleware('throttle:90,1,jv-node-exposed-data')->name('node.exposed.data');
+    Route::post('/firewall', [$xp, 'firewall'])->middleware('throttle:20,1,jv-node-exposed')->name('node.exposed.firewall');
+    Route::post('/reach', [$xp, 'reach'])->middleware('throttle:30,1,jv-node-exposed')->name('node.exposed.reach');
+});
+
+// W-1112 - the private network between linked boxes: the meeting point, the boxes on it, and the switches. Anyone signed in reads whether this box is on it; the rest is for the node operator.
+Route::middleware('auth')->prefix('node/network')->group(function () {
+    $pn = \App\Http\Controllers\Node\PrivateNetworkController::class;
+    Route::get('/', [$pn, 'page'])->name('node.network');
+    Route::get('/data', [$pn, 'data'])->middleware('throttle:60,1,jv-node-network-data')->name('node.network.data');
+    Route::post('/act', [$pn, 'act'])->middleware('throttle:20,1,jv-node-network')->name('node.network.act');
+});
+
+// W-1112 - the phones and computers of the household on that network. Each person adds and removes their own; the switches are for the node operator.
+Route::middleware('auth')->prefix('node/my-devices')->group(function () {
+    $md = \App\Http\Controllers\Node\MyDevicesController::class;
+    Route::get('/', [$md, 'page'])->name('node.my-devices');
+    Route::get('/data', [$md, 'data'])->middleware('throttle:60,1,jv-node-my-devices-data')->name('node.my-devices.data');
+    Route::post('/act', [$md, 'act'])->middleware('throttle:20,1,jv-node-my-devices')->name('node.my-devices.act');
+});
+
 // Lane parity-page (W-0632, W-0536): the home assistant parity page. Anyone signed in reads it; only the node operator sets a mark.
 Route::middleware('auth')->prefix('node/parity')->group(function () {
     $pp = \App\Http\Controllers\Node\ParityController::class;

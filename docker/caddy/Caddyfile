@@ -5,10 +5,11 @@
 # internet and the DNS records already pointing here.
 #
 # Hostnames come from PUBLIC_HOSTNAME, written by `./deploy.sh --public-url`.
-# Three A records, all to this box's IP:
+# The A records, all to this box's IP:
 #     <host>          the app, Matrix client API, Matrix federation, .well-known
 #     auth.<host>     MAS (the OIDC service Matrix login goes through)
 #     rtc.<host>      LiveKit signalling (voice/video)
+#     net.<host>      the meeting point of the private network, only when this box is one (W-1112)
 {
 	email {$ACME_EMAIL}
 	# Empty on a real box. `./deploy.sh --tls-internal` sets local_certs: the box signs its own
@@ -73,6 +74,26 @@ auth.{$PUBLIC_HOSTNAME} {
 rtc.{$PUBLIC_HOSTNAME} {
 	reverse_proxy livekit:7880 {
 		header_up X-Forwarded-Proto https
+	}
+}
+
+# ── The meeting point of the private network (W-1112) ────────────────────────
+# Headscale answers here for the devices of the private network. The certificate is made on the first
+# request, and only while the app says that this box is a meeting point (TlsAskController). Only the
+# paths the client programs use are passed on. The record of the name must point straight to this box:
+# Cloudflare's proxy and tunnel cannot carry it.
+net.{$PUBLIC_HOSTNAME} {
+	tls {
+		on_demand
+	}
+	@clients path /ts2021 /key /health /derp /derp/probe /derp/latency-check /bootstrap-dns /generate_204
+	handle @clients {
+		reverse_proxy meeting:8080 {
+			header_up X-Forwarded-Proto https
+		}
+	}
+	handle {
+		respond 404
 	}
 }
 

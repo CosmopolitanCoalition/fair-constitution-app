@@ -85,6 +85,12 @@ class SecurityHiddenInstructionsTest extends TestCase
         'mbd_status',
         // Rows W-0501, W-0673: the last test of the mail line and of the names at home, from this box's own rows.
         'nbx_status',
+        // Row W-1112: the open ports of this box, from the file of the firewall helper on this box.
+        'nbx_ports',
+        // Row W-1112: the private network of this box. The names of linked boxes come from the owner's own list of links.
+        'pvn_state',
+        // The names of the devices are what the person themself wrote.
+        'pvd_list',
         // Lane follower-counts: the kept numbers of followers, from this box's own tables.
         'flc_followers', 'tkr_queue', 'sit_status',
         // W-1109: the tasks of the person's lists, from this box's own tables.

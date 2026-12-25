@@ -200,6 +200,11 @@ const PAGE_ROWS = [
     { id: 'node-reach', label: 'Reach from outside', icon: 'globe', href: '/node/reach', area: 'mynode', labelKey: 'c_personal.tun_nav' },
     { id: 'node-zone', label: 'Names of this box', icon: 'globe', href: '/node/zone', area: 'mynode', labelKey: 'c_personal.znr_nav' },
     { id: 'node-local-names', label: 'Names at home', icon: 'globe', href: '/node/local-names', area: 'mynode', labelKey: 'c_personal.lcn_title' },
+    // W-1112: the open ports of this box and its firewall.
+    { id: 'node-exposed', label: 'What is open', icon: 'shield', href: '/node/exposed', area: 'mynode', labelKey: 'c_personal.exp_title' },
+    // W-1112: the private network between linked boxes.
+    { id: 'node-network', label: 'Private network', icon: 'link', href: '/node/network', area: 'mynode', labelKey: 'c_personal.pvn_title' },
+    { id: 'node-my-devices', label: 'My phones and computers', icon: 'phone', href: '/node/my-devices', area: 'mynode', labelKey: 'c_personal.pdv_title' },
     /* ---- Screens and broadcasts */
     { id: 'display-picker', label: 'Who is using this display', icon: 'users', href: '/display', area: 'screens', labelKey: 'c_personal.prg_display_picker' },
     { id: 'display-home', label: 'Display home', icon: 'home', href: '/workspace?part=display', area: 'screens', labelKey: 'c_personal.prg_display_home' },
@@ -498,6 +503,9 @@ const SETTINGS_MENU = [
     ['reach', 'node-reach', 'tun_nav', 'operator'],
     ['zone', 'node-zone', 'znr_nav', 'operator'],
     ['local_names', 'node-local-names', 'lcn_title', 'operator'],
+    ['exposed', 'node-exposed', 'exp_title', 'operator'],
+    ['private_network', 'node-network', 'pvn_title', 'operator'],
+    ['my_devices', 'node-my-devices', 'pdv_title'],
     ['assistant_shared', 'node-assistant-shared', 'afl_nav', 'operator'],
     ['agent', 'node-assistant-agent', 'cab_nav', 'operator'],
     ['commands', 'node-commands', 'acl_nav_commands', 'operator'],
@@ -629,7 +637,7 @@ const SETTINGS_GROUP_OF = {
     'household': 'share', 'sharing': 'share', 'join-approval': 'share', 'folders': 'share', 'own-sync': 'share', 'copies': 'share', 'post-copies': 'share',
     'posts': 'posts', 'sites': 'posts', 'toolkits': 'posts', 'articles': 'posts', 'outside': 'posts', 'mail': 'posts',
     'boxes': 'box', 'domains': 'box', 'runs-where': 'box', 'mesh-health': 'box', 'two-node-check': 'box', 'node-care': 'box', 'record-translation': 'box',
-    'people': 'box', 'backups': 'box', 'reach': 'box', 'local_names': 'box', 'zone': 'box', 'assistant_shared': 'box', 'agent': 'box', 'commands': 'box', 'lab': 'box',
+    'people': 'box', 'backups': 'box', 'reach': 'box', 'local_names': 'box', 'exposed': 'box', 'private_network': 'box', 'my_devices': 'screens', 'zone': 'box', 'assistant_shared': 'box', 'agent': 'box', 'commands': 'box', 'lab': 'box',
 };
 
 export const SETTINGS_NAV = SETTINGS_MENU.map(([key, page, text, who]) => ({

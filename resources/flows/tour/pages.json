@@ -124,7 +124,10 @@
                 "reach-box",
                 "set-up-bundle",
                 "map-data",
-                "home-names"
+                "home-names",
+                "close-box",
+                "private-network",
+                "own-device"
             ]
         },
         "Operator": {

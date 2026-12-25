@@ -229,8 +229,10 @@ return [
     'app/Services/Monitoring/SnmpDevice.php#read' => 1,
     'app/Services/Node/ReachDocument.php#inputStamp' => 1,
     'app/Services/Node/RelayPlan.php#configFor' => 1,
-    'app/Services/Node/RelayPlan.php#passthroughConfig' => 42, // names-mail: the mail streams of the generated HAProxy file
-    'app/Services/Node/TlsSites.php#conf' => 6,
+    'app/Services/Node/RelayPlan.php#passthroughConfig' => 21, // names-mail: the mail streams of the generated HAProxy file
+    'app/Services/Node/RelayPlan.php#streams' => 19, // W-1112: the streams by name of the generated HAProxy file, moved out of passthroughConfig
+    'app/Services/PrivateNetwork/EntryNode.php#passConfig' => 12, // W-1112: the generated HAProxy file of the entry node
+    'app/Services/Node/TlsSites.php#conf' => 8,
     'app/Services/Node/ZoneData.php#internalFile' => 2,
     'app/Services/Node/ZoneData.php#zoneFile' => 1,
     'app/Services/NodeCare/NodeWatches.php#answerCheck' => 1,

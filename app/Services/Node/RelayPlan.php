@@ -665,39 +665,14 @@ class RelayPlan
             '    timeout client 1h',
             '    timeout server 1h',
         ];
+        // W-1112: a box that comes in through this box over the private network stands on the same public port.
+        $ways = app(\App\Services\PrivateNetwork\EntryNode::class);
+        $entry = $routes === [] ? [] : $ways->routes();
         if ($routes !== []) {
-            $lines[] = '';
-            $lines[] = '# Public names of the boxes this box relays for. This box cannot open these streams.';
-            $lines[] = 'frontend relayed_public';
-            $lines[] = '    bind :'.self::PUBLIC_PORT;
-            $lines[] = '    tcp-request inspect-delay 5s';
-            $lines[] = '    tcp-request content accept if { req.ssl_hello_type 1 }';
-            $backends = [];
-            foreach ($routes as $name => $target) {
-                $backend = $backends[$target] ??= 'box_'.(count($backends) + 1);
-                $lines[] = '    use_backend '.$backend.' if { req.ssl_sni -i '.$name.' }';
-                $lines[] = '    use_backend '.$backend.' if { req.ssl_sni -m end .'.$name.' }';
-            }
-            $lines[] = '    default_backend own_tls';
-            $ceilings = $this->ceilings();
-            foreach ($backends as $target => $backend) {
-                $lines[] = '';
-                $lines[] = 'backend '.$backend;
-                $kbps = $ceilings[$target] ?? null;
-                if ($kbps === 0) {
-                    $lines[] = '    # The relay offer of this box is closed now.';
-                    $lines[] = '    tcp-request content reject';
-                } elseif ($kbps !== null) {
-                    // The ceiling counts bytes. One counter for all streams of the box, one for each direction.
-                    $bytes = max(1, intdiv($kbps * 1000, 8));
-                    $lines[] = '    # At most '.$kbps.' kilobits each second in each direction, for all streams of this box together.';
-                    $lines[] = '    stick-table type integer size 1 expire 1m store bytes_in_rate(1s),bytes_out_rate(1s)';
-                    $lines[] = '    filter bwlim-in up limit '.$bytes.' key int(1)';
-                    $lines[] = '    filter bwlim-out down limit '.$bytes.' key int(1)';
-                    $lines[] = '    tcp-request content set-bandwidth-limit up';
-                    $lines[] = '    tcp-response content set-bandwidth-limit down';
-                }
-                $lines[] = '    server '.$backend.' '.$target;
+            array_push($lines, '', '# Public names of the boxes this box relays for. This box cannot open these streams.',
+                ...self::streams('relayed_public', $routes + $entry, $this->ceilings() + $ways->ceilings()));
+            if ($entry !== []) {
+                array_push($lines, '', ...self::RESOLVERS);
             }
         }
         if ($uplink !== null && self::ip4((string) $uplink->my_address) !== null) {
@@ -707,11 +682,8 @@ class RelayPlan
             $lines[] = '    bind '.$uplink->my_address.':'.self::TLS_PORT;
             $lines[] = '    default_backend own_tls';
         }
-        if ($mail !== []) {
-            $lines[] = '';
-            $lines[] = '# The name server of the box network. It finds the mail server again after a restart.';
-            $lines[] = 'resolvers box';
-            $lines[] = '    nameserver box 127.0.0.11:53';
+        if ($mail !== [] && $entry === []) {
+            array_push($lines, '', ...self::RESOLVERS);
         }
         foreach ($mail as $stream) {
             $lines[] = '';
@@ -725,6 +697,56 @@ class RelayPlan
         $lines[] = '    server own '.$own.' init-addr last,libc,none';
 
         return implode("\n", $lines)."\n";
+    }
+
+    /** The name server of the box network. It finds a program again after a restart. */
+    public const RESOLVERS = ['# The name server of the box network. It finds the other program again after a restart.', 'resolvers box', '    nameserver box 127.0.0.11:53'];
+
+    /**
+     * The part of the settings of a stream passer that reads the name in the opening of a TLS stream and
+     * passes the stream on unopened. Every other name goes to the backend own_tls.
+     *
+     * @param  array<string, string>  $routes  name => "address:port", or "entry-way:port" for a box on the private network
+     * @param  array<string, int>  $ceilings  target => kilobits each second
+     * @return list<string>
+     */
+    public static function streams(string $frontend, array $routes, array $ceilings): array
+    {
+        $lines = [
+            'frontend '.$frontend,
+            '    bind :'.self::PUBLIC_PORT,
+            '    tcp-request inspect-delay 5s',
+            '    tcp-request content accept if { req.ssl_hello_type 1 }',
+        ];
+        $backends = [];
+        foreach ($routes as $name => $target) {
+            $backend = $backends[$target] ??= 'box_'.(count($backends) + 1);
+            $lines[] = '    use_backend '.$backend.' if { req.ssl_sni -i '.$name.' }';
+            $lines[] = '    use_backend '.$backend.' if { req.ssl_sni -m end .'.$name.' }';
+        }
+        $lines[] = '    default_backend own_tls';
+        foreach ($backends as $target => $backend) {
+            $lines[] = '';
+            $lines[] = 'backend '.$backend;
+            $kbps = $ceilings[$target] ?? null;
+            if ($kbps === 0) {
+                $lines[] = '    # The relay offer of this box is closed now.';
+                $lines[] = '    tcp-request content reject';
+            } elseif ($kbps !== null) {
+                // The ceiling counts bytes. One counter for all streams of the box, one for each direction.
+                $bytes = max(1, intdiv($kbps * 1000, 8));
+                $lines[] = '    # At most '.$kbps.' kilobits each second in each direction, for all streams of this box together.';
+                $lines[] = '    stick-table type integer size 1 expire 1m store bytes_in_rate(1s),bytes_out_rate(1s)';
+                $lines[] = '    filter bwlim-in up limit '.$bytes.' key int(1)';
+                $lines[] = '    filter bwlim-out down limit '.$bytes.' key int(1)';
+                $lines[] = '    tcp-request content set-bandwidth-limit up';
+                $lines[] = '    tcp-response content set-bandwidth-limit down';
+            }
+            // The address of the visitor goes along to a box on the private network. Its own TLS service reads it.
+            $lines[] = '    server '.$backend.' '.$target.(str_starts_with($target, 'entry-way:') ? ' send-proxy-v2 resolvers box resolve-prefer ipv4 init-addr last,libc,none' : '');
+        }
+
+        return $lines;
     }
 
     /** "host:port" with a plain host name or address, or null. */

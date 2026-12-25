@@ -182,6 +182,10 @@ Route::get('/post-reach/file', [\App\Http\Controllers\Federation\PostReachContro
 Route::post('/relay', [\App\Http\Controllers\Federation\RelayController::class, 'receive'])
     ->middleware('federation.signed');
 
+// W-1112 - the private network between linked boxes: a member asks for its place and a one-time key, and the boxes agree which one is the meeting point in use.
+Route::post('/private-network', [\App\Http\Controllers\Federation\PrivateNetworkController::class, 'receive'])
+    ->middleware(['federation.signed', 'throttle:240,1,private-network']);
+
 // Hosted inboxes (W-0508) - a linked box reads the offers, opens, collects or ends an inbox for a person below, or hands over mail for one.
 Route::post('/hosted-inbox', [\App\Http\Controllers\Federation\HostedInboxController::class, 'receive'])
     ->middleware(['federation.signed', 'throttle:240,1,hosted-inbox']);

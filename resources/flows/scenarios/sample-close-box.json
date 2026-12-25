@@ -1,0 +1,13 @@
+{
+    "id": "sample-close-box",
+    "version": 1,
+    "cast": [],
+    "world": [],
+    "moves": [],
+    "prove": [
+        {
+            "name": "close-and-keep",
+            "answers": {}
+        }
+    ]
+}

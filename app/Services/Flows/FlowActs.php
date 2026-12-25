@@ -199,6 +199,21 @@ class FlowActs
         'names.state' => ['writes' => false, 'fields' => [], 'class' => Box\HomeNamesGuide::class],
         'names.entries' => ['writes' => false, 'fields' => [], 'class' => Box\HomeNamesGuide::class],
         'names.check' => ['writes' => true, 'fields' => [], 'class' => Box\HomeNamesGuide::class],
+        // Row W-1112: close-box (the open ports of this box and its firewall).
+        'ports.state' => ['writes' => false, 'fields' => [], 'class' => Box\CloseBoxGuide::class],
+        'ports.list' => ['writes' => false, 'fields' => [], 'class' => Box\CloseBoxGuide::class],
+        'ports.blocked' => ['writes' => false, 'fields' => [], 'class' => Box\CloseBoxGuide::class],
+        'ports.close' => ['writes' => true, 'fields' => [], 'class' => Box\CloseBoxGuide::class],
+        'ports.keep' => ['writes' => true, 'fields' => [], 'class' => Box\CloseBoxGuide::class],
+        // Row W-1112: private-network (the meeting point and the boxes that join it).
+        'net.state' => ['writes' => false, 'fields' => [], 'class' => Box\PrivateNetworkGuide::class],
+        'net.ports' => ['writes' => false, 'fields' => [], 'class' => Box\PrivateNetworkGuide::class],
+        'net.serve' => ['writes' => true, 'fields' => [], 'class' => Box\PrivateNetworkGuide::class],
+        'net.join' => ['writes' => true, 'fields' => [], 'class' => Box\PrivateNetworkGuide::class],
+        'net.doors' => ['writes' => false, 'fields' => [], 'class' => Box\PrivateNetworkGuide::class],
+        'net.enter' => ['writes' => true, 'fields' => [], 'class' => Box\PrivateNetworkGuide::class],
+        // Row W-1112: own-device (a phone or computer of the household on the private network).
+        'dev.state' => ['writes' => false, 'fields' => [], 'class' => Box\OwnDeviceGuide::class],
         'bundle.list' => ['writes' => false, 'fields' => [], 'class' => Box\BundleGuide::class],
         'bundle.add' => ['writes' => true, 'fields' => ['bundle'], 'class' => Box\BundleGuide::class],
         'bundle.first' => ['writes' => false, 'fields' => [], 'class' => Box\BundleGuide::class],
