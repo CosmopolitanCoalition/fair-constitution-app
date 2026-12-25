@@ -31,7 +31,7 @@ import uuid
 import urllib.error
 import urllib.request
 
-from . import apps, audio, failures, lines, listening, modes, rooms, screen, sounds, speaker, speechout, voices, wakewords, wyoming
+from . import apps, audio, failures, lines, listening, modes, rooms, screen, script, sounds, speaker, speechout, voices, wakewords, wyoming
 from .config import STATE_DIR, api_key, asset, settings
 from . import notices  # lane notifier (W-0736)
 from . import satellite  # lane voice-satellite (W-0726)
@@ -199,12 +199,14 @@ def say(text, voice=None, kind=""):
 
 def echo_of(text, spoken):
     """The text is the assistant's own voice returning through the microphone: a long run of the same words in the same order."""
-    t = re.findall(r"[a-z0-9']+", (text or "").lower())
-    sp = re.findall(r"[a-z0-9']+", (spoken or "").lower())
+    t, sp = script.tokens(flows.plain(text)), script.tokens(flows.plain(spoken))
     if len(t) < 2 or not sp:
         return False
     blocks = difflib.SequenceMatcher(None, t, sp, autojunk=False).get_matching_blocks()
     longest, inorder = max(b.size for b in blocks), sum(b.size for b in blocks)
+    if script.unspaced(text):
+        # Each letter counts here, and two letters are one word: a command of two or three letters is no echo.
+        return (longest == len(t) if len(t) <= 6 else longest >= max(6, 0.8 * len(t)) or (inorder >= 0.9 * len(t) and longest >= 6)) and len(t) >= 4
     if len(t) <= 3:
         return longest == len(t)
     return longest >= max(3, 0.8 * len(t)) or (inorder >= 0.9 * len(t) and longest >= 3)
@@ -215,7 +217,7 @@ def clean(text):
     Lane F29-W4: inside a guided flow that waits for an answer, a short answer that fits the step
     ("yeah", "okay", "two") is kept (flows.short_answer). Outside a flow the rule is as before."""
     t = HEYJ.sub("", (text or "").strip()).strip()
-    words = re.findall(r"\w+", t.lower())
+    words = flows.plain(t).split()
     if not words or ((JUNK.match(t) or flows.noise(t)) and not flows.short_answer(t)):
         return ""
     if len(words) >= 4 and len(set(words)) <= 2:   # "Thank you Thank you ..." on silence
@@ -408,7 +410,7 @@ def record(mic, wait_s, silence_ms, max_s=None, before="", state="listening", wi
             phrases.add(bytes(buf[seg:]))
             seg = None
         if r < QUIET:
-            end = listening.ended(now - last_loud, now - t0, phrases.text(), cfg, max_s=limit)
+            end = listening.ended(now - last_loud, now - t0, phrases.text(), cfg, max_s=limit, carry=(flows.WORDS["w"] or {}).get("carry"))
             if end:
                 log("request ended:", end)
                 break
@@ -694,7 +696,8 @@ def turn(mic, first, window=0):
         publish("idle")
         log("turn: nothing heard")
         return done
-    norm = re.sub(r"\s+", " ", re.sub(r"[^a-z ]", "", text.lower())).strip()
+    # The English commands of the loop itself. A sentence in another script that holds one English word is no English command.
+    norm = re.sub(r"\s+", " ", re.sub(r"[^a-z ]", "", text.lower())).strip() if script.latin(text) else ""
     # Lane F29-W1: words for a guided flow. Inside a flow every word is an answer of the step, "stop" too
     # (the node ends the flow and keeps the place). The words of a sealed step are a ballot's order: they
     # are written nowhere on this box, and they go to the flow address only.

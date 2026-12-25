@@ -266,5 +266,6 @@
     "dictate_end": "^(?:stop listening|end dictation|stop dictating|stop dictation|end(?: (?:the))? ramble)$",
     "time": "^(?:(?:(?:what) )?(?:time is it|is the time|s the time)(?: (?:now))?|whats the time(?: (?:now))?|tell me the time|the time)$",
     "date": "^(?:(?:(?:what) )?(?:day is it|is the date|s the date|is today|s today)|whats the date|whats today|todays date|the date)$"
-  }
+  },
+  "carry": "(?:(?:^| )(?:and|or|but|so|because|then|if|when|while|until|unless|than|the|a|an|my|your|our|their|his|her|its|this|that|these|those|some|to|of|for|with|in|on|at|from|about|into|by|like|after|before|is|are|was|were|be|i|we|you|it|please|um|uh|also))$"
 }

@@ -60,16 +60,39 @@ export const CONTROL_SELECTOR = [
 /** The part of the page a dialog covers the rest with. Only its controls count while it is open. */
 export const DIALOG_SELECTOR = 'dialog[open], [role="dialog"][aria-modal="true"], [role="alertdialog"][aria-modal="true"]';
 
-/** Lower case, no apostrophe, every other mark a space: the words only (SpokenLexicon::plain). */
-export function plainWords(text) {
-    return String(text ?? '').toLowerCase().replace(/[’']/g, '').replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').replace(/\s+/g, ' ').trim();
+/* Letters of a script that writes no space between two words (SpokenLexicon::NO_SPACE). */
+const NO_SPACE = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\u30FC\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]/u;
+const JOINS_NOTHING = /(?<=\p{Script=Arabic})\u200C(?=\p{Script=Arabic})/gu;
+const SIGNS = /[\u00AD\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF\u0640\u064B-\u0652\u0670\u0591-\u05BD\u05BF\u05C1\u05C2\u05C4\u05C5\u05C7]/g;
+
+/** A digit of any script as 0 to 9: the zero of its row is the last one before it that is no digit. */
+function digit(ch) {
+    let code = ch.codePointAt(0);
+    let n = 0;
+    while (n < 9 && /\p{Nd}/u.test(String.fromCodePoint(code - 1))) { code--; n++; }
+    return String(n);
 }
 
-/** A name of at most NAME_CHARS characters, cut at a word. */
+/** One written form for each letter and digit of every script (SpokenScript::letters). */
+function letters(text) {
+    if (!/[^\u0000-\u00AC\u00AE-\u02FF]/.test(text) && !text.includes('\u00AD')) return text;
+    return text.normalize('NFC')
+        .replace(/[\uFF01-\uFFEE\uFB50-\uFDFF\uFE70-\uFEFC]+/g, m => m.normalize('NFKC'))
+        .replace(JOINS_NOTHING, ' ').replace(SIGNS, '')
+        .replace(/(?![0-9])\p{Nd}/gu, digit);
+}
+
+/** Lower case, no apostrophe, every other mark a space, the digits 0 to 9: the words only (SpokenLexicon::plain). */
+export function plainWords(text) {
+    return letters(String(text ?? '')).toLowerCase().replace(/i\u0307/g, 'i').replace(/[’']/g, '').replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').replace(/\s+/g, ' ').trim();
+}
+
+/** A name of at most NAME_CHARS characters, cut at a word, or at a letter in a script with no space between words. */
 export function voiceName(text) {
     const words = plainWords(text);
     if (words.length <= NAME_CHARS) return words;
     const cut = words.slice(0, NAME_CHARS + 1);
+    if (NO_SPACE.test(cut)) return cut.slice(0, NAME_CHARS).replace(/[\uD800-\uDBFF]$/, '').trim();
     return cut.slice(0, Math.max(cut.lastIndexOf(' '), 1)).trim();
 }
 

@@ -4,7 +4,6 @@ namespace App\Services\Assistant\Content;
 
 use App\Models\User;
 use App\Services\Assistant\Voice\CommandWords;
-use App\Services\Flows\Spoken\SpokenLexicon;
 use App\Services\Media\Board\ContentStages;
 use App\Services\Media\Cuts\CutRange;
 use App\Services\Media\Projects\ContentProjects;
@@ -958,10 +957,11 @@ class ContentTools
     {
         $plain = ' '.self::plain((string) preg_replace('/[^\p{L}\p{M}\p{N}\s()-]/u', ' ', $text)).' ';
         $lex = CommandWords::current();
-        $tail = preg_match('/.*\s'.$lex->part('translate_into').'\s(.+)$/u', $plain, $m) ? ' '.trim($m[1]).' ' : null;
+        $gap = CommandWords::SPACE_AFTER;
+        $tail = preg_match('/.*'.$gap.$lex->part('translate_into').$gap.'(.+)$/u', $plain, $m) ? ' '.trim($m[1]).' ' : null;
         // "Traduis en français les sous-titres en anglais": the language right after the verb is the one that is asked for.
         $verbs = array_unique(array_map(fn ($p) => preg_quote((string) strtok($p, ' '), '/'), $lex->words('tool_ctl_translate')));
-        if ($verbs !== [] && preg_match('/\s(?:'.implode('|', $verbs).')\s'.$lex->part('translate_into').'\s((?:(?!\s'.$lex->part('translate_into').'\s).)+)/u', $plain, $m)) {
+        if ($verbs !== [] && preg_match('/'.$gap.'(?:'.implode('|', $verbs).')'.$gap.$lex->part('translate_into').$gap.'((?:(?!'.$gap.$lex->part('translate_into').$gap.').)+)/u', $plain, $m)) {
             $tail = ' '.trim($m[1]).' ';
         }
         foreach (array_filter([$tail, $plain]) as $where) {
@@ -969,7 +969,7 @@ class ContentTools
             foreach ((array) config('locales.locales', []) as $code => $row) {
                 $name = self::plain((string) ($row['name'] ?? ''));
                 foreach (array_unique([$name, trim((string) preg_replace('/\s*\(.*\)$/u', '', $name)), ...self::namesHere((string) $code)]) as $n) {
-                    if ($n !== '' && (str_contains($where, ' '.$n.' ') || (SpokenLexicon::noSpace($n) && str_contains($where, $n))) && ($best === null || mb_strlen($n) > mb_strlen($best[0])) && MediaGlossary::lang((string) $code) !== null) {
+                    if ($n !== '' && \App\Services\Flows\Spoken\SpokenScript::holds($where, $n) && ($best === null || mb_strlen($n) > mb_strlen($best[0])) && MediaGlossary::lang((string) $code) !== null) {
                         $best = [$n, ['code' => (string) MediaGlossary::lang((string) $code), 'name' => (string) $row['name']]];
                     }
                 }
@@ -996,7 +996,7 @@ class ContentTools
         $size = 0;
         foreach ($rows as $r) {
             $n = self::plain((string) preg_replace('/[^\p{L}\p{M}\p{N}\s]/u', ' ', (string) $r[$key]));
-            if (mb_strlen($n) < 2 || ! str_contains($plain, ' '.$n.' ')) {
+            if (mb_strlen($n) < 2 || ! \App\Services\Flows\Spoken\SpokenScript::holds($plain, $n)) {
                 continue;
             }
             if (mb_strlen($n) > $size) {

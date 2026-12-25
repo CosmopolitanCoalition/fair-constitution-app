@@ -55,7 +55,8 @@ class NamedItems
             return null;
         }
         $parts = explode(' ', $words);
-        if (count($parts) < 2) {
+        $cuts = array_slice(\App\Services\Flows\Spoken\SpokenScript::cuts($words), 1);
+        if ($cuts === []) {
             return null;
         }
         $lex = \App\Services\Assistant\Voice\CommandWords::current();
@@ -67,6 +68,17 @@ class NamedItems
                 $kind = $lex->value(self::KIND_WORDS, $kindWord);
                 $name = implode(' ', $atEnd ? array_slice($parts, 0, -$n) : array_slice($parts, $n));
                 $name = $atEnd ? $name : $lex->withoutLead('item_of', $name);
+            }
+        }
+        // With no spaces the kind touches the name: "住房法案" is the bill 住房. The longest word of a kind is taken.
+        if ($kind === null && \App\Services\Flows\Spoken\SpokenScript::unspaced($words)) {
+            $size = 0;
+            foreach ($cuts as [$first, $last]) {
+                foreach ([[$last, $first], [$first, $lex->withoutLead('item_of', $last)]] as [$word, $of]) {
+                    if (mb_strlen($word) > $size && ($k = $lex->value(self::KIND_WORDS, $word)) !== null) {
+                        [$kind, $kindWord, $name, $size] = [$k, $word, $of, mb_strlen($word)];
+                    }
+                }
             }
         }
         if ($kind === null) {

@@ -128,6 +128,7 @@ test('the lists of the guide names and keywords are current', () => {
 const READERS = [
     ['app/Services/Assistant/ToolCatalog.php', 0],
     ['app/Services/Assistant/SetupGuide.php', 0],
+    ['app/Services/Assistant/Voice/CommandWords.php', 2], // the places {name} and {value}
     ['app/Services/Integrations/SpokenConnections.php', 0], // work row W-1108: the answers for a connection that is offered
     ['app/Services/Assistant/VoiceCommands.php', 1], // the mark "re:" at the start of a mail subject
     ['app/Services/Assistant/Voice/RoomVoice.php', 0],
@@ -209,7 +210,6 @@ const OTHER_PATTERNS = {
     'Assistant/HostHealth.php': 1, // a line of /proc/meminfo
     'Assistant/Publish/PostDraftShape.php': 1, // the marks around the answer of a model
     'Assistant/ReadContent.php': 2, // the mark of a tool result
-    'Assistant/Voice/CommandWords.php': 2, // the places {name} and {value}
     'Assistant/Voice/VoiceConfirm.php': 2, // answer texts of the box, not words a person says
     'Devices/DeviceDisplay.php': 3, // web addresses
     'Devices/Discovery/DeviceDiscovery.php': 1, // web addresses
@@ -221,7 +221,7 @@ const OTHER_PATTERNS = {
     'Outside/TwilioSetup.php': 1, // a code
     'Broadcast/StreamTargets.php': 1, // web addresses
 };
-const CALLS = 'is|name|pair|begins|starts|ends|holds|words|said|part|value|number|table|wordsFor|withoutLead|withoutTail|entries|sentence|owns|isEither|match|matches|after|swap|heldValue|afterSmall|valueEither|canonicalEither|canonical|holdsRaw|rawPart';
+const CALLS = 'is|name|pair|begins|starts|ends|holds|words|said|part|value|number|table|wordsFor|withoutLead|withoutTail|entries|sentence|owns|isEither|match|matches|after|swap|heldValue|afterSmall|valueEither|canonicalEither|canonical|holdsRaw|rawPart|whole|measures|anyOf';
 // Lists whose name the code builds from an id: 'tool_'.$id, the names and keywords of a guide, 'undo_'.$list.
 const BUILT = ['tool_', 'names_', 'keywords_', 'undo_', 'box_drive_', 'box_bt_']; // box_drive_ and box_bt_: BoxTools adds the act
 

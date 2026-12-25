@@ -39,20 +39,13 @@ final class SetupGuide
     /** True when the words ask for setup help. $norm is lower case with single spaces. */
     public static function asks(string $norm): bool
     {
-        $norm = ' '.preg_replace('/[^\p{L}\p{M}\p{N} ]+/u', '', $norm).' ';
-        foreach (Voice\CommandWords::current()->words('setup_help') as $p) {
-            if (str_contains($norm, ' '.$p.' ')) {
-                return true;
-            }
-        }
-
-        return false;
+        return Voice\CommandWords::current()->holds('setup_help', \App\Services\Flows\Spoken\SpokenLexicon::plain((string) preg_replace('/[^\p{L}\p{M}\p{N} ]+/u', '', $norm)));
     }
 
     /** True when the words are about setup at all, so the model gets the list. */
     public static function about(string $norm): bool
     {
-        return self::asks($norm) || (bool) preg_match('/\b'.Voice\CommandWords::current()->part('setup_about').'\b/u', $norm);
+        return self::asks($norm) || Voice\CommandWords::current()->holds('setup_about', $norm);
     }
 
     /**

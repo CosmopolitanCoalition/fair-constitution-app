@@ -224,7 +224,7 @@ class MusicLibrary
     /** @return list<string> lower case words with letters and digits only */
     public static function words(string $s): array
     {
-        $s = trim((string) preg_replace('/\s+/', ' ', (string) preg_replace('/[^\p{L}\p{N}]+/u', ' ', mb_strtolower($s))));
+        $s = trim((string) preg_replace('/\s+/', ' ', (string) preg_replace('/[^\p{L}\p{M}\p{N}]+/u', ' ', mb_strtolower($s))));
 
         return $s === '' ? [] : array_values(array_unique(explode(' ', $s)));
     }

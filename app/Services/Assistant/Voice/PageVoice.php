@@ -368,31 +368,31 @@ class PageVoice
      */
     private function set(string $uid, ?array $ui, array $controls, string $rest, SpokenLexicon $lex, string $raw): ?string
     {
-        $words = array_values(array_filter(explode(' ', $rest), fn ($w) => $w !== ''));
-        for ($cut = count($words); $cut >= 1; $cut--) {
-            [$kind, $found] = $this->find($controls, implode(' ', array_slice($words, 0, $cut)), self::TAKES['set'], true);
+        foreach (\App\Services\Flows\Spoken\SpokenScript::cuts($rest) as [$name, $value]) {
+            [$kind, $found] = $this->find($controls, $name, self::TAKES['set'], true);
             if ($kind !== 'one') {
                 continue;
             }
             if ($found[0]['k'] === 'secret') {
                 return $this->t($uid, 'spoken_page_secret', ['name' => $found[0]['n']]);
             }
-            $value = array_slice($words, $cut);
             foreach ($lex->joins() as $join) {
-                $j = explode(' ', $join);
-                if (array_slice($value, 0, count($j)) === $j) {
-                    $value = array_slice($value, count($j));
+                if (\App\Services\Flows\Spoken\SpokenScript::starts($value, $join)) {
+                    $value = trim(substr($value, strlen($join)));
                     break;
                 }
             }
-            if ($value === []) {
+            if ($value === '') {
                 return $this->t($uid, 'spoken_page_value', ['name' => $found[0]['n']]);
             }
             // The value as it was said, with its capital letters, when the last words of the request are the same words.
-            $text = implode(' ', $value);
-            $tail = implode(' ', array_slice(preg_split('/\s+/u', trim($raw)) ?: [], -count($value)));
-            if (SpokenLexicon::plain($tail) === $text) {
-                $text = rtrim($tail, '.!?,;');
+            $text = $value;
+            foreach (array_reverse(\App\Services\Flows\Spoken\SpokenScript::cuts((string) preg_replace('/\s+/u', ' ', trim($raw)))) as [$whole, $tail]) {
+                $tail = $tail === '' ? $whole : $tail;
+                if (SpokenLexicon::plain($tail) === $value) {
+                    $text = (string) preg_replace('/[.!?,;。！？、，；؟،؛।۔]+$/u', '', $tail);
+                    break;
+                }
             }
             $this->send($uid, ['verb' => 'set', 'name' => $found[0]['n'], 'kind' => $found[0]['k'], 'value' => mb_substr($text, 0, 200),
                 'path' => (string) ($ui['path'] ?? '')]);
@@ -426,8 +426,7 @@ class PageVoice
         if ($exact) {
             return ['none', []];
         }
-        $want = explode(' ', $name);
-        $part = array_values(array_filter($of, fn ($c) => array_diff($want, explode(' ', $c['n'])) === []));
+        $part = array_values(array_filter($of, fn ($c) => \App\Services\Flows\Spoken\SpokenScript::within($name, $c['n'])));
         $names = array_values(array_unique(array_column($part, 'n')));
 
         return match (true) {

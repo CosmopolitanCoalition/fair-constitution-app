@@ -72,7 +72,7 @@ class ConnectorSpeakerOutput implements SpeakerOutput
         }
         // Whole words only: "it" is not the kitchen.
         foreach ($all as $s) {
-            if (str_contains(' '.self::clean((string) $s['name']).' ', ' '.$want.' ')) {
+            if (\App\Services\Flows\Spoken\SpokenScript::holds(self::clean((string) $s['name']), $want)) {
                 return $s;
             }
         }

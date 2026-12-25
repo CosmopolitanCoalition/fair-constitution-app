@@ -90,7 +90,7 @@ class SpokenRepeater
     {
         $plain = fn (string $s) => CommandWords::norm($s);
         $exact = array_values(array_filter($boxes, fn ($b) => $plain($b['name']) === $spoken));
-        $part = array_values(array_filter($boxes, fn ($b) => str_contains(' '.$plain($b['name']).' ', ' '.$spoken.' ')));
+        $part = array_values(array_filter($boxes, fn ($b) => \App\Services\Flows\Spoken\SpokenScript::holds($plain($b['name']), $spoken)));
 
         return $exact[0] ?? (count($part) === 1 ? $part[0] : null);
     }

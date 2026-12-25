@@ -71,7 +71,7 @@ const when = m => parseTs(m.created_at).toLocaleString(locale.value, { dateStyle
                 <li v-for="m in runs" :key="m.id" class="frame-row">
                     <span class="frame-row-main">
                         <span class="frame-row-s">{{ m.role === 'user' ? t('c_personal.jarvis_you') : t('c_frame.assistant') }} · {{ when(m) }}</span>
-                        <span class="frame-row-t vr-body">{{ m.body }}</span>
+                        <span class="frame-row-t vr-body" dir="auto">{{ m.body }}</span>
                     </span>
                 </li>
             </ul>

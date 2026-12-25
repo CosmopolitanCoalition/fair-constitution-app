@@ -610,7 +610,7 @@ class PublishTools
             $platform = $this->platformIn($text);
         }
         $time = trim(self::str($args, 'time'));
-        if ($time === '' && $text !== '' && preg_match('/'.CommandWords::BEFORE.CommandWords::current()->rawPart('publish_post_word').'(?:\s+["“„«「][^"”“»」]*["”“»」])?\s+'.CommandWords::current()->rawPart('publish_post_at').CommandWords::TYPED_GAP.'(.+)$/isu', $text, $m)) {
+        if ($time === '' && $text !== '' && preg_match('/'.CommandWords::BEFORE.CommandWords::current()->rawPart('publish_post_word').'(?:\s+["“„«「][^"”“»」]*["”“»」])?'.CommandWords::TYPED_SPACE.CommandWords::current()->rawPart('publish_post_at').CommandWords::TYPED_SPACE.'(.+)$/isu', $text, $m)) {
             $time = trim($m[1], " \t\n\r.!?");
         }
         if ($platform !== null && $text !== '' && ($time === '' || self::readTime($time, $tz) === null)) {
@@ -849,13 +849,13 @@ class PublishTools
     /** The platform named in a sentence, as a whole word. The longest name wins. */
     private function platformIn(string $text): ?string
     {
-        $plain = ' '.self::plain((string) preg_replace('/[^\p{L}\p{M}\p{N}\s]/u', ' ', $text)).' ';
+        $plain = self::plain((string) preg_replace('/[^\p{L}\p{M}\p{N}\s]/u', ' ', $text));
         $best = null;
         $size = 0;
         foreach ($this->rules->platforms() as $p) {
             $name = self::plain($this->rules->name($p));
             foreach (array_unique([$p, $name, (string) strtok($name, ' ')]) as $w) {
-                if ($w !== '' && str_contains($plain, ' '.$w.' ') && mb_strlen($w) > $size) {
+                if ($w !== '' && \App\Services\Flows\Spoken\SpokenScript::holds($plain, $w) && mb_strlen($w) > $size) {
                     [$best, $size] = [$p, mb_strlen($w)];
                 }
             }
@@ -1091,7 +1091,7 @@ class PublishTools
      */
     public static function readTime(string $words, string $tz): ?CarbonImmutable
     {
-        $w = mb_strtolower(trim($words, " \t\n\r.!?,"));
+        $w = mb_strtolower(trim((string) preg_replace('/[。！？，،؟۔।]+$/u', '', \App\Services\Flows\Spoken\SpokenScript::letters($words)), " \t\n\r.!?,"));
         if ($w === '' || mb_strlen($w) > 80) {
             return null;
         }
@@ -1149,11 +1149,9 @@ class PublishTools
         if (self::dayWords($said, $named) !== null) {
             return null;
         }
-        $words = preg_split('/\s+/u', $said, -1, PREG_SPLIT_NO_EMPTY) ?: [];
         $found = [];
         $dayFirst = false;
-        for ($k = 1; $k < count($words); $k++) {
-            $parts = [implode(' ', array_slice($words, 0, $k)), implode(' ', array_slice($words, $k))];
+        foreach (array_reverse(array_slice(\App\Services\Flows\Spoken\SpokenScript::cuts((string) preg_replace('/\s+/u', ' ', $said)), 1)) as $parts) {
             foreach ([0, 1] as $first) {
                 $day = self::dayWords($parts[$first], $named);
                 $dayFirst = $dayFirst || ($first === 0 && $day !== null);

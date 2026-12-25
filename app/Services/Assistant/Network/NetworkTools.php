@@ -798,7 +798,7 @@ class NetworkTools
     private static function covers(string $hay, array $words): bool
     {
         foreach ($words as $w) {
-            if (! preg_match('/(?<![a-z0-9])'.preg_quote($w, '/').'/', $hay)) {
+            if (! preg_match('/'.CommandWords::BEFORE.preg_quote($w, '/').'/u', $hay)) {
                 return false;
             }
         }

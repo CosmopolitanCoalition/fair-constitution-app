@@ -62,7 +62,7 @@ import unicodedata
 import urllib.error
 import urllib.request
 
-from . import failures, lines
+from . import failures, lines, script
 from .config import api_key, settings
 
 # The place in the flow: the token of the node, when it came, and what the node said about the next words.
@@ -81,7 +81,7 @@ APART = re.compile(r"(?:(?<=[bcdfghjklmnpqrstvwxz])|(?<=qu))['’ʼ](?=[aeiouhà
 
 def plain(text):
     """Lower case, every mark a space, and no apostrophe inside a word: the words only (SpokenLexicon::plain)."""
-    t = re.sub(r"['’ʼ]", "", APART.sub(" ", (text or "").lower()))
+    t = re.sub(r"['’ʼ]", "", APART.sub(" ", script.letters(text).lower())).replace("i\u0307", "i")
     t = "".join(ch if unicodedata.category(ch)[0] in "LMN" else " " for ch in t)
     return re.sub(r"\s+", " ", t).strip()
 
@@ -95,7 +95,16 @@ def norm(text, w=None):
             t = w["lead"].sub("", t)
         if w.get("tail"):
             t = w["tail"].sub("", t)
+        # In a script with no spaces the polite words touch the answer. Words that are a whole entry stay whole ("好的").
+        for part in ("lead_joined", "tail_joined"):
+            if w.get(part) and not is_entry(t, w):
+                t = w[part].sub("", t)
     return t.strip()
+
+
+def is_entry(t, w):
+    """True when the plain words are a whole entry of a list of the guides (SpokenLexicon::isEntry)."""
+    return any(_is(w, kind, t) for kind in ("yes", "no", "act_yes", "noise", "number", "list", "resume")) or any(p.match(t) for _, p in w.get("control", []))
 
 
 def _re(src):
@@ -121,6 +130,9 @@ def compile_words(served):
         "yes": _re(served.get("yes")), "no": _re(served.get("no")), "act_yes": _re(served.get("act_yes")),
         "noise": _re(served.get("noise")), "number": _re(served.get("number")),
         "lead": _re(served.get("lead")), "tail": _re(served.get("tail")),
+        "lead_joined": _re(served.get("lead_joined")), "tail_joined": _re(served.get("tail_joined")),
+        # The small words after which a sentence goes on (listening.unfinished).
+        "carry": _re(served.get("carry")),
         # The words the loop answers by itself: cancel, learn, dictate, dictate_end, time, date, workout.
         "loop": {k: p for k, p in ((k, _re(v)) for k, v in (served.get("loop") if isinstance(served.get("loop"), dict) else {}).items()) if p is not None},
         "say": {k: str(v) for k, v in (served.get("say") or {}).items() if isinstance(v, str)},
@@ -182,10 +194,11 @@ def loop_word(kind, text, w=None):
 
 def loop_end(kind, text, w=None):
     """The words before an entry of the list said at the end, or None when no entry stands there."""
-    parts = (text or "").split()
-    for n in range(min(8, len(parts)), 0, -1):
-        if loop_word(kind, " ".join(parts[-n:]), w):
-            return " ".join(parts[:-n]).rstrip(" ,.;:")
+    text = " ".join((text or "").split())
+    for at in script.word_starts(text):
+        tail = text[at:]
+        if len(tail.split()) <= 8 and len(tail) <= 80 and loop_word(kind, tail, w):
+            return text[:at].rstrip(" ,.;:،؛。、，；：।۔")
     return None
 
 

@@ -142,7 +142,7 @@ const byLabel = m => answeredLabel(m, t);
                     <p v-if="!messages.length" class="muted">{{ t('c_personal.jarvis_empty') }}</p>
                     <div v-for="m in messages" :key="m.id" class="jv-msg" :class="m.role">
                         <span class="jv-who">{{ m.role === 'user' ? t('c_personal.jarvis_you') : t('c_frame.assistant') }} · {{ when(m) }}</span>
-                        <p>{{ m.body }}</p>
+                        <p dir="auto">{{ m.body }}</p>
                         <small v-if="byLabel(m)" class="muted jv-by">{{ byLabel(m) }}</small>
                         <small v-if="relayNote(m, t)" class="muted jv-by">{{ relayNote(m, t) }}</small>
                     </div>

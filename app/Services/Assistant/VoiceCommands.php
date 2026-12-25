@@ -324,7 +324,7 @@ class VoiceCommands
 
             return trans_choice('{1} :count saved question brought back.|[2,*] :count saved questions brought back.', $n, ['count' => $n]).' '.(string) $this->questions($uid, $this->lex()->words('questions_ask')[0] ?? '', '');
         }
-        if (preg_match('/^\W*'.$this->lex()->rawPart('questions_answer_lead').'\W+(.{2,})$/iu', trim($raw), $m)) {
+        if (preg_match('/^\W*'.$this->lex()->rawPart('questions_answer_lead').\App\Services\Assistant\Voice\CommandWords::TYPED_END.'(.{2,})$/iu', trim($raw), $m)) {
             $q = $open();
             if (! $q) {
                 return null;
@@ -374,7 +374,7 @@ class VoiceCommands
     private function dialByName(string $uid, string $t): ?string
     {
         $who = $this->lex()->name('dial_name', $t);
-        if ($who === null || $this->lex()->is('dial_self', $who) || strlen($who) < 2 || strlen($who) > 60) {
+        if ($who === null || $this->lex()->is('dial_self', $who) || mb_strlen($who) < 2 || mb_strlen($who) > 60) {
             return null;
         }
         $digits = preg_replace('/[^0-9]/', '', $who);
@@ -870,7 +870,7 @@ class VoiceCommands
             if ($draft['body'] === null) {
                 return $this->refused($uid, 'inbox') ?? $this->heardReply($uid, $draft, $raw);
             }
-            if (preg_match('/^\W*'.$this->lex()->rawPart('mail_reply_change_lead').'\W+(.+)$/isu', trim($raw), $m)) {
+            if (preg_match('/^\W*'.$this->lex()->rawPart('mail_reply_change_lead').\App\Services\Assistant\Voice\CommandWords::TYPED_END.'(.+)$/isu', trim($raw), $m)) {
                 return $this->refused($uid, 'inbox') ?? $this->heardReply($uid, $draft, $m[1]);
             }
             if ($this->lex()->is('mail_reply_read', $t)) {
@@ -936,8 +936,14 @@ class VoiceCommands
         // The reply is read from the words as they were said, so its own marks are kept. The lists: mail_reply ("reply"),
         // mail_reply_to ("to it"), mail_reply_saying ("saying", "with") and the polite start (command_lead).
         $part = fn (string $list): string => $this->lex()->rawPart($list);
-        $reply = preg_match('/^'.$this->lex()->part('mail_reply').'\b/u', $t)
-            && preg_match('/^\W*(?:'.$this->lex()->rawPart('command_lead').'\W+)?'.$part('mail_reply').'\b(?:\s+'.$part('mail_reply_to').')?[\s,.:]*(?:'.$part('mail_reply_saying').'\b[\s,.:]*)?(.*)$/isu', trim($raw), $r) ? trim($r[1]) : null;
+        $end = \App\Services\Assistant\Voice\CommandWords::AFTER;
+        $gap = \App\Services\Assistant\Voice\CommandWords::TYPED_END;
+        $marks = '[\s,.:،。、，：]*';
+        // A language whose command does not begin with the verb gives whole sentences in mail_reply_whole: "{text}と返信して".
+        $whole = $this->lex()->whole('mail_reply_whole', $raw);
+        $reply = $whole !== null ? trim($whole['text'] ?? '')
+            : (preg_match('/^'.$this->lex()->part('mail_reply').$end.'/u', $t)
+            && preg_match('/^\W*(?:'.$this->lex()->rawPart('command_lead').$gap.')?'.$part('mail_reply').$end.'(?:'.\App\Services\Assistant\Voice\CommandWords::TYPED_SPACE.$part('mail_reply_to').')?'.$marks.'(?:'.$part('mail_reply_saying').$end.$marks.')?(.*)$/isu', trim($raw), $r) ? trim($r[1]) : null);
         // "Rispondi al telefono" takes a call. The word alone ("rispondi") is the reply to the message that was read.
         if ($reply !== null && $this->lex()->is('call_answer', $t) && ! $this->lex()->is('mail_reply', $t)) {
             $reply = null;

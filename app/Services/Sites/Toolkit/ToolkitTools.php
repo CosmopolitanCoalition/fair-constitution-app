@@ -170,7 +170,7 @@ class ToolkitTools
         $rows = DB::table('site_toolkit_requests')->whereIn('site_id', array_keys($sites))->where('state', self::ACTIONS[$action][0])
             ->orderBy('asked_at')->orderBy('id')->limit(self::SEARCH)->get()->all();
         $said = ' '.trim(mb_strtolower((string) preg_replace('/[^\p{L}\p{M}\p{N}]+/u', ' ', $which))).' ';
-        $holds = fn (string $v): bool => ($v = trim(mb_strtolower((string) preg_replace('/[^\p{L}\p{M}\p{N}]+/u', ' ', $v)))) !== '' && str_contains($said, ' '.$v.' ');
+        $holds = fn (string $v): bool => ($v = trim(mb_strtolower((string) preg_replace('/[^\p{L}\p{M}\p{N}]+/u', ' ', $v)))) !== '' && \App\Services\Flows\Spoken\SpokenScript::holds($said, $v);
         $hit = null;
         foreach ($rows as $r) {
             if ($holds($this->kits->parcelGuess($r)['name'])) {

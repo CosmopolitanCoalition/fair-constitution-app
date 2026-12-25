@@ -23,6 +23,7 @@ import { csrfFetch } from '@/lib/csrf';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
+import { apart } from '@/lib/bidi';
 
 const { t } = useI18n();
 const busy = ref(false), error = ref(''), notice = ref('');
@@ -145,7 +146,7 @@ onMounted(async () => { await loadSound(true); ready.value = true; });
                 <ul class="frame-list">
                     <li v-for="k in SAY" :key="k" class="frame-row">
                         <span class="hh-lead" aria-hidden="true"><Icon name="mic" /></span>
-                        <span class="frame-row-main"><span class="frame-row-t">{{ t(`c_hhpages.snd_say_${k}`, { name: sayName }) }}</span></span>
+                        <span class="frame-row-main"><span class="frame-row-t">{{ t(`c_hhpages.snd_say_${k}`, { name: apart(sayName) }) }}</span></span>
                     </li>
                 </ul>
             </FrameCard>

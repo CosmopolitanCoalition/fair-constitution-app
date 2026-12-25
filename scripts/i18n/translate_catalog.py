@@ -586,7 +586,20 @@ WORD_LIST_RULES = (
     "entry.\n"
     "7. In a script that writes no space between words (Chinese, Japanese, Thai, Lao, "
     "Khmer, Burmese) write no space around a group or a {placeholder} either: "
-    "\"{name}を(つけて|オンにして)\". A space in the list means a pause that must be there.\n"
+    "\"{name}を(つけて|オンにして)\". The words are heard with and without a space there. "
+    "The words are found inside other words in such a script, so do not give an entry of "
+    "one letter that is a part of many other words, except in a table of numbers.\n"
+    "8. Write digits as 0 to 9. The digits of every script are read. One usual spelling "
+    "of a word is enough: the letters speech recognition mixes (Arabic أ إ آ ا, ة ه, ى ي, "
+    "Persian ک ك, Hindi nukta and chandrabindu, Russian ё) are read as the same.\n"
+    "9. Clock and length tables hold the way of the language, not the English way. The "
+    "value of a row of time_beside is the minutes added to {hour}: English \"half past "
+    "{hour}=30\", German \"halb {hour}=-30\", Russian \"половина {hour}=-30\", Hindi "
+    "\"साढ़े {hour}=30\". A row with no {hour} is a whole time in minutes: Hindi \"डेढ़=90\". "
+    "clock_hours holds the hour words when they differ from the numbers (Russian "
+    "\"восьмого=8\", Arabic \"السابعة=7\"). number_tens_ones gives the order of a number: "
+    "English \"{tens} {ones}\", German \"{ones}und{tens}\", Chinese \"{tens}{ones}\". A list "
+    "whose name ends with _whole holds whole sentences in the order of the language.\n"
 )
 
 
@@ -656,7 +669,11 @@ def word_list_error(text: str) -> str | None:
 # The tables of numbers a person says inside a longer sentence. English makes "twenty five" of two rows. Another
 # language writes one word ("veinticinco") or a word between ("treinta y cinco"), so its table may hold more numbers.
 NUMBER_TABLES = {"spoken_words_length_ones", "spoken_words_length_tens", "spoken_words_length_units",
-                 "spoken_words_time_numbers", "spoken_words_command_numbers"}
+                 "spoken_words_time_numbers", "spoken_words_command_numbers", "spoken_words_clock_hours"}
+# The tables whose rows are the phrases of one language, with a count of minutes or seconds as the value. English
+# says "half past seven" (30), German "halb acht" (-30), Hindi has a word for one hour and a half (90). Any row of
+# the language is right, and a row of English that the language does not have may be missing.
+OWN_ROW_TABLES = {"spoken_words_time_beside", "spoken_words_length_whole"}
 # "{name}timer": a place that touches a word may be empty.
 _GLUED_PLACE = re.compile(r"\{[A-Za-z_]+\}(?=[^\s;])|(?<=[^\s;])\{[A-Za-z_]+\}")
 
@@ -687,7 +704,10 @@ def qa_word_list(source: str, out: str | None, key: str | None = None) -> str | 
         if any("=" not in e for e in out_e):
             return "word list table row lost its value"
         more = _values(out_e) - _values(src_e)
-        if _values(src_e) - _values(out_e) or (more and not (
+        if str(key).rsplit(".", 1)[-1] in OWN_ROW_TABLES:
+            if not all(re.fullmatch(r"-?\d{1,5}", v) for v in _values(out_e)):
+                return "word list table values altered"
+        elif _values(src_e) - _values(out_e) or (more and not (
                 str(key).rsplit(".", 1)[-1] in NUMBER_TABLES and all(re.fullmatch(r"\d{1,4}", v) for v in more))):
             return "word list table values altered"
     elif any("=" in e for e in out_e):
@@ -1787,6 +1807,16 @@ def self_test() -> int:
     check("one long entry is a chunk alone", [len(c) for c in chunks([("a", "x" * 500), ("b", "y")], 40, 100)] == [1, 1])
     check("the root dictionary is a catalogue of the run", "_root" in extra_catalogues())
     # ── word lists (spoken_words_*): the words a person says ──
+    clock = "half past {hour}=30; quarter to {hour}=-15; half past one=90"
+    check("a clock table holds the way of the language",
+          qa(clock, "halb {hour}=-30; viertel vor {hour}=-15", "Latn", "spoken_words_time_beside") is None
+          and qa(clock, "साढ़े {hour}=30; डेढ़ बजे=90; ढाई बजे=150", "Deva", "spoken_words_time_beside") is None
+          and qa("half an hour=1800", "半小时=1800; 一刻钟=900", "Hans", "spoken_words_length_whole") is None,
+          str(qa(clock, "halb {hour}=-30; viertel vor {hour}=-15", "Latn", "spoken_words_time_beside")))
+    check("a clock table takes minutes only, and its place is kept",
+          qa(clock, "halb {hour}=minus", "Latn", "spoken_words_time_beside") is not None
+          and qa(clock, "halb {stunde}=-30", "Latn", "spoken_words_time_beside") is not None
+          and qa(clock, "halb acht=-30", "Latn", "spoken_words_time_beside") is not None)
     check("word list: a script with no space between words reads",
           qa("turn on {name}; {name} on", "{name}を(つけて|オンにして)", "Jpan", "spoken_words_thing_on") is None,
           str(qa("turn on {name}; {name} on", "{name}を(つけて|オンにして)", "Jpan", "spoken_words_thing_on")))

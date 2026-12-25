@@ -124,7 +124,7 @@ class ModeBook
             return $found;
         }
         // "network ops" names the Network mode: the first word of the name is enough when only one mode starts with it.
-        $hits = array_values(array_filter($this->forPerson($userId), fn ($m) => str_starts_with($want.' ', self::words($m['name']).' ') || str_starts_with(self::words($m['name']).' ', $want.' ')));
+        $hits = array_values(array_filter($this->forPerson($userId), fn ($m) => \App\Services\Flows\Spoken\SpokenScript::starts($want, self::words($m['name'])) || \App\Services\Flows\Spoken\SpokenScript::starts(self::words($m['name']), $want)));
 
         return count($hits) === 1 ? $hits[0] : null;
     }

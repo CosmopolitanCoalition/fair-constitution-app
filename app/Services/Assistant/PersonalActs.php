@@ -41,7 +41,7 @@ use Illuminate\Support\Facades\Schema;
 class PersonalActs
 {
     /** The start of a pattern whose words may stand after other words. */
-    private const START = '/(?<![\p{L}\p{M}\p{N}_])';
+    private const START = '/(?<!_)'.\App\Services\Assistant\Voice\CommandWords::BEFORE;
 
     /** The tools this class answers for. */
     public const TOOLS = ['pac_invite', 'pac_message', 'pac_post', 'pac_setting', 'pac_device'];
@@ -122,8 +122,13 @@ class PersonalActs
     {
         $to = '';
         $text = '';
-        $lead = self::START.self::part('personal_message').'\s+';
-        if (preg_match($lead.'(.+?)\s*(?::|,?\s+'.self::part('personal_message_says').'\s+)\s*(.+)$/isu', $message, $m)) {
+        $gap = \App\Services\Assistant\Voice\CommandWords::TYPED_SPACE;
+        $lead = self::START.self::part('personal_message').$gap;
+        // The whole sentence of a language with another order of words: "{name}に{text}とメッセージを送って".
+        $whole = \App\Services\Assistant\Voice\CommandWords::current()->whole('personal_message_whole', $message);
+        if ($whole !== null) {
+            [$to, $text] = [trim($whole['name'] ?? ''), trim($whole['text'] ?? '')];
+        } elseif (preg_match($lead.'(.+?)\s*(?:[:：]|[,،，、]?'.$gap.self::part('personal_message_says').$gap.')\s*(.+)$/isu', $message, $m)) {
             [$to, $text] = [trim($m[1]), trim($m[2])];
         } elseif (preg_match($lead.'(.+)$/isu', $message, $m)) {
             $to = trim($m[1], " \t\n\r.");
@@ -142,7 +147,11 @@ class PersonalActs
     {
         $audience = '';
         $text = '';
-        if (preg_match(self::START.self::part('personal_post').'(?![\p{L}\p{M}\p{N}_])\s*(?:'.self::part('personal_post_to').'\s+)?(.*?)\s*(?::|\s+'.self::part('personal_post_says').'\s+)\s*(.+)$/isu', $message, $m)) {
+        $gap = \App\Services\Assistant\Voice\CommandWords::TYPED_SPACE;
+        $whole = \App\Services\Assistant\Voice\CommandWords::current()->whole('personal_post_whole', $message);
+        if ($whole !== null) {
+            [$audience, $text] = [trim($whole['name'] ?? ''), trim($whole['text'] ?? '')];
+        } elseif (preg_match(self::START.self::part('personal_post').\App\Services\Assistant\Voice\CommandWords::AFTER.'\s*(?:'.self::part('personal_post_to').$gap.')?(.*?)\s*(?:[:：]|'.$gap.self::part('personal_post_says').$gap.')\s*(.+)$/isu', $message, $m)) {
             [$audience, $text] = [trim($m[1]), trim($m[2])];
         }
         if ($audience !== '' && Schema::hasTable('feed_posts')) {

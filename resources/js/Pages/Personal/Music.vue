@@ -23,6 +23,7 @@ import Field from '@/Components/Ui/Field.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import MusicPlayer from '@/Components/Music/MusicPlayer.vue';
 import { csrfFetch } from '@/lib/csrf';
+import { apart } from '@/lib/bidi';
 
 const { t } = useI18n();
 const st = ref({ library: { state: 'none', tracks: 0, files_seen: 0, folder: false }, shared_with: [], households: [], playlists: [], rooms: [], speakers: [], can_change: true });
@@ -109,8 +110,8 @@ const scanWord = s => t(`c_personal.mus_scan_${s}`);
 const scanChip = s => (s === 'done' ? { tone: 'ok', icon: 'check' } : s === 'failed' ? { tone: 'warn', icon: 'alert-triangle' } : { tone: 'info', icon: 'clock' });
 
 /* The spoken examples use the person's own rooms and playlists; no room name is made up. */
-const firstRoom = computed(() => st.value.rooms[0]?.name || '');
-const firstList = computed(() => st.value.playlists[0]?.name || '');
+const firstRoom = computed(() => apart(st.value.rooms[0]?.name || ''));
+const firstList = computed(() => apart(st.value.playlists[0]?.name || ''));
 const voiceLines = computed(() => {
     const room = firstRoom.value, list = firstList.value;
     return [

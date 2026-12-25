@@ -108,9 +108,17 @@ final class RankingSpoken implements SpokenScreen
     /** The place said last in the words ("second", "2", "number two"), or null. */
     private static function place(string $said): ?int
     {
-        $tokens = explode(' ', SpokenAnswers::norm($said));
-        $last = (string) end($tokens);
-        $n = ctype_digit($last) ? (int) $last : SpokenLexicon::current()->number($last);
+        $lex = SpokenLexicon::current();
+        $n = null;
+        // The words after the last place where a word may begin. In a script with no spaces the longest such word that is a number.
+        $norm = SpokenAnswers::norm($said);
+        foreach ([...array_column(array_slice(\App\Services\Flows\Spoken\SpokenScript::cuts($norm), 1), 1), $norm] as $last) {
+            if (str_contains($last, ' ')) {
+                break;
+            }
+            $found = ctype_digit($last) ? (int) $last : ($lex->number($last) ?? (\App\Services\Flows\Spoken\SpokenScript::unspaced($last) ? SpokenAnswers::number($last) : null));
+            $n = $found ?? $n;
+        }
 
         return $n !== null && $n >= 1 && $n <= 50 ? $n : null;
     }

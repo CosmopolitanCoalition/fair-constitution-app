@@ -388,7 +388,8 @@ class BallotTools
      */
     public static function inOrder(string $text, array $candidates): array
     {
-        $hay = ' '.self::plain($text).' ';
+        // A space beside a letter of a script that writes none is no part of a name.
+        $hay = \App\Services\Flows\Spoken\SpokenScript::tight(self::plain($text));
         usort($candidates, fn ($a, $b) => strlen(self::plain((string) $b['name'])) <=> strlen(self::plain((string) $a['name'])));
         $shared = [];
         foreach ($candidates as $c) {
@@ -399,10 +400,10 @@ class BallotTools
         $at = [];
         // Full names, the longest first. A matched name is blanked, so a shorter name inside it does not match too.
         foreach ($candidates as $c) {
-            $full = self::plain((string) $c['name']);
-            if ($full !== '' && ($pos = strpos($hay, ' '.$full.' ')) !== false) {
+            $full = \App\Services\Flows\Spoken\SpokenScript::tight(self::plain((string) $c['name']));
+            if ($full !== '' && ($pos = CommandWords::foundAt($full, $hay)) !== null) {
                 $at[(string) $c['id']] = $pos;
-                $hay = substr_replace($hay, str_repeat('#', strlen($full)), $pos + 1, strlen($full));
+                $hay = substr_replace($hay, str_repeat('#', strlen($full)), $pos, strlen($full));
             }
         }
         foreach ($candidates as $c) {
@@ -414,8 +415,8 @@ class BallotTools
                 if (strlen($word) < 3 || ($shared[$word] ?? 0) !== 1 || CommandWords::current()->isEither(self::NOT_A_NAME, $word)) {
                     continue;
                 }
-                $pos = strpos($hay, ' '.$word.' ');
-                if ($pos !== false && ($first === null || $pos < $first)) {
+                $pos = CommandWords::foundAt($word, $hay);
+                if ($pos !== null && ($first === null || $pos < $first)) {
                     $first = $pos;
                 }
             }
@@ -497,7 +498,7 @@ class BallotTools
         $hits = [];
         foreach ($races as $r) {
             foreach ([self::plain($r['label']), self::plain($r['place'])] as $needle) {
-                if ($needle !== '' && str_contains($hay, ' '.$needle.' ')) {
+                if ($needle !== '' && \App\Services\Flows\Spoken\SpokenScript::holds($hay, $needle)) {
                     $hits[] = $r;
                     break;
                 }
@@ -735,7 +736,7 @@ class BallotTools
             return $questions[0];
         }
         $hay = ' '.self::plain($named.' '.$text).' ';
-        $hits = array_values(array_filter($questions, fn ($q) => self::plain($q['place']) !== '' && str_contains($hay, ' '.self::plain($q['place']).' ')));
+        $hits = array_values(array_filter($questions, fn ($q) => self::plain($q['place']) !== '' && \App\Services\Flows\Spoken\SpokenScript::holds($hay, self::plain($q['place']))));
 
         return count($hits) === 1 ? $hits[0] : null;
     }
@@ -799,7 +800,7 @@ class BallotTools
         $board = $boards[0];
         if (count($boards) > 1) {
             $hay = ' '.self::plain((is_string($args['organization'] ?? null) ? $args['organization'] : '').' '.$text).' ';
-            $hits = array_values(array_filter($boards, fn ($b) => self::plain($b['organization']) !== '' && str_contains($hay, ' '.self::plain($b['organization']).' ')));
+            $hits = array_values(array_filter($boards, fn ($b) => self::plain($b['organization']) !== '' && \App\Services\Flows\Spoken\SpokenScript::holds($hay, self::plain($b['organization']))));
             if (count($hits) !== 1) {
                 return self::say(__("More than one board chair ballot is open to you. Say the organization:\n:value", ['value' => implode("\n", array_map(fn ($b) => '- '.$b['organization'], $boards))]));
             }

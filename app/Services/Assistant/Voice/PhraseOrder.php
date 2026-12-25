@@ -27,7 +27,7 @@ class PhraseOrder
     {
         $norm = CommandWords::current()->withoutLead('command_lead', trim($norm));
         foreach ($commands as $c) {
-            if ($norm === $c || str_starts_with($norm, $c.' ')) {
+            if (\App\Services\Flows\Spoken\SpokenScript::starts($norm, $c)) {
                 return true;
             }
         }

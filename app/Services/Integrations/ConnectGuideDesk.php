@@ -345,7 +345,7 @@ final class ConnectGuideDesk
         $same = array_values(array_filter($owners, fn ($o) => ConnectGuides::plain($o['label']) === $words));
 
         return $same !== [] || mb_strlen($words) < 3 ? $same
-            : array_values(array_filter($owners, fn ($o) => str_contains(' '.ConnectGuides::plain($o['label']).' ', ' '.$words.' ')));
+            : array_values(array_filter($owners, fn ($o) => \App\Services\Flows\Spoken\SpokenScript::holds(ConnectGuides::plain($o['label']), $words)));
     }
 
     /** The guide of a payment provider for one holder. */

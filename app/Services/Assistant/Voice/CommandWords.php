@@ -3,6 +3,7 @@
 namespace App\Services\Assistant\Voice;
 
 use App\Services\Flows\Spoken\SpokenLexicon;
+use App\Services\Flows\Spoken\SpokenScript;
 use App\Services\Flows\Spoken\SpokenWords;
 
 /**
@@ -39,19 +40,25 @@ final class CommandWords
     /** The start of every list key. The translation run reads its list rule from this start. */
     public const PREFIX = 'spoken_words_';
 
-    /** Before a whole word: no letter, or the word is of a script that writes no space between words. */
-    public const BEFORE = '(?:(?<![\p{L}\p{M}\p{N}])|(?=['.SpokenLexicon::NO_SPACE.']))';
+    /** Before a whole word: no letter, or a letter of a script that writes no space between words stands on one of the two sides. */
+    public const BEFORE = '(?:(?<![\p{L}\p{M}\p{N}])|(?=['.SpokenLexicon::NO_SPACE.'])|(?<=['.SpokenLexicon::NO_SPACE.']))';
 
     /** After a whole word, the same. */
-    public const AFTER = '(?:(?![\p{L}\p{M}\p{N}])|(?<=['.SpokenLexicon::NO_SPACE.']))';
+    public const AFTER = '(?:(?![\p{L}\p{M}\p{N}])|(?<=['.SpokenLexicon::NO_SPACE.'])|(?=['.SpokenLexicon::NO_SPACE.']))';
 
     /** The space after an entry at the start of the words, and before an entry at their end. */
-    private const SPACE_AFTER = '(?: |(?<=['.SpokenLexicon::NO_SPACE.']))';
+    public const SPACE_AFTER = '(?: |(?<=['.SpokenLexicon::NO_SPACE.'])|(?=['.SpokenLexicon::NO_SPACE.']))';
 
-    private const SPACE_BEFORE = '(?: |(?=['.SpokenLexicon::NO_SPACE.']))';
+    /** Between two parts of words as they were typed: spaces, or a letter of such a script on one of the two sides. */
+    public const TYPED_SPACE = '(?:\s+|(?<=['.SpokenLexicon::NO_SPACE.'])|(?=['.SpokenLexicon::NO_SPACE.']))';
+
+    /** After the words of a typed command: any mark or space, or a letter of such a script. */
+    public const TYPED_END = '(?:[^\p{L}\p{M}\p{N}_]+|(?<=['.SpokenLexicon::NO_SPACE.'])|(?=['.SpokenLexicon::NO_SPACE.']))';
+
+    public const SPACE_BEFORE = '(?: |(?=['.SpokenLexicon::NO_SPACE.'])|(?<=['.SpokenLexicon::NO_SPACE.']))';
 
     /** Between two words as they were typed: a space, or the apostrophe that joins them ("sull'orto"). For a pattern beside rawPart(). */
-    public const TYPED_GAP = "(?:\\s+|['’ʼ]\\s?)";
+    public const TYPED_GAP = "(?:\\s+|['’ʼ]\\s?|(?<=[".SpokenLexicon::NO_SPACE.'])|(?=['.SpokenLexicon::NO_SPACE.']))';
 
     /** The most ways one entry is written out (said()). An entry with more groups than this holds is cut. */
     private const MAX_FORMS = 256;
@@ -88,6 +95,15 @@ final class CommandWords
 
     /** @var array<string, string> */
     private array $parts = [];
+
+    /** @var array<string, array<string, string>> the rows of a table by the folded words */
+    private array $folded = [];
+
+    /** @var array<string, array{0: string, 1: string}> the tens and the ones of a table of numbers, as patterns */
+    private array $tensOnes = [];
+
+    /** @var array<string, list<array{0: string, 1: int}>> */
+    private array $measures = [];
 
     private function __construct(public readonly string $locale, private readonly SpokenWords $words) {}
 
@@ -226,7 +242,7 @@ final class CommandWords
     /** Where the words of an entry stand in the heard words as whole words, in bytes, or null. */
     public static function foundAt(string $words, string $norm): ?int
     {
-        return preg_match('/'.self::BEFORE.preg_quote($words, '/').self::AFTER.'/u', $norm, $m, PREG_OFFSET_CAPTURE) === 1 ? (int) $m[0][1] : null;
+        return preg_match('/'.self::BEFORE.SpokenScript::loose(preg_quote($words, '/')).self::AFTER.'/u', $norm, $m, PREG_OFFSET_CAPTURE) === 1 ? (int) $m[0][1] : null;
     }
 
     /** True when the plain words hold an entry of the list, as whole words. */
@@ -324,6 +340,7 @@ final class CommandWords
      */
     public function match(string $list, string $said, array $slots = [], bool $raw = false, bool $greedy = false, bool $anywhere = false): ?array
     {
+        $said = $raw ? SpokenScript::composed($said) : $said;
         foreach ($this->patterns($list, $slots, $raw, $greedy, $anywhere, false) as $pattern) {
             if (preg_match($pattern, $said, $m)) {
                 return self::heardIn($m);
@@ -331,6 +348,20 @@ final class CommandWords
         }
 
         return null;
+    }
+
+    /**
+     * match() on a sentence as it was said, for a list of whole sentences. The code reads such a sentence
+     * in the English order of the words (the command, the name, the text). A language with another order
+     * gives its own whole sentences: "{name}に{text}とメッセージを送って". Null in English and for a
+     * language with no list, which keep the usual reading.
+     *
+     * @return array<string, string>|null
+     */
+    public function whole(string $list, string $said): ?array
+    {
+        return $this->locale === 'en' || ! $this->owns($list) ? null
+            : $this->match($list, trim((string) preg_replace('/[。｡।۔]+$/u', '', trim($said))), raw: true, anywhere: true);
     }
 
     /**
@@ -373,7 +404,8 @@ final class CommandWords
     /** The plain words with every entry of the list replaced ("7 in the morning" with "#am"). An empty string takes them out. */
     public function swap(string $list, string $norm, string $with = ''): string
     {
-        $t = (string) preg_replace('/(?:(?<![^ ])|(?=['.SpokenLexicon::NO_SPACE.']))'.$this->part($list).'(?:(?![^ ])|(?<=['.SpokenLexicon::NO_SPACE.']))/u', $with, $norm);
+        // An entry of one letter with no space ("点", "时") is a part of other words and stands beside anything.
+        $t = (string) preg_replace('/(?:(?<![^ ])|(?=['.SpokenLexicon::NO_SPACE.'])|(?<=['.SpokenLexicon::NO_SPACE.']))'.$this->part($list).'(?:(?![^ ])|(?<=['.SpokenLexicon::NO_SPACE.'])|(?=['.SpokenLexicon::NO_SPACE.']))/u', $with, $norm);
 
         return trim((string) preg_replace('/ +/', ' ', $t));
     }
@@ -398,6 +430,7 @@ final class CommandWords
             $this->matchers[$id] = [];
             foreach ($open ? $this->longFirst($list) : $this->entries($list) as $entry) {
                 if (! str_contains($entry, '=') && ($p = $this->places($entry, $slots, $raw, $greedy)) !== null) {
+                    $p = SpokenScript::spelling($p);
                     $this->matchers[$id][] = '/'.($anywhere ? self::BEFORE : ($raw ? '^[¿¡]*' : '^')).$p.($open ? '(?:'.self::SPACE_AFTER.'(?<rest>.*))?' : '').'$/u'.($raw ? 'is' : '');
                 }
             }
@@ -424,6 +457,8 @@ final class CommandWords
         $before = '';
         $elided = false;
         $seen = [];
+        $last = '';
+        $slotBefore = false;
         foreach ($tokens as [, $space, $tok]) {
             $optional = false;
             $place = $tok[0] === '{';
@@ -447,7 +482,7 @@ final class CommandWords
                     $alts = $of ?? array_values(array_filter(array_map(
                         fn ($e) => str_contains($e, '=') ? null : $this->places($e, [], $raw, false), $this->entries((string) $list))));
                     if ($of !== null) {
-                        $alts = array_map($word, $alts);
+                        $alts = array_map($raw ? $word : [SpokenScript::class, 'loose'], $alts);
                     }
                     if ($digits !== null) {
                         $alts[] = $digits;
@@ -471,21 +506,28 @@ final class CommandWords
                 $part = $word($part);
             }
             // Between two words stands a space. In raw words a comma or a colon may stand beside a place.
-            $sep = ! $raw ? ($space === '' ? ' ?' : ' ') : ($space === '' ? '\s*' : ($place || $before === '{' ? "(?:\\s*[,:]?\\s+|['’ʼ]\\s?)" : self::TYPED_GAP));
+            // A script with no spaces is heard without one, also when the list was written with one.
+            $sep = SpokenLexicon::touches($last, $tok) ? ($raw ? '\s*[,:，：、]?\s*' : ' ?') : (! $raw ? ($space === '' ? ' ?' : ' ') : ($space === '' ? '\s*' : ($place || $before === '{' ? "(?:\\s*[,:]?\\s+|['’ʼ]\\s?)" : self::TYPED_GAP)));
+            $slot = $place && isset($slots[trim($tok, '{}')]);
             if ($glued) {
                 // The place before the word may be empty, or end with its space.
                 $out = $place ? $out : (string) preg_replace('/\.\+\??\)$/', '.*?)', $out);
-                $out .= $place && ! isset($slots[trim($tok, '{}')]) ? str_replace(['.+?', '.+'], '.*?', $part) : $part;
+                // A place with words of its own holds no space, so the space may stand beside it: "7 点", "و نصف".
+                $out .= $slot || $slotBefore ? ($raw ? '\s*' : ' ?') : '';
+                $out .= $place && ! $slot ? str_replace(['.+?', '.+'], '.*?', $part) : $part;
                 $started = true;
             } elseif ($optional) {
                 // At the start the space stands after the words, before the part that follows them.
-                $end = SpokenLexicon::noSpace($tok) ? ($raw ? '\s*' : ' ?') : ($raw ? self::TYPED_GAP : ' ');
+                $end = SpokenScript::unspaced($tok) ? ($raw ? '\s*' : ' ?') : ($raw ? self::TYPED_GAP : ' ');
                 $out .= $started ? '(?:'.$sep.$part.')?' : '(?:'.$part.$end.')?';
             } else {
                 $out .= ($started ? $sep : '').$part;
                 $started = true;
             }
-            $before = $optional ? $before : $tok[0];
+            if (! $optional) {
+                [$before, $slotBefore] = [$tok[0], $slot];
+            }
+            $last = $tok;
         }
 
         return $started ? $out : null;
@@ -541,15 +583,108 @@ final class CommandWords
     /** The value of the plain words in a table list, or null. */
     public function value(string $list, string $norm): ?string
     {
-        return $this->table($list)[$norm] ?? null;
+        if (isset($this->table($list)[$norm]) || ! preg_match('/[^\x00-\x7F]/', $norm)) {
+            return $this->table($list)[$norm] ?? null;
+        }
+        // The other spelling of a letter ("الثانيه"), and a space beside a letter of a script that writes none ("午後 7時").
+        if (! isset($this->folded[$list])) {
+            $this->folded[$list] = [];
+            foreach ($this->table($list) as $words => $value) {
+                $this->folded[$list][SpokenScript::fold((string) $words)] ??= $value;
+            }
+        }
+
+        return $this->folded[$list][SpokenScript::fold($norm)] ?? null;
     }
 
-    /** The whole number of the plain words in a table list of numbers ("twenty five=25"), or null. */
+    /**
+     * The whole number of the plain words in a table list of numbers ("twenty five=25"), or null. A
+     * number of tens and ones that the table does not hold as a whole is put together in the way of
+     * the language (joined()).
+     */
     public function number(string $list, string $norm): ?int
     {
-        $v = $this->table($list)[$norm] ?? null;
+        $v = $this->value($list, $norm);
+        if ($v !== null) {
+            return preg_match('/^-?\d{1,9}$/', $v) ? (int) $v : null;
+        }
 
-        return $v !== null && preg_match('/^-?\d{1,9}$/', $v) ? (int) $v : null;
+        return $this->joined($list, $norm);
+    }
+
+    /**
+     * A number from 21 to 99 said as its tens and its ones, in the order and with the word between them
+     * that the list number_tens_ones gives: "{tens} {ones}" in English, "{ones}und{tens}" in German,
+     * "{tens}{ones}" in Chinese, "{ones} و{tens}" in Arabic. The tens and the ones are rows of the table,
+     * or of length_tens and length_ones. A language that has not said its order joins nothing.
+     */
+    private function joined(string $list, string $norm): ?int
+    {
+        if ($this->locale !== 'en' && ! $this->owns('number_tens_ones')) {
+            return null;
+        }
+        [$tens, $ones] = $this->tensAndOnes($list);
+        if ($tens === '' || $ones === '') {
+            return null;
+        }
+        foreach ($this->matches('number_tens_ones', $norm, ['tens' => [null, $tens], 'ones' => [null, $ones]]) as $m) {
+            $ten = $this->value($list, $m['tens'] ?? '') ?? $this->value('length_tens', $m['tens'] ?? '');
+            $one = $this->value($list, $m['ones'] ?? '') ?? $this->value('length_ones', $m['ones'] ?? '');
+            if ($ten !== null && $one !== null) {
+                return (int) $ten + (int) $one;
+            }
+        }
+
+        return null;
+    }
+
+    /** @return array{0: string, 1: string} the tens and the ones a table of numbers holds, as patterns */
+    private function tensAndOnes(string $list): array
+    {
+        if (! isset($this->tensOnes[$list])) {
+            $of = fn (array $lists, callable $fits): string => implode('|', array_map([SpokenScript::class, 'loose'], self::longest(array_map('strval', array_unique(array_merge(...array_map(
+                fn ($l) => array_keys(array_filter($this->table($l), fn ($v) => ctype_digit($v) && $fits((int) $v))), $lists)))))));
+            $this->tensOnes[$list] = [
+                $of([$list, 'length_tens'], fn (int $n) => $n >= 20 && $n <= 90 && $n % 10 === 0),
+                $of([$list, 'length_ones'], fn (int $n) => $n >= 1 && $n <= 9),
+            ];
+        }
+
+        return $this->tensOnes[$list];
+    }
+
+    /**
+     * The rows of a table whose words hold places ("half past {hour}=30"), for the words that are such a
+     * row: the value of the row and the words said in its places, in the order of the list.
+     *
+     * @param  array<string, string|array{0: ?string, 1: string}>  $slots
+     * @return list<array{0: int, 1: array<string, string>}>
+     */
+    public function measures(string $list, string $norm, array $slots = []): array
+    {
+        $id = $list.'|'.json_encode($slots);
+        if (! isset($this->measures[$id])) {
+            $this->measures[$id] = [];
+            foreach ($this->entries($list) as $entry) {
+                if (preg_match('/^(.+?)\s*=\s*(-?\d{1,4})$/u', $entry, $m) && ($p = $this->places($m[1], $slots, false, false)) !== null) {
+                    $this->measures[$id][] = ['/^'.SpokenScript::spelling($p).'$/u', (int) $m[2]];
+                }
+            }
+        }
+        $out = [];
+        foreach ($this->measures[$id] as [$pattern, $value]) {
+            if (preg_match($pattern, $norm, $m)) {
+                $out[] = [$value, self::heardIn($m)];
+            }
+        }
+
+        return $out;
+    }
+
+    /** The words of a table as one group for a place: "seven|eight", the longest first. Empty for a table with no row. */
+    public function anyOf(string ...$lists): string
+    {
+        return implode('|', array_map([SpokenScript::class, 'loose'], self::longest(array_map('strval', array_unique(array_merge(...array_map(fn ($l) => array_keys($this->table($l)), $lists)))))));
     }
 
     /** The value of the first row of a table whose words stand in the plain words, as whole words. */
@@ -557,7 +692,7 @@ final class CommandWords
     {
         $words = self::longest(array_map('strval', array_keys($this->table($list))));
 
-        return $words !== [] && preg_match('/'.self::BEFORE.'(?:'.implode('|', $words).')'.self::AFTER.'/u', $norm, $m) ? $this->value($list, $m[0]) : null;
+        return $words !== [] && preg_match('/'.self::BEFORE.'(?:'.SpokenScript::spelling(implode('|', array_map([SpokenScript::class, 'loose'], $words))).')'.self::AFTER.'/u', $norm, $m) ? $this->value($list, $m[0]) : null;
     }
 
     /**
@@ -570,8 +705,10 @@ final class CommandWords
         while ($words !== [] && $this->isEither($list, mb_strtolower($words[0]))) {
             array_shift($words);
         }
+        $rest = implode(' ', $words);
 
-        return implode(' ', $words);
+        // A script with no spaces: the small words touch the word after them.
+        return SpokenScript::unspaced($rest) ? trim((string) preg_replace('/^(?:'.$this->rawPart($list).self::TYPED_SPACE.')+(?=\S)/iu', '', $rest)) : $rest;
     }
 
     /**
@@ -595,7 +732,7 @@ final class CommandWords
     public function rawPart(string $list): string
     {
         return $this->parts['raw|'.$list] ??= self::group(array_map(
-            fn ($e) => str_contains($e, '=') ? null : $this->places($e, [], true, false), $this->entries($list)));
+            fn ($e) => str_contains($e, '=') || ($p = $this->places($e, [], true, false)) === null ? null : SpokenScript::spelling($p), $this->entries($list)));
     }
 
     /** True when words as they were typed hold an entry of the list, as whole words. */
@@ -629,18 +766,65 @@ final class CommandWords
         if ($words === []) {
             return $said;
         }
+        $said = SpokenScript::digits(SpokenScript::composed($said));
+        // A number of tens and ones that the table does not hold as a whole goes first: "三十五" is 35, not 30 and 5.
+        foreach ($this->joinedPatterns($list) as $pattern) {
+            $said = (string) preg_replace_callback($pattern, function (array $m) use ($list): string {
+                $n = $this->number($list, SpokenLexicon::plain($m[0]));
 
-        return (string) preg_replace_callback('/'.self::BEFORE.'(?:'.implode('|', array_map(self::typed(...), $words)).')'.self::AFTER.'/iu', function (array $m) use ($list): string {
+                return $n === null ? $m[0] : (SpokenScript::unspaced($m[0]) ? ' '.$n.' ' : (string) $n);
+            }, $said);
+        }
+
+        return (string) preg_replace_callback('/'.self::BEFORE.'(?:'.SpokenScript::spelling(implode('|', array_map(self::typed(...), $words))).')'.self::AFTER.'/iu', function (array $m) use ($list): string {
             $value = $this->value($list, SpokenLexicon::plain($m[0]));
 
-            return $value === null ? $m[0] : ($value === '-' ? ' ' : (SpokenLexicon::noSpace($m[0]) ? ' '.$value.' ' : $value));
+            return $value === null ? $m[0] : ($value === '-' ? ' ' : (SpokenScript::unspaced($m[0]) ? ' '.$value.' ' : $value));
         }, $said);
+    }
+
+    /**
+     * The patterns of a number of tens and ones inside other words, for a table of numbers. None for any other table.
+     *
+     * @return list<string>
+     */
+    private function joinedPatterns(string $list): array
+    {
+        if ($this->locale === 'en' || ! $this->owns('number_tens_ones') || array_filter($this->table($list), fn ($v) => ! is_numeric($v)) !== []) {
+            return [];
+        }
+        [$tens, $ones] = $this->tensAndOnes($list);
+
+        return $tens === '' || $ones === '' ? [] : array_values(array_filter(array_map(function (string $entry) use ($tens, $ones): ?string {
+            $p = $this->places($entry, ['tens' => [null, $tens], 'ones' => [null, $ones]], false, false);
+
+            return $p === null ? null : '/'.self::BEFORE.SpokenScript::spelling($p).self::AFTER.'/iu';
+        }, $this->entries('number_tens_ones'))));
     }
 
     /** Plain words as a pattern over words as they were typed: an apostrophe may stand in a word or between two, a hyphen between two. */
     private static function typed(string $words): string
     {
-        return implode("(?:\\s+|-|['’ʼ]\\s?)", array_map(fn ($one) => implode("['’ʼ]?", mb_str_split($one)), explode(' ', $words)));
+        $gap = "(?:\\s+|-|['’ʼ]\\s?)";
+        $out = '';
+        $before = null;
+        $space = false;
+        foreach (mb_str_split($words) as $letter) {
+            if ($letter === ' ') {
+                $space = true;
+
+                continue;
+            }
+            if ($before !== null) {
+                // Beside a letter of a script with no spaces a space may stand or not.
+                [$a, $b] = [SpokenScript::unspaced($before), SpokenScript::unspaced($letter)];
+                $out .= ($space && ($a || $b)) || $a !== $b ? '\s*' : ($space ? $gap : "['’ʼ]?");
+            }
+            $out .= $letter;
+            [$before, $space] = [$letter, false];
+        }
+
+        return $out;
     }
 
     /** @param list<?string> $patterns */
@@ -696,11 +880,13 @@ final class CommandWords
         $out = '';
         $started = false;
         $elided = false;
+        $last = '';
         $seen = [];
         foreach ($m as [, $space, $tok]) {
             $optional = false;
-            $sep = $space === '' && ! $elided ? ' ?' : ' ';
+            $sep = ($space === '' && ! $elided) || SpokenLexicon::touches($last, $tok) ? ' ?' : ' ';
             $elided = SpokenLexicon::elided($tok);
+            $last = $tok;
             if ($tok === '{name}' || $tok === '{value}') {
                 $key = trim($tok, '{}');
                 if (isset($seen[$key])) {
@@ -722,14 +908,14 @@ final class CommandWords
                 }
             }
             if ($optional) {
-                $out .= $started ? '(?:'.$sep.$part.')?' : '(?:'.$part.(SpokenLexicon::noSpace($tok) ? ' ?' : ' ').')?';
+                $out .= $started ? '(?:'.$sep.$part.')?' : '(?:'.$part.(SpokenScript::unspaced($tok) ? ' ?' : ' ').')?';
             } else {
                 $out .= ($started ? $sep : '').$part;
                 $started = true;
             }
         }
 
-        return $started && count($seen) === 2 ? $out : null;
+        return $started && count($seen) === 2 ? SpokenScript::spelling($out) : null;
     }
 
     /** @return list<string> the words, the longest first, so "twenty five" is read before "twenty" */

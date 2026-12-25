@@ -270,20 +270,20 @@ class PersonalRoomVoice
         $left = $words;
         $found = [];
         foreach ($names as $name => $keys) {
-            $left = (string) preg_replace('/\b'.preg_quote((string) $name, '/').'\b/u', ' ', $left, -1, $n);
+            $left = (string) preg_replace('/'.CommandWords::BEFORE.\App\Services\Flows\Spoken\SpokenScript::loose(preg_quote((string) $name, '/')).CommandWords::AFTER.'/u', ' ', $left, -1, $n);
             if ($n > 0) {
                 array_push($found, ...$keys);
             }
         }
         $all = [self::BOX, ...array_map(fn ($a) => (string) $a['key'], $accounts)];
-        $rest = trim((string) preg_replace('/\b'.$lists->part('live_fill').'\b/u', ' ', $left));
+        $rest = trim((string) preg_replace('/'.CommandWords::BEFORE.$lists->part('live_fill').CommandWords::AFTER.'/u', ' ', $left));
         if ($rest !== '') {
             return null;
         }
         if ($found === []) {
             return $lists->is('live_all', trim($words)) ? $all : null;
         }
-        $without = preg_match('/\b'.$lists->part('live_except').'\b/u', $left) === 1;
+        $without = $lists->holds('live_except', $left);
 
         return array_values(array_filter($all, fn (string $k) => in_array($k, $found, true) !== $without));
     }

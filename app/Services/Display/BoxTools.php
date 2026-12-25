@@ -221,9 +221,7 @@ class BoxTools
     /** True when every word said is a word of the name. */
     private static function same(string $name, string $said): bool
     {
-        $words = array_filter(explode(' ', CommandWords::norm($said)));
-
-        return $words !== [] && array_diff($words, explode(' ', CommandWords::norm($name))) === [];
+        return \App\Services\Flows\Spoken\SpokenScript::within(CommandWords::norm($said), CommandWords::norm($name));
     }
 
     private function show(string $uid, string $href): void

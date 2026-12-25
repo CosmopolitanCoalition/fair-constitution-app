@@ -39,9 +39,12 @@ class TurnRedactor
         // The same two rules in the words of the person's language. The English rules above run in every language.
         $lex = \App\Services\Assistant\Voice\CommandWords::current();
         if ($lex->locale !== 'en') {
-            $edge = '(?![\p{L}\p{M}\p{N}])';
-            $part = fn (string $list): string => '(?<![\p{L}\p{M}\p{N}])('.$lex->rawPart($list).')'.$edge;
-            $is = '(?:'.$lex->rawPart('secret_is').$edge.'|:|=)';
+            // A script with no spaces writes the value at once after the word: "密码是1234". The value of a word that
+            // always names a secret then ends at the next space or mark, so more is removed and not less.
+            $edge = \App\Services\Assistant\Voice\CommandWords::AFTER;
+            $part = fn (string $list): string => \App\Services\Assistant\Voice\CommandWords::BEFORE.'('.$lex->rawPart($list).')'.$edge;
+            $is = '(?:'.$lex->rawPart('secret_is').$edge.'|:|=|：|＝)';
+            $text = \App\Services\Flows\Spoken\SpokenScript::composed($text);
             $text = (string) preg_replace('/'.$part('secret_names').'(\s*'.$is.'?\s*)'.$value.'/iu', '$1$2'.$mark, $text);
             $text = (string) preg_replace('/'.$part('secret_names_common').'(\s*'.$is.'\s*)'.$value.'/iu', '$1$2'.$mark, $text);
         }
