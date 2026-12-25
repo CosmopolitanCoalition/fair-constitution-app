@@ -881,7 +881,7 @@ onBeforeUnmount(() => {
     /* Here the column is a row above the step: the line takes the room beside the orb and "Say it again"
        goes under it. A long line (a read-back) scrolls in at most a third of the screen: it never takes
        the room of the step. */
-    .fs-flow .fs-asst { flex-wrap: wrap; align-content: flex-start; justify-content: flex-start; max-height: 34vh; max-height: 34dvh; }
+    .fs-flow .fs-asst { flex-wrap: wrap; align-items: flex-start; align-content: flex-start; justify-content: flex-start; max-height: 34vh; max-height: 34dvh; }
     .fs-flow .fs-cap { max-width: 100%; flex: 1 1 calc(100% - 4rem); width: 0; min-width: 0; }
 }
 

@@ -72,8 +72,8 @@ function clickable(s) {
                     s.status === 'current' && 'bg-blue-600 border-blue-500 text-white',
                     s.status === 'done' && 'bg-emerald-700 border-emerald-600 text-emerald-50 hover:bg-emerald-800',
                     s.status === 'reachable' && 'bg-gray-800 border-gray-700 text-gray-300 hover:bg-gray-700',
-                    s.status === 'locked' && 'bg-gray-900 border-gray-800 text-gray-600 cursor-not-allowed',
-                    s.status === 'skipped' && 'bg-gray-900 border-dashed border-gray-800 text-gray-600 cursor-not-allowed',
+                    s.status === 'locked' && 'bg-gray-900 border-gray-800 text-gray-400 cursor-not-allowed',
+                    s.status === 'skipped' && 'bg-gray-900 border-dashed border-gray-800 text-gray-400 cursor-not-allowed',
                 ]"
                 :aria-current="s.status === 'current' ? 'step' : undefined"
                 :aria-disabled="clickable(s) ? undefined : 'true'"
@@ -85,10 +85,10 @@ function clickable(s) {
                         s.status === 'current' && 'bg-white text-blue-600',
                         s.status === 'done' && 'bg-emerald-300 text-emerald-900',
                         s.status === 'reachable' && 'bg-gray-700 text-gray-200',
-                        (s.status === 'locked' || s.status === 'skipped') && 'bg-gray-800 text-gray-600',
+                        (s.status === 'locked' || s.status === 'skipped') && 'bg-gray-800 text-gray-400',
                     ]"
                 >{{ iconFor(s) }}</span>
-                <span class="min-w-0 break-words">{{ s.label }}<span v-if="s.status === 'skipped'" class="text-gray-600">{{ t('c_shell_components.setup_stepper.skipped_suffix', ' (skipped)') }}</span></span>
+                <span class="min-w-0 break-words">{{ s.label }}<span v-if="s.status === 'skipped'" class="text-gray-400">{{ t('c_shell_components.setup_stepper.skipped_suffix', ' (skipped)') }}</span></span>
             </a>
             <span
                 v-if="i < steps.length - 1"
