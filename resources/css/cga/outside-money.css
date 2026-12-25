@@ -10,8 +10,6 @@
 .om-banks > li > span { flex: 1 1 16rem; min-inline-size: 0; overflow-wrap: anywhere; }
 .om-sub { margin: 0; font-size: var(--text-base); }
 .om-end { border-block-start: 1px solid var(--gov-border); padding-block-start: var(--space-3); }
-.om-choices { border: 0; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
-.om-choices label { display: flex; gap: var(--space-2); align-items: center; min-block-size: 2.75rem; }
 .om-cell { font-variant-numeric: tabular-nums; }
 @media (max-width: 30rem) { .om-account { grid-template-columns: minmax(0, 1fr); } .om-amount { text-align: start; } }
 .om-note { display: flex; gap: var(--space-2); align-items: flex-start; margin: 0; }

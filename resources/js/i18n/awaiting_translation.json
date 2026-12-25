@@ -2,7 +2,7 @@
   "note": "Made by scripts/i18n/awaiting.mjs. English text that waits for a translation; it renders as the English fallback until then. \"finished\" names each finished language and what it lacks since then. \"waiting\" names what the other languages lack. Do not edit by hand.",
   "finished": {
     "es": {
-      "texts": 2636,
+      "texts": 2644,
       "namespaces": [
         "c_connlist.json",
         "c_outsidemoney.json",
@@ -964,6 +964,14 @@
           "lrn_settings_toolkits_s2_do",
           "lrn_settings_toolkits_s3_detail",
           "lrn_settings_toolkits_s3_do",
+          "lrn_workspace_outside_money_learn",
+          "lrn_workspace_outside_money_not",
+          "lrn_workspace_outside_money_s1_detail",
+          "lrn_workspace_outside_money_s1_do",
+          "lrn_workspace_outside_money_s2_detail",
+          "lrn_workspace_outside_money_s2_do",
+          "lrn_workspace_outside_money_s3_detail",
+          "lrn_workspace_outside_money_s3_do",
           "lrn_workspace_task_import_learn",
           "lrn_workspace_task_import_not",
           "lrn_workspace_task_import_s1_detail",
@@ -2353,7 +2361,7 @@
       ]
     },
     "fr": {
-      "texts": 2636,
+      "texts": 2644,
       "namespaces": [
         "c_connlist.json",
         "c_outsidemoney.json",
@@ -3315,6 +3323,14 @@
           "lrn_settings_toolkits_s2_do",
           "lrn_settings_toolkits_s3_detail",
           "lrn_settings_toolkits_s3_do",
+          "lrn_workspace_outside_money_learn",
+          "lrn_workspace_outside_money_not",
+          "lrn_workspace_outside_money_s1_detail",
+          "lrn_workspace_outside_money_s1_do",
+          "lrn_workspace_outside_money_s2_detail",
+          "lrn_workspace_outside_money_s2_do",
+          "lrn_workspace_outside_money_s3_detail",
+          "lrn_workspace_outside_money_s3_do",
           "lrn_workspace_task_import_learn",
           "lrn_workspace_task_import_not",
           "lrn_workspace_task_import_s1_detail",
@@ -4704,7 +4720,7 @@
       ]
     },
     "it": {
-      "texts": 2636,
+      "texts": 2644,
       "namespaces": [
         "c_connlist.json",
         "c_outsidemoney.json",
@@ -5666,6 +5682,14 @@
           "lrn_settings_toolkits_s2_do",
           "lrn_settings_toolkits_s3_detail",
           "lrn_settings_toolkits_s3_do",
+          "lrn_workspace_outside_money_learn",
+          "lrn_workspace_outside_money_not",
+          "lrn_workspace_outside_money_s1_detail",
+          "lrn_workspace_outside_money_s1_do",
+          "lrn_workspace_outside_money_s2_detail",
+          "lrn_workspace_outside_money_s2_do",
+          "lrn_workspace_outside_money_s3_detail",
+          "lrn_workspace_outside_money_s3_do",
           "lrn_workspace_task_import_learn",
           "lrn_workspace_task_import_not",
           "lrn_workspace_task_import_s1_detail",
@@ -7055,7 +7079,7 @@
       ]
     },
     "pt": {
-      "texts": 2636,
+      "texts": 2644,
       "namespaces": [
         "c_connlist.json",
         "c_outsidemoney.json",
@@ -8017,6 +8041,14 @@
           "lrn_settings_toolkits_s2_do",
           "lrn_settings_toolkits_s3_detail",
           "lrn_settings_toolkits_s3_do",
+          "lrn_workspace_outside_money_learn",
+          "lrn_workspace_outside_money_not",
+          "lrn_workspace_outside_money_s1_detail",
+          "lrn_workspace_outside_money_s1_do",
+          "lrn_workspace_outside_money_s2_detail",
+          "lrn_workspace_outside_money_s2_do",
+          "lrn_workspace_outside_money_s3_detail",
+          "lrn_workspace_outside_money_s3_do",
           "lrn_workspace_task_import_learn",
           "lrn_workspace_task_import_not",
           "lrn_workspace_task_import_s1_detail",
@@ -9480,7 +9512,7 @@
       "zh-Hans",
       "zu"
     ],
-    "page_texts": 26841,
+    "page_texts": 26849,
     "root_texts": 3,
     "server_texts": 14124,
     "groups": [

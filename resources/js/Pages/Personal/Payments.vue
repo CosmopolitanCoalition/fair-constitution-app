@@ -55,6 +55,8 @@ const busy = ref(false), error = ref(''), notice = ref('');
 const holderKey = h => `${h.type}:${h.id}`;
 const picked = ref(holderKey(props.view.holder));
 const holder = computed(() => state.value.holder);
+/* W-1117: what the box reads from the banks of the same owner. */
+const outsideHref = computed(() => `/connections/outside-money?${new URLSearchParams({ owner_type: holder.value.type, owner_id: holder.value.id })}`);
 const owner = () => ({ owner_type: holder.value.type, owner_id: holder.value.id });
 const day = iso => { const d = new Date(iso); return !iso || Number.isNaN(d.getTime()) ? '' : localeFmt.date(d); };
 
@@ -256,7 +258,7 @@ const payAddress = b => `${window.location.origin}${b.pay_url}`;
         <section v-if="!inSetup" class="wz" aria-labelledby="pay-providers">
             <h2 id="pay-providers" class="settings-tiles-title">{{ t('c_personal.pay_providers_title') }}</h2>
             <p>{{ t('c_personal.pay_providers_any') }}</p>
-            <p><Link :href="`/connections/outside-money?${new URLSearchParams({ owner_type: holder.type, owner_id: holder.id })}`">{{ t('c_personal.omy_nav') }}</Link></p>
+            <p><Link :href="outsideHref">{{ t('c_personal.omy_nav') }}</Link></p>
             <section v-for="p in state.providers" :key="p.id" class="wz-card" :aria-labelledby="'pay-p-' + p.id">
                 <div class="frame-card-head">
                     <h3 :id="'pay-p-' + p.id">{{ p.name }}</h3>

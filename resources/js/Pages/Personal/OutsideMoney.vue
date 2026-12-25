@@ -15,6 +15,7 @@ import OwnerChoice from '@/Components/Wizard/OwnerChoice.vue';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
 import Icon from '@/Components/Ui/Icon.vue';
+import RadioGroup from '@/Components/Ui/RadioGroup.vue';
 import SortedRows from '@/Components/Ui/SortedRows.vue';
 import SortTh from '@/Components/Ui/SortTh.vue';
 import { vStackTable } from '@/lib/stackTable.js';
@@ -217,11 +218,8 @@ const dropLeft = (l) => { if (window.confirm(t('c_outsidemoney.left_confirm', { 
                         <h4 class="om-sub">{{ t('c_outsidemoney.disconnect_q', { name: c.name }) }}</h4>
                         <p>{{ t('c_outsidemoney.disconnect_b') }}</p>
                         <p v-if="!c.ends_there">{{ t('c_outsidemoney.disconnect_there', { name: c.name }) }} <a v-if="c.console" :href="c.console" target="_blank" rel="noopener noreferrer">{{ t('c_outsidemoney.open_provider', { name: c.name }) }} <span class="visually-hidden">{{ t('c_outsidemoney.new_tab') }}</span></a></p>
-                        <fieldset class="om-choices">
-                            <legend>{{ t('c_outsidemoney.copies_q') }}</legend>
-                            <label><input v-model="forget" type="radio" :name="'om-forget-' + c.id" value="yes" required> {{ t('c_outsidemoney.copies_delete') }}</label>
-                            <label><input v-model="forget" type="radio" :name="'om-forget-' + c.id" value="no" required> {{ t('c_outsidemoney.copies_keep') }}</label>
-                        </fieldset>
+                        <p>{{ t('c_outsidemoney.copies_q') }}</p>
+                        <RadioGroup v-model="forget" :label="t('c_outsidemoney.copies_q')" :options="[{ value: 'yes', label: t('c_outsidemoney.copies_delete') }, { value: 'no', label: t('c_outsidemoney.copies_keep') }]" />
                         <div class="wz-actions"><Btn type="submit" variant="danger" :disabled="busy || !forget">{{ t('c_outsidemoney.disconnect') }}</Btn><Btn variant="ghost" @click="askEnd(c)">{{ t('c_outsidemoney.cancel') }}</Btn></div>
                     </form>
                 </section>
@@ -257,17 +255,17 @@ const dropLeft = (l) => { if (window.confirm(t('c_outsidemoney.left_confirm', { 
                         <option v-for="a in state.accounts" :key="a.id" :value="a.id">{{ a.place && a.place !== a.name ? `${a.place}, ${a.name}` : a.name }}</option>
                     </select></template>
                 </Field>
-                <SortedRows v-if="state.transactions.length" :rows="state.transactions" v-slot="{ rows, sort }"><table v-stack-table class="data-table me-table" tabindex="0" aria-labelledby="om-transactions">
+                <SortedRows v-if="state.transactions.length" :rows="state.transactions" v-slot="{ rows: sortedRows, sort: tableSort }"><table v-stack-table class="data-table me-table" tabindex="0" aria-labelledby="om-transactions">
                     <thead>
                         <tr>
-                            <SortTh :sort="sort" col="at" scope="col">{{ t('c_outsidemoney.col_when') }}</SortTh>
-                            <SortTh :sort="sort" col="account" scope="col">{{ t('c_outsidemoney.col_account') }}</SortTh>
-                            <SortTh :sort="sort" col="text" scope="col">{{ t('c_outsidemoney.col_text') }}</SortTh>
-                            <SortTh :sort="sort" col="amount" :value="(r) => Number(r.amount)" scope="col">{{ t('c_outsidemoney.col_amount') }}</SortTh>
+                            <SortTh :sort="tableSort" col="at" scope="col">{{ t('c_outsidemoney.col_when') }}</SortTh>
+                            <SortTh :sort="tableSort" col="account" scope="col">{{ t('c_outsidemoney.col_account') }}</SortTh>
+                            <SortTh :sort="tableSort" col="text" scope="col">{{ t('c_outsidemoney.col_text') }}</SortTh>
+                            <SortTh :sort="tableSort" col="amount" :value="(r) => Number(r.amount)" scope="col">{{ t('c_outsidemoney.col_amount') }}</SortTh>
                         </tr>
                     </thead>
                     <tbody>
-                        <tr v-for="r in rows" :key="r.id">
+                        <tr v-for="r in sortedRows" :key="r.id">
                             <td :data-label="t('c_outsidemoney.col_when')">{{ day(r.at) }}</td>
                             <td :data-label="t('c_outsidemoney.col_account')">{{ r.account }}</td>
                             <td :data-label="t('c_outsidemoney.col_text')"><bdi>{{ r.text || '' }}</bdi> <span v-if="r.pending" class="frame-chip frame-chip--info">{{ t('c_outsidemoney.pending') }}</span></td>
