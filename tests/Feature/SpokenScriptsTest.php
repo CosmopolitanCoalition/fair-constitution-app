@@ -197,6 +197,9 @@ class SpokenScriptsTest extends TestCase
         $this->assertSame(['红色', '色的'], SpokenScript::pieces('红色的'));
         $this->assertTrue(SpokenScript::holds('山田太郎', '太郎'));
         $this->assertFalse(SpokenScript::holds('dinner', 'in'));
+        $this->assertSame(['put the photo', '打开'], [SpokenScript::drop('put the river club photo', 'river club'), SpokenScript::drop('打开河社', '河社')]);
+        $this->assertSame(['dinner', '河社'], [SpokenScript::drop('dinner', 'in'), SpokenScript::after('请打开河社', '打开')]);
+        $this->assertSame(['old photo', null], [SpokenScript::after('find my old photo', 'find my'), SpokenScript::after('dinner', 'in')]);
     }
 
     public function test_numbers_of_tens_and_ones_are_put_together_in_the_order_of_the_language(): void
