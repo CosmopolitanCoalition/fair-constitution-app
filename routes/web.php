@@ -768,6 +768,17 @@ Route::middleware('auth')->prefix('posts/sources')->group(function () {
     Route::put('/', [$fs, 'remember'])->middleware('throttle:60,1,jv-fsr-save')->name('posts.sources.remember');
 });
 
+// W-1114: the pages of the social media manager.
+Route::middleware('auth')->group(function () {
+    $sp = \App\Http\Controllers\Social\SocialPagesController::class;
+    Route::get('/workspace/post-archive', [$sp, 'archive'])->name('workspace.post-archive');
+    Route::get('/workspace/ads', [$sp, 'ads'])->name('workspace.ads');
+    Route::get('/workspace/post-figures', [$sp, 'figures'])->name('workspace.post-figures');
+    Route::get('/settings/open-profile', [$sp, 'openProfile'])->name('settings.open-profile');
+    Route::get('/organizations/{organization}/groups-rooms', [$sp, 'rooms'])->whereUuid('organization')->name('organizations.groups-rooms');
+    Route::get('/organizations/{organization}/discord', [$sp, 'discord'])->whereUuid('organization')->name('organizations.discord');
+});
+
 // W-1114: the archive of own posts from other platforms, and the export files on their way in.
 Route::middleware('auth')->prefix('posts/archive')->group(function () {
     $oa = \App\Http\Controllers\Personal\OutsideArchiveController::class;

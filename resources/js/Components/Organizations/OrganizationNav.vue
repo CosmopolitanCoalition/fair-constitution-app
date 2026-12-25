@@ -37,6 +37,7 @@ const links = computed(() => {
         { key: 'representation', label: t('c_institution_components.organization_nav.representation', 'Worker representation'), href: '/organizations/co-determination?org=' + id.value },
         { key: 'ownership', label: t('c_institution_components.organization_nav.ownership', 'Ownership changes'), href: '/organizations/transfers-conversions?org=' + id.value },
         !cgc && { key: 'accounts', label: t('c_orgspace.sec_accounts'), href: base.value + '?section=accounts' },
+        { key: 'rooms', label: t('c_outsocial.gr_title'), href: base.value + '/groups-rooms' },
         { key: 'proceedings', label: t('c_orgspace.sec_proceedings'), href: base.value + '/proceedings' },
     ].filter(Boolean);
 });
