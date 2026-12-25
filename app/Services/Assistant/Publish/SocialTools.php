@@ -248,7 +248,7 @@ final class SocialTools
             return self::said(__('You have no paid ad.'), self::ADS_PAGE);
         }
 
-        return self::said(implode("\n", array_map(fn (array $a) => '- '.$a['name'].' ('.$a['platform_name'].'): '.$a['state_label'].' '.__('Total: :total.', ['total' => $a['total_label']])
+        return self::said(implode("\n", array_map(fn (array $a) => '- '.$a['name'].' ('.$a['platform_name'].'): '.rtrim($a['state_label'], '.').'. '.__('Total: :total.', ['total' => $a['total_label']])
             .($a['results'] !== null ? ' '.__('Spent: :spent.', ['spent' => $a['results']['spent_label']]) : ''), $ads)), self::ADS_PAGE);
     }
 

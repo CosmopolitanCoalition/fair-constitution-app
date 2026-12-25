@@ -66,62 +66,68 @@ async function save() {
 <template>
     <form class="me-form" :aria-label="ad ? t('c_outsocial.ad_change') : t('c_outsocial.ad_new')" @submit.prevent="save">
         <p class="muted">{{ t('c_outsocial.ad_form_intro') }}</p>
-        <Field :label="t('c_outsocial.ad_account')">
-            <template #control="{ id }"><select :id="id" v-model="form.account_id" class="select" required @change="readAccounts">
-                <option value="" disabled>{{ t('c_outsocial.choose') }}</option>
-                <option v-for="x in usable" :key="x.id" :value="x.id">{{ [x.platform_name, x.name].filter(Boolean).join(' · ') }}</option>
-            </select></template>
-        </Field>
-        <Field :label="t('c_outsocial.ad_pays')" :hint="t('c_outsocial.ad_pays_hint')">
-            <template #control="{ id, describedBy }"><select :id="id" v-model="form.ad_account" class="select" required :aria-describedby="describedBy">
-                <option value="" disabled>{{ t('c_outsocial.choose') }}</option>
-                <option v-for="x in adAccounts" :key="x.id" :value="x.id" :disabled="!x.usable">{{ t('c_outsocial.ad_account_one', { name: x.name, currency: x.currency }) }}</option>
-            </select></template>
-        </Field>
-        <Field :label="t('c_outsocial.ad_post_from')">
-            <template #control="{ id }"><select :id="id" v-model="form.kind" class="select" @change="form.post = ''; readPosts()">
-                <option v-for="k in ['sent', 'archive', 'link']" :key="k" :value="k">{{ t(`c_outsocial.ad_from_${k}`) }}</option>
-            </select></template>
-        </Field>
-        <Field v-if="form.kind === 'link'" :label="t('c_outsocial.ad_link')">
-            <template #control="{ id }"><input :id="id" v-model="form.post" type="url" class="field-input" required maxlength="300"></template>
-        </Field>
-        <Field v-else :label="t('c_outsocial.ad_post')" :hint="posts.length ? null : t('c_outsocial.ad_no_posts')">
-            <template #control="{ id, describedBy }"><select :id="id" v-model="form.post" class="select" required :aria-describedby="describedBy">
-                <option value="" disabled>{{ t('c_outsocial.choose') }}</option>
-                <option v-if="form.post && !posts.some((p) => p.id === form.post)" :value="form.post">{{ ad?.post.text || t('c_outsocial.ad_this_post') }}</option>
-                <option v-for="p in posts" :key="p.id" :value="p.id">{{ p.text }}</option>
-            </select></template>
-        </Field>
-        <Field :label="t('c_outsocial.ad_name')" :hint="t('c_outsocial.ad_name_hint')">
-            <template #control="{ id, describedBy }"><input :id="id" v-model="form.name" class="field-input" required maxlength="80" :aria-describedby="describedBy"></template>
-        </Field>
-        <Field :label="currency ? t('c_outsocial.ad_total_in', { currency }) : t('c_outsocial.ad_total')" :hint="t('c_outsocial.ad_total_hint')">
-            <template #control="{ id, describedBy }"><input :id="id" v-model="form.total" class="field-input" inputmode="decimal" required maxlength="12" :aria-describedby="describedBy"></template>
-        </Field>
-        <div class="me-form-pair">
-            <Field :label="t('c_outsocial.ad_starts')" :hint="t('c_outsocial.ad_starts_hint')"><template #control="{ id, describedBy }"><input :id="id" v-model="form.starts" type="datetime-local" class="field-input" :aria-describedby="describedBy"></template></Field>
-            <Field :label="t('c_outsocial.ad_ends')" :hint="t('c_outsocial.ad_ends_hint', { n: list.most_days })"><template #control="{ id, describedBy }"><input :id="id" v-model="form.ends" type="datetime-local" class="field-input" required :aria-describedby="describedBy"></template></Field>
-        </div>
-        <Field :label="t('c_outsocial.ad_country')">
-            <template #control="{ id }"><select :id="id" class="select" value="" @change="addCountry($event.target.value); $event.target.value = ''">
-                <option value="">{{ t('c_outsocial.ad_country_add') }}</option>
-                <option v-for="c in all" :key="c.code" :value="c.code">{{ c.name }}</option>
-            </select></template>
-        </Field>
-        <ul v-if="form.countries.length" class="so-tags" :aria-label="t('c_outsocial.ad_country')">
-            <li v-for="(c, i) in form.countries" :key="c"><Btn variant="ghost" size="sm" icon="x" :aria-label="t('c_outsocial.ad_country_drop', { name: names[i] })" @click="form.countries.splice(i, 1)">{{ names[i] }}</Btn></li>
-        </ul>
-        <div class="me-form-pair">
-            <Field :label="t('c_outsocial.ad_age_min')"><template #control="{ id }"><input :id="id" v-model="form.age_min" type="number" class="field-input" :min="list.ages[0]" :max="list.ages[1]"></template></Field>
-            <Field :label="t('c_outsocial.ad_age_max')"><template #control="{ id }"><input :id="id" v-model="form.age_max" type="number" class="field-input" :min="list.ages[0]" :max="list.ages[1]"></template></Field>
-        </div>
-        <Field :label="t('c_outsocial.ad_category')" :hint="t('c_outsocial.ad_category_hint')">
-            <template #control="{ id, describedBy }"><select :id="id" v-model="form.category" class="select" :aria-describedby="describedBy"><option v-for="c in list.categories" :key="c.key" :value="c.key">{{ c.label }}</option></select></template>
-        </Field>
-        <Field :label="t('c_outsocial.ad_advertiser')" :hint="t('c_outsocial.ad_advertiser_hint')">
-            <template #control="{ id, describedBy }"><input :id="id" v-model="form.advertiser" class="field-input" maxlength="100" :aria-describedby="describedBy"></template>
-        </Field>
+        <fieldset class="so-part"><legend>{{ t('c_outsocial.ad_grp_what') }}</legend>
+            <Field :label="t('c_outsocial.ad_account')">
+                <template #control="{ id }"><select :id="id" v-model="form.account_id" class="select" required @change="readAccounts">
+                    <option value="" disabled>{{ t('c_outsocial.choose') }}</option>
+                    <option v-for="x in usable" :key="x.id" :value="x.id">{{ [x.platform_name, x.name].filter(Boolean).join(' · ') }}</option>
+                </select></template>
+            </Field>
+            <Field :label="t('c_outsocial.ad_pays')" :hint="t('c_outsocial.ad_pays_hint')">
+                <template #control="{ id, describedBy }"><select :id="id" v-model="form.ad_account" class="select" required :aria-describedby="describedBy">
+                    <option value="" disabled>{{ t('c_outsocial.choose') }}</option>
+                    <option v-for="x in adAccounts" :key="x.id" :value="x.id" :disabled="!x.usable">{{ t('c_outsocial.ad_account_one', { name: x.name, currency: x.currency }) }}</option>
+                </select></template>
+            </Field>
+            <Field :label="t('c_outsocial.ad_post_from')">
+                <template #control="{ id }"><select :id="id" v-model="form.kind" class="select" @change="form.post = ''; readPosts()">
+                    <option v-for="k in ['sent', 'archive', 'link']" :key="k" :value="k">{{ t(`c_outsocial.ad_from_${k}`) }}</option>
+                </select></template>
+            </Field>
+            <Field v-if="form.kind === 'link'" :label="t('c_outsocial.ad_link')">
+                <template #control="{ id }"><input :id="id" v-model="form.post" type="url" class="field-input" required maxlength="300"></template>
+            </Field>
+            <Field v-else :label="t('c_outsocial.ad_post')" :hint="posts.length ? null : t('c_outsocial.ad_no_posts')">
+                <template #control="{ id, describedBy }"><select :id="id" v-model="form.post" class="select" required :aria-describedby="describedBy">
+                    <option value="" disabled>{{ t('c_outsocial.choose') }}</option>
+                    <option v-if="form.post && !posts.some((p) => p.id === form.post)" :value="form.post">{{ ad?.post.text || t('c_outsocial.ad_this_post') }}</option>
+                    <option v-for="p in posts" :key="p.id" :value="p.id">{{ p.text }}</option>
+                </select></template>
+            </Field>
+            <Field :label="t('c_outsocial.ad_name')" :hint="t('c_outsocial.ad_name_hint')">
+                <template #control="{ id, describedBy }"><input :id="id" v-model="form.name" class="field-input" required maxlength="80" :aria-describedby="describedBy"></template>
+            </Field>
+        </fieldset>
+        <fieldset class="so-part"><legend>{{ t('c_outsocial.ad_grp_money') }}</legend>
+            <Field :label="currency ? t('c_outsocial.ad_total_in', { currency }) : t('c_outsocial.ad_total')" :hint="t('c_outsocial.ad_total_hint')">
+                <template #control="{ id, describedBy }"><input :id="id" v-model="form.total" class="field-input" inputmode="decimal" required maxlength="12" :aria-describedby="describedBy"></template>
+            </Field>
+            <div class="me-form-pair">
+                <Field :label="t('c_outsocial.ad_starts')" :hint="t('c_outsocial.ad_starts_hint')"><template #control="{ id, describedBy }"><input :id="id" v-model="form.starts" type="datetime-local" class="field-input" :aria-describedby="describedBy"></template></Field>
+                <Field :label="t('c_outsocial.ad_ends')" :hint="t('c_outsocial.ad_ends_hint', { n: list.most_days })"><template #control="{ id, describedBy }"><input :id="id" v-model="form.ends" type="datetime-local" class="field-input" required :aria-describedby="describedBy"></template></Field>
+            </div>
+        </fieldset>
+        <fieldset class="so-part"><legend>{{ t('c_outsocial.ad_who') }}</legend>
+            <Field :label="t('c_outsocial.ad_country')">
+                <template #control="{ id }"><select :id="id" class="select" value="" @change="addCountry($event.target.value); $event.target.value = ''">
+                    <option value="">{{ t('c_outsocial.ad_country_add') }}</option>
+                    <option v-for="c in all" :key="c.code" :value="c.code">{{ c.name }}</option>
+                </select></template>
+            </Field>
+            <ul v-if="form.countries.length" class="so-tags" :aria-label="t('c_outsocial.ad_country')">
+                <li v-for="(c, i) in form.countries" :key="c"><Btn variant="ghost" size="sm" icon="x" :aria-label="t('c_outsocial.ad_country_drop', { name: names[i] })" @click="form.countries.splice(i, 1)">{{ names[i] }}</Btn></li>
+            </ul>
+            <div class="me-form-pair">
+                <Field :label="t('c_outsocial.ad_age_min')"><template #control="{ id }"><input :id="id" v-model="form.age_min" type="number" class="field-input" :min="list.ages[0]" :max="list.ages[1]"></template></Field>
+                <Field :label="t('c_outsocial.ad_age_max')"><template #control="{ id }"><input :id="id" v-model="form.age_max" type="number" class="field-input" :min="list.ages[0]" :max="list.ages[1]"></template></Field>
+            </div>
+            <Field :label="t('c_outsocial.ad_category')" :hint="t('c_outsocial.ad_category_hint')">
+                <template #control="{ id, describedBy }"><select :id="id" v-model="form.category" class="select" :aria-describedby="describedBy"><option v-for="c in list.categories" :key="c.key" :value="c.key">{{ c.label }}</option></select></template>
+            </Field>
+            <Field :label="t('c_outsocial.ad_advertiser')" :hint="t('c_outsocial.ad_advertiser_hint')">
+                <template #control="{ id, describedBy }"><input :id="id" v-model="form.advertiser" class="field-input" maxlength="100" :aria-describedby="describedBy"></template>
+            </Field>
+        </fieldset>
         <PageSays :notice="notice" :error="error" :problems="problems" />
         <div class="frame-card-foot"><Btn type="submit" variant="primary" :disabled="busy || !form.countries.length">{{ t('c_outsocial.ad_save') }}</Btn>
             <Btn variant="ghost" @click="emit('close')">{{ t('c_outsocial.close') }}</Btn></div>
@@ -129,5 +135,7 @@ async function save() {
 </template>
 
 <style scoped>
+.so-part { display: grid; gap: var(--space-3); margin: 0; padding: 0; border: 0; min-inline-size: 0; }
+.so-part legend { padding: 0; margin-block-end: var(--space-2); font-weight: var(--weight-semibold, 600); }
 .so-tags { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); }
 </style>

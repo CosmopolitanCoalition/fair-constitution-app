@@ -2,7 +2,7 @@
 
 Written by `php artisan assistant:module-docs` from the tool list of the assistant (`app/Services/Assistant/ToolCatalog.php`). Do not edit by hand.
 
-Builds a deck, drafts outside posts, sets the time of a draft and reads your post queue. It makes only drafts. You approve each post yourself.
+Builds a deck, drafts outside posts, sets the time of a draft and reads your post queue. It makes only drafts. You approve each post yourself. It also reads your archive, your paid ads and the numbers of your posts.
 
 ## Set up
 
@@ -81,6 +81,86 @@ Builds a deck, drafts outside posts, sets the time of a draft and reads your pos
 - Approval: It asks you first. It acts only after you approve the card.
 - Smallest device level: S1 (a device that only speaks).
 - Words that start it: "Approve the toolkit", "Approve the next toolkit", "Refuse the toolkit", "Refuse the next toolkit", "Order the toolkit", "Order the next toolkit", "Mark the toolkit as sent", "Mark the next toolkit as sent", "Mark the toolkit as received", "Mark the next toolkit as received".
+- State: Built.
+
+### My post archive (`smm_archive`)
+
+- What it does: Say how many posts your archive holds from each outside service, and read the first words of the newest ones, or of the ones that hold your words. Name an organization to hear its archive.
+- Reads: Your archive of posts from other services, and the archives of the organizations you publish for. Never a private message.
+- Writes: Nothing.
+- Approval: It reads only. It changes nothing.
+- Smallest device level: S1 (a device that only speaks).
+- Words that start it: "What is in my archive", "My post archive", "Search my archive for", "Find in my archive", "My old posts about", "My old posts", "How many posts are in my archive".
+- State: Built.
+
+### Numbers of my posts (`smm_figures`)
+
+- What it does: Say how often your newest outside posts were seen, liked, answered and shared, in each place and on this site.
+- Reads: The kept numbers of your posts.
+- Writes: Nothing.
+- Approval: It reads only. It changes nothing.
+- Smallest device level: S1 (a device that only speaks).
+- Words that start it: "How are my posts doing", "How did my posts do", "How did my last post do", "The numbers of my posts", "Numbers of my posts", "How many people saw my post".
+- State: Built.
+
+### My paid ads (`smm_ads`)
+
+- What it does: Say where each of your paid ads stands: its state, its total and what it spent.
+- Reads: Your paid ads and the ads of the organizations you publish for.
+- Writes: Nothing.
+- Approval: It reads only. It changes nothing.
+- Smallest device level: S1 (a device that only speaks).
+- Words that start it: "My paid ads", "My ads", "How are my ads doing", "What did my ads cost", "What did my ads spend".
+- State: Built.
+
+### My open profile (`smm_profile`)
+
+- What it does: Say the name people on open social networks follow you by, how many follow, and how many ask.
+- Reads: Your open profile and the number of its followers.
+- Writes: Nothing.
+- Approval: It reads only. It changes nothing.
+- Smallest device level: S1 (a device that only speaks).
+- Words that start it: "My open profile", "Who follows my open profile", "What is my open profile", "Who asks to follow me".
+- State: Built.
+
+### Rooms of my organizations (`smm_rooms`)
+
+- What it does: Say which rooms your organizations have for you.
+- Reads: The names of the rooms you may enter in your organizations.
+- Writes: Nothing.
+- Approval: It reads only. It changes nothing.
+- Smallest device level: S1 (a device that only speaks).
+- Words that start it: "Rooms of my organization", "The rooms of my organization", "Which rooms does my organization have", "My organization rooms".
+- State: Built.
+
+### Post an old post again (`smm_repost`)
+
+- What it does: Make a draft of one post of your archive for each account you name. A card shows the post and the accounts. It makes only drafts: you approve each one on the Outside posts page.
+- Reads: Your archive of posts and the names of your connected accounts.
+- Writes: Draft posts in your queue, after you approve the card. Never a send.
+- Approval: It asks you first. It acts only after you approve the card.
+- Smallest device level: S1 (a device that only speaks).
+- Words that start it: "Repost", "Post again", "Post my old post", "Share my old post again".
+- State: Built.
+
+### Start a paid ad (`smm_ad_start`)
+
+- What it does: Start one paid ad that is made at the service and paused. A card shows the ad, the service and the exact total, and the ad starts only after you approve it. The service bills your own ad account.
+- Reads: Your paid ads.
+- Writes: The start of one ad at the outside service. It costs money.
+- Approval: It asks you first. It acts only after you approve the card.
+- Smallest device level: S1 (a device that only speaks).
+- Words that start it: "Start my ad", "Start the ad", "Start my paid ad", "Start the paid ad".
+- State: Built.
+
+### Stop a paid ad (`smm_ad_stop`)
+
+- What it does: Stop one paid ad now. Give its name when you have more than one.
+- Reads: Your paid ads.
+- Writes: The stop of one ad at the outside service. It costs nothing.
+- Approval: It makes a change that you can undo.
+- Smallest device level: S1 (a device that only speaks).
+- Words that start it: "Stop my ad", "Stop the ad", "Stop my paid ad", "Stop the paid ad", "Stop my ads".
 - State: Built.
 
 ## Limits

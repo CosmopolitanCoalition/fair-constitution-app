@@ -19,7 +19,7 @@ const { t, locale } = useI18n();
 const { busy, error, notice, problems, run } = useSocialPage();
 const rows = ref([]), file = ref(null), input = ref(null), form = ref({ platform: '', messages: false, others: false });
 const sending = ref('');
-let halt = false, timer = null;
+let halt = false, gone = false, timer = null;
 
 const reads = computed(() => rows.value.some((r) => ['waiting', 'reading'].includes(r.state)));
 const CHIP = { done: 'ok', failed: 'warn', stopped: 'warn', open: 'info', waiting: 'info', reading: 'info' };
@@ -32,10 +32,11 @@ async function load() {
 // While the box reads a file, the list says how far it is.
 function look() {
     clearTimeout(timer);
+    if (gone) return;
     timer = setTimeout(async () => { if (reads.value && !sending.value) await load().catch(() => {}); look(); }, 5000);
 }
 onMounted(() => { run(load); look(); });
-onBeforeUnmount(() => { halt = true; clearTimeout(timer); });
+onBeforeUnmount(() => { halt = gone = true; clearTimeout(timer); });
 watch(() => props.owner, () => run(load));
 
 function put(row) { rows.value = [row, ...rows.value.filter((r) => r.id !== row.id)]; }
@@ -65,7 +66,7 @@ const drop = (r) => run(async () => { await ask(`/posts/archive/uploads/${r.id}`
             <Field :label="t('c_outsocial.up_from')">
                 <template #control="{ id }"><select :id="id" v-model="form.platform" class="select" :disabled="!!sending">
                     <option value="">{{ t('c_outsocial.up_from_self') }}</option>
-                    <option v-for="p in exports" :key="p" :value="p">{{ platformName(p) }}</option>
+                    <option v-for="p in exports" :key="p" :value="p">{{ platformName(t, p) }}</option>
                 </select></template>
             </Field>
             <label class="checkbox so-check"><input v-model="form.others" type="checkbox" :disabled="!!sending"> <span>{{ t('c_outsocial.up_others') }}</span></label>
@@ -81,7 +82,7 @@ const drop = (r) => run(async () => { await ask(`/posts/archive/uploads/${r.id}`
             <li v-for="r in rows" :key="r.id" class="frame-row so-row">
                 <div class="frame-row-main">
                     <span class="frame-row-t">{{ r.name }}</span>
-                    <span class="frame-row-s">{{ [r.platform ? platformName(r.platform) : '', sizeText(r.total_bytes, locale)].filter(Boolean).join(' · ') }}</span>
+                    <span class="frame-row-s">{{ [r.platform ? platformName(t, r.platform) : '', sizeText(r.total_bytes, locale)].filter(Boolean).join(' · ') }}</span>
                     <template v-if="r.state === 'open'">
                         <progress :value="percent(r)" max="100" :aria-label="t('c_outsocial.up_progress', { name: r.name })"></progress>
                         <span class="frame-row-s">{{ t('c_outsocial.up_sent', { n: percent(r) }) }}</span>

@@ -9,6 +9,7 @@ import { Link, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import MePage from '@/Components/Me/MePage.vue';
 import Btn from '@/Components/Ui/Btn.vue';
+import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
 import FlowLaunchCards from '@/Components/Flows/FlowLaunchCards.vue';
@@ -24,7 +25,7 @@ const { t, locale } = useI18n();
 const fmt = useLocaleFormat();
 const { busy, error, notice, problems, run } = useSocialPage();
 const owner = ref(props.owner), list = ref(null), editing = ref(null), confirming = ref(''), agreed = ref(false), removing = ref('');
-let timer = null;
+let timer = null, gone = false;
 
 const query = new URLSearchParams(String(usePage().url || '').split('?')[1] || '');
 const start = ['sent', 'archive'].includes(query.get('kind')) && query.get('post') ? { kind: query.get('kind'), id: query.get('post') } : null;
@@ -36,6 +37,7 @@ function put(ad) { list.value.ads = list.value.ads.some((x) => x.id === ad.id) ?
 // An ad on its way at the service is read again until it stands still.
 function look() {
     clearTimeout(timer);
+    if (gone) return;
     timer = setTimeout(async () => {
         const moving = (list.value?.ads || []).filter((x) => ['making', 'starting', 'stopping'].includes(x.state));
         for (const x of moving.slice(0, 5)) { try { put(await ask(`/posts/ads/${x.id}`)); } catch { /* read again next time */ } }
@@ -43,7 +45,7 @@ function look() {
     }, 4000);
 }
 onMounted(async () => { await load(); if (start && usable.value) editing.value = 'new'; look(); });
-onBeforeUnmount(() => clearTimeout(timer));
+onBeforeUnmount(() => { gone = true; clearTimeout(timer); });
 
 const act = (ad, what, body = null, done = '') => run(async () => { const j = await ask(`/posts/ads/${ad.id}/${what}`, 'POST', body); confirming.value = ''; agreed.value = false; return j; }, done)
     .then(async (j) => { if (j?.id) put(j); else if (j) await load(); });
@@ -111,7 +113,7 @@ const safe = (u) => web(u) || (typeof u === 'string' && u.startsWith('/') && !u.
                         <p v-if="ad.state === 'paused' && !ad.can.start && !list.can_confirm" class="frame-row-s">{{ t('c_outsocial.ad_needs_officer') }}</p>
                         <form v-if="confirming === ad.id" class="so-confirm" @submit.prevent="act(ad, 'start', { total: ad.total, currency: ad.currency })">
                             <p>{{ t('c_outsocial.ad_ask', { total: ad.total_label, name: ad.platform_name }) }}</p>
-                            <label class="checkbox so-check"><input v-model="agreed" type="checkbox" required> <span>{{ t('c_outsocial.ad_agree', { total: ad.total_label }) }}</span></label>
+                            <CheckboxField v-model="agreed" required>{{ t('c_outsocial.ad_agree', { total: ad.total_label }) }}</CheckboxField>
                             <div class="frame-card-foot"><Btn type="submit" variant="primary" :disabled="busy || !agreed">{{ t('c_outsocial.ad_start_do', { total: ad.total_label }) }}</Btn><Btn variant="secondary" @click="confirming = ''">{{ t('c_outsocial.close') }}</Btn></div>
                         </form>
                     </article>

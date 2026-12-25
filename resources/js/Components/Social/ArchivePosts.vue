@@ -45,7 +45,7 @@ async function clear() {
         do {
             j = await ask('/posts/archive', 'DELETE', { owner: props.owner, platform: filter.value.platform });
             gone.value += j.removed;
-        } while (j.more);
+        } while (j.more && j.removed > 0);
         list.value = await ask(url());
     });
     clearing.value = false;
@@ -60,7 +60,7 @@ async function clear() {
             <Field :label="t('c_outsocial.po_words')"><template #control="{ id }"><input :id="id" v-model="filter.q" type="search" class="field-input" maxlength="200"></template></Field>
             <Field :label="t('c_outsocial.po_from')"><template #control="{ id }"><select :id="id" v-model="filter.platform" class="select" @change="load">
                 <option value="">{{ t('c_outsocial.po_all', { n: fmt.number(total) }) }}</option>
-                <option v-for="[p, n] in have" :key="p" :value="p">{{ t('c_outsocial.po_count', { name: platformName(p), n: fmt.number(n) }) }}</option>
+                <option v-for="[p, n] in have" :key="p" :value="p">{{ t('c_outsocial.po_count', { name: platformName(t, p), n: fmt.number(n) }) }}</option>
             </select></template></Field>
             <Field :label="t('c_outsocial.po_kind')"><template #control="{ id }"><select :id="id" v-model="filter.kind" class="select" @change="load">
                 <option value="">{{ t('c_outsocial.po_kind_all') }}</option>
@@ -74,9 +74,9 @@ async function clear() {
             <EmptyState v-if="!list.data.length" icon="folder" :title="filtered ? t('c_outsocial.po_no_match') : t('c_outsocial.po_none')" :body="filtered ? '' : t('c_outsocial.po_none_body')" />
             <ul v-else class="frame-list">
                 <li v-for="p in list.data" :key="p.id" class="frame-row so-post">
-                    <article :aria-label="t('c_outsocial.po_one', { name: platformName(p.platform), when: fmt.date(p.posted_at) })">
+                    <article :aria-label="t('c_outsocial.po_one', { name: platformName(t, p.platform), when: fmt.date(p.posted_at) })">
                         <div class="so-line">
-                            <span class="frame-row-t">{{ platformName(p.platform) }}</span>
+                            <span class="frame-row-t">{{ platformName(t, p.platform) }}</span>
                             <span class="frame-chip frame-chip--muted">{{ t(`c_outsocial.po_kind_${p.kind}`) }}</span>
                             <span v-if="list.can_manage" class="frame-chip" :class="p.visibility === 'owner' ? 'frame-chip--muted' : 'frame-chip--info'"><Icon :name="p.visibility === 'public' ? 'globe' : p.visibility === 'members' ? 'users' : 'lock'" size="sm" />{{ t(`c_outsocial.po_see_${p.visibility}`) }}</span>
                             <span class="frame-row-s">{{ fmt.dateTime(p.posted_at) }}<template v-if="p.place"> · {{ p.place }}</template></span>
@@ -94,7 +94,7 @@ async function clear() {
                             </li>
                         </ul>
                         <div class="frame-card-foot">
-                            <a v-if="/^https:/.test(p.link || '')" :href="p.link" target="_blank" rel="noopener" class="btn btn--ghost btn--sm"><Icon name="external-link" size="sm" />{{ t('c_outsocial.at_service', { name: platformName(p.platform) }) }}</a>
+                            <a v-if="/^https:/.test(p.link || '')" :href="p.link" target="_blank" rel="noopener" class="btn btn--ghost btn--sm"><Icon name="external-link" size="sm" />{{ t('c_outsocial.at_service', { name: platformName(t, p.platform) }) }}</a>
                             <template v-if="list.can_manage">
                                 <select v-if="p.can_open" class="select so-see" :value="p.visibility" :disabled="busy" :aria-label="t('c_outsocial.po_see')" @change="open(p, $event.target.value)">
                                     <option v-for="v in list.choices" :key="v" :value="v">{{ t(`c_outsocial.po_see_${v}`) }}</option>
@@ -109,10 +109,10 @@ async function clear() {
             </ul>
             <div class="frame-card-foot">
                 <Btn v-if="list.next" variant="secondary" :disabled="busy" @click="more">{{ t('c_outsocial.more') }}</Btn>
-                <Btn v-if="list.can_manage && filter.platform && !clearing" variant="ghost" :disabled="busy" @click="clearing = true">{{ t('c_outsocial.po_clear', { name: platformName(filter.platform) }) }}</Btn>
+                <Btn v-if="list.can_manage && filter.platform && !clearing" variant="ghost" :disabled="busy" @click="clearing = true">{{ t('c_outsocial.po_clear', { name: platformName(t, filter.platform) }) }}</Btn>
             </div>
-            <div v-if="clearing" role="group" :aria-label="t('c_outsocial.po_clear', { name: platformName(filter.platform) })" class="so-clear">
-                <p>{{ t('c_outsocial.po_clear_ask', { name: platformName(filter.platform) }) }}</p>
+            <div v-if="clearing" role="group" :aria-label="t('c_outsocial.po_clear', { name: platformName(t, filter.platform) })" class="so-clear">
+                <p>{{ t('c_outsocial.po_clear_ask', { name: platformName(t, filter.platform) }) }}</p>
                 <div class="frame-card-foot"><Btn variant="danger" :disabled="busy" @click="clear">{{ t('c_outsocial.po_clear_do') }}</Btn><Btn variant="secondary" :disabled="busy" @click="clearing = false">{{ t('c_outsocial.keep') }}</Btn></div>
             </div>
         </template>

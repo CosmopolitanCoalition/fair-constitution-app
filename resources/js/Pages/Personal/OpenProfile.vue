@@ -7,6 +7,7 @@ import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import MePage from '@/Components/Me/MePage.vue';
 import Btn from '@/Components/Ui/Btn.vue';
+import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import Field from '@/Components/Ui/Field.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
@@ -78,10 +79,10 @@ const web = (u) => /^https:\/\//.test(u || '');
                     <template #control="{ id, describedBy }"><input :id="id" v-model="form.handle" class="field-input" required maxlength="40" autocapitalize="none" autocomplete="off" spellcheck="false" :aria-describedby="describedBy"></template>
                 </Field>
                 <Field :label="t('c_outsocial.op_about')"><template #control="{ id }"><textarea :id="id" v-model="form.about" class="field-input" rows="3" maxlength="500"></textarea></template></Field>
-                <label class="checkbox so-check"><input v-model="form.approve" type="checkbox"> <span>{{ t('c_outsocial.op_approve') }}</span></label>
-                <label class="checkbox so-check"><input v-model="form.choose" type="checkbox"> <span>{{ t('c_outsocial.op_choose') }}</span></label>
-                <label class="checkbox so-check"><input v-model="form.picture" type="checkbox"> <span>{{ t('c_outsocial.op_picture') }}</span></label>
-                <label v-if="!view.on" class="checkbox so-check"><input v-model="form.earlier" type="checkbox"> <span>{{ t('c_outsocial.op_earlier') }}</span></label>
+                <CheckboxField v-model="form.approve">{{ t('c_outsocial.op_approve') }}</CheckboxField>
+                <CheckboxField v-model="form.choose">{{ t('c_outsocial.op_choose') }}</CheckboxField>
+                <CheckboxField v-model="form.picture">{{ t('c_outsocial.op_picture') }}</CheckboxField>
+                <CheckboxField v-if="!view.on" v-model="form.earlier">{{ t('c_outsocial.op_earlier') }}</CheckboxField>
                 <p v-if="!view.on" class="muted">{{ t('c_outsocial.op_note') }}</p>
                 <div class="frame-card-foot"><Btn type="submit" variant="primary" :disabled="busy">{{ view.on ? t('c_outsocial.save') : t('c_outsocial.op_start') }}</Btn>
                     <Btn v-if="view.on && !stopping" variant="ghost" :disabled="busy" @click="stopping = true">{{ t('c_outsocial.op_stop') }}</Btn></div>

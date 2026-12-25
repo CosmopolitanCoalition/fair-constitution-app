@@ -125,7 +125,7 @@ final class SocialGuide
         $ad = $this->newestAd($holder);
 
         return $ad === null ? self::no(__('No plan is saved yet. Open the page of the ads and plan one.'))
-            : ['status' => 'accepted', 'words' => $ad['name'].', '.$ad['platform_name'].': '.$ad['state_label'].' '.__('It costs :total at the most.', ['total' => $ad['total_label']])];
+            : ['status' => 'accepted', 'words' => $ad['name'].', '.$ad['platform_name'].': '.rtrim($ad['state_label'], '.').'. '.__('It costs :total at the most.', ['total' => $ad['total_label']])];
     }
 
     // ── The open profile ─────────────────────────────────────────────────────────────────────

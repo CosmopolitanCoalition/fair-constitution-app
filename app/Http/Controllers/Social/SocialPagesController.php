@@ -24,54 +24,55 @@ class SocialPagesController extends Controller
     /** The person's own posts from other platforms, the files they come from, and the connected accounts. */
     public function archive(Request $r): Response
     {
-        return $this->page($r, 'Personal/PostArchive', ['platforms' => OutsideArchive::platforms(), 'exports' => ExportReaders::platforms(), 'pieceBytes' => ArchiveFiles::pieceBytes()]);
+        return Inertia::render('Personal/PostArchive', $this->owners($r) + ['platforms' => OutsideArchive::platforms(), 'exports' => ExportReaders::platforms(), 'pieceBytes' => ArchiveFiles::pieceBytes()]);
     }
 
     public function ads(Request $r): Response
     {
-        return $this->page($r, 'Personal/PaidAds');
+        return Inertia::render('Personal/PaidAds', $this->owners($r));
     }
 
     public function figures(Request $r): Response
     {
-        return $this->page($r, 'Personal/PostFigures');
+        return Inertia::render('Personal/PostFigures', $this->owners($r));
     }
 
     public function openProfile(Request $r): Response
     {
-        return $this->page($r, 'Personal/OpenProfile');
+        return Inertia::render('Personal/OpenProfile', $this->owners($r));
     }
 
     public function rooms(Request $r, string $organization): Response
     {
-        return $this->organization($organization, 'Organizations/GroupsRooms');
+        return Inertia::render('Organizations/GroupsRooms', $this->organization($organization));
     }
 
     public function discord(Request $r, string $organization): Response
     {
-        return $this->organization($organization, 'Organizations/DiscordSetup');
+        return Inertia::render('Organizations/DiscordSetup', $this->organization($organization));
     }
 
-    /** @param  array<string, mixed>  $props */
-    private function page(Request $r, string $name, array $props = []): Response
+    /** @return array<string, mixed> whose posts the page can show, and whose it shows first */
+    private function owners(Request $r): array
     {
         /** @var User $user */
         $user = $r->user();
         $owners = app(OutsidePosts::class)->owners($user);
         $owner = $r->query('owner');
 
-        return Inertia::render($name, $props + [
+        return [
             'owners' => array_map(fn (array $o) => ['owner' => $o['owner'], 'name' => $o['name'], 'can_approve' => $o['can_approve']], $owners),
             // A value that names no owner of the person falls back to the person.
             'owner' => is_string($owner) && in_array($owner, array_column($owners, 'owner'), true) ? $owner : 'me',
-        ]);
+        ];
     }
 
-    private function organization(string $id, string $name): Response
+    /** @return array<string, mixed> */
+    private function organization(string $id): array
     {
         $row = Str::isUuid($id) ? DB::table('organizations')->where('id', strtolower($id))->whereNull('deleted_at')->first() : null;
         abort_if($row === null, 404);
 
-        return Inertia::render($name, ['organization' => ['id' => (string) $row->id, 'name' => (string) $row->name, 'is_cgc' => (bool) ($row->is_cgc ?? false)]]);
+        return ['organization' => ['id' => (string) $row->id, 'name' => (string) $row->name, 'is_cgc' => (bool) ($row->is_cgc ?? false)]];
     }
 }

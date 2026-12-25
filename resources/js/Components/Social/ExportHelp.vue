@@ -21,13 +21,13 @@ const list = computed(() => props.exports.filter((p) => EXPORT_PAGES[p]));
         <Field :label="t('c_outsocial.get_which')">
             <template #control="{ id }"><select :id="id" v-model="chosen" class="select">
                 <option value="">{{ t('c_outsocial.get_choose') }}</option>
-                <option v-for="p in list" :key="p" :value="p">{{ platformName(p) }}</option>
+                <option v-for="p in list" :key="p" :value="p">{{ platformName(t, p) }}</option>
             </select></template>
         </Field>
         <div v-if="which" aria-live="polite">
             <ol><li v-for="s in steps" :key="s">{{ s }}</li><li>{{ t('c_outsocial.get_last') }}</li></ol>
             <p class="muted">{{ t('c_outsocial.get_names') }}</p>
-            <p><a class="btn btn--secondary" :href="EXPORT_PAGES[which]" target="_blank" rel="noopener"><Icon name="external-link" size="sm" />{{ t('c_outsocial.at_service', { name: platformName(which) }) }}</a></p>
+            <p><a class="btn btn--secondary" :href="EXPORT_PAGES[which]" target="_blank" rel="noopener"><Icon name="external-link" size="sm" />{{ t('c_outsocial.at_service', { name: platformName(t, which) }) }}</a></p>
         </div>
     </section>
 </template>

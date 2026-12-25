@@ -425,5 +425,21 @@
   "ds_link_level": "Level: {name}",
   "ds_link_room": "Room: {name}",
   "ds_unlink": "End the link",
-  "ds_unlink_one": "End the link of {name}"
+  "ds_unlink_one": "End the link of {name}",
+  "pl_bluesky": "Bluesky",
+  "pl_discord": "Discord",
+  "pl_facebook": "Facebook",
+  "pl_instagram": "Instagram",
+  "pl_linkedin": "LinkedIn",
+  "pl_mastodon": "Mastodon",
+  "pl_pinterest": "Pinterest",
+  "pl_reddit": "Reddit",
+  "pl_telegram": "Telegram",
+  "pl_threads": "Threads",
+  "pl_tiktok": "TikTok",
+  "pl_twitch": "Twitch",
+  "pl_x": "X",
+  "pl_youtube": "YouTube",
+  "ad_grp_what": "The post and who pays",
+  "ad_grp_money": "Money and time"
 }

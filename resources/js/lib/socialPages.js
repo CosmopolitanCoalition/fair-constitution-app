@@ -112,5 +112,6 @@ export const EXPORT_PAGES = Object.freeze({
     discord: 'https://discord.com/app',
 });
 
-export const PLATFORM_NAMES = Object.freeze({ facebook: 'Facebook', instagram: 'Instagram', tiktok: 'TikTok', youtube: 'YouTube', linkedin: 'LinkedIn', x: 'X', discord: 'Discord', mastodon: 'Mastodon', bluesky: 'Bluesky', pinterest: 'Pinterest', reddit: 'Reddit', threads: 'Threads', telegram: 'Telegram', twitch: 'Twitch' });
-export const platformName = (key) => PLATFORM_NAMES[key] || String(key || '').replace(/^./, (c) => c.toUpperCase());
+/** The services with a name in the catalogue (c_outsocial.pl_<key>). */
+export const NAMED = Object.freeze(['bluesky', 'discord', 'facebook', 'instagram', 'linkedin', 'mastodon', 'pinterest', 'reddit', 'telegram', 'threads', 'tiktok', 'twitch', 'x', 'youtube']);
+export const platformName = (t, key) => (NAMED.includes(key) ? t(`c_outsocial.pl_${key}`) : String(key || ''));
