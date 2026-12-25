@@ -117,7 +117,7 @@ const place = computed(() => state.value.members.filter(m => m.can_serve));
                     <p v-if="state.address" class="muted">{{ t('c_personal.pvn_address') }} <span data-no-i18n dir="ltr">{{ state.address }}</span></p>
                     <template v-if="state.role === 'none' && !state.links">
                         <p>{{ t('c_personal.pvn_no_links') }}</p>
-                        <p><a href="/settings/boxes">{{ t('c_personal.pvn_to_links') }}</a></p>
+                        <p><a href="/settings/sharing?part=links">{{ t('c_personal.pvn_to_links') }}</a></p>
                     </template>
                     <p v-else-if="state.role === 'none' && !state.offers.length">{{ t('c_personal.pvn_no_offers') }}</p>
                     <ul v-if="others.length" class="pvn-list">
@@ -242,7 +242,7 @@ const place = computed(() => state.value.members.filter(m => m.can_serve));
                 <h3>{{ t('c_personal.pvn_near_title') }}</h3>
                 <p>{{ t('c_personal.pvn_near_note') }}</p>
                 <ul class="pvn-list"><li v-for="n in entry.near" :key="n.id" data-near><span data-no-i18n dir="ltr">{{ n.name }}</span><span class="muted">{{ t('c_personal.pvn_door_km', { n: lf.number(Math.round(n.km)) }) }}</span></li></ul>
-                <p><a href="/settings/boxes">{{ t('c_personal.pvn_to_links') }}</a></p>
+                <p><a href="/settings/sharing?part=links">{{ t('c_personal.pvn_to_links') }}</a></p>
             </template>
         </section>
 

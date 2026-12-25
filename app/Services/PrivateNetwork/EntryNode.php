@@ -508,7 +508,8 @@ class EntryNode
         $routes = $this->routes();
         $lines = ['# The way in for linked boxes (W-1112). This file is generated. It holds no secret.',
             '# It reads the name in the opening of a TLS stream and passes the stream on unopened.',
-            'global', '    log stdout format raw local0 warning', '    hard-stop-after 60s', '',
+            // Without a ceiling the program keeps room for every connection the host allows, and its memory limit leaves little for the streams.
+            'global', '    log stdout format raw local0 warning', '    maxconn 2000', '    hard-stop-after 60s', '',
             'defaults', '    log global', '    mode tcp', '    timeout connect 15s', '    timeout client 1h', '    timeout server 1h', '',
             ...RelayPlan::RESOLVERS, '', ...RelayPlan::streams('linked_boxes', $routes, $this->ceilings()), '',
             '# The names of this box itself. The address of the visitor goes along.', 'backend own_tls',

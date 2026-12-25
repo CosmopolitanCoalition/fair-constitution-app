@@ -831,7 +831,7 @@
   "pn_is_point": "This box is the meeting point.",
   "pn_on_it": "Other boxes on the network now: {n}.",
   "pn_none": "This box is on no private network.",
-  "pn_no_links": "It is linked with no other box yet. Link with one first, on the page My boxes.",
+  "pn_no_links": "It has no community link with another box yet. Make one first, on the page Links and peers.",
   "pn_offer": "{name} is a meeting point that you can use.",
   "pn_point_is": "The meeting point is {name}.",
   "pn_point_gone": "It does not answer now.",

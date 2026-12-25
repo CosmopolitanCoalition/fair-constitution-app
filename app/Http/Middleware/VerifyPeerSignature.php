@@ -45,6 +45,9 @@ class VerifyPeerSignature
     /** Faults that come from a body of the wrong shape: a list where text was expected, a missing key. */
     private const SHAPE_FAULTS = [\ErrorException::class, \TypeError::class, \ValueError::class, \JsonException::class];
 
+    /** A controller sets this on the request when its "no" is the everyday answer to a routine question, not a refused message. */
+    public const ORDINARY = 'peer.ordinary_answer';
+
     public function __construct(private readonly AuditService $audit) {}
 
     public function handle(Request $request, Closure $next, string $mode = 'pinned'): Response
@@ -171,7 +174,8 @@ class VerifyPeerSignature
 
     /**
      * Looks at the answer of the route. A fault caused by a body of the wrong shape becomes the
-     * answer "invalid", and is recorded. An entry the route refused (403, 409 or 422) is recorded.
+     * answer "invalid", and is recorded. An entry the route refused (403, 409 or 422) is recorded,
+     * but not an answer the route marked as an ordinary one (ORDINARY).
      */
     private function after(Request $request, string $serverId, Response $response): Response
     {
@@ -182,7 +186,7 @@ class VerifyPeerSignature
 
             return response()->json(['state' => 'invalid'], 422);
         }
-        if (in_array($status, [403, 409, 422], true)) {
+        if (in_array($status, [403, 409, 422], true) && ! $request->attributes->get(self::ORDINARY, false)) {
             PeerRefusals::record($serverId, 'refused_entry', $request->path(), 'answer '.$status);
         }
 

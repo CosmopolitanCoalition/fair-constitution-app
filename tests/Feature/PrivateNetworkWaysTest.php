@@ -596,6 +596,8 @@ class PrivateNetworkWaysTest extends PrivateNetworkCase
         // The whole list: signed messages, the visitors, and the two web ports of the household's devices. All inside the client.
         preg_match_all('/^ +bind (\S+)/m', $pass, $binds);
         $this->assertSame(['127.0.0.1:7480', '127.0.0.1:7481', '127.0.0.1:443', '127.0.0.1:80'], $binds[1]);
+        // The memory limit of the guard is 64 MB. Without a ceiling HAProxy takes 60 MB of it before the first message.
+        $this->assertMatchesRegularExpression('/^global\n(?: +.*\n)*? +maxconn 500\n/m', $pass);
         // A visitor from another home network is not taken for somebody at this home.
         $front = str_replace("\r", '', (string) file_get_contents(base_path('docker/nginx/tls-proxy.conf')));
         $this->assertStringContainsString("    192.168.0.0/16 1;\n", $front);

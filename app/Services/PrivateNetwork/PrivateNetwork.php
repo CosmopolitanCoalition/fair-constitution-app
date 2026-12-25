@@ -699,13 +699,18 @@ class PrivateNetwork
         }
         $client = $this->client();
         $meeting = $this->programs->ready() ? $this->programs->health(MeetingPoint::PROGRAM) : ['state' => 'unknown', 'waiting' => null];
+        // The host step reports the end of a request only. A meeting point that stopped after that is asked itself.
+        $gone = $meeting['state'] === 'running' && $meeting['waiting'] === null && $row->serving && ! $this->meeting->keyNeeded($row) && ! $this->meeting->works($row);
+        if ($gone) {
+            $meeting['state'] = 'stopped';
+        }
 
         return [
             'ready' => true, 'role' => $role, 'serving' => $row->serving, 'joins' => $row->joins, 'by_itself' => $row->moves_by_itself, 'note' => $row->note,
             'host' => $this->meeting->host($row), 'host_fixed' => MeetingPoint::publicHostname() !== null, 'certificate' => $row->serving || $this->meeting->host($row) !== null ? $this->meeting->certificate($row) : false,
             'program' => ['state' => $meeting['state'], 'waiting' => $meeting['waiting'] !== null, 'key' => ! $this->meeting->keyNeeded($row)],
             'primary' => $row->primary_server_id === null ? null : ['id' => $row->primary_server_id, 'name' => $row->primary_name, 'url' => $row->primary_url,
-                'up' => $role === 'in_use' ? null : ($row->failed_since === null && ! $row->primary_closed ? ($row->primary_ok_at === null ? null : true) : false),
+                'up' => $role === 'in_use' ? ($gone ? false : null) : ($row->failed_since === null && ! $row->primary_closed ? ($row->primary_ok_at === null ? null : true) : false),
                 'since' => $row->failed_since === null ? null : Carbon::parse($row->failed_since)->toIso8601String()],
             'client' => $client['state'], 'address' => $client['address'], 'links' => count($links), 'members' => $members, 'line' => $role === 'in_use' ? $line : $row->successors,
             'offers' => array_values(array_map(fn ($id, $o) => ['id' => $id, 'name' => $o['name'], 'used' => $id === $row->primary_server_id], array_keys($offers = $this->offers($row)), $offers)),

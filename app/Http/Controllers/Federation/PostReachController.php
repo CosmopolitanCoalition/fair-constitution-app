@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Federation;
 
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\VerifyPeerSignature;
 use App\Models\FederationPeer;
 use App\Services\Feed\PostMedia;
 use App\Services\Feed\PostReach;
@@ -29,6 +30,11 @@ class PostReachController extends Controller
             return response()->json(['state' => 'invalid'], 422);
         }
         [$status, $body] = $reach->serve($peer, $link, $nonce);
+        // Every linked box asks this again and again, and most links share no posts. So this "no" is no refused
+        // message: it must not fill the list of refusals and ask the owner for attention for ever.
+        if (($body['state'] ?? null) === 'no_grant') {
+            $request->attributes->set(VerifyPeerSignature::ORDINARY, true);
+        }
 
         return response()->json($body, $status);
     }
