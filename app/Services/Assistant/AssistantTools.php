@@ -26,6 +26,8 @@ class AssistantTools
         'this_item', 'this_keep',
         // community-read lane (W-0599)
         'community_elections', 'community_representatives', 'community_bills', 'community_meeting', 'community_cases', 'community_balance',
+        // Work row W-1117.
+        'omy_read',
         // Lane personal-acts (W-0600).
         'pac_invite', 'pac_message', 'pac_post', 'pac_setting', 'pac_device',
         // Lane routines-tools (W-0601).
@@ -358,6 +360,8 @@ class AssistantTools
             'this_keep' => app(ThisItem::class)->keep($userId, $args),
             // community-read lane (W-0599): six reads of community state, each as the person the permit names.
             'community_elections', 'community_representatives', 'community_bills', 'community_meeting', 'community_cases', 'community_balance' => app(\App\Services\Assistant\Community\CommunityReadTools::class)->answer($userId, $permit->toolId, $args),
+            // Work row W-1117: the balances and transactions the box read from the person's banks and exchanges. There is no tool that acts on them.
+            'omy_read' => app(\App\Services\Payments\Outside\SpokenOutsideMoney::class)->tool($userId, $args),
             // Lane personal-acts (W-0600): household invite, message, post, setting and home device. Each ran through an approval first.
             'pac_invite', 'pac_message', 'pac_post', 'pac_setting', 'pac_device' => app(PersonalActs::class)->run($userId, $permit->toolId, $args),
             // Lane routines-tools (W-0601): the newest laws in the places where the person is a resident.

@@ -56,6 +56,7 @@ class ExportSections
         'timers/timers.json' => 'Your timers and alarms.',
         'settings/settings.json' => 'Your own settings.',
         'connections/connections.json' => 'The outside services you connected, your stored keys by name, and your devices. No secret is in this file.',
+        'connections/outside_money.json' => 'The balances and transactions this box read from your banks and exchanges, when you connected one.',
         'households/households.json' => 'The households you are in and your role in each.',
         'posts/archive.json' => 'The posts you brought in from other platforms, with their original dates.',
         'posts/ads.json' => 'The paid ads you made for your posts, with their totals and results, and the last figures of your posts on other platforms.',
@@ -109,7 +110,7 @@ class ExportSections
             'connections' => ['connections/connections.json' => self::json($this->connections($userId)), 'connections/organization-groups.json' => self::json([
                 'groups' => $this->rows('org_group_members', fn ($q) => $q->where('user_id', $userId)),
                 'discord' => $this->rows('org_discord_members', fn ($q) => $q->where('user_id', $userId)->select(['id', 'organization_id', 'discord_user_id', 'created_at'])),
-            ])],
+            ])] + $this->outsideMoney($userId),
             'households' => ['households/households.json' => self::json($this->households($userId))],
             // W-1114: the archive of own posts from other platforms.
             'archive' => ['posts/archive.json' => self::json([
@@ -344,6 +345,18 @@ class ExportSections
             'passkeys' => $pick($this->rows('user_passkeys', fn ($q) => $q->where('user_id', $userId)), ['name', 'last_used_at', 'created_at']),
             'devices' => $pick($this->rows('device_pairings', fn ($q) => $q->where('user_id', $userId)), ['name', 'kind', 'status', 'allowed', 'paired_at', 'removed_at']),
         ];
+    }
+
+    /** What the box read from the person's banks and exchanges (W-1117). No file when there is nothing. */
+    private function outsideMoney(string $userId): array
+    {
+        $accounts = $this->rows('outside_money_accounts', fn ($q) => $q->where('owner_type', 'user')->where('owner_id', $userId));
+        if ($accounts === []) {
+            return [];
+        }
+
+        return ['connections/outside_money.json' => self::json(['accounts' => $accounts,
+            'transactions' => $this->rows('outside_money_transactions', fn ($q) => $q->whereIn('money_account_id', array_column($accounts, 'id')))])];
     }
 
     private function households(string $userId): array

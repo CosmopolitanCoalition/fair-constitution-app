@@ -12,6 +12,7 @@ use App\Services\Payments\Money;
 use App\Services\Payments\PaymentAccounts;
 use App\Services\Payments\PaymentButtons;
 use App\Services\Payments\PaymentHandles;
+use App\Services\Payments\Providers\KeyFile;
 use App\Services\Payments\Providers\PaymentProviders;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -67,7 +68,7 @@ class PaymentsController extends Controller
             'owners' => $named ? [] : array_map(fn ($h) => [
                 'type' => ['user' => 'me', 'community' => 'box'][$h['type']] ?? $h['type'], 'id' => $h['id'], 'label' => $h['label'], 'available' => true,
                 'href' => $h['type'] === 'user' ? null : ConnectGuideDesk::paymentsHref($provider, $h['type'], $h['id']), 'note' => 'pay_'.$h['type'],
-            ], $this->owners->managed($r->user(), AssetOwners::TYPES, 'spending')),
+            ], $this->owners->managed($r->user(), array_values(array_intersect(AssetOwners::TYPES, PaymentProviders::form($provider)['owners'])), 'spending')),
         ]);
     }
 
@@ -157,9 +158,12 @@ class PaymentsController extends Controller
     public function saveAccount(Request $r, string $provider)
     {
         [$type, $id] = $this->holder($r);
+        abort_unless(PaymentProviders::has($provider), 404);
         // The key fields are plain text fields on the page. They are sealed here and never sent back.
         $d = $r->validate([
-            'key' => 'nullable|string|max:400', 'signing' => 'nullable|string|max:400', 'client_id' => 'nullable|string|max:200',
+            'server' => 'nullable|string|max:300',
+            // A key file is longer than a key (PaymentProviders::FORM, "key_file").
+            'key' => 'nullable|string|max:'.((PaymentProviders::form($provider)['key_file'] ?? false) ? KeyFile::MOST + 200 : 400), 'signing' => 'nullable|string|max:400', 'client_id' => 'nullable|string|max:200',
             'mode' => 'nullable|string|max:8', 'payer_names' => 'nullable|boolean',
         ]);
         $problem = $this->accounts->connect($r->user(), $type, $id, $provider, $d);
@@ -174,7 +178,7 @@ class PaymentsController extends Controller
     public function checkAccount(Request $r, string $provider): JsonResponse
     {
         [$type, $id] = $this->holder($r);
-
+        abort_unless(PaymentProviders::has($provider), 404);
         $out = $this->accounts->check($r->user(), $type, $id, $provider);
 
         // The guided setup also shows what to do. A good key with no notices yet has a next step too.

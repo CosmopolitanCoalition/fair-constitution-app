@@ -30,6 +30,7 @@ import { Link } from '@inertiajs/vue3';
 import Icon from '@/Components/Ui/Icon.vue';
 import FlowStart from '@/Components/Flows/FlowStart.vue';
 import OwnerChoice from '@/Components/Wizard/OwnerChoice.vue';
+import CryptoHandle from '@/Components/Payments/CryptoHandle.vue';
 import QrCode from '@/Components/Sharing/QrCode.vue';
 import { formatCodeMoney } from '@/lib/money.js';
 import '../../../css/cga/box-space.css'; // the look of the cards, the facts and the actions of a provider
@@ -55,6 +56,8 @@ const busy = ref(false), error = ref(''), notice = ref('');
 const holderKey = h => `${h.type}:${h.id}`;
 const picked = ref(holderKey(props.view.holder));
 const holder = computed(() => state.value.holder);
+/* W-1117: what the box reads from the banks of the same owner. */
+const outsideHref = computed(() => `/connections/outside-money?${new URLSearchParams({ owner_type: holder.value.type, owner_id: holder.value.id })}`);
 const owner = () => ({ owner_type: holder.value.type, owner_id: holder.value.id });
 const day = iso => { const d = new Date(iso); return !iso || Number.isNaN(d.getTime()) ? '' : localeFmt.date(d); };
 
@@ -109,7 +112,7 @@ watch(ownerKey, (k) => {
 /* Provider accounts */
 const accountOf = id => (state.value.accounts || []).find(a => a.provider === id) || null;
 /* The state of one provider in words and a mark: both values saved, needs the signing value, not connected. */
-const payState = p => (!accountOf(p.id) ? 'none' : accountOf(p.id).signing_set ? 'ok' : 'needs');
+const payState = p => (!accountOf(p.id) ? 'none' : accountOf(p.id).signing_set || p.signing === false ? 'ok' : 'needs'); // some providers sign nothing
 const PAY_WORD = { ok: 'c_boxspace.pay_state_ok', needs: 'c_boxspace.pay_state_needs', none: 'c_boxspace.pay_state_none' };
 const payLook = p => ({ ok: ['check', 'ok'], needs: ['alert-triangle', 'warn'], none: ['minus', 'muted'] })[payState(p)];
 const guideOf = p => `/connections/payments/${p.id}/setup?${new URLSearchParams(owner())}`;
@@ -168,7 +171,7 @@ const payAddress = b => `${window.location.origin}${b.pay_url}`;
             <p>{{ t('c_personal.pay_handles_body') }}</p>
             <ul v-if="state.handles.length">
                 <li v-for="h in state.handles" :key="h.id">
-                    <strong>{{ h.label }}</strong> ({{ t(`c_personal.pay_kind_${h.kind}`) }}): {{ h.text }}
+                    <strong>{{ h.label }}</strong> ({{ t(`c_personal.pay_kind_${h.kind}`) }}): <CryptoHandle v-if="h.kind === 'crypto'" :text="h.text" :label="h.label" /><template v-else>{{ h.text }}</template>
                     <WhoCanSee v-if="holder.type === 'user'" kind="payment_handle" :id="h.id" />
                     <Field v-else :label="t('c_personal.pay_audience')">
                         <template #control="{ id }">
@@ -255,17 +258,19 @@ const payAddress = b => `${window.location.origin}${b.pay_url}`;
              (ConnectGuide.vue), the same one that every other service has. -->
         <section v-if="!inSetup" class="wz" aria-labelledby="pay-providers">
             <h2 id="pay-providers" class="settings-tiles-title">{{ t('c_personal.pay_providers_title') }}</h2>
-            <p>{{ t('c_personal.pay_providers_body') }}</p>
+            <p>{{ t('c_personal.pay_providers_any') }}</p>
+            <p><Link :href="outsideHref">{{ t('c_personal.omy_nav') }}</Link></p>
             <section v-for="p in state.providers" :key="p.id" class="wz-card" :aria-labelledby="'pay-p-' + p.id">
                 <div class="frame-card-head">
                     <h3 :id="'pay-p-' + p.id">{{ p.name }}</h3>
                     <span class="frame-chip" :class="'frame-chip--' + payLook(p)[1]"><Icon :name="payLook(p)[0]" size="sm" />{{ t(PAY_WORD[payState(p)]) }}</span>
                 </div>
                 <dl v-if="accountOf(p.id)" class="wz-facts">
+                    <template v-if="accountOf(p.id).server"><dt>{{ t('c_boxspace.pay_server') }}</dt><dd><bdi dir="ltr">{{ accountOf(p.id).server }}</bdi></dd></template>
                     <dt>{{ t('c_boxspace.wz_owned_by') }}</dt><dd>{{ holder.label }}</dd>
                     <dt>{{ t('c_personal.pay_mode') }}</dt><dd>{{ accountOf(p.id).mode ? t(`c_personal.pay_mode_${accountOf(p.id).mode}`) : '' }}</dd>
                     <dt>{{ t('c_boxspace.pay_key_ends') }}</dt><dd>{{ accountOf(p.id).key_hint || t('c_boxspace.pay_key_none') }}</dd>
-                    <dt>{{ t('c_boxspace.pay_notices') }}</dt><dd>{{ !accountOf(p.id).signing_set ? t('c_personal.pay_signing_missing') : accountOf(p.id).notice_at ? t('c_personal.pay_notices_last', { when: day(accountOf(p.id).notice_at) }) : t('c_personal.pay_notices_none') }}</dd>
+                    <dt>{{ t('c_boxspace.pay_notices') }}</dt><dd>{{ payState(p) === 'needs' ? t('c_personal.pay_signing_missing') : accountOf(p.id).notice_at ? t('c_personal.pay_notices_last', { when: day(accountOf(p.id).notice_at) }) : t(p.signing === false ? 'c_personal.pay_notices_wait' : 'c_personal.pay_notices_none') }}</dd>
                 </dl>
                 <CheckboxField v-if="accountOf(p.id)" :model-value="!!accountOf(p.id).payer_names" :disabled="busy" @update:model-value="v => savePayerNames(p, v)">{{ t('c_personal.pay_payer_names') }}</CheckboxField>
                 <p v-if="checked[p.id]" role="status" class="settings-notice" :class="{ 'settings-notice--error': !checked[p.id].ok }">{{ checked[p.id].message }}</p>

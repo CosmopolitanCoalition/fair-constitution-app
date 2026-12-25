@@ -848,15 +848,5 @@
   "tp_works_h": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
-  },
-  "tp_works_lede": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "\"termina el pago\" can read as completing the payment."
-  },
-  "tp_works_say": {
-    "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
-    "second_pass_reason": "\"termina el pago\" can read as completing the payment."
   }
 }

@@ -52,7 +52,6 @@
   "org_help": "Alcuni servizi richiedono la registrazione di un'app e un accesso. Altri richiedono solo una chiave. La guida di ogni servizio mostra cosa serve.",
   "org_none_found": "Nessun servizio contiene queste parole.",
   "org_payments": "Configura i pagamenti di questa organizzazione",
-  "org_payments_b": "Stripe e PayPal si collegano nella pagina dei pagamenti.",
   "org_settings": "Cambia le impostazioni",
   "org_whatsapp": "WhatsApp non è in questo elenco. Puoi collegarlo per te. Un'organizzazione non può ancora collegarlo.",
   "org_whatsapp_do": "Collega WhatsApp per te",

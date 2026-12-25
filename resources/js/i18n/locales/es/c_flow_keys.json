@@ -209,7 +209,5 @@
   "tp_what_h": "El dinero va directamente a usted",
   "tp_what_lede": "La gente paga en la página de su propio proveedor de pagos. El equipo nunca guarda el dinero y nunca ve un número de tarjeta.",
   "tp_what_say": "Usted conecta un proveedor de pagos propio. El dinero pasa de la persona que paga a su cuenta en el proveedor.",
-  "tp_works_h": "Funciona",
-  "tp_works_lede": "Un reembolso hecho en el proveedor también llega al equipo. Cuando un miembro se va, el equipo cancela el pago periódico en el proveedor.",
-  "tp_works_say": "Funciona. Un reembolso también llega al equipo. Cuando un miembro se va, el equipo cancela el pago periódico."
+  "tp_works_h": "Funciona"
 }

@@ -8790,6 +8790,59 @@
    ],
    "uniques": 2
   },
+  "outside_money_accounts": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "amount",
+    "currency",
+    "id",
+    "name",
+    "owner_id",
+    "owner_type",
+    "provider",
+    "read_at",
+    "ref"
+   ],
+   "uniques": 2
+  },
+  "outside_money_approvals": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "account_id",
+    "asked_by",
+    "bank",
+    "country",
+    "id"
+   ],
+   "uniques": 2
+  },
+  "outside_money_reads": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "account_id"
+   ],
+   "uniques": 1
+  },
+  "outside_money_transactions": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "amount",
+    "at",
+    "currency",
+    "id",
+    "money_account_id",
+    "ref"
+   ],
+   "uniques": 2
+  },
   "outside_platform_rules": {
    "checks": 0,
    "closed_lists": {},

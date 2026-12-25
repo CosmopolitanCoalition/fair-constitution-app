@@ -47,6 +47,19 @@ class AssetOwners
         };
     }
 
+    /** Is the holder still there? A closed account, an ended household and a dissolved organization are not. */
+    public function stands(string $type, string $id): bool
+    {
+        return match ($type) {
+            'user' => DB::table('users')->where('id', $id)->whereNull('deleted_at')->exists()
+                && ! (Schema::hasTable('account_closures') && DB::table('account_closures')->where('user_id', $id)->whereNull('reopened_at')->exists()),
+            'household' => $this->hasHouseholds() && DB::table('households')->where('id', $id)->whereNull('deleted_at')->exists(),
+            'organization' => Schema::hasTable('organizations') && DB::table('organizations')->where('id', $id)->where('status', '!=', 'dissolved')->whereNull('deleted_at')->exists(),
+            'community' => $id !== '' && $id === $this->communityId(),
+            default => false,
+        };
+    }
+
     /** Is this person the holder, or a member of it? */
     public function belongs(User $by, string $type, string $id): bool
     {

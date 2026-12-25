@@ -556,6 +556,8 @@ class AssistantService
             'cdw_change' => ['text' => $message],
             // W-1113: the name of the assistant and the act are read from the person's own words.
             'ast_assistants' => ['text' => $message],
+            // Work row W-1117: whose accounts are read is in the person's own words.
+            'omy_read' => ['text' => $message],
             // Lane follower-counts: the service and whose accounts are read from the person's own words.
             'flc_followers' => ['text' => $message],
             // Rows W-0511, W-0513: the act, the kind and how often are read from the person's own words.

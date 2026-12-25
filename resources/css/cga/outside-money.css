@@ -1,0 +1,15 @@
+/* Work row W-1117: the Outside money page (Pages/Personal/OutsideMoney.vue). The cards and buttons are of box-space.css. */
+.om-accounts, .om-banks { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+.om-account { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-1) var(--space-3); align-items: baseline; padding-block: var(--space-2); border-block-end: 1px solid var(--gov-border); }
+.om-account:last-child { border-block-end: 0; }
+.om-name { display: grid; min-inline-size: 0; overflow-wrap: anywhere; }
+.om-name small, .om-when { color: var(--gov-fg-muted); }
+.om-amount { font-size: var(--text-lg); font-weight: 700; font-variant-numeric: tabular-nums; text-align: end; overflow-wrap: anywhere; }
+.om-when { grid-column: 1 / -1; }
+.om-banks > li { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); align-items: center; justify-content: space-between; }
+.om-banks > li > span { flex: 1 1 16rem; min-inline-size: 0; overflow-wrap: anywhere; }
+.om-sub { margin: 0; font-size: var(--text-base); }
+.om-end { border-block-start: 1px solid var(--gov-border); padding-block-start: var(--space-3); }
+.om-cell { font-variant-numeric: tabular-nums; }
+@media (max-width: 30rem) { .om-account { grid-template-columns: minmax(0, 1fr); } .om-amount { text-align: start; } }
+.om-note { display: flex; gap: var(--space-2); align-items: flex-start; margin: 0; }

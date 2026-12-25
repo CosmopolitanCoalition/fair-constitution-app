@@ -2,6 +2,7 @@
 
 namespace App\Services\Account;
 
+use App\Services\Payments\Providers\PaymentProviders;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -27,6 +28,14 @@ use Illuminate\Support\Str;
  */
 class AccountPurge
 {
+    /** The column that names the person in a table of the plan, when it is not user_id. */
+    private const OWNER_COLUMNS = ['labels' => 'owner_id', 'follower_sources' => 'owner_id',
+        'assistants' => 'owner_id', 'assistant_session_memories' => 'owner_id', 'assistant_conversation_people' => 'person_id',
+        'outside_archive_media' => 'owner_id', 'outside_archive_posts' => 'owner_id', 'outside_archive_files' => 'owner_id',
+        'outside_archive_accounts' => 'owner_id', 'outside_archive_reposts' => 'owner_id',
+        'outside_ad_campaigns' => 'owner_id', 'outside_post_figures' => 'owner_id',
+        'outside_money_transactions' => 'money_account_id', 'outside_money_accounts' => 'owner_id', 'outside_money_approvals' => 'account_id', 'outside_money_reads' => 'account_id', 'payment_accounts' => 'owner_id'];
+
     public function __construct(private readonly DataExport $exports) {}
 
     public function ready(): bool
@@ -73,6 +82,9 @@ class AccountPurge
         $own = fn (Builder $q, string $uid) => $q->where('user_id', $uid);
         // A run the person holds. A run the box holds ('box') stays, even when the person finished it.
         $run = fn (Builder $q, string $uid) => $q->where('user_id', $uid)->where('holder', 'person:'.$uid);
+        // W-1117: rows with the owner on them, and rows of the owner's money connections.
+        $mine = fn (Builder $q, string $uid) => $q->where('owner_type', 'user')->where('owner_id', $uid);
+        $read = fn (Builder $q, string $uid) => $q->whereIn('account_id', fn ($s) => $s->from('payment_accounts')->select('id')->where('owner_type', 'user')->where('owner_id', $uid));
         // A row with a household stays while that household exists.
         $private = function (Builder $q, string $uid, array $dead, string $table) {
             $q->where('user_id', $uid);
@@ -180,6 +192,12 @@ class AccountPurge
             ['org_room_leaves', $own],
             // W-1116: how the person showed on the map.
             ['map_choices', $own],
+            // W-1117: what the box read from the person's banks and exchanges, and the connections it read them with.
+            ['outside_money_transactions', fn (Builder $q, string $uid) => $q->whereIn('money_account_id', fn ($s) => $s->from('outside_money_accounts')->select('id')->where('owner_type', 'user')->where('owner_id', $uid))],
+            ['outside_money_accounts', $mine],
+            ['outside_money_approvals', $read],
+            ['outside_money_reads', $read],
+            ['payment_accounts', fn (Builder $q, string $uid) => $mine($q, $uid)->whereIn('provider', PaymentProviders::ids(PaymentProviders::READ))],
         ];
     }
 
@@ -195,11 +213,7 @@ class AccountPurge
         $removed = 0;
         while ((int) $state['t'] < count($plan)) {
             [$table, $filter] = $plan[(int) $state['t']];
-            if (Schema::hasTable($table) && Schema::hasColumn($table, match (true) {
-                in_array($table, ['labels', 'assistants', 'assistant_session_memories', 'follower_sources', 'outside_ad_campaigns', 'outside_post_figures'], true) || str_starts_with($table, 'outside_archive_') => 'owner_id',
-                $table === 'assistant_conversation_people' => 'person_id',
-                default => 'user_id',
-            })) {
+            if (Schema::hasTable($table) && Schema::hasColumn($table, self::OWNER_COLUMNS[$table] ?? 'user_id')) {
                 do {
                     if (microtime(true) >= $until) {
                         $this->saveState((string) $closure->id, $state);

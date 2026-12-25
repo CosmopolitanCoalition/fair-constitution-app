@@ -181,6 +181,7 @@ const NOT_PAGES = new Set([
     '/settings/articles/followers', '/settings/articles/following',
     // Lane pay-connections (W-0750): the state of the Payments section for one holder, as data.
     '/connections/payments/data', '/connections/mailboxes',
+    '/connections/outside-money/approved', // W-1117: a person comes back here from the bank, and it sends them to the page
     // Lane follower-counts: the numbers of a person's own accounts. "My reach" on /connections/services shows them.
     '/connections/reach',
     // Lane display-box (W-0740, W-0741): the touch settings, the drive list, a drive's folder and the Bluetooth list. Data reads of the display box page.
@@ -339,7 +340,7 @@ test('each menu is made from the rows', () => {
     // Desk, fleet 14 merge: Map, Economy achievements and Record translation make forty-seven items.
     // Lane account-close-export (W-0651): My data makes forty-eight.
     // Lane home-shares (W-0729, W-0723): Home folders and Your other nodes make forty-nine.
-    assert.equal(SETTINGS_NAV.length, 63); // row W-1115 added Signing program; W-1114 added the open profile; work row W-1112 added What is open, Private network and My phones and computers; lane names-mail added Names at home; fleet 16 added mail; fleet 17 added six; W-1050 added Toolkits; W-1108 added Connections to offer
+    assert.equal(SETTINGS_NAV.length, 64); // W-1117 added Outside money; row W-1115 added Signing program; W-1114 added the open profile; work row W-1112 added What is open, Private network and My phones and computers; lane names-mail added Names at home; fleet 16 added mail; fleet 17 added six; W-1050 added Toolkits; W-1108 added Connections to offer
     assert.equal(SETTINGS_NAV.filter((item) => item.operator).length, 13);
 });
 

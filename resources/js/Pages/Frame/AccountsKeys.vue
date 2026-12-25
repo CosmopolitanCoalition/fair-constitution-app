@@ -105,7 +105,7 @@ function pick(o) {
             <ul class="frame-list">
                 <li>
                     <Link href="/connections/payments" class="frame-row">
-                        <span class="frame-row-main"><span class="frame-row-t">{{ t('c_boxspace.add_payments') }}</span><span class="frame-row-s">{{ t('c_boxspace.add_payments_b') }}</span></span>
+                        <span class="frame-row-main"><span class="frame-row-t">{{ t('c_boxspace.add_payments_any') }}</span><span class="frame-row-s">{{ t('c_boxspace.add_payments_b') }}</span></span>
                         <Icon name="plus" size="sm" />
                     </Link>
                 </li>

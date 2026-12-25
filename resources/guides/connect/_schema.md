@@ -44,7 +44,7 @@ The test `tests/Feature/ConnectGuidesTest.php` checks every file. It names each 
 - `link` opens in a new tab. Use the exact page of the provider. A link needs a `link_label`.
 - `copy` gives the person a Copy button. The value is one of these words, or a literal text to copy:
   - `redirect_uri`: the return address of this box for the service. A service with a sign-in needs one step with it.
-  - `webhook_url`: the address the provider sends messages to. `texts`, `stripe` and `paypal` have one. When the box has no address yet, the page says so.
+  - `webhook_url`: the address the provider sends messages to. `texts`, `stripe`, `paypal` and `btcpay` have one. When the box has no address yet, the page says so.
   - `scopes`: the permissions of the sign-in, as the connector file has them.
 
 - `save` splits the guide in two parts. Leave it out when the person brings all values back at one time.
@@ -90,5 +90,20 @@ The test `tests/Feature/ConnectGuidesTest.php` checks every file. It names each 
 - After a change run `php scripts/i18n/server_text.php --write`, then `node scripts/i18n/awaiting.mjs`.
 - No key, no real id and no name of a person in a file.
 - A new service also needs its spoken words in `ConnectGuides::SPOKEN`. A key service of an organization needs them too.
-- A guide of a thing with a page of its own (`stripe`, `paypal`, `mail_imap`, `mail_smtp`) stands in `ConnectGuidesTest::ELSEWHERE`, with its values.
+- A guide of a thing with a page of its own (`stripe`, `paypal`, `btcpay`, `mollie`, `simplefin`, `enablebanking`, `coinbase`, `kraken`, `mail_imap`, `mail_smtp`) stands in `ConnectGuidesTest::ELSEWHERE`, with its values.
 - Take the service out of `ConnectGuidesTest::OWED` when its file is there.
+
+## An outside money connection
+
+A provider of money (`stripe`, `paypal`, `btcpay`, `mollie`, `simplefin`, `enablebanking`, `coinbase`, `kraken`) is no connector file. It needs these things:
+
+1. One adapter class in `app/Services/Payments/Providers`. `PaymentProvider` takes payments. `ReadProvider` reads balances and transactions. A provider that can say what a key may do also has `KeyRights`: a key with too many rights is refused.
+2. One line in `config/money.php`.
+3. One guide file here. Its `fields` are the boxes of the form, as `PaymentProviders::fields` gives them: `server`, `client_id`, `mode`, `key`, `signing`.
+4. Its spoken words in `spoken_words_connect_services` (`resources/js/i18n/locales/en/c_spoken.json`), and its values in `ConnectGuidesTest::ELSEWHERE`.
+
+The rule is in `MoneyRule`: no adapter sends, withdraws, trades or converts. An adapter names every call it makes in `calls()` and makes it with `MoneyCalls::client()`. `tests/Feature/MoneyRuleTest.php` checks every line of the list.
+
+A reader has two more shapes. `ReadsAtOnce` gives the accounts and their transactions in one answer. `ApprovedAtBank` needs an approval of the person at each bank: its guide copies `redirect_uri`, and the person chooses the bank on the page `/connections/outside-money`. `App\Services\Payments\Outside\OutsideMoney` keeps what a reader gives and says when the next read is.
+
+A webhook address and a second part (`save`) are only for a provider that signs its notices.

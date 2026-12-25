@@ -105,7 +105,9 @@ class SecurityHiddenInstructionsTest extends TestCase
         // W-1109: the tasks of the person's lists, from this box's own tables.
         'tsk_list',
         // The phone assistant (W-0622): the kept summaries of the calls it answered, from this box's own tables.
-        'pha_calls'];
+        'pha_calls',
+        // W-1117: the kept balances and transactions of the outside accounts, from this box's own tables.
+        'omy_read'];
 
     /**
      * The tables a turn may change when the model only read: the card, the record of a refusal, the

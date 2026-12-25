@@ -167,7 +167,8 @@ class ConnectGuides_money_searchTest extends TestCase
     {
         foreach (PaymentProviders::forms() as $form) {
             $copy = array_values(array_filter(array_column($this->guide($form['id'])['provider_steps'], 'copy')));
-            $this->assertEqualsCanonicalizing(array_merge($form['events'], ['webhook_url']), $copy, $form['id']);
+            // A provider that signs nothing (Mollie) gets the address from the box with each payment, so the person copies none.
+            $this->assertEqualsCanonicalizing(array_merge($form['events'], $form['signing'] ? ['webhook_url'] : []), $copy, $form['id']);
         }
         // The address exists after the first save, so the guide sends the person back to save before it asks for the address.
         foreach (['stripe' => 'save the secret key', 'paypal' => 'save the two values'] as $id => $words) {

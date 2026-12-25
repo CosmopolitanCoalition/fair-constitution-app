@@ -280,7 +280,7 @@ class PaymentButtons
             return ['ok' => false, 'message' => __('The owner has to connect the payment provider again.')];
         }
         $shape = $this->accounts->shape($account);
-        $out = $adapter->checkout($shape, $key, [
+        $out = $adapter->checkout(['notice_url' => $this->accounts->noticeUrl($account)] + $shape, $key, [
             'id' => (string) $b->id, 'name' => (string) $b->name, 'currency' => (string) $b->currency, 'interval' => (string) $b->interval, 'subject' => $subject,
         ], $minor, url('/pay/'.$b->id.'/back'));
         if (! $out['ok']) {
@@ -464,6 +464,7 @@ class PaymentButtons
     {
         return [
             'id' => (string) $b->id, 'name' => (string) ($b->name ?? ''), 'provider' => (string) $b->provider,
+            'provider_name' => PaymentProviders::find((string) $b->provider)?->name() ?? (string) $b->provider,
             'amount' => $b->amount_minor !== null ? Money::decimal((int) $b->amount_minor, (string) $b->currency) : null,
             'currency' => (string) $b->currency, 'interval' => (string) $b->interval, 'pay_url' => '/pay/'.$b->id, 'kind' => $b->kind ?? null,
             'minimum' => ($b->minimum_minor ?? null) !== null ? Money::decimal((int) $b->minimum_minor, (string) $b->currency) : null,

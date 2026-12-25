@@ -12,7 +12,7 @@ use App\Support\ReaderLanguage;
  */
 final class Money
 {
-    /** The currencies a button may use. Both providers accept each of them. */
+    /** The currencies a button may use. Stripe and PayPal accept each of them. Another provider says no to one it does not take. */
     public const CURRENCIES = ['USD', 'EUR', 'GBP', 'CAD', 'AUD', 'NZD', 'CHF', 'SEK', 'NOK', 'DKK', 'PLN', 'CZK', 'JPY', 'MXN', 'BRL', 'INR', 'SGD', 'HKD', 'ZAR'];
 
     /** Currencies with no smaller unit. */
@@ -54,6 +54,17 @@ final class Money
         $fraction = $digits === 0 ? '' : str_pad($m[2] ?? '', $digits, '0');
 
         return (int) ($m[1].$fraction);
+    }
+
+    /** An amount a provider reports as decimal text ("12.50"), in the smallest unit. It may lie outside the range a button allows. */
+    public static function reported(string $value, string $currency): ?int
+    {
+        $digits = self::digits($currency);
+        if (! self::known($currency) || ! preg_match('/^(\d{1,12})(?:\.(\d{0,'.$digits.'})0*)?$/D', $value, $m)) {
+            return null;
+        }
+
+        return (int) ($m[1].str_pad($m[2] ?? '', $digits, '0'));
     }
 
     /** Is this amount, in the smallest unit, between the smallest and the largest payment? */

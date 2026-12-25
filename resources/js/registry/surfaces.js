@@ -140,6 +140,7 @@ const PAGE_ROWS = [
     { id: 'settings-connection-offer', label: 'Connections to offer', icon: 'link', href: '/connections/offer', area: 'settings', labelKey: 'c_connlist.title' },
     // Lane pay-connections (W-0750): payment handles, the owner's own payment provider, pay buttons and reports.
     { id: 'workspace-payments', label: 'Payments', icon: 'globe', href: '/connections/payments', area: 'settings', labelKey: 'c_personal.pay_title' },
+    { id: 'workspace-outside-money', label: 'Outside money', icon: 'lock', href: '/connections/outside-money', area: 'settings', labelKey: 'c_outsidemoney.title' },
     { id: 'workspace-connections', label: 'Connections', icon: 'lock', href: '/connections', area: 'settings' },
     { id: 'assistant-keys', label: 'Assistant keys', icon: 'lock', href: '/assistant-keys', area: 'settings', labelKey: 'c_personal.aks_nav' },
     { id: 'settings-interfaces', label: 'Apps and devices', icon: 'sliders', href: '/settings/interfaces', area: 'settings', labelKey: 'c_personal.ifc_nav' },
@@ -476,6 +477,7 @@ const SETTINGS_MENU = [
     ['services', 'workspace-services', 'set_nav_services'],
     ['connection-offer', 'settings-connection-offer', 'cnl_nav'],
     ['keys', 'workspace-connections', 'set_nav_keys'],
+    ['outside-money', 'workspace-outside-money', 'omy_nav'],
     ['assistant-keys', 'assistant-keys', 'aks_nav'],
     ['interfaces', 'settings-interfaces', 'ifc_nav'],
     ['notifications', 'settings-notifications', 'phn_nav'],

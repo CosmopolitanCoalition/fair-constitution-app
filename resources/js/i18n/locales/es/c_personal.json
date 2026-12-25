@@ -6900,7 +6900,6 @@
   "pay_page_offered": "Cantidades para elegir",
   "pay_page_where": "Usted paga en la página de {provider}. Este equipo nunca ve su tarjeta y nunca retiene el dinero.",
   "pay_payer_names": "Conservar el nombre de quien paga cuando el proveedor lo envíe",
-  "pay_providers_body": "Conecte su propia cuenta de Stripe o PayPal. Entonces un botón de pago envía a quien paga a la página de pago del proveedor. El pago entra en su cuenta en el proveedor.",
   "pay_providers_title": "Proveedor de pagos",
   "pay_qr": "Código QR",
   "pay_remove": "Quitar",

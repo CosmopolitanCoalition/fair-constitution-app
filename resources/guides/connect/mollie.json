@@ -1,0 +1,97 @@
+{
+  "service": "mollie",
+  "need": [
+    "A Mollie account. Mollie works for a business or an organization in Europe.",
+    "A profile at Mollie with the address of your website.",
+    "For an organization you must be its agent."
+  ],
+  "provider_steps": [
+    {
+      "text": "Open Mollie and sign in, or make an account.",
+      "link": "https://my.mollie.com/dashboard/",
+      "link_label": "Open Mollie",
+      "copy": null
+    },
+    {
+      "text": "Open Developers, then API keys.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "When you have more than one profile, choose the profile that takes the payments.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Copy the Test API key. It starts with test_ and moves no real money.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "You make no webhook at Mollie. Statecraft gives Mollie the address with each payment.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    }
+  ],
+  "fields": {
+    "key": {
+      "label": "API key",
+      "where": "At Mollie: Developers, then API keys. It starts with test_ or live_.",
+      "link": "https://my.mollie.com/dashboard/"
+    }
+  },
+  "choose": [],
+  "test": {
+    "ok": "Mollie accepts the key. To test a payment, make a pay button of a small amount and open its address. With a test key, Mollie shows a page where you choose Paid. No real money moves.",
+    "errors": [
+      {
+        "match": "401",
+        "say": "Mollie does not accept the key. Copy the API key of your profile again and save it."
+      },
+      {
+        "match": "A Mollie API key starts with",
+        "say": "This is not the API key. Open Developers, then API keys, and copy the value that starts with test_. An access token does not work here."
+      },
+      {
+        "match": "Enter the API key of your Mollie profile",
+        "say": "The box is empty. Copy the API key from Mollie and paste it."
+      },
+      {
+        "match": "No payment notice arrived yet",
+        "say": "The key is right. Make a test payment. Mollie can tell this box about it only when this box has an address that opens from the internet. Without one, the box asks Mollie when the payer comes back."
+      },
+      {
+        "match": "Mollie did not answer",
+        "say": "Mollie did not answer. Wait a minute and test again."
+      }
+    ]
+  },
+  "done": [
+    "People can pay you on the page of Mollie, with the ways to pay that you turned on there.",
+    "Mollie takes one payment at a time here. Use Stripe for a payment every month or every year.",
+    "The money goes to your own Mollie account. This box never holds it.",
+    "For real money, copy the Live API key at Mollie and save it here over the test key. Mollie first checks your account. Do not disconnect Mollie, because then the pay buttons stop."
+  ],
+  "done_links": [
+    {
+      "text": "Make a pay button",
+      "href": "/connections/payments"
+    },
+    {
+      "text": "Follow the payments guide",
+      "href": "/flows/take-payments"
+    },
+    {
+      "text": "Put a donation block on your site",
+      "href": "/settings/sites"
+    }
+  ],
+  "organization": {
+    "offered": true,
+    "note": "Only the agent of the organization can connect its payments. The money goes to the Mollie account of the organization."
+  }
+}

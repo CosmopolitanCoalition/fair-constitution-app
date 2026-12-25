@@ -6,7 +6,6 @@
   "add_group_messaging": "Mensajería",
   "add_group_social": "Transmisión y redes sociales",
   "add_model_keys_b": "Las claves de los servicios de IA que usa el asistente.",
-  "add_payments": "Pagos (Stripe y PayPal)",
   "add_payments_b": "Acepte pagos con tarjeta y muestre las formas en que la gente puede pagarle.",
   "copied": "Copiado",
   "copied_label": "Se ha copiado {name}.",

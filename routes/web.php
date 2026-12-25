@@ -1202,13 +1202,26 @@ Route::middleware('auth')->prefix('connections/payments')->group(function () {
     Route::post('/handles', [$pc, 'addHandle'])->middleware('throttle:30,1,jv-pay-handle')->name('connections.payments.handles.add');
     Route::post('/handles/{handle}/audience', [$pc, 'handleAudience'])->whereUuid('handle')->middleware('throttle:30,1,jv-pay-handle-aud')->name('connections.payments.handles.audience');
     Route::delete('/handles/{handle}', [$pc, 'removeHandle'])->whereUuid('handle')->name('connections.payments.handles.remove');
-    Route::get('/{provider}/setup', [$pc, 'guide'])->whereIn('provider', ['stripe', 'paypal'])->name('connections.payments.setup');
-    Route::put('/accounts/{provider}', [$pc, 'saveAccount'])->whereIn('provider', ['stripe', 'paypal'])->middleware('throttle:20,1,jv-pay-account')->name('connections.payments.accounts.save');
-    Route::post('/accounts/{provider}/check', [$pc, 'checkAccount'])->whereIn('provider', ['stripe', 'paypal'])->middleware('throttle:20,1,jv-pay-check')->name('connections.payments.accounts.check');
+    // W-1117: the id of any provider of the one list (config/money.php). The controller answers 404 for another one.
+    Route::get('/{provider}/setup', [$pc, 'guide'])->where('provider', '[a-z][a-z0-9_]{0,15}')->name('connections.payments.setup');
+    Route::put('/accounts/{provider}', [$pc, 'saveAccount'])->where('provider', '[a-z][a-z0-9_]{0,15}')->middleware('throttle:20,1,jv-pay-account')->name('connections.payments.accounts.save');
+    Route::post('/accounts/{provider}/check', [$pc, 'checkAccount'])->where('provider', '[a-z][a-z0-9_]{0,15}')->middleware('throttle:20,1,jv-pay-check')->name('connections.payments.accounts.check');
     Route::delete('/accounts/{account}', [$pc, 'removeAccount'])->whereUuid('account')->name('connections.payments.accounts.remove');
     Route::post('/buttons', [$pc, 'addButton'])->middleware('throttle:30,1,jv-pay-button')->name('connections.payments.buttons.add');
     Route::post('/buttons/{button}', [$pc, 'changeButton'])->whereUuid('button')->middleware('throttle:30,1,jv-pay-button-change')->name('connections.payments.buttons.change');
     Route::delete('/buttons/{button}', [$pc, 'removeButton'])->whereUuid('button')->name('connections.payments.buttons.remove');
+});
+// W-1117: what the box reads from the banks and exchanges of an owner. "approved" is where a person comes back to from the bank.
+Route::middleware('auth')->prefix('connections/outside-money')->group(function () {
+    $om = \App\Http\Controllers\Personal\OutsideMoneyController::class;
+    Route::get('/', [$om, 'show'])->name('connections.outside-money');
+    Route::get('/data', [$om, 'read'])->middleware('throttle:60,1,omy-view')->name('connections.outside-money.data');
+    Route::get('/approved', [$om, 'approved'])->middleware('throttle:20,1,omy-approved')->name('connections.outside-money.approved');
+    Route::post('/{account}/read', [$om, 'ask'])->whereUuid('account')->middleware('throttle:10,1,omy-read')->name('connections.outside-money.read');
+    Route::get('/{account}/banks', [$om, 'banks'])->whereUuid('account')->middleware('throttle:30,1,omy-banks')->name('connections.outside-money.banks');
+    Route::post('/{account}/approve', [$om, 'approve'])->whereUuid('account')->middleware('throttle:10,1,omy-approve')->name('connections.outside-money.approve');
+    Route::delete('/{account}', [$om, 'disconnect'])->whereUuid('account')->name('connections.outside-money.disconnect');
+    Route::delete('/copies/{provider}', [$om, 'forget'])->where('provider', '[a-z][a-z0-9_]{0,15}')->name('connections.outside-money.forget');
 });
 Route::prefix('pay')->group(function () {
     $pay = \App\Http\Controllers\Payments\PayController::class;

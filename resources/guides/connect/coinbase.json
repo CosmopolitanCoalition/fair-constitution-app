@@ -1,0 +1,120 @@
+{
+  "service": "coinbase",
+  "need": [
+    "An account at Coinbase.",
+    "A new key that can only read. This guide shows how to make it. Do not use a key you have for another program.",
+    "A computer is easier, because Coinbase gives you a key file to save."
+  ],
+  "provider_steps": [
+    {
+      "text": "Open the page of the secret API keys at Coinbase and sign in with your Coinbase account.",
+      "link": "https://portal.cdp.coinbase.com/api-keys/secret",
+      "link_label": "Open the keys at Coinbase",
+      "copy": null
+    },
+    {
+      "text": "Press Create API key. Type a name that you know again, for example the name of this box.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Open the API restrictions. Leave only View on. Trade and Transfer must stay off.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Open the advanced settings. Choose ECDSA as the signature algorithm. A key of the other kind does not work here.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Create the key. Copy the name of the key. It starts with organizations/.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
+      "text": "Press Download API key and save the file. Coinbase shows the private key only this one time. Keep the file private.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    }
+  ],
+  "fields": {
+    "client_id": {
+      "label": "Name of the key",
+      "where": "At Coinbase, in the window that opens when the key is made. It is a long line that starts with organizations/.",
+      "link": "https://portal.cdp.coinbase.com/api-keys/secret"
+    },
+    "key": {
+      "label": "Key file",
+      "where": "The file that you downloaded when you made the key. You can also paste the private key. It signs the questions of this box. It is not the key of a wallet.",
+      "link": null
+    }
+  },
+  "choose": [],
+  "test": {
+    "ok": "Coinbase accepts the key. The box reads your balances in the next minutes.",
+    "errors": [
+      {
+        "match": "can move money",
+        "say": "This key can do more than read. Delete it at Coinbase. Make a new key with only View on."
+      },
+      {
+        "match": "has the kind Ed25519",
+        "say": "Delete this key at Coinbase. Make a new one and choose ECDSA in the advanced settings."
+      },
+      {
+        "match": "cannot read",
+        "say": "Make a new key at Coinbase with View on."
+      },
+      {
+        "match": "did not say what this key can do",
+        "say": "Coinbase gave no answer about the rights of the key. Make a new key there with only View on."
+      },
+      {
+        "match": "whole name of the key",
+        "say": "Copy the whole name of the key at Coinbase. Your own short name for the key does not work here."
+      },
+      {
+        "match": "Choose the key file",
+        "say": "Choose the file that you downloaded at Coinbase. When you lost it, make a new key."
+      },
+      {
+        "match": "is not the private key",
+        "say": "Choose the file that you downloaded at Coinbase, or paste the whole private key with its first and last line."
+      },
+      {
+        "match": "did not accept the key",
+        "say": "The name and the key file are not from the same key, or the key is deleted. If you limited the key to some internet addresses, the address of this box must be in that list."
+      },
+      {
+        "match": "did not answer",
+        "say": "Coinbase does not answer. Wait a minute and test again."
+      },
+      {
+        "match": "no usable answer",
+        "say": "Coinbase has a problem now. Wait some minutes and test again."
+      }
+    ]
+  },
+  "done": [
+    "The page Outside money shows your balances and your transactions.",
+    "The box reads them again one time each day. You can also press Read now.",
+    "The box can only read. Before each read it asks Coinbase what the key can do. A key that can move money is deleted here.",
+    "When you disconnect, also delete the key at Coinbase."
+  ],
+  "done_links": [
+    {
+      "text": "See your outside money",
+      "href": "/connections/outside-money"
+    }
+  ],
+  "organization": {
+    "offered": true,
+    "note": "Only a person who manages the money of the organization can connect its accounts and see them. Use an account at Coinbase that belongs to the organization."
+  }
+}

@@ -86,6 +86,8 @@ export const PAGE_LEARN = {
     'workspace-security': { controls: ['c_personal.sec_turn_on', 'c_personal.sec_pk_add', 'c_personal.gst_pin_title'], go: ['workspace-connections', 'settings-locked-area'] },
     'workspace-services': { controls: ['c_personal.svc_find', 'c_personal.srp_start', 'c_personal.svc_test'], go: ['workspace-connections', 'settings-interfaces'] },
     'workspace-payments': { controls: ['c_personal.pay_holder', 'c_personal.pay_handle_add', 'c_personal.pay_providers_title'], go: ['workspace-connections'] },
+    // Work row W-1117.
+    'workspace-outside-money': { controls: ['c_outsidemoney.read_now', 'c_outsidemoney.bank_add', 'c_outsidemoney.disconnect'], go: ['workspace-connections', 'workspace-payments'] },
     // Work row W-1108.
     'settings-connection-offer': { controls: ['c_connlist.now', 'c_connlist.later', 'c_connlist.phone'], go: ['workspace-services', 'workspace-connections'] },
     'workspace-connections': { controls: ['c_personal.create_key', 'c_personal.save_secret', 'c_personal.cred_stop'], go: ['workspace-services', 'workspace-security'] },

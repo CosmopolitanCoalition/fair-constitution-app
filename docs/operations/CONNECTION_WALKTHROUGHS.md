@@ -63,6 +63,8 @@ How to read it:
 |---|---|---|---|
 | Stripe (test mode) | Secret key `sk_test_...` (secret), Signing secret `whsec_...` (secret) | [Stripe](#svc-stripe) | https://demo.worldofstatecraft.org/connections/payments |
 | PayPal (sandbox) | Client ID, Client secret (secret), Webhook ID | [PayPal](#svc-paypal) | https://demo.worldofstatecraft.org/connections/payments |
+| BTCPay Server (your own server) | Server address, API key (secret), Webhook secret (secret) | [BTCPay Server](#svc-btcpay) | https://demo.worldofstatecraft.org/connections/payments |
+| Mollie (Europe) | API key `test_...` (secret) | [Mollie](#svc-mollie) | https://demo.worldofstatecraft.org/connections/payments |
 | Dues of members and member links | Nothing from a provider | [Dues](#svc-dues) | https://demo.worldofstatecraft.org/organizations/mine |
 | Donation block of a site | Nothing from a provider | [Donation block](#svc-donation) | https://demo.worldofstatecraft.org/connections/payments |
 | Google Search Console | Tag of the site, Client ID, Client secret (secret) | [Search Console](#svc-search_console) | https://demo.worldofstatecraft.org/connections/services/search_console/setup |
@@ -2461,7 +2463,95 @@ The button **Test the key now** tests the app values only. A test payment tests 
 
 ---
 
+<a id="svc-btcpay"></a>
+
+### 2b. BTCPay Server
+
+People pay you in Bitcoin, or in another coin that your store takes. The coins go to your own wallet. Work row: W-1117.
+Nobody has tried this with a real server yet. The steps come from the public help of BTCPay: https://docs.btcpayserver.org/
+
+You need your own BTCPay Server, or an account on a server of a person you trust. Its address starts with `https://`. The store on it has your wallet.
+
+1. At BTCPay, open **Account**, **Manage Account**, **API Keys**, then **Generate Key**.
+2. Select only **View invoices** and **Create an invoice**. At each one, click **Select specific stores** and choose the same store. Statecraft refuses a key that can do more.
+3. In Statecraft, open https://demo.worldofstatecraft.org/connections/payments . On the card **BTCPay Server**, press **Guided setup**.
+4. Save **Address of your server** and **API key**. Then copy the webhook address.
+5. At your store in BTCPay, open **Settings**, **Webhooks**, **Create Webhook**. Paste the address. Select only the event **An invoice has been settled**. Copy the secret.
+6. In Statecraft, paste it in **Webhook secret** and save. Press **Test now**.
+7. Make a pay button and pay it once. The payment is in **Payment reports** one time, when BTCPay counts it as settled.
+
+A refund at BTCPay does not change the payment reports, because BTCPay sends no notice about it. There are no monthly or yearly payments with BTCPay here.
+
+---
+
+<a id="svc-mollie"></a>
+
+### 2c. Mollie
+
+People pay you with the ways to pay that are usual in Europe. The money goes to your Mollie account. Work row: W-1117.
+Nobody has tried this with a real account yet. The steps come from the public help of Mollie: https://docs.mollie.com/reference/authentication
+
+1. Open https://my.mollie.com/dashboard/ , then **Developers**, then **API keys**. Copy the **Test API key**.
+2. In Statecraft, open https://demo.worldofstatecraft.org/connections/payments . On the card **Mollie**, press **Guided setup**. Save the key. Press **Test now**.
+3. Make a pay button and pay it once. In test mode, Mollie shows a page where you choose **Paid**.
+4. Look at **Payment reports**. The payment is there one time.
+
+You make no webhook at Mollie. Statecraft gives Mollie the address with each payment. A box that does not open from the internet gets no notice. It asks Mollie when the payer comes back.
+For real money, save the **Live API key** over the test key. Mollie takes one-time payments only here.
+
+---
+
 <a id="svc-dues"></a>
+
+### 2d. Outside money: SimpleFIN (banks, most of them in the United States)
+
+Nobody has tried this with a real account yet. The steps come from the public text of SimpleFIN: https://www.simplefin.org/protocol.html
+
+1. Open https://bridge.simplefin.org/ , sign in and connect your bank there.
+2. Make a setup token at https://bridge.simplefin.org/simplefin/create and copy it. A token works one time.
+3. In Statecraft, open **Settings**, **Outside money**. Press **Connect SimpleFIN**, paste the token and save it.
+4. Open **Outside money** again. The balances and transactions show after the first read. Press **Read now** to read again.
+5. To stop, press **Disconnect** and say what happens with the copies. Then end the access at SimpleFIN too.
+
+To try it with no bank: SimpleFIN shows a demo token at https://beta-bridge.simplefin.org/info/developers . Paste it in step 3. Press **Read now** two times. The number of transactions must stay the same.
+
+### 2e. Outside money: Enable Banking (banks in Europe)
+
+Nobody has tried this with a real account yet. The steps come from the public text of Enable Banking: https://enablebanking.com/docs/
+
+Only a person can connect it, for the own accounts. The box needs an address with `https://`.
+
+1. At https://enablebanking.com/cp/applications add an application. Choose **Production** and a key made in the browser. The browser saves a file that ends in `.pem`.
+2. Paste the return address that the guide in Statecraft shows. It ends in `/connections/outside-money/approved`.
+3. Activate the application by linking your own accounts.
+4. In Statecraft, open **Settings**, **Outside money**. Press **Connect Enable Banking**. Enter the application ID and choose the key file.
+5. On **Outside money**, press **Add a bank**, choose the country and the bank, and approve at the bank. The page shows when the approval ends.
+
+The box refuses an application that may start payments.
+
+### 2f. Outside money: Coinbase (an exchange)
+
+Nobody has tried this with a real account yet. The steps come from the public text of Coinbase: https://docs.cdp.coinbase.com/coinbase-app/authentication-authorization/api-key-authentication
+
+1. Open https://portal.cdp.coinbase.com/api-keys/secret and press **Create API key**.
+2. Open the restrictions and leave only **View** on. **Trade** and **Transfer** stay off.
+3. Open the advanced settings and choose **ECDSA** as the signature algorithm. The other kind does not work here.
+4. Create the key. Copy its name and download the key file.
+5. In Statecraft, open **Settings**, **Outside money**. Press **Connect Coinbase**. Enter the name and choose the key file.
+
+The box refuses a key that can trade or transfer. It asks again before each read, and deletes a key that got such a right later.
+
+### 2g. Outside money: Kraken (an exchange)
+
+Nobody has tried this with a real account yet. The steps come from the public text of Kraken: https://support.kraken.com/articles/how-to-create-an-api-key-on-kraken-pro
+
+1. On Kraken Pro, open **Settings**, **API** and press **Create API key**.
+2. Switch on **Query Funds** and **Query Ledger Entries**. Leave every other permission off.
+3. Press **Generate key**. Kraken shows an API key and a private key.
+4. In Statecraft, open **Settings**, **Outside money**. Press **Connect Kraken**. Enter both.
+
+The box refuses a key with any right to deposit, withdraw, earn, or make or cancel orders.
+The box reads both exchanges one time each day, and when you press **Read now**. When you disconnect, also delete the key at the exchange.
 
 ### 3. Dues of members and member links
 

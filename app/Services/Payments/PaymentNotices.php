@@ -29,14 +29,15 @@ class PaymentNotices
             return ['status' => 404, 'recorded' => false];
         }
         $provider = PaymentProviders::get((string) $account->provider);
-        $signing = $provider !== null ? $this->accounts->secret($account, 'signing', null) : null;
+        $form = $provider !== null ? PaymentProviders::form($provider->id()) : null;
+        $signing = $form === null ? null : ($form['signing'] ? $this->accounts->secret($account, 'signing', null) : '');
         if ($provider === null || $signing === null || strlen($body) > 262144) {
             $this->refused($account, $signing === null ? 'no signing secret' : 'body too large');
 
             return ['status' => 400, 'recorded' => false];
         }
-        // PayPal checks a notice through its own service, which needs the owner's key.
-        $key = $provider->id() === 'paypal' ? $this->accounts->secret($account, 'key', null) : null;
+        // Some providers check a notice through their own service, which needs the owner's key (PayPal).
+        $key = $form['notice_key'] ? $this->accounts->secret($account, 'key', null) : null;
         $shape = $this->accounts->shape($account);
         $event = $provider->verify($body, $headers, $shape, $signing, $key);
         if ($event === null) {
@@ -44,8 +45,16 @@ class PaymentNotices
 
             return ['status' => 400, 'recorded' => false];
         }
+        if ($event['retry'] ?? false) {
+            return ['status' => 503, 'recorded' => false]; // the provider sends the notice again
+        }
         $this->accounts->noticed($account);
         if (($event['refund'] ?? null) !== null) {
+            if ($event['report'] !== null) {
+                // One notice can tell both (Mollie). The payment may not be kept yet.
+                $this->reports->record($account, $event['payment'] ?? $event['event_id'], $event['event_id'], $event['report']);
+            }
+
             return $this->refund($account, $provider, $shape, $event['refund']);
         }
         // A good notice of another kind reports no payment. The provider is told it arrived.

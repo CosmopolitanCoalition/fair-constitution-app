@@ -9,7 +9,9 @@ use App\Services\Credentials\AssetOwners;
 use App\Services\Credentials\CredentialAccess;
 use App\Services\Organizations\OrgAccounts;
 use App\Services\Outside\TwilioChannel;
+use App\Services\Payments\Outside\OutsideMoney;
 use App\Services\Payments\PaymentAccounts;
+use App\Services\Payments\Providers\MoneyRule;
 use App\Services\Payments\Providers\PaymentProviders;
 use App\Support\CredentialTypes;
 use App\Support\ReaderLanguage;
@@ -94,7 +96,7 @@ final class ConnectGuideDesk
     }
 
     /**
-     * The guide of a payment provider for one holder: the person, a household, an organization or the community. The page
+     * The guide of an outside money connection for one holder: the person, a household, an organization or the community. The page
      * with the holder has checked that the person manages it. The address for the notices exists after the first save, so
      * the guide has two parts (the "save" of a provider step).
      *
@@ -103,32 +105,36 @@ final class ConnectGuideDesk
     public function forPayments(string $ownerType, string $ownerId, string $provider): ?array
     {
         $g = ConnectGuides::find($provider);
-        $form = collect(PaymentProviders::forms())->firstWhere('id', $provider);
-        if ($g === null || $form === null) {
+        $form = PaymentProviders::form($provider);
+        if ($g === null || $form === null || ! in_array($ownerType, $form['owners'], true)) {
             return null;
         }
-        $a = collect(app(PaymentAccounts::class)->forOwner($ownerType, $ownerId))->firstWhere('provider', $provider);
-        $fields = [];
-        if ($form['client_id']) {
-            $fields[] = ['key' => 'client_id', 'label' => 'client_id', 'required' => true];
-        }
-        if ($form['modes'] !== []) {
-            $fields[] = ['key' => 'mode', 'label' => 'mode', 'required' => true, 'options' => $form['modes']];
-        }
-        $fields[] = ['key' => 'key', 'label' => 'key', 'required' => true, 'secret' => true, 'kept' => ($a['key_hint'] ?? '') !== ''];
-        $fields[] = ['key' => 'signing', 'label' => 'signing', 'required' => true, 'secret' => true, 'kept' => (bool) ($a['signing_set'] ?? false)];
-        $page = $this->page($g, true, $provider, ['name' => $form['name'], 'does' => __('Take payments on the page of :name. The money goes to your own account there.', ['name' => $form['name']]), 'fields' => $fields], [
-            'secret' => null, 'secret_needed' => false, 'config' => ['client_id' => $a['client_id'] ?? '', 'mode' => $a['mode'] ?? ($form['modes'][0] ?? '')],
-            'saved' => $a !== null, 'secret_kept' => false, 'signed_in' => false, 'copy_user' => null, 'webhook' => $a['notice_url'] ?? null,
+        $a = collect(app(PaymentAccounts::class)->forOwner($ownerType, $ownerId, $form['kind']))->firstWhere('provider', $provider);
+        $fields = array_map(fn ($key) => ['key' => $key, 'label' => $key, 'required' => true] + match ($key) {
+            'server' => ['placeholder' => 'https://'],
+            'mode' => ['options' => $form['modes']],
+            'key' => ['secret' => true, 'file' => $form['key_file'], 'kept' => (bool) ($a['key_set'] ?? false)],
+            'signing' => ['secret' => true, 'kept' => (bool) ($a['signing_set'] ?? false)],
+            default => [],
+        }, PaymentProviders::fields($provider));
+        $page = $this->page($g, true, $provider, ['name' => $form['name'], 'does' => PaymentProviders::does($provider), 'fields' => $fields], [
+            'secret' => null, 'secret_needed' => false, 'config' => ['server' => $a['server'] ?? '', 'client_id' => $a['client_id'] ?? '', 'mode' => $a['mode'] ?? ($form['modes'][0] ?? '')],
+            'saved' => $a !== null, 'secret_kept' => false, 'signed_in' => false, 'copy_user' => null, 'webhook' => $form['kind'] === PaymentProviders::READ ? null : ($a['notice_url'] ?? null),
+            'redirect' => $form['approval'] ? OutsideMoney::returnUrl() : null,
         ]);
         $home = PaymentsController::hrefFor($ownerType, $ownerId);
-        // The links of the last step open the payments of this holder.
-        $page['done_links'] = array_map(fn ($l) => $l['href'] === '/connections/payments' ? ['href' => $home] + $l : $l, $page['done_links']);
+        // The links of the last step open the payments, or the outside money, of this holder.
+        $page['done_links'] = array_map(fn ($l) => match ($l['href']) {
+            '/connections/payments' => ['href' => $home] + $l,
+            OutsideMoney::PAGE => ['href' => OutsideMoney::PAGE.strstr($home, '?')] + $l,
+            default => $l,
+        }, $page['done_links']);
         $page['note'] = $ownerType === 'organization' ? $g['organization']['note'] : null;
 
         return $page + [
-            'kind' => 'payments', 'owner' => ['type' => $ownerType, 'id' => $ownerId, 'label' => app(AssetOwners::class)->label($ownerType, $ownerId)],
-            'account' => null, 'uses' => null, 'secret_id' => null, 'tested' => ($a['notice_at'] ?? null) !== null,
+            // W-1117: every guide of an outside money connection says what the box never does.
+            'kind' => 'payments', 'rule' => MoneyRule::words(), 'owner' => ['type' => $ownerType, 'id' => $ownerId, 'label' => app(AssetOwners::class)->label($ownerType, $ownerId)],
+            'account' => null, 'uses' => null, 'secret_id' => null, 'tested' => $form['kind'] === PaymentProviders::READ ? $a !== null && OutsideMoney::wasRead((string) $a['id']) : ($a['notice_at'] ?? null) !== null,
         ];
     }
 
@@ -170,7 +176,7 @@ final class ConnectGuideDesk
     {
         $signIn = isset($p['oauth']) || ($p['kind'] ?? '') === 'oauth';
         $copy = [
-            'redirect_uri' => $signIn ? OAuthAccounts::redirectUri($service) : null,
+            'redirect_uri' => $have['redirect'] ?? ($signIn ? OAuthAccounts::redirectUri($service) : null),
             'webhook_url' => $have['webhook'] ?? ($have['copy_user'] === null ? null : self::webhook($have['copy_user'], $service)),
             'scopes' => $p['oauth']['scopes'] ?? $p['scopes'] ?? null,
         ];
@@ -186,7 +192,7 @@ final class ConnectGuideDesk
                 continue; // the choose step asks for it, by name, or the first question asks for it
             }
             $fields[] = self::field((string) $key, $g['fields'][$key] ?? [], (string) ($f['label'] ?? $key), (bool) ($f['required'] ?? false))
-                + ['value' => (string) ($have['config'][$key] ?? ''), 'placeholder' => $f['placeholder'] ?? null, 'secret' => (bool) ($f['secret'] ?? false), 'kept' => (bool) ($f['kept'] ?? false),
+                + ['value' => (string) ($have['config'][$key] ?? ''), 'placeholder' => $f['placeholder'] ?? null, 'secret' => (bool) ($f['secret'] ?? false), 'file' => (bool) ($f['file'] ?? false), 'kept' => (bool) ($f['kept'] ?? false),
                     'options' => $f['options'] ?? null, 'after' => $first !== null && ! in_array($key, $first, true)];
         }
         if ($have['secret'] !== null) {
@@ -326,9 +332,11 @@ final class ConnectGuideDesk
      */
     private function ownersOf(User $by, string $service): array
     {
-        if (in_array($service, PaymentProviders::IDS, true)) {
-            return array_map(fn ($h) => ['label' => $h['label'], 'href' => self::paymentsHref($service, $h['type'], $h['id'])],
-                app(AssetOwners::class)->managed($by, ['household', 'organization', 'community'], 'spending'));
+        if (PaymentProviders::has($service)) {
+            $kinds = array_values(array_intersect(['household', 'organization', 'community'], PaymentProviders::form($service)['owners']));
+
+            return $kinds === [] ? [] : array_map(fn ($h) => ['label' => $h['label'], 'href' => self::paymentsHref($service, $h['type'], $h['id'])],
+                app(AssetOwners::class)->managed($by, $kinds, 'spending'));
         }
         if (! in_array($service, array_column(OrgAccounts::services(), 'id'), true)) {
             return [];

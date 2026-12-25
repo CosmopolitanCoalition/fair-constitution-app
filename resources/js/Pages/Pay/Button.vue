@@ -7,7 +7,7 @@
  * there. The payer pays on the provider's own page. This node never sees a card number and never
  * holds the money. After the payment the provider sends the payer back here with the result.
  */
-import { computed, ref } from 'vue';
+import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import PageScaffold from '@/Components/Surface/PageScaffold.vue';
 import Btn from '@/Components/Ui/Btn.vue';
@@ -19,7 +19,6 @@ const props = defineProps({ button: Object, result: { type: String, default: nul
 const { t } = useI18n();
 const amount = ref(props.amount || ''); // a donation block names the amount in the address (W-1046)
 const busy = ref(false), error = ref('');
-const providerName = computed(() => (props.button.provider === 'paypal' ? 'PayPal' : 'Stripe'));
 
 async function go() {
     busy.value = true; error.value = '';
@@ -55,8 +54,8 @@ async function go() {
                 <template #control="{ id }"><input :id="id" v-model="amount" class="field-input" inputmode="decimal" maxlength="12" autocomplete="off"></template>
             </Field>
             <p>{{ t(`c_personal.pay_interval_${button.interval}`) }}</p>
-            <p class="muted">{{ t('c_personal.pay_page_where', { provider: providerName }) }}</p>
-            <Btn variant="primary" :disabled="busy || (!button.amount && !amount)" @click="go">{{ t('c_personal.pay_page_continue', { provider: providerName }) }}</Btn>
+            <p class="muted">{{ t('c_personal.pay_page_where', { provider: button.provider_name }) }}</p>
+            <Btn variant="primary" :disabled="busy || (!button.amount && !amount)" @click="go">{{ t('c_personal.pay_page_continue', { provider: button.provider_name }) }}</Btn>
         </section>
     </PageScaffold>
 </template>

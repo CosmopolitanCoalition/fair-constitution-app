@@ -66,7 +66,7 @@ class RedirectIfSetupIncomplete
      * Work row W-1108: the first start offers every connection, so the list of the connections and the
      * guide of each one open for a signed-in person while the box is still being set up.
      */
-    private const ALLOW_SIGNED_IN = ['connections/security', 'connections/offer', 'connections/services', 'connections/setup', 'connections/payments'];
+    private const ALLOW_SIGNED_IN = ['connections/security', 'connections/offer', 'connections/services', 'connections/setup', 'connections/payments', 'connections/outside-money'];
 
     public function handle(Request $request, Closure $next): Response
     {

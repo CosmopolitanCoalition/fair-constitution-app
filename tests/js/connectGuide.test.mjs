@@ -264,6 +264,44 @@ test('the person saves the key, copies the address, saves the last value and tes
     assert.deepEqual(w.m.errors, []);
 });
 
+test('an outside money connection says what the box never does, and a key file is chosen and never shown', async (t) => {
+    globalThis.document = { activeElement: null };
+    t.after(() => { delete globalThis.document; });
+    const PEM = '-----BEGIN PRIVATE KEY-----\nTUFERVVQ\n-----END PRIVATE KEY-----'; // made up
+    const bank = (more = {}) => guide({ kind: 'payments', service: 'standin_bank', name: 'Stand-in Bank', rule: 'This box never holds your money.', sign_in: false, choose: [], done: ['You see it.'], done_links: [],
+        fields: [{ key: 'server', label: 'Server address', required: true, value: '', secret: false, kept: false, placeholder: 'https://' }, { key: 'key', label: 'Key file', required: true, value: '', secret: true, file: true, kept: false }], ...more });
+    const first = await page(bank(), () => ({ body: {} }));
+    assert.match(first.m.text(), /This box never holds your money\./);
+
+    cg.keepPlace(bank(), 'values', ['need', 'provider']);
+    const w = await page(bank(), () => ({ body: {} }));
+    assert.match(w.m.text(), /Key file.*No file is chosen\./);
+    assert.equal(w.m.find((n) => n.props.type === 'password').length, 0);
+    const input = w.m.find((n) => n.tag === 'input' && n.props.type === 'file')[0];
+    const choose = async (name, text, size = text.length) => { await input.props.onChange({ target: { files: [{ name, size, text: async () => text }] } }); await w.settle(); };
+    await choose('photo.pem', 'not a key');
+    assert.match(w.m.text(), /This is not a private key file\./);
+    await choose('large.pem', PEM, 9000);
+    assert.match(w.m.text(), /This file is too large/);
+    await choose('list.json', '{"name":"a"}');
+    assert.match(w.m.text(), /This is not a private key file\./);
+    await choose('exchange.json', JSON.stringify({ name: 'organizations/a/apiKeys/b', privateKey: PEM }));
+    assert.match(w.m.text(), /The file exchange\.json is chosen\./);
+    await choose('app.pem', PEM);
+    assert.match(w.m.text(), /The file app\.pem is chosen\. Its text stays hidden\./);
+    assert.ok(!w.m.text().includes('TUFERVVQ'));
+    assert.ok(!(localStorage.dump() + sessionStorage.dump()).includes('TUFERVVQ'), 'the key is not kept in the browser');
+    w.m.find((n) => n.tag === 'input' && n.props.type === 'text')[0].props['onUpdate:modelValue']?.('https://pay.example.test');
+    await w.settle();
+    await w.submit();
+    assert.deepEqual(w.calls[0], ['PUT', '/connections/payments/accounts/standin_bank', { owner_type: 'user', owner_id: 'u1', server: 'https://pay.example.test', key: PEM }]);
+
+    const kept = bank({ saved: true, fields: bank().fields.map((f) => ({ ...f, kept: !!f.file, value: f.file ? '' : 'https://pay.example.test' })) });
+    const again = await page(kept, () => ({ body: {} }), '?at=values');
+    assert.match(again.m.text(), /A key file is kept\. Choose no file to keep it\./);
+    assert.deepEqual([...first.m.errors, ...w.m.errors, ...again.m.errors], []);
+});
+
 test('a person uses a key they stored before; an organization and payments do not get the list', async () => {
     const secrets = [{ id: 's7', name: 'My old key' }];
     cg.keepPlace(facebook(), 'values', ['need', 'provider']);
@@ -379,7 +417,7 @@ async function whole(path, props, body, search = '') {
         stubs: {
             '@/Components/Sharing/WhoCanSee.vue': slots('i'), '@/Components/Flows/FlowStart.vue': slots('i'),
             '@/composables/useSetupSubmit': { useSetupSubmit: () => ({ error: { value: '' }, busy: { value: false }, send() {} }) },
-            '@inertiajs/vue3': { Link: { props: ['href'], setup: (p, { slots: s }) => () => h('a', { href: p.href }, s.default?.()) }, usePage: () => ({ props: {} }), router: { reload() {}, visit() {} } },
+            '@inertiajs/vue3': { Head: () => null, Link: { props: ['href'], setup: (p, { slots: s }) => () => h('a', { href: p.href }, s.default?.()) }, usePage: () => ({ props: {} }), router: { reload() {}, visit() {} } },
             '@/lib/csrf': { csrfFetch: async () => ({ ok: true, status: 200, json: async () => body }) },
             '@/lib/workspaceApi': { parseTs: (v) => v }, '@/Components/Me/MePage.vue': slots('main'), '@/Components/Frame/FrameCard.vue': slots('section'),
             '@/Components/Sharing/QrCode.vue': slots('i'), '@/lib/setupHelp.json': { default: { services: {} } }, '@/lib/accountsKeys.js': { OWNER_ICON: {}, OWNER_SPACE: {} },
@@ -441,4 +479,22 @@ test('the payments page shows each provider with its state and opens the guide f
     assert.deepEqual(m.errors, []);
     for (const p of ['stripe', 'paypal']) assert.ok(m.find((n) => n.tag === 'a' && n.props.href === `/connections/payments/${p}/setup?owner_type=organization&owner_id=o1`).length, p);
     assert.equal(m.find((n) => n.tag === 'button' && deep(n).includes('Test the key now')).length, 1, 'only a connected provider has a test');
+});
+
+test('a crypto address is text with its coin and a copy button, and a provider that signs nothing asks for no signing value', async () => {
+    const view = { holder: { type: 'user', id: 'u1', label: 'Ann' }, audiences: ['private'], kinds: ['crypto'], handles: [{ id: 'h1', kind: 'crypto', label: 'Coins', text: 'Bitcoin: bc1qexample', url: null }], buttons: [], reports: [],
+        providers: [{ id: 'mollie', name: 'Mollie', modes: [], events: [], signing: false }], accounts: [{ id: 'p1', provider: 'mollie', mode: 'test', key_hint: '0000', signing_set: false, notice_at: null, running: 0 }] };
+    const { m } = await whole('resources/js/Pages/Personal/Payments.vue', { holders: [view.holder], view });
+    assert.deepEqual(m.errors, []);
+    assert.match(m.text(), /Bitcoin.*bc1qexample.*Use this address only for Bitcoin/);
+    assert.equal(m.find((n) => n.tag === 'bdi' && n.props.dir === 'ltr' && deep(n).includes('bc1qexample')).length, 1);
+    assert.equal(m.find((n) => n.tag === 'button' && n.props['aria-label'] === 'Copy the address of Coins').length, 1);
+    assert.match(m.text(), /No payment notice arrived yet\. Make a test payment\./);
+    assert.doesNotMatch(m.text(), /signing (value|secret)/i);
+});
+
+test('the pay page names the provider of the button', async () => {
+    const { m } = await whole('resources/js/Pages/Pay/Button.vue', { button: { id: 'b1', name: 'Seeds', owner: 'Ann', provider: 'btcpay', provider_name: 'BTCPay Server', amount: '5.00', currency: 'EUR', interval: 'once', suggested: [] } });
+    assert.deepEqual(m.errors, []);
+    assert.match(m.text(), /Continue to BTCPay Server/);
 });
