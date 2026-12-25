@@ -344,6 +344,10 @@
   "spoken_call_speakers_off": "The speaker names are off.",
   "spoken_call_recording_on": "Press Start in the call window. Every person in the call is told.",
   "spoken_call_recording_off": "The recording ends. It is kept.",
+  "spoken_call_streams_on": "The streams of this call open in the call window.",
+  "spoken_call_streams_off": "The stream is out of the call.",
+  "spoken_call_streams_mute": "The stream is muted.",
+  "spoken_call_streams_unmute": "The sound of the stream comes back in a few seconds.",
   "spoken_call_broadcast_on": "Choose in the call window where the broadcast goes.",
   "spoken_call_broadcast_off": "The broadcast ends.",
   "spoken_call_meeting_state": "The call window shows what is on."

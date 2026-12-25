@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\DB;
  *   take the call off the top  that window closes; the call goes on in the app
  *   mute me, unmute me, turn my camera on or off, leave the call
  *   turn the transcript on or off, turn the speaker names on or off, record this call, stop the recording, turn captions on or off, broadcast this call, stop the
- *   broadcast, what is on in this call       the parts of the meeting (MEETING, MeetingTools)
+ *   broadcast, add a stream, mute the stream, take the stream out, what is on in this call       the parts of the meeting (MEETING, MeetingTools)
  * While a stream of this box plays:
  *   keep the stream on top, close the stream
  *
@@ -66,11 +66,16 @@ class CallWindowVoice
         'captions_off' => ['room_captions_off', 'spoken_room_captions_off'],
         'broadcast_on' => ['call_broadcast_on', 'spoken_call_broadcast_on'],
         'broadcast_off' => ['call_broadcast_off', 'spoken_call_broadcast_off'],
+        'streams_on' => ['call_streams_on', 'spoken_call_streams_on'],
+        'streams_off' => ['call_streams_off', 'spoken_call_streams_off'],
+        'streams_mute' => ['call_streams_mute', 'spoken_call_streams_mute'],
+        'streams_unmute' => ['call_streams_unmute', 'spoken_call_streams_unmute'],
         'meeting_state' => ['call_meeting_state', 'spoken_call_meeting_state'],
     ];
 
     /** The acts on the running parts of the meeting. The answer comes from the state of the room, so it is never a guess. */
-    public const MEETING = ['transcript_on', 'transcript_off', 'speakers_on', 'speakers_off', 'recording_on', 'recording_off', 'captions_on', 'captions_off', 'broadcast_on', 'broadcast_off', 'meeting_state'];
+    public const MEETING = ['transcript_on', 'transcript_off', 'speakers_on', 'speakers_off', 'recording_on', 'recording_off', 'captions_on', 'captions_off', 'broadcast_on', 'broadcast_off',
+        'streams_on', 'streams_off', 'streams_mute', 'streams_unmute', 'meeting_state'];
 
     /** The acts of a stream. Every other act needs the call. */
     private const OF_STREAM = ['stream_top', 'stream_close'];

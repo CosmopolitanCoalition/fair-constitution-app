@@ -9,12 +9,14 @@
  *
  * The box holds the state and every rule (App\Services\Rooms\MeetingState, read by lib/meetingState.js). Three acts ask
  * first: the end of a transcript of a public body asks for a written reason, a broadcast asks where it goes, and a
- * recording says who may watch it and that everyone is told.
+ * recording says who may watch it and that everyone is told. The streams of other tools have a panel of their own
+ * (StreamsInPanel.vue), and the host sees at once that one waits at the door.
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import Icon from '@/Components/Ui/Icon.vue';
+import StreamsInPanel from '@/Components/Shell/StreamsInPanel.vue';
 import RoomCaptions from '@/Components/Civic/Room/RoomCaptions.vue';
 import { personLabel } from '@/Components/Civic/Room/roomPresentation.js';
 import { callPeople, inCallOf, startCallBroadcast } from '@/lib/callBroadcast.js';
@@ -22,6 +24,7 @@ import { recording, startCallRecording, startRecording } from '@/lib/callRecordi
 import { useCall } from '@/lib/callSession.js';
 import { captionChoice, readChoice, writeChoice } from '@/lib/liveCaptions.js';
 import { endMeetingBroadcast, endMeetingRecording, holdBar, meetingAsk, readMeeting, turnMeeting, useMeeting } from '@/lib/meetingState.js';
+import { actOnStream } from '@/lib/streamsIn.js';
 import { broadcast, listBroadcasts, startBroadcast } from '@/lib/roomBroadcast.js';
 
 const props = defineProps({
@@ -48,13 +51,14 @@ const { t } = useI18n();
 const call = useCall();
 const { items, source } = useMeeting(() => ({ room: props.room, jurisdictionId: props.jurisdictionId, guest: props.guest }));
 
-const ICONS = { transcript: 'file-text', speakers: 'users', recording: 'record', captions: 'captions', broadcast: 'radio' };
-const label = (key) => ({ transcript: t('c_dock.mt_transcript'), speakers: t('c_dock.mt_speakers'), recording: t('c_dock.mt_recording'), captions: t('c_dock.mt_captions'), broadcast: t('c_dock.mt_broadcast') }[key] ?? key);
+const ICONS = { transcript: 'file-text', speakers: 'users', recording: 'record', captions: 'captions', broadcast: 'radio', streams: 'cast' };
+const label = (key) => ({ transcript: t('c_dock.mt_transcript'), speakers: t('c_dock.mt_speakers'), recording: t('c_dock.mt_recording'), captions: t('c_dock.mt_captions'), broadcast: t('c_dock.mt_broadcast'), streams: t('c_dock.mt_streams') }[key] ?? key);
 function sign(item) {
     if (item.key === 'transcript') return item.by_rule ? t('c_dock.mt_transcript_rule') : item.by ? t('c_dock.mt_transcript_by', { name: item.by }) : t('c_dock.mt_transcript_on');
     if (item.key === 'speakers') return (item.by ? t('c_dock.mt_speakers_by', { name: item.by }) : t('c_dock.mt_speakers_on')) + (item.waits ? ' ' + t('c_dock.mt_speakers_waits') : '');
     if (item.key === 'recording') return (item.by ? t('c_dock.mt_recording_by', { name: item.by }) : t('c_dock.mt_recording_on')) + (item.waits ? ' ' + t('c_dock.mt_recording_waits') : '');
     if (item.key === 'captions') return t('c_dock.mt_captions_on');
+    if (item.key === 'streams') return item.by ? t('c_dock.mt_streams_in', { name: item.by }) : t('c_dock.mt_streams_on');
     return item.by ? t('c_dock.mt_broadcast_by', { name: item.by }) : t('c_dock.mt_broadcast_on');
 }
 // The call server tells every person in the call that it is recorded, also a person of another box, where this box holds no state of the room.
@@ -67,11 +71,15 @@ const may = (item) => !props.guest && (item.can_on || item.can_off);
 const locked = computed(() => (props.guest || props.compact ? [] : items.value.filter((x) => !may(x) && x.why)));
 // While the names of the speakers are on: what this person can do, so the own name stands beside the own words.
 const voice = computed(() => (props.guest || props.compact ? null : items.value.find((x) => x.key === 'speakers' && x.on)?.voice ?? null));
+// The streams of other tools: a list with acts for each one, so no switch.
+const streams = computed(() => (props.guest ? null : items.value.find((x) => x.key === 'streams') ?? null));
+const atDoor = computed(() => (streams.value?.waiting ? streams.value.streams.filter((s) => s.state === 'waiting' && s.can_admit) : []));
+const letIn = (s) => run(() => actOnStream(source.value, s.id, 'admit', how()));
 const inCall = computed(() => inCallOf(props.room, call));
 const joinFirst = (item) => ['broadcast', 'recording'].includes(item.key) && !item.on && !inCall.value;
 
 /* ------------------------------------------------------------- on and off */
-const open = ref(null); // null | 'transcript' (the reason) | 'recording' (what happens with it) | 'broadcast' (the places) | 'end' (the broadcast of another person)
+const open = ref(null); // null | 'transcript' (the reason) | 'recording' (what happens with it) | 'broadcast' (the places) | 'streams' (the streams of other tools) | 'end' (the broadcast of another person)
 const reason = ref('');
 const error = ref(null);
 const busy = ref(false);
@@ -83,7 +91,7 @@ async function run(fn) {
     busy.value = true;
     error.value = null;
     try { error.value = await fn(); } finally { busy.value = false; }
-    if (!error.value) open.value = null;
+    if (!error.value && open.value !== 'streams') open.value = null;
 }
 async function show(form) {
     open.value = form;
@@ -158,7 +166,8 @@ function takeAsk() {
     const item = items.value.find((x) => x.key === meetingAsk.key);
     meetingAsk.room = null;
     if (!item || !may(item) || joinFirst(item)) return;
-    if (item.key === 'broadcast') item.on ? void show('end') : void choose();
+    if (item.key === 'streams') open.value = 'streams';
+    else if (item.key === 'broadcast') item.on ? void show('end') : void choose();
     else if (item.key === 'recording') { if (!item.on) void show('recording'); } else if (item.on && item.needs === 'reason') void show('transcript');
 }
 
@@ -185,7 +194,11 @@ onBeforeUnmount(() => { if (release) { release(); captionChoice.bars -= 1; } });
         </ul>
         <div v-if="!props.guest" class="meeting-bar__row">
             <template v-for="x in items" :key="x.key">
-                <button v-if="may(x)" type="button" role="switch" class="btn btn--sm meeting-bar__switch" :class="isOn(x) ? 'btn--primary' : 'btn--secondary'"
+                <button v-if="x.key === 'streams' && may(x)" type="button" class="btn btn--sm btn--secondary meeting-bar__switch" :aria-expanded="open === 'streams' ? 'true' : 'false'"
+                    @click="open = open === 'streams' ? null : 'streams'">
+                    <Icon :name="ICONS.streams" size="sm" />{{ x.streams.length ? t('c_dock.mt_streams_count', { count: x.streams.length }) : t('c_dock.mt_streams_add') }}
+                </button>
+                <button v-else-if="may(x)" type="button" role="switch" class="btn btn--sm meeting-bar__switch" :class="isOn(x) ? 'btn--primary' : 'btn--secondary'"
                     :aria-checked="isOn(x) ? 'true' : 'false'" :disabled="busy || joinFirst(x)" @click="flip(x)">
                     <Icon :name="ICONS[x.key]" size="sm" />{{ label(x.key) }} <span aria-hidden="true">{{ isOn(x) ? t('c_dock.mt_on') : t('c_dock.mt_off') }}</span>
                 </button>
@@ -193,6 +206,12 @@ onBeforeUnmount(() => { if (release) { release(); captionChoice.bars -= 1; } });
         </div>
         <p v-if="!props.guest && !props.compact && items.some((x) => may(x) && joinFirst(x))" class="meeting-bar__note">{{ t('c_dock.mt_join_first') }}</p>
         <p v-for="x in locked" :key="'why-' + x.key" class="meeting-bar__note">{{ t('c_dock.mt_why', { item: label(x.key), why: x.why }) }}</p>
+
+        <!-- Nobody sees or hears a stream before the host lets it in. -->
+        <div v-if="!props.guest" role="status" class="meeting-bar__door">
+            <p v-for="s in atDoor" :key="s.id"><span>{{ t('c_dock.si_waits', { name: s.name }) }}</span>
+                <button v-if="open !== 'streams'" type="button" class="btn btn--primary btn--sm" :disabled="busy" :aria-label="t('c_dock.si_admit_label', { name: s.name })" @click="letIn(s)">{{ t('c_dock.si_admit') }}</button></p>
+        </div>
 
         <p v-if="voice" class="meeting-bar__note">{{ voice === 'on' ? t('c_dock.mt_voice_on') : voice === 'off' ? t('c_dock.mt_voice_off') : t('c_dock.mt_voice_none') }}
             <Link href="/settings/voice-print">{{ t('c_dock.mt_voice_page') }}</Link></p>
@@ -246,6 +265,7 @@ onBeforeUnmount(() => { if (release) { release(); captionChoice.bars -= 1; } });
                 <button type="button" class="btn btn--ghost btn--sm" @click="open = null">{{ t('c_dock.mt_cancel') }}</button>
             </div>
         </form>
+        <StreamsInPanel v-else-if="open === 'streams' && streams" :item="streams" :source="source" @close="open = null" />
         <p v-if="error || tapeNote" class="meeting-bar__note" role="alert">{{ error || tapeNote }}</p>
         <p v-if="tape?.past" class="meeting-bar__note"><Link :href="tape.past">{{ t('c_dock.mt_rec_past') }}</Link></p>
         <RoomCaptions v-if="showLines" :key="record.kind + record.id" :kind="record.kind" :id="record.id" lines :always="props.always" />
@@ -263,6 +283,10 @@ onBeforeUnmount(() => { if (release) { release(); captionChoice.bars -= 1; } });
 .meeting-bar__switch { min-block-size: 2.75rem; }
 .meeting-bar__note { margin: 0; color: var(--gov-text-muted); font-size: 0.9rem; }
 .meeting-bar__form { display: grid; gap: 0.5rem; border-block-start: 1px solid var(--gov-border); padding-block-start: 0.5rem; }
+.meeting-bar__door { display: grid; gap: 0.5rem; }
+.meeting-bar__door:empty { display: none; }
+.meeting-bar__door p { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.meeting-bar__door .btn { min-block-size: 2.75rem; }
 .meeting-bar__form p { margin: 0; }
 .meeting-bar__set { border: 0; margin: 0; padding: 0; display: grid; gap: 0.15rem; }
 .meeting-bar__choice { display: flex; align-items: center; gap: 0.5rem; min-block-size: 2.5rem; }

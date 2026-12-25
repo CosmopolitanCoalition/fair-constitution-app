@@ -29,7 +29,7 @@ class CallWindowVoiceTest extends TestCase
         'keep the stream on top' => 'stream_top', 'close the stream' => 'stream_close', 'stop watching' => 'stream_close',
         'mute me' => 'mute', 'unmute me' => 'unmute', 'turn on my camera' => 'camera_on', 'turn off my camera' => 'camera_off', 'leave the call' => 'leave',
         'turn on the transcript' => 'transcript_on', 'stop the transcript of this call' => 'transcript_off', 'turn on the speaker names' => 'speakers_on', 'tell the voices apart' => 'speakers_on', 'switch the speaker names off' => 'speakers_off', 'turn on captions' => 'captions_on', 'turn off captions' => 'captions_off',
-        'broadcast this call' => 'broadcast_on', 'stop the broadcast' => 'broadcast_off', 'what is on in this call' => 'meeting_state',
+        'broadcast this call' => 'broadcast_on', 'stop the broadcast' => 'broadcast_off', 'add a stream to this call' => 'streams_on', 'let the stream in' => 'streams_on', 'take the stream out of the call' => 'streams_off', 'mute the stream' => 'streams_mute', 'unmute the stream' => 'streams_unmute', 'what is on in this call' => 'meeting_state',
     ];
 
     private function display(User $u, array $live): void

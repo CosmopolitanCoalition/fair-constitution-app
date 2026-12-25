@@ -128,6 +128,15 @@
             "handsFree": true
         },
         {
+            "id": "streams",
+            "kind": "info",
+            "chapter": "room",
+            "title": "lr_streams_h",
+            "lede": "lr_streams_lede",
+            "say": "lr_streams_say",
+            "handsFree": true
+        },
+        {
             "id": "stand",
             "kind": "info",
             "chapter": "stand",

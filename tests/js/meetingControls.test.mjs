@@ -72,7 +72,8 @@ async function bar(t, s, props = {}) {
     const stub = (name) => ({ default: { name, inheritAttrs: false, setup: (_, { attrs, slots }) => () => Vue.h(name, attrs, slots.default?.()) } });
     await mod.link((name) => s.make({
         ...s.mods, vue: V, 'vue-i18n': { useI18n: () => ({ t: say }) }, '@inertiajs/vue3': { Link: stub('a').default },
-        '@/Components/Ui/Icon.vue': stub('icon'), '@/Components/Civic/Room/RoomCaptions.vue': stub('captionlines'),
+        '@/Components/Ui/Icon.vue': stub('icon'), '@/Components/Civic/Room/RoomCaptions.vue': stub('captionlines'), '@/Components/Shell/StreamsInPanel.vue': stub('streamspanel'),
+        '@/lib/streamsIn.js': { actOnStream: async (_, id, act) => { (s.log.streams ??= []).push([id, act]); return null; } },
         '@/Components/Civic/Room/roomPresentation.js': { personLabel: (p) => p.display_name },
         '@/lib/callBroadcast.js': { callPeople: () => () => [], inCallOf: (r) => s.call.isFor(r), startCallBroadcast() {} }, '@/lib/meetingState.js': s.m,
     }[name]));
@@ -302,4 +303,31 @@ test('the names of the speakers are a switch of the host, and each person reads 
     assert.match(seen.text(), /This box does not know your voice/);
     // A guest has no voice page.
     assert.doesNotMatch((await bar(t, await store(box), { guest: true })).text(), /This box does not know your voice/);
+});
+
+test('a stream at the door is named for the host with one button, and the streams have a panel and no switch', async (t) => {
+    const waiting = { id: 's1', name: 'Hall camera', state: 'waiting', can_admit: true, can_end: true };
+    const box = { items: [item('streams', { can_on: true, can_off: true, needs: 'address', waiting: 1, streams: [waiting] })] };
+    const s = await store(box);
+    const b = await bar(t, s);
+    assert.match(b.text(), /A stream waits for you: Hall camera/);
+    assert.equal(b.switches().length, 0);
+    const press = async (label) => { nodes(b.at).find((n) => n.tag === 'button' && textOf(n).trim() === label).props.onClick(); await settle(); };
+    await press('Let in');
+    assert.deepEqual(s.log.streams, [['s1', 'admit']]);
+    await press('Streams (1)');
+    assert.ok(nodes(b.at).some((n) => n.tag === 'streamspanel'));
+    // The spoken word opens the same panel. The other words were done by the box already.
+    await press('Streams (1)');
+    const c = b;
+    s.call.session.value = { room: 'r', mode: 'private' };
+    await s.m.meetingAct(s.call.session.value, 'streams_mute'); await settle();
+    assert.equal(nodes(c.at).some((n) => n.tag === 'streamspanel'), false);
+    await s.m.meetingAct(s.call.session.value, 'streams_on'); await settle();
+    assert.ok(nodes(c.at).some((n) => n.tag === 'streamspanel'));
+    assert.deepEqual(s.log.posts, []);
+    // A guest reads the sign of a stream that is in, and no more.
+    box.items = [item('streams', { on: true, by: 'Hall camera', waiting: 0, streams: [] })];
+    const g = await bar(t, await store(box), { guest: true });
+    assert.match(g.text(), /In this call from another tool: Hall camera/);
 });

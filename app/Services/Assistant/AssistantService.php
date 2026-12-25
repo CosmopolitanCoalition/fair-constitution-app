@@ -1188,7 +1188,7 @@ When the person tells you a lasting fact about themselves that will help later, 
             // The phone assistant (W-0622).
             'pha_switch' => ['state' => ['type' => 'string', 'enum' => ['on', 'off']], 'text' => ['type' => 'string', 'description' => 'The person\'s own words, when the state is not clear']],
             // Work row W-1119.
-            'mtg_turn' => ['item' => ['type' => 'string', 'enum' => \App\Services\Rooms\MeetingState::KEYS], 'state' => ['type' => 'string', 'enum' => ['on', 'off']],
+            'mtg_turn' => ['item' => ['type' => 'string', 'enum' => \App\Services\Rooms\MeetingState::KEYS], 'state' => ['type' => 'string', 'enum' => ['on', 'off', 'mute', 'unmute'], 'description' => 'mute and unmute are for streams only. For streams, on lets the waiting one in and off takes it out'],
                 'reason' => ['type' => 'string', 'description' => 'Why the transcript of a public body stops, in the person\'s own words. Never make one up'],
                 'text' => ['type' => 'string', 'description' => 'The person\'s own words, when the item or the state is not clear']],
             'mtg_voice' => ['state' => ['type' => 'string', 'enum' => ['on', 'off']], 'text' => ['type' => 'string', 'description' => 'The person\'s own words, when the state is not clear']],

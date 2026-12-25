@@ -9,6 +9,7 @@
  * same picture, without the scene and the sound switch of the broadcast.
  */
 import { reactive } from 'vue';
+import { isStreamIdentity } from '../Components/Civic/Room/roomPresentation.js';
 import { arrangement, fitText, insetBoxes, normalizeScene, pictureBox, stripBoxes } from './broadcastScenes.js';
 
 export const broadcast = reactive({
@@ -152,17 +153,20 @@ export function roomPicture({ W, H, participants, nameOf, screenWord = '', onAir
         const people = participants() ?? [];
         syncAudio(people);
         if (onAir) mix.gain.value = broadcast.muted ? 0 : 1;
-        const screen = people.find((p) => p.screenTrack);
+        // Work row W-1119: the screen of a person comes before a stream of another tool. A stream is no person with a tile.
+        const isStream = (p) => isStreamIdentity(p.identity);
+        const seated = people.filter((p) => !isStream(p));
+        const screen = seated.find((p) => p.screenTrack) ?? people.find((p) => p.screenTrack);
         const items = [];
-        if (screen) items.push({ el: videoFor(screen.screenTrack), contain: true, label: [nameOf(screen.identity, screen), screenWord].filter(Boolean).join(' · ') });
-        const speaking = people.find((p) => p.isSpeaking);
+        if (screen) items.push({ el: videoFor(screen.screenTrack), contain: true, label: [nameOf(screen.identity, screen), isStream(screen) ? null : screenWord].filter(Boolean).join(' · ') });
+        const speaking = seated.find((p) => p.isSpeaking);
         // The scene decides the arrangement. With a shared screen, the screen layout shows the screen and one person in a corner.
         const sc = onAir ? broadcast.scene : null;
         const strips = stripBoxes(sc, W, H);
         const top = strips.title ? strips.title.h : 0; // the people are drawn under the title strip
         const how = arrangement(onAir ? broadcast.layout : 'grid', Boolean(screen));
-        const ordered = how === 'inset' ? [speaking ?? screen]
-            : how === 'speaker' && speaking && !screen ? [speaking, ...people.filter((p) => p !== speaking)] : people;
+        const ordered = how === 'inset' ? [speaking ?? (isStream(screen) ? seated[0] : screen)].filter(Boolean)
+            : how === 'speaker' && speaking && !screen ? [speaking, ...seated.filter((p) => p !== speaking)] : seated;
         for (const p of ordered) items.push({ el: videoFor(p.videoTrack), contain: false, label: nameOf(p.identity, p), speaking: p.isSpeaking });
         ctx.fillStyle = '#0b0f17';
         ctx.fillRect(0, 0, W, H);

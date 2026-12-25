@@ -9,7 +9,7 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import ParticipantTile from './ParticipantTile.vue';
 import CivicFloor from './CivicFloor.vue';
-import { personLabel } from './roomPresentation.js';
+import { peopleOf, personLabel } from './roomPresentation.js';
 
 const props = defineProps({
     participants: { type: Array, default: () => [] },
@@ -26,7 +26,7 @@ const text = (key, fallback) => t('c_rooms.' + key, fallback);
 // Keep the live indicator + seat count through a reconnection blip (the tiles persist);
 // only a real disconnect drops them.
 const live = computed(() => props.connectionState === 'connected' || props.connectionState === 'reconnecting');
-const count = computed(() => props.participants.length);
+const count = computed(() => peopleOf(props.participants).length);
 const statusLabel = computed(() => {
     if (props.connectionState === 'reconnecting') return text('reconnecting', 'Reconnecting');
     if (live.value) return t('c_rooms.participants_count', { count: count.value }, '{count} in the call');

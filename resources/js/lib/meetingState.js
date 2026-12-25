@@ -2,7 +2,7 @@
  * Work row W-1119, lane 2: what runs in the room of a call, for every place that shows the call.
  *
  * The box holds the state and every rule (App\Services\Rooms\MeetingState). Each part of the meeting
- * (transcript, recording, captions, broadcast) says whether it is on, who turned it on and what this person may
+ * (transcript, recording, captions, broadcast, streams of other tools) says whether it is on, who turned it on and what this person may
  * change. Components/Shell/MeetingControls.vue draws it in the room, in the floating window, in the
  * window on top and on the page of a call guest. One reader for each room, also when three places show it.
  *
@@ -151,6 +151,8 @@ export async function meetingAct(session, act) {
     if (act === 'meeting_state') { askMeeting(source.room, null); return; }
     const item = meetingItem(source.room, key);
     if (!item) return;
+    // The box did the act on the streams. "Add a stream" opens the list and the form for a send address.
+    if (key === 'streams') { if (act === 'streams_on') askMeeting(source.room, key); return; }
     if (key === 'captions') { if (item.can_on || item.can_off) { writeChoice(on); if (item.mine !== on) await turnMeeting(source, key, on); } return; }
     if (item.on === on || !(on ? item.can_on : item.can_off)) return;
     if (item.needs || (key === 'broadcast' && !on && item.others > 0)) askMeeting(source.room, key);

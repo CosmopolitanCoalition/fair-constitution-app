@@ -7,6 +7,7 @@ use App\Services\Assistant\Voice\CallWindowVoice;
 use App\Services\Assistant\Voice\CommandWords;
 use App\Services\Display\VoicePrints;
 use App\Services\Rooms\MeetingState;
+use App\Services\Rooms\StreamsIn;
 use RuntimeException;
 
 /**
@@ -17,6 +18,8 @@ use RuntimeException;
  *   mtg_turn    turns the transcript, the speaker names or the captions on or off, or ends a recording or a broadcast. Both start
  *               in the call window: the person makes the choice there, and the picture comes from
  *               the browser of the person.
+ *               For the streams of other tools it lets in the one that waits, mutes, unmutes and takes out. The send
+ *               address is made in the call window, because its key shows there one time.
  *
  *   mtg_voice   says whether meetings may use the voice print of the person, and takes that agreement back. The
  *               person GIVES it with a press on the own voice page: a room speaker hears everybody in the room.
@@ -33,7 +36,7 @@ class MeetingTools
 
     public const TOOLS = [self::STATE, self::TURN, self::VOICE];
 
-    public function __construct(private readonly MeetingState $meeting) {}
+    public function __construct(private readonly MeetingState $meeting, private readonly StreamsIn $streams) {}
 
     /**
      * @param  array<string, mixed>  $args
@@ -52,9 +55,13 @@ class MeetingTools
         if ($toolId === self::STATE) {
             return ['text' => $this->sentence($user, $place), 'data' => $this->data($user, $place)];
         }
+        $ofStreams = $this->streamWish($args);
+        if ($ofStreams !== null) {
+            return ['text' => $this->streamAct($user, $place, $ofStreams), 'data' => $this->data($user, $place)];
+        }
         [$key, $on] = $this->wanted($args);
         if ($key === null || $on === null) {
-            return ['text' => __('Say what goes on or off: the transcript, the speaker names, the recording, the captions or the broadcast.'), 'data' => $this->data($user, $place)];
+            return ['text' => __('Say what goes on or off: the transcript, the speaker names, the recording, the captions, the broadcast or a stream.'), 'data' => $this->data($user, $place)];
         }
         $reason = is_string($args['reason'] ?? null) ? $args['reason'] : null;
 
@@ -104,6 +111,9 @@ class MeetingTools
         }
         $cut = (int) strrpos($act, '_');
         $key = substr($act, 0, $cut);
+        if ($key === MeetingState::STREAMS) {
+            return $this->streamAct($user, $place, substr($act, $cut + 1));
+        }
         // The browser that sends the broadcast ends it itself, so its picture stops first and it shows no fault.
         // The same holds for a recording: its last seconds arrive before it ends.
         if (in_array($act, ['broadcast_off', 'recording_off'], true) && (MeetingState::item($this->meeting->view($user, $place), $key)['mine'] ?? false)) {
@@ -111,6 +121,68 @@ class MeetingTools
         }
 
         return $this->turn($user, $place, $key, substr($act, $cut + 1) === 'on');
+    }
+
+    /**
+     * on (let the one that waits in), off (take out), mute or unmute, when the call names the streams of other tools.
+     *
+     * @param  array<string, mixed>  $args
+     */
+    private function streamWish(array $args): ?string
+    {
+        $wish = in_array($args['state'] ?? null, ['on', 'off', 'mute', 'unmute'], true) ? $args['state'] : null;
+        if (($args['item'] ?? null) === MeetingState::STREAMS && $wish !== null) {
+            return $wish;
+        }
+        $act = isset($args['item']) && $args['item'] !== MeetingState::STREAMS ? null : CallWindowVoice::phrase(is_string($args['text'] ?? null) ? $args['text'] : '');
+
+        return $act !== null && str_starts_with($act, 'streams_') ? substr($act, 8) : null;
+    }
+
+    /** One act on the streams of the room, and the sentence that says the result. */
+    private function streamAct(User $user, array $place, string $wish): string
+    {
+        $ref = $place['ref'];
+        if ($ref === null) {
+            return __('This room has no host who lets a stream in.');
+        }
+        $all = $this->streams->listing($user, $ref);
+        if ($wish === 'on') {
+            $waiting = array_values(array_filter($all, fn (array $s) => $s['state'] === 'waiting' && $s['can_admit']));
+            if (count($waiting) > 1) {
+                return __('More than one stream waits. Choose in the call window which one comes in.');
+            }
+            if ($waiting === []) {
+                return $this->streams->closed($ref) ?? __('Make a send address for the stream in the call window.');
+            }
+        }
+        $picked = match ($wish) {
+            'on' => $waiting,
+            'off' => array_filter($all, fn (array $s) => $s['can_end'] && $s['state'] !== 'address'),
+            default => array_filter($all, fn (array $s) => $s['can_mute'] && $s['muted'] === ($wish === 'unmute')),
+        };
+        if ($picked === []) {
+            return __('No stream is there for that act.');
+        }
+        try {
+            foreach ($picked as $s) {
+                match ($wish) {
+                    'on' => $this->streams->admit($user, $s['id']),
+                    'off' => $this->streams->end($user, $s['id']),
+                    default => $this->streams->mute($user, $s['id'], $wish === 'mute'),
+                };
+            }
+        } catch (RuntimeException $e) {
+            return $e->getMessage();
+        }
+        $names = implode(', ', array_column($picked, 'name'));
+
+        return match ($wish) {
+            'on' => __(':name is let in. It shows in the call in a few seconds.', ['name' => $names]),
+            'off' => __('Taken out of the call: :names. The send address works no more.', ['names' => $names]),
+            'mute' => __('Muted: :names.', ['names' => $names]),
+            default => __('The sound comes back in a few seconds: :names.', ['names' => $names]),
+        };
     }
 
     /** Turns one part. Null when it is as the person wanted; else the sentence that says why it is not. */
@@ -170,13 +242,17 @@ class MeetingTools
                         : ($item['by'] === null ? __('The transcript is on.') : __('The transcript is on. :name turned it on.', ['name' => $item['by']])),
                     MeetingState::SPEAKERS => $item['by'] === null ? __('The box tells the voices of a shared device apart.') : __('The box tells the voices of a shared device apart. :name turned it on.', ['name' => $item['by']]),
                     MeetingState::RECORDING => $item['by'] === null ? __('This call is recorded.') : __('This call is recorded. :name records it.', ['name' => $item['by']]),
+                    MeetingState::STREAMS => __('A stream of another tool is in this call: :name.', ['name' => (string) $item['by']]),
                     MeetingState::CAPTIONS => __('A person in this call reads captions. The words are not kept.'),
                     default => $item['by'] === null ? __('This call goes out as a broadcast.') : __('This call goes out as a broadcast. :name sends it.', ['name' => $item['by']]),
                 };
             }
+            if (($item['waiting'] ?? 0) > 0) {
+                $out[] = __('A stream waits for you to let it in.');
+            }
         }
 
-        return $out === [] ? __('No transcript, no recording, no captions and no broadcast run in this call.') : implode(' ', $out);
+        return $out === [] ? __('No transcript, no recording, no captions, no broadcast and no stream run in this call.') : implode(' ', $out);
     }
 
     /** @return array{items: list<array<string, mixed>>} */

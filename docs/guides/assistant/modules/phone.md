@@ -55,7 +55,7 @@ Calls and text messages.
 
 ### What runs in my call (`mtg_state`)
 
-- What it does: Say what runs in the call you are in now: the transcript, the speaker names, the recording, the captions and the broadcast, who turned each one on, and what you may change.
+- What it does: Say what runs in the call you are in now: the transcript, the speaker names, the recording, the captions, the broadcast and the streams of other tools, who turned each one on, and what you may change.
 - Reads: The call you are in, and the state of its room.
 - Writes: Nothing.
 - Approval: It reads only. It changes nothing.
@@ -65,9 +65,9 @@ Calls and text messages.
 
 ### Turn a part of my call on or off (`mtg_turn`)
 
-- What it does: Turn the transcript, the speaker names or the captions of the call you are in on or off, or stop a recording or a broadcast. Give item and state, or the person's words in text. To stop the transcript of a public body, give the reason. A recording and a broadcast start in the call window, where the person makes the choice.
+- What it does: Turn the transcript, the speaker names or the captions of the call you are in on or off, or stop a recording or a broadcast. Give item and state, or the person's words in text. To stop the transcript of a public body, give the reason. A recording and a broadcast start in the call window, where the person makes the choice. For the item streams (a stream of OBS, a camera or another box in the call): on lets the waiting one in, off takes it out, mute and unmute change its sound.
 - Reads: The call you are in, and the state of its room.
-- Writes: The transcript, the speaker names, the recording, your captions or the broadcast of the room, as far as the rules of the room let you.
+- Writes: The transcript, the speaker names, the recording, your captions, the broadcast or the streams of the room, as far as the rules of the room let you.
 - Approval: It makes a change that you can undo.
 - Smallest device level: S1 (a device that only speaks).
 - Words that start it: "Turn on the transcript of my call", "Turn off the transcript of my call", "Turn on the transcript", "Turn off the transcript", "Start the transcript", "Stop the transcript".

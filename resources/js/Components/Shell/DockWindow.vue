@@ -11,7 +11,7 @@ import { Link, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import { ChevronDown, ChevronUp, Captions, MessageSquare, Mic, MicOff, PhoneOff, X } from 'lucide-vue-next';
 import ParticipantTile from '@/Components/Civic/Room/ParticipantTile.vue';
-import { personLabel } from '@/Components/Civic/Room/roomPresentation.js';
+import { peopleOf, personLabel } from '@/Components/Civic/Room/roomPresentation.js';
 import CallButtons from '@/Components/Shell/CallButtons.vue';
 import MeetingControls from '@/Components/Shell/MeetingControls.vue'; // W-1119
 import { meetingAsk } from '@/lib/meetingState.js';
@@ -52,7 +52,7 @@ const status = computed(() => {
     const s = v.connectionState.value;
     return s === 'reconnecting' ? 'reconnecting' : s === 'connecting' ? 'connecting' : 'connected';
 });
-const people = computed(() => v.participants.value.length);
+const people = computed(() => peopleOf(v.participants.value).length);
 const showVideo = ref(true);
 const presenters = computed(() => v.participants.value.filter((p) => p.screenTrack));
 const cameras = computed(() => v.participants.value.filter((p) => p.videoTrack));
