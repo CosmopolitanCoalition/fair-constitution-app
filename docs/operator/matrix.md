@@ -110,8 +110,34 @@ How a person links an account:
 - The app asks the bridge for each step over the bridge's own login interface. The bridge keeps the sign-in.
   The app keeps the service, the account number of the bridge and the state, in the table `bridge_accounts`.
 - The page says when a link needs the person again. The owner of the box does not see who linked what.
-- Unlink signs the account out of the bridge. The chats that are on this box stay.
+- Unlink signs the account out of the bridge. The chats that are on this box stay. The person can delete them in the
+  same step, or later on the page. A backup keeps them until it is replaced. The rooms on the chat server are left; with
+  `MATRIX_ADMIN_TOKEN` set, the chat server also deletes its copy.
 - A passkey question of WhatsApp and a picture puzzle of Signal cannot be answered on the page. The page says so.
+
+Health and backup of the bridges:
+
+- `php artisan matrix:check-bridges` runs every 15 minutes. A person gets one notice when an own link must be made
+  again. The owner of the box gets one notice when a bridge that should run does not answer two times.
+- The backup of the chat server also writes the database of each bridge that is there (`bridge_<service>`). It holds
+  the sign-ins of the people, so it is sealed as the rest. A restored sign-in works only while the outside service
+  still knows it. If it does not, the person links again.
+
+Calls with the people of an outside chat:
+
+- A bridge carries no call. An incoming outside call shows in the chat and as a notice that says to answer on the phone.
+- **Call this chat** posts a guest link to a call room of the person in the chat, after the person pressed Send. It
+  needs the call server and an outside address of the box. The person lets each guest in.
+
+Calls by telephone (the program **Calls by telephone** on Tools to add, `phone_calls`):
+
+- The owner of a Twilio number adds the rule "The caller joins a call with a code" on the page Outside connections. Each
+  guest link of that person then has a code of eight digits, in the message and on the guest panel of a room.
+- The start runs `php artisan node:phone-calls`, which writes `PHONE_STREAM_URL`, `LIVEKIT_REDIS_HOST` and
+  `LIVEKIT_SIP_WS_URL` where they are empty. The call server then starts again, so a call that is open ends.
+- The way of the sound: Twilio, `wss` to `/phone-stream`, the program `phone_stream`, SIP and G.711 inside the network of
+  the box, `livekit_sip` (image `livekit/sip:v1.30.0`), the room. No telephone port is open to the outside.
+- With `docker-compose.livekit-host.yml` the call server reaches `redis_queue` at `127.0.0.1:6390` (`LIVEKIT_REDIS_PORT`).
 
 Rules for a bridge:
 

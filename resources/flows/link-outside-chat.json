@@ -118,6 +118,22 @@
             "say": "lc_after_say"
         },
         {
+            "id": "call",
+            "kind": "info",
+            "chapter": "after",
+            "title": "lc_call_h",
+            "lede": "lc_call_lede",
+            "say": "lc_call_say"
+        },
+        {
+            "id": "unlink",
+            "kind": "info",
+            "chapter": "after",
+            "title": "lc_unlink_h",
+            "lede": "lc_unlink_lede",
+            "say": "lc_unlink_say"
+        },
+        {
             "id": "check",
             "kind": "check",
             "chapter": "check",

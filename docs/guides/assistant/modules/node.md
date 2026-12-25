@@ -183,6 +183,26 @@ Health of this box and outside accounts.
 - Words that start it: "Unlink my WhatsApp", "Unlink my Signal", "Unlink my Telegram", "Unlink my Discord", "Take my WhatsApp off this box", "Take my Signal off this box".
 - State: Built.
 
+### Delete stored outside chats (`brg_forget`)
+
+- What it does: Delete the WhatsApp, Signal, Telegram or Discord chats that stayed on this box after you unlinked the account.
+- Reads: The number of your chats of that service.
+- Writes: It deletes these chats from this box, after you approve it. This cannot be undone.
+- Approval: It asks you first. It acts only after you approve the card.
+- Smallest device level: S1 (a device that only speaks).
+- Words that start it: "Delete my WhatsApp chats from this box", "Delete my Signal chats from this box", "Delete my Telegram chats from this box", "Delete my Discord chats from this box", "Delete the chats of my WhatsApp".
+- State: Built.
+
+### Call an outside chat (`brg_call`)
+
+- What it does: Post a link to a call in one of your WhatsApp, Signal, Telegram or Discord chats. The people open it in a browser and need no account.
+- Reads: The names of your outside chats.
+- Writes: One call room of yours and one message in that chat, after you approve it.
+- Approval: It asks you first. It acts only after you approve the card.
+- Smallest device level: S1 (a device that only speaks).
+- Words that start it: "Send a call link to", "Post a call link in", "Post a call link to", "Send the link of a call to", "Start a group call with".
+- State: Built.
+
 ### Server status (`server_status`)
 
 - What it does: Read box and service health.
