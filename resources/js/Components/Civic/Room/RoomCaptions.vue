@@ -19,10 +19,10 @@
  * Every rule is on the server (App\Services\Transcripts\LiveCaptions). Large type on a TV. The one
  * control is a plain button, so a finger, the keys and a remote reach it.
  */
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { csrfFetch } from '@/lib/csrf.js';
-import { READ_EVERY_MS, captionMeans, captionsUrl, emptyView, readChoice, stageLines, takeCaptions, writeChoice } from '@/lib/liveCaptions.js';
+import { READ_EVERY_MS, captionChoice, captionMeans, captionsUrl, emptyView, readChoice, stageLines, takeCaptions, writeChoice } from '@/lib/liveCaptions.js';
 import { ROOM_ACT, captionStep } from '@/lib/roomActs.js';
 import { LIVE_PART } from '@/lib/liveRoomActs.js';
 import { useSpoken } from '@/lib/spokenAct.js';
@@ -31,6 +31,10 @@ import Btn from '@/Components/Ui/Btn.vue';
 const props = defineProps({
     kind: { type: String, required: true },
     id: { type: String, required: true },
+    // Work row W-1119: the lines in the floating window or the window on top. The control bar beside them holds the switch.
+    lines: { type: Boolean, default: false },
+    // The window on top is read while the app itself is out of sight.
+    always: { type: Boolean, default: false },
 });
 const { t } = useI18n();
 const w = (key, values) => t('c_transcript.' + key, values);
@@ -45,7 +49,8 @@ let timer = null;
 
 const means = computed(() => captionMeans(view.value));
 const shown = computed(() => stageLines(view.value, now.value));
-const visible = () => typeof document === 'undefined' || document.visibilityState === 'visible';
+const barred = computed(() => props.lines || captionChoice.bars > 0);
+const visible = () => props.always || typeof document === 'undefined' || document.visibilityState === 'visible';
 
 async function request(url, body = null) {
     const response = await csrfFetch(url, {
@@ -101,6 +106,9 @@ function spoken(act) {
 useSpoken(ROOM_ACT, spoken);
 useSpoken(LIVE_PART, spoken);
 
+// Work row W-1119: the switch of the control bar and this button are one switch.
+watch(() => captionChoice.on, (next) => { if (next !== null && next !== on.value && loaded.value && means.value !== 'none') turn(next); });
+
 onMounted(async () => {
     await read();
     // The choice of this person on this device: captions come on with no new act.
@@ -113,13 +121,13 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <section v-if="loaded" class="room-captions" :aria-label="w('live_title')">
-        <div class="room-captions__row">
-            <Btn :variant="on ? 'secondary' : 'ghost'" size="sm" :pressed="on" :disabled="busy || means === 'none'" @click="turn(!on)">
+    <section v-if="loaded && (on || !barred || error)" class="room-captions" :aria-label="w('live_title')">
+        <div v-if="!props.lines" class="room-captions__row">
+            <Btn v-if="!barred" :variant="on ? 'secondary' : 'ghost'" size="sm" :pressed="on" :disabled="busy || means === 'none'" @click="turn(!on)">
                 {{ on ? w('live_off') : w('live_on') }}
             </Btn>
-            <span v-if="means === 'none'" class="room-captions__note">{{ view.notes[0] || w('live_sign_in') }}</span>
-            <span v-else-if="on" class="room-captions__note" role="status">{{ view.kept ? w('live_kept') : w('live_not_kept') }}</span>
+            <span v-if="means === 'none' && !barred" class="room-captions__note">{{ view.notes[0] || w('live_sign_in') }}</span>
+            <span v-else-if="on && means !== 'none'" class="room-captions__note" role="status">{{ view.kept ? w('live_kept') : w('live_not_kept') }}</span>
         </div>
         <p v-if="error" role="alert" class="room-captions__note">{{ error }}</p>
         <div v-if="on" class="room-captions__stage" role="log" aria-live="polite" :aria-label="w('live_title')" tabindex="0">

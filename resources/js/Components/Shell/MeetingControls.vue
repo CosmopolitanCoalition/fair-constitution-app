@@ -1,0 +1,228 @@
+<script setup>
+/**
+ * Work row W-1119, lane 2: the one set of meeting controls. The same part stands in the room (LiveRoom.vue), in the
+ * floating window (DockWindow.vue), in a conversation (ConversationCall.vue), in the window on top of other programs
+ * (TopWindow.vue) and on the page of a call guest.
+ *
+ *   The signs      what runs now and who turned it on. Every person in the call sees them, also before joining.
+ *   The switches   one for each part this person may change. A part this person may not change says why.
+ *
+ * The box holds the state and every rule (App\Services\Rooms\MeetingState, read by lib/meetingState.js). Two acts ask
+ * first: the end of a transcript of a public body asks for a written reason, and a broadcast asks where it goes.
+ */
+import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
+import { Link } from '@inertiajs/vue3';
+import { useI18n } from 'vue-i18n';
+import Icon from '@/Components/Ui/Icon.vue';
+import RoomCaptions from '@/Components/Civic/Room/RoomCaptions.vue';
+import { personLabel } from '@/Components/Civic/Room/roomPresentation.js';
+import { callPeople, inCallOf, startCallBroadcast } from '@/lib/callBroadcast.js';
+import { useCall } from '@/lib/callSession.js';
+import { captionChoice, readChoice, writeChoice } from '@/lib/liveCaptions.js';
+import { endMeetingBroadcast, holdBar, meetingAsk, readMeeting, turnMeeting, useMeeting } from '@/lib/meetingState.js';
+import { broadcast, listBroadcasts, startBroadcast } from '@/lib/roomBroadcast.js';
+
+const props = defineProps({
+    room: { type: String, required: true },
+    /** The place of a public room, null for every other room. */
+    jurisdictionId: { type: String, default: null },
+    /** A call guest sees every sign and gets no switch. */
+    guest: { type: Boolean, default: false },
+    title: { type: String, default: '' },
+    /** Small windows: no reason beside a part the person may not change. */
+    compact: { type: Boolean, default: false },
+    /** Only the marks of what is on, for the one-line pill. */
+    marks: { type: Boolean, default: false },
+    /** The bar shows the caption lines too, where the page has no stage for them. */
+    lines: { type: Boolean, default: false },
+    always: { type: Boolean, default: false },
+    /** The bar of a room page. The panels of that page then show no second switch. */
+    page: { type: Boolean, default: false },
+    /** The broadcast panel of the page holds the choice of the places. */
+    panel: { type: Boolean, default: false },
+});
+const emit = defineEmits(['broadcast']);
+const { t } = useI18n();
+const call = useCall();
+const { items, source } = useMeeting(() => ({ room: props.room, jurisdictionId: props.jurisdictionId, guest: props.guest }));
+
+const ICONS = { transcript: 'file-text', captions: 'captions', broadcast: 'radio' };
+const label = (key) => ({ transcript: t('c_dock.mt_transcript'), captions: t('c_dock.mt_captions'), broadcast: t('c_dock.mt_broadcast') }[key] ?? key);
+function sign(item) {
+    if (item.key === 'transcript') return item.by_rule ? t('c_dock.mt_transcript_rule') : item.by ? t('c_dock.mt_transcript_by', { name: item.by }) : t('c_dock.mt_transcript_on');
+    if (item.key === 'captions') return t('c_dock.mt_captions_on');
+    return item.by ? t('c_dock.mt_broadcast_by', { name: item.by }) : t('c_dock.mt_broadcast_on');
+}
+const running = computed(() => items.value.filter((x) => x.on));
+const captions = computed(() => items.value.find((x) => x.key === 'captions') ?? null);
+// The choice of captions belongs to the device, so the switch follows it at once.
+const isOn = (item) => (item.key === 'captions' ? (captionChoice.on ?? item.mine) && (item.can_on || item.can_off) : item.on);
+const may = (item) => !props.guest && (item.can_on || item.can_off);
+const locked = computed(() => (props.guest || props.compact ? [] : items.value.filter((x) => !may(x) && x.why)));
+const inCall = computed(() => inCallOf(props.room, call));
+const joinFirst = (item) => item.key === 'broadcast' && !item.on && !inCall.value;
+
+/* ------------------------------------------------------------- on and off */
+const open = ref(null); // null | 'transcript' (the reason) | 'broadcast' (the places) | 'end' (the broadcast of another person)
+const reason = ref('');
+const error = ref(null);
+const busy = ref(false);
+const box = ref(null);
+const how = () => ({ fallback: t('c_dock.mt_failed'), t });
+
+async function run(fn) {
+    if (busy.value) return;
+    busy.value = true;
+    error.value = null;
+    try { error.value = await fn(); } finally { busy.value = false; }
+    if (!error.value) open.value = null;
+}
+async function show(form) {
+    open.value = form;
+    error.value = null;
+    await nextTick();
+    box.value?.querySelector('form textarea, form input, form button')?.focus();
+}
+function flip(item) {
+    if (busy.value) return;
+    if (item.key === 'captions') {
+        const next = !isOn(item);
+        writeChoice(next); // the lines follow at once; the box is told below
+        void run(() => turnMeeting(source.value, 'captions', next, how()));
+    } else if (item.key === 'broadcast') {
+        if (item.on) item.others > 0 ? void show('end') : void run(() => endMeetingBroadcast(source.value, how()));
+        else if (open.value === 'broadcast') open.value = null;
+        else choose();
+    } else if (item.on && item.needs === 'reason') open.value === 'transcript' ? (open.value = null) : void show('transcript');
+    else void run(() => turnMeeting(source.value, item.key, !item.on, how()));
+}
+const stopTranscript = () => run(async () => {
+    const no = await turnMeeting(source.value, 'transcript', false, { reason: reason.value, ...how() });
+    if (!no) reason.value = '';
+    return no;
+});
+const endOthers = () => run(() => endMeetingBroadcast(source.value, how()));
+
+/* ------------------------------------------------------------- the places of a broadcast */
+const places = reactive({ onNode: true, accounts: [], chosen: [], framing: 'landscape' });
+async function choose() {
+    if (props.panel) { emit('broadcast'); return; }
+    await show('broadcast');
+    try { places.accounts = (await listBroadcasts(props.room, props.jurisdictionId)).accounts ?? []; } catch { /* this box stays a choice */ }
+}
+const goLive = () => run(async () => {
+    startCallBroadcast();
+    await startBroadcast({
+        room: props.room, jurisdictionId: props.jurisdictionId, title: props.title, accounts: places.chosen, onNode: places.onNode, framing: places.framing,
+        screenWord: t('c_zq_connect.br_screen'), participants: callPeople(props.room), nameOf: (id, p) => personLabel(p) || id,
+    });
+    await readMeeting(props.room);
+    return broadcast.error || (broadcast.errorKey ? t('c_zq_connect.' + broadcast.errorKey) : null);
+});
+
+// The caption lines of a small window. The call holds the record of its room.
+const record = computed(() => (props.lines && !props.guest && call.isFor(props.room) ? call.session.value?.transcript ?? null : null));
+const showLines = computed(() => !!record.value && !!captions.value && isOn(captions.value));
+
+// A spoken word opened a form of this room. The bar of the room page takes it, else the bar of the window that shows.
+watch(() => meetingAsk.at, () => {
+    if (props.marks || props.guest || meetingAsk.room !== props.room || !meetingAsk.key) return;
+    takeAsk();
+});
+function takeAsk() {
+    const item = items.value.find((x) => x.key === meetingAsk.key);
+    meetingAsk.room = null;
+    if (!item || !may(item) || joinFirst(item)) return;
+    if (item.key === 'broadcast') item.on ? void show('end') : void choose();
+    else if (item.on && item.needs === 'reason') void show('transcript');
+}
+
+let release = null;
+onMounted(() => {
+    if (props.marks) return;
+    if (captionChoice.on === null) readChoice();
+    if (props.page && !props.guest) { release = holdBar(props.room); captionChoice.bars += 1; }
+    // The window opened because of the word: the form was asked for before this bar was there.
+    if (meetingAsk.room === props.room && meetingAsk.key && !props.guest) takeAsk();
+});
+onBeforeUnmount(() => { if (release) { release(); captionChoice.bars -= 1; } });
+</script>
+
+<template>
+    <span v-if="props.marks" class="meeting-marks">
+        <Icon v-for="x in running" :key="x.key" :name="ICONS[x.key]" size="sm" :label="sign(x)" />
+    </span>
+    <section v-else-if="items.length" ref="box" class="meeting-bar" :class="{ 'meeting-bar--compact': props.compact }" :aria-label="t('c_dock.mt_region')">
+        <!-- Every person in the call sees what runs. -->
+        <ul class="meeting-bar__signs" aria-live="polite" :aria-label="t('c_dock.mt_signs')">
+            <li v-for="x in running" :key="x.key" class="meeting-bar__sign"><Icon :name="ICONS[x.key]" size="sm" /><span>{{ sign(x) }}</span></li>
+            <li v-if="!running.length" class="meeting-bar__note">{{ t('c_dock.mt_none') }}</li>
+        </ul>
+        <div v-if="!props.guest" class="meeting-bar__row">
+            <template v-for="x in items" :key="x.key">
+                <button v-if="may(x)" type="button" role="switch" class="btn btn--sm meeting-bar__switch" :class="isOn(x) ? 'btn--primary' : 'btn--secondary'"
+                    :aria-checked="isOn(x) ? 'true' : 'false'" :disabled="busy || joinFirst(x)" @click="flip(x)">
+                    <Icon :name="ICONS[x.key]" size="sm" />{{ label(x.key) }} <span aria-hidden="true">{{ isOn(x) ? t('c_dock.mt_on') : t('c_dock.mt_off') }}</span>
+                </button>
+            </template>
+        </div>
+        <p v-if="!props.guest && !props.compact && items.some((x) => may(x) && joinFirst(x))" class="meeting-bar__note">{{ t('c_dock.mt_join_first') }}</p>
+        <p v-for="x in locked" :key="'why-' + x.key" class="meeting-bar__note">{{ t('c_dock.mt_why', { item: label(x.key), why: x.why }) }}</p>
+
+        <form v-if="open === 'transcript'" class="meeting-bar__form" @submit.prevent="stopTranscript" @keydown.esc.stop="open = null">
+            <label>{{ t('c_dock.mt_reason') }}
+                <textarea v-model="reason" class="field-input" rows="2" maxlength="2000" required></textarea>
+            </label>
+            <p class="meeting-bar__note">{{ t('c_dock.mt_reason_note') }}</p>
+            <div class="meeting-bar__row">
+                <button type="submit" class="btn btn--primary btn--sm" :disabled="busy || !reason.trim()">{{ t('c_dock.mt_reason_go') }}</button>
+                <button type="button" class="btn btn--ghost btn--sm" @click="open = null">{{ t('c_dock.mt_cancel') }}</button>
+            </div>
+        </form>
+        <form v-else-if="open === 'end'" class="meeting-bar__form" @submit.prevent="endOthers" @keydown.esc.stop="open = null">
+            <p>{{ t('c_dock.mt_end_others') }}</p>
+            <div class="meeting-bar__row">
+                <button type="submit" class="btn btn--danger btn--sm" :disabled="busy">{{ t('c_dock.mt_end_go') }}</button>
+                <button type="button" class="btn btn--ghost btn--sm" @click="open = null">{{ t('c_dock.mt_cancel') }}</button>
+            </div>
+        </form>
+        <form v-else-if="open === 'broadcast'" class="meeting-bar__form" @submit.prevent="goLive" @keydown.esc.stop="open = null">
+            <fieldset class="meeting-bar__set">
+                <legend>{{ t('c_rooms.broadcast.where') }}</legend>
+                <label class="meeting-bar__choice"><input v-model="places.onNode" type="checkbox" /> {{ t('c_rooms.broadcast.on_node') }}</label>
+                <label v-for="a in places.accounts" :key="a.key" class="meeting-bar__choice"><input v-model="places.chosen" type="checkbox" :value="a.key" /> {{ a.name }}</label>
+                <p class="meeting-bar__note">{{ places.accounts.length ? t('c_rooms.broadcast.more_accounts') : t('c_rooms.broadcast.no_accounts') }}
+                    <Link href="/connections/services">{{ t('c_rooms.broadcast.connect') }}</Link></p>
+            </fieldset>
+            <fieldset class="meeting-bar__set">
+                <legend>{{ t('c_rooms.broadcast.shape') }}</legend>
+                <label class="meeting-bar__choice"><input v-model="places.framing" type="radio" name="meeting-shape" value="landscape" /> {{ t('c_rooms.broadcast.landscape') }}</label>
+                <label class="meeting-bar__choice"><input v-model="places.framing" type="radio" name="meeting-shape" value="portrait" /> {{ t('c_rooms.broadcast.portrait') }}</label>
+            </fieldset>
+            <div class="meeting-bar__row">
+                <button type="submit" class="btn btn--primary btn--sm" :disabled="busy || !inCall || (!places.onNode && !places.chosen.length)">{{ t('c_rooms.broadcast.go') }}</button>
+                <button type="button" class="btn btn--ghost btn--sm" @click="open = null">{{ t('c_dock.mt_cancel') }}</button>
+            </div>
+        </form>
+        <p v-if="error" class="meeting-bar__note" role="alert">{{ error }}</p>
+        <RoomCaptions v-if="showLines" :key="record.kind + record.id" :kind="record.kind" :id="record.id" lines :always="props.always" />
+    </section>
+</template>
+
+<style scoped>
+.meeting-marks { display: inline-flex; gap: 0.25rem; color: var(--status-danger); }
+.meeting-bar { display: grid; gap: 0.5rem; border: 1px solid var(--gov-border); border-radius: 0.5rem; padding: 0.65rem 0.75rem; min-inline-size: 0; }
+.meeting-bar--compact { border: 0; border-block-start: 1px solid var(--gov-border); border-radius: 0; padding: 0.5rem 0 0; }
+.meeting-bar__signs { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.25rem; }
+.meeting-bar__sign { display: flex; align-items: flex-start; gap: 0.4rem; font-weight: 600; overflow-wrap: anywhere; }
+.meeting-bar__sign :deep(svg) { flex: none; margin-block-start: 0.2em; color: var(--status-danger); }
+.meeting-bar__row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.meeting-bar__switch { min-block-size: 2.75rem; }
+.meeting-bar__note { margin: 0; color: var(--gov-text-muted); font-size: 0.9rem; }
+.meeting-bar__form { display: grid; gap: 0.5rem; border-block-start: 1px solid var(--gov-border); padding-block-start: 0.5rem; }
+.meeting-bar__form p { margin: 0; }
+.meeting-bar__set { border: 0; margin: 0; padding: 0; display: grid; gap: 0.15rem; }
+.meeting-bar__choice { display: flex; align-items: center; gap: 0.5rem; min-block-size: 2.5rem; }
+:global([data-screen="tv"] .meeting-bar) { font-size: 1.35rem; }
+:global([data-screen="tv"] .meeting-bar .meeting-bar__note) { font-size: 1.15rem; }
+</style>

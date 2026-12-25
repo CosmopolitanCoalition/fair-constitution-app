@@ -20,6 +20,7 @@ import { csrfFetch } from '@/lib/csrf.js';
 import { useCall } from '@/lib/callSession.js';
 import CallAudio from '@/Components/Shell/CallAudio.vue'; // this page has no frame, so it plays the voices of the call itself
 import TopWindow from '@/Components/Shell/TopWindow.vue'; // W-1119: the call above other programs
+import MeetingControls from '@/Components/Shell/MeetingControls.vue'; // W-1119: what runs in the call, told before the entry
 import LiveRoom from '@/Components/Civic/Room/LiveRoom.vue';
 import GuestRegisterPanel from '@/Components/Civic/Room/GuestRegisterPanel.vue';
 import Btn from '@/Components/Ui/Btn.vue';
@@ -226,7 +227,10 @@ const needsAccount = computed(() => [
 
             <GuestRegisterPanel v-if="showRegister && !state?.has_account" :name="state?.name || ''" :register="register" @close="showRegister = false" />
 
-            <p v-if="waiting" class="guest-page__big" role="status">{{ t('c_guestcall.waiting') }}</p>
+            <template v-if="waiting">
+                <p class="guest-page__big" role="status">{{ t('c_guestcall.waiting') }}</p>
+                <MeetingControls :room="callRoom" guest />
+            </template>
             <template v-else-if="ended || !admitted">
                 <p class="guest-page__big" role="status">{{ line || t('c_guestcall.call_ended') }}</p>
                 <p><a href="/guest-call/after" class="btn btn--secondary">{{ t('c_guestcall.want_account') }}</a></p>

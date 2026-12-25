@@ -4,7 +4,7 @@
  * chooses the accounts to send to, starts, and stops. It also lists other people who are live
  * from the same room; the room's owner can end those.
  */
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import { Radio, Square } from 'lucide-vue-next';
@@ -24,12 +24,21 @@ const props = defineProps({
     inCall: { type: Boolean, default: false },
     displayNames: { type: Object, default: () => ({}) },
     sharingScreen: { type: Boolean, default: false }, // this display shares its screen, or is about to
+    // Work row W-1119: the control bar beside this panel holds the broadcast switch. Each press counts one up and opens the choices.
+    ask: { type: Number, default: null },
 });
 
 const { t } = useI18n();
 const tx = (k, f, p) => t('c_rooms.broadcast.' + k, p ?? {}, f);
 const open = ref(false);
 const ready = ref(true);
+const choices = ref(null);
+watch(() => props.ask, async (now) => {
+    if (!now) return;
+    open.value = true;
+    await nextTick();
+    choices.value?.querySelector('input')?.focus();
+});
 const accounts = ref([]);
 const live = ref([]);
 const refused = ref(false); // the host ended this person's broadcast of this room
@@ -214,13 +223,13 @@ onBeforeUnmount(() => clearInterval(poll));
                 <p v-if="askProblem" class="text-sm text-amber-300" role="alert">{{ askProblem }}</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-                <Btn variant="secondary" :pressed="open" :disabled="!ready || refused || awayWaits" @click="open = !open">
+                <Btn v-if="ask === null" variant="secondary" :pressed="open" :disabled="!ready || refused || awayWaits" @click="open = !open">
                     <Radio :size="16" class="me-1.5 inline" aria-hidden="true" />{{ tx('button', 'Broadcast this room') }}
                 </Btn>
                 <span v-if="!ready" class="text-xs text-gray-300">{{ tx('not_ready', 'Broadcasting is not set up on this node.') }}</span>
             </div>
             <p v-if="refused" class="text-sm text-amber-300" role="status">{{ t('c_personal.coh_refused') }}</p>
-            <form v-if="open && ready && !refused" class="space-y-3" @submit.prevent="start">
+            <form v-if="open && ready && !refused" ref="choices" class="space-y-3" @submit.prevent="start">
                 <fieldset class="space-y-1.5">
                     <legend class="font-medium">{{ tx('where', 'Where does it go?') }}</legend>
                     <label class="flex items-center gap-2"><input v-model="onNode" type="checkbox" class="rounded" /> {{ tx('on_node', 'This node. You get a link that anyone can watch.') }}</label>

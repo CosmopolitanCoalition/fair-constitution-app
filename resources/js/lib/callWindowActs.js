@@ -8,7 +8,10 @@
    A browser opens its share picker and a window on top only after a press. So "share my screen"
    opens the choice, and "keep the call on top" shows a button when the window did not open. */
 export const CALL_WINDOW_ACT = 'call_window';
-export const CALL_WINDOW_ACTS = ['share', 'share_stop', 'top', 'top_off', 'stream_top', 'stream_close', 'mute', 'unmute', 'camera_on', 'camera_off', 'leave'];
+export const CALL_WINDOW_ACTS = ['share', 'share_stop', 'top', 'top_off', 'stream_top', 'stream_close', 'mute', 'unmute', 'camera_on', 'camera_off', 'leave',
+    'transcript_on', 'transcript_off', 'captions_on', 'captions_off', 'broadcast_on', 'broadcast_off', 'meeting_state'];
+/** The acts on the running parts of the meeting (lib/meetingState.js does them). */
+export const MEETING_ACTS = CALL_WINDOW_ACTS.slice(-7);
 
 /**
  * What runs in this browser: 'call', 'stream' or both. The shell keeps the answer up to date. The display and the drawer
@@ -37,5 +40,6 @@ export function callWindowStep(act, { inCall = false, connected = false, micOn =
     if (act === 'camera_on') return connected && !cameraOn ? 'toggleCamera' : null;
     if (act === 'camera_off') return connected && cameraOn ? 'toggleCamera' : null;
     if (act === 'leave') return inCall ? 'leave' : null;
+    if (MEETING_ACTS.includes(act)) return inCall ? 'meeting' : null;
     return null;
 }

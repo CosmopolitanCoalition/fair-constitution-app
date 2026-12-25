@@ -14,6 +14,7 @@ import { useI18n } from 'vue-i18n';
 import ParticipantTile from '@/Components/Civic/Room/ParticipantTile.vue';
 import { personLabel } from '@/Components/Civic/Room/roomPresentation.js';
 import CallButtons from '@/Components/Shell/CallButtons.vue';
+import MeetingControls from '@/Components/Shell/MeetingControls.vue';
 import ShareChoice from '@/Components/Shell/ShareChoice.vue';
 import { sending } from '@/lib/callSpeech.js';
 import { useCall } from '@/lib/callSession.js';
@@ -88,6 +89,8 @@ onBeforeUnmount(() => { if (bound && oneVideo.value) bound.detach(oneVideo.value
                         <button type="button" class="btn btn--ghost btn--sm" @click="goBack">{{ t('c_dock.return') }}</button>
                     </CallButtons>
                 </div>
+                <MeetingControls v-if="call.session.value" :room="call.session.value.room" :jurisdiction-id="call.session.value.mode === 'commons' ? call.session.value.jurisdictionId : null" :guest="call.session.value.mode === 'guest'"
+                    :title="call.session.value.title || ''" compact lines always />
             </template>
             <template v-else-if="top.kind === 'stream'">
                 <div ref="slot" class="top-win__stream"></div>

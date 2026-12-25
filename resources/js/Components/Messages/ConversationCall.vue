@@ -11,6 +11,7 @@ import Btn from '@/Components/Ui/Btn.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 import ParticipantTile from '@/Components/Civic/Room/ParticipantTile.vue';
 import { personLabel } from '@/Components/Civic/Room/roomPresentation.js';
+import MeetingControls from '@/Components/Shell/MeetingControls.vue'; // W-1119
 import { useCall } from '@/lib/callSession.js';
 import { closeTop, openTop, top, topMeans } from '@/lib/keepOnTop.js'; // W-1119
 import { askShare } from '@/lib/screenShare.js'; // W-1119
@@ -57,6 +58,7 @@ onBeforeUnmount(() => { if (call.shownHere.value === props.room) call.shownHere.
             </template>
             <Btn variant="danger" @click="call.endCall()"><Icon name="hang-up" size="sm" />{{ t('c_dock.leave') }}</Btn>
         </div>
+        <MeetingControls :room="room" :title="call.session.value?.title || ''" lines />
     </section>
 </template>
 

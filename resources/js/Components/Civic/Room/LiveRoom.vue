@@ -9,7 +9,7 @@
  * game gates governance powers, not presence. No SFU reachable degrades to
  * text-only (never an error).
  */
-import { computed, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import Banner from '@/Components/Ui/Banner.vue';
@@ -26,6 +26,7 @@ import { LIVE_ACT, LIVE_PART, liveCallStep, readLiveAct } from '@/lib/liveRoomAc
 import ChamberStage from './ChamberStage.vue';
 import VoiceControls from './VoiceControls.vue';
 import BroadcastPanel from './BroadcastPanel.vue';
+import MeetingControls from '@/Components/Shell/MeetingControls.vue';
 
 const props = defineProps({
     jurisdictionId: { type: String, required: true },
@@ -83,6 +84,10 @@ const { roster: currentRoster } = useRoomParticipants({
     participants: () => participants.value, preview: () => props.roster,
 });
 const { t } = useI18n();
+// Work row W-1119: the one control bar of the meeting. On this page the broadcast panel holds the choice of the places.
+const mode = computed(() => props.callMode ?? (props.tokenRequester ? 'private' : 'commons'));
+const broadcastAsk = ref(0);
+const hasPanel = computed(() => mode.value !== 'url' && mode.value !== 'guest');
 const text = (key, fallback) => t('c_rooms.' + key, fallback);
 const namedParticipants = computed(() => participants.value.map((participant) => ({
     ...participant,
@@ -203,8 +208,12 @@ useSpoken(LIVE_ACT, (said) => {
 
         <p v-if="keepTop === 'off' && top.fault" class="text-xs text-gray-300" role="alert">{{ topMeans() === 'video' ? t('c_dock.top_needs_picture') : t('c_dock.top_failed') }}</p>
 
+        <!-- Work row W-1119: what runs in this call, and the switches. A person who has not joined sees it first. -->
+        <MeetingControls :room="room" :jurisdiction-id="mode === 'commons' ? jurisdictionId : null" :guest="mode === 'guest'" :title="title" :panel="hasPanel" page @broadcast="broadcastAsk += 1" />
+
         <BroadcastPanel
             v-if="callMode !== 'url' && callMode !== 'guest'"
+            :ask="broadcastAsk"
             :room="room"
             :jurisdiction-id="(callMode ?? (tokenRequester ? 'private' : 'commons')) === 'commons' ? jurisdictionId : null"
             :title="title"

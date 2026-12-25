@@ -27,6 +27,7 @@ import { startCallBroadcast } from '@/lib/callBroadcast.js';
 import { useCall } from '@/lib/callSession.js';
 import { startCallSpeech } from '@/lib/callSpeech.js';
 import { CALL_WINDOW_ACT, callWindowStep, liveNow, tellLive } from '@/lib/callWindowActs.js';
+import { meetingAct, useMeeting } from '@/lib/meetingState.js';
 import { closeTop, openTop, top, wantTop } from '@/lib/keepOnTop.js';
 import { askShare, shareChoice } from '@/lib/screenShare.js';
 import { useSpoken } from '@/lib/spokenAct.js';
@@ -50,6 +51,10 @@ onMounted(() => {
     void call.recover();
 });
 
+// Work row W-1119: while a call runs, the shell reads what runs in its room, on every page and also while the app is out
+// of sight. So the call learns the record of its room everywhere, and a word said on any page finds the state.
+useMeeting(() => (signedIn.value ? call.session.value : null));
+
 const how = (kind) => (kind === 'stream' ? { width: 480, height: 330, video: streamVideo() } : { video: document.getElementById('call-top-video') });
 const STEPS = {
     openShare: () => askShare(),
@@ -61,6 +66,7 @@ const STEPS = {
     toggleMic: () => v.toggleMic(),
     toggleCamera: () => v.toggleCamera(),
     leave: () => call.endCall(),
+    meeting: (act) => meetingAct(call.session.value, act),
 };
 useSpoken(CALL_WINDOW_ACT, (act) => {
     const step = callWindowStep(act, {
@@ -68,7 +74,7 @@ useSpoken(CALL_WINDOW_ACT, (act) => {
         micOn: v.micEnabled.value, cameraOn: v.cameraEnabled.value, sharing: v.screenShareEnabled.value,
         top: top.kind, streaming: !!stream.item,
     });
-    if (step) void STEPS[step]();
+    if (step) void STEPS[step](act);
 });
 </script>
 

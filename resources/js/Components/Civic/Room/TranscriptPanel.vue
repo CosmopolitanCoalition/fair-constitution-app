@@ -23,6 +23,7 @@ import { useI18n } from 'vue-i18n';
 import { csrfFetch } from '@/lib/csrf.js';
 import { useCall } from '@/lib/callSession.js';
 import { sending, startCallSpeech, takeSpeechState } from '@/lib/callSpeech.js';
+import { barHolds, meetingItem } from '@/lib/meetingState.js';
 import { foldLines } from '@/lib/meetingTranscript.js';
 import { languageName } from '@/lib/messageLanguage.js';
 import Btn from '@/Components/Ui/Btn.vue';
@@ -148,6 +149,11 @@ const pickLanguage = () => act(async () => {
 // The call of this room learns its record when this page shows, or when the person joins from it.
 watch(() => !!props.callRoom && call.isFor(props.callRoom), (mine) => { if (mine) call.setTranscript(props.callRoom, props); }, { immediate: true });
 
+// Work row W-1119: the control bar of this room holds the switch. This panel then keeps the settings, the lines and the
+// past transcripts, and reads its state again when the switch moves.
+const barred = computed(() => barHolds(props.callRoom, 'transcript'));
+watch(() => meetingItem(props.callRoom, 'transcript')?.on, (now, before) => { if (before !== undefined && now !== on.value) void loadState(); });
+
 onMounted(() => {
     startCallSpeech();
     loadState().then(loadCaptions);
@@ -167,8 +173,8 @@ onBeforeUnmount(() => {
             <strong class="transcript-panel__badge" :class="{ 'transcript-panel__badge--on': on }" role="status">
                 <span aria-hidden="true">{{ on ? '●' : '○' }}</span> {{ on ? w('on_badge') : w('off_badge') }}
             </strong>
-            <Btn v-if="state.can_turn_off && on && !offOpen" variant="secondary" size="sm" :disabled="busy" @click="turnOff">{{ w('turn_off') }}</Btn>
-            <Btn v-if="state.can_turn" :variant="on ? 'ghost' : 'primary'" size="sm" :pressed="settingsOpen" @click="settingsOpen = !settingsOpen">{{ on ? w('means_label') : w('turn_on') }}</Btn>
+            <Btn v-if="state.can_turn_off && on && !offOpen && !barred" variant="secondary" size="sm" :disabled="busy" @click="turnOff">{{ w('turn_off') }}</Btn>
+            <Btn v-if="state.can_turn" :variant="on ? 'ghost' : 'primary'" size="sm" :pressed="settingsOpen" @click="settingsOpen = !settingsOpen">{{ on || barred ? w('means_label') : w('turn_on') }}</Btn>
             <a v-if="state.transcript" :href="state.transcript.page" class="btn btn--ghost btn--sm">{{ w('open_page') }}</a>
         </div>
         <form v-if="state.can_turn_off && on && offOpen" class="transcript-panel__settings" @submit.prevent="turnOff">

@@ -13,6 +13,8 @@ import { ChevronDown, ChevronUp, Captions, MessageSquare, Mic, MicOff, PhoneOff,
 import ParticipantTile from '@/Components/Civic/Room/ParticipantTile.vue';
 import { personLabel } from '@/Components/Civic/Room/roomPresentation.js';
 import CallButtons from '@/Components/Shell/CallButtons.vue';
+import MeetingControls from '@/Components/Shell/MeetingControls.vue'; // W-1119
+import { meetingAsk } from '@/lib/meetingState.js';
 import { useCall } from '@/lib/callSession.js';
 import { sending } from '@/lib/callSpeech.js';
 import { top } from '@/lib/keepOnTop.js';
@@ -68,6 +70,8 @@ function setMinimized(next) {
     minimized.value = next;
     try { localStorage.setItem(MIN_KEY, next ? '1' : '0'); } catch { /* ignore */ }
 }
+// W-1119: a spoken word that needs a choice or a written reason opens the window, with the form in it.
+watch(() => meetingAsk.at, () => { if (callOn.value && meetingAsk.room === session.value?.room) setMinimized(false); });
 // With a call on, the window is open unless minimized; with no call it opens from the Messages button.
 const expanded = computed(() => (callOn.value ? !minimized.value : panelOpen.value));
 function closeWindow() { if (callOn.value) setMinimized(true); else store.togglePanel(); }
@@ -151,6 +155,8 @@ onMounted(() => { void store.start(); });
                         <Link :href="session.href || '/'" class="btn btn--ghost btn--sm">{{ t('c_dock.return', 'Return to room') }}</Link>
                     </CallButtons>
                 </div>
+                <!-- W-1119: what runs in this call, and the switches. The window on top holds them while the call is there. -->
+                <MeetingControls v-if="!onTop" class="dock-win__meeting" :room="session.room" :jurisdiction-id="session.mode === 'commons' ? session.jurisdictionId : null" :guest="session.mode === 'guest'" :title="session.title || ''" compact lines />
             </div>
 
             <p v-if="!reachable" class="dock-win__note" role="status">{{ t('c_dock.offline', 'Messages are not reachable right now. They will refresh when the connection returns.') }}</p>
@@ -208,6 +214,7 @@ onMounted(() => { void store.start(); });
             <template v-if="callOn">
                 <span class="dock-win__dot" :class="'dock-win__dot--' + status" aria-hidden="true"></span>
                 <Captions v-if="sending === 'sending'" :size="14" role="img" :aria-label="t('c_dock.words_sent')" />
+                <MeetingControls :room="session.room" :jurisdiction-id="session.mode === 'commons' ? session.jurisdictionId : null" :guest="session.mode === 'guest'" marks />
                 <span class="dock-win__pill-title">{{ session.title || t('c_dock.call_default', 'Live call') }}</span>
                 <button v-if="status === 'connected'" type="button" class="btn btn--secondary btn--sm" :aria-pressed="v.micEnabled.value" :disabled="v.mediaPending.value.mic"
                     :aria-label="v.micEnabled.value ? t('c_dock.mute', 'Mute microphone') : t('c_dock.unmute', 'Turn microphone on')" @click="v.toggleMic()">
@@ -246,6 +253,7 @@ onMounted(() => { void store.start(); });
 .dock-win__tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.4rem; margin-block-start: 0.35rem; }
 .dock-win__tiles :deep(.dock-win__tile--screen) { grid-column: 1 / -1; }
 .dock-win__actions { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+.dock-win__meeting { margin-block-start: 0.5rem; }
 .dock-win__note { margin: 0; padding: 0.6rem 0.75rem; font-size: 0.85rem; opacity: 0.85; }
 .dock-win__note-inline { font-size: 0.8rem; opacity: 0.85; white-space: nowrap; }
 .dock-win__list { list-style: none; margin: 0; padding: 0; overflow-y: auto; }
