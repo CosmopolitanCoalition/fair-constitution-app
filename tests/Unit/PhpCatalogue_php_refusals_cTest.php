@@ -110,12 +110,12 @@ class PhpCatalogue_php_refusals_cTest extends TestCase
                 if (!(is_array($tokens[$p]) && $tokens[$p][0] === T_NEW)) continue;
                 $line = $t[2];
                 $argIdx = $this->firstArgIndices($tokens, $i);
-                // Walk the first-argument tokens; flag any string literal not inside a __(...) call.
+                // Walk the first-argument tokens; flag any string literal not inside a __(...) or trans_choice(...) call.
                 $parenStack = []; // bool per open paren: is it a __( paren
                 $pendingTrans = false;
                 foreach ($argIdx as $ci) {
                     $tk = $tokens[$ci];
-                    if (is_array($tk) && $tk[0] === T_STRING && $tk[1] === '__') { $pendingTrans = true; continue; }
+                    if (is_array($tk) && $tk[0] === T_STRING && in_array($tk[1], ['__', 'trans_choice'], true)) { $pendingTrans = true; continue; }
                     if (is_array($tk) && $tk[0] === T_WHITESPACE) continue;
                     if (is_string($tk) && $tk === '(') { $parenStack[] = $pendingTrans; $pendingTrans = false; continue; }
                     if (is_string($tk) && $tk === ')') { array_pop($parenStack); continue; }
@@ -144,7 +144,7 @@ class PhpCatalogue_php_refusals_cTest extends TestCase
             $n = count($tokens);
             for ($i = 0; $i < $n; $i++) {
                 $t = $tokens[$i];
-                if (!(is_array($t) && $t[0] === T_STRING && $t[1] === '__')) continue;
+                if (!(is_array($t) && $t[0] === T_STRING && in_array($t[1], ['__', 'trans_choice'], true))) continue;
                 $j = $i + 1; while ($j < $n && is_array($tokens[$j]) && $tokens[$j][0] === T_WHITESPACE) $j++;
                 if (!($j < $n && is_string($tokens[$j]) && $tokens[$j] === '(')) continue;
                 $k = $j + 1; while ($k < $n && is_array($tokens[$k]) && $tokens[$k][0] === T_WHITESPACE) $k++;
