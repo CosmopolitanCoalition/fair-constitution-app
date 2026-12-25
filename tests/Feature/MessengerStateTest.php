@@ -96,6 +96,12 @@ class MessengerStateTest extends TestCase
         $call = ['descriptor' => ['mode' => 'private', 'room' => '!r:x', 'title' => 'Friends', 'href' => '/civic/rooms/1'], 'beat' => 1234];
         $this->actingAs($a)->putJson('/messenger/state', ['call' => $call])->assertOk();
         $this->assertSame('!r:x', $this->actingAs($a)->getJson('/messenger/state')->json('state.call.descriptor.room'));
+        // W-1119: the record of the room stays with the call, so the words of the person reach it after a reload and on another page.
+        $call['descriptor']['transcript'] = ['kind' => 'private', 'id' => 's1', 'other' => 'dropped'];
+        $this->actingAs($a)->putJson('/messenger/state', ['call' => $call])->assertStatus(422);
+        unset($call['descriptor']['transcript']['other']);
+        $this->actingAs($a)->putJson('/messenger/state', ['call' => $call])->assertOk();
+        $this->assertSame(['kind' => 'private', 'id' => 's1'], $this->actingAs($a)->getJson('/messenger/state')->json('state.call.descriptor.transcript'));
         $this->assertNull($this->actingAs($b)->getJson('/messenger/state')->json('state.call'), "another person's state is separate");
         $this->actingAs($a)->putJson('/messenger/state', ['call' => null])->assertOk();
         $this->assertNull($this->actingAs($a)->getJson('/messenger/state')->json('state.call'));

@@ -206,13 +206,16 @@ test('W-0935 the captions are directly under the stage on the three room pages, 
     assert.match(priv, /<LiveRoom\s[\s\S]*?:chat-key="'private:' \+ room\.id"\s*\/>\s*<!--[^>]*-->\s*<RoomCaptions v-if="guestCall && roomId" :kind="guestCall\.kind" :id="guestCall\.id" \/>\s*<\/template>/);
     for (const page of [institution, sitting, priv]) {
         assert.match(page, /import RoomCaptions from '@\/Components\/Civic\/Room\/RoomCaptions\.vue'/);
-        assert.match(page, /<TranscriptPanel /, 'the transcript panel of the page sends the audio of this device');
+        assert.match(page, /<TranscriptPanel /, 'the transcript panel of the page tells the call which record the room has');
     }
     // One sender: the stage component reads no microphone. The transcript panel sends for both uses and says so to each speaker.
     const stage = read('resources/js/Components/Civic/Room/RoomCaptions.vue');
     assert.doesNotMatch(stage, /getUserMedia|startCapture/);
     const panel = read('resources/js/Components/Civic/Room/TranscriptPanel.vue');
-    assert.match(panel, /const shouldSend = computed\(\(\) => !!state\.value\?\.send_audio && micLive\.value\);/);
+    // Work row W-1119: the one sender belongs to the call (lib/callSpeech.js). It sends only while the box asks and the microphone is on.
+    assert.doesNotMatch(panel, /getUserMedia|startCapture/);
+    assert.match(panel, /takeSpeechState\(props, next\)/);
+    assert.match(read('resources/js/lib/callSpeech.js'), /const shouldSend = computed\(\(\) => micLive\.value && box\.value\.key === key\.value && box\.value\.send\);/);
     assert.match(panel, /<p v-else-if="state\.captions_wanted" class="transcript-panel__note" role="status">/);
     assert.match(panel, /w\('captions_sending'\)/);
     // The stage: large type on a TV, a plain button, a polite live region.

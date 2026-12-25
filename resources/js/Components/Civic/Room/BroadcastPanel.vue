@@ -13,6 +13,7 @@ import BroadcastScenes from '@/Components/Civic/Room/BroadcastScenes.vue';
 import PlaceStates from '@/Components/Civic/Room/PlaceStates.vue'; // work row W-0543
 import ScheduledBroadcasts from '@/Components/Civic/Room/ScheduledBroadcasts.vue'; // lane scheduled-stream (W-0645)
 import { allowBroadcast, askCohost, broadcast, decideCohost, endBroadcast, endCohost, listBroadcasts, startBroadcast, stopBroadcast, withdrawCohost } from '@/lib/roomBroadcast.js';
+import { callPeople, startCallBroadcast } from '@/lib/callBroadcast.js';
 import { useSpoken } from '@/lib/spokenAct';
 import { LIVE_PART, liveAskStep, liveBroadcastChoice, liveBroadcastStep, liveCohostStep, liveHostStep, pullLine, readLiveAct } from '@/lib/liveRoomActs.js';
 
@@ -21,7 +22,6 @@ const props = defineProps({
     jurisdictionId: { type: String, default: null }, // set for a public room, empty for a private one
     title: { type: String, default: '' },
     inCall: { type: Boolean, default: false },
-    participants: { type: Array, default: () => [] },
     displayNames: { type: Object, default: () => ({}) },
     sharingScreen: { type: Boolean, default: false }, // this display shares its screen, or is about to
 });
@@ -77,12 +77,11 @@ async function load() {
     } catch { /* the list is a courtesy; the next poll tries again */ }
 }
 
-// The people list is read through a getter, so the picture follows who joins and leaves.
-let people = props.participants;
-watch(() => props.participants, (p) => { people = p; });
+// Work row W-1119: the people are read from the call itself (lib/callBroadcast.js), so the picture follows who joins and
+// leaves after this page is left too. The same part ends the broadcast when the person leaves the call.
 const start = () => startBroadcast({
     room: props.room, jurisdictionId: props.jurisdictionId, title: props.title, accounts: chosen.value, onNode: onNode.value, framing: framing.value, screenWord: t('c_zq_connect.br_screen'),
-    participants: () => people, nameOf: (id, p) => props.displayNames[id] || p.display_name || id,
+    participants: callPeople(props.room), nameOf: (id, p) => props.displayNames[id] || p.display_name || id,
 }).then(load);
 const stop = () => stopBroadcast().then(load);
 // Lane scheduled-stream (W-0645): a schedule started this room's broadcast; this browser sends its picture.
@@ -90,7 +89,7 @@ const attach = (sch) => {
     if (!props.inCall || broadcast.phase !== 'idle') return;
     startBroadcast({
         room: props.room, jurisdictionId: props.jurisdictionId, existingId: sch.broadcast_id, sceneId: sch.scene_id, screenWord: t('c_zq_connect.br_screen'),
-        participants: () => people, nameOf: (id, p) => props.displayNames[id] || p.display_name || id,
+        participants: callPeople(props.room), nameOf: (id, p) => props.displayNames[id] || p.display_name || id,
     }).then(load);
 };
 // A person of another box is ended through the request of that person, not through a broadcast of this box.
@@ -150,11 +149,9 @@ async function spokenLive(said) {
 useSpoken(LIVE_PART, spokenLive);
 watch(() => props.inCall, (now) => { if (now && liveWaits) { const said = liveWaits; liveWaits = null; spokenLive(said); } });
 
-// Leaving the call ends the broadcast: there is no picture to send.
-watch(() => props.inCall, (now) => { if (!now && mineHere.value && broadcast.phase === 'live') stop(); });
 // While this browser broadcasts, the list is read each 5 seconds, so a place that refuses shows soon.
 let beats = 0;
-onMounted(() => { load(); poll = setInterval(() => { beats += 1; if (mineHere.value || away.value?.state === 'asked' || beats % 3 === 0) load(); }, 5000); });
+onMounted(() => { startCallBroadcast(); load(); poll = setInterval(() => { beats += 1; if (mineHere.value || away.value?.state === 'asked' || beats % 3 === 0) load(); }, 5000); });
 onBeforeUnmount(() => clearInterval(poll));
 </script>
 

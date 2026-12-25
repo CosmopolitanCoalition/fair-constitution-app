@@ -43,6 +43,9 @@ class MessengerController extends Controller
             'call.descriptor.href' => 'nullable|string|max:500', 'call.descriptor.tokenUrl' => 'nullable|string|max:500',
             'call.descriptor.variant' => 'nullable|string|max:20',
             'call.descriptor.chatKey' => ['nullable', 'string', 'regex:'.self::KEY],
+            // Work row W-1119: the record of the room, so a call that is joined again still sends the person's words to it.
+            'call.descriptor.transcript' => 'nullable|array:kind,id', 'call.descriptor.transcript.kind' => 'nullable|string|max:32',
+            'call.descriptor.transcript.id' => 'nullable|string|max:64',
             'call.descriptor.mic' => 'nullable|boolean', 'call.descriptor.cam' => 'nullable|boolean', 'call.descriptor.screen' => 'nullable|boolean',
         ]);
         $uid = (string) $request->user()->getKey();

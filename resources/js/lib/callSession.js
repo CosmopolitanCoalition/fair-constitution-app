@@ -50,7 +50,7 @@ const tabId = (() => {
 const scope = effectScope(true); // detached: no page disposes this connection
 const voice = scope.run(() => useVoiceRoom());
 
-/** The call being held: { mode, room, jurisdictionId, pseudonym, subjectUserId, title, href, tokenUrl?, variant, mic } */
+/** The call being held: { mode, room, jurisdictionId, pseudonym, subjectUserId, title, href, tokenUrl?, variant, mic, transcript? } */
 const session = ref(null);
 /** idle | active | retrying | lost */
 const phase = ref('idle');
@@ -292,10 +292,22 @@ async function recover() {
     await attempt();
 }
 
+/**
+ * Work row W-1119: the record of the call's room ({ kind, id }), told by the transcript panel of the room page. The call
+ * keeps it, so the words of the person reach the transcript and the captions from every page and after a reload
+ * (lib/callSpeech.js).
+ */
+function setTranscript(room, record) {
+    const d = session.value;
+    if (!d || d.room !== room || (d.transcript?.kind === record.kind && d.transcript?.id === record.id)) return;
+    session.value = { ...d, transcript: { kind: record.kind, id: record.id } };
+    persist();
+}
+
 const peopleCount = computed(() => voice.participants.value.length);
 
 export function useCall() {
-    return { session, phase, recovering, shownHere, shareLost, voice, peopleCount, startCall, endCall, recover, clearShareLost: () => { shareLost.value = false; }, isFor: (room) => session.value?.room === room };
+    return { session, phase, recovering, shownHere, shareLost, voice, peopleCount, startCall, endCall, recover, setTranscript, clearShareLost: () => { shareLost.value = false; }, isFor: (room) => session.value?.room === room };
 }
 
 export default useCall;
