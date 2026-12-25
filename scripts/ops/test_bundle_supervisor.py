@@ -655,5 +655,47 @@ class StreamSecretTest(unittest.TestCase):
         self.assertEqual(runner.joined(), ["docker compose exec -T app php artisan config:cache"])
 
 
+class StreamsInTest(unittest.TestCase):
+    """W-1119: the program "Streams into calls" is started and stopped from the page, with no edit of .env by hand."""
+
+    PLAN = {"program": "streams_in", "profile": "streams-in", "services": ["stream_ingress"], "folders": []}
+
+    def setUp(self):
+        import tempfile
+        self.folder = tempfile.TemporaryDirectory()
+        self.root = Path(self.folder.name)
+        (self.root / ".env").write_text("APP_NAME=x\nSTREAM_SERVER_SECRET=\n")
+        (self.root / "bootstrap" / "cache").mkdir(parents=True)
+        (self.root / "bootstrap" / "cache" / "config.php").write_text("x")
+
+    def tearDown(self):
+        self.folder.cleanup()
+
+    def switch(self, action, runner=None, dry_run=False, **plan):
+        quiet(bs.switch_streams_in, action, {**self.PLAN, **plan}, runner or FakeRunner(), dry_run, self.root)
+        return (self.root / ".env").read_text()
+
+    def test_a_start_turns_it_on_and_a_stop_turns_it_off(self):
+        runner = FakeRunner()
+        self.assertIn("\nSTREAMS_IN=on\n", self.switch("start", runner))
+        self.assertEqual(runner.joined(), ["docker compose exec -T app php artisan config:cache"])
+        again = FakeRunner()
+        self.switch("start", again)
+        self.assertEqual(again.joined(), [])
+        self.assertIn("\nSTREAMS_IN=\n", self.switch("stop"))
+
+    def test_other_requests_change_nothing(self):
+        before = (self.root / ".env").read_text()
+        self.assertEqual(self.switch("check"), before)
+        self.assertEqual(self.switch("start", dry_run=True), before)
+        self.assertEqual(self.switch("start", profile="broadcast"), before)
+
+    def test_the_plan_is_allowed_and_the_stream_server_gets_its_secret(self):
+        plan = bs.checked_plan(self.PLAN)
+        self.assertEqual(bs.compose_command("start", plan), ["docker", "compose", "--profile", "streams-in", "--profile", "voice", "--profile", "broadcast", "up", "-d", "stream_ingress"])
+        quiet(ENSURE_STREAM_SECRET, "start", plan, FakeRunner(), False, self.root)
+        self.assertRegex((self.root / ".env").read_text(), r"STREAM_SERVER_SECRET=[0-9a-f]{48}\n")
+
+
 if __name__ == "__main__":
     unittest.main()

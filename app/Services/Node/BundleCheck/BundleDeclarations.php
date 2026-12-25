@@ -24,7 +24,7 @@ class BundleDeclarations
             'image' => 'bluenviron/mediamtx:latest-ffmpeg',
             'ports' => ['1935:1935'],
             'volumes' => ['./docker/mediamtx/mediamtx.yml:/config/mediamtx.yml:ro', './docker/mediamtx:/scripts:ro', './storage/app/broadcast:/pipes'],
-            'environment' => ['STREAM_SERVER_SECRET', 'STREAM_SERVER_APP'],
+            'environment' => ['STREAM_SERVER_SECRET', 'STREAM_SERVER_APP', 'STREAMS_IN'],
             'needs' => ['nginx'],
             'data' => ['./storage/app/broadcast'],
         ],
@@ -47,8 +47,18 @@ class BundleDeclarations
             'image' => 'livekit/livekit-server:latest',
             'ports' => ['7880:7880', '7881:7881', '7882:7882/udp'],
             'volumes' => ['./docker/livekit/livekit.yaml:/etc/livekit.yaml:ro'],
-            'environment' => [],
+            'environment' => ['REDIS_HOST'],
             'needs' => [],
+            'data' => [],
+        ],
+        // Work row W-1119: it shares the network of the call server and publishes no port.
+        'streams_in' => [
+            'kind' => 'container',
+            'image' => 'livekit/ingress:latest',
+            'ports' => [],
+            'volumes' => [],
+            'environment' => ['LIVEKIT_API_KEY', 'LIVEKIT_API_SECRET', 'LIVEKIT_WS_URL', 'INGRESS_CONFIG_BODY'],
+            'needs' => ['livekit', 'mediamtx', 'stream_queue'],
             'data' => [],
         ],
         'tunnel' => [

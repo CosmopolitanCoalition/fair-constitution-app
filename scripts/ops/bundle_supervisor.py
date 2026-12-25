@@ -76,7 +76,7 @@ POLL_SECONDS = 5
 # The only compose profiles this step starts or stops. The app's own list must stay inside this set.
 # Lane node-mail (W-0501): "mail" is the node mail server.
 # Lane home-shares (W-0729): "folders" is the home file share.
-ALLOWED_PROFILES = {"broadcast", "voice", "tunnel", "relay", "mail", "folders", "tls"}
+ALLOWED_PROFILES = {"broadcast", "voice", "tunnel", "relay", "mail", "folders", "tls", "streams-in"}
 NAME = re.compile(r"^[a-z0-9][a-z0-9_-]{0,39}$")
 # The fixed steps a start may run first, by name. Each is a list of commands made of fixed words
 # only: nothing from the app reaches these command lines. The app's list (BundlePrograms::PREPARE)
@@ -107,6 +107,9 @@ FOLDERS_NETWORK_FILE = "storage/app/folders-network.json"
 FOLDERS_PAGE_KEY = "FOLDERS_PAGE_BIND_ADDRESS"
 # Work row W-0543: the secret the app and the stream server share.
 STREAM_SECRET_KEY = "STREAM_SERVER_SECRET"
+# Profiles docker compose must know too, because the service of the program needs services of theirs. Fixed words.
+WITH_PROFILES = {"streams-in": ["voice", "broadcast"]}
+STREAMS_IN_KEY = "STREAMS_IN"  # W-1119: the word that turns streams into calls on, for the app and the call server
 UUID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 BASELINE_POLL_SECONDS = 10
 ADDRESS_SECONDS = 600  # how often a light box looks at its home network address (W-0813)
@@ -469,7 +472,7 @@ def sync_folders_address(action: str, plan: dict, dry_run: bool = False, root: P
 def ensure_stream_secret(action: str, plan: dict, runner=run, dry_run: bool = False, root: Path | None = None) -> None:
     """Before a start of the stream server, gives the box the secret the app and the stream server
     share, when it has none. Any other request changes nothing. The value is never printed."""
-    if action != "start" or plan.get("profile") != "broadcast":
+    if action != "start" or plan.get("profile") not in ("broadcast", "streams-in"):
         return
     base = root or REPO_ROOT
     env = base / ".env"
@@ -484,11 +487,30 @@ def ensure_stream_secret(action: str, plan: dict, runner=run, dry_run: bool = Fa
         return
     set_env_value(env, STREAM_SECRET_KEY, secrets.token_hex(24))
     print(f"[..] {STREAM_SECRET_KEY} made in .env")
+    read_settings_again(base, runner)
+
+
+def read_settings_again(base: Path, runner=run) -> None:
+    """The app reads its settings from a cache on this box: after a change of .env the cache is written again."""
     if (base / "bootstrap" / "cache" / "config.php").is_file():
-        # The app reads its settings from a cache on this box: the cache is written again.
         r = runner(["docker", "compose", "exec", "-T", "app", "php", "artisan", "config:cache"])
         if r.returncode != 0:
             raise RuntimeError("the settings of the app could not be read again")
+
+
+def switch_streams_in(action: str, plan: dict, runner=run, dry_run: bool = False, root: Path | None = None) -> None:
+    """W-1119: a start of the streams into calls turns the word STREAMS_IN on in .env, and a stop turns it off.
+    The app then offers a send address or not, and docker compose gives the call server its queue at its next start."""
+    if action not in ("start", "stop") or plan.get("profile") != "streams-in":
+        return
+    base = root or REPO_ROOT
+    value = "on" if action == "start" else ""
+    if dry_run:
+        print(f"[dry-run] would set {STREAMS_IN_KEY}={value} in .env")
+        return
+    if set_env_value(base / ".env", STREAMS_IN_KEY, value):
+        print(f"[..] {STREAMS_IN_KEY}={value} in .env")
+        read_settings_again(base, runner)
 
 
 def checked_plan(plan: dict) -> dict:
@@ -523,6 +545,8 @@ def prepare_commands(action: str, plan: dict) -> list[list[str]]:
 def compose_command(action: str, plan: dict) -> list[str] | None:
     """The one docker compose command for a request. A check changes nothing."""
     base = ["docker", "compose", "--profile", plan["profile"]]
+    for other in WITH_PROFILES.get(plan["profile"], []):
+        base += ["--profile", other]
     if action == "start":
         return base + ["up", "-d", *plan["services"]]
     if action == "stop":
@@ -592,6 +616,7 @@ def carry_out(plan: dict, runner=run, dry_run: bool = False) -> None:
         cmd = compose_command(action, plan)
         sync_folders_address(action, plan, dry_run)
         ensure_stream_secret(action, plan, runner, dry_run)
+        switch_streams_in(action, plan, runner, dry_run)
         for step in prepare_commands(action, plan):
             if dry_run:
                 print("[dry-run] would run:", " ".join(step))

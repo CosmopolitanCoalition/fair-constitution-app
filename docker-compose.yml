@@ -385,6 +385,7 @@ services:
     environment:
       STREAM_SERVER_SECRET: ${STREAM_SERVER_SECRET:-}
       STREAM_SERVER_APP: http://nginx
+      STREAMS_IN: ${STREAMS_IN:-}   # a change starts this service anew, so it reads its settings file again
     ports:
       - "${STREAM_SERVER_RTMP_PORT:-1935}:1935"   # another tool or node sends to, or pulls from, this node
     volumes:
@@ -441,6 +442,9 @@ services:
     memswap_limit: ${CGA_MEMSWAP:-${MEM_LIVEKIT:-512m}}
     restart: unless-stopped
     profiles: ["voice"]
+    environment:
+      # Work row W-1119: the queue to stream_ingress. Empty (the default) means that this server works alone, with no queue.
+      REDIS_HOST: ${STREAMS_IN:+stream_queue:6379}
     # ICE: the SFU must hand clients a concrete reachable IP (it can't say "any" — the client needs a target).
     # CONFIGURE-ONCE path (recommended on LINUX — the Pi / production boxes): add `network_mode: host` to this
     # service. LiveKit then auto-advertises EVERY host interface (LAN + localhost) and, with
@@ -459,6 +463,60 @@ services:
       - "${LIVEKIT_UDP_PORT:-7882}:7882/udp"
     volumes:
       - ./docker/livekit/livekit.yaml:/etc/livekit.yaml:ro
+    networks:
+      - fc_network
+
+  # ─── Streams into calls (work row W-1119) ──────────────────────────────
+  # OPT-IN via the `streams-in` profile, with STREAMS_IN=on in .env. The page of the box programs does both
+  # (scripts/ops/bundle_supervisor.py). By hand: STREAMS_IN=on in .env, `php artisan config:cache`, then
+  #   docker compose --profile streams-in --profile voice --profile broadcast up -d stream_ingress
+  # That starts the call server and the stream server too. The first start makes the call server new, so calls that
+  # run at that moment end.
+  # A tool sends its stream to the stream server (mediamtx). When the host of a call lets it in, the call server asks
+  # this program through the queue to read the stream there and to show it in the call. No port is open to the network.
+  stream_ingress:
+    security_opt:
+      - no-new-privileges:true
+    image: ${STREAM_INGRESS_IMAGE:-livekit/ingress:latest}
+    container_name: ${CONTAINER_PREFIX:-fc}_stream_ingress
+    profiles: ["streams-in"]
+    mem_limit: ${MEM_STREAM_INGRESS:-1g}
+    memswap_limit: ${CGA_MEMSWAP:-${MEM_STREAM_INGRESS:-1g}}
+    restart: unless-stopped
+    # The network of the call server: it announces 127.0.0.1 or the home address of the box, and both work from there.
+    network_mode: "service:livekit"
+    environment:
+      LIVEKIT_API_KEY: ${LIVEKIT_API_KEY:-}
+      LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:-}
+      LIVEKIT_WS_URL: ws://127.0.0.1:7880
+      # -1: this program takes no stream from outside. url_cpu_cost: the processor cores one stream may ask for.
+      INGRESS_CONFIG_BODY: |
+        redis:
+          address: stream_queue:6379
+        rtmp_port: -1
+        whip_port: -1
+        cpu_cost:
+          url_cpu_cost: ${STREAM_INGRESS_CORES:-1}
+    depends_on:
+      stream_queue:
+        condition: service_started
+      livekit:
+        condition: service_started
+        restart: true
+      mediamtx:
+        condition: service_started
+
+  # The queue between the call server and stream_ingress. It holds nothing that outlives a call.
+  stream_queue:
+    security_opt:
+      - no-new-privileges:true
+    image: redis:7.4-alpine
+    container_name: ${CONTAINER_PREFIX:-fc}_stream_queue
+    profiles: ["streams-in"]
+    mem_limit: ${MEM_STREAM_QUEUE:-64m}
+    memswap_limit: ${CGA_MEMSWAP:-${MEM_STREAM_QUEUE:-64m}}
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "32mb", "--maxmemory-policy", "noeviction"]
     networks:
       - fc_network
 

@@ -139,6 +139,19 @@ class BundlePrograms
             'bundles' => ['folders'],
             'estimate_mb' => 60,
         ],
+        // Work row W-1119: a stream of OBS, a camera or another box as a tile in a call. A start also gives the call server
+        // its queue (STREAMS_IN in .env), so the call server starts anew and the calls of that moment end.
+        'streams_in' => [
+            'name' => 'Streams into calls',
+            'note' => 'Shows a stream of OBS, a camera or another box in a call. The first start ends the calls that run at that moment.',
+            'profile' => 'streams-in',
+            'services' => ['stream_ingress'],
+            'folders' => [],
+            'probe' => null,
+            'bundles' => [],
+            'estimate_mb' => 300,
+            'with' => ['stream_server', 'call_server'],
+        ],
     ];
 
     /** How many past requests of one program the page shows. */

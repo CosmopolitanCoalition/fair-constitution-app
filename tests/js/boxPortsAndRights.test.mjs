@@ -59,6 +59,7 @@ export const ENTRY_PORTS = [
     ['docker-compose.ha.yml', 'haproxy', '5433', 'local', 'the cluster database, reads'],
     ['docker-compose.ha.yml', 'haproxy', '7000', 'local', 'the cluster dashboard'],
     ['docker-compose.headscale.yml', 'headscale', '8080', 'local', 'the mesh coordinator, reached through a tunnel'],
+    ['docker-compose.livekit-host.yml', 'stream_queue', '6379', 'local', 'the queue between the call server and the program that brings a stream into a call'],
     ['docker-compose.voice-assistant.yml', 'whisper', '10300', 'local', 'speech to text'],
     ['docker-compose.voice-assistant.yml', 'whisper-live', '10300', 'local', 'live speech to text'],
     ['docker-compose.voice-assistant.yml', 'piper', '10200', 'local', 'text to speech'],
@@ -68,7 +69,7 @@ export const ENTRY_PORTS = [
 ];
 
 // The services that hold data or run the queue. None of them may face the network.
-const NEVER_NETWORK = ['postgres', 'redis', 'redis_queue', 'haproxy', 'etcd', 'patroni1', 'patroni2', 'matrix', 'whisper', 'whisper-live', 'piper', 'headscale'];
+const NEVER_NETWORK = ['postgres', 'redis', 'redis_queue', 'stream_queue', 'haproxy', 'etcd', 'patroni1', 'patroni2', 'matrix', 'whisper', 'whisper-live', 'piper', 'headscale'];
 
 // The service blocks of one compose file: name -> { lines, ports: [raw spec], comments }.
 function services(file) {
