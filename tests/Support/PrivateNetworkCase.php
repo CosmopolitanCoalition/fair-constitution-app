@@ -102,11 +102,11 @@ abstract class PrivateNetworkCase extends TestCase
             $t->timestampsTz();
             $t->softDeletesTz();
         });
-        foreach (['join_link_events', 'peer_links', 'join_requests', 'node_bundle_requests', 'node_network_entries', 'node_network_members', 'node_network'] as $table) {
+        foreach (['join_link_events', 'peer_links', 'join_requests', 'node_bundle_requests', 'node_network_devices', 'node_network_guests', 'node_network_entries', 'node_network_members', 'node_network', 'household_members', 'households'] as $table) {
             Schema::dropIfExists($table);
         }
-        foreach (['2026_11_02_120000_create_personal_workspace_tables', '2026_12_12_140000_owned_credentials', '2026_12_13_120000_create_households', '2026_12_17_150000_instance_settings_tree_name',
-            '2026_12_17_170000_create_join_requests_and_peer_links', '2026_12_25_110000_create_node_bundle_requests', '2027_01_24_170000_node_bundle_requests_lease', '2027_02_04_100000_create_private_network', '2027_02_05_100000_private_network_ways'] as $m) {
+        foreach (['2026_11_02_120000_create_personal_workspace_tables', '2026_12_12_140000_owned_credentials', '2026_12_13_120000_create_households', '2026_12_15_110000_household_relationship_roles_and_link_invites', '2026_12_17_150000_instance_settings_tree_name',
+            '2026_12_17_170000_create_join_requests_and_peer_links', '2026_12_25_110000_create_node_bundle_requests', '2027_01_24_170000_node_bundle_requests_lease', '2027_02_04_100000_create_private_network', '2027_02_05_100000_private_network_ways', '2027_02_06_100000_private_network_devices'] as $m) {
             (require base_path("database/migrations/$m.php"))->up();
         }
         DB::table('instance_settings')->insert(['id' => (string) Str::uuid(), 'instance_name' => 'Elm box', 'map_mode' => 'physical_earth', 'time_mode' => 'real', 'federation_enabled' => true,

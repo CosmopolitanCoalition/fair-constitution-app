@@ -620,6 +620,9 @@ services:
     entrypoint: ["sh", "/usr/local/bin/cga-private-net.sh"]
     environment:
       TS_NO_LOGS_NO_SUPPORT: "true"
+    # The guard below takes the phones and computers of the household on ports 80 and 443 of this network space.
+    sysctls:
+      net.ipv4.ip_unprivileged_port_start: "0"
     volumes:
       - ./storage/app/private-net:/net
       - ./docker/private-net/run.sh:/usr/local/bin/cga-private-net.sh:ro

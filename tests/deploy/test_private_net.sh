@@ -57,6 +57,13 @@ grep -q '"BackendState": "Running"' "$WS/net/peers.json"; ok $? "it says what it
 grep -q -- '--login-server=https://net.oak.example.org' "$WS/calls"; ok $? "it signs in at the meeting point of the boxes"
 ! grep -q 'tailscale.com' "$WS/calls"; ok $? "it uses no address of the Tailscale company"
 
+grep -q -- 'up .*--advertise-exit-node=false' "$WS/calls" && ! grep -q -- 'advertise-exit-node=true' "$WS/calls"; ok $? "it is no way out to the internet without the choice of the owner"
+! grep -q 'tailscale .* set ' "$WS/calls"; ok $? "nothing is set again while the choice stays"
+echo on > "$WS/net/exit"; sleep 3
+[ "$(grep -c -- 'set --advertise-exit-node=true' "$WS/calls")" = 1 ]; ok $? "switched on: it says so once"
+echo > "$WS/net/exit"; sleep 3
+[ "$(grep -c -- 'set --advertise-exit-node=false' "$WS/calls")" = 1 ]; ok $? "switched off: it takes that back once"
+
 echo https://net.pine.example.org > "$WS/net/server"
 until_state waiting; ok $? "another meeting point: it leaves the first one and waits for a key"
 grep -q 'logout' "$WS/calls"; ok $? "it signed out of the first one"

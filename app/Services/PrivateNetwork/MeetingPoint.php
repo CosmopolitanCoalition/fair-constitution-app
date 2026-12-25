@@ -30,6 +30,9 @@ class MeetingPoint
 
     public const PROVIDER = 'meeting_point';
 
+    /** The phones and computers on the network through this meeting point. */
+    public const GUESTS = 'node_network_guests';
+
     /** The label in front of the name of the box, when the owner chose no other name. */
     public const LABEL = 'net';
 
@@ -293,11 +296,11 @@ class MeetingPoint
 
     // ── The boxes on the network ─────────────────────────────────────────────────────────────
 
-    /** Writes down what a box said about itself. */
-    public function member(string $serverId, ?string $name, array $links, bool $canServe, ?string $url, ?string $wayIn = null): void
+    /** Writes down what a box said about itself. $word is PersonalDevices::word() of that box. */
+    public function member(string $serverId, ?string $name, array $links, bool $canServe, ?string $url, ?string $wayIn = null, array $word = []): void
     {
         $values = ['name' => mb_substr((string) $name, 0, 200), 'links' => json_encode(array_values($links)), 'can_serve' => $canServe && $url !== null, 'url' => $url,
-            'last_seen_at' => now(), 'updated_at' => now()] + (PrivatePath::ready() ? ['way_in' => $wayIn] : []);
+            'last_seen_at' => now(), 'updated_at' => now()] + (PrivatePath::ready() ? ['way_in' => $wayIn] : []) + (PersonalDevices::ready() ? ['exits' => $word['exits'] ?? false, 'lets_in' => json_encode($word['lets_in'] ?? []), 'own_url' => $word['own_url'] ?? null] : []);
         if (DB::table(NetworkStore::MEMBERS)->where('server_id', $serverId)->update($values) === 0) {
             DB::table(NetworkStore::MEMBERS)->insertOrIgnore($values + ['id' => (string) Str::uuid(), 'server_id' => $serverId, 'status' => 'asked', 'created_at' => now()]);
         }
@@ -358,6 +361,8 @@ class MeetingPoint
         if ($key !== null && $member->key_id !== null) {
             $this->api->endKey($key, (string) $member->key_id);
         }
+        // The phones and computers of that box go with it.
+        $this->keepDevices($serverId, []);
         // The device itself goes with the next sync, also when the program does not answer now.
     }
 
@@ -390,7 +395,7 @@ class MeetingPoint
                     $ways[(string) $m->server_id] = (string) $m->way_in;
                 }
             }
-            if (! $this->api->setPolicy($key, NetworkPolicy::text(NetworkPolicy::build($all, $this->devices(), $ways)))) {
+            if (! $this->api->setPolicy($key, NetworkPolicy::text(NetworkPolicy::build($all, $this->devices($all), $ways, $this->exits())))) {
                 return false;
             }
             $this->devicesInStep($key);
@@ -399,15 +404,169 @@ class MeetingPoint
         });
     }
 
+    // ── The phones and computers of the boxes ────────────────────────────────────────────────
+
+    /** @return \Illuminate\Support\Collection<int, object> */
+    private function guests(?string $serverId = null): \Illuminate\Support\Collection
+    {
+        return PersonalDevices::ready() ? DB::table(self::GUESTS)->when($serverId !== null, fn ($q) => $q->where('server_id', $serverId))->orderBy('created_at')->orderBy('device_id')->limit(20000)->get() : collect();
+    }
+
     /**
-     * The households whose own phones and computers are on the network, each with its boxes. No device can join
-     * yet, so nothing is let through for one.
+     * Each phone or computer with the boxes it may open: its own box, and each box that is linked with that box
+     * and says that it lets its devices in.
      *
+     * @param  array<string, list<string>>  $links  box => the boxes it says it is linked with
      * @return array<string, list<string>>
      */
-    protected function devices(): array
+    private function devices(array $links): array
     {
-        return [];
+        $guests = $this->guests();
+        $open = $guests->isEmpty() ? [] : $this->open($links);
+        $out = [];
+        foreach ($guests as $g) {
+            $out[(string) $g->device_id] = [(string) $g->server_id, ...array_keys($open[(string) $g->server_id] ?? [])];
+        }
+
+        return $out;
+    }
+
+    /**
+     * Which boxes let the devices of which box in. The owner of the box that is opened says it, and both boxes
+     * say that they are linked.
+     *
+     * @param  array<string, list<string>>  $links
+     * @return array<string, array<string, array{exits: bool, url: ?string}>> box of the devices => the boxes they may open
+     */
+    private function open(array $links): array
+    {
+        $out = [];
+        foreach ($this->members() as $m) {
+            $id = (string) $m->server_id;
+            foreach ((array) json_decode((string) ($m->lets_in ?? ''), true) as $home) {
+                if (is_string($home) && $home !== $id && in_array($home, $links[$id] ?? [], true) && in_array($id, $links[$home] ?? [], true)) {
+                    $out[$home][$id] = ['exits' => (bool) $m->exits, 'url' => $m->own_url];
+                }
+            }
+        }
+
+        return $out;
+    }
+
+    /** The boxes that let the devices of this box in, for the answer to its hello. @return array<string, array{exits: bool, url: ?string}> */
+    public function houses(string $serverId): array
+    {
+        if (! PersonalDevices::ready()) {
+            return [];
+        }
+        $links = [];
+        foreach ($this->members() as $m) {
+            $links[(string) $m->server_id] = array_map('strval', (array) json_decode((string) $m->links, true));
+        }
+
+        return $this->open($links)[$serverId] ?? [];
+    }
+
+    /** @return list<string> the boxes whose owners let devices send their internet traffic through them */
+    private function exits(): array
+    {
+        return PersonalDevices::ready() ? DB::table(NetworkStore::MEMBERS)->where('exits', true)->orderBy('server_id')->pluck('server_id')->map(fn ($s) => (string) $s)->all() : [];
+    }
+
+    /**
+     * A key one phone or computer uses once. The rules that name the device are set first. An earlier key and an
+     * earlier place of the same device end, so a new code also shuts a lost one out. False when the box has no
+     * room for one more, null when no key can be made now.
+     *
+     * @param  array<string, FederationPeer>  $links
+     */
+    public function deviceKey(string $serverId, string $deviceId, array $links): string|false|null
+    {
+        $member = DB::table(NetworkStore::MEMBERS)->where('server_id', $serverId)->first();
+        $guest = PersonalDevices::ready() ? DB::table(self::GUESTS)->where('device_id', $deviceId)->first() : null;
+        if ($member === null || ! PersonalDevices::ready() || ($guest !== null && $guest->server_id !== $serverId)) {
+            return null;
+        }
+        if ($guest === null) {
+            if (DB::table(self::GUESTS)->where('server_id', $serverId)->count() >= PersonalDevices::MOST) {
+                return false;
+            }
+            DB::table(self::GUESTS)->insertOrIgnore(['id' => (string) Str::uuid(), 'server_id' => $serverId, 'device_id' => $deviceId, 'key_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
+            $guest = DB::table(self::GUESTS)->where('device_id', $deviceId)->where('server_id', $serverId)->first();
+        }
+        $key = $this->key($this->store->row());
+        if ($guest === null || $key === null || ! $this->sync($links)) {
+            return null;
+        }
+        $guest = DB::table(self::GUESTS)->where('id', $guest->id)->first() ?? $guest;
+        if ($guest->key_id !== null) {
+            $this->api->endKey($key, (string) $guest->key_id);
+        }
+        if ($guest->node_id !== null && ! $this->api->removeNode($key, (string) $guest->node_id)) {
+            return null;
+        }
+        $made = $this->api->oneTimeKey($key, NetworkPolicy::deviceTag($deviceId), now()->addSeconds((int) config('private_network.key_lifetime')));
+        DB::table(self::GUESTS)->where('id', $guest->id)->update(['key_id' => $made === null ? null : mb_substr($made['id'], 0, 40), 'key_at' => now(), 'node_id' => null, 'address' => null, 'online' => false, 'updated_at' => now()]);
+
+        return $made['key'] ?? null;
+    }
+
+    /**
+     * Keeps the devices of a box that the box still names, and takes the others off. A device that was added a
+     * moment ago stays: the list of the box can be older than it.
+     *
+     * @param  list<string>  $ids
+     */
+    public function keepDevices(string $serverId, array $ids): void
+    {
+        foreach ($this->guests($serverId) as $g) {
+            if ($ids === [] ? ! DB::table(NetworkStore::MEMBERS)->where('server_id', $serverId)->exists() || $this->old($g) : ! in_array((string) $g->device_id, $ids, true) && $this->old($g)) {
+                $this->dropDevice($serverId, (string) $g->device_id);
+            }
+        }
+    }
+
+    private function old(object $guest): bool
+    {
+        return $guest->key_at === null || Carbon::parse($guest->key_at)->lessThan(now()->subSeconds(120));
+    }
+
+    /**
+     * Takes one phone or computer off the network at once. False when the program did not do it: then the row is
+     * gone too, and the next minute removes the device, because no row names it any more.
+     */
+    public function dropDevice(string $serverId, string $deviceId): bool
+    {
+        $guest = PersonalDevices::ready() ? DB::table(self::GUESTS)->where('server_id', $serverId)->where('device_id', $deviceId)->first() : null;
+        if ($guest === null) {
+            return true;
+        }
+        DB::table(self::GUESTS)->where('id', $guest->id)->delete();
+        $key = $this->key($this->store->row());
+        if ($key === null) {
+            return false;
+        }
+        $ended = $guest->key_id === null || $this->api->endKey($key, (string) $guest->key_id);
+        // The device may have joined since the last look, so the program is asked, not the row.
+        $nodes = $this->api->nodes($key);
+        foreach ($nodes ?? [] as $node) {
+            if (in_array(NetworkPolicy::deviceTag($deviceId), (array) ($node['tags'] ?? []), true)) {
+                $ended = $this->api->removeNode($key, (string) $node['id']) && $ended;
+            }
+        }
+
+        return $nodes !== null && $ended;
+    }
+
+    /** @return array<string, array{address: ?string, online: bool, seen: ?string}> how the devices of a box stand */
+    public function deviceStates(string $serverId): array
+    {
+        $out = [];
+        foreach ($this->guests($serverId) as $g) {
+            $out[(string) $g->device_id] = ['address' => $g->node_id === null ? null : $g->address, 'online' => (bool) $g->online, 'seen' => $g->last_seen_at === null ? null : Carbon::parse($g->last_seen_at)->toIso8601String()];
+        }
+
+        return $out;
     }
 
     /** Removes the devices of boxes that are gone, and notes which box is on the network and with which address. */
@@ -417,31 +576,46 @@ class MeetingPoint
         if ($nodes === null) {
             return;
         }
-        $of = [];
+        $of = $phones = [];
         foreach ($nodes as $node) {
             foreach ((array) ($node['tags'] ?? []) as $tag) {
                 $server = is_string($tag) ? NetworkPolicy::serverOf($tag) : null;
+                $device = is_string($tag) ? NetworkPolicy::deviceOf($tag) : null;
                 if ($server !== null) {
                     $of[$server][] = $node;
+                } elseif ($device !== null) {
+                    $phones[$device][] = $node;
                 }
             }
         }
-        $members = $this->members()->keyBy('server_id');
-        foreach ($of as $server => $mine) {
-            // A box that joined again with a new key can leave its old device behind. The newest one counts.
+        $this->inStep($key, $of, $this->members()->keyBy('server_id'), NetworkStore::MEMBERS, ['status' => 'joined'], ['status' => 'asked']);
+        if (PersonalDevices::ready()) {
+            $this->inStep($key, $phones, $this->guests()->keyBy('device_id'), self::GUESTS, [], []);
+        }
+    }
+
+    /**
+     * @param  array<string, list<array<string, mixed>>>  $of  whom a tag names => what the program holds for it
+     * @param  \Illuminate\Support\Collection<string, object>  $rows  the rows by the same name
+     */
+    private function inStep(string $key, array $of, \Illuminate\Support\Collection $rows, string $table, array $here, array $away): void
+    {
+        foreach ($of as $name => $mine) {
+            // One that joined again with a new key can leave its old device behind. The newest one counts.
             usort($mine, fn ($a, $b) => (int) $b['id'] <=> (int) $a['id']);
-            foreach ($members->has($server) ? array_slice($mine, 1) : $mine as $old) {
+            $row = $rows->get($name);
+            foreach ($row !== null ? array_slice($mine, 1) : $mine as $old) {
                 $this->api->removeNode($key, (string) $old['id']);
             }
-            if ($members->has($server)) {
+            if ($row !== null) {
                 $online = (bool) ($mine[0]['online'] ?? false);
-                DB::table(NetworkStore::MEMBERS)->where('server_id', $server)->update(['status' => 'joined', 'node_id' => (string) $mine[0]['id'], 'online' => $online,
+                DB::table($table)->where('id', $row->id)->update($here + ['node_id' => (string) $mine[0]['id'], 'online' => $online,
                     'address' => is_string($mine[0]['ipAddresses'][0] ?? null) ? mb_substr($mine[0]['ipAddresses'][0], 0, 64) : null] + ($online ? ['last_seen_at' => now()] : []));
             }
         }
-        foreach ($members as $server => $m) {
-            if (! isset($of[$server]) && $m->node_id !== null) {
-                DB::table(NetworkStore::MEMBERS)->where('id', $m->id)->update(['status' => 'asked', 'node_id' => null, 'address' => null, 'online' => false]);
+        foreach ($rows as $name => $row) {
+            if (! isset($of[$name]) && $row->node_id !== null) {
+                DB::table($table)->where('id', $row->id)->update($away + ['node_id' => null, 'address' => null, 'online' => false]);
             }
         }
     }
@@ -474,26 +648,26 @@ class MeetingPoint
         return $made['key'];
     }
 
-    /** The key for one box, closed so that only that box can open it. */
-    public function sealedKey(FederationPeer $peer, array $links, string $networkId): ?string
+    /** The key for one box, closed so that only that box can open it. With a device it is the key for a phone or computer of that box. */
+    public function sealedKey(FederationPeer $peer, array $links, string $networkId, ?string $deviceId = null): string|false|null
     {
         $to = strtolower((string) $peer->server_id);
-        $key = $this->oneTimeKey($to, $links);
+        $key = $deviceId === null ? $this->oneTimeKey($to, $links) : $this->deviceKey($to, $deviceId, $links);
 
-        return $key === null ? null : InstanceIdentityService::sealTo((string) $peer->public_key, (string) json_encode([
+        return ! is_string($key) ? $key : InstanceIdentityService::sealTo((string) $peer->public_key, (string) json_encode([
             'schema' => 'private-network-key', 'key' => $key, 'from' => $this->store->serverId(), 'to' => $to, 'network_id' => $networkId,
-        ]));
+        ] + ($deviceId === null ? [] : ['device' => $deviceId])));
     }
 
     /** Opens a key another box sent. Null when it is not for this box, not from that box, or not for this network. */
-    public function openKey(string $sealed, string $from, string $networkId): ?string
+    public function openKey(string $sealed, string $from, string $networkId, ?string $deviceId = null): ?string
     {
         try {
             $in = json_decode($this->identity->openSealed($sealed), true);
         } catch (\Throwable) {
             return null;
         }
-        $right = is_array($in) && ($in['schema'] ?? null) === 'private-network-key' && ($in['from'] ?? null) === $from && ($in['to'] ?? null) === $this->store->serverId() && ($in['network_id'] ?? null) === $networkId;
+        $right = is_array($in) && ($in['schema'] ?? null) === 'private-network-key' && ($in['from'] ?? null) === $from && ($in['to'] ?? null) === $this->store->serverId() && ($in['network_id'] ?? null) === $networkId && ($in['device'] ?? null) === $deviceId;
 
         return $right && is_string($in['key'] ?? null) && preg_match('/^[A-Za-z0-9._-]{8,300}$/D', $in['key']) === 1 ? $in['key'] : null;
     }
@@ -508,5 +682,8 @@ class MeetingPoint
             }
         }
         DB::table(NetworkStore::MEMBERS)->delete();
+        if (PersonalDevices::ready()) {
+            DB::table(self::GUESTS)->delete();
+        }
     }
 }

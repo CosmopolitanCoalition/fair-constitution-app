@@ -7,8 +7,10 @@ namespace App\Services\PrivateNetwork;
  *
  * Every box has one tag. A box reaches another box only when BOTH boxes say that they are linked, and only
  * on the mesh port. A box that comes in through a linked box is also reached by that box on the entry port,
- * where its own TLS service answers. A personal device reaches only the boxes of its own household. Everything that is not
- * named here is refused: with no grant at all, nothing passes.
+ * where its own TLS service answers. A personal device reaches only the web pages of its own box and of the boxes
+ * whose owners let the devices of that box in. It reaches the internet through a box only when the owner of that
+ * box switched that on. No box reaches a device. Everything that is not named here is refused: with no grant at
+ * all, nothing passes.
  *
  * The text is the policy of Headscale. This class reads nothing and changes nothing.
  */
@@ -20,10 +22,10 @@ class NetworkPolicy
         return 'tag:n-'.strtolower($serverId);
     }
 
-    /** The tag of the devices of one household. */
-    public static function deviceTag(string $householdId): string
+    /** The tag of one phone or computer of a household. */
+    public static function deviceTag(string $deviceId): string
     {
-        return 'tag:h-'.strtolower($householdId);
+        return 'tag:h-'.strtolower($deviceId);
     }
 
     /** The server id in a tag of a box, or null. */
@@ -32,13 +34,20 @@ class NetworkPolicy
         return preg_match('/^tag:n-([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$/', $tag, $m) === 1 ? $m[1] : null;
     }
 
+    /** The device id in a tag of a phone or computer, or null. */
+    public static function deviceOf(string $tag): ?string
+    {
+        return preg_match('/^tag:h-([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$/', $tag, $m) === 1 ? $m[1] : null;
+    }
+
     /**
      * @param  array<string, list<string>>  $links  box => the boxes it says it is linked with
-     * @param  array<string, list<string>>  $devices  household => its own boxes
+     * @param  array<string, list<string>>  $devices  device => the boxes it may open
      * @param  array<string, string>  $ways  box => the box it comes in through, as it says itself
-     * @return array{tagOwners: object, grants: list<array{src: list<string>, dst: list<string>, ip: list<string>}>}
+     * @param  list<string>  $exits  the boxes that carry the internet traffic of the devices that may open them
+     * @return array{tagOwners: object, autoApprovers?: array{exitNode: list<string>}, grants: list<array{src: list<string>, dst: list<string>, ip: list<string>, via?: list<string>}>}
      */
-    public static function build(array $links, array $devices = [], array $ways = []): array
+    public static function build(array $links, array $devices = [], array $ways = [], array $exits = []): array
     {
         $known = [];
         foreach ($links as $id => $others) {
@@ -69,17 +78,32 @@ class NetworkPolicy
             }
         }
         ksort($devices);
-        foreach ($devices as $household => $boxes) {
+        $out = [];
+        foreach ($devices as $device => $boxes) {
             $own = array_values(array_filter(array_unique(array_map(fn ($b) => strtolower((string) $b), $boxes)), fn ($b) => isset($known[$b])));
             sort($own);
-            $tag = self::deviceTag((string) $household);
+            $tag = self::deviceTag((string) $device);
             $owners[$tag] = [];
             if ($own !== []) {
                 $grants[] = ['src' => [$tag], 'dst' => array_map(self::tag(...), $own), 'ip' => array_map(fn ($p) => 'tcp:'.(int) $p, (array) config('private_network.device_ports'))];
             }
+            foreach ($own as $box) {
+                $out[$box][] = $tag;
+            }
         }
+        $through = [];
+        foreach (array_unique(array_map(fn ($b) => strtolower((string) $b), $exits)) as $box) {
+            if (isset($known[$box])) {
+                $through[] = self::tag($box);
+                if (isset($out[$box])) {
+                    // The internet, not the home network behind the box: Headscale leaves out every private range.
+                    $grants[] = ['src' => $out[$box], 'dst' => ['autogroup:internet'], 'ip' => ['*'], 'via' => [self::tag($box)]];
+                }
+            }
+        }
+        sort($through);
 
-        return ['tagOwners' => (object) $owners, 'grants' => $grants];
+        return ['tagOwners' => (object) $owners] + ($through === [] ? [] : ['autoApprovers' => ['exitNode' => $through]]) + ['grants' => $grants];
     }
 
     /** The same rules give the same text, so an unchanged policy is not sent again. */

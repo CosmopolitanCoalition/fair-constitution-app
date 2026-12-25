@@ -6,6 +6,7 @@
 #   server     the https address of the meeting point to use, or an empty line: be on no network
 #   front      the service of this box that answers the name of the meeting point, when it runs on this box
 #   name       the name of this box on the network
+#   exit       "on": this box offers itself as the way out to the internet. The rules of the meeting point say who may use it.
 #   join.key   a key that works once. It is deleted right after its use and is never printed.
 # This script writes peers.json there: which key stands behind each address on the network. The app checks it
 # before it sends a message. It holds public keys only.
@@ -64,11 +65,14 @@ while kill -0 "$MAIN" 2>/dev/null; do
         own_front
         # Another meeting point: the old network is left first.
         [ -n "$used" ] && [ "$used" != "$want" ] && leave && used=""
+        out=false
+        [ "$(line exit)" = on ] && out=true
         if [ -s "$NET/join.key" ]; then
             say joining ""
             if ts up --login-server="$want" --auth-key="file:$NET/join.key" --hostname="$(line name)" \
-                --accept-dns=false --accept-routes=false --force-reauth --timeout=60s >/dev/null 2>&1; then
+                --accept-dns=false --accept-routes=false --advertise-exit-node="$out" --force-reauth --timeout=60s >/dev/null 2>&1; then
                 printf '%s\n' "$want" > "$STATE/used"
+                printf '%s\n' "$out" > "$STATE/exit"
                 used=$want
                 echo "private-net: this box is on the private network."
             else
@@ -83,6 +87,9 @@ while kill -0 "$MAIN" 2>/dev/null; do
         elif [ "$backend" = "Running" ] && [ -n "$address" ]; then
             ts status --json > "$NET/.peers.json" 2>/dev/null && chmod 644 "$NET/.peers.json" && mv "$NET/.peers.json" "$NET/peers.json"
             say on "$address"
+            # The owner changed the way out to the internet.
+            [ "$(cat "$STATE/exit" 2>/dev/null || echo false)" = "$out" ] \
+                || { ts set --advertise-exit-node="$out" >/dev/null 2>&1 && printf '%s\n' "$out" > "$STATE/exit"; }
         else
             say joining ""
         fi

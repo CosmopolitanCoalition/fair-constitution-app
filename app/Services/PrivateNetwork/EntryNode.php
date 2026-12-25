@@ -608,8 +608,8 @@ class EntryNode
         }, [], false));
     }
 
-    /** @return array{0: int, 1: array<string, mixed>}|null */
-    private function tell(FederationPeer $peer, array $payload): ?array
+    /** One signed message to a linked box: the HTTP status and the answer, or null when it was not reached. @return array{0: int, 1: array<string, mixed>}|null */
+    public function tell(FederationPeer $peer, array $payload): ?array
     {
         try {
             $r = $this->client->post((string) $peer->url, PrivateNetwork::WIRE_PATH, $payload, 10);

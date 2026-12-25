@@ -565,7 +565,9 @@ class PrivateNetworkWaysTest extends PrivateNetworkCase
         $pass = str_replace("\r", '', (string) file_get_contents(base_path('docker/private-net/pass.cfg')));
         $this->assertStringContainsString("bind 127.0.0.1:7481 accept-proxy\n", $pass);
         $this->assertStringContainsString('server own tlsproxy:7482 send-proxy-v2', $pass);
-        $this->assertSame(2, preg_match_all('/^ +bind /m', $pass));
+        // The whole list: signed messages, the visitors, and the two web ports of the household's devices. All inside the client.
+        preg_match_all('/^ +bind (\S+)/m', $pass, $binds);
+        $this->assertSame(['127.0.0.1:7480', '127.0.0.1:7481', '127.0.0.1:443', '127.0.0.1:80'], $binds[1]);
         // A visitor from another home network is not taken for somebody at this home.
         $front = str_replace("\r", '', (string) file_get_contents(base_path('docker/nginx/tls-proxy.conf')));
         $this->assertStringContainsString("    192.168.0.0/16 1;\n", $front);

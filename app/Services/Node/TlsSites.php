@@ -199,7 +199,9 @@ class TlsSites
         try {
             $row = \App\Services\PrivateNetwork\PrivatePath::ready() ? app(\App\Services\PrivateNetwork\NetworkStore::class)->row() : null;
 
-            return $row !== null && ($row->way_server_id !== null || $row->carries);
+            return $row !== null && ($row->way_server_id !== null || $row->carries
+                // The phones and computers of the household arrive on that port too.
+                || (\App\Services\PrivateNetwork\PersonalDevices::ready() && \Illuminate\Support\Facades\DB::table(\App\Services\PrivateNetwork\PersonalDevices::TABLE)->exists()));
         } catch (\Throwable $e) {
             report($e);
 

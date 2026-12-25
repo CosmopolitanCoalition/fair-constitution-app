@@ -28,7 +28,7 @@ return [
     // the port below, and the port below on a public box, whose own front holds 443.
     'entry_public_port' => (int) env('ENTRY_PUBLIC_PORT', 0),
     'entry_tls_port' => (int) env('ENTRY_TLS_PORT', 8444),
-    // What a personal device may reach on the boxes of its own household.
+    // What a phone or computer of the household may reach on a box that lets it in (docker/private-net/pass.cfg).
     'device_ports' => [80, 443],
 
     // Seconds. A standby waits this long for each place it has in the line before it takes the role.

@@ -1868,6 +1868,14 @@ Route::middleware('auth')->prefix('node/network')->group(function () {
     Route::post('/act', [$pn, 'act'])->middleware('throttle:20,1,jv-node-network')->name('node.network.act');
 });
 
+// W-1112 - the phones and computers of the household on that network. Each person adds and removes their own; the switches are for the node operator.
+Route::middleware('auth')->prefix('node/my-devices')->group(function () {
+    $md = \App\Http\Controllers\Node\MyDevicesController::class;
+    Route::get('/', [$md, 'page'])->name('node.my-devices');
+    Route::get('/data', [$md, 'data'])->middleware('throttle:60,1,jv-node-my-devices-data')->name('node.my-devices.data');
+    Route::post('/act', [$md, 'act'])->middleware('throttle:20,1,jv-node-my-devices')->name('node.my-devices.act');
+});
+
 // Lane parity-page (W-0632, W-0536): the home assistant parity page. Anyone signed in reads it; only the node operator sets a mark.
 Route::middleware('auth')->prefix('node/parity')->group(function () {
     $pp = \App\Http\Controllers\Node\ParityController::class;

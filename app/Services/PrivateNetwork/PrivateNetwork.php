@@ -46,6 +46,7 @@ class PrivateNetwork
         private readonly BundlePrograms $programs,
         private readonly PrivatePath $path,
         private readonly EntryNode $entry,
+        private readonly PersonalDevices $devices,
     ) {}
 
     // ── What the owner chooses ───────────────────────────────────────────────────────────────
@@ -217,6 +218,7 @@ class PrivateNetwork
             'bye' => $this->takeBye($from),
             'prove' => $this->path->answer($from, $body['nonce'] ?? null, $this->store->row()->address, $this->seen()['own']),
             'way', 'entry', 'entry_end' => $this->entry->receive($links[$from], $body),
+            'device', 'device_end' => $this->devices->receive($links[$from], $links, $body),
             default => [422, ['state' => 'invalid']],
         };
     }
@@ -231,8 +233,11 @@ class PrivateNetwork
         $others = array_values(array_unique(array_map('strtolower', array_filter(array_slice(is_array($body['links'] ?? null) ? $body['links'] : [], 0, 1000), fn ($l) => is_string($l) && Str::isUuid($l)))));
         $url = self::cleanUrl($body['url'] ?? null);
         $wayIn = is_string($body['way_in'] ?? null) && Str::isUuid($body['way_in']) ? strtolower($body['way_in']) : null;
-        $this->meeting->member($from, $links[$from]->name, $others, ($body['can_serve'] ?? false) === true, $url, $wayIn);
-        $answer = ['state' => 'member', 'places' => (object) $this->meeting->places($from)] + $this->plan($row);
+        $this->meeting->member($from, $links[$from]->name, $others, ($body['can_serve'] ?? false) === true, $url, $wayIn, $word = PersonalDevices::clean($body));
+        if ($word['devices'] !== null) {
+            $this->meeting->keepDevices($from, $word['devices']);
+        }
+        $answer = ['state' => 'member', 'places' => (object) $this->meeting->places($from), 'devices' => (object) $this->meeting->deviceStates($from), 'houses' => (object) $this->meeting->houses($from)] + $this->plan($row);
         if (($body['need_key'] ?? false) === true) {
             $answer['key'] = $this->meeting->sealedKey($links[$from], $links, (string) $row->network_id);
         }
@@ -354,6 +359,7 @@ class PrivateNetwork
         // The way of the messages, and the way in through a linked box.
         $this->path->keep($links, $this->seen(), $this->client);
         $this->entry->keep($links);
+        $this->devices->keep($links);
     }
 
     /** Offers of boxes that are no longer linked go, and so does the network of a meeting point that is no longer linked. */
@@ -391,8 +397,10 @@ class PrivateNetwork
     private function doLead(object $row, array $links): ?string
     {
         $self = $this->store->serverId();
-        $this->meeting->member($self, $this->store->name(), array_keys($links), true, $this->meeting->url($row), $row->way_server_id);
+        $this->meeting->member($self, $this->store->name(), array_keys($links), true, $this->meeting->url($row), $row->way_server_id, $word = $this->devices->word());
+        $this->meeting->keepDevices($self, $word['devices'] ?? []);
         $this->meeting->sync($links);
+        $this->devices->take($this->meeting->deviceStates($self), $this->meeting->houses($self), $links);
         $this->path->take($this->meeting->places($self), $links);
         $line = $this->meeting->successors();
         if ($line !== $row->successors) {
@@ -432,9 +440,9 @@ class PrivateNetwork
         $row = $this->store->write($up ? ['primary_ok_at' => now(), 'failed_since' => null] : ['failed_since' => $row->failed_since ?? now()]);
         $needKey = $row->joins && $this->client()['state'] === 'waiting';
         $key = null;
-        if ($needKey || ! $this->within($row->hello_at, (int) config('private_network.hello_every'))) {
+        if ($needKey || $this->devices->waiting() || ! $this->within($row->hello_at, (int) config('private_network.hello_every'))) {
             $answer = $this->tell($links[$id], ['type' => 'hello', 'network_id' => $row->network_id, 'links' => array_keys($links), 'can_serve' => $this->meeting->works($row),
-                'url' => $row->serving ? $this->meeting->url($row) : null, 'need_key' => $needKey, 'way_in' => $row->way_server_id]);
+                'url' => $row->serving ? $this->meeting->url($row) : null, 'need_key' => $needKey, 'way_in' => $row->way_server_id] + $this->devices->word());
             $body = $answer !== null && $answer[0] === 200 ? $answer[1] : [];
             switch ($body['state'] ?? null) {
                 case 'member':
@@ -444,6 +452,7 @@ class PrivateNetwork
                             'successors' => self::ids($body['successors'] ?? null), 'primary_closed' => false, 'note' => null]);
                         $key = is_string($body['key'] ?? null) ? $this->meeting->openKey($body['key'], $id, $offer['network_id']) : null;
                         $this->path->take(is_array($body['places'] ?? null) ? array_slice($body['places'], 0, 1000, true) : [], $links);
+                        $this->devices->take(is_array($body['devices'] ?? null) ? $body['devices'] : [], is_array($body['houses'] ?? null) ? $body['houses'] : [], $links);
                     }
                     break;
                 case 'moved':
@@ -596,7 +605,9 @@ class PrivateNetwork
         $server = $row->joins && $row->primary_url !== null ? (string) $row->primary_url : '';
         // At home this box reaches its own meeting point inside the box network, not around the router.
         $front = $server !== '' && $row->primary_server_id === $this->store->serverId() && MeetingPoint::publicHostname() === null ? 'tlsproxy' : '';
-        $files = ['server' => $server, 'front' => $front, 'name' => 'n-'.substr($this->store->serverId(), 0, 8)];
+        $files = ['server' => $server, 'front' => $front, 'name' => PersonalDevices::appName($this->store->serverId()),
+            // Whether this box offers itself as the way out to the internet. The rules say who may use it.
+            'exit' => $server !== '' && $row->exits ? 'on' : ''];
         foreach ($files as $name => $text) {
             $path = $this->clientFile($name);
             if (! is_file($path) || trim((string) @file_get_contents($path)) !== $text) {
