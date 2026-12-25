@@ -2,7 +2,7 @@
   "note": "Made by scripts/i18n/awaiting.mjs. English text that waits for a translation; it renders as the English fallback until then. \"finished\" names each finished language and what it lacks since then. \"waiting\" names what the other languages lack. Do not edit by hand.",
   "finished": {
     "es": {
-      "texts": 2340,
+      "texts": 2341,
       "namespaces": [
         "c_connlist.json",
         "c_worklist.json"
@@ -2105,6 +2105,7 @@
         "validation.attributes.max_minutes",
         "validation.attributes.minute_price",
         "validation.attributes.mx",
+        "validation.attributes.others",
         "validation.attributes.parcel",
         "validation.attributes.parts",
         "validation.attributes.per_page",
@@ -2141,7 +2142,7 @@
       ]
     },
     "fr": {
-      "texts": 2340,
+      "texts": 2341,
       "namespaces": [
         "c_connlist.json",
         "c_worklist.json"
@@ -4244,6 +4245,7 @@
         "validation.attributes.max_minutes",
         "validation.attributes.minute_price",
         "validation.attributes.mx",
+        "validation.attributes.others",
         "validation.attributes.parcel",
         "validation.attributes.parts",
         "validation.attributes.per_page",
@@ -4280,7 +4282,7 @@
       ]
     },
     "it": {
-      "texts": 2340,
+      "texts": 2341,
       "namespaces": [
         "c_connlist.json",
         "c_worklist.json"
@@ -6383,6 +6385,7 @@
         "validation.attributes.max_minutes",
         "validation.attributes.minute_price",
         "validation.attributes.mx",
+        "validation.attributes.others",
         "validation.attributes.parcel",
         "validation.attributes.parts",
         "validation.attributes.per_page",
@@ -6419,7 +6422,7 @@
       ]
     },
     "pt": {
-      "texts": 2340,
+      "texts": 2341,
       "namespaces": [
         "c_connlist.json",
         "c_worklist.json"
@@ -8522,6 +8525,7 @@
         "validation.attributes.max_minutes",
         "validation.attributes.minute_price",
         "validation.attributes.mx",
+        "validation.attributes.others",
         "validation.attributes.parcel",
         "validation.attributes.parts",
         "validation.attributes.per_page",
@@ -8634,7 +8638,7 @@
     ],
     "page_texts": 26732,
     "root_texts": 3,
-    "server_texts": 13942,
+    "server_texts": 13943,
     "groups": [
       {
         "languages": "all",
@@ -22762,6 +22766,7 @@
           "validation.attributes.organization",
           "validation.attributes.organization_id",
           "validation.attributes.os",
+          "validation.attributes.others",
           "validation.attributes.outcome",
           "validation.attributes.output_limit_kb",
           "validation.attributes.own_disk_limit",

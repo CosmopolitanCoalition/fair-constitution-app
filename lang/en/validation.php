@@ -712,6 +712,7 @@ return [
         'organization' => 'organization',
         'organization_id' => 'organization id',
         'os' => 'os',
+        'others' => 'texts of other people',
         'outcome' => 'outcome',
         'output_limit_kb' => 'output limit kb',
         'own_disk_limit' => 'own disk limit',

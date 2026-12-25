@@ -207,7 +207,7 @@ class ArchiveReader
         $parts = $this->wanted($parts, (bool) $row->include_messages, (bool) $row->include_others, $fresh);
         $counts['message_files'] = $fresh['message_files'] - $counts['message_files']; // the count of this read, not of every run
         if ($row->run_id === null) {
-            $row->run_id = $this->ledger->start((string) $row->created_by, self::LEDGER, $row->origin === 'box' ? (string) $row->path : 'upload: '.$row->name, false,
+            $row->run_id = $this->ledger->start((string) $row->created_by, self::LEDGER, $row->origin === 'box' ? (string) $row->path : (string) $row->name, false,
                 $row->owner_type === 'organization' ? ['organization', (string) $row->owner_id] : null);
             DB::table(ArchiveFiles::TABLE)->where('id', $row->id)->update(['run_id' => $row->run_id, 'platform' => $platform]);
         } else {

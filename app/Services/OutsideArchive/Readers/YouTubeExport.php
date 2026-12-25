@@ -18,6 +18,19 @@ use App\Services\OutsideArchive\ExportSource;
  */
 class YouTubeExport extends ExportReader
 {
+    /** What the names of the columns hold. Google adds a word behind some of them. */
+    private const CREATED = 'create timestamp';
+
+    private const PUBLISHED = 'publish timestamp';
+
+    private const TITLE = 'video title';
+
+    private const ABOUT = 'video description';
+
+    private const POST = 'post text';
+
+    private const COMMENT = 'comment text';
+
     /** @var array<string, list<string>>|null the films, by the letters and digits of their name */
     private ?array $films = null;
 
@@ -125,11 +138,11 @@ class YouTubeExport extends ExportReader
         if ($id === '') {
             return [];
         }
-        $title = self::column($row, 'video title');
+        $title = self::column($row, self::TITLE);
         $who = self::column($row, 'privacy');
 
         return [new ArchivedPost(
-            basis: 'video'."\0".$id, at: self::date(self::column($row, 'publish timestamp', 'create timestamp')), text: self::column($row, 'video description'),
+            basis: 'video'."\0".$id, at: self::date(self::column($row, self::PUBLISHED, self::CREATED)), text: self::column($row, self::ABOUT),
             kind: 'video', media: $title !== '' ? [['title' => $title]] : [], outsideId: $id, title: $title !== '' ? $title : null,
             link: 'https://www.youtube.com/watch?v='.rawurlencode($id), audience: $who !== '' ? $who : null,
         )];
@@ -140,7 +153,7 @@ class YouTubeExport extends ExportReader
         $id = self::text($row['post id'] ?? null);
 
         return $id === '' ? [] : [new ArchivedPost(
-            basis: 'post'."\0".$id, at: self::date(self::column($row, 'create timestamp', 'publish timestamp')), text: self::words(self::column($row, 'post text')),
+            basis: 'post'."\0".$id, at: self::date(self::column($row, self::CREATED, self::PUBLISHED)), text: self::words(self::column($row, self::POST)),
             outsideId: $id, link: 'https://www.youtube.com/post/'.rawurlencode($id),
         )];
     }
@@ -150,7 +163,7 @@ class YouTubeExport extends ExportReader
         $id = self::text($row['comment id'] ?? null);
 
         return $id === '' ? [] : [new ArchivedPost(
-            basis: 'comment'."\0".$id, at: self::date(self::column($row, 'create timestamp')), text: self::words(self::column($row, 'comment text')), kind: 'answer', outsideId: $id,
+            basis: 'comment'."\0".$id, at: self::date(self::column($row, self::CREATED)), text: self::words(self::column($row, self::COMMENT)), kind: 'answer', outsideId: $id,
         )];
     }
 

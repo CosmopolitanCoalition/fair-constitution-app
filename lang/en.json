@@ -15504,6 +15504,7 @@
     "validation.attributes.organization": "organization",
     "validation.attributes.organization_id": "organization id",
     "validation.attributes.os": "os",
+    "validation.attributes.others": "texts of other people",
     "validation.attributes.outcome": "outcome",
     "validation.attributes.output_limit_kb": "output limit kb",
     "validation.attributes.own_disk_limit": "own disk limit",
