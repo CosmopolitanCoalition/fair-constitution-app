@@ -15482,6 +15482,7 @@
     "validation.attributes.group_id": "group id",
     "validation.attributes.grouping": "grouping",
     "validation.attributes.guest_access": "guest access",
+    "validation.attributes.guests": "guests",
     "validation.attributes.guide": "guide",
     "validation.attributes.guild_id": "guild id",
     "validation.attributes.handle": "handle",
