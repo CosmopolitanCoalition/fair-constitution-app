@@ -12,6 +12,7 @@ import Btn from '@/Components/Ui/Btn.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 import StatusChip from '@/Components/Mesh/StatusChip.vue';
 import { attachMapRemote, mapRemoteWords } from '@/lib/mapRemote.js';
+import { nameZoomButtons } from '@/lib/mapWords.js';
 import { addProtomapsBasemap } from '@/lib/protomapsBasemap.js';
 import { inLanes, MAX_SHAPES, shapeZoom } from '@/lib/mapEntries.js';
 import { boxesOnMap, statusKey, statusLook } from '@/lib/meshStatus.js';
@@ -87,6 +88,7 @@ onMounted(async () => {
     await import('leaflet/dist/leaflet.css');
     if (gone || !el.value) return;
     map = L.map(el.value, { zoomControl: true, attributionControl: true, worldCopyJump: true, minZoom: 1 });
+    nameZoomButtons(map, t);
     remoteOff = attachMapRemote(map, mapRemoteWords(t));
     map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
     map.attributionControl.addAttribution(t('c_civic.residency.attr_boundaries') + ' &copy; <a href="https://www.geoboundaries.org/" target="_blank" rel="noopener">geoBoundaries</a>');

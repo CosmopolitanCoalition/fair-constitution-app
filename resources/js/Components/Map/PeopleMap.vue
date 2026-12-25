@@ -15,6 +15,7 @@ import Field from '@/Components/Ui/Field.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 import MapEntryCard from '@/Components/Map/MapEntryCard.vue';
 import { attachMapRemote, mapRemoteWords } from '@/lib/mapRemote.js';
+import { nameZoomButtons } from '@/lib/mapWords.js';
 import { addProtomapsBasemap } from '@/lib/protomapsBasemap.js';
 import { groupEntries, inLanes, KINDS, MAX_SHAPES, shapeZoom, viewUrl } from '@/lib/mapEntries.js';
 
@@ -150,6 +151,7 @@ onMounted(async () => {
     await import('leaflet/dist/leaflet.css');
     if (gone || !el.value) return;
     map = L.map(el.value, { zoomControl: true, attributionControl: true, worldCopyJump: true, minZoom: 1 });
+    nameZoomButtons(map, t);
     remoteOff = attachMapRemote(map, mapRemoteWords(t));
     map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
     map.attributionControl.addAttribution(t('c_civic.residency.attr_boundaries') + ' &copy; <a href="https://www.geoboundaries.org/" target="_blank" rel="noopener">geoBoundaries</a>');

@@ -64,3 +64,20 @@ test('a guide card that stands first under the page title has a heading of level
         assert.match(read(`resources/js/Pages/${file}.vue`), /<FlowLaunchCards [^\n]*:level="2" \/>/, file);
     }
 });
+
+test('a list keeps its own role, so its items stay items', () => {
+    // axe listitem: role="status", "log", "region" or "alert" stands on a box around the list.
+    const KEEPS = new Set(['list', 'listbox', 'menu', 'menubar', 'tree', 'tablist', 'group', 'radiogroup', 'presentation', 'none']);
+    const found = [];
+    for (const file of pages) {
+        for (const [tag, role] of read(`resources/js/${file}`).matchAll(/<(?:ul|ol)\b(?:"[^"]*"|[^">])*?\srole="([a-z]+)"/g)) if (!KEEPS.has(role)) found.push(`${file} ${tag.slice(0, 60)}`);
+    }
+    assert.deepEqual(found, []);
+});
+
+test('each map with zoom buttons names them in the language of the reader', () => {
+    for (const file of pages) {
+        const s = read(`resources/js/${file}`);
+        if (/zoomControl:\s*true/.test(s)) assert.match(s, /nameZoomButtons\(/, file);
+    }
+});

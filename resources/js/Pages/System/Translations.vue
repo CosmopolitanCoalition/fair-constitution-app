@@ -836,38 +836,38 @@ onUnmounted(() => { if (pkgTimer) clearInterval(pkgTimer); });
                                 </template>
                                 <template v-if="r.report.placeholders?.length">
                                     <h4>{{ t('c_personal.lpk_placeholders_title', 'Placeholders that do not match') }}</h4>
-                                    <ul tabindex="0" role="region" :aria-label="t('c_frame.scroll_box')" class="lpk-list" data-no-i18n>
+                                    <div tabindex="0" role="region" :aria-label="t('c_frame.scroll_box')" class="lpk-list" data-no-i18n><ul>
                                         <li v-for="(x, i) in r.report.placeholders" :key="'p' + i">
                                             <code>{{ x.namespace }} · {{ x.key }}</code>
                                             <span class="gloss">{{ t('c_personal.lpk_expected_found', 'English has {expected}. The package has {found}.', { named: { expected: (x.expected || []).join(' ') || '0', found: (x.found || []).join(' ') || '0' } }) }}</span>
                                         </li>
-                                    </ul>
+                                    </ul></div>
                                 </template>
                                 <template v-if="r.report.unknown?.length">
                                     <h4>{{ t('c_personal.lpk_unknown_title', 'Keys the app does not have') }}</h4>
-                                    <ul tabindex="0" role="region" :aria-label="t('c_frame.scroll_box')" class="lpk-list" data-no-i18n>
+                                    <div tabindex="0" role="region" :aria-label="t('c_frame.scroll_box')" class="lpk-list" data-no-i18n><ul>
                                         <li v-for="(x, i) in r.report.unknown" :key="'u' + i"><code>{{ x.namespace }} · {{ x.key }}</code></li>
-                                    </ul>
+                                    </ul></div>
                                 </template>
                                 <template v-if="lpkOtherRejections(r).length">
                                     <h4>{{ t('c_personal.lpk_other_title', 'Other refused lines') }}</h4>
-                                    <ul tabindex="0" role="region" :aria-label="t('c_frame.scroll_box')" class="lpk-list" data-no-i18n>
+                                    <div tabindex="0" role="region" :aria-label="t('c_frame.scroll_box')" class="lpk-list" data-no-i18n><ul>
                                         <li v-for="(x, i) in lpkOtherRejections(r)" :key="'r' + i">
                                             <code>{{ x.namespace }} · {{ x.key }}</code> <span class="gloss">{{ x.reason }}</span>
                                         </li>
-                                    </ul>
+                                    </ul></div>
                                 </template>
                                 <template v-if="r.report.missing_keys?.length">
                                     <h4>{{ t('c_personal.lpk_missing_title', 'Not in the package') }}</h4>
-                                    <ul tabindex="0" role="region" :aria-label="t('c_frame.scroll_box')" class="lpk-list" data-no-i18n>
+                                    <div tabindex="0" role="region" :aria-label="t('c_frame.scroll_box')" class="lpk-list" data-no-i18n><ul>
                                         <li v-for="(x, i) in r.report.missing_keys" :key="'m' + i"><code>{{ x.namespace }} · {{ x.key }}</code></li>
-                                    </ul>
+                                    </ul></div>
                                 </template>
                                 <template v-if="r.report.skipped?.length">
                                     <h4>{{ t('c_personal.lpk_skipped_title', 'Files that were not read') }}</h4>
-                                    <ul tabindex="0" role="region" :aria-label="t('c_frame.scroll_box')" class="lpk-list" data-no-i18n>
+                                    <div tabindex="0" role="region" :aria-label="t('c_frame.scroll_box')" class="lpk-list" data-no-i18n><ul>
                                         <li v-for="(x, i) in r.report.skipped" :key="'s' + i"><code>{{ x.file }}</code> <span class="gloss">{{ x.reason }}</span></li>
-                                    </ul>
+                                    </ul></div>
                                 </template>
                                 <p class="gloss">{{ t('c_personal.lpk_list_limit', 'Each list shows the first 200 lines. The counts are complete.') }}</p>
                             </details>
@@ -1020,7 +1020,9 @@ onUnmounted(() => { if (pkgTimer) clearInterval(pkgTimer); });
 .lpk-report { margin-block-start: var(--space-2, 0.5rem); }
 .lpk-report summary { cursor: pointer; }
 .lpk-report h4 { margin: var(--space-2, 0.5rem) 0 0; font-size: 0.9rem; }
-.lpk-counts, .lpk-list { margin: var(--space-1, 0.25rem) 0 0; padding-inline-start: 1.1rem; }
+.lpk-counts, .lpk-list { margin: var(--space-1, 0.25rem) 0 0; }
+.lpk-counts, .lpk-list > ul { padding-inline-start: 1.1rem; }
+.lpk-list > ul { margin: 0; }
 .lpk-list { max-height: 14rem; overflow: auto; }
 .lpk-list code { overflow-wrap: anywhere; }
 .pkg-request { display: flex; flex-wrap: wrap; gap: var(--space-3, 0.75rem); align-items: flex-end; }

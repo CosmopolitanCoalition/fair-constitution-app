@@ -67,7 +67,7 @@ async function save() {
             <h4 class="bx-h3">{{ t('c_personal.cbr_risk') }}</h4>
             <p>{{ b.risk }}</p>
             <p v-if="b.lacks" class="frame-row-s"><Icon name="info" size="sm" /> {{ b.lacks }}</p>
-            <ul role="status" class="bx-marks"><li v-for="(line, i) in b.lines" :key="i"><Icon name="info" size="sm" />{{ line }}</li></ul>
+            <div role="status"><ul class="bx-marks"><li v-for="(line, i) in b.lines" :key="i"><Icon name="info" size="sm" />{{ line }}</li></ul></div>
 
             <form v-if="b.id === 'telegram' && canProgram" class="wz-form" @submit.prevent="save">
                 <h4 class="bx-h3">{{ t('c_personal.cbr_tel_title') }}</h4>

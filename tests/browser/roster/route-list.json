@@ -256,7 +256,7 @@
   {"uri":"/connections/services/list","name":"connections.accounts.names","middleware":["auth","throttle:120,1,jv-mac-names","web"],"kind":"data","components":[],"wheres":{}},
   {"uri":"/connections/services/{provider}/oauth/callback","name":"connections.services.oauth.callback","middleware":["auth","throttle:20,1,jv-oauth-callback","web"],"kind":"redirect","components":[],"wheres":{}},
   {"uri":"/connections/services/{provider}/oauth/start","name":"connections.services.oauth.start","middleware":["auth","throttle:20,1,jv-oauth-start","web"],"kind":"redirect","components":[],"wheres":{}},
-  {"uri":"/connections/services/{provider}/setup","name":"connections.services.setup","middleware":["auth","web"],"kind":"page","components":["Personal/ServiceSetup"],"wheres":{},"samples":["/connections/services/azure_costs/setup","/connections/services/bluesky/setup"]},
+  {"uri":"/connections/services/{provider}/setup","name":"connections.services.setup","middleware":["auth","web"],"kind":"page","components":["Personal/ServiceSetup"],"wheres":{},"samples":["/connections/services/bluesky/setup","/connections/services/cloudflare/setup"]},
   {"uri":"/connections/services/{provider}/setup/choices","name":"connections.services.setup.choices","middleware":["auth","throttle:60,1,jv-guide-choices","web"],"kind":"data","components":[],"wheres":{}},
   {"uri":"/connections/setup/{recipe}","name":"connections.setup.node","middleware":["auth","web"],"kind":"page","components":["Personal/ServiceSetup"],"wheres":{"recipe":"[a-z_]+"},"samples":["/connections/setup/mail_imap"]},
   {"uri":"/constitutional-challenges","name":"judiciary.challenges.index","middleware":["auth","web"],"kind":"page","components":["Judiciary/ConstitutionalChallenge"],"wheres":{}},

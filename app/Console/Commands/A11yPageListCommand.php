@@ -7,6 +7,8 @@ namespace App\Console\Commands;
 use App\Services\Flows\Box\SetupHelp;
 use App\Services\Flows\FlowRegistry;
 use App\Services\Integrations\ConnectGuides;
+use App\Services\Integrations\Integrations;
+use App\Services\Integrations\SetupRecipes;
 use App\Services\Node\FirstRun;
 use App\Services\Payments\Providers\PaymentProviders;
 use App\Support\SetupSteps;
@@ -96,6 +98,8 @@ final class A11yPageListCommand extends Command
         $flows = rescue(fn () => app(FlowRegistry::class)->ids(), [], false);
         $guides = rescue(fn () => ConnectGuides::ids(), [], false);
         $pay = rescue(fn () => array_values(array_intersect(PaymentProviders::ids(), $guides)), [], false);
+        // A guide that only an organization can open has no page at the address of a person (it answers 404).
+        $own = rescue(fn () => array_values(array_filter($guides, static fn (string $id): bool => Integrations::validKey($id) && SetupRecipes::service($id) !== null)), [], false);
         $help = rescue(fn () => array_keys(SetupHelp::all()), [], false);
         $at = static fn (string $base, array $ids): array => array_map(static fn ($id): string => $base.$id, $ids);
 
@@ -105,7 +109,7 @@ final class A11yPageListCommand extends Command
             '/setup/stage/{id}' => $at('/setup/stage/', array_slice($rehearsal, 0, 2)),
             '/setup/personal/{step?}' => $at('/setup/personal/', FirstRun::STEPS),
             '/setup/step/{n}' => $at('/setup/step/', range(0, 6)),
-            '/connections/services/{provider}/setup' => array_map(static fn (string $id): string => "/connections/services/$id/setup", array_slice($guides, 0, 2)),
+            '/connections/services/{provider}/setup' => array_map(static fn (string $id): string => "/connections/services/$id/setup", array_slice($own, 0, 2)),
             '/connections/payments/{provider}/setup' => array_map(static fn (string $id): string => "/connections/payments/$id/setup", $pay),
             '/connections/setup/{recipe}' => ['/connections/setup/mail_imap'],
             '/help/setup/{service}' => $at('/help/setup/', array_slice($help, 0, 2)),

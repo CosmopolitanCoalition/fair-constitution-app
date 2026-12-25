@@ -7,6 +7,7 @@
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { attachMapRemote, mapRemoteWords } from '@/lib/mapRemote';
+import { nameZoomButtons } from '@/lib/mapWords.js';
 import { addProtomapsBasemap } from '@/lib/protomapsBasemap';
 import { squareAt } from '@/lib/mapSquare.js';
 
@@ -66,6 +67,7 @@ onMounted(async () => {
     if (gone || !el.value) return;
     // keyboard: false, as on the other small maps: the buttons beside the map do the same by key.
     map = L.map(el.value, { keyboard: false, zoomControl: true, attributionControl: true, worldCopyJump: true });
+    nameZoomButtons(map, t);
     remoteOff = attachMapRemote(map, mapRemoteWords(t));
     map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
     map.attributionControl.addAttribution(t('c_civic.residency.attr_boundaries') + ' &copy; <a href="https://www.geoboundaries.org/" target="_blank" rel="noopener">geoBoundaries</a>');
