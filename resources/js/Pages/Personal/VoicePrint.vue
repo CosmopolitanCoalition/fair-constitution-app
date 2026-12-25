@@ -6,6 +6,9 @@
  * leaves this node. They delete it here at any time. A voice alone never opens private items, a
  * locked area, a payment or a vote: the shared display still asks for a PIN or a passkey.
  *
+ * Work row W-1119: the person agrees here, apart from teaching the voice, that meetings use the print to write the
+ * own name beside the own words. It is off until the person presses the switch.
+ *
  * Lane R1b: the page in the Me pattern. One card for the print (state as a chip with a word, the
  * actions at the card foot), one card for the rules as a list of rows.
  */
@@ -14,6 +17,7 @@ import { useI18n } from 'vue-i18n';
 import MePage from '@/Components/Me/MePage.vue';
 import FrameCard from '@/Components/Frame/FrameCard.vue';
 import Btn from '@/Components/Ui/Btn.vue';
+import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
@@ -24,10 +28,10 @@ const localeFmt = useLocaleFormat();
 const state = ref({ print: props.print, waiting: props.waiting, can_enrol: props.can_enrol });
 const busy = ref(false), error = ref(''), notice = ref('');
 
-async function call(method, path, done) {
+async function call(method, path, done, body = null) {
     busy.value = true; error.value = ''; notice.value = '';
     try {
-        const r = await csrfFetch(path, { method, headers: { Accept: 'application/json' } });
+        const r = await csrfFetch(path, { method, headers: { Accept: 'application/json', ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined });
         const j = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error(j.message || t('c_personal.failed'));
         state.value = j;
@@ -38,6 +42,11 @@ const start = () => call('POST', '/settings/voice-print/start', t('c_personal.pa
 function remove() {
     if (!window.confirm(t('c_personal.pas_print_delete_confirm'))) return;
     call('DELETE', '/settings/voice-print', t('c_personal.pas_print_deleted'));
+}
+async function agree(box) {
+    const on = box.checked;
+    await call('POST', '/settings/voice-print/meetings', on ? t('c_personal.pas_print_meet_given') : t('c_personal.pas_print_meet_taken'), { on });
+    box.checked = state.value.print.meetings; // a refused act leaves the box as it was
 }
 const refresh = () => call('GET', '/settings/voice-print/data', '');
 const when = v => { try { return localeFmt.dateTime(v); } catch { return v; } };
@@ -77,6 +86,13 @@ const RULES = [
                 <Btn variant="primary" :disabled="busy || !state.can_enrol" @click="start"><Icon name="mic" size="sm" />{{ state.print.enrolled ? t('c_personal.pas_print_again') : t('c_personal.pas_print_start') }}</Btn>
                 <Btn v-if="state.print.enrolled || state.waiting" variant="danger" :disabled="busy" @click="remove">{{ t('c_personal.pas_print_delete') }}</Btn>
             </div>
+        </FrameCard>
+
+        <FrameCard :title="t('c_personal.pas_print_meet')" mark="users" space="me">
+            <p id="vp-meet-what">{{ t('c_personal.pas_print_meet_what') }}</p>
+            <p class="frame-row-s">{{ t('c_personal.pas_print_meet_note') }}</p>
+            <p v-if="!state.print.enrolled" class="frame-row-s">{{ t('c_personal.pas_print_meet_first') }}</p>
+            <CheckboxField v-else :model-value="state.print.meetings" aria-describedby="vp-meet-what" :disabled="busy || (!state.print.meetings && !state.can_enrol)" @change="agree($event.target)">{{ t('c_personal.pas_print_meet_switch') }}</CheckboxField>
         </FrameCard>
 
         <FrameCard :title="t('c_personal.pas_print_rules')" mark="shield" space="me">

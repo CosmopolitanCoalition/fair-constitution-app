@@ -69,6 +69,7 @@
   "open_page": "Open the transcript page",
   "past_title": "Earlier transcripts of this room",
   "unknown_speaker": "Speaker not known",
+  "named_by_voice": "named by voice",
   "corrected": "a correction",
   "translated": "a translation",
   "error": "The transcript did not answer. Try again.",

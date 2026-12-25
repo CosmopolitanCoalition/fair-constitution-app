@@ -17,6 +17,10 @@ use Illuminate\Support\Str;
  *
  * A match only proposes a person. It never signs anybody in and never opens anything: SpeakerGate
  * decides what a proposal is good for.
+ *
+ * Work row W-1119: a meeting may use the print to write the name of the person beside the own words, and only
+ * when the person agreed to that (meetings_at). Enrolling a voice is no such agreement: the person gives it apart, and
+ * takes it back at any time. It ends with the print.
  */
 class VoicePrints
 {
@@ -40,12 +44,36 @@ class VoicePrints
         return $this->ready() && DB::table('voice_prints')->where('user_id', $userId)->exists();
     }
 
-    /** @return array{enrolled: bool, samples: int, model: string, updated_at: ?string} */
+    /** Can this box keep the agreement on meetings? A box that did not migrate yet cannot. */
+    public function meetingsReady(): bool
+    {
+        return $this->ready() && Schema::hasColumn('voice_prints', 'meetings_at');
+    }
+
+    /** The person agrees that meetings use the own print, or takes that back. False when there is no print. */
+    public function setMeetings(string $userId, bool $agree): bool
+    {
+        return $this->meetingsReady() && DB::table('voice_prints')->where('user_id', $userId)->update(['meetings_at' => $agree ? now() : null]) > 0;
+    }
+
+    /**
+     * Those of the given people whose print a meeting may use.
+     *
+     * @param  list<string>  $userIds
+     * @return list<string>
+     */
+    public function agreed(array $userIds): array
+    {
+        return $userIds === [] || ! $this->meetingsReady() ? [] : DB::table('voice_prints')->whereIn('user_id', array_slice(array_values($userIds), 0, 1000))->whereNotNull('meetings_at')
+            ->orderBy('user_id')->pluck('user_id')->map(fn ($id) => (string) $id)->all();
+    }
+
+    /** @return array{enrolled: bool, samples: int, model: string, updated_at: ?string, meetings: bool} */
     public function status(string $userId): array
     {
-        $row = $this->ready() ? DB::table('voice_prints')->where('user_id', $userId)->first(['samples', 'model', 'updated_at']) : null;
+        $row = $this->ready() ? DB::table('voice_prints')->where('user_id', $userId)->first() : null;
 
-        return ['enrolled' => $row !== null, 'samples' => (int) ($row->samples ?? 0), 'model' => (string) ($row->model ?? ''), 'updated_at' => $row?->updated_at !== null ? (string) $row->updated_at : null];
+        return ['meetings' => ($row->meetings_at ?? null) !== null, 'enrolled' => $row !== null, 'samples' => (int) ($row->samples ?? 0), 'model' => (string) ($row->model ?? ''), 'updated_at' => $row?->updated_at !== null ? (string) $row->updated_at : null];
     }
 
     /**

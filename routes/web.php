@@ -826,6 +826,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/settings/voice-print', [$pas, 'page'])->name('settings.voice-print');
     Route::get('/settings/voice-print/data', [$pas, 'printData'])->middleware('throttle:60,1,pas-print-data')->name('settings.voice-print.data');
     Route::post('/settings/voice-print/start', [$pas, 'start'])->middleware('throttle:10,1,pas-print-start')->name('settings.voice-print.start');
+    Route::post('/settings/voice-print/meetings', [$pas, 'meetings'])->middleware('throttle:20,1,pas-print-meetings')->name('settings.voice-print.meetings');
     Route::delete('/settings/voice-print', [$pas, 'delete'])->middleware('throttle:20,1,pas-print-delete')->name('settings.voice-print.delete');
 });
 

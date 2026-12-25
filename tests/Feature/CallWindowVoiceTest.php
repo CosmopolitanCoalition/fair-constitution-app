@@ -28,7 +28,7 @@ class CallWindowVoiceTest extends TestCase
         'take the call off the top' => 'top_off', 'put the call back in the app' => 'top_off',
         'keep the stream on top' => 'stream_top', 'close the stream' => 'stream_close', 'stop watching' => 'stream_close',
         'mute me' => 'mute', 'unmute me' => 'unmute', 'turn on my camera' => 'camera_on', 'turn off my camera' => 'camera_off', 'leave the call' => 'leave',
-        'turn on the transcript' => 'transcript_on', 'stop the transcript of this call' => 'transcript_off', 'turn on captions' => 'captions_on', 'turn off captions' => 'captions_off',
+        'turn on the transcript' => 'transcript_on', 'stop the transcript of this call' => 'transcript_off', 'turn on the speaker names' => 'speakers_on', 'tell the voices apart' => 'speakers_on', 'switch the speaker names off' => 'speakers_off', 'turn on captions' => 'captions_on', 'turn off captions' => 'captions_off',
         'broadcast this call' => 'broadcast_on', 'stop the broadcast' => 'broadcast_off', 'what is on in this call' => 'meeting_state',
     ];
 

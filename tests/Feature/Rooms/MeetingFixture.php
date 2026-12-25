@@ -119,7 +119,7 @@ trait MeetingFixture
         foreach (['2026_11_02_120000_create_personal_workspace_tables', '2026_12_03_140000_create_user_integrations_table', '2026_12_12_140000_owned_credentials',
             '2026_11_02_130000_create_dock_states_table', '2026_12_13_110000_create_room_broadcasts_table', '2027_01_17_100000_create_meeting_transcripts_tables',
             '2027_01_19_110000_transcript_off_power_and_service_choices', '2027_01_29_160000_create_room_broadcast_refusals', '2027_01_31_110000_broadcast_place_states', '2027_02_01_110000_create_room_cohosts',
-            '2027_02_06_110000_create_meeting_recordings'] as $file) {
+            '2027_02_06_110000_create_meeting_recordings', '2026_12_27_170000_create_display_places_and_voice_prints', '2027_02_06_130000_add_meeting_speaker_names'] as $file) {
             (require base_path('database/migrations/'.$file.'.php'))->up();
         }
         if (! Route::has('meeting.state')) {

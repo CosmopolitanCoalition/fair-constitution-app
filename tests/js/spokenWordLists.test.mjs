@@ -199,6 +199,7 @@ const READERS = [
     ['app/Services/Assistant/Memory/KeywordRecall.php', 0],
     ['app/Services/Flows/Find/FlowFind.php', 1], // the English ending -ing, as in FlowMatch
     ['app/Services/Integrations/DeviceActions.php', 0],
+    ['app/Services/Assistant/MeetingTools.php', 0],
     ['app/Services/Outside/TwilioVoice.php', 3], // codes of the telephone service
 ];
 

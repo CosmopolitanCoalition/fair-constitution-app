@@ -9,9 +9,9 @@
    opens the choice, and "keep the call on top" shows a button when the window did not open. */
 export const CALL_WINDOW_ACT = 'call_window';
 export const CALL_WINDOW_ACTS = ['share', 'share_stop', 'top', 'top_off', 'stream_top', 'stream_close', 'mute', 'unmute', 'camera_on', 'camera_off', 'leave',
-    'transcript_on', 'transcript_off', 'recording_on', 'recording_off', 'captions_on', 'captions_off', 'broadcast_on', 'broadcast_off', 'meeting_state'];
+    'transcript_on', 'transcript_off', 'speakers_on', 'speakers_off', 'recording_on', 'recording_off', 'captions_on', 'captions_off', 'broadcast_on', 'broadcast_off', 'meeting_state'];
 /** The acts on the running parts of the meeting (lib/meetingState.js does them). */
-export const MEETING_ACTS = CALL_WINDOW_ACTS.slice(-9);
+export const MEETING_ACTS = CALL_WINDOW_ACTS.slice(-11);
 
 /**
  * What runs in this browser: 'call', 'stream' or both. The shell keeps the answer up to date. The display and the drawer

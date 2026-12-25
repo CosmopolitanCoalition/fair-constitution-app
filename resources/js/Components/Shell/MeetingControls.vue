@@ -48,10 +48,11 @@ const { t } = useI18n();
 const call = useCall();
 const { items, source } = useMeeting(() => ({ room: props.room, jurisdictionId: props.jurisdictionId, guest: props.guest }));
 
-const ICONS = { transcript: 'file-text', recording: 'record', captions: 'captions', broadcast: 'radio' };
-const label = (key) => ({ transcript: t('c_dock.mt_transcript'), recording: t('c_dock.mt_recording'), captions: t('c_dock.mt_captions'), broadcast: t('c_dock.mt_broadcast') }[key] ?? key);
+const ICONS = { transcript: 'file-text', speakers: 'users', recording: 'record', captions: 'captions', broadcast: 'radio' };
+const label = (key) => ({ transcript: t('c_dock.mt_transcript'), speakers: t('c_dock.mt_speakers'), recording: t('c_dock.mt_recording'), captions: t('c_dock.mt_captions'), broadcast: t('c_dock.mt_broadcast') }[key] ?? key);
 function sign(item) {
     if (item.key === 'transcript') return item.by_rule ? t('c_dock.mt_transcript_rule') : item.by ? t('c_dock.mt_transcript_by', { name: item.by }) : t('c_dock.mt_transcript_on');
+    if (item.key === 'speakers') return (item.by ? t('c_dock.mt_speakers_by', { name: item.by }) : t('c_dock.mt_speakers_on')) + (item.waits ? ' ' + t('c_dock.mt_speakers_waits') : '');
     if (item.key === 'recording') return (item.by ? t('c_dock.mt_recording_by', { name: item.by }) : t('c_dock.mt_recording_on')) + (item.waits ? ' ' + t('c_dock.mt_recording_waits') : '');
     if (item.key === 'captions') return t('c_dock.mt_captions_on');
     return item.by ? t('c_dock.mt_broadcast_by', { name: item.by }) : t('c_dock.mt_broadcast_on');
@@ -64,6 +65,8 @@ const captions = computed(() => items.value.find((x) => x.key === 'captions') ??
 const isOn = (item) => (item.key === 'captions' ? (captionChoice.on ?? item.mine) && (item.can_on || item.can_off) : item.on);
 const may = (item) => !props.guest && (item.can_on || item.can_off);
 const locked = computed(() => (props.guest || props.compact ? [] : items.value.filter((x) => !may(x) && x.why)));
+// While the names of the speakers are on: what this person can do, so the own name stands beside the own words.
+const voice = computed(() => (props.guest || props.compact ? null : items.value.find((x) => x.key === 'speakers' && x.on)?.voice ?? null));
 const inCall = computed(() => inCallOf(props.room, call));
 const joinFirst = (item) => ['broadcast', 'recording'].includes(item.key) && !item.on && !inCall.value;
 
@@ -190,6 +193,9 @@ onBeforeUnmount(() => { if (release) { release(); captionChoice.bars -= 1; } });
         </div>
         <p v-if="!props.guest && !props.compact && items.some((x) => may(x) && joinFirst(x))" class="meeting-bar__note">{{ t('c_dock.mt_join_first') }}</p>
         <p v-for="x in locked" :key="'why-' + x.key" class="meeting-bar__note">{{ t('c_dock.mt_why', { item: label(x.key), why: x.why }) }}</p>
+
+        <p v-if="voice" class="meeting-bar__note">{{ voice === 'on' ? t('c_dock.mt_voice_on') : voice === 'off' ? t('c_dock.mt_voice_off') : t('c_dock.mt_voice_none') }}
+            <Link href="/settings/voice-print">{{ t('c_dock.mt_voice_page') }}</Link></p>
 
         <form v-if="open === 'transcript'" class="meeting-bar__form" @submit.prevent="stopTranscript" @keydown.esc.stop="open = null">
             <label>{{ t('c_dock.mt_reason') }}

@@ -8,10 +8,12 @@ use App\Models\MatrixRoom;
 use App\Models\User;
 use App\Services\Broadcast\Broadcasts;
 use App\Services\Broadcast\Cohosts;
+use App\Services\Display\VoicePrints;
 use App\Services\Recordings\MeetingRecordings;
 use App\Services\Recordings\RecordingFiles;
 use App\Services\Recordings\RecordingSizing;
 use App\Services\Transcripts\LiveCaptions;
+use App\Services\Transcripts\MeetingSpeakers;
 use App\Services\Transcripts\MeetingTranscripts;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
@@ -22,7 +24,7 @@ use RuntimeException;
  * spoken words (Voice\CallWindowVoice) and the assistant tools (MeetingTools) all read this class.
  *
  * A PART OF A MEETING (an "item") says:
- *   key          transcript | recording | captions | broadcast (KEYS names the order; a later part adds its own key)
+ *   key          transcript | speakers | recording | captions | broadcast (KEYS names the order; a later part adds its own key)
  *   on           the part runs now in this room. Every person in the call sees it
  *   mine         it runs for or by this person
  *   by           who turned it on, or null
@@ -39,9 +41,13 @@ use RuntimeException;
  * published by itself at the end), waits (its device sends nothing now), hours (the room on the disk) and
  * past (the address of the earlier recordings this person may watch).
  *
+ * The speaker names say also: waits (the speaker service does not answer now) and voice (this person: 'none' taught
+ * the box no voice, 'off' did and did not agree to its use in meetings, 'on' agreed).
+ *
  * NO RULE IS HERE. Each part has its owner and its rules stay there:
  *   transcript   MeetingTranscripts and TranscriptPower: the presiding role or the owner of the room.
  *                Off in a public body: only with the power the body gave, and with a reason
+ *   speakers     MeetingSpeakers: the presiding person or the owner of the room, while a transcript is kept
  *   recording    MeetingRecordings: the presiding person or the owner of the room starts it from the browser
  *                (lib/callRecording.js); that person and the host end it
  *   captions     LiveCaptions: any person who may read the room, for that person. Nobody is told who
@@ -60,6 +66,8 @@ class MeetingState
 {
     public const TRANSCRIPT = 'transcript';
 
+    public const SPEAKERS = 'speakers';
+
     public const RECORDING = 'recording';
 
     public const CAPTIONS = 'captions';
@@ -67,7 +75,7 @@ class MeetingState
     public const BROADCAST = 'broadcast';
 
     /** The parts, in the order a person sees them. */
-    public const KEYS = [self::TRANSCRIPT, self::RECORDING, self::CAPTIONS, self::BROADCAST];
+    public const KEYS = [self::TRANSCRIPT, self::SPEAKERS, self::RECORDING, self::CAPTIONS, self::BROADCAST];
 
     /** The body or private room behind a call room: the entity of the Matrix room => the kind of GuestCalls. */
     private const KINDS = [
@@ -84,6 +92,7 @@ class MeetingState
         private readonly Broadcasts $broadcasts,
         private readonly Cohosts $cohosts,
         private readonly MeetingRecordings $recordings,
+        private readonly MeetingSpeakers $speakers,
     ) {}
 
     // =========================================================================
@@ -142,6 +151,7 @@ class MeetingState
             'kind' => $ref['kind'] ?? null, 'id' => $ref['id'] ?? null,
             'items' => array_values(array_filter([
                 $ref === null ? null : $this->transcript($user, $ref),
+                $ref === null ? null : $this->speakersOf($user, $ref),
                 $ref === null ? $this->recordingAway($user, $place) : $this->recording($user, $ref),
                 $ref === null ? null : $this->captionsOf($user, $ref),
                 $this->broadcast($user, $place),
@@ -209,6 +219,27 @@ class MeetingState
                 $on && ! $ref['private'] => __('The transcript of a public body is part of its record. The presiding person stops it only when the body gave that power by its own decision.'),
                 default => __('Only the presiding person or the owner of this room changes this.'),
             },
+        ]);
+    }
+
+    /** @return array<string, mixed>|null */
+    private function speakersOf(?User $user, array $ref): ?array
+    {
+        if (! $this->speakers->built()) {
+            return null;
+        }
+        $s = $this->speakers->state($user, $ref);
+        if (! $s['on'] && ! $this->transcripts->mayTurn($user, $ref)) {
+            // It is off, and this person may not turn it on: there is nothing to say.
+            return null;
+        }
+        $voice = $user === null ? null : app(VoicePrints::class)->status((string) $user->getKey());
+
+        return self::row(self::SPEAKERS, [
+            'on' => $s['on'], 'mine' => $s['by'] !== null && $s['by'] === (string) $user?->getKey(),
+            'by' => $s['by'] === null ? null : (CandidacyPanel::displayNames([$s['by']])[$s['by']] ?? null),
+            'can_on' => $s['can_on'], 'can_off' => $s['can_off'], 'why' => $s['can_on'] || $s['can_off'] ? null : $s['why'], 'waits' => $s['waits'],
+            'voice' => $voice === null ? null : (! $voice['enrolled'] ? 'none' : ($voice['meetings'] ? 'on' : 'off')),
         ]);
     }
 
@@ -353,7 +384,9 @@ class MeetingState
 
             return;
         }
-        if ($key === self::CAPTIONS) {
+        if ($key === self::SPEAKERS) {
+            $this->speakers->turn($by, $ref, $on);
+        } elseif ($key === self::CAPTIONS) {
             $on ? $this->captions->want($by, $ref) : $this->captions->stop($by, $ref);
         } elseif ($key === self::TRANSCRIPT) {
             if (! $on) {

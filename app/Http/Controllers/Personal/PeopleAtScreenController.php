@@ -117,6 +117,20 @@ class PeopleAtScreenController extends Controller
         return $this->printState($r);
     }
 
+    /**
+     * Work row W-1119: the person agrees that meetings use the own voice print to write the own name, or takes that back.
+     * The agreement is given on the person's own device, as the enrolment is. Taking it back works everywhere.
+     */
+    public function meetings(Request $r)
+    {
+        DisplaySession::refuseGuestWrite($r);
+        $agree = (bool) $r->validate(['on' => 'required|boolean'])['on'];
+        abort_if($agree && (DisplaySession::mode($r) !== null || DisplaySession::openedByPin($r)), 403, __('Do this from your own device, or after you unlock the display with your passkey.'));
+        abort_unless($this->prints->setMeetings($this->me($r), $agree) || ! $agree, 422, __('Teach this box your voice first.'));
+
+        return $this->printState($r);
+    }
+
     /** The person deletes their voice print. A waiting enrolment ends too. */
     public function delete(Request $r)
     {
@@ -132,7 +146,7 @@ class PeopleAtScreenController extends Controller
     private function printState(Request $r): array
     {
         if (DisplaySession::mode($r) !== null) {
-            return ['print' => ['enrolled' => false, 'samples' => 0, 'model' => '', 'updated_at' => null], 'waiting' => false, 'can_enrol' => false];
+            return ['print' => ['meetings' => false, 'enrolled' => false, 'samples' => 0, 'model' => '', 'updated_at' => null], 'waiting' => false, 'can_enrol' => false];
         }
         $uid = $this->me($r);
         $waiting = false;

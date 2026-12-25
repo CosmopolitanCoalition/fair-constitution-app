@@ -55,7 +55,7 @@ Calls and text messages.
 
 ### What runs in my call (`mtg_state`)
 
-- What it does: Say what runs in the call you are in now: the transcript, the recording, the captions and the broadcast, who turned each one on, and what you may change.
+- What it does: Say what runs in the call you are in now: the transcript, the speaker names, the recording, the captions and the broadcast, who turned each one on, and what you may change.
 - Reads: The call you are in, and the state of its room.
 - Writes: Nothing.
 - Approval: It reads only. It changes nothing.
@@ -65,12 +65,22 @@ Calls and text messages.
 
 ### Turn a part of my call on or off (`mtg_turn`)
 
-- What it does: Turn the transcript or the captions of the call you are in on or off, or stop a recording or a broadcast. Give item and state, or the person's words in text. To stop the transcript of a public body, give the reason. A recording and a broadcast start in the call window, where the person makes the choice.
+- What it does: Turn the transcript, the speaker names or the captions of the call you are in on or off, or stop a recording or a broadcast. Give item and state, or the person's words in text. To stop the transcript of a public body, give the reason. A recording and a broadcast start in the call window, where the person makes the choice.
 - Reads: The call you are in, and the state of its room.
-- Writes: The transcript, the recording, your captions or the broadcast of the room, as far as the rules of the room let you.
+- Writes: The transcript, the speaker names, the recording, your captions or the broadcast of the room, as far as the rules of the room let you.
 - Approval: It makes a change that you can undo.
 - Smallest device level: S1 (a device that only speaks).
 - Words that start it: "Turn on the transcript of my call", "Turn off the transcript of my call", "Turn on the transcript", "Turn off the transcript", "Start the transcript", "Stop the transcript".
+- State: Built.
+
+### My voice in meetings (`mtg_voice`)
+
+- What it does: Say whether meetings may use your voice print to write your name beside your words, or take that agreement back. Give state off, or the person's words in text. To give the agreement, the person presses the switch on the page Your voice.
+- Reads: Whether this box has your voice print, and your agreement.
+- Writes: Your agreement, when you take it back.
+- Approval: It makes a change that you can undo.
+- Smallest device level: S1 (a device that only speaks).
+- Words that start it: "Do meetings use my voice", "May meetings use my voice", "Is my voice used in meetings", "Stop using my voice in meetings", "Do not use my voice in meetings", "Use my voice in meetings", "Let meetings use my voice".
 - State: Built.
 
 ### Send on a messaging channel (`chn_send`)

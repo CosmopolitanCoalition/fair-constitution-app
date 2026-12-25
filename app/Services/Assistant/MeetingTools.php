@@ -4,6 +4,8 @@ namespace App\Services\Assistant;
 
 use App\Models\User;
 use App\Services\Assistant\Voice\CallWindowVoice;
+use App\Services\Assistant\Voice\CommandWords;
+use App\Services\Display\VoicePrints;
 use App\Services\Rooms\MeetingState;
 use RuntimeException;
 
@@ -12,9 +14,12 @@ use RuntimeException;
  * the spoken words of a call (Voice\CallWindowVoice).
  *
  *   mtg_state   says what is on, who turned it on and what the person may change. Reads only.
- *   mtg_turn    turns the transcript or the captions on or off, or ends a recording or a broadcast. Both start
+ *   mtg_turn    turns the transcript, the speaker names or the captions on or off, or ends a recording or a broadcast. Both start
  *               in the call window: the person makes the choice there, and the picture comes from
  *               the browser of the person.
+ *
+ *   mtg_voice   says whether meetings may use the voice print of the person, and takes that agreement back. The
+ *               person GIVES it with a press on the own voice page: a room speaker hears everybody in the room.
  *
  * The rules are those of the control bar: MeetingState asks the owner of each part.
  */
@@ -24,7 +29,9 @@ class MeetingTools
 
     public const TURN = 'mtg_turn';
 
-    public const TOOLS = [self::STATE, self::TURN];
+    public const VOICE = 'mtg_voice';
+
+    public const TOOLS = [self::STATE, self::TURN, self::VOICE];
 
     public function __construct(private readonly MeetingState $meeting) {}
 
@@ -34,6 +41,9 @@ class MeetingTools
      */
     public function run(string $userId, string $toolId, array $args): array
     {
+        if ($toolId === self::VOICE) {
+            return $this->voice($userId, $args);
+        }
         $user = User::query()->find($userId);
         $place = $user === null ? null : $this->meeting->current($userId);
         if ($place === null || ! $this->meeting->mayRead($user, $place)) {
@@ -44,11 +54,38 @@ class MeetingTools
         }
         [$key, $on] = $this->wanted($args);
         if ($key === null || $on === null) {
-            return ['text' => __('Say what goes on or off: the transcript, the recording, the captions or the broadcast.'), 'data' => $this->data($user, $place)];
+            return ['text' => __('Say what goes on or off: the transcript, the speaker names, the recording, the captions or the broadcast.'), 'data' => $this->data($user, $place)];
         }
         $reason = is_string($args['reason'] ?? null) ? $args['reason'] : null;
 
         return ['text' => $this->turn($user, $place, $key, $on, $reason) ?? $this->sentence($user, $place), 'data' => $this->data($user, $place)];
+    }
+
+    /**
+     * @param  array<string, mixed>  $args
+     * @return array{text: string, data: array<string, mixed>}
+     */
+    private function voice(string $userId, array $args): array
+    {
+        $prints = app(VoicePrints::class);
+        $now = $prints->status($userId);
+        $lists = CommandWords::current();
+        $words = is_string($args['text'] ?? null) ? $lists->heard($args['text'], 'command_lead', 'room_tail') : '';
+        $state = in_array($args['state'] ?? null, ['on', 'off'], true) ? $args['state'] : ($lists->is('mtg_voice_off', $words) ? 'off' : ($lists->is('mtg_voice_on', $words) ? 'on' : null));
+        if ($state === 'off' && $now['meetings']) {
+            $prints->setMeetings($userId, false);
+            $now['meetings'] = false;
+            $text = __('Meetings do not use your voice print any more.');
+        } else {
+            $text = match (true) {
+                ! $now['enrolled'] => __('This box has no voice print of you, so no meeting uses one.'),
+                $now['meetings'] => __('Meetings may use your voice print to write your name beside your words.'),
+                $state === 'on' => __('Open the page Your voice in your settings and press the switch there. Only your own press lets meetings use your voice print.'),
+                default => __('Meetings do not use your voice print.'),
+            };
+        }
+
+        return ['text' => $text, 'data' => ['enrolled' => $now['enrolled'], 'meetings' => $now['meetings'], 'page' => '/settings/voice-print']];
     }
 
     /**
@@ -131,6 +168,7 @@ class MeetingTools
                 $out[] = match ($item['key']) {
                     MeetingState::TRANSCRIPT => $item['by_rule'] ? __('The transcript is on. The record rule of this body keeps it.')
                         : ($item['by'] === null ? __('The transcript is on.') : __('The transcript is on. :name turned it on.', ['name' => $item['by']])),
+                    MeetingState::SPEAKERS => $item['by'] === null ? __('The box tells the voices of a shared device apart.') : __('The box tells the voices of a shared device apart. :name turned it on.', ['name' => $item['by']]),
                     MeetingState::RECORDING => $item['by'] === null ? __('This call is recorded.') : __('This call is recorded. :name records it.', ['name' => $item['by']]),
                     MeetingState::CAPTIONS => __('A person in this call reads captions. The words are not kept.'),
                     default => $item['by'] === null ? __('This call goes out as a broadcast.') : __('This call goes out as a broadcast. :name sends it.', ['name' => $item['by']]),

@@ -278,3 +278,28 @@ test('the bar stands in every place that shows a call, and the parts compile wit
     const bar = await read('Components/Shell/MeetingControls.vue');
     for (const [, key] of php.matchAll(/public const [A-Z]+ = '([a-z_]+)';/g)) assert.match(bar, new RegExp(`ICONS = \\{[^}]*${key}:`), key);
 });
+
+test('the names of the speakers are a switch of the host, and each person reads what it means for them', async (t) => {
+    const box = { items: [item('transcript', { on: true, can_off: true }), item('speakers', { can_on: true, waits: false, voice: 'off' })] };
+    box.onPost = (b) => { box.items = [box.items[0], item('speakers', { on: b.on, can_off: b.on, can_on: !b.on, by: 'Ann', waits: false, voice: 'off' })]; };
+    const s = await store(box);
+    const own = await bar(t, s);
+    assert.ok(own.names().includes('Speaker names off'), own.names().join('|'));
+    assert.doesNotMatch(own.text(), /You did not agree/);
+    await own.press('Speaker names');
+    assert.deepEqual([s.log.posts.at(-1)[1].item, s.log.posts.at(-1)[1].on], ['speakers', true]);
+    assert.match(own.text(), /Ann turned it on\. It names only people who agreed\./);
+    assert.match(own.text(), /You did not agree that meetings use your voice print/);
+    const page = nodes(own.at).find((n) => n.props.href === '/settings/voice-print');
+    assert.equal(textOf(page).trim(), 'Your voice');
+
+    // A person with no switch sees the sign, and learns that a service is away.
+    box.items = [item('speakers', { on: true, waits: true, voice: 'none' })];
+    const other = await store(box);
+    const seen = await bar(t, other);
+    assert.deepEqual(seen.names(), []);
+    assert.match(seen.text(), /The speaker service does not answer now/);
+    assert.match(seen.text(), /This box does not know your voice/);
+    // A guest has no voice page.
+    assert.doesNotMatch((await bar(t, await store(box), { guest: true })).text(), /This box does not know your voice/);
+});

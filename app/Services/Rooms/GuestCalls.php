@@ -465,6 +465,14 @@ class GuestCalls
     /** @return list<string> the public names of the seated officers of a room */
     private function officerNames(array $ref): array
     {
+        $ids = $this->officers($ref);
+
+        return $ids === [] ? [] : rescue(fn () => array_values(array_map('strval', array_filter(app(PublicRoomNames::class)->forUsers($ids)))), [], false);
+    }
+
+    /** @return list<string> the user ids of the seated officers of the body of a room; a private room has none */
+    public function officers(array $ref): array
+    {
         try {
             $ids = match ($ref['kind']) {
                 'legislature' => LegislatureMember::query()->where('legislature_id', $ref['id'])->current()->limit(2000)->pluck('user_id')->all(),
@@ -474,9 +482,8 @@ class GuestCalls
                     ->live()->with('member:id,user_id')->limit(200)->get()->pluck('member.user_id')->all(),
                 default => [],
             };
-            $ids = array_values(array_filter(array_map('strval', $ids)));
 
-            return $ids === [] ? [] : array_values(array_map('strval', array_filter(app(PublicRoomNames::class)->forUsers($ids))));
+            return array_values(array_filter(array_map('strval', $ids)));
         } catch (Throwable) {
             return [];
         }
