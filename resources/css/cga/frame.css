@@ -145,6 +145,15 @@
   .frame-head .cmdbar-caret, .frame-head .frame-tools .which-box { display: none; }
 }
 
+/* The screen of a car with the largest text (W-1110): 1024 pixels hold 39 rem, so the row is as crowded as the row of a
+   phone. The tools of a guest take a row of their own, and the name of the space gives way to the name of the page. */
+@container frame-head (max-width: 40rem) {
+  .frame-head .hdr-row--guest { flex-wrap: wrap; }
+  .frame-head .hdr-row--guest .frame-tools { flex: 0 1 auto; flex-wrap: wrap; justify-content: flex-end; margin-inline-start: auto; min-inline-size: 0; max-inline-size: 100%; }
+  .frame-head .frame-space-name { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+  .frame-head .frame-page-name { display: block; overflow: visible; overflow-wrap: break-word; -webkit-line-clamp: none; }
+}
+
 /* A phone on its side and a small tablet: the row holds the title and the buttons. The labels go,
    messages, keys and the "served by" chip go, and the title keeps its room (W-0548). */
 @media (max-width: 60rem) {

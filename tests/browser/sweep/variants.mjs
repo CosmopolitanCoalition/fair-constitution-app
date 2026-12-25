@@ -3,11 +3,15 @@
 // text size) and the second width change in the open page, so they cost no load.
 export const PHONE = { width: 320, height: 640 };
 export const DESKTOP = { width: 1440, height: 900 };
+export const TV = { width: 1920, height: 1080 };
+export const CAR = { width: 1024, height: 600 };
 
-/** lang = the locale the page takes; pseudo = the test language of the word list; real = the word list as it stands. */
+/** lang = the locale the page takes; pseudo = the test language of the word list; real = the word list as it stands; device = the kind of screen that a person chose on it (lib/deviceMode.js). */
 export const VARIANTS = {
     desktop: { at: DESKTOP, theme: 'dark', lang: 'en', dir: 'ltr' },
     phone: { at: PHONE, theme: 'light', lang: 'en', dir: 'ltr' },
+    tv: { at: TV, theme: 'dark', lang: 'en', dir: 'ltr', device: 'tv' },
+    car: { at: CAR, theme: 'dark', lang: 'en', dir: 'ltr', device: 'car' },
     'en-XA': { at: PHONE, theme: 'light', lang: 'en', dir: 'ltr', pseudo: 'en-XA' },
     rtl: { at: PHONE, theme: 'light', lang: 'ar', dir: 'rtl', pseudo: 'rtl' },
     long: { at: PHONE, theme: 'light', lang: 'de', dir: 'ltr', pseudo: 'long' },

@@ -246,6 +246,7 @@ async function runUnit(browser, unit, o, kept) {
             answers.push(await res.text().catch(() => ''));
         });
         page.on('dialog', (d) => d.dismiss().catch(() => {}));
+        if (v.device) await page.addInitScript((d) => { try { localStorage.setItem('cga.deviceMode', d); } catch { /* storage is closed */ } }, v.device);
         await page.addInitScript(dressPage, { theme: v.theme, lang: v.lang, dir: v.dir, change: v.lang !== 'en' });
         const res = await page.goto(unit.url, { waitUntil: 'domcontentloaded', timeout: 60_000 });
         const got = new URL(page.url()).pathname;
@@ -273,6 +274,7 @@ async function runUnit(browser, unit, o, kept) {
         if (now !== unit.url) result.shown_at = now;
         const shown = await page.evaluate(() => ({ lang: document.documentElement.lang, dir: document.documentElement.dir, title: document.title }));
         result.shown = shown;
+        if (v.device) result.device = await page.evaluate(() => document.documentElement.dataset.device || '');
         const props = await page.evaluate(() => window.__sweepProps || '');
         // A page that the server writes itself has no app data: all its text is text of the server.
         if (!props && unit.variant === 'en-XA') answers.push(await page.evaluate(() => document.title + ' ' + document.body.innerText + ' ' + [...document.querySelectorAll('[aria-label], [title], [placeholder], img[alt]')].map((e) => ['aria-label', 'title', 'placeholder', 'alt'].map((a) => e.getAttribute(a) || '').join(' ')).join(' ')));

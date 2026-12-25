@@ -81,3 +81,12 @@ test('each map with zoom buttons names them in the language of the reader', () =
         if (/zoomControl:\s*true/.test(s)) assert.match(s, /nameZoomButtons\(/, file);
     }
 });
+
+test('the header holds in the view of a car with the largest text', () => {
+    // 16 px x 1.25 (car) x 1.3 (largest text) = 26 px for one rem, so 1024 px hold 39.4 rem.
+    const css = read('resources/css/cga/frame.css');
+    const block = css.match(/@container frame-head \(max-width: 40rem\) \{([\s\S]*?)\n\}/)[1];
+    assert.match(block, /\.hdr-row--guest \{ flex-wrap: wrap; \}/);
+    assert.match(block, /\.frame-space-name \{ position: absolute;/);
+    assert.ok(1024 / (16 * 1.25 * 1.3) < 40);
+});
