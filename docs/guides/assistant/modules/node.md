@@ -163,6 +163,26 @@ Health of this box and outside accounts.
 - Words that start it: "Stop the WhatsApp bridge", "Stop the Signal bridge", "Stop the Telegram bridge", "Stop the Discord bridge", "Turn off the bridge to", "Stop the bridge to".
 - State: Built.
 
+### Linked chat accounts (`brg_accounts`)
+
+- What it does: Say which of your own WhatsApp, Signal, Telegram and Discord accounts are linked to this box, and if a link must be made again.
+- Reads: The state of your own links. No message is read.
+- Writes: Nothing.
+- Approval: It reads only. It changes nothing.
+- Smallest device level: S1 (a device that only speaks).
+- Words that start it: "Which chat accounts are linked", "Is my WhatsApp linked", "Is my Signal linked", "Is my Telegram linked", "Is my Discord linked", "Does my WhatsApp link work".
+- State: Built.
+
+### Unlink a chat account (`brg_unlink`)
+
+- What it does: Unlink your own WhatsApp, Signal, Telegram or Discord account from this box. The chats that are here stay.
+- Reads: The state of your own links.
+- Writes: It signs your account out of the bridge, after you approve it.
+- Approval: It asks you first. It acts only after you approve the card.
+- Smallest device level: S1 (a device that only speaks).
+- Words that start it: "Unlink my WhatsApp", "Unlink my Signal", "Unlink my Telegram", "Unlink my Discord", "Take my WhatsApp off this box", "Take my Signal off this box".
+- State: Built.
+
 ### Server status (`server_status`)
 
 - What it does: Read box and service health.

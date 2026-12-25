@@ -87,6 +87,8 @@ class SecurityHiddenInstructionsTest extends TestCase
         'nbx_status',
         // W-1118: which bridge runs, from this box's own rows.
         'brg_status',
+        // W-1118: the state of the person's own links. The bridge gives a state word; its sentences are never read.
+        'brg_accounts',
         // Lane follower-counts: the kept numbers of followers, from this box's own tables.
         'flc_followers', 'tkr_queue', 'sit_status',
         // W-1109: the tasks of the person's lists, from this box's own tables.
