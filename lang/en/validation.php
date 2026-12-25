@@ -616,6 +616,7 @@ return [
         'linked' => 'linked',
         'list' => 'list',
         'listed' => 'listed',
+        'live' => 'live',
         'lng' => 'lng',
         'locale' => 'locale',
         'location' => 'location',

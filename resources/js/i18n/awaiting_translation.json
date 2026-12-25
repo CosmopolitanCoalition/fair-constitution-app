@@ -2,7 +2,7 @@
   "note": "Made by scripts/i18n/awaiting.mjs. English text that waits for a translation; it renders as the English fallback until then. \"finished\" names each finished language and what it lacks since then. \"waiting\" names what the other languages lack. Do not edit by hand.",
   "finished": {
     "es": {
-      "texts": 2423,
+      "texts": 2424,
       "namespaces": [
         "c_connlist.json",
         "c_worklist.json"
@@ -2188,6 +2188,7 @@
         "validation.attributes.keep_words",
         "validation.attributes.label_id",
         "validation.attributes.list",
+        "validation.attributes.live",
         "validation.attributes.mail",
         "validation.attributes.max_minutes",
         "validation.attributes.minute_price",
@@ -2228,7 +2229,7 @@
       ]
     },
     "fr": {
-      "texts": 2423,
+      "texts": 2424,
       "namespaces": [
         "c_connlist.json",
         "c_worklist.json"
@@ -4414,6 +4415,7 @@
         "validation.attributes.keep_words",
         "validation.attributes.label_id",
         "validation.attributes.list",
+        "validation.attributes.live",
         "validation.attributes.mail",
         "validation.attributes.max_minutes",
         "validation.attributes.minute_price",
@@ -4454,7 +4456,7 @@
       ]
     },
     "it": {
-      "texts": 2423,
+      "texts": 2424,
       "namespaces": [
         "c_connlist.json",
         "c_worklist.json"
@@ -6640,6 +6642,7 @@
         "validation.attributes.keep_words",
         "validation.attributes.label_id",
         "validation.attributes.list",
+        "validation.attributes.live",
         "validation.attributes.mail",
         "validation.attributes.max_minutes",
         "validation.attributes.minute_price",
@@ -6680,7 +6683,7 @@
       ]
     },
     "pt": {
-      "texts": 2423,
+      "texts": 2424,
       "namespaces": [
         "c_connlist.json",
         "c_worklist.json"
@@ -8866,6 +8869,7 @@
         "validation.attributes.keep_words",
         "validation.attributes.label_id",
         "validation.attributes.list",
+        "validation.attributes.live",
         "validation.attributes.mail",
         "validation.attributes.max_minutes",
         "validation.attributes.minute_price",
@@ -8982,7 +8986,7 @@
     ],
     "page_texts": 26810,
     "root_texts": 3,
-    "server_texts": 13947,
+    "server_texts": 13948,
     "groups": [
       {
         "languages": "all",
@@ -23019,6 +23023,7 @@
           "validation.attributes.linked",
           "validation.attributes.list",
           "validation.attributes.listed",
+          "validation.attributes.live",
           "validation.attributes.lng",
           "validation.attributes.locale",
           "validation.attributes.location",

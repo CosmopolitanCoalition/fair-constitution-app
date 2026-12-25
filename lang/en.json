@@ -15413,6 +15413,7 @@
     "validation.attributes.linked": "linked",
     "validation.attributes.list": "list",
     "validation.attributes.listed": "listed",
+    "validation.attributes.live": "live",
     "validation.attributes.lng": "lng",
     "validation.attributes.locale": "locale",
     "validation.attributes.location": "location",
