@@ -691,7 +691,7 @@ class ImportToolsTest extends TestCase
         $notes = collect($view['commands'])->firstWhere('kind', 'notes');
         $this->assertSame('php artisan import:notes ann@example.test /path/to/notes-folder --dry-run', $notes['dry_line']);
         // Work row W-0827 added the posts line.
-        $this->assertCount(8, $view['commands']);
+        $this->assertCount(9, $view['commands']);
         $this->assertCount(1, $view['runs'], 'A person sees their own runs.');
         $this->assertSame(1, $view['runs'][0]['written']);
 
