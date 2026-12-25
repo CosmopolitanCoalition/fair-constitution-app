@@ -54,15 +54,16 @@ class EarlierTurns
             })
             ->where(fn ($w) => $w->where('role', 'user')->orWhereNull('tool')->orWhereIn('tool', ['', 'memory', 'propose_memory']))
             ->whereNotIn('body', [__(TurnRedactor::BALLOT), __(LockedAnswers::STORED)])
-            ->orderByDesc('created_at')->limit(self::READ)->select(['id', 'role', 'body', 'created_at']);
+            ->orderByDesc('created_at')->limit(self::READ)->select(['id', 'role', 'body', 'created_at', 'user_id']);
         $hit = 'case when lower(body) like ? then 1 else 0 end';
         $score = implode(' + ', array_fill(0, count($words), $hit));
         $like = array_map(fn ($w) => '%'.$w.'%', $words);
         $rows = DB::query()->fromSub($folded, 'm')->whereRaw("($score) > 0", $like)
-            ->orderByRaw("($score) desc", $like)->orderByDesc('created_at')->orderBy('id')->limit(self::LINES)->get(['role', 'body', 'created_at']);
+            ->orderByRaw("($score) desc", $like)->orderByDesc('created_at')->orderBy('id')->limit(self::LINES)->get(['role', 'body', 'created_at', 'user_id']);
+        $names = ConversationRows::shared($conversation) ? ConversationRows::names($rows) : [];
 
         return $rows->sortBy('created_at')->map(fn ($m) => substr((string) $m->created_at, 0, 10).' '
-            .($m->role === 'assistant' ? 'Assistant: ' : 'Person: ').self::around(TurnRedactor::text((string) $m->body), $words))->values()->all();
+            .($m->role === 'assistant' ? 'Assistant: ' : 'Person: ').ConversationRows::said($m, $names, self::around(TurnRedactor::text((string) $m->body), $words)))->values()->all();
     }
 
     /**

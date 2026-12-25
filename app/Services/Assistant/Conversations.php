@@ -4,7 +4,10 @@ namespace App\Services\Assistant;
 
 use App\Services\Assistant\Brain\BrainRoster;
 use App\Services\Assistant\Sessions\AssistantBook;
+use App\Services\Assistant\Sessions\AssistantRights;
+use App\Services\Assistant\Sessions\ConversationRows;
 use App\Services\Assistant\Sessions\EarlierTurns;
+use App\Services\Assistant\Sessions\SharedSessions;
 use App\Services\Assistant\Upkeep\ConversationUpkeep;
 use Illuminate\Support\Facades\DB;
 
@@ -40,7 +43,18 @@ class Conversations
      */
     public function turn(object $conversation, string $userId, string $message, bool $commands = false, ?array $device = null, array $chat = []): array
     {
-        $assistant = $this->book->adopt($conversation, $userId);
+        $shared = ConversationRows::shared($conversation);
+        $assistant = $shared ? $this->book->of($conversation) : $this->book->adopt($conversation, $userId);
+        if ($shared) {
+            // The right is asked again here, whoever calls. An answer made for a person who left a moment ago is not started.
+            abort_unless(app(AssistantRights::class)->talks($conversation, $userId), 403, __('You can read this assistant. You cannot write to it.'));
+            $conversation = clone $conversation;
+            $conversation->brain = app(SharedSessions::class)->brain((string) $assistant->id, $userId);
+            $chat['model_note'] = app(SharedSessions::class)->modelNote($assistant, $conversation->brain);
+        }
+        if ($assistant !== null) {
+            $chat['session'] = app(SharedSessions::class)->scope($assistant, $conversation, $userId);
+        }
         $device ??= $this->one->device(null);
         $turn = $this->one->begin($userId, $message, 'typed', $device, [], $conversation);
         $earlier = $turn['ballot'] ? [] : rescue(fn () => app(EarlierTurns::class)->lines($conversation, $message), [], false);

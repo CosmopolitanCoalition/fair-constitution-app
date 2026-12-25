@@ -290,7 +290,9 @@ class CodingAgent
             'conversation_id' => is_string($chat['conversation'] ?? null) ? $chat['conversation'] : null,
             'status' => 'queued', 'request' => mb_substr($message, 0, 4000),
             'turn' => json_encode(['role' => mb_substr(trim((string) ($chat['role'] ?? '')), 0, 2000), 'summary' => mb_substr(trim((string) ($chat['summary'] ?? '')), 0, 6000), 'history' => $recent]
-                + (empty($chat['earlier']) ? [] : ['earlier' => $chat['earlier']])),
+                + (empty($chat['earlier']) ? [] : ['earlier' => $chat['earlier']])
+                // W-1113: the assistant the turn belongs to. Its tool list is read again when the queue runs the turn.
+                + (($chat['session'] ?? null) instanceof \App\Services\Assistant\Sessions\SessionScope ? ['assistant' => $chat['session']->assistantId] : [])),
             'command' => $s['command'], 'working_folder' => $s['working_folder'],
             'created_at' => now(), 'updated_at' => now(),
         ]);

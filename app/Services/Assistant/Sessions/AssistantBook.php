@@ -3,6 +3,7 @@
 namespace App\Services\Assistant\Sessions;
 
 use App\Services\Assistant\OneConversation;
+use App\Services\Assistant\ToolCatalog;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -61,7 +62,7 @@ class AssistantBook
     /**
      * Make an assistant.
      *
-     * @param  array{name?: ?string, subject?: ?string, directive?: ?string, brain?: ?string, keep?: ?string, template?: ?string}  $values
+     * @param  array{name?: ?string, subject?: ?string, directive?: ?string, brain?: ?string, keep?: ?string, template?: ?string, tool_groups?: ?list<string>}  $values
      */
     public function create(string $ownerKind, string $ownerId, ?string $madeBy, array $values = []): string
     {
@@ -69,7 +70,7 @@ class AssistantBook
             throw new \InvalidArgumentException($ownerKind);
         }
         $id = (string) Str::uuid();
-        DB::table('assistants')->insert(self::clean($values) + [
+        DB::table('assistants')->insert(self::clean($values) + self::groups($values) + AssistantRights::defaults($ownerKind) + [
             'id' => $id, 'owner_kind' => $ownerKind, 'owner_id' => $ownerId, 'made_by' => $madeBy,
             'keep' => ($values['keep'] ?? null) === self::THROWAWAY ? self::THROWAWAY : self::KEPT,
             'last_used_at' => now(), 'created_at' => now(), 'updated_at' => now(),
@@ -83,7 +84,13 @@ class AssistantBook
     {
         $id = $conversation->assistant_id ?? null;
 
-        return $id === null || ! $this->ready() ? null : DB::table('assistants')->where('id', $id)->whereNull('deleted_at')->first();
+        return $id === null ? null : $this->find((string) $id);
+    }
+
+    /** One assistant that is not deleted. It says nothing about who may use it: AssistantRights does. */
+    public function find(string $id): ?object
+    {
+        return ! Str::isUuid($id) || ! $this->ready() ? null : DB::table('assistants')->where('id', $id)->whereNull('deleted_at')->first();
     }
 
     /** The assistant of a saved chat of this person. A chat with none gets a personal one, which takes over its role text. */
@@ -139,11 +146,11 @@ class AssistantBook
     /**
      * Change the assistant. Only the fields given are changed.
      *
-     * @param  array{name?: ?string, subject?: ?string, directive?: ?string, brain?: ?string, keep?: string}  $values
+     * @param  array{name?: ?string, subject?: ?string, directive?: ?string, brain?: ?string, keep?: string, tool_groups?: ?list<string>}  $values
      */
     public function update(string $assistantId, array $values): void
     {
-        $set = self::clean($values) + (($values['keep'] ?? null) === self::KEPT ? ['keep' => self::KEPT] : []);
+        $set = self::clean($values) + self::groups($values) + (($values['keep'] ?? null) === self::KEPT ? ['keep' => self::KEPT] : []);
         if ($set !== []) {
             DB::table('assistants')->where('id', $assistantId)->whereNull('deleted_at')->update($set + ['updated_at' => now()]);
         }
@@ -155,13 +162,13 @@ class AssistantBook
         DB::table('assistants')->where('id', $assistantId)->update(['last_used_at' => now()]);
     }
 
-    /** Remove a personal assistant that has no conversation left. Another one stays. */
+    /** Remove a personal assistant that has no conversation left. A named one stays, with its directive and its memories: its person made it on purpose. */
     public function dropEmpty(?string $assistantId, string $userId): void
     {
         if ($assistantId === null || ! $this->ready() || DB::table('assistant_conversations')->where('assistant_id', $assistantId)->whereNull('deleted_at')->exists()) {
             return;
         }
-        DB::table('assistants')->where('id', $assistantId)->where('owner_kind', self::PERSON)->where('owner_id', $userId)->whereNull('deleted_at')
+        DB::table('assistants')->where('id', $assistantId)->where('owner_kind', self::PERSON)->where('owner_id', $userId)->whereNull('name')->whereNull('deleted_at')
             ->update(['deleted_at' => now()]);
     }
 
@@ -185,7 +192,7 @@ class AssistantBook
                     return 0;
                 }
                 foreach (DB::table('assistant_conversations')->where('assistant_id', $id)->pluck('id') as $c) {
-                    foreach (['assistant_messages', 'assistant_conversation_summaries', 'assistant_brain_switches'] as $table) {
+                    foreach (['assistant_messages', 'assistant_conversation_summaries', 'assistant_brain_switches', 'assistant_conversation_people'] as $table) {
                         if (Schema::hasTable($table)) {
                             DB::table($table)->where('conversation_id', $c)->delete();
                         }
@@ -193,11 +200,43 @@ class AssistantBook
                     DB::table('assistant_conversations')->where('id', $c)->delete();
                 }
 
+                app(SessionMemories::class)->clear((string) $id);
+
                 return DB::table('assistants')->where('id', $id)->delete();
             });
         }
 
         return $done;
+    }
+
+    /**
+     * The tool list of an assistant, or null when it has none and every tool of the speaking person counts.
+     * A list that cannot be read gives no tool at all.
+     *
+     * @return ?list<string>
+     */
+    public static function toolGroups(object $assistant): ?array
+    {
+        $raw = $assistant->tool_groups ?? null;
+        if ($raw === null) {
+            return null;
+        }
+        $list = json_decode((string) $raw, true);
+
+        return is_array($list) ? array_values(array_filter($list, 'is_string')) : [];
+    }
+
+    /**
+     * @param  array<string, mixed>  $values
+     * @return array{tool_groups?: ?string}
+     */
+    private static function groups(array $values): array
+    {
+        if (! array_key_exists('tool_groups', $values)) {
+            return [];
+        }
+
+        return ['tool_groups' => is_array($values['tool_groups']) ? (string) json_encode(array_values(array_intersect(array_keys(ToolCatalog::TOOLKITS), $values['tool_groups']))) : null];
     }
 
     /**

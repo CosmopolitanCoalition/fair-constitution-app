@@ -91,18 +91,23 @@ class AssistantAccess
      * One tool call for a signed-in person. The answer carries the permit the handler needs, or the
      * sentence to say. A refusal is recorded.
      * $householdId is set for a turn on that household's shared display. Its switches then apply too.
+     * $session is set for a turn of a named or shared assistant (W-1113). Its tool list then applies too.
      *
      * @return array<string, mixed>  the decision, plus text (string) and permit (?Permit)
      */
-    public function call(string $userId, string $toolId, string $surface = 'assistant', ?string $householdId = null): array
+    public function call(string $userId, string $toolId, string $surface = 'assistant', ?string $householdId = null, ?Sessions\SessionScope $session = null): array
     {
-        $d = $this->decide($userId, $toolId, $householdId);
+        $d = $this->decide($userId, $toolId, $householdId, $session);
         if (! $d['allowed']) {
             // Lane sec-injection (W-0657): a tool that is not in the catalog is recorded under the name that was asked for,
             // so the record shows what a model tried to call after it read outside text.
             $this->record($userId, null, ['tool' => $d['tool'] ?? ($toolId !== '' ? $toolId : null)] + $d, $surface);
 
             return $d + ['text' => self::sentence($d['reason']), 'permit' => null];
+        }
+        if ($session !== null && $session->shared() && $session->readsHousehold($toolId)) {
+            // W-1113: other people read the answer. The call reads what this one household shares, as a call of a guest does, and no row of the person.
+            return $d + ['text' => '', 'permit' => new Permit(null, $toolId, 'read', [$session->ownerId], [], true, $this->lockedView(null, true))];
         }
         // The call runs. A shared store that an owner's policy leaves out of it is recorded, so the person reads why.
         if (($sharedId = self::SHARED_STORES[$toolId] ?? null) !== null) {
@@ -222,12 +227,16 @@ class AssistantAccess
      * May the assistant run this tool for this person right now? Nothing is recorded here, so the
      * tool list a model is shown can ask as often as it needs.
      * $householdId is set for a turn on that household's shared display. Its switches then apply too.
+     * $session is set for a turn of a named or shared assistant (W-1113). It can only refuse: every other step below still decides.
      *
      * @return array<string, mixed>  allowed, needs_approval, reason, tool, store, class, toolkit, need, households, writable
      */
-    public function decide(string $userId, string $toolId, ?string $householdId = null): array
+    public function decide(string $userId, string $toolId, ?string $householdId = null, ?Sessions\SessionScope $session = null): array
     {
         $tool = self::tool($toolId);
+        if ($session !== null && $tool !== null && ($no = $session->refusal($tool)) !== null) {
+            return $this->no($no, $tool);
+        }
         // The switches above the person, in order: the kit of the node (W-0533), the node, then the household (W-0525).
         $by = $this->catalog()->state($toolId, null, $householdId)['by'];
         if (isset(self::SWITCH_REASONS[$by])) {
@@ -251,6 +260,11 @@ class AssistantAccess
         if (($sharedId = self::SHARED_STORES[$toolId] ?? null) !== null) {
             $d['households'] = $this->households($userId, $sharedId, false, $choices);
             $d['writable'] = $d['households'] === [] ? [] : $this->households($userId, $sharedId, true, $choices);
+            if ($session !== null && $session->shared() && (! in_array($session->ownerId, $d['households'], true)
+                // Every member reads the answer, so a store the head keeps for the officers is not read here either.
+                || ($this->policy !== null && ! rescue(fn () => $this->policy->guestReads($session->ownerId, $sharedId), false, false)))) {
+                return ['owner_kind' => 'household', 'owner_id' => $session->ownerId] + $this->no('owner-not-shared', $tool, self::store($sharedId));
+            }
         }
 
         return $d;
@@ -529,6 +543,9 @@ class AssistantAccess
             $reason === 'relationship-ended' => __('You are no longer a member there. Your access ended when you left.'),
             $reason === 'sealed-until-released' => __('You are no longer a member there. That store is sealed until its owner releases it.'),
             $reason === 'former-read-only' => __('You are no longer a member there. You can read what was there when you left. You cannot change it.'),
+            // W-1113: the reasons of a named or shared assistant (Sessions\SessionScope).
+            $reason === 'not-this-assistant' => __('That tool is not in the list of this assistant. Whoever manages the assistant sets the list.'),
+            $reason === 'shared-private' => __('Other people read this conversation, so I do not use that here. Ask your own assistant.'),
             default => __('That is not available yet.'),
         };
     }

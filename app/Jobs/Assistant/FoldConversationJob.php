@@ -32,7 +32,8 @@ class FoldConversationJob implements ShouldQueue
     /** A job that broke leaves the conversation marked as failed, never as waiting. Its turns stay. */
     public function failed(?\Throwable $e): void
     {
-        rescue(fn () => DB::table('assistant_conversations')->where('id', $this->conversationId)->where('user_id', $this->userId)
+        rescue(fn () => DB::table('assistant_conversations')->where('id', $this->conversationId)
+            ->where(fn ($w) => $w->where('user_id', $this->userId)->orWhereNull('user_id'))
             ->update(['fold_state' => 'failed', 'fold_state_at' => now()]), null, false);
     }
 }

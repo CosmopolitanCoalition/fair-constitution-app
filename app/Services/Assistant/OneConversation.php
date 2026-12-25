@@ -21,7 +21,8 @@ use Illuminate\Support\Str;
  * field and removed. Every read is bounded by the conversation id and a limit.
  *
  * A saved chat (Conversations, W-1113) stores its turns through begin() and finish() too. It keeps
- * every turn: MAX_TURNS is a rule of the main conversation only.
+ * every turn: MAX_TURNS is a rule of the main conversation only. A conversation of a shared assistant
+ * does too. Its row carries no person, and Sessions\ConversationRows is the one place that says which rows a turn reads and writes.
  */
 class OneConversation
 {
@@ -165,8 +166,7 @@ class OneConversation
             $turn['history'] = $this->history($conversation);
             $turn['said_id'] = $this->insert($conversation, $userId, 'user', $ballot ? __(TurnRedactor::BALLOT) : $said, $channel, $device, $facts);
             if (self::untitled((string) $conversation->title) && ! $ballot) {
-                DB::table('assistant_conversations')->where('id', $conversation->id)->where('user_id', $userId)
-                    ->update(['title' => Str::limit(TurnRedactor::text($said), 60, '')]);
+                Sessions\ConversationRows::row($conversation, $userId)->update(['title' => Str::limit(TurnRedactor::text($said), 60, '')]);
             }
         }, null, false);
 
@@ -223,7 +223,7 @@ class OneConversation
             $answerId = $this->insert($conversation, $userId, 'assistant', $ballot ? __(TurnRedactor::BALLOT) : ($usedLocked ? __(\App\Services\Assistant\Locked\LockedAnswers::STORED) : (string) ($reply['text'] ?? '')), $channel, $device, $facts,
                 is_string($reply['mode'] ?? null) ? $reply['mode'] : null, $tool);
             $usage = is_array($reply['usage'] ?? null) ? $reply['usage'] : [];
-            DB::table('assistant_conversations')->where('id', $conversation->id)->where('user_id', $userId)->update([
+            Sessions\ConversationRows::row($conversation, $userId)->update([
                 'tokens_in' => DB::raw('tokens_in + '.(int) ($usage['in'] ?? 0)), 'tokens_out' => DB::raw('tokens_out + '.(int) ($usage['out'] ?? 0)), 'turns' => DB::raw('turns + 1'),
             ]);
             $this->fold($conversation, $userId);
@@ -378,9 +378,13 @@ class OneConversation
         \App\Services\Assistant\Upkeep\ConversationUpkeep::outsideSummary($q, $conversation);
 
         // Lane sec-injection (W-0657): the tool an answer used is kept with it, so the next turn knows that answer may repeat outside text.
-        return $q->orderByDesc('created_at')->orderByDesc('seq')->orderBy('role')->limit(self::HISTORY)->get(['role', 'body', 'tool', 'seq'])
+        $rows = $q->orderByDesc('created_at')->orderByDesc('seq')->orderBy('role')->limit(self::HISTORY)->get(['role', 'body', 'tool', 'seq', 'user_id']);
+        // W-1113: in a shared conversation the model reads who said each line.
+        $names = Sessions\ConversationRows::shared($conversation) ? Sessions\ConversationRows::names($rows) : [];
+
+        return $rows
             // A turn with no place can be from before the saved chats took secret values out (W-1113), so they are taken out here.
-            ->reverse()->map(fn ($m) => ['role' => (string) $m->role, 'text' => $m->seq === null ? TurnRedactor::text((string) $m->body) : (string) $m->body, 'tool' => $m->tool !== null ? (string) $m->tool : null])->values()->all();
+            ->reverse()->map(fn ($m) => ['role' => (string) $m->role, 'text' => Sessions\ConversationRows::said($m, $names, $m->seq === null ? TurnRedactor::text((string) $m->body) : (string) $m->body), 'tool' => $m->tool !== null ? (string) $m->tool : null])->values()->all();
     }
 
     /**
@@ -442,8 +446,7 @@ class OneConversation
 
         DB::transaction(function () use ($conversation, $userId, $role, $body, $channel, $device, $meta, $mode, $tool, $id) {
             $now = now();
-            DB::table('assistant_conversations')->where('id', $conversation->id)->where('user_id', $userId)
-                ->update(['revision' => DB::raw('revision + 1'), 'updated_at' => $now]);
+            Sessions\ConversationRows::row($conversation, $userId)->update(['revision' => DB::raw('revision + 1'), 'updated_at' => $now]);
             $seq = (int) DB::table('assistant_conversations')->where('id', $conversation->id)->value('revision');
             DB::table('assistant_messages')->insert([
                 'id' => $id, 'conversation_id' => $conversation->id, 'user_id' => $userId, 'role' => $role, 'body' => $body,
@@ -472,7 +475,7 @@ class OneConversation
         }
         // W-0602: a conversation with no title took its title from these words. The title goes back to what it was.
         if (self::untitled((string) $conversation->title)) {
-            DB::table('assistant_conversations')->where('id', $conversation->id)->where('user_id', $userId)->update(['title' => (string) $conversation->title]);
+            Sessions\ConversationRows::row($conversation, $userId)->update(['title' => (string) $conversation->title]);
         }
     }
 

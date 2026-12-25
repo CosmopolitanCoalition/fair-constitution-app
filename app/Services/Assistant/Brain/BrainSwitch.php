@@ -84,7 +84,9 @@ class BrainSwitch
     public function around(string $userId, string $message, array $history, array $chat, callable $answer): array
     {
         $guest = is_string($chat['guest_household'] ?? null) && $chat['guest_household'] !== '';
-        if ($guest || ! $this->roster->ready()) {
+        // W-1113: the managers of a shared assistant choose its model. No member switches it with words, and no private offer is made there.
+        $shared = ($chat['session'] ?? null) instanceof \App\Services\Assistant\Sessions\SessionScope && $chat['session']->shared();
+        if ($guest || $shared || ! $this->roster->ready()) {
             return $answer($history, $chat);
         }
         $conversation = is_string($chat['conversation'] ?? null) && Str::isUuid($chat['conversation']) ? $chat['conversation'] : null;
@@ -100,7 +102,9 @@ class BrainSwitch
         [$history, $chat] = $this->since($pick, $history, $chat);
         $chat['brain'] = BrainRoster::choiceFor((string) $pick->brain);
         $reply = $answer($history, $chat);
-        if (empty($chat['bvc_no_offer']) && self::cannot($reply) && ! TurnRedactor::isBallot($message)) {
+        // An offer that is accepted runs outside this conversation, so an assistant with a tool list makes none (W-1113).
+        $listed = ($chat['session'] ?? null) instanceof \App\Services\Assistant\Sessions\SessionScope && $chat['session']->toolGroups !== null;
+        if (! $listed && empty($chat['bvc_no_offer']) && self::cannot($reply) && ! TurnRedactor::isBallot($message)) {
             return app(BrainOffer::class)->offer($userId, (string) $pick->brain, $message, $reply) ?? $reply;
         }
 

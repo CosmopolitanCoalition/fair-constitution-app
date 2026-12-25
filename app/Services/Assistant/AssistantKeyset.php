@@ -474,6 +474,21 @@ class AssistantKeyset
         ];
     }
 
+    /**
+     * W-1113: the brain key of the share this owner gave the person, or null when it gave none that is
+     * in force. A shared assistant can be set to answer with the key of its own owner alone. The
+     * operator of the box issues for the community.
+     */
+    public function shareOf(string $userId, string $ownerKind, string $ownerId): ?string
+    {
+        $live = $this->liveSubkeys($userId)->filter(fn ($s) => ($ownerKind === 'community' ? $s->issuer_type === 'operator'
+            : $s->issuer_type === $ownerKind && (string) $s->issuer_id === $ownerId) && $this->stillRelated($s) && $this->grantLive($s));
+        // A share with a limit that is spent comes last. When it is the only one, its own sentence says so.
+        $s = $live->first(fn ($s) => $this->spent($s) === null) ?? $live->first();
+
+        return $s === null ? null : Brain\BrainRoster::SUBKEY.$s->id;
+    }
+
     /** The live subkeys a person received, oldest first. */
     private function liveSubkeys(string $userId): Collection
     {
