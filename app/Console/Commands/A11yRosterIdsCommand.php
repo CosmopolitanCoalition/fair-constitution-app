@@ -73,6 +73,17 @@ final class A11yRosterIdsCommand extends Command
             'meeting' => ['db', 'committee_meetings', 'id'],
             'ref' => ['db', 'support_reports', 'public_id'],
             'vacancy' => ['db', 'vacancies', 'id'],
+            'law' => ['db', 'laws', 'id'],
+            'seq' => ['db', 'public_records', 'seq'],
+            'process' => ['db', 'disintermediation_processes', 'id'],
+            'transcript' => ['db', 'meeting_transcripts', 'id'],
+            'button' => ['db', 'payment_buttons', 'id'],
+            'reader' => ['db', 'article_mail_readers', 'id'],
+            'household' => ['db', 'households', 'id'],
+            'institution' => ['db', 'legislatures', 'id'], // /rooms/institution/legislature/{id}
+            'type' => ['const', 'legislature'],
+            'kind' => ['const', 'legislature'],
+            'slug' => ['db', 'jurisdictions', 'slug'], // /jurisdictions/{slug}/...
             'locale' => ['const', 'es'],
             'token' => ['none'], // invite token is handle.secret; the plaintext is not stored
             'id' => ['config', 'cga.journeys'], // /journeys/{id} reads config('cga.journeys.{id}')
