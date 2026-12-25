@@ -36,7 +36,7 @@
     ],
     "practice": "sample-signing-program",
     "learn": "sg_learn",
-    "minutes": 10,
+    "minutes": 12,
     "group": "box",
     "launch": [
         {
@@ -199,6 +199,19 @@
             }
         },
         {
+            "id": "sheet",
+            "kind": "own",
+            "chapter": "connect",
+            "title": "sg_sheet_h",
+            "lede": "sg_sheet_lede",
+            "say": "sg_sheet_say",
+            "screen": "SetupRecords",
+            "spoken": "screen",
+            "read": {
+                "service": "signing.paper"
+            }
+        },
+        {
             "id": "key",
             "kind": "own",
             "chapter": "connect",
@@ -235,6 +248,18 @@
                     "answers.test.status",
                     "accepted"
                 ]
+            }
+        },
+        {
+            "id": "places",
+            "kind": "act",
+            "chapter": "test",
+            "title": "sg_places_h",
+            "lede": "sg_places_lede",
+            "say": "sg_places_say",
+            "act": {
+                "service": "signing.sheet",
+                "label": "sg_places_button"
             }
         },
         {

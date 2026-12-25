@@ -19,6 +19,12 @@
       "copy": null
     },
     {
+      "text": "For a free key, get the signature sheet on the page Signing program. In DocuSeal, select Upload and give it that page. Do not rename the file. A paid key does not need this.",
+      "link": null,
+      "link_label": null,
+      "copy": null
+    },
+    {
       "text": "In DocuSeal, open Settings, then API.",
       "link": "https://www.docuseal.com/docs/api",
       "link_label": "Read what DocuSeal says about the key",

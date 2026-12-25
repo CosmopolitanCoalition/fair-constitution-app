@@ -11558,5 +11558,20 @@
   "sgp_paste_key": "Paste the key",
   "sgp_change_key": "Change the key",
   "sgp_test": "Test",
-  "sgp_testing": "Testing now"
+  "sgp_testing": "Testing now",
+  "sgp_sheet_title": "The signature sheet",
+  "sgp_sheet_note": "The free DocuSeal cannot take a whole document from this app. It signs one page that names the document and shows its fingerprint. Get the page, upload it to DocuSeal one time, and choose it in the guided setup. Do not rename the file.",
+  "sgp_sheet_get": "Get the signature sheet",
+  "sgp_sheet_set": "Set the places to sign",
+  "sgp_sheet_setting": "Setting the places",
+  "sgp_hook_title": "Faster news from DocuSeal",
+  "sgp_hook_note": "The box asks DocuSeal every few minutes who has signed. With this step, DocuSeal tells the box at once. In DocuSeal, open Settings, then Webhooks. Add the address. Add a secret with the name and the value from here.",
+  "sgp_hook_make": "Make the secret",
+  "sgp_hook_again": "Make a new secret",
+  "sgp_hook_making": "Making it",
+  "sgp_hook_url": "Address of the webhook, for the program on this box",
+  "sgp_hook_name": "Name of the secret",
+  "sgp_hook_value": "Value of the secret",
+  "sgp_hook_once": "Copy the value now. This page shows it one time. A new secret ends the old one.",
+  "sgp_hook_made": "A secret was made: {when}"
 }

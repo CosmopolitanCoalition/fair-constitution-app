@@ -308,6 +308,9 @@ class SigningProgram
      */
     public function arrangeSheet(string $userId): array
     {
+        if ($this->paidFor($userId)) {
+            return ['ok' => true, 'words' => __('The key is a paid key. It signs the whole document and needs no signature sheet.')];
+        }
         $sheet = $this->sheetFor($userId);
         $client = $this->clientFor($userId);
         if ($client === null || $sheet === null) {

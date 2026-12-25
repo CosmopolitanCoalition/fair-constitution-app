@@ -123,6 +123,7 @@ export const SPACE_RULES = [
     ['/videos', 'me'],
     ['/achievements', 'me'],
     ['/economy/wallet', 'me'],
+    ['/signatures', 'me'],
     /* ---- Household: the people you live with, rooms, screens and sound */
     ['/spaces/household', 'household'],
     ['/household', 'household'],

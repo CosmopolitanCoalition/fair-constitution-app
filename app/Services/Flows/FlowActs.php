@@ -208,6 +208,8 @@ class FlowActs
         'signing.reach' => ['writes' => true, 'fields' => [], 'class' => Box\SigningGuide::class],
         'signing.door' => ['writes' => false, 'fields' => [], 'class' => Box\SigningGuide::class],
         'signing.connect' => ['writes' => false, 'fields' => [], 'class' => Box\SigningGuide::class],
+        'signing.paper' => ['writes' => false, 'fields' => [], 'class' => Box\SigningGuide::class],
+        'signing.sheet' => ['writes' => true, 'fields' => [], 'class' => Box\SigningGuide::class],
         'signing.test' => ['writes' => true, 'fields' => [], 'class' => Box\SigningGuide::class],
         'bundle.list' => ['writes' => false, 'fields' => [], 'class' => Box\BundleGuide::class],
         'bundle.add' => ['writes' => true, 'fields' => ['bundle'], 'class' => Box\BundleGuide::class],

@@ -418,7 +418,7 @@ class SigningProgramTest extends TestCase
         $pat = $this->person('pat@example.test');
         $guide = app(SigningGuide::class);
         $tools = app(SigningTools::class);
-        foreach (['signing.on', 'signing.name', 'signing.tunnel', 'signing.reach', 'signing.test'] as $act) {
+        foreach (['signing.on', 'signing.name', 'signing.tunnel', 'signing.reach', 'signing.test', 'signing.sheet'] as $act) {
             $this->assertSame('refused', $guide->run($act, FlowHolder::person($pat), ['address' => 'docuseal.example.org'])['status'], $act);
         }
         foreach (SigningTools::ACTS as $tool) {

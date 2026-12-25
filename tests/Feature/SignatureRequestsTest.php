@@ -189,13 +189,22 @@ class SignatureRequestsTest extends TestCase
         $this->assertNull(DB::table('resident_agreement_signers')->where('agreement_id', $id)->where('signer_user_id', $this->ben->id)->value('signed_at'));
     }
 
+    public function test_a_text_that_changes_while_the_document_goes_out_is_not_sent(): void
+    {
+        $this->connect();
+        $id = $this->agreement();
+        $this->seal->during = fn () => SignatureRequests::textChanged('resident', $id);
+        $this->actingAs($this->ann)->postJson('/signatures', ['type' => 'resident', 'id' => $id])->assertStatus(422);
+        $this->assertSame(['cancelled', 0, 1], [DB::table('signature_requests')->value('status'), (int) DB::table('signature_requests')->value('provider_open'), $this->seal->count('DELETE', '/submissions/41')]);
+    }
+
     public function test_when_docuseal_is_down_the_change_is_saved_and_docuseal_is_told_later(): void
     {
         $this->connect();
         $id = $this->agreement();
         $r = $this->send($this->ann, 'resident', $id);
         $this->seal->mode = 'down';
-        $this->requests()->textChanged('resident', $id);
+        SignatureRequests::textChanged('resident', $id);
         $this->assertSame(['cancelled', 1], [$this->row($r)->status, (int) $this->row($r)->provider_open]);
         $this->seal->mode = 'ok';
         $this->travel(3)->hours();

@@ -85,6 +85,30 @@ test('a person who is not the owner reads one state and gets no act', async () =
     assert.equal(p.m.find(n => n.props?.['data-flow'])[0].props['data-may'], 'false');
 });
 
+const HOOK = { url: 'http://nginx/signing/webhook', header: 'X-Statecraft-Signing', made_at: null };
+
+test('the signature sheet is a download, and its places are set with one press', async () => {
+    const none = await open(on());
+    assert.equal(none.find('a', en('sgp_sheet_get')).props.href, '/signatures/sheet.pdf');
+    assert.equal(none.find('button', en('sgp_sheet_set')), undefined, 'no sheet is chosen yet');
+    const p = await open(on({ connection: { ...on().connection, sheet: true } }), { ok: true, body: { ...on(), tested: { ok: true, words: 'The signature sheet is ready.' } } });
+    await p.press(en('sgp_sheet_set'));
+    assert.equal(p.calls[0][0], '/node/signing/sheet');
+    assert.ok(p.m.text().includes('The signature sheet is ready.'));
+    const paid = await open(on({ connection: { ...on().connection, paid: true } }));
+    assert.equal(paid.find('a', en('sgp_sheet_get')), undefined, 'a paid key needs no sheet');
+});
+
+test('the secret of the webhook is shown one time, after the press', async () => {
+    const p = await open(on({ webhook: HOOK }), { ok: true, body: { ...on({ webhook: { ...HOOK, made_at: '2026-12-25T10:00:00Z' } }), webhook_secret: 'made-up-secret' } });
+    assert.ok(p.copies().includes(HOOK.url) && p.copies().includes(HOOK.header) && !p.copies().includes('made-up-secret'));
+    await p.press(en('sgp_hook_make'));
+    assert.equal(p.calls[0][0], '/node/signing/webhook');
+    assert.ok(p.copies().includes('made-up-secret') && p.m.text().includes(en('sgp_hook_once')));
+    const later = await open(on({ webhook: { ...HOOK, made_at: '2026-12-25T10:00:00Z' } }));
+    assert.ok(later.find('button', en('sgp_hook_again')) && !later.m.text().includes(en('sgp_hook_once')));
+});
+
 test('the page has no field for a key and no left or right in its style', () => {
     const src = readFileSync(new URL('../../' + PAGE, import.meta.url), 'utf8');
     assert.equal((src.match(/<input/g) || []).length, 1, 'the name is the one field');

@@ -52,6 +52,7 @@ function reply(service) {
         case 'signing.state': return { ...r, may_act: true, lines: [{ key: 'sg_runs' }, { key: 'sg_name_is', args: { name: 'docuseal.example.org' } }, { key: 'sg_press_test' }] };
         case 'signing.records': return { ...r, lines: [], records: [{ about: 'signing_name', value: 'docuseal.example.org' }, { about: 'service', value: 'http://nginx:80' }] };
         case 'signing.door': return { ...r, lines: [], records: [{ about: 'signing_app', value: 'https://docuseal.example.org' }], links: [{ key: 'sg_open_page', href: '/node/signing' }] };
+        case 'signing.paper': return { ...r, lines: [], records: [], links: [{ key: 'sg_open_sheet', href: '/signatures/sheet.pdf' }, { key: 'sg_open_page', href: '/node/signing' }] };
         case 'signing.connect': return { ...r, lines: [], records: [{ about: 'signing_api', value: 'http://signing:3000/api' }], links: [{ key: 'sg_open_connect', href: '/connections/services/docuseal/setup?back=%2Fflows%2Fsigning-program' }] };
         case 'bundle.list': return { ...r, lines: [], items: [{ id: 'mail_calendar', name: 'Mail and calendar', line: { key: 'sb_item', args: { name: 'Mail and calendar' } }, lines: [{ key: 'sb_does', args: { note: 'Your mail.' } }, { key: 'sb_needs', args: { name: 'Google or Microsoft' } }], keep: { first: 'account' } }] };
         case 'bundle.first': return { ...r, name: 'An account', made: false, required: true, services: [G, MS], lines: [{ key: 'sb_conn_need', args: { name: 'An account', why: 'It holds your mail.' } }] };

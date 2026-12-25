@@ -648,4 +648,13 @@ return [
         ],
     ],
 
+    /*
+    | Row W-1115: the PDF of a document that goes out for signature (scripts/signing/paper.py).
+    | signing_paper_python   the Python that has the Pango binding (python3-gi). Without it the box
+    |                        writes documents in Latin letters only, and says so for other letters.
+    | signing_paper_seconds  how long one document may take.
+    */
+    'signing_paper_python' => env('CGA_SIGNING_PAPER_PYTHON', 'python3'),
+    'signing_paper_seconds' => (int) env('CGA_SIGNING_PAPER_SECONDS', 180),
+
 ];

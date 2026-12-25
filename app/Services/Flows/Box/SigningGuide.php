@@ -19,8 +19,10 @@ use App\Services\Signing\SigningProgram;
  *   signing.records  (read) the name and the service, for a tunnel a person made
  *   signing.reach    asks the name one time if it leads to this box
  *   signing.door     (read) the address DocuSeal asks for at its first start, and the page that opens it
+ *   signing.paper    (read) the signature sheet of the free edition, to upload to DocuSeal one time
  *   signing.connect  (read) the address of the API, and the page where the key is pasted
  *   signing.test     asks DocuSeal one time. When it answers, the connection serves the box
+ *   signing.sheet    looks at the uploaded sheet and sets the places to sign on it
  *
  * Practice: nothing starts, nothing is saved and nothing is asked over the network.
  */
@@ -32,7 +34,7 @@ final class SigningGuide
 
     private const SAMPLE = 'docuseal.sample-domain.example';
 
-    private const READS = ['signing.state', 'signing.records', 'signing.door', 'signing.connect'];
+    private const READS = ['signing.state', 'signing.records', 'signing.door', 'signing.paper', 'signing.connect'];
 
     public function __construct(private readonly SigningProgram $signing) {}
 
@@ -58,9 +60,11 @@ final class SigningGuide
             'signing.reach' => $this->answered($practice ? ['ok' => true, 'words' => SigningProgram::checkWords('reachable')] : $this->signing->checkAddress()),
             'signing.door' => ['status' => 'read', 'lines' => $name === null ? [['key' => 'sg_no_name']] : [], 'records' => $name === null ? [] : [['about' => 'signing_app', 'value' => 'https://'.$name]],
                 'links' => [['key' => 'sg_open_page', 'href' => self::PAGE]]],
+            'signing.paper' => ['status' => 'read', 'lines' => [], 'records' => [], 'links' => [['key' => 'sg_open_sheet', 'href' => '/signatures/sheet.pdf'], ['key' => 'sg_open_page', 'href' => self::PAGE]]],
             'signing.connect' => ['status' => 'read', 'lines' => [], 'records' => [['about' => 'signing_api', 'value' => SigningProgram::LOCAL_API]],
                 'links' => [['key' => 'sg_open_connect', 'href' => self::CONNECT.'?back='.rawurlencode('/flows/signing-program')]]],
             'signing.test' => $this->answered($practice ? ['ok' => true, 'words' => __('Practice: the sample DocuSeal answers. Nothing was asked.')] : $this->signing->test($by)),
+            'signing.sheet' => $this->answered($practice ? ['ok' => true, 'words' => __('Practice: the sample sheet is ready. Nothing was asked.')] : $this->signing->arrangeSheet($by)),
         };
     }
 

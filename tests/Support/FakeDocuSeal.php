@@ -28,6 +28,9 @@ final class FakeDocuSeal
 
     public bool $places = true;
 
+    /** Runs one time while a document is taken. */
+    public ?\Closure $during = null;
+
     public function __construct(private readonly string $key)
     {
         $this->template = ['id' => 7, 'name' => 'sheet', 'external_id' => null, 'schema' => [['name' => SignatureSheet::FILE, 'attachment_uuid' => 'page-1']], 'fields' => [], 'submitters' => []];
@@ -85,6 +88,8 @@ final class FakeDocuSeal
         }
         if ($path === '/submissions' || $path === '/submissions/pdf') {
             $id = count($this->submissions) + 41;
+            [$during, $this->during] = [$this->during, null];
+            $during === null ?: $during();
             $people = [];
             foreach ($r->data()['submitters'] as $i => $p) {
                 $people[] = ['id' => $id * 10 + $i, 'submission_id' => $id, 'slug' => 'slug'.$id.'x'.($i + 1), 'role' => $p['role'], 'status' => 'awaiting', 'embed_src' => 'https://docuseal.example.org/s/slug'.$id.'x'.($i + 1)];

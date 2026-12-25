@@ -2909,6 +2909,8 @@ DocuSeal help: https://www.docuseal.com/docs/api
 
 1. Open **Settings**, then **API**.
 2. Copy the **X-Auth-Token**.
+3. For the free edition: download the signature sheet at https://demo.worldofstatecraft.org/signatures/sheet.pdf . In DocuSeal, select **Upload** and give it that page. Do not rename the file: the app knows its sheet by the name. A paid key does not need this step.
+4. Optional, for faster news: open **Settings**, then **Webhooks**. Add the address `http://nginx/signing/webhook`. Add a secret with the name `X-Statecraft-Signing` and the value from the page Signing program. Without it, the box asks DocuSeal every few minutes.
 
 These names were read in DocuSeal 2.3.5 on 2026-12-24. The fixed version of the box is newer (not confirmed there).
 
@@ -2925,6 +2927,7 @@ These names were read in DocuSeal 2.3.5 on 2026-12-24. The fixed version of the 
 
 1. Open https://demo.worldofstatecraft.org/connections/services/docuseal/setup and follow the steps. Paste the key. Press **Check**.
 2. Open https://demo.worldofstatecraft.org/node/signing and press **Test**. The connection then serves everybody on the box.
+3. On the same page, press **Set the places to sign**. The app sets the places for ten people on the sheet. The app never changes another template.
 
 A person who has a key of their own connects it in the same way. Their documents then use their own key.
 
@@ -2949,6 +2952,13 @@ This was run on 2026-12-24 with DocuSeal 2.3.5 in a closed test network, behind 
 - DocuSeal posted `form.completed` for each signer and `submission.completed` at the end. The secret came as the header with the name that was set in DocuSeal.
 - `GET /api/submissions/{id}/documents` gives the signed PDF. `audit_log_url` of `GET /api/submissions/{id}` gives the audit trail. Both links carry the **App URL** of DocuSeal. Inside the box, read the same path at `http://signing:3000`.
 - With the program stopped, every address of the name shows the page "off" (503).
+
+On 2026-12-25 the classes of the app ran against the same version, in a closed test network:
+
+- The app set 43 places on the uploaded signature sheet and sent it to two signers. Names in Latin, Arabic and Japanese letters came out right on the signed page.
+- Both signed over the public pages of DocuSeal. The app then read the state and took the signed PDF and the audit trail at the address of the API.
+- The app ended a second request, and DocuSeal marked it as archived.
+- The paid way (`POST /submissions/pdf`) was not run against the paid service.
 
 ---
 

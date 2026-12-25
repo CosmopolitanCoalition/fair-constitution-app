@@ -57,9 +57,9 @@ class ExportSections
         'settings/settings.json' => 'Your own settings.',
         'connections/connections.json' => 'The outside services you connected, your stored keys by name, and your devices. No secret is in this file.',
         'households/households.json' => 'The households you are in and your role in each.',
-        'signatures/signatures.json' => 'The documents you signed with a signing program, and the SHA-256 of each file.',
+        'signatures/signatures.json' => 'The documents you signed with a signing program, and the SHA-256 of each file. The PDFs are in files/signatures.',
         'files/index.json' => 'Every file in the files folder, where it came from, and its size.',
-        'files/' => 'Your files: message attachments, files you added to a household, files of your posts, documents you signed, and your media when you chose it.',
+        'files/' => 'Your files: message attachments, files you added to a household, files of your posts, and your media when you chose it.',
     ];
 
     public function __construct(private readonly PersonalMediaFolder $media) {}

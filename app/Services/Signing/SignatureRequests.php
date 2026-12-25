@@ -145,13 +145,21 @@ class SignatureRequests
 
             return $no(self::problemWords((string) $seal->problem));
         }
-        DB::transaction(function () use ($requestId, $sent) {
+        $open = DB::transaction(function () use ($requestId, $sent) {
             foreach ($sent['people'] as $position => $row) {
                 DB::table('signature_request_signers')->where('request_id', $requestId)->where('position', $position)->update(['provider_id' => (string) $row['id'],
                     'link_sealed' => Crypt::encryptString((string) json_encode(['slug' => $row['slug'], 'given' => $row['embed_src'] ?? null])), 'updated_at' => now()]);
             }
-            DB::table('signature_requests')->where('id', $requestId)->update(['status' => 'open', 'provider_id' => $sent['id'], 'provider_open' => true, 'sent_at' => now(), 'next_check_at' => now()->addMinutes(5), 'updated_at' => now()]);
+            $this->write($requestId, ['provider_id' => $sent['id'], 'provider_open' => true, 'sent_at' => now(), 'next_check_at' => now()->addMinutes(5)]);
+
+            return DB::table('signature_requests')->where('id', $requestId)->where('status', 'preparing')->update(['status' => 'open']) === 1;
         });
+        if (! $open) {
+            // The text changed while the document went out. DocuSeal is told, and nobody gets a link.
+            $this->check($requestId);
+
+            return $no(self::closedWords('text_changed'));
+        }
         $this->bindGuests($requestId);
         $this->tell($requestId, $uid, $subject);
 
@@ -456,7 +464,7 @@ class SignatureRequests
             throw $done;
         }
         if ($done === 'changed') {
-            $this->textChanged((string) $row->subject_type, (string) $row->subject_id);
+            self::textChanged((string) $row->subject_type, (string) $row->subject_id);
 
             return $no(self::closedWords('text_changed'));
         }
@@ -483,14 +491,17 @@ class SignatureRequests
     /**
      * The text of a subject changed (a clause change was accepted). Its open request ends in the same step. DocuSeal is
      * told after the change is saved, so a slow DocuSeal never holds the change.
+     *
+     * Static, and with rows and a queued check only: a practice run holds everything that a clause change does.
      */
-    public function textChanged(string $type, string $subjectId): void
+    public static function textChanged(string $type, string $subjectId): void
     {
-        if (! self::ready()) {
+        if (! Schema::hasTable('signature_requests')) {
             return;
         }
-        foreach (DB::table('signature_requests')->where('subject_type', $type)->where('subject_id', $subjectId)->whereIn('status', self::LIVE)->pluck('id') as $id) {
-            $this->close((string) $id, 'cancelled', 'text_changed', true);
+        $live = DB::table('signature_requests')->where('subject_type', $type)->where('subject_id', $subjectId)->whereIn('status', ['preparing', 'open'])->pluck('id');
+        foreach ($live as $id) {
+            DB::table('signature_requests')->where('id', $id)->update(['status' => 'cancelled', 'closed_reason' => 'text_changed', 'closed_at' => now(), 'next_check_at' => now(), 'updated_at' => now()]);
             CheckSignatureRequest::dispatch((string) $id)->afterCommit();
         }
     }

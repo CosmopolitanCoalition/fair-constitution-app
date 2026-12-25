@@ -19,12 +19,13 @@ const props = defineProps({
     can_manage: Boolean, can_open: Boolean, connected: Boolean, own: Boolean, running: Boolean,
     program: { type: Object, default: null }, address: { type: String, default: null }, suggestion: { type: String, default: null },
     checked: { type: Object, default: null }, api_address: { type: String, default: '' }, service_address: { type: String, default: '' },
-    connection: { type: Object, default: null },
+    connection: { type: Object, default: null }, webhook: { type: Object, default: null },
 });
 const { t } = useI18n();
 const lf = useLocaleFormat();
 const s = ref({ ...props });
 const name = ref(props.address || props.suggestion || '');
+const secret = ref('');
 const busy = ref(''), error = ref(''), said = ref('');
 const SETUP = '/connections/services/docuseal/setup';
 
@@ -34,6 +35,7 @@ async function act(what, body = {}, words = '') {
         const r = await csrfFetch('/node/signing/' + what, { method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
         const j = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error(j.message || t('c_personal.failed'));
+        if (j.webhook_secret) { secret.value = j.webhook_secret; delete j.webhook_secret; }
         s.value = j;
         if (j.tested && !j.tested.ok) throw new Error(j.tested.words);
         said.value = j.said || j.tested?.words || words;
@@ -145,6 +147,28 @@ const mineChip = computed(() => (s.value.connected ? ['check', 'ok', s.value.own
                     <a class="btn" :class="s.connection ? 'btn--secondary' : 'btn--primary'" :href="SETUP">{{ s.connection?.mine ? t('c_personal.sgp_change_key') : t('c_personal.sgp_paste_key') }}</a>
                     <Btn v-if="s.connection" variant="primary" :disabled="!!busy" @click="act('test')"><Icon name="refresh-cw" size="sm" />{{ busy === 'test' ? t('c_personal.sgp_testing') : t('c_personal.sgp_test') }}</Btn>
                 </div>
+            </section>
+
+            <section v-if="!s.connection?.paid" class="app-setting-card" aria-labelledby="sgp-sheet">
+                <h2 id="sgp-sheet">{{ t('c_personal.sgp_sheet_title') }}</h2>
+                <p>{{ t('c_personal.sgp_sheet_note') }}</p>
+                <div class="sgp-row">
+                    <a class="btn btn--secondary" href="/signatures/sheet.pdf" download><Icon name="download" size="sm" />{{ t('c_personal.sgp_sheet_get') }}</a>
+                    <Btn v-if="s.connection?.sheet" variant="primary" :disabled="!!busy" @click="act('sheet')">{{ busy === 'sheet' ? t('c_personal.sgp_sheet_setting') : t('c_personal.sgp_sheet_set') }}</Btn>
+                </div>
+            </section>
+
+            <section v-if="s.connection && s.webhook" class="app-setting-card" aria-labelledby="sgp-hook">
+                <h2 id="sgp-hook">{{ t('c_personal.sgp_hook_title') }}</h2>
+                <p>{{ t('c_personal.sgp_hook_note') }}</p>
+                <div class="sgp-fields">
+                    <CopyValue :label="t('c_personal.sgp_hook_url')" :value="s.webhook.url" />
+                    <CopyValue :label="t('c_personal.sgp_hook_name')" :value="s.webhook.header" />
+                    <CopyValue v-if="secret" :label="t('c_personal.sgp_hook_value')" :value="secret" />
+                </div>
+                <div aria-live="polite"><p v-if="secret" class="settings-notice">{{ t('c_personal.sgp_hook_once') }}</p></div>
+                <p v-if="!secret && s.webhook.made_at" class="muted">{{ t('c_personal.sgp_hook_made', { when: lf.dateTime(s.webhook.made_at) }) }}</p>
+                <div class="sgp-row"><Btn variant="secondary" :disabled="!!busy" @click="act('webhook')">{{ busy === 'webhook' ? t('c_personal.sgp_hook_making') : s.webhook.made_at ? t('c_personal.sgp_hook_again') : t('c_personal.sgp_hook_make') }}</Btn></div>
             </section>
         </template>
     </NodeFrame>
