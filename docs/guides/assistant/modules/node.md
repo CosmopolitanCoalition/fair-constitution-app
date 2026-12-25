@@ -183,6 +183,76 @@ Health of this box and outside accounts.
 - Words that start it: "Change who reaches a service", "Let everybody reach", "Let only my home reach", "Let linked boxes reach".
 - State: Built.
 
+### State of the private network (`pvn_state`)
+
+- What it does: Say whether this box is on the private network, which box is the meeting point, and which boxes are there.
+- Reads: The private network of this box.
+- Writes: Nothing.
+- Approval: It reads only. It changes nothing.
+- Smallest device level: S2 (a device that speaks and shows what the owner shares).
+- Words that start it: "How is the private network", "Is this box on the private network", "Which box is the meeting point", "Who is on the private network".
+- State: Built.
+
+### Be the meeting point (`pvn_serve`)
+
+- What it does: Make this box a meeting point of the private network. The first one is in use, the others stand ready.
+- Reads: The name of this box.
+- Writes: The two programs of the private network on this box, after you approve it.
+- Approval: It asks you first. It acts only after you approve the card.
+- Smallest device level: S1 (a device that only speaks).
+- Words that start it: "Make this box a meeting point", "Make this box the meeting point", "Start the meeting point".
+- State: Built.
+
+### Stop the meeting point (`pvn_stop`)
+
+- What it does: Stop the meeting point on this box. A box that stands ready takes the role.
+- Reads: The private network of this box.
+- Writes: The meeting point on this box, after you approve it.
+- Approval: It asks you first. It acts only after you approve the card.
+- Smallest device level: S1 (a device that only speaks).
+- Words that start it: "Stop the meeting point", "Switch off the meeting point".
+- State: Built.
+
+### Join the private network (`pvn_join`)
+
+- What it does: Bring this box onto the private network of a linked box. Give the name of the box when more than one offers it.
+- Reads: The meeting points of linked boxes.
+- Writes: The private network of this box, after you approve it.
+- Approval: It asks you first. It acts only after you approve the card.
+- Smallest device level: S1 (a device that only speaks).
+- Words that start it: "Join the private network", "Use the meeting point of", "Put this box on the private network".
+- State: Built.
+
+### Leave the private network (`pvn_leave`)
+
+- What it does: Take this box off the private network. Linked boxes still reach it the way they did before.
+- Reads: The private network of this box.
+- Writes: The private network of this box, after you approve it.
+- Approval: It asks you first. It acts only after you approve the card.
+- Smallest device level: S1 (a device that only speaks).
+- Words that start it: "Leave the private network", "Take this box off the private network".
+- State: Built.
+
+### Move the meeting point (`pvn_move`)
+
+- What it does: Give the role of the meeting point to another box that stands ready, or take it to this box when the other one is gone.
+- Reads: The boxes on the private network.
+- Writes: Which box is the meeting point, after you approve it.
+- Approval: It asks you first. It acts only after you approve the card.
+- Smallest device level: S1 (a device that only speaks).
+- Words that start it: "Move the meeting point", "Move the meeting point to", "Take over the meeting point".
+- State: Built.
+
+### Move the role by itself (`pvn_itself`)
+
+- What it does: Say whether this box takes the role of the meeting point by itself when the other box is gone.
+- Reads: The private network of this box.
+- Writes: One switch of this box, after you approve it.
+- Approval: It asks you first. It acts only after you approve the card.
+- Smallest device level: S1 (a device that only speaks).
+- Words that start it: "Let the meeting point move", "The meeting point moves by itself", "The meeting point does not move by itself".
+- State: Built.
+
 ### Server status (`server_status`)
 
 - What it does: Read box and service health.

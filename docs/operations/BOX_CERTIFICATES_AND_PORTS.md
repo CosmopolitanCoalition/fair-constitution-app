@@ -35,6 +35,8 @@ Open a port only for the row that applies to the box.
 | 53 | UDP and TCP | Router forward to the box | The internet | Only a box that answers DNS for its own zone. | `names` |
 | 7881 | TCP | Router forward to the box | The internet | Calls with people outside the home. | `livekit` |
 | 7882 | UDP | Router forward to the box | The internet | Calls with people outside the home. | `livekit` |
+| 443 | TCP | Router forward to the meeting point | The internet | Only a box that is a meeting point of the private network (W-1112). At home it is the same port 443 of `tlsproxy`, so the other secure pages of the box answer from outside too. | `tlsproxy`, or `edge` in `docker-compose.public.yml` |
+| 3478 (`MEETING_STUN_PORT`) | UDP | Router forward to the meeting point | The internet | Only a meeting point. Two boxes find their direct way with it. | `meeting` (profile `meeting`) |
 | 51820 | UDP | Router forward to the relay box | The internet | Only a box that relays another box. | `relay` |
 | 8443 | TCP | Router forward to the relay box | The internet | Only a box that relays another box. | `relay` |
 | 25 | TCP | Router forward to the box | The internet | Only a box that receives mail itself, or that carries the mail of a linked box. | `mail` |
@@ -112,6 +114,38 @@ A program on the host does the work: `scripts/ops/box_firewall.py`, installed by
 
 "At home" is a private address. A router that hides the address of an outside visitor behind its own makes that visitor look like one from home. A port scan from outside is the proof.
 Tests: `scripts/ops/test_box_firewall.py`, `tests/deploy/test_box_firewall_rules.sh` (the rules in a real kernel, in a container of its own), `tests/Feature/NodeExposedTest.php`, `tests/js/nodeExposed.test.mjs`.
+
+### The private network of linked boxes (W-1112)
+
+The page is `/node/network`, the guide is `/flows/private-network`. Linked boxes reach each other on a network of their own. The hosted service of the Tailscale company is not used: no sign-in, no relay and no log server of it.
+
+| Part | What it is |
+|---|---|
+| Meeting point | The program Headscale (compose service `meeting`, profile `meeting`). Any box can be one. One is in use at a time, the others stand ready. |
+| Client | The Tailscale client (`private-net`) and a guard (`private-net-pass`), profile `private-net`, on each box that joins. It opens no port. The guard passes only `/api/federation/`. |
+| Rules | `app/Services/PrivateNetwork/NetworkPolicy.php`. A box reaches a box only when both say that they are linked, and only on port 7480. All else is refused. |
+
+What a meeting point needs:
+
+1. A name of its own, for example `net.example.org`, that leads to the internet address of the box. At Cloudflare the record is "DNS only". The proxy and the tunnel of Cloudflare cannot carry it (<https://headscale.net/stable/ref/integration/reverse-proxy/>).
+2. A certificate for that name on the box (section 5). A public box gets it from its own front as `net.<PUBLIC_HOSTNAME>`.
+3. The two ports of section 3.
+4. At home, the name must lead to the box from inside too: an entry on the router (section 4, step 3), or a router that sends its own outside address back in.
+
+How a box joins: its owner selects "Join this network" one time. The meeting point then sends a key that works once, sealed so that only that box can open it. When the link ends, or a box is blocked, its device is removed within a minute.
+
+How the role moves:
+
+- Each meeting point has its own name and its own data. No key and no database moves between boxes.
+- A box that stands ready takes the role after `MEETING_TAKE_AFTER` seconds (300) with no answer, times its place in the line. It asks the other linked boxes first. When one of them still sees the meeting point, or none of them answers at all, it does not take the role.
+- A box follows only a meeting point it is linked with. The page names the boxes that would not follow.
+- While the role moves, signed messages go on over https or the relay.
+
+The data of the meeting point is in `storage/app/meeting/data`. A copy is made each day in `storage/app/private/meeting-copy`, and the sealed backup of the files takes it along. To put it back: stop the program, copy the three files to `storage/app/meeting/data`, start it. Without the copy nothing is lost for good: the boxes get new keys by themselves.
+
+`docker-compose.headscale.yml` is the older way to run a coordinator by hand. A box uses one of the two.
+
+Code: `app/Services/PrivateNetwork/`. Tests: `tests/Feature/PrivateNetworkTest.php`, `tests/deploy/test_private_net.sh`, `tests/js/privateNetwork.test.mjs`.
 
 ## 7. A key that comes by a pipe, with no page
 

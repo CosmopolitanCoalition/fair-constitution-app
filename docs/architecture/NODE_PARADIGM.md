@@ -144,7 +144,8 @@ The compose files define these services. Which ones each node set truly needs is
 | Talk | matrix, mas, livekit (profile `voice`) | `docker-compose.yml` |
 | Community simulation | etl (map ingestion, finished here), redis_queue, horizon at its large memory setting | `docker-compose.yml` |
 | Dev only | vite (profile `dev`) | `docker-compose.yml` |
-| Mesh options | caddy (public overlay), headscale (tailnet), patroni with etcd and haproxy (data-tier failover) | `docker-compose.public.yml`, `.headscale.yml`, `.ha.yml` |
+| Private network | meeting (Headscale), private-net and private-net-pass (profiles `meeting` and `private-net`, W-1112) | `docker-compose.yml` |
+| Mesh options | caddy (public overlay), headscale (tailnet, by hand), patroni with etcd and haproxy (data-tier failover) | `docker-compose.public.yml`, `.headscale.yml`, `.ha.yml` |
 
 A box can run one set or all of them. The running demo box runs every set. Measure on it before cutting a service.
 
