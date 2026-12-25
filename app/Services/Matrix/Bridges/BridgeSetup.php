@@ -270,7 +270,7 @@ class BridgeSetup
                 $pdo->exec($sql);
             } catch (\PDOException $e) {
                 // The text of the error can repeat the statement, so only its code goes on.
-                throw new RuntimeException('The database of the bridge could not be made (database code '.$e->getCode().').');
+                throw new RuntimeException(__('The database of the bridge could not be made (database code :code).', ['code' => $e->getCode()]));
             }
         }
 
@@ -281,7 +281,7 @@ class BridgeSetup
     public function databaseStatements(string $name, string $password, bool $hasUser, bool $hasDatabase): array
     {
         if (preg_match('/^bridge_[a-z]{3,20}$/', $name) !== 1 || preg_match('/^[A-Za-z0-9_]{32,}$/', $password) !== 1) {
-            throw new RuntimeException('The name or the password of the bridge database has an unexpected form.');
+            throw new RuntimeException(__('The name or the password of the bridge database has an unexpected form.'));
         }
 
         return array_values(array_filter([
@@ -307,14 +307,14 @@ class BridgeSetup
         }
         $dir = dirname($path);
         if (! is_dir($dir) && ! @mkdir($dir, 0755, true) && ! is_dir($dir)) {
-            throw new RuntimeException("The folder $dir could not be made.");
+            throw new RuntimeException(__('The folder :dir could not be made.', ['dir' => $dir]));
         }
         if (! is_file($path)) {
             @touch($path);
         }
         @chmod($path, 0600);
         if (@file_put_contents($path, $text) === false) {
-            throw new RuntimeException("The file $path could not be written.");
+            throw new RuntimeException(__('The file :path could not be written.', ['path' => $path]));
         }
 
         return true;
