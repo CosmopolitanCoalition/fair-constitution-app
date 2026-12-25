@@ -301,6 +301,7 @@ final class ServerText
             $f = $t['followers'] ?? []; // lane follower-counts
             array_push($out, $f['note'] ?? '', $f['permission'] ?? '', $f['target']['label'] ?? '', $f['target']['where'] ?? '', $f['public']['label'] ?? '', $f['public']['where'] ?? '');
             array_push($out, $t['posts']['note'] ?? '', $t['posts']['permission'] ?? ''); // W-1114
+            array_push($out, $t['ads']['none'] ?? '', $t['ads']['permission'] ?? '', $t['figures']['note'] ?? ''); // W-1114
             foreach ($t['actions'] ?? [] as $action) {
                 array_push($out, $action['name'] ?? '', ...array_column($action['params'] ?? [], 'label'));
             }

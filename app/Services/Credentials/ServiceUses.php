@@ -28,6 +28,12 @@ final class ServiceUses
 
     public const ROUTINES = 'routines';
 
+    /**
+     * W-1114: paid ads on the ad account behind this connection. It is no named use of the services page: it is
+     * off until the person switches it on in the ads ("_ads" of the settings), also for a connection of before.
+     */
+    public const ADS = 'ads';
+
     /** The uses a person can switch for each connection, in the order the page shows them. */
     public const NAMED = [self::CONNECT, self::ASSISTANT_TOOLS, self::ROUTINES];
 
@@ -50,6 +56,7 @@ final class ServiceUses
             self::CONNECT => __('Your own pages'),
             self::ASSISTANT_TOOLS => __('Your assistant'),
             self::ROUTINES => __('Your routines'),
+            self::ADS => __('Paid ads'),
             CredentialAccess::ASSISTANT => __('Your assistant\'s answers'),
             default => $use,
         };
@@ -109,6 +116,9 @@ final class ServiceUses
     /** Does the connection allow this use? A use outside the named list is decided by CredentialAccess alone. */
     public static function allows(array $config, string $provider, string $use): bool
     {
+        if ($use === self::ADS) {
+            return ($config['_ads'] ?? false) === true;
+        }
         if (in_array(Integrations::base($provider), self::FIXED, true) || ! in_array($use, self::NAMED, true)) {
             return true;
         }

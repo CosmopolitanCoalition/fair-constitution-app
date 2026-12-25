@@ -254,6 +254,7 @@ class ServicesController extends Controller
         }
         if (isset($p['oauth']['modes']) && $before !== [] && \App\Services\Integrations\OAuthAccounts::mode($provider, $config) !== \App\Services\Integrations\OAuthAccounts::mode($provider, $before)) {
             // Another way to use the account (a Page in place of a profile) asks for other permissions, so the old sign-in ends.
+            \App\Services\Ads\AdCampaigns::connectionGoes($uid, $provider); // W-1114: the ads that run on it stop first
             app(\App\Services\Integrations\OAuthAccounts::class)->forget($uid, $before);
             unset($config['_token_id'], $config['_account'], $config['_account_id']);
         }
@@ -362,6 +363,7 @@ class ServicesController extends Controller
                 return response()->json($items, 202);
             }
         }
+        \App\Services\Ads\AdCampaigns::connectionGoes((string) $request->user()->id, $provider); // W-1114: its ads stop while the sign-in still stands
         app(\App\Services\Integrations\OAuthAccounts::class)->forget((string) $request->user()->id, json_decode((string) $old, true) ?: []);
         DB::table('user_integrations')->where(['user_id' => $request->user()->id, 'provider' => $provider])->delete();
 

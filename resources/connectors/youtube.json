@@ -32,6 +32,18 @@
     "scope": "https://www.googleapis.com/auth/youtube.readonly",
     "note": "YouTube gives the title and the text of a video this way. The video file comes with the export from Google Takeout."
   },
+  "ads": {
+    "none": "The service promotes posts only from its own ads page, and other apps sign in there in another way.",
+    "manage": "https://ads.google.com/"
+  },
+  "figures": {
+    "path": "/videos?part=statistics&id={post}",
+    "take": {
+      "seen": "items.0.statistics.viewCount",
+      "liked": "items.0.statistics.likeCount",
+      "answered": "items.0.statistics.commentCount"
+    }
+  },
   "oauth": {
     "authorize": "https://accounts.google.com/o/oauth2/v2/auth",
     "token": "https://oauth2.googleapis.com/token",

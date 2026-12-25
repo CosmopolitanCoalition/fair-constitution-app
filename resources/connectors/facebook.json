@@ -32,6 +32,22 @@
     "scope": "pages_read_engagement",
     "note": "This reads the posts of your Facebook Page. Facebook gives the posts of a personal profile only in its export file."
   },
+  "ads": {
+    "api": "https://graph.facebook.com/v21.0",
+    "sign_in": "ads_management",
+    "permission": "Open your app at Meta. Add the product Marketing API and the permission ads_management. Then sign in again here and allow it.",
+    "permission_link": "https://developers.facebook.com/apps/",
+    "manage": "https://adsmanager.facebook.com/"
+  },
+  "figures": {
+    "path": "/{post}?fields=reactions.summary(total_count).limit(0),comments.summary(total_count).limit(0),shares",
+    "page_key": true,
+    "take": {
+      "liked": "reactions.summary.total_count",
+      "answered": "comments.summary.total_count",
+      "shared": "shares.count"
+    }
+  },
   "oauth": {
     "authorize": "https://www.facebook.com/v21.0/dialog/oauth",
     "token": "https://graph.facebook.com/v21.0/oauth/access_token",

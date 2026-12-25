@@ -168,6 +168,7 @@ class ServiceScopes
         $config = json_decode((string) $row->config, true) ?: [];
         $config['_stopped_at'] = now()->toIso8601String();
         DB::table('user_integrations')->where('id', $row->id)->update(['enabled' => false, 'config' => json_encode($config), 'updated_at' => now()]);
+        \App\Services\Ads\AdCampaigns::accountGoes('connection_id', (string) $row->id, false); // W-1114: the ads that run on it stop
         $this->note([$row->secret_id, $config['_token_id'] ?? null], $userId, 'stop');
 
         return true;

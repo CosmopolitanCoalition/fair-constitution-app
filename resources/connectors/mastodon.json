@@ -35,6 +35,14 @@
   "posts": {
     "scope": "read:statuses"
   },
+  "figures": {
+    "path": "/statuses/{post}",
+    "take": {
+      "liked": "favourites_count",
+      "answered": "replies_count",
+      "shared": "reblogs_count"
+    }
+  },
   "oauth": {
     "authorize": "{base_url}/oauth/authorize",
     "token": "{base_url}/oauth/token",

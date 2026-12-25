@@ -65,7 +65,7 @@ abstract class AccountPosts
     }
 
     /** @param  list<string>  $hide */
-    private static function refused(Response $r, array $hide): ReadRefused
+    public static function refused(Response $r, array $hide): ReadRefused
     {
         $said = ProviderWords::of($r, $hide);
         $status = $r->status();

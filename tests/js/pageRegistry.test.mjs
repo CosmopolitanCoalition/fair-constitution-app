@@ -77,6 +77,8 @@ const laneRoutes = readdirSync(path.join(root, 'routes/setup_v2')).filter((f) =>
 const NOT_PAGES = new Set([
     // W-1114: data reads of the archive of own posts: the posts, the export files on their way in, the connected accounts, and the preview of a repost.
     '/posts/archive', '/posts/archive/uploads', '/posts/archive/accounts', '/posts/repost',
+    // W-1114: data reads of the paid ads of own posts, and of the figures of each post in each place.
+    '/posts/ads', '/posts/figures',
     // W-1114: data reads of the open profile (outside social networks): its state and its followers.
     '/settings/open-social/data', '/settings/open-social/followers',
     // W-0548: data reads of the phone page and the messages page: the recent calls, and the ways to reach somebody outside.

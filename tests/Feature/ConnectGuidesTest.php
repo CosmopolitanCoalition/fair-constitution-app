@@ -250,7 +250,8 @@ class ConnectGuidesTest extends TestCase
         $g = $this->actingAs($agent)->get($at)->assertOk()->viewData('page')['props']['guide'];
         $this->assertSame(['organization', $org, 'Riverside Choir'], array_values($g['owner']));
         $this->assertNull($g['account']);
-        $this->assertSame(['read', 'post', 'upload', 'stream'], array_column($g['uses']['offered'], 'key'));
+        $this->assertSame(['read', 'post', 'upload', 'stream', 'ads'], array_column($g['uses']['offered'], 'key'));
+        $this->assertSame(['read', 'post', 'upload', 'stream'], $g['uses']['on'], 'paid ads are off until an officer switches them on');
 
         $id = $this->add($agent, $org);
         $r = $this->get("$at&account=$id")->assertOk();
@@ -634,11 +635,12 @@ class ConnectGuidesTest extends TestCase
     public function test_each_service_offers_only_what_it_can_do(): void
     {
         $by = collect(OrgAccounts::services())->keyBy('id');
-        foreach (['facebook' => ['read', 'post', 'upload', 'stream'], 'tiktok' => ['read', 'post', 'upload'], 'discord' => ['read'], 'pinterest' => ['read'], 'google' => ['read'],
+        foreach (['facebook' => ['read', 'post', 'upload', 'stream', 'ads'], 'tiktok' => ['read', 'post', 'upload'], 'discord' => ['read'], 'pinterest' => ['read', 'ads'], 'google' => ['read'],
             'discord_bot' => ['post', 'upload', 'roles'], 'rtmp' => ['stream']] as $id => $uses) {
             $this->assertSame($uses, $by[$id]['uses'], $id);
         }
         $this->assertSame(['post', 'upload'], $by['discord_bot']['uses_on']);
+        $this->assertSame(['read'], $by['pinterest']['uses_on']);
         $this->assertFalse($by->has('search_console'), 'a site reads Search Console through the connection of a person');
         $this->assertFalse($by->has('whatsapp'));
         foreach (['google', 'microsoft', 'discord', 'pinterest', 'tiktok', 'linkedin', 'discord_bot'] as $id) {

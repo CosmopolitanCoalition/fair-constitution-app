@@ -151,6 +151,8 @@ class AccountPurge
             ['import_items', fn (Builder $q, string $uid) => $q->where('user_id', $uid)->where('kind', 'archive')],
             ['outside_archive_accounts', $held],
             ['outside_archive_reposts', $held],
+            ['outside_ad_campaigns', $held],
+            ['outside_post_figures', $held],
             // W-1114: the Discord account a member linked, and the groups and rooms of organizations.
             ['org_discord_members', $own],
             ['org_group_members', $own],
@@ -163,13 +165,14 @@ class AccountPurge
     {
         $uid = (string) $closure->user_id;
         $state = json_decode((string) $closure->purge_state, true) ?: ['t' => 0, 'rows' => 0];
+        \App\Services\Ads\AdCampaigns::ownerClosed($uid); // W-1114: an ad stops while its sign-in still stands
         $plan = $this->plan();
         $dead = $this->deadHouseholds($uid);
         $batch = max(1, (int) config('account.close.purge_batch', 500));
         $removed = 0;
         while ((int) $state['t'] < count($plan)) {
             [$table, $filter] = $plan[(int) $state['t']];
-            if (Schema::hasTable($table) && Schema::hasColumn($table, in_array($table, ['labels', 'follower_sources'], true) || str_starts_with($table, 'outside_archive_') ? 'owner_id' : 'user_id')) {
+            if (Schema::hasTable($table) && Schema::hasColumn($table, in_array($table, ['labels', 'follower_sources', 'outside_ad_campaigns', 'outside_post_figures'], true) || str_starts_with($table, 'outside_archive_') ? 'owner_id' : 'user_id')) {
                 do {
                     if (microtime(true) >= $until) {
                         $this->saveState((string) $closure->id, $state);

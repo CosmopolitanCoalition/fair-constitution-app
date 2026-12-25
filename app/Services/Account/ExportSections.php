@@ -57,6 +57,7 @@ class ExportSections
         'connections/connections.json' => 'The outside services you connected, your stored keys by name, and your devices. No secret is in this file.',
         'households/households.json' => 'The households you are in and your role in each.',
         'posts/archive.json' => 'The posts you brought in from other platforms, with their original dates.',
+        'posts/ads.json' => 'The paid ads you made for your posts, with their totals and results, and the last figures of your posts on other platforms.',
         'posts/open-profile.json' => 'Your open profile, the outside accounts that follow it, and the accounts and servers you block. The signing key is not in this file.',
         'files/index.json' => 'Every file in the files folder, where it came from, and its size.',
         'files/' => 'Your files: message attachments, files you added to a household, files of your posts and of your archive, and your media when you chose it.',
@@ -103,6 +104,9 @@ class ExportSections
             'archive' => ['posts/archive.json' => self::json([
                 'posts' => $this->rows('outside_archive_posts', fn ($q) => $q->where('owner_type', 'user')->where('owner_id', $userId)),
                 'files' => $this->rows('outside_archive_media', fn ($q) => $q->where('owner_type', 'user')->where('owner_id', $userId)),
+            ]), 'posts/ads.json' => self::json([
+                'ads' => $this->rows('outside_ad_campaigns', fn ($q) => $q->where('owner_type', 'user')->where('owner_id', $userId)),
+                'figures' => $this->rows('outside_post_figures', fn ($q) => $q->where('owner_type', 'user')->where('owner_id', $userId)),
             ]), 'posts/open-profile.json' => self::json([
                 'profile' => $this->rows('open_social_profiles', fn ($q) => $q->where('owner_type', 'user')->where('owner_id', $userId)->whereNull('ended_at')
                     ->select(['id', 'handle', 'base', 'about', 'approve', 'choose', 'picture', 'since', 'created_at'])),

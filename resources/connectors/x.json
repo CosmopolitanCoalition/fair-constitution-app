@@ -27,6 +27,20 @@
     "scope": "tweet.read",
     "note": "X can charge your app for each post this box reads."
   },
+  "ads": {
+    "none": "The service promotes posts only from its own ads page, and other apps sign in there in another way.",
+    "manage": "https://ads.x.com/"
+  },
+  "figures": {
+    "path": "/tweets/{post}?tweet.fields=public_metrics",
+    "take": {
+      "seen": "data.public_metrics.impression_count",
+      "liked": "data.public_metrics.like_count",
+      "answered": "data.public_metrics.reply_count",
+      "shared": "data.public_metrics.retweet_count"
+    },
+    "note": "X can charge your app for each read."
+  },
   "oauth": {
     "authorize": "https://x.com/i/oauth2/authorize",
     "token": "https://api.x.com/2/oauth2/token",

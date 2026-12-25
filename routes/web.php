@@ -787,6 +787,26 @@ Route::middleware('auth')->prefix('posts/archive')->group(function () {
     Route::get('/{post}/files/{file}', [$oa, 'file'])->whereUuid(['post', 'file'])->middleware('throttle:600,1,jv-oa-file')->name('posts.archive.file');
 });
 
+// W-1114: paid ads for own posts on the owner's own ad account, and the figures of each post in each place. A stop has no throttle and waits for nothing.
+Route::middleware('auth')->prefix('posts/ads')->group(function () {
+    $ad = \App\Http\Controllers\Ads\AdsController::class;
+    Route::get('/', [$ad, 'index'])->middleware('throttle:120,1,ads-list')->name('posts.ads');
+    Route::post('/', [$ad, 'store'])->middleware('throttle:30,1,ads-save')->name('posts.ads.store');
+    Route::get('/accounts/{account}', [$ad, 'choices'])->whereUuid('account')->middleware('throttle:20,1,ads-choices')->name('posts.ads.accounts.show');
+    Route::put('/accounts/{account}', [$ad, 'turn'])->whereUuid('account')->middleware('throttle:30,1,ads-turn')->name('posts.ads.accounts.update');
+    Route::get('/{ad}', [$ad, 'show'])->whereUuid('ad')->middleware('throttle:240,1,ads-show')->name('posts.ads.show');
+    Route::put('/{ad}', [$ad, 'update'])->whereUuid('ad')->middleware('throttle:30,1,ads-save')->name('posts.ads.update');
+    Route::post('/{ad}/make', [$ad, 'make'])->whereUuid('ad')->middleware('throttle:20,1,ads-make')->name('posts.ads.make');
+    Route::post('/{ad}/start', [$ad, 'start'])->whereUuid('ad')->middleware('throttle:10,1,ads-start')->name('posts.ads.start');
+    Route::post('/{ad}/stop', [$ad, 'stop'])->whereUuid('ad')->name('posts.ads.stop');
+    Route::delete('/{ad}', [$ad, 'destroy'])->whereUuid('ad')->middleware('throttle:60,1,ads-remove')->name('posts.ads.destroy');
+});
+Route::middleware('auth')->prefix('posts/figures')->group(function () {
+    $ad = \App\Http\Controllers\Ads\AdsController::class;
+    Route::get('/', [$ad, 'figures'])->middleware('throttle:120,1,ads-figures')->name('posts.figures');
+    Route::post('/{post}', [$ad, 'read'])->whereUuid('post')->middleware('throttle:60,1,ads-read')->name('posts.figures.read');
+});
+
 // W-1114: the repost of an archived post or a feed post. It only fills drafts of the outside posts queue.
 Route::middleware('auth')->prefix('posts/repost')->group(function () {
     $oa = \App\Http\Controllers\Personal\OutsideArchiveController::class;

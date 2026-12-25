@@ -120,9 +120,9 @@ class OAuthAccounts
 
         return $spec['authorize'].(str_contains($spec['authorize'], '?') ? '&' : '?').http_build_query(($spec['extra'] ?? []) + [
             'response_type' => 'code', ($spec['client_id_param'] ?? 'client_id') => $config['client_id'], 'redirect_uri' => self::redirectUri($provider),
-            'scope' => \App\Services\OutsideArchive\Connected\ConnectedPosts::scopes($provider,
+            'scope' => \App\Services\Ads\AdAccounts::scopes($provider, \App\Services\OutsideArchive\Connected\ConnectedPosts::scopes($provider,
                 \App\Services\Followers\FollowerCounts::scopes($provider, (string) $spec['scopes'], $request->query('more') === 'followers', 'connection_id', (string) $row->id),
-                $request->query('more') === 'posts', 'connection_id', (string) $row->id), 'state' => $state, // W-1114
+                $request->query('more') === 'posts', 'connection_id', (string) $row->id), $request->query('more') === 'ads', 'connection_id', (string) $row->id), 'state' => $state, // W-1114
         ] + (($spec['pkce'] ?? true) ? ['code_challenge' => OidcClient::b64url(hash('sha256', $verifier, true)), 'code_challenge_method' => 'S256'] : []));
     }
 

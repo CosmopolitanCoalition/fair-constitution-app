@@ -37,6 +37,20 @@
   "posts": {
     "scope": "instagram_basic"
   },
+  "ads": {
+    "api": "https://graph.facebook.com/v21.0",
+    "sign_in": "ads_management",
+    "permission": "Open your app at Meta. Add the product Marketing API and the permission ads_management. Then sign in again here and allow it.",
+    "permission_link": "https://developers.facebook.com/apps/",
+    "manage": "https://adsmanager.facebook.com/"
+  },
+  "figures": {
+    "path": "/{post}?fields=like_count,comments_count",
+    "take": {
+      "liked": "like_count",
+      "answered": "comments_count"
+    }
+  },
   "oauth": {
     "authorize": "https://www.facebook.com/v21.0/dialog/oauth",
     "token": "https://graph.facebook.com/v21.0/oauth/access_token",

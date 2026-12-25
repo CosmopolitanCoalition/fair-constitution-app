@@ -436,6 +436,9 @@ Schedule::command('sites:toolkit-orders')->hourly()->withoutOverlapping(30)->run
 // W-1106: the Discord roles of membership levels that a change missed. No member with a Discord ID means one small read.
 Schedule::command('discord:roles-sweep')->hourly()->withoutOverlapping(30)->runInBackground()->onOneServer();
 
+// W-1114: paid ads of own posts: making them paused, starting confirmed ones, stopping, and their results. The run starts only while one is due, so nothing due means one small indexed read. It waits for outside services, so the clock does not wait for it.
+Schedule::command('ads:work')->everyMinute()->withoutOverlapping(10)->runInBackground()->noWait()->onOneServer()
+    ->when(fn () => \App\Services\Ads\AdCampaigns::waits());
 // W-1114: the groups that follow a Discord role, and the rooms of organizations. No linked member and no room means two small reads. It waits for Discord, so the clock does not wait for it.
 Schedule::command('org:rooms-sweep')->hourlyAt(20)->withoutOverlapping(30)->runInBackground()->noWait()->onOneServer();
 
