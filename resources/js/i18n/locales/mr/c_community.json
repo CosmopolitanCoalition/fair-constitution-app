@@ -1,7 +1,20 @@
 {
   "association_scope": "तुमच्या निवास संघटनांमधील चर्चा दाखवत आहे.",
   "governance": "प्रशासकीय चर्चा",
+  "live_rooms": "लाइव्ह रूम",
   "messages": "संदेश",
+  "person_picker.change": "बदला",
+  "person_picker.chosen": "निवडलेले",
+  "person_picker.count": "{count} व्यक्ती सापडली | {count} लोक सापडले",
+  "person_picker.failed": "शोध लोड झाला नाही. पुन्हा प्रयत्न करा.",
+  "person_picker.label": "व्यक्ती शोधा",
+  "person_picker.more": "आणखी लोक जुळतात. नावाचा आणखी भाग टाइप करा.",
+  "person_picker.none": "कोणीही सापडले नाही",
+  "person_picker.placeholder": "नाव टाइप करा",
+  "person_picker.remove": "काढून टाका: {name}",
+  "person_picker.remove_short": "काढून टाका",
+  "person_picker.results": "सापडलेले लोक",
+  "person_picker.searching": "शोधत आहे…",
   "public": "सार्वजनिक चर्चा",
   "title": "समुदाय"
 }

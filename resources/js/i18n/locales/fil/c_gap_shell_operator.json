@@ -10,6 +10,8 @@
   "app_shell_v2.guest_title": "Nanonood ka bilang panauhin",
   "app_shell_v2.log_in": "Mag-log in",
   "app_shell_v2.log_out": "Mag-log out",
+  "app_shell_v2.paired_screen": "{device}, screen ng {node}",
+  "app_shell_v2.paired_screen_room": "{device} sa {room}, screen ng {node}",
   "app_shell_v2.register": "Magparehistro",
   "app_shell_v2.settings": "Settings"
 }

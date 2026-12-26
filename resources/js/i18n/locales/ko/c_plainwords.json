@@ -1,0 +1,19 @@
+{
+  "board_seat": "이사 자리",
+  "cite_finalist_cutoff": "CLK-21 · 최종 후보자 확정",
+  "cite_finalist_cutoff_art": "CLK-21 · 최종 후보자 확정 · Art. II §2",
+  "cite_reg_closed": "CLK-18 · 최종 후보자 확정 때 마감 · 결과가 확정되면 다시 열림",
+  "cite_reg_open": "CLK-18 · 지난 결과 확정 이후 열려 있음",
+  "codet_below_first": "0(첫 근로자 자리 기준 미만)",
+  "codet_owner_seats": "소유자 자리",
+  "codet_w_means": "W는 근로자 수입니다. 이 공식은 근로자 {min}명부터 적용됩니다.",
+  "codet_worker_seats": "근로자 자리",
+  "holder_organization": "조직",
+  "holder_person": "개인",
+  "holder_place": "지역",
+  "none": "없음",
+  "not_counted": "집계 안 됨",
+  "not_set": "설정 안 됨",
+  "profile_short": "프로필 …{ref}",
+  "structure_chip": "구조: {name}"
+}

@@ -1,7 +1,20 @@
 {
   "association_scope": "Inaonyesha majadiliano kutoka kwa vyama vya ukaazi vyako.",
   "governance": "Majadiliano ya utawala",
+  "live_rooms": "Vyumba vya moja kwa moja",
   "messages": "Ujumbe",
+  "person_picker.change": "Badilisha",
+  "person_picker.chosen": "Waliochaguliwa",
+  "person_picker.count": "Mtu {count} amepatikana | Watu {count} wamepatikana",
+  "person_picker.failed": "Utafutaji haukupakia. Jaribu tena.",
+  "person_picker.label": "Tafuta mtu",
+  "person_picker.more": "Watu zaidi wanalingana. Andika sehemu zaidi ya jina.",
+  "person_picker.none": "Hakuna mtu aliyepatikana",
+  "person_picker.placeholder": "Andika jina",
+  "person_picker.remove": "Ondoa {name}",
+  "person_picker.remove_short": "Ondoa",
+  "person_picker.results": "Watu waliopatikana",
+  "person_picker.searching": "Inatafuta…",
   "public": "Majadiliano ya umma",
   "title": "Jamii"
 }

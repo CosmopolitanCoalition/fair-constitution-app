@@ -4,7 +4,7 @@
   "demo_activity_member_seated": "{person} alichukua kiti cha wilaya {district}.",
   "demo_activity_order_issued": "{person} alitoa agizo la kiutendaji.",
   "demo_activity_org_registered": "{person} alisajili shirika jipya.",
-  "demo_activity_petition_opened": "Ombi limefunguliwa na lina sahihi {count}.",
+  "demo_activity_petition_opened": "Petisheni imefunguliwa na ina saini {count}.",
   "demo_activity_ruling_issued": "Jaji {person} alitoa uamuzi.",
   "demo_activity_vote_held": "Bunge lilipiga kura: {yes} ndiyo, {no} hapana.",
   "demo_days_ago": "Siku {n} zilizopita",

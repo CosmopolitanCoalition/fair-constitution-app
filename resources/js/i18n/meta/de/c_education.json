@@ -33,7 +33,7 @@
   },
   "education_auth_register.learn": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_auth_register.s1_detail": {
     "status": "machine",
@@ -77,7 +77,7 @@
   },
   "education_build_progress.s2_detail": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_build_progress.s2_do": {
     "status": "machine",
@@ -93,11 +93,11 @@
   },
   "education_build_progress.why": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_civic_commons_halls.learn": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_civic_commons_halls.s1_detail": {
     "status": "machine",
@@ -113,11 +113,11 @@
   },
   "education_civic_commons_halls.s2_do": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_civic_commons_halls.why": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_civic_commons_square.learn": {
     "status": "machine",
@@ -145,7 +145,7 @@
   },
   "education_civic_halls.learn": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_civic_halls.s1_detail": {
     "status": "machine",
@@ -169,7 +169,7 @@
   },
   "education_civic_halls.s3_do": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_civic_halls.why": {
     "status": "machine",
@@ -205,7 +205,7 @@
   },
   "education_civic_home.why": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_civic_identity_verification.learn": {
     "status": "machine",
@@ -293,7 +293,7 @@
   },
   "education_civic_live_room.learn": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_civic_live_room.s1_detail": {
     "status": "machine",
@@ -305,7 +305,7 @@
   },
   "education_civic_live_room.s2_detail": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_civic_live_room.s2_do": {
     "status": "machine",
@@ -313,7 +313,7 @@
   },
   "education_civic_live_room.s3_detail": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_civic_live_room.s3_do": {
     "status": "machine",
@@ -329,7 +329,7 @@
   },
   "education_civic_live_room.why": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_civic_my_record.learn": {
     "status": "machine",
@@ -337,7 +337,7 @@
   },
   "education_civic_my_record.s1_detail": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_civic_my_record.s1_do": {
     "status": "machine",
@@ -397,7 +397,7 @@
   },
   "education_civic_petitions.learn": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_civic_petitions.s1_detail": {
     "status": "machine",
@@ -417,7 +417,7 @@
   },
   "education_civic_petitions.s3_detail": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_civic_petitions.s3_do": {
     "status": "machine",
@@ -425,7 +425,7 @@
   },
   "education_civic_petitions.why": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_civic_public_square.learn": {
     "status": "machine",
@@ -433,7 +433,7 @@
   },
   "education_civic_public_square.s1_detail": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_civic_public_square.s1_do": {
     "status": "machine",
@@ -457,7 +457,7 @@
   },
   "education_civic_public_square.why": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_civic_relocation.learn": {
     "status": "machine",
@@ -545,7 +545,7 @@
   },
   "education_civic_rooms.s2_detail": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_civic_rooms.s2_do": {
     "status": "machine",
@@ -873,7 +873,7 @@
   },
   "education_economy_marketplace.learn": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_economy_marketplace.s1_detail": {
     "status": "machine",
@@ -949,7 +949,7 @@
   },
   "education_economy_request_detail.s1_detail": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_economy_request_detail.s1_do": {
     "status": "machine",
@@ -985,7 +985,7 @@
   },
   "education_economy_resident_agreements.learn": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_economy_resident_agreements.s1_detail": {
     "status": "machine",
@@ -1017,7 +1017,7 @@
   },
   "education_economy_stipend.learn": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_economy_stipend.s1_detail": {
     "status": "machine",
@@ -1045,7 +1045,7 @@
   },
   "education_economy_stipend.s4_detail": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_economy_stipend.s4_do": {
     "status": "machine",
@@ -1057,11 +1057,11 @@
   },
   "education_economy_treasury.learn": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_economy_treasury.s1_detail": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_economy_treasury.s1_do": {
     "status": "machine",
@@ -1089,7 +1089,7 @@
   },
   "education_economy_treasury.s4_do": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_economy_treasury.why": {
     "status": "machine",
@@ -1117,7 +1117,7 @@
   },
   "education_economy_units.s3_detail": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_economy_units.s3_do": {
     "status": "machine",
@@ -1149,7 +1149,7 @@
   },
   "education_economy_wallet.s2_detail": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_economy_wallet.s2_do": {
     "status": "machine",
@@ -1325,7 +1325,7 @@
   },
   "education_elections_candidacy_registration.s3_detail": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_elections_candidacy_registration.s3_do": {
     "status": "machine",
@@ -1333,7 +1333,7 @@
   },
   "education_elections_candidacy_registration.why": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_elections_detail.learn": {
     "status": "machine",
@@ -1349,7 +1349,7 @@
   },
   "education_elections_detail.s2_detail": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_elections_detail.s2_do": {
     "status": "machine",
@@ -1445,7 +1445,7 @@
   },
   "education_elections_results.s3_detail": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_elections_results.s3_do": {
     "status": "machine",
@@ -1457,23 +1457,23 @@
   },
   "education_elections_vacancy_countback.s1_detail": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_elections_vacancy_countback.s1_do": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_elections_vacancy_countback.s2_detail": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_elections_vacancy_countback.s2_do": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_elections_vacancy_countback.s3_detail": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_elections_vacancy_countback.s3_do": {
     "status": "machine",
@@ -1481,7 +1481,7 @@
   },
   "education_elections_vacancy_countback.why": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_executive_department_detail.learn": {
     "status": "machine",
@@ -1537,7 +1537,7 @@
   },
   "education_executive_departments.s1_detail": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_executive_departments.s1_do": {
     "status": "machine",
@@ -1589,7 +1589,7 @@
   },
   "education_executive_executive_home.s1_detail": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_executive_executive_home.s1_do": {
     "status": "machine",
@@ -1605,7 +1605,7 @@
   },
   "education_executive_executive_home.s3_detail": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_executive_executive_home.s3_do": {
     "status": "machine",
@@ -1613,7 +1613,7 @@
   },
   "education_executive_executive_home.why": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_groups_create.learn": {
     "status": "machine",
@@ -1637,7 +1637,7 @@
   },
   "education_groups_create.s3_detail": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_groups_create.s3_do": {
     "status": "machine",
@@ -1657,7 +1657,7 @@
   },
   "education_groups_detail.s1_detail": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_groups_detail.s1_do": {
     "status": "machine",
@@ -1717,19 +1717,19 @@
   },
   "education_invite_landing.why": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_judiciary_advocate_console.learn": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_judiciary_advocate_console.s1_detail": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_judiciary_advocate_console.s1_do": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_judiciary_advocate_console.s2_detail": {
     "status": "machine",
@@ -1761,7 +1761,7 @@
   },
   "education_judiciary_case_detail.s1_detail": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_judiciary_case_detail.s1_do": {
     "status": "machine",
@@ -1801,7 +1801,7 @@
   },
   "education_judiciary_case_detail.s6_detail": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_judiciary_case_detail.s6_do": {
     "status": "machine",
@@ -1833,7 +1833,7 @@
   },
   "education_judiciary_case_detail.why": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_judiciary_case_docket.learn": {
     "status": "machine",
@@ -1849,7 +1849,7 @@
   },
   "education_judiciary_case_docket.s2_detail": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_judiciary_case_docket.s2_do": {
     "status": "machine",
@@ -1877,7 +1877,7 @@
   },
   "education_judiciary_constitutional_challenge.s2_detail": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_judiciary_constitutional_challenge.s2_do": {
     "status": "machine",
@@ -1885,15 +1885,15 @@
   },
   "education_judiciary_constitutional_challenge.s3_detail": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_judiciary_constitutional_challenge.s3_do": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_judiciary_constitutional_challenge.s4_detail": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_judiciary_constitutional_challenge.s4_do": {
     "status": "machine",
@@ -1901,7 +1901,7 @@
   },
   "education_judiciary_constitutional_challenge.s5_detail": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_judiciary_constitutional_challenge.s5_do": {
     "status": "machine",
@@ -1909,12 +1909,11 @@
   },
   "education_judiciary_constitutional_challenge.s6_detail": {
     "status": "machine",
-    "reason": "ID token altered",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_judiciary_constitutional_challenge.s6_do": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_judiciary_constitutional_challenge.why": {
     "status": "machine",
@@ -1926,23 +1925,23 @@
   },
   "education_judiciary_judiciary_home.s1_detail": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_judiciary_judiciary_home.s1_do": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_judiciary_judiciary_home.s2_detail": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_judiciary_judiciary_home.s2_do": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_judiciary_judiciary_home.s3_detail": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_judiciary_judiciary_home.s3_do": {
     "status": "machine",
@@ -1950,7 +1949,7 @@
   },
   "education_judiciary_judiciary_home.why": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_judiciary_juror_view.learn": {
     "status": "machine",
@@ -1974,7 +1973,7 @@
   },
   "education_jurisdictions_bootstrap.learn": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_jurisdictions_bootstrap.s1_detail": {
     "status": "machine",
@@ -1982,11 +1981,11 @@
   },
   "education_jurisdictions_bootstrap.s1_do": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_jurisdictions_bootstrap.s2_detail": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_jurisdictions_bootstrap.s2_do": {
     "status": "machine",
@@ -1994,7 +1993,7 @@
   },
   "education_jurisdictions_bootstrap.s3_detail": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_jurisdictions_bootstrap.s3_do": {
     "status": "machine",
@@ -2010,11 +2009,11 @@
   },
   "education_jurisdictions_disintermediation.learn": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_jurisdictions_disintermediation.s1_detail": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_jurisdictions_disintermediation.s1_do": {
     "status": "machine",
@@ -2022,15 +2021,15 @@
   },
   "education_jurisdictions_disintermediation.s2_detail": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_jurisdictions_disintermediation.s2_do": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_jurisdictions_disintermediation.s3_detail": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_jurisdictions_disintermediation.s3_do": {
     "status": "machine",
@@ -2038,7 +2037,7 @@
   },
   "education_jurisdictions_disintermediation.s4_detail": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_jurisdictions_disintermediation.s4_do": {
     "status": "machine",
@@ -2046,7 +2045,7 @@
   },
   "education_jurisdictions_disintermediation.s5_detail": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_jurisdictions_disintermediation.s5_do": {
     "status": "machine",
@@ -2054,11 +2053,11 @@
   },
   "education_jurisdictions_disintermediation.why": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_jurisdictions_federation.learn": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_jurisdictions_federation.s1_detail": {
     "status": "machine",
@@ -2078,7 +2077,7 @@
   },
   "education_jurisdictions_federation.s3_detail": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_jurisdictions_federation.s3_do": {
     "status": "machine",
@@ -2094,7 +2093,7 @@
   },
   "education_jurisdictions_federation.s5_detail": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_jurisdictions_federation.s5_do": {
     "status": "machine",
@@ -2114,7 +2113,7 @@
   },
   "education_jurisdictions_place.s2_detail": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_jurisdictions_place.s2_do": {
     "status": "machine",
@@ -2154,7 +2153,7 @@
   },
   "education_jurisdictions_restoration.s2_detail": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_jurisdictions_restoration.s2_do": {
     "status": "machine",
@@ -2170,7 +2169,7 @@
   },
   "education_jurisdictions_restoration.s4_detail": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_jurisdictions_restoration.s4_do": {
     "status": "machine",
@@ -2178,7 +2177,7 @@
   },
   "education_jurisdictions_restoration.s5_detail": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_jurisdictions_restoration.s5_do": {
     "status": "machine",
@@ -2202,7 +2201,7 @@
   },
   "education_jurisdictions_union_formation.s2_detail": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_jurisdictions_union_formation.s2_do": {
     "status": "machine",
@@ -2210,7 +2209,7 @@
   },
   "education_jurisdictions_union_formation.s3_detail": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_jurisdictions_union_formation.s3_do": {
     "status": "machine",
@@ -2226,7 +2225,7 @@
   },
   "education_jurisdictions_union_formation.s5_detail": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_jurisdictions_union_formation.s5_do": {
     "status": "machine",
@@ -2234,7 +2233,7 @@
   },
   "education_jurisdictions_union_formation.why": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_jurisdictions_viewer.learn": {
     "status": "machine",
@@ -2250,7 +2249,7 @@
   },
   "education_jurisdictions_viewer.s2_detail": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_jurisdictions_viewer.s2_do": {
     "status": "machine",
@@ -2258,7 +2257,7 @@
   },
   "education_jurisdictions_viewer.s3_detail": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_jurisdictions_viewer.s3_do": {
     "status": "machine",
@@ -2266,7 +2265,7 @@
   },
   "education_jurisdictions_viewer.why": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_learn_guides.learn": {
     "status": "machine",
@@ -2318,7 +2317,7 @@
   },
   "education_learn_home.s3_detail": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_learn_home.s3_do": {
     "status": "machine",
@@ -2338,7 +2337,7 @@
   },
   "education_learn_lesson.learn": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_learn_lesson.s1_detail": {
     "status": "machine",
@@ -2358,7 +2357,7 @@
   },
   "education_learn_lesson.s3_detail": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_learn_lesson.s3_do": {
     "status": "machine",
@@ -2434,7 +2433,7 @@
   },
   "education_legislature_bill_conversation.s3_detail": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_legislature_bill_conversation.s3_do": {
     "status": "machine",
@@ -2442,7 +2441,7 @@
   },
   "education_legislature_bill_conversation.s4_detail": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_legislature_bill_conversation.s4_do": {
     "status": "machine",
@@ -2566,7 +2565,7 @@
   },
   "education_legislature_districts.learn": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_legislature_districts.s1_detail": {
     "status": "machine",
@@ -2598,7 +2597,7 @@
   },
   "education_legislature_emergency_powers.learn": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_legislature_emergency_powers.s1_detail": {
     "status": "machine",
@@ -2638,7 +2637,7 @@
   },
   "education_legislature_index.learn": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_legislature_index.s1_detail": {
     "status": "machine",
@@ -2646,11 +2645,11 @@
   },
   "education_legislature_index.s1_do": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_legislature_index.s2_detail": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_legislature_index.s2_do": {
     "status": "machine",
@@ -2662,7 +2661,7 @@
   },
   "education_legislature_institution_acts.s1_detail": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_legislature_institution_acts.s1_do": {
     "status": "machine",
@@ -2670,7 +2669,7 @@
   },
   "education_legislature_institution_acts.s2_detail": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_legislature_institution_acts.s2_do": {
     "status": "machine",
@@ -2678,11 +2677,11 @@
   },
   "education_legislature_institution_acts.s3_detail": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_legislature_institution_acts.s3_do": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_legislature_institution_acts.why": {
     "status": "machine",
@@ -2690,7 +2689,7 @@
   },
   "education_legislature_legislature_home.learn": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_legislature_legislature_home.s1_detail": {
     "status": "machine",
@@ -2718,7 +2717,7 @@
   },
   "education_legislature_legislature_home.s4_detail": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_legislature_legislature_home.s4_do": {
     "status": "machine",
@@ -2726,11 +2725,11 @@
   },
   "education_legislature_legislature_home.why": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_legislature_oversight.learn": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_legislature_oversight.s1_detail": {
     "status": "machine",
@@ -2742,7 +2741,7 @@
   },
   "education_legislature_oversight.s2_detail": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_legislature_oversight.s2_do": {
     "status": "machine",
@@ -2758,11 +2757,11 @@
   },
   "education_legislature_oversight.why": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_legislature_overview.learn": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_legislature_overview.s1_detail": {
     "status": "machine",
@@ -2782,7 +2781,7 @@
   },
   "education_legislature_referendums.learn": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_legislature_referendums.s1_detail": {
     "status": "machine",
@@ -2822,7 +2821,7 @@
   },
   "education_legislature_session_console.s2_detail": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_legislature_session_console.s2_do": {
     "status": "machine",
@@ -2842,7 +2841,7 @@
   },
   "education_legislature_settings.learn": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_legislature_settings.s1_detail": {
     "status": "machine",
@@ -2874,11 +2873,11 @@
   },
   "education_legislature_speaker_tools.learn": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_legislature_speaker_tools.s1_detail": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_legislature_speaker_tools.s1_do": {
     "status": "machine",
@@ -2894,7 +2893,7 @@
   },
   "education_legislature_speaker_tools.s3_detail": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_legislature_speaker_tools.s3_do": {
     "status": "machine",
@@ -2902,7 +2901,7 @@
   },
   "education_legislature_speaker_tools.s4_detail": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_legislature_speaker_tools.s4_do": {
     "status": "machine",
@@ -3034,7 +3033,7 @@
   },
   "education_operator_moderation.learn": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_operator_moderation.s1_detail": {
     "status": "machine",
@@ -3046,7 +3045,7 @@
   },
   "education_operator_moderation.s2_detail": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_operator_moderation.s2_do": {
     "status": "machine",
@@ -3054,7 +3053,7 @@
   },
   "education_operator_moderation.s3_detail": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_operator_moderation.s3_do": {
     "status": "machine",
@@ -3114,7 +3113,7 @@
   },
   "education_operator_setup.s3_detail": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_operator_setup.s3_do": {
     "status": "machine",
@@ -3186,7 +3185,7 @@
   },
   "education_organizations_cgc_detail.s1_detail": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_organizations_cgc_detail.s1_do": {
     "status": "machine",
@@ -3210,7 +3209,7 @@
   },
   "education_organizations_cgc_detail.s4_detail": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_organizations_cgc_detail.s4_do": {
     "status": "machine",
@@ -3230,7 +3229,7 @@
   },
   "education_organizations_co_determination.s1_do": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_organizations_co_determination.s2_detail": {
     "status": "machine",
@@ -3266,11 +3265,11 @@
   },
   "education_organizations_org_detail.s2_detail": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_organizations_org_detail.s2_do": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_organizations_org_detail.s3_detail": {
     "status": "machine",
@@ -3326,7 +3325,7 @@
   },
   "education_organizations_org_registry.s3_do": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_organizations_transfers_conversions.learn": {
     "status": "machine",
@@ -3430,7 +3429,7 @@
   },
   "education_shared_atlas.s1_detail": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_shared_atlas.s1_do": {
     "status": "machine",
@@ -3446,7 +3445,7 @@
   },
   "education_shared_atlas.s3_detail": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_shared_atlas.s3_do": {
     "status": "machine",
@@ -3454,7 +3453,7 @@
   },
   "education_shared_atlas.s4_detail": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_shared_atlas.s4_do": {
     "status": "machine",
@@ -3470,7 +3469,7 @@
   },
   "education_shared_constitutional_questions.s1_detail": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_shared_constitutional_questions.s1_do": {
     "status": "machine",
@@ -3670,7 +3669,7 @@
   },
   "education_social_legitimacy.s1_detail": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_social_legitimacy.s1_do": {
     "status": "machine",
@@ -3698,7 +3697,7 @@
   },
   "education_social_profile.learn": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_social_profile.s1_detail": {
     "status": "machine",
@@ -3874,7 +3873,7 @@
   },
   "education_system_atlas.s1_detail": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_system_atlas.s1_do": {
     "status": "machine",
@@ -3962,11 +3961,11 @@
   },
   "education_system_public_records.learn": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_system_public_records.s1_detail": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_system_public_records.s1_do": {
     "status": "machine",

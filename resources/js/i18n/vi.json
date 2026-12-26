@@ -1,21 +1,24 @@
 {
-  "app": {
-    "name": "World of Statecraft",
-    "skip": "Chuyển đến nội dung chính"
-  },
-  "header": {
-    "language": "Ngôn ngữ",
-    "persona": "Hình mẫu và vai trò hiện tại"
-  },
-  "nav": {
-    "home": "Trang chủ"
-  },
-  "footer": {
-    "audit": "Kiểm toán #{n} · chuỗi"
-  },
-  "demo": {
-    "label": "Điều khiển mô phỏng — chỉ để demo, không thuộc ứng dụng",
-    "rtl": "đảo chiều RTL",
-    "pseudo": "ngôn ngữ giả lập"
-  }
+    "app": {
+        "name": "World of Statecraft",
+        "skip": "Chuyển đến nội dung chính"
+    },
+    "header": {
+        "language": "Ngôn ngữ",
+        "persona": "Hình mẫu và vai trò hiện tại"
+    },
+    "nav": {
+        "home": "Trang chủ"
+    },
+    "footer": {
+        "audit": "Kiểm toán #{n} · chuỗi"
+    },
+    "demo": {
+        "label": "Điều khiển mô phỏng — chỉ để demo, không thuộc ứng dụng",
+        "rtl": "đảo chiều RTL",
+        "pseudo": "ngôn ngữ giả lập",
+        "session_notice_title": "Thế giới dùng thử",
+        "session_notice_body": "Mọi thay đổi bạn thực hiện ở đây chỉ có thật trong phiên này. Thay đổi được hoàn lại khi bạn đăng xuất hoặc khi phiên kết thúc.",
+        "session_notice_dismiss": "Đóng"
+    }
 }

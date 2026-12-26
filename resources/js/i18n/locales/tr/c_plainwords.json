@@ -1,0 +1,19 @@
+{
+  "board_seat": "Yönetim kurulu üyeliği",
+  "cite_finalist_cutoff": "CLK-21 · finalist belirleme anı",
+  "cite_finalist_cutoff_art": "CLK-21 · finalist belirleme anı · Art. II §2",
+  "cite_reg_closed": "CLK-18 · finalist belirleme anında kapanır · sonuçlar kesinleştiğinde yeniden açılır",
+  "cite_reg_open": "CLK-18 · son sonuçlar kesinleştiğinden beri açık",
+  "codet_below_first": "0 (ilk çalışan üyeliğinin altında)",
+  "codet_owner_seats": "hissedar üyelikleri",
+  "codet_w_means": "W, çalışan sayısıdır. Formül {min} çalışandan başlayarak uygulanır. | W, çalışan sayısıdır. Formül {min} çalışandan başlayarak uygulanır.",
+  "codet_worker_seats": "çalışan üyelikleri",
+  "holder_organization": "Kuruluş",
+  "holder_person": "Kişi",
+  "holder_place": "Yer",
+  "none": "Yok",
+  "not_counted": "Sayılmadı",
+  "not_set": "Ayarlanmadı",
+  "profile_short": "Profil …{ref}",
+  "structure_chip": "Yapı: {name}"
+}

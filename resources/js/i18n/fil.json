@@ -1,21 +1,24 @@
 {
-  "app": {
-    "name": "World of Statecraft",
-    "skip": "Laktawan papunta sa pangunahing nilalaman"
-  },
-  "header": {
-    "language": "Wika",
-    "persona": "Aktibong persona at papel"
-  },
-  "nav": {
-    "home": "Home"
-  },
-  "footer": {
-    "audit": "Awdit #{n} · naka-chain"
-  },
-  "demo": {
-    "label": "Mga kontrol ng mockup — demo lamang, hindi bahagi ng aplikasyon",
-    "rtl": "RTL flip",
-    "pseudo": "Pseudo-locale"
-  }
+    "app": {
+        "name": "World of Statecraft",
+        "skip": "Laktawan papunta sa pangunahing nilalaman"
+    },
+    "header": {
+        "language": "Wika",
+        "persona": "Aktibong persona at papel"
+    },
+    "nav": {
+        "home": "Home"
+    },
+    "footer": {
+        "audit": "Awdit #{n} · naka-chain"
+    },
+    "demo": {
+        "label": "Mga kontrol ng mockup — demo lamang, hindi bahagi ng aplikasyon",
+        "rtl": "RTL flip",
+        "pseudo": "Pseudo-locale",
+        "session_notice_title": "Mundong pang-demo",
+        "session_notice_body": "Totoo para sa sesyong ito lang ang bawat pagbabagong gagawin mo rito. Ibinabalik ito sa dati kapag nag-sign out ka o kapag natapos ang sesyon.",
+        "session_notice_dismiss": "Isara"
+    }
 }

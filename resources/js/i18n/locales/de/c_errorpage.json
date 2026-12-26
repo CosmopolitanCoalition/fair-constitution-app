@@ -1,0 +1,18 @@
+{
+  "back_home": "Zur Startseite",
+  "back_to": "Zurück zu {name}",
+  "broken_body": "Es liegt an der Box, nicht an Ihnen.",
+  "broken_title": "Auf dieser Box ist etwas schiefgegangen",
+  "busy_body": "Es liegt an der Box, nicht an Ihnen. Sie ist bald wieder da.",
+  "busy_title": "Diese Box ist ausgelastet oder wird aktualisiert",
+  "closed_body": "Sie können sehen, dass es sie gibt, aber Sie dürfen sie nicht öffnen.",
+  "closed_title": "Diese Seite ist für Sie geschlossen",
+  "closed_who": "Nur die Personen, für die sie bestimmt ist, dürfen sie öffnen: zum Beispiel die Person, der diese Box gehört, ein Mitglied des Haushalts oder der Organisation, zu der sie gehört, oder eine Person im Amt. Bitten Sie eine dieser Personen, Sie hinzuzufügen.",
+  "go_back": "Zurück",
+  "missing_body": "Die Adresse ist vielleicht alt oder enthält einen Tippfehler.",
+  "missing_next": "Gehen Sie zur Startseite dieses Bereichs zurück und öffnen Sie die Seite über das Menü.",
+  "missing_title": "Diese Seite gibt es hier nicht",
+  "sign_in": "Anmelden",
+  "try_again": "Erneut versuchen",
+  "try_again_note": "Versuchen Sie es in einer Minute erneut. Wenn es immer wieder geschieht, sagen Sie es der Person, der diese Box gehört."
+}

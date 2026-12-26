@@ -1,7 +1,7 @@
 {
   "become-a-resident.earn": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "become-a-resident.step.0.label": {
     "status": "machine",
@@ -25,7 +25,7 @@
   },
   "become-a-resident.step.1.you": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "become-a-resident.step.2.label": {
     "status": "machine",
@@ -69,7 +69,7 @@
   },
   "become-a-resident.step.5.what": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "become-a-resident.step.5.you": {
     "status": "machine",
@@ -85,7 +85,7 @@
   },
   "bill.earn": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "bill.step.0.label": {
     "status": "machine",
@@ -105,11 +105,11 @@
   },
   "bill.step.1.what": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "bill.step.1.you": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "bill.step.2.label": {
     "status": "machine",
@@ -165,7 +165,7 @@
   },
   "board-meeting.earn": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "board-meeting.step.0.label": {
     "status": "machine",
@@ -233,7 +233,7 @@
   },
   "budget.earn": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "budget.step.0.label": {
     "status": "machine",
@@ -241,7 +241,7 @@
   },
   "budget.step.0.what": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "budget.step.0.you": {
     "status": "machine",
@@ -325,7 +325,7 @@
   },
   "committee-session.earn": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "committee-session.step.0.label": {
     "status": "machine",
@@ -341,7 +341,7 @@
   },
   "committee-session.step.1.label": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "committee-session.step.1.what": {
     "status": "machine",
@@ -349,7 +349,7 @@
   },
   "committee-session.step.1.you": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "committee-session.step.2.label": {
     "status": "machine",
@@ -365,7 +365,7 @@
   },
   "committee-session.step.3.label": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "committee-session.step.3.what": {
     "status": "machine",
@@ -373,7 +373,7 @@
   },
   "committee-session.step.3.you": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "committee-session.step.4.label": {
     "status": "machine",
@@ -415,9 +415,33 @@
     "status": "machine",
     "provider": "ollama"
   },
+  "community-walk.earn": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "community-walk.step.0.label": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "community-walk.step.0.what": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "community-walk.step.0.you": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "community-walk.title": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "community-walk.your_part": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "court-case.earn": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "court-case.step.0.label": {
     "status": "machine",
@@ -425,7 +449,7 @@
   },
   "court-case.step.0.what": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "court-case.step.0.you": {
     "status": "machine",
@@ -461,11 +485,11 @@
   },
   "court-case.step.3.what": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "court-case.step.3.you": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "court-case.step.4.label": {
     "status": "machine",
@@ -485,11 +509,11 @@
   },
   "court-case.step.5.what": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "court-case.step.5.you": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "court-case.step.6.label": {
     "status": "machine",
@@ -533,7 +557,7 @@
   },
   "election.earn": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "election.step.0.label": {
     "status": "machine",
@@ -629,7 +653,7 @@
   },
   "form-a-group.earn": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "form-a-group.step.0.label": {
     "status": "machine",
@@ -707,9 +731,33 @@
     "status": "machine",
     "provider": "ollama"
   },
+  "get-started.earn": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "get-started.step.0.label": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "get-started.step.0.what": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "get-started.step.0.you": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "get-started.title": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "get-started.your_part": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "mutual-aid.earn": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "mutual-aid.step.0.label": {
     "status": "machine",
@@ -769,7 +817,7 @@
   },
   "petition-to-referendum.earn": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "petition-to-referendum.step.0.label": {
     "status": "machine",
@@ -829,7 +877,7 @@
   },
   "petition-to-referendum.step.4.you": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "petition-to-referendum.step.5.label": {
     "status": "machine",
@@ -865,7 +913,7 @@
   },
   "public-service.earn": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "public-service.step.0.label": {
     "status": "machine",
@@ -873,19 +921,19 @@
   },
   "public-service.step.0.what": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "public-service.step.0.you": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "public-service.step.1.label": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "public-service.step.1.what": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "public-service.step.1.you": {
     "status": "machine",
@@ -897,7 +945,7 @@
   },
   "public-service.step.2.what": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "public-service.step.2.you": {
     "status": "machine",
@@ -919,9 +967,33 @@
     "status": "machine",
     "provider": "ollama"
   },
+  "set-up-your-node.earn": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "set-up-your-node.step.0.label": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "set-up-your-node.step.0.what": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "set-up-your-node.step.0.you": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "set-up-your-node.title": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "set-up-your-node.your_part": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "start-org.earn": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "start-org.step.0.label": {
     "status": "machine",
@@ -993,7 +1065,7 @@
   },
   "stipend-and-tax.earn": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "stipend-and-tax.step.0.label": {
     "status": "machine",
@@ -1041,7 +1113,7 @@
   },
   "stipend-and-tax.step.3.you": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "stipend-and-tax.title": {
     "status": "machine",
@@ -1053,7 +1125,7 @@
   },
   "two-governments.earn": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "two-governments.step.0.label": {
     "status": "machine",
@@ -1061,11 +1133,11 @@
   },
   "two-governments.step.0.what": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "two-governments.step.0.you": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "two-governments.step.1.label": {
     "status": "machine",
@@ -1077,7 +1149,7 @@
   },
   "two-governments.step.1.you": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "two-governments.step.2.label": {
     "status": "machine",
@@ -1085,7 +1157,7 @@
   },
   "two-governments.step.2.what": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "two-governments.step.2.you": {
     "status": "machine",
@@ -1097,11 +1169,11 @@
   },
   "two-governments.step.3.what": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "two-governments.step.3.you": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "two-governments.title": {
     "status": "machine",

@@ -1,0 +1,19 @@
+{
+  "board_seat": "Puwesto sa lupon",
+  "cite_finalist_cutoff": "CLK-21 · cutoff ng mga finalist",
+  "cite_finalist_cutoff_art": "CLK-21 · cutoff ng mga finalist · Art. II §2",
+  "cite_reg_closed": "CLK-18 · magsasara sa cutoff ng mga finalist · bubukas muli kapag nasertipikahan ang resulta",
+  "cite_reg_open": "CLK-18 · bukas na mula nang sertipikahan ang huling resulta",
+  "codet_below_first": "0 (mas mababa sa unang puwesto ng manggagawa)",
+  "codet_owner_seats": "mga puwesto ng may-ari",
+  "codet_w_means": "W ang bilang ng mga manggagawa. Nalalapat ang pormula simula sa {min} manggagawa. | W ang bilang ng mga manggagawa. Nalalapat ang pormula simula sa {min} na manggagawa.",
+  "codet_worker_seats": "mga puwesto ng manggagawa",
+  "holder_organization": "Organisasyon",
+  "holder_person": "Tao",
+  "holder_place": "Lugar",
+  "none": "Wala",
+  "not_counted": "Hindi binilang",
+  "not_set": "Hindi nakatakda",
+  "profile_short": "Profile …{ref}",
+  "structure_chip": "Istruktura: {name}"
+}

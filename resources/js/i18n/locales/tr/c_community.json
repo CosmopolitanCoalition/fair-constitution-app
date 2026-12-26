@@ -1,7 +1,20 @@
 {
   "association_scope": "İkamet birliklerinizdeki tartışmalar gösteriliyor.",
   "governance": "Yönetişim tartışmaları",
+  "live_rooms": "Canlı odalar",
   "messages": "Mesajlar",
+  "person_picker.change": "Değiştir",
+  "person_picker.chosen": "Seçildi",
+  "person_picker.count": "{count} kişi bulundu | {count} kişi bulundu",
+  "person_picker.failed": "Arama yüklenmedi. Yeniden deneyin.",
+  "person_picker.label": "Kişi bul",
+  "person_picker.more": "Eşleşen başka kişiler var. Adın devamını yazın.",
+  "person_picker.none": "Kimse bulunamadı",
+  "person_picker.placeholder": "Bir ad yazın",
+  "person_picker.remove": "Kaldır: {name}",
+  "person_picker.remove_short": "Kaldır",
+  "person_picker.results": "Bulunan kişiler",
+  "person_picker.searching": "Aranıyor…",
   "public": "Kamu tartışmaları",
   "title": "Topluluk"
 }

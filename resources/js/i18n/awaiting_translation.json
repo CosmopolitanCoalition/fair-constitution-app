@@ -15,7 +15,28 @@
       "root": [],
       "server": []
     },
+    "de": {
+      "texts": 0,
+      "namespaces": [],
+      "keys": {},
+      "root": [],
+      "server": []
+    },
     "es": {
+      "texts": 0,
+      "namespaces": [],
+      "keys": {},
+      "root": [],
+      "server": []
+    },
+    "fa": {
+      "texts": 0,
+      "namespaces": [],
+      "keys": {},
+      "root": [],
+      "server": []
+    },
+    "fil": {
       "texts": 0,
       "namespaces": [],
       "keys": {},
@@ -50,6 +71,27 @@
       "root": [],
       "server": []
     },
+    "ja": {
+      "texts": 0,
+      "namespaces": [],
+      "keys": {},
+      "root": [],
+      "server": []
+    },
+    "ko": {
+      "texts": 0,
+      "namespaces": [],
+      "keys": {},
+      "root": [],
+      "server": []
+    },
+    "mr": {
+      "texts": 0,
+      "namespaces": [],
+      "keys": {},
+      "root": [],
+      "server": []
+    },
     "pt": {
       "texts": 0,
       "namespaces": [],
@@ -64,7 +106,42 @@
       "root": [],
       "server": []
     },
+    "sw": {
+      "texts": 0,
+      "namespaces": [],
+      "keys": {},
+      "root": [],
+      "server": []
+    },
+    "ta": {
+      "texts": 0,
+      "namespaces": [],
+      "keys": {},
+      "root": [],
+      "server": []
+    },
+    "te": {
+      "texts": 0,
+      "namespaces": [],
+      "keys": {},
+      "root": [],
+      "server": []
+    },
+    "tr": {
+      "texts": 0,
+      "namespaces": [],
+      "keys": {},
+      "root": [],
+      "server": []
+    },
     "ur": {
+      "texts": 0,
+      "namespaces": [],
+      "keys": {},
+      "root": [],
+      "server": []
+    },
+    "vi": {
       "texts": 0,
       "namespaces": [],
       "keys": {},
@@ -90,13 +167,10 @@
       "cs",
       "cy",
       "da",
-      "de",
       "el",
       "et",
       "eu",
-      "fa",
       "fi",
-      "fil",
       "ga",
       "gl",
       "gu",
@@ -105,20 +179,17 @@
       "hu",
       "hy",
       "is",
-      "ja",
       "jv",
       "ka",
       "kk",
       "km",
       "kn",
-      "ko",
       "lo",
       "lt",
       "lv",
       "mk",
       "ml",
       "mn",
-      "mr",
       "ms",
       "mt",
       "my",
@@ -136,19 +207,14 @@
       "sr",
       "su",
       "sv",
-      "sw",
-      "ta",
-      "te",
       "th",
-      "tr",
       "uk",
       "uz",
-      "vi",
       "zu"
     ],
-    "page_texts": 29877,
+    "page_texts": 29876,
     "root_texts": 3,
-    "server_texts": 15604,
+    "server_texts": 15588,
     "groups": [
       {
         "languages": "all",
@@ -16626,17 +16692,13 @@
           "eu",
           "hu",
           "hy",
-          "ja",
           "ka",
           "kk",
-          "ko",
           "ml",
           "mn",
           "my",
           "ne",
           "si",
-          "ta",
-          "tr",
           "uz"
         ],
         "namespaces": [],
@@ -16650,7 +16712,6 @@
         "languages": [
           "am",
           "hy",
-          "ja",
           "km",
           "lt",
           "my",
@@ -16668,7 +16729,6 @@
           "eu",
           "kk",
           "kn",
-          "ko",
           "si",
           "uz"
         ],
@@ -16682,8 +16742,6 @@
       {
         "languages": [
           "am",
-          "fa",
-          "ja",
           "ps"
         ],
         "namespaces": [],
@@ -16691,19 +16749,6 @@
         "root": [],
         "server": [
           "Candidacy registered, awaiting board validation (residency is the only check)."
-        ]
-      },
-      {
-        "languages": [
-          "fa",
-          "he",
-          "zu"
-        ],
-        "namespaces": [],
-        "keys": {},
-        "root": [],
-        "server": [
-          "Filing accepted for review. A docket number is assigned. The court will classify justiciability and severity, then assign a panel with conflict screening (Art. IV §4)."
         ]
       },
       {
@@ -16735,17 +16780,15 @@
       },
       {
         "languages": [
-          "ja",
-          "ko"
+          "he",
+          "zu"
         ],
         "namespaces": [],
-        "keys": {
-          "c_legislature_pages.json": [
-            "emergency_powers.methods_placeholder"
-          ]
-        },
+        "keys": {},
         "root": [],
-        "server": []
+        "server": [
+          "Filing accepted for review. A docket number is assigned. The court will classify justiciability and severity, then assign a panel with conflict screening (Art. IV §4)."
+        ]
       },
       {
         "languages": [
@@ -16773,26 +16816,6 @@
         "server": [
           "Quorum NOT met: compel attendance, then re-count or adjourn & reschedule.",
           "The superseded rule does not belong to this department."
-        ]
-      },
-      {
-        "languages": [
-          "de"
-        ],
-        "namespaces": [],
-        "keys": {},
-        "root": [],
-        "server": [
-          "Unknown F-EXE-004 action [:action].",
-          "Unknown F-EXE-005 action [:action].",
-          "Unknown F-IND-020 action [:action].",
-          "Unknown F-LEG-015 action [:action].",
-          "Unknown F-ORG-001 action [:action].",
-          "Unknown F-ORG-003 action [:action].",
-          "Unknown F-ORG-004 action [:action].",
-          "Unknown F-ORG-005 action [:action].",
-          "Unknown F-ORG-008 action [:action].",
-          "Unknown F-ORG-011 action [:action]."
         ]
       },
       {
@@ -16852,32 +16875,6 @@
         "root": [],
         "server": [
           "severity-scaled · Art. IV §4"
-        ]
-      },
-      {
-        "languages": [
-          "ja"
-        ],
-        "namespaces": [],
-        "keys": {},
-        "root": [],
-        "server": [
-          "Case accepted: severity classified and the panel seated with conflict screening (Art. IV §4). Recused judges are excluded and the draw re-runs.",
-          "Case dismissed. The public record names the reason (Art. IV §4).",
-          "Case filed on behalf of your client. A docket number is assigned (Art. IV §4).",
-          "Case filing: on behalf of client",
-          "Case submitted to deliberation, the only unrecorded space; the verdict is recorded (Art. IV §4)."
-        ]
-      },
-      {
-        "languages": [
-          "ko"
-        ],
-        "namespaces": [],
-        "keys": {},
-        "root": [],
-        "server": [
-          "Chain verified: every link recomputed through head #:head in :ms ms."
         ]
       },
       {

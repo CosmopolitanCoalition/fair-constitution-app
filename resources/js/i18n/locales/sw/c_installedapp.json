@@ -1,0 +1,22 @@
+{
+  "app_description": "Ujumbe, simu, kalenda, kazi na madokezo yako, na maisha ya kiraia ya jumuiya zako.",
+  "app_name": "World of Statecraft",
+  "app_short_name": "Statecraft",
+  "offline_box": "Kifaa hiki hakina muunganisho na seva yako kwa sasa. Programu hufunguka tena yenyewe muunganisho unaporudi.",
+  "offline_home": "Mwanzo",
+  "offline_private": "Kifaa hiki hakiweki nakala ya kurasa zako za faragha. Chochote unachofanya hapa hakihifadhiwi hadi muunganisho urudi.",
+  "offline_retry": "Jaribu tena",
+  "offline_state": "Kifaa hiki hakiko mtandaoni.",
+  "offline_title": "Muunganisho unahitajika",
+  "offline_trying": "Inajaribu tena.",
+  "offline_where": "Pa kwenda ukiwa umeunganishwa:",
+  "push_not_now": "Si sasa",
+  "push_open_call": "Fungua simu",
+  "push_update": "Una taarifa mpya. Fungua programu ili kuiona.",
+  "shortcut_calendar": "Kalenda",
+  "shortcut_messages": "Ujumbe na simu",
+  "shortcut_messages_short": "Ujumbe",
+  "shortcut_notes": "Madokezo",
+  "shortcut_notifications": "Arifa",
+  "shortcut_tasks": "Kazi"
+}

@@ -16,6 +16,9 @@
     "demo": {
         "label": "Mockup-Steuerungen — nur Demo, nicht Teil der Anwendung",
         "rtl": "RTL-Spiegelung",
-        "pseudo": "Pseudo-Gebietsschema"
+        "pseudo": "Pseudo-Gebietsschema",
+        "session_notice_title": "Demowelt",
+        "session_notice_body": "Jede Änderung, die Sie hier vornehmen, gilt nur für diese Sitzung. Sie wird rückgängig gemacht, wenn Sie sich abmelden oder wenn die Sitzung endet.",
+        "session_notice_dismiss": "Ausblenden"
     }
 }

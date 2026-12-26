@@ -1,0 +1,19 @@
+{
+  "board_seat": "मंडळातील जागा",
+  "cite_finalist_cutoff": "CLK-21 · अंतिम उमेदवार ठरण्याची वेळ",
+  "cite_finalist_cutoff_art": "CLK-21 · अंतिम उमेदवार ठरण्याची वेळ · Art. II §2",
+  "cite_reg_closed": "CLK-18 · अंतिम उमेदवार ठरताना बंद होते · निकाल प्रमाणित झाल्यावर पुन्हा खुले होते",
+  "cite_reg_open": "CLK-18 · मागील निकाल प्रमाणित झाल्यापासून खुले",
+  "codet_below_first": "0 (कामगारांच्या पहिल्या जागेपेक्षा कमी)",
+  "codet_owner_seats": "मालकांच्या जागा",
+  "codet_w_means": "W म्हणजे कामगारांची संख्या. हे सूत्र {min} कामगारापासून लागू होते. | W म्हणजे कामगारांची संख्या. हे सूत्र {min} कामगारांपासून लागू होते.",
+  "codet_worker_seats": "कामगारांच्या जागा",
+  "holder_organization": "संस्था",
+  "holder_person": "व्यक्ती",
+  "holder_place": "ठिकाण",
+  "none": "काही नाही",
+  "not_counted": "मोजलेले नाही",
+  "not_set": "सेट नाही",
+  "profile_short": "प्रोफाइल …{ref}",
+  "structure_chip": "रचना: {name}"
+}

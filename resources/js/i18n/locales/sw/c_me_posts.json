@@ -1,0 +1,23 @@
+{
+  "cpo_circle_empty": "Bado hakuna mtu katika mduara huu. Ongeza mtu kwa anwani yake ya barua pepe.",
+  "cpo_empty_body": "Andika chapisho hapo juu na uchague nani alisome. Machapisho ya watu na vikundi vyako huonekana hapa pia.",
+  "cpo_empty_sources_body": "Chagua Kila chanzo, au chanzo kingine, ili uone machapisho zaidi.",
+  "lpo_following_none_body": "Fungua makala ya mwandishi unayempenda na ubonyeze Fuata kwenye ukurasa wake. Kisha makala zake mpya huonekana hapa.",
+  "lpo_none_body": "Anza makala kwa kichwa. Inabaki rasimu ambayo wewe tu unaisoma hadi uichapishe.",
+  "lpo_not_ready_t": "Makala haziko tayari",
+  "mdc_empty_uses": "Iache tupu ili kutumia {n}.",
+  "mdc_held_none_body": "Seva huonekana hapa baada ya kuchukua picha au video ya mojawapo ya machapisho yako.",
+  "olc_channels_none_b": "Ongeza akaunti ya barua pepe au huduma ya simu hapa chini. Kisha ujumbe wa watu walio nje ya mtandao wa nodi huingia hapa.",
+  "olc_channels_none_t": "Bado hakuna njia za mawasiliano",
+  "olc_no_account_b": "Unganisha akaunti ya barua pepe kwenye Huduma. Kisha uiongeze hapa kama njia ya mawasiliano.",
+  "olc_none_t": "Bado hakuna mfululizo wa ujumbe",
+  "opq_add": "Ongeza",
+  "opq_no_posts_body": "Andika chapisho hapo juu na ulihifadhi. Linasubiri hapa idhini yake na wakati wake.",
+  "share_none_body": "Mazungumzo huanza unapoandikia mtu au chumba kwenye Ujumbe.",
+  "sit_analytics_none_t": "Hakuna takwimu zilizounganishwa",
+  "sit_no_pictures_b": "Ongeza picha hapa chini. Kisha sehemu ya picha inaweza kuionyesha.",
+  "sit_no_pictures_t": "Bado hakuna picha",
+  "sites_no_owner_b": "Huna wasifu, kaya wala shirika linaloweza kuwa na tovuti hapa.",
+  "sites_no_owner_t": "Hakuna tovuti ya kutengeneza",
+  "sites_not_ready_t": "Tovuti haziko tayari"
+}

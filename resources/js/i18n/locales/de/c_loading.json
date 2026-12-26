@@ -1,6 +1,8 @@
 {
   "dismiss": "Schließen",
   "failed": "Die Anfrage konnte nicht abgeschlossen werden. Bitte versuchen Sie es erneut.",
+  "go_back": "Zurück",
+  "home": "Startseite",
   "loading": "Laden…",
   "refresh": "Aktualisieren und erneut versuchen",
   "slow": "Wird immer noch geladen…",

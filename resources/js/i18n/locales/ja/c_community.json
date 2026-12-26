@@ -1,7 +1,20 @@
 {
   "association_scope": "あなたの居住協会の討論を表示しています。",
   "governance": "ガバナンス討論",
+  "live_rooms": "ライブ中のルーム",
   "messages": "メッセージ",
+  "person_picker.change": "変更",
+  "person_picker.chosen": "選択済み",
+  "person_picker.count": "{count}人見つかりました",
+  "person_picker.failed": "検索を読み込めませんでした。もう一度試してください。",
+  "person_picker.label": "人を探す",
+  "person_picker.more": "ほかにも該当する人がいます。名前をもう少し入力してください。",
+  "person_picker.none": "該当する人はいません",
+  "person_picker.placeholder": "名前を入力",
+  "person_picker.remove": "{name}を外す",
+  "person_picker.remove_short": "外す",
+  "person_picker.results": "見つかった人",
+  "person_picker.searching": "検索中…",
   "public": "公開討論",
   "title": "コミュニティ"
 }

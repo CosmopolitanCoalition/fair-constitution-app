@@ -1,0 +1,6 @@
+{
+  "note_lan": "Bu bağlantı, telefonların açabilmesi için ev ağı adresinizi kullanır.",
+  "note_localhost_only": "Bu bağlantı yalnızca bu bilgisayarda çalışır. Bu sayfayı ev ağı adresinden açın veya Erişim'i kurun.",
+  "qr_label": "Hane bağlantısının QR kodu",
+  "qr_summary": "Bağlantıyı QR kodu olarak göster"
+}

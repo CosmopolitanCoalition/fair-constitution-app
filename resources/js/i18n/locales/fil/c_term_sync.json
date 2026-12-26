@@ -4,7 +4,7 @@
   "appointed_scope": "Mga itinalagang appointment na nakatala sa mismong lugar na ito. Ginagamit ng mga ito ang sarili nilang mga petsa ng appointment.",
   "appointed_terms": "Aktibong itinalagang termino",
   "appointment_record": "Appointment",
-  "appointment_settings": "Naka-configure na haba ng appointment: sibil {civil} taon; hudikatura {judicial} taon. Ipinapakita ng bawat row ang aktwal na nakatalang pagtatapos nito.",
+  "appointment_settings": "Mga nakatakdang haba ng paghirang: sibil {civil} taon; panghukuman {judicial} taon. Ipinapakita ng bawat row ang aktuwal na naitalang pagtatapos nito. | Mga nakatakdang haba ng paghirang: sibil {civil} taon; panghukuman {judicial} taon. Ipinapakita ng bawat row ang aktuwal na naitalang pagtatapos nito.",
   "audit_entry": "Entry ng awdit {number}",
   "browse_world": "Libutin ang mundo",
   "chamber": "Kaparlan",

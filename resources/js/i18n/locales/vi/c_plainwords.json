@@ -1,0 +1,19 @@
+{
+  "board_seat": "Ghế hội đồng quản trị",
+  "cite_finalist_cutoff": "CLK-21 · chốt danh sách vào chung kết",
+  "cite_finalist_cutoff_art": "CLK-21 · chốt danh sách vào chung kết · Art. II §2",
+  "cite_reg_closed": "CLK-18 · đóng khi chốt danh sách vào chung kết · mở lại khi kết quả được chứng nhận",
+  "cite_reg_open": "CLK-18 · mở từ khi kết quả gần nhất được chứng nhận",
+  "codet_below_first": "0 (dưới mức có ghế người lao động đầu tiên)",
+  "codet_owner_seats": "ghế chủ sở hữu",
+  "codet_w_means": "W là số người lao động. Công thức áp dụng từ {min} người lao động.",
+  "codet_worker_seats": "ghế người lao động",
+  "holder_organization": "Tổ chức",
+  "holder_person": "Cá nhân",
+  "holder_place": "Nơi",
+  "none": "Không có",
+  "not_counted": "Không tính",
+  "not_set": "Chưa đặt",
+  "profile_short": "Hồ sơ …{ref}",
+  "structure_chip": "Cơ cấu: {name}"
+}

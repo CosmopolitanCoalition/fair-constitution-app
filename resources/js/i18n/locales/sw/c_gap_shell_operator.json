@@ -10,6 +10,8 @@
   "app_shell_v2.guest_title": "Unatazama kama mgeni",
   "app_shell_v2.log_in": "Ingia",
   "app_shell_v2.log_out": "Toka",
+  "app_shell_v2.paired_screen": "{device}, skrini ya {node}",
+  "app_shell_v2.paired_screen_room": "{device} katika {room}, skrini ya {node}",
   "app_shell_v2.register": "Jisajili",
   "app_shell_v2.settings": "Mipangilio"
 }

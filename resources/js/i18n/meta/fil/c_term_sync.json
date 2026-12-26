@@ -21,7 +21,7 @@
   },
   "appointment_settings": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "audit_entry": {
     "status": "machine",

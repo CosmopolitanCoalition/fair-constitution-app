@@ -1,6 +1,8 @@
 {
   "dismiss": "Kapat",
   "failed": "İstek tamamlanamadı. Lütfen tekrar deneyin.",
+  "go_back": "Geri dön",
+  "home": "Ana sayfa",
   "loading": "Yükleniyor…",
   "refresh": "Tekrar denemek için yenileyin",
   "slow": "Hâlâ yükleniyor…",

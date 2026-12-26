@@ -107,7 +107,7 @@
   "my_record.achievements_note": "আপনার সম্পন্ন করা যাত্রা এবং নাগরিক জীবনের প্রথম অভিজ্ঞতাগুলোর অর্জিত রেকর্ড। এর কোনোটিই কখনও ভোট, আসন বা আপনার অনুমোদিত কাজের পরিবর্তন করে না।",
   "my_record.candidacy_not_separate": "একটি প্রার্থীপদ আলাদা পরিচয় নয়: এটি এই একই প্রোফাইল, যা ব্যালটে ব্যবহৃত হয়।",
   "my_record.display_name": "প্রদর্শিত নাম",
-  "my_record.earned": "অর্जित {date}",
+  "my_record.earned": "অর্জিত: {date}",
   "my_record.interface_language": "ইন্টারফেস ভাষা",
   "my_record.languages_label": "ভাষা",
   "my_record.made_by_command_line": "এই বক্সের কমান্ড লাইন থেকে তৈরি",

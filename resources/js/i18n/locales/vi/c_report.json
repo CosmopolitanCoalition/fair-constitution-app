@@ -1,0 +1,10 @@
+{
+  "file_private": "Nộp riêng cho nút này",
+  "github_notice": "Báo cáo về phần mềm có thể được mở trên GitHub cho các nhà phát triển. Bạn sẽ xem lại và gửi báo cáo ở đó bằng một tài khoản GitHub. Báo cáo trên GitHub có thể công khai: chỉ đưa vào chi tiết về phần mềm, không đưa tin nhắn riêng, mật khẩu hoặc thông tin cá nhân.",
+  "guest_edit": "Bạn có thể viết báo cáo bên dưới. Để gửi riêng cho nút này, hãy đăng nhập bằng nút bấm bên dưới; bản nháp vẫn còn khi bạn quay lại.",
+  "long_report": "Sao chép các chi tiết này trước khi mở GitHub",
+  "long_report_hint": "Báo cáo này quá dài để điền sẵn vào đường dẫn. Hãy chọn và sao chép tất cả chi tiết này, rồi dán vào phần mô tả của báo cáo trên GitHub. Báo cáo đầy đủ của bạn được giữ ở đây.",
+  "open_github": "Mở báo cáo trên GitHub",
+  "sign_in_private": "Đăng nhập để nộp riêng",
+  "storage_unavailable": "Trình duyệt không giữ được bản nháp này khi bạn đăng nhập. Hãy sao chép báo cáo trước khi dùng đường dẫn Đăng nhập ở đầu trang."
+}

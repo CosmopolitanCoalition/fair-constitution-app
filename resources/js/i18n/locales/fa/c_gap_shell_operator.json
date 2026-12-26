@@ -4,12 +4,14 @@
   "app_footer.report_issue": "گزارش مشکل",
   "app_footer.verified": "تأیید شده",
   "app_shell.settings": "تنظیمات",
-  "app_shell_v2.guest_after": "— پس از تأیید اقامت، صحبت کنید، رأی دهید و نامزد مناصب شوید.",
-  "app_shell_v2.guest_public": "این جلسات سابقه عمومی هستند (Art. II §2).",
+  "app_shell_v2.guest_after": ": وقتی سکونت شما تأیید شد، سخن بگویید، رأی دهید و نامزد شوید.",
+  "app_shell_v2.guest_public": "این جریان رسیدگی جزو سوابق عمومی است (Art. II §2).",
   "app_shell_v2.guest_signup": "برای شرکت کردن ثبت‌نام کنید",
   "app_shell_v2.guest_title": "شما به عنوان مهمان مشاهده می‌کنید",
   "app_shell_v2.log_in": "ورود",
   "app_shell_v2.log_out": "خروج",
+  "app_shell_v2.paired_screen": "{device}، صفحه‌ای از {node}",
+  "app_shell_v2.paired_screen_room": "{device} در {room}، صفحه‌ای از {node}",
   "app_shell_v2.register": "ثبت‌نام",
   "app_shell_v2.settings": "تنظیمات"
 }

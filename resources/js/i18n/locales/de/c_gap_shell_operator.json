@@ -10,6 +10,8 @@
   "app_shell_v2.guest_title": "Sie sehen dies als Gast",
   "app_shell_v2.log_in": "Einloggen",
   "app_shell_v2.log_out": "Ausloggen",
+  "app_shell_v2.paired_screen": "{device}, eine Seite von {node}",
+  "app_shell_v2.paired_screen_room": "{device} ({room}), eine Seite von {node}",
   "app_shell_v2.register": "Registrieren",
   "app_shell_v2.settings": "Einstellungen"
 }

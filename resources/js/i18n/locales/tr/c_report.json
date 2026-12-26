@@ -1,0 +1,10 @@
+{
+  "file_private": "Bu düğüme özel olarak sun",
+  "github_notice": "Yazılım bildirimleri, geliştiriciler için GitHub'da açılabilir. Kaydı orada bir GitHub hesabıyla gözden geçirip gönderirsiniz. GitHub kayıtları herkese açık olabilir: yalnızca yazılımla ilgili ayrıntıları yazın; özel mesaj, şifre veya kişisel bilgi yazmayın.",
+  "guest_edit": "Bildiriminizi aşağıya yazabilirsiniz. Bu düğüme özel olarak göndermek için aşağıdaki düğmeyle giriş yapın; taslağınız sizinle birlikte geri gelir.",
+  "long_report": "GitHub'ı açmadan önce bu ayrıntıları kopyalayın",
+  "long_report_hint": "Bu bildirim, önceden doldurulmuş bir bağlantı için çok uzun. Bu ayrıntıların tümünü seçip kopyalayın, sonra GitHub kaydının açıklamasına yapıştırın. Bildiriminizin tamamı burada saklanır.",
+  "open_github": "GitHub'da kayıt aç",
+  "sign_in_private": "Özel olarak sunmak için giriş yap",
+  "storage_unavailable": "Tarayıcınız bu taslağı giriş için saklayamadı. Sayfanın üstündeki Giriş yap bağlantısını kullanmadan önce bildiriminizi kopyalayın."
+}

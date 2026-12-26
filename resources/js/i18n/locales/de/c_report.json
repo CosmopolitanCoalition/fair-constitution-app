@@ -1,0 +1,10 @@
+{
+  "file_private": "Privat bei dieser Installation einreichen",
+  "github_notice": "Meldungen zur Software können auf GitHub für das Entwicklungsteam geöffnet werden. Sie prüfen und senden die Meldung dort mit einem GitHub-Konto ab. Meldungen auf GitHub können öffentlich sein: Geben Sie nur Angaben zur Software an, keine privaten Nachrichten, Passwörter oder persönlichen Daten.",
+  "guest_edit": "Sie können Ihre Meldung unten schreiben. Um sie privat an diese Installation zu senden, melden Sie sich über die Schaltfläche unten an; Ihr Entwurf bleibt dabei erhalten.",
+  "long_report": "Diese Angaben kopieren, bevor Sie GitHub öffnen",
+  "long_report_hint": "Diese Meldung ist zu lang für einen vorausgefüllten Link. Markieren und kopieren Sie alle diese Angaben und fügen Sie sie dann in die Beschreibung der Meldung auf GitHub ein. Ihre vollständige Meldung bleibt hier erhalten.",
+  "open_github": "Meldung auf GitHub öffnen",
+  "sign_in_private": "Anmelden und privat einreichen",
+  "storage_unavailable": "Ihr Browser konnte diesen Entwurf nicht für die Anmeldung aufbewahren. Kopieren Sie Ihre Meldung, bevor Sie den Link „Anmelden“ oben auf der Seite verwenden."
+}

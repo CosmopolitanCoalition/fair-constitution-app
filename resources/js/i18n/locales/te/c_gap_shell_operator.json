@@ -10,6 +10,8 @@
   "app_shell_v2.guest_title": "మీరు అతిథిగా చూస్తున్నారు",
   "app_shell_v2.log_in": "లాగిన్",
   "app_shell_v2.log_out": "లాగ్ అవుట్",
+  "app_shell_v2.paired_screen": "{device}, {node} స్క్రీన్",
+  "app_shell_v2.paired_screen_room": "{room}‌లో {device}, {node} స్క్రీన్",
   "app_shell_v2.register": "నమోదు",
   "app_shell_v2.settings": "సెట్టింగ్స్"
 }

@@ -1,0 +1,18 @@
+{
+  "back_home": "Pumunta sa home page",
+  "back_to": "Bumalik sa {name}",
+  "broken_body": "Kasalanan ito ng box, hindi mo kasalanan.",
+  "broken_title": "Nagkaproblema sa box na ito",
+  "busy_body": "Kasalanan ito ng box, hindi mo kasalanan. Babalik ito sa lalong madaling panahon.",
+  "busy_title": "Abala o ina-update ang box na ito",
+  "closed_body": "Nakikita mong mayroon nito, pero hindi mo ito puwedeng buksan.",
+  "closed_title": "Sarado sa iyo ang pahinang ito",
+  "closed_who": "Ang mga taong pinaglalaanan lang nito ang puwedeng magbukas: halimbawa ang may-ari ng box na ito, isang kasapi ng sambahayan o organisasyong kinabibilangan nito, o ang may hawak ng isang katungkulan. Hilingin sa isa sa kanila na idagdag ka.",
+  "go_back": "Bumalik",
+  "missing_body": "Baka luma na ang address, o baka may mali sa pagta-type.",
+  "missing_next": "Bumalik sa home ng space na ito at buksan ang pahina mula sa menu nito.",
+  "missing_title": "Wala rito ang pahinang ito",
+  "sign_in": "Mag-sign in",
+  "try_again": "Subukan ulit",
+  "try_again_note": "Subukan ulit pagkaraan ng isang minuto. Kung patuloy itong nangyayari, sabihin sa may-ari ng box na ito."
+}

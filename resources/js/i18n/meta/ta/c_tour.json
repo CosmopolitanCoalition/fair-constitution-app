@@ -89,7 +89,7 @@
   },
   "stop.13.blurb": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "stop.13.title": {
     "status": "machine",
@@ -225,7 +225,7 @@
   },
   "stop.29.blurb": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "stop.29.title": {
     "status": "machine",
@@ -233,7 +233,7 @@
   },
   "stop.3.blurb": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "stop.3.title": {
     "status": "machine",
@@ -241,7 +241,7 @@
   },
   "stop.30.blurb": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "stop.30.title": {
     "status": "machine",
@@ -353,7 +353,7 @@
   },
   "stop.43.blurb": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "stop.43.title": {
     "status": "machine",

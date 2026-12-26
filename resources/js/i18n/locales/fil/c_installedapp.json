@@ -1,0 +1,22 @@
+{
+  "app_description": "Ang iyong mga mensahe, tawag, kalendaryo, gawain at tala, at ang buhay-sibiko ng iyong mga komunidad.",
+  "app_name": "World of Statecraft",
+  "app_short_name": "Statecraft",
+  "offline_box": "Walang koneksyon sa iyong box ang device na ito ngayon. Kusang magbubukas ulit ang app kapag bumalik ang koneksyon.",
+  "offline_home": "Home",
+  "offline_private": "Hindi nagtatago ang device na ito ng kopya ng iyong mga pribadong pahina. Walang mase-save sa ginagawa mo rito hangga’t hindi bumabalik ang koneksyon.",
+  "offline_retry": "Subukan ulit",
+  "offline_state": "Offline ang device na ito.",
+  "offline_title": "Kailangan ng koneksyon",
+  "offline_trying": "Sinusubukan ulit.",
+  "offline_where": "Kung saan pupunta kapag nakakonekta ka na:",
+  "push_not_now": "Hindi ngayon",
+  "push_open_call": "Buksan ang tawag",
+  "push_update": "May update ka. Buksan ang app para makita ito.",
+  "shortcut_calendar": "Kalendaryo",
+  "shortcut_messages": "Mga mensahe at tawag",
+  "shortcut_messages_short": "Mga mensahe",
+  "shortcut_notes": "Mga tala",
+  "shortcut_notifications": "Mga abiso",
+  "shortcut_tasks": "Mga gawain"
+}

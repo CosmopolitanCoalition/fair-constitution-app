@@ -19,15 +19,15 @@
   "home.largest_inside": "내부 최대 지역",
   "home.open_map": "지도 열기",
   "home.people_count": "{n}명",
-  "home.people_live": "약 {people}명이 이곳에 거주합니다.",
+  "home.people_live": "이곳에 약 {people}명이 삽니다.",
   "home.places_inside_title": "내부 장소들",
   "home.population_unmeasured": "인구 측정되지 않음",
   "home.region_dataset": "지역 및 데이터 세트",
   "home.stat_confirmed": "이곳에서 확인된 인원",
-  "home.stat_no_legislature": "아직 입법부가 없음",
+  "home.stat_no_legislature": "아직 의회 없음",
   "home.stat_people": "주민",
   "home.stat_places_inside": "내부 장소들",
   "home.stat_reach_unmeasured": "도달 범위 아직 측정되지 않음",
-  "home.stat_seats": "입법부 의석 수",
+  "home.stat_seats": "의회의 의석",
   "home.take_part": "참여하기"
 }

@@ -1,0 +1,22 @@
+{
+  "app_description": "메시지, 통화, 일정, 할 일, 메모, 그리고 내 지역사회의 시민 생활입니다.",
+  "app_name": "World of Statecraft",
+  "app_short_name": "Statecraft",
+  "offline_box": "지금 이 기기가 박스에 연결되어 있지 않습니다. 연결이 돌아오면 앱이 저절로 다시 열립니다.",
+  "offline_home": "홈",
+  "offline_private": "이 기기는 비공개 페이지의 사본을 보관하지 않습니다. 연결이 돌아올 때까지 여기에서 한 일은 저장되지 않습니다.",
+  "offline_retry": "다시 시도",
+  "offline_state": "이 기기는 오프라인입니다.",
+  "offline_title": "연결 필요",
+  "offline_trying": "다시 시도하는 중입니다.",
+  "offline_where": "연결되면 갈 수 있는 곳:",
+  "push_not_now": "나중에",
+  "push_open_call": "통화 열기",
+  "push_update": "새 소식이 있습니다. 앱을 열어 확인하세요.",
+  "shortcut_calendar": "일정",
+  "shortcut_messages": "메시지와 통화",
+  "shortcut_messages_short": "메시지",
+  "shortcut_notes": "메모",
+  "shortcut_notifications": "알림",
+  "shortcut_tasks": "할 일"
+}

@@ -1,7 +1,20 @@
 {
   "association_scope": "Es werden Diskussionen Ihrer Wohnsitz-Vereinigungen angezeigt.",
   "governance": "Governance-Diskussionen",
+  "live_rooms": "Live-Räume",
   "messages": "Nachrichten",
+  "person_picker.change": "Ändern",
+  "person_picker.chosen": "Gewählt",
+  "person_picker.count": "{count} Person gefunden | {count} Personen gefunden",
+  "person_picker.failed": "Die Suche konnte nicht geladen werden. Versuchen Sie es erneut.",
+  "person_picker.label": "Person suchen",
+  "person_picker.more": "Es passen noch mehr Personen. Geben Sie mehr vom Namen ein.",
+  "person_picker.none": "Keine Person gefunden",
+  "person_picker.placeholder": "Namen eingeben",
+  "person_picker.remove": "{name} entfernen",
+  "person_picker.remove_short": "Entfernen",
+  "person_picker.results": "Gefundene Personen",
+  "person_picker.searching": "Suche läuft…",
   "public": "Öffentliche Diskussionen",
   "title": "Gemeinschaft"
 }

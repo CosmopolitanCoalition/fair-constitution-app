@@ -1,7 +1,20 @@
 {
-  "association_scope": "உங்கள் குடியிருப்பு சங்கங்களின் விவாதங்கள் காட்டப்படுகின்றன.",
+  "association_scope": "உங்கள் வசிப்பிடத்துடன் தொடர்புள்ள இடங்களின் கலந்துரையாடல்கள் காட்டப்படுகின்றன.",
   "governance": "நிர்வாக விவாதங்கள்",
+  "live_rooms": "நேரடி அறைகள்",
   "messages": "செய்திகள்",
+  "person_picker.change": "மாற்று",
+  "person_picker.chosen": "தேர்வானவர்",
+  "person_picker.count": "{count} பேர் கிடைத்தார் | {count} பேர் கிடைத்தனர்",
+  "person_picker.failed": "தேடல் ஏற்றப்படவில்லை. மீண்டும் முயற்சி செய்யுங்கள்.",
+  "person_picker.label": "ஒருவரைத் தேடு",
+  "person_picker.more": "இன்னும் பலர் பொருந்துகிறார்கள். பெயரை மேலும் தட்டச்சு செய்யுங்கள்.",
+  "person_picker.none": "யாரும் கிடைக்கவில்லை",
+  "person_picker.placeholder": "பெயரைத் தட்டச்சு செய்யுங்கள்",
+  "person_picker.remove": "நீக்கு: {name}",
+  "person_picker.remove_short": "நீக்கு",
+  "person_picker.results": "கிடைத்தவர்கள்",
+  "person_picker.searching": "தேடுகிறது…",
   "public": "பொது விவாதங்கள்",
   "title": "சமூகம்"
 }

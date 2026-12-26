@@ -10,6 +10,8 @@
   "app_shell_v2.guest_title": "게스트로 보고 계십니다",
   "app_shell_v2.log_in": "로그인",
   "app_shell_v2.log_out": "로그아웃",
+  "app_shell_v2.paired_screen": "{device}, {node}의 화면",
+  "app_shell_v2.paired_screen_room": "{room}의 {device}, {node}의 화면",
   "app_shell_v2.register": "등록",
   "app_shell_v2.settings": "설정"
 }

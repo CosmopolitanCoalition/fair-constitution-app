@@ -1,0 +1,19 @@
+{
+  "board_seat": "Kiti cha bodi",
+  "cite_finalist_cutoff": "CLK-21 · mwisho wa kuchagua wagombea wa fainali",
+  "cite_finalist_cutoff_art": "CLK-21 · mwisho wa kuchagua wagombea wa fainali · Art. II §2",
+  "cite_reg_closed": "CLK-18 · inafungwa wakati wa mwisho wa kuchagua wagombea wa fainali · inafunguliwa tena matokeo yanapothibitishwa",
+  "cite_reg_open": "CLK-18 · wazi tangu matokeo ya mwisho yalipothibitishwa",
+  "codet_below_first": "0 (chini ya kiti cha kwanza cha wafanyakazi)",
+  "codet_owner_seats": "viti vya wamiliki",
+  "codet_w_means": "W ni idadi ya wafanyakazi. Kanuni inatumika kuanzia mfanyakazi {min}. | W ni idadi ya wafanyakazi. Kanuni inatumika kuanzia wafanyakazi {min}.",
+  "codet_worker_seats": "viti vya wafanyakazi",
+  "holder_organization": "Shirika",
+  "holder_person": "Mtu",
+  "holder_place": "Mahali",
+  "none": "Hakuna",
+  "not_counted": "Haijahesabiwa",
+  "not_set": "Haijawekwa",
+  "profile_short": "Wasifu …{ref}",
+  "structure_chip": "Muundo: {name}"
+}

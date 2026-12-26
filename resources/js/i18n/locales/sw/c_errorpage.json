@@ -1,0 +1,18 @@
+{
+  "back_home": "Nenda Mwanzo",
+  "back_to": "Rudi kwenye {name}",
+  "broken_body": "Ni kosa la seva, si lako.",
+  "broken_title": "Hitilafu imetokea kwenye seva hii",
+  "busy_body": "Ni kosa la seva, si lako. Itarudi hivi karibuni.",
+  "busy_title": "Seva hii ina kazi nyingi au inasasishwa",
+  "closed_body": "Unaweza kuona kwamba upo, lakini huruhusiwi kuufungua.",
+  "closed_title": "Ukurasa huu umefungwa kwako",
+  "closed_who": "Ni watu ambao ukurasa ni wao pekee wanaoweza kuufungua: kwa mfano mmiliki wa seva hii, mwanachama wa kaya au wa shirika ambalo ni lake, au mwenye wadhifa. Mwombe mmoja wao akuongeze.",
+  "go_back": "Rudi",
+  "missing_body": "Huenda anwani ni ya zamani, au ina kosa la kuandika.",
+  "missing_next": "Rudi kwenye Mwanzo wa sehemu hii na ufungue ukurasa kutoka menyu yake.",
+  "missing_title": "Ukurasa huu haupo hapa",
+  "sign_in": "Ingia",
+  "try_again": "Jaribu tena",
+  "try_again_note": "Jaribu tena baada ya dakika moja. Ikiendelea kutokea, mwambie mmiliki wa seva hii."
+}

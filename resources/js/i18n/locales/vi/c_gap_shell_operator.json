@@ -10,6 +10,8 @@
   "app_shell_v2.guest_title": "Bạn đang xem với tư cách khách",
   "app_shell_v2.log_in": "Đăng nhập",
   "app_shell_v2.log_out": "Đăng xuất",
+  "app_shell_v2.paired_screen": "{device}, một màn hình của {node}",
+  "app_shell_v2.paired_screen_room": "{device} trong {room}, một màn hình của {node}",
   "app_shell_v2.register": "Đăng ký",
   "app_shell_v2.settings": "Cài đặt"
 }

@@ -1,7 +1,20 @@
 {
   "association_scope": "거주 주민 협회의 토론을 표시합니다.",
   "governance": "거버넌스 토론",
+  "live_rooms": "실시간 대화방",
   "messages": "메시지",
+  "person_picker.change": "변경",
+  "person_picker.chosen": "선택됨",
+  "person_picker.count": "{count}명 찾음",
+  "person_picker.failed": "검색 결과를 불러오지 못했습니다. 다시 시도하세요.",
+  "person_picker.label": "사람 찾기",
+  "person_picker.more": "일치하는 사람이 더 있습니다. 이름을 더 입력하세요.",
+  "person_picker.none": "찾은 사람이 없습니다",
+  "person_picker.placeholder": "이름 입력",
+  "person_picker.remove": "제거: {name}",
+  "person_picker.remove_short": "제거",
+  "person_picker.results": "찾은 사람",
+  "person_picker.searching": "검색 중…",
   "public": "공개 토론",
   "title": "커뮤니티"
 }

@@ -4,9 +4,9 @@
   "choose_place": "Wählen Sie einen Ort aus, um dessen Live-Platz oder die Hallen zu öffnen.",
   "choose_residence": "Zu einem Wohnsitz wechseln",
   "compose_placeholder": "Im Commons sprechen…",
-  "file_testimony": "Als Zeugenaussage einreichen",
+  "file_testimony": "Als Stellungnahme einreichen",
   "guest": "Die öffentliche Zeitlinie ist für Besucher offen. Melden Sie sich an, um eine Nachricht zu posten, jemanden einzuladen oder dem Anruf beizutreten.",
-  "halls_intro": " Sie können Ihre eigene Nachricht als Zeugenaussage einreichen, wenn Sie den erforderlichen Status als Einwohner besitzen.",
+  "halls_intro": " Sie können Ihre eigene Nachricht als Stellungnahme einreichen, wenn Sie den nötigen Wohnsitz haben.",
   "intro": "Lesen Sie die öffentliche Konversation an diesem Ort. Melden Sie sich an, um zu sprechen oder dem Anruf beizutreten, egal ob Sie hier wohnen oder zu Besuch sind.",
   "invite_friend": "Freund einladen",
   "invite_share": "Teilen Sie einen Link zu diesem {space} und seinem Live-Anruf — sie können sich registrieren und direkt hier landen.",
@@ -27,6 +27,6 @@
   "space_square": "Platz",
   "timeline": "Zeitlinie",
   "unavailable": "Der Live-Raum ist derzeit nicht verfügbar. Versuchen Sie erneut, sich zu verbinden.",
-  "waiting_for_government": "Die Hallen öffnen sich, wenn dieser Ort eine aktive gesetzgebende Versammlung hat. Sein öffentlicher Platz ist für Besucher zugänglich.",
+  "waiting_for_government": "Die Hallen öffnen, wenn dieser Ort ein aktives Parlament hat. Sein öffentlicher Platz steht Gästen offen.",
   "you": "Sie"
 }

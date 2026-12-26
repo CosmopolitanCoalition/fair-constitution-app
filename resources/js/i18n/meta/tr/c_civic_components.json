@@ -29,7 +29,7 @@
   },
   "candidacy_endorsements.counts": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "candidacy_endorsements.error_default": {
     "status": "machine",
@@ -83,6 +83,22 @@
     "status": "machine",
     "provider": "ollama"
   },
+  "dictate.label_field": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "dictate.listening": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "dictate.start": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "dictate.stop": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "invite_button.copied": {
     "status": "machine",
     "provider": "ollama"
@@ -94,6 +110,18 @@
   "invite_button.creating": {
     "status": "machine",
     "provider": "ollama"
+  },
+  "invite_button.custom_hint": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "invite_button.custom_label": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "invite_button.custom_summary": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "invite_button.default_label": {
     "status": "machine",
@@ -133,7 +161,7 @@
   },
   "office_history.open_link": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "office_history.pages": {
     "status": "machine",
@@ -201,11 +229,15 @@
   },
   "signature_meter.label": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "signature_meter.signatures": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
+  },
+  "signature_meter.threshold_note": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "signature_meter.threshold_reached": {
     "status": "machine",
@@ -257,7 +289,7 @@
   },
   "sync_progress.pages": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "sync_progress.rate_per_sec": {
     "status": "machine",
@@ -265,7 +297,7 @@
   },
   "sync_progress.records": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "sync_progress.status_done": {
     "status": "machine",

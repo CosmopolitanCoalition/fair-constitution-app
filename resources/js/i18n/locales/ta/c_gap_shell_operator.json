@@ -4,12 +4,14 @@
   "app_footer.report_issue": "பிரச்சினையைப் புகாரளிக்கவும்",
   "app_footer.verified": "சரிபார்க்கப்பட்டது",
   "app_shell.settings": "அமைப்புகள்",
-  "app_shell_v2.guest_after": "— உங்கள் குடியிருப்பு உறுதி செய்யப்பட்டவுடன், பேசுங்கள், வாக்களியுங்கள் மற்றும் பதவிக்கு போட்டியிடுங்கள்.",
+  "app_shell_v2.guest_after": ": உங்கள் வசிப்பிடம் உறுதியானதும் பேசுங்கள், வாக்களியுங்கள், பதவிக்குப் போட்டியிடுங்கள்.",
   "app_shell_v2.guest_public": "இந்த நடவடிக்கைகள் பொதுப் பதிவு (Art. II §2).",
   "app_shell_v2.guest_signup": "பங்கேற்க பதிவு செய்யுங்கள்",
   "app_shell_v2.guest_title": "நீங்கள் விருந்தினராகப் பார்க்கிறீர்கள்",
   "app_shell_v2.log_in": "உள்நுழைய",
   "app_shell_v2.log_out": "வெளியேற",
+  "app_shell_v2.paired_screen": "{device}, {node} திரைகளில் ஒன்று",
+  "app_shell_v2.paired_screen_room": "{room} பகுதியில் {device}, {node} திரைகளில் ஒன்று",
   "app_shell_v2.register": "பதிவு செய்ய",
   "app_shell_v2.settings": "அமைப்புகள்"
 }

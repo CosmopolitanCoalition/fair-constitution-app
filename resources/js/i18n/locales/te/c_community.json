@@ -1,7 +1,20 @@
 {
   "association_scope": "మీ నివాసం సంఘాల నుండి చర్చలను చూపుతోంది.",
   "governance": "పాలన చర్చలు",
+  "live_rooms": "ప్రత్యక్ష రూమ్‌లు",
   "messages": "సందేశాలు",
+  "person_picker.change": "మార్చండి",
+  "person_picker.chosen": "ఎంచుకున్నవారు",
+  "person_picker.count": "{count} వ్యక్తి కనిపించారు | {count} మంది కనిపించారు",
+  "person_picker.failed": "వెతుకులాట లోడ్ కాలేదు. మళ్లీ ప్రయత్నించండి.",
+  "person_picker.label": "వ్యక్తిని వెతకండి",
+  "person_picker.more": "ఇంకా ఎక్కువ మంది సరిపోతున్నారు. పేరును మరికొంత టైప్ చేయండి.",
+  "person_picker.none": "ఎవరూ కనబడలేదు",
+  "person_picker.placeholder": "పేరు టైప్ చేయండి",
+  "person_picker.remove": "తీసివేయండి: {name}",
+  "person_picker.remove_short": "తీసివేయండి",
+  "person_picker.results": "కనిపించిన వ్యక్తులు",
+  "person_picker.searching": "వెతుకుతోంది…",
   "public": "ప్రజా చర్చలు",
   "title": "కమ్యూనిటీ"
 }

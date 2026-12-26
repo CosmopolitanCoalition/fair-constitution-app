@@ -1,0 +1,19 @@
+{
+  "board_seat": "理事の席",
+  "cite_finalist_cutoff": "CLK-21 · 最終候補の締め切り",
+  "cite_finalist_cutoff_art": "CLK-21 · 最終候補の締め切り · Art. II §2",
+  "cite_reg_closed": "CLK-18 · 最終候補の締め切りで終了 · 結果の認証後に再開",
+  "cite_reg_open": "CLK-18 · 前回の結果の認証から受付中",
+  "codet_below_first": "0（最初の労働者代表の席の基準未満）",
+  "codet_owner_seats": "所有者側の席",
+  "codet_w_means": "Wは労働者の数です。計算式は労働者{min}人から適用します。",
+  "codet_worker_seats": "労働者代表の席",
+  "holder_organization": "組織",
+  "holder_person": "個人",
+  "holder_place": "場所",
+  "none": "なし",
+  "not_counted": "未集計",
+  "not_set": "未設定",
+  "profile_short": "プロフィール …{ref}",
+  "structure_chip": "構造：{name}"
+}

@@ -1,0 +1,23 @@
+{
+  "cpo_circle_empty": "Chưa có ai trong vòng kết nối này. Thêm một người bằng địa chỉ email của họ.",
+  "cpo_empty_body": "Viết một bài đăng ở trên và chọn người đọc. Bài đăng của những người và nhóm bạn tham gia cũng hiện ở đây.",
+  "cpo_empty_sources_body": "Chọn Mọi nguồn, hoặc một nguồn khác, để xem thêm bài đăng.",
+  "lpo_following_none_body": "Mở một bài viết của tác giả bạn thích và nhấn Theo dõi trên trang đó. Sau đó các bài viết mới của họ hiện ở đây.",
+  "lpo_none_body": "Bắt đầu một bài viết bằng tiêu đề. Bài viết là bản nháp chỉ mình bạn đọc được cho đến khi bạn xuất bản.",
+  "lpo_not_ready_t": "Tính năng bài viết chưa sẵn sàng",
+  "mdc_empty_uses": "Để trống để dùng {n}.",
+  "mdc_held_none_body": "Một máy chủ hiện ở đây sau khi tải hình ảnh hoặc video trong một bài đăng của bạn.",
+  "olc_channels_none_b": "Thêm một tài khoản thư hoặc dịch vụ điện thoại ở bên dưới. Sau đó tin nhắn từ những người ngoài mạng lưới sẽ đến đây.",
+  "olc_channels_none_t": "Chưa có kênh nào",
+  "olc_no_account_b": "Kết nối một tài khoản thư trong mục Dịch vụ. Sau đó thêm tài khoản đó ở đây làm kênh.",
+  "olc_none_t": "Chưa có chuỗi thảo luận nào",
+  "opq_add": "Thêm",
+  "opq_no_posts_body": "Viết một bài đăng ở trên và lưu lại. Bài đăng chờ ở đây cho đến khi được phê duyệt và đến giờ đăng.",
+  "share_none_body": "Một cuộc trò chuyện bắt đầu khi bạn viết cho một người hoặc một phòng trong mục Tin nhắn.",
+  "sit_analytics_none_t": "Chưa kết nối dịch vụ phân tích nào",
+  "sit_no_pictures_b": "Thêm một hình ảnh ở bên dưới. Sau đó một khối hình ảnh có thể hiện hình ảnh đó.",
+  "sit_no_pictures_t": "Chưa có hình ảnh nào",
+  "sites_no_owner_b": "Bạn không có hồ sơ cá nhân, hộ gia đình hoặc tổ chức nào có thể đặt trang web ở đây.",
+  "sites_no_owner_t": "Không có trang web nào để tạo",
+  "sites_not_ready_t": "Tính năng trang web chưa sẵn sàng"
+}

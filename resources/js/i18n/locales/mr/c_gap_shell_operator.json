@@ -10,6 +10,8 @@
   "app_shell_v2.guest_title": "तुम्ही पाहुणे म्हणून पाहत आहात",
   "app_shell_v2.log_in": "लॉग इन करा",
   "app_shell_v2.log_out": "लॉग आउट करा",
+  "app_shell_v2.paired_screen": "{device}, स्क्रीन: {node}",
+  "app_shell_v2.paired_screen_room": "{room} येथे {device}, स्क्रीन: {node}",
   "app_shell_v2.register": "नोंदणी करा",
   "app_shell_v2.settings": "सेटिंग्ज"
 }

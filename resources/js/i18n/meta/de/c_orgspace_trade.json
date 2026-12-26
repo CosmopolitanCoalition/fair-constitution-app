@@ -1,0 +1,206 @@
+{
+  "cgc_badge_note": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "cgc_same_terms": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "chosen": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "exchange_pointer": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "history_note": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "join_org": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "joint_intro": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "no_ledgers_title": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "no_orgs_body": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "no_shares_title": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "no_work_body": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "open": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "rail_3_body": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "rail_5_body": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "redline_add": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "redline_edit": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "redline_strike": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "start_org": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "state_accepted": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "state_active": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "state_applied": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "state_cancelled": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "state_closed": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "state_complete": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "state_declined": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "state_draft": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "state_ended": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "state_failed": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "state_filled": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "state_held": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "state_listed": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "state_matched": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "state_offered": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "state_open": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "state_pending": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "state_placed": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "state_refused": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "state_resolved": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "state_reversed": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "state_settled": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "state_signed": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "state_sold": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "state_voided": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "state_withdrawn": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "tab_agreements": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "tab_funds": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "tab_linked": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "tab_market": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "tab_shares": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "tab_work": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "tabs_aria": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  }
+}

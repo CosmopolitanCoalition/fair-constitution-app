@@ -85,11 +85,11 @@
   },
   "board_elections.composition_changed_title": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "board_elections.composition_invalid": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "board_elections.count_rounds": {
     "status": "machine",
@@ -209,7 +209,7 @@
   },
   "board_elections.nomination_days": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "board_elections.nominations": {
     "status": "machine",
@@ -373,7 +373,7 @@
   },
   "board_elections.worker_seats_explained": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "board_elections.worker_threshold": {
     "status": "machine",
@@ -549,7 +549,7 @@
   },
   "clock.CLK-12": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "clock.CLK-13": {
     "status": "machine",
@@ -577,7 +577,7 @@
   },
   "clock.CLK-19": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "clock.CLK-20": {
     "status": "machine",
@@ -587,9 +587,17 @@
     "status": "machine",
     "provider": "ollama"
   },
+  "clock.CLK-22": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "clock.CLK-23": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "co_det_scale.entity_line": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "co_det_scale.explorer_label": {
     "status": "machine",
@@ -605,11 +613,11 @@
   },
   "co_det_scale.next_seat_at": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "co_det_scale.reset_to_live": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "co_det_scale.scales_uniformly": {
     "status": "machine",
@@ -681,11 +689,11 @@
   },
   "department.gov_worker_line": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "department.grounds_hint": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "department.grounds_label": {
     "status": "machine",
@@ -921,7 +929,7 @@
   },
   "department.workers": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "equal_board_seats": {
     "status": "machine",
@@ -954,6 +962,10 @@
   "form.F-ADV-004": {
     "status": "machine",
     "provider": "ollama"
+  },
+  "form.F-ADV-005": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "form.F-BOG-001": {
     "status": "machine",
@@ -998,6 +1010,10 @@
   "form.F-CHR-006": {
     "status": "machine",
     "provider": "ollama"
+  },
+  "form.F-CHR-007": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "form.F-EDU-001": {
     "status": "machine",
@@ -1113,7 +1129,7 @@
   },
   "form.F-IND-015": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "form.F-IND-016": {
     "status": "machine",
@@ -1122,6 +1138,10 @@
   "form.F-IND-017": {
     "status": "machine",
     "provider": "ollama"
+  },
+  "form.F-IND-018": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "form.F-IND-019": {
     "status": "machine",
@@ -1147,6 +1167,38 @@
     "status": "machine",
     "provider": "ollama"
   },
+  "form.F-IND-025": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "form.F-IND-026": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "form.F-IND-027": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "form.F-IND-028": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "form.F-IND-029": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "form.F-IND-030": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "form.F-IND-031": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "form.F-IND-032": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "form.F-JDG-001": {
     "status": "machine",
     "provider": "ollama"
@@ -1161,15 +1213,15 @@
   },
   "form.F-JDG-004": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "form.F-JDG-005": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "form.F-JDG-006": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "form.F-JDG-007": {
     "status": "machine",
@@ -1186,6 +1238,46 @@
   "form.F-JDG-010": {
     "status": "machine",
     "provider": "ollama"
+  },
+  "form.F-JDG-011": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "form.F-JDG-012": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "form.F-JDG-013": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "form.F-JDG-014": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "form.F-JDG-015": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "form.F-JDG-016": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "form.F-JDG-017": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "form.F-JDG-018": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "form.F-JDG-019": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "form.F-JDG-021": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "form.F-LEG-001": {
     "status": "machine",
@@ -1221,7 +1313,7 @@
   },
   "form.F-LEG-009": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "form.F-LEG-010": {
     "status": "machine",
@@ -1233,35 +1325,35 @@
   },
   "form.F-LEG-012": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "form.F-LEG-013": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "form.F-LEG-014": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "form.F-LEG-015": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "form.F-LEG-016": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "form.F-LEG-017": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "form.F-LEG-018": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "form.F-LEG-019": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "form.F-LEG-020": {
     "status": "machine",
@@ -1321,15 +1413,75 @@
   },
   "form.F-LEG-034": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "form.F-LEG-035": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "form.F-LEG-036": {
     "status": "machine",
     "provider": "ollama"
+  },
+  "form.F-LEG-037": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "form.F-LEG-038": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "form.F-LEG-039": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "form.F-LEG-040": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "form.F-LEG-044": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "form.F-LEG-045": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "form.F-LEG-046": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "form.F-LEG-047": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "form.F-LEG-048": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "form.F-LEG-049": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "form.F-LEG-050": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "form.F-LEG-051": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "form.F-LEG-052": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "form.F-LEG-053": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "form.F-LEG-054": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "form.F-ORG-001": {
     "status": "machine",
@@ -1366,6 +1518,30 @@
   "form.F-ORG-009": {
     "status": "machine",
     "provider": "ollama"
+  },
+  "form.F-ORG-010": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "form.F-ORG-011": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "form.F-ORG-012": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "form.F-ORG-013": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "form.F-ORG-014": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "form.F-ORG-015": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "form.F-SOC-001": {
     "status": "machine",
@@ -1419,6 +1595,38 @@
     "status": "machine",
     "provider": "ollama"
   },
+  "form.F-SPK-010": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "form.F-SPK-011": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "form.F-SPK-012": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "form.F-SPK-013": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "form.F-TRE-005": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "form.F-TRE-006": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "form.F-TRE-007": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "form.F-TRE-008": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "growing_board_representation": {
     "status": "machine",
     "provider": "ollama"
@@ -1438,6 +1646,10 @@
   "processes": {
     "status": "machine",
     "provider": "ollama"
+  },
+  "reference": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "reference_codes": {
     "status": "machine",
@@ -1533,7 +1745,7 @@
   },
   "role.R-21": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "role.R-22": {
     "status": "machine",
@@ -1579,9 +1791,113 @@
     "status": "machine",
     "provider": "ollama"
   },
+  "setting.activation_tier_cap": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "setting.activation_tier_enabled": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "setting.activation_tier_exponent": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "setting.activation_tier_floor": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "setting.activation_tier_k": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "setting.age_of_majority": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "setting.appeal_period_days": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "setting.bill_readings": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "setting.body_vote_hours": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "setting.breakpoint_committees": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "setting.breakpoint_court": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "setting.breakpoint_departments": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "setting.breakpoint_election_board": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "setting.breakpoint_executive": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "setting.civic_stipend_floor": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "setting.civil_appointment_years": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "setting.critical_population_threshold": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "setting.election_board_min_members": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "setting.election_interval_months": {
     "status": "machine",
     "provider": "ollama"
+  },
+  "setting.emergency_powers_max_days": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "setting.floor_vote_hours": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "setting.inflation_target_bps": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "setting.initiative_petition_threshold_pct": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "setting.issuance_rate_bps": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "setting.judicial_appointment_years": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "setting.judiciary_is_elected": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "setting.jury_vote_default_days": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "setting.legislature_max_seats": {
     "status": "machine",
@@ -1591,13 +1907,109 @@
     "status": "machine",
     "provider": "ollama"
   },
+  "setting.max_days_between_meetings": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "setting.mesh_unreachable_wait_days": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "setting.pay_node_operator": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "setting.pay_office_holder": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "setting.pay_social_moderator": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "setting.residency_confirmation_days": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "setting.residency_vouchers_required": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "setting.speaker_open_vote_power": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "setting.special_election_max_days": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "setting.special_election_min_days": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "setting.stipend_bump_cap": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "setting.stipend_enabled": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "setting.stipend_funding_source": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "setting.stipend_interval": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "setting.stipend_period_days": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "setting.supermajority_denominator": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "setting.supermajority_numerator": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "setting.type_b_seats_per_child": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "setting.voting_method": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "setting.waiting_question_days": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "setting.waiting_question_minority_pct": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "setting.worker_rep_min_employees": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "setting.worker_rep_parity_employees": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "who_files": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "worker_seats": {
     "status": "machine",
     "provider": "ollama"
   },
   "worker_seats_start": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "workers": {
     "status": "machine",
@@ -1629,7 +2041,7 @@
   },
   "workflow.WF-CIV-07": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "workflow.WF-CIV-08": {
     "status": "machine",
@@ -1645,7 +2057,7 @@
   },
   "workflow.WF-ELE-03": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "workflow.WF-ELE-04": {
     "status": "machine",
@@ -1729,7 +2141,7 @@
   },
   "workflow.WF-JUD-05": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "workflow.WF-JUD-06": {
     "status": "machine",
@@ -1857,7 +2269,7 @@
   },
   "workflow.WF-LEG-19": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "workflow.WF-LEG-20": {
     "status": "machine",

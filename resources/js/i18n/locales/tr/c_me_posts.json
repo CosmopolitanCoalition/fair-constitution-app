@@ -1,0 +1,23 @@
+{
+  "cpo_circle_empty": "Bu çevrede henüz kimse yok. E-posta adresiyle bir kişi ekleyin.",
+  "cpo_empty_body": "Yukarıda bir gönderi yazın ve kimin okuyacağını seçin. Bağlı olduğunuz kişi ve grupların gönderileri de burada görünür.",
+  "cpo_empty_sources_body": "Daha fazla gönderi görmek için Bütün kaynaklar'ı veya başka bir kaynağı seçin.",
+  "lpo_following_none_body": "Beğendiğiniz bir yazarın yazısını açın ve sayfasında Takip et düğmesine basın. Yeni yazıları o zaman burada görünür.",
+  "lpo_none_body": "Bir yazıya başlıkla başlayın. Yayımlayana kadar yalnızca sizin okuduğunuz bir taslak olarak kalır.",
+  "lpo_not_ready_t": "Yazılar hazır değil",
+  "mdc_empty_uses": "Şunu kullanmak için boş bırakın: {n}.",
+  "mdc_held_none_body": "Bir sunucu, gönderilerinizden birinin resmini veya videosunu aldıktan sonra burada görünür.",
+  "olc_channels_none_b": "Aşağıda bir e-posta hesabı veya telefon hizmeti ekleyin. Ağın dışındaki kişilerin mesajları o zaman buraya gelir.",
+  "olc_channels_none_t": "Henüz kanal yok",
+  "olc_no_account_b": "Hizmetler bölümünde bir e-posta hesabı bağlayın. Sonra onu burada kanal olarak ekleyin.",
+  "olc_none_t": "Henüz yazışma yok",
+  "opq_add": "Ekle",
+  "opq_no_posts_body": "Yukarıda bir gönderi yazın ve kaydedin. Burada onayını ve zamanını bekler.",
+  "share_none_body": "Mesajlar bölümünde bir kişiye veya odaya yazdığınızda bir konuşma başlar.",
+  "sit_analytics_none_t": "Bağlı analiz hizmeti yok",
+  "sit_no_pictures_b": "Aşağıda bir resim ekleyin. Sonra bir resim bloğu onu gösterebilir.",
+  "sit_no_pictures_t": "Henüz resim yok",
+  "sites_no_owner_b": "Burada sitesi olabilecek bir profiliniz, haneniz veya kuruluşunuz yok.",
+  "sites_no_owner_t": "Oluşturulacak site yok",
+  "sites_not_ready_t": "Siteler hazır değil"
+}

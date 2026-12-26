@@ -1,0 +1,19 @@
+{
+  "board_seat": "کرسی هیئت مدیره",
+  "cite_finalist_cutoff": "CLK-21 · پایان مهلت انتخاب نامزدان نهایی",
+  "cite_finalist_cutoff_art": "CLK-21 · پایان مهلت انتخاب نامزدان نهایی · Art. II §2",
+  "cite_reg_closed": "CLK-18 · در پایان مهلت انتخاب نامزدان نهایی بسته می‌شود · پس از تأیید رسمی نتایج دوباره باز می‌شود",
+  "cite_reg_open": "CLK-18 · باز از زمان آخرین تأیید رسمی نتایج",
+  "codet_below_first": "۰ (کمتر از حد اولین کرسی کارکنان)",
+  "codet_owner_seats": "کرسی‌های مالکان",
+  "codet_w_means": "W تعداد کارکنان است. این فرمول از {min} کارمند به بالا اجرا می‌شود. | W تعداد کارکنان است. این فرمول از {min} کارمند به بالا اجرا می‌شود.",
+  "codet_worker_seats": "کرسی‌های کارکنان",
+  "holder_organization": "سازمان",
+  "holder_person": "شخص",
+  "holder_place": "مکان",
+  "none": "هیچ",
+  "not_counted": "شمرده نشده",
+  "not_set": "تنظیم نشده",
+  "profile_short": "نمایه …{ref}",
+  "structure_chip": "ساختار: {name}"
+}

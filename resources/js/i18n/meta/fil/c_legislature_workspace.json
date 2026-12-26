@@ -253,7 +253,7 @@
   },
   "index.showing_largest": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "index.since": {
     "status": "machine",
@@ -459,6 +459,10 @@
     "status": "machine",
     "provider": "ollama"
   },
+  "session_console.due_banner_n": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "session_console.kind_label": {
     "status": "machine",
     "provider": "ollama"
@@ -595,13 +599,17 @@
     "status": "machine",
     "provider": "ollama"
   },
+  "sessions": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "settings": {
     "status": "machine",
     "provider": "ollama"
   },
   "settings_page.history_caption": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "settings_page.history_pages": {
     "status": "machine",
@@ -626,6 +634,10 @@
   "show.district_maps": {
     "status": "machine",
     "provider": "ollama"
+  },
+  "show.district_maps_n": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "show.no_active_map": {
     "status": "machine",

@@ -1,0 +1,19 @@
+{
+  "board_seat": "Sitz im Verwaltungsrat",
+  "cite_finalist_cutoff": "CLK-21 · Auswahl der Finalrunde",
+  "cite_finalist_cutoff_art": "CLK-21 · Auswahl der Finalrunde · Art. II §2",
+  "cite_reg_closed": "CLK-18 · schließt mit der Auswahl der Finalrunde · öffnet wieder, wenn die Ergebnisse bestätigt sind",
+  "cite_reg_open": "CLK-18 · offen seit der letzten Bestätigung der Ergebnisse",
+  "codet_below_first": "0 (unter dem ersten Sitz der Beschäftigten)",
+  "codet_owner_seats": "Sitze der Eigentümerseite",
+  "codet_w_means": "W ist die Zahl der Beschäftigten. Die Formel gilt ab {min} beschäftigten Person. | W ist die Zahl der Beschäftigten. Die Formel gilt ab {min} Beschäftigten.",
+  "codet_worker_seats": "Sitze der Beschäftigten",
+  "holder_organization": "Organisation",
+  "holder_person": "Person",
+  "holder_place": "Ort",
+  "none": "Keine",
+  "not_counted": "Nicht gezählt",
+  "not_set": "Nicht festgelegt",
+  "profile_short": "Profil …{ref}",
+  "structure_chip": "Struktur: {name}"
+}

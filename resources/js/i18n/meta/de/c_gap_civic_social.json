@@ -61,7 +61,7 @@
   },
   "person_profile.at_glance_resident": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "person_profile.audit_receipt": {
     "status": "machine",
@@ -93,7 +93,7 @@
   },
   "person_profile.candidacy_race_detail": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "person_profile.candidacy_record_for": {
     "status": "machine",
@@ -155,9 +155,13 @@
     "status": "machine",
     "provider": "ollama"
   },
+  "person_profile.endorse_signin_anyone": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "person_profile.endorse_this_candidate": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "person_profile.endorse_withdraw_error": {
     "status": "machine",
@@ -217,7 +221,7 @@
   },
   "person_profile.incumbent": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "person_profile.keep_running": {
     "status": "machine",
@@ -289,7 +293,7 @@
   },
   "person_profile.overview_self": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "person_profile.platform_statement": {
     "status": "machine",
@@ -333,7 +337,7 @@
   },
   "person_profile.race_meta": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "person_profile.rank_inside_top": {
     "status": "machine",
@@ -385,7 +389,7 @@
   },
   "person_profile.resident_of": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "person_profile.save_profile": {
     "status": "machine",
@@ -409,7 +413,7 @@
   },
   "person_profile.serves_equally": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "person_profile.signin_to_follow": {
     "status": "machine",
@@ -475,6 +479,10 @@
     "status": "machine",
     "provider": "ollama"
   },
+  "person_profile.withdraw_any_time": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "person_profile.withdraw_candidacy": {
     "status": "machine",
     "provider": "ollama"
@@ -505,11 +513,11 @@
   },
   "person_profile.you_endorse_private": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "person_profile.you_endorse_public": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "person_profile.your_endorsement": {
     "status": "machine",

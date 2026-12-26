@@ -1,7 +1,7 @@
 {
   "institution_acts.about_1": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "institution_acts.about_2": {
     "status": "machine",
@@ -25,7 +25,11 @@
   },
   "institution_acts.compose_heading": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
+  },
+  "institution_acts.consent_tally": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "institution_acts.consents_heading": {
     "status": "machine",
@@ -115,9 +119,17 @@
     "status": "machine",
     "provider": "ollama"
   },
+  "institution_acts.field_subject": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "institution_acts.field_target_type": {
     "status": "machine",
     "provider": "ollama"
+  },
+  "institution_acts.field_which_court": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "institution_acts.file_proposal": {
     "status": "machine",
@@ -142,6 +154,10 @@
   "institution_acts.hint_judges_per_constituent": {
     "status": "machine",
     "provider": "ollama"
+  },
+  "institution_acts.hint_subject": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "institution_acts.local_result": {
     "status": "machine",
@@ -201,7 +217,7 @@
   },
   "institution_acts.page_title": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "institution_acts.pager_constituents": {
     "status": "machine",
@@ -225,7 +241,7 @@
   },
   "institution_acts.read_proposed": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "institution_acts.view_executive": {
     "status": "machine",
@@ -237,7 +253,7 @@
   },
   "oversight.close_option": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "oversight.complaint_summary": {
     "status": "machine",
@@ -253,11 +269,11 @@
   },
   "oversight.file_creation": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "oversight.findings_label": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "oversight.intake_heading": {
     "status": "machine",
@@ -277,7 +293,7 @@
   },
   "oversight.publish_findings": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "oversight.published_casts": {
     "status": "machine",
@@ -533,7 +549,7 @@
   },
   "type_b_districts.accepting_needs_draft": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "type_b_districts.adding_count": {
     "status": "machine",
@@ -593,11 +609,11 @@
   },
   "type_b_districts.autoseed_skipped": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "type_b_districts.autoseed_summary": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "type_b_districts.avg": {
     "status": "machine",
@@ -673,11 +689,11 @@
   },
   "type_b_districts.clear_result": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "type_b_districts.clump_members": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "type_b_districts.clump_nothing": {
     "status": "machine",
@@ -821,7 +837,7 @@
   },
   "type_b_districts.deep_overage": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "type_b_districts.delete_btn": {
     "status": "machine",
@@ -861,7 +877,7 @@
   },
   "type_b_districts.district_created": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "type_b_districts.district_disbanded": {
     "status": "machine",
@@ -873,11 +889,11 @@
   },
   "type_b_districts.district_updated": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "type_b_districts.districting_needed_above": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "type_b_districts.done": {
     "status": "machine",
@@ -893,15 +909,15 @@
   },
   "type_b_districts.draw_needs_board": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "type_b_districts.draw_needs_draft": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "type_b_districts.drawing_needed_above": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "type_b_districts.drawn_deleted": {
     "status": "machine",
@@ -989,7 +1005,7 @@
   },
   "type_b_districts.floor_override_title": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "type_b_districts.giant_title_clean": {
     "status": "machine",
@@ -997,11 +1013,15 @@
   },
   "type_b_districts.giant_title_full": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "type_b_districts.giant_title_none": {
     "status": "machine",
     "provider": "ollama"
+  },
+  "type_b_districts.giant_title_partial": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "type_b_districts.halt_autoseed": {
     "status": "machine",
@@ -1074,6 +1094,10 @@
   "type_b_districts.integ_unknown": {
     "status": "machine",
     "provider": "ollama"
+  },
+  "type_b_districts.issues": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "type_b_districts.key_space": {
     "status": "machine",
@@ -1165,7 +1189,7 @@
   },
   "type_b_districts.member_pill": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "type_b_districts.network_error": {
     "status": "machine",
@@ -1245,7 +1269,7 @@
   },
   "type_b_districts.parts_suffix": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "type_b_districts.pe_bad": {
     "status": "machine",
@@ -1253,7 +1277,7 @@
   },
   "type_b_districts.pe_district_count": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "type_b_districts.pe_good": {
     "status": "machine",
@@ -1681,7 +1705,7 @@
   },
   "type_b_districts.undo_autoseed": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "type_b_districts.undo_drawn": {
     "status": "machine",

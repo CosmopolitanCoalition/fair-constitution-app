@@ -1,0 +1,18 @@
+{
+  "back_home": "Đến trang chủ",
+  "back_to": "Quay lại {name}",
+  "broken_body": "Đây là lỗi của máy chủ, không phải của bạn.",
+  "broken_title": "Có lỗi trên máy chủ này",
+  "busy_body": "Đây là lỗi của máy chủ, không phải của bạn. Máy chủ sẽ sớm hoạt động lại.",
+  "busy_title": "Máy chủ này đang bận hoặc đang được cập nhật",
+  "closed_body": "Bạn có thể thấy trang này tồn tại, nhưng không được mở.",
+  "closed_title": "Trang này không mở cho bạn",
+  "closed_who": "Chỉ những người mà trang này dành cho mới mở được: ví dụ chủ của máy chủ này, thành viên của hộ gia đình hoặc tổ chức sở hữu trang, hoặc người giữ một chức vụ. Hãy nhờ một trong số họ thêm bạn vào.",
+  "go_back": "Quay lại",
+  "missing_body": "Địa chỉ có thể đã cũ, hoặc có lỗi gõ.",
+  "missing_next": "Quay lại trang chủ của không gian này và mở trang từ menu.",
+  "missing_title": "Trang này không có ở đây",
+  "sign_in": "Đăng nhập",
+  "try_again": "Thử lại",
+  "try_again_note": "Thử lại sau một phút. Nếu vẫn bị, hãy báo cho chủ của máy chủ này."
+}

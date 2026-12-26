@@ -1,21 +1,24 @@
 {
-  "app": {
-    "name": "World of Statecraft",
-    "skip": "Ruka kwenda kwenye maudhui makuu"
-  },
-  "header": {
-    "language": "Lugha",
-    "persona": "Utambulisho na jukumu linalotumika"
-  },
-  "nav": {
-    "home": "Nyumbani"
-  },
-  "footer": {
-    "audit": "Ukaguzi #{n} · uliounganishwa"
-  },
-  "demo": {
-    "label": "Vidhibiti vya mfano — onyesho tu, si sehemu ya programu",
-    "rtl": "geuza RTL",
-    "pseudo": "lugha ya mfano"
-  }
+    "app": {
+        "name": "World of Statecraft",
+        "skip": "Ruka kwenda kwenye maudhui makuu"
+    },
+    "header": {
+        "language": "Lugha",
+        "persona": "Utambulisho na jukumu linalotumika"
+    },
+    "nav": {
+        "home": "Nyumbani"
+    },
+    "footer": {
+        "audit": "Ukaguzi #{n} · uliounganishwa"
+    },
+    "demo": {
+        "label": "Vidhibiti vya mfano — onyesho tu, si sehemu ya programu",
+        "rtl": "geuza RTL",
+        "pseudo": "lugha ya mfano",
+        "session_notice_title": "Ulimwengu wa majaribio",
+        "session_notice_body": "Kila badiliko unalofanya hapa ni halisi kwa kipindi hiki tu. Linaondolewa unapoondoka kwenye akaunti au kipindi kinapoisha.",
+        "session_notice_dismiss": "Funga"
+    }
 }

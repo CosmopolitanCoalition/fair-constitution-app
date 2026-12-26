@@ -1,0 +1,6 @@
+{
+  "note_lan": "Đường dẫn này dùng địa chỉ mạng gia đình của bạn để điện thoại mở được.",
+  "note_localhost_only": "Đường dẫn này chỉ dùng được trên máy tính này. Hãy mở trang này từ địa chỉ mạng gia đình, hoặc thiết lập phần Truy cập.",
+  "qr_label": "Mã QR của đường dẫn hộ gia đình",
+  "qr_summary": "Hiện đường dẫn dưới dạng mã QR"
+}

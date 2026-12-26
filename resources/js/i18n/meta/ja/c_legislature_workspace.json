@@ -9,7 +9,7 @@
   },
   "bicameral_note": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "bills": {
     "status": "machine",
@@ -25,7 +25,7 @@
   },
   "chamber_page.forming_body": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "chamber_page.members": {
     "status": "machine",
@@ -33,7 +33,7 @@
   },
   "chamber_page.no_active": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "chamber_page.no_vacancies": {
     "status": "machine",
@@ -101,7 +101,7 @@
   },
   "index.about": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "index.act_bootstrapping": {
     "status": "machine",
@@ -153,7 +153,7 @@
   },
   "index.caption": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "index.chamber": {
     "status": "machine",
@@ -229,7 +229,7 @@
   },
   "index.empty": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "index.forming": {
     "status": "machine",
@@ -237,7 +237,7 @@
   },
   "index.intro": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "index.results": {
     "status": "machine",
@@ -253,7 +253,7 @@
   },
   "index.showing_largest": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "index.since": {
     "status": "machine",
@@ -265,7 +265,7 @@
   },
   "map_intro": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "maps": {
     "status": "machine",
@@ -285,7 +285,7 @@
   },
   "members_intro": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "minutes": {
     "status": "machine",
@@ -293,7 +293,7 @@
   },
   "more": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "motions": {
     "status": "machine",
@@ -301,7 +301,7 @@
   },
   "navigation": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "newer": {
     "status": "machine",
@@ -357,7 +357,7 @@
   },
   "session_archive.none": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "session_archive.not_scheduled": {
     "status": "machine",
@@ -458,6 +458,10 @@
   "session_console.chamber_checklist": {
     "status": "machine",
     "provider": "ollama"
+  },
+  "session_console.due_banner_n": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "session_console.kind_label": {
     "status": "machine",
@@ -595,6 +599,10 @@
     "status": "machine",
     "provider": "ollama"
   },
+  "sessions": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "settings": {
     "status": "machine",
     "provider": "ollama"
@@ -627,6 +635,10 @@
     "status": "machine",
     "provider": "ollama"
   },
+  "show.district_maps_n": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "show.no_active_map": {
     "status": "machine",
     "provider": "ollama"
@@ -653,7 +665,7 @@
   },
   "show.title": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "speaker": {
     "status": "machine",
@@ -757,7 +769,7 @@
   },
   "threshold_note": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "thresholds": {
     "status": "machine",
@@ -769,6 +781,6 @@
   },
   "type_b": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   }
 }

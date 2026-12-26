@@ -1,0 +1,70 @@
+{
+  "board_seat": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "cite_finalist_cutoff": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "cite_finalist_cutoff_art": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "cite_reg_closed": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "cite_reg_open": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "codet_below_first": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "codet_owner_seats": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "codet_w_means": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "codet_worker_seats": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "holder_organization": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "holder_person": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "holder_place": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "none": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "not_counted": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "not_set": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "profile_short": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "structure_chip": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  }
+}

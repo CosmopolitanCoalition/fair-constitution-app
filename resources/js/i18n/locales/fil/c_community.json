@@ -1,7 +1,20 @@
 {
   "association_scope": "Ipinapakita ang mga talakayan mula sa iyong mga asosasyon ng paninirahan.",
   "governance": "Mga talakayan sa pamamahala",
+  "live_rooms": "Mga live na silid",
   "messages": "Mga mensahe",
+  "person_picker.change": "Baguhin",
+  "person_picker.chosen": "Napili",
+  "person_picker.count": "{count} na tao ang nahanap | {count} na tao ang nahanap",
+  "person_picker.failed": "Hindi na-load ang paghahanap. Subukan muli.",
+  "person_picker.label": "Maghanap ng tao",
+  "person_picker.more": "May iba pang taong tumutugma. Mag-type pa ng bahagi ng pangalan.",
+  "person_picker.none": "Walang nahanap na tao",
+  "person_picker.placeholder": "Mag-type ng pangalan",
+  "person_picker.remove": "Alisin si {name}",
+  "person_picker.remove_short": "Alisin",
+  "person_picker.results": "Mga taong nahanap",
+  "person_picker.searching": "Naghahanap…",
   "public": "Mga pampublikong talakayan",
   "title": "Komunidad"
 }

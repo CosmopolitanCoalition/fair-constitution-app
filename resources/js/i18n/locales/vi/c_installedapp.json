@@ -1,0 +1,22 @@
+{
+  "app_description": "Tin nhắn, cuộc gọi, lịch, việc cần làm và ghi chú của bạn, cùng đời sống công dân của các cộng đồng của bạn.",
+  "app_name": "World of Statecraft",
+  "app_short_name": "Statecraft",
+  "offline_box": "Hiện thiết bị này không có kết nối đến máy chủ của bạn. Ứng dụng tự mở lại khi có kết nối trở lại.",
+  "offline_home": "Trang chủ",
+  "offline_private": "Thiết bị này không giữ bản sao các trang riêng tư của bạn. Những gì bạn làm ở đây không được lưu cho đến khi có kết nối trở lại.",
+  "offline_retry": "Thử lại",
+  "offline_state": "Thiết bị này đang ngoại tuyến.",
+  "offline_title": "Cần có kết nối",
+  "offline_trying": "Đang thử lại.",
+  "offline_where": "Nơi để đến khi bạn có kết nối:",
+  "push_not_now": "Để sau",
+  "push_open_call": "Mở cuộc gọi",
+  "push_update": "Bạn có cập nhật mới. Mở ứng dụng để xem.",
+  "shortcut_calendar": "Lịch",
+  "shortcut_messages": "Tin nhắn và cuộc gọi",
+  "shortcut_messages_short": "Tin nhắn",
+  "shortcut_notes": "Ghi chú",
+  "shortcut_notifications": "Thông báo",
+  "shortcut_tasks": "Việc cần làm"
+}

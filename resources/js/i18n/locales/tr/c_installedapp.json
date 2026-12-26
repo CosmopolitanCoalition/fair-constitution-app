@@ -1,0 +1,22 @@
+{
+  "app_description": "Mesajlarınız, görüşmeleriniz, takviminiz, görevleriniz ve notlarınız ile topluluklarınızın kamusal yaşamı.",
+  "app_name": "World of Statecraft",
+  "app_short_name": "Statecraft",
+  "offline_box": "Bu cihazın şu anda sunucunuzla bağlantısı yok. Bağlantı geri geldiğinde uygulama kendiliğinden yeniden açılır.",
+  "offline_home": "Ana sayfa",
+  "offline_private": "Bu cihaz özel sayfalarınızın kopyasını saklamaz. Bağlantı geri gelene kadar burada yaptığınız hiçbir şey kaydedilmez.",
+  "offline_retry": "Yeniden dene",
+  "offline_state": "Bu cihaz çevrimdışı.",
+  "offline_title": "Bağlantı gerekiyor",
+  "offline_trying": "Yeniden deneniyor.",
+  "offline_where": "Bağlandığınızda gidebileceğiniz yerler:",
+  "push_not_now": "Şimdi değil",
+  "push_open_call": "Görüşmeyi aç",
+  "push_update": "Bir güncellemeniz var. Görmek için uygulamayı açın.",
+  "shortcut_calendar": "Takvim",
+  "shortcut_messages": "Mesajlar ve görüşmeler",
+  "shortcut_messages_short": "Mesajlar",
+  "shortcut_notes": "Notlar",
+  "shortcut_notifications": "Bildirimler",
+  "shortcut_tasks": "Görevler"
+}

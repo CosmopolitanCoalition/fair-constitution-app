@@ -1,0 +1,18 @@
+{
+  "back_home": "Ana sayfaya git",
+  "back_to": "Geri dön: {name}",
+  "broken_body": "Hata sizde değil, sunucuda.",
+  "broken_title": "Bu sunucuda bir sorun oluştu",
+  "busy_body": "Hata sizde değil, sunucuda. Yakında yeniden çalışacak.",
+  "busy_title": "Bu sunucu meşgul veya güncelleniyor",
+  "closed_body": "Var olduğunu görebilirsiniz, ama açamazsınız.",
+  "closed_title": "Bu sayfa size kapalı",
+  "closed_who": "Yalnızca ilgili kişiler açabilir: örneğin bu sunucunun sahibi, bağlı olduğu hanenin veya kuruluşun bir üyesi ya da bir görevin sahibi. Onlardan birinden sizi eklemesini isteyin.",
+  "go_back": "Geri dön",
+  "missing_body": "Adres eski olabilir ya da bir yazım hatası içerebilir.",
+  "missing_next": "Bu alanın ana sayfasına dönün ve sayfayı menüsünden açın.",
+  "missing_title": "Bu sayfa burada değil",
+  "sign_in": "Giriş yap",
+  "try_again": "Yeniden dene",
+  "try_again_note": "Bir dakika sonra yeniden deneyin. Sürekli oluyorsa bu sunucunun sahibine haber verin."
+}

@@ -1,0 +1,23 @@
+{
+  "cpo_circle_empty": "In diesem Kreis ist noch niemand. Fügen Sie eine Person über ihre E-Mail-Adresse hinzu.",
+  "cpo_empty_body": "Schreiben Sie oben einen Beitrag, und wählen Sie, wer ihn liest. Beiträge der Personen und Gruppen, zu denen Sie gehören, erscheinen auch hier.",
+  "cpo_empty_sources_body": "Wählen Sie „Alle Quellen“ oder eine andere Quelle, um mehr Beiträge zu sehen.",
+  "lpo_following_none_body": "Öffnen Sie einen Artikel aus einer Feder, die Ihnen gefällt, und drücken Sie auf seiner Seite auf „Folgen“. Neue Artikel von dort erscheinen dann hier.",
+  "lpo_none_body": "Beginnen Sie einen Artikel mit einem Titel. Er bleibt ein Entwurf, den nur Sie lesen, bis Sie ihn veröffentlichen.",
+  "lpo_not_ready_t": "Artikel sind nicht bereit",
+  "mdc_empty_uses": "Lassen Sie es leer, um {n} zu verwenden.",
+  "mdc_held_none_body": "Eine Box erscheint hier, nachdem sie ein Bild oder ein Video aus einem Ihrer Beiträge geholt hat.",
+  "olc_channels_none_b": "Fügen Sie unten ein E-Mail-Konto oder einen Telefondienst hinzu. Dann kommen Nachrichten von Personen außerhalb des Knotennetzes hier an.",
+  "olc_channels_none_t": "Noch keine Kanäle",
+  "olc_no_account_b": "Verbinden Sie ein E-Mail-Konto unter „Dienste“. Fügen Sie es dann hier als Kanal hinzu.",
+  "olc_none_t": "Noch keine Unterhaltungen",
+  "opq_add": "Hinzufügen",
+  "opq_no_posts_body": "Schreiben Sie oben einen Beitrag, und speichern Sie ihn. Er wartet hier auf seine Genehmigung und seine Zeit.",
+  "share_none_body": "Eine Unterhaltung beginnt, wenn Sie unter „Nachrichten“ an eine Person oder einen Raum schreiben.",
+  "sit_analytics_none_t": "Keine Analyse verbunden",
+  "sit_no_pictures_b": "Fügen Sie unten ein Bild hinzu. Dann kann ein Bildblock es zeigen.",
+  "sit_no_pictures_t": "Noch keine Bilder",
+  "sites_no_owner_b": "Sie haben kein Profil, keinen Haushalt und keine Organisation, die hier eine Website haben kann.",
+  "sites_no_owner_t": "Keine Website zu erstellen",
+  "sites_not_ready_t": "Websites sind nicht bereit"
+}

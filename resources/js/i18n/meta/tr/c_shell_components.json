@@ -1,4 +1,8 @@
 {
+  "background_jobs_widget.count_n": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "background_jobs_widget.hide": {
     "status": "machine",
     "provider": "ollama"
@@ -38,6 +42,14 @@
   "cosmic_address_picker.coming_soon": {
     "status": "machine",
     "provider": "ollama"
+  },
+  "cosmic_address_picker.err_children": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "cosmic_address_picker.err_path": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "cosmic_address_picker.level_galactic_region": {
     "status": "machine",
@@ -95,6 +107,10 @@
     "status": "machine",
     "provider": "ollama"
   },
+  "dev_assume.err_status": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "dev_assume.label": {
     "status": "machine",
     "provider": "ollama"
@@ -133,7 +149,7 @@
   },
   "dev_assume.role_R-21": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "dev_assume.role_aria": {
     "status": "machine",
@@ -155,6 +171,14 @@
     "status": "machine",
     "provider": "ollama"
   },
+  "dev_chamber_cast.err_cast": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "dev_chamber_cast.err_status": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "dev_chamber_cast.every_member": {
     "status": "machine",
     "provider": "ollama"
@@ -165,7 +189,7 @@
   },
   "dev_chamber_cast.filed_summary": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "dev_chamber_cast.filing": {
     "status": "machine",
@@ -181,7 +205,7 @@
   },
   "dev_chamber_cast.lane_type_b": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "dev_chamber_cast.lane_whole": {
     "status": "machine",
@@ -245,7 +269,7 @@
   },
   "dev_clock_controls.advanced_in": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "dev_clock_controls.all_places": {
     "status": "machine",
@@ -253,7 +277,7 @@
   },
   "dev_clock_controls.apply_btn": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "dev_clock_controls.col_clock": {
     "status": "machine",
@@ -277,7 +301,7 @@
   },
   "dev_clock_controls.coord_after": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "dev_clock_controls.coord_before": {
     "status": "machine",
@@ -289,7 +313,11 @@
   },
   "dev_clock_controls.day_unit": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
+  },
+  "dev_clock_controls.err_advance_status": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "dev_clock_controls.err_clock": {
     "status": "machine",
@@ -299,9 +327,25 @@
     "status": "machine",
     "provider": "ollama"
   },
+  "dev_clock_controls.err_coordinator_status": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "dev_clock_controls.err_fire": {
     "status": "machine",
     "provider": "ollama"
+  },
+  "dev_clock_controls.err_fire_status": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "dev_clock_controls.err_no_route": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "dev_clock_controls.err_state_status": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "dev_clock_controls.fire_now": {
     "status": "machine",
@@ -337,7 +381,7 @@
   },
   "dev_clock_controls.n_rows": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "dev_clock_controls.not_armed": {
     "status": "machine",
@@ -353,11 +397,11 @@
   },
   "dev_clock_controls.plan_in": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "dev_clock_controls.plan_timers_due": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "dev_clock_controls.preview": {
     "status": "machine",
@@ -374,7 +418,7 @@
   },
   "dev_clock_controls.rows_moved": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "dev_clock_controls.solo": {
     "status": "machine",
@@ -386,7 +430,7 @@
   },
   "dev_clock_controls.timers_fired": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "dev_clock_controls.tolerate_skew": {
     "status": "machine",
@@ -396,13 +440,29 @@
     "status": "machine",
     "provider": "ollama"
   },
+  "dev_persona_switcher.count_n": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "dev_persona_switcher.err_return": {
     "status": "machine",
     "provider": "ollama"
   },
+  "dev_persona_switcher.err_return_status": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "dev_persona_switcher.err_search": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "dev_persona_switcher.err_switch": {
     "status": "machine",
     "provider": "ollama"
+  },
+  "dev_persona_switcher.err_switch_status": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "dev_persona_switcher.err_user_list": {
     "status": "machine",
@@ -442,7 +502,7 @@
   },
   "dev_playtest_panels.door_executive": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "dev_playtest_panels.door_judiciary": {
     "status": "machine",
@@ -450,7 +510,7 @@
   },
   "dev_playtest_panels.door_legislature": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "dev_playtest_panels.door_simworld": {
     "status": "machine",
@@ -492,6 +552,10 @@
     "status": "machine",
     "provider": "ollama"
   },
+  "dev_scenario_presets.err_status": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "dev_scenario_presets.intro": {
     "status": "machine",
     "provider": "ollama"
@@ -522,7 +586,7 @@
   },
   "emergency_banner.active": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "emergency_banner.judicial_review": {
     "status": "machine",
@@ -607,6 +671,22 @@
   "geodata_flag_queue.detected": {
     "status": "machine",
     "provider": "ollama"
+  },
+  "geodata_flag_queue.err_flags": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "geodata_flag_queue.err_repairs": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "geodata_flag_queue.err_revert": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "geodata_flag_queue.err_scan": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "geodata_flag_queue.health_after": {
     "status": "machine",
@@ -756,6 +836,10 @@
     "status": "machine",
     "provider": "ollama"
   },
+  "geodata_flag_queue.truncated": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "geodata_flag_queue.why_label": {
     "status": "machine",
     "provider": "ollama"
@@ -766,11 +850,11 @@
   },
   "geodata_pull_panel.col_populated": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "geodata_pull_panel.col_populated_hint": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "geodata_pull_panel.col_population": {
     "status": "machine",
@@ -828,6 +912,10 @@
     "status": "machine",
     "provider": "ollama"
   },
+  "geodata_pull_panel.hold_retries_after_n": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "geodata_pull_panel.hold_retries_before": {
     "status": "machine",
     "provider": "ollama"
@@ -836,9 +924,13 @@
     "status": "machine",
     "provider": "ollama"
   },
+  "geodata_pull_panel.idle_between_n": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "geodata_pull_panel.ingest_complete": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "geodata_pull_panel.items_review": {
     "status": "machine",
@@ -1014,11 +1106,11 @@
   },
   "geodata_pull_panel.wb_building": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "geodata_pull_panel.wb_complete": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "geodata_pull_panel.wb_founding_maps": {
     "status": "machine",
@@ -1026,11 +1118,11 @@
   },
   "geodata_pull_panel.wb_gate_refusals": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "geodata_pull_panel.wb_legislatures": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "geodata_pull_panel.wb_missing": {
     "status": "machine",
@@ -1066,7 +1158,7 @@
   },
   "geodata_pull_panel.world_build_sub": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "geodata_repair_modal.accept_body": {
     "status": "machine",
@@ -1090,7 +1182,7 @@
   },
   "geodata_repair_modal.child_count": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "geodata_repair_modal.confirm_label": {
     "status": "machine",
@@ -1099,6 +1191,10 @@
   "geodata_repair_modal.confirm_subtree": {
     "status": "machine",
     "provider": "ollama"
+  },
+  "geodata_repair_modal.err_repair": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "geodata_repair_modal.merge_body_after": {
     "status": "machine",
@@ -1154,11 +1250,11 @@
   },
   "geodata_repair_modal.prune_body": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "geodata_repair_modal.prune_juris_label": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "geodata_repair_modal.recompute_body": {
     "status": "machine",
@@ -1166,15 +1262,15 @@
   },
   "geodata_repair_modal.recompute_juris_label": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "geodata_repair_modal.reparent_body": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "geodata_repair_modal.reparent_move_label": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "geodata_repair_modal.submit_accept": {
     "status": "machine",
@@ -1206,15 +1302,19 @@
   },
   "geodata_repair_modal.synth_body": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "geodata_repair_modal.synth_children_label": {
     "status": "machine",
     "provider": "ollama"
   },
+  "geodata_repair_modal.synth_name_example": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "geodata_repair_modal.synth_name_label": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "geodata_repair_modal.synth_parent_label": {
     "status": "machine",
@@ -1230,7 +1330,7 @@
   },
   "geodata_repair_modal.title_prune": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "geodata_repair_modal.title_recompute_population": {
     "status": "machine",
@@ -1238,11 +1338,11 @@
   },
   "geodata_repair_modal.title_reparent": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "geodata_repair_modal.title_synthesize_anchor": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "lane_strip.decompose_suffix": {
     "status": "machine",
@@ -1255,6 +1355,10 @@
   "scan_detector_bars.errored": {
     "status": "machine",
     "provider": "ollama"
+  },
+  "scan_detector_bars.flags_n": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "scan_detector_bars.hover_hint": {
     "status": "machine",
@@ -1280,6 +1384,10 @@
     "status": "machine",
     "provider": "ollama"
   },
+  "scan_detector_bars.title": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "scan_detector_bars.why_label": {
     "status": "machine",
     "provider": "ollama"
@@ -1291,6 +1399,10 @@
   "schema_update_banner.apply_notice": {
     "status": "machine",
     "provider": "ollama"
+  },
+  "schema_update_banner.pending_n": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "schema_update_banner.required": {
     "status": "machine",

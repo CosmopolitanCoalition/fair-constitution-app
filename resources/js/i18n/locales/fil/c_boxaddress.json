@@ -1,0 +1,6 @@
+{
+  "note_lan": "Ginagamit ng link na ito ang address mo sa home network para mabuksan ito ng mga telepono.",
+  "note_localhost_only": "Gumagana lang ang link na ito sa computer na ito. Buksan ang pahinang ito mula sa address sa home network, o i-set up ang Abot.",
+  "qr_label": "QR code ng link ng sambahayan",
+  "qr_summary": "Ipakita ang link bilang QR code"
+}

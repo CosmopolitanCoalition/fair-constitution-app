@@ -329,7 +329,7 @@
   "geodata_repair_modal.synth_name_example": "উত্তরের গুচ্ছ",
   "geodata_repair_modal.synth_name_label": "নতুন প্রশাসনিক এলাকার নাম",
   "geodata_repair_modal.synth_parent_label": "প্যারেন্ট (স্লাগ)",
-  "geodata_repair_modal.title_accept_flag": "গ্রহণ フラগ",
+  "geodata_repair_modal.title_accept_flag": "ফ্ল্যাগ গ্রহণ করুন",
   "geodata_repair_modal.title_merge_chain": "একই-স্পেস চেইন একীভূত করুন",
   "geodata_repair_modal.title_prune": "প্রশাসনিক এলাকা ছাঁটাই করুন",
   "geodata_repair_modal.title_recompute_population": "জনসংখ্যা পুনর্গণনা করুন",

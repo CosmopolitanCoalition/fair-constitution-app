@@ -9,7 +9,7 @@
   },
   "browse_all_inside": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "browse_world": {
     "status": "machine",
@@ -99,13 +99,21 @@
     "status": "machine",
     "provider": "ollama"
   },
+  "journeys.progress_aria": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "journeys.start": {
     "status": "machine",
     "provider": "ollama"
   },
+  "journeys.steps_progress": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "journeys.steps_total": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "leaf_hint": {
     "status": "machine",
@@ -147,9 +155,41 @@
     "status": "machine",
     "provider": "ollama"
   },
+  "map_remote_enter": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "map_remote_move": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "map_remote_zoom": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "map_zoom_in": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "map_zoom_out": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "message_new.cancel": {
     "status": "machine",
     "provider": "ollama"
+  },
+  "message_new.household_hint": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "message_new.household_label": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "message_new.household_none": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "message_new.intro": {
     "status": "machine",
@@ -271,6 +311,10 @@
     "status": "machine",
     "provider": "ollama"
   },
+  "messages.people_n": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "messages.tagline": {
     "status": "machine",
     "provider": "ollama"
@@ -353,7 +397,7 @@
   },
   "population": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "population_unknown": {
     "status": "machine",

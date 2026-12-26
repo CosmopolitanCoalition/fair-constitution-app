@@ -1,0 +1,22 @@
+{
+  "app_description": "پیام‌ها، تماس‌ها، تقویم، کارها و یادداشت‌های شما، و زندگی مدنی اجتماع‌های شما.",
+  "app_name": "World of Statecraft",
+  "app_short_name": "Statecraft",
+  "offline_box": "این دستگاه اکنون به سرور شما وصل نیست. وقتی اتصال برگردد برنامه خودش دوباره باز می‌شود.",
+  "offline_home": "صفحه اصلی",
+  "offline_private": "این دستگاه نسخه‌ای از صفحه‌های خصوصی شما نگه نمی‌دارد. تا برگشتن اتصال هیچ کاری که این‌جا می‌کنید ذخیره نمی‌شود.",
+  "offline_retry": "تلاش دوباره",
+  "offline_state": "این دستگاه آفلاین است.",
+  "offline_title": "اتصال لازم است",
+  "offline_trying": "در حال تلاش دوباره.",
+  "offline_where": "جاهایی که پس از وصل شدن می‌توانید بروید:",
+  "push_not_now": "الان نه",
+  "push_open_call": "باز کردن تماس",
+  "push_update": "یک خبر تازه دارید. برای دیدن آن برنامه را باز کنید.",
+  "shortcut_calendar": "تقویم",
+  "shortcut_messages": "پیام‌ها و تماس‌ها",
+  "shortcut_messages_short": "پیام‌ها",
+  "shortcut_notes": "یادداشت‌ها",
+  "shortcut_notifications": "اعلان‌ها",
+  "shortcut_tasks": "کارها"
+}

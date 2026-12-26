@@ -1,0 +1,22 @@
+{
+  "app_description": "メッセージ、通話、カレンダー、タスク、メモと、所属するコミュニティの市民活動です。",
+  "app_name": "World of Statecraft",
+  "app_short_name": "Statecraft",
+  "offline_box": "現在、このデバイスはボックスに接続していません。接続が戻ると、アプリは自動でもう一度開きます。",
+  "offline_home": "ホーム",
+  "offline_private": "このデバイスは非公開ページのコピーを保存しません。接続が戻るまで、ここで行った操作は保存されません。",
+  "offline_retry": "再試行",
+  "offline_state": "このデバイスはオフラインです。",
+  "offline_title": "接続が必要です",
+  "offline_trying": "もう一度試しています。",
+  "offline_where": "接続したときの移動先：",
+  "push_not_now": "後で",
+  "push_open_call": "通話を開く",
+  "push_update": "新しいお知らせがあります。アプリを開いて確認してください。",
+  "shortcut_calendar": "カレンダー",
+  "shortcut_messages": "メッセージと通話",
+  "shortcut_messages_short": "メッセージ",
+  "shortcut_notes": "メモ",
+  "shortcut_notifications": "通知",
+  "shortcut_tasks": "タスク"
+}

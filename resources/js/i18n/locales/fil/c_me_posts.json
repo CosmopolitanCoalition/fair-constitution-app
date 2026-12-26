@@ -1,0 +1,23 @@
+{
+  "cpo_circle_empty": "Wala pang tao sa lupong ito ng magkakakilala. Magdagdag ng tao gamit ang email address niya.",
+  "cpo_empty_body": "Sumulat ng post sa itaas at piliin kung sino ang makakabasa nito. Lalabas din dito ang mga post ng mga tao at grupong kinabibilangan mo.",
+  "cpo_empty_sources_body": "Piliin ang Lahat ng pinagmulan, o ibang pinagmulan, para makakita ng higit pang post.",
+  "lpo_following_none_body": "Buksan ang artikulo ng manunulat na gusto mo at pindutin ang Sundan sa pahina niya. Lalabas na rito ang mga bago niyang artikulo.",
+  "lpo_none_body": "Magsimula ng artikulo sa isang pamagat. Mananatili itong draft na ikaw lang ang nakakabasa hanggang ilathala mo ito.",
+  "lpo_not_ready_t": "Hindi pa handa ang mga artikulo",
+  "mdc_empty_uses": "Iwan itong blangko para gamitin ang {n}.",
+  "mdc_held_none_body": "Lalabas dito ang isang box pagkatapos nitong kunin ang larawan o video ng isa sa mga post mo.",
+  "olc_channels_none_b": "Magdagdag ng mail account o serbisyo ng telepono sa ibaba. Pagkatapos, papasok dito ang mga mensahe ng mga taong nasa labas ng network ng mga node.",
+  "olc_channels_none_t": "Wala pang channel",
+  "olc_no_account_b": "Magkonekta ng mail account sa Mga serbisyo. Pagkatapos, idagdag ito rito bilang channel.",
+  "olc_none_t": "Wala pang thread",
+  "opq_add": "Idagdag",
+  "opq_no_posts_body": "Sumulat ng post sa itaas at i-save ito. Maghihintay ito rito ng pag-apruba at ng oras nito.",
+  "share_none_body": "Nagsisimula ang usapan kapag sumulat ka sa isang tao o silid sa Mga mensahe.",
+  "sit_analytics_none_t": "Walang nakakonektang analytics",
+  "sit_no_pictures_b": "Magdagdag ng larawan sa ibaba. Pagkatapos, maipapakita na ito ng isang block ng larawan.",
+  "sit_no_pictures_t": "Wala pang larawan",
+  "sites_no_owner_b": "Wala kang profile, sambahayan o organisasyong puwedeng magkaroon ng site dito.",
+  "sites_no_owner_t": "Walang site na magagawa",
+  "sites_not_ready_t": "Hindi pa handa ang mga site"
+}

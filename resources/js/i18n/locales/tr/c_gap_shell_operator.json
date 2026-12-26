@@ -10,6 +10,8 @@
   "app_shell_v2.guest_title": "Misafir olarak görüntülüyorsunuz",
   "app_shell_v2.log_in": "Giriş yap",
   "app_shell_v2.log_out": "Çıkış yap",
+  "app_shell_v2.paired_screen": "{device}, bir ekran. Ait olduğu yer: {node}",
+  "app_shell_v2.paired_screen_room": "{device}, {room} içinde bir ekran. Ait olduğu yer: {node}",
   "app_shell_v2.register": "Kayıt ol",
   "app_shell_v2.settings": "Ayarlar"
 }

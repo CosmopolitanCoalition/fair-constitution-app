@@ -10,6 +10,8 @@
   "app_shell_v2.guest_title": "ゲストとして閲覧中",
   "app_shell_v2.log_in": "ログイン",
   "app_shell_v2.log_out": "ログアウト",
+  "app_shell_v2.paired_screen": "{device}、{node}の画面",
+  "app_shell_v2.paired_screen_room": "{room}の{device}、{node}の画面",
   "app_shell_v2.register": "登録",
   "app_shell_v2.settings": "設定"
 }

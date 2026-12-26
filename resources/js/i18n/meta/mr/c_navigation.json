@@ -23,6 +23,10 @@
     "status": "machine",
     "provider": "ollama"
   },
+  "assistant": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "atlas": {
     "status": "machine",
     "provider": "ollama"
@@ -129,15 +133,15 @@
   },
   "executive-actions": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "executive-home": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "executive-kit": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "federation": {
     "status": "machine",
@@ -145,7 +149,7 @@
   },
   "federation-console": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "halls": {
     "status": "machine",
@@ -195,6 +199,10 @@
     "status": "machine",
     "provider": "ollama"
   },
+  "learn-flows": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "legislature-home": {
     "status": "machine",
     "provider": "ollama"
@@ -223,9 +231,53 @@
     "status": "machine",
     "provider": "ollama"
   },
+  "my-node": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "my-record": {
     "status": "machine",
     "provider": "ollama"
+  },
+  "node-assistant": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "node-assistant-surfaces": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "node-assistant-tools": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "node-backups": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "node-bundles": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "node-data": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "node-health": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "node-home": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "node-people": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "node-sharing": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "onboarding": {
     "status": "machine",
@@ -361,7 +413,7 @@
   },
   "section_executive": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "section_help": {
     "status": "machine",
@@ -374,6 +426,10 @@
   "section_me": {
     "status": "machine",
     "provider": "ollama"
+  },
+  "section_mynode": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "section_node": {
     "status": "machine",
@@ -395,6 +451,10 @@
     "status": "machine",
     "provider": "ollama"
   },
+  "section_workspace": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "session-console": {
     "status": "machine",
     "provider": "ollama"
@@ -406,6 +466,10 @@
   "setup-wizard": {
     "status": "machine",
     "provider": "ollama"
+  },
+  "site_help": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "speaker-tools": {
     "status": "machine",
@@ -462,5 +526,85 @@
   "wallet": {
     "status": "machine",
     "provider": "ollama"
+  },
+  "workspace": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "workspace-calendar": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "workspace-connections": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "workspace-contacts": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "workspace-devices": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "workspace-home": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "workspace-inbox": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "workspace-jarvis": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "workspace-media": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "workspace-messages": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "workspace-notes": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "workspace-phone": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "workspace-pipelines": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "workspace-questions": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "workspace-receptionist": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "workspace-security": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "workspace-services": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "workspace-tasks": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "workspace-texts": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "workspace-voice": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   }
 }

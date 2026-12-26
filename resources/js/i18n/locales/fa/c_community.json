@@ -1,7 +1,20 @@
 {
-  "association_scope": "نمایش بحث‌های مربوط به اتحادیه‌های اقامت شما.",
+  "association_scope": "نمایش گفت‌وگوهای مکان‌هایی که با سکونت خود به آن‌ها تعلق دارید.",
   "governance": "بحث‌های حکمرانی",
+  "live_rooms": "اتاق‌های زنده",
   "messages": "پیام‌ها",
+  "person_picker.change": "تغییر",
+  "person_picker.chosen": "انتخاب‌شده",
+  "person_picker.count": "{count} نفر پیدا شد | {count} نفر پیدا شدند",
+  "person_picker.failed": "جست‌وجو بار نشد. دوباره امتحان کنید.",
+  "person_picker.label": "پیدا کردن شخص",
+  "person_picker.more": "افراد بیشتری هم‌خوانی دارند. بخش بیشتری از نام را بنویسید.",
+  "person_picker.none": "کسی پیدا نشد",
+  "person_picker.placeholder": "نامی بنویسید",
+  "person_picker.remove": "برداشتن {name}",
+  "person_picker.remove_short": "برداشتن",
+  "person_picker.results": "افراد پیداشده",
+  "person_picker.searching": "در حال جست‌وجو…",
   "public": "بحث‌های عمومی",
   "title": "جامعه"
 }

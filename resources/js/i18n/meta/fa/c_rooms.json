@@ -19,6 +19,138 @@
     "status": "machine",
     "provider": "ollama"
   },
+  "broadcast.button": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "broadcast.connect": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "broadcast.copied": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "broadcast.copy_link": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "broadcast.end_other": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "broadcast.go": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "broadcast.landscape": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "broadcast.layout": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "broadcast.layout_grid": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "broadcast.layout_speaker": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "broadcast.live": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "broadcast.more_accounts": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "broadcast.mute": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "broadcast.no_accounts": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "broadcast.not_ready": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "broadcast.on_node": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "broadcast.other_live": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "broadcast.portrait": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "broadcast.pull": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "broadcast.pull_hide": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "broadcast.pull_show": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "broadcast.shape": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "broadcast.starting": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "broadcast.stop": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "broadcast.this_node": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "broadcast.watch": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "broadcast.watch_ended": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "broadcast.watch_ended_short": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "broadcast.watch_live": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "broadcast.watch_page": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "broadcast.watch_waiting": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "broadcast.watch_waiting_short": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "broadcast.where": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "browse_rooms": {
     "status": "machine",
     "provider": "ollama"
@@ -57,7 +189,7 @@
   },
   "discussion_only": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "edit_public_profile": {
     "status": "machine",
@@ -110,6 +242,10 @@
   "error.peer_unreachable": {
     "status": "machine",
     "provider": "ollama"
+  },
+  "error.publish_not_allowed": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "error.room_disconnected": {
     "status": "machine",
@@ -181,7 +317,7 @@
   },
   "hearing_adjourned": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "hearing_call_hint": {
     "status": "machine",
@@ -189,7 +325,7 @@
   },
   "hearing_intro": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "in_call": {
     "status": "machine",
@@ -201,7 +337,7 @@
   },
   "institution.read_only_public_body": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "institution_intro": {
     "status": "machine",
@@ -297,7 +433,7 @@
   },
   "public_record": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "queue_aria": {
     "status": "machine",
@@ -353,7 +489,7 @@
   },
   "roster_preview": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "screen": {
     "status": "machine",
@@ -385,7 +521,7 @@
   },
   "sign_in_call": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "sign_in_hand": {
     "status": "machine",
@@ -413,7 +549,7 @@
   },
   "testimony_votes_reports": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "timeline_empty": {
     "status": "machine",
@@ -465,7 +601,7 @@
   },
   "witness_position_note": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "yield_floor": {
     "status": "machine",
@@ -497,7 +633,7 @@
   },
   "zone.committee.floor": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "zone.committee.gallery": {
     "status": "machine",

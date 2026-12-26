@@ -1,0 +1,10 @@
+{
+  "file_private": "Ihain nang pribado sa node na ito",
+  "github_notice": "Maaaring buksan sa GitHub ang mga ulat tungkol sa software para sa mga developer. Doon mo susuriin at isusumite ang issue gamit ang isang GitHub account. Maaaring pampubliko ang mga issue sa GitHub: mga detalye lang ng software ang isama, hindi mga pribadong mensahe, password o personal na impormasyon.",
+  "guest_edit": "Maaari mong isulat ang ulat mo sa ibaba. Para ipadala ito nang pribado sa node na ito, mag-sign in gamit ang button sa ibaba; babalik kasama mo ang burador mo.",
+  "long_report": "Kopyahin ang mga detalyeng ito bago buksan ang GitHub",
+  "long_report_hint": "Masyadong mahaba ang ulat na ito para sa link na may laman na. Piliin at kopyahin ang lahat ng detalyeng ito, pagkatapos ay i-paste ang mga ito sa paglalarawan ng issue sa GitHub. Nakatago rito ang buong ulat mo.",
+  "open_github": "Magbukas ng issue sa GitHub",
+  "sign_in_private": "Mag-sign in para maghain nang pribado",
+  "storage_unavailable": "Hindi naitago ng browser mo ang burador na ito para sa pag-sign in. Kopyahin ang ulat mo bago gamitin ang link na Mag-log in sa itaas ng pahina."
+}

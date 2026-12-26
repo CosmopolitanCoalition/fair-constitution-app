@@ -1,15 +1,15 @@
 {
- "updated_at": "2026-12-25 19:27 Eastern",
+ "updated_at": "2026-12-25 23:44 Eastern",
  "updated_by": "desk",
  "rule": "The desk writes this file at every wave start, every merge and every wave close, then updates the page on every box. A page older than the last change on GitHub main is out of date.",
  "now": {
-  "name": "Translation: batch 2 of 7",
-  "what": "German, Japanese, Marathi, Vietnamese, Telugu, Swahili, Turkish, Tamil, Filipino, Persian and Korean, on Opus. The desk then stops and gives the measured usage."
+  "name": "Translation: hold after batch 2",
+  "what": "23 languages are complete. The desk waits for the word of the operator on batches 3 to 7, the other 53 languages."
  },
  "last_closed": {
-  "name": "Translation batches 0 and 1",
-  "when": "2026-12-25 19:09 Eastern",
-  "result": "Spanish, Portuguese, French, Italian, Chinese, Hindi, Arabic, Bengali, Russian, Urdu and Indonesian have every page text and every server text. No text is open or refused."
+  "name": "Translation batches 0, 1 and 2",
+  "when": "2026-12-25 23:44 Eastern",
+  "result": "Batch 2 adds German, Japanese, Marathi, Vietnamese, Telugu, Swahili, Turkish, Tamil, Filipino, Persian and Korean. No text is open or refused in the 23 complete languages."
  },
  "next": [
   {
@@ -42,7 +42,7 @@
   },
   {
    "name": "Translation, all languages",
-   "what": "Seven batches, one at a time. Batches 2 to 7 start on the word of the operator.",
+   "what": "Seven batches, one at a time. Batches 3 to 7 start on the word of the operator.",
    "rows": []
   },
   {
