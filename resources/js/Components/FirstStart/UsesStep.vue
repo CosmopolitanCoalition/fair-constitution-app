@@ -62,7 +62,7 @@ function skip() {
         <div v-if="error" role="alert" class="text-status-danger text-lg">{{ error }}</div>
         <ChoiceTiles v-model="uses" many :options="options" :label="t('c_firststart.uses_title')" />
         <div class="flex gap-3">
-            <button type="button" class="btn min-h-14 text-lg" :disabled="busy" @click="skip">{{ t('c_firststart.skip') }}</button>
+            <button type="button" class="btn min-h-14 text-lg" @click="skip">{{ t('c_firststart.skip') }}</button>
             <button data-fs-next type="submit" class="btn btn--primary min-h-14 text-lg flex-1" :disabled="busy">
                 {{ busy ? t('c_firststart.saving') : t('c_firststart.continue') }}
             </button>

@@ -363,4 +363,13 @@ class FirstStartWhoWhereTest extends TestCase
         $this->signOut();
         $this->postJson('/first-start/where/search', ['q' => 'spring'])->assertForbidden();
     }
+
+    public function test_a_search_while_the_map_loads_ends_and_says_why(): void
+    {
+        $source = (string) file_get_contents(app_path('Http/Controllers/Setup/WhoWhereController.php'));
+
+        $this->assertSame(2, substr_count($source, '$this->whileMapLoads('), 'search and locate are both bounded');
+        $this->assertStringContainsString("SET LOCAL statement_timeout = '10s'", $source);
+        $this->assertStringContainsString("503, __('The map is not ready on this node yet.')", $source);
+    }
 }

@@ -94,7 +94,7 @@ async function page(net, screen, opened = []) {
             '@/i18n/index.js': { i18n: { global: { locale: { value: 'en' } } }, setLocale: async () => {} },
             '@/firstStart/sound.js': sound,
             '@/composables/useAppearance.js': { useAppearance: appearance },
-            '@/lib/passkeys': { addPasskey: async () => {}, passkeysSupported: () => false },
+            '@/lib/passkeys': { addPasskey: async () => {}, deviceLockAvailable: async () => false, passkeysSupported: () => false },
             '@/Components/Reach/ReachCheckStep.vue': { default: { render: () => null } },
             '@/Components/Ui/Icon.vue': { default: { render: () => null } },
         },

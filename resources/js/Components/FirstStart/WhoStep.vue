@@ -17,7 +17,7 @@ import { computed, nextTick, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import ChoiceTiles from './ChoiceTiles.vue';
 import { firstStartPost } from './firstStartApi.js';
-import { addPasskey, passkeysSupported } from '@/lib/passkeys';
+import { addPasskey, deviceLockAvailable, passkeysSupported } from '@/lib/passkeys';
 
 const props = defineProps({
     hasOwner: { type: Boolean, default: null },
@@ -30,7 +30,10 @@ const owned = ref(props.hasOwner);
 const name = ref('');
 const first = ref(null);
 const boxName = ref('');
-const way = ref(passkeysSupported() ? 'passkey' : 'pair');
+// The lock of the device is offered, and preselected, only when the device has one. A new PC with no
+// fingerprint reader asked its first person for a security key (virtual PC, 2026-12-26).
+const lock = ref(false);
+const way = ref('pair');
 const email = ref('');
 const password = ref('');
 const passwordAgain = ref('');
@@ -41,7 +44,7 @@ const made = ref(null);
 const heading = ref(null);
 
 const ways = computed(() => [
-    passkeysSupported()
+    lock.value
         ? { value: 'passkey', title: t('c_firststart.who_way_passkey'), desc: t('c_firststart.who_way_passkey_desc'), icon: 'lock' }
         : null,
     { value: 'pair', title: t('c_firststart.who_way_pair'), desc: t('c_firststart.who_way_pair_desc'), icon: 'user' },
@@ -54,6 +57,7 @@ const firstOptions = computed(() => [
 ]);
 
 onMounted(async () => {
+    deviceLockAvailable().then((yes) => { if (yes && part.value !== 'way') { lock.value = true; way.value = 'passkey'; } });
     if (owned.value === null) {
         try {
             const state = await firstStartPost('who/state', {}, t);
@@ -186,7 +190,7 @@ function pairInstead() {
             <h1 ref="heading" tabindex="-1" class="text-3xl font-semibold text-gov-fg">{{ t('c_firststart.who_signin_title') }}</h1>
             <p class="text-lg text-gov-fg-muted">{{ t('c_firststart.who_signin_intro') }}</p>
             <ChoiceTiles v-model="way" :options="ways" :label="t('c_firststart.who_signin_title')" />
-            <p v-if="!ways.some((w) => w.value === 'passkey')" class="text-gov-fg-subtle">{{ t('c_firststart.who_way_passkey_unsupported') }}</p>
+            <p v-if="!passkeysSupported()" class="text-gov-fg-subtle">{{ t('c_firststart.who_way_passkey_unsupported') }}</p>
             <div v-if="way === 'password'" class="grid gap-4">
                 <label class="grid gap-2">
                     <span class="text-lg text-gov-fg">{{ t('c_firststart.who_email_label') }}</span>

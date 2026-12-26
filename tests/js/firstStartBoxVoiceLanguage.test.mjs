@@ -91,7 +91,7 @@ function loaderFor(fetchFn, soundStub) {
             '@/i18n/index.js': { i18n: { global: { locale: { value: 'en' } } }, setLocale: async () => {} },
             '@/firstStart/sound.js': soundStub,
             '@/composables/useAppearance.js': { useAppearance: () => ({ theme: { value: 'dark' }, contrast: { value: 'normal' }, scheme: { value: 'standard' }, textSize: { value: 'normal' }, set: async () => {} }) },
-            '@/lib/passkeys': { addPasskey: async () => {}, passkeysSupported: () => false },
+            '@/lib/passkeys': { addPasskey: async () => {}, deviceLockAvailable: async () => false, passkeysSupported: () => false },
             '@/Components/Reach/ReachCheckStep.vue': { default: { render: () => null } },
             '@/Components/Ui/Icon.vue': { default: { render: () => null } },
         },

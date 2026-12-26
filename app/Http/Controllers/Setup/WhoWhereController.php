@@ -8,8 +8,10 @@ use App\Services\FirstStart\FirstStartUses;
 use App\Services\FirstStart\OwnerAccount;
 use App\Services\FirstStart\PersonPlaces;
 use App\Services\FirstStart\PlaceChain;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 /**
@@ -86,7 +88,29 @@ class WhoWhereController extends Controller
         abort_unless(WhoWhere::mayRead($request), 403);
         $data = $request->validate(['q' => ['required', 'string', 'min:'.PlaceChain::MIN_TYPED, 'max:200']]);
 
-        return response()->json($chains->search($data['q']));
+        return response()->json($this->whileMapLoads(fn () => $chains->search($data['q'])));
+    }
+
+    /**
+     * A box can load its map in the background while its first person sets it up. The load holds the table of
+     * the places for minutes, and a search then waited with no end (virtual PC, 2026-12-26). After ten seconds
+     * the person gets the reason, and goes on without a place.
+     */
+    private function whileMapLoads(callable $read): mixed
+    {
+        if (DB::connection()->getDriverName() !== 'pgsql') {
+            return $read();
+        }
+        try {
+            return DB::transaction(function () use ($read) {
+                DB::statement("SET LOCAL statement_timeout = '10s'");
+
+                return $read();
+            });
+        } catch (QueryException $e) {
+            abort_if(in_array((string) $e->getCode(), ['57014', '55P03'], true), 503, __('The map is not ready on this node yet.'));
+            throw $e;
+        }
     }
 
     /** POST /first-start/where/locate - the chain for a point or a picked place. Reads only. */
@@ -98,9 +122,9 @@ class WhoWhereController extends Controller
             'lat' => ['nullable', 'numeric', 'between:-90,90', 'required_with:lng'],
             'lng' => ['nullable', 'numeric', 'between:-180,180', 'required_with:lat'],
         ]);
-        $found = ! empty($data['jurisdiction_id'])
+        $found = $this->whileMapLoads(fn () => ! empty($data['jurisdiction_id'])
             ? $chains->forJurisdiction((string) $data['jurisdiction_id'])
-            : $chains->locate((float) $data['lat'], (float) $data['lng']);
+            : $chains->locate((float) $data['lat'], (float) $data['lng']));
         if ($found === null) {
             return response()->json(['found' => false, 'error' => __('No place on this box holds that point. It may be open water or outside the loaded map.')], 404);
         }

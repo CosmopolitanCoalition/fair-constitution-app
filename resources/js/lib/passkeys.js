@@ -6,6 +6,17 @@ const toText = buffer => btoa(String.fromCharCode(...new Uint8Array(buffer))).re
 
 export const passkeysSupported = () => typeof window !== 'undefined' && !!window.PublicKeyCredential && !!navigator.credentials;
 
+/**
+ * True when this device has a lock of its own (a fingerprint, a face, a screen lock). A PC without one can
+ * still use a security key, but the browser then asks for a key that most people do not have.
+ */
+export async function deviceLockAvailable() {
+    if (!passkeysSupported()) return false;
+    const ask = window.PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable;
+    if (typeof ask !== 'function') return true;
+    try { return Boolean(await ask.call(window.PublicKeyCredential)); } catch { return false; }
+}
+
 async function post(path, data) {
     const response = await csrfFetch(path, { method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify(data || {}) });
     if (!response.ok) throw new Error((await response.json().catch(() => ({}))).message || 'failed');

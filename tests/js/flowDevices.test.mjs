@@ -206,7 +206,7 @@ async function page(def, net, device) {
             '@/firstStart/sound.js': { watchSpeech: noop, unlockAudio: noop, blip: noop, hush: noop, silence: noop, chime: noop, ambientStart: noop, speechComing: () => false, ambientStop: noop, hear: noop, speak: async () => {} },
             '@/lib/deviceMode.js': { useDeviceMode: () => ({ mode: ref(device) }) },
             '@/composables/useAppearance.js': { useAppearance: appearance },
-            '@/lib/passkeys': { addPasskey: async () => {}, passkeysSupported: () => false },
+            '@/lib/passkeys': { addPasskey: async () => {}, deviceLockAvailable: async () => false, passkeysSupported: () => false },
             '@/Components/Reach/ReachCheckStep.vue': { default: { render: () => null } },
             '@/Components/Ui/Icon.vue': { default: { render: () => null } },
         },
