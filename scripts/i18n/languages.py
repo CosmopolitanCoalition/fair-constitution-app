@@ -65,6 +65,7 @@ PLURAL_FAMILIES: dict[str, list[str]] = {
     "slavic":         ["one", "few", "many", "other"],
     "polish":         ["one", "few", "many", "other"],
     "czech":          ["one", "few", "other"],
+    "slovenian":      ["one", "two", "few", "other"],
     "lithuanian":     ["one", "few", "other"],
     "latvian":        ["zero", "one", "other"],
     "romanian":       ["one", "few", "other"],
@@ -145,7 +146,7 @@ L: dict[str, tuple] = {
     "ne":      ("Nepali",             "नेपाली",             "Deva", "ltr", "one_other"),
     "ps":      ("Pashto",             "پښتو",              "Arab", "rtl", "one_other"),
     "si":      ("Sinhala",            "සිංහල",             "Sinh", "ltr", "one_other"),
-    "sl":      ("Slovenian",          "Slovenščina",      "Latn", "ltr", "slavic"),
+    "sl":      ("Slovenian",          "Slovenščina",      "Latn", "ltr", "slovenian"),
     "so":      ("Somali",             "Soomaali",         "Latn", "ltr", "one_other"),
     "tg":      ("Tajik",              "Тоҷикӣ",           "Cyrl", "ltr", "one_other"),
     "tk":      ("Turkmen",            "Türkmen",          "Latn", "ltr", "one_other"),
@@ -419,7 +420,7 @@ const RULES = {
 
     one_two_other: (n) => (n === 1 ? 0 : n === 2 ? 1 : 2),
 
-    /* ru/uk/be/sr/hr/bs/sl */
+    /* ru/uk/be/sr/hr/bs */
     slavic: (n) => {
         const m10 = n % 10;
         const m100 = n % 100;
@@ -437,6 +438,9 @@ const RULES = {
     },
 
     czech: (n) => (n === 1 ? 0 : n >= 2 && n <= 4 ? 1 : 2),
+
+    /* Slovenian: 1, 101 | 2, 102 | 3-4, 103 | the others, 21 included. */
+    slovenian: (n) => (n % 100 === 1 ? 0 : n % 100 === 2 ? 1 : n % 100 === 3 || n % 100 === 4 ? 2 : 3),
 
     lithuanian: (n) => {
         const m10 = n % 10;

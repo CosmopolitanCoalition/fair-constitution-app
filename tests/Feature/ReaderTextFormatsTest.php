@@ -79,6 +79,7 @@ class ReaderTextFormatsTest extends TestCase
         $this->assertSame('one form', PagePlural::pick('one form', ['seats' => 1]));
         $pl = 'miejsce | miejsca | miejsc';
         $this->assertSame(['miejsce', 'miejsca', 'miejsc', 'miejsc', 'miejsca'], array_map(fn ($n) => PagePlural::pick($pl, ['n' => $n], 'pl'), [1, 3, 5, 12, 22]));
+        $this->assertSame(['mesto', 'mesti', 'mesta', 'mest', 'mest', 'mesto', 'mesti'], array_map(fn ($n) => PagePlural::pick('mesto | mesti | mesta | mest', ['n' => $n], 'sl'), [1, 2, 3, 5, 21, 101, 102]), 'Slovenian has a form for two');
         $this->assertSame(12.0, PagePlural::numberOf('۱۲'));
         $this->assertNull(PagePlural::countOf(['a' => 1, 'b' => 2]));
         $this->assertSame(9.0, PagePlural::countOf(['done' => 1, 'total' => 9]), 'the word belongs to the whole');

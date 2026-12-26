@@ -82,7 +82,7 @@ return [
         'ru' => ['name' => 'Russian', 'endonym' => 'Русский', 'dir' => 'ltr', 'script' => 'Cyrl', 'plural' => 'slavic', 'tier' => 2, 'translated' => true, 'enabled' => true, 'target' => true],
         'si' => ['name' => 'Sinhala', 'endonym' => 'සිංහල', 'dir' => 'ltr', 'script' => 'Sinh', 'plural' => 'one_other', 'tier' => 2, 'translated' => true, 'enabled' => true, 'target' => true],
         'sk' => ['name' => 'Slovak', 'endonym' => 'Slovenčina', 'dir' => 'ltr', 'script' => 'Latn', 'plural' => 'czech', 'tier' => 2, 'translated' => true, 'enabled' => true, 'target' => true],
-        'sl' => ['name' => 'Slovenian', 'endonym' => 'Slovenščina', 'dir' => 'ltr', 'script' => 'Latn', 'plural' => 'slavic', 'tier' => 2, 'translated' => true, 'enabled' => true, 'target' => true],
+        'sl' => ['name' => 'Slovenian', 'endonym' => 'Slovenščina', 'dir' => 'ltr', 'script' => 'Latn', 'plural' => 'slovenian', 'tier' => 2, 'translated' => true, 'enabled' => true, 'target' => true],
         'so' => ['name' => 'Somali', 'endonym' => 'Soomaali', 'dir' => 'ltr', 'script' => 'Latn', 'plural' => 'one_other', 'tier' => 2, 'translated' => true, 'enabled' => true, 'target' => true],
         'sq' => ['name' => 'Albanian', 'endonym' => 'Shqip', 'dir' => 'ltr', 'script' => 'Latn', 'plural' => 'one_other', 'tier' => 2, 'translated' => true, 'enabled' => true, 'target' => true],
         'sr' => ['name' => 'Serbian', 'endonym' => 'Српски', 'dir' => 'ltr', 'script' => 'Cyrl', 'plural' => 'slavic', 'tier' => 2, 'translated' => true, 'enabled' => true, 'target' => true],

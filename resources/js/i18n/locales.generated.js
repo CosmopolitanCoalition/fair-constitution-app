@@ -69,7 +69,7 @@ export const LOCALES = [
     { code: "ru", name: "Russian", endonym: "\u0420\u0443\u0441\u0441\u043a\u0438\u0439", dir: "ltr", script: "Cyrl", pluralFamily: "slavic", tier: 2, translated: true, enabled: true, target: true },
     { code: "si", name: "Sinhala", endonym: "\u0dc3\u0dd2\u0d82\u0dc4\u0dbd", dir: "ltr", script: "Sinh", pluralFamily: "one_other", tier: 2, translated: true, enabled: true, target: true },
     { code: "sk", name: "Slovak", endonym: "Sloven\u010dina", dir: "ltr", script: "Latn", pluralFamily: "czech", tier: 2, translated: true, enabled: true, target: true },
-    { code: "sl", name: "Slovenian", endonym: "Sloven\u0161\u010dina", dir: "ltr", script: "Latn", pluralFamily: "slavic", tier: 2, translated: true, enabled: true, target: true },
+    { code: "sl", name: "Slovenian", endonym: "Sloven\u0161\u010dina", dir: "ltr", script: "Latn", pluralFamily: "slovenian", tier: 2, translated: true, enabled: true, target: true },
     { code: "so", name: "Somali", endonym: "Soomaali", dir: "ltr", script: "Latn", pluralFamily: "one_other", tier: 2, translated: true, enabled: true, target: true },
     { code: "sq", name: "Albanian", endonym: "Shqip", dir: "ltr", script: "Latn", pluralFamily: "one_other", tier: 2, translated: true, enabled: true, target: true },
     { code: "sr", name: "Serbian", endonym: "\u0421\u0440\u043f\u0441\u043a\u0438", dir: "ltr", script: "Cyrl", pluralFamily: "slavic", tier: 2, translated: true, enabled: true, target: true },
@@ -98,7 +98,7 @@ const RULES = {
 
     one_two_other: (n) => (n === 1 ? 0 : n === 2 ? 1 : 2),
 
-    /* ru/uk/be/sr/hr/bs/sl */
+    /* ru/uk/be/sr/hr/bs */
     slavic: (n) => {
         const m10 = n % 10;
         const m100 = n % 100;
@@ -116,6 +116,9 @@ const RULES = {
     },
 
     czech: (n) => (n === 1 ? 0 : n >= 2 && n <= 4 ? 1 : 2),
+
+    /* Slovenian: 1, 101 | 2, 102 | 3-4, 103 | the others, 21 included. */
+    slovenian: (n) => (n % 100 === 1 ? 0 : n % 100 === 2 ? 1 : n % 100 === 3 || n % 100 === 4 ? 2 : 3),
 
     lithuanian: (n) => {
         const m10 = n % 10;

@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { registerViteAlias } from './lib/viteAlias.mjs';
+import { pluralRules } from '../../resources/js/i18n/locales.generated.js';
 import { WHOLES, countOf, numberOf, withCount } from '../../resources/js/i18n/countOf.js';
 
 registerViteAlias();
@@ -59,4 +60,9 @@ test('t() gives the right form for every way a page calls it', () => {
     i18n.global.locale.value = 'pl';
     assert.deepEqual([1, 3, 5].map((seats) => t('x.seats', { seats: String(seats) })), ['1 miejsce', '3 miejsca', '5 miejsc']);
     i18n.global.locale.value = 'en';
+});
+
+test('Slovenian has a form for one, two, three and four, and the others', () => {
+    assert.deepEqual([0, 1, 2, 3, 4, 5, 21, 101, 102].map((n) => pluralRules.sl(n, 4)), [3, 0, 1, 2, 2, 3, 3, 0, 1]);
+    assert.deepEqual([1, 21, 22, 25].map((n) => pluralRules.hr(n, 3)), [0, 0, 1, 2], 'Croatian keeps its rule');
 });
