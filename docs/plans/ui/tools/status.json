@@ -1,15 +1,15 @@
 {
- "updated_at": "2026-12-25 16:07 Eastern",
+ "updated_at": "2026-12-25 19:09 Eastern",
  "updated_by": "desk",
  "rule": "The desk writes this file at every wave start, every merge and every wave close, then updates the page on every box. A page older than the last change on GitHub main is out of date.",
  "now": {
-  "name": "Translation: batch 0, then batch 1",
-  "what": "Batch 0 brings Spanish, Portuguese, French and Italian up to date. Batch 1 is the first pass of Chinese, Hindi, Arabic, Bengali, Russian, Urdu and Indonesian. The desk then stops and gives the measured usage and one recommendation for the other 64 languages."
+  "name": "Translation: hold after batch 1",
+  "what": "Twelve languages are complete. The desk waits for the word of the operator on the model for batches 2 to 7, the other 64 languages."
  },
  "last_closed": {
-  "name": "Nine ideas, the user tests on the boxes and accessibility run 2",
-  "when": "2026-12-25 16:07 Eastern",
-  "result": "The nine ideas of 2026-12-24 are built and on the boxes. Each was used as a person would use it on a box. 12 rows closed on these tests. Three stay open: W-1115 (signing), W-1119 (calls) and W-1110 (accessibility)."
+  "name": "Translation batches 0 and 1",
+  "when": "2026-12-25 19:09 Eastern",
+  "result": "Spanish, Portuguese, French, Italian, Chinese, Hindi, Arabic, Bengali, Russian, Urdu and Indonesian have every page text and every server text. No text is open or refused."
  },
  "next": [
   {
