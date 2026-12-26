@@ -1,61 +1,107 @@
 # How the app is translated and how that is checked
 
-This page states what was done to the app's text, by what machinery, and what the machine checks do and do not prove. It is written for volunteers who read one of the languages and for observers who want to know how far to trust a screen. The companion table of grades per language is [TRANSLATION_STATUS.md](TRANSLATION_STATUS.md).
+This page says how the text of the app was translated, with which tools, and what the checks prove and do not prove. It is written for two groups: people who read one of the languages, and developers. The table with the state of each language is [TRANSLATION_STATUS.md](TRANSLATION_STATUS.md).
+
+Last changed 2026-12-26.
 
 ## The short version
 
-- English is the source. Every user-visible string is catalogued: about 16,400 interface strings in 73 namespace files under `resources/js/i18n/locales/en/`, and about 2,300 server lines (error replies, validation, notices) in `lang/en.json`.
-- 75 other languages carry a machine draft of every string: the six UN languages, Polish, Italian, Turkish, and every language on the Cosmopolitan Coalition website's translation programme. All 75 are enabled in the app's language switcher.
-- The drafts were produced by an open model, Gemma 4 (31B), constrained by a 52-term constitutional glossary and gated by an automatic quality check on every string. A separate reviewer model then read a stratified sample of each language and graded it. No human has yet read most languages end to end.
-- What the machine checks prove: placeholders, tokens and citations intact, the glossary respected, the files compile, every string present. What they do not prove: that a sentence means the right thing to a native reader. That is what the sample grades estimate and the in-app review queue settles.
+- **No person has checked any language from start to end.** Every translation was written by a machine.
+- English is the source. On 2026-12-26 the English lists hold 41,072 page texts and 17,801 server texts. A page text is part of a screen. A server text is a sentence from the computer behind the screen, for example an error reply.
+- 75 other languages are enabled in the language menu. 41 of them were translated in full in December 2026 by Claude models. The other 34 hold machine text of September 2026. Newer texts show in English there.
+- Programs check each text for form: gaps for names and numbers, plural forms, codes, formatting. They do not check meaning. A sentence can pass every check and still be wrong.
+- People who read a language can judge and correct texts on the translation board of the app. A correction is recorded. It does not change the screen until a maintainer writes it into the language file.
 
-## 1. Internationalization (i18n): making the text translatable
+## 1. How a text becomes translatable
 
-**Catalogue extraction.** Interface text lives in Vue components as `t('<namespace>.<key>', 'English default')`. `scripts/i18n/extract.mjs` walks the source and writes the English catalogues, one JSON file per namespace; a repo-wide pin refuses any raw string of four or more words that is not catalogued. Server text uses Laravel's `__('English line')`; `php artisan i18n:lang-flatten` collects every such line into `lang/en.json`.
+**Lists of texts.** A page asks for a text by its key: `t('<namespace>.<key>', 'English default')`. The English texts are in JSON files under `resources/js/i18n/locales/en/`. `scripts/i18n/extract.mjs` reads the pages and writes such files. Server text uses the function `__('English line')` of Laravel, the server framework. The command `php artisan i18n:lang-flatten` collects these lines into `lang/en.json`. Tests look for text that is on a page and in no list (`tests/js/i18nRawScan.test.mjs`, `tests/js/i18nScriptText.test.mjs`).
 
-**The registry.** `scripts/i18n/languages.py` is the single source for the language list (code, name, endonym, script, direction, plural family, enabled, target) and generates both `config/locales.php` and `resources/js/i18n/locales.generated.js`. A check refuses stale generated files.
+**The list of languages.** `scripts/i18n/languages.py` is the only source. For each language it holds the code, the name, the own name, the script, the direction and the plural rule. It writes `config/locales.php` and `resources/js/i18n/locales.generated.js`. Do not edit these two files by hand.
 
-**Locale wiring.** The switcher in the header and the setting on the resident's record persist one preference (a guest's choice is kept in the session). Numbers, dates and lists format through one composable, `useLocaleFormat`, from the active locale, so a switch changes the formatting as well as the words. The document language and direction follow the registry, so right-to-left languages (Arabic, Persian, Hebrew, Urdu, Pashto) flip the layout.
+**The language of a person.** The menu in the header and the page "My record" set the same choice. Numbers, dates and lists follow it (`useLocaleFormat`). The page also turns around for languages that are written from right to left: Arabic, Hebrew, Pashto, Persian and Urdu.
 
-**Placeholders.** Named values reach vue-i18n under `named`; a repo-wide pin (`tests/js/i18nNamedArgs.test.mjs`) refuses the form that renders them blank.
+**A missing translation shows in English.** `scripts/i18n/awaiting.mjs` writes the list of texts that wait for a translation: `resources/js/i18n/awaiting_translation.json`.
 
-## 2. Localization (l10n): producing the 75 languages
+## 2. How the translations were made
 
-**The glossary.** `resources/js/i18n/glossary/term-base.json` holds 52 constitutional terms (jurisdiction, legislature, supermajority, quorum, residency, ballot, countback, veto window, and so on), each with a context line and a settled rendering in every target language. The renderings were written by the desk session, not by the translation model, and are the first thing a native reader should confirm, because a wrong glossary term repeats in every string that uses it.
+**Fixed words.** Two kinds of files keep the words the same on every page:
 
-**The pipeline.** `scripts/i18n/translate_catalog.py` translates one language: it sends strings to a provider in batches of 40, with the glossary and eight rules in the prompt (keep keys, keep `{placeholders}` and `:tokens`, never translate ID tokens like `F-LEG-017` or citations like `Art. II §2`, plain polite register). Before sending, placeholders, tokens and citations are masked as `[n]` markers and restored afterwards, so the model cannot damage them. A failed batch bisects so one bad string does not take its neighbours with it; a rejected string gets one retry alone. Each chunk is written to the catalogue as soon as it passes, so a run can be killed and resumed. `scripts/i18n/translate_run.py` runs many languages in parallel lanes. `scripts/i18n/plan_run.py` does the same work by files, without an API key: agents read work files and write answer files.
+- `resources/js/i18n/glossary/term-base.json` holds 117 terms with their meaning, for example quorum, ballot and residency. 52 of them have a fixed word in all 75 languages. The other 65 have no fixed word in this file yet.
+- `resources/js/i18n/glossary/usage/<code>.json` is the word list of one language. It holds the form of address and the fixed words of the app. There is one for each of the 75 languages. A model made these lists before the translation of the language.
 
-**Providers.** The pipeline can use a local NLLB-200 model, a local or hosted Ollama model, or the Claude API. The 2026-09-16 pass used `gemma4:31b-cloud` through Ollama's hosted service, ten lanes, about seven hours for 74 languages and about $16 of usage credit. Hindi was drafted first as the proof language.
+A wrong word in these files repeats in many texts. A reader of the language helps most when they check these words first. `resources/js/i18n/glossary/notes.json` holds notes on the meaning of difficult English texts.
 
-**The QA gate on every string** (`qa()` in `translate_catalog.py`): the reply must not be empty; placeholders, Laravel tokens, ID tokens and citations must match the source exactly (a grammatical suffix attached to a token is allowed); escaped reserved characters must survive; the length must be plausible for the script, catching runaway or truncated replies; the string must compile under the vue-i18n grammar. Since 2026-12-24 the gate also refuses lost plural forms and lost HTML tags. The full list is in section 10 of [`TRANSLATION_RUN.md`](../operations/TRANSLATION_RUN.md). A string that fails is not written. It is marked for review with the reason, and the app shows the English for it until a reader supplies a translation.
+**The two runs.**
 
-**Fill-in.** After the main pass, every language was re-run for the strings it still lacked, twice. 4,595 rejected strings went down to 121, all now genuinely hard cases for a reader.
+| Run | Languages | Model | Way |
+|---|---|---|---|
+| September 2026 | 75 | Gemma 4 (31B), an open model | `scripts/i18n/translate_catalog.py` |
+| December 2026 | 41 | Claude models, see the [status page](TRANSLATION_STATUS.md) | `scripts/i18n/plan_run.py` |
 
-**What a draft is.** Every translated string carries `status: machine` in the meta tree (`resources/js/i18n/meta/<code>/`). Readers confirm or correct drafts on the app's translation board (`/system/translations`); confirmations are recorded per string. A language package (the complete catalogues as a zip, with a README of counts and rules) can be exported from the same board, translated anywhere, and imported back through the same QA gate.
+In 37 of the 41 languages the December run kept about 11,000 to 12,400 texts of September. In Spanish, Portuguese, French and Italian it replaced them.
 
-## 3. The reading review (the grades)
+**The September way.** The tool sends texts to a model in groups. It hides gaps and codes behind marks such as `[1]`, so the model cannot damage them, and puts them back later.
 
-A sample of each language was read by a reviewer model (Claude Opus 4.8) with a second model set to refute or confirm each finding:
+**The December way.** `plan_run.py` writes work files. Model agents read them and write answer files. The tool then checks each answer and writes the good ones into the language files. A refused text goes back to the translator with the reason. The steps, the rule for the choice of the model and all commands are in [TRANSLATION_RUN.md](../operations/TRANSLATION_RUN.md).
 
-- the conference languages (UN six plus Polish, Italian, Turkish): 100 strings each;
-- the next 20 languages by speakers: 30 strings each;
-- the other 45: 10 strings each, first reader only.
+**What is recorded.** `resources/js/i18n/meta/<code>/` says for each text that a machine made it and names the tool and the model. The model name in it is the name the tool was given. For batch 4 of December it names Claude Opus, but the commit of that batch says that Claude Sonnet wrote the texts.
 
-Each sample is a third short, a third medium, a third long strings, drawn across the interface namespaces and the server lines, from strings that actually changed. Readers judge meaning, glossary adherence, placeholders, untranslated text, grammar and register, and supply a corrected string for every finding. Confirmed corrections are written back to the catalogues. The grade per language is in the status table; the full per-string findings are in the audit report under `docs/audits/`.
+## 3. What the programs check
 
-A grade is an estimate from a sample. A C grade on a 10-string sample means the model read poorly for that language and a native reader is needed before trusting it; it does not mean the language is missing.
+`scripts/i18n/check.mjs` reads the finished files of all languages. A fault makes the program fail.
 
-## 4. Accessibility (a11y): what the machine checks
+| Check | What is a fault |
+|---|---|
+| Coverage | A text is missing, or a translation has no English text any more |
+| Placeholders | A gap such as `{name}` or `:name` is lost, changed or added |
+| Codes | A form number or a reference such as `Art. II §2` differs from the English |
+| Format | The page cannot read the text, or the text is empty |
+| Plural forms | A plural has fewer forms than the language needs |
+| Formatting marks | An HTML tag is lost, changed or added |
+| Control characters | The text holds an invisible control character that the English does not have |
+| List of languages | The server list and the page list differ |
 
-Every route of the app is swept in a real browser (`tests/browser/accessibility.test.mjs`, Playwright on Edge) at desktop width and at 375 px:
+It also gives warnings that are not faults: a text that is the same as the English, and a fixed term that was not found.
 
-- axe-core against WCAG 2.1 AA, colour contrast included;
-- no horizontal overflow at 375 px;
-- a Tab-order walk asserting a visible focus indicator and an accessible name on every focusable element;
-- the learn drawer and the language switcher keyboard-operable; `html lang` and `dir` following the selected locale; the video player exposing captions and audio alternatives.
+`plan_run.py` makes similar checks before it writes a text (`qa()` in `translate_catalog.py`, with `text_checks.py`). It also refuses a text that is far too short, far too long, or too long for a button. The full list is in section 10 of [TRANSLATION_RUN.md](../operations/TRANSLATION_RUN.md).
 
-The route list is derived from the framework's own route table, never a hand-picked list, and pinned so an added or removed route breaks the pin. On 2026-09-15 the sweep passed 152 of 152 signed-in routes and 55 of 55 guest routes (`docs/audits/2026-09-15/`). What it does not do is a manual screen-reader walkthrough; that remains human work.
+No check in these tools tests the writing system of a text. A letter of a wrong script can pass.
 
-## 5. What "machine-derived and machine-tested" means here
+On 2026-12-26 the 41 languages had no fault except in the texts of the USB installer that were new on that day. The 34 other languages have open faults: missing texts, and plural forms that are missing in older texts.
 
-The bound on i18n, l10n and a11y is set by automated checks that run on every string and every route. They catch the errors machines are good at catching: a missing string, a broken placeholder, a contrast failure, an unlabeled button. They do not catch a sentence that is fluent and wrong. For that the app has two mechanisms, the sampled reading review that produced the grades, and the in-app review queue where readers of each language settle strings one by one. If you read one of these languages, the queue is where your help counts.
+## 4. The reading checks
+
+A reading check looks at meaning. A second model reads a sample and names the faults. Two such checks exist. A person did neither of them.
+
+**September 2026.** Claude Opus 4.8 read a sample of the September texts:
+
+- 100 texts in 9 languages, and 60 texts in Chinese.
+- About 30 texts in 20 languages.
+- About 10 texts in 45 languages.
+
+For the first two groups a second reader tested each finding. The result is a letter from A to C. It is in [the report](../audits/2026-09-16/L10N_SPOTCHECK.md). The letters describe the September texts only. They say nothing about the texts of December.
+
+**December 2026.** A model read the same 80 texts in 18 languages and gave each language a number. The numbers and their limits are on the [status page](TRANSLATION_STATUS.md).
+
+A grade comes from a small sample. It is an estimate for the language and not a promise.
+
+## 5. How people correct a text
+
+The translation board is at `/system/translations`. The review page of a language is at `/system/translations/review/<code>`. You must be signed in. A person can judge a language when they use the app in it or name it on their record. The operator, the person who runs the computer, always can.
+
+- The page shows the English beside the translation. A reader accepts it, writes a better text, or marks it as wrong.
+- A text counts as verified when three readers agree. When the English changes, the earlier judgements no longer count.
+- The judgement is stored in the database of that computer. No code of the app writes the better text into the language file. A maintainer must do this.
+- The board covers the page texts. Server texts are not on it.
+
+The operator can also export a language as a zip file, have it translated elsewhere, and import it again. The import has its own copy of the checks. It does not have the checks that were added in December 2026.
+
+Developers and readers can also change a language file and propose the change on GitHub. The status page explains how.
+
+## 6. Accessibility
+
+Accessibility has its own page: [ACCESSIBILITY.md](../ACCESSIBILITY.md). It says what was tested, the results and the known gaps.
+
+## 7. What "checked by a machine" means here
+
+The programs find the faults that programs are good at: a missing text, a broken gap, a lost plural form. They do not find a sentence that reads well and is wrong. Only a person who reads the language can settle that. If you read one of these languages, your help counts there.

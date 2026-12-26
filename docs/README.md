@@ -16,7 +16,13 @@ Dates on this page are git dates: the last commit that changed the file.
 | Document | What it is | Last changed |
 |---|---|---|
 | [`../CLAUDE.md`](../CLAUDE.md) | The standing rules and rulings for every work session. | 2026-12-13 |
-| [`../README.md`](../README.md) | What the system is and how to start it. | 2026-12-13 |
+| [`../README.md`](../README.md) | The start page: what Statecraft is, how to install it, languages, links. | 2026-12-26 |
+| [`INSTALL.md`](INSTALL.md) | The install guide for people who know little about computers: USB stick, Raspberry Pi card, one command, a second box. | 2026-12-26 |
+| [`FEATURES.md`](FEATURES.md) | Every feature, grouped by the spaces of the app, with its state, and the ways to use it. | 2026-12-26 |
+| [`HOW_IT_WORKS.md`](HOW_IT_WORKS.md) | The goals, the community flows from start to end, and how the boxes, the links and the data work. | 2026-12-26 |
+| [`MISSION_AND_NAME.md`](MISSION_AND_NAME.md) | The mission, what cannot be changed, how the organizations are governed, and who may use the name and the seal. | 2026-12-26 |
+| [`ACCESSIBILITY.md`](ACCESSIBILITY.md) | The accessibility standards, what is tested and how, and the known gaps. | 2026-12-26 |
+| [`LICENSES.md`](LICENSES.md) | The licence of the software and of each package, model, map and other content. | 2026-12-26 |
 | [`architecture/FRESH_NODE_SETUP_FLOW.md`](architecture/FRESH_NODE_SETUP_FLOW.md) | The first-run flow of a fresh node and of every new person: stages, steps, build list, the inventory of outside connections, guest calls, rehearsal mode. A design, not built. | 2026-12-14 |
 | [`architecture/NODE_PARADIGM.md`](architecture/NODE_PARADIGM.md) | The node model: one node holds personal, household, organization and community tools. Rulings of 2026-11-02, 2026-12-12 and 2026-12-13. | 2026-12-13 |
 | [`architecture/PACKAGES_AND_CREDENTIALS.md`](architecture/PACKAGES_AND_CREDENTIALS.md) | Packages for a node, and credentials as owned assets. Rulings of 2026-12-12. | 2026-12-13 |
@@ -58,6 +64,7 @@ The rubric in `docs/plans/ui/tools/` is the only list of work and the only place
 | Document | What it is | Last changed |
 |---|---|---|
 | [`operator/README.md`](operator/README.md) | Operator runbooks for the box: the index. | 2026-12-13 |
+| [`operator/HOST_NOTES.md`](operator/HOST_NOTES.md) | Notes for hosts: the internet, map files, a host that changes its size, the film library, options for servers and developers. | 2026-12-26 |
 | [`operator/federation.md`](operator/federation.md) | Federation settings. | 2026-07-29 |
 | [`operator/tls.md`](operator/tls.md) | Certificates. | 2026-07-29 |
 | [`operator/dns-broker.md`](operator/dns-broker.md) | The DNS broker. | 2026-07-29 |
@@ -83,8 +90,8 @@ The rubric in `docs/plans/ui/tools/` is the only list of work and the only place
 | [`operations/BACKUP_DEFIANT_TO_VOYAGER.md`](operations/BACKUP_DEFIANT_TO_VOYAGER.md) | Outline of the backup of the demo box to a second box. | 2026-11-03 |
 | [`operations/SIMULATION_PHASE3_PERFORMANCE.md`](operations/SIMULATION_PHASE3_PERFORMANCE.md) | Step 5 simulation performance, with the operator communication protocol that `CLAUDE.md` names. | 2026-09-20 |
 | [`DATA_ACQUISITION.md`](DATA_ACQUISITION.md) | How to get the map and population source data. | 2026-06-18 |
-| [`i18n/METHODS.md`](i18n/METHODS.md) | How the text is translated and checked. | 2026-09-16 |
-| [`i18n/TRANSLATION_STATUS.md`](i18n/TRANSLATION_STATUS.md) | One row per language. Written by `scripts/i18n/status_table.py`. | 2026-09-16 |
+| [`i18n/METHODS.md`](i18n/METHODS.md) | How the text is translated and checked. | 2026-12-26 |
+| [`i18n/TRANSLATION_STATUS.md`](i18n/TRANSLATION_STATUS.md) | One row for each language: translated or not, by which model, and the checks. Written by hand since 2026-12-26. | 2026-12-26 |
 
 ## 5. Source files
 

@@ -20,6 +20,17 @@ the separate Claude storage/monitoring/shutdown loop is left alone.
 
 ---
 
+## The mission binds every contribution (operator ruling 2026-12-26)
+
+The limit of the last article of the Template (Ratification, Article VII) also binds this project, its code, and every
+person and agent that works on it: a change is valid only when it can minimally violate consent, uniformly balance
+interests, and effectively govern. Refuse code that makes the balance less equal, violates more consent, makes voting
+less proportional, or lets a person or group take a disproportionate share of power. The name, the logos and the seal are
+under the Cosmopolitan branding licences; a copy that goes against the mission uses another name.
+`docs/MISSION_AND_NAME.md` has the governance model of the Foundation and the Coalition, with the links to the bylaws.
+
+---
+
 ## Voyager plan interface (operator ruling 2026-11-08)
 
 Voyager (Jarvis, the personal assistant) and Defiant (Statecraft) are two flows with separate orders.

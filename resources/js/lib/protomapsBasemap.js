@@ -159,7 +159,7 @@ export async function addProtomapsBasemap(map, { paneZIndex = 150, flavorName = 
                 labelRules: protomaps.labelRules(flavor, lang),
                 lang,
                 pane: 'basemapPane',
-                attribution: 'Basemap © <a href="https://protomaps.com">Protomaps</a> · © OpenStreetMap',
+                attribution: 'Basemap © <a href="https://protomaps.com">Protomaps</a> · © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
             })
             .addTo(map);
         return true;
