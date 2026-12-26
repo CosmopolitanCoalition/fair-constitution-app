@@ -1,10 +1,10 @@
 {
- "updated_at": "2026-12-25 23:44 Eastern",
+ "updated_at": "2026-12-26 00:29 Eastern",
  "updated_by": "desk",
  "rule": "The desk writes this file at every wave start, every merge and every wave close, then updates the page on every box. A page older than the last change on GitHub main is out of date.",
  "now": {
-  "name": "Translation: hold after batch 2",
-  "what": "23 languages are complete. The desk waits for the word of the operator on batches 3 to 7, the other 53 languages."
+  "name": "Translation: batch 3 of 7",
+  "what": "Thai, Javanese, Gujarati, Amharic, Kannada, Malay, Pashto, Burmese and Polish, on Opus. The desk then stops and gives the measured usage."
  },
  "last_closed": {
   "name": "Translation batches 0, 1 and 2",
@@ -42,7 +42,7 @@
   },
   {
    "name": "Translation, all languages",
-   "what": "Seven batches, one at a time. Batches 3 to 7 start on the word of the operator.",
+   "what": "Seven batches, one at a time. Batches 4 to 7 start on the word of the operator.",
    "rows": []
   },
   {
