@@ -466,6 +466,7 @@
   "rc_ax_feedback": "Jika ada yang sulit dilihat, dipakai, atau dipahami di sini, itu adalah cacat. Laporkan dari dalam aplikasi, atau beri tahu Cosmopolitan Coalition.",
   "rc_ax_i18n": "Semua tata letak memakai properti logis, sehingga aksara dari kanan ke kiri dicerminkan dengan benar. Pengalih bahasa ada di setiap halaman.",
   "rc_ax_intro": "Semua orang harus dapat memakai aplikasi ini, apa pun kemampuan, bahasa, aksara, perangkat, atau koneksinya. Halaman ini menyatakan apa yang dilakukan aplikasi untuk itu, dan apa yang masih belum selesai.",
+  "rc_ax_limit_testing": "Pemeriksaan otomatis sudah dijalankan pada halaman-halaman, tetapi belum pada setiap halaman. Uji coba langkah demi langkah bersama orang yang memakai pembaca layar, sakelar, atau kontrol suara belum dilakukan.",
   "rc_ax_limit_translation": "Sebagian besar terjemahan dibuat oleh mesin dan dapat terasa kaku. Setiap catatan publik menunjukkan apakah seseorang sudah meninjau terjemahannya. Teks asli selalu merupakan teks yang sah secara hukum.",
   "rc_ck_counts": "Jam konstitusional",
   "rc_ck_empty": "Tidak ada jam dalam daftar di server ini.",

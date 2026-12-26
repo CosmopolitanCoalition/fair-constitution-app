@@ -466,6 +466,7 @@
   "rc_ax_feedback": "Wenn hier etwas schwer zu sehen, zu verwenden oder zu verstehen ist, ist das ein Fehler. Melden Sie ihn in der App oder teilen Sie ihn der Cosmopolitan Coalition mit.",
   "rc_ax_i18n": "Das ganze Layout verwendet logische Eigenschaften, deshalb werden Schriften von rechts nach links richtig gespiegelt. Die Sprachauswahl ist auf jeder Seite.",
   "rc_ax_intro": "Alle müssen diese App verwenden können, unabhängig von Fähigkeiten, Sprache, Schrift, Gerät oder Verbindung. Diese Seite sagt, was die App dafür tut und was noch offen ist.",
+  "rc_ax_limit_testing": "Automatische Prüfungen laufen auf den Seiten, aber noch nicht auf allen. Begleitete Tests mit Menschen, die einen Screenreader, einen Schalter oder die Sprachsteuerung nutzen, stehen noch aus.",
   "rc_ax_limit_translation": "Die meisten Übersetzungen macht eine Maschine, und sie können holprig klingen. Jeder öffentliche Eintrag zeigt, ob eine Person seine Übersetzung geprüft hat. Rechtlich gilt immer der Originaltext.",
   "rc_ck_counts": "Die Uhren",
   "rc_ck_empty": "Im Verzeichnis dieser Box gibt es keine Uhren.",

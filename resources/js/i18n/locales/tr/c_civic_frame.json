@@ -466,6 +466,7 @@
   "rc_ax_feedback": "Buradaki bir şeyi görmek, kullanmak veya anlamak zorsa bu bir kusurdur. Uygulamanın içinden bildirin veya Cosmopolitan Coalition kuruluşuna haber verin.",
   "rc_ax_i18n": "Bütün sayfa düzeni mantıksal özellikler kullanır, böylece sağdan sola yazılar doğru biçimde yansıtılır. Dil değiştirici her sayfada bulunur.",
   "rc_ax_intro": "Yeteneği, dili, yazısı, cihazı veya bağlantısı ne olursa olsun herkes bu uygulamayı kullanabilmelidir. Bu sayfa, uygulamanın bunun için ne yaptığını ve nelerin hâlâ eksik olduğunu belirtir.",
+  "rc_ax_limit_testing": "Sayfalarda otomatik denetimler çalışıyor, ancak henüz her sayfada değil. Ekran okuyucu, yardımcı düğme veya sesli denetim kullanan kişilerle adım adım denemeler henüz yapılmadı.",
   "rc_ax_limit_translation": "Çevirilerin çoğu makineyle yapılır ve kulağa tuhaf gelebilir. Her kamu kaydı, çevirisini bir kişinin inceleyip incelemediğini gösterir. Hukuken geçerli metin her zaman özgün metindir.",
   "rc_ck_counts": "Süre sayaçları",
   "rc_ck_empty": "Bu sunucunun sicilinde süre sayacı yok.",

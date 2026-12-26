@@ -466,6 +466,7 @@
   "rc_ax_feedback": "Si algo de aquí es difícil de ver, usar o entender, es un defecto. Repórtelo desde la aplicación o avise a la Cosmopolitan Coalition.",
   "rc_ax_i18n": "Todo el diseño usa propiedades lógicas, por lo que las escrituras de derecha a izquierda se reflejan correctamente. El selector de idioma está en todas las páginas.",
   "rc_ax_intro": "Todos deben poder usar esta aplicación, sea cual sea su capacidad, idioma, escritura, dispositivo o conexión. Esta página indica qué hace la aplicación para ello y qué queda pendiente.",
+  "rc_ax_limit_testing": "Las páginas pasan comprobaciones automáticas, pero todavía no todas. Aún faltan los recorridos de prueba con personas que usan un lector de pantalla, un pulsador o el control por voz.",
   "rc_ax_limit_translation": "La mayoría de las traducciones las hace una máquina y pueden leerse de forma extraña. Cada registro público indica si una persona ha revisado su traducción. El texto original es siempre el texto legal.",
   "rc_ck_counts": "Los relojes",
   "rc_ck_empty": "No hay relojes en el registro de este equipo.",

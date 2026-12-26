@@ -1847,6 +1847,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "S0_1_live_install_statecraft_asks": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "S0_1_live_memory_folder_docker_could": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -3155,6 +3159,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "S0_1_stick_file_too_large": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "S0_1_stick_files_at_with_checksum": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -3251,6 +3259,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "S0_1_stick_menu_install_asks": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "S0_1_stick_menu_start": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -3271,11 +3283,19 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "S0_1_stick_pc_started_from_asks": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "S0_1_stick_program_missing": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
   "S0_1_stick_program_store_live_system": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "S0_1_stick_prompt_install_asks": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },

@@ -273,13 +273,14 @@ if ! done_mark map; then
       sleep "$POLL"
     done
   fi
-  last=-1
+  # The large tables take long, so the line comes again every five minutes with the time.
+  last=-1; said=0
   while :; do
     state="$(load_state)"
     loaded=$(find "$marks" -maxdepth 1 -name '*.loaded' 2>/dev/null | wc -l | tr -d ' ')
-    if [ "$loaded" != "$last" ] || [ "$state" = loaded ] || [ "$state" = failed ]; then
+    if [ "$loaded" != "$last" ] || [ "$state" = loaded ] || [ "$state" = failed ] || [ $((SECONDS - said)) -ge "${FIRSTBOOT_SAY_AGAIN:-300}" ]; then
       say "[7/$STEPS] $(txt S0_1_usb_base_tables_loaded_state "base: {LOADED} of {COUNT} tables loaded, state {STATE}" '{LOADED}' "$loaded" '{COUNT}' "$tables" '{STATE}' "${state:-$(txt S0_1_usb_state_unknown "unknown")}") ($(elapsed))"
-      last="$loaded"
+      last="$loaded"; said=$SECONDS
     fi
     case "$state" in
       loaded) break ;;

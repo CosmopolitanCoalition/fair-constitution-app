@@ -466,6 +466,7 @@
   "rc_ax_feedback": "Burada nəyisə görmək, istifadə etmək və ya anlamaq çətindirsə, bu, qüsurdur. Onu tətbiqin içindən bildirin və ya Cosmopolitan Coalition təşkilatına deyin.",
   "rc_ax_i18n": "Bütün tərtibat məntiqi xassələrdən istifadə edir, ona görə sağdan sola yazılar düzgün əks olunur. Dil dəyişdiricisi hər səhifədədir.",
   "rc_ax_intro": "Qabiliyyətindən, dilindən, yazısından, cihazından və ya bağlantısından asılı olmayaraq hər kəs bu tətbiqdən istifadə edə bilməlidir. Bu səhifə tətbiqin bunun üçün nə etdiyini və nəyin hələ açıq qaldığını göstərir.",
+  "rc_ax_limit_testing": "Səhifələrdə avtomatik yoxlamalar aparılır, lakin hələ bütün səhifələrdə deyil. Ekran oxuyucusu, açar cihazı və ya səslə idarəetmədən istifadə edən insanlarla birgə yoxlamalar hələ qarşıdadır.",
   "rc_ax_limit_translation": "Tərcümələrin çoxunu maşın edir və onlar qəribə oxuna bilər. Hər açıq qeyd onun tərcüməsini insanın yoxlayıb-yoxlamadığını göstərir. Hüquqi mətn həmişə orijinal mətndir.",
   "rc_ck_counts": "Saatlar",
   "rc_ck_empty": "Bu serverin reyestrində heç bir saat yoxdur.",

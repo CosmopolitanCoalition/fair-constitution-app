@@ -1271,6 +1271,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  ":name waits for your answer. Open the request to see who asks.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   ":name was not filed. An item it names was not found.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -3876,6 +3880,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "A new box": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "A new box asks to join: :place": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -35512,6 +35520,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "Somebody asks to join this box": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Somebody asks to join: :place": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },

@@ -466,6 +466,7 @@
   "rc_ax_feedback": "Yen ana apa-apa ing kene sing angel dideleng, dienggo, utawa dimangerteni, iku cacat. Laporake saka njero aplikasi, utawa kandha marang Cosmopolitan Coalition.",
   "rc_ax_i18n": "Kabeh tata letak nganggo properti logis, mula aksara saka tengen menyang kiwa kawalik kanthi bener. Pangganti basa ana ing saben kaca.",
   "rc_ax_intro": "Saben wong kudu bisa nganggo aplikasi iki, apa wae kabisan, basa, aksara, piranti, utawa sambungane. Kaca iki nyebutake apa sing ditindakake aplikasi kanggo iku, lan apa sing durung rampung.",
+  "rc_ax_limit_testing": "Pamriksan otomatis wis mlaku ing kaca-kaca, nanging durung ing saben kaca. Uji coba langkah demi langkah bareng wong sing nganggo pamaca layar, saklar utawa kontrol swara durung ditindakake.",
   "rc_ax_limit_translation": "Umume terjemahan digawe dening mesin lan bisa krasa kaku. Saben cathetan publik nuduhake apa terjemahane wis dipriksa wong. Teks asli mesthi dadi teks sing sah miturut hukum.",
   "rc_ck_counts": "Jam",
   "rc_ck_empty": "Ora ana jam ing register ing server iki.",

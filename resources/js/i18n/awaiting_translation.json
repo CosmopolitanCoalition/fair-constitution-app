@@ -2,1070 +2,291 @@
   "note": "Made by scripts/i18n/awaiting.mjs. English text that waits for a translation; it renders as the English fallback until then. \"finished\" names each finished language and what it lacks since then. \"waiting\" names what the other languages lack. Do not edit by hand.",
   "finished": {
     "am": {
-      "texts": 11,
+      "texts": 0,
       "namespaces": [],
-      "keys": {
-        "c_civic_frame.json": [
-          "rc_ax_limit_testing"
-        ],
-        "c_installer.json": [
-          "S0_1_live_install_statecraft_asks",
-          "S0_1_stick_file_too_large",
-          "S0_1_stick_menu_install_asks",
-          "S0_1_stick_pc_started_from_asks",
-          "S0_1_stick_prompt_install_asks"
-        ],
-        "c_personal.json": [
-          "ogd_install_1",
-          "ogd_install_3"
-        ]
-      },
+      "keys": {},
       "root": [],
-      "server": [
-        ":name waits for your answer. Open the request to see who asks.",
-        "A new box asks to join: :place",
-        "Somebody asks to join: :place"
-      ]
+      "server": []
     },
     "ar": {
-      "texts": 11,
+      "texts": 0,
       "namespaces": [],
-      "keys": {
-        "c_civic_frame.json": [
-          "rc_ax_limit_testing"
-        ],
-        "c_installer.json": [
-          "S0_1_live_install_statecraft_asks",
-          "S0_1_stick_file_too_large",
-          "S0_1_stick_menu_install_asks",
-          "S0_1_stick_pc_started_from_asks",
-          "S0_1_stick_prompt_install_asks"
-        ],
-        "c_personal.json": [
-          "ogd_install_1",
-          "ogd_install_3"
-        ]
-      },
+      "keys": {},
       "root": [],
-      "server": [
-        ":name waits for your answer. Open the request to see who asks.",
-        "A new box asks to join: :place",
-        "Somebody asks to join: :place"
-      ]
+      "server": []
     },
     "az": {
-      "texts": 11,
+      "texts": 0,
       "namespaces": [],
-      "keys": {
-        "c_civic_frame.json": [
-          "rc_ax_limit_testing"
-        ],
-        "c_installer.json": [
-          "S0_1_live_install_statecraft_asks",
-          "S0_1_stick_file_too_large",
-          "S0_1_stick_menu_install_asks",
-          "S0_1_stick_pc_started_from_asks",
-          "S0_1_stick_prompt_install_asks"
-        ],
-        "c_personal.json": [
-          "ogd_install_1",
-          "ogd_install_3"
-        ]
-      },
+      "keys": {},
       "root": [],
-      "server": [
-        ":name waits for your answer. Open the request to see who asks.",
-        "A new box asks to join: :place",
-        "Somebody asks to join: :place"
-      ]
+      "server": []
     },
     "bn": {
-      "texts": 11,
+      "texts": 0,
       "namespaces": [],
-      "keys": {
-        "c_civic_frame.json": [
-          "rc_ax_limit_testing"
-        ],
-        "c_installer.json": [
-          "S0_1_live_install_statecraft_asks",
-          "S0_1_stick_file_too_large",
-          "S0_1_stick_menu_install_asks",
-          "S0_1_stick_pc_started_from_asks",
-          "S0_1_stick_prompt_install_asks"
-        ],
-        "c_personal.json": [
-          "ogd_install_1",
-          "ogd_install_3"
-        ]
-      },
+      "keys": {},
       "root": [],
-      "server": [
-        ":name waits for your answer. Open the request to see who asks.",
-        "A new box asks to join: :place",
-        "Somebody asks to join: :place"
-      ]
+      "server": []
     },
     "de": {
-      "texts": 11,
+      "texts": 0,
       "namespaces": [],
-      "keys": {
-        "c_civic_frame.json": [
-          "rc_ax_limit_testing"
-        ],
-        "c_installer.json": [
-          "S0_1_live_install_statecraft_asks",
-          "S0_1_stick_file_too_large",
-          "S0_1_stick_menu_install_asks",
-          "S0_1_stick_pc_started_from_asks",
-          "S0_1_stick_prompt_install_asks"
-        ],
-        "c_personal.json": [
-          "ogd_install_1",
-          "ogd_install_3"
-        ]
-      },
+      "keys": {},
       "root": [],
-      "server": [
-        ":name waits for your answer. Open the request to see who asks.",
-        "A new box asks to join: :place",
-        "Somebody asks to join: :place"
-      ]
+      "server": []
     },
     "es": {
-      "texts": 11,
+      "texts": 0,
       "namespaces": [],
-      "keys": {
-        "c_civic_frame.json": [
-          "rc_ax_limit_testing"
-        ],
-        "c_installer.json": [
-          "S0_1_live_install_statecraft_asks",
-          "S0_1_stick_file_too_large",
-          "S0_1_stick_menu_install_asks",
-          "S0_1_stick_pc_started_from_asks",
-          "S0_1_stick_prompt_install_asks"
-        ],
-        "c_personal.json": [
-          "ogd_install_1",
-          "ogd_install_3"
-        ]
-      },
+      "keys": {},
       "root": [],
-      "server": [
-        ":name waits for your answer. Open the request to see who asks.",
-        "A new box asks to join: :place",
-        "Somebody asks to join: :place"
-      ]
+      "server": []
     },
     "fa": {
-      "texts": 11,
+      "texts": 0,
       "namespaces": [],
-      "keys": {
-        "c_civic_frame.json": [
-          "rc_ax_limit_testing"
-        ],
-        "c_installer.json": [
-          "S0_1_live_install_statecraft_asks",
-          "S0_1_stick_file_too_large",
-          "S0_1_stick_menu_install_asks",
-          "S0_1_stick_pc_started_from_asks",
-          "S0_1_stick_prompt_install_asks"
-        ],
-        "c_personal.json": [
-          "ogd_install_1",
-          "ogd_install_3"
-        ]
-      },
+      "keys": {},
       "root": [],
-      "server": [
-        ":name waits for your answer. Open the request to see who asks.",
-        "A new box asks to join: :place",
-        "Somebody asks to join: :place"
-      ]
+      "server": []
     },
     "fil": {
-      "texts": 11,
+      "texts": 0,
       "namespaces": [],
-      "keys": {
-        "c_civic_frame.json": [
-          "rc_ax_limit_testing"
-        ],
-        "c_installer.json": [
-          "S0_1_live_install_statecraft_asks",
-          "S0_1_stick_file_too_large",
-          "S0_1_stick_menu_install_asks",
-          "S0_1_stick_pc_started_from_asks",
-          "S0_1_stick_prompt_install_asks"
-        ],
-        "c_personal.json": [
-          "ogd_install_1",
-          "ogd_install_3"
-        ]
-      },
+      "keys": {},
       "root": [],
-      "server": [
-        ":name waits for your answer. Open the request to see who asks.",
-        "A new box asks to join: :place",
-        "Somebody asks to join: :place"
-      ]
+      "server": []
     },
     "fr": {
-      "texts": 11,
+      "texts": 0,
       "namespaces": [],
-      "keys": {
-        "c_civic_frame.json": [
-          "rc_ax_limit_testing"
-        ],
-        "c_installer.json": [
-          "S0_1_live_install_statecraft_asks",
-          "S0_1_stick_file_too_large",
-          "S0_1_stick_menu_install_asks",
-          "S0_1_stick_pc_started_from_asks",
-          "S0_1_stick_prompt_install_asks"
-        ],
-        "c_personal.json": [
-          "ogd_install_1",
-          "ogd_install_3"
-        ]
-      },
+      "keys": {},
       "root": [],
-      "server": [
-        ":name waits for your answer. Open the request to see who asks.",
-        "A new box asks to join: :place",
-        "Somebody asks to join: :place"
-      ]
+      "server": []
     },
     "gu": {
-      "texts": 11,
+      "texts": 0,
       "namespaces": [],
-      "keys": {
-        "c_civic_frame.json": [
-          "rc_ax_limit_testing"
-        ],
-        "c_installer.json": [
-          "S0_1_live_install_statecraft_asks",
-          "S0_1_stick_file_too_large",
-          "S0_1_stick_menu_install_asks",
-          "S0_1_stick_pc_started_from_asks",
-          "S0_1_stick_prompt_install_asks"
-        ],
-        "c_personal.json": [
-          "ogd_install_1",
-          "ogd_install_3"
-        ]
-      },
+      "keys": {},
       "root": [],
-      "server": [
-        ":name waits for your answer. Open the request to see who asks.",
-        "A new box asks to join: :place",
-        "Somebody asks to join: :place"
-      ]
+      "server": []
     },
     "hi": {
-      "texts": 11,
+      "texts": 0,
       "namespaces": [],
-      "keys": {
-        "c_civic_frame.json": [
-          "rc_ax_limit_testing"
-        ],
-        "c_installer.json": [
-          "S0_1_live_install_statecraft_asks",
-          "S0_1_stick_file_too_large",
-          "S0_1_stick_menu_install_asks",
-          "S0_1_stick_pc_started_from_asks",
-          "S0_1_stick_prompt_install_asks"
-        ],
-        "c_personal.json": [
-          "ogd_install_1",
-          "ogd_install_3"
-        ]
-      },
+      "keys": {},
       "root": [],
-      "server": [
-        ":name waits for your answer. Open the request to see who asks.",
-        "A new box asks to join: :place",
-        "Somebody asks to join: :place"
-      ]
+      "server": []
     },
     "id": {
-      "texts": 11,
+      "texts": 0,
       "namespaces": [],
-      "keys": {
-        "c_civic_frame.json": [
-          "rc_ax_limit_testing"
-        ],
-        "c_installer.json": [
-          "S0_1_live_install_statecraft_asks",
-          "S0_1_stick_file_too_large",
-          "S0_1_stick_menu_install_asks",
-          "S0_1_stick_pc_started_from_asks",
-          "S0_1_stick_prompt_install_asks"
-        ],
-        "c_personal.json": [
-          "ogd_install_1",
-          "ogd_install_3"
-        ]
-      },
+      "keys": {},
       "root": [],
-      "server": [
-        ":name waits for your answer. Open the request to see who asks.",
-        "A new box asks to join: :place",
-        "Somebody asks to join: :place"
-      ]
+      "server": []
     },
     "it": {
-      "texts": 11,
+      "texts": 0,
       "namespaces": [],
-      "keys": {
-        "c_civic_frame.json": [
-          "rc_ax_limit_testing"
-        ],
-        "c_installer.json": [
-          "S0_1_live_install_statecraft_asks",
-          "S0_1_stick_file_too_large",
-          "S0_1_stick_menu_install_asks",
-          "S0_1_stick_pc_started_from_asks",
-          "S0_1_stick_prompt_install_asks"
-        ],
-        "c_personal.json": [
-          "ogd_install_1",
-          "ogd_install_3"
-        ]
-      },
+      "keys": {},
       "root": [],
-      "server": [
-        ":name waits for your answer. Open the request to see who asks.",
-        "A new box asks to join: :place",
-        "Somebody asks to join: :place"
-      ]
+      "server": []
     },
     "ja": {
-      "texts": 11,
+      "texts": 0,
       "namespaces": [],
-      "keys": {
-        "c_civic_frame.json": [
-          "rc_ax_limit_testing"
-        ],
-        "c_installer.json": [
-          "S0_1_live_install_statecraft_asks",
-          "S0_1_stick_file_too_large",
-          "S0_1_stick_menu_install_asks",
-          "S0_1_stick_pc_started_from_asks",
-          "S0_1_stick_prompt_install_asks"
-        ],
-        "c_personal.json": [
-          "ogd_install_1",
-          "ogd_install_3"
-        ]
-      },
+      "keys": {},
       "root": [],
-      "server": [
-        ":name waits for your answer. Open the request to see who asks.",
-        "A new box asks to join: :place",
-        "Somebody asks to join: :place"
-      ]
+      "server": []
     },
     "jv": {
-      "texts": 11,
+      "texts": 0,
       "namespaces": [],
-      "keys": {
-        "c_civic_frame.json": [
-          "rc_ax_limit_testing"
-        ],
-        "c_installer.json": [
-          "S0_1_live_install_statecraft_asks",
-          "S0_1_stick_file_too_large",
-          "S0_1_stick_menu_install_asks",
-          "S0_1_stick_pc_started_from_asks",
-          "S0_1_stick_prompt_install_asks"
-        ],
-        "c_personal.json": [
-          "ogd_install_1",
-          "ogd_install_3"
-        ]
-      },
+      "keys": {},
       "root": [],
-      "server": [
-        ":name waits for your answer. Open the request to see who asks.",
-        "A new box asks to join: :place",
-        "Somebody asks to join: :place"
-      ]
+      "server": []
     },
     "kn": {
-      "texts": 11,
+      "texts": 0,
       "namespaces": [],
-      "keys": {
-        "c_civic_frame.json": [
-          "rc_ax_limit_testing"
-        ],
-        "c_installer.json": [
-          "S0_1_live_install_statecraft_asks",
-          "S0_1_stick_file_too_large",
-          "S0_1_stick_menu_install_asks",
-          "S0_1_stick_pc_started_from_asks",
-          "S0_1_stick_prompt_install_asks"
-        ],
-        "c_personal.json": [
-          "ogd_install_1",
-          "ogd_install_3"
-        ]
-      },
+      "keys": {},
       "root": [],
-      "server": [
-        ":name waits for your answer. Open the request to see who asks.",
-        "A new box asks to join: :place",
-        "Somebody asks to join: :place"
-      ]
+      "server": []
     },
     "ko": {
-      "texts": 11,
+      "texts": 0,
       "namespaces": [],
-      "keys": {
-        "c_civic_frame.json": [
-          "rc_ax_limit_testing"
-        ],
-        "c_installer.json": [
-          "S0_1_live_install_statecraft_asks",
-          "S0_1_stick_file_too_large",
-          "S0_1_stick_menu_install_asks",
-          "S0_1_stick_pc_started_from_asks",
-          "S0_1_stick_prompt_install_asks"
-        ],
-        "c_personal.json": [
-          "ogd_install_1",
-          "ogd_install_3"
-        ]
-      },
+      "keys": {},
       "root": [],
-      "server": [
-        ":name waits for your answer. Open the request to see who asks.",
-        "A new box asks to join: :place",
-        "Somebody asks to join: :place"
-      ]
+      "server": []
     },
     "ml": {
-      "texts": 11,
+      "texts": 0,
       "namespaces": [],
-      "keys": {
-        "c_civic_frame.json": [
-          "rc_ax_limit_testing"
-        ],
-        "c_installer.json": [
-          "S0_1_live_install_statecraft_asks",
-          "S0_1_stick_file_too_large",
-          "S0_1_stick_menu_install_asks",
-          "S0_1_stick_pc_started_from_asks",
-          "S0_1_stick_prompt_install_asks"
-        ],
-        "c_personal.json": [
-          "ogd_install_1",
-          "ogd_install_3"
-        ]
-      },
+      "keys": {},
       "root": [],
-      "server": [
-        ":name waits for your answer. Open the request to see who asks.",
-        "A new box asks to join: :place",
-        "Somebody asks to join: :place"
-      ]
+      "server": []
     },
     "mr": {
-      "texts": 11,
+      "texts": 0,
       "namespaces": [],
-      "keys": {
-        "c_civic_frame.json": [
-          "rc_ax_limit_testing"
-        ],
-        "c_installer.json": [
-          "S0_1_live_install_statecraft_asks",
-          "S0_1_stick_file_too_large",
-          "S0_1_stick_menu_install_asks",
-          "S0_1_stick_pc_started_from_asks",
-          "S0_1_stick_prompt_install_asks"
-        ],
-        "c_personal.json": [
-          "ogd_install_1",
-          "ogd_install_3"
-        ]
-      },
+      "keys": {},
       "root": [],
-      "server": [
-        ":name waits for your answer. Open the request to see who asks.",
-        "A new box asks to join: :place",
-        "Somebody asks to join: :place"
-      ]
+      "server": []
     },
     "ms": {
-      "texts": 11,
+      "texts": 0,
       "namespaces": [],
-      "keys": {
-        "c_civic_frame.json": [
-          "rc_ax_limit_testing"
-        ],
-        "c_installer.json": [
-          "S0_1_live_install_statecraft_asks",
-          "S0_1_stick_file_too_large",
-          "S0_1_stick_menu_install_asks",
-          "S0_1_stick_pc_started_from_asks",
-          "S0_1_stick_prompt_install_asks"
-        ],
-        "c_personal.json": [
-          "ogd_install_1",
-          "ogd_install_3"
-        ]
-      },
+      "keys": {},
       "root": [],
-      "server": [
-        ":name waits for your answer. Open the request to see who asks.",
-        "A new box asks to join: :place",
-        "Somebody asks to join: :place"
-      ]
+      "server": []
     },
     "my": {
-      "texts": 11,
+      "texts": 0,
       "namespaces": [],
-      "keys": {
-        "c_civic_frame.json": [
-          "rc_ax_limit_testing"
-        ],
-        "c_installer.json": [
-          "S0_1_live_install_statecraft_asks",
-          "S0_1_stick_file_too_large",
-          "S0_1_stick_menu_install_asks",
-          "S0_1_stick_pc_started_from_asks",
-          "S0_1_stick_prompt_install_asks"
-        ],
-        "c_personal.json": [
-          "ogd_install_1",
-          "ogd_install_3"
-        ]
-      },
+      "keys": {},
       "root": [],
-      "server": [
-        ":name waits for your answer. Open the request to see who asks.",
-        "A new box asks to join: :place",
-        "Somebody asks to join: :place"
-      ]
+      "server": []
     },
     "ne": {
-      "texts": 11,
+      "texts": 0,
       "namespaces": [],
-      "keys": {
-        "c_civic_frame.json": [
-          "rc_ax_limit_testing"
-        ],
-        "c_installer.json": [
-          "S0_1_live_install_statecraft_asks",
-          "S0_1_stick_file_too_large",
-          "S0_1_stick_menu_install_asks",
-          "S0_1_stick_pc_started_from_asks",
-          "S0_1_stick_prompt_install_asks"
-        ],
-        "c_personal.json": [
-          "ogd_install_1",
-          "ogd_install_3"
-        ]
-      },
+      "keys": {},
       "root": [],
-      "server": [
-        ":name waits for your answer. Open the request to see who asks.",
-        "A new box asks to join: :place",
-        "Somebody asks to join: :place"
-      ]
+      "server": []
     },
     "nl": {
-      "texts": 11,
+      "texts": 0,
       "namespaces": [],
-      "keys": {
-        "c_civic_frame.json": [
-          "rc_ax_limit_testing"
-        ],
-        "c_installer.json": [
-          "S0_1_live_install_statecraft_asks",
-          "S0_1_stick_file_too_large",
-          "S0_1_stick_menu_install_asks",
-          "S0_1_stick_pc_started_from_asks",
-          "S0_1_stick_prompt_install_asks"
-        ],
-        "c_personal.json": [
-          "ogd_install_1",
-          "ogd_install_3"
-        ]
-      },
+      "keys": {},
       "root": [],
-      "server": [
-        ":name waits for your answer. Open the request to see who asks.",
-        "A new box asks to join: :place",
-        "Somebody asks to join: :place"
-      ]
+      "server": []
     },
     "pl": {
-      "texts": 11,
+      "texts": 0,
       "namespaces": [],
-      "keys": {
-        "c_civic_frame.json": [
-          "rc_ax_limit_testing"
-        ],
-        "c_installer.json": [
-          "S0_1_live_install_statecraft_asks",
-          "S0_1_stick_file_too_large",
-          "S0_1_stick_menu_install_asks",
-          "S0_1_stick_pc_started_from_asks",
-          "S0_1_stick_prompt_install_asks"
-        ],
-        "c_personal.json": [
-          "ogd_install_1",
-          "ogd_install_3"
-        ]
-      },
+      "keys": {},
       "root": [],
-      "server": [
-        ":name waits for your answer. Open the request to see who asks.",
-        "A new box asks to join: :place",
-        "Somebody asks to join: :place"
-      ]
+      "server": []
     },
     "ps": {
-      "texts": 11,
+      "texts": 0,
       "namespaces": [],
-      "keys": {
-        "c_civic_frame.json": [
-          "rc_ax_limit_testing"
-        ],
-        "c_installer.json": [
-          "S0_1_live_install_statecraft_asks",
-          "S0_1_stick_file_too_large",
-          "S0_1_stick_menu_install_asks",
-          "S0_1_stick_pc_started_from_asks",
-          "S0_1_stick_prompt_install_asks"
-        ],
-        "c_personal.json": [
-          "ogd_install_1",
-          "ogd_install_3"
-        ]
-      },
+      "keys": {},
       "root": [],
-      "server": [
-        ":name waits for your answer. Open the request to see who asks.",
-        "A new box asks to join: :place",
-        "Somebody asks to join: :place"
-      ]
+      "server": []
     },
     "pt": {
-      "texts": 11,
+      "texts": 0,
       "namespaces": [],
-      "keys": {
-        "c_civic_frame.json": [
-          "rc_ax_limit_testing"
-        ],
-        "c_installer.json": [
-          "S0_1_live_install_statecraft_asks",
-          "S0_1_stick_file_too_large",
-          "S0_1_stick_menu_install_asks",
-          "S0_1_stick_pc_started_from_asks",
-          "S0_1_stick_prompt_install_asks"
-        ],
-        "c_personal.json": [
-          "ogd_install_1",
-          "ogd_install_3"
-        ]
-      },
+      "keys": {},
       "root": [],
-      "server": [
-        ":name waits for your answer. Open the request to see who asks.",
-        "A new box asks to join: :place",
-        "Somebody asks to join: :place"
-      ]
+      "server": []
     },
     "ro": {
-      "texts": 11,
+      "texts": 0,
       "namespaces": [],
-      "keys": {
-        "c_civic_frame.json": [
-          "rc_ax_limit_testing"
-        ],
-        "c_installer.json": [
-          "S0_1_live_install_statecraft_asks",
-          "S0_1_stick_file_too_large",
-          "S0_1_stick_menu_install_asks",
-          "S0_1_stick_pc_started_from_asks",
-          "S0_1_stick_prompt_install_asks"
-        ],
-        "c_personal.json": [
-          "ogd_install_1",
-          "ogd_install_3"
-        ]
-      },
+      "keys": {},
       "root": [],
-      "server": [
-        ":name waits for your answer. Open the request to see who asks.",
-        "A new box asks to join: :place",
-        "Somebody asks to join: :place"
-      ]
+      "server": []
     },
     "ru": {
-      "texts": 11,
+      "texts": 0,
       "namespaces": [],
-      "keys": {
-        "c_civic_frame.json": [
-          "rc_ax_limit_testing"
-        ],
-        "c_installer.json": [
-          "S0_1_live_install_statecraft_asks",
-          "S0_1_stick_file_too_large",
-          "S0_1_stick_menu_install_asks",
-          "S0_1_stick_pc_started_from_asks",
-          "S0_1_stick_prompt_install_asks"
-        ],
-        "c_personal.json": [
-          "ogd_install_1",
-          "ogd_install_3"
-        ]
-      },
+      "keys": {},
       "root": [],
-      "server": [
-        ":name waits for your answer. Open the request to see who asks.",
-        "A new box asks to join: :place",
-        "Somebody asks to join: :place"
-      ]
+      "server": []
     },
     "so": {
-      "texts": 11,
+      "texts": 0,
       "namespaces": [],
-      "keys": {
-        "c_civic_frame.json": [
-          "rc_ax_limit_testing"
-        ],
-        "c_installer.json": [
-          "S0_1_live_install_statecraft_asks",
-          "S0_1_stick_file_too_large",
-          "S0_1_stick_menu_install_asks",
-          "S0_1_stick_pc_started_from_asks",
-          "S0_1_stick_prompt_install_asks"
-        ],
-        "c_personal.json": [
-          "ogd_install_1",
-          "ogd_install_3"
-        ]
-      },
+      "keys": {},
       "root": [],
-      "server": [
-        ":name waits for your answer. Open the request to see who asks.",
-        "A new box asks to join: :place",
-        "Somebody asks to join: :place"
-      ]
+      "server": []
     },
     "su": {
-      "texts": 11,
+      "texts": 0,
       "namespaces": [],
-      "keys": {
-        "c_civic_frame.json": [
-          "rc_ax_limit_testing"
-        ],
-        "c_installer.json": [
-          "S0_1_live_install_statecraft_asks",
-          "S0_1_stick_file_too_large",
-          "S0_1_stick_menu_install_asks",
-          "S0_1_stick_pc_started_from_asks",
-          "S0_1_stick_prompt_install_asks"
-        ],
-        "c_personal.json": [
-          "ogd_install_1",
-          "ogd_install_3"
-        ]
-      },
+      "keys": {},
       "root": [],
-      "server": [
-        ":name waits for your answer. Open the request to see who asks.",
-        "A new box asks to join: :place",
-        "Somebody asks to join: :place"
-      ]
+      "server": []
     },
     "sw": {
-      "texts": 11,
+      "texts": 0,
       "namespaces": [],
-      "keys": {
-        "c_civic_frame.json": [
-          "rc_ax_limit_testing"
-        ],
-        "c_installer.json": [
-          "S0_1_live_install_statecraft_asks",
-          "S0_1_stick_file_too_large",
-          "S0_1_stick_menu_install_asks",
-          "S0_1_stick_pc_started_from_asks",
-          "S0_1_stick_prompt_install_asks"
-        ],
-        "c_personal.json": [
-          "ogd_install_1",
-          "ogd_install_3"
-        ]
-      },
+      "keys": {},
       "root": [],
-      "server": [
-        ":name waits for your answer. Open the request to see who asks.",
-        "A new box asks to join: :place",
-        "Somebody asks to join: :place"
-      ]
+      "server": []
     },
     "ta": {
-      "texts": 11,
+      "texts": 0,
       "namespaces": [],
-      "keys": {
-        "c_civic_frame.json": [
-          "rc_ax_limit_testing"
-        ],
-        "c_installer.json": [
-          "S0_1_live_install_statecraft_asks",
-          "S0_1_stick_file_too_large",
-          "S0_1_stick_menu_install_asks",
-          "S0_1_stick_pc_started_from_asks",
-          "S0_1_stick_prompt_install_asks"
-        ],
-        "c_personal.json": [
-          "ogd_install_1",
-          "ogd_install_3"
-        ]
-      },
+      "keys": {},
       "root": [],
-      "server": [
-        ":name waits for your answer. Open the request to see who asks.",
-        "A new box asks to join: :place",
-        "Somebody asks to join: :place"
-      ]
+      "server": []
     },
     "te": {
-      "texts": 11,
+      "texts": 0,
       "namespaces": [],
-      "keys": {
-        "c_civic_frame.json": [
-          "rc_ax_limit_testing"
-        ],
-        "c_installer.json": [
-          "S0_1_live_install_statecraft_asks",
-          "S0_1_stick_file_too_large",
-          "S0_1_stick_menu_install_asks",
-          "S0_1_stick_pc_started_from_asks",
-          "S0_1_stick_prompt_install_asks"
-        ],
-        "c_personal.json": [
-          "ogd_install_1",
-          "ogd_install_3"
-        ]
-      },
+      "keys": {},
       "root": [],
-      "server": [
-        ":name waits for your answer. Open the request to see who asks.",
-        "A new box asks to join: :place",
-        "Somebody asks to join: :place"
-      ]
+      "server": []
     },
     "th": {
-      "texts": 11,
+      "texts": 0,
       "namespaces": [],
-      "keys": {
-        "c_civic_frame.json": [
-          "rc_ax_limit_testing"
-        ],
-        "c_installer.json": [
-          "S0_1_live_install_statecraft_asks",
-          "S0_1_stick_file_too_large",
-          "S0_1_stick_menu_install_asks",
-          "S0_1_stick_pc_started_from_asks",
-          "S0_1_stick_prompt_install_asks"
-        ],
-        "c_personal.json": [
-          "ogd_install_1",
-          "ogd_install_3"
-        ]
-      },
+      "keys": {},
       "root": [],
-      "server": [
-        ":name waits for your answer. Open the request to see who asks.",
-        "A new box asks to join: :place",
-        "Somebody asks to join: :place"
-      ]
+      "server": []
     },
     "tr": {
-      "texts": 11,
+      "texts": 0,
       "namespaces": [],
-      "keys": {
-        "c_civic_frame.json": [
-          "rc_ax_limit_testing"
-        ],
-        "c_installer.json": [
-          "S0_1_live_install_statecraft_asks",
-          "S0_1_stick_file_too_large",
-          "S0_1_stick_menu_install_asks",
-          "S0_1_stick_pc_started_from_asks",
-          "S0_1_stick_prompt_install_asks"
-        ],
-        "c_personal.json": [
-          "ogd_install_1",
-          "ogd_install_3"
-        ]
-      },
+      "keys": {},
       "root": [],
-      "server": [
-        ":name waits for your answer. Open the request to see who asks.",
-        "A new box asks to join: :place",
-        "Somebody asks to join: :place"
-      ]
+      "server": []
     },
     "uk": {
-      "texts": 11,
+      "texts": 0,
       "namespaces": [],
-      "keys": {
-        "c_civic_frame.json": [
-          "rc_ax_limit_testing"
-        ],
-        "c_installer.json": [
-          "S0_1_live_install_statecraft_asks",
-          "S0_1_stick_file_too_large",
-          "S0_1_stick_menu_install_asks",
-          "S0_1_stick_pc_started_from_asks",
-          "S0_1_stick_prompt_install_asks"
-        ],
-        "c_personal.json": [
-          "ogd_install_1",
-          "ogd_install_3"
-        ]
-      },
+      "keys": {},
       "root": [],
-      "server": [
-        ":name waits for your answer. Open the request to see who asks.",
-        "A new box asks to join: :place",
-        "Somebody asks to join: :place"
-      ]
+      "server": []
     },
     "ur": {
-      "texts": 11,
+      "texts": 0,
       "namespaces": [],
-      "keys": {
-        "c_civic_frame.json": [
-          "rc_ax_limit_testing"
-        ],
-        "c_installer.json": [
-          "S0_1_live_install_statecraft_asks",
-          "S0_1_stick_file_too_large",
-          "S0_1_stick_menu_install_asks",
-          "S0_1_stick_pc_started_from_asks",
-          "S0_1_stick_prompt_install_asks"
-        ],
-        "c_personal.json": [
-          "ogd_install_1",
-          "ogd_install_3"
-        ]
-      },
+      "keys": {},
       "root": [],
-      "server": [
-        ":name waits for your answer. Open the request to see who asks.",
-        "A new box asks to join: :place",
-        "Somebody asks to join: :place"
-      ]
+      "server": []
     },
     "uz": {
-      "texts": 11,
+      "texts": 0,
       "namespaces": [],
-      "keys": {
-        "c_civic_frame.json": [
-          "rc_ax_limit_testing"
-        ],
-        "c_installer.json": [
-          "S0_1_live_install_statecraft_asks",
-          "S0_1_stick_file_too_large",
-          "S0_1_stick_menu_install_asks",
-          "S0_1_stick_pc_started_from_asks",
-          "S0_1_stick_prompt_install_asks"
-        ],
-        "c_personal.json": [
-          "ogd_install_1",
-          "ogd_install_3"
-        ]
-      },
+      "keys": {},
       "root": [],
-      "server": [
-        ":name waits for your answer. Open the request to see who asks.",
-        "A new box asks to join: :place",
-        "Somebody asks to join: :place"
-      ]
+      "server": []
     },
     "vi": {
-      "texts": 11,
+      "texts": 0,
       "namespaces": [],
-      "keys": {
-        "c_civic_frame.json": [
-          "rc_ax_limit_testing"
-        ],
-        "c_installer.json": [
-          "S0_1_live_install_statecraft_asks",
-          "S0_1_stick_file_too_large",
-          "S0_1_stick_menu_install_asks",
-          "S0_1_stick_pc_started_from_asks",
-          "S0_1_stick_prompt_install_asks"
-        ],
-        "c_personal.json": [
-          "ogd_install_1",
-          "ogd_install_3"
-        ]
-      },
+      "keys": {},
       "root": [],
-      "server": [
-        ":name waits for your answer. Open the request to see who asks.",
-        "A new box asks to join: :place",
-        "Somebody asks to join: :place"
-      ]
+      "server": []
     },
     "zh-Hans": {
-      "texts": 11,
+      "texts": 0,
       "namespaces": [],
-      "keys": {
-        "c_civic_frame.json": [
-          "rc_ax_limit_testing"
-        ],
-        "c_installer.json": [
-          "S0_1_live_install_statecraft_asks",
-          "S0_1_stick_file_too_large",
-          "S0_1_stick_menu_install_asks",
-          "S0_1_stick_pc_started_from_asks",
-          "S0_1_stick_prompt_install_asks"
-        ],
-        "c_personal.json": [
-          "ogd_install_1",
-          "ogd_install_3"
-        ]
-      },
+      "keys": {},
       "root": [],
-      "server": [
-        ":name waits for your answer. Open the request to see who asks.",
-        "A new box asks to join: :place",
-        "Somebody asks to join: :place"
-      ]
+      "server": []
     },
     "zu": {
-      "texts": 11,
+      "texts": 0,
       "namespaces": [],
-      "keys": {
-        "c_civic_frame.json": [
-          "rc_ax_limit_testing"
-        ],
-        "c_installer.json": [
-          "S0_1_live_install_statecraft_asks",
-          "S0_1_stick_file_too_large",
-          "S0_1_stick_menu_install_asks",
-          "S0_1_stick_pc_started_from_asks",
-          "S0_1_stick_prompt_install_asks"
-        ],
-        "c_personal.json": [
-          "ogd_install_1",
-          "ogd_install_3"
-        ]
-      },
+      "keys": {},
       "root": [],
-      "server": [
-        ":name waits for your answer. Open the request to see who asks.",
-        "A new box asks to join: :place",
-        "Somebody asks to join: :place"
-      ]
+      "server": []
     }
   },
   "waiting": {
