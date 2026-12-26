@@ -1,0 +1,14 @@
+{
+  "demo.session_notice_body": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "demo.session_notice_dismiss": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "demo.session_notice_title": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  }
+}

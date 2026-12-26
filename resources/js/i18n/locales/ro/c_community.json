@@ -1,7 +1,20 @@
 {
   "association_scope": "Se afișează discuțiile din asociațiile tale de rezidență.",
   "governance": "Discuții despre guvernanță",
+  "live_rooms": "Săli în direct",
   "messages": "Mesaje",
+  "person_picker.change": "Schimbă",
+  "person_picker.chosen": "Ales",
+  "person_picker.count": "{count} persoană găsită | {count} persoane găsite | {count} de persoane găsite",
+  "person_picker.failed": "Căutarea nu s-a încărcat. Încearcă din nou.",
+  "person_picker.label": "Găsește o persoană",
+  "person_picker.more": "Se potrivesc mai multe persoane. Scrie mai mult din nume.",
+  "person_picker.none": "Nicio persoană găsită",
+  "person_picker.placeholder": "Scrie un nume",
+  "person_picker.remove": "Elimină {name}",
+  "person_picker.remove_short": "Elimină",
+  "person_picker.results": "Persoane găsite",
+  "person_picker.searching": "Se caută…",
   "public": "Discuții publice",
   "title": "Comunitate"
 }

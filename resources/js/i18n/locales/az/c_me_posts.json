@@ -1,0 +1,23 @@
+{
+  "cpo_circle_empty": "Bu dairədə hələ heç kim yoxdur. E-poçt ünvanı ilə şəxs əlavə edin.",
+  "cpo_empty_body": "Yuxarıda paylaşım yazın və onu kimin oxuyacağını seçin. Mənsub olduğunuz şəxslərin və qrupların paylaşımları da burada görünür.",
+  "cpo_empty_sources_body": "Daha çox paylaşım görmək üçün Hər mənbə və ya başqa mənbə seçin.",
+  "lpo_following_none_body": "Bəyəndiyiniz yazarın məqaləsini açın və onun səhifəsində İzlə düyməsini basın. Sonra onun yeni məqalələri burada görünür.",
+  "lpo_none_body": "Başlıq ilə məqaləyə başlayın. O, dərc edənə qədər yalnız sizin oxuduğunuz qaralama qalır.",
+  "lpo_not_ready_t": "Məqalələr hazır deyil",
+  "mdc_empty_uses": "{n} istifadə etmək üçün boş qoyun.",
+  "mdc_held_none_body": "Server paylaşımlarınızdan birinin şəklini və ya videosunu gətirdikdən sonra burada görünür.",
+  "olc_channels_none_b": "Aşağıda poçt hesabı və ya telefon xidməti əlavə edin. Onda qovşaqlar şəbəkəsindən kənar şəxslərin mesajları buraya gəlir.",
+  "olc_channels_none_t": "Hələ kanal yoxdur",
+  "olc_no_account_b": "Xidmətlər bölməsində poçt hesabı bağlayın. Sonra onu burada kanal kimi əlavə edin.",
+  "olc_none_t": "Hələ yazışma yoxdur",
+  "opq_add": "Əlavə et",
+  "opq_no_posts_body": "Yuxarıda paylaşım yazın və yadda saxlayın. O, təsdiqini və vaxtını burada gözləyir.",
+  "share_none_body": "Mesajlar bölməsində şəxsə və ya otağa yazdıqda söhbət başlayır.",
+  "sit_analytics_none_t": "Heç bir analitika bağlanmayıb",
+  "sit_no_pictures_b": "Aşağıda şəkil əlavə edin. Sonra şəkil bloku onu göstərə bilər.",
+  "sit_no_pictures_t": "Hələ şəkil yoxdur",
+  "sites_no_owner_b": "Burada saytı ola biləcək profiliniz, ev təsərrüfatınız və ya təşkilatınız yoxdur.",
+  "sites_no_owner_t": "Yaradılacaq sayt yoxdur",
+  "sites_not_ready_t": "Saytlar hazır deyil"
+}

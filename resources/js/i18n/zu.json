@@ -1,21 +1,24 @@
 {
-  "app": {
-    "name": "World of Statecraft",
-    "skip": "Giya okuqukethwe okuyinhloko"
-  },
-  "header": {
-    "language": "Ulimi",
-    "persona": "Isimo nomsebenzi osebenza"
-  },
-  "nav": {
-    "home": "Ikhaya"
-  },
-  "footer": {
-    "audit": "Ukucwaninga #{n} · okuhlanganisiwe"
-  },
-  "demo": {
-    "label": "Izilawuli ze-mockup — idemo kuphela, akuyona ingxenye yohlelo",
-    "rtl": "Ukugelezisa kweright-to-left",
-    "pseudo": "Indawo yobunye"
-  }
+    "app": {
+        "name": "World of Statecraft",
+        "skip": "Giya okuqukethwe okuyinhloko"
+    },
+    "header": {
+        "language": "Ulimi",
+        "persona": "Isimo nomsebenzi osebenza"
+    },
+    "nav": {
+        "home": "Ikhaya"
+    },
+    "footer": {
+        "audit": "Ukucwaninga #{n} · okuhlanganisiwe"
+    },
+    "demo": {
+        "label": "Izilawuli ze-mockup — idemo kuphela, akuyona ingxenye yohlelo",
+        "rtl": "Ukugelezisa kweright-to-left",
+        "pseudo": "Indawo yobunye",
+        "session_notice_title": "Umhlaba wedemo",
+        "session_notice_body": "Zonke izinguquko ozenzayo lapha zingokoqobo kule seshini kuphela. Ziyahlehliswa lapho uphuma noma lapho iseshini iphela.",
+        "session_notice_dismiss": "Vala"
+    }
 }

@@ -1,6 +1,8 @@
 {
   "dismiss": "Yopish",
   "failed": "So'rovni bajarib bo'lmadi. Iltimos, qaytadan urinib ko'ring.",
+  "go_back": "Orqaga qaytish",
+  "home": "Bosh sahifa",
   "loading": "Yuklanmoqda…",
   "refresh": "Qaytadan urinish uchun yangilang",
   "slow": "Hali yuklanmoqda…",

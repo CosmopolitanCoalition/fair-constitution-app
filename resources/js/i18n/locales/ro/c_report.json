@@ -1,0 +1,10 @@
+{
+  "file_private": "Depune privat la această instalare",
+  "github_notice": "Rapoartele despre software pot fi deschise pe GitHub pentru dezvoltatori. Acolo vei verifica și trimite problema cu un cont GitHub. Problemele de pe GitHub pot fi publice: include doar detalii despre software, nu mesaje private, parole sau date personale.",
+  "guest_edit": "Îți poți scrie raportul mai jos. Ca să îl trimiți privat la această instalare, autentifică-te cu butonul de mai jos; ciorna ta se va întoarce cu tine.",
+  "long_report": "Copiază aceste detalii înainte de a deschide GitHub",
+  "long_report_hint": "Acest raport este prea lung pentru un link precompletat. Selectează și copiază toate aceste detalii, apoi lipește-le în descrierea problemei de pe GitHub. Raportul tău complet se păstrează aici.",
+  "open_github": "Deschide problema pe GitHub",
+  "sign_in_private": "Autentifică-te pentru depunere privată",
+  "storage_unavailable": "Browserul tău nu a putut păstra această ciornă pentru autentificare. Copiază raportul înainte de a folosi linkul de autentificare din partea de sus a paginii."
+}

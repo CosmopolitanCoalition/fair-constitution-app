@@ -1,0 +1,22 @@
+{
+  "app_description": "Mesajele, apelurile, calendarul, sarcinile și notițele tale și viața civică a comunităților tale.",
+  "app_name": "World of Statecraft",
+  "app_short_name": "Statecraft",
+  "offline_box": "Acest dispozitiv nu are acum conexiune cu serverul tău. Aplicația se deschide din nou singură când revine conexiunea.",
+  "offline_home": "Acasă",
+  "offline_private": "Acest dispozitiv nu păstrează o copie a paginilor tale private. Nimic din ce faci aici nu este salvat până când revine conexiunea.",
+  "offline_retry": "Încearcă din nou",
+  "offline_state": "Acest dispozitiv este offline.",
+  "offline_title": "Este nevoie de conexiune",
+  "offline_trying": "Se încearcă din nou.",
+  "offline_where": "Unde poți merge când ai conexiune:",
+  "push_not_now": "Nu acum",
+  "push_open_call": "Deschide apelul",
+  "push_update": "Ai o noutate. Deschide aplicația ca să o vezi.",
+  "shortcut_calendar": "Calendar",
+  "shortcut_messages": "Mesaje și apeluri",
+  "shortcut_messages_short": "Mesaje",
+  "shortcut_notes": "Notițe",
+  "shortcut_notifications": "Notificări",
+  "shortcut_tasks": "Sarcini"
+}

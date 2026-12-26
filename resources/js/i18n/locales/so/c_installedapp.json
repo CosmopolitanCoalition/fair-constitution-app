@@ -1,0 +1,22 @@
+{
+  "app_description": "Farriimahaaga, wicitaannadaada, jadwalkaaga, hawlahaaga iyo qoraalladaada, iyo nolosha madaniga ah ee bulshooyinkaaga.",
+  "app_name": "World of Statecraft",
+  "app_short_name": "Statecraft",
+  "offline_box": "Aaladdani hadda xiriir kuma laha server-kaaga. App-ku isagaa mar kale furmaya marka xiriirku soo noqdo.",
+  "offline_home": "Bogga hore",
+  "offline_private": "Aaladdani ma hayso nuqul boggagaaga gaarka ah. Waxba halkan ka samaysaa ma kaydsamaan ilaa xiriirku soo noqdo.",
+  "offline_retry": "Isku day mar kale",
+  "offline_state": "Aaladdani xiriir ma laha.",
+  "offline_title": "Xiriir ayaa loo baahan yahay",
+  "offline_trying": "Mar kale ayaa la isku dayayaa.",
+  "offline_where": "Meesha aad tagayso marka aad ku xiran tahay:",
+  "push_not_now": "Hadda maya",
+  "push_open_call": "Fur wicitaanka",
+  "push_update": "Cusboonaysiin ayaad heshay. Fur app-ka si aad u aragto.",
+  "shortcut_calendar": "Jadwalka",
+  "shortcut_messages": "Farriimaha iyo wicitaannada",
+  "shortcut_messages_short": "Farriimaha",
+  "shortcut_notes": "Qoraallada",
+  "shortcut_notifications": "Ogeysiisyada",
+  "shortcut_tasks": "Hawlaha"
+}

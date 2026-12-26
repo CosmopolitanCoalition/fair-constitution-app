@@ -1,0 +1,19 @@
+{
+  "board_seat": "İdarə heyətində mandat",
+  "cite_finalist_cutoff": "CLK-21 · finalçı həddi",
+  "cite_finalist_cutoff_art": "CLK-21 · finalçı həddi · Art. II §2",
+  "cite_reg_closed": "CLK-18 · finalçı həddində bağlanır · nəticələr rəsmən təsdiq ediləndə yenidən açılır",
+  "cite_reg_open": "CLK-18 · son nəticələr rəsmən təsdiq ediləndən açıqdır",
+  "codet_below_first": "0 (birinci işçi mandatından aşağı)",
+  "codet_owner_seats": "sahib mandatları",
+  "codet_w_means": "W işçilərin sayıdır. Düstur {min} işçidən tətbiq olunur. | W işçilərin sayıdır. Düstur {min} işçidən tətbiq olunur.",
+  "codet_worker_seats": "işçi mandatları",
+  "holder_organization": "Təşkilat",
+  "holder_person": "Şəxs",
+  "holder_place": "Yer",
+  "none": "Yoxdur",
+  "not_counted": "Sayılmayıb",
+  "not_set": "Təyin edilməyib",
+  "profile_short": "Profil …{ref}",
+  "structure_chip": "Struktur: {name}"
+}

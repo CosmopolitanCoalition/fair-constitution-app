@@ -1,0 +1,18 @@
+{
+  "back_home": "Buka kaca utama",
+  "back_to": "Balik ka {name}",
+  "broken_body": "Éta salah server, lain salah anjeun.",
+  "broken_title": "Aya anu salah dina server ieu",
+  "busy_body": "Éta salah server, lain salah anjeun. Sakeudeung deui balik.",
+  "busy_title": "Server ieu keur sibuk atawa keur diapdét",
+  "closed_body": "Anjeun bisa ningali yén éta aya, tapi anjeun teu meunang mukana.",
+  "closed_title": "Kaca ieu katutup pikeun anjeun",
+  "closed_who": "Ngan jalma anu ditujukeun anu meunang mukana: contona anu boga server ieu, anggota rumah tangga atawa organisasi anu boga éta, atawa anu nyepeng jabatan. Ménta salah saurang di antarana pikeun nambahkeun anjeun.",
+  "go_back": "Balik",
+  "missing_body": "Alamatna bisa jadi geus lawas, atawa aya salah ketik.",
+  "missing_next": "Balik ka kaca utama rohang ieu jeung buka kacana tina ménuna.",
+  "missing_title": "Kaca ieu teu aya di dieu",
+  "sign_in": "Asup",
+  "try_again": "Cobaan deui",
+  "try_again_note": "Cobaan deui sakedapan. Lamun terus kajadian, béjaan anu boga server ieu."
+}

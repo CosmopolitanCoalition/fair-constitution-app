@@ -1,0 +1,19 @@
+{
+  "board_seat": "बोर्ड सिट",
+  "cite_finalist_cutoff": "CLK-21 · अन्तिम उम्मेदवार छान्ने सीमा",
+  "cite_finalist_cutoff_art": "CLK-21 · अन्तिम उम्मेदवार छान्ने सीमा · Art. II §2",
+  "cite_reg_closed": "CLK-18 · अन्तिम उम्मेदवार छान्ने समयमा बन्द हुन्छ · नतिजा प्रमाणित भएपछि फेरि खुल्छ",
+  "cite_reg_open": "CLK-18 · अन्तिम नतिजा प्रमाणित भएदेखि खुला",
+  "codet_below_first": "० (पहिलो कामदार सिटभन्दा तल)",
+  "codet_owner_seats": "मालिक सिट",
+  "codet_w_means": "W कामदारको संख्या हो। सूत्र {min} कामदारदेखि लागू हुन्छ। | W कामदारको संख्या हो। सूत्र {min} कामदारदेखि लागू हुन्छ।",
+  "codet_worker_seats": "कामदार सिट",
+  "holder_organization": "संस्था",
+  "holder_person": "व्यक्ति",
+  "holder_place": "ठाउँ",
+  "none": "कुनै पनि छैन",
+  "not_counted": "गनिएको छैन",
+  "not_set": "तय गरिएको छैन",
+  "profile_short": "प्रोफाइल …{ref}",
+  "structure_chip": "संरचना: {name}"
+}

@@ -1,7 +1,7 @@
 {
   "election_kind.executive": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "election_kind.general": {
     "status": "machine",
@@ -13,11 +13,11 @@
   },
   "election_kind.org_board_owner": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "election_kind.org_board_worker": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "election_kind.referendum": {
     "status": "machine",

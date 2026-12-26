@@ -1,0 +1,22 @@
+{
+  "app_description": "तपाईंका सन्देश, कल, क्यालेन्डर, काम र नोट, अनि तपाईंका समुदायको नागरिक जीवन।",
+  "app_name": "World of Statecraft",
+  "app_short_name": "Statecraft",
+  "offline_box": "यो डिभाइसको अहिले तपाईंको बक्ससँग जडान छैन। जडान फर्केपछि एप आफैं फेरि खुल्छ।",
+  "offline_home": "गृहपृष्ठ",
+  "offline_private": "यो डिभाइसले तपाईंका निजी पृष्ठको प्रति राख्दैन। जडान नफर्केसम्म तपाईंले यहाँ गरेको केही पनि सुरक्षित हुँदैन।",
+  "offline_retry": "फेरि प्रयास गर्नुहोस्",
+  "offline_state": "यो डिभाइस अफलाइन छ।",
+  "offline_title": "जडान आवश्यक",
+  "offline_trying": "फेरि प्रयास गर्दैछ।",
+  "offline_where": "जडान भएपछि जाने ठाउँ:",
+  "push_not_now": "अहिले होइन",
+  "push_open_call": "कल खोल्नुहोस्",
+  "push_update": "तपाईंका लागि अपडेट छ। हेर्न एप खोल्नुहोस्।",
+  "shortcut_calendar": "क्यालेन्डर",
+  "shortcut_messages": "सन्देश र कल",
+  "shortcut_messages_short": "सन्देश",
+  "shortcut_notes": "नोट",
+  "shortcut_notifications": "सूचना",
+  "shortcut_tasks": "कामहरू"
+}

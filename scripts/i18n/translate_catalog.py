@@ -534,6 +534,20 @@ PLACEHOLDER = re.compile(r"(?<!\{')\{([A-Za-z_$][\w$]*)\}")
 # translation (714 ID and 252 Laravel rejections after the 2026-09-16 pass).
 LARAVEL_TOKEN = re.compile(r"(?<![A-Za-z0-9_:]):[A-Za-z_][A-Za-z0-9_]*")
 ID_TOKEN = re.compile(r"(?<![A-Za-z0-9])(?:R|WF|F|I|CLK)-(?![A-Z][a-z])[\dA-Z]+(?:-[\dA-Z]+)*(?![0-9A-Z])")
+
+def id_tokens_of(source: str, out: str) -> list[str]:
+    """The ID tokens of a translation. Zulu puts "I-" before a noun: "I-PIN" is "the PIN", no token,
+    when the English holds PIN and holds no I-PIN."""
+    found = []
+    for t in ID_TOKEN.findall(out):
+        if t.startswith("I-") and t not in source and t[2:] in source:
+            t = t[2:]           # the token behind the prefix, or a plain abbreviation
+            if not ID_TOKEN.fullmatch(t):
+                continue
+        found.append(t)
+    return found
+
+
 # Citations carry section RANGES with an en-dash in this repo's copy
 # ("Art. V §1–2 · CLK-05"), and a regex that stops at §1 leaves "–2" exposed to
 # the model, which then "translates" it. Match the whole citation or none of it.
@@ -1418,7 +1432,7 @@ def qa(source: str, out: str | None, script: str = "Latn", key: str | None = Non
     server_tokens = text_checks._SERVER_TOKEN.findall
     if tally(server_tokens(source)) != tally(server_tokens(out)):
         return "laravel token mismatch"
-    if tally(ID_TOKEN.findall(source)) != tally(ID_TOKEN.findall(out)):
+    if tally(ID_TOKEN.findall(source)) != tally(id_tokens_of(source, out)):
         return "ID token altered"
     if tally(CITATION.findall(source)) != tally(CITATION.findall(out)):
         return "citation altered"
@@ -1764,6 +1778,9 @@ def self_test() -> int:
     check("an Armenian case ending on an ID token is not an alteration", qa("See CLK-06 for the clock.", "Տես CLK-06-ը ժամացույցի համար։", "Armn") is None)
     check("a Zulu prefix before a word is not an ID token", qa("Atlas of the mesh", "I-Atlas ye-mesh", "Latn") is None)
     check("a level code after a prefix letter is still a token", ID_TOKEN.findall("I-ADM and F-IND-001ka") == ["I-ADM", "F-IND-001"])
+    check("a Zulu prefix before an abbreviation of the English is not an ID token", qa("The PIN is 6 digits.", "I-PIN inamadijithi angu-6.", "Latn") is None)
+    check("a Zulu prefix before an ID token keeps the token", qa("F-IND-009 is open.", "I-F-IND-009 ivuliwe.", "Latn") is None)
+    check("an I- token that the English does not explain is still caught", qa("The key is 6 digits.", "I-PIN inamadijithi angu-6.", "Latn") == "ID token altered")
     check("a changed ID token is still caught", qa("See CLK-06.", "Տես CLK-07-ը։", "Armn") == "ID token altered")
     check("a value that touches a word is a token in every script",
           qa("Voicemail:value.", "وائس میل:value۔", "Arab") is None

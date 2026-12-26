@@ -4,12 +4,14 @@
   "app_footer.report_issue": "Problemi bildirin",
   "app_footer.verified": "təsdiqlənmiş",
   "app_shell.settings": "Ayarlar",
-  "app_shell_v2.guest_after": "— yaşayışınız təsdiqləndikdən sonra çıxış edin, səs verin və vəzifəyə namizəd olun.",
-  "app_shell_v2.guest_public": "Bu iclaslar ictimai qeyddir (Art. II §2).",
+  "app_shell_v2.guest_after": ": yaşayış yeriniz təsdiq ediləndə danışın, səs verin və vəzifəyə namizəd olun.",
+  "app_shell_v2.guest_public": "Bu icraat açıq reyestrdir (Art. II §2).",
   "app_shell_v2.guest_signup": "İştirak etmək üçün qeydiyyatdan keçin",
   "app_shell_v2.guest_title": "Qonaq kimi baxırsınız",
   "app_shell_v2.log_in": "Daxil ol",
   "app_shell_v2.log_out": "Çıxış et",
+  "app_shell_v2.paired_screen": "{device}, {node} bölməsinin ekranı",
+  "app_shell_v2.paired_screen_room": "{device}, yer: {room}, {node} bölməsinin ekranı",
   "app_shell_v2.register": "Qeydiyyat",
   "app_shell_v2.settings": "Ayarlar"
 }

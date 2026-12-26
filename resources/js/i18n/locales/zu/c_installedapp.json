@@ -1,0 +1,22 @@
+{
+  "app_description": "Imilayezo yakho, izingcingo, ikhalenda, imisebenzi namanothi, kanye nempilo yomphakathi yemiphakathi yakho.",
+  "app_name": "World of Statecraft",
+  "app_short_name": "Statecraft",
+  "offline_box": "Le divayisi ayinalo uxhumano neseva yakho okwamanje. I-app iyazivulekela futhi uma uxhumano selubuyile.",
+  "offline_home": "Ikhaya",
+  "offline_private": "Le divayisi ayigcini ikhophi yamakhasi akho ayimfihlo. Akukho okwenza lapha okugcinwayo kuze kubuye uxhumano.",
+  "offline_retry": "Zama futhi",
+  "offline_state": "Le divayisi ayixhumekile.",
+  "offline_title": "Kudingeka uxhumano",
+  "offline_trying": "Kuyazanywa futhi.",
+  "offline_where": "Ongaya khona uma usuxhumekile:",
+  "push_not_now": "Hhayi manje",
+  "push_open_call": "Vula ucingo",
+  "push_update": "Unesibuyekezo. Vula i-app ukuze usibone.",
+  "shortcut_calendar": "Ikhalenda",
+  "shortcut_messages": "Imilayezo nezingcingo",
+  "shortcut_messages_short": "Imilayezo",
+  "shortcut_notes": "Amanothi",
+  "shortcut_notifications": "Izaziso",
+  "shortcut_tasks": "Imisebenzi"
+}

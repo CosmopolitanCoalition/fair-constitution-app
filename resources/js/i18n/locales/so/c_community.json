@@ -1,7 +1,20 @@
 {
   "association_scope": "Waxaa lagu tusayaa wada-hadallada ururrada degganaansho ee aad xubnaha ka tahay.",
   "governance": "Wada-hadallada maamulka",
+  "live_rooms": "Qolalka tooska ah",
   "messages": "Farriimaha",
+  "person_picker.change": "Beddel",
+  "person_picker.chosen": "La doortay",
+  "person_picker.count": "{count} qof ayaa la helay | {count} qof ayaa la helay",
+  "person_picker.failed": "Raadintu ma soo rarmin. Isku day mar kale.",
+  "person_picker.label": "Raadi qof",
+  "person_picker.more": "Dad dheeraad ah ayaa u dhigma. Qor magaca wax badan.",
+  "person_picker.none": "Qof lama helin",
+  "person_picker.placeholder": "Qor magac",
+  "person_picker.remove": "Ka saar {name}",
+  "person_picker.remove_short": "Ka saar",
+  "person_picker.results": "Dadka la helay",
+  "person_picker.searching": "Waa la raadinayaa…",
   "public": "Wada-hadallada dadweynaha",
   "title": "Bulshada"
 }

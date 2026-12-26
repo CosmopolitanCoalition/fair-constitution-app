@@ -1,7 +1,20 @@
 {
-  "association_scope": "നിങ്ങളുടെ താമസക്കാരൻ അസോസിയേഷനുകളിൽ നിന്നുള്ള ചർച്ചകൾ കാണിക്കുന്നു.",
+  "association_scope": "നിങ്ങളുടെ സ്ഥിരതാമസ ബന്ധങ്ങളിൽ നിന്നുള്ള ചർച്ചകളാണ് കാണിക്കുന്നത്.",
   "governance": "ഭരണനിർവഹണ ചർച്ചകൾ",
+  "live_rooms": "ലൈവ് റൂമുകൾ",
   "messages": "സന്ദേശങ്ങൾ",
+  "person_picker.change": "മാറ്റുക",
+  "person_picker.chosen": "തിരഞ്ഞെടുത്തത്",
+  "person_picker.count": "{count} വ്യക്തിയെ കണ്ടെത്തി | {count} പേരെ കണ്ടെത്തി",
+  "person_picker.failed": "തിരയൽ ലോഡ് ആയില്ല. വീണ്ടും ശ്രമിക്കുക.",
+  "person_picker.label": "ഒരു വ്യക്തിയെ കണ്ടെത്തുക",
+  "person_picker.more": "കൂടുതൽ ആളുകൾ യോജിക്കുന്നു. പേരിന്റെ കൂടുതൽ ഭാഗം ടൈപ്പ് ചെയ്യുക.",
+  "person_picker.none": "ആരെയും കണ്ടെത്തിയില്ല",
+  "person_picker.placeholder": "ഒരു പേര് ടൈപ്പ് ചെയ്യുക",
+  "person_picker.remove": "{name} നീക്കം ചെയ്യുക",
+  "person_picker.remove_short": "നീക്കം ചെയ്യുക",
+  "person_picker.results": "കണ്ടെത്തിയവർ",
+  "person_picker.searching": "തിരയുന്നു…",
   "public": "പൊതു ചർച്ചകൾ",
   "title": "കമ്മ്യൂണിറ്റി"
 }

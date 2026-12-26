@@ -1,7 +1,20 @@
 {
-  "association_scope": "Yaşayış birliklərinizin müzakirələri göstərilir.",
+  "association_scope": "Yaşayış yerinizlə bağlı müzakirələr göstərilir.",
   "governance": "İdarəetmə müzakirələri",
+  "live_rooms": "Canlı otaqlar",
   "messages": "Mesajlar",
+  "person_picker.change": "Dəyiş",
+  "person_picker.chosen": "Seçilib",
+  "person_picker.count": "{count} şəxs tapıldı | {count} şəxs tapıldı",
+  "person_picker.failed": "Axtarış yüklənmədi. Yenidən cəhd edin.",
+  "person_picker.label": "Şəxs tapın",
+  "person_picker.more": "Daha çox adam uyğun gəlir. Adı daha çox yazın.",
+  "person_picker.none": "Heç bir şəxs tapılmadı",
+  "person_picker.placeholder": "Ad yazın",
+  "person_picker.remove": "{name} adlı şəxsi sil",
+  "person_picker.remove_short": "Sil",
+  "person_picker.results": "Tapılan şəxslər",
+  "person_picker.searching": "Axtarılır…",
   "public": "İctimai müzakirələr",
   "title": "İcma"
 }

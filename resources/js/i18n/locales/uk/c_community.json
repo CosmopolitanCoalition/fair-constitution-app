@@ -1,7 +1,20 @@
 {
   "association_scope": "Показуємо обговорення асоціацій за місцем проживання.",
   "governance": "Обговорення управління",
+  "live_rooms": "Кімнати наживо",
   "messages": "Повідомлення",
+  "person_picker.change": "Змінити",
+  "person_picker.chosen": "Вибрано",
+  "person_picker.count": "Знайдено {count} особу | Знайдено {count} особи | Знайдено {count} осіб",
+  "person_picker.failed": "Пошук не завантажився. Спробуйте ще раз.",
+  "person_picker.label": "Знайти людину",
+  "person_picker.more": "Збігів більше. Введіть більшу частину імені.",
+  "person_picker.none": "Людину не знайдено",
+  "person_picker.placeholder": "Введіть ім’я",
+  "person_picker.remove": "Вилучити {name}",
+  "person_picker.remove_short": "Вилучити",
+  "person_picker.results": "Знайдені люди",
+  "person_picker.searching": "Пошук…",
   "public": "Публічні обговорення",
   "title": "Спільнота"
 }

@@ -1,15 +1,15 @@
 {
- "updated_at": "2026-12-26 07:46 Eastern",
+ "updated_at": "2026-12-26 11:15 Eastern",
  "updated_by": "desk",
  "rule": "The desk writes this file at every wave start, every merge and every wave close, then updates the page on every box. A page older than the last change on GitHub main is out of date.",
  "now": {
-  "name": "Translation: batch 4 of 7",
-  "what": "Ukrainian, Uzbek, Malayalam, Sundanese, Azerbaijani, Nepali, Dutch, Zulu, Romanian and Somali, on Sonnet with word lists that Opus settled. The word lists of batches 5 to 7 are made on Opus. The desk then stops and gives the measured usage."
+  "name": "Release candidate: translations are frozen",
+  "what": "42 languages are complete, English included. 34 languages wait for a later week. Now: the notice for a box that asks to join, the installer that asks its questions, then the GitHub documentation and the USB image."
  },
  "last_closed": {
-  "name": "Translation batches 0, 1, 2 and 3",
-  "when": "2026-12-26 05:15 Eastern",
-  "result": "Batch 3 adds Thai, Javanese, Gujarati, Amharic, Kannada, Malay, Pashto, Burmese and Polish: 422,888 texts. No text is open or refused in the 32 complete languages."
+  "name": "Translation batches 0 to 4",
+  "when": "2026-12-26 11:15 Eastern",
+  "result": "Batch 4 adds Ukrainian, Uzbek, Malayalam, Sundanese, Azerbaijani, Nepali, Dutch, Zulu, Romanian and Somali: 467,288 texts, on Sonnet with word lists of Opus. No text is open or refused in the 42 complete languages."
  },
  "next": [
   {
@@ -42,7 +42,7 @@
   },
   {
    "name": "Translation, all languages",
-   "what": "Seven batches, one at a time. Batches 5 to 7 start on the word of the operator.",
+   "what": "Frozen after batch 4 for the release. Batches 5 to 7 start on the word of the operator.",
    "rows": []
   },
   {

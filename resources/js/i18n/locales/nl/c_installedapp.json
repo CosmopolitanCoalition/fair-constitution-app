@@ -1,0 +1,22 @@
+{
+  "app_description": "Je berichten, gesprekken, agenda, taken en notities, en het openbare leven van je gemeenschappen.",
+  "app_name": "World of Statecraft",
+  "app_short_name": "Statecraft",
+  "offline_box": "Dit apparaat heeft nu geen verbinding met je box. De app gaat vanzelf weer open als de verbinding terug is.",
+  "offline_home": "Start",
+  "offline_private": "Dit apparaat bewaart geen kopie van je privépagina's. Niets wat je hier doet wordt opgeslagen totdat de verbinding terug is.",
+  "offline_retry": "Opnieuw proberen",
+  "offline_state": "Dit apparaat is offline.",
+  "offline_title": "Verbinding nodig",
+  "offline_trying": "Bezig met opnieuw proberen.",
+  "offline_where": "Waar je heen kunt als je verbonden bent:",
+  "push_not_now": "Niet nu",
+  "push_open_call": "Gesprek openen",
+  "push_update": "Je hebt een update. Open de app om die te zien.",
+  "shortcut_calendar": "Agenda",
+  "shortcut_messages": "Berichten en gesprekken",
+  "shortcut_messages_short": "Berichten",
+  "shortcut_notes": "Notities",
+  "shortcut_notifications": "Meldingen",
+  "shortcut_tasks": "Taken"
+}

@@ -1,21 +1,24 @@
 {
-  "app": {
-    "name": "World of Statecraft",
-    "skip": "Əsas məzmuna keçid"
-  },
-  "header": {
-    "language": "Dil",
-    "persona": "Aktiv persona və rol"
-  },
-  "nav": {
-    "home": "Ana səhifə"
-  },
-  "footer": {
-    "audit": "Audit #{n} · zəncirvari"
-  },
-  "demo": {
-    "label": "Maket idarəetməsi — yalnız demo üçün, tətbiqin hissəsi deyil",
-    "rtl": "RTL çevirmə",
-    "pseudo": "Pseudo-lokal"
-  }
+    "app": {
+        "name": "World of Statecraft",
+        "skip": "Əsas məzmuna keçid"
+    },
+    "header": {
+        "language": "Dil",
+        "persona": "Aktiv persona və rol"
+    },
+    "nav": {
+        "home": "Ana səhifə"
+    },
+    "footer": {
+        "audit": "Audit #{n} · zəncirvari"
+    },
+    "demo": {
+        "label": "Maket idarəetməsi — yalnız demo üçün, tətbiqin hissəsi deyil",
+        "rtl": "RTL çevirmə",
+        "pseudo": "Pseudo-lokal",
+        "session_notice_title": "Demo dünyası",
+        "session_notice_body": "Burada etdiyiniz hər dəyişiklik yalnız bu seans üçün realdır. Çıxış etdikdə və ya seans bitdikdə geri qaytarılır.",
+        "session_notice_dismiss": "Bağla"
+    }
 }

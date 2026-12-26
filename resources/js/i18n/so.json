@@ -1,21 +1,24 @@
 {
-  "app": {
-    "name": "World of Statecraft",
-    "skip": "U gudub nuxurka ugu weyn"
-  },
-  "header": {
-    "language": "Luuqadda",
-    "persona": "Aqoonsiga iyo doorka firfircoon"
-  },
-  "nav": {
-    "home": "Hoyga"
-  },
-  "footer": {
-    "audit": "Hanti-dhowr #{n} · silsilad"
-  },
-  "demo": {
-    "label": "Xakamaynta naqshadda — tijaabo kaliya, ma aha qayb ka mid ah codsiga",
-    "rtl": "Beddelka RTL",
-    "pseudo": "Goob-macneye"
-  }
+    "app": {
+        "name": "World of Statecraft",
+        "skip": "U gudub nuxurka ugu weyn"
+    },
+    "header": {
+        "language": "Luuqadda",
+        "persona": "Aqoonsiga iyo doorka firfircoon"
+    },
+    "nav": {
+        "home": "Hoyga"
+    },
+    "footer": {
+        "audit": "Hanti-dhowr #{n} · silsilad"
+    },
+    "demo": {
+        "label": "Xakamaynta naqshadda — tijaabo kaliya, ma aha qayb ka mid ah codsiga",
+        "rtl": "Beddelka RTL",
+        "pseudo": "Goob-macneye",
+        "session_notice_title": "Dunida tijaabada",
+        "session_notice_body": "Isbeddel kasta oo aad halkan ku samayso waa mid dhab ah kalfadhigan oo keliya. Waa la celiyaa marka aad ka baxdo ama kalfadhigu dhammaado.",
+        "session_notice_dismiss": "Iska xir"
+    }
 }

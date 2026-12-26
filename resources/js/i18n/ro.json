@@ -1,21 +1,24 @@
 {
-  "app": {
-    "name": "World of Statecraft",
-    "skip": "Sari la conținutul principal"
-  },
-  "header": {
-    "language": "Limbă",
-    "persona": "Personă și rol activ"
-  },
-  "nav": {
-    "home": "Acasă"
-  },
-  "footer": {
-    "audit": "Audit #{n} · înlănțuit"
-  },
-  "demo": {
-    "label": "Controale mockup — doar demo, nu fac parte din aplicație",
-    "rtl": "Inversare RTL",
-    "pseudo": "Pseudo-localitate"
-  }
+    "app": {
+        "name": "World of Statecraft",
+        "skip": "Sari la conținutul principal"
+    },
+    "header": {
+        "language": "Limbă",
+        "persona": "Personă și rol activ"
+    },
+    "nav": {
+        "home": "Acasă"
+    },
+    "footer": {
+        "audit": "Audit #{n} · înlănțuit"
+    },
+    "demo": {
+        "label": "Controale mockup — doar demo, nu fac parte din aplicație",
+        "rtl": "Inversare RTL",
+        "pseudo": "Pseudo-localitate",
+        "session_notice_title": "Lume demonstrativă",
+        "session_notice_body": "Orice modificare pe care o faci aici este reală numai în această sesiune. Este anulată când ieși din cont sau când sesiunea se încheie.",
+        "session_notice_dismiss": "Închide"
+    }
 }

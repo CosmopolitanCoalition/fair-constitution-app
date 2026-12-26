@@ -1,0 +1,19 @@
+{
+  "board_seat": "Bestuurszetel",
+  "cite_finalist_cutoff": "CLK-21 · finalistengrens",
+  "cite_finalist_cutoff_art": "CLK-21 · finalistengrens · Art. II §2",
+  "cite_reg_closed": "CLK-18 · sluit bij de finalistengrens · gaat weer open wanneer de uitslag is gecertificeerd",
+  "cite_reg_open": "CLK-18 · open sinds de laatste uitslag is gecertificeerd",
+  "codet_below_first": "0 (onder de eerste werknemerszetel)",
+  "codet_owner_seats": "eigenaarszetels",
+  "codet_w_means": "W is het aantal werknemers. De formule geldt vanaf {min} werknemer. | W is het aantal werknemers. De formule geldt vanaf {min} werknemers.",
+  "codet_worker_seats": "werknemerszetels",
+  "holder_organization": "Organisatie",
+  "holder_person": "Persoon",
+  "holder_place": "Plaats",
+  "none": "Geen",
+  "not_counted": "Niet geteld",
+  "not_set": "Niet ingesteld",
+  "profile_short": "Profiel …{ref}",
+  "structure_chip": "Structuur: {name}"
+}

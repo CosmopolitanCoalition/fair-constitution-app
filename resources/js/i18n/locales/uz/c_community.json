@@ -1,7 +1,20 @@
 {
-  "association_scope": "Yashash joyingiz assotsiatsiyalarining muhokamalari ko'rsatilmoqda.",
+  "association_scope": "Istiqomat uyushmalaringizdagi muhokamalar ko'rsatilmoqda.",
   "governance": "Boshqaruv muhokamalari",
+  "live_rooms": "Jonli xonalar",
   "messages": "Xabarlar",
+  "person_picker.change": "O'zgartirish",
+  "person_picker.chosen": "Tanlangan",
+  "person_picker.count": "{count} kishi topildi | {count} kishi topildi",
+  "person_picker.failed": "Qidiruv yuklanmadi. Qayta urinib ko'ring.",
+  "person_picker.label": "Shaxsni topish",
+  "person_picker.more": "Yana odamlar mos keladi. Ismni to'liqroq kiriting.",
+  "person_picker.none": "Hech kim topilmadi",
+  "person_picker.placeholder": "Ismni kiriting",
+  "person_picker.remove": "{name}ni olib tashlash",
+  "person_picker.remove_short": "Olib tashlash",
+  "person_picker.results": "Topilgan odamlar",
+  "person_picker.searching": "Qidirilmoqda…",
   "public": "Ommaviy muhokamalar",
   "title": "Hamjamiyat"
 }

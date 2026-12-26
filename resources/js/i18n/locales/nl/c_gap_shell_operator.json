@@ -4,12 +4,14 @@
   "app_footer.report_issue": "Een probleem melden",
   "app_footer.verified": "geverifieerd",
   "app_shell.settings": "Instellingen",
-  "app_shell_v2.guest_after": "— spreek, stem en stel u kandidaat zodra uw verblijf is bevestigd.",
+  "app_shell_v2.guest_after": ": spreek, stem en stel je kandidaat zodra je woonplaats is bevestigd.",
   "app_shell_v2.guest_public": "Deze procedures zijn onderdeel van het openbaar register (Art. II §2).",
   "app_shell_v2.guest_signup": "Aanmelden om deel te nemen",
   "app_shell_v2.guest_title": "U bekijkt dit als gast",
   "app_shell_v2.log_in": "Inloggen",
   "app_shell_v2.log_out": "Uitloggen",
+  "app_shell_v2.paired_screen": "{device}, een scherm van {node}",
+  "app_shell_v2.paired_screen_room": "{device} in {room}, een scherm van {node}",
   "app_shell_v2.register": "Registreren",
   "app_shell_v2.settings": "Instellingen"
 }

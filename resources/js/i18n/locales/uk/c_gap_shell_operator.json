@@ -5,11 +5,13 @@
   "app_footer.verified": "перевірено",
   "app_shell.settings": "Налаштування",
   "app_shell_v2.guest_after": "— висловлюйте думку, голосуйте та балотуйтеся на посаду після підтвердження місця проживання.",
-  "app_shell_v2.guest_public": "Ці провадження є публічним записом (Art. II §2).",
+  "app_shell_v2.guest_public": "Ці матеріали є частиною публічного реєстру (Art. II §2).",
   "app_shell_v2.guest_signup": "Зареєструйтеся, щоб взяти участь",
   "app_shell_v2.guest_title": "Ви переглядаєте як гість",
   "app_shell_v2.log_in": "Увійти",
   "app_shell_v2.log_out": "Вийти",
+  "app_shell_v2.paired_screen": "{device}, екран розділу {node}",
+  "app_shell_v2.paired_screen_room": "{device} у розділі {room}, екран розділу {node}",
   "app_shell_v2.register": "Зареєструватися",
   "app_shell_v2.settings": "Налаштування"
 }

@@ -1,7 +1,20 @@
 {
-  "association_scope": "Toon discussies van je verblijfverenigingen.",
+  "association_scope": "Gesprekken uit de plaatsen van je woonplaats worden getoond.",
   "governance": "Bestuursdiscussies",
+  "live_rooms": "Live gespreksruimtes",
   "messages": "Berichten",
+  "person_picker.change": "Wijzigen",
+  "person_picker.chosen": "Gekozen",
+  "person_picker.count": "{count} persoon gevonden | {count} personen gevonden",
+  "person_picker.failed": "De zoekresultaten zijn niet geladen. Probeer het opnieuw.",
+  "person_picker.label": "Iemand zoeken",
+  "person_picker.more": "Er zijn meer overeenkomsten. Typ meer van de naam.",
+  "person_picker.none": "Niemand gevonden",
+  "person_picker.placeholder": "Typ een naam",
+  "person_picker.remove": "{name} verwijderen",
+  "person_picker.remove_short": "Verwijderen",
+  "person_picker.results": "Gevonden mensen",
+  "person_picker.searching": "Zoeken…",
   "public": "Openbare discussies",
   "title": "Gemeenschap"
 }

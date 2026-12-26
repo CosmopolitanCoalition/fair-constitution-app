@@ -1,0 +1,18 @@
+{
+  "back_home": "Bosh sahifaga o'tish",
+  "back_to": "{name} sahifasiga qaytish",
+  "broken_body": "Ayb serverda, sizda emas.",
+  "broken_title": "Bu serverda nimadir xato ketdi",
+  "busy_body": "Ayb serverda, sizda emas. U tez orada qaytadi.",
+  "busy_title": "Bu server band yoki yangilanmoqda",
+  "closed_body": "Uning mavjudligini ko'ra olasiz, lekin ocha olmaysiz.",
+  "closed_title": "Bu sahifa siz uchun yopiq",
+  "closed_who": "Uni faqat mo'ljallangan odamlar ocha oladi: masalan, bu server egasi, u tegishli xonadon yoki tashkilot a'zosi yoki lavozim egasi. Ulardan biridan sizni qo'shishini so'rang.",
+  "go_back": "Orqaga qaytish",
+  "missing_body": "Manzil eski bo'lishi yoki unda yozuv xatosi bo'lishi mumkin.",
+  "missing_next": "Bu bo'limning bosh sahifasiga qayting va sahifani uning menyusidan oching.",
+  "missing_title": "Bu sahifa bu yerda yo'q",
+  "sign_in": "Tizimga kirish",
+  "try_again": "Qayta urinish",
+  "try_again_note": "Bir daqiqadan so'ng qayta urinib ko'ring. Takrorlansa, bu server egasiga ayting."
+}

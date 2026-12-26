@@ -1,0 +1,18 @@
+{
+  "back_home": "Ana səhifəyə keç",
+  "back_to": "{name} səhifəsinə qayıt",
+  "broken_body": "Bu, serverin günahıdır, sizin deyil.",
+  "broken_title": "Bu serverdə nəsə səhv getdi",
+  "busy_body": "Bu, serverin günahıdır, sizin deyil. O, tezliklə qayıdacaq.",
+  "busy_title": "Bu server məşğuldur və ya yenilənir",
+  "closed_body": "Onun mövcud olduğunu görürsünüz, amma aça bilməzsiniz.",
+  "closed_title": "Bu səhifə sizin üçün bağlıdır",
+  "closed_who": "Onu yalnız nəzərdə tutulan insanlar aça bilər: məsələn, bu serverin sahibi, onun mənsub olduğu ev təsərrüfatının və ya təşkilatın üzvü, yaxud bir vəzifə sahibi. Sizi əlavə etməsini onlardan birindən xahiş edin.",
+  "go_back": "Geri qayıt",
+  "missing_body": "Ünvan köhnə ola bilər və ya orada yazı səhvi ola bilər.",
+  "missing_next": "Bu bölmənin ana səhifəsinə qayıdın və səhifəni onun menyusundan açın.",
+  "missing_title": "Bu səhifə burada yoxdur",
+  "sign_in": "Daxil ol",
+  "try_again": "Yenidən cəhd et",
+  "try_again_note": "Bir dəqiqədən sonra yenidən cəhd edin. Bu təkrarlanırsa, bu serverin sahibinə deyin."
+}

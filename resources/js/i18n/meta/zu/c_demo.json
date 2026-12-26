@@ -21,7 +21,7 @@
   },
   "demo_activity_petition_opened": {
     "status": "machine",
-    "provider": "claude"
+    "provider": "plan:claude-opus-5-6"
   },
   "demo_activity_ruling_issued": {
     "status": "machine",
@@ -201,7 +201,7 @@
   },
   "demo_org_type_common_good": {
     "status": "machine",
-    "provider": "claude"
+    "provider": "plan:claude-opus-5-6"
   },
   "demo_org_type_cooperative": {
     "status": "machine",

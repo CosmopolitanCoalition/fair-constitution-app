@@ -1,0 +1,22 @@
+{
+  "app_description": "Pesen, telepon, kalénder, tugas jeung catetan anjeun, sarta kahirupan sipil komunitas anjeun.",
+  "app_name": "World of Statecraft",
+  "app_short_name": "Statecraft",
+  "offline_box": "Perangkat ieu teu boga sambungan ka server anjeun ayeuna. Aplikasi muka deui sorangan lamun sambunganana geus balik.",
+  "offline_home": "Kaca utama",
+  "offline_private": "Perangkat ieu teu nyimpen salinan kaca pribadi anjeun. Naon anu dipigawé di dieu teu disimpen nepi ka sambunganana balik.",
+  "offline_retry": "Cobaan deui",
+  "offline_state": "Perangkat ieu teu kasambung.",
+  "offline_title": "Perlu sambungan",
+  "offline_trying": "Keur nyobaan deui.",
+  "offline_where": "Kamana anjeun indit lamun geus kasambung:",
+  "push_not_now": "Ulah ayeuna",
+  "push_open_call": "Buka telepon",
+  "push_update": "Anjeun boga apdét. Buka aplikasi pikeun nempo.",
+  "shortcut_calendar": "Kalénder",
+  "shortcut_messages": "Pesen jeung telepon",
+  "shortcut_messages_short": "Pesen",
+  "shortcut_notes": "Catetan",
+  "shortcut_notifications": "Iber",
+  "shortcut_tasks": "Tugas"
+}

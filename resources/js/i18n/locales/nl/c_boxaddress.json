@@ -1,0 +1,6 @@
+{
+  "note_lan": "Deze link gebruikt het adres van je thuisnetwerk, zodat telefoons hem kunnen openen.",
+  "note_localhost_only": "Deze link werkt alleen op deze computer. Open deze pagina via het adres van het thuisnetwerk, of stel Bereik in.",
+  "qr_label": "QR-code van de huishoudlink",
+  "qr_summary": "De link als QR-code tonen"
+}

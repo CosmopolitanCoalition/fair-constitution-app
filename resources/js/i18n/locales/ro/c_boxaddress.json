@@ -1,0 +1,6 @@
+{
+  "note_lan": "Acest link folosește adresa din rețeaua de acasă, ca telefoanele să îl poată deschide.",
+  "note_localhost_only": "Acest link funcționează doar pe acest calculator. Deschide pagina de la adresa din rețeaua de acasă sau configurează accesul.",
+  "qr_label": "Codul QR al linkului gospodăriei",
+  "qr_summary": "Afișează linkul ca un cod QR"
+}

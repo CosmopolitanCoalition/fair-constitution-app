@@ -1,7 +1,20 @@
 {
-  "association_scope": "Kukhonjiswa izingxoxo zezinhlangano zakho zokuhlala.",
+  "association_scope": "Kuboniswa izingxoxo ezivela ebuhlalini bakho.",
   "governance": "Izingxoxo zokuphatha",
+  "live_rooms": "Amagumbi abukhoma",
   "messages": "Imilayezo",
+  "person_picker.change": "Shintsha",
+  "person_picker.chosen": "Okukhethiwe",
+  "person_picker.count": "Kutholakale umuntu ongu-{count} | Kutholakale abantu abangu-{count}",
+  "person_picker.failed": "Ukusesha akulayishanga. Zama futhi.",
+  "person_picker.label": "Sesha umuntu",
+  "person_picker.more": "Kunabanye abantu abafanayo. Thayipha okwengeziwe egameni.",
+  "person_picker.none": "Akatholakalanga muntu",
+  "person_picker.placeholder": "Thayipha igama",
+  "person_picker.remove": "Susa u-{name}",
+  "person_picker.remove_short": "Susa",
+  "person_picker.results": "Abantu abatholakele",
+  "person_picker.searching": "Kuyaseshwa…",
   "public": "Izingxoxo zomphakathi",
   "title": "Umphakathi"
 }

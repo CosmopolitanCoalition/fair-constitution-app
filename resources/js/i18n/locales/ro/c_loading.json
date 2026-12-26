@@ -1,6 +1,8 @@
 {
   "dismiss": "Ignoră",
   "failed": "Cererea nu a putut fi finalizată. Încercați din nou.",
+  "go_back": "Înapoi",
+  "home": "Acasă",
   "loading": "Se încarcă…",
   "refresh": "Actualizați pentru a încerca din nou",
   "slow": "Încă se încarcă…",

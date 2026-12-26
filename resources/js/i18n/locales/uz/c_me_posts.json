@@ -1,0 +1,23 @@
+{
+  "cpo_circle_empty": "Bu doirada hali hech kim yo'q. Kishini elektron pochta manzili orqali qo'shing.",
+  "cpo_empty_body": "Yuqorida post yozing va uni kim o'qishini tanlang. Siz a'zo bo'lgan odamlar va guruhlarning postlari ham shu yerda ko'rinadi.",
+  "cpo_empty_sources_body": "Ko'proq post ko'rish uchun “Barcha manbalar” yoki boshqa manbani tanlang.",
+  "lpo_following_none_body": "Sizga yoqqan muallifning maqolasini oching va uning sahifasida Kuzatish tugmasini bosing. Shunda uning yangi maqolalari shu yerda ko'rinadi.",
+  "lpo_none_body": "Maqolani sarlavha bilan boshlang. U e'lon qilmaguningizcha faqat siz o'qiydigan qoralama bo'lib qoladi.",
+  "lpo_not_ready_t": "Maqolalar tayyor emas",
+  "mdc_empty_uses": "{n} ni ishlatish uchun bo'sh qoldiring.",
+  "mdc_held_none_body": "Server postlaringizdan birining rasmi yoki videosini olgandan keyin shu yerda ko'rinadi.",
+  "olc_channels_none_b": "Quyida elektron pochta hisobi yoki telefon xizmatini qo'shing. Shunda tugunlar tarmog'idan tashqaridagi odamlarning xabarlari shu yerga keladi.",
+  "olc_channels_none_t": "Hali kanallar yo'q",
+  "olc_no_account_b": "Xizmatlar bo'limida elektron pochta hisobini ulang. Keyin uni bu yerda kanal sifatida qo'shing.",
+  "olc_none_t": "Hali mavzular yo'q",
+  "opq_add": "Qo'shish",
+  "opq_no_posts_body": "Yuqorida post yozing va saqlang. U shu yerda tasdiqni va o'z vaqtini kutadi.",
+  "share_none_body": "Suhbat Xabarlar bo'limida odamga yoki xonaga yozganingizda boshlanadi.",
+  "sit_analytics_none_t": "Tahlil xizmati ulanmagan",
+  "sit_no_pictures_b": "Quyida rasm qo'shing. Shunda rasm bloki uni ko'rsata oladi.",
+  "sit_no_pictures_t": "Hali rasm yo'q",
+  "sites_no_owner_b": "Sizda bu yerda saytga ega bo'la oladigan profil, xonadon yoki tashkilot yo'q.",
+  "sites_no_owner_t": "Yaratiladigan sayt yo'q",
+  "sites_not_ready_t": "Saytlar tayyor emas"
+}

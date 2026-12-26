@@ -1,0 +1,18 @@
+{
+  "back_home": "Tag bogga hore",
+  "back_to": "Ku noqo {name}",
+  "broken_body": "Waa khaladka server-ka, ee ma aha kaaga.",
+  "broken_title": "Wax baa ka qaldamay server-kan",
+  "busy_body": "Waa khaladka server-ka, ee ma aha kaaga. Dhawaan ayuu soo noqon doonaa.",
+  "busy_title": "Server-kani wuu mashquulsan yahay ama waa la cusboonaysiinayaa",
+  "closed_body": "Waad arki kartaa inuu jiro, laakiin ma furi kartid.",
+  "closed_title": "Boggan waa kaa xiran yahay",
+  "closed_who": "Dadka loogu talagalay oo keliya ayaa furi kara: tusaale ahaan milkiilaha server-kan, xubin ka mid ah qoyska ama ururka uu iska leeyahay, ama qofka haya xil. Weydiiso mid iyaga ka mid ah inuu ku daro.",
+  "go_back": "Dib u noqo",
+  "missing_body": "Cinwaanku wuu duugoobi karaa, ama khalad qoraal ayuu yeelan karaa.",
+  "missing_next": "Ku noqo bogga hore ee aaggan oo ka fur bogga liiskiisa.",
+  "missing_title": "Boggan halkan kuma jiro",
+  "sign_in": "Soo gal",
+  "try_again": "Isku day mar kale",
+  "try_again_note": "Isku day mar kale daqiiqo kadib. Haddii ay sii socoto, u sheeg milkiilaha server-kan."
+}

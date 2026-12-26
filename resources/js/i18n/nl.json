@@ -16,6 +16,9 @@
     "demo": {
         "label": "Mockup-bediening — demo alleen, geen onderdeel van de applicatie",
         "rtl": "RTL-omdraaiing",
-        "pseudo": "Pseudo-locale"
+        "pseudo": "Pseudo-locale",
+        "session_notice_title": "Demowereld",
+        "session_notice_body": "Elke wijziging die je hier maakt, geldt alleen echt voor deze sessie. Die wordt teruggedraaid als je uitlogt of als de sessie eindigt.",
+        "session_notice_dismiss": "Sluiten"
     }
 }

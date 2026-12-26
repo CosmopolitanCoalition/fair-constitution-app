@@ -1,0 +1,218 @@
+{
+  "android_install": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "browser_controls": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "clock_lead": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "clock_place": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "clock_residency": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "clock_scope": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "clocks": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "day": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "device_number": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "devices": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "disable": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "disabled": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "enable_notifications": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "enabled": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "hour": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "install_body": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "install_button": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "install_title": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "installed": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "intro": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "invitations": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ios_install": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "location_body": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "location_denied": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "location_enable": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "location_ready": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "location_stop": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "location_stopped": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "location_title": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "location_unavailable": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "messages": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "notification_denied": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "notifications_body": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "notifications_title": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "on_this_device": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "online": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "permission_default": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "permission_denied": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "permission_granted": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "permission_prompt": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "permission_unknown": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "permission_unsupported": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "push_unsupported": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "remove": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "residency": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "save": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "save_failed": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "saved": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "settings": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "sign_in": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "test": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "test_queued": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "this_device": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "worker_wait": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  }
+}

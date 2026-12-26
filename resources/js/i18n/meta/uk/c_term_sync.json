@@ -21,7 +21,7 @@
   },
   "appointment_settings": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "audit_entry": {
     "status": "machine",
@@ -185,7 +185,7 @@
   },
   "role_executive_seat": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "role_judicial_seat": {
     "status": "machine",

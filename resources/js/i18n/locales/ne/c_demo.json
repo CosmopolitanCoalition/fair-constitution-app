@@ -4,7 +4,7 @@
   "demo_activity_member_seated": "{person} ले जिल्ला {district} का लागि सिट लिनुभयो।",
   "demo_activity_order_issued": "{person} ले कार्यकारी आदेश जारी गर्नुभयो।",
   "demo_activity_org_registered": "{person} ले नयाँ संस्था दर्ता गर्नुभयो।",
-  "demo_activity_petition_opened": "एउटा निवेदन खुलेको छ र यसमा {count} हस्ताक्षर छन्।",
+  "demo_activity_petition_opened": "सामूहिक निवेदन खुल्यो र त्यसमा {count} हस्ताक्षर छन्।",
   "demo_activity_ruling_issued": "न्यायाधीश {person} ले फैसला दिनुभयो।",
   "demo_activity_vote_held": "व्यवस्थापिकाले मतदान गर्‍यो: {yes} पक्षमा, {no} विपक्षमा।",
   "demo_days_ago": "{n} दिन अघि",

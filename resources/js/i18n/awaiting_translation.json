@@ -15,6 +15,13 @@
       "root": [],
       "server": []
     },
+    "az": {
+      "texts": 0,
+      "namespaces": [],
+      "keys": {},
+      "root": [],
+      "server": []
+    },
     "bn": {
       "texts": 0,
       "namespaces": [],
@@ -113,6 +120,13 @@
       "root": [],
       "server": []
     },
+    "ml": {
+      "texts": 0,
+      "namespaces": [],
+      "keys": {},
+      "root": [],
+      "server": []
+    },
     "mr": {
       "texts": 0,
       "namespaces": [],
@@ -128,6 +142,20 @@
       "server": []
     },
     "my": {
+      "texts": 0,
+      "namespaces": [],
+      "keys": {},
+      "root": [],
+      "server": []
+    },
+    "ne": {
+      "texts": 0,
+      "namespaces": [],
+      "keys": {},
+      "root": [],
+      "server": []
+    },
+    "nl": {
       "texts": 0,
       "namespaces": [],
       "keys": {},
@@ -155,7 +183,28 @@
       "root": [],
       "server": []
     },
+    "ro": {
+      "texts": 0,
+      "namespaces": [],
+      "keys": {},
+      "root": [],
+      "server": []
+    },
     "ru": {
+      "texts": 0,
+      "namespaces": [],
+      "keys": {},
+      "root": [],
+      "server": []
+    },
+    "so": {
+      "texts": 0,
+      "namespaces": [],
+      "keys": {},
+      "root": [],
+      "server": []
+    },
+    "su": {
       "texts": 0,
       "namespaces": [],
       "keys": {},
@@ -197,7 +246,21 @@
       "root": [],
       "server": []
     },
+    "uk": {
+      "texts": 0,
+      "namespaces": [],
+      "keys": {},
+      "root": [],
+      "server": []
+    },
     "ur": {
+      "texts": 0,
+      "namespaces": [],
+      "keys": {},
+      "root": [],
+      "server": []
+    },
+    "uz": {
       "texts": 0,
       "namespaces": [],
       "keys": {},
@@ -217,12 +280,18 @@
       "keys": {},
       "root": [],
       "server": []
+    },
+    "zu": {
+      "texts": 0,
+      "namespaces": [],
+      "keys": {},
+      "root": [],
+      "server": []
     }
   },
   "waiting": {
     "languages": [
       "af",
-      "az",
       "bg",
       "bs",
       "ca",
@@ -247,28 +316,19 @@
       "lt",
       "lv",
       "mk",
-      "ml",
       "mn",
       "mt",
-      "ne",
-      "nl",
       "no",
-      "ro",
       "si",
       "sk",
       "sl",
-      "so",
       "sq",
       "sr",
-      "su",
-      "sv",
-      "uk",
-      "uz",
-      "zu"
+      "sv"
     ],
-    "page_texts": 29871,
+    "page_texts": 29865,
     "root_texts": 3,
-    "server_texts": 15585,
+    "server_texts": 15580,
     "groups": [
       {
         "languages": "all",
@@ -16742,17 +16802,13 @@
       },
       {
         "languages": [
-          "az",
           "eu",
           "hu",
           "hy",
           "ka",
           "kk",
-          "ml",
           "mn",
-          "ne",
-          "si",
-          "uz"
+          "si"
         ],
         "namespaces": [],
         "keys": {},
@@ -16765,8 +16821,7 @@
         "languages": [
           "eu",
           "kk",
-          "si",
-          "uz"
+          "si"
         ],
         "namespaces": [],
         "keys": {},
@@ -16779,8 +16834,7 @@
         "languages": [
           "hy",
           "km",
-          "lt",
-          "ne"
+          "lt"
         ],
         "namespaces": [],
         "keys": {},
@@ -16815,18 +16869,6 @@
         },
         "root": [],
         "server": []
-      },
-      {
-        "languages": [
-          "he",
-          "zu"
-        ],
-        "namespaces": [],
-        "keys": {},
-        "root": [],
-        "server": [
-          "Filing accepted for review. A docket number is assigned. The court will classify justiciability and severity, then assign a panel with conflict screening (Art. IV §4)."
-        ]
       },
       {
         "languages": [
@@ -16878,6 +16920,17 @@
       },
       {
         "languages": [
+          "he"
+        ],
+        "namespaces": [],
+        "keys": {},
+        "root": [],
+        "server": [
+          "Filing accepted for review. A docket number is assigned. The court will classify justiciability and severity, then assign a panel with conflict screening (Art. IV §4)."
+        ]
+      },
+      {
+        "languages": [
           "hy"
         ],
         "namespaces": [],
@@ -16909,58 +16962,6 @@
         "root": [],
         "server": [
           "Worker registration filed (Art. III §6). Activates on the organization's countersign; headcount feeds the co-determination scale."
-        ]
-      },
-      {
-        "languages": [
-          "su"
-        ],
-        "namespaces": [],
-        "keys": {
-          "c_journeys.json": [
-            "budget.step.0.label"
-          ]
-        },
-        "root": [],
-        "server": []
-      },
-      {
-        "languages": [
-          "uz"
-        ],
-        "namespaces": [],
-        "keys": {},
-        "root": [],
-        "server": [
-          ":key value :value is not permitted; allowed: :allowed.",
-          ":time · shown in :tz · stored as UTC",
-          "Designate :committee",
-          "Executive orders cannot touch the :targetdomain — elections, courts, and legislatures run identically under any executive instrument, emergency powers included."
-        ]
-      },
-      {
-        "languages": [
-          "zu"
-        ],
-        "namespaces": [],
-        "keys": {
-          "c_operator_pages.json": [
-            "operations.applyable_node_ip"
-          ],
-          "c_setup.json": [
-            "step2_map_data.etl_reads_from",
-            "step2_media.folder_help"
-          ],
-          "c_system.json": [
-            "constitutional_questions.q1_surfaced"
-          ],
-          "flows.json": [
-            "cgc_reorganized_dissolved_or_sold_to_pri_a6929c35"
-          ]
-        },
-        "root": [],
-        "server": [
-          "CSAM matched by hash, or a specific court order naming the material."
         ]
       }
     ]

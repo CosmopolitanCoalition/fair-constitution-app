@@ -1,0 +1,18 @@
+{
+  "back_home": "Iya ekhasini lasekhaya",
+  "back_to": "Buyela ku-{name}",
+  "broken_body": "Yiphutha leseva, akulona elakho.",
+  "broken_title": "Kukhona okungahambanga kahle kule seva",
+  "busy_body": "Yiphutha leseva, akulona elakho. Izobuya maduzane.",
+  "busy_title": "Le seva imatasa noma iyabuyekezwa",
+  "closed_body": "Uyabona ukuthi likhona, kodwa awunakulivula.",
+  "closed_title": "Leli khasi uvalelwe kulo",
+  "closed_who": "Kuphela abantu elenzelwe bona abangalivula: isibonelo umnikazi wale seva, ilungu lomuzi noma lenhlangano eliyingxenye yayo, noma ophethe isikhundla. Cela omunye wabo akwengeze.",
+  "go_back": "Buyela emuva",
+  "missing_body": "Ikheli lingaba lidala, noma libe nephutha lokubhala.",
+  "missing_next": "Buyela ekhaya lalesi sikhala bese uvula ikhasi kumenyu yalo.",
+  "missing_title": "Leli khasi alikho lapha",
+  "sign_in": "Ngena",
+  "try_again": "Zama futhi",
+  "try_again_note": "Zama futhi ngemva komzuzu. Uma kulokhu kwenzeka, tshela umnikazi wale seva."
+}

@@ -1,7 +1,20 @@
 {
-  "association_scope": "Nembongkeun diskusi ti asosiasi padumukan anjeun.",
+  "association_scope": "Némbongkeun sawala tina tempat domisili anjeun.",
   "governance": "Diskusi tata kelola",
+  "live_rooms": "Rohangan langsung",
   "messages": "Pesen",
+  "person_picker.change": "Robah",
+  "person_picker.chosen": "Dipilih",
+  "person_picker.count": "{count} jalma kapanggih",
+  "person_picker.failed": "Panéangan teu muncul. Cobaan deui.",
+  "person_picker.label": "Téangan jalma",
+  "person_picker.more": "Masih aya jalma séjén anu cocog. Ketik ngaranna leuwih lengkep.",
+  "person_picker.none": "Teu aya jalma anu kapanggih",
+  "person_picker.placeholder": "Ketik ngaran",
+  "person_picker.remove": "Hapus {name}",
+  "person_picker.remove_short": "Hapus",
+  "person_picker.results": "Jalma anu kapanggih",
+  "person_picker.searching": "Keur néangan…",
   "public": "Diskusi umum",
   "title": "Komunitas"
 }

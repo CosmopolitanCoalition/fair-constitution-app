@@ -4,12 +4,14 @@
   "app_footer.report_issue": "Bika inkinga",
   "app_footer.verified": "kuqinisekiswe",
   "app_shell.settings": "Izilungiselelo",
-  "app_shell_v2.guest_after": "— khuluma, vota, futhi umele isihlalo lapho ukuhlala kwakho kuqinisekiswa.",
+  "app_shell_v2.guest_after": ": khuluma, vota, futhi ungenele ukhetho uma ubuhlali bakho sebuqinisekisiwe.",
   "app_shell_v2.guest_public": "Lezi zinqubo ziyirekhodi lomphakathi (Art. II §2).",
   "app_shell_v2.guest_signup": "Bhalisa ukuze uhlanganyele",
   "app_shell_v2.guest_title": "Ubuka njengisivakashi",
   "app_shell_v2.log_in": "Ngena",
   "app_shell_v2.log_out": "Phuma",
+  "app_shell_v2.paired_screen": "{device}, isikrini se-{node}",
+  "app_shell_v2.paired_screen_room": "{device} e-{room}, isikrini se-{node}",
   "app_shell_v2.register": "Bhalisa",
   "app_shell_v2.settings": "Izilungiselelo"
 }

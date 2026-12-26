@@ -1,0 +1,19 @@
+{
+  "board_seat": "Loc în consiliul de administrație",
+  "cite_finalist_cutoff": "CLK-21 · termen de stabilire a finaliștilor",
+  "cite_finalist_cutoff_art": "CLK-21 · termen de stabilire a finaliștilor · Art. II §2",
+  "cite_reg_closed": "CLK-18 · se închide la termenul de stabilire a finaliștilor · se redeschide la certificarea rezultatelor",
+  "cite_reg_open": "CLK-18 · perioadă deschisă de la certificarea ultimelor rezultate",
+  "codet_below_first": "0 (sub pragul primului loc al lucrătorilor)",
+  "codet_owner_seats": "locurile proprietarilor",
+  "codet_w_means": "W este numărul de lucrători. Formula se aplică de la {min} lucrător. | W este numărul de lucrători. Formula se aplică de la {min} lucrători. | W este numărul de lucrători. Formula se aplică de la {min} de lucrători.",
+  "codet_worker_seats": "locuri ale lucrătorilor",
+  "holder_organization": "Organizație",
+  "holder_person": "Persoană",
+  "holder_place": "Colectivitate",
+  "none": "Niciunul",
+  "not_counted": "Necontorizat",
+  "not_set": "Nesetat",
+  "profile_short": "Profil …{ref}",
+  "structure_chip": "Structură: {name}"
+}

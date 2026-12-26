@@ -62,6 +62,9 @@ const WARN_ONLY = argv.includes('--warn-only');
 /* The same token as translate_catalog.py: a hyphen that a language puts after a
    code ("CLK-17-Uhr") is not part of the code. */
 const ID_TOKEN   = /(?<![A-Za-z0-9])(?:R|WF|F|I|CLK)-(?![A-Z][a-z])[\dA-Z]+(?:-[\dA-Z]+)*(?![0-9A-Z])/g;
+/* Zulu puts "I-" before a noun: "I-PIN" is "the PIN". It is no code when the English holds PIN and no I-PIN.
+   The same rule as id_tokens_of of translate_catalog.py. */
+const withoutNounPrefix = (src, tgt) => tgt.replace(ID_TOKEN, (t) => (t.startsWith('I-') && !src.includes(t) && src.includes(t.slice(2)) ? t.slice(2) : t));
 const CITATION   = /Art\.\s*[IVXLC]+(?:\s*§\s*\d+)?/g;
 const PLACEHOLDER = /(?<!\{')\{([A-Za-z_$][\w$]*)\}/g;
 const SERVER_TOKEN = /(?<![A-Za-z0-9_:]):[A-Za-z_][A-Za-z0-9_]*|(?<=[A-Za-z0-9_]):value(?:_\d+)?(?![A-Za-z0-9_])/g;
@@ -297,7 +300,7 @@ for (const code of allLocales) {
 
         for (const re of [ID_TOKEN, CITATION]) {
             const a = parity(src, re);
-            const b = parity(tgt, re);
+            const b = parity(re === ID_TOKEN ? withoutNounPrefix(src, tgt) : tgt, re);
             if (a.join('|') !== b.join('|')) {
                 fail('C4-idtoken', code, k.split(':')[0], k, `en[${a.join(',')}] vs ${code}[${b.join(',')}]`);
             }

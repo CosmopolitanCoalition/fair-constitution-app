@@ -1,0 +1,23 @@
+{
+  "cpo_circle_empty": "Akakabikho muntu kulesi siyingi. Faka umuntu ngekheli lakhe le-imeyili.",
+  "cpo_empty_body": "Bhala okuthunyelwayo ngenhla bese ukhetha ukuthi ubani okufundayo. Okuthunyelwe ngabantu namaqembu oyingxenye yawo nakho kuboniswa lapha.",
+  "cpo_empty_sources_body": "Khetha Yonke imithombo, noma omunye umthombo, ukuze ubone okuthunyelwe okwengeziwe.",
+  "lpo_following_none_body": "Vula i-athikili yombhali omthandayo bese ucindezela u-Landela ekhasini layo. Ama-athikili akhe amasha abe eseboniswa lapha.",
+  "lpo_none_body": "Qala i-athikili ngesihloko. Ihlala iwuhlaka olufundwa nguwe kuphela uze uyishicilele.",
+  "lpo_not_ready_t": "Ama-athikili awakakulungi",
+  "mdc_empty_uses": "Shiya kungenalutho ukuze kusetshenziswe u-{n}.",
+  "mdc_held_none_body": "Iseva iboniswa lapha ngemva kokulanda isithombe noma ividiyo yokunye okuthumele.",
+  "olc_channels_none_b": "Faka i-akhawunti yemeyili noma insiza yocingo ngezansi. Imilayezo evela kubantu abangaphandle kwenethiwekhi yamanodi ibe isingena lapha.",
+  "olc_channels_none_t": "Awekho amashaneli okwamanje",
+  "olc_no_account_b": "Xhuma i-akhawunti yemeyili ngaphansi kokuthi Izinsiza. Bese uyifaka lapha njengeshaneli.",
+  "olc_none_t": "Azikho izintambo zezingxoxo okwamanje",
+  "opq_add": "Faka",
+  "opq_no_posts_body": "Bhala okuthunyelwayo ngenhla bese uyakugcina. Kulinda lapha kuze kube kuyavunywa futhi kufika isikhathi sakho.",
+  "share_none_body": "Ingxoxo iqala uma ubhalela umuntu noma igumbi ngaphansi kokuthi Imilayezo.",
+  "sit_analytics_none_t": "Akukho ukuhlaziya okuxhunyiwe",
+  "sit_no_pictures_b": "Faka isithombe ngezansi. Bese ibhulokhi lesithombe lingasibonisa.",
+  "sit_no_pictures_t": "Azikho izithombe okwamanje",
+  "sites_no_owner_b": "Awunayo iphrofayela, umuzi noma inhlangano engaba nesayithi lapha.",
+  "sites_no_owner_t": "Alikho isayithi elingenziwa",
+  "sites_not_ready_t": "Amasayithi awakakulungi"
+}

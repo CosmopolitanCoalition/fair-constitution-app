@@ -10,6 +10,8 @@
   "app_shell_v2.guest_title": "Waxaad ku daawanaysaa sidii marti",
   "app_shell_v2.log_in": "Soo gal",
   "app_shell_v2.log_out": "Ka bax",
+  "app_shell_v2.paired_screen": "{device}, shaashad ka mid ah {node}",
+  "app_shell_v2.paired_screen_room": "{device} ee ku jira {room}, shaashad ka mid ah {node}",
   "app_shell_v2.register": "Is-diiwaangeli",
   "app_shell_v2.settings": "Settings"
 }

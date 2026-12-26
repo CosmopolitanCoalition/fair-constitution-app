@@ -1,0 +1,23 @@
+{
+  "cpo_circle_empty": "Er zit nog niemand in deze kring. Voeg een persoon toe met het e-mailadres.",
+  "cpo_empty_body": "Schrijf hierboven een bericht en kies wie het leest. Berichten van de mensen en groepen waar je bij hoort, verschijnen ook hier.",
+  "cpo_empty_sources_body": "Kies Alle bronnen, of een andere bron, om meer berichten te zien.",
+  "lpo_following_none_body": "Open een artikel van een schrijver die je goed vindt en druk op Volgen op de pagina daarvan. Nieuwe artikelen van die schrijver verschijnen dan hier.",
+  "lpo_none_body": "Begin een artikel met een titel. Het blijft een concept dat alleen jij leest tot je het publiceert.",
+  "lpo_not_ready_t": "Artikelen zijn niet klaar",
+  "mdc_empty_uses": "Laat het leeg om {n} te gebruiken.",
+  "mdc_held_none_body": "Een box verschijnt hier nadat die een afbeelding of video van een van je berichten heeft opgehaald.",
+  "olc_channels_none_b": "Voeg hieronder een e-mailaccount of een telefoniedienst toe. Dan komen berichten van mensen buiten het nodenetwerk hier binnen.",
+  "olc_channels_none_t": "Nog geen kanalen",
+  "olc_no_account_b": "Verbind een e-mailaccount onder Diensten. Voeg het dan hier toe als kanaal.",
+  "olc_none_t": "Nog geen threads",
+  "opq_add": "Toevoegen",
+  "opq_no_posts_body": "Schrijf hierboven een bericht en sla het op. Het wacht hier op goedkeuring en op het ingestelde tijdstip.",
+  "share_none_body": "Een gesprek begint als je onder Berichten naar een persoon of een gespreksruimte schrijft.",
+  "sit_analytics_none_t": "Geen statistiekdienst verbonden",
+  "sit_no_pictures_b": "Voeg hieronder een afbeelding toe. Dan kan een afbeeldingsblok die tonen.",
+  "sit_no_pictures_t": "Nog geen afbeeldingen",
+  "sites_no_owner_b": "Je hebt geen profiel, huishouden of organisatie die hier een site kan hebben.",
+  "sites_no_owner_t": "Geen site om te maken",
+  "sites_not_ready_t": "Sites zijn niet klaar"
+}

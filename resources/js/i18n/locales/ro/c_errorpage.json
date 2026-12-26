@@ -1,0 +1,18 @@
+{
+  "back_home": "Mergi la pagina principală",
+  "back_to": "Înapoi la {name}",
+  "broken_body": "Vina este a serverului, nu a ta.",
+  "broken_title": "Ceva nu a mers bine pe acest server",
+  "busy_body": "Vina este a serverului, nu a ta. Revine în curând.",
+  "busy_title": "Acest server este ocupat sau se actualizează",
+  "closed_body": "Poți vedea că există, dar nu o poți deschide.",
+  "closed_title": "Această pagină îți este închisă",
+  "closed_who": "O pot deschide doar cei cărora le este destinată: de exemplu proprietarul acestui server, un membru al gospodăriei sau al organizației de care ține ori titularul unei funcții. Cere-i unuia dintre ei să te adauge.",
+  "go_back": "Mergi înapoi",
+  "missing_body": "Este posibil ca adresa să fie veche sau să aibă o greșeală de scriere.",
+  "missing_next": "Mergi înapoi la pagina principală a acestui spațiu și deschide pagina din meniul lui.",
+  "missing_title": "Această pagină nu există aici",
+  "sign_in": "Autentifică-te",
+  "try_again": "Încearcă din nou",
+  "try_again_note": "Încearcă din nou peste un minut. Dacă problema continuă, spune-i proprietarului acestui server."
+}

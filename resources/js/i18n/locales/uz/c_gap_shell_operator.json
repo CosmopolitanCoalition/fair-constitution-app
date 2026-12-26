@@ -4,12 +4,14 @@
   "app_footer.report_issue": "Muammoni xabar qilish",
   "app_footer.verified": "tasdiqlangan",
   "app_shell.settings": "Sozlamalar",
-  "app_shell_v2.guest_after": "— yashash joyingiz tasdiqlangach, gapiring, ovoz bering va lavozimga nomzod bo'ling.",
-  "app_shell_v2.guest_public": "Ushbu ishlar ommaviy yozuv (Art. II §2) hisoblanadi.",
+  "app_shell_v2.guest_after": ": istiqomatingiz tasdiqlangach, so'zga chiqing, ovoz bering va lavozimga nomzod bo'ling.",
+  "app_shell_v2.guest_public": "Bu jarayonlar ochiq reyestrga kiradi (Art. II §2).",
   "app_shell_v2.guest_signup": "Ishtirok etish uchun ro'yxatdan o'ting",
   "app_shell_v2.guest_title": "Siz mehmon sifatida ko'rmoqdasiz",
   "app_shell_v2.log_in": "Kirish",
   "app_shell_v2.log_out": "Chiqish",
+  "app_shell_v2.paired_screen": "{device}, {node} ekrani",
+  "app_shell_v2.paired_screen_room": "{room} ichidagi {device}, {node} ekrani",
   "app_shell_v2.register": "Ro'yxatdan o'tish",
   "app_shell_v2.settings": "Sozlamalar"
 }

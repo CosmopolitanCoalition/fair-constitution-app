@@ -10,6 +10,8 @@
   "app_shell_v2.guest_title": "Vizualizezi ca oaspete",
   "app_shell_v2.log_in": "Autentificare",
   "app_shell_v2.log_out": "Deconectare",
+  "app_shell_v2.paired_screen": "{device}, un ecran din {node}",
+  "app_shell_v2.paired_screen_room": "{device} în {room}, un ecran din {node}",
   "app_shell_v2.register": "Înregistrare",
   "app_shell_v2.settings": "Setări"
 }

@@ -1,0 +1,23 @@
+{
+  "cpo_circle_empty": "Weli qofna kuma jiro wareeggan. Ku dar qof adigoo isticmaalaya cinwaankiisa email.",
+  "cpo_empty_body": "Sare ku qor qoraal oo dooro cidda akhrinaysa. Qoraallada dadka iyo kooxaha aad ka mid tahay halkan ayay sidoo kale ka muuqdaan.",
+  "cpo_empty_sources_body": "Dooro Il kasta, ama il kale, si aad u aragto qoraallo dheeri ah.",
+  "lpo_following_none_body": "Fur maqaal qoraa aad jeceshahay oo riix Raac boggiisa. Maqaalladiisa cusub halkan ayay ka muuqanayaan.",
+  "lpo_none_body": "Maqaal ku billow cinwaan. Wuxuu ahaanayaa qabyo adiga oo keliya aad akhrin karto ilaa aad daabacdo.",
+  "lpo_not_ready_t": "Maqaalladu diyaar ma aha",
+  "mdc_empty_uses": "Banaan u daa si loo isticmaalo {n}.",
+  "mdc_held_none_body": "Server ayaa halkan ka muuqda kaddib marka uu soo qaato sawir ama muuqaal ka mid ah qoraalladaada.",
+  "olc_channels_none_b": "Hoos ku dar akoon email ama adeeg telefoon. Markaa farriimaha dadka ka baxsan shabakadda node-yada halkan ayay ku soo gelayaan.",
+  "olc_channels_none_t": "Weli ma jiraan kanaallo",
+  "olc_no_account_b": "Ku xir akoon email Adeegyada hoostooda. Kaddib halkan ugu dar kanaal ahaan.",
+  "olc_none_t": "Weli ma jiraan silsilado wada hadal",
+  "opq_add": "Ku dar",
+  "opq_no_posts_body": "Sare ku qor qoraal oo kaydi. Halkan ayuu ku sugayaa ansixintiisa iyo wakhtigiisa.",
+  "share_none_body": "Wada hadal wuxuu billaabmaa markaad qof ama qol wax u qorto Farriimaha hoostooda.",
+  "sit_analytics_none_t": "Ma ku xirna falanqayn",
+  "sit_no_pictures_b": "Hoos ku dar sawir. Markaa qayb sawir ayaa muujin karta.",
+  "sit_no_pictures_t": "Weli ma jiraan sawirro",
+  "sites_no_owner_b": "Ma lihid bog shakhsi, qoys ama urur oo halkan degel ku yeelan kara.",
+  "sites_no_owner_t": "Ma jiro degel la samayn karo",
+  "sites_not_ready_t": "Degelladu diyaar ma aha"
+}

@@ -1,21 +1,24 @@
 {
-  "app": {
-    "name": "World of Statecraft",
-    "skip": "Asosiy mazmunga o'tish"
-  },
-  "header": {
-    "language": "Til",
-    "persona": "Faol shaxs va rol"
-  },
-  "nav": {
-    "home": "Bosh sahifa"
-  },
-  "footer": {
-    "audit": "Audit #{n} · zanjirli"
-  },
-  "demo": {
-    "label": "Maket boshqaruvi — faqat demo uchun, ilovaning bir qismi emas",
-    "rtl": "RTL yo'nalishi",
-    "pseudo": "Pseudo-hudud"
-  }
+    "app": {
+        "name": "World of Statecraft",
+        "skip": "Asosiy mazmunga o'tish"
+    },
+    "header": {
+        "language": "Til",
+        "persona": "Faol shaxs va rol"
+    },
+    "nav": {
+        "home": "Bosh sahifa"
+    },
+    "footer": {
+        "audit": "Audit #{n} · zanjirli"
+    },
+    "demo": {
+        "label": "Maket boshqaruvi — faqat demo uchun, ilovaning bir qismi emas",
+        "rtl": "RTL yo'nalishi",
+        "pseudo": "Pseudo-hudud",
+        "session_notice_title": "Demo dunyo",
+        "session_notice_body": "Bu yerda kiritgan har bir o'zgarishingiz faqat shu seans uchun haqiqiy. Tizimdan chiqqaningizda yoki seans tugaganda u bekor qilinadi.",
+        "session_notice_dismiss": "Yopish"
+    }
 }

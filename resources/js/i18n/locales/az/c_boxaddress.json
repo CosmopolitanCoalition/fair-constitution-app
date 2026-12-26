@@ -1,0 +1,6 @@
+{
+  "note_lan": "Bu keçid telefonlar aça bilsin deyə ev şəbəkənizdəki ünvanınızdan istifadə edir.",
+  "note_localhost_only": "Bu keçid yalnız bu kompüterdə işləyir. Bu səhifəni ev şəbəkəsi ünvanından açın və ya Reach qurun.",
+  "qr_label": "Ev təsərrüfatı keçidinin QR kodu",
+  "qr_summary": "Keçidi QR kod kimi göstər"
+}

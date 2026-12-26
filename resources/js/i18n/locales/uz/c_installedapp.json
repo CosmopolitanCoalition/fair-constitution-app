@@ -1,0 +1,22 @@
+{
+  "app_description": "Xabarlaringiz, qo'ng'iroqlaringiz, taqvimingiz, vazifa va qaydlaringiz hamda jamoalaringizning jamoat hayoti.",
+  "app_name": "World of Statecraft",
+  "app_short_name": "Statecraft",
+  "offline_box": "Bu qurilmada hozir serveringiz bilan aloqa yo'q. Aloqa qaytganda ilova o'zi qayta ochiladi.",
+  "offline_home": "Bosh sahifa",
+  "offline_private": "Bu qurilma shaxsiy sahifalaringiz nusxasini saqlamaydi. Bu yerda qilgan ishlaringiz aloqa qaytmaguncha saqlanmaydi.",
+  "offline_retry": "Qayta urinish",
+  "offline_state": "Bu qurilma oflayn.",
+  "offline_title": "Aloqa kerak",
+  "offline_trying": "Qayta urinilmoqda.",
+  "offline_where": "Aloqa bo'lganda qayerga borish mumkin:",
+  "push_not_now": "Hozir emas",
+  "push_open_call": "Qo'ng'iroqni ochish",
+  "push_update": "Yangilik bor. Uni ko'rish uchun ilovani oching.",
+  "shortcut_calendar": "Taqvim",
+  "shortcut_messages": "Xabarlar va qo'ng'iroqlar",
+  "shortcut_messages_short": "Xabarlar",
+  "shortcut_notes": "Qaydlar",
+  "shortcut_notifications": "Bildirishnomalar",
+  "shortcut_tasks": "Vazifalar"
+}

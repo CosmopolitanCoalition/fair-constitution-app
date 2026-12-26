@@ -1,0 +1,10 @@
+{
+  "file_private": "Privé bij deze node indienen",
+  "github_notice": "Softwaremeldingen kunnen op GitHub voor de ontwikkelaars worden geopend. Daar controleer je het issue en dien je het in met een GitHub-account. GitHub-issues kunnen openbaar zijn: zet er alleen softwaregegevens in, geen privéberichten, wachtwoorden of persoonsgegevens.",
+  "guest_edit": "Je kunt je melding hieronder schrijven. Om die privé naar deze node te sturen, log je in met de knop hieronder; je concept komt met je mee terug.",
+  "long_report": "Kopieer deze gegevens voordat je GitHub opent",
+  "long_report_hint": "Deze melding is te lang voor een vooraf ingevulde link. Selecteer en kopieer al deze gegevens en plak ze in de beschrijving van het GitHub-issue. Je volledige melding blijft hier bewaard.",
+  "open_github": "Issue op GitHub openen",
+  "sign_in_private": "Inloggen om privé in te dienen",
+  "storage_unavailable": "Je browser kon dit concept niet bewaren voor het inloggen. Kopieer je melding voordat je de inloglink bovenaan de pagina gebruikt."
+}

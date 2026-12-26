@@ -1,0 +1,23 @@
+{
+  "cpo_circle_empty": "Încă nimeni nu este în acest cerc. Adaugă o persoană după adresa ei de e-mail.",
+  "cpo_empty_body": "Scrie o postare mai sus și alege cine o citește. Aici apar și postările persoanelor și grupurilor din care faci parte.",
+  "cpo_empty_sources_body": "Alege Toate sursele sau o altă sursă ca să vezi mai multe postări.",
+  "lpo_following_none_body": "Deschide un articol al unui autor care îți place și apasă Urmărește pe pagina lui. Articolele lui noi apar apoi aici.",
+  "lpo_none_body": "Începe un articol cu un titlu. Rămâne o ciornă pe care doar tu o citești până o publici.",
+  "lpo_not_ready_t": "Articolele nu sunt gata",
+  "mdc_empty_uses": "Lasă gol ca să folosești {n}.",
+  "mdc_held_none_body": "Un server apare aici după ce preia o imagine sau un video din una dintre postările tale.",
+  "olc_channels_none_b": "Adaugă mai jos un cont de e-mail sau un serviciu de telefonie. Apoi mesajele de la persoane din afara rețelei de noduri intră aici.",
+  "olc_channels_none_t": "Încă niciun canal",
+  "olc_no_account_b": "Conectează un cont de e-mail la Servicii. Apoi adaugă-l aici ca un canal.",
+  "olc_none_t": "Încă niciun fir",
+  "opq_add": "Adaugă",
+  "opq_no_posts_body": "Scrie o postare mai sus și salveaz-o. Așteaptă aici aprobarea și ora ei.",
+  "share_none_body": "O conversație începe când scrii unei persoane sau unei săli la Mesaje.",
+  "sit_analytics_none_t": "Nicio statistică conectată",
+  "sit_no_pictures_b": "Adaugă mai jos o imagine. Apoi un bloc de imagine o poate arăta.",
+  "sit_no_pictures_t": "Încă nicio imagine",
+  "sites_no_owner_b": "Nu ai niciun profil, gospodărie sau organizație care poate avea un site aici.",
+  "sites_no_owner_t": "Niciun site de creat",
+  "sites_not_ready_t": "Site-urile nu sunt gata"
+}

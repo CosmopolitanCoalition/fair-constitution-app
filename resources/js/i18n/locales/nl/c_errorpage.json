@@ -1,0 +1,18 @@
+{
+  "back_home": "Naar de startpagina",
+  "back_to": "Terug naar {name}",
+  "broken_body": "Het ligt aan de box, niet aan jou.",
+  "broken_title": "Er ging iets mis op deze box",
+  "busy_body": "Het ligt aan de box, niet aan jou. De box is snel weer terug.",
+  "busy_title": "Deze box is bezet of wordt bijgewerkt",
+  "closed_body": "Je kunt zien dat die bestaat, maar je mag die niet openen.",
+  "closed_title": "Deze pagina is voor jou gesloten",
+  "closed_who": "Alleen de mensen voor wie die bedoeld is, mogen die openen: bijvoorbeeld de eigenaar van deze box, een lid van het huishouden of de organisatie waar die bij hoort, of iemand die een ambt bekleedt. Vraag een van hen om je toe te voegen.",
+  "go_back": "Terug",
+  "missing_body": "Het adres kan verouderd zijn, of er zit een typfout in.",
+  "missing_next": "Ga terug naar de startpagina van deze ruimte en open de pagina via het menu.",
+  "missing_title": "Deze pagina is er niet",
+  "sign_in": "Inloggen",
+  "try_again": "Opnieuw proberen",
+  "try_again_note": "Probeer het over een minuut opnieuw. Als het blijft gebeuren, laat het de eigenaar van deze box weten."
+}

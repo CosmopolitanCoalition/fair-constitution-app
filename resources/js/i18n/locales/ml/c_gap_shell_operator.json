@@ -4,12 +4,14 @@
   "app_footer.report_issue": "ഒരു പ്രശ്നം റിപ്പോർട്ട് ചെയ്യുക",
   "app_footer.verified": "സ്ഥിരീകരിച്ചു",
   "app_shell.settings": "ക്രമീകരണങ്ങൾ",
-  "app_shell_v2.guest_after": "— നിങ്ങളുടെ താമസം സ്ഥിരീകരിച്ചുകഴിഞ്ഞാൽ സംസാരിക്കുക, വോട്ട് ചെയ്യുക, സ്ഥാനാർത്ഥിയാവുക.",
+  "app_shell_v2.guest_after": ": നിങ്ങളുടെ സ്ഥിരതാമസം സ്ഥിരീകരിച്ചാൽ സംസാരിക്കാം, വോട്ട് ചെയ്യാം, പദവിയിലേക്ക് മത്സരിക്കാം.",
   "app_shell_v2.guest_public": "ഈ നടപടിക്രമങ്ങൾ പൊതു രേഖയാണ് (Art. II §2).",
   "app_shell_v2.guest_signup": "പങ്കെടുക്കാൻ സൈൻ അപ്പ് ചെയ്യുക",
   "app_shell_v2.guest_title": "നിങ്ങൾ ഒരു അതിഥിയായിട്ടാണ് കാണുന്നത്",
   "app_shell_v2.log_in": "ലോഗിൻ ചെയ്യുക",
   "app_shell_v2.log_out": "ലോഗൗട്ട് ചെയ്യുക",
+  "app_shell_v2.paired_screen": "{device}, {node} എന്നതിന്റെ ഒരു സ്ക്രീൻ",
+  "app_shell_v2.paired_screen_room": "{room} എന്ന സ്ഥലത്തെ {device}, {node} എന്നതിന്റെ ഒരു സ്ക്രീൻ",
   "app_shell_v2.register": "രജിസ്റ്റർ ചെയ്യുക",
   "app_shell_v2.settings": "ക്രമീകരണങ്ങൾ"
 }

@@ -1,0 +1,19 @@
+{
+  "board_seat": "Isihlalo sebhodi",
+  "cite_finalist_cutoff": "CLK-21 · ukunqanyulwa kwabafinyelele kowokugcina",
+  "cite_finalist_cutoff_art": "CLK-21 · ukunqanyulwa kwabafinyelele kowokugcina · Art. II §2",
+  "cite_reg_closed": "CLK-18 · kuvalwa lapho kunqanyulwa abafinyelele kowokugcina · kuvulwa futhi lapho imiphumela iqinisekiswa",
+  "cite_reg_open": "CLK-18 · kuvuliwe selokhu kwaqinisekiswa imiphumela yokugcina",
+  "codet_below_first": "0 (ngaphansi kwesihlalo sokuqala sabasebenzi)",
+  "codet_owner_seats": "izihlalo zabanikazi",
+  "codet_w_means": "U-W yinani labasebenzi. Ifomula isebenza kusukela kumsebenzi ongu-{min}. | U-W yinani labasebenzi. Ifomula isebenza kusukela kubasebenzi abangu-{min}.",
+  "codet_worker_seats": "izihlalo zabasebenzi",
+  "holder_organization": "Inhlangano",
+  "holder_person": "Umuntu",
+  "holder_place": "Indawo",
+  "none": "Lutho",
+  "not_counted": "Akubaliwe",
+  "not_set": "Akusethiwe",
+  "profile_short": "Iphrofayela …{ref}",
+  "structure_chip": "Isakhiwo: {name}"
+}

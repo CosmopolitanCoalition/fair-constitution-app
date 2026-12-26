@@ -13,7 +13,7 @@
   },
   "index.intro_a": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "index.intro_b": {
     "status": "machine",
@@ -99,6 +99,10 @@
     "status": "machine",
     "provider": "ollama"
   },
+  "landing.household_intro": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "landing.invite_note": {
     "status": "machine",
     "provider": "ollama"
@@ -118,6 +122,14 @@
   "landing.kind_default": {
     "status": "machine",
     "provider": "ollama"
+  },
+  "landing.kind_household": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "landing.kind_person": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "landing.kind_proceeding": {
     "status": "machine",
@@ -139,6 +151,10 @@
     "status": "machine",
     "provider": "ollama"
   },
+  "landing.members_n": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "landing.open_intro_after": {
     "status": "machine",
     "provider": "ollama"
@@ -146,6 +162,14 @@
   "landing.open_intro_before": {
     "status": "machine",
     "provider": "ollama"
+  },
+  "landing.person_intro": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "landing.private_home_pill": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "landing.private_pill": {
     "status": "machine",
@@ -209,7 +233,7 @@
   },
   "login.intro": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "login.invited_prefix": {
     "status": "machine",
@@ -231,6 +255,18 @@
     "status": "machine",
     "provider": "ollama"
   },
+  "login.or_with": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "login.passkey": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "login.passkey_failed": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "login.signing_in": {
     "status": "machine",
     "provider": "ollama"
@@ -242,6 +278,10 @@
   "login.title": {
     "status": "machine",
     "provider": "ollama"
+  },
+  "login.with_provider": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "material_edit.action_label": {
     "status": "machine",
@@ -421,7 +461,7 @@
   },
   "register.intro": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "register.intro_cite": {
     "status": "machine",
@@ -472,6 +512,10 @@
     "status": "machine",
     "provider": "ollama"
   },
+  "register.or_with": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "register.reg_cite": {
     "status": "machine",
     "provider": "ollama"
@@ -491,6 +535,10 @@
   "register.title": {
     "status": "machine",
     "provider": "ollama"
+  },
+  "register.with_provider": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "report.about": {
     "status": "machine",
@@ -543,6 +591,26 @@
   "report.submit": {
     "status": "machine",
     "provider": "ollama"
+  },
+  "reset.field_again": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "reset.field_new": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "reset.intro": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "reset.submit": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "reset.title": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "ticket.default_subject": {
     "status": "machine",
@@ -668,6 +736,38 @@
     "status": "machine",
     "provider": "ollama"
   },
+  "twofactor.back": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "twofactor.checking": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "twofactor.field": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "twofactor.head_title": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "twofactor.intro": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "twofactor.passkey": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "twofactor.submit": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "twofactor.title": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "video_library.about_1": {
     "status": "machine",
     "provider": "ollama"
@@ -694,7 +794,7 @@
   },
   "video_library.track_meta": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "video_library.translation_workspace": {
     "status": "machine",
@@ -818,7 +918,7 @@
   },
   "video_manager.tracks_line": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "video_manager.upload_h": {
     "status": "machine",

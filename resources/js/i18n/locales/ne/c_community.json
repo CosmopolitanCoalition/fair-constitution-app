@@ -1,7 +1,20 @@
 {
   "association_scope": "तपाईंको बसोबास संघका छलफलहरू देखाइँदैछ।",
   "governance": "शासन छलफलहरू",
+  "live_rooms": "लाइभ कोठाहरू",
   "messages": "सन्देशहरू",
+  "person_picker.change": "बदल्नुहोस्",
+  "person_picker.chosen": "छानिएको",
+  "person_picker.count": "{count} जना भेटियो | {count} जना भेटिए",
+  "person_picker.failed": "खोजी लोड भएन। फेरि प्रयास गर्नुहोस्।",
+  "person_picker.label": "व्यक्ति खोज्नुहोस्",
+  "person_picker.more": "अझ धेरै जना मिल्छन्। नाम अझ टाइप गर्नुहोस्।",
+  "person_picker.none": "कुनै व्यक्ति भेटिएन",
+  "person_picker.placeholder": "नाम टाइप गर्नुहोस्",
+  "person_picker.remove": "{name} हटाउनुहोस्",
+  "person_picker.remove_short": "हटाउनुहोस्",
+  "person_picker.results": "भेटिएका व्यक्तिहरू",
+  "person_picker.searching": "खोज्दैछ…",
   "public": "सार्वजनिक छलफलहरू",
   "title": "समुदाय"
 }
