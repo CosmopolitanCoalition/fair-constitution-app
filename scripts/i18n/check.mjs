@@ -61,7 +61,7 @@ const WARN_ONLY = argv.includes('--warn-only');
 
 /* The same token as translate_catalog.py: a hyphen that a language puts after a
    code ("CLK-17-Uhr") is not part of the code. */
-const ID_TOKEN   = /(?<![A-Za-z0-9])(?:R|WF|F|I|CLK)-[\dA-Z]+(?:-[\dA-Z]+)*(?![0-9A-Z])/g;
+const ID_TOKEN   = /(?<![A-Za-z0-9])(?:R|WF|F|I|CLK)-(?![A-Z][a-z])[\dA-Z]+(?:-[\dA-Z]+)*(?![0-9A-Z])/g;
 const CITATION   = /Art\.\s*[IVXLC]+(?:\s*§\s*\d+)?/g;
 const PLACEHOLDER = /(?<!\{')\{([A-Za-z_$][\w$]*)\}/g;
 const SERVER_TOKEN = /(?<![A-Za-z0-9_:]):[A-Za-z_][A-Za-z0-9_]*|(?<=[A-Za-z0-9_]):value(?:_\d+)?(?![A-Za-z0-9_])/g;

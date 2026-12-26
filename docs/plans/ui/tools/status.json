@@ -1,10 +1,10 @@
 {
- "updated_at": "2026-12-26 05:15 Eastern",
+ "updated_at": "2026-12-26 07:46 Eastern",
  "updated_by": "desk",
  "rule": "The desk writes this file at every wave start, every merge and every wave close, then updates the page on every box. A page older than the last change on GitHub main is out of date.",
  "now": {
-  "name": "Hold after translation batch 3 of 7",
-  "what": "32 languages are complete, English included. 44 languages wait. The desk waits for the word of the operator on batch 4."
+  "name": "Translation: batch 4 of 7",
+  "what": "Ukrainian, Uzbek, Malayalam, Sundanese, Azerbaijani, Nepali, Dutch, Zulu, Romanian and Somali, on Sonnet with word lists that Opus settled. The word lists of batches 5 to 7 are made on Opus. The desk then stops and gives the measured usage."
  },
  "last_closed": {
   "name": "Translation batches 0, 1, 2 and 3",
@@ -42,7 +42,7 @@
   },
   {
    "name": "Translation, all languages",
-   "what": "Seven batches, one at a time. Batches 4 to 7 start on the word of the operator.",
+   "what": "Seven batches, one at a time. Batches 5 to 7 start on the word of the operator.",
    "rows": []
   },
   {

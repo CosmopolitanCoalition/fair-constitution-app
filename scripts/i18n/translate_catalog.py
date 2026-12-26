@@ -533,7 +533,7 @@ PLACEHOLDER = re.compile(r"(?<!\{')\{([A-Za-z_$][\w$]*)\}")
 # and \w or \b would swallow the suffix into the token and reject a correct
 # translation (714 ID and 252 Laravel rejections after the 2026-09-16 pass).
 LARAVEL_TOKEN = re.compile(r"(?<![A-Za-z0-9_:]):[A-Za-z_][A-Za-z0-9_]*")
-ID_TOKEN = re.compile(r"(?<![A-Za-z0-9])(?:R|WF|F|I|CLK)-[\dA-Z]+(?:-[\dA-Z]+)*(?![0-9A-Z])")
+ID_TOKEN = re.compile(r"(?<![A-Za-z0-9])(?:R|WF|F|I|CLK)-(?![A-Z][a-z])[\dA-Z]+(?:-[\dA-Z]+)*(?![0-9A-Z])")
 # Citations carry section RANGES with an en-dash in this repo's copy
 # ("Art. V §1–2 · CLK-05"), and a regex that stops at §1 leaves "–2" exposed to
 # the model, which then "translates" it. Match the whole citation or none of it.
@@ -1762,6 +1762,8 @@ def self_test() -> int:
     check("a Korean particle on an ID token is not an alteration", qa("Filed under F-LEG-017 today.", "오늘 F-LEG-017에 따라 제출되었습니다.", "Kore") is None)
     check("a Korean counter on a Laravel token is not a mismatch", qa(":count seats are open", ":count개의 좌석이 열려 있습니다", "Kore") is None)
     check("an Armenian case ending on an ID token is not an alteration", qa("See CLK-06 for the clock.", "Տես CLK-06-ը ժամացույցի համար։", "Armn") is None)
+    check("a Zulu prefix before a word is not an ID token", qa("Atlas of the mesh", "I-Atlas ye-mesh", "Latn") is None)
+    check("a level code after a prefix letter is still a token", ID_TOKEN.findall("I-ADM and F-IND-001ka") == ["I-ADM", "F-IND-001"])
     check("a changed ID token is still caught", qa("See CLK-06.", "Տես CLK-07-ը։", "Armn") == "ID token altered")
     check("a value that touches a word is a token in every script",
           qa("Voicemail:value.", "وائس میل:value۔", "Arab") is None
