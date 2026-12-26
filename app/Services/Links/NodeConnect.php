@@ -452,6 +452,7 @@ class NodeConnect
             }
         }
         $this->pruneIncoming();
+        JoinAlerts::connection($wire);
 
         return [200, ['state' => 'pending']];
     }

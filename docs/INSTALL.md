@@ -64,12 +64,18 @@ format it. Choose **Cancel**: the stick is right.
 
 Statecraft runs on a system called Debian. Its installer asks:
 
-1. The language, the country and the keyboard.
-2. Your name, a short account name, and a password. **Write the password down.** It is for the computer
-   itself. You make your Statecraft account later.
-3. The name of the PC. Any short name is good, for example `kitchen`.
-4. The disk. Look at the size of each disk, so that you do not choose the wrong one or the stick.
-5. A last question before anything is written. **Yes** erases the disk.
+1. The language, the country and the keyboard. Move with the arrow keys, and press Enter to go on.
+2. Your name, a short account name, and a password two times. **Write the password down.** It is for the
+   computer itself. You make your Statecraft account later.
+3. The time zone, when your country has more than one.
+4. The name of the PC. Any short name is good, for example `kitchen`.
+5. How to use the disk. Choose **Guided - use entire disk**.
+6. The disk. When there is more than one, look at the size of each, so that you do not choose the wrong one.
+7. A list of what will be made. Choose **Finish partitioning and write changes to disk**.
+8. The last question, **Write the changes to disks?** It names the disk. **Yes** erases it.
+
+A PC with no network card asks the name of the PC first. Now the installer copies about 20 GB from the stick to
+the disk. This takes from 5 minutes to an hour, and the screen shows the copied amount.
 
 ### 4. Wait for the first start
 

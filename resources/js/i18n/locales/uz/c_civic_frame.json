@@ -466,7 +466,6 @@
   "rc_ax_feedback": "Agar bu yerda biror narsani ko'rish, ishlatish yoki tushunish qiyin bo'lsa, bu nuqson. Uni ilova ichidan xabar qiling yoki Cosmopolitan Coalition'ga ayting.",
   "rc_ax_i18n": "Barcha joylashuvlar mantiqiy xususiyatlardan foydalanadi, shuning uchun o'ngdan chapga yozuvlar to'g'ri aks etadi. Til almashtirgich har bir sahifada bor.",
   "rc_ax_intro": "Qobiliyati, tili, yozuvi, qurilmasi yoki aloqasidan qat'i nazar, har kim bu ilovadan foydalana olishi shart. Bu sahifada ilova buning uchun nima qilishi va nima hali hal qilinmagani aytilgan.",
-  "rc_ax_limit_testing": "Har bir sahifada avtomatik tekshiruvlar ishlaydi. Ekran o'quvchisi, tugma-kalit yoki ovozli boshqaruvdan foydalanadigan odamlar bilan sinovlar hali oldinda.",
   "rc_ax_limit_translation": "Aksariyat tarjimalar mashina tomonidan qilingan va noqulay o'qilishi mumkin. Har bir ochiq reyestr yozuvi tarjimasini inson ko'rib chiqqanmi, shuni ko'rsatadi. Asl matn doim huquqiy matndir.",
   "rc_ck_counts": "Soatlar",
   "rc_ck_empty": "Bu serverdagi reyestrda soatlar yo'q.",

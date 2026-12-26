@@ -466,7 +466,6 @@
   "rc_ax_feedback": "Se qualcosa qui è difficile da vedere, usare o capire, è un difetto. Segnalalo dall'interno dell'app, o informa la Cosmopolitan Coalition.",
   "rc_ax_i18n": "Tutta l'impaginazione usa proprietà logiche, così le scritture da destra a sinistra si specchiano correttamente. Il selettore della lingua è in ogni pagina.",
   "rc_ax_intro": "Tutti devono poter usare questa app, qualunque sia la loro capacità, lingua, scrittura, dispositivo o connessione. Questa pagina spiega cosa fa l'app a questo scopo e cosa resta ancora aperto.",
-  "rc_ax_limit_testing": "Su ogni pagina si eseguono controlli automatici. Le prove con persone che usano un lettore di schermo, un sensore o il controllo vocale devono ancora essere fatte.",
   "rc_ax_limit_translation": "La maggior parte delle traduzioni è automatica e può risultare poco scorrevole. Ogni registro pubblico mostra se una persona ne ha rivisto la traduzione. Il testo originale è sempre il testo che fa fede legalmente.",
   "rc_ck_counts": "Gli orologi",
   "rc_ck_empty": "Nel registro di questo computer non ci sono orologi.",

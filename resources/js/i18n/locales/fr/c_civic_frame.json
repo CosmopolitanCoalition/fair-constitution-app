@@ -466,7 +466,6 @@
   "rc_ax_feedback": "Si quelque chose ici est difficile à voir, à utiliser ou à comprendre, c'est un défaut. Signalez-le depuis l'application, ou informez la Cosmopolitan Coalition.",
   "rc_ax_i18n": "Toute la mise en page utilise des propriétés logiques, pour que les écritures de droite à gauche s'affichent correctement en miroir. Le sélecteur de langue est sur chaque page.",
   "rc_ax_intro": "Tout le monde doit pouvoir utiliser cette application, quels que soient ses capacités, sa langue, son écriture, son appareil ou sa connexion. Cette page indique ce que l'application fait pour cela et ce qui reste à faire.",
-  "rc_ax_limit_testing": "Des vérifications automatiques s'exécutent sur chaque page. Les essais avec des personnes qui utilisent un lecteur d'écran, un contacteur ou la commande vocale restent à faire.",
   "rc_ax_limit_translation": "La plupart des traductions sont faites par une machine et peuvent contenir des formulations maladroites. Chaque document public indique si une personne a relu sa traduction. Le texte original est toujours le texte qui fait foi.",
   "rc_ck_counts": "Les horloges",
   "rc_ck_empty": "Aucune horloge ne figure au registre sur ce boîtier.",

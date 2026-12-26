@@ -97,6 +97,37 @@ assert_eq "a separate boot partition decides" "$(boot_disk $'/dev/sdb2 on /targe
 assert_eq "an unusual layout: the installer asks" "$(boot_disk '/dev/mapper/vg-root on /target type ext4 (rw)')" ""
 assert_contains "the name question arms that step" "$USB/ask-name.sh" "sh /cdrom/statecraft/boot-disk.sh"
 
+# The question for the name also takes the stick out of the list of disks. The debconf program of the
+# installer is a stub: it answers from two shell variables.
+N="$T/name"; mkdir -p "$N"
+cat > "$N/confmodule" <<'STUB'
+SEEN="${STUB_SEEN:-false}"; VALUE="${STUB_VALUE:-}"
+db_fget() { RET="$SEEN"; }; db_get() { RET="$VALUE"; }; db_set() { VALUE="$2"; }; db_fset() { :; }
+db_input() { echo asked >> "$STUB_NAME/asked"; VALUE="${STUB_ANSWER:-}"; }; db_go() { :; }
+STUB
+printf 'for partdev in $PARTDEVS; do\n\tset -- $partdev\n\t\tdevice=$1\n\t\techo "$device"\ndone\n' > "$N/list.real"
+sed -e "s#/usr/share/debconf/confmodule#$N/confmodule#" -e "s#/usr/lib/post-base-installer.d#$N/hooks#" -e "s#/tmp/statecraft-hostname#$N/hostname#" "$USB/ask-name.sh" > "$N/ask-name.sh"
+ask_name() { # MOUNT LINE; the disks that the installer lists after it
+  cp "$N/list.real" "$N/list"; rm -f "$N/asked" "$N/hostname"; printf '%s\n' "$1" > "$N/mounts"
+  STUB_NAME="$N" CGA_MOUNTS="$N/mounts" CGA_SYS_BLOCK="$N/block" CGA_PARTMAN_LIST="$N/list" sh "$N/ask-name.sh"
+  PARTDEVS="/dev/sda /dev/sdaa /dev/vda" sh -e "$N/list" | tr '\n' ' '
+}
+mkdir -p "$N/sys/sda/sda1" "$N/block"; : > "$N/sys/sda/sda1/partition"; ln -s "$N/sys/sda/sda1" "$N/block/sda1"; ln -s "$N/sys/sda" "$N/block/sda"
+export STUB_ANSWER=kitchen
+assert_eq "a stick with a raw copy is not in the list of disks" "$(ask_name '/dev/sda /cdrom iso9660 ro 0 0')" "/dev/sdaa /dev/vda "
+assert_eq "the name of the person is kept" "$(cat "$N/hostname")" "kitchen"
+assert_eq "a stick with a file copy is not in the list of disks" "$(ask_name '/dev/sda1 /cdrom vfat ro 0 0')" "/dev/sdaa /dev/vda "
+assert_eq "with no known stick every disk is in the list" "$(ask_name 'tmpfs /tmp tmpfs rw 0 0')" "/dev/sda /dev/sdaa /dev/vda "
+export STUB_SEEN=true STUB_VALUE=Office
+ask_name '/dev/sda /cdrom iso9660 ro 0 0' > /dev/null
+assert_eq "a name that the installer asked before is taken" "$(cat "$N/hostname")" "office"
+assert_eq "and the person is not asked again" "$([ -e "$N/asked" ] && echo asked)" ""
+export STUB_VALUE='bad name'
+ask_name '/dev/sda /cdrom iso9660 ro 0 0' > /dev/null
+assert_eq "a wrong name is asked again" "$(cat "$N/hostname")" "kitchen"
+unset STUB_SEEN STUB_VALUE STUB_ANSWER
+assert_contains "a PC with no network card shows no list of drivers" "$P" 'd-i ethdetect/module_select select no ethernet card'
+
 # ── (3) the last step of the installer ─────────────────────────────────────────────────────────
 echo "(3) the last step of the installer"
 L="$T/late"; export STUB_LOG="$L/log"; mkdir -p "$L/cdrom/statecraft/images" "$L/target"
@@ -117,6 +148,19 @@ assert_contains "the first start gets the account the person made" "$L/target/op
 assert_contains "the first start speaks the language the person chose" "$L/target/opt/statecraft-usb/box.conf" "CGA_SETUP_LANG=es"
 assert_file "the disk is marked, so the stick does not install a second time" "$L/target/boot/statecraft-box"
 assert_contains "the first start is armed in the new system" "$L/log" "in-target systemctl enable statecraft-firstboot.service"
+# The copy takes minutes, so the installer shows the copied amount (its programs are stubs here).
+stub "$L/bin" debconf-loadtemplate 'exit 0'
+printf 'db_subst() { echo "$2=$3" >> "$LATE_SEEN"; }; db_progress() { echo "$1 $2" >> "$LATE_SEEN"; }\n' > "$L/confmodule"
+stub "$L/bin" cp '/bin/cp "$@"; case "$1" in -a) sleep 1;; esac'
+rm -rf "$L/target/opt"; export LATE_SEEN="$L/seen"
+DEBIAN_HAS_FRONTEND=1 LATE_CONFMODULE="$L/confmodule" LATE_STEP=0.2 PATH="$L/bin:$REAL_PATH" LATE_NAME_FILE="$L/name" LATE_CDROM="$L/cdrom" LATE_TARGET="$L/target" sh "$USB/late.sh"; rc=$?
+assert_eq "the copy with a progress line ends well" "$rc" "0"
+assert_contains "the screen shows the copied amount" "$L/seen" "INFO statecraft/copy"
+assert_file "the files are on the disk after it" "$L/target/opt/statecraft-usb/images/01-a.tar"
+stub "$L/bin" cp 'case "$1" in -a) exit 1;; *) /bin/cp "$@";; esac'
+PATH="$L/bin:$REAL_PATH" LATE_NAME_FILE="$L/name" LATE_CDROM="$L/cdrom" LATE_TARGET="$L/target" sh "$USB/late.sh" 2>/dev/null; rc=$?
+assert_eq "a copy that fails stops the installer step" "$rc" "1"
+rm -f "$L/bin/cp"
 rm -rf "$L/cdrom/statecraft"
 PATH="$L/bin:$REAL_PATH" LATE_NAME_FILE="$L/name" LATE_CDROM="$L/cdrom" LATE_TARGET="$L/target" sh "$USB/late.sh" 2>/dev/null; rc=$?
 assert_eq "a stick with no Statecraft files stops the installer step" "$rc" "1"

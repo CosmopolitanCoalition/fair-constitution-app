@@ -360,6 +360,7 @@ class JoinApproval
 
             return ['state' => 'approved', 'wire_id' => $wire, 'scopes' => $scopes, 'decided_by_name' => (string) ($row->decided_by_name ?? '')];
         }
+        JoinAlerts::request($id);
 
         return ['state' => 'pending', 'wire_id' => $wire];
     }

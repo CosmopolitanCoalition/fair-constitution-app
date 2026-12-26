@@ -602,7 +602,7 @@
   "rc_ts_refused": "Refused",
   "rc_ax_intro": "Everyone must be able to use this app, whatever their ability, language, script, device or connection. This page states what the app does for that, and what is still open.",
   "rc_ax_limit_translation": "Most translations are made by machine and can read awkwardly. Each public record shows whether a person has reviewed its translation. The original text is always the legal text.",
-  "rc_ax_limit_testing": "Automated checks run on every page. Walkthroughs with people who use a screen reader, a switch or voice control are still to come.",
+  "rc_ax_limit_testing": "Automated checks run on the pages, but not on every page yet. Walkthroughs with people who use a screen reader, a switch or voice control are still to come.",
   "rc_ax_i18n": "All layout uses logical properties, so right-to-left scripts mirror correctly. The language switcher is on every page.",
   "rc_ax_feedback": "If anything here is hard to see, use or understand, that is a defect. Report it from inside the app, or tell the Cosmopolitan Coalition.",
   "rc_at_now": "The world right now",

@@ -14,7 +14,23 @@ dest="$target/opt/statecraft-usb"
 
 [ -f "$src/firstboot.sh" ] || { echo "late.sh: no Statecraft files at $src" >&2; exit 1; }
 mkdir -p "$dest" "$target/etc/systemd/system"
-cp -a "$src/." "$dest/"
+# The files are some 20 GB, so the copy takes minutes. The screen of the installer shows how much is
+# copied: "Statecraft: 3400 / 20400 MB". The line needs no translation.
+show=""
+if [ -n "${DEBIAN_HAS_FRONTEND:-}" ] && [ -r "${LATE_CONFMODULE:-/usr/share/debconf/confmodule}" ]; then
+  printf 'Template: statecraft/copy\nType: text\nDescription: Statecraft: ${DONE} / ${TOTAL} MB\n' > /tmp/statecraft.templates
+  if debconf-loadtemplate statecraft /tmp/statecraft.templates; then . "${LATE_CONFMODULE:-/usr/share/debconf/confmodule}"; show=1; fi
+fi
+total=$(( $(du -sk "$src" | cut -f1) / 1024 ))
+cp -a "$src/." "$dest/" &
+copy=$!
+while [ -n "$show" ] && kill -0 "$copy" 2>/dev/null; do
+  db_subst statecraft/copy DONE "$(( $(du -sk "$dest" | cut -f1) / 1024 ))" || true
+  db_subst statecraft/copy TOTAL "$total" || true
+  db_progress INFO statecraft/copy || true
+  sleep "${LATE_STEP:-3}"
+done
+wait "$copy" || { echo "late.sh: the files of the stick could not be copied" >&2; exit 1; }
 cp "$src/statecraft-firstboot.service" "$target/etc/systemd/system/statecraft-firstboot.service"
 chmod 644 "$target/etc/systemd/system/statecraft-firstboot.service"
 # The answer file sets up no network, so the installer may leave its own host name.

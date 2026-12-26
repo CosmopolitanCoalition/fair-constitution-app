@@ -466,7 +466,6 @@
   "rc_ax_feedback": "Kung may anumang mahirap makita, gamitin o maunawaan dito, depekto iyon. Iulat ito mula sa loob ng app, o sabihin sa Cosmopolitan Coalition.",
   "rc_ax_i18n": "Gumagamit ang lahat ng layout ng mga logical property, kaya tama ang pagkakabaligtad ng mga sulat na mula kanan pakaliwa. Nasa bawat pahina ang pampalit ng wika.",
   "rc_ax_intro": "Dapat magamit ng lahat ang app na ito, anuman ang kakayahan, wika, sulat, device o koneksyon nila. Sinasabi ng pahinang ito kung ano ang ginagawa ng app para doon, at kung ano ang hindi pa tapos.",
-  "rc_ax_limit_testing": "Tumatakbo sa bawat pahina ang mga awtomatikong pagsusuri. Gagawin pa ang mga pagsubok kasama ng mga taong gumagamit ng screen reader, switch o kontrol sa boses.",
   "rc_ax_limit_translation": "Gawa ng makina ang karamihan ng mga salin at maaaring hindi natural basahin. Ipinapakita ng bawat pampublikong rekord kung may taong sumuri sa salin nito. Ang orihinal na teksto ang laging legal na teksto.",
   "rc_ck_counts": "Ang mga orasan",
   "rc_ck_empty": "Walang orasan sa rehistro ng box na ito.",

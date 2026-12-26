@@ -466,7 +466,6 @@
   "rc_ax_feedback": "Dacă ceva de aici este greu de văzut, de folosit sau de înțeles, este un defect. Raportează-l din aplicație sau spune-i Coaliției Cosmopolite.",
   "rc_ax_i18n": "Toată așezarea folosește proprietăți logice, așa că scrierile de la dreapta la stânga se oglindesc corect. Selectorul de limbă este pe fiecare pagină.",
   "rc_ax_intro": "Toți trebuie să poată folosi această aplicație, indiferent de abilitate, limbă, scriere, dispozitiv sau conexiune. Această pagină spune ce face aplicația pentru aceasta și ce a rămas de făcut.",
-  "rc_ax_limit_testing": "Pe fiecare pagină rulează verificări automate. Parcurgerile cu persoane care folosesc un cititor de ecran, un comutator sau comanda vocală urmează.",
   "rc_ax_limit_translation": "Cele mai multe traduceri sunt automate și pot suna stângaci. Fiecare registru public arată dacă o persoană i-a verificat traducerea. Textul original este întotdeauna textul legal.",
   "rc_ck_counts": "Ceasurile",
   "rc_ck_empty": "Nu există ceasuri în registru pe acest server.",

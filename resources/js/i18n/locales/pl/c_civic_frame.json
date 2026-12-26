@@ -466,7 +466,6 @@
   "rc_ax_feedback": "Jeśli coś tutaj trudno zobaczyć, użyć lub zrozumieć, to jest to wada. Zgłoś ją w aplikacji albo powiedz o niej organizacji Cosmopolitan Coalition.",
   "rc_ax_i18n": "Cały układ używa właściwości logicznych, więc pisma od prawej do lewej odbijają się poprawnie. Przełącznik języka jest na każdej stronie.",
   "rc_ax_intro": "Z tej aplikacji musi móc korzystać każdy, niezależnie od sprawności, języka, pisma, urządzenia i połączenia. Ta strona mówi, co aplikacja robi w tym celu i co jeszcze zostało do zrobienia.",
-  "rc_ax_limit_testing": "Na każdej stronie działają automatyczne kontrole. Przejścia przez aplikację z osobami, które używają czytnika ekranu, przełącznika lub sterowania głosem, są jeszcze przed nami.",
   "rc_ax_limit_translation": "Większość tłumaczeń wykonuje maszyna i mogą one brzmieć niezręcznie. Każdy wpis w rejestrze publicznym pokazuje, czy jego tłumaczenie sprawdził człowiek. Tekstem prawnym jest zawsze tekst oryginalny.",
   "rc_ck_counts": "Zegary",
   "rc_ck_empty": "W rejestrze na tym serwerze nie ma zegarów.",

@@ -145,7 +145,9 @@ class JoinLinks
         ]);
         $this->record($id, 'sent', $by, null, ['kind' => $kind, 'scopes' => $scopes]);
         // join-approval lane (W-0615): a body set to accept with no approval accepts the request at once.
-        app(JoinApproval::class)->acceptIfOpen($id, false);
+        if (! app(JoinApproval::class)->acceptIfOpen($id, false)) {
+            JoinAlerts::request($id);
+        }
 
         return null;
     }
@@ -673,6 +675,7 @@ class JoinLinks
         if (app(JoinApproval::class)->acceptIfOpen($newId, true)) {
             return [200, ['state' => 'approved']];
         }
+        JoinAlerts::request($newId);
 
         return [200, ['state' => 'pending']];
     }
