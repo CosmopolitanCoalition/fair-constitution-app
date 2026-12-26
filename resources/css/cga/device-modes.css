@@ -44,6 +44,9 @@
   --target-min: 4.5rem;
   --ui-scale: 1.25;
 }
+/* A page without the frame (sign-in, register) carries only its own space at the end. The bar at the bottom is
+   taller here and covered the last line of the page, so the page ends above the bar (WCAG 2.4.11). */
+html[data-device="car"] body:not(:has(.app-shell)):has(.cmdbar) { padding-block-end: 7rem; }
 
 /* The scale moves the root text size. Every rem size on the page follows it.
    The person's text size (--text-scale, cga/appearance.css) multiplies it. */
