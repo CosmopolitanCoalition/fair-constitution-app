@@ -101,15 +101,15 @@ assert_contains "the name question arms that step" "$USB/ask-name.sh" "sh /cdrom
 # installer is a stub: it answers from two shell variables.
 N="$T/name"; mkdir -p "$N"
 cat > "$N/confmodule" <<'STUB'
-SEEN="${STUB_SEEN:-false}"; VALUE="${STUB_VALUE:-}"
-db_fget() { RET="$SEEN"; }; db_get() { RET="$VALUE"; }; db_set() { VALUE="$2"; }; db_fset() { :; }
+VALUE=""
+db_get() { RET="$VALUE"; }; db_set() { VALUE="$2"; }; db_fset() { :; }
 db_input() { echo asked >> "$STUB_NAME/asked"; VALUE="${STUB_ANSWER:-}"; }; db_go() { :; }
 STUB
 printf 'for partdev in $PARTDEVS; do\n\tset -- $partdev\n\t\tdevice=$1\n\t\techo "$device"\ndone\n' > "$N/list.real"
 sed -e "s#/usr/share/debconf/confmodule#$N/confmodule#" -e "s#/usr/lib/post-base-installer.d#$N/hooks#" -e "s#/tmp/statecraft-hostname#$N/hostname#" "$USB/ask-name.sh" > "$N/ask-name.sh"
 ask_name() { # MOUNT LINE; the disks that the installer lists after it
   cp "$N/list.real" "$N/list"; rm -f "$N/asked" "$N/hostname"; printf '%s\n' "$1" > "$N/mounts"
-  STUB_NAME="$N" CGA_MOUNTS="$N/mounts" CGA_SYS_BLOCK="$N/block" CGA_PARTMAN_LIST="$N/list" sh "$N/ask-name.sh"
+  STUB_NAME="$N" CGA_MOUNTS="$N/mounts" CGA_SYS_BLOCK="$N/block" CGA_PARTMAN_LIST="$N/list" CGA_HOSTNAME_FILE="$N/typed" sh "$N/ask-name.sh"
   PARTDEVS="/dev/sda /dev/sdaa /dev/vda" sh -e "$N/list" | tr '\n' ' '
 }
 mkdir -p "$N/sys/sda/sda1" "$N/block"; : > "$N/sys/sda/sda1/partition"; ln -s "$N/sys/sda/sda1" "$N/block/sda1"; ln -s "$N/sys/sda" "$N/block/sda"
@@ -118,14 +118,14 @@ assert_eq "a stick with a raw copy is not in the list of disks" "$(ask_name '/de
 assert_eq "the name of the person is kept" "$(cat "$N/hostname")" "kitchen"
 assert_eq "a stick with a file copy is not in the list of disks" "$(ask_name '/dev/sda1 /cdrom vfat ro 0 0')" "/dev/sdaa /dev/vda "
 assert_eq "with no known stick every disk is in the list" "$(ask_name 'tmpfs /tmp tmpfs rw 0 0')" "/dev/sda /dev/sdaa /dev/vda "
-export STUB_SEEN=true STUB_VALUE=Office
+echo Office > "$N/typed"
 ask_name '/dev/sda /cdrom iso9660 ro 0 0' > /dev/null
 assert_eq "a name that the installer asked before is taken" "$(cat "$N/hostname")" "office"
 assert_eq "and the person is not asked again" "$([ -e "$N/asked" ] && echo asked)" ""
-export STUB_VALUE='bad name'
+echo 'bad name' > "$N/typed"
 ask_name '/dev/sda /cdrom iso9660 ro 0 0' > /dev/null
 assert_eq "a wrong name is asked again" "$(cat "$N/hostname")" "kitchen"
-unset STUB_SEEN STUB_VALUE STUB_ANSWER
+rm -f "$N/typed"; unset STUB_ANSWER
 assert_contains "a PC with no network card shows no list of drivers" "$P" 'd-i ethdetect/module_select select no ethernet card'
 
 # ── (3) the last step of the installer ─────────────────────────────────────────────────────────
@@ -137,6 +137,8 @@ mkdir -p "$L/target/etc/default"; printf 'root:x:0:0::/root:/bin/sh\nana:x:1000:
 printf 'LANG="es_ES.UTF-8"\n' > "$L/target/etc/default/locale"; : > "$L/cdrom/statecraft/setup_text.es.env"; printf 'kitchen\n' > "$L/name"
 printf 'ACCOUNT=box\nHOSTNAME=statecraft\n' > "$L/cdrom/statecraft/usb.conf"
 stub "$L/bin" in-target 'exit 0'
+# The installer has no du. With the du of this machine the test passed, and the real installer stopped here.
+stub "$L/bin" du 'exit 127'
 PATH="$L/bin:$REAL_PATH" LATE_NAME_FILE="$L/name" LATE_CDROM="$L/cdrom" LATE_TARGET="$L/target" sh "$USB/late.sh"; rc=$?
 assert_eq "late.sh ends well" "$rc" "0"
 assert_file "the install script is on the disk" "$L/target/opt/statecraft-usb/firstboot.sh"
@@ -157,6 +159,11 @@ DEBIAN_HAS_FRONTEND=1 LATE_CONFMODULE="$L/confmodule" LATE_STEP=0.2 PATH="$L/bin
 assert_eq "the copy with a progress line ends well" "$rc" "0"
 assert_contains "the screen shows the copied amount" "$L/seen" "INFO statecraft/copy"
 assert_file "the files are on the disk after it" "$L/target/opt/statecraft-usb/images/01-a.tar"
+assert_eq "the amount is a number" "$(grep -c '^TOTAL=[0-9][0-9]*$' "$L/seen" | sed 's/^[1-9][0-9]*$/yes/')" "yes"
+stub "$L/bin" df 'exit 1'; rm -rf "$L/target/opt"
+DEBIAN_HAS_FRONTEND=1 LATE_CONFMODULE="$L/confmodule" LATE_STEP=0.2 PATH="$L/bin:$REAL_PATH" LATE_NAME_FILE="$L/name" LATE_CDROM="$L/cdrom" LATE_TARGET="$L/target" sh "$USB/late.sh"; rc=$?
+assert_eq "an amount that cannot be read does not stop the copy" "$rc" "0"
+rm -f "$L/bin/df"
 stub "$L/bin" cp 'case "$1" in -a) exit 1;; *) /bin/cp "$@";; esac'
 PATH="$L/bin:$REAL_PATH" LATE_NAME_FILE="$L/name" LATE_CDROM="$L/cdrom" LATE_TARGET="$L/target" sh "$USB/late.sh" 2>/dev/null; rc=$?
 assert_eq "a copy that fails stops the installer step" "$rc" "1"

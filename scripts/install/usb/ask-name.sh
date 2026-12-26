@@ -33,12 +33,12 @@ esac
 
 name="$(sed -n 's/^HOSTNAME=\([a-z0-9-]*\)$/\1/p' /cdrom/statecraft/usb.conf | head -n 1)"
 name="${name:-statecraft}"
-seen=false
-if db_fget netcfg/get_hostname seen; then seen="$RET"; fi
-if [ "$seen" = true ] && db_get netcfg/get_hostname; then
-  answer="$(printf '%s' "$RET" | tr 'A-Z' 'a-z')"
+# The installer writes the name that a person typed to /etc/hostname at once. Its own mark for an answered
+# question stays off there (read in a virtual PC, 2026-12-26), so the file is the sign.
+if [ -s "${CGA_HOSTNAME_FILE:-/etc/hostname}" ]; then
+  answer="$(head -n 1 "${CGA_HOSTNAME_FILE:-/etc/hostname}" | tr 'A-Z' 'a-z')"
   case "$answer" in
-    ''|-*|*-|*[!a-z0-9-]*) ;;
+    ''|localhost|-*|*-|*[!a-z0-9-]*) ;;
     *) if [ "${#answer}" -le 63 ]; then printf '%s\n' "$answer" > /tmp/statecraft-hostname; exit 0; fi ;;
   esac
 fi

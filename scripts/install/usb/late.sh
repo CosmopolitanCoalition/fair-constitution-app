@@ -21,11 +21,14 @@ if [ -n "${DEBIAN_HAS_FRONTEND:-}" ] && [ -r "${LATE_CONFMODULE:-/usr/share/debc
   printf 'Template: statecraft/copy\nType: text\nDescription: Statecraft: ${DONE} / ${TOTAL} MB\n' > /tmp/statecraft.templates
   if debconf-loadtemplate statecraft /tmp/statecraft.templates; then . "${LATE_CONFMODULE:-/usr/share/debconf/confmodule}"; show=1; fi
 fi
-total=$(( $(du -sk "$src" | cut -f1) / 1024 ))
+# The numbers come from df: the installer has no du, and that stopped the copy (virtual PC, 2026-12-26). A number
+# that cannot be read is 0. It never stops the copy.
+used_mb() { _u="$(df -k "$1" 2>/dev/null | awk 'NR > 1 { u = $(NF - 3) } END { print int(u / 1024) }')" || _u=0; echo "${_u:-0}"; }
+total="$(used_mb "$src")"; before="$(used_mb "$dest")"
 cp -a "$src/." "$dest/" &
 copy=$!
 while [ -n "$show" ] && kill -0 "$copy" 2>/dev/null; do
-  db_subst statecraft/copy DONE "$(( $(du -sk "$dest" | cut -f1) / 1024 ))" || true
+  db_subst statecraft/copy DONE "$(( $(used_mb "$dest") - before ))" || true
   db_subst statecraft/copy TOTAL "$total" || true
   db_progress INFO statecraft/copy || true
   sleep "${LATE_STEP:-3}"
