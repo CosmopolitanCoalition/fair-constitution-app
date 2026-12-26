@@ -18,11 +18,27 @@ cp -a "$src/." "$dest/"
 cp "$src/statecraft-firstboot.service" "$target/etc/systemd/system/statecraft-firstboot.service"
 chmod 644 "$target/etc/systemd/system/statecraft-firstboot.service"
 # The answer file sets up no network, so the installer may leave its own host name.
-name="$(sed -n 's/^HOSTNAME=\([a-z0-9-]*\)$/\1/p' "$src/usb.conf" 2>/dev/null | head -n 1)"
+asked="${LATE_NAME_FILE:-/tmp/statecraft-hostname}"
+name="$(sed -n 's/^\([a-z0-9-]*\)$/\1/p' "$asked" 2>/dev/null | head -n 1)"
+[ -n "$name" ] || name="$(sed -n 's/^HOSTNAME=\([a-z0-9-]*\)$/\1/p' "$src/usb.conf" 2>/dev/null | head -n 1)"
 if [ -n "$name" ] && [ -d "$target/etc" ]; then
   echo "$name" > "$target/etc/hostname"
   printf '127.0.0.1\tlocalhost\n127.0.1.1\t%s\n' "$name" > "$target/etc/hosts"
 fi
+# What the person answered goes to box.conf, which the first start reads after usb.conf: the account they
+# made (the first person account of the new system) and their language, when the stick has its words.
+box="$dest/box.conf"
+: > "$box"
+account="$(awk -F: '$3 == 1000 { print $1; exit }' "$target/etc/passwd" 2>/dev/null || true)"
+[ -z "$account" ] || echo "ACCOUNT=$account" >> "$box"
+loc="$(sed -n 's/^LANG="\{0,1\}\([A-Za-z_]*\).*/\1/p' "$target/etc/default/locale" "$target/etc/locale.conf" 2>/dev/null | head -n 1)"
+case "$loc" in
+  zh_TW*|zh_HK*) lang=zh-Hant ;;
+  zh*) lang=zh-Hans ;;
+  tl*) lang=fil ;;
+  *) lang="${loc%%_*}" ;;
+esac
+if [ -n "$lang" ] && [ -f "$src/setup_text.$lang.env" ]; then echo "CGA_SETUP_LANG=$lang" >> "$box"; fi
 # The boot menu of the stick looks for this file: a stick that stays in the PC after the install starts
 # the installed system, and does not install a second time.
 mkdir -p "$target/boot"

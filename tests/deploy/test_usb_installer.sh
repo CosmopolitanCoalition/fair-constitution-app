@@ -8,10 +8,9 @@
 # runuser, chown, in-target, list-devices, mount). No installer runs, no disk is written, no
 # network is used, and no file outside the temp folders is touched.
 #
-#   (1) the answer file   every question of the Debian installer has its answer; no network and no
-#                         mirror; no password and no key; the disk comes from pick-disk.sh; the
-#                         last step is late.sh
-#   (2) the disk          the first disk that is not the stick; no disk gives nothing and exit 1
+#   (1) the answer file   the person answers the language, the account, the password and the disk; no
+#                         network and no mirror; no password and no key; the last step is late.sh
+#   (2) the start program goes to the disk of the new system, never to the stick
 #   (3) the last step     late.sh copies the files of the stick and arms the first start
 #   (4) the image         build-usb.sh refuses a Debian image that differs from its sha256 (3),
 #                         code with no built interface (4), a changed map baseline file (5) and
@@ -65,57 +64,61 @@ stub() {
 # ── (1) the answer file ────────────────────────────────────────────────────────────────────────
 echo "(1) the answer file"
 P="$USB/preseed.cfg"
-for key in 'debian-installer/locale string' 'keyboard-configuration/xkb-keymap select' 'netcfg/get_hostname string' \
-  'passwd/root-login boolean false' 'passwd/username string statecraft' 'clock-setup/utc boolean true' 'time/zone string' \
-  'partman-auto/method string regular' 'partman-auto/choose_recipe select atomic' 'partman-partitioning/confirm_write_new_label boolean true' \
-  'partman/choose_partition select finish' 'partman/confirm boolean true' 'partman/confirm_nooverwrite boolean true' \
-  'pkgsel/run_tasksel boolean false' 'apt-setup/no_mirror boolean true' 'grub-installer/force-efi-extra-removable boolean true' 'popularity-contest/participate boolean false' 'grub-installer/only_debian boolean true' \
-  'finish-install/reboot_in_progress note'; do
+for key in 'passwd/root-login boolean false' 'clock-setup/utc boolean true' 'partman-auto/choose_recipe select atomic' \
+  'pkgsel/run_tasksel boolean false' 'apt-setup/no_mirror boolean true' 'grub-installer/force-efi-extra-removable boolean true' 'popularity-contest/participate boolean false'; do
   assert_contains "the answer is given: $key" "$P" "$key"
+done
+grep -v '^#' "$P" > "$T/answers"
+for key in debian-installer/locale keyboard-configuration netcfg/get_hostname passwd/user time/zone partman-auto/method partman-auto/disk partman/confirm \
+  partman-partitioning/confirm partman/choose_partition partman-md partman-lvm grub-installer/bootdev finish-install/reboot_in_progress; do
+  assert_absent "the person answers it, not the file: $key" "$T/answers" "$key"
 done
 assert_contains "no network is set up during the install" "$P" 'd-i netcfg/enable boolean false'
 assert_contains "no package mirror is used" "$P" 'd-i apt-setup/use_mirror boolean false'
 assert_contains "no time server is asked" "$P" 'd-i clock-setup/ntp boolean false'
-assert_contains "the disk comes from pick-disk.sh" "$P" 'd-i partman/early_command string disk="$(sh /cdrom/statecraft/pick-disk.sh)"; debconf-set partman-auto/disk "$disk"'
-assert_contains "the boot loader goes to that disk, never to the stick" "$P" 'debconf-set grub-installer/bootdev "$disk"'
-assert_absent "the installer does not choose the disk of the boot loader itself" "$P" "grub-installer/bootdev string"
+assert_contains "the name of the PC is asked before the disk" "$P" 'd-i partman/early_command string sh /cdrom/statecraft/ask-name.sh'
 assert_contains "the last step is late.sh" "$P" 'd-i preseed/late_command string sh /cdrom/statecraft/late.sh'
-assert_contains "the account has a locked password" "$P" 'd-i passwd/user-password-crypted password !'
-pw=$(grep -E '^[^#].*password' "$P" | grep -vc 'user-password-crypted password !$\|allow-password-weak')
-assert_eq "no other password line is in the answer file" "$pw" "0"
+assert_absent "no password is in the answer file" "$T/answers" 'password'
 assert_absent "no key is in the answer file" "$P" 'ssh-'
 assert_absent "no line of the answer file has a Windows line end" "$P" $'\r'
 
-# ── (2) the disk ───────────────────────────────────────────────────────────────────────────────
-echo "(2) the disk"
-D="$T/disk"; export STUB_LOG="$D/log"; mkdir -p "$D"
-stub "$D/bin" list-devices 'printf "%s\n" $STUB_DISKS'
-stub "$D/bin" mount 'echo "$STUB_STICK on /cdrom type iso9660 (ro)"; echo "tmpfs on /run type tmpfs (rw)"'
-out=$(PATH="$D/bin:$REAL_PATH" STUB_DISKS="/dev/sda /dev/sdb" STUB_STICK=/dev/sda1 sh "$USB/pick-disk.sh"); rc=$?
-assert_eq "the stick is the first disk: the second disk is chosen" "$out" "/dev/sdb"
-out=$(PATH="$D/bin:$REAL_PATH" STUB_DISKS="/dev/nvme0n1 /dev/sda" STUB_STICK=/dev/sda sh "$USB/pick-disk.sh")
-assert_eq "the first disk that is not the stick is chosen" "$out" "/dev/nvme0n1"
-out=$(PATH="$D/bin:$REAL_PATH" STUB_DISKS="/dev/sda" STUB_STICK=/dev/sda1 sh "$USB/pick-disk.sh"); rc=$?
-assert_eq "a PC with no disk but the stick: nothing is chosen" "$out|$rc" "|1"
+# ── (2) the disk of the start program ──────────────────────────────────────────────────────────
+echo "(2) the disk of the start program"
+D="$T/disk"; export STUB_LOG="$D/log"; mkdir -p "$D"; : > "$D/log"
+stub "$D/bin" debconf-set 'exit 0'
+stub "$D/bin" mount 'printf "%s\n" "$STUB_MOUNTS"'
+# readlink of a folder that is no link gives the folder, so real folders stand for the links of /sys.
+stub "$D/bin" readlink 'case "$2" in */sdb2) echo "$STUB_SYS/devices/sdb/sdb2";; */nvme0n1p2) echo "$STUB_SYS/devices/nvme0n1/nvme0n1p2";; */sdc1) echo "$STUB_SYS/devices/sdc/sdc1";; esac'
+for part in sdb2 nvme0n1p2 sdc1; do mkdir -p "$D/sys/class/block/$part"; : > "$D/sys/class/block/$part/partition"; done
+boot_disk() { : > "$D/log"; PATH="$D/bin:$REAL_PATH" STUB_SYS="$D/sys" BOOT_SYS="$D/sys" STUB_MOUNTS="$1" sh "$USB/boot-disk.sh"; grep -F debconf-set "$D/log"; }
+assert_eq "the start program goes to the disk of the new system, not to the stick" "$(boot_disk $'/dev/sda1 on /cdrom type vfat (ro)\n/dev/sdb2 on /target type ext4 (rw)')" "debconf-set grub-installer/bootdev /dev/sdb"
+assert_eq "an NVMe disk is named without its partition" "$(boot_disk '/dev/nvme0n1p2 on /target type ext4 (rw)')" "debconf-set grub-installer/bootdev /dev/nvme0n1"
+assert_eq "a separate boot partition decides" "$(boot_disk $'/dev/sdb2 on /target type ext4 (rw)\n/dev/sdc1 on /target/boot type ext4 (rw)')" "debconf-set grub-installer/bootdev /dev/sdc"
+assert_eq "an unusual layout: the installer asks" "$(boot_disk '/dev/mapper/vg-root on /target type ext4 (rw)')" ""
+assert_contains "the name question arms that step" "$USB/ask-name.sh" "sh /cdrom/statecraft/boot-disk.sh"
 
 # ── (3) the last step of the installer ─────────────────────────────────────────────────────────
 echo "(3) the last step of the installer"
 L="$T/late"; export STUB_LOG="$L/log"; mkdir -p "$L/cdrom/statecraft/images" "$L/target"
 cp "$USB/firstboot.sh" "$USB/statecraft-firstboot.service" "$L/cdrom/statecraft/"
 echo img > "$L/cdrom/statecraft/images/01-a.tar"
-mkdir -p "$L/target/etc"; printf 'ACCOUNT=box\nHOSTNAME=kitchen\n' > "$L/cdrom/statecraft/usb.conf"
+mkdir -p "$L/target/etc/default"; printf 'root:x:0:0::/root:/bin/sh\nana:x:1000:1000:Ana,,,:/home/ana:/bin/bash\n' > "$L/target/etc/passwd"
+printf 'LANG="es_ES.UTF-8"\n' > "$L/target/etc/default/locale"; : > "$L/cdrom/statecraft/setup_text.es.env"; printf 'kitchen\n' > "$L/name"
+printf 'ACCOUNT=box\nHOSTNAME=statecraft\n' > "$L/cdrom/statecraft/usb.conf"
 stub "$L/bin" in-target 'exit 0'
-PATH="$L/bin:$REAL_PATH" LATE_CDROM="$L/cdrom" LATE_TARGET="$L/target" sh "$USB/late.sh"; rc=$?
+PATH="$L/bin:$REAL_PATH" LATE_NAME_FILE="$L/name" LATE_CDROM="$L/cdrom" LATE_TARGET="$L/target" sh "$USB/late.sh"; rc=$?
 assert_eq "late.sh ends well" "$rc" "0"
 assert_file "the install script is on the disk" "$L/target/opt/statecraft-usb/firstboot.sh"
 assert_file "the files of the stick are on the disk" "$L/target/opt/statecraft-usb/images/01-a.tar"
 assert_file "the service of the first start is in place" "$L/target/etc/systemd/system/statecraft-firstboot.service"
 assert_eq "the box gets its host name, which the installer without a network does not set" "$(cat "$L/target/etc/hostname")" "kitchen"
 assert_contains "the box finds its own name" "$L/target/etc/hosts" "kitchen"
+assert_contains "the first start gets the account the person made" "$L/target/opt/statecraft-usb/box.conf" "ACCOUNT=ana"
+assert_contains "the first start speaks the language the person chose" "$L/target/opt/statecraft-usb/box.conf" "CGA_SETUP_LANG=es"
 assert_file "the disk is marked, so the stick does not install a second time" "$L/target/boot/statecraft-box"
 assert_contains "the first start is armed in the new system" "$L/log" "in-target systemctl enable statecraft-firstboot.service"
 rm -rf "$L/cdrom/statecraft"
-PATH="$L/bin:$REAL_PATH" LATE_CDROM="$L/cdrom" LATE_TARGET="$L/target" sh "$USB/late.sh" 2>/dev/null; rc=$?
+PATH="$L/bin:$REAL_PATH" LATE_NAME_FILE="$L/name" LATE_CDROM="$L/cdrom" LATE_TARGET="$L/target" sh "$USB/late.sh" 2>/dev/null; rc=$?
 assert_eq "a stick with no Statecraft files stops the installer step" "$rc" "1"
 U="$USB/statecraft-firstboot.service"
 assert_contains "the service runs the install script" "$U" 'ExecStart=/bin/bash /opt/statecraft-usb/firstboot.sh'
@@ -193,12 +196,11 @@ assert_contains "the dry run prints the image step" "$B/out.txt" "[dry run] \$ x
 build env "$GOOD_ISO" CGA_USB_ACCOUNT=box CGA_USB_HOSTNAME=kitchen; rc=$?
 assert_eq "a good run ends well" "$rc" "0"
 S="$B/stage/statecraft"
-for f in preseed.cfg pick-disk.sh late.sh firstboot.sh statecraft-firstboot.service packages.list usb.conf setup_txt.sh setup_text.env PAYLOAD.sha256 \
+for f in preseed.cfg ask-name.sh boot-disk.sh late.sh firstboot.sh statecraft-firstboot.service packages.list usb.conf setup_txt.sh setup_text.env PAYLOAD.sha256 \
   code/statecraft-code.tar.gz images/images.list debs/Packages baseline/out/MANIFEST.tsv baseline/out/baseline_spec.tsv baseline/out/01_jurisdictions.copy.zst; do
   assert_file "the stick holds $f" "$S/$f"
 done
-assert_contains "the answer file names the chosen account" "$S/preseed.cfg" "d-i passwd/username string box"
-assert_contains "the answer file names the chosen host name" "$S/preseed.cfg" "d-i netcfg/get_hostname string kitchen"
+assert_contains "the installer proposes the chosen name of the PC" "$S/usb.conf" "HOSTNAME=kitchen"
 assert_contains "the settings of the first start name the account" "$S/usb.conf" "ACCOUNT=box"
 ( cd "$S" && sha256sum -c --quiet PAYLOAD.sha256 ) > /dev/null 2>&1 && pass "every file of the stick equals the checksum list" || fail "the checksum list does not hold"
 listed=$(grep -c . "$S/PAYLOAD.sha256"); onstick=$(find "$S" -type f ! -name PAYLOAD.sha256 | wc -l | tr -d ' ')
@@ -228,8 +230,9 @@ assert_eq "one xorriso call writes the image" "$(grep -c '^xorriso ' "$B/log")" 
 assert_contains "the boot records of the Debian image are kept" "$B/log" "-boot_image any replay"
 assert_contains "the files of the stick go to /statecraft" "$B/log" "-map $S /statecraft"
 assert_contains "the boot menu of the image is replaced" "$B/log" "/boot/grub/grub.cfg"
-assert_contains "the boot menu says that the disk is erased" "$B/stage/boot/grub.cfg" "erases the first disk of this PC"
-assert_contains "the boot line reads the answer file with no question" "$B/stage/boot/grub.cfg" "auto=true priority=critical locale=en_US.UTF-8 keymap=us preseed/file=/cdrom/statecraft/preseed.cfg"
+assert_contains "the boot menu says that the person chooses the disk" "$B/stage/boot/grub.cfg" "you choose the disk"
+assert_contains "the boot line reads the answer file" "$B/stage/boot/grub.cfg" "vmlinuz preseed/file=/cdrom/statecraft/preseed.cfg"
+assert_absent "the boot line hides no question" "$B/stage/boot/grub.cfg" "priority="
 assert_contains "the BIOS boot menu reads the answer file too" "$B/stage/boot/isolinux.cfg" "preseed/file=/cdrom/statecraft/preseed.cfg"
 assert_file "the image is written" "$B/out/statecraft-usb.iso"
 assert_file "the sha256 of the image is written" "$B/out/statecraft-usb.iso.sha256"
@@ -252,6 +255,12 @@ assert_contains "it says that the box downloads the map data" "$B/out.txt" "The 
 assert_no_path "the small stick carries no map file" "$B/small/statecraft/baseline"
 assert_contains "the first start of the small stick knows it" "$B/small/statecraft/usb.conf" "BASELINE=0"
 assert_absent "a stick with the map files has no such line" "$S/usb.conf" "BASELINE="
+# A file that a FAT32 stick cannot hold is stored in pieces.
+mkdir -p "$B/bigbase"; cp "$B/base/"* "$B/bigbase/"; head -c 2500000 /dev/urandom > "$B/bigbase/01_jurisdictions.copy.zst"
+sed -i "s/^01\tjurisdictions\t.*/01\tjurisdictions\t3\t2500000\t$(sha "$B/bigbase/01_jurisdictions.copy.zst")/" "$B/bigbase/MANIFEST.tsv"
+build env "$GOOD_ISO" CGA_USB_CUT_MB=1 CGA_BASELINE_OUT="$B/bigbase" CGA_USB_STAGE="$B/cut" CGA_USB_OUT="$B/cut-out/usb.iso"; rc=$?
+assert_eq "a stick with a large file is made" "$rc" "0"
+assert_eq "the large file is on the stick in pieces only" "$(ls "$B/cut/statecraft/baseline/out" | grep -c '^01_jurisdictions.copy.zst.cut0[0-2]$')|$(ls "$B/cut/statecraft/baseline/out" | grep -c '^01_jurisdictions.copy.zst$')" "3|0"
 mkdir -p "$B/novendor"; mv "$B/src/vendor" "$B/novendor/"
 stub "$B/dbin" docker 'case "$*" in "exec fc_app test -f /var/www/html/vendor/autoload.php") exit 0;; "exec fc_app tar -C /var/www/html -cf - vendor") tar -C "$STUB_NOVENDOR" -cf - vendor; exit 0;; esac
 exec "$STUB_REAL_DOCKER" "$@"'
@@ -295,6 +304,15 @@ case "$*" in
 esac; exit 0'
 }
 first() { PATH="$F/bin:$REAL_PATH" STUB_DIR="$F" FIRSTBOOT_ROOT="$F/root" FIRSTBOOT_POLL_SECONDS=0 CGA_INSTALL_MODE="${MODE:-full}" "$@" bash "$F/root/opt/statecraft-usb/firstboot.sh" > "$F/out.txt" 2>&1; }
+
+new_box pieces
+rm -rf "$F/root/opt/statecraft-usb"; cp -R "$B/cut/statecraft" "$F/root/opt/statecraft-usb"
+printf 'ACCOUNT=ana\nCGA_SETUP_LANG=xx\n' > "$F/root/opt/statecraft-usb/box.conf"
+first env; rc=$?
+assert_eq "the first start with a file in pieces ends well" "$rc" "0"
+assert_eq "the pieces are joined to the same file" "$(sha "$F/root/srv/statecraft/app/storage/app/baseline/out/01_jurisdictions.copy.zst")" "$(sha "$B/bigbase/01_jurisdictions.copy.zst")"
+assert_eq "no piece stays" "$(ls "$F/root/srv/statecraft/app/storage/app/baseline/out" | grep -c cut)" "0"
+assert_contains "the account of the person is used, not the default" "$F/log" "usermod -aG docker ana"
 
 new_box changed
 printf 'other bytes' > "$F/root/opt/statecraft-usb/images/01-fc_app_local.tar"

@@ -1,14 +1,21 @@
 # The Statecraft USB installer (W-0813) and live mode (W-0814)
 
-A stick made from this folder installs Debian 13 and Statecraft on a blank PC with no question and
-no network. **The install erases the first disk of the PC that is not the stick.** The boot menu of
-the stick says so and starts by itself after ten seconds.
+A stick made from this folder installs Debian 13 and Statecraft on a PC with no network. The Debian
+installer asks its usual questions: the language, the country, the keyboard, the name, the account and
+its password, the name of the PC, and the disk. **It never chooses a disk by itself.** The person
+chooses the disk and confirms the change before anything is written.
+
+Write the image to the stick as a raw copy (balenaEtcher does only that; in Rufus choose "DD Image mode").
+The image brings its own layout, so the stick needs no format before. The mode "ISO Image mode" of Rufus
+copies the files to FAT32, which holds no file of 4 GB or more; the two large map files are on the stick
+in pieces for that reason (`CGA_USB_CUT_MB`), and `firstboot.sh` joins them.
 
 | File | Job |
 |---|---|
 | `build-usb.sh` | Makes the image on a box that holds a working full install and the map baseline files. |
 | `preseed.cfg` | The answer file of the Debian installer. It holds no password and no key. |
-| `pick-disk.sh` | Names the disk to install on: the first disk that is not the stick. |
+| `ask-name.sh` | Asks the name of the PC, just before the disk question. |
+| `boot-disk.sh` | Puts the start program on the disk of the new system, never on the stick. |
 | `late.sh` | The last step of the Debian installer: copies the files of the stick to the disk and arms the first start. |
 | `statecraft-firstboot.service` | Runs `firstboot.sh` at the first start of the new system. |
 | `firstboot.sh` | Installs Docker from the stick, loads the container images, puts the code and the map baseline in place, starts Statecraft, loads the base, checks every row count against the manifest, and sets up the screen. |
@@ -31,7 +38,7 @@ A stick made with `CGA_USB_LIVE=1` has two lines in its boot menu:
    memory, so a PC with 3 GB can run it. The stick stays in the PC.
    It mounts no disk of the PC, it uses no swap area, and it keeps no state: after power off the
    PC is as it was. The map baseline is not loaded in live mode (it does not fit in memory).
-2. **Install Statecraft (erases the first disk of this PC)**. The person chooses this line (on a
+2. **Install Statecraft (you choose the disk)**. The person chooses this line (on a
    BIOS PC: types the word `install`). The install is the one of W-0813.
 
 A PC with too little memory for live mode gets one plain line that says so, and that an install is
@@ -55,7 +62,7 @@ bash scripts/ops/usb_vm.sh hash                       # the same value
 
 ## What the person sees
 
-1. The boot menu of the stick, then the Debian installer with no question, then a restart. The stick can
+1. The boot menu of the stick, then the questions of the Debian installer, then a restart. The stick can
    stay in a UEFI PC: its menu finds the installed box and starts it. On a BIOS PC take it out at the
    restart.
 2. The lines of the first start on the first screen: each line names the step, the count and the time.
@@ -107,7 +114,7 @@ programs stubbed. They do not start an installer. The real run is:
    `bash scripts/ops/usb_vm.sh new-disk`, then `bash scripts/ops/usb_vm.sh start --iso <image>`. On an
    amd64 box do it again with `VM_BOOT=bios`. After the restart of the installer the same PC starts
    from its disk (`cut`, then `start` with no `--iso`).
-3. Check: no question is asked; the box restarts; the first start lines end with "This box is
+3. Check: only the questions above are asked; the box restarts; the first start lines end with "This box is
    ready"; the screen shows the Statecraft intro; the first start ends on the home page; the row
    counts of `storage/app/baseline/load/counts.tsv` equal the manifest.
 

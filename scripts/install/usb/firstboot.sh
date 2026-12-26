@@ -24,7 +24,8 @@
 #               Statecraft intro (the first start), then the home page
 #   9 finish    the network by DHCP, the package sources, the files of the stick leave the disk
 #
-# Settings come from usb.conf beside this file (build-usb.sh writes it): ACCOUNT, APP_DIR,
+# Settings come from usb.conf beside this file (build-usb.sh writes it), then from box.conf (late.sh
+# writes the account and the language the person chose in the installer): ACCOUNT, APP_DIR,
 # SUDO_MODE (firstboot = the account may use sudo with no password only while this script runs;
 # keep = it stays), BOARD (pi = a Raspberry Pi card, scripts/install/pi/build-pi.sh: the network and
 # the package sources of Raspberry Pi OS stay as they are in step 9).
@@ -43,7 +44,9 @@ T0=$(date +%s)
 
 # The words of this script ride with it: setup_txt.sh and the setup_text files, in the language the
 # maker of the stick chose (the line CGA_SETUP_LANG of usb.conf; none = English).
+# On a PC the person chose their language in the installer: late.sh wrote it to box.conf.
 SETUP_TXT_DIR="$PAYLOAD"; SETUP_TXT_ENV="$PAYLOAD/usb.conf"
+if grep -q '^CGA_SETUP_LANG=' "$PAYLOAD/box.conf" 2>/dev/null; then SETUP_TXT_ENV="$PAYLOAD/box.conf"; fi
 # shellcheck source=scripts/install/setup_txt.sh
 if [ -f "$PAYLOAD/setup_txt.sh" ]; then . "$PAYLOAD/setup_txt.sh"; else _txt_lang=""; txt() { local t="$2"; shift 2; while [ $# -ge 2 ]; do t="${t//"$1"/"$2"}"; shift 2; done; printf '%s' "$t"; }; fi
 [ -z "$_txt_lang" ] || export CGA_SETUP_LANG="$_txt_lang"
@@ -54,7 +57,8 @@ SUDO_MODE=firstboot
 LIGHT_VERSION=""
 BOARD=""
 BASELINE=1
-if [ -f "$PAYLOAD/usb.conf" ]; then
+for conf in usb.conf box.conf; do
+  [ -f "$PAYLOAD/$conf" ] || continue
   while IFS='=' read -r key value; do
     value="$(printf '%s' "$value" | tr -d '\r')"
     case "$key" in
@@ -65,8 +69,8 @@ if [ -f "$PAYLOAD/usb.conf" ]; then
       BASELINE)  [[ $value == 0 ]] && BASELINE=0 ;;
       BOARD)     [[ $value == pi ]] && BOARD="$value" ;;
     esac
-  done < "$PAYLOAD/usb.conf"
-fi
+  done < "$PAYLOAD/$conf"
+done
 APP="$ROOT$APP_DIR"
 SUDOERS="$ROOT/etc/sudoers.d/statecraft-firstboot"
 APT_LIST="$ROOT/etc/apt/sources.list.d/statecraft-usb.list"
@@ -208,6 +212,16 @@ fi
 if ! done_mark baseline; then
   say "[5/$STEPS] $(txt S0_1_usb_putting_map_baseline_files "Putting the map baseline files in the baseline folder of the app") ($(elapsed))"
   mkdir -p "$APP/storage/app/baseline"
+  # A large file is on the stick in pieces (build-usb.sh). They are joined here; the load program
+  # checks the whole file against the manifest. A stop in the middle joins that file again.
+  for first in "$PAYLOAD"/baseline/out/*.cut00; do
+    [ -f "$first" ] || continue
+    whole="${first%.cut00}"
+    if [ ! -f "$whole" ]; then
+      cat "$whole".cut[0-9][0-9] > "$whole.part" && mv -f "$whole.part" "$whole" || stop 3 "$(txt S0_1_usb_map_baseline_files_could "the map baseline files could not be moved")"
+    fi
+    rm -f "$whole".cut[0-9][0-9]
+  done
   if [ -d "$PAYLOAD/baseline/out" ]; then
     [ ! -e "$APP/storage/app/baseline/out" ] || stop 3 "$(txt S0_1_usb_baseline_folder_app_already "the baseline folder of the app already holds files")"
     mv "$PAYLOAD/baseline/out" "$APP/storage/app/baseline/out" || stop 3 "$(txt S0_1_usb_map_baseline_files_could "the map baseline files could not be moved")"

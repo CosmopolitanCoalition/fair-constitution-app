@@ -142,7 +142,7 @@ build env CGA_USB_LIVE=1; rc=$?
 assert_eq "an image with the live system is made" "$rc" "0"
 G="$B/stage/boot/grub.cfg"; I="$B/stage/boot/isolinux.cfg"
 assert_contains "the boot menu has the live line" "$G" "menuentry 'Try Statecraft (no change to this PC)'"
-assert_contains "the boot menu keeps the install line" "$G" "menuentry 'Install Statecraft (erases the first disk of this PC)'"
+assert_contains "the boot menu keeps the install line" "$G" "menuentry 'Install Statecraft (you choose the disk)'"
 assert_contains "the live line starts the live system of the stick" "$G" "linux /live/vmlinuz boot=live live-media-path=/live"
 for word in nopersistence noswap systemd.swap=0 systemd.gpt_auto=0; do
   assert_contains "the live line carries $word" "$G" " $word"

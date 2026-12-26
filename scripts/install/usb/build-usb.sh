@@ -2,9 +2,9 @@
 # build-usb.sh - makes the Statecraft USB installer image (W-0813).
 #
 # The image is a Debian 13 installer with the answer file, the install script, the container
-# images, the Statecraft code and the map baseline inside. A blank PC started from a stick that
-# holds this image installs Debian and Statecraft with no question and with no network. THE
-# INSTALL ERASES THE FIRST DISK OF THAT PC THAT IS NOT THE STICK.
+# images, the Statecraft code and the map baseline inside. A PC started from a stick that holds this
+# image asks the usual questions of the Debian installer (language, keyboard, name, account, password,
+# disk) and then installs Debian and Statecraft with no network. The person chooses the disk.
 #
 # Run it on a box that holds a working full install (the images built, the libraries installed,
 # the interface built) and the map baseline files:
@@ -36,8 +36,12 @@
 #   CGA_USB_DEBS_DIR        a folder of .deb files to carry (default: downloaded in a Debian 13
 #                           container, the packages of packages.list with what they need)
 #   CGA_USB_DEBIAN_IMAGE    the container image for that download (default debian:13)
-#   CGA_USB_ACCOUNT         the Linux account of the box (default statecraft)
-#   CGA_USB_HOSTNAME        the host name of the box (default statecraft)
+#   CGA_USB_ACCOUNT         the Linux account of live mode and of a Raspberry Pi card (default
+#                           statecraft). On a PC the installer asks for the account
+#   CGA_USB_HOSTNAME        the name the installer proposes for the PC (default statecraft)
+#   CGA_USB_CUT_MB          a file of the stick above this size is stored in pieces (default 3500).
+#                           Rufus and other programs write a stick as FAT32, which holds no file of
+#                           4 GB or more; a stick with a larger file then does not start
 #   CGA_USB_APP_DIR         the code folder on the box (default /srv/statecraft/<project>, so the
 #                           names of the container images on the stick are the names Compose asks for)
 #   CGA_USB_SUDO            firstboot (default) or keep: see firstboot.sh
@@ -88,6 +92,7 @@ APP_CONTAINER="${CGA_USB_APP_CONTAINER:-fc_app}"
 LIGHT="${CGA_USB_LIGHT:-1}"
 PAYLOAD_ONLY="${CGA_USB_PAYLOAD_ONLY:-0}"
 BOARD="${CGA_USB_BOARD:-}"
+CUT_MB="${CGA_USB_CUT_MB:-3500}"
 WITH_BASELINE=1
 [ "${CGA_USB_BASELINE:-1}" != 0 ] || WITH_BASELINE=0
 DEB_IMAGE="${CGA_USB_DEBIAN_IMAGE:-debian:13}"
@@ -111,8 +116,9 @@ sha() { sha256sum "$1" | cut -d' ' -f1; }
 [[ -z $BOARD || $BOARD == pi ]] || die 2 "$(txt S0_1_stick_cga_usb_board_pi "CGA_USB_BOARD is pi or empty")"
 
 # -- 1. the programs and the Debian image -------------------------------------------------------
-LOCALE="${CGA_USB_LOCALE:-en_US.UTF-8}"
-[[ $LOCALE =~ ^[a-z]{2,3}_[A-Z]{2}\.UTF-8$ ]] || die 2 "$(txt S0_1_stick_locale_not_plain "CGA_USB_LOCALE is a name such as es_ES.UTF-8")"
+LOCALE="${CGA_USB_LOCALE:-}"
+[[ $CUT_MB =~ ^[1-9][0-9]{0,3}$ && $CUT_MB -le 4000 ]] || CUT_MB=3500
+[[ -z $LOCALE || $LOCALE =~ ^[a-z]{2,3}_[A-Z]{2}\.UTF-8$ ]] || die 2 "$(txt S0_1_stick_locale_not_plain "CGA_USB_LOCALE is a name such as es_ES.UTF-8")"
 
 step 1 "$(txt S0_1_stick_checking_programs_and_debian "Checking the programs and the Debian image")"
 if [ "$PAYLOAD_ONLY" != 1 ]; then
@@ -183,17 +189,14 @@ COMMIT="$(cd "$REPO" && git rev-parse HEAD)"
 VERSION="usb-${COMMIT:0:12}"
 LIGHT_IMAGE="${CGA_USB_LIGHT_IMAGE:-statecraft-app:$VERSION}"
 if [ "$DRY" != 1 ]; then
-  sed -e "s/^d-i passwd\/username string .*/d-i passwd\/username string $ACCOUNT/" \
-      -e "s/^d-i netcfg\/get_hostname string .*/d-i netcfg\/get_hostname string $HOSTNAME_BOX/" \
-      -e "s/^d-i netcfg\/hostname string .*/d-i netcfg\/hostname string $HOSTNAME_BOX/" \
-      -e "s/^d-i debian-installer\/locale string .*/d-i debian-installer\/locale string $LOCALE/" \
-      "$HERE/preseed.cfg" > "$P/preseed.cfg"
-  for f in pick-disk.sh late.sh firstboot.sh statecraft-firstboot.service packages.list; do
+  rm -f "$P/pick-disk.sh"
+  for f in preseed.cfg ask-name.sh boot-disk.sh late.sh firstboot.sh statecraft-firstboot.service packages.list; do
     tr -d '\r' < "$HERE/$f" > "$P/$f"
   done
   for f in setup_txt.sh setup_text.env; do tr -d '\r' < "$HERE/../$f" > "$P/$f" || die 4 "$(txt S0_1_stick_file_missing "the file {FILE} is missing" '{FILE}' "$f")"; done
-  # The first start of the box speaks one language: CGA_SETUP_LANG of this run, else English.
-  [ -z "$_txt_own" ] || tr -d '\r' < "$_txt_own" > "$P/$(basename "$_txt_own")"
+  # The first start of the box speaks the language the person chose in the installer (late.sh). On a
+  # card, where no installer asks, it is CGA_SETUP_LANG of this run, else English.
+  for f in "$HERE"/../setup_text.*.env; do [ ! -f "$f" ] || tr -d '\r' < "$f" > "$P/$(basename "$f")"; done
   tr -d '\r' < "$HERE/../light_lib.sh" > "$P/light_lib.sh" || die 4 "$(txt S0_1_stick_file_light_lib_sh "the file light_lib.sh is missing")"
   printf 'ACCOUNT=%s\nAPP_DIR=%s\nSUDO_MODE=%s\nHOSTNAME=%s\n' "$ACCOUNT" "$APP_DIR_BOX" "$SUDO_MODE" "$HOSTNAME_BOX" > "$P/usb.conf"
   [ "$WITH_BASELINE" = 1 ] || printf 'BASELINE=0\n' >> "$P/usb.conf"
@@ -238,6 +241,15 @@ if [ "$DRY" != 1 ]; then
     [ "$WITH_BASELINE" = 1 ] && [ -f "$f" ] || continue
     n=$((n + 1)); b=$(basename "$f")
     if [ -f "$P/baseline/out/$b" ] && [ "$(wc -c < "$f")" = "$(wc -c < "$P/baseline/out/$b")" ]; then continue; fi
+    if [ "$(wc -c < "$f")" -gt $((CUT_MB * 1048576)) ]; then
+      # The mark says that every piece of this file is written.
+      [ "$(cat "$STAGE/marks/$b.cut" 2>/dev/null)" = "$(wc -c < "$f") $CUT_MB" ] && [ -f "$P/baseline/out/$b.cut00" ] && continue
+      rm -f "$P/baseline/out/$b".cut[0-9][0-9]
+      split -b "${CUT_MB}M" -d -a 2 "$f" "$P/baseline/out/$b.cut" || die 5 "$(txt S0_1_stick_map_baseline_file_could "the map baseline file {FILE} could not be copied" '{FILE}' "$b")"
+      printf '%s %s' "$(wc -c < "$f")" "$CUT_MB" > "$STAGE/marks/$b.cut"
+      say "      $(txt S0_1_stick_map_baseline_file "map baseline file {N} of {TOTAL}: {FILE}" '{N}' "$n" '{TOTAL}' "$total" '{FILE}' "$b")"
+      continue
+    fi
     cp "$f" "$P/baseline/out/$b.part" && mv -f "$P/baseline/out/$b.part" "$P/baseline/out/$b" || die 5 "$(txt S0_1_stick_map_baseline_file_could "the map baseline file {FILE} could not be copied" '{FILE}' "$b")"
     say "      $(txt S0_1_stick_map_baseline_file "map baseline file {N} of {TOTAL}: {FILE}" '{N}' "$n" '{TOTAL}' "$total" '{FILE}' "$b")"
   done
@@ -345,9 +357,12 @@ if [ "$PAYLOAD_ONLY" = 1 ]; then
 fi
 if [ "$DRY" != 1 ]; then
   mkdir -p "$STAGE/boot" "$(dirname "$OUT")"
-  LINE="auto=true priority=critical locale=$LOCALE keymap=us preseed/file=/cdrom/statecraft/preseed.cfg"
+  # No file of the stick may be 4 GB or more: a FAT32 stick cannot hold it (CGA_USB_CUT_MB).
+  big="$(find "$P" ${LIVE:+"$LIVE"} -type f -size +4095M 2>/dev/null | head -n 1)"
+  [ -z "$big" ] || die 2 "$(txt S0_1_stick_file_too_large "the file {FILE} is too large for a FAT32 stick (4 GB)" '{FILE}' "$(basename "$big")")"
+  LINE="${LOCALE:+locale=$LOCALE }preseed/file=/cdrom/statecraft/preseed.cfg"
   # A boot menu has no other letters than ASCII, so a title in another script stays English there.
-  TITLE="$(menu_title S0_1_stick_menu_install "Install Statecraft (erases the first disk of this PC)")"
+  TITLE="$(menu_title S0_1_stick_menu_install_asks "Install Statecraft (you choose the disk)")"
   printf "set default=0\nset timeout=10\nmenuentry '%s' {\n    linux /%s/vmlinuz %s --- quiet\n    initrd /%s/initrd.gz\n}\n" "$TITLE" "$ARCH_DIR" "$LINE" "$ARCH_DIR" > "$STAGE/boot/grub.cfg"
   printf 'default statecraft\nprompt 0\ntimeout 100\nlabel statecraft\n  menu label %s\n  kernel /%s/vmlinuz\n  append %s initrd=/%s/initrd.gz --- quiet\n' "$TITLE" "$ARCH_DIR" "$LINE" "$ARCH_DIR" > "$STAGE/boot/isolinux.cfg"
   if [ "$HAS_LIVE" = 1 ]; then
@@ -365,7 +380,7 @@ if [ "$DRY" != 1 ]; then
     sed -i -e 's/^set timeout=10$/set timeout=30/' "$STAGE/boot/grub.cfg"
     sed -i -e 's/^default statecraft$/default live/' -e 's/^prompt 0$/prompt 1/' -e 's/^timeout 100$/timeout 300/' "$STAGE/boot/isolinux.cfg"
     printf 'say %s\nsay %s\n' "$(menu_title S0_1_stick_prompt_try "Statecraft: press Enter to try Statecraft with no change to this PC.")" \
-      "$(menu_title S0_1_stick_prompt_install "To install, type the word install and press Enter. The install erases the first disk of this PC.")" >> "$STAGE/boot/isolinux.cfg"
+      "$(menu_title S0_1_stick_prompt_install_asks "To install, type the word install and press Enter. You choose the disk.")" >> "$STAGE/boot/isolinux.cfg"
   fi
 fi
 # The stick stays in the PC after the install, and the PC may start from it again. When a disk holds a
@@ -413,7 +428,7 @@ run_iso -indev "$ISO" -outdev "$OUT" -boot_image any replay -volid STATECRAFT \
 if [ "$DRY" != 1 ]; then
   [ -f "$OUT" ] && printf '%s  %s\n' "$(sha "$OUT")" "$(basename "$OUT")" > "$OUT.sha256"
   say "$(txt S0_1_stick_image_at_write_stick "The image is at {PATH}. Write it to a stick, or start a virtual machine from it." '{PATH}' "$OUT")"
-  say "$(txt S0_1_stick_pc_started_from_erases "A PC started from it erases its first disk and installs Statecraft with no question.")"
+  say "$(txt S0_1_stick_pc_started_from_asks "A PC started from it asks for the language, the account and the disk, and then installs Statecraft.")"
   [ "$HAS_LIVE" = 1 ] && say "$(txt S0_1_stick_boot_menu_also_has "The boot menu also has the line \"Try Statecraft (no change to this PC)\": Statecraft runs in memory and no disk is written.")"
 fi
 exit 0

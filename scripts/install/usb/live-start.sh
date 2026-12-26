@@ -167,5 +167,5 @@ say "[8/$STEPS] $(txt S0_1_live_opening_screen "Opening the screen") ($(elapsed)
 KIOSK_YES=1 KIOSK_USER="$ACCOUNT" sh "$APP/scripts/install-kiosk-display.sh" >> "$LOG" 2>&1 || stop 3 "$(txt S0_1_usb_screen_could_not_set "the screen could not be set up")"
 : > "$STATE/done"
 say "$(txt S0_1_live_statecraft_runs_in_live "Statecraft runs in live mode. It runs in the memory of this PC: nothing is written to its disks, and everything is gone at power off.")"
-say "$(txt S0_1_live_install_statecraft_on_pc "To install Statecraft on this PC, restart it from the stick and choose the install line. The install erases the first disk.") ($(elapsed))"
+say "$(txt S0_1_live_install_statecraft_asks "To install Statecraft on this PC, restart it from the stick and choose the install line. You choose the disk.") ($(elapsed))"
 exit 0
