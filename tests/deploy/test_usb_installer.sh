@@ -313,6 +313,11 @@ assert_eq "a box that keeps the libraries in the volume of the app makes an imag
 tar -tzf "$B/vol/statecraft/code/statecraft-code.tar.gz" 2>/dev/null | grep '^./vendor/autoload.php$' >/dev/null && pass "the libraries of the volume are on the stick" || fail "the libraries of the volume are not on the stick"
 mv "$B/novendor/vendor" "$B/src/vendor"
 
+assert_contains "the set of programs is complete by itself, whatever the build container has" "$USB/build-usb.sh" "Dir::State::status=/tmp/none -o Dir::Cache::archives=/out"
+assert_contains "the base packages of Debian are in the set" "$USB/build-usb.sh" "'?priority(required)'"
+assert_contains "a set with a part missing stops the build" "$USB/build-usb.sh" "-s install --no-install-recommends \$PKGS"
+assert_contains "the reason of a failed install is in the log" "$USB/firstboot.sh" '$pkgs 2>&1 | tee -a "$LOG"'
+
 # ── (5) the first start of the box ─────────────────────────────────────────────────────────────
 echo "(5) the first start of the box"
 # new_box <name>: a root folder with the files of the stick from (4) at /opt/statecraft-usb, and the stubs.

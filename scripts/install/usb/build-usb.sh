@@ -317,9 +317,13 @@ if [ -n "${CGA_USB_DEBS_DIR:-}" ]; then
   [ "$DRY" = 1 ] || [ -f "$CGA_USB_DEBS_DIR/Packages" ] || [ -f "$CGA_USB_DEBS_DIR/Packages.gz" ] || die 2 "$(txt S0_1_stick_cga_usb_debs_dir "CGA_USB_DEBS_DIR holds no package list (Packages)")"
   run cp -R "$CGA_USB_DEBS_DIR/." "$P/debs/"
 elif [ "$DRY" = 1 ] || [ ! -f "$P/debs/Packages" ]; then
-  # A Debian 13 container downloads the packages and what they need, and writes the package list.
+  # A Debian 13 container downloads the packages and what they need, and writes the package list. Its own
+  # packages can be newer than those of the installer image, so nothing counts as installed (an empty
+  # status file) and the base packages of Debian are in the set too. Without that, the installed PC missed
+  # parts with a fixed version and refused every program (virtual PC, 2026-12-26). The last line installs
+  # the set for trial on an empty system: a set with a part missing stops the build.
   # shellcheck disable=SC2086
-  run docker run --rm -v "$P/debs:/out" "$DEB_IMAGE" sh -c "apt-get update && apt-get install -y --no-install-recommends apt-utils && mkdir -p /out/partial && apt-get install -y --download-only --no-install-recommends -o Dir::Cache::archives=/out -o APT::Sandbox::User=root $PKGS && cd /out && rm -rf lock partial && apt-ftparchive packages . > Packages" \
+  run docker run --rm -v "$P/debs:/out" "$DEB_IMAGE" sh -c "apt-get update && apt-get install -y --no-install-recommends apt-utils && mkdir -p /out/partial && : > /tmp/none && apt-get install -y --download-only --no-install-recommends -o Dir::State::status=/tmp/none -o Dir::Cache::archives=/out -o APT::Sandbox::User=root $PKGS '?priority(required)' '?priority(important)' '?priority(standard)' && cd /out && rm -rf lock partial && apt-ftparchive packages . > /tmp/Packages && cp /tmp/Packages Packages && echo 'deb [trusted=yes] file:/out ./' > /tmp/own.list && set -- -o Dir::State::status=/tmp/none -o Dir::Etc::sourcelist=/tmp/own.list -o Dir::Etc::sourceparts=- && apt-get \"\$@\" update && apt-get \"\$@\" -s install --no-install-recommends $PKGS > /dev/null || { rm -f /out/Packages; exit 1; }" \
     || die 2 "$(txt S0_1_stick_debian_packages_could_not "the Debian packages could not be collected")"
 fi
 

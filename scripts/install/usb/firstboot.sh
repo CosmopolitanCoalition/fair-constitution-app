@@ -147,13 +147,13 @@ if ! done_mark packages; then
   mkdir -p "$(dirname "$APT_LIST")"
   printf 'deb [trusted=yes] file:%s ./\n' "/opt/statecraft-usb/debs" > "$APT_LIST"
   pkgs=$(grep -Ev '^[[:space:]]*(#|$)' "$PAYLOAD/packages.list" | tr -d '\r' | tr '\n' ' ')
-  apt_local update || stop 3 "$(txt S0_1_usb_package_list_stick_could "the package list of the stick could not be read")"
+  apt_local update 2>&1 | tee -a "$LOG" || stop 3 "$(txt S0_1_usb_package_list_stick_could "the package list of the stick could not be read")"
   # A PC that lost its power in the middle of this step has packages that are half set up, and the
   # package program refuses every install until they are finished (virtual PC, 2026-12-22).
   dpkg --force-confdef --force-confold --configure -a >> "$LOG" 2>&1 || true
   apt_local install -y --no-install-recommends --fix-broken >> "$LOG" 2>&1 || true
   # shellcheck disable=SC2086
-  apt_local install -y --no-install-recommends $pkgs || stop 3 "$(txt S0_1_usb_programs_stick_could_not "the programs of the stick could not be installed")"
+  apt_local install -y --no-install-recommends $pkgs 2>&1 | tee -a "$LOG" || stop 3 "$(txt S0_1_usb_programs_stick_could_not "the programs of the stick could not be installed")"
   systemctl enable --now docker || stop 3 "$(txt S0_1_usb_docker_did_not_start "Docker did not start")"
   usermod -aG docker "$ACCOUNT" || stop 3 "$(txt S0_1_usb_account_could_not_join "the account {ACCOUNT} could not join the docker group" '{ACCOUNT}' "$ACCOUNT")"
   mark packages
