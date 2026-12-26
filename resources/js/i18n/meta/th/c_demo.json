@@ -21,7 +21,7 @@
   },
   "demo_activity_petition_opened": {
     "status": "machine",
-    "provider": "claude"
+    "provider": "plan:claude-opus-5-6"
   },
   "demo_activity_ruling_issued": {
     "status": "machine",

@@ -1,0 +1,22 @@
+{
+  "app_description": "ข้อความ การโทร ปฏิทิน งาน และโน้ตของคุณ และชีวิตพลเมืองของชุมชนของคุณ",
+  "app_name": "World of Statecraft",
+  "app_short_name": "Statecraft",
+  "offline_box": "ขณะนี้อุปกรณ์นี้ไม่ได้เชื่อมต่อกับเซิร์ฟเวอร์ของคุณ แอปจะเปิดเองอีกครั้งเมื่อการเชื่อมต่อกลับมา",
+  "offline_home": "หน้าแรก",
+  "offline_private": "อุปกรณ์นี้ไม่เก็บสำเนาหน้าส่วนตัวของคุณ สิ่งที่คุณทำที่นี่จะไม่ถูกบันทึกจนกว่าการเชื่อมต่อจะกลับมา",
+  "offline_retry": "ลองอีกครั้ง",
+  "offline_state": "อุปกรณ์นี้ออฟไลน์",
+  "offline_title": "ต้องมีการเชื่อมต่อ",
+  "offline_trying": "กำลังลองอีกครั้ง",
+  "offline_where": "ไปที่ไหนได้เมื่อเชื่อมต่อแล้ว:",
+  "push_not_now": "ไว้ก่อน",
+  "push_open_call": "เปิดสาย",
+  "push_update": "คุณมีอัปเดต เปิดแอปเพื่อดู",
+  "shortcut_calendar": "ปฏิทิน",
+  "shortcut_messages": "ข้อความและการโทร",
+  "shortcut_messages_short": "ข้อความ",
+  "shortcut_notes": "โน้ต",
+  "shortcut_notifications": "การแจ้งเตือน",
+  "shortcut_tasks": "งาน"
+}

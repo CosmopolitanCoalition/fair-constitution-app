@@ -1,21 +1,24 @@
 {
-  "app": {
-    "name": "World of Statecraft",
-    "skip": "ወደ ዋናው ይዘት ዘለል"
-  },
-  "header": {
-    "language": "ቋንቋ",
-    "persona": "ንቁ ማንነት እና ሚና"
-  },
-  "nav": {
-    "home": "መነሻ"
-  },
-  "footer": {
-    "audit": "የኦዲት መዝገብ #{n} · የተያያዘ"
-  },
-  "demo": {
-    "label": "የናሙና ቁጥጥሮች — ለሙከራ ብቻ፣ የሥርዓቱ አካል አይደሉም",
-    "rtl": "የጽሕፈት አቅጣጫ መቀየር",
-    "pseudo": "የሙከራ አካባቢ"
-  }
+    "app": {
+        "name": "World of Statecraft",
+        "skip": "ወደ ዋናው ይዘት ዘለል"
+    },
+    "header": {
+        "language": "ቋንቋ",
+        "persona": "ንቁ ማንነት እና ሚና"
+    },
+    "nav": {
+        "home": "መነሻ"
+    },
+    "footer": {
+        "audit": "የኦዲት መዝገብ #{n} · የተያያዘ"
+    },
+    "demo": {
+        "label": "የናሙና ቁጥጥሮች — ለሙከራ ብቻ፣ የሥርዓቱ አካል አይደሉም",
+        "rtl": "የጽሕፈት አቅጣጫ መቀየር",
+        "pseudo": "የሙከራ አካባቢ",
+        "session_notice_title": "የማሳያ ዓለም",
+        "session_notice_body": "እዚህ የሚያደርጉት እያንዳንዱ ለውጥ እውነተኛ የሚሆነው ለዚህ ክፍለ ጊዜ ብቻ ነው። ሲወጡ ወይም ክፍለ ጊዜው ሲያበቃ ይቀለበሳል።",
+        "session_notice_dismiss": "ዝጋ"
+    }
 }

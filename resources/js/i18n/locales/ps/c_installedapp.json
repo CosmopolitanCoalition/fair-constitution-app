@@ -1,0 +1,22 @@
+{
+  "app_description": "ستاسو پیغامونه، زنګونه، جنتري، کارونه او یادښتونه، او ستاسو د ټولنو مدني ژوند.",
+  "app_name": "World of Statecraft",
+  "app_short_name": "Statecraft",
+  "offline_box": "دا وسیله همدا اوس ستاسو له سرور سره اتصال نه لري. کله چې اتصال بېرته راشي، اپلیکېشن په خپله بیا خلاصېږي.",
+  "offline_home": "کورپاڼه",
+  "offline_private": "دا وسیله ستاسو د خصوصي پاڼو کاپي نه ساتي. تر هغو چې اتصال بېرته نه وي راغلی، هغه څه چې دلته یې کوئ، نه خوندي کېږي.",
+  "offline_retry": "بیا هڅه کول",
+  "offline_state": "دا وسیله له شبکې سره نښلول شوې نه ده.",
+  "offline_title": "اتصال ته اړتیا ده",
+  "offline_trying": "بیا هڅه کېږي.",
+  "offline_where": "کله چې اتصال ولرئ، چېرته لاړ شئ:",
+  "push_not_now": "اوس نه",
+  "push_open_call": "زنګ خلاص کړئ",
+  "push_update": "یو نوی خبر لرئ. د لیدلو لپاره یې اپلیکېشن خلاص کړئ.",
+  "shortcut_calendar": "جنتري",
+  "shortcut_messages": "پیغامونه او زنګونه",
+  "shortcut_messages_short": "پیغامونه",
+  "shortcut_notes": "یادښتونه",
+  "shortcut_notifications": "خبرتیاوې",
+  "shortcut_tasks": "کارونه"
+}

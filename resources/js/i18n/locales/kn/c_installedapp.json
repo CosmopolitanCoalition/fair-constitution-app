@@ -1,0 +1,22 @@
+{
+  "app_description": "ನಿಮ್ಮ ಸಂದೇಶಗಳು, ಕಾಲ್‌ಗಳು, ಕ್ಯಾಲೆಂಡರ್, ಕೆಲಸಗಳು ಮತ್ತು ಟಿಪ್ಪಣಿಗಳು, ಹಾಗೂ ನಿಮ್ಮ ಸಮುದಾಯಗಳ ನಾಗರಿಕ ಜೀವನ.",
+  "app_name": "World of Statecraft",
+  "app_short_name": "Statecraft",
+  "offline_box": "ಈ ಸಾಧನಕ್ಕೆ ಈಗ ನಿಮ್ಮ ಬಾಕ್ಸ್ ಜೊತೆ ಸಂಪರ್ಕ ಇಲ್ಲ. ಸಂಪರ್ಕ ಮರಳಿದಾಗ ಆ್ಯಪ್ ತಾನಾಗಿಯೇ ಮತ್ತೆ ತೆರೆಯುತ್ತದೆ.",
+  "offline_home": "ಮುಖಪುಟ",
+  "offline_private": "ಈ ಸಾಧನ ನಿಮ್ಮ ಖಾಸಗಿ ಪುಟಗಳ ಪ್ರತಿಯನ್ನು ಇಡುವುದಿಲ್ಲ. ಸಂಪರ್ಕ ಮರಳುವವರೆಗೆ ನೀವು ಇಲ್ಲಿ ಮಾಡುವ ಯಾವುದೂ ಉಳಿಯುವುದಿಲ್ಲ.",
+  "offline_retry": "ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ",
+  "offline_state": "ಈ ಸಾಧನ ಆಫ್‌ಲೈನ್ ಆಗಿದೆ.",
+  "offline_title": "ಸಂಪರ್ಕ ಬೇಕು",
+  "offline_trying": "ಮತ್ತೆ ಪ್ರಯತ್ನಿಸುತ್ತಿದೆ.",
+  "offline_where": "ಸಂಪರ್ಕ ಬಂದಾಗ ಎಲ್ಲಿಗೆ ಹೋಗಬೇಕು:",
+  "push_not_now": "ಈಗ ಬೇಡ",
+  "push_open_call": "ಕಾಲ್ ತೆರೆಯಿರಿ",
+  "push_update": "ನಿಮಗೆ ಒಂದು ಹೊಸ ಮಾಹಿತಿ ಇದೆ. ಅದನ್ನು ನೋಡಲು ಆ್ಯಪ್ ತೆರೆಯಿರಿ.",
+  "shortcut_calendar": "ಕ್ಯಾಲೆಂಡರ್",
+  "shortcut_messages": "ಸಂದೇಶಗಳು ಮತ್ತು ಕಾಲ್‌ಗಳು",
+  "shortcut_messages_short": "ಸಂದೇಶಗಳು",
+  "shortcut_notes": "ಟಿಪ್ಪಣಿಗಳು",
+  "shortcut_notifications": "ಸೂಚನೆಗಳು",
+  "shortcut_tasks": "ಕೆಲಸಗಳು"
+}

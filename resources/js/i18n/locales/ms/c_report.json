@@ -1,0 +1,10 @@
+{
+  "file_private": "Hantar secara peribadi kepada nod ini",
+  "github_notice": "Laporan perisian boleh dibuka di GitHub untuk pembangun. Anda akan menyemak dan menghantar isu itu di sana menggunakan akaun GitHub. Isu GitHub mungkin terbuka kepada umum: masukkan butiran perisian sahaja, bukan mesej peribadi, kata laluan atau maklumat peribadi.",
+  "guest_edit": "Anda boleh menulis laporan anda di bawah. Untuk menghantarnya secara peribadi kepada nod ini, log masuk menggunakan butang di bawah; draf anda akan kembali bersama anda.",
+  "long_report": "Salin butiran ini sebelum membuka GitHub",
+  "long_report_hint": "Laporan ini terlalu panjang untuk pautan yang sudah diisi. Pilih dan salin semua butiran ini, kemudian tampalkannya dalam keterangan isu GitHub. Laporan penuh anda disimpan di sini.",
+  "open_github": "Buka isu di GitHub",
+  "sign_in_private": "Log masuk untuk hantar secara peribadi",
+  "storage_unavailable": "Pelayar anda tidak dapat menyimpan draf ini untuk log masuk. Salin laporan anda sebelum menggunakan pautan Log masuk di bahagian atas halaman."
+}

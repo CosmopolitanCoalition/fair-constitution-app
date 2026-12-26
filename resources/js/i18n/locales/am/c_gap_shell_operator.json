@@ -5,11 +5,13 @@
   "app_footer.verified": "የተረጋገጠ",
   "app_shell.settings": "ቅንብሮች",
   "app_shell_v2.guest_after": "— ነዋሪነትዎ ሲረጋገጥ ይናገሩ፣ ይምረጡ እና ለሥልጣን ይወዳደሩ።",
-  "app_shell_v2.guest_public": "እነዚህ ሂደቶች የሕዝብ መዝገብ (Art. II §2) ናቸው።",
+  "app_shell_v2.guest_public": "እነዚህ የስብሰባ ሂደቶች ይፋዊ መዝገብ ናቸው (Art. II §2)።",
   "app_shell_v2.guest_signup": "ለመሳተፍ ይመዝገቡ",
   "app_shell_v2.guest_title": "እንደ እንግዳ እያዩ ነው",
   "app_shell_v2.log_in": "ግባ",
   "app_shell_v2.log_out": "ውጣ",
+  "app_shell_v2.paired_screen": "{device}፣ የ{node} ስክሪን",
+  "app_shell_v2.paired_screen_room": "{device} በ{room}፣ የ{node} ስክሪን",
   "app_shell_v2.register": "ይመዝገቡ",
   "app_shell_v2.settings": "ቅንብሮች"
 }

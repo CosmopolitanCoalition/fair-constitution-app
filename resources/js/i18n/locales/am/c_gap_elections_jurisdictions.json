@@ -1,5 +1,5 @@
 {
-  "csrf.session_refreshed": "የሥራ ክፍለ-ጊዜዎ በሂደት ላይ ሳሉ ተபுதுድኗል። ገጹን እንደገና በመጫን ይሞክሩ — ምንም ነገር አልጠፋም።",
+  "csrf.session_refreshed": "የመግቢያ ጊዜዎ በደረጃው መካከል ታድሷል። ገጹን እንደገና ይጫኑና እንደገና ይሞክሩ። ምንም ነገር አልጠፋም።",
   "home.act_bootstrapping": "መንግሥቱን በማቋቋም ላይ",
   "home.act_boundary_loaded": "የተቀረጸ፣ ግን ገና ያልነቃ",
   "home.act_critical_population": "ለመጀመር በቂ ሰዎች",
@@ -18,8 +18,8 @@
   "home.intro_root": "{name} የዚህ ምሳሌ ሙሉው ዓለም ነው።",
   "home.largest_inside": "በውስጡ ያሉ ትላልቅ ቦታዎች",
   "home.open_map": "ካርታውን ይክፈቱ",
-  "home.people_count": "{n} ሰዎች",
-  "home.people_live": "በግምት {people} ሰዎች እዚህ ይኖራሉ።",
+  "home.people_count": "{n} ሰው | {n} ሰዎች",
+  "home.people_live": "እዚህ ወደ {people} ሰው ይኖራል። | እዚህ ወደ {people} ሰዎች ይኖራሉ።",
   "home.places_inside_title": "ውስጣዊ ቦታዎች",
   "home.population_unmeasured": "የሕዝብ ብዛት አልተለካም",
   "home.region_dataset": "ክልል እና የመረጃ ስብስብ",

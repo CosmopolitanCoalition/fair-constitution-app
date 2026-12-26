@@ -1,7 +1,7 @@
 {
   "csrf.session_refreshed": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "home.act_bootstrapping": {
     "status": "machine",
@@ -77,11 +77,11 @@
   },
   "home.people_count": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "home.people_live": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "home.places_inside_title": {
     "status": "machine",

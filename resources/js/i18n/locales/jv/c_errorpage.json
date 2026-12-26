@@ -1,0 +1,18 @@
+{
+  "back_home": "Menyang kaca ngarep",
+  "back_to": "Bali menyang {name}",
+  "broken_body": "Iki salahe server, dudu salahe sampeyan.",
+  "broken_title": "Ana sing salah ing server iki",
+  "busy_body": "Iki salahe server, dudu salahe sampeyan. Server bakal enggal bali.",
+  "busy_title": "Server iki lagi sibuk utawa lagi dianyari",
+  "closed_body": "Sampeyan bisa weruh yen kaca iki ana, nanging sampeyan ora oleh mbukak.",
+  "closed_title": "Kaca iki ditutup kanggo sampeyan",
+  "closed_who": "Mung wong sing dituju sing oleh mbukak: contone pamilik server iki, anggota rumah tangga utawa organisasi sing duwe, utawa wong sing nyekel jabatan. Takon salah siji supaya nambahake sampeyan.",
+  "go_back": "Bali",
+  "missing_body": "Alamate bisa uga wis lawas, utawa ana salah ketik.",
+  "missing_next": "Bali menyang kaca ngarep ruang iki lan bukak kacane saka menu.",
+  "missing_title": "Kaca iki ora ana ing kene",
+  "sign_in": "Mlebu",
+  "try_again": "Coba maneh",
+  "try_again_note": "Coba maneh semenit maneh. Yen terus kedadeyan, kandhanana pamilik server iki."
+}

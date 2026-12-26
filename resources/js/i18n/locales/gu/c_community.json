@@ -1,7 +1,20 @@
 {
   "association_scope": "તમારા નિવાસ મંડળોની ચર્ચાઓ બતાવી રહ્યા છે.",
   "governance": "શાસન ચર્ચાઓ",
+  "live_rooms": "લાઇવ રૂમ",
   "messages": "સંદેશાઓ",
+  "person_picker.change": "બદલો",
+  "person_picker.chosen": "પસંદ કરેલ",
+  "person_picker.count": "{count} વ્યક્તિ મળી | {count} લોકો મળ્યા",
+  "person_picker.failed": "શોધ લોડ થઈ નહીં. ફરી પ્રયાસ કરો.",
+  "person_picker.label": "વ્યક્તિ શોધો",
+  "person_picker.more": "વધુ લોકો મળે છે. નામ વધુ લખો.",
+  "person_picker.none": "કોઈ વ્યક્તિ મળી નથી",
+  "person_picker.placeholder": "નામ લખો",
+  "person_picker.remove": "દૂર કરો: {name}",
+  "person_picker.remove_short": "દૂર કરો",
+  "person_picker.results": "મળેલા લોકો",
+  "person_picker.searching": "શોધ ચાલુ છે…",
   "public": "જાહેર ચર્ચાઓ",
   "title": "સમુદાય"
 }

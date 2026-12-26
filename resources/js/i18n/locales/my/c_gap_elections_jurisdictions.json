@@ -18,8 +18,8 @@
   "home.intro_root": "{name} သည် ဤ instance ၏ ကမ္ဘာတစ်ခုလုံးဖြစ်သည်။",
   "home.largest_inside": "အတွင်းရှိ အကြီးဆုံးနေရာများ",
   "home.open_map": "မြေပုံကိုဖွင့်ပါ",
-  "home.people_count": "လူဦးရေ {n} ဦး",
-  "home.people_live": "ဤနေရာတွင် လူဦးရေ {people} ခန့် နေထိုင်သည်။",
+  "home.people_count": "လူ {n} ဦး",
+  "home.people_live": "ဤနေရာတွင် လူ {people} ဦးခန့် နေထိုင်သည်။",
   "home.places_inside_title": "အတွင်းရှိ နေရာများ",
   "home.population_unmeasured": "လူဦးရေကို တိုင်းတာထားခြင်းမရှိပါ",
   "home.region_dataset": "ဒေသနှင့် အချက်အလက်စုစုပေါင်း",
@@ -28,6 +28,6 @@
   "home.stat_people": "လူများ",
   "home.stat_places_inside": "အတွင်းရှိ နေရာများ",
   "home.stat_reach_unmeasured": "ရောက်ရှိမှုနှုန်းကို တိုင်းတာထားခြင်းမရှိသေးပါ",
-  "home.stat_seats": "၎င်း၏ ဥပဒေပြုအဖွဲ့ရှိ နေရာများ",
+  "home.stat_seats": "၎င်း၏ ဥပဒေပြုအဖွဲ့ရှိ ရာထူးနေရာများ",
   "home.take_part": "ပါဝင်ပါ"
 }

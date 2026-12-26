@@ -97,7 +97,7 @@
   },
   "committee_seat.tie_broken": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "committee_seat.vacated": {
     "status": "machine",
@@ -105,7 +105,7 @@
   },
   "constitutional_challenge.amended_by_legislature": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "constitutional_challenge.closed": {
     "status": "machine",
@@ -121,15 +121,15 @@
   },
   "constitutional_challenge.finding_issued": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "constitutional_challenge.judicial_remedy_applied": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "constitutional_challenge.legislative_window_open": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "constitutional_challenge.overridden": {
     "status": "machine",
@@ -137,7 +137,7 @@
   },
   "constitutional_challenge.remedy_recommended": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "constitutional_challenge.under_review": {
     "status": "machine",

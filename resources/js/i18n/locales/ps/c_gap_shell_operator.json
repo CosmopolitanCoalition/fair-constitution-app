@@ -5,11 +5,13 @@
   "app_footer.verified": "تصدیق شوی",
   "app_shell.settings": "تنظیمات",
   "app_shell_v2.guest_after": "— کله چې ستاسو استوګنه تایید شي، خبرې وکړئ، رایې ورکړئ او د څوکۍ لپاره کاندید شئ.",
-  "app_shell_v2.guest_public": "دا کړنې عامه سابقه (Art. II §2) دي.",
+  "app_shell_v2.guest_public": "دا بهیر عامه سوابق دي (Art. II §2).",
   "app_shell_v2.guest_signup": "د ګډون لپاره ثبت شئ",
   "app_shell_v2.guest_title": "تاسو د مېلمه په توګه ګورئ",
   "app_shell_v2.log_in": "ننوځل",
   "app_shell_v2.log_out": "ووتل",
+  "app_shell_v2.paired_screen": "{device}، د {node} یو سکرین",
+  "app_shell_v2.paired_screen_room": "{device} په {room} کې، د {node} یو سکرین",
   "app_shell_v2.register": "ثبتول",
   "app_shell_v2.settings": "تنظیمات"
 }

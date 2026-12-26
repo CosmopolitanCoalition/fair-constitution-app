@@ -1,7 +1,20 @@
 {
-  "association_scope": "Menunjukkan perbincangan daripada persatuan kediaman anda.",
+  "association_scope": "Menunjukkan perbincangan daripada tempat yang berkaitan dengan taraf mastautin anda.",
   "governance": "Perbincangan tadbir urus",
+  "live_rooms": "Bilik langsung",
   "messages": "Mesej",
+  "person_picker.change": "Ubah",
+  "person_picker.chosen": "Dipilih",
+  "person_picker.count": "{count} orang ditemui",
+  "person_picker.failed": "Carian tidak dimuatkan. Cuba lagi.",
+  "person_picker.label": "Cari orang",
+  "person_picker.more": "Ada lebih ramai orang yang sepadan. Taip lagi nama itu.",
+  "person_picker.none": "Tiada orang ditemui",
+  "person_picker.placeholder": "Taip nama",
+  "person_picker.remove": "Alih keluar {name}",
+  "person_picker.remove_short": "Alih keluar",
+  "person_picker.results": "Orang yang ditemui",
+  "person_picker.searching": "Mencari…",
   "public": "Perbincangan awam",
   "title": "Komuniti"
 }

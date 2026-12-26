@@ -1,0 +1,19 @@
+{
+  "board_seat": "ที่นั่งในคณะกรรมการกำกับดูแล",
+  "cite_finalist_cutoff": "CLK-21 · เวลาตัดรายชื่อผู้เข้ารอบสุดท้าย",
+  "cite_finalist_cutoff_art": "CLK-21 · เวลาตัดรายชื่อผู้เข้ารอบสุดท้าย · Art. II §2",
+  "cite_reg_closed": "CLK-18 · ปิดเมื่อถึงเวลาตัดรายชื่อผู้เข้ารอบสุดท้าย · เปิดอีกครั้งเมื่อรับรองผลแล้ว",
+  "cite_reg_open": "CLK-18 · เปิดอยู่ตั้งแต่รับรองผลครั้งล่าสุด",
+  "codet_below_first": "0 (ต่ำกว่าเกณฑ์ที่นั่งแรกของพนักงาน)",
+  "codet_owner_seats": "ที่นั่งของเจ้าของ",
+  "codet_w_means": "W คือจำนวนพนักงาน สูตรนี้ใช้ตั้งแต่พนักงาน {min} คนขึ้นไป",
+  "codet_worker_seats": "ที่นั่งของพนักงาน",
+  "holder_organization": "องค์กร",
+  "holder_person": "บุคคล",
+  "holder_place": "พื้นที่",
+  "none": "ไม่มี",
+  "not_counted": "ไม่นับ",
+  "not_set": "ยังไม่ได้ตั้งค่า",
+  "profile_short": "โปรไฟล์ …{ref}",
+  "structure_chip": "โครงสร้าง: {name}"
+}

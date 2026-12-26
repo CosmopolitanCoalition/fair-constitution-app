@@ -21,11 +21,11 @@
   },
   "election_kind.referendum": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "election_kind.restoration": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "election_kind.special": {
     "status": "machine",

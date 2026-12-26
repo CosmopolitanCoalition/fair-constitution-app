@@ -389,7 +389,7 @@
   },
   "exchange.units_sold_by": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "exchange.withdraw": {
     "status": "machine",
@@ -653,7 +653,7 @@
   },
   "help_detail.status_open": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "help_detail.status_recorded": {
     "status": "machine",
@@ -1189,7 +1189,7 @@
   },
   "market.applied_meta": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "market.assistance_section": {
     "status": "machine",
@@ -1201,7 +1201,7 @@
   },
   "market.available_items": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "market.by_seller": {
     "status": "machine",
@@ -1237,7 +1237,7 @@
   },
   "market.entries_on_page": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "market.find_item_label": {
     "status": "machine",
@@ -1481,7 +1481,7 @@
   },
   "org_settings.days_suffix": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "org_settings.dir_in": {
     "status": "machine",
@@ -1505,7 +1505,7 @@
   },
   "org_settings.entries_on_page": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "org_settings.every_label": {
     "status": "machine",
@@ -1773,7 +1773,7 @@
   },
   "request_detail.applications_meta": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "request_detail.apply_note": {
     "status": "machine",
@@ -1817,11 +1817,11 @@
   },
   "request_detail.codetermination_note": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "request_detail.headcount_note": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "request_detail.hiring_now": {
     "status": "machine",
@@ -1985,7 +1985,7 @@
   },
   "resident_agreements.results_count": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "resident_agreements.review_intro": {
     "status": "machine",
@@ -2049,7 +2049,7 @@
   },
   "stipend.across_recipients": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "stipend.bump_cap": {
     "status": "machine",
@@ -2109,7 +2109,7 @@
   },
   "stipend.k_anon_note": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "stipend.last_run": {
     "status": "machine",
@@ -2149,7 +2149,7 @@
   },
   "stipend.numbers_desc_after": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "stipend.numbers_desc_before": {
     "status": "machine",
@@ -2165,7 +2165,7 @@
   },
   "stipend.office_holder_basis": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "stipend.office_holder_label": {
     "status": "machine",
@@ -2177,7 +2177,7 @@
   },
   "stipend.period_days": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "stipend.private_receipt": {
     "status": "machine",
@@ -2685,7 +2685,7 @@
   },
   "units.precision_note": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "units.rates_note": {
     "status": "machine",
@@ -2697,7 +2697,7 @@
   },
   "units.records_processed": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "units.refresh_report": {
     "status": "machine",
@@ -2847,6 +2847,14 @@
     "status": "machine",
     "provider": "ollama"
   },
+  "wallet.confirm_copy": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "wallet.confirm_link": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "wallet.describe_label": {
     "status": "machine",
     "provider": "ollama"
@@ -2869,7 +2877,7 @@
   },
   "wallet.items_on_page": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "wallet.make_something": {
     "status": "machine",
@@ -2910,6 +2918,18 @@
   "wallet.note_label": {
     "status": "machine",
     "provider": "ollama"
+  },
+  "wallet.open": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "wallet.open_copy": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "wallet.opening": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "wallet.opt_digital": {
     "status": "machine",

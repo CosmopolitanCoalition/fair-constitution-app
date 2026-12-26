@@ -21,7 +21,7 @@
   },
   "appointment_settings": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "audit_entry": {
     "status": "machine",
@@ -37,11 +37,11 @@
   },
   "choose_help": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "choose_legislature": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "choose_place": {
     "status": "machine",
@@ -57,7 +57,7 @@
   },
   "elected_scope": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "elected_terms": {
     "status": "machine",
@@ -77,23 +77,23 @@
   },
   "legislature_navigation": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "legislature_pages": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "legislature_record": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "legislature_term": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "legislatures_here": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "maps": {
     "status": "machine",
@@ -105,7 +105,7 @@
   },
   "no_legislature": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "no_refusals": {
     "status": "machine",
@@ -125,7 +125,7 @@
   },
   "place_elected_scope": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "place_home": {
     "status": "machine",
@@ -169,7 +169,7 @@
   },
   "role_board_governor": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "role_board_seat": {
     "status": "machine",
@@ -193,7 +193,7 @@
   },
   "role_legislature_seat": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "scheduled_election": {
     "status": "machine",
@@ -201,7 +201,7 @@
   },
   "select_clock": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "settings": {
     "status": "machine",

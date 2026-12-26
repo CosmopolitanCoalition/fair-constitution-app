@@ -21,7 +21,7 @@
   },
   "module.judiciary": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "module.jurisdictions": {
     "status": "machine",
@@ -61,7 +61,7 @@
   },
   "modules.advocacy_basics.summary": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "modules.advocacy_basics.title": {
     "status": "machine",
@@ -89,15 +89,15 @@
   },
   "modules.department_basics.title": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "modules.executive_basics.summary": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "modules.executive_basics.title": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "modules.running_elections.summary": {
     "status": "machine",
@@ -109,7 +109,7 @@
   },
   "q.advocacy_basics.q1.a": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "q.advocacy_basics.q1.b": {
     "status": "machine",
@@ -121,7 +121,7 @@
   },
   "q.advocacy_basics.q1.explain": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "q.advocacy_basics.q1.prompt": {
     "status": "machine",
@@ -153,7 +153,7 @@
   },
   "q.bench_basics.q1.b": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "q.bench_basics.q1.c": {
     "status": "machine",
@@ -161,7 +161,7 @@
   },
   "q.bench_basics.q1.explain": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "q.bench_basics.q1.prompt": {
     "status": "machine",
@@ -285,7 +285,7 @@
   },
   "q.department_basics.q1.prompt": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "q.department_basics.q2.a": {
     "status": "machine",
@@ -297,7 +297,7 @@
   },
   "q.department_basics.q2.c": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "q.department_basics.q2.explain": {
     "status": "machine",
@@ -321,11 +321,11 @@
   },
   "q.executive_basics.q1.explain": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "q.executive_basics.q1.prompt": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "q.executive_basics.q2.a": {
     "status": "machine",
@@ -345,7 +345,7 @@
   },
   "q.executive_basics.q2.prompt": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "q.executive_basics.q3.a": {
     "status": "machine",
@@ -433,7 +433,7 @@
   },
   "tracks.board_of_governors.title": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "tracks.election_board.title": {
     "status": "machine",
@@ -441,7 +441,7 @@
   },
   "tracks.executive.title": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "tracks.judiciary.title": {
     "status": "machine",
@@ -462,6 +462,10 @@
   "ui.all_tracks": {
     "status": "machine",
     "provider": "ollama"
+  },
+  "ui.also_part_n": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "ui.back_to_learn": {
     "status": "machine",
@@ -518,6 +522,10 @@
   "ui.lesson_heading": {
     "status": "machine",
     "provider": "ollama"
+  },
+  "ui.lesson_video_demo_note": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "ui.minutes": {
     "status": "machine",

@@ -1,0 +1,6 @@
+{
+  "note_lan": "Pautan ini menggunakan alamat rangkaian rumah anda supaya telefon boleh membukanya.",
+  "note_localhost_only": "Pautan ini berfungsi pada komputer ini sahaja. Buka halaman ini dari alamat rangkaian rumah, atau sediakan Capaian.",
+  "qr_label": "Kod QR pautan isi rumah",
+  "qr_summary": "Tunjukkan pautan sebagai kod QR"
+}

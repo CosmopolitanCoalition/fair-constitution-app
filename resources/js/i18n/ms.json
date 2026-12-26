@@ -1,21 +1,24 @@
 {
-  "app": {
-    "name": "World of Statecraft",
-    "skip": "Langkau ke kandungan utama"
-  },
-  "header": {
-    "language": "Bahasa",
-    "persona": "Persona dan peranan aktif"
-  },
-  "nav": {
-    "home": "Laman Utama"
-  },
-  "footer": {
-    "audit": "Audit #{n} · berantai"
-  },
-  "demo": {
-    "label": "Kawalan mockup — demo sahaja, bukan sebahagian daripada aplikasi",
-    "rtl": "Terbalikan RTL",
-    "pseudo": "Pseudo-lokal"
-  }
+    "app": {
+        "name": "World of Statecraft",
+        "skip": "Langkau ke kandungan utama"
+    },
+    "header": {
+        "language": "Bahasa",
+        "persona": "Persona dan peranan aktif"
+    },
+    "nav": {
+        "home": "Laman Utama"
+    },
+    "footer": {
+        "audit": "Audit #{n} · berantai"
+    },
+    "demo": {
+        "label": "Kawalan mockup — demo sahaja, bukan sebahagian daripada aplikasi",
+        "rtl": "Terbalikan RTL",
+        "pseudo": "Pseudo-lokal",
+        "session_notice_title": "Dunia demo",
+        "session_notice_body": "Setiap perubahan yang anda buat di sini adalah benar untuk sesi ini sahaja. Perubahan itu dibatalkan apabila anda log keluar atau apabila sesi tamat.",
+        "session_notice_dismiss": "Tutup"
+    }
 }

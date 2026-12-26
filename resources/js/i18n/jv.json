@@ -1,21 +1,24 @@
 {
-  "app": {
-    "name": "World of Statecraft",
-    "skip": "Lumpat menyang isi utama"
-  },
-  "header": {
-    "language": "Basa",
-    "persona": "Persona lan peran aktif"
-  },
-  "nav": {
-    "home": "Omah"
-  },
-  "footer": {
-    "audit": "Audit #{n} · rante"
-  },
-  "demo": {
-    "label": "Kontrol mockup — mung demo, dudu bagean aplikasi",
-    "rtl": "walikan RTL",
-    "pseudo": "Pseudo-lokale"
-  }
+    "app": {
+        "name": "World of Statecraft",
+        "skip": "Lumpat menyang isi utama"
+    },
+    "header": {
+        "language": "Basa",
+        "persona": "Persona lan peran aktif"
+    },
+    "nav": {
+        "home": "Omah"
+    },
+    "footer": {
+        "audit": "Audit #{n} · rante"
+    },
+    "demo": {
+        "label": "Kontrol mockup — mung demo, dudu bagean aplikasi",
+        "rtl": "walikan RTL",
+        "pseudo": "Pseudo-lokale",
+        "session_notice_title": "Donya demo",
+        "session_notice_body": "Saben owahan sing sampeyan gawe ing kene mung nyata kanggo sesi iki. Owahan iku dibalekake nalika sampeyan metu utawa nalika sesi rampung.",
+        "session_notice_dismiss": "Tutup"
+    }
 }

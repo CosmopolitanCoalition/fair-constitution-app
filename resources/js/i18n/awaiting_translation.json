@@ -1,6 +1,13 @@
 {
   "note": "Made by scripts/i18n/awaiting.mjs. English text that waits for a translation; it renders as the English fallback until then. \"finished\" names each finished language and what it lacks since then. \"waiting\" names what the other languages lack. Do not edit by hand.",
   "finished": {
+    "am": {
+      "texts": 0,
+      "namespaces": [],
+      "keys": {},
+      "root": [],
+      "server": []
+    },
     "ar": {
       "texts": 0,
       "namespaces": [],
@@ -50,6 +57,13 @@
       "root": [],
       "server": []
     },
+    "gu": {
+      "texts": 0,
+      "namespaces": [],
+      "keys": {},
+      "root": [],
+      "server": []
+    },
     "hi": {
       "texts": 0,
       "namespaces": [],
@@ -78,6 +92,20 @@
       "root": [],
       "server": []
     },
+    "jv": {
+      "texts": 0,
+      "namespaces": [],
+      "keys": {},
+      "root": [],
+      "server": []
+    },
+    "kn": {
+      "texts": 0,
+      "namespaces": [],
+      "keys": {},
+      "root": [],
+      "server": []
+    },
     "ko": {
       "texts": 0,
       "namespaces": [],
@@ -86,6 +114,34 @@
       "server": []
     },
     "mr": {
+      "texts": 0,
+      "namespaces": [],
+      "keys": {},
+      "root": [],
+      "server": []
+    },
+    "ms": {
+      "texts": 0,
+      "namespaces": [],
+      "keys": {},
+      "root": [],
+      "server": []
+    },
+    "my": {
+      "texts": 0,
+      "namespaces": [],
+      "keys": {},
+      "root": [],
+      "server": []
+    },
+    "pl": {
+      "texts": 0,
+      "namespaces": [],
+      "keys": {},
+      "root": [],
+      "server": []
+    },
+    "ps": {
       "texts": 0,
       "namespaces": [],
       "keys": {},
@@ -127,6 +183,13 @@
       "root": [],
       "server": []
     },
+    "th": {
+      "texts": 0,
+      "namespaces": [],
+      "keys": {},
+      "root": [],
+      "server": []
+    },
     "tr": {
       "texts": 0,
       "namespaces": [],
@@ -159,7 +222,6 @@
   "waiting": {
     "languages": [
       "af",
-      "am",
       "az",
       "bg",
       "bs",
@@ -173,31 +235,24 @@
       "fi",
       "ga",
       "gl",
-      "gu",
       "he",
       "hr",
       "hu",
       "hy",
       "is",
-      "jv",
       "ka",
       "kk",
       "km",
-      "kn",
       "lo",
       "lt",
       "lv",
       "mk",
       "ml",
       "mn",
-      "ms",
       "mt",
-      "my",
       "ne",
       "nl",
       "no",
-      "pl",
-      "ps",
       "ro",
       "si",
       "sk",
@@ -207,14 +262,13 @@
       "sr",
       "su",
       "sv",
-      "th",
       "uk",
       "uz",
       "zu"
     ],
-    "page_texts": 29876,
+    "page_texts": 29871,
     "root_texts": 3,
-    "server_texts": 15588,
+    "server_texts": 15585,
     "groups": [
       {
         "languages": "all",
@@ -16696,7 +16750,6 @@
           "kk",
           "ml",
           "mn",
-          "my",
           "ne",
           "si",
           "uz"
@@ -16710,25 +16763,8 @@
       },
       {
         "languages": [
-          "am",
-          "hy",
-          "km",
-          "lt",
-          "my",
-          "ne"
-        ],
-        "namespaces": [],
-        "keys": {},
-        "root": [],
-        "server": [
-          "No executive office in your association chain yet."
-        ]
-      },
-      {
-        "languages": [
           "eu",
           "kk",
-          "kn",
           "si",
           "uz"
         ],
@@ -16741,14 +16777,16 @@
       },
       {
         "languages": [
-          "am",
-          "ps"
+          "hy",
+          "km",
+          "lt",
+          "ne"
         ],
         "namespaces": [],
         "keys": {},
         "root": [],
         "server": [
-          "Candidacy registered, awaiting board validation (residency is the only check)."
+          "No executive office in your association chain yet."
         ]
       },
       {
@@ -16788,34 +16826,6 @@
         "root": [],
         "server": [
           "Filing accepted for review. A docket number is assigned. The court will classify justiciability and severity, then assign a panel with conflict screening (Art. IV §4)."
-        ]
-      },
-      {
-        "languages": [
-          "am"
-        ],
-        "namespaces": [],
-        "keys": {
-          "c_civic.json": [
-            "residency.place_name_placeholder"
-          ],
-          "c_elections.json": [
-            "map.boundary_unavailable"
-          ],
-          "c_journeys.json": [
-            "start-org.step.0.you"
-          ],
-          "flows.json": [
-            "meet_art_vii_ratification_thresholds_inc_76e6dfdf"
-          ],
-          "places.json": [
-            "message_new.name_placeholder"
-          ]
-        },
-        "root": [],
-        "server": [
-          "Quorum NOT met: compel attendance, then re-count or adjourn & reschedule.",
-          "The superseded rule does not belong to this department."
         ]
       },
       {

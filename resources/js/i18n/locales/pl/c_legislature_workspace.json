@@ -1,7 +1,7 @@
 {
   "agenda": "Agenda",
   "attendance": "Obecność",
-  "bicameral_note": "Reprezentacja ludności i równa reprezentacja wyborców jako osobne rodzaje; oba muszą wyrazić zgodę, gdy jest to wymagane.",
+  "bicameral_note": "Przedstawicielstwo ludności i równe przedstawicielstwo jurysdykcji składowych głosują jako osobne rodzaje; gdy to wymagane, oba muszą się zgodzić.",
   "bills": "Projekty ustaw",
   "chamber": "Członkowie i izba",
   "chamber_page.about": "Izba jest okrągła — nie ma w niej miejsca głównego; marszałek przewodniczy jako równy i głosuje tylko w celu rozstrzygnięcia remisu (Art. II §3). Starszeństwo na mapie mandatów i znormalizowany udział w głosowaniu w spisie są wyświetlaniem certyfikowanych rejestrów.",
@@ -24,7 +24,7 @@
   "chamber_title": "Ustawienie izby",
   "committees": "Komisje",
   "gallery": "Galeria publiczna · Przeglądasz rejestr publiczny tej sesji.",
-  "index.about": "WF-JUR-01 — jurysdykcje przechodzą z granicy uśpionej do samorządnej. Każda aktywacja powołuje zgromadzenie ustawodawcze o wielkości pierwiastka sześciennego (dwuizbowe, jeśli istnieją jurysdykcje składowe, Art. V §3) oraz zalążki władzy wykonawczej i sądowniczej.",
+  "index.about": "WF-JUR-01: jurysdykcje przechodzą rozruch od uśpionej granicy do samorządu. Każda aktywacja tworzy zgromadzenie o wielkości według pierwiastka sześciennego (dwuizbowe tam, gdzie istnieją jurysdykcje składowe, Art. V §3) oraz zalążki organu wykonawczego i sądownictwa.",
   "index.act_bootstrapping": "Uruchamianie",
   "index.act_critical_population": "Krytyczna populacja",
   "index.act_dormant": "Uśpiona",
@@ -62,7 +62,7 @@
   "index.results": "Wyniki",
   "index.seated": "objął mandat",
   "index.seats_ab": "({a} A + {b} B)",
-  "index.showing_largest": "Wyświetlanie {shown} największych izb z {total} — przejdź do innych zgromadzeń ustawodawczych, wybierając ich jurysdykcję w przeglądarce map.",
+  "index.showing_largest": "Pokazano {shown} największą izbę z {total}. Aby dotrzeć do innego zgromadzenia, przejdź do jego jurysdykcji w przeglądarce map. | Pokazano {shown} największe izby z {total}. Aby dotrzeć do innego zgromadzenia, przejdź do jego jurysdykcji w przeglądarce map. | Pokazano {shown} największych izb z {total}. Aby dotrzeć do innego zgromadzenia, przejdź do jego jurysdykcji w przeglądarce map.",
   "index.since": "od {date}",
   "institutions": "Instytucje",
   "map_intro": "Przeglądaj okręgi i porównuj zapisane plany map dla tego zgromadzenia ustawodawczego.",
@@ -114,6 +114,7 @@
   "session_console.call_open_title": "Zwołaj i otwórz sesję",
   "session_console.calling": "Zwoływanie…",
   "session_console.chamber_checklist": "Lista kontrolna izby",
+  "session_console.due_banner_n": "Posiedzenie musi się odbyć w ciągu {days} dnia (termin: {due}). Swobodna decyzja nigdy nie może dać „braku posiedzenia”; wymusza je harmonogram. | Posiedzenie musi się odbyć w ciągu {days} dni (termin: {due}). Swobodna decyzja nigdy nie może dać „braku posiedzenia”; wymusza je harmonogram. | Posiedzenie musi się odbyć w ciągu {days} dni (termin: {due}). Swobodna decyzja nigdy nie może dać „braku posiedzenia”; wymusza je harmonogram.",
   "session_console.kind_label": "Rodzaj",
   "session_console.motion_adjourn": "przerwij",
   "session_console.motion_other": "inne",
@@ -148,6 +149,7 @@
   "session_console.your_ranking": "Twój ranking",
   "session_intro": "Śledź obecność, agendę, wnioski i głosowania. Protokół sesji pozostaje dostępny po zamknięciu.",
   "session_sections": "Sekcje sesji",
+  "sessions": "Archiwum posiedzeń",
   "settings": "Rejestr ustawień",
   "settings_page.history_caption": "Zmiany ustawień — uchwalanie uchwał",
   "settings_page.history_pages": "Strony historii zmian ustawień",
@@ -156,6 +158,7 @@
   "show.active_map": "okręgi w „{name}” ({status})",
   "show.district_map": "mapa okręgów",
   "show.district_maps": "mapy okręgów",
+  "show.district_maps_n": "mapa okręgów | mapy okręgów | map okręgów",
   "show.no_active_map": "brak aktywnej mapy",
   "show.seats": "mandaty",
   "show.seats_term": "Mandaty i kadencja",
@@ -191,5 +194,5 @@
   "threshold_note": "Te progi uwzględniają obecny skład członkowski i ustawienia tego zgromadzenia ustawodawczego. Poszczególne głosy zachowują swoje zarejestrowane progi.",
   "thresholds": "Mandaty i progi decyzyjne",
   "type_a": "Typ A · reprezentacja ludności",
-  "type_b": "Typ B · równa reprezentacja wyborców"
+  "type_b": "Typ B · równe przedstawicielstwo jurysdykcji składowych"
 }

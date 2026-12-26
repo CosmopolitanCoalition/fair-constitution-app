@@ -1,7 +1,20 @@
 {
   "association_scope": "ستاسو د استوګنې د ټولنو بحثونه ښکاره کیږي.",
   "governance": "د حکومتولې بحثونه",
+  "live_rooms": "ژوندۍ خونې",
   "messages": "پیغامونه",
+  "person_picker.change": "بدلول",
+  "person_picker.chosen": "ټاکل شوی",
+  "person_picker.count": "{count} کس وموندل شو | {count} کسه وموندل شول",
+  "person_picker.failed": "لټون ونه شو. بیا هڅه وکړئ.",
+  "person_picker.label": "کس موندل",
+  "person_picker.more": "نور کسان هم برابر دي. د نوم نور توري ولیکئ.",
+  "person_picker.none": "هېڅ کس ونه موندل شو",
+  "person_picker.placeholder": "نوم ولیکئ",
+  "person_picker.remove": "د {name} لرې کول",
+  "person_picker.remove_short": "لرې کول",
+  "person_picker.results": "موندل شوي کسان",
+  "person_picker.searching": "لټول کېږي…",
   "public": "عامه بحثونه",
   "title": "ټولنه"
 }

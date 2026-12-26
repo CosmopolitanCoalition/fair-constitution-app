@@ -1,0 +1,18 @@
+{
+  "back_home": "Przejdź na stronę główną",
+  "back_to": "Wróć: {name}",
+  "broken_body": "To wina serwera, nie Twoja.",
+  "broken_title": "Na tym serwerze coś poszło nie tak",
+  "busy_body": "To wina serwera, nie Twoja. Wkrótce znów będzie działać.",
+  "busy_title": "Ten serwer jest zajęty lub trwa jego aktualizacja",
+  "closed_body": "Widzisz, że istnieje, ale nie możesz jej otworzyć.",
+  "closed_title": "Ta strona jest dla Ciebie zamknięta",
+  "closed_who": "Mogą ją otworzyć tylko osoby, dla których jest przeznaczona: na przykład właściciel tego serwera, członek gospodarstwa domowego lub organizacji, do której należy, albo osoba sprawująca urząd. Poproś jedną z nich o dodanie Cię.",
+  "go_back": "Wstecz",
+  "missing_body": "Adres może być stary albo może zawierać literówkę.",
+  "missing_next": "Wróć na stronę główną tej przestrzeni i otwórz stronę z jej menu.",
+  "missing_title": "Tej strony tu nie ma",
+  "sign_in": "Zaloguj się",
+  "try_again": "Spróbuj ponownie",
+  "try_again_note": "Spróbuj ponownie za minutę. Jeśli to się powtarza, powiedz właścicielowi tego serwera."
+}

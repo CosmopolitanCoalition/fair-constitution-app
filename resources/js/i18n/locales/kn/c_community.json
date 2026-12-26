@@ -1,7 +1,20 @@
 {
   "association_scope": "ನಿಮ್ಮ ನಿವಾಸ ಸಂಘಗಳ ಚರ್ಚೆಗಳನ್ನು ತೋರಿಸಲಾಗುತ್ತಿದೆ.",
   "governance": "ಆಡಳಿತ ಚರ್ಚೆಗಳು",
+  "live_rooms": "ನೇರ ರೂಮ್‌ಗಳು",
   "messages": "ಸಂದೇಶಗಳು",
+  "person_picker.change": "ಬದಲಾಯಿಸಿ",
+  "person_picker.chosen": "ಆಯ್ಕೆಯಾದವರು",
+  "person_picker.count": "{count} ವ್ಯಕ್ತಿ ಸಿಕ್ಕಿದ್ದಾರೆ | {count} ಜನ ಸಿಕ್ಕಿದ್ದಾರೆ",
+  "person_picker.failed": "ಹುಡುಕಾಟ ಲೋಡ್ ಆಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+  "person_picker.label": "ವ್ಯಕ್ತಿಯನ್ನು ಹುಡುಕಿ",
+  "person_picker.more": "ಇನ್ನೂ ಹೆಚ್ಚು ಜನ ಹೊಂದುತ್ತಾರೆ. ಹೆಸರಿನ ಇನ್ನಷ್ಟು ಅಕ್ಷರಗಳನ್ನು ಬರೆಯಿರಿ.",
+  "person_picker.none": "ಯಾರೂ ಸಿಗಲಿಲ್ಲ",
+  "person_picker.placeholder": "ಹೆಸರು ಬರೆಯಿರಿ",
+  "person_picker.remove": "{name} ಅವರನ್ನು ತೆಗೆದುಹಾಕಿ",
+  "person_picker.remove_short": "ತೆಗೆದುಹಾಕಿ",
+  "person_picker.results": "ಸಿಕ್ಕಿದ ಜನರು",
+  "person_picker.searching": "ಹುಡುಕಲಾಗುತ್ತಿದೆ…",
   "public": "ಸಾರ್ವಜನಿಕ ಚರ್ಚೆಗಳು",
   "title": "ಸಮುದಾಯ"
 }

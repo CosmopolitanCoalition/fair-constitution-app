@@ -1,7 +1,20 @@
 {
-  "association_scope": "Nuduhake dhiskusi saka asosiasi pamanggonan sampeyan.",
+  "association_scope": "Nuduhake diskusi saka panggonan sing kagandheng karo domisili sampeyan.",
   "governance": "Dhiskusi tata kelola",
+  "live_rooms": "Ruang langsung",
   "messages": "Pesen",
+  "person_picker.change": "Owahi",
+  "person_picker.chosen": "Dipilih",
+  "person_picker.count": "{count} wong ketemu",
+  "person_picker.failed": "Panggolekan ora kamuat. Coba maneh.",
+  "person_picker.label": "Goleki wong",
+  "person_picker.more": "Isih ana wong liya sing cocog. Ketik jenenge luwih lengkap.",
+  "person_picker.none": "Ora ana wong sing ketemu",
+  "person_picker.placeholder": "Ketik jeneng",
+  "person_picker.remove": "Busak {name}",
+  "person_picker.remove_short": "Busak",
+  "person_picker.results": "Wong sing ketemu",
+  "person_picker.searching": "Lagi nggoleki…",
   "public": "Dhiskusi umum",
   "title": "Komunitas"
 }

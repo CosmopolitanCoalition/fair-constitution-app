@@ -1,0 +1,6 @@
+{
+  "note_lan": "Ten link używa adresu Twojej sieci domowej, aby telefony mogły go otworzyć.",
+  "note_localhost_only": "Ten link działa tylko na tym komputerze. Otwórz tę stronę pod adresem sieci domowej albo skonfiguruj dostęp.",
+  "qr_label": "Kod QR linku gospodarstwa domowego",
+  "qr_summary": "Pokaż link jako kod QR"
+}

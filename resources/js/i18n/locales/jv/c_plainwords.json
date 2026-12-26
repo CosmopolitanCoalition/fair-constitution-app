@@ -1,0 +1,19 @@
+{
+  "board_seat": "Kursi dewan pengurus",
+  "cite_finalist_cutoff": "CLK-21 · wates finalis",
+  "cite_finalist_cutoff_art": "CLK-21 · wates finalis · Art. II §2",
+  "cite_reg_closed": "CLK-18 · tutup nalika wates finalis · kabukak maneh nalika asil disahake",
+  "cite_reg_open": "CLK-18 · kabukak wiwit asil pungkasan disahake",
+  "codet_below_first": "0 (sangisore kursi pekerja kapisan)",
+  "codet_owner_seats": "kursi pemilik",
+  "codet_w_means": "W yaiku cacahe pekerja. Rumus iki lumaku wiwit {min} pekerja.",
+  "codet_worker_seats": "kursi pekerja",
+  "holder_organization": "Organisasi",
+  "holder_person": "Wong",
+  "holder_place": "Panggonan",
+  "none": "Ora ana",
+  "not_counted": "Ora diitung",
+  "not_set": "Durung disetel",
+  "profile_short": "Profil …{ref}",
+  "structure_chip": "Struktur: {name}"
+}

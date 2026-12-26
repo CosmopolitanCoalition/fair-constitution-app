@@ -1,0 +1,10 @@
+{
+  "file_private": "Zgłoś prywatnie w tym węźle",
+  "github_notice": "Zgłoszenia dotyczące programu można otworzyć na GitHub dla programistów. Tam sprawdzisz i wyślesz zgłoszenie z konta GitHub. Zgłoszenia na GitHub mogą być publiczne: podaj tylko szczegóły programu, bez prywatnych wiadomości, haseł i danych osobowych.",
+  "guest_edit": "Poniżej możesz napisać zgłoszenie. Aby wysłać je prywatnie do tego węzła, zaloguj się przyciskiem poniżej; Twój szkic wróci razem z Tobą.",
+  "long_report": "Skopiuj te szczegóły przed otwarciem GitHub",
+  "long_report_hint": "To zgłoszenie jest za długie na wypełniony link. Zaznacz i skopiuj wszystkie te szczegóły, a potem wklej je w opis zgłoszenia na GitHub. Pełne zgłoszenie zostaje tutaj.",
+  "open_github": "Otwórz zgłoszenie na GitHub",
+  "sign_in_private": "Zaloguj się i zgłoś prywatnie",
+  "storage_unavailable": "Przeglądarka nie mogła zachować tego szkicu na czas logowania. Skopiuj zgłoszenie, zanim użyjesz linku Zaloguj się u góry strony."
+}

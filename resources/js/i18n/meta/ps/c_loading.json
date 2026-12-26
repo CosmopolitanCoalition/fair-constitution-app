@@ -5,7 +5,15 @@
   },
   "failed": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
+  },
+  "go_back": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "home": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "loading": {
     "status": "machine",

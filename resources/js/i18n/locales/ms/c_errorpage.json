@@ -1,0 +1,18 @@
+{
+  "back_home": "Pergi ke laman utama",
+  "back_to": "Kembali ke {name}",
+  "broken_body": "Ini kesalahan server, bukan kesalahan anda.",
+  "broken_title": "Ada masalah pada server ini",
+  "busy_body": "Ini kesalahan server, bukan kesalahan anda. Server akan kembali tidak lama lagi.",
+  "busy_title": "Server ini sibuk atau sedang dikemas kini",
+  "closed_body": "Anda boleh melihat bahawa halaman ini wujud, tetapi anda tidak boleh membukanya.",
+  "closed_title": "Halaman ini tertutup untuk anda",
+  "closed_who": "Hanya orang yang berkenaan boleh membukanya: contohnya pemilik server ini, ahli isi rumah atau organisasi yang memilikinya, atau pemegang sesuatu jawatan. Minta salah seorang daripada mereka menambah anda.",
+  "go_back": "Kembali",
+  "missing_body": "Alamat ini mungkin lama, atau mungkin ada kesilapan menaip.",
+  "missing_next": "Kembali ke laman utama ruang ini dan buka halaman itu dari menunya.",
+  "missing_title": "Halaman ini tiada di sini",
+  "sign_in": "Log masuk",
+  "try_again": "Cuba lagi",
+  "try_again_note": "Cuba lagi sebentar lagi. Jika ini terus berlaku, beritahu pemilik server ini."
+}

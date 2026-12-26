@@ -105,7 +105,7 @@
   },
   "export_backup_panel.about_2": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "export_backup_panel.about_3": {
     "status": "machine",
@@ -126,6 +126,10 @@
   "export_backup_panel.download": {
     "status": "machine",
     "provider": "ollama"
+  },
+  "export_backup_panel.err_start": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "export_backup_panel.eta_label": {
     "status": "machine",
@@ -177,7 +181,7 @@
   },
   "import_backup_panel.about_2": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "import_backup_panel.all": {
     "status": "machine",
@@ -379,6 +383,18 @@
     "status": "machine",
     "provider": "ollama"
   },
+  "mini_map.err_polygon": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "mini_map.err_raster": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "mini_map.label": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "mini_map.loading_map": {
     "status": "machine",
     "provider": "ollama"
@@ -389,7 +405,7 @@
   },
   "mini_map.preparing": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "mini_map.raster_not_loaded": {
     "status": "machine",
@@ -463,6 +479,10 @@
     "status": "machine",
     "provider": "ollama"
   },
+  "review_issues_section.categories_n": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "review_issues_section.click_source": {
     "status": "machine",
     "provider": "ollama"
@@ -491,6 +511,10 @@
     "status": "machine",
     "provider": "ollama"
   },
+  "review_issues_section.coverage_line": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "review_issues_section.decision_saved_title": {
     "status": "machine",
     "provider": "ollama"
@@ -498,6 +522,22 @@
   "review_issues_section.empty_state": {
     "status": "machine",
     "provider": "ollama"
+  },
+  "review_issues_section.fixed_order_area": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "review_issues_section.fixed_order_gap": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "review_issues_section.found_n": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "review_issues_section.found_none": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "review_issues_section.heading": {
     "status": "machine",
@@ -521,7 +561,7 @@
   },
   "review_issues_section.orphans_title": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "review_issues_section.orphans_why": {
     "status": "machine",
@@ -549,11 +589,15 @@
   },
   "review_issues_section.population_gaps_why": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "review_issues_section.review_them": {
     "status": "machine",
     "provider": "ollama"
+  },
+  "review_issues_section.rows_n": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "review_issues_section.showing": {
     "status": "machine",

@@ -1,0 +1,23 @@
+{
+  "cpo_circle_empty": "Durung ana wong ing lingkaran iki. Tambahake wong nganggo alamat emaile.",
+  "cpo_empty_body": "Tulis kiriman ing ndhuwur lan pilih sapa sing maca. Kiriman saka wong lan grup sing sampeyan meloni uga katon ing kene.",
+  "cpo_empty_sources_body": "Pilih Kabeh sumber, utawa sumber liya, kanggo ndeleng kiriman liyane.",
+  "lpo_following_none_body": "Bukak artikel saka panulis sing sampeyan senengi lan pencet Tutna ing kacane. Artikel anyare banjur katon ing kene.",
+  "lpo_none_body": "Wiwiti artikel nganggo judhul. Artikel iku tetep dadi konsep sing mung sampeyan waca nganti sampeyan nerbitake.",
+  "lpo_not_ready_t": "Artikel durung siap",
+  "mdc_empty_uses": "Kosongake kanggo nganggo {n}.",
+  "mdc_held_none_body": "Server katon ing kene sawise njupuk gambar utawa video saka salah siji kiriman sampeyan.",
+  "olc_channels_none_b": "Tambahake akun email utawa layanan telpon ing ngisor iki. Banjur pesen saka wong ing njaba jaringan node mlebu ing kene.",
+  "olc_channels_none_t": "Durung ana saluran",
+  "olc_no_account_b": "Sambungake akun email ing Layanan. Banjur tambahake ing kene minangka saluran.",
+  "olc_none_t": "Durung ana utas obrolan",
+  "opq_add": "Tambah",
+  "opq_no_posts_body": "Tulis kiriman ing ndhuwur lan simpen. Kiriman iku ngenteni persetujuan lan wektune ing kene.",
+  "share_none_body": "Obrolan diwiwiti yen sampeyan nulis marang wong utawa ruang ing Pesen.",
+  "sit_analytics_none_t": "Ora ana analitik sing kasambung",
+  "sit_no_pictures_b": "Tambahake gambar ing ngisor iki. Banjur blok gambar bisa nuduhake gambar iku.",
+  "sit_no_pictures_t": "Durung ana gambar",
+  "sites_no_owner_b": "Sampeyan ora duwe profil, rumah tangga utawa organisasi sing bisa duwe situs ing kene.",
+  "sites_no_owner_t": "Ora ana situs sing bisa digawe",
+  "sites_not_ready_t": "Situs durung siap"
+}

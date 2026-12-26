@@ -1,7 +1,7 @@
 {
   "election_kind.executive": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "election_kind.general": {
     "status": "machine",
@@ -25,7 +25,7 @@
   },
   "election_kind.restoration": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "election_kind.special": {
     "status": "machine",

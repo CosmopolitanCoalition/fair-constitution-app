@@ -1,0 +1,22 @@
+{
+  "app_description": "መልእክቶችዎ፣ ጥሪዎችዎ፣ የቀን መቁጠሪያዎ፣ ተግባሮችዎና ማስታወሻዎችዎ፣ እና የማኅበረሰቦችዎ ሕዝባዊ ሕይወት።",
+  "app_name": "World of Statecraft",
+  "app_short_name": "Statecraft",
+  "offline_box": "ይህ መሣሪያ አሁን ከሰርቨርዎ ጋር ግንኙነት የለውም። ግንኙነቱ ሲመለስ መተግበሪያው በራሱ እንደገና ይከፈታል።",
+  "offline_home": "መነሻ",
+  "offline_private": "ይህ መሣሪያ የግል ገጾችዎን ቅጂ አያስቀምጥም። ግንኙነቱ እስኪመለስ ድረስ እዚህ የሚያደርጉት ምንም ነገር አይቀመጥም።",
+  "offline_retry": "እንደገና ሞክር",
+  "offline_state": "ይህ መሣሪያ ከመስመር ውጭ ነው።",
+  "offline_title": "ግንኙነት ያስፈልጋል",
+  "offline_trying": "እንደገና በመሞከር ላይ።",
+  "offline_where": "ሲገናኙ የሚሄዱበት፦",
+  "push_not_now": "አሁን አይደለም",
+  "push_open_call": "ጥሪውን ክፈት",
+  "push_update": "አዲስ መረጃ አለዎት። ለማየት መተግበሪያውን ይክፈቱ።",
+  "shortcut_calendar": "የቀን መቁጠሪያ",
+  "shortcut_messages": "መልእክቶች እና ጥሪዎች",
+  "shortcut_messages_short": "መልእክቶች",
+  "shortcut_notes": "ማስታወሻዎች",
+  "shortcut_notifications": "ማሳወቂያዎች",
+  "shortcut_tasks": "ተግባራት"
+}

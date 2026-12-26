@@ -10,6 +10,8 @@
   "app_shell_v2.guest_title": "ನೀವು ಅತಿಥಿಯಾಗಿ ವೀಕ್ಷಿಸುತ್ತಿದ್ದೀರಿ",
   "app_shell_v2.log_in": "ಲಾಗಿನ್ ಆಗಿ",
   "app_shell_v2.log_out": "ಲಾಗಿನ್ ಆಗಿ ಹೊರಬನ್ನಿ",
+  "app_shell_v2.paired_screen": "{device}, {node} ಇದರ ಒಂದು ಸ್ಕ್ರೀನ್",
+  "app_shell_v2.paired_screen_room": "{room} ಒಳಗೆ {device}, {node} ಇದರ ಒಂದು ಸ್ಕ್ರೀನ್",
   "app_shell_v2.register": "ನೋಂದಣಿ ಮಾಡಿ",
   "app_shell_v2.settings": "ಸೆಟ್ಟಿಂಗ್ಸ್"
 }

@@ -10,6 +10,8 @@
   "app_shell_v2.guest_title": "તમે ગેસ્ટ તરીકે જોઈ રહ્યા છો",
   "app_shell_v2.log_in": "લોગ ઇન",
   "app_shell_v2.log_out": "લોગ આઉટ",
+  "app_shell_v2.paired_screen": "{device}, {node}ની સ્ક્રીન",
+  "app_shell_v2.paired_screen_room": "{room}માં {device}, {node}ની સ્ક્રીન",
   "app_shell_v2.register": "રજીસ્ટર",
   "app_shell_v2.settings": "સેટિંગ્સ"
 }

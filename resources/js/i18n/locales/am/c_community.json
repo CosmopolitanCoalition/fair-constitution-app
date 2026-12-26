@@ -1,7 +1,20 @@
 {
   "association_scope": "ከነዋሪነት ማኅበራትዎ የሚመጡ ውይይቶች እየታዩ ነው።",
   "governance": "የአስተዳደር ውይይቶች",
+  "live_rooms": "የቀጥታ ክፍሎች",
   "messages": "መልእክቶች",
+  "person_picker.change": "ቀይር",
+  "person_picker.chosen": "የተመረጠ",
+  "person_picker.count": "{count} ሰው ተገኝቷል | {count} ሰዎች ተገኝተዋል",
+  "person_picker.failed": "ፍለጋው አልተጫነም። እንደገና ይሞክሩ።",
+  "person_picker.label": "ሰው ፈልግ",
+  "person_picker.more": "ተጨማሪ ሰዎች ይስማማሉ። ከስሙ ተጨማሪ ይጻፉ።",
+  "person_picker.none": "ምንም ሰው አልተገኘም",
+  "person_picker.placeholder": "ስም ይጻፉ",
+  "person_picker.remove": "አስወግድ፦ {name}",
+  "person_picker.remove_short": "አስወግድ",
+  "person_picker.results": "የተገኙ ሰዎች",
+  "person_picker.searching": "በመፈለግ ላይ…",
   "public": "የሕዝብ ውይይቶች",
   "title": "ማኅበረሰብ"
 }

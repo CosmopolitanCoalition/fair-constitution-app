@@ -5,11 +5,11 @@
   },
   "demo_activity_meeting_held": {
     "status": "machine",
-    "provider": "claude"
+    "provider": "plan:claude-opus-5-6"
   },
   "demo_activity_member_seated": {
     "status": "machine",
-    "provider": "claude"
+    "provider": "plan:claude-opus-5-6"
   },
   "demo_activity_order_issued": {
     "status": "machine",
@@ -21,7 +21,7 @@
   },
   "demo_activity_petition_opened": {
     "status": "machine",
-    "provider": "claude"
+    "provider": "plan:claude-opus-5-6"
   },
   "demo_activity_ruling_issued": {
     "status": "machine",
@@ -29,7 +29,7 @@
   },
   "demo_activity_vote_held": {
     "status": "machine",
-    "provider": "claude"
+    "provider": "plan:claude-opus-5-6"
   },
   "demo_days_ago": {
     "status": "machine",
@@ -89,7 +89,7 @@
   },
   "demo_detail_title_legislature": {
     "status": "machine",
-    "provider": "claude"
+    "provider": "plan:claude-opus-5-6"
   },
   "demo_home_load_place": {
     "status": "machine",
@@ -101,7 +101,7 @@
   },
   "demo_home_real_legislature": {
     "status": "machine",
-    "provider": "claude"
+    "provider": "plan:claude-opus-5-6"
   },
   "demo_label_band_made_up": {
     "status": "machine",
@@ -109,23 +109,23 @@
   },
   "demo_label_chamber": {
     "status": "machine",
-    "provider": "claude"
+    "provider": "plan:claude-opus-5-6"
   },
   "demo_label_chamber_one": {
     "status": "machine",
-    "provider": "claude"
+    "provider": "plan:claude-opus-5-6"
   },
   "demo_label_district": {
     "status": "machine",
-    "provider": "claude"
+    "provider": "plan:claude-opus-5-6"
   },
   "demo_label_district_count": {
     "status": "machine",
-    "provider": "claude"
+    "provider": "plan:claude-opus-5-6"
   },
   "demo_label_district_seats": {
     "status": "machine",
-    "provider": "claude"
+    "provider": "plan:claude-opus-5-6"
   },
   "demo_label_judges": {
     "status": "machine",
@@ -141,7 +141,7 @@
   },
   "demo_label_member_district": {
     "status": "machine",
-    "provider": "claude"
+    "provider": "plan:claude-opus-5-6"
   },
   "demo_label_residents": {
     "status": "machine",
@@ -201,7 +201,7 @@
   },
   "demo_org_type_common_good": {
     "status": "machine",
-    "provider": "claude"
+    "provider": "plan:claude-opus-5-6"
   },
   "demo_org_type_cooperative": {
     "status": "machine",
@@ -277,7 +277,7 @@
   },
   "demo_title_districts": {
     "status": "machine",
-    "provider": "claude"
+    "provider": "plan:claude-opus-5-6"
   },
   "demo_title_executive": {
     "status": "machine",
@@ -293,7 +293,7 @@
   },
   "demo_title_legislature": {
     "status": "machine",
-    "provider": "claude"
+    "provider": "plan:claude-opus-5-6"
   },
   "demo_title_members": {
     "status": "machine",

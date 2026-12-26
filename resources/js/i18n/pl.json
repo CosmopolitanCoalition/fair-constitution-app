@@ -1,21 +1,24 @@
 {
-  "app": {
-    "name": "World of Statecraft",
-    "skip": "Przejdź do treści głównej"
-  },
-  "header": {
-    "language": "Język",
-    "persona": "Aktywna persona i rola"
-  },
-  "nav": {
-    "home": "Strona główna"
-  },
-  "footer": {
-    "audit": "Audyt #{n} · łańcuchowy"
-  },
-  "demo": {
-    "label": "Sterowanie makiety — tylko demo, nie część aplikacji",
-    "rtl": "Odwrócenie RTL",
-    "pseudo": "Pseudo-lokalizacja"
-  }
+    "app": {
+        "name": "World of Statecraft",
+        "skip": "Przejdź do treści głównej"
+    },
+    "header": {
+        "language": "Język",
+        "persona": "Aktywna persona i rola"
+    },
+    "nav": {
+        "home": "Strona główna"
+    },
+    "footer": {
+        "audit": "Audyt #{n} · łańcuchowy"
+    },
+    "demo": {
+        "label": "Sterowanie makiety — tylko demo, nie część aplikacji",
+        "rtl": "Odwrócenie RTL",
+        "pseudo": "Pseudo-lokalizacja",
+        "session_notice_title": "Świat demonstracyjny",
+        "session_notice_body": "Każda zmiana, którą tu wprowadzasz, jest rzeczywista tylko w tej sesji. Zostanie cofnięta, gdy się wylogujesz lub gdy sesja się skończy.",
+        "session_notice_dismiss": "Zamknij"
+    }
 }

@@ -1,7 +1,20 @@
 {
   "association_scope": "သင်၏ နေထိုင်မှု အသင်းအဖွဲ့များမှ ဆွေးနွေးချက်များကို ပြသနေပါသည်။",
   "governance": "အုပ်ချုပ်ရေးဆိုင်ရာဆွေးနွေးချက်များ",
+  "live_rooms": "တိုက်ရိုက် စကားဝိုင်းခန်းများ",
   "messages": "မက်ဆေ့ဂျ်များ",
+  "person_picker.change": "ပြောင်းရန်",
+  "person_picker.chosen": "ရွေးထားသည်",
+  "person_picker.count": "လူ {count} ဦး တွေ့သည်",
+  "person_picker.failed": "ရှာဖွေမှု မပွင့်ခဲ့ပါ။ ထပ်ကြိုးစားပါ။",
+  "person_picker.label": "လူတစ်ဦးကို ရှာရန်",
+  "person_picker.more": "ကိုက်ညီသူ ပိုရှိသေးသည်။ အမည်ကို ဆက်ရိုက်ပါ။",
+  "person_picker.none": "မည်သူကိုမျှ မတွေ့ပါ",
+  "person_picker.placeholder": "အမည် ရိုက်ပါ",
+  "person_picker.remove": "{name} ကို ဖယ်ရှားရန်",
+  "person_picker.remove_short": "ဖယ်ရှားရန်",
+  "person_picker.results": "တွေ့ရှိသူများ",
+  "person_picker.searching": "ရှာနေသည်…",
   "public": "အများပြည်သူဆွေးနွေးချက်များ",
   "title": "လူမှုအသိုင်းအဝိုင်း"
 }

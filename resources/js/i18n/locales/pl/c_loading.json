@@ -1,6 +1,8 @@
 {
   "dismiss": "Zamknij",
   "failed": "Nie udało się zrealizować żądania. Spróbuj ponownie.",
+  "go_back": "Wróć",
+  "home": "Strona główna",
   "loading": "Ładowanie…",
   "refresh": "Odśwież, aby spróbować ponownie",
   "slow": "Nadal ładowanie…",

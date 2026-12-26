@@ -1,0 +1,23 @@
+{
+  "cpo_circle_empty": "W tym kręgu nie ma jeszcze nikogo. Dodaj osobę, podając jej adres e-mail.",
+  "cpo_empty_body": "Napisz wpis powyżej i wybierz, kto go czyta. Pojawiają się tu też wpisy ludzi i grup, do których należysz.",
+  "cpo_empty_sources_body": "Wybierz wszystkie źródła albo inne źródło, aby zobaczyć więcej wpisów.",
+  "lpo_following_none_body": "Otwórz artykuł autora, którego lubisz, i naciśnij Obserwuj na jego stronie. Nowe artykuły tego autora pojawią się tutaj.",
+  "lpo_none_body": "Zacznij artykuł od tytułu. Pozostaje wersją roboczą, którą czytasz tylko Ty, dopóki go nie opublikujesz.",
+  "lpo_not_ready_t": "Artykuły nie są gotowe",
+  "mdc_empty_uses": "Zostaw puste, aby użyć: {n}.",
+  "mdc_held_none_body": "Serwer pojawia się tutaj, gdy pobierze obraz lub film z jednego z Twoich wpisów.",
+  "olc_channels_none_b": "Dodaj poniżej konto pocztowe lub usługę telefoniczną. Wtedy będą tu przychodzić wiadomości od osób spoza sieci węzłów.",
+  "olc_channels_none_t": "Nie ma jeszcze kanałów",
+  "olc_no_account_b": "Połącz konto pocztowe na stronie Usługi. Potem dodaj je tutaj jako kanał.",
+  "olc_none_t": "Nie ma jeszcze wątków",
+  "opq_add": "Dodaj",
+  "opq_no_posts_body": "Napisz wpis powyżej i zapisz go. Czeka tutaj na zatwierdzenie i na swoją porę.",
+  "share_none_body": "Rozmowa zaczyna się, gdy na stronie Wiadomości napiszesz do osoby lub do pokoju rozmów.",
+  "sit_analytics_none_t": "Brak połączonej analityki",
+  "sit_no_pictures_b": "Dodaj obraz poniżej. Wtedy blok obrazu może go pokazać.",
+  "sit_no_pictures_t": "Nie ma jeszcze obrazów",
+  "sites_no_owner_b": "Nie masz profilu, gospodarstwa domowego ani organizacji, które mogą mieć tutaj witrynę.",
+  "sites_no_owner_t": "Brak witryny do utworzenia",
+  "sites_not_ready_t": "Witryny nie są gotowe"
+}

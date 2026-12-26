@@ -1,0 +1,422 @@
+{
+  "account_offer": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "after_continue": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "after_has_account": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "after_no": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "after_thanks": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "after_thanks_name": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "after_title": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "after_want_account": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "after_why": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "after_yes": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bar_account": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bar_guest": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "call_ended": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "chat_empty": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "chat_label": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "chat_someone": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "chat_title": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "chat_unavailable": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "chat_you": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "check_blocked": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "check_camera": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "check_listening": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "check_mic": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "check_quiet": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "check_works": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "close": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "create_account": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "first_call_not_ready": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "first_call_open": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "first_call_ready": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "first_call_title": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "host_admit": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "host_admit_each": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "host_admit_locked": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "host_admits": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "host_cancel_link": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "host_cannot_invite": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "host_copy": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "host_encrypted": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "host_error": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "host_guests": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "host_life": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "host_localhost_only": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "host_make_link": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "host_mute": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "host_no_account": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "host_no_guests": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "host_nobody_waiting": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "host_plain_address": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "host_qr_label": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "host_refuse": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "host_remove": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "host_remove_all": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "host_remove_all_mine": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "host_stop_new": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "host_title": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "host_waiting": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "invited_by": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "join": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "leave": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "life_24h": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "life_7d": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "life_call": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "lower_hand": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "may_chat": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "may_hand": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "may_listen": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "may_not_title": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "may_speak": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "may_title": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "message_failed": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "no_account": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "no_broadcast": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "no_forms": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "no_invite": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "no_messages": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "no_pages": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "no_vote": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "owner_cap": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "owner_live": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "owner_none": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "owner_save": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "owner_title": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "owner_walk_in": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "page_title": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "plain_address": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "public_recorded": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "raise_hand": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "register_closed": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "register_invite_only": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "register_keep": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "register_later": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "register_name_label": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "register_submit": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "register_terms": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "register_title": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "send": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "sign_in": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "skip": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "tag_guest": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "too_many": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "waiting": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "walk_in": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "want_account": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "your_name": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  }
+}

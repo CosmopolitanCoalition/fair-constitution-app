@@ -21,7 +21,7 @@
   },
   "appointment_settings": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "audit_entry": {
     "status": "machine",
@@ -125,7 +125,7 @@
   },
   "place_elected_scope": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "place_home": {
     "status": "machine",
@@ -185,15 +185,15 @@
   },
   "role_executive_seat": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "role_judicial_seat": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "role_legislature_seat": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "scheduled_election": {
     "status": "machine",

@@ -43,6 +43,14 @@
     "status": "machine",
     "provider": "ollama"
   },
+  "app_shell_v2.paired_screen": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "app_shell_v2.paired_screen_room": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "app_shell_v2.register": {
     "status": "machine",
     "provider": "ollama"

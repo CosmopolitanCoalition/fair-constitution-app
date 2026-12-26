@@ -5,7 +5,7 @@
   },
   "board.bootstrap_body": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "board.bootstrap_suffix": {
     "status": "machine",
@@ -25,7 +25,7 @@
   },
   "board.cert_summary": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "board.cert_title": {
     "status": "machine",
@@ -65,7 +65,7 @@
   },
   "board.emergency_body": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "board.emergency_title": {
     "status": "machine",
@@ -93,11 +93,11 @@
   },
   "board.open_countback": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "board.open_leg_browser": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "board.order_recount": {
     "status": "machine",
@@ -105,7 +105,7 @@
   },
   "board.queue_body": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "board.queue_caption": {
     "status": "machine",
@@ -149,7 +149,7 @@
   },
   "board.res_not_found": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "board.review_record": {
     "status": "machine",
@@ -157,11 +157,11 @@
   },
   "board.sig_counts": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "board.sig_empty": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "board.sig_result": {
     "status": "machine",
@@ -173,11 +173,11 @@
   },
   "board.stat_audits_due": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "board.stat_countbacks": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "board.stat_elections": {
     "status": "machine",
@@ -201,7 +201,7 @@
   },
   "board.vac_empty": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "board.vac_title": {
     "status": "machine",
@@ -213,7 +213,7 @@
   },
   "candidacy.attest": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "candidacy.attest_strong": {
     "status": "machine",
@@ -245,7 +245,7 @@
   },
   "candidacy.office_hint": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "candidacy.office_label": {
     "status": "machine",
@@ -253,7 +253,7 @@
   },
   "candidacy.office_option": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "candidacy.open_profile": {
     "status": "machine",
@@ -277,7 +277,7 @@
   },
   "candidacy.rejected_pool_before": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "candidacy.rejected_pool_link": {
     "status": "machine",
@@ -305,11 +305,11 @@
   },
   "candidacy.withdrawn_body": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "countback.certify_btn": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "countback.chip_no_pref": {
     "status": "machine",
@@ -329,7 +329,7 @@
   },
   "countback.intro": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "countback.knockon_title": {
     "status": "machine",
@@ -337,7 +337,7 @@
   },
   "countback.no_winner": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "countback.rerun_title": {
     "status": "machine",
@@ -345,11 +345,11 @@
   },
   "countback.running": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "countback.running_body": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "countback.schedule_special": {
     "status": "machine",
@@ -361,7 +361,7 @@
   },
   "countback.scheduling_gated": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "countback.special_date_label": {
     "status": "machine",
@@ -373,11 +373,11 @@
   },
   "countback.title": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "countback.title_seat": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "countback.vacancy_machine": {
     "status": "machine",
@@ -405,7 +405,7 @@
   },
   "open.announce_loaded": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "open.announce_withdrawn": {
     "status": "machine",
@@ -517,7 +517,7 @@
   },
   "open.no_candidates": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "open.no_match_page": {
     "status": "machine",
@@ -545,7 +545,7 @@
   },
   "open.page_count": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "open.prev_candidates": {
     "status": "machine",
@@ -589,7 +589,7 @@
   },
   "open.stand_body": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "open.stand_title": {
     "status": "machine",
@@ -749,7 +749,7 @@
   },
   "ranked.guidance_more": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "ranked.how_body": {
     "status": "machine",
@@ -769,11 +769,15 @@
   },
   "ranked.live_agg_note": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "ranked.live_body": {
     "status": "machine",
     "provider": "ollama"
+  },
+  "ranked.live_hold": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "ranked.live_title": {
     "status": "machine",
@@ -849,7 +853,7 @@
   },
   "ranked.writein_body": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "ranked.writein_chip": {
     "status": "machine",
@@ -915,6 +919,10 @@
     "status": "machine",
     "provider": "ollama"
   },
+  "results.download_record": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "results.droop_quota_sr": {
     "status": "machine",
     "provider": "ollama"
@@ -922,6 +930,10 @@
   "results.elected_round": {
     "status": "machine",
     "provider": "ollama"
+  },
+  "results.elected_title": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "results.intro": {
     "status": "machine",
@@ -957,7 +969,7 @@
   },
   "results.race_label": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "results.rcv_body": {
     "status": "machine",
@@ -975,9 +987,13 @@
     "status": "machine",
     "provider": "ollama"
   },
+  "results.recount_how": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "results.rerun_summary": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "results.seat_no": {
     "status": "machine",
@@ -1010,6 +1026,10 @@
   "results.title": {
     "status": "machine",
     "provider": "ollama"
+  },
+  "results.write_in_note_n": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "results.write_in_tag": {
     "status": "machine",

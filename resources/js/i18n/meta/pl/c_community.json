@@ -7,9 +7,61 @@
     "status": "machine",
     "provider": "ollama"
   },
+  "live_rooms": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "messages": {
     "status": "machine",
     "provider": "ollama"
+  },
+  "person_picker.change": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "person_picker.chosen": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "person_picker.count": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "person_picker.failed": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "person_picker.label": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "person_picker.more": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "person_picker.none": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "person_picker.placeholder": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "person_picker.remove": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "person_picker.remove_short": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "person_picker.results": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "person_picker.searching": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "public": {
     "status": "machine",

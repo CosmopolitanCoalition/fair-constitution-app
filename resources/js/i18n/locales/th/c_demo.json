@@ -4,7 +4,7 @@
   "demo_activity_member_seated": "{person} เข้ารับที่นั่งสำหรับเขต {district}",
   "demo_activity_order_issued": "{person} ออกคำสั่งฝ่ายบริหาร",
   "demo_activity_org_registered": "{person} จดทะเบียนองค์กรใหม่",
-  "demo_activity_petition_opened": "คำร้องเปิดแล้วและมี {count} ลายมือชื่อ",
+  "demo_activity_petition_opened": "คำร้องเข้าชื่อเปิดแล้วและมี {count} รายชื่อ",
   "demo_activity_ruling_issued": "ผู้พิพากษา {person} ออกคำวินิจฉัย",
   "demo_activity_vote_held": "สภานิติบัญญัติลงมติ: เห็นด้วย {yes} ไม่เห็นด้วย {no}",
   "demo_days_ago": "{n} วันที่แล้ว",

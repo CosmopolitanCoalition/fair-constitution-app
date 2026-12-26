@@ -1,0 +1,19 @@
+{
+  "board_seat": "Mandat w radzie",
+  "cite_finalist_cutoff": "CLK-21 · wyłonienie finalistów",
+  "cite_finalist_cutoff_art": "CLK-21 · wyłonienie finalistów · Art. II §2",
+  "cite_reg_closed": "CLK-18 · zamyka się przy wyłonieniu finalistów · otwiera się ponownie po zatwierdzeniu wyników",
+  "cite_reg_open": "CLK-18 · otwarte od zatwierdzenia ostatnich wyników",
+  "codet_below_first": "0 (poniżej pierwszego mandatu pracowników)",
+  "codet_owner_seats": "mandaty właścicieli",
+  "codet_w_means": "W to liczba pracowników. Wzór obowiązuje od {min} pracownika. | W to liczba pracowników. Wzór obowiązuje od {min} pracowników. | W to liczba pracowników. Wzór obowiązuje od {min} pracowników.",
+  "codet_worker_seats": "mandaty pracowników",
+  "holder_organization": "Organizacja",
+  "holder_person": "Osoba",
+  "holder_place": "Miejsce",
+  "none": "Brak",
+  "not_counted": "Nie policzono",
+  "not_set": "Nie ustawiono",
+  "profile_short": "Profil …{ref}",
+  "structure_chip": "Struktura: {name}"
+}

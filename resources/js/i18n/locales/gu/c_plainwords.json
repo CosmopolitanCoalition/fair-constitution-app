@@ -1,0 +1,19 @@
+{
+  "board_seat": "બોર્ડની બેઠક",
+  "cite_finalist_cutoff": "CLK-21 · અંતિમ ઉમેદવારોની પસંદગી",
+  "cite_finalist_cutoff_art": "CLK-21 · અંતિમ ઉમેદવારોની પસંદગી · Art. II §2",
+  "cite_reg_closed": "CLK-18 · અંતિમ ઉમેદવારોની પસંદગી વખતે બંધ થાય છે · પરિણામો પ્રમાણિત થાય ત્યારે ફરી ખૂલે છે",
+  "cite_reg_open": "CLK-18 · છેલ્લાં પરિણામો પ્રમાણિત થયાં ત્યારથી ખુલ્લું",
+  "codet_below_first": "0 (કામદારોની પહેલી બેઠકની મર્યાદાથી નીચે)",
+  "codet_owner_seats": "માલિકોની બેઠકો",
+  "codet_w_means": "W એટલે કામદારોની સંખ્યા. સૂત્ર {min} કામદારથી લાગુ પડે છે. | W એટલે કામદારોની સંખ્યા. સૂત્ર {min} કામદારોથી લાગુ પડે છે.",
+  "codet_worker_seats": "કામદારોની બેઠકો",
+  "holder_organization": "સંસ્થા",
+  "holder_person": "વ્યક્તિ",
+  "holder_place": "સ્થળ",
+  "none": "કોઈ નહીં",
+  "not_counted": "ગણતરી થઈ નથી",
+  "not_set": "સેટ નથી",
+  "profile_short": "પ્રોફાઇલ …{ref}",
+  "structure_chip": "માળખું: {name}"
+}

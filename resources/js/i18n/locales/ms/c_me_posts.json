@@ -1,0 +1,23 @@
+{
+  "cpo_circle_empty": "Belum ada sesiapa dalam lingkungan ini. Tambah seseorang melalui alamat e-melnya.",
+  "cpo_empty_body": "Tulis hantaran di atas dan pilih siapa yang membacanya. Hantaran orang dan kumpulan yang anda sertai turut dipaparkan di sini.",
+  "cpo_empty_sources_body": "Pilih Semua sumber, atau sumber lain, untuk melihat lebih banyak hantaran.",
+  "lpo_following_none_body": "Buka artikel penulis yang anda suka dan tekan Ikuti pada halamannya. Artikel baharunya kemudian dipaparkan di sini.",
+  "lpo_none_body": "Mulakan artikel dengan tajuk. Artikel itu kekal sebagai draf yang hanya anda baca sehingga anda menerbitkannya.",
+  "lpo_not_ready_t": "Artikel belum sedia",
+  "mdc_empty_uses": "Biarkan kosong untuk menggunakan {n}.",
+  "mdc_held_none_body": "Server dipaparkan di sini selepas ia mengambil gambar atau video daripada salah satu hantaran anda.",
+  "olc_channels_none_b": "Tambah akaun mel atau perkhidmatan telefon di bawah. Kemudian mesej daripada orang di luar rangkaian nod masuk ke sini.",
+  "olc_channels_none_t": "Belum ada saluran",
+  "olc_no_account_b": "Sambungkan akaun mel di bawah Perkhidmatan. Kemudian tambahkannya di sini sebagai saluran.",
+  "olc_none_t": "Belum ada bebenang",
+  "opq_add": "Tambah",
+  "opq_no_posts_body": "Tulis hantaran di atas dan simpannya. Hantaran itu menunggu kelulusan dan masanya di sini.",
+  "share_none_body": "Perbualan bermula apabila anda menulis kepada seseorang atau sebuah bilik di bawah Mesej.",
+  "sit_analytics_none_t": "Tiada analitik yang disambungkan",
+  "sit_no_pictures_b": "Tambah gambar di bawah. Kemudian blok gambar boleh menunjukkannya.",
+  "sit_no_pictures_t": "Belum ada gambar",
+  "sites_no_owner_b": "Anda tidak mempunyai profil, isi rumah atau organisasi yang boleh mempunyai laman di sini.",
+  "sites_no_owner_t": "Tiada laman untuk dibuat",
+  "sites_not_ready_t": "Laman belum sedia"
+}

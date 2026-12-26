@@ -1,7 +1,7 @@
 {
   "audio_label": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "caption_sample": {
     "status": "machine",
@@ -17,11 +17,11 @@
   },
   "captions_on": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "error.audio": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "error.captions": {
     "status": "machine",
@@ -29,7 +29,7 @@
   },
   "error.retry_audio": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "error.retry_captions": {
     "status": "machine",
@@ -45,7 +45,7 @@
   },
   "line.audio": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "line.captions": {
     "status": "machine",
@@ -69,19 +69,19 @@
   },
   "link_label": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "meta_title": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "mute": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "narrated": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "next_film": {
     "status": "machine",
@@ -93,7 +93,7 @@
   },
   "port_note": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "poster_label": {
     "status": "machine",
@@ -113,11 +113,11 @@
   },
   "status.audio_buffering": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "status.audio_loading": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "status.buffering": {
     "status": "machine",
@@ -137,7 +137,7 @@
   },
   "status.playing_no_audio": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "status.ready": {
     "status": "machine",
@@ -153,7 +153,7 @@
   },
   "unmute": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "video.affiliate-report": {
     "status": "machine",
@@ -277,23 +277,23 @@
   },
   "video.jurisdictions1": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "video.jurisdictions2": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "video.legislatures1": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "video.legislatures2": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "video.legislatures3": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "video.legitimacy-tests": {
     "status": "machine",

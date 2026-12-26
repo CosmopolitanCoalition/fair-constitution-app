@@ -1,0 +1,19 @@
+{
+  "board_seat": "د بورډ څوکۍ",
+  "cite_finalist_cutoff": "CLK-21 · د وروستیو کاندیدانو ټاکل",
+  "cite_finalist_cutoff_art": "CLK-21 · د وروستیو کاندیدانو ټاکل · Art. II §2",
+  "cite_reg_closed": "CLK-18 · د وروستیو کاندیدانو په ټاکلو سره تړل کېږي · د پایلو له تصدیق سره بیا خلاصېږي",
+  "cite_reg_open": "CLK-18 · د وروستیو پایلو له تصدیق راهیسې خلاص",
+  "codet_below_first": "۰ (د کارکوونکو تر لومړۍ څوکۍ لاندې)",
+  "codet_owner_seats": "د مالکانو څوکۍ",
+  "codet_w_means": "W د کارکوونکو شمېر دی. فورمول له {min} کارکوونکي څخه پلی کېږي. | W د کارکوونکو شمېر دی. فورمول له {min} کارکوونکو څخه پلی کېږي.",
+  "codet_worker_seats": "د کارکوونکو څوکۍ",
+  "holder_organization": "سازمان",
+  "holder_person": "کس",
+  "holder_place": "ځای",
+  "none": "هېڅ",
+  "not_counted": "نه دی شمېرل شوی",
+  "not_set": "نه دی ټاکل شوی",
+  "profile_short": "پروفایل …{ref}",
+  "structure_chip": "جوړښت: {name}"
+}

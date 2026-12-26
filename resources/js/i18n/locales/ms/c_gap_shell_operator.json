@@ -4,12 +4,14 @@
   "app_footer.report_issue": "Laporkan isu",
   "app_footer.verified": "disahkan",
   "app_shell.settings": "Tetapan",
-  "app_shell_v2.guest_after": "— bersuara, mengundi, dan bertanding jawatan setelah kediaman anda disahkan.",
+  "app_shell_v2.guest_after": ": bercakap, mengundi dan bertanding untuk jawatan sebaik sahaja taraf mastautin anda disahkan.",
   "app_shell_v2.guest_public": "Prosiding ini adalah rekod awam (Art. II §2).",
   "app_shell_v2.guest_signup": "Daftar untuk mengambil bahagian",
   "app_shell_v2.guest_title": "Anda melihat sebagai tetamu",
   "app_shell_v2.log_in": "Log masuk",
   "app_shell_v2.log_out": "Log keluar",
+  "app_shell_v2.paired_screen": "{device}, skrin {node}",
+  "app_shell_v2.paired_screen_room": "{device} di {room}, skrin {node}",
   "app_shell_v2.register": "Daftar",
   "app_shell_v2.settings": "Tetapan"
 }

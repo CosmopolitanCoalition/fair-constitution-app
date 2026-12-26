@@ -10,6 +10,8 @@
   "app_shell_v2.guest_title": "คุณกำลังเข้าชมในฐานะแขก",
   "app_shell_v2.log_in": "เข้าสู่ระบบ",
   "app_shell_v2.log_out": "ออกจากระบบ",
+  "app_shell_v2.paired_screen": "{device}, หน้าจอของ {node}",
+  "app_shell_v2.paired_screen_room": "{device} ใน {room}, หน้าจอของ {node}",
   "app_shell_v2.register": "ลงทะเบียน",
   "app_shell_v2.settings": "การตั้งค่า"
 }

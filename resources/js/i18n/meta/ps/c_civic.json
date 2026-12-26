@@ -69,7 +69,7 @@
   },
   "halls.about": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "halls.append_only_record": {
     "status": "machine",
@@ -85,23 +85,23 @@
   },
   "halls.file_as_testimony": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "halls.intro_after": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "halls.intro_before": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "halls.intro_testimony": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "halls.jurisdiction": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "halls.opened_by": {
     "status": "machine",
@@ -113,7 +113,7 @@
   },
   "halls.sealed_as_testimony": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "halls.statement_label": {
     "status": "machine",
@@ -147,6 +147,10 @@
     "status": "machine",
     "provider": "ollama"
   },
+  "home.feed_loading": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "home.galleries_open": {
     "status": "machine",
     "provider": "ollama"
@@ -173,7 +177,7 @@
   },
   "home.open_public_record": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "home.open_residency": {
     "status": "machine",
@@ -190,6 +194,14 @@
   "home.page_title": {
     "status": "machine",
     "provider": "ollama"
+  },
+  "home.page_title_count_n": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "home.qualifying_days": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "home.qualifying_label": {
     "status": "machine",
@@ -222,6 +234,10 @@
   "home.stat_record_entries": {
     "status": "machine",
     "provider": "ollama"
+  },
+  "home.verified_associated_n": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "home.voting_unlocked": {
     "status": "machine",
@@ -291,6 +307,14 @@
     "status": "machine",
     "provider": "ollama"
   },
+  "journey.check_record": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "journey.checked": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "journey.complete": {
     "status": "machine",
     "provider": "ollama"
@@ -301,7 +325,7 @@
   },
   "journey.earn_default": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "journey.earned": {
     "status": "machine",
@@ -315,9 +339,17 @@
     "status": "machine",
     "provider": "ollama"
   },
+  "journey.from_record": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "journey.go_there": {
     "status": "machine",
     "provider": "ollama"
+  },
+  "journey.intro_flow": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "journey.medal_joins": {
     "status": "machine",
@@ -335,6 +367,18 @@
     "status": "machine",
     "provider": "ollama"
   },
+  "journey.open_flow": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "journey.practice_flow": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "journey.progress_aria": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "journey.progress_yours": {
     "status": "machine",
     "provider": "ollama"
@@ -343,6 +387,10 @@
     "status": "machine",
     "provider": "ollama"
   },
+  "journey.retired": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "journey.see_achievements": {
     "status": "machine",
     "provider": "ollama"
@@ -350,6 +398,10 @@
   "journey.sign_in_save": {
     "status": "machine",
     "provider": "ollama"
+  },
+  "journey.steps_done": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "journey.steps_frozen": {
     "status": "machine",
@@ -391,6 +443,10 @@
     "status": "machine",
     "provider": "ollama"
   },
+  "my_record.made_by_command_line": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "my_record.newer": {
     "status": "machine",
     "provider": "ollama"
@@ -423,13 +479,21 @@
     "status": "machine",
     "provider": "ollama"
   },
+  "my_record.reps_chamber_count": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "my_record.reps_chamber_link": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "my_record.reps_title": {
     "status": "machine",
     "provider": "ollama"
   },
   "my_record.resident_of": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "my_record.revisit_journey": {
     "status": "machine",
@@ -457,7 +521,7 @@
   },
   "my_record.tab_achievements": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "my_record.tab_candidacy": {
     "status": "machine",
@@ -521,7 +585,7 @@
   },
   "petition_detail.sign_this": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "petition_detail.signatures": {
     "status": "machine",
@@ -533,7 +597,7 @@
   },
   "petitions.open_petitions": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "petitions.sign": {
     "status": "machine",
@@ -549,7 +613,7 @@
   },
   "private_room.add_leave_note": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "private_room.all_messages": {
     "status": "machine",
@@ -611,6 +675,18 @@
     "status": "machine",
     "provider": "ollama"
   },
+  "private_room.no_messages_offline": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "private_room.no_messages_yet": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "private_room.people_n": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "private_room.send": {
     "status": "machine",
     "provider": "ollama"
@@ -625,15 +701,15 @@
   },
   "public_square.intro": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "public_square.jurisdiction": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "public_square.no_threads": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "public_square.no_viewpoint_removal": {
     "status": "machine",
@@ -673,7 +749,7 @@
   },
   "reach.activating_body": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "reach.capped_note": {
     "status": "machine",
@@ -705,7 +781,7 @@
   },
   "reach.gauge_banner": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "reach.gov_start_title": {
     "status": "machine",
@@ -721,7 +797,7 @@
   },
   "reach.meter_label": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "reach.no_estimate": {
     "status": "machine",
@@ -737,7 +813,7 @@
   },
   "reach.page_title": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "reach.place_label": {
     "status": "machine",
@@ -773,7 +849,7 @@
   },
   "reach.verified_of": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "reach.verified_so_far": {
     "status": "machine",
@@ -785,11 +861,15 @@
   },
   "relocation.another_jurisdiction": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "relocation.away_banner_title": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
+  },
+  "relocation.away_meter": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "relocation.away_meter_label": {
     "status": "machine",
@@ -817,7 +897,7 @@
   },
   "relocation.held_offices_body": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "relocation.held_offices_title": {
     "status": "machine",
@@ -833,7 +913,7 @@
   },
   "relocation.intro": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "relocation.label_active": {
     "status": "machine",
@@ -867,6 +947,10 @@
     "status": "machine",
     "provider": "ollama"
   },
+  "relocation.new_claim_meter": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "relocation.new_claim_meter_label": {
     "status": "machine",
     "provider": "ollama"
@@ -877,7 +961,7 @@
   },
   "relocation.no_office": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "relocation.seat_vacates": {
     "status": "machine",
@@ -885,7 +969,7 @@
   },
   "relocation.step1_action": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "relocation.step2_outcome": {
     "status": "machine",
@@ -917,15 +1001,43 @@
   },
   "relocation.your_home": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "relocation.zero_gap_body": {
     "status": "machine",
     "provider": "ollama"
   },
+  "residency.address_check": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "residency.address_checking": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "residency.address_failed": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "residency.address_label": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "residency.address_none": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "residency.address_privacy": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "residency.attr_boundaries": {
     "status": "machine",
     "provider": "ollama"
+  },
+  "residency.belong_count_n": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "residency.change_home": {
     "status": "machine",
@@ -941,11 +1053,11 @@
   },
   "residency.checked_in": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "residency.checkin_body": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "residency.checkin_note": {
     "status": "machine",
@@ -981,15 +1093,19 @@
   },
   "residency.consent_monitored": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "residency.days_checked_label": {
     "status": "machine",
     "provider": "ollama"
   },
+  "residency.days_checked_meter": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "residency.days_value": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "residency.declare_body": {
     "status": "machine",
@@ -1045,15 +1161,15 @@
   },
   "residency.finding_point": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "residency.finding_you": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "residency.grant_already": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "residency.grant_failed": {
     "status": "machine",
@@ -1069,7 +1185,7 @@
   },
   "residency.grant_ok": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "residency.granting": {
     "status": "machine",
@@ -1133,7 +1249,7 @@
   },
   "residency.monitored_note": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "residency.moved": {
     "status": "machine",
@@ -1203,6 +1319,14 @@
     "status": "machine",
     "provider": "ollama"
   },
+  "residency.seen_by_nobody": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "residency.seen_by_verified": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "residency.selected_place": {
     "status": "machine",
     "provider": "ollama"
@@ -1221,7 +1345,7 @@
   },
   "residency.sim_ok": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "residency.simulate_30": {
     "status": "machine",
@@ -1243,9 +1367,85 @@
     "status": "machine",
     "provider": "ollama"
   },
+  "residency.ver_at_once": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "residency.ver_by_first_start": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "residency.ver_by_owner": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "residency.ver_by_owner_named": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "residency.ver_by_proof": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "residency.ver_by_vouch": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "residency.ver_confirmed": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "residency.ver_declared": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "residency.ver_how_nobody": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "residency.ver_how_owner": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "residency.ver_how_owner_or_vouch": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "residency.ver_right": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "residency.ver_title": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "residency.ver_vouchers": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "residency.ver_waiting": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "residency.verified_h2": {
     "status": "machine",
     "provider": "ollama"
+  },
+  "residency.vouch_button": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "residency.vouch_intro": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "residency.vouch_take_back": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "residency.vouch_title": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "residency.where_live": {
     "status": "machine",

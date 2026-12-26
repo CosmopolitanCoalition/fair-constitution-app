@@ -1,0 +1,22 @@
+{
+  "app_description": "Pesen, telpon, kalender, tugas lan cathetan sampeyan, uga urip kewargaan komunitas sampeyan.",
+  "app_name": "World of Statecraft",
+  "app_short_name": "Statecraft",
+  "offline_box": "Piranti iki saiki ora duwe koneksi menyang server sampeyan. Aplikasi kabukak maneh dhewe nalika koneksine wis bali.",
+  "offline_home": "Ngarep",
+  "offline_private": "Piranti iki ora nyimpen salinan kaca pribadi sampeyan. Apa sing sampeyan tindakake ing kene ora disimpen nganti koneksine bali.",
+  "offline_retry": "Coba maneh",
+  "offline_state": "Piranti iki luring.",
+  "offline_title": "Butuh koneksi",
+  "offline_trying": "Lagi nyoba maneh.",
+  "offline_where": "Kaca sing bisa dituju nalika sampeyan kasambung:",
+  "push_not_now": "Ora saiki",
+  "push_open_call": "Bukak telpon",
+  "push_update": "Ana kabar anyar kanggo sampeyan. Bukak aplikasi kanggo ndeleng.",
+  "shortcut_calendar": "Kalender",
+  "shortcut_messages": "Pesen lan telpon",
+  "shortcut_messages_short": "Pesen",
+  "shortcut_notes": "Cathetan",
+  "shortcut_notifications": "Notifikasi",
+  "shortcut_tasks": "Tugas"
+}

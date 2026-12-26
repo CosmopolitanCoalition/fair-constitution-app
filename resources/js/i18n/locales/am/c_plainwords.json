@@ -1,0 +1,19 @@
+{
+  "board_seat": "የቦርድ መቀመጫ",
+  "cite_finalist_cutoff": "CLK-21 · የመጨረሻ ዕጩዎች መለያ",
+  "cite_finalist_cutoff_art": "CLK-21 · የመጨረሻ ዕጩዎች መለያ · Art. II §2",
+  "cite_reg_closed": "CLK-18 · የመጨረሻ ዕጩዎች ሲለዩ ይዘጋል · ውጤቶች ሲረጋገጡ እንደገና ይከፈታል",
+  "cite_reg_open": "CLK-18 · የመጨረሻዎቹ ውጤቶች ከተረጋገጡ ጀምሮ ክፍት",
+  "codet_below_first": "0 (ከመጀመሪያው የሠራተኛ መቀመጫ በታች)",
+  "codet_owner_seats": "የባለቤቶች መቀመጫዎች",
+  "codet_w_means": "W የሠራተኞች ቁጥር ነው። ቀመሩ ከ{min} ሠራተኛ ጀምሮ ይሠራል። | W የሠራተኞች ቁጥር ነው። ቀመሩ ከ{min} ሠራተኞች ጀምሮ ይሠራል።",
+  "codet_worker_seats": "የሠራተኞች መቀመጫዎች",
+  "holder_organization": "ድርጅት",
+  "holder_person": "ሰው",
+  "holder_place": "ቦታ",
+  "none": "ምንም",
+  "not_counted": "አልተቆጠረም",
+  "not_set": "አልተቀናበረም",
+  "profile_short": "መገለጫ …{ref}",
+  "structure_chip": "አወቃቀር፦ {name}"
+}

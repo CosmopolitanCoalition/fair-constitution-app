@@ -10,6 +10,8 @@
   "app_shell_v2.guest_title": "သင်သည် ဧည့်သည်အဖြစ် ကြည့်ရှုနေသည်",
   "app_shell_v2.log_in": "ဝင်ရောက်ပါ",
   "app_shell_v2.log_out": "ထွက်ခွာပါ",
+  "app_shell_v2.paired_screen": "{device}၊ {node} ၏ မျက်နှာပြင်တစ်ခု",
+  "app_shell_v2.paired_screen_room": "{room} ရှိ {device}၊ {node} ၏ မျက်နှာပြင်တစ်ခု",
   "app_shell_v2.register": "မှတ်ပုံတင်ပါ",
   "app_shell_v2.settings": "ဆက်တင်များ"
 }

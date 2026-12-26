@@ -17,7 +17,7 @@
   },
   "bill_detail.constituent_title": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "bill_detail.enacted_title": {
     "status": "machine",
@@ -61,7 +61,7 @@
   },
   "bill_detail.scope_eyebrow": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "chamber": {
     "status": "machine",
@@ -115,9 +115,113 @@
     "status": "machine",
     "provider": "ollama"
   },
+  "law_about": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "law_effective": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "law_enacted": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "law_from": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "law_intro": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "law_no_text": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "law_number": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "law_open_bill": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "law_origin_bill": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "law_origin_court": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "law_origin_founding": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "law_origin_petition": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "law_origin_referendum": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "law_record": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "law_source_amendment": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "law_source_court": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "law_source_enactment": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "law_source_merge": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "law_source_referendum": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "law_status_amended": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "law_status_in_force": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "law_status_repealed": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "law_status_struck": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "law_status_superseded": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "law_text": {
     "status": "machine",
     "provider": "ollama"
+  },
+  "law_versions": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "law_where": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "navigation": {
     "status": "machine",
@@ -217,11 +321,11 @@
   },
   "type_dual_supermajority": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "type_ordinary": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "type_setting_change": {
     "status": "machine",
@@ -229,7 +333,7 @@
   },
   "type_supermajority": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "unknown_member": {
     "status": "machine",
