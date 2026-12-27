@@ -30,6 +30,16 @@ test('a refusal is final, and a pause without end gives its message', async () =
     await assert.rejects(off.c.read('who'), /off/);
 });
 
+test('a run that waits for a person opens the sign-in, one time, and only when the page gives the way', async () => {
+    let opened = 0;
+    const c = createRunClient({ flow: 'first-start', onSignIn: () => { opened++; }, fetcher: async () => answer(403, { message: 'Sign in first.' }) });
+    await assert.rejects(c.next('theme'), /Sign in first/);
+    assert.equal(opened, 1);
+    const other = createRunClient({ flow: 'first-start', onSignIn: () => { opened++; }, fetcher: async () => answer(423, { message: 'other screen' }) });
+    await assert.rejects(other.next('theme'), /other screen/);
+    assert.equal(opened, 1);
+});
+
 test('a change is never sent twice', async () => {
     const { c, seen } = client([answer(502)]);
     await assert.rejects(c.next('language'));

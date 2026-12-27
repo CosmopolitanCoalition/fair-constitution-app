@@ -64,7 +64,7 @@
  *   a tour run records no completion, and its sample world rolls back as in every practice run.
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
-import { Head } from '@inertiajs/vue3'
+import { Head, usePage } from '@inertiajs/vue3'
 import { needsScrollStop, onSize } from '@/lib/scrollStop.js'
 import { useI18n } from 'vue-i18n'
 import { csrfFetch } from '@/lib/csrf.js'
@@ -131,6 +131,9 @@ const overlayView = overlayStep ? componentFor(overlayStep) : null
 const api = createRunClient({
     flow: props.definition.id, mode: props.run.mode, subject: props.run.subject,
     fetcher: (url, opts) => csrfFetch(url, opts, tt), errorText: t('err_save'),
+    // The box was set up on a phone while this screen stood on an old step: the first account has no password
+    // as a rule, so this screen signs in with a short code.
+    onSignIn: props.definition.id === 'first-start' && !usePage().props.auth?.user ? () => window.location.assign('/pair') : null,
 })
 const state = reactive({})
 const nav = createNavigator({ definition: props.definition, run: props.run, api, state })

@@ -134,6 +134,8 @@ function submit() {
                         </span>
                         <!-- Lane node-mail (W-0683): the page that sends a link to set a new password. -->
                         <span class="cc-small"><Link href="/forgot">{{ t('c_personal.nml_forgot_link') }}</Link></span>
+                        <!-- An account with no password signs a screen in with a short code. -->
+                        <span class="cc-small"><Link href="/pair">{{ t('c_personal.prg_device_pair') }}</Link></span>
                     </div>
                 </form>
 

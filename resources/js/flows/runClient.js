@@ -2,7 +2,7 @@
  * Lane GF1: the flow API as the navigator reads it (App\Http\Controllers\Flows\FlowController).
  * Every call carries the run mode and the subject, so a practice run and a real run never mix.
  */
-export function createRunClient({ flow, mode = 'real', subject = '', fetcher, errorText = 'error', wait = (ms) => new Promise((ok) => setTimeout(ok, ms)) }) {
+export function createRunClient({ flow, mode = 'real', subject = '', fetcher, errorText = 'error', onSignIn = null, wait = (ms) => new Promise((ok) => setTimeout(ok, ms)) }) {
     const base = '/api/flows/' + encodeURIComponent(flow);
     const q = '?mode=' + encodeURIComponent(mode) + (subject ? '&subject=' + encodeURIComponent(subject) : '');
 
@@ -13,6 +13,8 @@ export function createRunClient({ flow, mode = 'real', subject = '', fetcher, er
             ...(body ? { body: JSON.stringify(body) } : {}),
         });
         const j = await r.json().catch(() => ({}));
+        // The run waits for a person now: the setup was finished on another device (onSignIn opens the sign-in).
+        if (r.status === 403 && onSignIn) onSignIn();
         if (!r.ok) throw Object.assign(new Error(j.message || errorText), { status: r.status });
         return j;
     }

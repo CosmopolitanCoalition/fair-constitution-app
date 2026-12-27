@@ -19,7 +19,7 @@ import { parse, compileScript } from '@vue/compiler-sfc';
 import { stubFor } from './enI18nStub.mjs';
 
 // The title of the browser page draws nothing in the tree. A test that reads it gives its own Head in `stubs`.
-const PAGE_HEAD = { Head: { props: ['title'], setup: () => () => null } };
+const PAGE_HEAD = { Head: { props: ['title'], setup: () => () => null }, usePage: () => ({ props: {} }) };
 
 const ROOT = new URL('../../../', import.meta.url);
 
