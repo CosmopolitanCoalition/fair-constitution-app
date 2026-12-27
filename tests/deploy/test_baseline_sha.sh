@@ -233,5 +233,15 @@ freshrun; rc=$?
 [ "$rc" = 2 ] && grep -q "fresh load refused: jurisdictions holds 50 rows" "$T/out11" && ok "(11) a box with rows of its own and no kept count is still refused (exit 2)" || bad "(11) exit $rc, want 2: $(tail -3 "$T/out11")"
 [ "$(grep -c 'COPY public' "$STUB_LOG")" = 0 ] && [ ! -f "$D/load/migrated" ] && ok "(11) nothing is loaded and no mark is written" || bad "(11) rows were loaded into a box with its own data"
 
+# (12) a person sets up the box while the base loads: the rows they make stay on top of the rows of the
+# manifest and are no fault. Rows that are missing still are.
+fresh_case twelve
+freshrun; echo 52 > "$T/db/legislatures"
+freshrun; rc=$?
+[ "$rc" = 0 ] && ok "(12) rows a person made during the load are no fault" || bad "(12) exit $rc, want 0: $(tail -4 "$T/out11")"
+echo 49 > "$T/db/legislatures"
+freshrun; rc=$?
+[ "$rc" = 4 ] && grep -q "COUNT MISMATCH legislatures manifest=50 loaded=49" "$T/out11" && ok "(12) a missing row still stops the load (exit 4)" || bad "(12) exit $rc, want 4: $(tail -4 "$T/out11")"
+
 echo
 [ "$FAILS" = 0 ] && { echo "ALL PASSED"; exit 0; } || { echo "$FAILS FAILED"; exit 1; }

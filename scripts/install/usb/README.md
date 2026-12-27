@@ -115,7 +115,8 @@ programs stubbed. They do not start an installer. The real run is:
    amd64 box do it again with `VM_BOOT=bios`. After the restart of the installer the same PC starts
    from its disk (`cut`, then `start` with no `--iso`).
 3. Check: only the questions above are asked; the box restarts; the first start lines end with "This box is
-   ready"; the screen shows the Statecraft intro; the first start ends on the home page; the row
+   ready"; the screen shows the Statecraft intro; the first start ends on the home page while the map still loads in the
+   background; at the end of the load the row
    counts of `storage/app/baseline/load/counts.tsv` equal the manifest.
 
 The first start of a box runs again at the next start of the box when it did not finish, and goes

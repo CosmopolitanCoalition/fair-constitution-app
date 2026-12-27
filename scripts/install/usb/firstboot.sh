@@ -15,22 +15,24 @@
 #               which, the same rule as get-started.sh)
 #   4 code      the Statecraft code, with its libraries and its built interface
 #   5 baseline  the map baseline files go to the baseline folder of the app. A small stick (the line
-#               BASELINE=0 of usb.conf) carries none: steps 5 and 7 say so and the app downloads
+#               BASELINE=0 of usb.conf) carries none: steps 5 and 9 say so and the app downloads
 #               them in the background when the box has a network (CGA_MAP_DATA=hold)
 #   6 start     get-started.sh starts every part (no code update, no interface build, no question)
-#   7 map       the base loads: the communities and the map data. The load program checks every
-#               row count against the manifest; a count that differs stops the run (exit 4)
-#   8 screen    the full-screen display. With no account on the box, its first page is the
+#   7 screen    the full-screen display. With no account on the box, its first page is the
 #               Statecraft intro (the first start), then the home page
-#   9 finish    the network by DHCP, the package sources, the files of the stick leave the disk
+#   8 network   the network by DHCP and the package sources
+#   9 map       the load of the base starts: the communities and the map data. It runs in the
+#               background while the person sets up the box. The load program checks every row
+#               count against the manifest. Then the files of the stick leave the disk
 #
 # Settings come from usb.conf beside this file (build-usb.sh writes it), then from box.conf (late.sh
 # writes the account and the language the person chose in the installer): ACCOUNT, APP_DIR,
 # SUDO_MODE (firstboot = the account may use sudo with no password only while this script runs;
 # keep = it stays), BOARD (pi = a Raspberry Pi card, scripts/install/pi/build-pi.sh: the network and
-# the package sources of Raspberry Pi OS stay as they are in step 9).
+# the package sources of Raspberry Pi OS stay as they are in step 8).
 #   FIRSTBOOT_ROOT          every path under this folder (for the tests)
 #   FIRSTBOOT_POLL_SECONDS  the wait between two looks at the load (default 30)
+#   FIRSTBOOT_SCREEN_SECONDS  the head start of the screen before the load (default 60)
 set -uo pipefail
 
 ROOT="${FIRSTBOOT_ROOT:-}"
@@ -240,7 +242,7 @@ chmod 440 "$SUDOERS"
 if ! done_mark start; then
   say "[6/$STEPS] $(txt S0_1_usb_starting_every_part_statecraft "Starting every part of Statecraft (the first start of the containers takes some minutes)") ($(elapsed))"
   # The room voice needs programs of the network, so it waits for a run of get-started.sh with a
-  # network. The screen opens in step 8, after the base is loaded.
+  # network. The screen opens in step 7.
   light=()
   [ "$KIND" != light ] || light=("CGA_OFFLINE=1" "CGA_VERSION=$LIGHT_VERSION" "CGA_RELEASE_BASE=file:///opt/statecraft-usb/release")
   as_account env CGA_NO_PULL=1 CGA_SYSTEM_CHANGES=yes CGA_INTERFACE_PREBUILT=1 CGA_ROOM_VOICE=no CGA_ROOM_SCREEN=no ${light[@]+"${light[@]}"} bash get-started.sh --no-pull "--$KIND" >> "$LOG" 2>&1 \
@@ -248,74 +250,56 @@ if ! done_mark start; then
   mark start
 fi
 
-# -- 7 map --------------------------------------------------------------------------------------
-load_state() { as_account docker compose exec -T app php artisan baseline:fetch --state 2>/dev/null | tr -d '\r' | sed -n 's/.*"state":"\([a-z]*\)".*/\1/p' | head -n 1; }
-if ! done_mark map; then
-  marks="$APP/storage/app/baseline/load"
-  tables=$(grep -c . "$APP/storage/app/baseline/out/baseline_spec.tsv" 2>/dev/null || echo 0)
-  state="$(load_state)"
-  # After a power cut this step runs while the app still starts. It waits until the app gives an answer.
-  waited=0
-  while [ -z "$state" ] && [ "$waited" -lt 20 ]; do
-    [ "$waited" != 0 ] || say "[7/$STEPS] $(txt S0_1_usb_waiting_for_statecraft_start "Waiting for Statecraft to start") ($(elapsed))"
-    waited=$((waited + 1)); sleep "$POLL"; state="$(load_state)"
-  done
-  if [ "$state" != loaded ] && [ "$state" != loading ]; then
-    say "[7/$STEPS] $(txt S0_1_usb_loading_base_communities_and "Loading the base: the communities and the map data, {COUNT} tables" '{COUNT}' "$tables") ($(elapsed))"
-    # After a power cut the database can start later than the app. The app then says that nothing runs, and
-    # a moment later that the load of before the cut is there (virtual PC, 2026-12-23). So a refusal is
-    # not the end: a load that goes on is followed, and the question is asked again for a while.
-    tries=0
-    until as_account docker compose exec -T app php artisan baseline:fetch >> "$LOG" 2>&1; do
-      state="$(load_state)"
-      if [ "$state" = loaded ] || [ "$state" = loading ]; then break; fi
-      tries=$((tries + 1)); [ "$tries" -lt 10 ] || stop 4 "$(txt S0_1_usb_load_base_did_not "the load of the base did not start")"
-      sleep "$POLL"
-    done
-  fi
-  # The large tables take long, so the line comes again every five minutes with the time.
-  last=-1; said=0
-  while :; do
-    state="$(load_state)"
-    loaded=$(find "$marks" -maxdepth 1 -name '*.loaded' 2>/dev/null | wc -l | tr -d ' ')
-    if [ "$loaded" != "$last" ] || [ "$state" = loaded ] || [ "$state" = failed ] || [ $((SECONDS - said)) -ge "${FIRSTBOOT_SAY_AGAIN:-300}" ]; then
-      say "[7/$STEPS] $(txt S0_1_usb_base_tables_loaded_state "base: {LOADED} of {COUNT} tables loaded, state {STATE}" '{LOADED}' "$loaded" '{COUNT}' "$tables" '{STATE}' "${state:-$(txt S0_1_usb_state_unknown "unknown")}") ($(elapsed))"
-      last="$loaded"; said=$SECONDS
-    fi
-    case "$state" in
-      loaded) break ;;
-      failed) stop 4 "$(txt S0_1_usb_load_base_failed_lines "the load of the base failed. The lines of the load are in {APP_DIR}/storage/app/baseline/load.log" '{APP_DIR}' "$APP_DIR")" ;;
-    esac
-    sleep "$POLL"
-  done
-  # The load program wrote each table with the count of the manifest and the count it loaded.
-  [ -f "$marks/counts.tsv" ] || stop 4 "$(txt S0_1_usb_load_left_no_list "the load left no list of row counts")"
-  differ=$(awk -F'\t' '$2 != $3 { n++ } END { print n + 0 }' "$marks/counts.tsv")
-  checked=$(grep -c . "$marks/counts.tsv")
-  [ "$differ" = 0 ] || stop 4 "$(txt S0_1_usb_tables_hold_row_count "{COUNT} tables hold a row count that differs from the manifest" '{COUNT}' "$differ")"
-  say "[7/$STEPS] $(txt S0_1_usb_base_loaded_tables_every "base loaded: {COUNT} tables, every row count equals the manifest" '{COUNT}' "$checked") ($(elapsed))"
-  mark map
-fi
-
-# -- 8 screen -----------------------------------------------------------------------------------
+# -- 7 screen -----------------------------------------------------------------------------------
 if ! done_mark screen; then
-  say "[8/$STEPS] $(txt S0_1_usb_setting_up_screen_box "Setting up the screen of the box") ($(elapsed))"
+  say "[7/$STEPS] $(txt S0_1_usb_setting_up_screen_box "Setting up the screen of the box") ($(elapsed))"
   KIOSK_YES=1 KIOSK_USER="$ACCOUNT" sh "$APP/scripts/install-kiosk-display.sh" >> "$LOG" 2>&1 || stop 3 "$(txt S0_1_usb_screen_could_not_set "the screen could not be set up")"
   mark screen
 fi
 
-# -- 9 finish -----------------------------------------------------------------------------------
-say "[9/$STEPS] $(txt S0_1_usb_finishing "Finishing") ($(elapsed))"
+# -- 8 network ----------------------------------------------------------------------------------
+say "[8/$STEPS] $(txt S0_1_usb_finishing "Finishing") ($(elapsed))"
 rm -f "$APT_LIST"
 if [ "$BOARD" = pi ]; then
   # Raspberry Pi OS has its own network service (DHCP on a cable) and its own package sources.
-  say "[9/$STEPS] $(txt S0_1_usb_network_and_package_sources "The network and the package sources of Raspberry Pi OS stay as they are.")"
+  say "[8/$STEPS] $(txt S0_1_usb_network_and_package_sources "The network and the package sources of Raspberry Pi OS stay as they are.")"
 else
   mkdir -p "$ROOT/etc/systemd/network" "$ROOT/etc/apt"
   printf '[Match]\nName=en* eth*\n\n[Network]\nDHCP=yes\n' > "$ROOT/etc/systemd/network/80-statecraft-dhcp.network"
   systemctl enable --now systemd-networkd >> "$LOG" 2>&1 || say "$(txt S0_1_usb_network_service_did_not "The network service did not start. Plug in a network cable and restart the box.")"
   printf 'deb http://deb.debian.org/debian trixie main non-free-firmware\ndeb http://deb.debian.org/debian trixie-updates main non-free-firmware\ndeb http://security.debian.org/debian-security trixie-security main non-free-firmware\n' > "$ROOT/etc/apt/sources.list"
 fi
+# -- 9 map --------------------------------------------------------------------------------------
+# The load takes about an hour on a spinning disk, so the person does not wait for it (operator order
+# 2026-12-26): the screen is open, and the host step cga-bundle-supervisor carries the load out in the
+# background. It goes on after a power cut, checks every row count against the manifest, and the page
+# Map data shows the state. This step hands the files over and sees that the load began.
+load_state() { as_account docker compose exec -T app php artisan baseline:fetch --state 2>/dev/null | tr -d '\r' | sed -n 's/.*"state":"\([a-z]*\)".*/\1/p' | head -n 1; }
+if ! done_mark map; then
+  tables=$(grep -c . "$APP/storage/app/baseline/out/baseline_spec.tsv" 2>/dev/null || echo 0)
+  # The screen reads its first pages from the same disk, so it gets a head start.
+  sleep "${FIRSTBOOT_SCREEN_SECONDS:-60}"
+  say "[9/$STEPS] $(txt S0_1_usb_loading_base_communities_and "Loading the base: the communities and the map data, {COUNT} tables" '{COUNT}' "$tables") ($(elapsed))"
+  # After a power cut the database can start later than the app, so no answer and a refusal are not the
+  # end: the question is asked again for a while (virtual PC, 2026-12-23).
+  tries=0; asked=0
+  while :; do
+    state="$(load_state)"
+    case "$state" in loading|loaded) break ;; esac
+    if [ "$state" = failed ] && [ "$asked" = 1 ]; then
+      stop 4 "$(txt S0_1_usb_load_base_failed_lines "the load of the base failed. The lines of the load are in {APP_DIR}/storage/app/baseline/load.log" '{APP_DIR}' "$APP_DIR")"
+    elif [ -z "$state" ]; then
+      [ "$tries" != 0 ] || say "[9/$STEPS] $(txt S0_1_usb_waiting_for_statecraft_start "Waiting for Statecraft to start") ($(elapsed))"
+    elif [ "$asked" = 0 ]; then
+      # Handed over once: the host step takes it at its next look.
+      if as_account docker compose exec -T app php artisan baseline:fetch >> "$LOG" 2>&1; then asked=1; fi
+    fi
+    tries=$((tries + 1)); [ "$tries" -lt 40 ] || stop 4 "$(txt S0_1_usb_load_base_did_not "the load of the base did not start")"
+    sleep "$POLL"
+  done
+  mark map
+fi
+
 : > "$STATE/done"
 systemctl disable statecraft-firstboot.service >> "$LOG" 2>&1 || true
 ready="$(txt S0_1_usb_box_ready_screen_shows "This box is ready. The screen shows Statecraft.") ($(elapsed))"

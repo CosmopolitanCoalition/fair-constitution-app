@@ -349,7 +349,7 @@ case "$*" in
     n=$(cat "$STUB_DIR/polls" 2>/dev/null || echo 0); n=$((n + 1)); echo "$n" > "$STUB_DIR/polls"
     [ "$n" -gt "${STUB_SILENT:-0}" ] || exit 1
     if [ ! -f "$STUB_DIR/started" ]; then echo "{\"state\":\"fetched\",\"error\":null}"
-    elif [ "$n" -lt 4 ]; then mkdir -p "$marks"; : > "$marks/jurisdictions.loaded"; echo "{\"state\":\"loading\",\"error\":null}"
+    elif [ "$n" -lt 4 ] && [ "${STUB_END:-loaded}" != failed ]; then mkdir -p "$marks"; : > "$marks/jurisdictions.loaded"; echo "{\"state\":\"loading\",\"error\":null}"
     else mkdir -p "$marks"; : > "$marks/legislatures.loaded"
       printf "jurisdictions\t3\t3\nlegislatures\t2\t%s\n" "${STUB_COUNT:-2}" > "$marks/counts.tsv"
       echo "{\"state\":\"${STUB_END:-loaded}\",\"error\":null}"; fi;;
@@ -413,13 +413,14 @@ assert_file "the map baseline files are in the baseline folder of the app" "$A/s
 assert_contains "Statecraft starts with no code update, no question and no interface build" "$F/log" "runuser -u box -- env CGA_NO_PULL=1 CGA_SYSTEM_CHANGES=yes CGA_INTERFACE_PREBUILT=1 CGA_ROOM_VOICE=no CGA_ROOM_SCREEN=no bash get-started.sh --no-pull --full"
 assert_contains "get-started.sh runs in the code folder" "$F/log" "pwd=$A"
 assert_contains "the base is handed to the load with no node named" "$F/log" "runuser -u box -- docker compose exec -T app php artisan baseline:fetch"
-assert_contains "the load is followed table by table" "$F/out.txt" "base: 1 of 2 tables loaded, state loading"
-assert_contains "the row counts are checked against the manifest" "$F/out.txt" "base loaded: 2 tables, every row count equals the manifest"
+assert_contains "the load is announced with the number of tables" "$F/out.txt" "[9/9] Loading the base: the communities and the map data, 2 tables"
+assert_eq "the first start does not wait for the end of the load" "$(ls "$A/storage/app/baseline/load" | grep -c legislatures.loaded)" "0"
 assert_contains "the screen is set up with no question, as the account of the box" "$F/log" "kiosk KIOSK_YES=1 KIOSK_USER=box"
 assert_before "the packages are installed before an image is loaded" "$F/log" "apt-get " "docker load"
 assert_before "the images are loaded before Statecraft starts" "$F/log" "docker load" "get-started.sh --no-pull"
 assert_before "Statecraft starts before the base loads" "$F/log" "get-started.sh --no-pull" "artisan baseline:fetch"
-assert_before "the base loads before the screen opens" "$F/log" "artisan baseline:fetch" "kiosk KIOSK_YES=1"
+assert_before "the screen opens before the base loads" "$F/log" "kiosk KIOSK_YES=1" "artisan baseline:fetch"
+assert_before "the network is on before the base loads" "$F/log" "systemctl enable --now systemd-networkd" "artisan baseline:fetch"
 assert_file "the first start is marked finished" "$F/root/var/lib/statecraft-firstboot/done"
 assert_contains "the service of the first start is switched off" "$F/log" "systemctl disable statecraft-firstboot.service"
 assert_no_path "the files of the stick leave the disk" "$F/root/opt/statecraft-usb"
@@ -452,17 +453,12 @@ assert_absent "no load is asked for files that are not here" "$F/log" "baseline:
 assert_contains "Statecraft starts" "$F/log" "get-started.sh --no-pull"
 assert_contains "the screen is set up" "$F/log" "kiosk KIOSK_YES=1"
 
-new_box counts
-first env STUB_COUNT=1; rc=$?
-assert_eq "a row count that differs from the manifest stops the first start (exit 4)" "$rc" "4"
-assert_contains "the count that differs is reported" "$F/out.txt" "1 tables hold a row count that differs from the manifest"
-assert_absent "the screen is not set up over a base that is not whole" "$F/log" "kiosk KIOSK_YES"
-assert_no_path "the first start is not marked finished over a wrong count" "$F/root/var/lib/statecraft-firstboot/done"
-assert_no_path "the sudo rule is removed when the run stops" "$F/root/etc/sudoers.d/statecraft-firstboot"
-
 new_box failed
 first env STUB_END=failed; rc=$?
-assert_eq "a load that failed stops the first start (exit 4)" "$rc" "4"
+assert_eq "a load that failed at its start stops the first start (exit 4)" "$rc" "4"
+assert_contains "the person has the screen all the same" "$F/log" "kiosk KIOSK_YES"
+assert_no_path "the first start is not marked finished over a failed load" "$F/root/var/lib/statecraft-firstboot/done"
+assert_no_path "the sudo rule is removed when the run stops" "$F/root/etc/sudoers.d/statecraft-firstboot"
 
 new_box resume
 : > "$F/fail-start"

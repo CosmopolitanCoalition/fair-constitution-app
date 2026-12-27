@@ -81,8 +81,11 @@ the disk. This takes from 5 minutes to an hour, and the screen shows the copied 
 ### 4. Wait for the first start
 
 The PC restarts. Take the stick out at that moment. Then lines on the screen show each step, with a count and
-the time. The map of the world is the longest step. You can leave the PC alone. If the power fails, switch it on
-again: it goes on where it stopped.
+the time. You can leave the PC alone. If the power fails, switch it on again: it goes on where it stopped.
+
+The map of the world loads in the background while you set up the box. It can take more than an hour, and pages
+can open slowly until it is done. When a question about your place finds nothing yet, choose **Skip for now** and
+give your place later on the home page.
 
 At the end the screen shows **Welcome to Statecraft**. Go to [The first start](#the-first-start).
 

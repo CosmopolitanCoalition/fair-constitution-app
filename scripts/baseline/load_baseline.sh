@@ -122,7 +122,8 @@ restore_posture() {
 restore_posture
 cur=$(docker inspect -f '{{.HostConfig.Memory}}' "$PG_CONTAINER" 2>/dev/null || echo 0)
 avail=$(awk '/^MemAvailable:/{print int($2/1024)}' /proc/meminfo 2>/dev/null || echo 0)
-want=$(( avail * 75 / 100 ))
+# A fresh box serves its first person during the load: half of the free memory stays for the screen and the app.
+want=$(( avail * $([ "$FRESH" = 1 ] && echo 50 || echo 75) / 100 ))
 if [ "${cur:-0}" -gt 0 ] && [ "$want" -gt $(( cur / 1048576 )) ]; then
   echo "$cur" > "$POSTURE"
   docker update --memory "${want}m" --memory-swap "${want}m" "$PG_CONTAINER" >/dev/null && say "POSTURE: database memory cap $(( cur / 1048576 )) MB -> ${want} MB for the load"
@@ -154,7 +155,7 @@ while IFS=$'\t' read -r n t c q <&3; do
   now=$(PG "select count(*) from public.\"$t\"" </dev/null)
   if [ -s "$L/$t.before" ]; then
     want=$(awk -F'\t' -v t="$t" '$2 == t { print $3; exit }' "$OUT/MANIFEST.tsv")
-    if [ "${want:-0}" -gt 0 ] && [ "${now:-0}" = $(( $(cat "$L/$t.before") + want )) ]; then
+    if [ "${want:-0}" -gt 0 ] && [ "${now:-0}" -ge $(( $(cat "$L/$t.before") + want )) ]; then
       touch "$L/$t.loaded"; say "[load] $t holds its $want rows from the run before the stop"; continue
     fi
   else
@@ -192,7 +193,9 @@ while IFS=$'\t' read -r n t rows bytes sha; do
   case "$n" in \#*) continue;; esac
   PG "analyze public.\"$t\"" </dev/null >/dev/null
   got=$(PG "select count(*) from public.\"$t\"" </dev/null)
-  [ "$got" = "$rows" ] || { say "COUNT MISMATCH $t manifest=$rows loaded=$got"; bad=$((bad+1)); }
+  # People use a fresh box while the base loads (2026-12-26), so a table can hold rows of their own
+  # on top of the rows of the manifest. One COPY brings all its rows or none: fewer is the fault.
+  [ "$got" = "$rows" ] || { [ "$FRESH" = 1 ] && [ "$got" -gt "$rows" ]; } || { say "COUNT MISMATCH $t manifest=$rows loaded=$got"; bad=$((bad+1)); }
   echo "$t	$rows	$got" >> "$L/counts.tsv"
 done < "$OUT/MANIFEST.tsv"
 say "CHECK counts: $bad tables differ"
