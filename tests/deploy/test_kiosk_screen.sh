@@ -12,6 +12,7 @@
 #                         the check does not check the certificate (-k); a node that is up opens
 #                         with no starting page first.
 #   (2) the starting page a data address with "This box is starting" in it, no file address.
+#                         The node page opens through this page, which asks again when no answer comes.
 #   (3) no give-up        60 tries with no answer: still waiting, never more than
 #                         KIOSK_POLL_MAX_SECONDS between tries, no node page.
 #   (4) the reload        the node stops answering three times in a row: starting page; it answers
@@ -107,7 +108,11 @@ STUB
   cat > "$ws/bin/chromium" <<'STUB'
 #!/usr/bin/env bash
 echo $$ > "$STUB_DIR/browser.pid"
-echo "BROWSER ${!#} :: $*" >> "$STUB_DIR/log"
+# The node page opens through the starting page: the stub logs the node address that this page opens.
+last="${!#}"; go=""
+[[ "$last" != data:* ]] || go=$(printf '%s' "${last#*base64,}" | base64 -d 2>/dev/null | sed -n 's/.*<script>var u="\([^"]*\)".*/\1/p')
+[[ -z "$go" ]] || printf '%s' "$last" > "$STUB_DIR/opening"
+echo "BROWSER ${go:-$last} :: $*" >> "$STUB_DIR/log"
 [[ "${STUB_BROWSER_EXIT:-0}" == 1 ]] && exit 0
 exec tail -f /dev/null
 STUB
@@ -173,6 +178,12 @@ start_url=$(sed -n 's/^BROWSER \(data:[^ ]*\) ::.*/\1/p' "$WS/log" | head -1)
 [[ "$start_url" == data:text/html* ]] && pass "the starting page is a data address" || fail "the starting page is not a data address: $start_url"
 printf '%s' "${start_url#*base64,}" | base64 -d 2>/dev/null | grep -Fq "This box is starting" && pass "it says: This box is starting" || fail "the starting page text is missing"
 assert_absent "no file address" "$WS/log" "file://"
+
+WS=$(make_ws 200)
+run_lib "$WS" 3
+page=$(cut -d, -f2 "$WS/opening" 2>/dev/null | base64 -d 2>/dev/null)
+[[ "$page" == *"This box is starting"* ]] && pass "the node page opens through the starting page, so a slow answer never shows a white screen" || fail "the node page opens with nothing on the screen"
+[[ "$page" == *'location.replace(u);setTimeout(g,w)'*'w=45000'* || "$page" == *'w=45000'*'location.replace(u);setTimeout(g,w)'* ]] && pass "it asks again when no answer came" || fail "it does not ask again"
 
 echo "(3) no give-up"
 WS=$(make_ws 000)
@@ -291,14 +302,14 @@ assert_contains "the line names the switch" "$WS4/out" "Or run it with KIOSK_YES
 
 echo "(10) gate off"
 WS=$(make_ws 000)
-KIOSK_GATE=off run_lib "$WS" 2
+KIOSK_GATE=off run_lib "$WS" 60
 assert_eq "KIOSK_GATE=off: the page opens at once" "$(browsers "$WS" | tr '\n' ' ')" "http://node.test/pair?kind=tv "
 assert_absent "KIOSK_GATE=off: no check is made" "$WS/log" "CURL "
 WS=$(make_ws 000)
 mkdir -p "$WS/home/.config/statecraft-kiosk" "$WS/run"
 printf 'statecraft=http://localhost:8080/workspace\nreference=https://reference.test\n' > "$WS/home/.config/statecraft-kiosk/urls.conf"
 printf 'reference\r\n' > "$WS/home/.config/statecraft-kiosk/gate-off"
-env PATH="$WS/bin:$PATH" STUB_DIR="$WS" HOME="$WS/home" XDG_CONFIG_HOME= XDG_RUNTIME_DIR="$WS/run" KIOSK_ROUNDS=2 sh "$KIOSK" reference 2> "$WS/err"
+env PATH="$WS/bin:$PATH" STUB_DIR="$WS" HOME="$WS/home" XDG_CONFIG_HOME= XDG_RUNTIME_DIR="$WS/run" KIOSK_ROUNDS=60 sh "$KIOSK" reference 2> "$WS/err"
 assert_eq "a name in gate-off opens at once" "$(browsers "$WS" | tr '\n' ' ')" "https://reference.test "
 WS=$(make_ws 000)
 mkdir -p "$WS/home/.config/statecraft-kiosk" "$WS/run"

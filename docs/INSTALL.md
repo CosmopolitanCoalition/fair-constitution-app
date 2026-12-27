@@ -25,6 +25,7 @@ A computer that runs Statecraft is called a **box** in the app.
 | | Full install | Light install |
 |---|---|---|
 | Memory | about 6.3 GB or more | less than that |
+| Disk of the PC | 100 GB or more (the full install uses about 53 GB on its first day) | the same |
 | What runs | All parts, for a household, an organization or a community | The main parts, for a few people |
 | Processor | 64-bit: Intel or AMD (USB stick), or ARM (Raspberry Pi) | The same |
 

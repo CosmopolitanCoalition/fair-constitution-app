@@ -1,0 +1,11 @@
+# The voice of the box alone (text to speech, Piper), without speech to text. The install image carries it
+# (scripts/install/usb/firstboot.sh adds this file to COMPOSE_FILE in .env), so the first start speaks with
+# no network. The room voice (docker-compose.voice-assistant.yml) adds speech to text later; both files can
+# be in COMPOSE_FILE together, because this one takes its service from there.
+services:
+  piper:
+    extends:
+      file: docker-compose.voice-assistant.yml
+      service: piper
+volumes:
+  voice_piper:

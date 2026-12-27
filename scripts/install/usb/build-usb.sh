@@ -24,6 +24,7 @@
 #   CGA_USB_OUT             the image to write (default dist/usb/statecraft-usb.iso)
 #   CGA_USB_STAGE           the work folder (default dist/usb/stage). A finished unit is kept:
 #                           a second run goes on after the last finished unit.
+#   CGA_USB_VOICE=0         leaves out the voice of the box (default: on, when this box holds it)
 #   CGA_USB_IMAGES          the container images, separated by spaces (default: the images a new box
 #                           starts, "docker compose config --images" with the default settings)
 #   CGA_USB_LIGHT           1 (default): carry the light install too, for a PC with little memory:
@@ -264,6 +265,21 @@ if [ "$LIGHT" = 1 ]; then
   LIGHT_SET=" $LIGHT_IMAGE "
   for image in $IMAGES; do case "$image" in *postgis*|nginx:*|redis:*) LIGHT_SET="$LIGHT_SET$image " ;; esac; done
   IMAGES="$IMAGES $LIGHT_IMAGE"
+fi
+# The voice of the box: the text to speech service and the voice a new full install speaks with
+# (cga_piper_voice). They come from this box and nothing is downloaded: a box that does not hold both
+# makes a stick with no voice, and the setup then shows its words only. CGA_USB_VOICE=0 leaves it out.
+VOICE_IMAGE=rhasspy/wyoming-piper:latest
+if [ "${CGA_USB_VOICE:-1}" = 1 ] && [ "$DRY" != 1 ]; then
+  voice="$(bash -c '. "$1"; cga_piper_voice 8192' _ "$REPO/scripts/install/light_lib.sh" 2>/dev/null)"
+  rm -rf "$P/voice"
+  if [[ $voice =~ ^[A-Za-z0-9_-]{3,60}$ ]] && docker image inspect "$VOICE_IMAGE" >/dev/null 2>&1; then
+    mkdir -p "$P/voice"
+    if docker run --rm --network none --entrypoint tar -v "$(basename "$APP_DIR_BOX")_voice_piper:/d:ro" "$VOICE_IMAGE" -C /d -cf - "$voice.onnx" "$voice.onnx.json" 2>/dev/null | tar -xf - -C "$P/voice" 2>/dev/null \
+      && [ -s "$P/voice/$voice.onnx" ] && [ -s "$P/voice/$voice.onnx.json" ]; then
+      IMAGES="$IMAGES $VOICE_IMAGE"
+    else rm -rf "$P/voice"; fi
+  fi
 fi
 kind_of() { case "$LIGHT_SET" in *" $1 "*) if [ "$1" = "$LIGHT_IMAGE" ]; then echo light; else echo both; fi ;; *) echo full ;; esac; }
 # Images with the same layers (the web app, its clock and its workers) go to one file, so the layers

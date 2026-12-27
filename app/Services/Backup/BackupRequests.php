@@ -111,8 +111,9 @@ final class BackupRequests
             return [null, false];
         }
         $wish = DB::table('backup_events')->where(['action' => 'make', 'kind' => $kind, 'status' => 'waiting'])->orderByDesc('started_at')->value('id');
-        // A run that was killed leaves its row running. The new run says how that one ended.
-        DB::table('backup_events')->where(['action' => 'make', 'kind' => $kind])->whereIn('status', ['waiting', 'running'])->where('id', '!=', (string) $wish)
+        // A run that was killed leaves its row running. The new run says how that one ended. With no request no
+        // id is compared: an empty text is no uuid, and PostgreSQL refuses it (first start, 2026-12-26).
+        DB::table('backup_events')->where(['action' => 'make', 'kind' => $kind])->whereIn('status', ['waiting', 'running'])->when($wish !== null, fn ($q) => $q->where('id', '!=', $wish))
             ->update(['status' => 'failed', 'detail' => __('It stopped before the end. The next run went on.'), 'finished_at' => now(), 'updated_at' => now()]);
         $id = (string) ($wish ?? Str::uuid());
         DB::table('backup_events')->updateOrInsert(['id' => $id], ['action' => 'make', 'kind' => $kind, 'backup' => '', 'status' => 'running', 'started_at' => now(), 'created_at' => now(), 'updated_at' => now()]);

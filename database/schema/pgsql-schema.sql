@@ -5,6 +5,13 @@
 -- Dumped from database version 17.5 (Debian 17.5-1.pgdg110+1)
 -- Dumped by pg_dump version 17.5 (Debian 17.5-1.pgdg110+1)
 
+-- One transaction (2026-12-26): the other programs of a new box run already while this file loads. On a
+-- slow disk six of them each made an instance_settings row before the rule "one row" was there, the rule
+-- then failed without a word, and the box could never get an owner. Now they see nothing until the end.
+-- ON_ERROR_ROLLBACK: a schema or extension that the PostGIS image made before is passed over, as before.
+\set ON_ERROR_ROLLBACK on
+BEGIN;
+
 SET statement_timeout = 0;
 SET lock_timeout = 0;
 SET idle_in_transaction_session_timeout = 0;
@@ -13662,3 +13669,4 @@ ALTER TABLE ONLY public.warrants
 -- PostgreSQL database dump complete
 --
 
+COMMIT;

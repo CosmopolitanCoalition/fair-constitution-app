@@ -86,6 +86,25 @@ class BackupPlanTest extends TestCase
         return User::query()->findOrFail($id);
     }
 
+    /** A new box asks for no backup, and PostgreSQL refuses an empty text as an id: every scheduled backup failed there (2026-12-26). */
+    public function test_a_backup_nobody_asked_for_compares_no_empty_id(): void
+    {
+        DB::enableQueryLog();
+        [$id, $asked] = app(BackupRequests::class)->starts('matrix');
+        $this->assertFalse($asked);
+        $this->assertSame('running', DB::table('backup_events')->where('id', $id)->value('status'));
+        foreach (DB::getQueryLog() as $q) {
+            if (str_contains($q['query'], '"id"')) {
+                $this->assertNotContains('', array_slice($q['bindings'], -1), $q['query']);
+                $this->assertStringNotContainsString('"id" != ?', $q['query']);
+            }
+        }
+        // A run that was killed is closed by the next one.
+        [$next] = app(BackupRequests::class)->starts('matrix');
+        $this->assertSame('failed', DB::table('backup_events')->where('id', $id)->value('status'));
+        $this->assertSame('running', DB::table('backup_events')->where('id', $next)->value('status'));
+    }
+
     private function fileBackup(string $name): string
     {
         $dir = app(BackupStore::class)->root('files').'/'.$name;

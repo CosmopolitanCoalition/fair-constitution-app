@@ -151,13 +151,22 @@ screen_words_are() {
   printf '%s' "${_sa:-$2}"
 }
 
-# screen_starting_url: the local starting page as a data address. It needs no file and no network,
+# screen_starting_url [NODE_URL]: the local starting page as a data address. It needs no file and no network,
 # and the browser rules of the display (no file addresses) do not block it.
+# With NODE_URL the page also opens the node page by itself. A browser keeps the page it shows until the
+# answer of the next page arrives, so a slow node shows "This box is starting" and never an empty white
+# screen. When no answer came in 45 seconds the page asks again (then after 90, 180 and 360 seconds, and
+# every 360 seconds): a request that hangs can stay open for an hour at the web server. Found on the test PC
+# of the install image, 2026-12-26: a white screen for 8 minutes while the disk was busy; F5 opened the page.
 screen_starting_url() {
+  _su_go=""
+  if [ -n "${1:-}" ]; then
+    _su_go='<script>var u="'"$(printf '%s' "$1" | sed -e 's/[\\"]/\\&/g' -e 's/</\\u003c/g')"'",w=45000;function g(){location.replace(u);setTimeout(g,w);w=Math.min(w*2,360000)}g()</script>'
+  fi
   _su_title=$(screen_word S0_1_screen_starting "This box is starting")
   html='<!doctype html><html lang="'"$(screen_words_are lang en)"'" dir="'"$(screen_words_are dir ltr)"'"><head><meta charset="utf-8"><title>'"$_su_title"'</title>
 <style>html,body{height:100%;margin:0}body{display:flex;align-items:center;justify-content:center;background:#0d1117;color:#e6edf3;font:1.6rem/1.5 system-ui,sans-serif;text-align:center}h1{font-size:2.6rem;margin:0 0 1rem}p{margin:.4rem 2rem;color:#9da7b3}</style>
-</head><body><main><h1>'"$_su_title"'</h1><p>'"$(screen_word S0_1_screen_opens "The screen opens by itself when the box is ready.")"'</p><p>'"$(screen_word S0_1_screen_wait "This can take some minutes after a power cut.")"'</p></main></body></html>'
+</head><body><main><h1>'"$_su_title"'</h1><p>'"$(screen_word S0_1_screen_opens "The screen opens by itself when the box is ready.")"'</p><p>'"$(screen_word S0_1_screen_wait "This can take some minutes after a power cut.")"'</p></main>'"$_su_go"'</body></html>'
   printf 'data:text/html;charset=utf-8;base64,%s' "$(printf '%s' "$html" | base64 | tr -d '\n')"
 }
 
@@ -210,7 +219,7 @@ screen_supervise() {
     if [ "$ok" -ge "$SCREEN_READY_CHECKS" ] && [ "$SCREEN_SHOWING" != node ]; then
       screen_target
       screen_log "the node answers ($code)"
-      screen_show node "$SCREEN_URL"
+      screen_show node "$(screen_starting_url "$SCREEN_URL")"
     elif { [ "$SCREEN_SHOWING" = none ] && [ "$ok" = 0 ]; } || { [ "$SCREEN_SHOWING" = node ] && [ "$bad" -ge "$SCREEN_FAILED_CHECKS" ]; }; then
       [ "$SCREEN_SHOWING" = none ] || screen_log "the node stopped answering ($code)"
       screen_show starting "$(screen_starting_url)"

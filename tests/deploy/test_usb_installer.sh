@@ -207,7 +207,8 @@ stub "$B/bin" docker 'case "$1 $2" in
     case " ${STUB_MISSING_IMAGE:-} " in *" $name "*) exit 1;; esac
     case "$4" in *Layers*) case "$name" in fc_*) echo "[\"app\"]";; *) echo "[\"$name\"]";; esac;; *Id*) printf "sha256:%064d\n" 7;; esac;;
   "save -o") echo "image $4" > "$3";;
-  "run --rm") out=""; for a in "$@"; do case "$a" in *:/out) out="${a%:/out}";; esac; done; echo deb > "$out/docker.io_1_amd64.deb"; echo "Package: docker.io" > "$out/Packages";;
+  "run --rm") case "$*" in *app_voice_piper:/d:ro*) v="$(mktemp -d)"; echo model > "$v/en_US-lessac-high.onnx"; echo "{}" > "$v/en_US-lessac-high.onnx.json"; tar -C "$v" -cf - .; exit 0;; esac
+    out=""; for a in "$@"; do case "$a" in *:/out) out="${a%:/out}";; esac; done; echo deb > "$out/docker.io_1_amd64.deb"; echo "Package: docker.io" > "$out/Packages";;
 esac; exit 0'
 build() { ( cd "$B/src" && PATH="$B/bin:$REAL_PATH" CGA_USB_SRC="$B/src" CGA_USB_ARCH=amd64 CGA_USB_COMPRESS=0 CGA_DEBIAN_ISO="$B/debian.iso" CGA_BASELINE_OUT="$B/base" \
   CGA_USB_OUT="$B/out/statecraft-usb.iso" CGA_USB_STAGE="$B/stage" "$@" bash scripts/install/usb/build-usb.sh ${BUILD_ARGS:-} ) > "$B/out.txt" 2>&1; }
@@ -276,6 +277,9 @@ assert_contains "the light release names its app image by its checksum" "$R/imag
 tar -tzf "$R/cga-assets-$V.tar.gz" 2>/dev/null | grep '^public/build/manifest.json$' >/dev/null && pass "the light release holds the interface" || fail "the light release holds no interface"
 assert_file "the rule that chooses the install kind is on the stick" "$S/light_lib.sh"
 assert_contains "each container image is saved (the cache)" "$B/log" "docker save -o $S/images/03-redis_7.4-alpine.tar.part redis:7.4-alpine"
+assert_contains "the speech service is on the stick, for the full install" "$S/images/images.list" "$(printf 'rhasspy/wyoming-piper:latest\tfull')"
+assert_file "the voice the box speaks with is on the stick" "$S/voice/en_US-lessac-high.onnx"
+assert_contains "the voice is in the checksum list" "$S/PAYLOAD.sha256" "voice/en_US-lessac-high.onnx"
 assert_contains "the image list names each file" "$S/images/images.list" "03-redis_7.4-alpine.tar"
 assert_eq "one xorriso call writes the image" "$(grep -c '^xorriso ' "$B/log")" "1"
 assert_contains "the boot records of the Debian image are kept" "$B/log" "-boot_image any replay"
@@ -292,7 +296,7 @@ assert_file "the sha256 of the image is written" "$B/out/statecraft-usb.iso.sha2
 build env "$GOOD_ISO" CGA_USB_ACCOUNT=box CGA_USB_HOSTNAME=kitchen; rc=$?
 assert_eq "a second run ends well" "$rc" "0"
 assert_absent "a second run saves no container image again" "$B/log" "docker save"
-assert_absent "a second run collects no package again" "$B/log" "docker run"
+assert_absent "a second run collects no package again" "$B/log" ":/out"
 ( cd "$S" && sha256sum -c --quiet PAYLOAD.sha256 ) > /dev/null 2>&1 && pass "the checksum list holds after the second run" || fail "the checksum list does not hold after the second run"
 build env "$GOOD_ISO" CGA_USB_ARCH=arm64 CGA_USB_STAGE="$B/arm" CGA_USB_OUT="$B/arm-out/usb.iso"; rc=$?
 assert_eq "an image for an arm64 PC is made" "$rc" "0"
@@ -356,7 +360,7 @@ case "$*" in
   *"baseline:fetch"*) : > "$STUB_DIR/started"
     a=$(cat "$STUB_DIR/asks" 2>/dev/null || echo 0); a=$((a + 1)); echo "$a" > "$STUB_DIR/asks"
     [ "$a" -gt "${STUB_BUSY:-0}" ] || { echo busy; exit 1; };;
-  *"get-started.sh"*) [ -f "$STUB_DIR/fail-start" ] && exit 1; echo "pwd=$PWD" >> "$STUB_LOG";;
+  *"get-started.sh"*) [ -f "$STUB_DIR/fail-start" ] && exit 1; echo "pwd=$PWD" >> "$STUB_LOG"; printf "COMPOSE_FILE=\nVOICE_PIPER_VOICE=x\n" > .env;;
 esac; exit 0'
 }
 first() { PATH="$F/bin:$REAL_PATH" STUB_DIR="$F" FIRSTBOOT_ROOT="$F/root" FIRSTBOOT_POLL_SECONDS=0 CGA_INSTALL_MODE="${MODE:-full}" "$@" bash "$F/root/opt/statecraft-usb/firstboot.sh" > "$F/out.txt" 2>&1; }
@@ -406,6 +410,11 @@ assert_absent "the image of the light install is not loaded on a PC with the ful
 assert_contains "the libraries go to the volume Compose asks for" "$F/log" "docker volume create --label com.docker.compose.project=app --label com.docker.compose.volume=vendor app_vendor"
 assert_contains "the volume is filled with no network" "$F/log" "docker run --rm --network none --entrypoint sh -v app_vendor:/to"
 assert_before "the libraries are in place before Statecraft starts" "$F/log" "app_vendor:/to" "get-started.sh --no-pull"
+assert_before "the voice of the box is put in its volume after Statecraft starts" "$F/log" "get-started.sh --no-pull" "app_voice_piper:/to"
+assert_contains "the speech service starts alone" "$F/log" "runuser -u box -- docker compose up -d --no-deps piper"
+assert_contains "the speech service stays a part of the box at its next start" "$A/.env" "COMPOSE_FILE=docker-compose.yml:docker-compose.speech.yml"
+assert_contains "the box speaks with the voice of the stick" "$A/.env" "VOICE_PIPER_VOICE=en_US-lessac-high"
+assert_before "the voice is on before the screen opens" "$F/log" "up -d --no-deps piper" "kiosk KIOSK_YES=1"
 assert_file "the code is in the code folder" "$A/get-started.sh"
 assert_file "the built interface is in the code folder" "$A/public/build/manifest.json"
 assert_file "the map baseline is in the baseline folder of the app" "$A/storage/app/baseline/out/MANIFEST.tsv"
@@ -427,7 +436,7 @@ assert_no_path "the files of the stick leave the disk" "$F/root/opt/statecraft-u
 assert_no_path "the sudo rule of the first start is removed" "$F/root/etc/sudoers.d/statecraft-firstboot"
 assert_no_path "the package source of the stick is removed" "$F/root/etc/apt/sources.list.d/statecraft-usb.list"
 assert_contains "the box gets its network by DHCP" "$F/root/etc/systemd/network/80-statecraft-dhcp.network" "DHCP=yes"
-assert_contains "every step line has its count and the time" "$F/out.txt" "[3/9] Loading container image 1 of 3: 01-fc_app_local.tar (0 min)"
+assert_contains "every step line has its count and the time" "$F/out.txt" "[3/9] Loading container image 1 of 4: 01-fc_app_local.tar (0 min)"
 : > "$F/log"; cp -R "$S" "$F/root/opt/statecraft-usb"
 first env; rc=$?
 assert_eq "a start after the finished first start does nothing" "$rc|$(grep -c . "$F/log")" "0|0"

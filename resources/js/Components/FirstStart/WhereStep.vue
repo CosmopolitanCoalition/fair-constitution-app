@@ -30,6 +30,7 @@ const { t } = useI18n();
 const label = ref(props.initialLabel || (props.first ? t('c_firststart.where_label_home') : ''));
 const mode = ref(null);
 const typed = ref('');
+const panel = ref(null);
 const lat = ref('');
 const lng = ref('');
 const matches = ref(null); // { source, points, places }
@@ -67,6 +68,9 @@ function chooseMode() {
     found.value = null;
     matches.value = null;
     picked.value = null;
+    // The field of the choice opens under the list, on a low screen below its edge. It comes into view; the
+    // focus stays on the list, so the arrow keys still work there.
+    nextTick(() => panel.value?.scrollIntoView({ block: 'nearest' }));
 }
 
 function fail(e) {
@@ -176,7 +180,7 @@ const inputClass = 'min-h-14 text-xl rounded-xl border-2 border-gov-border bg-go
         <div v-if="error" role="alert" class="text-status-danger text-lg">{{ error }}</div>
 
         <!-- Where the device is now -->
-        <div v-if="mode === 'current'" class="grid gap-4">
+        <div ref="panel" v-if="mode === 'current'" class="grid gap-4">
             <p class="text-gov-fg-muted">{{ t('c_firststart.where_consent') }}</p>
             <button type="button" class="btn btn--primary min-h-14 text-lg" :disabled="busy" @click="useDevice">
                 {{ busy ? t('c_firststart.where_locating') : t('c_firststart.where_locate_button') }}
@@ -184,7 +188,7 @@ const inputClass = 'min-h-14 text-xl rounded-xl border-2 border-gov-border bg-go
         </div>
 
         <!-- A typed address or place name -->
-        <div v-else-if="mode === 'address'" class="grid gap-4">
+        <div ref="panel" v-else-if="mode === 'address'" class="grid gap-4">
             <label class="grid gap-2">
                 <span class="text-lg text-gov-fg">{{ t('c_firststart.where_address_label') }}</span>
                 <input v-model="typed" type="text" maxlength="200" autocomplete="street-address" :class="inputClass"
@@ -200,7 +204,7 @@ const inputClass = 'min-h-14 text-xl rounded-xl border-2 border-gov-border bg-go
         </div>
 
         <!-- Coordinates -->
-        <div v-else-if="mode === 'coords'" class="grid gap-4">
+        <div ref="panel" v-else-if="mode === 'coords'" class="grid gap-4">
             <div class="grid grid-cols-2 gap-3">
                 <label class="grid gap-2">
                     <span class="text-lg text-gov-fg">{{ t('c_firststart.where_lat_label') }}</span>

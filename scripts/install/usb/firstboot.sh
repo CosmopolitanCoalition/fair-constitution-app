@@ -18,6 +18,8 @@
 #               BASELINE=0 of usb.conf) carries none: steps 5 and 9 say so and the app downloads
 #               them in the background when the box has a network (CGA_MAP_DATA=hold)
 #   6 start     get-started.sh starts every part (no code update, no interface build, no question)
+#               With a stick that carries the voice of the box, the speech service starts here too, so
+#               the setup on the screen speaks with no network (docker-compose.speech.yml).
 #   7 screen    the full-screen display. With no account on the box, its first page is the
 #               Statecraft intro (the first start), then the home page
 #   8 network   the network by DHCP and the package sources
@@ -248,6 +250,32 @@ if ! done_mark start; then
   as_account env CGA_NO_PULL=1 CGA_SYSTEM_CHANGES=yes CGA_INTERFACE_PREBUILT=1 CGA_ROOM_VOICE=no CGA_ROOM_SCREEN=no ${light[@]+"${light[@]}"} bash get-started.sh --no-pull "--$KIND" >> "$LOG" 2>&1 \
     || stop 3 "$(txt S0_1_usb_statecraft_did_not_start "Statecraft did not start. The lines of get-started.sh are in the log")"
   mark start
+fi
+
+# The voice of the box, when the stick carries it: the setup on the screen speaks with no network. A fault
+# here never stops the install: the setup shows its words, and the log says what failed.
+env_put() { # KEY VALUE: one line of .env. Written in place, so its owner and its mode stay.
+  local t; t="$(mktemp)" || return 1
+  awk -v k="$1" -v v="$2" 'index($0, k "=") == 1 { if (!d) print k "=" v; d = 1; next } { print } END { if (!d) print k "=" v }' "$APP/.env" > "$t" \
+    && cat "$t" > "$APP/.env"; local r=$?; rm -f "$t"; return $r
+}
+voice_on() {
+  local file name project tool list
+  file="$(find "$PAYLOAD/voice" -maxdepth 1 -name '*.onnx' 2>/dev/null | head -n 1)"; name="$(basename "$file" .onnx)"
+  project="$(basename "$APP_DIR")"
+  tool="$(awk -F'\t' '$2 ~ /^nginx:/ { print $2; exit }' "$PAYLOAD/images/images.list")"
+  [ -n "$file" ] && [ -n "$tool" ] || return 1
+  docker volume create --label "com.docker.compose.project=$project" --label com.docker.compose.volume=voice_piper "${project}_voice_piper" || return 1
+  docker run --rm --network none --entrypoint sh -v "${project}_voice_piper:/to" -v "$PAYLOAD/voice:/from:ro" "$tool" -c 'cp /from/* /to/' || return 1
+  list="$(sed -n 's/^COMPOSE_FILE=//p' "$APP/.env" | tail -n 1 | tr -d "\"' \r")"; [ -n "$list" ] || list=docker-compose.yml
+  case ":$list:" in *:docker-compose.speech.yml:*|*:docker-compose.voice-assistant.yml:*) ;; *) env_put COMPOSE_FILE "$list:docker-compose.speech.yml" || return 1 ;; esac
+  # A voice of high quality needs more memory than the default of the compose file (cga_voice_sizes).
+  env_put VOICE_PIPER_VOICE "$name" && env_put VOICE_PIPER_MEM 1024m || return 1
+  as_account docker compose up -d --no-deps piper
+}
+if [ "$KIND" = full ] && [ -d "$PAYLOAD/voice" ] && ! done_mark voice; then
+  voice_on >> "$LOG" 2>&1 || printf 'The voice of the box is not on. The lines above say why.\n' >> "$LOG"
+  mark voice
 fi
 
 # -- 7 screen -----------------------------------------------------------------------------------
