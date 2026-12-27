@@ -5,7 +5,26 @@
 import { csrfFetch } from '@/lib/csrf';
 import { tvFocusOn } from '@/lib/tvFocus.js';
 
+/* The account that this page makes. While the box makes it, the page asks its run every few seconds and the box
+   answers "sign in first": the run belongs to the new person already, and this page has no sign-in yet. That is
+   not a setup that another device finished, so the page stays (ownAccount). */
+let making = 0;
+let made = false;
+export const ownAccount = () => made || making > 0;
+
 export async function firstStartPost(path, body = {}, t = null) {
+    const who = path === 'who';
+    if (who) making += 1;
+    try {
+        const data = await post(path, body, t);
+        if (who) made = true;
+        return data;
+    } finally {
+        if (who) making -= 1;
+    }
+}
+
+async function post(path, body, t) {
     const res = await csrfFetch('/first-start/' + path, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

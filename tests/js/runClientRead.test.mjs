@@ -1,6 +1,8 @@
 // W-0616: the data of a flow step is asked again when the box stopped for a moment.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createLoader } from './lib/sfcMount.mjs';
 import { createRunClient } from '../../resources/js/flows/runClient.js';
 
 const answer = (status, body = {}) => ({ ok: status < 400, status, json: async () => body });
@@ -44,4 +46,29 @@ test('a change is never sent twice', async () => {
     const { c, seen } = client([answer(502)]);
     await assert.rejects(c.next('language'));
     assert.equal(seen.length, 1);
+});
+
+test('the page that makes the first account does not take its own sign-in for one from another device', async () => {
+    let end;
+    let status = 200;
+    const loader = createLoader({ stubs: { '@/lib/csrf': { csrfFetch: () => new Promise((ok) => { end = () => ok({ ok: status < 400, status, json: async () => ({}) }); }) }, '@/lib/tvFocus.js': { tvFocusOn: () => false } } });
+    const { firstStartPost, ownAccount } = await loader.load('resources/js/Components/FirstStart/firstStartApi.js', { module: true });
+    assert.equal(ownAccount(), false);
+    const place = firstStartPost('where/search', {});
+    assert.equal(ownAccount(), false, 'only the account counts');
+    end();
+    await place;
+    status = 422;
+    const refused = firstStartPost('who', {});
+    assert.equal(ownAccount(), true, 'while the box makes the account');
+    end();
+    await assert.rejects(refused);
+    assert.equal(ownAccount(), false, 'a refused account is no account');
+    status = 200;
+    const made = firstStartPost('who', {});
+    end();
+    await made;
+    assert.equal(ownAccount(), true, 'an answer that comes late changes nothing');
+    const page = readFileSync(new URL('../../resources/js/Pages/Flows/Run.vue', import.meta.url), 'utf8');
+    assert.match(page, /if \(!ownAccount\(\)\) window\.location\.assign\('\/pair'\)/);
 });

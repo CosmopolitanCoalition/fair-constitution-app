@@ -81,6 +81,7 @@ import { createFollower } from '@/flows/follow.js'
 import { flowView, screenName } from '@/flows/flowView.js'
 import { entryTarget, guardsGo, isBackKey } from '@/flows/frameInput.js'
 import { useDeviceMode } from '@/lib/deviceMode.js'
+import { ownAccount } from '@/Components/FirstStart/firstStartApi.js'
 import FlowTourBar from '@/Components/Flows/FlowTourBar.vue'
 import { createTourPlayer, readingMs, resolveRead, summaryText, tourKey, TOUR_CONTROLS } from '@/flows/tourPlayer.js'
 import { createTourListener } from '@/flows/tourListen.js'
@@ -133,7 +134,7 @@ const api = createRunClient({
     fetcher: (url, opts) => csrfFetch(url, opts, tt), errorText: t('err_save'),
     // The box was set up on a phone while this screen stood on an old step: the first account has no password
     // as a rule, so this screen signs in with a short code.
-    onSignIn: props.definition.id === 'first-start' && !usePage().props.auth?.user ? () => window.location.assign('/pair') : null,
+    onSignIn: props.definition.id === 'first-start' && !usePage().props.auth?.user ? () => { if (!ownAccount()) window.location.assign('/pair') } : null,
 })
 const state = reactive({})
 const nav = createNavigator({ definition: props.definition, run: props.run, api, state })

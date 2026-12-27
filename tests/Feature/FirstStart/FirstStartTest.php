@@ -164,8 +164,8 @@ class FirstStartTest extends TestCase
     {
         $owner = $this->person('owner@example.test', true);
         $ann = $this->person('ann@example.test');
-        $where = function (?User $user): ?string {
-            $r = Request::create('/records', 'GET', [], [], [], ['HTTP_ACCEPT' => 'text/html']);
+        $where = function (?User $user, string $page = '/records'): ?string {
+            $r = Request::create($page, 'GET', [], [], [], ['HTTP_ACCEPT' => 'text/html']);
             $r->setUserResolver(fn () => $user);
             $flag = new \ReflectionProperty(app(), 'isRunningInConsole');
             $before = $flag->getValue(app());
@@ -181,9 +181,18 @@ class FirstStartTest extends TestCase
         $this->actingAs($owner)->fsState()->assertOk();
         $this->assertSame('/first-start', $where($owner), 'a wrong click or a restart leads back to the first start');
         $this->assertSame('/setup', $where($ann), 'another person has no part in it');
+        foreach (['/setup', '/setup/personal', '/setup/personal/finish'] as $older) {
+            $this->assertSame('/first-start', $where($owner, $older), $older.' does the same work: its owner goes back to the question too');
+            $this->assertNull($where($ann, $older));
+        }
+        $this->assertNull($where($owner, '/setup/people/join'), 'the other setup pages stay open');
+        DB::table('instance_settings')->update(['setup_mode' => 'solo']);
+        $this->assertNull($where($owner, '/setup'), 'the community wizard keeps its pages');
+        DB::table('instance_settings')->update(['setup_mode' => null]);
 
         $this->actingAs($owner)->fsFinish()->assertOk();
         $this->assertSame('/setup', $where($owner), 'after its end the setup path takes over');
+        $this->assertNull($where($owner, '/setup/personal'), 'and its pages open');
         DB::table('instance_settings')->update(['setup_completed_at' => now()]);
         $this->assertNull($where($owner), 'a finished box opens the page');
     }

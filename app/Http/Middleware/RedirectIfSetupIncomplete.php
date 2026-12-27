@@ -98,6 +98,12 @@ class RedirectIfSetupIncomplete
             return redirect(\App\Services\FirstStart\FirstStart::PATH);
         }
 
+        // The older setup pages do the same work as the first start. An owner who is in the middle of the first start
+        // goes back to its question from there too.
+        if ($request->user() !== null && preg_match('#^setup(/personal(/.*)?)?$#', trim($request->path(), '/')) === 1 && $this->firstStartRuns($request)) {
+            return redirect(\App\Services\FirstStart\FirstStart::PATH);
+        }
+
         if ($this->allowed($request)) {
             return $next($request);
         }
@@ -145,5 +151,17 @@ class RedirectIfSetupIncomplete
         }
 
         return false;
+    }
+
+    /** True while the owner is in the middle of the first start on a box that still sets itself up as a home box. */
+    private function firstStartRuns(Request $request): bool
+    {
+        try {
+            $settings = \App\Services\Node\FirstRun::peek();
+
+            return $settings !== null && \App\Services\Node\FirstRun::open($settings) && \App\Services\FirstStart\FirstStart::midRun($request->user());
+        } catch (\Throwable) {
+            return false;
+        }
     }
 }
