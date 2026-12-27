@@ -46,19 +46,19 @@ class VoicesTest(unittest.TestCase):
 
     def test_the_installed_voices_are_read_from_the_describe_answer(self):
         info = {"type": "info", "data": {"tts": [{"name": "piper", "voices": [
-            {"name": "en_US-ryan-medium", "installed": True}, {"name": "en_GB-alan-low", "installed": True}, {"name": "de_DE-x-low", "installed": False}]}]}}
+            {"name": "en_US-ryan-medium", "installed": True}, {"name": "en_GB-cori-high", "installed": True}, {"name": "de_DE-x-low", "installed": False}]}]}}
         f = FakeFile([info])
         with mock.patch.object(wyoming.socket, "create_connection", return_value=FakeSock(f)):
             names = wyoming.voices()
-        self.assertEqual(names, ["en_GB-alan-low", "en_US-ryan-medium"])
+        self.assertEqual(names, ["en_GB-cori-high", "en_US-ryan-medium"])
         self.assertIn(b'"describe"', f.sent)
 
     def test_a_named_voice_goes_into_the_synthesize_event(self):
         f = FakeFile([{"type": "audio-start", "data": {"rate": 22050, "width": 2, "channels": 1}}, {"type": "audio-stop"}])
         with mock.patch.object(wyoming.socket, "create_connection", return_value=FakeSock(f)):
-            wyoming.synthesize("Switched to the local model.", "en_GB-alan-low")
+            wyoming.synthesize("Switched to the local model.", "en_GB-cori-high")
         event = json.loads(f.sent.decode().splitlines()[0])
-        self.assertEqual(event["data"]["voice"], {"name": "en_GB-alan-low"})
+        self.assertEqual(event["data"]["voice"], {"name": "en_GB-cori-high"})
         f2 = FakeFile([{"type": "audio-stop"}])
         with mock.patch.object(wyoming.socket, "create_connection", return_value=FakeSock(f2)):
             wyoming.synthesize("Hello.")

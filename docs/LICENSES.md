@@ -2,7 +2,7 @@
 
 A licence is the text that says what you may do with a work that somebody else made. This page lists the licence of Statecraft, and the licence of the programs, voices, maps and pictures that Statecraft uses or downloads.
 
-**This list is not legal advice.** It was made on 2026-12-26 by reading the lock files of this repository and the public licence pages that are linked below. Licences can change. Read the linked page before you depend on it.
+**This list is not legal advice.** It was made on 2026-12-26 from the lock files of this repository and the public licence pages that are linked below. On 2026-12-27 each linked page was read again and compared with this list. Licences can change. Read the linked page before you depend on it.
 
 Statecraft is an early version. No outside party has audited its security. Do not use it for real elections or real decisions.
 
@@ -24,7 +24,7 @@ Contents:
 - Most packages have short licences (MIT, BSD, ISC, Apache 2.0). They ask you to keep their copyright text.
 - Some programs that run beside Statecraft have the GPL or the AGPL. These matter most when you pass on a copy of the program, or change it. See [section 9](#9-indirect-packages-and-licences-that-ask-something-special).
 - Redis 7.4 is not under an open-source licence. Use on your own computer is allowed. Its terms do not let you offer Redis itself to others as a service.
-- **Some voices are not free for business use.** The installer chooses one of two English voices. Both are in this group. See [section 7](#7-voice-and-ai-models).
+- **Every voice may be given away free of charge.** The standard voice is in the public domain. A few other voices may not be used for business. See [section 7](#7-voice-and-ai-models).
 - The map data is free to use with credit. A part of it has a "share alike" rule. See [section 8](#8-maps-fonts-icons-films-and-other-content).
 
 Words used on this page:
@@ -267,37 +267,64 @@ The repository also has a tool that trains a wake word. It downloads public data
 
 The voices are [Piper voices](https://huggingface.co/rhasspy/piper-voices). That collection as a whole says MIT. But each voice was made from recordings, and each voice has a card (`MODEL_CARD`) that names the licence of those recordings. The tables show what the cards say. Whether the rule for the recordings also binds a person who uses the voice is a legal question. This page does not answer it.
 
-**English voices**
+**The rule.** Statecraft is given away. So it uses a voice only when the terms of the voice let anybody pass on copies free of charge. The list is one file, [scripts/install/voice_licences.tsv](../scripts/install/voice_licences.tsv). The program that makes the install image reads it, and refuses a voice that is not on the list. The install image holds one voice, `en_US-ljspeech-high`. A box downloads another voice only when a person chooses it.
 
-| Voice | Licence of the recordings | Business use |
-|---|---|---|
-| `en_GB-alan-medium` (standard) | [All rights reserved, Mycroft AI](https://github.com/MycroftAI/mimic3-voices/blob/master/voices/en_UK/apope_low/LICENSE) | The card says: not licensed for commercial use |
-| `en_US-lessac-high` (the installer chooses it when the box has enough memory), `en_US-lessac-medium` | [Research licence](https://www.cstr.ed.ac.uk/projects/blizzard/2013/lessac_blizzard2013/license.html) | No. For research only. |
-| `en_US-ryan-high`, `en_US-ryan-medium` | CC BY-NC-SA 4.0 | No |
-| `en_US-ljspeech-high` | Public domain | Yes |
-| `en_GB-cori-high` | Public domain | Yes |
-| `en_GB-jenny_dioco-medium` | [Own licence](https://github.com/dioco-group/jenny-tts-dataset) | Read the page. It asks you to call the voice "Jenny", and "Jenny (Dioco)" where that is practical. |
+| Language | Voice | Licence of the recordings | Business use |
+|---|---|---|---|
+| English | `en_US-ljspeech-high` | [Public domain](https://keithito.com/LJ-Speech-Dataset/) | Yes |
+| English | `en_US-ljspeech-medium` | [Public domain](https://keithito.com/LJ-Speech-Dataset/) | Yes |
+| English | `en_GB-cori-high` | [Public domain](https://librivox.org) | Yes |
+| English | `en_US-ryan-high` | [CC BY-NC-SA 4.0](https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_US/ryan/high/MODEL_CARD) | No |
+| English | `en_US-ryan-medium` | [CC BY-NC-SA 4.0](https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_US/ryan/medium/MODEL_CARD) | No |
+| English | `en_GB-northern_english_male-medium` | [CC BY-SA 4.0](https://www.openslr.org/83/) | Yes |
+| English | `en_GB-jenny_dioco-medium` | [Own licence: name the voice "Jenny", no other condition](https://github.com/dioco-group/jenny-tts-dataset) | Yes |
+| Arabic | `ar_JO-clartts-medium` | [CC BY 4.0](https://www.clartts.com/) | Yes |
+| Catalan | `ca_ES-upc_ona-medium` | [CC BY-SA 3.0 ES](https://collectivat.cat/asr#upc-festcat-tts-corpora) | Yes |
+| Czech | `cs_CZ-jirka-medium` | [CC0](https://github.com/OHF-Voice/voice-datasets) | Yes |
+| Welsh | `cy_GB-bu_tts-medium` | [CC BY](https://huggingface.co/datasets/techiaith/bu-tts-cy-en) | Yes |
+| German | `de_DE-thorsten-medium` | [CC0](https://github.com/thorstenMueller/Thorsten-Voice) | Yes |
+| Greek | `el_GR-rapunzelina-medium` | [CC0](https://www.kaggle.com/datasets/bryanpark/greek-single-speaker-speech-dataset) | Yes |
+| Spanish | `es_ES-davefx-medium` | [CC0](https://github.com/OHF-Voice/voice-datasets) | Yes |
+| Persian | `fa_IR-amir-medium` | [CC0](https://datacula.com/tts-databases) | Yes |
+| Finnish | `fi_FI-harri-medium` | [CC0](https://www.kaggle.com/bryanpark/finnish-single-speaker-speech-dataset) | Yes |
+| French | `fr_FR-siwis-medium` | [CC BY 4.0](https://datashare.is.ed.ac.uk/handle/10283/2353) | Yes |
+| Hungarian | `hu_HU-anna-medium` | [CC0](https://github.com/OHF-Voice/voice-datasets) | Yes |
+| Icelandic | `is_IS-bui-medium` | [CC BY 4.0](http://hdl.handle.net/20.500.12537/104) | Yes |
+| Italian | `it_IT-paola-medium` | [CC0](https://github.com/OHF-Voice/voice-datasets) | Yes |
+| Kazakh | `kk_KZ-issai-high` | [CC BY 4.0](https://github.com/IS2AI/Kazakh_TTS) | Yes |
+| Nepali | `ne_NP-google-medium` | [CC BY-SA 4.0](http://www.openslr.org/43/) | Yes |
+| Dutch | `nl_BE-nathalie-medium` | [CC0](https://github.com/OHF-Voice/voice-datasets) | Yes |
+| Norwegian | `no_NO-talesyntese-medium` | [CC0](https://www.nb.no/sprakbanken/en/resource-catalogue/oai-nb-no-sbr-15/) | Yes |
+| Polish | `pl_PL-darkman-medium` | [CC0](https://github.com/OHF-Voice/voice-datasets) | Yes |
+| Portuguese | `pt_BR-faber-medium` | [CC0](https://github.com/OHF-Voice/voice-datasets) | Yes |
+| Romanian | `ro_RO-mihai-medium` | [CC0](https://github.com/OHF-Voice/voice-datasets) | Yes |
+| Russian | `ru_RU-denis-medium` | [CC0](https://github.com/OHF-Voice/voice-datasets) | Yes |
+| Slovak | `sk_SK-lili-medium` | [CC0](https://github.com/OHF-Voice/voice-datasets) | Yes |
+| Slovenian | `sl_SI-artur-medium` | [CC BY 4.0](https://huggingface.co/datasets/ppisljar/artur_studio_tts/) | Yes |
+| Serbian | `sr_RS-serbski_institut-medium` | [CC BY-NC-SA 4.0](https://github.com/marytts/serbski-institut-dsb-data) | No |
+| Swedish | `sv_SE-nst-medium` | [CC0](https://www.nb.no/sprakbanken/en/resource-catalogue/oai-nb-no-sbr-17/) | Yes |
+| Swahili | `sw_CD-lanfrica-medium` | [Free for non-profit, educational and public benefit use](https://lanfrica.com/record/kiswahili-tts-dataset) | No |
+| Turkish | `tr_TR-dfki-medium` | [CC BY-NC-SA 4.0](https://github.com/marytts/dfki-ot-data/) | No |
+| Ukrainian | `uk_UA-ukrainian_tts-medium` | [CC0](https://github.com/OHF-Voice/voice-datasets) | Yes |
+| Vietnamese | `vi_VN-vais1000-medium` | [CC BY 4.0](https://ieee-dataport.org/documents/vais-1000-vietnamese-speech-synthesis-corpus) | Yes |
+| Chinese | `zh_CN-chaowen-medium` | [CC0](https://github.com/OHF-Voice/voice-datasets) | Yes |
 
-To avoid the question, set `VOICE_PIPER_VOICE=en_US-ljspeech-high` or `VOICE_PIPER_VOICE=en_GB-cori-high` in the settings file `.env`. Then run `docker compose up -d piper`, so that the voice program starts again with the new voice.
+- The standard voice is `en_US-ljspeech-medium`. The installer chooses `en_US-ljspeech-high` when the box has enough memory.
+- The licence of `jenny_dioco` asks you to call the voice "Jenny", and "Jenny (Dioco)" where that is practical.
+- Many voices were built on top of an older voice. These were built on a voice from the [Hi-Fi TTS recordings](https://www.openslr.org/109/), which are CC BY 4.0, so name the maker: English `jenny_dioco`, Catalan `upc_ona`, Czech `jirka`, Welsh `bu_tts`, Greek `rapunzelina`, French `siwis`, Hungarian `anna`, Italian `paola`, Nepali `google`, Dutch `nathalie`, Portuguese `faber`, Slovak `lili`, Vietnamese `vais1000`, Chinese `chaowen`. The others with an older voice were built on `rdh`, which is CC0.
+- The Serbian voice needs care. The page of [its recordings](https://github.com/marytts/serbski-institut-dsb-data) says that they are Lower Sorbian, which is a different language.
 
-**Voices of other languages**
+**Voices that Statecraft does not use any more (2026-12-27)**
 
-| Licence on the card | Voices |
+| Voice | Why |
 |---|---|
-| CC0 (no conditions) | Czech `jirka`, Danish `talesyntese`, Dutch `nathalie`, Finnish `harri`, German `thorsten`, Greek `rapunzelina`, Hungarian `anna`, Norwegian `talesyntese`, Persian `amir`, Polish `darkman`, Portuguese `faber`, Romanian `mihai`, Russian `denis`, Slovak `lili`, Spanish `davefx`, Swedish `nst`, Ukrainian `ukrainian_tts` |
-| CC BY 4.0 (name the maker) | French `siwis`, Kazakh `issai`, Slovenian `artur`, Vietnamese `vais1000` |
-| CC BY-SA (name the maker, share alike) | Catalan `upc_ona` (3.0 ES), Nepali `google` (4.0) |
-| CC BY-NC-SA 4.0 (no business use) | Serbian `serbski_institut`, Turkish `dfki` |
-| The card points to another page. Not verified. | Arabic `kareem`, Georgian `natia`, Icelandic `bui`, Italian `riccardo`, Swahili `lanfrica`, Welsh `gwryw_gogleddol` |
-| "Unknown" | Chinese `huayan` |
+| `en_US-lessac` | The [licence of the recordings](https://www.cstr.ed.ac.uk/projects/blizzard/2013/lessac_blizzard2013/license.html) allows research only, and forbids passing them on. |
+| Danish `talesyntese`, Welsh `gwryw_gogleddol`, Chinese `huayan` | Built on the `lessac` voice. The Chinese card also says "Unknown". |
+| `en_GB-alan` | The [licence file](https://github.com/MycroftAI/mimic3-voices/blob/master/voices/en_UK/apope_low/LICENSE) says "All Rights Reserved". |
+| Georgian `natia` | The [licence](https://github.com/RHVoice/RHVoice/blob/master/licenses/voices/natia/license-eng.txt) forbids organizations to put it in their products. |
+| Arabic `kareem`, Italian `riccardo` | We could not read a licence at the source. |
 
-The table shows the licence of the recordings only. Many voices were also built on top of an older voice. That older voice has its own licence:
-
-- Danish, Welsh and Chinese were built on the `lessac` voice (research only).
-- Greek was built on the `ryan` voice (non-commercial).
-- Catalan, Czech, Dutch, French, Georgian, Hungarian, Nepali, Portuguese, Slovak, Vietnamese and the English voice `jenny_dioco` were built on a voice from the [Hi-Fi TTS recordings](https://www.openslr.org/109/), which are CC BY 4.0. Name the maker.
-
-The Serbian voice needs care. The page of [its recordings](https://github.com/marytts/serbski-institut-dsb-data) says that they are Lower Sorbian, which is a different language.
+Arabic, Welsh, Italian and Chinese have a new voice. **Danish and Georgian have no voice now**: the words stay on the screen, and the browser reads them aloud when it has a voice for the language.
 
 ### Models of the assistant
 
@@ -423,8 +450,8 @@ Many people install Statecraft for themselves, their family or their community, 
 | **LGPL** | psycopg2, PyGObject, Pango, polkit, systemd | Passing on: give the source code of that part, and let people replace it. |
 | **MPL 2.0** | lightningcss, axe-core, ca-certificates | When you change a file and pass it on: keep that file open. |
 | **RSALv2 or SSPLv1** | Redis 7.4 | RSALv2: do not offer Redis itself to others as a service or as a product, also not without payment, and do not remove its notices. SSPLv1: when you offer Redis as a service, publish the source code of the whole service. Redis is an internal part of Statecraft. A person who runs Statecraft as a service for others, or passes on a copy that contains Redis, must read these terms. |
-| **ODbL and CC BY-SA** | OpenStreetMap, part of geoBoundaries, two Piper voices, the live speech model | Name the source. When you change the data and pass it on: use the same licence. |
-| **Non-commercial or research only** | Piper voices `alan`, `lessac`, `ryan`, Serbian and Turkish; the NLLB-200 translation model; one data set of the wake word tool | Do not use them for business before you read their terms. The simple way is another voice. |
+| **ODbL and CC BY-SA** | OpenStreetMap, part of geoBoundaries, the Piper voices with CC BY-SA in section 7, the live speech model | Name the source. When you change the data and pass it on: use the same licence. |
+| **Non-commercial** | Piper voices `ryan`, Serbian, Turkish and Swahili; the NLLB-200 translation model; one data set of the wake word tool | You may give them away. Do not use them for business before you read their terms. The simple way is another voice. |
 
 A simple rule: when you pass on Statecraft, pass on this page, [LICENSE](../LICENSE), [voice-assistant/NOTICE.md](../voice-assistant/NOTICE.md), [resources/fonts/OFL.txt](../resources/fonts/OFL.txt) and the credit line for the maps.
 

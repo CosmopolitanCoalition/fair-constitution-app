@@ -188,7 +188,7 @@ cga_app_light_need_mb() { cga_fpm_limit_mb 2; }
 #   whisper_live  the words shown while a person talks. Read on Vinculum 2026-12-17 (arm64,
 #                 at rest): 192 MB. Start need 256. Its largest size is not measured, so the
 #                 full need is the limit it has run under (512 MB).
-#   piper         text to speech. Read on Vinculum 2026-12-17 (at rest, voice en_GB-alan-medium):
+#   piper         text to speech. Read on Vinculum 2026-12-17 (at rest, a voice of medium quality):
 #                 50 MB. On Voyager 2026-12-17 at a 128 MB limit it held 108 MB, kept 138 MB in swap,
 #                 hit the limit 3069 times, and one answer took 23.7 s to speak (0.3 to 0.8 s at
 #                 221 MB). At 256 MB a 38-word answer stopped the service (the kernel ended it); at 512 MB the same
@@ -220,14 +220,25 @@ cga_voice_sizes() {
 
 # cga_piper_voice <host MB>: the box's own voice for a new install (lane voice-quality).
 #   A host with at least CGA_PIPER_HIGH_MIN_MB of memory (default 4096: a Pi 5 with 4 GB and up, not a
-#   Pi 3B+ or a 2 GB board) gets en_US-lessac-high, a clearer voice; a smaller host keeps
-#   en_GB-alan-medium. CGA_PIPER_VOICE names the voice and wins. The names are in wyoming_piper/voices.json.
+#   Pi 3B+ or a 2 GB board) gets en_US-ljspeech-high, a clearer voice; a smaller host keeps
+#   en_US-ljspeech-medium. CGA_PIPER_VOICE names the voice and wins. The names are in wyoming_piper/voices.json.
+#   Both are public domain and may be given away: see voice_licences.tsv beside this file.
 cga_piper_voice() {
   local mb="${1:-0}" min
   if [ -n "${CGA_PIPER_VOICE:-}" ]; then printf '%s' "$CGA_PIPER_VOICE"; return 0; fi
   min=$(cga_fpm_whole "${CGA_PIPER_HIGH_MIN_MB:-}" 4096)
   case "$mb" in ''|*[!0-9]*) mb=0 ;; esac
-  if [ "$mb" -ge "$min" ]; then printf 'en_US-lessac-high'; else printf 'en_GB-alan-medium'; fi
+  if [ "$mb" -ge "$min" ]; then printf 'en_US-ljspeech-high'; else printf 'en_US-ljspeech-medium'; fi
+}
+
+# cga_voice_withdrawn <voice>: true for an English voice this installer chose before 2026-12-27. Its terms do
+# not let everybody pass it on (voice_licences.tsv), so get-started.sh puts the present voice in its place.
+cga_voice_withdrawn() { case "${1:-}" in en_US-lessac-*|en_GB-alan-*) return 0 ;; esac; return 1; }
+
+# cga_voice_licensed <voice> [list]: true when the voice has a row, with a licence, in voice_licences.tsv.
+cga_voice_licensed() {
+  [ -n "${1:-}" ] && [ -f "${2:-}" ] || return 1
+  tr -d '\r' < "$2" | awk -F'\t' -v v="$1" '$1 == v && $2 != "" && $3 != "" { ok = 1 } END { exit !ok }'
 }
 
 # -- THE MEMORY CONTROL OF THE KERNEL ------------------------------------------

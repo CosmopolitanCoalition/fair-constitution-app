@@ -109,16 +109,16 @@ class SpeechOutTest(unittest.TestCase):
 
     def test_the_chosen_voice_is_used_when_installed_and_fetched_once_when_not(self):
         got = []
-        speechout.take({"speech_style": {"voice": "en_US-lessac-high"}})
-        self.assertEqual(speechout.voice(["en_US-lessac-high"], CFG), "en_US-lessac-high")
-        self.assertIsNone(speechout.voice(["en_GB-alan-medium"], CFG, fetch=got.append))
+        speechout.take({"speech_style": {"voice": "en_US-ljspeech-high"}})
+        self.assertEqual(speechout.voice(["en_US-ljspeech-high"], CFG), "en_US-ljspeech-high")
+        self.assertIsNone(speechout.voice(["en_GB-northern_english_male-medium"], CFG, fetch=got.append))
         for _ in range(50):
             if got:
                 break
             time.sleep(0.02)
-        self.assertEqual(got, ["en_US-lessac-high"])
+        self.assertEqual(got, ["en_US-ljspeech-high"])
         # A satellite passes the name to the node, which makes the speech.
-        self.assertEqual(speechout.voice([], dict(CFG, mode="satellite")), "en_US-lessac-high")
+        self.assertEqual(speechout.voice([], dict(CFG, mode="satellite")), "en_US-ljspeech-high")
 
 
 if __name__ == "__main__":

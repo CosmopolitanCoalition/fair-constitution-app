@@ -284,7 +284,7 @@ class BrainRoster
         $all = [];
         foreach ($rows as $raw) {
             foreach ((json_decode((string) $raw, true) ?: []) as $v) {
-                if (is_string($v)) {
+                if (is_string($v) && ! \App\Services\Assistant\Voice\VoiceLicences::withdrawn($v)) {
                     $all[$v] = true;
                 }
             }

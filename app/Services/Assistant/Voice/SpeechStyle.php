@@ -35,16 +35,16 @@ class SpeechStyle
     /**
      * Voices a box can get. quality "high" is clearer and needs more memory; "medium" runs on a small board.
      * mb: the download, from the size of the model file in wyoming_piper/voices.json.
+     * Every voice here has a row in scripts/install/voice_licences.tsv (VoiceLicences): its licence lets anybody give copies away.
      * about: the key of the plain description in the English locale (c_personal.vsn_voice_<about>).
      */
     public const VOICES = [
-        ['name' => 'en_US-lessac-high', 'language' => 'en_US', 'quality' => 'high', 'mb' => 114, 'about' => 'us_woman_clear'],
-        ['name' => 'en_US-ryan-high', 'language' => 'en_US', 'quality' => 'high', 'mb' => 121, 'about' => 'us_man_clear'],
         ['name' => 'en_US-ljspeech-high', 'language' => 'en_US', 'quality' => 'high', 'mb' => 114, 'about' => 'us_woman_reader'],
+        ['name' => 'en_US-ryan-high', 'language' => 'en_US', 'quality' => 'high', 'mb' => 121, 'about' => 'us_man_clear'],
         ['name' => 'en_GB-cori-high', 'language' => 'en_GB', 'quality' => 'high', 'mb' => 114, 'about' => 'gb_woman_clear'],
-        ['name' => 'en_US-lessac-medium', 'language' => 'en_US', 'quality' => 'medium', 'mb' => 63, 'about' => 'us_woman'],
+        ['name' => 'en_US-ljspeech-medium', 'language' => 'en_US', 'quality' => 'medium', 'mb' => 63, 'about' => 'us_woman'],
         ['name' => 'en_US-ryan-medium', 'language' => 'en_US', 'quality' => 'medium', 'mb' => 63, 'about' => 'us_man'],
-        ['name' => 'en_GB-alan-medium', 'language' => 'en_GB', 'quality' => 'medium', 'mb' => 63, 'about' => 'gb_man'],
+        ['name' => 'en_GB-northern_english_male-medium', 'language' => 'en_GB', 'quality' => 'medium', 'mb' => 63, 'about' => 'gb_man'],
         ['name' => 'en_GB-jenny_dioco-medium', 'language' => 'en_GB', 'quality' => 'medium', 'mb' => 63, 'about' => 'gb_woman'],
     ];
 

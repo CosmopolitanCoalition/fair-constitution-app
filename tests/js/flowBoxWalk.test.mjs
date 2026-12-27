@@ -39,8 +39,8 @@ function reply(service, mode) {
         case 'outside.state': return { service, status: 'read', kind: 'microsoft', page: '/connections/services/microsoft/setup', done: false,
             words: 'Your Microsoft account is not connected yet. Open its setup page, finish it there, then come back here.' };
         case 'voice.voices': return { service, status: 'read', mine: null, items: [
-            { id: 'en_US-lessac-high', name: 'American English, voice of a woman, very clear', about: 'us_woman_clear', mine: false },
-            { id: 'en_GB-alan-medium', name: 'British English, voice of a man', about: 'gb_man', mine: false }] };
+            { id: 'en_US-ljspeech-high', name: 'American English, voice of a woman, calm, for reading', about: 'us_woman_reader', mine: false },
+            { id: 'en_GB-northern_english_male-medium', name: 'British English, voice of a man', about: 'gb_man', mine: false }] };
         case 'mapdata.state': return { service, status: 'read', can: true, page: '/node/bundles', words: 'This box does not hold the map data yet.' };
         case 'meshstatus.read': return { service, status: 'read', may_act: true, page: '/settings/mesh-health', words: '1 of 2 linked boxes answers. This needs your attention: Sample box does not answer.' };
         case 'voice.wake': return { service, status: 'read', words: 'On a speaker of this box, say the wake word first.' };

@@ -1078,6 +1078,10 @@ configure_host_memory() {
     if [ "${FIRST_RUN:-0}" = "1" ] && [ "${MEM_DRY:-0}" != "1" ] && command -v cga_piper_voice >/dev/null 2>&1 \
       && [ -z "$(get_env VOICE_PIPER_VOICE | sed 's/#.*//' | tr -d '[:space:]')" ]; then
       set_env VOICE_PIPER_VOICE "$(cga_piper_voice "$total_mb")"
+    elif [ "${MEM_DRY:-0}" != "1" ] && command -v cga_voice_withdrawn >/dev/null 2>&1 \
+      && cga_voice_withdrawn "$(get_env VOICE_PIPER_VOICE | sed 's/#.*//' | tr -d '[:space:]')"; then
+      # The one exception: a voice that may not be given away (cga_voice_withdrawn).
+      set_env VOICE_PIPER_VOICE "$(cga_piper_voice "$total_mb")"
     fi
     case "$cfile" in *docker-compose.voice-assistant.yml*) command -v cga_voice_sizes >/dev/null 2>&1 && run_voice=1 ;; esac
     if [ "$run_voice" = "1" ]; then

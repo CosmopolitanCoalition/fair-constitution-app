@@ -69,7 +69,7 @@ return [
         'language' => env('VOICE_LANGUAGE', 'en'),
         // Lane voice-quality: the voice and the speaking rate the speech service was started with. The compose
         // file reads the same two keys (docker-compose.voice-assistant.yml), so the node and the service agree.
-        'piper_voice' => env('VOICE_PIPER_VOICE', 'en_GB-alan-medium'),
+        'piper_voice' => env('VOICE_PIPER_VOICE', 'en_US-ljspeech-medium'),
         'piper_length_scale' => (float) env('VOICE_PIPER_LENGTH_SCALE', 1.0),
         // W-0839: the languages other than English the box voice speaks (App\Services\Assistant\Voice\LanguageVoices).
         // A comma list of language codes; empty means every language of that list.

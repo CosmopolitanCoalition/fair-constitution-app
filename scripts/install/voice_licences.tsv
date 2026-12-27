@@ -1,0 +1,41 @@
+# The voices Statecraft may use and give away. Columns: voice, licence of its recordings, the page that states it,
+# the older voice it was built on (rdh: CC0. hifi_tts_92: CC BY 4.0, https://www.openslr.org/109/).
+# Read at the source on 2026-12-27. The app (VoiceLicences) and the image builder (build-usb.sh) read this file.
+# A voice may stand here only when its terms let anybody give copies away free of charge.
+en_US-ljspeech-high	Public domain	https://keithito.com/LJ-Speech-Dataset/	
+en_US-ljspeech-medium	Public domain	https://keithito.com/LJ-Speech-Dataset/	
+en_GB-cori-high	Public domain	https://librivox.org	
+en_US-ryan-high	CC BY-NC-SA 4.0	https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_US/ryan/high/MODEL_CARD	
+en_US-ryan-medium	CC BY-NC-SA 4.0	https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_US/ryan/medium/MODEL_CARD	rdh
+en_GB-northern_english_male-medium	CC BY-SA 4.0	https://www.openslr.org/83/	rdh
+en_GB-jenny_dioco-medium	Own licence: name the voice "Jenny", no other condition	https://github.com/dioco-group/jenny-tts-dataset	hifi_tts_92
+ar_JO-clartts-medium	CC BY 4.0	https://www.clartts.com/	rdh
+ca_ES-upc_ona-medium	CC BY-SA 3.0 ES	https://collectivat.cat/asr#upc-festcat-tts-corpora	hifi_tts_92
+cs_CZ-jirka-medium	CC0	https://github.com/OHF-Voice/voice-datasets	hifi_tts_92
+cy_GB-bu_tts-medium	CC BY	https://huggingface.co/datasets/techiaith/bu-tts-cy-en	hifi_tts_92
+de_DE-thorsten-medium	CC0	https://github.com/thorstenMueller/Thorsten-Voice	rdh
+el_GR-rapunzelina-medium	CC0	https://www.kaggle.com/datasets/bryanpark/greek-single-speaker-speech-dataset	hifi_tts_92
+es_ES-davefx-medium	CC0	https://github.com/OHF-Voice/voice-datasets	rdh
+fa_IR-amir-medium	CC0	https://datacula.com/tts-databases	rdh
+fi_FI-harri-medium	CC0	https://www.kaggle.com/bryanpark/finnish-single-speaker-speech-dataset	rdh
+fr_FR-siwis-medium	CC BY 4.0	https://datashare.is.ed.ac.uk/handle/10283/2353	hifi_tts_92
+hu_HU-anna-medium	CC0	https://github.com/OHF-Voice/voice-datasets	hifi_tts_92
+is_IS-bui-medium	CC BY 4.0	http://hdl.handle.net/20.500.12537/104	
+it_IT-paola-medium	CC0	https://github.com/OHF-Voice/voice-datasets	hifi_tts_92
+kk_KZ-issai-high	CC BY 4.0	https://github.com/IS2AI/Kazakh_TTS	
+ne_NP-google-medium	CC BY-SA 4.0	http://www.openslr.org/43/	hifi_tts_92
+nl_BE-nathalie-medium	CC0	https://github.com/OHF-Voice/voice-datasets	hifi_tts_92
+no_NO-talesyntese-medium	CC0	https://www.nb.no/sprakbanken/en/resource-catalogue/oai-nb-no-sbr-15/	rdh
+pl_PL-darkman-medium	CC0	https://github.com/OHF-Voice/voice-datasets	rdh
+pt_BR-faber-medium	CC0	https://github.com/OHF-Voice/voice-datasets	hifi_tts_92
+ro_RO-mihai-medium	CC0	https://github.com/OHF-Voice/voice-datasets	rdh
+ru_RU-denis-medium	CC0	https://github.com/OHF-Voice/voice-datasets	rdh
+sk_SK-lili-medium	CC0	https://github.com/OHF-Voice/voice-datasets	hifi_tts_92
+sl_SI-artur-medium	CC BY 4.0	https://huggingface.co/datasets/ppisljar/artur_studio_tts/	
+sr_RS-serbski_institut-medium	CC BY-NC-SA 4.0	https://github.com/marytts/serbski-institut-dsb-data	rdh
+sv_SE-nst-medium	CC0	https://www.nb.no/sprakbanken/en/resource-catalogue/oai-nb-no-sbr-17/	
+sw_CD-lanfrica-medium	Free for non-profit, educational and public benefit use	https://lanfrica.com/record/kiswahili-tts-dataset	rdh
+tr_TR-dfki-medium	CC BY-NC-SA 4.0	https://github.com/marytts/dfki-ot-data/	rdh
+uk_UA-ukrainian_tts-medium	CC0	https://github.com/OHF-Voice/voice-datasets	
+vi_VN-vais1000-medium	CC BY 4.0	https://ieee-dataport.org/documents/vais-1000-vietnamese-speech-synthesis-corpus	hifi_tts_92
+zh_CN-chaowen-medium	CC0	https://github.com/OHF-Voice/voice-datasets	hifi_tts_92

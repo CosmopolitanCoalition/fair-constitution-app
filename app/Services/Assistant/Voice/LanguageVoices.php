@@ -18,23 +18,25 @@ namespace App\Services\Assistant\Voice;
  */
 class LanguageVoices
 {
-    /** Language code of the screens (config/locales.php) => one Piper voice of that language. */
+    /**
+     * Language code of the screens (config/locales.php) => one Piper voice of that language. Each voice has a
+     * row in scripts/install/voice_licences.tsv. A language with no voice that may be given away stays off the
+     * list, and its words stay on the screen.
+     */
     public const VOICES = [
-        'ar' => 'ar_JO-kareem-medium',
+        'ar' => 'ar_JO-clartts-medium',
         'ca' => 'ca_ES-upc_ona-medium',
         'cs' => 'cs_CZ-jirka-medium',
-        'cy' => 'cy_GB-gwryw_gogleddol-medium',
-        'da' => 'da_DK-talesyntese-medium',
+        'cy' => 'cy_GB-bu_tts-medium',
         'de' => 'de_DE-thorsten-medium',
-        'el' => 'el_GR-rapunzelina-low',
+        'el' => 'el_GR-rapunzelina-medium',
         'es' => 'es_ES-davefx-medium',
         'fa' => 'fa_IR-amir-medium',
         'fi' => 'fi_FI-harri-medium',
         'fr' => 'fr_FR-siwis-medium',
         'hu' => 'hu_HU-anna-medium',
         'is' => 'is_IS-bui-medium',
-        'it' => 'it_IT-riccardo-x_low',
-        'ka' => 'ka_GE-natia-medium',
+        'it' => 'it_IT-paola-medium',
         'kk' => 'kk_KZ-issai-high',
         'ne' => 'ne_NP-google-medium',
         'nl' => 'nl_BE-nathalie-medium',
@@ -51,7 +53,7 @@ class LanguageVoices
         'tr' => 'tr_TR-dfki-medium',
         'uk' => 'uk_UA-ukrainian_tts-medium',
         'vi' => 'vi_VN-vais1000-medium',
-        'zh-Hans' => 'zh_CN-huayan-medium',
+        'zh-Hans' => 'zh_CN-chaowen-medium',
     ];
 
     /** The language code of a locale: 'pt-BR' and 'pt_BR' read as 'pt'; 'zh-Hans' stays itself. */

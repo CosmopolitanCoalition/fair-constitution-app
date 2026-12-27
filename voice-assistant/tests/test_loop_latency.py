@@ -496,7 +496,7 @@ class SpeechOutput(Base):
             asks.append(timeout)
             if len(asks) == 1:
                 raise ConnectionRefusedError()
-            return ["en_GB-alan-medium"]
+            return ["en_GB-northern_english_male-medium"]
 
         with self.patches(mock.patch.object(audio.wyoming, "synthesize", synth), mock.patch.object(audio.wyoming, "voices", describe),
                           mock.patch.dict(audio.ON_FAIL, {"fn": failed.append}), mock.patch.dict(audio.ON_BACK, {"fn": back.set}),

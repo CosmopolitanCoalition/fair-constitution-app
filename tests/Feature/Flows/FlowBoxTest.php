@@ -428,8 +428,8 @@ class FlowBoxTest extends TestCase
         $this->answer($f, $q, 'length', ['value' => 'full']);
         $this->next($f, $q, 'length', 'voice');
         $voices = $this->getJson('/api/flows/'.$f.'/steps/voice'.$q)->assertOk()->json('items');
-        $this->assertSame('en_US-lessac-high', $voices[0]['id']);
-        $this->answer($f, $q, 'voice', ['voice' => 'en_GB-alan-medium']);
+        $this->assertSame('en_US-ljspeech-high', $voices[0]['id']);
+        $this->answer($f, $q, 'voice', ['voice' => 'en_GB-northern_english_male-medium']);
         $this->next($f, $q, 'voice', 'save');
         $before = $this->rows();
         $this->postJson('/api/flows/'.$f.'/acts/save'.$q)->assertOk()->assertJsonPath('act.status', 'accepted');
@@ -448,11 +448,11 @@ class FlowBoxTest extends TestCase
         $this->next($f, '', 'how', 'length');
         $this->answer($f, '', 'length', ['value' => 'full']);
         $this->next($f, '', 'length', 'voice');
-        $this->answer($f, '', 'voice', ['voice' => 'en_GB-alan-medium']);
+        $this->answer($f, '', 'voice', ['voice' => 'en_GB-northern_english_male-medium']);
         $this->next($f, '', 'voice', 'save');
         $this->postJson('/api/flows/'.$f.'/acts/save')->assertOk()->assertJsonPath('act.status', 'accepted');
         $this->assertSame(['short' => false, 'read_aloud' => false], app(VoiceChoice::class)->get((string) $ann->id));
-        $this->assertSame('en_GB-alan-medium', json_decode((string) DB::table('node_choices')->where('user_id', $ann->id)->where('key', 'voice')->value('value'), true)['speech_voice']);
+        $this->assertSame('en_GB-northern_english_male-medium', json_decode((string) DB::table('node_choices')->where('user_id', $ann->id)->where('key', 'voice')->value('value'), true)['speech_voice']);
     }
 
     /** Operator ruling 2026-12-19 (rubric end-box-link): the owner ends a link with another box at any time. */

@@ -139,8 +139,8 @@ class VoiceSpeechStyleTest extends TestCase
         foreach ($names as $n) {
             $this->assertMatchesRegularExpression('/^en_(US|GB)-[a-z_]+-(medium|high)$/', $n);
         }
-        $this->assertContains('en_GB-alan-medium', $names);
-        $this->assertContains('en_US-lessac-high', $names);
+        $this->assertContains('en_GB-northern_english_male-medium', $names);
+        $this->assertContains('en_US-ljspeech-high', $names);
         // The loop keeps the same four numbers.
         $loop = (string) file_get_contents(base_path('voice-assistant/statecraft_voice/speechout.py'));
         $this->assertStringContainsString('SPEEDS = {"slower": 1.15, "normal": 1.0, "quicker": 0.88, "quick": 0.78}', $loop);
@@ -157,11 +157,11 @@ class VoiceSpeechStyleTest extends TestCase
     {
         $ann = $this->person('ann@example.test');
         [$h] = $this->voiceKey($ann);
-        $this->actingAs($ann)->putJson('/settings/voice-sounds/speech', ['speed' => 'quick', 'volume' => 130, 'voice' => 'en_US-lessac-high'])->assertOk()
-            ->assertJson(['speech' => ['mine' => ['speed' => 'quick', 'volume' => 130, 'voice' => 'en_US-lessac-high']]]);
+        $this->actingAs($ann)->putJson('/settings/voice-sounds/speech', ['speed' => 'quick', 'volume' => 130, 'voice' => 'en_US-ljspeech-high'])->assertOk()
+            ->assertJson(['speech' => ['mine' => ['speed' => 'quick', 'volume' => 130, 'voice' => 'en_US-ljspeech-high']]]);
 
         $this->postJson('/api/v1/assistant/voice', ['message' => 'lights off'], $h)->assertOk()
-            ->assertJson(['speech_style' => ['speed' => 'quick', 'length_scale' => 0.78, 'base_length_scale' => 1.0, 'volume' => 130, 'voice' => 'en_US-lessac-high']]);
+            ->assertJson(['speech_style' => ['speed' => 'quick', 'length_scale' => 0.78, 'base_length_scale' => 1.0, 'volume' => 130, 'voice' => 'en_US-ljspeech-high']]);
 
         // The other voice choices of the person are kept.
         $this->actingAs($ann)->putJson('/settings/voice-sounds', ['sounds' => false, 'speak_confirmations' => true])->assertOk()

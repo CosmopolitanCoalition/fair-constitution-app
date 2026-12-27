@@ -184,7 +184,7 @@ echo "(4) the image"
 B="$T/build"; export STUB_LOG="$B/log"; mkdir -p "$B/src/scripts/install" "$B/src/scripts/baseline" "$B/src/public/build" "$B/src/vendor" "$B/src/storage/app/secret" "$B/base"
 cp -R "$USB" "$B/src/scripts/install/usb"
 cp "$REPO/scripts/baseline/load_baseline.sh" "$B/src/scripts/baseline/"
-cp "$REPO/scripts/install/setup_txt.sh" "$REPO/scripts/install/setup_text.env" "$REPO/scripts/install/light_lib.sh" "$B/src/scripts/install/"
+cp "$REPO/scripts/install/setup_txt.sh" "$REPO/scripts/install/setup_text.env" "$REPO/scripts/install/light_lib.sh" "$REPO/scripts/install/voice_licences.tsv" "$B/src/scripts/install/"
 mkdir -p "$B/src/scripts/release" && cp "$REPO/scripts/release/build-local.sh" "$B/src/scripts/release/"
 printf '01\tjurisdictions\t"id", "name"\tselect 1\n02\tlegislatures\t"id"\tselect 1\n' > "$B/base/baseline_spec.tsv"
 cp "$B/base/baseline_spec.tsv" "$B/src/scripts/baseline/baseline_spec.tsv"
@@ -207,7 +207,7 @@ stub "$B/bin" docker 'case "$1 $2" in
     case " ${STUB_MISSING_IMAGE:-} " in *" $name "*) exit 1;; esac
     case "$4" in *Layers*) case "$name" in fc_*) echo "[\"app\"]";; *) echo "[\"$name\"]";; esac;; *Id*) printf "sha256:%064d\n" 7;; esac;;
   "save -o") echo "image $4" > "$3";;
-  "run --rm") case "$*" in *app_voice_piper:/d:ro*) v="$(mktemp -d)"; echo model > "$v/en_US-lessac-high.onnx"; echo "{}" > "$v/en_US-lessac-high.onnx.json"; tar -C "$v" -cf - .; exit 0;; esac
+  "run --rm") case "$*" in *app_voice_piper:/d:ro*) v="$(mktemp -d)"; echo model > "$v/en_US-ljspeech-high.onnx"; echo "{}" > "$v/en_US-ljspeech-high.onnx.json"; tar -C "$v" -cf - .; exit 0;; esac
     out=""; for a in "$@"; do case "$a" in *:/out) out="${a%:/out}";; esac; done; echo deb > "$out/docker.io_1_amd64.deb"; echo "Package: docker.io" > "$out/Packages";;
 esac; exit 0'
 build() { ( cd "$B/src" && PATH="$B/bin:$REAL_PATH" CGA_USB_SRC="$B/src" CGA_USB_ARCH=amd64 CGA_USB_COMPRESS=0 CGA_DEBIAN_ISO="$B/debian.iso" CGA_BASELINE_OUT="$B/base" \
@@ -230,6 +230,10 @@ build env "$GOOD_ISO"; rc=$?
 assert_eq "a changed map baseline file is refused (exit 5)" "$rc" "5"
 assert_no_path "no image is written for a changed map baseline file" "$B/out/statecraft-usb.iso"
 printf 'chambers' > "$B/base/02_legislatures.copy.zst"
+# People pass an image on, so a voice with no licence row stops the build (voice_licences.tsv).
+build env "$GOOD_ISO" CGA_PIPER_VOICE=en_US-lessac-high; rc=$?
+assert_eq "a voice that may not be passed on stops the image" "$rc" "6"
+assert_contains "the refusal names the voice" "$B/out.txt" "en_US-lessac-high"
 build env "$GOOD_ISO" STUB_MISSING_IMAGE=redis:7.4-alpine; rc=$?
 assert_eq "a container image that is not on the box is refused (exit 6)" "$rc" "6"
 assert_contains "the missing image is named" "$B/out.txt" "redis:7.4-alpine"
@@ -278,8 +282,8 @@ tar -tzf "$R/cga-assets-$V.tar.gz" 2>/dev/null | grep '^public/build/manifest.js
 assert_file "the rule that chooses the install kind is on the stick" "$S/light_lib.sh"
 assert_contains "each container image is saved (the cache)" "$B/log" "docker save -o $S/images/03-redis_7.4-alpine.tar.part redis:7.4-alpine"
 assert_contains "the speech service is on the stick, for the full install" "$S/images/images.list" "$(printf 'rhasspy/wyoming-piper:latest\tfull')"
-assert_file "the voice the box speaks with is on the stick" "$S/voice/en_US-lessac-high.onnx"
-assert_contains "the voice is in the checksum list" "$S/PAYLOAD.sha256" "voice/en_US-lessac-high.onnx"
+assert_file "the voice the box speaks with is on the stick" "$S/voice/en_US-ljspeech-high.onnx"
+assert_contains "the voice is in the checksum list" "$S/PAYLOAD.sha256" "voice/en_US-ljspeech-high.onnx"
 assert_contains "the image list names each file" "$S/images/images.list" "03-redis_7.4-alpine.tar"
 assert_eq "one xorriso call writes the image" "$(grep -c '^xorriso ' "$B/log")" "1"
 assert_contains "the boot records of the Debian image are kept" "$B/log" "-boot_image any replay"
@@ -413,7 +417,7 @@ assert_before "the libraries are in place before Statecraft starts" "$F/log" "ap
 assert_before "the voice of the box is put in its volume after Statecraft starts" "$F/log" "get-started.sh --no-pull" "app_voice_piper:/to"
 assert_contains "the speech service starts alone" "$F/log" "runuser -u box -- docker compose up -d --no-deps piper"
 assert_contains "the speech service stays a part of the box at its next start" "$A/.env" "COMPOSE_FILE=docker-compose.yml:docker-compose.speech.yml"
-assert_contains "the box speaks with the voice of the stick" "$A/.env" "VOICE_PIPER_VOICE=en_US-lessac-high"
+assert_contains "the box speaks with the voice of the stick" "$A/.env" "VOICE_PIPER_VOICE=en_US-ljspeech-high"
 assert_before "the voice is on before the screen opens" "$F/log" "up -d --no-deps piper" "kiosk KIOSK_YES=1"
 assert_file "the code is in the code folder" "$A/get-started.sh"
 assert_file "the built interface is in the code folder" "$A/public/build/manifest.json"

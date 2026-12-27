@@ -70,7 +70,7 @@ B="$T/build"; export STUB_LOG="$B/log"
 mkdir -p "$B/src/scripts/install" "$B/src/scripts/baseline" "$B/src/scripts/release" "$B/src/public/build" "$B/src/public/i18n" "$B/src/vendor" \
   "$B/src/storage/app/secret" "$B/src/kiosk" "$B/src/voice-assistant" "$B/src/device-control" "$B/base"
 cp -R "$USB" "$B/src/scripts/install/usb"; cp -R "$PI" "$B/src/scripts/install/pi"
-cp "$REPO/scripts/install/setup_txt.sh" "$REPO/scripts/install/setup_text.env" "$REPO/scripts/install/light_lib.sh" "$REPO/scripts/install/room-headless.sh" "$B/src/scripts/install/"
+cp "$REPO/scripts/install/setup_txt.sh" "$REPO/scripts/install/setup_text.env" "$REPO/scripts/install/light_lib.sh" "$REPO/scripts/install/voice_licences.tsv" "$REPO/scripts/install/room-headless.sh" "$B/src/scripts/install/"
 cp "$REPO/scripts/baseline/load_baseline.sh" "$B/src/scripts/baseline/"
 cp "$REPO/scripts/release/build-local.sh" "$B/src/scripts/release/"
 cp "$REPO/scripts/install-kiosk-display.sh" "$REPO/scripts/kiosk-display.conf.example" "$B/src/scripts/"

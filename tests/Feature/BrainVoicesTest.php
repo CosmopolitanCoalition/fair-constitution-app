@@ -190,8 +190,8 @@ class BrainVoicesTest extends TestCase
         $ann = $this->person('ann@example.test');
         $this->models($ann);
         [$h] = $this->voiceKey($ann);
-        $this->postJson('/api/v1/assistant/voices', ['voices' => ['en_US-ryan-medium', 'en_GB-alan-low', 'bad name!']], $h)
-            ->assertOk()->assertJson(['voices' => ['en_GB-alan-low', 'en_US-ryan-medium']]);
+        $this->postJson('/api/v1/assistant/voices', ['voices' => ['en_US-ryan-medium', 'en_GB-cori-high', 'bad name!']], $h)
+            ->assertOk()->assertJson(['voices' => ['en_GB-cori-high', 'en_US-ryan-medium']]);
 
         $before = $this->postJson('/api/v1/assistant/voice', ['message' => 'Tell me a short story about the sea'], $h)->assertOk()->json();
         $this->assertSame('model', $before['mode']);
@@ -204,7 +204,7 @@ class BrainVoicesTest extends TestCase
         $this->assertSame(1, preg_match_all('/[.!?]/', $switched['speech']), 'The switch says one line.');
         $this->assertSame('local', $switched['voice_brain']);
         $this->assertNotSame($before['voice'], $switched['voice'], 'Each brain has its own voice when the display has more than one.');
-        $this->assertContains($switched['voice'], ['en_GB-alan-low', 'en_US-ryan-medium']);
+        $this->assertContains($switched['voice'], ['en_GB-cori-high', 'en_US-ryan-medium']);
 
         $after = $this->postJson('/api/v1/assistant/voice', ['message' => 'Tell me another story'], $h)->assertOk()->json();
         $this->assertSame('The local model answers.', $after['text']);
@@ -226,17 +226,17 @@ class BrainVoicesTest extends TestCase
         $ann = $this->person('ann@example.test');
         $this->models($ann);
         [$h, $keyId] = $this->voiceKey($ann);
-        $this->postJson('/api/v1/assistant/voices', ['voices' => ['en_GB-alan-low', 'en_US-ryan-medium']], $h)->assertOk();
+        $this->postJson('/api/v1/assistant/voices', ['voices' => ['en_GB-cori-high', 'en_US-ryan-medium']], $h)->assertOk();
 
         $this->actingAs($ann)->putJson('/settings/assistant-voices', ['brain' => 'own', 'voice' => 'not-installed'])->assertStatus(422);
-        $view = $this->actingAs($ann)->putJson('/settings/assistant-voices', ['brain' => 'own', 'voice' => 'en_GB-alan-low', 'spoken_name' => 'Big one', 'paid' => true])->assertOk()->json();
+        $view = $this->actingAs($ann)->putJson('/settings/assistant-voices', ['brain' => 'own', 'voice' => 'en_GB-cori-high', 'spoken_name' => 'Big one', 'paid' => true])->assertOk()->json();
         $own = collect($view['brains'])->firstWhere('key', 'own');
-        $this->assertSame('en_GB-alan-low', $own['speaks_with']);
+        $this->assertSame('en_GB-cori-high', $own['speaks_with']);
         $this->assertTrue($own['paid']);
-        $this->assertSame('en_GB-alan-low', app(BrainRoster::class)->forDisplay($ann->id, $keyId)['voice']);
+        $this->assertSame('en_GB-cori-high', app(BrainRoster::class)->forDisplay($ann->id, $keyId)['voice']);
         // The spoken name is a name to switch to.
         $this->assertSame('own', app(BrainRoster::class)->find($ann->id, 'the big one'));
-        $this->actingAs($ann)->getJson('/settings/assistant-voices/data')->assertOk()->assertJsonPath('voices', ['en_GB-alan-low', 'en_US-ryan-medium']);
+        $this->actingAs($ann)->getJson('/settings/assistant-voices/data')->assertOk()->assertJsonPath('voices', ['en_GB-cori-high', 'en_US-ryan-medium']);
     }
 
     public function test_a_carry_switch_passes_a_brief_the_next_brain_reads(): void
@@ -317,7 +317,7 @@ class BrainVoicesTest extends TestCase
         $this->assertSame([], Http::recorded()->all());
 
         [, $keyId] = $this->voiceKey($ann);
-        app(BrainRoster::class)->report($ann->id, $keyId, ['en_GB-alan-low']);
+        app(BrainRoster::class)->report($ann->id, $keyId, ['en_GB-cori-high']);
         $this->assertSame(['checked' => 1, 'sent' => 1], $keep->sweep());
         $urls = Http::recorded()->map(fn ($pair) => $pair[0]->url())->values()->all();
         $this->assertContains('http://192.168.1.50:11434/api/generate', $urls);
@@ -402,7 +402,7 @@ class BrainVoicesTest extends TestCase
         $ann = $this->person('ann@example.test');
         $this->models($ann);
         [$h, $keyId] = $this->voiceKey($ann);
-        $this->postJson('/api/v1/assistant/voices', ['voices' => ['en_GB-alan-low', 'en_US-ryan-medium']], $h)->assertOk();
+        $this->postJson('/api/v1/assistant/voices', ['voices' => ['en_GB-cori-high', 'en_US-ryan-medium']], $h)->assertOk();
         $this->postJson('/api/v1/assistant/voice', ['message' => 'switch to local', 'session' => 'sess-c'], $h)->assertOk()->assertJson(['mode' => 'switch']);
         $this->postJson('/api/v1/assistant/voice', ['message' => 'Tell me a short story', 'session' => 'sess-c'], $h)->assertOk()->assertJson(['text' => 'The local model answers.']);
         $this->assertSame([false], $this->ollama['chats'], 'The first request loads the model.');

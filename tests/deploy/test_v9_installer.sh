@@ -271,11 +271,12 @@ assert_contains "other model: speech to text keeps 2048 MB" "$WS_E/.env" "VOICE_
 assert_eq "the speech sizes of the measured model" "$(cga_voice_sizes small-int8 | tr '\n' ';')" "whisper VOICE_WHISPER_MEM 980 1024;whisper_live VOICE_LIVE_MEM 256 512;piper VOICE_PIPER_MEM 512 512;"
 assert_eq "an override of a speech size" "$(CGA_MEM_PIPER_NEED_MB=768 cga_voice_sizes | awk '$1=="piper"{print $4}')" "768"
 # Lane voice-quality: a high voice has the larger text to speech size; the box's own voice follows host memory.
-assert_eq "a high voice: text to speech sizes" "$(cga_voice_sizes small-int8 en_US-lessac-high | awk '$1=="piper"{print $3" "$4}')" "1024 1024"
-assert_eq "a medium voice: text to speech sizes" "$(cga_voice_sizes small-int8 en_GB-alan-medium | awk '$1=="piper"{print $3" "$4}')" "512 512"
-assert_eq "a 1 GB board keeps the medium voice" "$(cga_piper_voice 906)" "en_GB-alan-medium"
-assert_eq "a 4 GB board gets the high voice" "$(cga_piper_voice 4096)" "en_US-lessac-high"
-assert_eq "the memory line of the high voice is set by a key" "$(CGA_PIPER_HIGH_MIN_MB=8192 cga_piper_voice 4096)" "en_GB-alan-medium"
+assert_eq "a high voice: text to speech sizes" "$(cga_voice_sizes small-int8 en_US-ljspeech-high | awk '$1=="piper"{print $3" "$4}')" "1024 1024"
+assert_eq "a medium voice: text to speech sizes" "$(cga_voice_sizes small-int8 en_US-ljspeech-medium | awk '$1=="piper"{print $3" "$4}')" "512 512"
+assert_eq "a 1 GB board keeps the medium voice" "$(cga_piper_voice 906)" "en_US-ljspeech-medium"
+assert_eq "a 4 GB board gets the high voice" "$(cga_piper_voice 4096)" "en_US-ljspeech-high"
+assert_eq "the memory line of the high voice is set by a key" "$(CGA_PIPER_HIGH_MIN_MB=8192 cga_piper_voice 4096)" "en_US-ljspeech-medium"
+assert_eq "an old voice with no right to pass it on is replaced" "$(for v in en_US-lessac-high en_US-lessac-medium en_GB-alan-medium en_US-ljspeech-high en_GB-cori-high ""; do cga_voice_withdrawn "$v" && printf y || printf n; done)" "yyynnn"
 assert_eq "a named voice wins" "$(CGA_PIPER_VOICE=en_GB-cori-high cga_piper_voice 512)" "en_GB-cori-high"
 
 echo "== (3) the memory control of the kernel =="
