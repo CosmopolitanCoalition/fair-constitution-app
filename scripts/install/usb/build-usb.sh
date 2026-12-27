@@ -415,17 +415,14 @@ if [ "$DRY" != 1 ]; then
   { sed -n '1,2p' "$STAGE/boot/grub.cfg"
     # The start program of the disk is started, not its menu file: the menu file under the start
     # program of the stick stopped with an exception (virtual PC, 2026-12-22).
-    # shim first: Secure Boot accepts it. A disk of an older stick may hold only grub.
+    # Only a disk with shim gets this line. Secure Boot refuses a disk without it, and the stick would try
+    # that disk by itself at every start (Voyager, 2026-12-27).
     case "$ARCH" in arm64) E=aa64 ;; *) E=x64 ;; esac
     START_TITLE="$(menu_title S0_1_stick_menu_start "Start Statecraft (it is installed on this PC)")"
     awk -v arch="$E" -v title="$START_TITLE" '{ gsub(/EFI_ARCH/, arch); if ((n = index($0, "START_TITLE")) > 0) $0 = substr($0, 1, n - 1) title substr($0, n + 11); print }' <<'GRUB'
 search --no-floppy --file --set=box /boot/statecraft-box
 set boxfile=/EFI/debian/shimEFI_ARCH.efi
 search --no-floppy --file --set=boxstart $boxfile
-if [ -z "$boxstart" ]; then
-  set boxfile=/EFI/debian/grubEFI_ARCH.efi
-  search --no-floppy --file --set=boxstart $boxfile
-fi
 if [ -n "$box" -a -n "$boxstart" ]; then
   set timeout=10
   menuentry 'START_TITLE' {

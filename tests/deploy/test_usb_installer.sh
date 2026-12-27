@@ -129,6 +129,18 @@ assert_eq "a wrong name is asked again" "$(cat "$N/hostname")" "kitchen"
 rm -f "$N/typed"; unset STUB_ANSWER
 assert_contains "a PC with no network card shows no list of drivers" "$P" 'd-i ethdetect/module_select select no ethernet card'
 
+# A PC whose memory for start entries is full: the installer writes the start program without the entry.
+printf '\t\tlog-output -t grub-installer $chroot $ROOT grub-install $grub_install_params "$bootdev" || CODE=$?\n' > "$D/gi"
+for _ in 1 2; do STUB_SYS="$D/sys" BOOT_SYS="$D/sys" STUB_MOUNTS="" STUB_LOG="$D/log" PATH="$D/bin:$REAL_PATH" BOOT_GRUB_INSTALLER="$D/gi" BOOT_RETRY="$D/retry.sh" sh "$USB/boot-disk.sh"; done
+grub_try() { # RESULT-WITH-ENTRY RESULT-WITHOUT PACKAGE
+  { printf 'info() { :; }\nlog-output() { shift 2; "$@"; }\nin_new() { shift; case "$1" in grub-install) echo "$*"; case "$*" in *--no-nvram*) return %s ;; esac; return %s ;; esac; cat; }\n' "$2" "$1"
+    printf 'chroot=in_new; ROOT=/target; grub_package=%s; bootdev=dummy; grub_install_params=--force; CODE=0\n' "$3"; cat "$D/gi"; echo 'echo "code $CODE"'; } > "$D/try.sh"
+  bash "$D/try.sh" | tr '\n' ';'; }
+assert_eq "the start entry is saved when there is room" "$(grub_try 0 0 grub-efi-amd64)" "grub-install --force dummy;code 0;"
+assert_eq "with no room the start program is written without the entry" "$(grub_try 1 0 grub-efi-amd64)" "grub-install --force dummy;grub-efi-amd64 grub2/update_nvram boolean false;grub-install --force --no-nvram dummy;code 0;"
+assert_contains "another fault still stops the installer" <(grub_try 1 1 grub-efi-amd64) "code 1"
+assert_eq "a BIOS PC has no second try" "$(grub_try 1 0 grub-pc)" "grub-install --force dummy;code 1;"
+
 # ── (3) the last step of the installer ─────────────────────────────────────────────────────────
 echo "(3) the last step of the installer"
 L="$T/late"; export STUB_LOG="$L/log"; mkdir -p "$L/cdrom/statecraft/images" "$L/target"
@@ -294,7 +306,7 @@ assert_contains "the boot menu says that the person chooses the disk" "$B/stage/
 assert_contains "the boot line reads the answer file" "$B/stage/boot/grub.cfg" "vmlinuz preseed/file=/cdrom/statecraft/preseed.cfg"
 assert_absent "the boot line hides no question" "$B/stage/boot/grub.cfg" "priority="
 assert_contains "the menu starts shim of the disk, which Secure Boot accepts" "$B/stage/boot/grub.cfg" "set boxfile=/EFI/debian/shimx64.efi"
-assert_before "grub alone is the second choice" "$B/stage/boot/grub.cfg" "shimx64.efi" "grubx64.efi"
+assert_absent "a disk with no signed start file is not started by itself" "$B/stage/boot/grub.cfg" "grubx64.efi"
 assert_contains "the BIOS boot menu reads the answer file too" "$B/stage/boot/isolinux.cfg" "preseed/file=/cdrom/statecraft/preseed.cfg"
 assert_file "the image is written" "$B/out/statecraft-usb.iso"
 assert_file "the sha256 of the image is written" "$B/out/statecraft-usb.iso.sha256"
