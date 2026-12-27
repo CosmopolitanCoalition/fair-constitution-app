@@ -160,6 +160,34 @@ class FirstStartTest extends TestCase
             ->component('Flows/Run', false)->where('definition.presentation', 'welcome')->where('run.variant', 'box')->where('run.at', 'welcome'));
     }
 
+    public function test_an_owner_who_leaves_the_first_start_half_way_comes_back_to_it(): void
+    {
+        $owner = $this->person('owner@example.test', true);
+        $ann = $this->person('ann@example.test');
+        $where = function (?User $user): ?string {
+            $r = Request::create('/records', 'GET', [], [], [], ['HTTP_ACCEPT' => 'text/html']);
+            $r->setUserResolver(fn () => $user);
+            $flag = new \ReflectionProperty(app(), 'isRunningInConsole');
+            $before = $flag->getValue(app());
+            $flag->setValue(app(), false);
+            try {
+                $to = (new RedirectIfSetupIncomplete)->handle($r, fn () => response('the page'))->headers->get('Location');
+
+                return $to === null ? null : parse_url($to, PHP_URL_PATH);
+            } finally {
+                $flag->setValue(app(), $before);
+            }
+        };
+        $this->actingAs($owner)->fsState()->assertOk();
+        $this->assertSame('/first-start', $where($owner), 'a wrong click or a restart leads back to the first start');
+        $this->assertSame('/setup', $where($ann), 'another person has no part in it');
+
+        $this->actingAs($owner)->fsFinish()->assertOk();
+        $this->assertSame('/setup', $where($owner), 'after its end the setup path takes over');
+        DB::table('instance_settings')->update(['setup_completed_at' => now()]);
+        $this->assertNull($where($owner), 'a finished box opens the page');
+    }
+
     public function test_a_box_with_an_owner_or_finished_setup_is_never_forced(): void
     {
         $this->person('owner@example.test', true);

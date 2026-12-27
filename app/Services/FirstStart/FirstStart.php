@@ -153,6 +153,20 @@ class FirstStart
         return ! self::boxFinished();
     }
 
+    /**
+     * True when the owner of the box is still in the middle of the first start. Another page (a wrong click, a
+     * restart of the box) then leads back to it, and not to the older setup pages.
+     */
+    public static function midRun(?User $user): bool
+    {
+        if ($user === null || ! self::available() || ! self::isOwner($user)) {
+            return false;
+        }
+        $run = self::runOf((string) $user->id) ?? self::boxRun();
+
+        return $run !== null && $run->finished_at === null;
+    }
+
     /** True when the page address of the request stays open while the box run is forced. */
     public static function openPath(Request $request): bool
     {

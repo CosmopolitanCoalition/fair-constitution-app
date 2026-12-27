@@ -116,7 +116,7 @@ class RedirectIfSetupIncomplete
 
         // Setup incomplete → into the wizard. A 302 works for both a hard browser
         // navigation and an Inertia visit (Inertia follows it to the /setup page).
-        return redirect('/setup');
+        return redirect(\App\Services\FirstStart\FirstStart::midRun($request->user()) ? \App\Services\FirstStart\FirstStart::PATH : '/setup');
     }
 
     private function allowed(Request $request): bool
