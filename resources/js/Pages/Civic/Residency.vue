@@ -781,10 +781,10 @@ onBeforeUnmount(() => {
 
                     <div class="map-wrap res-gap-end">
                         <div ref="pickerEl" class="boundary-map" role="region" :aria-label="t('c_civic.residency.map_click', 'Map: click where you live')"></div>
-                        <p v-if="basemapMissing" class="map-note">
-                            {{ t('c_civic.residency.no_tiles', 'No map tiles are loaded on this box. Use your current location or search by name below.') }}
-                        </p>
                     </div>
+                    <p v-if="basemapMissing" class="gloss">
+                        {{ t('c_civic.residency.no_tiles', 'No map tiles are loaded on this box. Use your current location or search by name below.') }}
+                    </p>
 
                     <p v-if="locatingPoint" class="gloss" role="status">{{ t('c_civic.residency.finding_point', 'Finding the place at that point…') }}</p>
                     <p v-if="locateError" class="field-error" role="alert">{{ locateError }}</p>
@@ -949,19 +949,6 @@ onBeforeUnmount(() => {
     position: relative;
 }
 
-.map-note {
-    position: absolute;
-    inset-block-end: var(--space-2);
-    inset-inline: var(--space-2);
-    margin: 0;
-    padding: var(--space-2) var(--space-3);
-    border-radius: var(--radius-md, 8px);
-    background: var(--gov-surface);
-    border: 1px solid var(--gov-border);
-    font-size: var(--text-sm);
-    pointer-events: none;
-    z-index: 500;
-}
 
 .locate-preview {
     margin-block-end: var(--space-3);
