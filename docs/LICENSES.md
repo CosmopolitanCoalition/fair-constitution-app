@@ -2,7 +2,7 @@
 
 A licence is the text that says what you may do with a work that somebody else made. This page lists the licence of Statecraft, and the licence of the programs, voices, maps and pictures that Statecraft uses or downloads.
 
-**This list is not legal advice.** It was made on 2026-12-26 from the lock files of this repository and the public licence pages that are linked below. On 2026-12-27 each linked page was read again and compared with this list. Licences can change. Read the linked page before you depend on it.
+**This list is not legal advice.** It was made on 2026-12-26 from the lock files of this repository and the public licence pages that are linked below. On 2026-12-27 the linked pages were read again and compared with this list. Five could not be confirmed on that day: TMDB, the Cover Art Archive, WorldPop, HAProxy and the licence file of leaflet-draw. Those rows hold what we read earlier, or say "Not verified". Licences can change. Read the linked page before you depend on it.
 
 Statecraft is an early version. No outside party has audited its security. Do not use it for real elections or real decisions.
 
