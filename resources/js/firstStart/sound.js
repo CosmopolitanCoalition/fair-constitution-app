@@ -183,6 +183,7 @@ async function postWav(url, body) {
         headers: { Accept: 'audio/wav', 'Content-Type': 'application/json', ...csrfHeaders() },
         body: JSON.stringify(body),
     });
+    if (r.status === 204) throw Object.assign(new Error('a newer line came first'), { dropped: true });
     if (r.status === 409) {
         let d = {};
         try { d = await r.json(); } catch { d = {}; }
@@ -276,6 +277,7 @@ export async function speak(text, opts = {}) {
             await from(0, blob);
             return;
         } catch (e) {
+            if (e?.dropped) return;
             if (e && e.noVoice) {
                 // No box voice for this language: say so once, then the browser voice reads.
                 const code = langCode(opts.lang);

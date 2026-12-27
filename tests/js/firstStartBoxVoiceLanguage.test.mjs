@@ -201,3 +201,14 @@ test('a tour says its lines in the branch of a quiet assistant too', async () =>
     assert.ok(on.said.length > 0, 'the voice says the line of the tour');
     on.m.unmount(); // the player of the tour stops with its page
 });
+
+test('a line that a newer one replaced (204) is not said, by the box or by the browser', async () => {
+    posted.length = 0; played.length = 0; browserSaid.length = 0;
+    answer = () => ({ status: 204 });
+    await sound.speak('An old line.', { lang: 'en' });
+    await wait(80);
+    assert.deepEqual([posted.length, played.length, browserSaid.length], [1, 0, 0]);
+    answer = () => ({ status: 200 });
+    await sound.speak('The new line.', { lang: 'en' });
+    assert.deepEqual(played, ['blob:The new line.'], 'the box voice stays on');
+});

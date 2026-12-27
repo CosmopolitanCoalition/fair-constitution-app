@@ -8,6 +8,7 @@ use App\Services\Assistant\Voice\SpeechStyle;
 use App\Services\Assistant\Voice\Synthesizer;
 use App\Services\Assistant\Voice\WavFile;
 use App\Services\Assistant\Voice\WyomingSpeech;
+use Illuminate\Support\Facades\Cache;
 
 /**
  * Lane GF1: the box's own voice for the captions of every guided flow (the first start's speak
@@ -18,6 +19,37 @@ class FlowSpeech
 {
     /** The longest text of one call. The page sends a longer line in pieces (resources/js/firstStart/sound.js, W-1024). */
     public const MAX_TEXT = 400;
+
+    /** The longest wait of a line for the line before it, in seconds. */
+    public const WAIT = 60;
+
+    /**
+     * One line at a time for each run, and only the newest one waits. A person who goes on faster than the box
+     * speaks asked for line after line; each held a worker of the web server until its sound was made, up to 94
+     * seconds, and the clicks waited behind them (virtual PC, 2026-12-27). A line that a newer one replaced while
+     * it waited is not made: null.
+     *
+     * @param  callable(): string  $make
+     */
+    public function turn(string $run, callable $make): ?string
+    {
+        $last = 'flow-speech:last:'.$run;
+        $mine = (string) \Illuminate\Support\Str::uuid();
+        Cache::put($last, $mine, 600);
+        $lock = Cache::lock('flow-speech:turn:'.$run, 120);
+        $until = microtime(true) + static::WAIT;
+        while (! $lock->get()) {
+            if (Cache::get($last) !== $mine || microtime(true) >= $until) {
+                return null;
+            }
+            usleep(150_000);
+        }
+        try {
+            return Cache::get($last) === $mine ? $make() : null;
+        } finally {
+            $lock->release();
+        }
+    }
 
     /** The validation rules of a speak request. */
     public static function rules(): array

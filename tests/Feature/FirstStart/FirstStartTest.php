@@ -349,6 +349,33 @@ class FirstStartTest extends TestCase
             ->where('run.variant', 'owner')->where('run.finished', false)->where('run.at', 'welcome'));
     }
 
+    public function test_only_the_newest_line_waits_for_the_voice_and_a_replaced_one_is_not_made(): void
+    {
+        $speech = app(\App\Services\Flows\FlowSpeech::class);
+        $made = [];
+        // While the first line is made, a newer one comes: it waits its turn. A third one replaces it.
+        $first = $speech->turn('run-a', function () use (&$made) {
+            $made[] = 'first';
+            \Illuminate\Support\Facades\Cache::put('flow-speech:last:run-a', 'a newer line', 600);
+
+            return 'sound';
+        });
+        $this->assertSame('sound', $first);
+        $lock = \Illuminate\Support\Facades\Cache::lock('flow-speech:turn:run-a', 60);
+        $this->assertTrue($lock->get(), 'the turn is free after the line');
+        $replaced = new class extends \App\Services\Flows\FlowSpeech { public const WAIT = 0; };
+        $this->assertNull($replaced->turn('run-a', function () use (&$made) { $made[] = 'late'; return 'x'; }), 'a line that finds no turn is not made');
+        $this->assertSame('other', $speech->turn('run-b', fn () => 'other'), 'another person does not wait');
+        $lock->release();
+        $this->assertSame(['first'], $made);
+        try {
+            $speech->turn('run-a', fn () => throw new \RuntimeException('no service'));
+            $this->fail('a fault of the service goes on to the page');
+        } catch (\RuntimeException) {
+            $this->assertSame('next', $speech->turn('run-a', fn () => 'next'), 'and it frees the turn');
+        }
+    }
+
     public function test_speak_returns_the_box_voice_and_503_without_a_speech_service(): void
     {
         $this->app->instance(Synthesizer::class, new class implements Synthesizer

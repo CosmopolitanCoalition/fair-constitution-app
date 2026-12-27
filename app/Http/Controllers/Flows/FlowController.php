@@ -218,13 +218,17 @@ class FlowController extends Controller
     {
         [$def, $holder] = $this->resolve($request, $flow);
         try {
-            $this->row($request, $def, $holder, false);
+            $row = $this->row($request, $def, $holder, false);
         } catch (FlowRefusal $e) {
             return response()->json(['message' => $e->getMessage()], $e->status);
         }
         $d = $request->validate(FlowSpeech::rules());
         try {
-            $wav = app(FlowSpeech::class)->wav($d['text'] ?? null, ! empty($d['sample']), $d['voice'] ?? null, $d['lang'] ?? null);
+            $speech = app(FlowSpeech::class);
+            $wav = $speech->turn((string) $row->id, fn () => $speech->wav($d['text'] ?? null, ! empty($d['sample']), $d['voice'] ?? null, $d['lang'] ?? null));
+            if ($wav === null) {
+                return response()->noContent(); // a newer line came first: nobody hears this one
+            }
         } catch (\App\Services\Assistant\Voice\NoBoxVoice $e) {
             // W-0839: the box has no voice for this language. The page says so and the browser's voice reads.
             return response()->json(['no_voice' => true, 'lang' => $e->lang, 'message' => $e->plain()], 409);

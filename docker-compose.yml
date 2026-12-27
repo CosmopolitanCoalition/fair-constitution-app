@@ -1030,9 +1030,11 @@ services:
     # is TTL'd by the trim windows; under memory pressure the oldest-
     # expiring metadata sheds first, so the archive is a self-trimming
     # ring and a metadata flood can never block the queue or the app.
-    command: redis-server --appendonly yes --maxmemory ${REDIS_QUEUE_MAXMEMORY:-192mb} --maxmemory-policy volatile-ttl
+    # A power cut can leave a broken end in the queue file; the start repairs it (docker/redis/queue-start.sh).
+    command: sh /usr/local/bin/queue-start.sh --appendonly yes --maxmemory ${REDIS_QUEUE_MAXMEMORY:-192mb} --maxmemory-policy volatile-ttl
     volumes:
       - redis_queue_data:/data
+      - ./docker/redis/queue-start.sh:/usr/local/bin/queue-start.sh:ro
     networks:
       - fc_network
 
