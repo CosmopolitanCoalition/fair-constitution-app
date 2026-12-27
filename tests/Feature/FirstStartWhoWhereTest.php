@@ -364,6 +364,24 @@ class FirstStartWhoWhereTest extends TestCase
         $this->postJson('/first-start/where/search', ['q' => 'spring'])->assertForbidden();
     }
 
+    public function test_a_search_before_the_places_are_loaded_says_the_map_is_not_ready(): void
+    {
+        Schema::dropIfExists('jurisdictions');
+        Schema::create('jurisdictions', function ($t) {
+            $t->uuid('id')->primary();
+            $t->string('name');
+            $t->smallInteger('adm_level');
+            $t->uuid('parent_id')->nullable();
+            $t->softDeletes();
+        });
+        $this->postJson('/first-start/where/search', ['q' => 'Cambridge'])
+            ->assertStatus(503)->assertJsonPath('message', 'The map is not ready on this node yet.');
+
+        // With places loaded, an unknown name is an ordinary "no match".
+        DB::table('jurisdictions')->insert(['id' => self::J_COUNTRY, 'name' => 'Velmora', 'adm_level' => 1, 'parent_id' => null]);
+        $this->assertSame([], $this->postJson('/first-start/where/search', ['q' => 'Cambridge'])->assertOk()->json('places'));
+    }
+
     public function test_a_search_while_the_map_loads_ends_and_says_why(): void
     {
         $source = (string) file_get_contents(app_path('Http/Controllers/Setup/WhoWhereController.php'));

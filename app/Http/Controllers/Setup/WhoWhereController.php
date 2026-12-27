@@ -12,6 +12,7 @@ use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\Rule;
 
 /**
@@ -88,7 +89,17 @@ class WhoWhereController extends Controller
         abort_unless(WhoWhere::mayRead($request), 403);
         $data = $request->validate(['q' => ['required', 'string', 'min:'.PlaceChain::MIN_TYPED, 'max:200']]);
 
-        return response()->json($this->whileMapLoads(fn () => $chains->search($data['q'])));
+        $found = $this->whileMapLoads(fn () => $chains->search($data['q']));
+        $this->mapNeeded($found['points'] === [] && $found['places'] === []);
+
+        return response()->json($found);
+    }
+
+    /** Nothing found on a box that holds no place yet is a map that still loads, not a wrong name. */
+    private function mapNeeded(bool $nothingFound): void
+    {
+        abort_if($nothingFound && Schema::hasTable('jurisdictions') && ! DB::table('jurisdictions')->exists(),
+            503, __('The map is not ready on this node yet.'));
     }
 
     /**
@@ -125,6 +136,7 @@ class WhoWhereController extends Controller
         $found = $this->whileMapLoads(fn () => ! empty($data['jurisdiction_id'])
             ? $chains->forJurisdiction((string) $data['jurisdiction_id'])
             : $chains->locate((float) $data['lat'], (float) $data['lng']));
+        $this->mapNeeded($found === null);
         if ($found === null) {
             return response()->json(['found' => false, 'error' => __('No place on this box holds that point. It may be open water or outside the loaded map.')], 404);
         }
