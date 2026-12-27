@@ -17,6 +17,13 @@
 #      about 30 seconds after the first failed try (two more watches of 15 seconds), plus the time-out
 #      of each try. A short stop of the server, such as a container restart in a deploy, does not
 #      close the page. The page opens again when the server answers again.
+#      A page counts as open after SETTLED_CHECKS good tries in a row. When a try fails before that, the
+#      page can be the error page of the web server ("502 Bad Gateway"), which stays for ever: the page opens
+#      once more as soon as the server answers. Found on the test PC of the install image, 2026-12-27: after a
+#      power cut the programs answered, started again 5 seconds later, and the page opened in that gap.
+#      The first starting page after the start of the box opens once more after SCREEN_FIRST_AGAIN seconds of
+#      waiting. In the first minute the disk is so busy that a part of the browser can crash, and then the
+#      window stays white and empty ("Network service crashed", the same test PC, 2026-12-27).
 #   4. When the browser closes or stops, it starts again.
 #   5. KIOSK_GATE=off: no check at all. The page opens at once and only step 4 applies. Use it for
 #      an address that the check cannot see as ready.
@@ -123,6 +130,8 @@ case "${KIOSK_GATE:-on}" in
 esac
 SCREEN_BPID=""
 SCREEN_SHOWING=none
+SCREEN_FIRST_AGAIN=40
+SCREEN_SETTLED_CHECKS=2   # good tries in a row after which the page in the window is a real page
 
 # screen_code URL: the HTTP code of one try. 000 = no answer (connection error or time-out).
 # With KIOSK_GATE=off there is no try: the answer is always 200.
@@ -205,11 +214,18 @@ screen_end() { if command -v screen_cleanup >/dev/null 2>&1; then screen_cleanup
 # screen_supervise CHECK_URL: the gate and the watch. It runs until the screen is stopped.
 screen_supervise() {
   check="$1"
-  ok=0; bad=0; delay=1; rounds=0
+  ok=0; bad=0; delay=1; rounds=0; good=0; doubt=no; waited=0
   trap 'screen_stop_browser; screen_end; exit 0' TERM INT HUP
   while :; do
     code=$(screen_code "$check")
     if screen_ready_code "$code"; then ok=$((ok + 1)); bad=0; else bad=$((bad + 1)); ok=0; fi
+    if [ "$SCREEN_SHOWING" = node ] && [ "$good" -lt "$SCREEN_SETTLED_CHECKS" ]; then
+      if [ "$bad" -gt 0 ]; then good=0; doubt=yes; else good=$((good + 1)); fi
+      if [ "$doubt" = yes ] && [ "$ok" -gt 0 ]; then
+        screen_log "the node failed right after the page opened; the page opens again"
+        SCREEN_SHOWING=stale
+      fi
+    fi
     # A browser that closed or stopped is started again.
     if [ -n "$SCREEN_BPID" ] && ! kill -0 "$SCREEN_BPID" 2>/dev/null; then
       wait "$SCREEN_BPID" 2>/dev/null
@@ -220,7 +236,8 @@ screen_supervise() {
       screen_target
       screen_log "the node answers ($code)"
       screen_show node "$(screen_starting_url "$SCREEN_URL")"
-    elif { [ "$SCREEN_SHOWING" = none ] && [ "$ok" = 0 ]; } || { [ "$SCREEN_SHOWING" = node ] && [ "$bad" -ge "$SCREEN_FAILED_CHECKS" ]; }; then
+      good=0; doubt=no; waited=done
+    elif { [ "$SCREEN_SHOWING" = none ] && [ "$ok" = 0 ]; } || { [ "$SCREEN_SHOWING" = stale ] && [ "$ok" = 0 ]; } || { [ "$SCREEN_SHOWING" = node ] && [ "$bad" -ge "$SCREEN_FAILED_CHECKS" ]; }; then
       [ "$SCREEN_SHOWING" = none ] || screen_log "the node stopped answering ($code)"
       screen_show starting "$(screen_starting_url)"
     fi
@@ -239,6 +256,15 @@ screen_supervise() {
       # A first answer is confirmed at once; no answer waits longer each time, up to KIOSK_POLL_MAX_SECONDS.
       if [ "$ok" -gt 0 ]; then delay=1
       else screen_log "the node at $check does not answer yet ($code); next try in $delay seconds"; fi
+      # waited: seconds on the first starting page; "done" = it was opened again, or a node page was open.
+      if [ "$waited" != done ] && [ "$ok" = 0 ]; then
+        waited=$((waited + delay))
+        if [ "$waited" -gt "$SCREEN_FIRST_AGAIN" ]; then
+          waited=done
+          screen_log "the first starting page opens once more"
+          screen_show starting "$(screen_starting_url)"
+        fi
+      fi
       screen_pause "$delay"
       delay=$((delay * 2)); [ "$delay" -le "$SCREEN_POLL_MAX" ] || delay="$SCREEN_POLL_MAX"
     fi

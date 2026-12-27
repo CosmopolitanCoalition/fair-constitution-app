@@ -189,18 +189,25 @@ echo "(3) no give-up"
 WS=$(make_ws 000)
 KIOSK_POLL_MAX_SECONDS=10 run_lib "$WS" 60
 assert_eq "60 tries, still the starting page only" "$(browsers "$WS" | sort -u | tr '\n' ' ')" "STARTING "
-assert_eq "the starting page opened once" "$(browsers "$WS" | wc -l | tr -d ' ')" "1"
+assert_eq "the starting page opened, and once more after the busy first minute, not again" "$(browsers "$WS" | wc -l | tr -d ' ')" "2"
 assert_eq "60 tries were made" "$(grep -c '^CURL ' "$WS/log")" "60"
 maxwait=$(sed -n 's/^SLEEP //p' "$WS/log" | sort -n | tail -1)
 assert_eq "the longest wait is KIOSK_POLL_MAX_SECONDS" "$maxwait" "10"
 
 echo "(4) the reload"
-WS=$(make_ws 200 200 200 000 200 200 000 000 000 000 200 200 200)
-run_lib "$WS" 13
+WS=$(make_ws 200 200 200 200 000 200 200 000 000 000 000 200 200 200)
+run_lib "$WS" 14
 assert_eq "node, then starting after three failed tries, then node again" "$(browsers "$WS" | tr '\n' ' ')" "http://node.test/pair?kind=tv STARTING http://node.test/pair?kind=tv "
 assert_contains "the stop is said in plain words" "$WS/err" "the node stopped answering (000)"
-WS=$(make_ws 200 200 200 000 200 200 200)
-run_lib "$WS" 7
+WS=$(make_ws 200 200 200 000 000 200 200 200 200)
+run_lib "$WS" 9
+assert_eq "a node that fails right after the page opened: the page opens again (it can be the 502 page)" "$(browsers "$WS" | tr '\n' ' ')" "http://node.test/pair?kind=tv http://node.test/pair?kind=tv "
+assert_contains "that is said in plain words" "$WS/err" "the page opens again"
+WS=$(make_ws 200 200 200 000 200 502 000 200 200 200)
+run_lib "$WS" 10
+assert_eq "and when it fails again the starting page comes first" "$(browsers "$WS" | tr '\n' ' ')" "http://node.test/pair?kind=tv STARTING http://node.test/pair?kind=tv "
+WS=$(make_ws 200 200 200 200 000 200 200 200)
+run_lib "$WS" 8
 assert_eq "one failed try alone does not change the page" "$(browsers "$WS" | tr '\n' ' ')" "http://node.test/pair?kind=tv "
 watch=$(grep -c '^SLEEP 15$' "$WS/log")
 [[ "$watch" -ge 1 ]] && pass "an open node page is checked every KIOSK_WATCH_SECONDS (15)" || fail "no watch wait of 15 seconds"
