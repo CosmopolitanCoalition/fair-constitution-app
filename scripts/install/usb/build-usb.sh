@@ -194,6 +194,7 @@ if [ "$DRY" != 1 ]; then
   for f in preseed.cfg ask-name.sh boot-disk.sh late.sh firstboot.sh statecraft-firstboot.service packages.list; do
     tr -d '\r' < "$HERE/$f" > "$P/$f"
   done
+  [ "$ARCH" != arm64 ] || sed -i 's/grub-efi-amd64-signed/grub-efi-arm64-signed/' "$P/preseed.cfg"
   for f in setup_txt.sh setup_text.env; do tr -d '\r' < "$HERE/../$f" > "$P/$f" || die 4 "$(txt S0_1_stick_file_missing "the file {FILE} is missing" '{FILE}' "$f")"; done
   # The first start of the box speaks the language the person chose in the installer (late.sh). On a
   # card, where no installer asks, it is CGA_SETUP_LANG of this run, else English.
@@ -414,16 +415,22 @@ if [ "$DRY" != 1 ]; then
   { sed -n '1,2p' "$STAGE/boot/grub.cfg"
     # The start program of the disk is started, not its menu file: the menu file under the start
     # program of the stick stopped with an exception (virtual PC, 2026-12-22).
-    case "$ARCH" in arm64) EFI_FILE=/EFI/debian/grubaa64.efi ;; *) EFI_FILE=/EFI/debian/grubx64.efi ;; esac
+    # shim first: Secure Boot accepts it. A disk of an older stick may hold only grub.
+    case "$ARCH" in arm64) E=aa64 ;; *) E=x64 ;; esac
     START_TITLE="$(menu_title S0_1_stick_menu_start "Start Statecraft (it is installed on this PC)")"
-    awk -v file="$EFI_FILE" -v title="$START_TITLE" '{ gsub(/EFI_FILE/, file); if ((n = index($0, "START_TITLE")) > 0) $0 = substr($0, 1, n - 1) title substr($0, n + 11); print }' <<'GRUB'
+    awk -v arch="$E" -v title="$START_TITLE" '{ gsub(/EFI_ARCH/, arch); if ((n = index($0, "START_TITLE")) > 0) $0 = substr($0, 1, n - 1) title substr($0, n + 11); print }' <<'GRUB'
 search --no-floppy --file --set=box /boot/statecraft-box
-search --no-floppy --file --set=boxstart EFI_FILE
+set boxfile=/EFI/debian/shimEFI_ARCH.efi
+search --no-floppy --file --set=boxstart $boxfile
+if [ -z "$boxstart" ]; then
+  set boxfile=/EFI/debian/grubEFI_ARCH.efi
+  search --no-floppy --file --set=boxstart $boxfile
+fi
 if [ -n "$box" -a -n "$boxstart" ]; then
   set timeout=10
   menuentry 'START_TITLE' {
     set root=$boxstart
-    chainloader EFI_FILE
+    chainloader $boxfile
   }
 fi
 GRUB

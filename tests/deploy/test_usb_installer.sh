@@ -78,6 +78,7 @@ assert_contains "no package mirror is used" "$P" 'd-i apt-setup/use_mirror boole
 assert_contains "no time server is asked" "$P" 'd-i clock-setup/ntp boolean false'
 assert_contains "the name of the PC is asked before the disk" "$P" 'd-i partman/early_command string sh /cdrom/statecraft/ask-name.sh'
 assert_contains "the last step is late.sh" "$P" 'd-i preseed/late_command string sh /cdrom/statecraft/late.sh'
+assert_contains "the signed grub is installed, so a PC with Secure Boot starts the disk" "$T/answers" 'd-i pkgsel/include string grub-efi-amd64-signed efibootmgr'
 assert_absent "no password is in the answer file" "$T/answers" 'password'
 assert_absent "no key is in the answer file" "$P" 'ssh-'
 assert_absent "no line of the answer file has a Windows line end" "$P" $'\r'
@@ -292,6 +293,8 @@ assert_contains "the boot menu of the image is replaced" "$B/log" "/boot/grub/gr
 assert_contains "the boot menu says that the person chooses the disk" "$B/stage/boot/grub.cfg" "you choose the disk"
 assert_contains "the boot line reads the answer file" "$B/stage/boot/grub.cfg" "vmlinuz preseed/file=/cdrom/statecraft/preseed.cfg"
 assert_absent "the boot line hides no question" "$B/stage/boot/grub.cfg" "priority="
+assert_contains "the menu starts shim of the disk, which Secure Boot accepts" "$B/stage/boot/grub.cfg" "set boxfile=/EFI/debian/shimx64.efi"
+assert_before "grub alone is the second choice" "$B/stage/boot/grub.cfg" "shimx64.efi" "grubx64.efi"
 assert_contains "the BIOS boot menu reads the answer file too" "$B/stage/boot/isolinux.cfg" "preseed/file=/cdrom/statecraft/preseed.cfg"
 assert_file "the image is written" "$B/out/statecraft-usb.iso"
 assert_file "the sha256 of the image is written" "$B/out/statecraft-usb.iso.sha256"
@@ -305,6 +308,8 @@ assert_absent "a second run collects no package again" "$B/log" ":/out"
 build env "$GOOD_ISO" CGA_USB_ARCH=arm64 CGA_USB_STAGE="$B/arm" CGA_USB_OUT="$B/arm-out/usb.iso"; rc=$?
 assert_eq "an image for an arm64 PC is made" "$rc" "0"
 assert_contains "the arm64 image starts the arm64 installer" "$B/arm/boot/grub.cfg" "linux /install.a64/vmlinuz"
+assert_contains "the arm64 image installs the signed grub of arm64" "$B/arm/statecraft/preseed.cfg" "grub-efi-arm64-signed efibootmgr"
+assert_contains "the arm64 menu starts shim of the disk" "$B/arm/boot/grub.cfg" "set boxfile=/EFI/debian/shimaa64.efi"
 assert_contains "the arm64 image is written by xorriso" "$B/log" "-outdev $B/arm-out/usb.iso"
 grep -F -- "-outdev $B/arm-out/usb.iso" "$B/log" | grep -q isolinux && fail "the arm64 image has a BIOS menu" || pass "the arm64 image has no BIOS menu"
 : > "$B/log"
