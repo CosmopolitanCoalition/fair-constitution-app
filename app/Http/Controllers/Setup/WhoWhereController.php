@@ -95,10 +95,14 @@ class WhoWhereController extends Controller
         return response()->json($found);
     }
 
-    /** Nothing found on a box that holds no place yet is a map that still loads, not a wrong name. */
+    /**
+     * Nothing found on a box that holds no place yet, or a part of the places, is a map that still loads, not a
+     * wrong name. The load program keeps its counts in baseline_load until its end (scripts/baseline/load_baseline.sh).
+     */
     private function mapNeeded(bool $nothingFound): void
     {
-        abort_if($nothingFound && Schema::hasTable('jurisdictions') && ! DB::table('jurisdictions')->exists(),
+        abort_if($nothingFound && Schema::hasTable('jurisdictions') && (! DB::table('jurisdictions')->exists()
+            || (DB::connection()->getDriverName() === 'pgsql' && DB::selectOne("select to_regclass('baseline_load.progress') as t")?->t !== null)),
             503, __('The map is not ready on this node yet.'));
     }
 

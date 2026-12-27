@@ -48,6 +48,7 @@ EOF
 cat > "$T/bin/zstd" <<'EOF'
 #!/usr/bin/env bash
 echo "zstd $*" >> "$STUB_LOG"
+seq 1 "${STUB_ROWS:-1}"
 EOF
 chmod +x "$T/bin/docker" "$T/bin/zstd"
 export PATH="$T/bin:$PATH"
@@ -182,7 +183,11 @@ cat > "$T/bin10/docker" <<'EOF'
 q="${*: -1}"; echo "docker $*" >> "$STUB_LOG"
 t=$(printf '%s' "$q" | sed -n 's/.*public\."\([a-z_]*\)".*/\1/p')
 case "$q" in
-  "COPY "*) cat > /dev/null; [ ! -s "$STUB_DB/$t" ] || exit 1; echo "$STUB_ROWS" > "$STUB_DB/$t" ;;
+  "COPY "*) n=$(wc -l); case "$*" in *" -1 "*"update baseline_load.progress"*) ;; *) exit 1 ;; esac
+    if [ -s "$STUB_DB/$t" ] && [ ! -s "$STUB_DB/$t.done" ]; then exit 1; fi
+    [ "$t.$(cat "$STUB_DB/$t.done" 2>/dev/null)" != "${STUB_CUT:-none}" ] || exit 1
+    echo $(( $(cat "$STUB_DB/$t" 2>/dev/null || echo 0) + n )) > "$STUB_DB/$t"; echo $(( $(cat "$STUB_DB/$t.done" 2>/dev/null || echo 0) + n )) > "$STUB_DB/$t.done" ;;
+  *"rows_done from baseline_load.progress"*) cat "$STUB_DB/$(printf '%s' "$q" | sed "s/.*tbl='\([a-z_]*\)'.*/\1/").done" 2>/dev/null || echo 0 ;;
   "select count(*) from public."*) cat "$STUB_DB/$t" 2>/dev/null || echo 0 ;;
   *conrelid*|*indexdef*|*indexname*) ;;
   *) echo 0 ;;
@@ -242,6 +247,16 @@ freshrun; rc=$?
 echo 49 > "$T/db/legislatures"
 freshrun; rc=$?
 [ "$rc" = 4 ] && grep -q "COUNT MISMATCH legislatures manifest=50 loaded=49" "$T/out11" && ok "(12) a missing row still stops the load (exit 4)" || bad "(12) exit $rc, want 4: $(tail -4 "$T/out11")"
+
+# (13) a table goes in as parts, each part one transaction with its count. A stop costs one part, and the next
+# run goes on behind the last one. The two indexes nearly every page needs stay during the load.
+fresh_case thirteen; export STUB_ROWS=1200
+awk -F'\t' -v OFS='\t' '$2 == "jurisdictions" || $2 == "legislatures" { $3 = 1200; $4 = 999999999999 } { print }' "$D/out/MANIFEST.tsv" > "$T/m" && mv "$T/m" "$D/out/MANIFEST.tsv"
+STUB_CUT=legislatures.500 freshrun; rc=$?
+[ "$rc" = 4 ] && [ "$(cat "$T/db/legislatures")" = 500 ] && [ ! -f "$D/load/legislatures.loaded" ] && grep -q "FAIL load legislatures rc=1 after 500 of 1200 rows" "$T/out11" && ok "(13) a stop keeps the parts before it and gives no mark" || bad "(13) exit $rc, $(cat "$T/db/legislatures") rows: $(tail -4 "$T/out11")"
+: > "$STUB_LOG"; freshrun; rc=$?
+[ "$rc" = 0 ] && [ "$(cat "$T/db/legislatures")" = 1200 ] && [ "$(grep -c 'COPY public' "$STUB_LOG")" = 2 ] && ok "(13) the next run loads only the two parts that are left" || bad "(13) exit $rc, $(cat "$T/db/legislatures") rows, $(grep -c 'COPY public' "$STUB_LOG") parts"
+grep -q "drop index.*not in ('jurisdictions_parent_id_index','jurisdictions_adm_level_index')" "$STUB_LOG" && ok "(13) the two indexes the pages need are not dropped" || bad "(13) the kept indexes are not left out"
 
 echo
 [ "$FAILS" = 0 ] && { echo "ALL PASSED"; exit 0; } || { echo "$FAILS FAILED"; exit 1; }

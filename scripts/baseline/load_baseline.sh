@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Loads a map baseline (the out/ folder of export_baseline.sh) into a second, empty database and checks it.
 # The live database is never written: the script refuses a target with the live name.
-# One unit of work per table, in foreign-key order. Safe to run again: loaded tables are skipped.
+# Tables in foreign-key order, each in small parts. Safe to run again: it goes on behind the last part.
 set -uo pipefail
 # The folder and the container names come from the environment; the defaults are the values of 2026-12-15.
 # CGA_BASELINE_DIR is the folder of the app (W-0794): out/ holds the files, load/ the marks.
@@ -135,47 +135,36 @@ PG "alter system set max_wal_size='16GB'" postgres >/dev/null; PG "alter system 
 PG "select pg_reload_conf()" postgres >/dev/null
 trap restore_posture EXIT
 
-say "LOAD start: $(wc -l < "$OUT/baseline_spec.tsv") tables into $TARGET"
+# A person uses the box while the base loads. The rows of one COPY stay unseen until its end, and a question to
+# the table then read through all of them: a page needed 245 seconds (virtual PC on a spinning disk, 2026-12-27).
+# So a table goes in as small parts, each part one transaction with its own count in baseline_load.progress. A cut
+# costs one part, and the next run goes on behind the last one. The indexes of a table are built directly after
+# its rows, and the two that nearly every page needs (KEEP) stay during the load.
+CHUNK_MB=${CHUNK_MB:-64}
+KEEP="'jurisdictions_parent_id_index','jurisdictions_adm_level_index'"
+plain() { echo "from pg_indexes i where schemaname='public' and tablename='$1' and indexname not in ($KEEP) and not exists (select 1 from pg_constraint c where c.conindid = (quote_ident(i.schemaname)||'.'||quote_ident(i.indexname))::regclass)"; }
+PG "create schema if not exists baseline_load; create table if not exists baseline_load.progress (tbl text primary key, rows_done bigint not null default 0)" </dev/null >/dev/null
+
+# Rows first, indexes after (measured 2026-12-15: index upkeep during the load took about
+# 11 hours on a spinning disk). The plain indexes of each table are saved to a file, dropped,
+# and built again after the rows are in. Indexes that back a key or a unique rule stay.
+# A stop in the middle is safe: the saved file is the list of indexes still to build.
 while IFS=$'\t' read -r n t c q <&3; do
-  [ -f "$L/$t.loaded" ] && continue
-  f="$OUT/${n}_$t.copy.zst"; s0=$(date +%s)
-  # Rows first, indexes after (measured 2026-12-15: index upkeep during the load took about
-  # 11 hours on a spinning disk). The plain indexes of the table are saved to a file, dropped,
-  # and built again after the rows are in. Indexes that back a key or a unique rule stay.
-  # A stop in the middle is safe: the saved file is the list of indexes still to build.
-  if [ ! -f "$L/$t.indexes.sql" ]; then
-    PG "select indexdef || ';' from pg_indexes i where schemaname='public' and tablename='$t' and not exists (select 1 from pg_constraint c where c.conindid = (quote_ident(i.schemaname)||'.'||quote_ident(i.indexname))::regclass)" </dev/null > "$L/$t.indexes.tmp" && mv "$L/$t.indexes.tmp" "$L/$t.indexes.sql"
-    sync "$L/$t.indexes.sql" "$L" 2>/dev/null   # on the disk before the indexes go, or a power cut loses the list
-  fi
-  PG "select 'drop index if exists public.' || quote_ident(indexname) || ';' from pg_indexes i where schemaname='public' and tablename='$t' and not exists (select 1 from pg_constraint c where c.conindid = (quote_ident(i.schemaname)||'.'||quote_ident(i.indexname))::regclass)" </dev/null > "$L/$t.drop.sql"
-  [ -s "$L/$t.drop.sql" ] && docker exec -i "$PG_CONTAINER" psql -U fc_user -d "$TARGET" -v ON_ERROR_STOP=1 -q < "$L/$t.drop.sql"
-  # One table is one COPY, so a cut leaves all of its rows or none. The row count before the first try is
-  # kept: a table that holds that count plus the rows of the manifest was loaded, and only its mark was
-  # lost with the power. Without this the second COPY failed on its own rows at every new start.
-  now=$(PG "select count(*) from public.\"$t\"" </dev/null)
-  if [ -s "$L/$t.before" ]; then
-    want=$(awk -F'\t' -v t="$t" '$2 == t { print $3; exit }' "$OUT/MANIFEST.tsv")
-    if [ "${want:-0}" -gt 0 ] && [ "${now:-0}" -ge $(( $(cat "$L/$t.before") + want )) ]; then
-      touch "$L/$t.loaded"; say "[load] $t holds its $want rows from the run before the stop"; continue
-    fi
-  else
-    echo "${now:-0}" > "$L/$t.before"; sync "$L/$t.before" "$L" 2>/dev/null
-  fi
-  zstd -dc "$f" | docker exec -i -e PGOPTIONS="-c session_replication_role=replica -c statement_timeout=0" "$PG_CONTAINER" psql -U fc_user -d "$TARGET" -v ON_ERROR_STOP=1 -q -c "COPY public.\"$t\" ($c) FROM STDIN"; rc=$?
-  if [ $rc -eq 0 ]; then touch "$L/$t.loaded"; say "[load] $(ls "$L" | grep -c '\.loaded$')/$(wc -l < "$OUT/baseline_spec.tsv") :: $t $(( $(date +%s)-s0 ))s, elapsed $(( ($(date +%s)-T0)/60 )) min"
-  else say "FAIL load $t rc=$rc"; fi
+  [ -f "$L/$t.loaded" ] || [ -f "$L/$t.indexes.sql" ] && continue
+  PG "select indexdef || ';' $(plain "$t")" </dev/null > "$L/$t.indexes.tmp" && mv "$L/$t.indexes.tmp" "$L/$t.indexes.sql"
+  sync "$L/$t.indexes.sql" "$L" 2>/dev/null   # on the disk before the indexes go, or a power cut loses the list
 done 3< "$OUT/baseline_spec.tsv"
 
-# Build the saved indexes, one statement per unit of work, with progress. The memory for a
-# build is a quarter of the database container's own limit, read from the container.
-MWM=$(docker exec "$PG_CONTAINER" sh -c 'c=$(cat /sys/fs/cgroup/memory.max 2>/dev/null); case "$c" in ""|max) c=$(awk "/MemTotal/{print \$2*1024}" /proc/meminfo);; esac; echo $((c/4/1048576))')
+# The memory for an index build is a quarter of the database container's own limit, read from the container.
+MWM=$(docker exec "$PG_CONTAINER" sh -c 'c=$(cat /sys/fs/cgroup/memory.max 2>/dev/null); case "$c" in ""|max) c=$(awk "/MemTotal/{print \$2*1024}" /proc/meminfo);; esac; echo $((c/4/1048576))' </dev/null)
 [ "${MWM:-0}" -ge 64 ] 2>/dev/null || MWM=64
 tot=$(cat "$L"/*.indexes.sql 2>/dev/null | grep -c . || true); k=0
-say "INDEX start: $tot indexes to build, memory per build ${MWM} MB"
-while IFS=$'\t' read -r n t c q <&3; do
-  [ -f "$L/$t.loaded" ] || continue
-  [ -f "$L/$t.indexed" ] && { k=$((k + $(grep -c . "$L/$t.indexes.sql" || true))); continue; }
-  ok=1
+
+# The saved indexes of one table, one statement per unit of work, with progress.
+build_indexes() {
+  local t=$1 ok=1 stmt s0
+  [ -f "$L/$t.loaded" ] || return 0
+  [ -f "$L/$t.indexed" ] && { k=$((k + $(grep -c . "$L/$t.indexes.sql" 2>/dev/null || true))); return 0; }
   while IFS= read -r stmt <&4; do
     [ -n "$stmt" ] || continue
     k=$((k+1)); s0=$(date +%s)
@@ -185,6 +174,45 @@ while IFS=$'\t' read -r n t c q <&3; do
     else ok=0; say "FAIL index on $t: $(printf '%s' "$stmt" | cut -c1-120)"; fi
   done 4< "$L/$t.indexes.sql"
   [ $ok = 1 ] && touch "$L/$t.indexed"
+}
+done_rows() { PG "select coalesce((select rows_done from baseline_load.progress where tbl='$1'), 0)" </dev/null; }
+
+say "LOAD start: $(wc -l < "$OUT/baseline_spec.tsv") tables into $TARGET, $tot indexes to build, memory per build ${MWM} MB"
+while IFS=$'\t' read -r n t c q <&3; do
+  [ -f "$L/$t.loaded" ] && { build_indexes "$t"; continue; }
+  f="$OUT/${n}_$t.copy.zst"; s0=$(date +%s)
+  PG "select 'drop index if exists public.' || quote_ident(indexname) || ';' $(plain "$t")" </dev/null > "$L/$t.drop.sql"
+  [ -s "$L/$t.drop.sql" ] && docker exec -i "$PG_CONTAINER" psql -U fc_user -d "$TARGET" -v ON_ERROR_STOP=1 -q < "$L/$t.drop.sql"
+  IFS=$'\t' read -r want stored < <(awk -F'\t' -v OFS='\t' -v t="$t" '$2 == t { print $3, $4; exit }' "$OUT/MANIFEST.tsv")
+  at=$(done_rows "$t"); at=${at:-0}
+  # The row count before the first try is kept. A box whose load began before the parts of 2026-12-27 holds no
+  # count of parts: a table with the kept count plus the rows of the manifest was loaded, and only its mark was
+  # lost with the power.
+  if [ "$at" = 0 ]; then
+    now=$(PG "select count(*) from public.\"$t\"" </dev/null)
+    if [ -s "$L/$t.before" ]; then
+      if [ "${want:-0}" -gt 0 ] && [ "${now:-0}" -ge $(( $(cat "$L/$t.before") + want )) ]; then
+        touch "$L/$t.loaded"; say "[load] $t holds its $want rows from the run before the stop"; build_indexes "$t"; continue
+      fi
+    else
+      echo "${now:-0}" > "$L/$t.before"; sync "$L/$t.before" "$L" 2>/dev/null
+    fi
+    PG "insert into baseline_load.progress (tbl) values ('$t') on conflict do nothing" </dev/null >/dev/null
+  else say "[load] $t goes on after its first $at rows"; fi
+  # One line of the file is one row. The rows of a part follow from the stored size of the table.
+  part=$(( ${want:-0} * CHUNK_MB * 1048576 / (${stored:-0} + 1) )); [ "$part" -ge 500 ] || part=500; [ "$part" -le 200000 ] || part=200000
+  rc=0
+  # After the first part the database learns what the rows look like, so a question takes a kept index.
+  if [ "$at" -lt "${want:-0}" ]; then
+    export PG_CONTAINER TARGET
+    CGA_STEP="update baseline_load.progress set rows_done = least(rows_done + $part, $want) where tbl = '$t'" CGA_COPY="COPY public.\"$t\" ($c) FROM STDIN" CGA_LEARN="analyze public.\"$t\"" SHELL=/bin/sh \
+      split -l "$part" --filter='docker exec -i -e PGOPTIONS="-c session_replication_role=replica -c statement_timeout=0" "$PG_CONTAINER" psql -U fc_user -d "$TARGET" -v ON_ERROR_STOP=1 -q -1 -c "$CGA_STEP" -c "$CGA_COPY" || exit 1
+        [ "$FILE" != xaa ] || docker exec "$PG_CONTAINER" psql -U fc_user -d "$TARGET" -q -c "$CGA_LEARN" < /dev/null || true' - \
+      < <(zstd -dc "$f" | tail -n +$((at + 1))); rc=$?
+    at=$(done_rows "$t"); [ "${at:-0}" -ge "$want" ] || rc=1
+  fi
+  if [ $rc -eq 0 ]; then touch "$L/$t.loaded"; say "[load] $(ls "$L" | grep -c '\.loaded$')/$(wc -l < "$OUT/baseline_spec.tsv") :: $t $(( $(date +%s)-s0 ))s, elapsed $(( ($(date +%s)-T0)/60 )) min"; build_indexes "$t"
+  else say "FAIL load $t rc=$rc after ${at:-0} of ${want:-0} rows"; fi
 done 3< "$OUT/baseline_spec.tsv"
 
 say "CHECK start: row counts against the manifest"
@@ -212,6 +240,7 @@ say "CHECK links: $(wc -l < "$L/fks.tsv") keys checked, $orph with orphan rows"
 
 say "FACTS: size $(PG "select pg_size_pretty(pg_database_size('$TARGET'))"); users $(PG "select count(*) from users"); jurisdictions $(PG "select count(*) from jurisdictions"); legislatures $(PG "select count(*) from legislatures"), all forming: $(PG "select count(*) filter (where status<>'forming') from legislatures") not forming; active maps $(PG "select count(*) from legislature_district_maps where status='active'"); districts $(PG "select count(*) from legislature_districts"); seats in districts $(PG "select coalesce(sum(seats),0) from legislature_districts"); executives $(PG "select count(*) from executives"); judiciaries $(PG "select count(*) from judiciaries"); audit entries $(PG "select count(*) from audit_log")"
 if [ "$bad" = 0 ] && [ "$orph" = 0 ] && [ "$(ls "$L" | grep -c '\.loaded$')" = "$(wc -l < "$OUT/baseline_spec.tsv")" ]; then
+  PG "drop schema if exists baseline_load cascade" </dev/null >/dev/null
   say "LOAD DONE total $(( ($(date +%s)-T0)/60 )) min"; exit 0
 fi
 say "LOAD NOT CLEAN total $(( ($(date +%s)-T0)/60 )) min"; exit 4
