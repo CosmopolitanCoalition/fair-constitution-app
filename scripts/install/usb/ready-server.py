@@ -63,7 +63,11 @@ def text(cmd):
 
 def stick():
     source = text(["findmnt", "-no", "SOURCE", MEDIUM]).strip()
-    return text(["lsblk", "-no", "PKNAME", source]).strip().splitlines()[0] if source else ""
+    if not source:
+        return ""
+    # A stick written as a whole image has no partition: the stick itself is the source.
+    parent = text(["lsblk", "-no", "PKNAME", source]).strip().splitlines()
+    return parent[0] if parent and parent[0] else os.path.basename(source)
 
 
 def disks():

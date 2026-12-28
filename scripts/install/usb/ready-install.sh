@@ -20,7 +20,6 @@ MEDIUM="${READY_MEDIUM:-/run/live/medium}"
 STATE="${READY_STATE:-/run/statecraft-install}"
 T="${READY_TARGET:-/mnt/statecraft-target}"
 SYS="$MEDIUM/live/filesystem.squashfs"
-DATA="$MEDIUM/statecraft/data.squashfs"
 CONF="$MEDIUM/statecraft/ready.conf"
 mkdir -p "$STATE" "$T"
 LOG="$STATE/install.log"
@@ -72,10 +71,14 @@ mount "$(part 4)" "$T"
 phase copying
 STEP="copy"
 unsquashfs -f -n -d "$T" "$SYS" >> "$LOG" 2>&1
-if [ -f "$DATA" ]; then
+# The database is on the stick as one stream in pieces (data.00, data.01, ...), because a stick
+# written file by file holds no file of 4 GB or more. The pieces are read one after the other,
+# straight to the disk: nothing is joined first.
+if [ -f "$MEDIUM/statecraft/data.00" ]; then
   folder="$(cat "$T/opt/statecraft-ready/data.folder")"
   case "$folder" in /var/lib/docker/volumes/*/_data) ;; *) exit 3 ;; esac
-  unsquashfs -f -n -d "$T$folder" "$DATA" >> "$LOG" 2>&1
+  mkdir -p "$T$folder"
+  cat "$MEDIUM"/statecraft/data.[0-9][0-9] | zstd -dc | tar -x --numeric-owner -p -C "$T$folder" >> "$LOG" 2>&1
   owner="$(conf DATA_OWNER)"; mode="$(conf DATA_MODE)"
   [ -z "$owner" ] || chown "$owner" "$T$folder"
   [ -z "$mode" ] || chmod "$mode" "$T$folder"
