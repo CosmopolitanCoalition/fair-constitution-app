@@ -6,6 +6,9 @@
 # So: when the screen ends in under 20 seconds, this box draws its screen with the processor
 # until its next start. That works on every PC.
 browser=/usr/local/bin/statecraft-kiosk-browser
+# During the first start of the box the screen shows which step the box is doing (ready-status.py).
+SCREEN_STATUS_URL=http://127.0.0.1:8079/; export SCREEN_STATUS_URL
+STATECRAFT_KIOSK_LIB=/usr/local/lib/statecraft-kiosk/ready-screen-lib.sh; export STATECRAFT_KIOSK_LIB
 # The choice holds until the box starts again, so every start of the box tries the graphics part first.
 state="${XDG_RUNTIME_DIR:-/tmp}/statecraft-kiosk"
 soft="$state/soft-screen"

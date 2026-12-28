@@ -71,7 +71,7 @@ GRUB_DEFAULT=0
 GRUB_TIMEOUT_STYLE=hidden
 GRUB_TIMEOUT=1
 GRUB_DISTRIBUTOR=Debian
-GRUB_CMDLINE_LINUX_DEFAULT="quiet loglevel=3"
+GRUB_CMDLINE_LINUX_DEFAULT="loglevel=3"
 GRUB_CMDLINE_LINUX=""
 GRUB_DISABLE_OS_PROBER=true
 GRUB
@@ -219,10 +219,20 @@ if [ -f "$R/etc/systemd/system/statecraft-kiosk.service" ]; then
     > "$R/etc/chromium.d/statecraft-soft-screen"
 fi
 # A PC with more than one network plug: the start of the box goes on when ONE of them has a network.
-# The default waits two minutes for every plug, also for a plug with no cable.
+# The default waits two minutes for every plug, also for a plug with no cable. The limit is 15 seconds.
 mkdir -p "$R/etc/systemd/system/systemd-networkd-wait-online.service.d"
-printf '[Service]\nExecStart=\nExecStart=/usr/lib/systemd/systemd-networkd-wait-online --any --timeout=30\n' \
+printf '[Service]\nExecStart=\nExecStart=/usr/lib/systemd/systemd-networkd-wait-online --any --timeout=15\n' \
   > "$R/etc/systemd/system/systemd-networkd-wait-online.service.d/10-statecraft.conf"
+# The screen does not wait for a network: it shows what the box is doing from the first seconds.
+sed -i -e '/^After=/s/ network-online.target//' -e '/^Wants=/s/network-online.target //' \
+  "$R/etc/systemd/system/statecraft-kiosk.service"
+install -m 644 /usb/ready-screen-lib.sh "$R/usr/local/lib/statecraft-kiosk/ready-screen-lib.sh"
+# The start of the box shows its lines on the screen until the Statecraft screen opens.
+sed -i 's/^GRUB_CMDLINE_LINUX_DEFAULT=.*/GRUB_CMDLINE_LINUX_DEFAULT="loglevel=3"/' "$R/etc/default/grub"
+# The page that tells the person which step of the first start the box is doing.
+install -m 755 /usb/ready-status.py "$R/opt/statecraft-ready/ready-status.py"
+install -m 644 /usb/statecraft-ready-status.service "$R/etc/systemd/system/statecraft-ready-status.service"
+ln -sf ../statecraft-ready-status.service "$R/etc/systemd/system/multi-user.target.wants/statecraft-ready-status.service"
 # The helper for remote login and sound. The owner turns remote login on in the setup or under My Box.
 sed -e "s|@APP_DIR@|$app_dir|g" -e "s|@ACCOUNT@|$account|g" /usb/statecraft-box-control.service > "$R/etc/systemd/system/statecraft-box-control.service"
 in_root systemctl enable statecraft-box-control.service >/dev/null 2>&1

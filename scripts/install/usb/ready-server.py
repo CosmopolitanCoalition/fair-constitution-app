@@ -21,6 +21,7 @@ import json
 import os
 import re
 import subprocess
+import time
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -164,6 +165,22 @@ def state():
     return {"phase": phase, "percent": percent, "error": error, "need_bytes": need_bytes()}
 
 
+def leave(how):
+    """Restart ("b") or switch off ("o") the PC at once, by the kernel.
+
+    The person has taken the USB drive out, so the programs of the stick are gone and a normal
+    shutdown cannot run: it hangs on a black screen. Nothing is lost here: the stick is read-only
+    and ready-install.sh has closed the disk of the PC and written everything to it.
+    """
+    try:
+        os.sync()
+        time.sleep(1)
+        with open("/proc/sysrq-trigger", "w") as f:
+            f.write(how)
+    except OSError:
+        subprocess.Popen(["systemctl", "reboot" if how == "b" else "poweroff", "--force", "--force"])
+
+
 class Page(http.server.BaseHTTPRequestHandler):
     server_version = "Statecraft"
 
@@ -237,7 +254,7 @@ class Page(http.server.BaseHTTPRequestHandler):
             if RUN["proc"] is not None and RUN["proc"].poll() is None:
                 return self.send(409, {"error": "running"})
             self.send(200, {"ok": True})
-            subprocess.Popen(["systemctl", "reboot" if path == "/api/restart" else "poweroff"])
+            leave("b" if path == "/api/restart" else "o")
             return None
         return self.send(404, {"error": "absent"})
 

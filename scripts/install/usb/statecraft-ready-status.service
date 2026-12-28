@@ -1,0 +1,16 @@
+[Unit]
+Description=Statecraft: tells the screen what the first start of this box is doing
+ConditionKernelCommandLine=!boot=live
+ConditionPathExists=!/var/lib/statecraft-ready/done
+DefaultDependencies=no
+After=local-fs.target
+Before=statecraft-kiosk.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /opt/statecraft-ready/ready-status.py
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target
