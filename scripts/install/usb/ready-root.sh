@@ -1,0 +1,188 @@
+#!/bin/sh
+# ready-root.sh - runs inside a Debian container and makes the system tree of the finished
+# Statecraft system (build-ready.sh starts it).
+#
+# The finished system is a whole Debian with Statecraft in place: the programs, the screen, the
+# code, the container images loaded in Docker, and the volumes of the libraries and the voice.
+# The installer of the stick copies it to the disk of a PC. Nothing is installed, unpacked or
+# loaded on that PC. What belongs to one box (its keys, its database password, its sizes for
+# the memory of the PC) is made at the first start of that box (ready-start.sh).
+#
+#   /work      a volume of the box that builds. /work/root is the system tree.
+#   /usb       the files of scripts/install/usb (read only)
+#   /payload   images/*.tar.zst + images.list, code/statecraft-code.tar.gz, voice/, release/
+#
+# Settings (environment): READY_ACCOUNT, READY_APP_DIR, READY_SUITE, READY_LIGHT_VERSION,
+# READY_DESK_KEY (one public key line: remote login is then on for that key; empty = off).
+set -eu
+account="${READY_ACCOUNT:-statecraft}"
+app_dir="${READY_APP_DIR:-/srv/statecraft/fair-constitution-app}"
+suite="${READY_SUITE:-trixie}"
+light="${READY_LIGHT_VERSION:-}"
+R=/work/root
+M=/work/marks
+export DEBIAN_FRONTEND=noninteractive
+arch="$(dpkg --print-architecture)"
+say() { printf '%s %s\n' "$(date '+%T')" "$*"; }
+mkdir -p "$M"
+
+apt-get update -qq
+apt-get install -y -qq --no-install-recommends mmdebstrap ca-certificates zstd >/dev/null
+
+if [ ! -f "$M/root" ]; then
+  say "[root 1/6] Debian $suite with the programs (the packages are downloaded)"
+  rm -rf "${R:?}"; mkdir -p "$R"
+  pkgs="$(cat /usb/packages.list /usb/packages-ready.list | tr -d '\r' | grep -Ev '^[[:space:]]*(#|$)' | tr ' ' '\n' | grep -v '^$' | sed "s/@ARCH@/$arch/g" | sort -u | tr '\n' ',')"
+  mmdebstrap --components=main,non-free-firmware --include="${pkgs%,}" \
+    --aptopt='Apt::Install-Recommends "false"' "$suite" "$R"
+  : > "$M/root"
+fi
+
+in_root() { chroot "$R" "$@"; }
+mounts_on() {
+  mountpoint -q "$R/proc" || mount -t proc proc "$R/proc"
+  mountpoint -q "$R/sys" || mount --rbind /sys "$R/sys"
+  mountpoint -q "$R/dev" || mount --rbind /dev "$R/dev"
+  mountpoint -q "$R/run" || mount -t tmpfs tmpfs "$R/run"
+}
+mounts_off() {
+  for m in run dev sys proc; do umount -R "$R/$m" 2>/dev/null || umount -Rl "$R/$m" 2>/dev/null || true; done
+}
+trap mounts_off EXIT
+mounts_on
+
+if [ ! -f "$M/base" ]; then
+  say "[root 2/6] The account, the network and the start settings"
+  in_root getent passwd "$account" >/dev/null || in_root useradd -u 1000 -m -s /bin/bash "$account"
+  for g in docker video audio input render plugdev netdev; do
+    if in_root getent group "$g" >/dev/null; then in_root usermod -aG "$g" "$account"; fi
+  done
+  in_root passwd -l "$account" >/dev/null
+  echo statecraft > "$R/etc/hostname"
+  printf '127.0.0.1 localhost\n127.0.1.1 statecraft\n::1 localhost ip6-localhost ip6-loopback\n' > "$R/etc/hosts"
+  mkdir -p "$R/etc/systemd/network"
+  printf '[Match]\nName=en* eth*\n\n[Network]\nDHCP=yes\n' > "$R/etc/systemd/network/80-statecraft-dhcp.network"
+  in_root systemctl enable systemd-networkd systemd-resolved systemd-timesyncd >/dev/null 2>&1
+  ln -sf ../run/systemd/resolve/stub-resolv.conf "$R/etc/resolv.conf"
+  printf 'deb http://deb.debian.org/debian %s main non-free-firmware\ndeb http://deb.debian.org/debian %s-updates main non-free-firmware\ndeb http://security.debian.org/debian-security %s-security main non-free-firmware\n' "$suite" "$suite" "$suite" > "$R/etc/apt/sources.list"
+  rm -f "${R:?}"/etc/apt/sources.list.d/*.list "${R:?}"/etc/apt/sources.list.d/*.sources
+  # The disk of each PC gets its own table of file systems from the installer.
+  printf '# The installer of the stick writes this file for the disk of this PC.\n' > "$R/etc/fstab"
+  cat > "$R/etc/default/grub" <<'GRUB'
+GRUB_DEFAULT=0
+GRUB_TIMEOUT_STYLE=hidden
+GRUB_TIMEOUT=1
+GRUB_DISTRIBUTOR=Debian
+GRUB_CMDLINE_LINUX_DEFAULT="quiet loglevel=3"
+GRUB_CMDLINE_LINUX=""
+GRUB_DISABLE_OS_PROBER=true
+GRUB
+  # The start program of a PC is written to the default place of the disk too, and an upgrade keeps it there.
+  printf 'grub-efi-%s grub2/force_efi_extra_removable boolean true\ngrub-efi-%s grub2/update_nvram boolean false\n' "$arch" "$arch" | in_root debconf-set-selections
+  mkdir -p "$R/etc/initramfs-tools/conf.d"
+  echo 'RESUME=none' > "$R/etc/initramfs-tools/conf.d/resume"
+  # Remote login: off, and without keys. The keys of a box are made on that box.
+  in_root systemctl disable ssh.service ssh.socket >/dev/null 2>&1 || true
+  rm -f "${R:?}"/etc/ssh/ssh_host_*
+  mkdir -p "$R/etc/ssh/sshd_config.d"
+  printf 'PasswordAuthentication no\nPermitRootLogin no\n' > "$R/etc/ssh/sshd_config.d/10-statecraft.conf"
+  : > "$M/base"
+fi
+
+if [ ! -f "$M/code" ]; then
+  say "[root 3/6] The Statecraft code in $app_dir"
+  rm -rf "${R:?}${app_dir:?}"; mkdir -p "$R$app_dir"
+  tar -xzf /payload/code/statecraft-code.tar.gz -C "$R$app_dir"
+  in_root chown -R "$account:$account" "$(dirname "$app_dir")"
+  mkdir -p "$R/opt/statecraft-ready"
+  rm -rf "${R:?}/opt/statecraft-ready/release"
+  [ ! -d /payload/release ] || cp -a /payload/release "$R/opt/statecraft-ready/release"
+  cp "$R$app_dir/scripts/install/light_lib.sh" "$R/opt/statecraft-ready/light_lib.sh"
+  cp /payload/images/images.list "$R/opt/statecraft-ready/images.list"
+  voice="$(find /payload/voice -maxdepth 1 -name '*.onnx' 2>/dev/null | head -n 1)"
+  { printf 'ACCOUNT=%s\nAPP_DIR=%s\nLIGHT_VERSION=%s\n' "$account" "$app_dir" "$light"
+    [ -z "$voice" ] || printf 'VOICE=%s\n' "$(basename "$voice" .onnx)"; } > "$R/opt/statecraft-ready/ready.conf"
+  : > "$M/code"
+fi
+
+# The programs of the stick and of the first start. They are small, so every run writes them again.
+for f in ready-start.sh ready-install.sh ready-server.py ready-page.html ready-words.json ready-screen.sh ready-text.sh; do
+  tr -d '\r' < "/usb/$f" > "$R/opt/statecraft-ready/$f"; chmod 755 "$R/opt/statecraft-ready/$f"
+done
+for u in statecraft-ready.service statecraft-install.service statecraft-install-screen.service; do
+  tr -d '\r' < "/usb/$u" | sed "s/@ACCOUNT@/$account/g" > "$R/etc/systemd/system/$u"
+done
+in_root systemctl enable statecraft-ready.service statecraft-install.service statecraft-install-screen.service >/dev/null 2>&1
+
+if [ ! -f "$M/screen" ]; then
+  say "[root 4/6] The screen of the box"
+  in_root env KIOSK_YES=1 KIOSK_USER="$account" KIOSK_NODE_URL=http://localhost:8080 sh "$app_dir/scripts/install-kiosk-display.sh" || true
+  [ -f "$R/etc/systemd/system/statecraft-kiosk.service" ] || { echo "ready-root: the screen service was not written" >&2; exit 1; }
+  in_root systemctl enable statecraft-kiosk.service >/dev/null 2>&1 || true
+  in_root systemctl set-default graphical.target >/dev/null
+  # A PC started from the stick shows the installer. Docker, the Statecraft screen and the first
+  # start of a box belong to a PC started from its own disk.
+  for u in statecraft-kiosk.service docker.service docker.socket containerd.service; do
+    mkdir -p "$R/etc/systemd/system/$u.d"
+    printf '[Unit]\nConditionKernelCommandLine=!boot=live\n' > "$R/etc/systemd/system/$u.d/10-not-from-stick.conf"
+  done
+  : > "$M/screen"
+fi
+
+if [ ! -f "$M/docker" ]; then
+  say "[root 5/6] The container images and the volumes, in the Docker of the system"
+  in_root dockerd --data-root /var/lib/docker --exec-root /run/ready-docker --pidfile /run/ready-docker.pid \
+    --host unix:///run/ready-docker.sock --storage-driver overlay2 --iptables=false --ip6tables=false --bridge=none \
+    > /work/dockerd.log 2>&1 &
+  D="docker -H unix:///run/ready-docker.sock"
+  i=0
+  until in_root $D info >/dev/null 2>&1; do
+    i=$((i + 1)); [ "$i" -lt 90 ] || { tail -n 30 /work/dockerd.log >&2; echo "ready-root: Docker did not start in the system tree" >&2; exit 1; }
+    sleep 1
+  done
+  for f in /payload/images/*.tar.zst /payload/images/*.tar; do
+    [ -f "$f" ] || continue
+    say "      image $(basename "$f")"
+    case "$f" in *.zst) zstd -dc "$f" | in_root $D load >/dev/null ;; *) in_root $D load < "$f" >/dev/null ;; esac
+  done
+  project="$(basename "$app_dir")"
+  vol() { # NAME: an empty volume with the labels Docker Compose gives it; prints its folder in the tree
+    in_root $D volume inspect "${project}_$1" >/dev/null 2>&1 \
+      || in_root $D volume create --label "com.docker.compose.project=$project" --label "com.docker.compose.volume=$1" "${project}_$1" >/dev/null
+    printf '%s' "$R/var/lib/docker/volumes/${project}_$1/_data"
+  }
+  if [ -f "$R$app_dir/vendor/autoload.php" ]; then d="$(vol vendor)"; cp -a "$R$app_dir/vendor/." "$d/"; fi
+  if [ -d /payload/voice ] && [ -n "$(ls /payload/voice 2>/dev/null)" ]; then d="$(vol voice_piper)"; cp /payload/voice/* "$d/"; fi
+  # The database volume is empty here. The stick carries its contents as a file of its own, and
+  # the installer puts them in this folder.
+  d="$(vol postgres_data)"
+  printf '%s\n' "/var/lib/docker/volumes/${project}_postgres_data/_data" > "$R/opt/statecraft-ready/data.folder"
+  in_root $D image ls --format '{{.Repository}}:{{.Tag}}' | sort > /work/images.loaded
+  kill "$(cat "$R/run/ready-docker.pid")" 2>/dev/null || true
+  i=0; while [ -f "$R/run/ready-docker.pid" ] && [ "$i" -lt 60 ]; do i=$((i + 1)); sleep 1; done
+  : > "$M/docker"
+fi
+
+say "[root 6/6] Remote login, cleaning, and the start files"
+key="$(printf '%s' "${READY_DESK_KEY:-}" | tr -d '\r\n')"
+home="$R/home/$account"
+rm -rf "${home:?}/.ssh"
+in_root systemctl disable ssh.service >/dev/null 2>&1 || true
+rm -f "${R:?}/opt/statecraft-ready/remote-login"
+case "$key" in
+  ssh-ed25519\ *|ssh-rsa\ *|ecdsa-sha2-*)
+    mkdir -p "$home/.ssh"; printf '%s\n' "$key" > "$home/.ssh/authorized_keys"
+    chmod 700 "$home/.ssh"; chmod 600 "$home/.ssh/authorized_keys"; in_root chown -R "$account:$account" "/home/$account/.ssh"
+    : > "$R/opt/statecraft-ready/remote-login"
+    say "      remote login: ON for one key (a private build, not a public one)" ;;
+  *) say "      remote login: off" ;;
+esac
+rm -f "${R:?}"/etc/ssh/ssh_host_*
+: > "$R/etc/machine-id"; rm -f "${R:?}/var/lib/dbus/machine-id"
+in_root apt-get clean
+rm -rf "${R:?}"/var/lib/apt/lists/* "${R:?}"/var/cache/apt/*.bin "${R:?}"/var/log/apt/* "${R:?}"/root/.bash_history
+find "${R:?}/tmp" "${R:?}/var/tmp" -mindepth 1 -delete 2>/dev/null || true
+in_root update-initramfs -u >/dev/null 2>&1 || in_root update-initramfs -c -k all >/dev/null
+ls "$R"/boot/vmlinuz-* "$R"/boot/initrd.img-* >/dev/null
+du -skx "$R" | cut -f1 > /work/root.kb
+say "The system tree is ready: $(( $(cat /work/root.kb) / 1024 )) MB"

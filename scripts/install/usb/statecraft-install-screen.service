@@ -1,0 +1,28 @@
+# The installer on the first screen of a PC that was started from the Statecraft stick
+# (scripts/install/usb/ready-screen.sh). @ACCOUNT@ is the account of the box (ready-root.sh puts it in).
+[Unit]
+Description=Statecraft installer screen
+ConditionKernelCommandLine=boot=live
+After=systemd-user-sessions.service statecraft-install.service getty@tty1.service
+Wants=statecraft-install.service dbus.socket systemd-logind.service
+Conflicts=getty@tty1.service
+
+[Service]
+Type=simple
+User=@ACCOUNT@
+PAMName=statecraft-kiosk
+ExecStart=/bin/sh /opt/statecraft-ready/ready-screen.sh
+Restart=always
+RestartSec=2
+TTYPath=/dev/tty1
+TTYReset=yes
+TTYVHangup=yes
+TTYVTDisallocate=yes
+StandardInput=tty-fail
+StandardOutput=tty
+StandardError=journal
+UtmpIdentifier=tty1
+UtmpMode=user
+
+[Install]
+WantedBy=graphical.target

@@ -1634,8 +1634,17 @@ esac
 # is already set is never changed: the database password is fixed when the database is
 # first made, and the app key encrypts stored secrets.
 env_blank() { [ -z "$(get_env "$1" | sed 's/#.*//' | tr -d '[:space:]')" ]; }
+# A box made from the finished system (the USB installer) holds its database already. The first
+# start of that box gives the database a new password and hands it over in CGA_FIRST_DB_PASSWORD
+# (scripts/install/usb/ready-start.sh). Only a value of plain hex digits is taken.
+first_db_password() {
+  case "${CGA_FIRST_DB_PASSWORD:-}" in
+    ""|*[!0-9a-f]*) od -An -N24 -tx1 /dev/urandom | tr -d ' \n' ;;
+    *) if [ "${#CGA_FIRST_DB_PASSWORD}" -ge 32 ]; then printf '%s' "$CGA_FIRST_DB_PASSWORD"; else od -An -N24 -tx1 /dev/urandom | tr -d ' \n'; fi ;;
+  esac
+}
 if env_blank DB_PASSWORD; then
-  set_env DB_PASSWORD "$(od -An -N24 -tx1 /dev/urandom | tr -d ' \n')"
+  set_env DB_PASSWORD "$(first_db_password)"
   say "      $(txt S0_1_db_password "Chose a random database password (DB_PASSWORD in .env).")"
 fi
 if env_blank APP_KEY; then

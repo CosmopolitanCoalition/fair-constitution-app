@@ -1,0 +1,18 @@
+# The first start of a box that was made from the finished Statecraft system
+# (scripts/install/usb/ready-start.sh). It makes what belongs to this one box and starts
+# Statecraft. A run that did not finish runs again at the next start of the box.
+[Unit]
+Description=Statecraft first start of this box
+ConditionKernelCommandLine=!boot=live
+ConditionPathExists=!/var/lib/statecraft-ready/done
+After=docker.service local-fs.target
+Wants=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /opt/statecraft-ready/ready-start.sh
+TimeoutStartSec=infinity
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

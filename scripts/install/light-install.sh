@@ -203,7 +203,13 @@ if [ -z "$(get_env DB_PASSWORD | sed 's/#.*//' | tr -d '[:space:]')" ]; then
   if [ "$DRY" = "1" ]; then
     say "  $(txt S0_1_light_dry_run_would_choose "[dry run] would choose a random database password and set DB_PASSWORD in .env")"
   else
-    set_env DB_PASSWORD "$(od -An -N24 -tx1 /dev/urandom | tr -d ' \n')"
+    # A box made from the finished system hands over the password its database got (see get-started.sh).
+    case "${CGA_FIRST_DB_PASSWORD:-}" in
+      ""|*[!0-9a-f]*) first_pw="" ;;
+      *) first_pw="$CGA_FIRST_DB_PASSWORD"; [ "${#first_pw}" -ge 32 ] || first_pw="" ;;
+    esac
+    [ -n "$first_pw" ] || first_pw="$(od -An -N24 -tx1 /dev/urandom | tr -d ' \n')"
+    set_env DB_PASSWORD "$first_pw"; first_pw=""
     say "  $(txt S0_1_db_password "Chose a random database password (DB_PASSWORD in .env).")"
   fi
 fi

@@ -1,0 +1,15 @@
+# The program behind the installer page (scripts/install/usb/ready-server.py).
+# It runs only on a PC that was started from the Statecraft stick.
+[Unit]
+Description=Statecraft installer
+ConditionKernelCommandLine=boot=live
+After=local-fs.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /opt/statecraft-ready/ready-server.py
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

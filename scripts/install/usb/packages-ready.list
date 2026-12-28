@@ -1,0 +1,43 @@
+# packages-ready.list - the Debian packages of the finished Statecraft system, on top of packages.list.
+# build-ready.sh reads both lists. @ARCH@ is the Debian name of the processor type (amd64).
+# The kernel, the programs that start the PC (with Secure Boot), and the live start of the stick.
+linux-image-@ARCH@
+initramfs-tools
+live-boot
+grub-efi-@ARCH@
+grub-efi-@ARCH@-signed
+shim-signed
+grub-pc-bin
+efibootmgr
+# The disk programs of the installer.
+fdisk
+parted
+dosfstools
+e2fsprogs
+squashfs-tools
+# The base of a PC.
+systemd-sysv
+systemd-timesyncd
+systemd-resolved
+udev
+dbus
+kmod
+iproute2
+procps
+locales
+less
+# Hardware: firmware of network, graphics and sound parts, and the processor updates.
+firmware-linux-free
+firmware-misc-nonfree
+firmware-realtek
+firmware-iwlwifi
+firmware-intel-graphics
+firmware-amd-graphics
+firmware-sof-signed
+intel-microcode
+amd64-microcode
+# Sound: one sound service that chooses the output, and the mixer programs.
+pipewire-audio
+alsa-utils
+# Remote login. It is installed and switched off. It has no keys until it is switched on.
+openssh-server
