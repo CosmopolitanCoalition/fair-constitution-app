@@ -7,17 +7,15 @@
 <!-- The installer page of the Statecraft stick. A PC started from the stick shows it full screen.
      Four views: language, disk, confirm, copy. ready-server.py answers it. No file of the network is used. -->
 <style>
+  /* The colours of Statecraft: the purple and the gold of its first screen. One scheme, so the installer
+     and the first screen look like one thing. */
   :root {
-    --ground: #f6f7f4; --panel: #ffffff; --ink: #17211d; --soft: #55625c; --line: #cfd6d1;
-    --accent: #17603f; --accent-ink: #ffffff; --warn: #9b2c1f; --bar: #dfe5e0;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root { --ground: #101614; --panel: #19211e; --ink: #eef2ef; --soft: #a9b5af; --line: #34403a;
-      --accent: #58c592; --accent-ink: #06130d; --warn: #ff9a8a; --bar: #2a3530; }
+    --ground: #f6eef6; --panel: #ffffff; --ink: #1b0d1b; --soft: #532953; --line: #d4aed4;
+    --accent: #643264; --accent-ink: #ffffff; --warn: #9b2c1f; --bar: #ead6ea; --ring: #b9842a;
   }
   * { box-sizing: border-box; }
   html, body { height: 100%; margin: 0; }
-  body { background: var(--ground); color: var(--ink); font: 400 clamp(18px, 1.5vw + 10px, 30px)/1.45 "Noto Sans", "DejaVu Sans", "Liberation Sans", sans-serif;
+  body { background: radial-gradient(ellipse at 50% 40%, #b79ab7 0%, #dcc9dc 38%, var(--ground) 78%) fixed, var(--ground); color: var(--ink); font: 400 clamp(18px, 1.5vw + 10px, 30px)/1.45 "Noto Sans", "DejaVu Sans", "Liberation Sans", sans-serif;
     display: flex; align-items: center; justify-content: center; padding: 4vmin; }
   main { width: min(100%, 46em); background: var(--panel); border: 1px solid var(--line); border-radius: 0.6em; padding: 1.6em 1.8em 1.8em; }
   .brand { color: var(--soft); font-size: 0.7em; letter-spacing: 0.12em; text-transform: uppercase; margin: 0 0 1.2em; }
@@ -37,7 +35,10 @@
   button.plain { background: transparent; color: var(--ink); border-color: var(--line); }
   button.danger { background: var(--warn); border-color: var(--warn); color: var(--panel); }
   button[disabled] { opacity: 0.5; cursor: not-allowed; }
-  :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  /* A remote has no mouse: the place where it is must be plain to see from across a room. */
+  button:focus, button:focus-visible { outline: 4px solid var(--ring); outline-offset: 3px; }
+  h1:focus { outline: none; }
+  .choice[aria-pressed="true"] { background: var(--bar); }
   .bar { height: 1.1em; background: var(--bar); border-radius: 0.55em; overflow: hidden; margin: 0.6em 0 0.5em; }
   .bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width 0.6s linear; }
   @media (prefers-reduced-motion: reduce) { .bar i { transition: none; } }
@@ -131,7 +132,52 @@
   }
   function show(view) {
     ["lang", "disk", "confirm", "copy", "done", "failed"].forEach(function (v) { $("v-" + v).hidden = v !== view; });
-    var h = $("t-" + view); if (h) h.focus();
+    first(view);
+  }
+  // A remote or a keyboard: the arrows go from one button to the next one in that direction, and OK presses it.
+  function buttons() {
+    return [].slice.call(document.querySelectorAll("main section:not([hidden]) button")).filter(function (b) { return !b.disabled; });
+  }
+  function first(view) {
+    var s = $("v-" + view), b = s.querySelector('.choice[aria-pressed="true"]:not([disabled])') ||
+      (view === "confirm" ? $("b-confirm-back") : null) || s.querySelector("button.act:not(.plain):not([disabled])") ||
+      s.querySelector("button:not([disabled])");
+    if (b) b.focus(); else { var h = $("t-" + view); if (h) h.focus(); }
+  }
+  function move(dx, dy) {
+    var all = buttons(), now = document.activeElement;
+    if (!all.length) return;
+    if (all.indexOf(now) < 0) { all[0].focus(); return; }
+    var a = now.getBoundingClientRect(), ax = a.left + a.width / 2, ay = a.top + a.height / 2, best = null, bestScore = Infinity;
+    all.forEach(function (b) {
+      if (b === now) return;
+      var r = b.getBoundingClientRect(), x = r.left + r.width / 2 - ax, y = r.top + r.height / 2 - ay;
+      var along = dx ? x * dx : y * dy, across = dx ? Math.abs(y) : Math.abs(x);
+      if (along <= 1) return;
+      var score = along + across * 3;
+      if (score < bestScore) { bestScore = score; best = b; }
+    });
+    if (best) { best.focus(); best.scrollIntoView({ block: "nearest" }); }
+  }
+  document.addEventListener("keydown", function (e) {
+    var k = e.key;
+    if (k === "ArrowLeft" || k === "Left") move(-1, 0);
+    else if (k === "ArrowRight" || k === "Right") move(1, 0);
+    else if (k === "ArrowUp" || k === "Up") move(0, -1);
+    else if (k === "ArrowDown" || k === "Down") move(0, 1);
+    else if ((k === "Enter" || k === "Select" || k === "OK" || k === " ") && buttons().indexOf(document.activeElement) < 0) { var all = buttons(); if (all.length) all[0].focus(); return; }
+    else if (k === "BrowserBack" || k === "GoBack" || k === "Escape") {
+      var back = document.querySelector("main section:not([hidden]) button[id$='-back']");
+      if (back) back.click(); else return;
+    } else return;
+    e.preventDefault();
+  });
+  function keep(fn) {
+    // A new drawing of a list makes new buttons. The place of the remote stays on the same one.
+    var now = document.activeElement, ul = now && now.closest ? now.closest("ul") : null;
+    var at = ul ? [].indexOf.call(ul.querySelectorAll("button"), now) : -1;
+    fn();
+    if (ul && at >= 0) { var b = ul.querySelectorAll("button")[at]; if (b && !b.disabled) b.focus(); }
   }
   function paint() {
     var l = languages.filter(function (x) { return x.code === lang; })[0] || languages[0];
@@ -152,7 +198,7 @@
       b.className = "choice"; b.type = "button"; b.lang = l.code; b.dir = l.dir || "ltr";
       b.setAttribute("aria-pressed", String(l.code === lang));
       var n = document.createElement("b"); n.textContent = l.name; b.appendChild(n);
-      b.onclick = function () { lang = l.code; paintLangs(); paint(); };
+      b.onclick = function () { lang = l.code; keep(function () { paintLangs(); paint(); }); };
       li.appendChild(b); ul.appendChild(li);
     });
   }
@@ -166,7 +212,7 @@
       var n = document.createElement("b"); n.textContent = d.name + (d.outside ? " · " + w("disk_outside") : "");
       var s = document.createElement("small"); s.textContent = d.fits ? size(d.bytes) : size(d.bytes) + " · " + w("disk_small", { SIZE: size(need) });
       b.appendChild(n); b.appendChild(s);
-      b.onclick = function () { disk = d.disk; paintDisks(); };
+      b.onclick = function () { disk = d.disk; keep(paintDisks); };
       li.appendChild(b); ul.appendChild(li);
     });
     $("b-disk-next").disabled = !disk;
@@ -201,7 +247,7 @@
   $("b-disk-next").onclick = function () {
     var d = list.filter(function (x) { return x.disk === disk; })[0]; if (!d) return;
     $("n-confirm").textContent = w("confirm_note", { DISK: d.name + " (" + size(d.bytes) + ")" });
-    show("confirm"); $("b-confirm-back").focus();
+    show("confirm");
   };
   $("b-confirm-back").onclick = function () { show("disk"); };
   $("b-install").onclick = function () {
@@ -214,11 +260,12 @@
   $("b-restart").onclick = function () { $("b-restart").disabled = true; post("/api/restart"); };
   $("b-retry").onclick = function () { show("disk"); loadDisks(); };
 
-  paintLangs(); paint();
+  paintLangs(); paint(); first("lang");
   fetch("/words").then(function (r) { return r.json(); }).then(function (j) {
     if (j.languages && j.languages.length) languages = j.languages;
     if (j.words) { words = j.words; words.en = words.en || EN; }
-    paintLangs(); paint();
+    keep(function () { paintLangs(); paint(); });
+    if (buttons().indexOf(document.activeElement) < 0) first("lang");
   }).catch(function () {});
   fetch("/api/state").then(function (r) { return r.json(); }).then(function (s) {
     if (s.phase === "done") show("done");
