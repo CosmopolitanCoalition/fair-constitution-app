@@ -218,6 +218,11 @@ if [ -f "$R/etc/systemd/system/statecraft-kiosk.service" ]; then
     'if [ "${STATECRAFT_SOFT_SCREEN:-}" = 1 ]; then CHROMIUM_FLAGS="$CHROMIUM_FLAGS --disable-gpu"; fi' \
     > "$R/etc/chromium.d/statecraft-soft-screen"
 fi
+# A PC with more than one network plug: the start of the box goes on when ONE of them has a network.
+# The default waits two minutes for every plug, also for a plug with no cable.
+mkdir -p "$R/etc/systemd/system/systemd-networkd-wait-online.service.d"
+printf '[Service]\nExecStart=\nExecStart=/usr/lib/systemd/systemd-networkd-wait-online --any --timeout=30\n' \
+  > "$R/etc/systemd/system/systemd-networkd-wait-online.service.d/10-statecraft.conf"
 # The helper for remote login and sound. The owner turns remote login on in the setup or under My Box.
 sed -e "s|@APP_DIR@|$app_dir|g" -e "s|@ACCOUNT@|$account|g" /usb/statecraft-box-control.service > "$R/etc/systemd/system/statecraft-box-control.service"
 in_root systemctl enable statecraft-box-control.service >/dev/null 2>&1
