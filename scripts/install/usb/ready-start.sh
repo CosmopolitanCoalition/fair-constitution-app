@@ -25,7 +25,7 @@ say() { printf '%s %s\n' "$(date '+%F %T')" "$*" >> "$LOG"; }
 stop() { say "STOPPED: $1. The box runs this again at its next start."; exit 1; }
 [ ! -f "$STATE/done" ] || exit 0
 
-ACCOUNT=statecraft; APP_DIR=/srv/statecraft/fair-constitution-app; LIGHT_VERSION=""; VOICE=""; LANGUAGE=""
+ACCOUNT=statecraft; APP_DIR=/srv/statecraft/fair-constitution-app; LIGHT_VERSION=""; VOICE=""; LANGUAGE=""; MAP_DATA=""
 for conf in ready.conf box.conf; do
   [ -f "$P/$conf" ] || continue
   while IFS='=' read -r key value; do
@@ -36,6 +36,7 @@ for conf in ready.conf box.conf; do
       LIGHT_VERSION) [[ $value =~ ^usb-[0-9a-f]{4,40}$ ]] && LIGHT_VERSION="$value" ;;
       VOICE)    [[ $value =~ ^[A-Za-z0-9_.-]{1,80}$ ]] && VOICE="$value" ;;
       LANGUAGE) [[ $value =~ ^[A-Za-z-]{2,12}$ ]] && LANGUAGE="$value" ;;
+      MAP_DATA) [[ $value =~ ^(hold|leave_out)$ ]] && MAP_DATA="$value" ;;
     esac
   done < "$P/$conf"
 done
@@ -94,6 +95,7 @@ if [ ! -f "$STATE/start.done" ]; then
     export CGA_NO_PULL=1 CGA_SYSTEM_CHANGES=yes CGA_INTERFACE_PREBUILT=1 CGA_ROOM_VOICE=no CGA_ROOM_SCREEN=no
     if [ "$KIND" = light ]; then export CGA_OFFLINE=1 CGA_VERSION="$LIGHT_VERSION" CGA_RELEASE_BASE=file:///opt/statecraft-ready/release; fi
     if [ -n "$LANGUAGE" ]; then export CGA_SETUP_LANG="$LANGUAGE"; fi
+    if [ -n "$MAP_DATA" ]; then export CGA_MAP_DATA="$MAP_DATA"; fi
     if [ -s "$PW_FILE" ]; then CGA_FIRST_DB_PASSWORD="$(cat "$PW_FILE")"; export CGA_FIRST_DB_PASSWORD; fi
     runuser -u "$ACCOUNT" -- bash get-started.sh --no-pull "--$KIND"
   ) >> "$LOG" 2>&1 || stop "Statecraft did not start. The lines of get-started.sh are above"

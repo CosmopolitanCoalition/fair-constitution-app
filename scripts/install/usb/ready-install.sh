@@ -14,8 +14,12 @@
 # The state is in files under READY_STATE (default /run/statecraft-install): phase holds
 # disk, copying, finishing, done or failed; error holds the reason of a failure.
 set -eu
-DISK="${1:?usage: ready-install.sh DISK [LANGUAGE]}"
+DISK="${1:?usage: ready-install.sh DISK [LANGUAGE] [KIND] [MAP]}"
 LANGUAGE="${2:-}"
+# KIND: full, light, or auto (the first start chooses by the memory of the PC). MAP: here (the map of Earth
+# is on this box) or none (this box holds no map; it uses the map of a linked box, or gets one later).
+KIND="${3:-auto}"; MAP="${4:-here}"
+case "$KIND" in full|light) ;; *) KIND=auto ;; esac
 MEDIUM="${READY_MEDIUM:-/run/live/medium}"
 STATE="${READY_STATE:-/run/statecraft-install}"
 T="${READY_TARGET:-/mnt/statecraft-target}"
@@ -74,11 +78,13 @@ unsquashfs -f -n -d "$T" "$SYS" >> "$LOG" 2>&1
 # The database is on the stick as one stream in pieces (data.00, data.01, ...), because a stick
 # written file by file holds no file of 4 GB or more. The pieces are read one after the other,
 # straight to the disk: nothing is joined first.
-if [ -f "$MEDIUM/statecraft/data.00" ]; then
+pieces=data
+if [ "$MAP" = none ] && [ -f "$MEDIUM/statecraft/nomap.00" ]; then pieces=nomap; else MAP=here; fi
+if [ -f "$MEDIUM/statecraft/$pieces.00" ]; then
   folder="$(cat "$T/opt/statecraft-ready/data.folder")"
   case "$folder" in /var/lib/docker/volumes/*/_data) ;; *) exit 3 ;; esac
   mkdir -p "$T$folder"
-  cat "$MEDIUM"/statecraft/data.[0-9][0-9] | zstd -dc | tar -x --numeric-owner -p -C "$T$folder" >> "$LOG" 2>&1
+  cat "$MEDIUM"/statecraft/$pieces.[0-9][0-9] | zstd -dc | tar -x --numeric-owner -p -C "$T$folder" >> "$LOG" 2>&1
   owner="$(conf DATA_OWNER)"; mode="$(conf DATA_MODE)"
   [ -z "$owner" ] || chown "$owner" "$T$folder"
   [ -z "$mode" ] || chmod "$mode" "$T$folder"
@@ -93,10 +99,14 @@ UUID=$(uuid "$(part 4)") / ext4 errors=remount-ro 0 1
 UUID=$(uuid "$(part 2)") /boot/efi vfat umask=0077 0 1
 UUID=$(uuid "$(part 3)") none swap sw 0 0
 EOF
+: > "$T/opt/statecraft-ready/box.conf"
 case "$LANGUAGE" in
   ""|*[!A-Za-z-]*) ;;
-  *) printf 'LANGUAGE=%s\n' "$LANGUAGE" > "$T/opt/statecraft-ready/box.conf" ;;
+  *) printf 'LANGUAGE=%s\n' "$LANGUAGE" >> "$T/opt/statecraft-ready/box.conf" ;;
 esac
+[ "$MAP" != none ] || printf 'MAP_DATA=leave_out\n' >> "$T/opt/statecraft-ready/box.conf"
+# The kind the person chose. With no choice, the first start chooses by the memory of the PC.
+if [ "$KIND" != auto ]; then mkdir -p "$T/var/lib/statecraft-ready"; printf '%s\n' "$KIND" > "$T/var/lib/statecraft-ready/kind"; fi
 mkdir -p "$T/boot/efi"
 mount "$(part 2)" "$T/boot/efi"
 for m in dev proc sys run; do mount --rbind "/$m" "$T/$m"; done

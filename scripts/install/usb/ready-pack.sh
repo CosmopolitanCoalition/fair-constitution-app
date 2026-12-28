@@ -41,6 +41,14 @@ if [ ! -f "$M/pack-system" ] || [ ! -s "$I/live/filesystem.squashfs" ] || [ /wor
   [ "$(stat -c %s "$I/live/filesystem.squashfs")" -lt 4294967295 ] || { echo "ready-pack: the system file is 4 GB or more. A stick written file by file cannot hold it" >&2; exit 1; }
   : > "$M/pack-system"
 fi
+# The database of a box that holds no map: small, one piece. /pgdata-nomap holds it (ready-db.sh, READY_DB_MAP=no).
+if [ -d /pgdata-nomap/base ] && { [ ! -s "$I/statecraft/nomap.00" ] || [ "$M/db-nomap" -nt "$M/pack-nomap" ]; }; then
+  say "[pack] The database with no map"
+  find "$I/statecraft" -name 'nomap.[0-9][0-9]' -delete
+  tar -C /pgdata-nomap --numeric-owner -cf - . | zstd -q -T0 "-$level" | split -b "${piece}M" -d -a 2 - "$I/statecraft/nomap."
+  du -sk /pgdata-nomap | cut -f1 > /work/nomap.kb
+  : > "$M/pack-nomap"
+fi
 if [ ! -f "$M/pack-data" ] || [ ! -s "$I/statecraft/data.00" ] || [ "$M/db" -nt "$M/pack-data" ]; then
   say "[pack 2/3] The database as one compressed stream in pieces"
   find "$I/statecraft" -name 'data.[0-9][0-9]' -delete
@@ -51,6 +59,8 @@ if [ ! -f "$M/pack-data" ] || [ ! -s "$I/statecraft/data.00" ] || [ "$M/db" -nt 
 fi
 {
   printf 'TOTAL_KB=%s\n' "$(( $(cat /work/root.kb) + $(cat /work/data.kb) ))"
+  printf 'SYS_KB=%s\nDATA_KB=%s\n' "$(cat /work/root.kb)" "$(cat /work/data.kb)"
+  [ ! -s "$I/statecraft/nomap.00" ] || printf 'NOMAP_KB=%s\n' "$(cat /work/nomap.kb)"
   printf 'DATA_OWNER=%s\nDATA_MODE=%s\n' "$(cut -d' ' -f1 /work/data.owner)" "$(cut -d' ' -f2 /work/data.owner)"
   printf 'VERSION=%s\n' "${READY_VERSION:-}"
 } > "$I/statecraft/ready.conf"

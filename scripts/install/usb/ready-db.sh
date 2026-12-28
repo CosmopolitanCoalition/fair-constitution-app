@@ -25,8 +25,10 @@ PGC=ready_pg
 say() { printf '%s %s\n' "$(date '+%T')" "$*"; }
 die() { printf 'ready-db: %s\n' "$*" >&2; exit 1; }
 mkdir -p /work/marks
-[ ! -f /work/marks/db ] || { say "The database is already made. Nothing to do."; exit 0; }
-[ -f "$B/out/MANIFEST.tsv" ] || die "no map base in $B/out"
+# READY_DB_MAP=no makes the database of a box that holds no map: the schema only. It has its own volume.
+MAP="${READY_DB_MAP:-yes}"; MARK=db; [ "$MAP" != no ] || MARK=db-nomap
+[ ! -f "/work/marks/$MARK" ] || { say "The database is already made. Nothing to do."; exit 0; }
+[ "$MAP" = no ] || [ -f "$B/out/MANIFEST.tsv" ] || die "no map base in $B/out"
 
 export DEBIAN_FRONTEND=noninteractive
 if ! command -v docker >/dev/null 2>&1 || ! command -v zstd >/dev/null 2>&1; then
@@ -64,9 +66,11 @@ docker run --rm --network "$NET" --entrypoint php -e APP_ENV=production -e APP_K
   -e DB_DATABASE=fair_constitution -e DB_USERNAME=fc_user -e DB_PASSWORD -e CACHE_STORE=array -e SESSION_DRIVER=array -e QUEUE_CONNECTION=sync \
   "$APPIMG" artisan migrate --force || die "the schema could not be loaded"
 
+if [ "$MAP" != no ]; then
 say "[db 3/4] Loading the map base (the long step)"
 B="$B" FRESH=1 PG_CONTAINER="$PGC" APP_CONTAINER=none REF_SPEC="$CODE/scripts/baseline/baseline_spec.tsv" \
   bash "$CODE/scripts/baseline/load_baseline.sh" || die "the map base did not load clean. The lines are in $B/load.log"
+fi
 
 say "[db 4/4] Closing the database"
 docker exec "$PGC" psql -U fc_user -d fair_constitution -q -c 'checkpoint' || true
@@ -74,5 +78,5 @@ docker stop -t 600 "$PGC" >/dev/null || die "the database did not stop"
 docker logs --tail 5 "$PGC" 2>&1 | grep -q 'database system is shut down' || die "the database was not shut down cleanly"
 docker rm "$PGC" >/dev/null
 docker network rm "$NET" >/dev/null 2>&1 || true
-: > /work/marks/db
+: > "/work/marks/$MARK"
 say "The database is made: volume $VOL"

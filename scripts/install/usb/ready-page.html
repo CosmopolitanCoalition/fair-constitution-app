@@ -14,9 +14,9 @@
     --accent: #643264; --accent-ink: #ffffff; --warn: #9b2c1f; --bar: #ead6ea; --ring: #b9842a;
   }
   * { box-sizing: border-box; }
-  html, body { height: 100%; margin: 0; }
+  html { height: 100%; } body { min-height: 100%; margin: 0; }
   body { background: radial-gradient(ellipse at 50% 40%, #b79ab7 0%, #dcc9dc 38%, var(--ground) 78%) fixed, var(--ground); color: var(--ink); font: 400 clamp(18px, 1.5vw + 10px, 30px)/1.45 "Noto Sans", "DejaVu Sans", "Liberation Sans", sans-serif;
-    display: flex; align-items: center; justify-content: center; padding: 4vmin; }
+    display: flex; align-items: safe center; justify-content: center; padding: 3vmin; }
   main { width: min(100%, 46em); background: var(--panel); border: 1px solid var(--line); border-radius: 0.6em; padding: 1.6em 1.8em 1.8em; }
   .brand { color: var(--soft); font-size: 0.7em; letter-spacing: 0.12em; text-transform: uppercase; margin: 0 0 1.2em; }
   h1 { font-size: 1.5em; line-height: 1.2; margin: 0 0 0.5em; font-weight: 600; text-wrap: balance; }
@@ -28,6 +28,9 @@
     background: var(--ground); border: 2px solid var(--line); border-radius: 0.45em; padding: 0.55em 0.8em; cursor: pointer; }
   .choice[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
   .choice[disabled] { opacity: 0.55; cursor: not-allowed; }
+  #v-choose .choice { padding: 0.4em 0.8em; } #v-choose .list { gap: 0.35em; margin-bottom: 0.8em; } #v-choose h1 { font-size: 1.3em; }
+  .group { color: var(--ink); font-weight: 600; margin: 0 0 0.4em; }
+  .choice span { display: block; color: var(--soft); font-size: 0.8em; font-weight: 400; }
   .choice small { color: var(--soft); font-size: 0.75em; white-space: nowrap; }
   .choice b { font-weight: 600; overflow-wrap: anywhere; }
   .row { display: flex; gap: 0.7em; flex-wrap: wrap; justify-content: flex-end; }
@@ -68,6 +71,18 @@
     </div>
   </section>
 
+  <section id="v-choose" hidden>
+    <h1 id="t-choose" tabindex="-1"></h1>
+    <p class="group" id="g-kind"></p>
+    <ul class="list" id="kinds"></ul>
+    <p class="group" id="g-map"></p>
+    <ul class="list" id="maps"></ul>
+    <div class="row">
+      <button class="act plain" id="b-choose-back"></button>
+      <button class="act" id="b-choose-next"></button>
+    </div>
+  </section>
+
   <section id="v-confirm" hidden>
     <h1 id="t-confirm" tabindex="-1"></h1>
     <p class="warn" id="n-confirm"></p>
@@ -104,6 +119,14 @@
     disk_note: "Statecraft takes the whole disk. Everything on that disk is erased.",
     disk_none: "No disk was found in this PC.", disk_small: "Too small. Statecraft needs {SIZE}.",
     disk_outside: "Outside disk (USB)", again: "Look again",
+    choose_title: "How do you want Statecraft on this PC?",
+    kind_group: "The size of the install", map_group: "The map of Earth",
+    kind_full: "Full", kind_full_note: "Every part runs on this PC. For a PC with 8 GB of memory or more.",
+    kind_light: "Light", kind_light_note: "The small set of parts. For a PC with little memory.",
+    suggested: "Suggested for this PC",
+    map_here: "On this box", map_here_note: "The map and the communities of Earth are on this PC. Needs {SIZE}.",
+    map_none: "Not on this box", map_none_note: "This PC uses the map of another box, or gets the map later. Needs {SIZE}.",
+    map_small: "The disk is too small for the map.",
     confirm_title: "Erase this disk and put Statecraft on it?",
     confirm_note: "Everything on {DISK} is erased. This cannot be undone.",
     install: "Erase and install",
@@ -116,6 +139,7 @@
     failed_note: "The disk may have a fault. Choose a disk and try again.", try_again: "Try again"
   };
   var words = { en: EN }, languages = [{ code: "en", name: "English", dir: "ltr" }];
+  var kind = null, map = "here", opts = { suggest_kind: "full", map_none: false, need_here: 0, need_none: 0 };
   var lang = "en", disk = null, list = [], need = 0, started = 0, firstPct = null, timer = null;
   function $(id) { return document.getElementById(id); }
   function w(key, map) {
@@ -131,7 +155,7 @@
     return fetch(path, { method: "POST", headers: { "Content-Type": "application/json", "X-Statecraft": "1" }, body: JSON.stringify(body || {}) });
   }
   function show(view) {
-    ["lang", "disk", "confirm", "copy", "done", "failed"].forEach(function (v) { $("v-" + v).hidden = v !== view; });
+    ["lang", "disk", "choose", "confirm", "copy", "done", "failed"].forEach(function (v) { $("v-" + v).hidden = v !== view; });
     first(view);
   }
   // A remote or a keyboard: the arrows go from one button to the next one in that direction, and OK presses it.
@@ -139,8 +163,8 @@
     return [].slice.call(document.querySelectorAll("main section:not([hidden]) button")).filter(function (b) { return !b.disabled; });
   }
   function first(view) {
-    var s = $("v-" + view), b = s.querySelector('.choice[aria-pressed="true"]:not([disabled])') ||
-      (view === "confirm" ? $("b-confirm-back") : null) || s.querySelector("button.act:not(.plain):not([disabled])") ||
+    var s = $("v-" + view), b = (view === "choose" ? $("b-choose-next") : null) || s.querySelector('.choice[aria-pressed="true"]:not([disabled])') ||
+      (view === "confirm" ? $("b-confirm-back") : null) || (view === "choose" ? $("b-choose-next") : null) || s.querySelector("button.act:not(.plain):not([disabled])") ||
       s.querySelector("button:not([disabled])");
     if (b) b.focus(); else { var h = $("t-" + view); if (h) h.focus(); }
   }
@@ -189,7 +213,33 @@
     $("t-copy").textContent = w("copy_title"); $("n-copy").textContent = w("copy_note");
     $("t-done").textContent = w("done_title"); $("n-done").textContent = w("done_note"); $("b-restart").textContent = w("restart");
     $("t-failed").textContent = w("failed_title"); $("n-failed").textContent = w("failed_note"); $("b-retry").textContent = w("try_again");
-    paintDisks();
+    $("t-choose").textContent = w("choose_title"); $("g-kind").textContent = w("kind_group"); $("g-map").textContent = w("map_group");
+    $("b-choose-back").textContent = w("back"); $("b-choose-next").textContent = w("next");
+    paintDisks(); paintChoices();
+  }
+  function option(ul, on, title, note, tag, off, pick) {
+    var li = document.createElement("li"), b = document.createElement("button");
+    b.className = "choice"; b.type = "button"; b.disabled = !!off; b.setAttribute("aria-pressed", String(on));
+    var n = document.createElement("b"); n.textContent = title;
+    var d = document.createElement("span"); d.textContent = note; n.appendChild(d); b.appendChild(n);
+    if (tag) { var t = document.createElement("small"); t.textContent = tag; b.appendChild(t); }
+    b.onclick = pick; li.appendChild(b); ul.appendChild(li);
+  }
+  function paintChoices() {
+    var d = list.filter(function (x) { return x.disk === disk; })[0], room = d ? d.bytes : 0;
+    var hereFits = !opts.need_here || room >= opts.need_here;
+    if (!kind) kind = opts.suggest_kind;
+    if (!opts.map_none) map = "here"; else if (!hereFits) map = "none";
+    var k = $("kinds"), m = $("maps"); k.textContent = ""; m.textContent = "";
+    ["full", "light"].forEach(function (v) {
+      option(k, kind === v, w("kind_" + v), w("kind_" + v + "_note"), opts.suggest_kind === v ? w("suggested") : "", false,
+        function () { kind = v; keep(paintChoices); });
+    });
+    $("g-map").hidden = m.hidden = !opts.map_none;
+    option(m, map === "here", w("map_here"), hereFits ? w("map_here_note", { SIZE: size(opts.need_here) }) : w("map_small"), "", !hereFits,
+      function () { map = "here"; keep(paintChoices); });
+    option(m, map === "none", w("map_none"), w("map_none_note", { SIZE: size(opts.need_none) }), "", false,
+      function () { map = "none"; keep(paintChoices); });
   }
   function paintLangs() {
     var ul = $("langs"); ul.textContent = "";
@@ -247,12 +297,15 @@
   $("b-disk-next").onclick = function () {
     var d = list.filter(function (x) { return x.disk === disk; })[0]; if (!d) return;
     $("n-confirm").textContent = w("confirm_note", { DISK: d.name + " (" + size(d.bytes) + ")" });
-    show("confirm");
+    fetch("/api/options").then(function (r) { return r.json(); }).then(function (j) { opts = j; }).catch(function () {})
+      .then(function () { paintChoices(); show("choose"); });
   };
-  $("b-confirm-back").onclick = function () { show("disk"); };
+  $("b-choose-back").onclick = function () { show("disk"); };
+  $("b-choose-next").onclick = function () { show("confirm"); };
+  $("b-confirm-back").onclick = function () { show("choose"); };
   $("b-install").onclick = function () {
     $("b-install").disabled = true;
-    post("/api/install", { disk: disk, language: lang }).then(function (r) {
+    post("/api/install", { disk: disk, language: lang, kind: kind, map: map }).then(function (r) {
       $("b-install").disabled = false;
       if (r.ok || r.status === 409) startFollow(); else { show("disk"); loadDisks(); }
     }).catch(function () { $("b-install").disabled = false; });

@@ -9,7 +9,9 @@ It runs on a PC that was started from the stick, as root, and listens only on th
   GET  /words         the words of the page, per language (ready-words.json)
   GET  /api/disks     the disks of this PC that can take Statecraft
   GET  /api/state     phase, percent and the reason of a failure
-  POST /api/install   {"disk": "/dev/sda", "language": "en"}: erases that disk and copies Statecraft to it
+  GET  /api/options   the memory of this PC, the kind it suggests, and what each map choice needs
+  POST /api/install   {"disk": "/dev/sda", "language": "en", "kind": "full|light|auto", "map": "here|none"}:
+                      erases that disk and copies Statecraft to it
   POST /api/restart   restarts the PC        POST /api/off   switches the PC off
 
 A request that changes something needs the header X-Statecraft: 1, so no other page can send it.
@@ -49,9 +51,53 @@ def total_kb():
         return 1
 
 
-def need_bytes():
+def number(key):
+    try:
+        return max(0, int(conf().get(key, "0")))
+    except ValueError:
+        return 0
+
+
+def has_nomap():
+    return os.path.isfile(os.path.join(MEDIUM, "statecraft", "nomap.00")) and number("SYS_KB") > 0
+
+
+def kb_for(map_choice):
+    if map_choice == "none" and has_nomap():
+        return max(1, number("SYS_KB") + number("NOMAP_KB"))
+    return total_kb()
+
+
+def chosen_kb():
+    try:
+        with open(os.path.join(STATE, "total_kb"), encoding="utf-8") as f:
+            return max(1, int(f.read().strip()))
+    except (OSError, ValueError):
+        return total_kb()
+
+
+def need_bytes(map_choice="none"):
     # The system, room for the swap area and the start partitions, and room to work.
-    return total_kb() * 1024 + 6 * 1024 ** 3 + total_kb() * 1024 // 4
+    # A disk fits when the smallest choice fits; the page shows what each choice needs.
+    kb = kb_for(map_choice)
+    return kb * 1024 + 6 * 1024 ** 3 + kb * 1024 // 4
+
+
+def memory_mb():
+    try:
+        with open("/proc/meminfo", encoding="utf-8") as f:
+            for line in f:
+                if line.startswith("MemTotal:"):
+                    return int(line.split()[1]) // 1024
+    except (OSError, ValueError):
+        pass
+    return 0
+
+
+def options():
+    mb = memory_mb()
+    return {"memory_mb": mb, "suggest_kind": "full" if mb >= 6261 else "light",
+            "map_none": has_nomap(), "need_here": need_bytes("here"), "need_none": need_bytes("none")}
 
 
 def text(cmd):
@@ -101,7 +147,7 @@ def state():
         try:
             s = os.statvfs(TARGET)
             used_kb = (s.f_blocks - s.f_bfree) * s.f_frsize // 1024
-            percent = min(99, used_kb * 100 // total_kb())
+            percent = min(99, used_kb * 100 // chosen_kb())
         except OSError:
             percent = 0
     elif phase == "finishing":
@@ -148,6 +194,8 @@ class Page(http.server.BaseHTTPRequestHandler):
             self.file("ready-words.json", "application/json")
         elif path == "/api/disks":
             self.send(200, {"disks": disks(), "need_bytes": need_bytes()})
+        elif path == "/api/options":
+            self.send(200, options())
         elif path == "/api/state":
             self.send(200, state())
         else:
@@ -170,13 +218,19 @@ class Page(http.server.BaseHTTPRequestHandler):
             language = str(body.get("language", ""))
             if not re.fullmatch(r"[A-Za-z-]{0,12}", language):
                 language = ""
-            match = [d for d in disks() if d["disk"] == disk and d["fits"]]
+            kind = str(body.get("kind", "auto"))
+            if kind not in ("full", "light"):
+                kind = "auto"
+            where = "none" if body.get("map") == "none" and has_nomap() else "here"
+            match = [d for d in disks() if d["disk"] == disk and d["bytes"] >= need_bytes(where)]
             if not match:
                 return self.send(422, {"error": "disk"})
             os.makedirs(STATE, exist_ok=True)
+            with open(os.path.join(STATE, "total_kb"), "w", encoding="utf-8") as f:
+                f.write("%d\n" % kb_for(where))
             with open(os.path.join(STATE, "phase"), "w", encoding="utf-8") as f:
                 f.write("disk\n")
-            RUN["proc"] = subprocess.Popen(["/bin/sh", os.path.join(HERE, "ready-install.sh"), disk, language],
+            RUN["proc"] = subprocess.Popen(["/bin/sh", os.path.join(HERE, "ready-install.sh"), disk, language, kind, where],
                                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             return self.send(200, {"ok": True})
         if path in ("/api/restart", "/api/off"):

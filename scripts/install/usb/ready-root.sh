@@ -148,7 +148,8 @@ if [ ! -f "$M/docker" ]; then
     case "$f" in *.zst) zstd -dc "$f" | in_root $D load >/dev/null ;; *) in_root $D load < "$f" >/dev/null ;; esac
   done
   # An image of an earlier run that the list no longer names is removed.
-  want="$(cut -f2 /payload/images/images.list | tr -d '\r' | sort -u)"
+  # A name with no tag in the list is the tag "latest" in Docker.
+  want="$(cut -f2 /payload/images/images.list | tr -d '\r' | awk '{ n = $0; sub(/^.*\//, "", n); print (n ~ /:/ ? $0 : $0 ":latest") }' | sort -u)"
   for i in $(in_root $D image ls --format '{{.Repository}}:{{.Tag}}'); do
     printf '%s\n' "$want" | grep -qxF "$i" || in_root $D image rm "$i" >/dev/null 2>&1 || true
   done
@@ -175,6 +176,10 @@ if [ ! -f "$M/docker" ]; then
   d="$(vol postgres_data)"
   printf '%s\n' "/var/lib/docker/volumes/${project}_postgres_data/_data" > "$R/opt/statecraft-ready/data.folder"
   in_root $D image ls --format '{{.Repository}}:{{.Tag}}' | sort > /work/images.loaded
+  # Every image of the list must be in the system. A box with no network cannot get one later.
+  for i in $want; do
+    grep -qxF "$i" /work/images.loaded || { echo "ready-root: the image $i of the list is not in the system tree" >&2; exit 1; }
+  done
   kill "$(cat /run/ready-docker.pid)" 2>/dev/null || true
   i=0; while [ -f /run/ready-docker.pid ] && [ "$i" -lt 60 ]; do i=$((i + 1)); sleep 1; done
   in_root() { chroot "$R" "$@"; }
