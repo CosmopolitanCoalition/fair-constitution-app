@@ -82,6 +82,7 @@ import { createFollower } from '@/flows/follow.js'
 import { flowView, screenName } from '@/flows/flowView.js'
 import { entryTarget, guardsGo, isBackKey } from '@/flows/frameInput.js'
 import { useDeviceMode } from '@/lib/deviceMode.js'
+import { forgetPassword } from '@/composables/useBoxControl.js'
 import { ownAccount } from '@/Components/FirstStart/firstStartApi.js'
 import FlowTourBar from '@/Components/Flows/FlowTourBar.vue'
 import { createTourPlayer, readingMs, resolveRead, summaryText, tourKey, TOUR_CONTROLS } from '@/flows/tourPlayer.js'
@@ -650,8 +651,8 @@ function onKey(e) {
     const tag = e.target?.tagName
     const inField = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT'
     if (!started.value) {
-        // Under the overlay step: Enter or Space begins (the sound buttons keep their own keys).
-        if ((e.key === 'Enter' || e.key === ' ') && !e.target?.closest?.('.fs-sound')) { e.preventDefault(); begin() }
+        // Under the overlay step: Enter or Space begins (the sound buttons and the box controls keep their own keys).
+        if ((e.key === 'Enter' || e.key === ' ') && !e.target?.closest?.('.fs-sound, [data-fs-own-keys]')) { e.preventDefault(); begin() }
         return
     }
     wake()
@@ -715,6 +716,7 @@ onMounted(() => {
     else if (player && heard.value) nextTick(() => player.play())
 })
 onBeforeUnmount(() => {
+    forgetPassword()
     player?.stop()
     tourListener?.stop()
     follower.stop()

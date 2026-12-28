@@ -1,0 +1,276 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\RedirectIfSetupIncomplete;
+use App\Models\User;
+use App\Services\Flows\BoxClaim;
+use App\Services\Flows\FlowRegistry;
+use App\Services\Node\BoxControl;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
+use Inertia\Testing\AssertableInertia as Assert;
+use Tests\Feature\FirstStart\Concerns\OnTheFlowEngine;
+use Tests\TestCase;
+
+/**
+ * Remote login and sound of this box (BoxControl). The app writes ask.json, and this test plays the helper
+ * on the host with seen.json. No system setting is touched. Runs on the sqlite fixture connection.
+ */
+class BoxControlTest extends TestCase
+{
+    use OnTheFlowEngine;
+
+    private const URL = '/api/box-control';
+
+    private const OUTSIDE = ['X-Forwarded-For' => '203.0.113.9'];
+
+    private const HDMI = 'alsa_card.pci-0000_00_1f.3|hdmi-output-0';
+
+    private const PLUG = 'alsa_card.pci-0000_00_1f.3|analog-output-headphones';
+
+    private string $dir;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        foreach (['node_choices', 'operator_accounts', 'users', 'instance_settings'] as $table) {
+            Schema::dropIfExists($table);
+        }
+        Schema::create('users', function ($t) {
+            $t->uuid('id')->primary();
+            $t->string('name');
+            $t->string('email')->unique();
+            $t->string('password');
+            $t->boolean('is_operator')->default(false);
+            $t->rememberToken();
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        Schema::create('instance_settings', function ($t) {
+            $t->uuid('id')->primary();
+            $t->string('instance_name')->default('Unnamed Instance');
+            $t->integer('setup_step_completed')->default(0);
+            $t->string('setup_mode')->nullable();
+            $t->timestampTz('setup_completed_at')->nullable();
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        (require base_path('database/migrations/2026_12_17_100000_instance_settings_first_run.php'))->up();
+        (require base_path('database/migrations/2027_01_09_130000_add_box_choices_to_instance_settings.php'))->up();
+        (require base_path('database/migrations/2026_11_04_200000_create_node_choices_table.php'))->up();
+        $this->fsTables();
+        DB::table('instance_settings')->insert(['id' => (string) Str::uuid(), 'created_at' => now(), 'updated_at' => now()]);
+        $this->app->instance(FlowRegistry::class, new FlowRegistry(resource_path('flows')));
+        if (! config('app.key')) {
+            config(['app.key' => 'base64:'.base64_encode(random_bytes(32))]);
+        }
+        $this->withoutVite();
+        $this->withCredentials();
+        $this->withoutMiddleware([RedirectIfSetupIncomplete::class, ValidateCsrfToken::class, HandleInertiaRequests::class]);
+        $this->dir = sys_get_temp_dir().'/box-control-'.Str::random(10);
+        config(['box_control.dir' => $this->dir]);
+        $this->travelTo(now()->startOfSecond());
+    }
+
+    protected function tearDown(): void
+    {
+        File::deleteDirectory($this->dir);
+        $this->fsDropTables();
+        parent::tearDown();
+    }
+
+    private function person(bool $operator): User
+    {
+        $id = (string) Str::uuid();
+        DB::table('users')->insert(['id' => $id, 'name' => 'Sample', 'email' => $id.'@example.org', 'password' => 'x', 'is_operator' => $operator, 'created_at' => now(), 'updated_at' => now()]);
+
+        return User::query()->findOrFail($id);
+    }
+
+    /** The helper writes what it sees. */
+    private function helper(array $login = [], array $over = []): void
+    {
+        @mkdir($this->dir, 0770, true);
+        file_put_contents($this->dir.'/seen.json', json_encode($over + ['at' => now()->getTimestamp(), 'done' => 0,
+            'remote_login' => $login + ['available' => true, 'on' => false, 'has_password' => false, 'has_key' => false, 'account' => 'statecraft', 'addresses' => ['192.168.1.20'], 'port' => 22],
+            'sound' => ['available' => true, 'sinks' => [['name' => self::HDMI, 'label' => 'HDMI', 'default' => true], ['name' => self::PLUG, 'label' => 'Headphones', 'default' => false]], 'volume' => 60, 'mute' => false]]));
+    }
+
+    private function asked(): ?array
+    {
+        $file = $this->dir.'/ask.json';
+
+        return is_file($file) ? json_decode((string) file_get_contents($file), true) : null;
+    }
+
+    public function test_on_makes_a_password_shows_it_once_and_writes_only_its_hash(): void
+    {
+        $this->helper();
+        $log = storage_path('logs/testing.log');
+        $from = is_file($log) ? filesize($log) : 0;
+        $res = $this->actingAs($this->person(true))->postJson(self::URL.'/remote-login', ['on' => true])->assertOk()
+            ->assertJsonPath('asked', true)->assertJsonPath('wanted.remote_login', ['on' => true]);
+        $this->assertStringContainsString('no-store', (string) $res->headers->get('Cache-Control'));
+        $password = $res->json('password');
+        $this->assertMatchesRegularExpression('/^([a-hjkmnp-z2-9]{5}-){3}[a-hjkmnp-z2-9]{5}$/', $password);
+
+        $ask = $this->asked();
+        $this->assertSame(['id', 'at', 'remote_login'], array_keys($ask));
+        $this->assertSame(1, $ask['id']);
+        $this->assertTrue($ask['remote_login']['on']);
+        // The shape that the helper accepts (HASH in scripts/ops/box_control.py).
+        $this->assertMatchesRegularExpression('~^\$6\$rounds=656000\$[./0-9A-Za-z]{16}\$[./0-9A-Za-z]{86}$~', $ask['remote_login']['password_hash']);
+        $this->assertTrue(password_verify($password, $ask['remote_login']['password_hash']));
+        foreach (File::files($this->dir, true) as $file) {
+            $this->assertStringNotContainsString($password, $file->getContents(), $file->getFilename());
+        }
+        $this->assertStringNotContainsString($password, json_encode($this->app['session']->all()));
+        clearstatcache();
+        $this->assertStringNotContainsString($password, is_file($log) ? (string) file_get_contents($log, false, null, $from) : '');
+
+        // No later answer has the password or its hash.
+        $later = $this->getJson(self::URL)->assertOk()->assertJsonMissingPath('password')->getContent();
+        $this->assertStringNotContainsString($password, $later);
+        $this->assertStringNotContainsString('password_hash', $later);
+        // ON again makes a new one.
+        $this->assertNotSame($password, $this->postJson(self::URL.'/remote-login', ['on' => true])->assertOk()->json('password'));
+        $this->assertSame(2, $this->asked()['id']);
+        if (DIRECTORY_SEPARATOR === '/') {
+            $this->assertSame('0660', substr(sprintf('%o', fileperms($this->dir.'/ask.json')), -4));
+        }
+    }
+
+    public function test_an_own_password_is_hashed_and_a_short_one_is_refused(): void
+    {
+        $this->helper();
+        $this->actingAs($this->person(true));
+        $short = $this->postJson(self::URL.'/remote-login', ['on' => true, 'password' => 'short-one'])->assertStatus(422);
+        $this->assertSame('The password needs at least 10 characters.', $short->json('errors.password.0'));
+        $this->assertNull($this->asked());
+        $res = $this->postJson(self::URL.'/remote-login', ['on' => true, 'password' => ' my own words 1 '])->assertOk()->assertJsonPath('password', null);
+        $this->assertStringNotContainsString('my own words', $res->getContent());
+        $this->assertStringNotContainsString('my own words', (string) file_get_contents($this->dir.'/ask.json'));
+        $this->assertTrue(password_verify(' my own words 1 ', $this->asked()['remote_login']['password_hash']));
+    }
+
+    public function test_on_without_any_way_to_log_in_is_refused(): void
+    {
+        $box = app(BoxControl::class);
+        $this->helper();
+        $this->assertSame('Remote login needs a password first.', $box->askRemoteLogin(true));
+        $this->assertNull($this->asked());
+        $this->helper(['has_key' => true]);
+        $this->assertNull($box->askRemoteLogin(true));
+        $this->helper(['has_password' => true], ['done' => 1]);
+        $this->assertNull($box->askRemoteLogin(true));
+        $this->assertSame(['on' => true], $this->asked()['remote_login']);
+        $this->assertNull($box->askRemoteLogin(false));
+        $this->assertSame(['on' => false], $this->asked()['remote_login']);
+    }
+
+    public function test_an_ask_that_still_waits_goes_with_the_next_one(): void
+    {
+        $this->helper([], ['done' => 41]);
+        $this->actingAs($this->person(true));
+        $this->postJson(self::URL.'/remote-login', ['on' => true])->assertOk();
+        $hash = $this->asked()['remote_login']['password_hash'];
+        $this->postJson(self::URL.'/sound', ['volume' => 80])->assertOk()->assertJsonPath('wanted.sound.volume', 80);
+        $this->postJson(self::URL.'/sound', ['mute' => true])->assertOk();
+        $ask = $this->asked();
+        $this->assertSame(44, $ask['id']);
+        $this->assertSame($hash, $ask['remote_login']['password_hash']);
+        $this->assertSame(['mute' => true, 'volume' => 80], $ask['sound']);
+
+        // The helper applied it: the next ask has only the new choice, and nothing waits before it.
+        $this->helper(['on' => true, 'has_password' => true], ['done' => 44]);
+        $this->getJson(self::URL)->assertJsonPath('asked', false)->assertJsonPath('remote_login.on', true);
+        $this->postJson(self::URL.'/sound', ['sink' => self::PLUG, 'volume' => 0])->assertOk();
+        $this->assertSame(['id' => 45, 'at' => now()->getTimestamp(), 'sound' => ['sink' => self::PLUG, 'volume' => 0]], $this->asked());
+    }
+
+    public function test_a_sound_choice_that_does_not_exist_is_refused(): void
+    {
+        $this->helper();
+        $this->actingAs($this->person(true));
+        $this->postJson(self::URL.'/sound', ['sink' => 'another; reboot'])->assertStatus(422);
+        $this->postJson(self::URL.'/sound', ['volume' => 101])->assertStatus(422);
+        $this->postJson(self::URL.'/sound', ['volume' => -1])->assertStatus(422);
+        $this->assertNull($this->asked());
+    }
+
+    public function test_a_box_with_no_helper_says_so_and_takes_no_choice(): void
+    {
+        $this->actingAs($this->person(true));
+        $this->getJson(self::URL)->assertOk()->assertJsonPath('helper', 'none')->assertJsonPath('remote_login.available', false)->assertJsonPath('sound.sinks', []);
+        $this->postJson(self::URL.'/remote-login', ['on' => true])->assertStatus(422)->assertJsonPath('message', 'This box has no helper for these controls.')->assertJsonMissingPath('password');
+        $this->helper();
+        $this->getJson(self::URL)->assertJsonPath('helper', 'on');
+        $this->travel(BoxControl::SILENT_AFTER + 1)->seconds();
+        $this->getJson(self::URL)->assertJsonPath('helper', 'silent');
+        $this->postJson(self::URL.'/sound', ['mute' => true])->assertStatus(422);
+        file_put_contents($this->dir.'/seen.json', '{"at": "x", "sound": 5');
+        $this->getJson(self::URL)->assertOk()->assertJsonPath('helper', 'none');
+        $this->assertNull($this->asked());
+    }
+
+    public function test_only_the_node_operator_uses_the_controls_after_sign_in(): void
+    {
+        $this->helper();
+        $this->get('/node/controls')->assertRedirect();
+        $this->actingAs($this->person(false));
+        $this->get('/node/controls')->assertOk()->assertInertia(fn (Assert $p) => $p->component('Node/Controls', false)->where('can_manage', false)->where('state', null));
+        $this->getJson(self::URL)->assertForbidden();
+        $this->postJson(self::URL.'/remote-login', ['on' => true])->assertForbidden();
+        $this->postJson(self::URL.'/sound', ['mute' => true])->assertForbidden();
+        $this->assertNull($this->asked());
+        $this->actingAs($this->person(true));
+        $this->get('/node/controls')->assertOk()->assertInertia(fn (Assert $p) => $p->where('can_manage', true)->where('state.remote_login.account', 'statecraft'));
+        $this->postJson(self::URL.'/sound', ['mute' => true])->assertOk();
+    }
+
+    public function test_before_any_account_only_the_device_at_home_that_runs_the_first_start_may(): void
+    {
+        $this->helper();
+        // A device outside the home network: refused, and it does not take the run.
+        $this->getJson(self::URL, self::OUTSIDE)->assertForbidden();
+        $this->postJson(self::URL.'/remote-login', ['on' => true], self::OUTSIDE)->assertForbidden();
+        $this->postJson(self::URL.'/sound', ['mute' => true], ['CF-Ray' => 'x'])->assertForbidden();
+        $this->assertNull($this->fsRun('box')?->claim_hash);
+        $this->assertNull($this->asked());
+
+        // The first device at home takes the run with its first choice, as in every step of the first start.
+        $this->getJson(self::URL)->assertOk()->assertJsonPath('helper', 'on');
+        $this->postJson(self::URL.'/remote-login', ['on' => true])->assertOk()->assertJsonStructure(['password']);
+        $token = (string) $this->app['session']->get(BoxClaim::SESSION);
+        $this->assertSame(hash('sha256', $token), $this->fsRun('box')->claim_hash);
+        $this->fsAnswer('look', ['theme' => 'dark'])->assertOk();
+        $id = $this->asked()['id'];
+
+        // Another device at home has no claim.
+        $this->fsSecondDevice();
+        $this->getJson(self::URL)->assertStatus(423)->assertJsonMissingPath('remote_login');
+        $this->postJson(self::URL.'/remote-login', ['on' => false])->assertStatus(423)->assertJsonPath('message', BoxClaim::HELD);
+        $this->assertSame($id, $this->asked()['id']);
+
+        // The device with the claim, also with its cookie only.
+        $this->fsSecondDevice();
+        $this->withCookie(BoxClaim::COOKIE, $token);
+        $this->postJson(self::URL.'/sound', ['volume' => 30])->assertOk();
+        $this->postJson(self::URL.'/sound', ['volume' => 90], self::OUTSIDE)->assertForbidden();
+        $this->assertSame(30, $this->asked()['sound']['volume']);
+    }
+
+    public function test_a_guest_is_refused_when_the_box_has_an_account(): void
+    {
+        $this->helper();
+        $this->person(true);
+        $this->getJson(self::URL)->assertForbidden();
+        $this->postJson(self::URL.'/remote-login', ['on' => true])->assertForbidden();
+        $this->assertNull($this->asked());
+    }
+}

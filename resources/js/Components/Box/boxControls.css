@@ -1,0 +1,15 @@
+/* Remote login and sound of this box (Components/Box), in the first start and on the page /node/controls. */
+.bxc { display: grid; gap: .75rem; justify-items: start; text-align: start; cursor: auto; }
+.bxc > * { max-inline-size: 100%; }
+.bxc p { margin: 0; line-height: 1.4; }
+.bxc .fs-switch, .bxc .fs-opts, .bxc-info, .bxc-own { inline-size: 100%; margin-block: 0; }
+.bxc-label { font-weight: 700; }
+.bxc-big { font-size: clamp(1.25rem, 1rem + 1.5vw, 2rem); font-weight: 700; overflow-wrap: anywhere; user-select: all; }
+.bxc [data-ssh], .bxc [data-password] { font-family: var(--font-mono); }
+.bxc-info { display: grid; gap: .6rem; justify-items: start; padding: 1rem; border: 2px solid var(--gov-primary); border-radius: .6rem; }
+.bxc-own { display: grid; gap: .75rem; justify-items: start; }
+.bxc-own .field { inline-size: 100%; }
+.bxc-own .btn { min-block-size: 2.75rem; }
+.bxc-volume { display: flex; align-items: center; gap: 1rem; }
+.bxc-volume .bxc-big { min-inline-size: 3ch; text-align: center; user-select: none; }
+.node-frame .bxc { --fs-target: 3rem; }

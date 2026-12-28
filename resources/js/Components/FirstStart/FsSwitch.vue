@@ -9,12 +9,13 @@ defineProps({
     icon: { type: String, default: null },
     title: { type: String, required: true },
     desc: { type: String, default: null },
+    disabled: { type: Boolean, default: false },
 })
 defineEmits(['flip'])
 </script>
 
 <template>
-    <button type="button" class="fs-switch" role="switch" :aria-checked="on ? 'true' : 'false'" @click="$emit('flip')">
+    <button type="button" class="fs-switch" role="switch" :aria-checked="on ? 'true' : 'false'" :aria-disabled="disabled ? 'true' : null" @click="disabled || $emit('flip')">
         <span v-if="icon" class="fs-opt-ic"><FsIcon :name="icon" /></span>
         <span class="fs-opt-tx">
             <span class="fs-opt-t">{{ title }}</span>

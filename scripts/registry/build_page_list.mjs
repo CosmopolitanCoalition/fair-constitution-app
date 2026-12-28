@@ -69,6 +69,7 @@ export const COMMON_WORDS = {
     'node-backups': ['backup'],
     'node-code-work': ['code change', 'coding agents'],
     'node-exposed': ['open ports', 'firewall'],
+    'node-controls': ['remote login', 'sound output', 'volume of the box'],
     'node-network': ['meeting point', 'network of my boxes'],
     'node-my-devices': ['devices on the private network', 'phone away from home'],
     'node-signing': ['docuseal'],
