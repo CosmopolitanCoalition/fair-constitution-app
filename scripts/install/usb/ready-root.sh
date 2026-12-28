@@ -13,7 +13,6 @@
 #   /payload   images/*.tar.zst + images.list, code/statecraft-code.tar.gz, voice/, release/
 #
 # Settings (environment): READY_ACCOUNT, READY_APP_DIR, READY_SUITE, READY_LIGHT_VERSION,
-# READY_DESK_KEY (one public key line: remote login is then on for that key; empty = off).
 set -eu
 account="${READY_ACCOUNT:-statecraft}"
 app_dir="${READY_APP_DIR:-/srv/statecraft/fair-constitution-app}"
@@ -197,18 +196,12 @@ if [ -n "$missing" ]; then
 fi
 
 say "[root 6/6] Remote login, cleaning, and the start files"
-key="$(printf '%s' "${READY_DESK_KEY:-}" | tr -d '\r\n')"
 home="$R/home/$account"
+# No login key is in an image. The box makes the key and the password when the owner turns remote login on.
 rm -rf "${home:?}/.ssh"
 in_root systemctl disable ssh.service >/dev/null 2>&1 || true
 rm -f "${R:?}/opt/statecraft-ready/remote-login"
-case "$key" in
-  ssh-ed25519\ *|ssh-rsa\ *|ecdsa-sha2-*)
-    mkdir -p "$home/.ssh"; printf '%s\n' "$key" > "$home/.ssh/authorized_keys"
-    chmod 700 "$home/.ssh"; chmod 600 "$home/.ssh/authorized_keys"; in_root chown -R "$account:$account" "/home/$account/.ssh"
-    say "      remote login: off. This image holds ONE login key (a private build, not a public one). The key works when the owner turns remote login on" ;;
-  *) say "      remote login: off" ;;
-esac
+say "      remote login: off, and no login key is in the image"
 # The helper for remote login and sound. The owner turns remote login on in the setup or under My Box.
 sed -e "s|@APP_DIR@|$app_dir|g" -e "s|@ACCOUNT@|$account|g" /usb/statecraft-box-control.service > "$R/etc/systemd/system/statecraft-box-control.service"
 in_root systemctl enable statecraft-box-control.service >/dev/null 2>&1

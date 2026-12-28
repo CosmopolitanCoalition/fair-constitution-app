@@ -23,8 +23,6 @@
 #   CGA_READY_NAME         the file name of the image (default statecraft-<commit>.img)
 #   CGA_READY_WORK_VOLUME  the Docker volume of the work (default statecraft_ready_work)
 #   CGA_READY_DB_VOLUME    the Docker volume of the database (default statecraft_ready_db)
-#   CGA_READY_DESK_KEY     a file with ONE public key. Remote login is then on for that key in
-#                          this image. Leave it out for an image that other people get.
 #   CGA_USB_ACCOUNT, CGA_USB_APP_DIR, CGA_USB_DEBIAN_IMAGE   as in build-usb.sh
 # Exit codes: 2 a setting or a program is missing, 7 a step failed.
 set -uo pipefail
@@ -57,13 +55,6 @@ case "$PAYLOAD" in
   *) [ -f "$PAYLOAD/images/images.list" ] || die 2 "no payload in $PAYLOAD (run build-usb.sh first)"
      pay=(-v "$(host "$PAYLOAD"):/payload:ro") ;;
 esac
-KEY=""
-if [ -n "${CGA_READY_DESK_KEY:-}" ]; then
-  [ -f "$CGA_READY_DESK_KEY" ] || die 2 "the key file $CGA_READY_DESK_KEY is missing"
-  KEY="$(head -n 1 "$CGA_READY_DESK_KEY" | tr -d '\r')"
-  case "$KEY" in ssh-ed25519\ *|ssh-rsa\ *|ecdsa-sha2-*) ;; *) die 2 "the key file does not hold a public key" ;; esac
-  say "Remote login is ON in this image, for the key of $CGA_READY_DESK_KEY. Do not give this image to other people."
-fi
 mkdir -p "$OUT"
 docker volume inspect "$WORK" >/dev/null 2>&1 || docker volume create "$WORK" >/dev/null || die 7 "the work volume could not be made"
 usb=(-v "$(host "$HERE"):/usb:ro")
@@ -85,7 +76,7 @@ docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$WORK:/work" "$
 
 step 2 "The system: Debian, the programs, the code and the container images"
 docker run --rm --privileged -v "$WORK:/work" "${usb[@]}" "${pay[@]}" \
-  -e "READY_ACCOUNT=$ACCOUNT" -e "READY_APP_DIR=$APP_DIR" -e "READY_LIGHT_VERSION=${light##*:}" -e "READY_DESK_KEY=$KEY" \
+  -e "READY_ACCOUNT=$ACCOUNT" -e "READY_APP_DIR=$APP_DIR" -e "READY_LIGHT_VERSION=${light##*:}" \
   "$DEB" sh /usb/ready-root.sh || die 7 "the system could not be made"
 
 step 3 "The image of the stick"

@@ -20,9 +20,10 @@ bash scripts/install/usb/build-ready.sh
 
 The steps on the box that builds: `ready-db.sh` (the database, the long step), `ready-root.sh` (the system
 tree), `ready-pack.sh` (the image). Each step is kept, so a second run goes on after the last finished step.
-The image is a plain disk image (`.img`). A writing program has one way to write it, and no file is cut.
-Remote login is off in the image. `CGA_READY_DESK_KEY` makes a private image with one login key; never give
-that image to other people.
+The image is an ISO file with the start programs of the Debian stick. The database is in pieces under 4 GB,
+which the installer reads as one stream. Remote login is off in the image and no login key is in it. The owner
+turns remote login on in the first start or under My Box; the box then makes the password and the key and
+shows them on its screen.
 
 ## The older installer (Debian installer and first-start install)
 

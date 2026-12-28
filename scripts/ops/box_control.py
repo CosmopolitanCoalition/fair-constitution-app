@@ -5,7 +5,7 @@ The app never touches the system. It writes what the owner chose to ask.json in 
 storage/app/box-control. This helper runs on the box itself, as root, reads the choice, does it, and
 writes what it sees to seen.json. app/Services/Node/BoxControl.php owns both files on the side of the app.
 
-  ask.json   {"id": 7, "remote_login": {"on": true, "password_hash": "$6$..."},
+  ask.json   {"id": 7, "remote_login": {"on": true, "password_hash": "$6$...", "public_key": "ssh-ed25519 ..."},
               "sound": {"sink": "<name from seen.json>", "volume": 60, "mute": false}}
              Every part is optional. A password comes only as a SHA-512 hash, never as text.
   seen.json  {"at": <time>, "done": 7,
@@ -13,7 +13,7 @@ writes what it sees to seen.json. app/Services/Node/BoxControl.php owns both fil
               "sound": {"available", "sinks": [{"name", "label", "default"}], "volume", "mute"}}
 
 Remote login (SSH) is off until the owner turns it on. With it on, the account of the box may log in
-with its key (when the box has one) or with the password the owner set, and may use sudo. With it off,
+with the key or the password that the app made at that moment, and may use sudo. With it off,
 the SSH service is stopped and the sudo line is removed.
 
 Sound: an output is a plug of a sound card (HDMI, the headphone plug, a USB speaker). Choosing one
@@ -40,6 +40,7 @@ STATE = "/var/lib/statecraft-box-control"
 SSHD_CONF = "/etc/ssh/sshd_config.d/10-statecraft.conf"
 SUDOERS = "/etc/sudoers.d/statecraft-remote-login"
 HASH = re.compile(r"^\$6\$(rounds=\d{4,9}\$)?[./0-9A-Za-z]{8,16}\$[./0-9A-Za-z]{86}$")
+KEY = re.compile(r"^ssh-ed25519 [A-Za-z0-9+/]{60,80}={0,2}( [A-Za-z0-9_.@-]{1,60})?$")
 NAME = re.compile(r"^[A-Za-z0-9_.:+-]{1,200}$")
 
 
@@ -144,6 +145,15 @@ def login_apply(user, ask):
     new_hash = ask.get("password_hash")
     if isinstance(new_hash, str) and HASH.match(new_hash):
         run(["usermod", "-p", new_hash, user.pw_name])
+    new_key = ask.get("public_key")
+    if isinstance(new_key, str) and KEY.match(new_key):
+        # The key the app made at this moment is the only key of the account.
+        folder = os.path.join(user.pw_dir, ".ssh")
+        os.makedirs(folder, mode=0o700, exist_ok=True)
+        write_file(os.path.join(folder, "authorized_keys"), new_key + "\n", 0o600)
+        os.chmod(folder, 0o700)
+        for path in (folder, os.path.join(folder, "authorized_keys")):
+            os.chown(path, user.pw_uid, user.pw_gid)
     if "on" not in ask:
         return
     if ask["on"] is True:
@@ -161,6 +171,11 @@ def login_apply(user, ask):
         run(["systemctl", "restart", "ssh.service"])
     elif ask["on"] is False:
         run(["systemctl", "disable", "--now", "ssh.service", "ssh.socket"])
+        # The key was made for this one time. It does not stay on the box.
+        try:
+            os.remove(os.path.join(user.pw_dir, ".ssh", "authorized_keys"))
+        except OSError:
+            pass
         try:
             os.remove(SUDOERS)
         except OSError:
