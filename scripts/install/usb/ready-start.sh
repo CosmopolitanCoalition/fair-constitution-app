@@ -46,11 +46,6 @@ trap 'rm -f "$SUDOERS"' EXIT
 as_account() { ( cd "$APP" && runuser -u "$ACCOUNT" -- "$@" ); }
 image_of() { awk -F'\t' -v p="$1" '$2 ~ p { print $2; exit }' "$P/images.list"; }
 
-# Remote login is on only in a build that was given a key (READY_DESK_KEY). Its keys are made here.
-if [ -f "$P/remote-login" ] && [ ! -f "$STATE/login.done" ]; then
-  ssh-keygen -A >> "$LOG" 2>&1 && systemctl enable --now ssh.service >> "$LOG" 2>&1 && : > "$STATE/login.done"
-fi
-
 i=0
 until docker info >/dev/null 2>&1; do
   i=$((i + 1)); [ "$i" -lt 120 ] || stop "Docker did not start"

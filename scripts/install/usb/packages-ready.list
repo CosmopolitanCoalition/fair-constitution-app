@@ -41,3 +41,7 @@ pipewire-audio
 alsa-utils
 # Remote login. It is installed and switched off. It has no keys until it is switched on.
 openssh-server
+sudo
+pulseaudio-utils
+wireplumber
+pipewire-pulse

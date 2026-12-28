@@ -182,6 +182,20 @@ if [ ! -f "$M/docker" ]; then
   : > "$M/docker"
 fi
 
+# A program that was added to the list after the system tree was made is installed here.
+missing=""
+for p in $(sed -e 's/#.*//' -e "s/@ARCH@/$(dpkg --print-architecture)/g" /usb/packages-ready.list); do
+  in_root dpkg-query -W -f='${Status}' "$p" 2>/dev/null | grep -q 'install ok installed' || missing="$missing $p"
+done
+if [ -n "$missing" ]; then
+  say "      programs added to the list:$missing"
+  rm -f "${R:?}/etc/resolv.conf"; cp /etc/resolv.conf "$R/etc/resolv.conf"
+  mount -t proc proc "$R/proc" 2>/dev/null || true
+  # shellcheck disable=SC2086
+  in_root sh -c "apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends $missing >/dev/null && apt-get clean"
+  umount "$R/proc" 2>/dev/null || true
+fi
+
 say "[root 6/6] Remote login, cleaning, and the start files"
 key="$(printf '%s' "${READY_DESK_KEY:-}" | tr -d '\r\n')"
 home="$R/home/$account"
@@ -192,10 +206,12 @@ case "$key" in
   ssh-ed25519\ *|ssh-rsa\ *|ecdsa-sha2-*)
     mkdir -p "$home/.ssh"; printf '%s\n' "$key" > "$home/.ssh/authorized_keys"
     chmod 700 "$home/.ssh"; chmod 600 "$home/.ssh/authorized_keys"; in_root chown -R "$account:$account" "/home/$account/.ssh"
-    : > "$R/opt/statecraft-ready/remote-login"
-    say "      remote login: ON for one key (a private build, not a public one)" ;;
+    say "      remote login: off. This image holds ONE login key (a private build, not a public one). The key works when the owner turns remote login on" ;;
   *) say "      remote login: off" ;;
 esac
+# The helper for remote login and sound. The owner turns remote login on in the setup or under My Box.
+sed -e "s|@APP_DIR@|$app_dir|g" -e "s|@ACCOUNT@|$account|g" /usb/statecraft-box-control.service > "$R/etc/systemd/system/statecraft-box-control.service"
+in_root systemctl enable statecraft-box-control.service >/dev/null 2>&1
 rm -f "${R:?}"/etc/ssh/ssh_host_*
 # The first start of a system switches on the services of its packages. Remote login stays off.
 mkdir -p "$R/etc/systemd/system-preset"
