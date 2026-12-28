@@ -1,0 +1,248 @@
+<?php
+
+namespace App\Services\Node;
+
+use Illuminate\Support\Str;
+
+/**
+ * Remote login (SSH) and the sound of this box, as the owner chooses them.
+ *
+ * The app never touches the system. It writes the choice to ask.json in the folder config('box_control.dir').
+ * The helper on the host (scripts/ops/box_control.py, the service statecraft-box-control) applies it and
+ * writes what it sees to seen.json. This class owns both files on the side of the app.
+ *
+ *   ask.json   {id, at, remote_login?: {on, password_hash?}, sound?: {sink?, volume?, mute?}}
+ *   seen.json  {at, done, remote_login: {...}, sound: {...}}   done = the id of the last ask it applied
+ *
+ * An ask that the helper has not applied yet is not lost when the next one comes: the next one carries it.
+ *
+ * The password is never kept. Only its SHA-512 crypt hash goes into ask.json, and the helper takes the
+ * hash out of the file after it used it.
+ */
+class BoxControl
+{
+    /** The helper writes about every 5 seconds. With nothing newer than this it does not run. */
+    public const SILENT_AFTER = 30;
+
+    public const PASSWORD_MIN = 10;
+
+    /** No character that looks like another one (0 and o, 1 and l and i). */
+    private const LETTERS = 'abcdefghjkmnpqrstuvwxyz23456789';
+
+    private const SALT = './0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+
+    /**
+     * What the pages show.
+     *
+     * helper   none (never seen), silent (it stopped) or on
+     * asked    a choice waits for the helper
+     * wanted   the choice that waits: {remote_login?: {on}, sound?: {sink?, volume?, mute?}}
+     *
+     * @return array<string, mixed>
+     */
+    public function state(): array
+    {
+        $seen = $this->seen();
+        $ask = $this->waiting($seen);
+        $wanted = [];
+        if (isset($ask['remote_login']['on'])) {
+            $wanted['remote_login'] = ['on' => $ask['remote_login']['on'] === true];
+        }
+        if (isset($ask['sound'])) {
+            $wanted['sound'] = $ask['sound'];
+        }
+
+        return [
+            'helper' => match (true) {
+                $seen === null => 'none',
+                ! $this->running($seen) => 'silent',
+                default => 'on',
+            },
+            'asked' => $ask !== null,
+            'wanted' => (object) $wanted,
+            'remote_login' => $seen['remote_login'] ?? self::login([]),
+            'sound' => $seen['sound'] ?? self::sound([]),
+        ];
+    }
+
+    /** Asks the helper to turn remote login on or off. Returns a sentence when that cannot be, else null. */
+    public function askRemoteLogin(bool $on, #[\SensitiveParameter] ?string $password = null): ?string
+    {
+        $seen = $this->seen();
+        if (($no = $this->missing($seen)) !== null) {
+            return $no;
+        }
+        if (! $seen['remote_login']['available']) {
+            return __('This box has no remote login program.');
+        }
+        if ($password !== null && mb_strlen($password) < self::PASSWORD_MIN) {
+            return __('The password needs at least 10 characters.');
+        }
+        $login = ['on' => $on] + ($password === null ? [] : ['password_hash' => self::hash($password)]);
+
+        return $this->ask(function (array $before) use ($login, $seen): array|string {
+            $login += array_intersect_key($before['remote_login'] ?? [], ['password_hash' => true]);
+            if ($login['on'] && ! isset($login['password_hash']) && ! $seen['remote_login']['has_password'] && ! $seen['remote_login']['has_key']) {
+                return __('Remote login needs a password first.');
+            }
+
+            return ['remote_login' => $login] + $before;
+        });
+    }
+
+    /** Asks the helper for an output, a volume (0 to 100) or mute. Null leaves a part as it is. */
+    public function askSound(?string $sink, ?int $volume, ?bool $mute): ?string
+    {
+        $seen = $this->seen();
+        if (($no = $this->missing($seen)) !== null) {
+            return $no;
+        }
+        if (! $seen['sound']['available']) {
+            return __('This box found no sound output.');
+        }
+        if ($sink !== null && ! in_array($sink, array_column($seen['sound']['sinks'], 'name'), true)) {
+            return __('That sound output is not there any more. Choose another one.');
+        }
+        $sound = array_filter(['sink' => $sink, 'volume' => $volume === null ? null : max(0, min(100, $volume)), 'mute' => $mute], fn ($x) => $x !== null);
+        if ($sound === []) {
+            return null;
+        }
+
+        return $this->ask(fn (array $before): array => ['sound' => $sound + ($before['sound'] ?? [])] + $before);
+    }
+
+    /** A strong password that a person can read off a screen: four groups of five characters. */
+    public static function makePassword(): string
+    {
+        return implode('-', array_map(fn () => self::random(self::LETTERS, 5), range(1, 4)));
+    }
+
+    private static function hash(#[\SensitiveParameter] string $password): string
+    {
+        return crypt($password, '$6$rounds=656000$'.self::random(self::SALT, 16).'$');
+    }
+
+    private static function random(string $from, int $length): string
+    {
+        $out = '';
+        for ($i = 0; $i < $length; $i++) {
+            $out .= $from[random_int(0, strlen($from) - 1)];
+        }
+
+        return $out;
+    }
+
+    /** What stands in the way of every choice, or null. */
+    private function missing(?array $seen): ?string
+    {
+        return match (true) {
+            $seen === null => __('This box has no helper for these controls.'),
+            ! $this->running($seen) => __('The helper for these controls does not answer now.'),
+            default => null,
+        };
+    }
+
+    private function running(array $seen): bool
+    {
+        return now()->getTimestamp() - $seen['at'] <= self::SILENT_AFTER;
+    }
+
+    /** The ask that the helper has not applied yet, or null. */
+    private function waiting(?array $seen): ?array
+    {
+        $ask = $this->read('ask.json');
+
+        return is_int($ask['id'] ?? null) && $ask['id'] > ($seen['done'] ?? 0) ? $ask : null;
+    }
+
+    /**
+     * Writes the next ask. $next gets the parts that still wait and gives all parts of the new ask, or a
+     * sentence that refuses it. One request at a time, so two choices at the same moment both arrive.
+     */
+    private function ask(\Closure $next): ?string
+    {
+        $dir = (string) config('box_control.dir');
+        $cannot = __('This box cannot write your choice for the helper.');
+        if (! is_dir($dir)) {
+            if (! @mkdir($dir, 0770, true) && ! is_dir($dir)) {
+                return $cannot;
+            }
+            @chmod($dir, 0770);
+        }
+        $lock = @fopen($dir.'/.lock', 'c');
+        if ($lock === false || ! flock($lock, LOCK_EX)) {
+            return $cannot;
+        }
+        try {
+            $seen = $this->seen();
+            $before = array_intersect_key($this->waiting($seen) ?? [], ['remote_login' => true, 'sound' => true]);
+            $parts = $next($before);
+            if (is_string($parts)) {
+                return $parts;
+            }
+            $last = $this->read('ask.json')['id'] ?? 0;
+            $id = max(is_int($last) ? $last : 0, $seen['done'] ?? 0) + 1;
+
+            return $this->write($dir, ['id' => $id, 'at' => now()->getTimestamp()] + $parts) ? null : $cannot;
+        } finally {
+            fclose($lock);
+        }
+    }
+
+    private function write(string $dir, array $ask): bool
+    {
+        $new = $dir.'/.ask.'.Str::random(12);
+        // The mode is set before the words go in, so the hash is never in a file that everybody reads.
+        if (@touch($new) && @chmod($new, 0660) && @file_put_contents($new, (string) json_encode($ask)) !== false && @rename($new, $dir.'/ask.json')) {
+            return true;
+        }
+        @unlink($new);
+
+        return false;
+    }
+
+    private function read(string $name): ?array
+    {
+        $file = config('box_control.dir').'/'.$name;
+        clearstatcache(true, $file);
+        $raw = is_file($file) ? json_decode((string) @file_get_contents($file), true) : null;
+
+        return is_array($raw) ? $raw : null;
+    }
+
+    /** The file of the helper, with values of a known shape only. Null when there is none. */
+    private function seen(): ?array
+    {
+        $raw = $this->read('seen.json');
+        if (! is_int($raw['at'] ?? null)) {
+            return null;
+        }
+
+        return ['at' => $raw['at'], 'done' => is_int($raw['done'] ?? null) ? $raw['done'] : 0,
+            'remote_login' => self::login((array) ($raw['remote_login'] ?? [])), 'sound' => self::sound((array) ($raw['sound'] ?? []))];
+    }
+
+    private static function login(array $x): array
+    {
+        return [
+            'available' => ($x['available'] ?? false) === true, 'on' => ($x['on'] ?? false) === true,
+            'has_password' => ($x['has_password'] ?? false) === true, 'has_key' => ($x['has_key'] ?? false) === true,
+            'account' => is_string($x['account'] ?? null) ? mb_substr($x['account'], 0, 64) : '',
+            'addresses' => array_values(array_filter((array) ($x['addresses'] ?? []), fn ($a) => is_string($a) && filter_var($a, FILTER_VALIDATE_IP) !== false)),
+            'port' => is_int($x['port'] ?? null) && $x['port'] >= 1 && $x['port'] <= 65535 ? $x['port'] : 22,
+        ];
+    }
+
+    private static function sound(array $x): array
+    {
+        $sinks = array_filter((array) ($x['sinks'] ?? []), fn ($s) => is_array($s) && is_string($s['name'] ?? null) && $s['name'] !== '');
+
+        return [
+            'available' => ($x['available'] ?? false) === true,
+            'sinks' => array_values(array_map(fn ($s) => ['name' => $s['name'],
+                'label' => is_string($s['label'] ?? null) && $s['label'] !== '' ? mb_substr($s['label'], 0, 120) : $s['name'], 'default' => ($s['default'] ?? false) === true], $sinks)),
+            'volume' => is_int($x['volume'] ?? null) ? max(0, min(100, $x['volume'])) : null,
+            'mute' => is_bool($x['mute'] ?? null) ? $x['mute'] : null,
+        ];
+    }
+}

@@ -29,6 +29,7 @@ class NodeSurfacePagesTest extends TestCase
         '/node/health' => 'Node/Health',
         '/node/data' => 'Node/Data',
         '/node/exposed' => 'Node/Exposed',
+        '/node/controls' => 'Node/Controls',
         '/node/network' => 'Node/PrivateNetwork',
         '/node/my-devices' => 'Node/MyDevices',
         '/node/bundles' => 'Node/Bundles',

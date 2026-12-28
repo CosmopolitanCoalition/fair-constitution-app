@@ -213,6 +213,7 @@ const PAGE_ROWS = [
     { id: 'node-local-names', label: 'Names at home', icon: 'globe', href: '/node/local-names', area: 'mynode', labelKey: 'c_personal.lcn_title' },
     // W-1112: the open ports of this box and its firewall.
     { id: 'node-exposed', label: 'What is open', icon: 'shield', href: '/node/exposed', area: 'mynode', labelKey: 'c_personal.exp_title' },
+    { id: 'node-controls', label: 'Remote login and sound', icon: 'sliders', href: '/node/controls', area: 'mynode', labelKey: 'c_personal.bxc_title' },
     // W-1112: the private network between linked boxes.
     { id: 'node-network', label: 'Private network', icon: 'link', href: '/node/network', area: 'mynode', labelKey: 'c_personal.pvn_title' },
     { id: 'node-my-devices', label: 'My phones and computers', icon: 'phone', href: '/node/my-devices', area: 'mynode', labelKey: 'c_personal.pdv_title' },
@@ -520,6 +521,7 @@ const SETTINGS_MENU = [
     ['zone', 'node-zone', 'znr_nav', 'operator'],
     ['local_names', 'node-local-names', 'lcn_title', 'operator'],
     ['exposed', 'node-exposed', 'exp_title', 'operator'],
+    ['box_controls', 'node-controls', 'bxc_title', 'operator'],
     ['private_network', 'node-network', 'pvn_title', 'operator'],
     ['my_devices', 'node-my-devices', 'pdv_title'],
     ['signing', 'node-signing', 'sgp_title', 'operator'],
@@ -654,7 +656,7 @@ const SETTINGS_GROUP_OF = {
     'household': 'share', 'sharing': 'share', 'join-approval': 'share', 'folders': 'share', 'own-sync': 'share', 'copies': 'share', 'post-copies': 'share',
     'posts': 'posts', 'open-profile': 'posts', 'sites': 'posts', 'toolkits': 'posts', 'articles': 'posts', 'outside': 'posts', 'mail': 'posts',
     'boxes': 'box', 'domains': 'box', 'runs-where': 'box', 'mesh-health': 'box', 'two-node-check': 'box', 'node-care': 'box', 'record-translation': 'box',
-    'people': 'box', 'backups': 'box', 'reach': 'box', 'local_names': 'box', 'signing': 'box', 'exposed': 'box', 'private_network': 'box', 'my_devices': 'screens', 'zone': 'box', 'assistant_shared': 'box', 'agent': 'box', 'commands': 'box', 'lab': 'box',
+    'people': 'box', 'backups': 'box', 'reach': 'box', 'local_names': 'box', 'signing': 'box', 'exposed': 'box', 'box_controls': 'box', 'private_network': 'box', 'my_devices': 'screens', 'zone': 'box', 'assistant_shared': 'box', 'agent': 'box', 'commands': 'box', 'lab': 'box',
 };
 
 export const SETTINGS_NAV = SETTINGS_MENU.map(([key, page, text, who]) => ({

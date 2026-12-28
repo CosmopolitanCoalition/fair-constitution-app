@@ -338,12 +338,12 @@ test('each menu is made from the rows', () => {
         assert.equal(new Set(list).size, list.length);
     }
     // The node page routes have a row (four merged pages only redirect), and the Settings list keeps its 30 items.
-    assert.equal(PAGES.filter((page) => page.href?.startsWith('/node')).length, 25); // row W-1115 added /node/signing; work row W-1112 added /node/exposed, /node/network and /node/my-devices; lane names-mail (W-0673) added /node/local-names; lane media-worker (W-0633) added /node/media-worker; lane satellite-node added /node/kind; work row W-1111 added /node/code
+    assert.equal(PAGES.filter((page) => page.href?.startsWith('/node')).length, 26); // the box controls added /node/controls; row W-1115 added /node/signing; work row W-1112 added /node/exposed, /node/network and /node/my-devices; lane names-mail (W-0673) added /node/local-names; lane media-worker (W-0633) added /node/media-worker; lane satellite-node added /node/kind; work row W-1111 added /node/code
     // Desk, fleet 14 merge: Map, Economy achievements and Record translation make forty-seven items.
     // Lane account-close-export (W-0651): My data makes forty-eight.
     // Lane home-shares (W-0729, W-0723): Home folders and Your other nodes make forty-nine.
-    assert.equal(SETTINGS_NAV.length, 66); // W-1120 added Sign-up credits; W-1118 added Outside chats; W-1117 added Outside money; row W-1115 added Signing program; W-1114 added the open profile; work row W-1112 added What is open, Private network and My phones and computers; lane names-mail added Names at home; fleet 16 added mail; fleet 17 added six; W-1050 added Toolkits; W-1108 added Connections to offer
-    assert.equal(SETTINGS_NAV.filter((item) => item.operator).length, 13);
+    assert.equal(SETTINGS_NAV.length, 67); // the box controls added Remote login and sound; W-1120 added Sign-up credits; W-1118 added Outside chats; W-1117 added Outside money; row W-1115 added Signing program; W-1114 added the open profile; work row W-1112 added What is open, Private network and My phones and computers; lane names-mail added Names at home; fleet 16 added mail; fleet 17 added six; W-1050 added Toolkits; W-1108 added Connections to offer
+    assert.equal(SETTINGS_NAV.filter((item) => item.operator).length, 14);
 });
 
 test('the menu list files hold no address of their own', () => {

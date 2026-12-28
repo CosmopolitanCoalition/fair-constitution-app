@@ -3,6 +3,7 @@
  * words on screen, and the speech volume. Kept by HearingStep. */
 import { reactive } from 'vue'
 import { useI18n } from 'vue-i18n'
+import BoxSetupHelp from '@/Components/FirstStart/BoxSetupHelp.vue'
 import FsHead from '@/Components/FirstStart/FsHead.vue'
 import FsOption from '@/Components/FirstStart/FsOption.vue'
 import FsSwitch from '@/Components/FirstStart/FsSwitch.vue'
@@ -32,6 +33,7 @@ function volume(n) { v.volume = n; save() }
 <template>
     <FsHead :eyebrow="t('c_firststart.ch_seeing')" :title="t('c_firststart.hearing_title')" :lede="t('c_firststart.hearing_lede')" />
     <FsSwitch icon="music" :on="props.flow.sound.all" :title="t('c_firststart.sounds')" :desc="t('c_firststart.sounds_d')" @flip="flipSounds" />
+    <BoxSetupHelp :flow="props.flow" only="sound" />
     <FsSwitch icon="captions" :on="v.captions" :title="t('c_firststart.captions')" :desc="t('c_firststart.captions_d')" @flip="flipCaptions" />
     <h2 id="fs-vol" class="fs-h2">{{ t('c_firststart.volume') }}</h2>
     <div class="fs-opts fs-opts--compact" role="radiogroup" aria-labelledby="fs-vol" style="margin-top:0">

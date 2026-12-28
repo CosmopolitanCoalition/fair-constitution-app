@@ -121,6 +121,7 @@ export const PAGE_LEARN = {
     'node-zone': { controls: ['c_personal.znr_save', 'c_personal.znr_children_title', 'c_personal.znr_relay_end'], go: ['settings-boxes', 'node-local-names'] },
     'node-local-names': { controls: ['c_personal.lcn_start', 'c_personal.lcn_entries_title', 'c_personal.lcn_test'], go: ['node-zone', 'node-reach'] },
     'node-exposed': { controls: ['c_personal.exp_start', 'c_personal.exp_odd_title', 'c_personal.exp_keep'], go: ['node-reach', 'node-bundles'] },
+    'node-controls': { controls: ['c_personal.bxc_login_title', 'c_personal.bxc_password_new', 'c_personal.bxc_test'], go: ['node-exposed', 'settings-sound'] },
     'node-network': { controls: ['c_personal.pvn_start', 'c_personal.pvn_join_button', 'c_personal.pvn_move_title'], go: ['settings-boxes', 'node-exposed'] },
     'node-my-devices': { controls: ['c_personal.pdv_start', 'c_personal.pdv_add', 'c_personal.pdv_remove'], go: ['node-network', 'node-exposed'] },
     'node-signing': { controls: ['c_personal.sgp_start', 'c_personal.sgp_open', 'c_personal.sgp_test'], go: ['node-bundles', 'node-reach'] },

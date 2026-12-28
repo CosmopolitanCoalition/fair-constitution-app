@@ -6,6 +6,7 @@
  * first word stays. */
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import BoxSetupHelp from '@/Components/FirstStart/BoxSetupHelp.vue'
 
 const props = defineProps({ flow: { type: Object, required: true } })
 const { t } = useI18n()
@@ -31,4 +32,5 @@ onBeforeUnmount(() => { if (timer) clearInterval(timer) })
     </p>
     <h1 id="fs-h" class="fs-h" tabindex="-1">{{ title }}</h1>
     <p class="fs-lede">{{ t('c_firststart.welcome_lede') }}</p>
+    <BoxSetupHelp :flow="props.flow" />
 </template>
