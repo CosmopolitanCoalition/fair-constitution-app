@@ -14,15 +14,19 @@ It runs on a PC that was started from the stick, as root, and listens only on th
                       erases that disk and copies Statecraft to it
   POST /api/restart   restarts the PC        POST /api/off   switches the PC off
 
+When the copy is done and the USB drive is taken out, it restarts the PC by itself.
+
 A request that changes something needs the header X-Statecraft: 1, so no other page can send it.
 """
+import ctypes
 import http.server
 import json
 import os
 import re
 import subprocess
-import time
 import sys
+import threading
+import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 MEDIUM = os.environ.get("READY_MEDIUM", "/run/live/medium")
@@ -30,6 +34,7 @@ STATE = os.environ.get("READY_STATE", "/run/statecraft-install")
 TARGET = os.environ.get("READY_TARGET", "/mnt/statecraft-target")
 PORT = int(os.environ.get("READY_PORT", "8080"))
 RUN = {"proc": None}
+TRIGGER = {"fd": -1}
 
 
 def conf():
@@ -165,20 +170,69 @@ def state():
     return {"phase": phase, "percent": percent, "error": error, "need_bytes": need_bytes()}
 
 
+def hold():
+    """Keep this program whole in the memory of the PC, and open the restart door of the kernel.
+
+    The person takes the USB drive out at the end. From then on nothing more can be read from the
+    stick: a part of a program that is not in memory yet cannot be loaded. So every part is loaded
+    and held now, while the stick is in.
+    """
+    try:
+        TRIGGER["fd"] = os.open("/proc/sysrq-trigger", os.O_WRONLY)
+    except OSError:
+        pass
+    try:
+        ctypes.CDLL(None).mlockall(3)  # the parts loaded now, and the parts loaded later
+    except (OSError, AttributeError):
+        pass
+
+
 def leave(how):
     """Restart ("b") or switch off ("o") the PC at once, by the kernel.
 
-    The person has taken the USB drive out, so the programs of the stick are gone and a normal
-    shutdown cannot run: it hangs on a black screen. Nothing is lost here: the stick is read-only
-    and ready-install.sh has closed the disk of the PC and written everything to it.
+    A normal shutdown cannot run with the USB drive out: it hangs on a black screen. Nothing is
+    lost here: the stick is read-only, and ready-install.sh has closed the disk of the PC and
+    written everything to it before the page says that the copy is done.
     """
     try:
-        os.sync()
-        time.sleep(1)
-        with open("/proc/sysrq-trigger", "w") as f:
-            f.write(how)
+        os.write(TRIGGER["fd"], how.encode())
     except OSError:
         subprocess.Popen(["systemctl", "reboot" if how == "b" else "poweroff", "--force", "--force"])
+
+
+def stick():
+    """The name of the part of the USB drive the PC was started from, for example sdb1."""
+    try:
+        with open("/proc/mounts", encoding="utf-8") as f:
+            for line in f:
+                part = line.split()
+                if len(part) > 1 and part[1] == MEDIUM and part[0].startswith("/dev/"):
+                    return os.path.basename(part[0])
+    except OSError:
+        pass
+    return ""
+
+
+def phase_now():
+    try:
+        with open(os.path.join(STATE, "phase"), encoding="utf-8") as f:
+            return f.read().strip()
+    except OSError:
+        return "idle"
+
+
+def watch():
+    """When the copy is done and the person takes the USB drive out, the PC restarts by itself."""
+    name = stick()
+    if not name:
+        return
+    here = "/sys/class/block/" + name
+    while True:
+        time.sleep(1)
+        if not os.path.exists(here) and phase_now() == "done":
+            time.sleep(2)
+            leave("b")
+            return
 
 
 class Page(http.server.BaseHTTPRequestHandler):
@@ -261,6 +315,8 @@ class Page(http.server.BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     http.server.ThreadingHTTPServer.allow_reuse_address = True
+    hold()
+    threading.Thread(target=watch, daemon=True).start()
     try:
         http.server.ThreadingHTTPServer(("127.0.0.1", PORT), Page).serve_forever()
     except KeyboardInterrupt:
