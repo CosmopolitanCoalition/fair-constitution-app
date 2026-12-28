@@ -23,7 +23,7 @@ PORT = int(os.environ.get("READY_STATUS_PORT", "8079"))
 BOOT = time.time()
 ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
 STEP = re.compile(r"^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d \[(\d)/3\]")
-SUB = re.compile(r"\[(\d)/5\] *(.*)")
+SUB = re.compile(r"^\[(\d)/5\] ")
 
 
 def active(unit):
@@ -57,6 +57,36 @@ def read_only():
     return False
 
 
+SEEN = {"pos": 0, "step": 0, "sub": 0, "rest": b""}
+
+
+def steps():
+    """The step and the part of step 2 the log has reached. Each call reads only the new lines."""
+    try:
+        size = os.path.getsize(LOG)
+        if size < SEEN["pos"]:
+            SEEN.update(pos=0, step=0, sub=0, rest=b"")
+        with open(LOG, "rb") as f:
+            f.seek(SEEN["pos"])
+            new = f.read(4 << 20)
+    except OSError:
+        return SEEN["step"], SEEN["sub"]
+    SEEN["pos"] += len(new)
+    whole = (SEEN["rest"] + new).split(b"\n")
+    SEEN["rest"] = whole.pop()[-4000:]
+    for raw in whole:
+        l = ANSI.sub("", raw.decode("utf-8", "replace")).strip()
+        m = STEP.match(l)
+        if m:
+            SEEN["step"], SEEN["sub"] = int(m.group(1)), 0
+            continue
+        if SEEN["step"] == 2 and len(l) < 300:
+            m = SUB.match(l)
+            if m:
+                SEEN["sub"] = int(m.group(1))
+    return SEEN["step"], SEEN["sub"]
+
+
 def state():
     done = os.path.exists(os.path.join(STATE, "done"))
     out = {"done": done, "step": "system", "sub": 0, "line": "", "since": int(time.time() - BOOT), "quiet": None, "stopped": ""}
@@ -73,11 +103,7 @@ def state():
         age = None
     text = ANSI.sub("", tail(LOG))
     lines = [l.strip() for l in text.splitlines() if l.strip()]
-    step = 0
-    for l in lines:
-        m = STEP.match(l)
-        if m:
-            step = int(m.group(1))
+    step, sub = steps()
     ready = active("statecraft-ready.service")
     if ready not in ("activating", "active") or age is None or not lines:
         # The first start has not written a line in this start of the box: the box is before it.
@@ -94,10 +120,7 @@ def state():
     out["quiet"] = int(age)
     out["step"] = {1: "database", 2: "parts", 3: "voice"}.get(step, "docker")
     if step == 2:
-        for l in lines:
-            m = SUB.search(l)
-            if m:
-                out["sub"] = int(m.group(1))
+        out["sub"] = sub
     last = lines[-1]
     # A line of a program is shown as a sign of work. A line that could hold a secret is not.
     if re.search(r"(?i)password|secret|token|key", last):
