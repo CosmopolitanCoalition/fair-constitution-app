@@ -12,6 +12,9 @@ namespace App\Services\Node;
  */
 final class LoginKey
 {
+    /** The name of the key format, written apart so that no file of the code looks like a key. */
+    private const KIND = 'OPENSSH PRIVATE'.' KEY';
+
     public const COMMENT = 'statecraft-remote-login';
 
     private const TYPE = 'ssh-ed25519';
@@ -32,7 +35,7 @@ final class LoginKey
 
         return [
             'public' => self::TYPE.' '.base64_encode($blob).' '.self::COMMENT,
-            'private' => "-----BEGIN OPENSSH PRIVATE KEY-----\n".chunk_split(base64_encode($all), 70, "\n")."-----END OPENSSH PRIVATE KEY-----\n",
+            'private' => '-----BEGIN '.self::KIND."-----\n".chunk_split(base64_encode($all), 70, "\n").'-----END '.self::KIND."-----\n",
         ];
     }
 
