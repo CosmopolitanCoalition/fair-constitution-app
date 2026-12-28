@@ -44,6 +44,11 @@ return new class extends Migration
             $t->string('claim_hash', 64)->nullable();
             $t->timestampTz('claimed_at')->nullable();
             $t->boolean('claim_outside')->default(false);
+            // The hand-over to a phone (2026_12_28_160000 adds them to a table made before): the hash of the
+            // code, its end, and the hash of the token of the screen that offered it (BoxClaim::offer).
+            $t->string('handover_hash', 64)->nullable();
+            $t->timestampTz('handover_ends_at')->nullable();
+            $t->string('handover_by', 64)->nullable();
             $t->timestampTz('finished_at')->nullable();
             $t->timestampsTz();
             // The one lookup of the engine: a holder's run of a flow in a mode for a subject.

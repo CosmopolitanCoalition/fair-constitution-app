@@ -13,6 +13,7 @@ use App\Services\Flows\FlowRefusal;
 use App\Services\Flows\FlowRegistry;
 use App\Services\Flows\FlowRuns;
 use App\Services\Flows\FlowSpeech;
+use App\Services\Node\BoxAddress;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -41,6 +42,10 @@ use Symfony\Component\HttpFoundation\Response as HttpResponse;
  * Every API call takes ?mode=real|practice and ?subject= (query or body); the default is real, ''.
  * A practice run rehearses its acts and reads (FlowActs, Practice/Rehearsal): nothing is saved but
  * the practice run itself and, when it finishes, the person's practice completion.
+ *
+ *   POST /api/flows/{flow}/handover       a run the box holds: a code to go on, on a phone; {url, seconds}
+ *   POST /api/flows/{flow}/handover/take  {code}           the phone takes the run
+ *   POST /api/flows/{flow}/handover/back                   the screen that offered it goes on again
  *
  * Who may call: a signed-in person, on their own runs (the holder is derived from the session,
  * never sent). A guest only when the host of the flow says the box holds the run (FlowHost::holder:
@@ -80,7 +85,8 @@ class FlowController extends Controller
         } catch (FlowRefusal $e) {
             if ($e->status === 423) {
                 // Another device runs this box's flow: this one reads nothing of it.
-                return Inertia::render('Flows/Held', ['minutes' => BoxClaim::minutes()]);
+                return Inertia::render('Flows/Held', ['minutes' => BoxClaim::minutes(), 'flow' => (string) $def['id'],
+                    'go_on_here' => BoxClaim::mayGoOnHere($request, $this->runs->row($def, $holder))]);
             }
             abort($e->status, $e->getMessage());
         }
@@ -181,6 +187,49 @@ class FlowController extends Controller
         }
 
         return $res;
+    }
+
+    /** The address a phone opens to go on with this run (BoxClaim has the rules), or no address. */
+    public function handover(Request $request, string $flow): JsonResponse
+    {
+        [$def, $holder] = $this->resolve($request, $flow);
+        // Only the home-network address of the box: the code works nowhere else.
+        $lan = $holder->isPerson() ? null : BoxAddress::lan();
+        $code = $lan === null ? null : BoxClaim::offer($request, $this->runs->row($def, $holder));
+        if ($code === null) {
+            return response()->json(['url' => null, 'seconds' => null]);
+        }
+        $path = FlowHosts::of($def)->path($def) ?? '/flows/'.$def['id'];
+
+        // Seconds, not a time: the clock of the screen that shows the code may be wrong.
+        return response()->json(['url' => $lan.$path.'#'.$code, 'seconds' => BoxClaim::HANDOVER_MINUTES * 60])->header('Cache-Control', 'no-store');
+    }
+
+    public function takeOver(Request $request, string $flow): JsonResponse
+    {
+        $d = $request->validate(['code' => ['required', 'string', 'max:40']]);
+
+        return $this->claim($request, $flow, fn (object $row) => BoxClaim::takeOver($request, $row, $d['code']));
+    }
+
+    public function goOnHere(Request $request, string $flow): JsonResponse
+    {
+        return $this->claim($request, $flow, fn (object $row) => BoxClaim::goOnHere($request, $row));
+    }
+
+    private function claim(Request $request, string $flow, \Closure $fn): JsonResponse
+    {
+        [$def, $holder] = $this->resolve($request, $flow);
+        try {
+            if ($holder->isPerson()) {
+                throw new FlowRefusal(__('The setup of this box is on an account already.'), 409);
+            }
+            $fn($this->runs->row($def, $holder));
+        } catch (FlowRefusal $e) {
+            return response()->json(['message' => $e->getMessage()], $e->status);
+        }
+
+        return response()->json(['here' => true]);
     }
 
     public function act(Request $request, string $flow, string $step): JsonResponse

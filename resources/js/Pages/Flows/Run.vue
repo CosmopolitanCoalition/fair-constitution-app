@@ -77,6 +77,7 @@ import StatecraftLogo from '@/Components/Brand/StatecraftLogo.vue'
 import * as sound from '@/firstStart/sound.js'
 import { createNavigator } from '@/flows/navigator.js'
 import { createRunClient } from '@/flows/runClient.js'
+import { codeOf } from '@/flows/handover.js'
 import { createFollower } from '@/flows/follow.js'
 import { flowView, screenName } from '@/flows/flowView.js'
 import { entryTarget, guardsGo, isBackKey } from '@/flows/frameInput.js'
@@ -135,6 +136,8 @@ const api = createRunClient({
     // The box was set up on a phone while this screen stood on an old step: the first account has no password
     // as a rule, so this screen signs in with a short code.
     onSignIn: props.definition.id === 'first-start' && !usePage().props.auth?.user ? () => { if (!ownAccount()) window.location.assign('/pair') } : null,
+    // The setup went on, on another device: the page opens again and says so (Held.vue).
+    onHeld: !props.signed_in && !props.tour ? () => { if (!leaving.value) { leaving.value = true; sound.silence(); window.location.reload() } } : null,
 })
 const state = reactive({})
 const nav = createNavigator({ definition: props.definition, run: props.run, api, state })
@@ -432,6 +435,8 @@ const flow = computed(() => {
             confirm: (fn) => { if (id) confirmers[id] = fn },
             signIn: () => { signedIn.value = true; nav.signIn() },
             begin,
+            // The QR code to go on, on a phone (Components/FirstStart/PhoneHere.vue): only a run the box holds.
+            offerPhone: !props.signed_in && !props.tour && props.run.mode === 'real' ? () => api.offerPhone() : null,
             setSound: setSoundState,
             hear,
             // W-1024: what the acts of the tour will send sealed, from what this step read. A ballot screen shows it: the run never holds it.
@@ -668,6 +673,15 @@ function onKey(e) {
         if (!guardsGo(step.value)) goNext()
     }
 }
+/* This device came with the code of the box's screen, and no device has the run yet: it takes the run now.
+ * With a code that does not work, the run is still open to this device: the page goes on. */
+async function takeWithCode() {
+    const code = codeOf(window.location?.hash)
+    if (!code || props.signed_in || props.tour) return
+    const taken = await api.takeOver(code).then(() => true, () => false)
+    window.history?.replaceState?.(window.history.state, '', window.location.pathname)
+    if (taken) { leaving.value = true; window.location.reload() }
+}
 const onPointer = () => { lastKeyboard.value = false; wake() }
 // The welcome look never scrolls the page; a scroll that a browser makes anyway (focus, find in page) is undone.
 const keepPageStill = () => { if (window.scrollX || window.scrollY) window.scrollTo(0, 0) }
@@ -695,6 +709,7 @@ onMounted(() => {
     window.visualViewport?.addEventListener?.('resize', fitViewport)
     window.visualViewport?.addEventListener?.('scroll', fitViewport)
     follower.start()
+    takeWithCode()
     if (!state.at) finish() // no step shows for this run: go on
     // Lane T1: the tour plays on by itself when the viewer has started it; after a page load it waits for Play.
     else if (player && heard.value) nextTick(() => player.play())
