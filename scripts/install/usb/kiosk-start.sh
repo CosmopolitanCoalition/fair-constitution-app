@@ -1,0 +1,24 @@
+#!/bin/sh
+# kiosk-start.sh - starts the screen of the box (the service statecraft-kiosk runs it).
+#
+# The screen is drawn with the graphics part of the PC. On some graphics parts that does not
+# start: the screen program ends at once and the person sees an empty screen that flickers.
+# So: when the screen ends in under 20 seconds, this box draws its screen with the processor
+# from then on. That works on every PC. The choice is kept in a file of the account; remove the
+# file to try the graphics part again.
+browser=/usr/local/bin/statecraft-kiosk-browser
+state="${XDG_STATE_HOME:-$HOME/.local/state}/statecraft-kiosk"
+soft="$state/soft-screen"
+if [ ! -f "$soft" ] && [ "${KIOSK_SOFT_SCREEN:-}" != 1 ]; then
+  t0=$(date +%s)
+  cage -- "$browser"
+  code=$?
+  [ $(( $(date +%s) - t0 )) -lt 20 ] || exit "$code"
+  mkdir -p "$state" && : > "$soft"
+  echo "kiosk-start: the screen ended after under 20 seconds. This box now draws its screen with the processor." >&2
+fi
+WLR_RENDERER=pixman; export WLR_RENDERER
+WLR_NO_HARDWARE_CURSORS=1; export WLR_NO_HARDWARE_CURSORS
+# The browser reads this in /etc/chromium.d/statecraft-soft-screen and then draws with the processor too.
+STATECRAFT_SOFT_SCREEN=1; export STATECRAFT_SOFT_SCREEN
+exec cage -- "$browser"

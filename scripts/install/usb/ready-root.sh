@@ -207,6 +207,17 @@ rm -rf "${home:?}/.ssh"
 in_root systemctl disable ssh.service >/dev/null 2>&1 || true
 rm -f "${R:?}/opt/statecraft-ready/remote-login"
 say "      remote login: off, and no login key is in the image"
+# The screen of the box: a PC whose graphics part cannot start the screen gets a screen drawn by the processor.
+if [ -f "$R/etc/systemd/system/statecraft-kiosk.service" ]; then
+  mkdir -p "$R/usr/local/lib/statecraft-kiosk" "$R/etc/systemd/system/statecraft-kiosk.service.d"
+  install -m 755 /usb/kiosk-start.sh "$R/usr/local/lib/statecraft-kiosk/kiosk-start.sh"
+  printf '[Service]\nExecStart=\nExecStart=/bin/sh /usr/local/lib/statecraft-kiosk/kiosk-start.sh\n' \
+    > "$R/etc/systemd/system/statecraft-kiosk.service.d/10-soft-screen.conf"
+  mkdir -p "$R/etc/chromium.d"
+  printf '%s\n' '# Statecraft: the screen of a box whose graphics part cannot start it (kiosk-start.sh).' \
+    'if [ "${STATECRAFT_SOFT_SCREEN:-}" = 1 ]; then CHROMIUM_FLAGS="$CHROMIUM_FLAGS --disable-gpu"; fi' \
+    > "$R/etc/chromium.d/statecraft-soft-screen"
+fi
 # The helper for remote login and sound. The owner turns remote login on in the setup or under My Box.
 sed -e "s|@APP_DIR@|$app_dir|g" -e "s|@ACCOUNT@|$account|g" /usb/statecraft-box-control.service > "$R/etc/systemd/system/statecraft-box-control.service"
 in_root systemctl enable statecraft-box-control.service >/dev/null 2>&1
