@@ -12,6 +12,7 @@ import { computed, nextTick, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import FsHead from '@/Components/FirstStart/FsHead.vue'
 import FsOption from '@/Components/FirstStart/FsOption.vue'
+import PhoneHere from '@/Components/FirstStart/PhoneHere.vue'
 import FsIcon from '@/Components/FirstStart/FsIcon.vue'
 import { deviceLanguages, restList, shortList, typeAhead } from '@/firstStart/languages.js'
 
@@ -93,6 +94,7 @@ async function pick(code, quiet = false) {
 
 <template>
     <FsHead :eyebrow="t('c_firststart.ch_your_way')" :title="t('c_firststart.language_title')" :lede="t('c_firststart.language_lede')" />
+    <PhoneHere :flow="props.flow" />
     <label class="fs-field">
         <span class="fs-opt-d">{{ t('c_firststart.language_search') }}</span>
         <input v-model="query" class="fs-inp" type="search" autocomplete="off" :placeholder="t('c_firststart.language_search_hint')">

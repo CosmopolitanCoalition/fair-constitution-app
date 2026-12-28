@@ -3,6 +3,7 @@
  * start sound (chime, music, voice). It shows on every load, so a reload resumes with sound too. */
 import { onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import PhoneHere from '@/Components/FirstStart/PhoneHere.vue'
 import StatecraftLogo from '@/Components/Brand/StatecraftLogo.vue'
 
 const props = defineProps({ flow: { type: Object, required: true } })
@@ -19,5 +20,6 @@ onMounted(() => btn.value?.focus())
         <p id="fs-tap-word" class="word">{{ t('c_firststart.brand') }}</p>
         <button ref="btn" type="button" class="fs-btn fs-btn--primary" @click="props.flow.begin()">{{ t('c_firststart.tap_begin') }}</button>
         <p class="small">{{ props.flow.sound.all ? t('c_firststart.tap_note') : t('c_firststart.tap_note_silent') }}</p>
+        <PhoneHere :flow="props.flow" />
     </section>
 </template>

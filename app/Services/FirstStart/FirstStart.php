@@ -306,8 +306,8 @@ class FirstStart
         self::runs()->where('id', $box->id)->where('holder', FlowHolder::BOX)->update([
             'holder' => 'person:'.$user->id, 'user_id' => (string) $user->id,
             'variant' => self::MODE_BOX,
-            'claim_hash' => null, 'claimed_at' => null, 'updated_at' => now(),
-        ]);
+            'updated_at' => now(),
+        ] + BoxClaim::cleared());
     }
 
     /**

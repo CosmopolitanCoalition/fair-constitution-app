@@ -223,9 +223,10 @@ html.fs-on, html.fs-on body { height: 100%; overflow: hidden; overflow: clip; ov
 .fs-hello-leave-to { opacity: 0; transform: translateY(-.25em); }
 
 /* Tap to begin: covers the whole flow; the sound buttons stay above it. */
-.fs-tap { position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.5rem;
-  padding: 1.5rem; text-align: center; cursor: pointer;
+.fs-tap { position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 1.5rem;
+  overflow-y: auto; padding: 1.5rem; text-align: center; cursor: pointer;
   background: radial-gradient(60% 60% at 50% 40%, color-mix(in oklch, var(--gov-primary) 45%, var(--gov-bg)), var(--gov-bg)); }
+.fs-tap > * { flex-shrink: 0; max-width: 100%; }
 .fs-tap .brand-logo { width: min(8rem, 22vh); height: min(8rem, 22vh); animation: fs-breathe 5s ease-in-out infinite; }
 .fs-tap .word { margin: 0; font-family: var(--font-display); font-size: clamp(2.5rem, 1.5rem + 5vw, 3.75rem); line-height: 1; }
 .fs-tap .fs-btn { font-size: 1.25rem; padding: 0 2.2em; min-height: calc(var(--fs-target) * 1.2); }

@@ -2,291 +2,988 @@
   "note": "Made by scripts/i18n/awaiting.mjs. English text that waits for a translation; it renders as the English fallback until then. \"finished\" names each finished language and what it lacks since then. \"waiting\" names what the other languages lack. Do not edit by hand.",
   "finished": {
     "am": {
-      "texts": 0,
+      "texts": 11,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "phone_how",
+          "phone_qr_label",
+          "phone_title",
+          "phone_type"
+        ],
+        "c_flow.json": [
+          "held_here",
+          "held_phone_lede",
+          "held_phone_title",
+          "held_taking"
+        ]
+      },
       "root": [],
-      "server": []
+      "server": [
+        "The setup of this box is on an account already.",
+        "This code does not work any more. Scan the code that the screen of the box shows now.",
+        "This code works only on the home network of the box. Connect to that network and scan the code again."
+      ]
     },
     "ar": {
-      "texts": 0,
+      "texts": 11,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "phone_how",
+          "phone_qr_label",
+          "phone_title",
+          "phone_type"
+        ],
+        "c_flow.json": [
+          "held_here",
+          "held_phone_lede",
+          "held_phone_title",
+          "held_taking"
+        ]
+      },
       "root": [],
-      "server": []
+      "server": [
+        "The setup of this box is on an account already.",
+        "This code does not work any more. Scan the code that the screen of the box shows now.",
+        "This code works only on the home network of the box. Connect to that network and scan the code again."
+      ]
     },
     "az": {
-      "texts": 0,
+      "texts": 11,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "phone_how",
+          "phone_qr_label",
+          "phone_title",
+          "phone_type"
+        ],
+        "c_flow.json": [
+          "held_here",
+          "held_phone_lede",
+          "held_phone_title",
+          "held_taking"
+        ]
+      },
       "root": [],
-      "server": []
+      "server": [
+        "The setup of this box is on an account already.",
+        "This code does not work any more. Scan the code that the screen of the box shows now.",
+        "This code works only on the home network of the box. Connect to that network and scan the code again."
+      ]
     },
     "bn": {
-      "texts": 0,
+      "texts": 11,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "phone_how",
+          "phone_qr_label",
+          "phone_title",
+          "phone_type"
+        ],
+        "c_flow.json": [
+          "held_here",
+          "held_phone_lede",
+          "held_phone_title",
+          "held_taking"
+        ]
+      },
       "root": [],
-      "server": []
+      "server": [
+        "The setup of this box is on an account already.",
+        "This code does not work any more. Scan the code that the screen of the box shows now.",
+        "This code works only on the home network of the box. Connect to that network and scan the code again."
+      ]
     },
     "de": {
-      "texts": 0,
+      "texts": 11,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "phone_how",
+          "phone_qr_label",
+          "phone_title",
+          "phone_type"
+        ],
+        "c_flow.json": [
+          "held_here",
+          "held_phone_lede",
+          "held_phone_title",
+          "held_taking"
+        ]
+      },
       "root": [],
-      "server": []
+      "server": [
+        "The setup of this box is on an account already.",
+        "This code does not work any more. Scan the code that the screen of the box shows now.",
+        "This code works only on the home network of the box. Connect to that network and scan the code again."
+      ]
     },
     "es": {
-      "texts": 0,
+      "texts": 11,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "phone_how",
+          "phone_qr_label",
+          "phone_title",
+          "phone_type"
+        ],
+        "c_flow.json": [
+          "held_here",
+          "held_phone_lede",
+          "held_phone_title",
+          "held_taking"
+        ]
+      },
       "root": [],
-      "server": []
+      "server": [
+        "The setup of this box is on an account already.",
+        "This code does not work any more. Scan the code that the screen of the box shows now.",
+        "This code works only on the home network of the box. Connect to that network and scan the code again."
+      ]
     },
     "fa": {
-      "texts": 0,
+      "texts": 11,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "phone_how",
+          "phone_qr_label",
+          "phone_title",
+          "phone_type"
+        ],
+        "c_flow.json": [
+          "held_here",
+          "held_phone_lede",
+          "held_phone_title",
+          "held_taking"
+        ]
+      },
       "root": [],
-      "server": []
+      "server": [
+        "The setup of this box is on an account already.",
+        "This code does not work any more. Scan the code that the screen of the box shows now.",
+        "This code works only on the home network of the box. Connect to that network and scan the code again."
+      ]
     },
     "fil": {
-      "texts": 0,
+      "texts": 11,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "phone_how",
+          "phone_qr_label",
+          "phone_title",
+          "phone_type"
+        ],
+        "c_flow.json": [
+          "held_here",
+          "held_phone_lede",
+          "held_phone_title",
+          "held_taking"
+        ]
+      },
       "root": [],
-      "server": []
+      "server": [
+        "The setup of this box is on an account already.",
+        "This code does not work any more. Scan the code that the screen of the box shows now.",
+        "This code works only on the home network of the box. Connect to that network and scan the code again."
+      ]
     },
     "fr": {
-      "texts": 0,
+      "texts": 11,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "phone_how",
+          "phone_qr_label",
+          "phone_title",
+          "phone_type"
+        ],
+        "c_flow.json": [
+          "held_here",
+          "held_phone_lede",
+          "held_phone_title",
+          "held_taking"
+        ]
+      },
       "root": [],
-      "server": []
+      "server": [
+        "The setup of this box is on an account already.",
+        "This code does not work any more. Scan the code that the screen of the box shows now.",
+        "This code works only on the home network of the box. Connect to that network and scan the code again."
+      ]
     },
     "gu": {
-      "texts": 0,
+      "texts": 11,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "phone_how",
+          "phone_qr_label",
+          "phone_title",
+          "phone_type"
+        ],
+        "c_flow.json": [
+          "held_here",
+          "held_phone_lede",
+          "held_phone_title",
+          "held_taking"
+        ]
+      },
       "root": [],
-      "server": []
+      "server": [
+        "The setup of this box is on an account already.",
+        "This code does not work any more. Scan the code that the screen of the box shows now.",
+        "This code works only on the home network of the box. Connect to that network and scan the code again."
+      ]
     },
     "hi": {
-      "texts": 0,
+      "texts": 11,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "phone_how",
+          "phone_qr_label",
+          "phone_title",
+          "phone_type"
+        ],
+        "c_flow.json": [
+          "held_here",
+          "held_phone_lede",
+          "held_phone_title",
+          "held_taking"
+        ]
+      },
       "root": [],
-      "server": []
+      "server": [
+        "The setup of this box is on an account already.",
+        "This code does not work any more. Scan the code that the screen of the box shows now.",
+        "This code works only on the home network of the box. Connect to that network and scan the code again."
+      ]
     },
     "id": {
-      "texts": 0,
+      "texts": 11,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "phone_how",
+          "phone_qr_label",
+          "phone_title",
+          "phone_type"
+        ],
+        "c_flow.json": [
+          "held_here",
+          "held_phone_lede",
+          "held_phone_title",
+          "held_taking"
+        ]
+      },
       "root": [],
-      "server": []
+      "server": [
+        "The setup of this box is on an account already.",
+        "This code does not work any more. Scan the code that the screen of the box shows now.",
+        "This code works only on the home network of the box. Connect to that network and scan the code again."
+      ]
     },
     "it": {
-      "texts": 0,
+      "texts": 11,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "phone_how",
+          "phone_qr_label",
+          "phone_title",
+          "phone_type"
+        ],
+        "c_flow.json": [
+          "held_here",
+          "held_phone_lede",
+          "held_phone_title",
+          "held_taking"
+        ]
+      },
       "root": [],
-      "server": []
+      "server": [
+        "The setup of this box is on an account already.",
+        "This code does not work any more. Scan the code that the screen of the box shows now.",
+        "This code works only on the home network of the box. Connect to that network and scan the code again."
+      ]
     },
     "ja": {
-      "texts": 0,
+      "texts": 11,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "phone_how",
+          "phone_qr_label",
+          "phone_title",
+          "phone_type"
+        ],
+        "c_flow.json": [
+          "held_here",
+          "held_phone_lede",
+          "held_phone_title",
+          "held_taking"
+        ]
+      },
       "root": [],
-      "server": []
+      "server": [
+        "The setup of this box is on an account already.",
+        "This code does not work any more. Scan the code that the screen of the box shows now.",
+        "This code works only on the home network of the box. Connect to that network and scan the code again."
+      ]
     },
     "jv": {
-      "texts": 0,
+      "texts": 11,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "phone_how",
+          "phone_qr_label",
+          "phone_title",
+          "phone_type"
+        ],
+        "c_flow.json": [
+          "held_here",
+          "held_phone_lede",
+          "held_phone_title",
+          "held_taking"
+        ]
+      },
       "root": [],
-      "server": []
+      "server": [
+        "The setup of this box is on an account already.",
+        "This code does not work any more. Scan the code that the screen of the box shows now.",
+        "This code works only on the home network of the box. Connect to that network and scan the code again."
+      ]
     },
     "kn": {
-      "texts": 0,
+      "texts": 11,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "phone_how",
+          "phone_qr_label",
+          "phone_title",
+          "phone_type"
+        ],
+        "c_flow.json": [
+          "held_here",
+          "held_phone_lede",
+          "held_phone_title",
+          "held_taking"
+        ]
+      },
       "root": [],
-      "server": []
+      "server": [
+        "The setup of this box is on an account already.",
+        "This code does not work any more. Scan the code that the screen of the box shows now.",
+        "This code works only on the home network of the box. Connect to that network and scan the code again."
+      ]
     },
     "ko": {
-      "texts": 0,
+      "texts": 11,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "phone_how",
+          "phone_qr_label",
+          "phone_title",
+          "phone_type"
+        ],
+        "c_flow.json": [
+          "held_here",
+          "held_phone_lede",
+          "held_phone_title",
+          "held_taking"
+        ]
+      },
       "root": [],
-      "server": []
+      "server": [
+        "The setup of this box is on an account already.",
+        "This code does not work any more. Scan the code that the screen of the box shows now.",
+        "This code works only on the home network of the box. Connect to that network and scan the code again."
+      ]
     },
     "ml": {
-      "texts": 0,
+      "texts": 11,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "phone_how",
+          "phone_qr_label",
+          "phone_title",
+          "phone_type"
+        ],
+        "c_flow.json": [
+          "held_here",
+          "held_phone_lede",
+          "held_phone_title",
+          "held_taking"
+        ]
+      },
       "root": [],
-      "server": []
+      "server": [
+        "The setup of this box is on an account already.",
+        "This code does not work any more. Scan the code that the screen of the box shows now.",
+        "This code works only on the home network of the box. Connect to that network and scan the code again."
+      ]
     },
     "mr": {
-      "texts": 0,
+      "texts": 11,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "phone_how",
+          "phone_qr_label",
+          "phone_title",
+          "phone_type"
+        ],
+        "c_flow.json": [
+          "held_here",
+          "held_phone_lede",
+          "held_phone_title",
+          "held_taking"
+        ]
+      },
       "root": [],
-      "server": []
+      "server": [
+        "The setup of this box is on an account already.",
+        "This code does not work any more. Scan the code that the screen of the box shows now.",
+        "This code works only on the home network of the box. Connect to that network and scan the code again."
+      ]
     },
     "ms": {
-      "texts": 0,
+      "texts": 11,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "phone_how",
+          "phone_qr_label",
+          "phone_title",
+          "phone_type"
+        ],
+        "c_flow.json": [
+          "held_here",
+          "held_phone_lede",
+          "held_phone_title",
+          "held_taking"
+        ]
+      },
       "root": [],
-      "server": []
+      "server": [
+        "The setup of this box is on an account already.",
+        "This code does not work any more. Scan the code that the screen of the box shows now.",
+        "This code works only on the home network of the box. Connect to that network and scan the code again."
+      ]
     },
     "my": {
-      "texts": 0,
+      "texts": 11,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "phone_how",
+          "phone_qr_label",
+          "phone_title",
+          "phone_type"
+        ],
+        "c_flow.json": [
+          "held_here",
+          "held_phone_lede",
+          "held_phone_title",
+          "held_taking"
+        ]
+      },
       "root": [],
-      "server": []
+      "server": [
+        "The setup of this box is on an account already.",
+        "This code does not work any more. Scan the code that the screen of the box shows now.",
+        "This code works only on the home network of the box. Connect to that network and scan the code again."
+      ]
     },
     "ne": {
-      "texts": 0,
+      "texts": 11,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "phone_how",
+          "phone_qr_label",
+          "phone_title",
+          "phone_type"
+        ],
+        "c_flow.json": [
+          "held_here",
+          "held_phone_lede",
+          "held_phone_title",
+          "held_taking"
+        ]
+      },
       "root": [],
-      "server": []
+      "server": [
+        "The setup of this box is on an account already.",
+        "This code does not work any more. Scan the code that the screen of the box shows now.",
+        "This code works only on the home network of the box. Connect to that network and scan the code again."
+      ]
     },
     "nl": {
-      "texts": 0,
+      "texts": 11,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "phone_how",
+          "phone_qr_label",
+          "phone_title",
+          "phone_type"
+        ],
+        "c_flow.json": [
+          "held_here",
+          "held_phone_lede",
+          "held_phone_title",
+          "held_taking"
+        ]
+      },
       "root": [],
-      "server": []
+      "server": [
+        "The setup of this box is on an account already.",
+        "This code does not work any more. Scan the code that the screen of the box shows now.",
+        "This code works only on the home network of the box. Connect to that network and scan the code again."
+      ]
     },
     "pl": {
-      "texts": 0,
+      "texts": 11,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "phone_how",
+          "phone_qr_label",
+          "phone_title",
+          "phone_type"
+        ],
+        "c_flow.json": [
+          "held_here",
+          "held_phone_lede",
+          "held_phone_title",
+          "held_taking"
+        ]
+      },
       "root": [],
-      "server": []
+      "server": [
+        "The setup of this box is on an account already.",
+        "This code does not work any more. Scan the code that the screen of the box shows now.",
+        "This code works only on the home network of the box. Connect to that network and scan the code again."
+      ]
     },
     "ps": {
-      "texts": 0,
+      "texts": 11,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "phone_how",
+          "phone_qr_label",
+          "phone_title",
+          "phone_type"
+        ],
+        "c_flow.json": [
+          "held_here",
+          "held_phone_lede",
+          "held_phone_title",
+          "held_taking"
+        ]
+      },
       "root": [],
-      "server": []
+      "server": [
+        "The setup of this box is on an account already.",
+        "This code does not work any more. Scan the code that the screen of the box shows now.",
+        "This code works only on the home network of the box. Connect to that network and scan the code again."
+      ]
     },
     "pt": {
-      "texts": 0,
+      "texts": 11,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "phone_how",
+          "phone_qr_label",
+          "phone_title",
+          "phone_type"
+        ],
+        "c_flow.json": [
+          "held_here",
+          "held_phone_lede",
+          "held_phone_title",
+          "held_taking"
+        ]
+      },
       "root": [],
-      "server": []
+      "server": [
+        "The setup of this box is on an account already.",
+        "This code does not work any more. Scan the code that the screen of the box shows now.",
+        "This code works only on the home network of the box. Connect to that network and scan the code again."
+      ]
     },
     "ro": {
-      "texts": 0,
+      "texts": 11,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "phone_how",
+          "phone_qr_label",
+          "phone_title",
+          "phone_type"
+        ],
+        "c_flow.json": [
+          "held_here",
+          "held_phone_lede",
+          "held_phone_title",
+          "held_taking"
+        ]
+      },
       "root": [],
-      "server": []
+      "server": [
+        "The setup of this box is on an account already.",
+        "This code does not work any more. Scan the code that the screen of the box shows now.",
+        "This code works only on the home network of the box. Connect to that network and scan the code again."
+      ]
     },
     "ru": {
-      "texts": 0,
+      "texts": 11,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "phone_how",
+          "phone_qr_label",
+          "phone_title",
+          "phone_type"
+        ],
+        "c_flow.json": [
+          "held_here",
+          "held_phone_lede",
+          "held_phone_title",
+          "held_taking"
+        ]
+      },
       "root": [],
-      "server": []
+      "server": [
+        "The setup of this box is on an account already.",
+        "This code does not work any more. Scan the code that the screen of the box shows now.",
+        "This code works only on the home network of the box. Connect to that network and scan the code again."
+      ]
     },
     "so": {
-      "texts": 0,
+      "texts": 11,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "phone_how",
+          "phone_qr_label",
+          "phone_title",
+          "phone_type"
+        ],
+        "c_flow.json": [
+          "held_here",
+          "held_phone_lede",
+          "held_phone_title",
+          "held_taking"
+        ]
+      },
       "root": [],
-      "server": []
+      "server": [
+        "The setup of this box is on an account already.",
+        "This code does not work any more. Scan the code that the screen of the box shows now.",
+        "This code works only on the home network of the box. Connect to that network and scan the code again."
+      ]
     },
     "su": {
-      "texts": 0,
+      "texts": 11,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "phone_how",
+          "phone_qr_label",
+          "phone_title",
+          "phone_type"
+        ],
+        "c_flow.json": [
+          "held_here",
+          "held_phone_lede",
+          "held_phone_title",
+          "held_taking"
+        ]
+      },
       "root": [],
-      "server": []
+      "server": [
+        "The setup of this box is on an account already.",
+        "This code does not work any more. Scan the code that the screen of the box shows now.",
+        "This code works only on the home network of the box. Connect to that network and scan the code again."
+      ]
     },
     "sw": {
-      "texts": 0,
+      "texts": 11,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "phone_how",
+          "phone_qr_label",
+          "phone_title",
+          "phone_type"
+        ],
+        "c_flow.json": [
+          "held_here",
+          "held_phone_lede",
+          "held_phone_title",
+          "held_taking"
+        ]
+      },
       "root": [],
-      "server": []
+      "server": [
+        "The setup of this box is on an account already.",
+        "This code does not work any more. Scan the code that the screen of the box shows now.",
+        "This code works only on the home network of the box. Connect to that network and scan the code again."
+      ]
     },
     "ta": {
-      "texts": 0,
+      "texts": 11,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "phone_how",
+          "phone_qr_label",
+          "phone_title",
+          "phone_type"
+        ],
+        "c_flow.json": [
+          "held_here",
+          "held_phone_lede",
+          "held_phone_title",
+          "held_taking"
+        ]
+      },
       "root": [],
-      "server": []
+      "server": [
+        "The setup of this box is on an account already.",
+        "This code does not work any more. Scan the code that the screen of the box shows now.",
+        "This code works only on the home network of the box. Connect to that network and scan the code again."
+      ]
     },
     "te": {
-      "texts": 0,
+      "texts": 11,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "phone_how",
+          "phone_qr_label",
+          "phone_title",
+          "phone_type"
+        ],
+        "c_flow.json": [
+          "held_here",
+          "held_phone_lede",
+          "held_phone_title",
+          "held_taking"
+        ]
+      },
       "root": [],
-      "server": []
+      "server": [
+        "The setup of this box is on an account already.",
+        "This code does not work any more. Scan the code that the screen of the box shows now.",
+        "This code works only on the home network of the box. Connect to that network and scan the code again."
+      ]
     },
     "th": {
-      "texts": 0,
+      "texts": 11,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "phone_how",
+          "phone_qr_label",
+          "phone_title",
+          "phone_type"
+        ],
+        "c_flow.json": [
+          "held_here",
+          "held_phone_lede",
+          "held_phone_title",
+          "held_taking"
+        ]
+      },
       "root": [],
-      "server": []
+      "server": [
+        "The setup of this box is on an account already.",
+        "This code does not work any more. Scan the code that the screen of the box shows now.",
+        "This code works only on the home network of the box. Connect to that network and scan the code again."
+      ]
     },
     "tr": {
-      "texts": 0,
+      "texts": 11,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "phone_how",
+          "phone_qr_label",
+          "phone_title",
+          "phone_type"
+        ],
+        "c_flow.json": [
+          "held_here",
+          "held_phone_lede",
+          "held_phone_title",
+          "held_taking"
+        ]
+      },
       "root": [],
-      "server": []
+      "server": [
+        "The setup of this box is on an account already.",
+        "This code does not work any more. Scan the code that the screen of the box shows now.",
+        "This code works only on the home network of the box. Connect to that network and scan the code again."
+      ]
     },
     "uk": {
-      "texts": 0,
+      "texts": 11,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "phone_how",
+          "phone_qr_label",
+          "phone_title",
+          "phone_type"
+        ],
+        "c_flow.json": [
+          "held_here",
+          "held_phone_lede",
+          "held_phone_title",
+          "held_taking"
+        ]
+      },
       "root": [],
-      "server": []
+      "server": [
+        "The setup of this box is on an account already.",
+        "This code does not work any more. Scan the code that the screen of the box shows now.",
+        "This code works only on the home network of the box. Connect to that network and scan the code again."
+      ]
     },
     "ur": {
-      "texts": 0,
+      "texts": 11,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "phone_how",
+          "phone_qr_label",
+          "phone_title",
+          "phone_type"
+        ],
+        "c_flow.json": [
+          "held_here",
+          "held_phone_lede",
+          "held_phone_title",
+          "held_taking"
+        ]
+      },
       "root": [],
-      "server": []
+      "server": [
+        "The setup of this box is on an account already.",
+        "This code does not work any more. Scan the code that the screen of the box shows now.",
+        "This code works only on the home network of the box. Connect to that network and scan the code again."
+      ]
     },
     "uz": {
-      "texts": 0,
+      "texts": 11,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "phone_how",
+          "phone_qr_label",
+          "phone_title",
+          "phone_type"
+        ],
+        "c_flow.json": [
+          "held_here",
+          "held_phone_lede",
+          "held_phone_title",
+          "held_taking"
+        ]
+      },
       "root": [],
-      "server": []
+      "server": [
+        "The setup of this box is on an account already.",
+        "This code does not work any more. Scan the code that the screen of the box shows now.",
+        "This code works only on the home network of the box. Connect to that network and scan the code again."
+      ]
     },
     "vi": {
-      "texts": 0,
+      "texts": 11,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "phone_how",
+          "phone_qr_label",
+          "phone_title",
+          "phone_type"
+        ],
+        "c_flow.json": [
+          "held_here",
+          "held_phone_lede",
+          "held_phone_title",
+          "held_taking"
+        ]
+      },
       "root": [],
-      "server": []
+      "server": [
+        "The setup of this box is on an account already.",
+        "This code does not work any more. Scan the code that the screen of the box shows now.",
+        "This code works only on the home network of the box. Connect to that network and scan the code again."
+      ]
     },
     "zh-Hans": {
-      "texts": 0,
+      "texts": 11,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "phone_how",
+          "phone_qr_label",
+          "phone_title",
+          "phone_type"
+        ],
+        "c_flow.json": [
+          "held_here",
+          "held_phone_lede",
+          "held_phone_title",
+          "held_taking"
+        ]
+      },
       "root": [],
-      "server": []
+      "server": [
+        "The setup of this box is on an account already.",
+        "This code does not work any more. Scan the code that the screen of the box shows now.",
+        "This code works only on the home network of the box. Connect to that network and scan the code again."
+      ]
     },
     "zu": {
-      "texts": 0,
+      "texts": 11,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "phone_how",
+          "phone_qr_label",
+          "phone_title",
+          "phone_type"
+        ],
+        "c_flow.json": [
+          "held_here",
+          "held_phone_lede",
+          "held_phone_title",
+          "held_taking"
+        ]
+      },
       "root": [],
-      "server": []
+      "server": [
+        "The setup of this box is on an account already.",
+        "This code does not work any more. Scan the code that the screen of the box shows now.",
+        "This code works only on the home network of the box. Connect to that network and scan the code again."
+      ]
     }
   },
   "waiting": {
@@ -326,9 +1023,9 @@
       "sr",
       "sv"
     ],
-    "page_texts": 29866,
+    "page_texts": 29874,
     "root_texts": 3,
-    "server_texts": 15583,
+    "server_texts": 15586,
     "groups": [
       {
         "languages": "all",
@@ -11629,6 +12326,7 @@
           "The settings do not make a safe sign-in address.",
           "The settings of :name are saved. Sign in there now.",
           "The settings page of your app at Restream.",
+          "The setup of this box is on an account already.",
           "The setup rehearsal wrote to the database: :sql",
           "The share of the account behind \":name\" ended, so the broadcast does not start.",
           "The share was accepted, but no active grant of the test note was found in the ledger.",
@@ -12431,7 +13129,9 @@
           "This closing step does not exist.",
           "This closing step has an unknown kind.",
           "This code does not have the form :service uses.",
+          "This code does not work any more. Scan the code that the screen of the box shows now.",
           "This code is not right, or it ran out. Ask the device for a new code.",
+          "This code works only on the home network of the box. Connect to that network and scan the code again.",
           "This collection ended on :day.",
           "This community",
           "This community asks for a flair on each post, which the box does not set yet.",

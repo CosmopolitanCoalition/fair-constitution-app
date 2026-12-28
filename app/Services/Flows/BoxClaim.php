@@ -6,6 +6,7 @@ use App\Services\FirstStart\StartPointAccess;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 /**
@@ -35,10 +36,30 @@ use Illuminate\Support\Str;
  * An open page asks for its run every few seconds (resources/js/flows/follow.js), so a setup that
  * is on a screen keeps its claim for as long as that screen shows it.
  *
+ * Going on with a phone (the hand-over). A screen that shows the run offers a code, as a QR code and as
+ * an address (offer). The rules:
+ *
+ *   who offers       a device on the home network that holds the claim, or that may take the run (no
+ *                    claim, or an old one). Only the hash of the code is on the run (handover_hash),
+ *                    with its end (handover_ends_at) and the hash of the offering screen's own token
+ *                    (handover_by). An offer takes no claim: looking still takes nothing.
+ *   the code         lives HANDOVER_MINUTES and works once. A new offer of the same screen replaces it.
+ *   who takes it     any device on the home network that shows the code takes the claim AT ONCE, also
+ *                    from a device with a fresh claim. A device outside never does, with any code.
+ *   the way back     the screen that offered may take the run back at once (goOnHere), on the home
+ *                    network, while the run is open, whoever has the claim. So the box's own screen is
+ *                    never locked out by a phone that went away.
+ *   one origin       that screen keeps its place. Another device offers only when the code of that
+ *                    screen ran out unused, or when it holds the claim itself while the code is unused.
+ *                    After a hand-over the device that took the run offers no code, so it cannot
+ *                    take the way back from the first screen.
+ *
  * When the flow's host hands the run to the first person (FlowHost), the claim is cleared: the run
  * is then keyed to that person, as every other run.
  *
- * The token is never logged and never sent back in a response body.
+ * The token is never logged and never sent back in a response body. The hand-over code is in the
+ * answer to the screen that shows it and in the body of the request that takes it, never in a request
+ * address (the QR address has it after the #, which a browser does not send), so no log has it.
  */
 final class BoxClaim
 {
@@ -48,6 +69,14 @@ final class BoxClaim
 
     /** The words of the refusal. The flow page shows them. */
     public const HELD = 'This box is being set up on another screen. Go on there.';
+
+    /** How long a hand-over code works. */
+    public const HANDOVER_MINUTES = 10;
+
+    /** No 0, O, 1, I or L: a person may type the code. */
+    private const CODE_LETTERS = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
+
+    private const CODE_LENGTH = 8;
 
     /** Minutes with no use after which a claim is old. Never longer than a session lives. */
     public static function minutes(): int
@@ -137,22 +166,101 @@ final class BoxClaim
             throw new FlowRefusal(__(self::HELD), 423);
         }
         $outside = ! StartPointAccess::local($request);
-        $token = Str::random(64);
+        // The screen that offered a hand-over keeps its token, so its way back stays (goOnHere).
+        $token = self::tokenOf($request, $row->handover_by ?? null) ?? Str::random(64);
         $took = DB::table(FlowRuns::TABLE)->where('id', $row->id)
             ->where(fn ($q) => empty($row->claim_hash) ? $q->whereNull('claim_hash') : $q->where('claim_hash', $row->claim_hash))
             ->update(['claim_hash' => hash('sha256', $token), 'claimed_at' => now(), 'claim_outside' => $outside]);
         if ($took !== 1) {
             throw new FlowRefusal(__(self::HELD), 423);
         }
-        if ($request->hasSession()) {
-            $request->session()->put(self::SESSION, $token);
-        }
-        Cookie::queue(Cookie::make(self::COOKIE, $token, 60 * 24 * 365, '/', null, $request->isSecure(), true, false, 'lax'));
+        self::keepToken($request, $token);
         $row->claim_hash = hash('sha256', $token);
         $row->claimed_at = (string) now();
         $row->claim_outside = $outside;
 
         return $row;
+    }
+
+    /**
+     * Offers the run to a phone: a new short-lived code, or null when this device may not offer (the
+     * class comment has the rule). Takes no claim.
+     */
+    public static function offer(Request $request, object $row): ?string
+    {
+        if (! property_exists($row, 'handover_hash') || ! empty($row->finished_at) || ! StartPointAccess::local($request)) {
+            return null;
+        }
+        $holds = self::holds($request, $row);
+        if (! $holds && ! self::mayTake($request, $row)) {
+            return null;
+        }
+        $token = self::tokenOf($request, $holds ? $row->claim_hash : $row->handover_by);
+        $origin = $row->handover_by;
+        if (! empty($origin) && self::tokenOf($request, $origin) === null) {
+            $used = empty($row->handover_hash);
+            $live = ! $used && strtotime((string) $row->handover_ends_at) > time();
+            if ($used || ($live && ! $holds)) {
+                return null;
+            }
+        }
+        if ($token === null) {
+            $token = self::tokens($request)[0] ?? Str::random(64);
+            self::keepToken($request, $token);
+        }
+        $code = '';
+        for ($i = 0; $i < self::CODE_LENGTH; $i++) {
+            $code .= self::CODE_LETTERS[random_int(0, strlen(self::CODE_LETTERS) - 1)];
+        }
+        // Two screens that offer at the same moment: the first one is the origin, the other shows no code.
+        $kept = DB::table(FlowRuns::TABLE)->where('id', $row->id)
+            ->where(fn ($q) => empty($origin) ? $q->whereNull('handover_by') : $q->where('handover_by', $origin))
+            ->update(['handover_hash' => self::codeHash($code), 'handover_ends_at' => now()->addMinutes(self::HANDOVER_MINUTES), 'handover_by' => hash('sha256', $token)]);
+
+        return $kept === 1 ? $code : null;
+    }
+
+    /** The device that shows the code takes the run at once. The code works once. */
+    public static function takeOver(Request $request, object $row, string $code): void
+    {
+        if (! StartPointAccess::local($request)) {
+            throw new FlowRefusal(__('This code works only on the home network of the box. Connect to that network and scan the code again.'), 422);
+        }
+        $hash = self::codeHash($code);
+        $good = ! empty($row->handover_hash) && hash_equals((string) $row->handover_hash, $hash)
+            && strtotime((string) $row->handover_ends_at) > time() && empty($row->finished_at);
+        $token = Str::random(64);
+        // The update names the code it uses, so only one of two devices gets the run.
+        $took = $good ? DB::table(FlowRuns::TABLE)->where('id', $row->id)->where('handover_hash', $hash)
+            ->update(['claim_hash' => hash('sha256', $token), 'claimed_at' => now(), 'claim_outside' => false,
+                'handover_hash' => null, 'handover_ends_at' => null]) : 0;
+        if ($took !== 1) {
+            throw new FlowRefusal(__('This code does not work any more. Scan the code that the screen of the box shows now.'), 422);
+        }
+        self::keepToken($request, $token);
+    }
+
+    /** True when this device offered the run, another device has it now, and this one may take it back. */
+    public static function mayGoOnHere(Request $request, object $row): bool
+    {
+        return empty($row->finished_at) && ! empty($row->claim_hash) && ! self::holds($request, $row)
+            && self::tokenOf($request, $row->handover_by ?? null) !== null && StartPointAccess::local($request);
+    }
+
+    /** The screen that offered the run takes it back at once. */
+    public static function goOnHere(Request $request, object $row): void
+    {
+        if (self::holds($request, $row)) {
+            return;
+        }
+        if (! self::mayGoOnHere($request, $row)) {
+            throw new FlowRefusal(__(self::HELD), 423);
+        }
+        $token = (string) self::tokenOf($request, $row->handover_by);
+        DB::table(FlowRuns::TABLE)->where('id', $row->id)->where('handover_by', $row->handover_by)
+            ->update(['claim_hash' => hash('sha256', $token), 'claimed_at' => now(), 'claim_outside' => false,
+                'handover_hash' => null, 'handover_ends_at' => null]);
+        self::keepToken($request, $token);
     }
 
     /**
@@ -178,7 +286,43 @@ final class BoxClaim
     /** Clears the claim: the run was handed to a person, or ended. */
     public static function clear(string $runId): void
     {
-        DB::table(FlowRuns::TABLE)->where('id', $runId)->update(['claim_hash' => null, 'claimed_at' => null, 'claim_outside' => false]);
+        DB::table(FlowRuns::TABLE)->where('id', $runId)->update(self::cleared());
+    }
+
+    /** The columns of a run with no claim and no hand-over. @return array<string, mixed> */
+    public static function cleared(): array
+    {
+        return ['claim_hash' => null, 'claimed_at' => null, 'claim_outside' => false]
+            + (Schema::hasColumn(FlowRuns::TABLE, 'handover_hash') ? ['handover_hash' => null, 'handover_ends_at' => null, 'handover_by' => null] : []);
+    }
+
+    /** A typed code may have small letters, spaces or lines in it. */
+    private static function codeHash(string $code): string
+    {
+        return hash('sha256', (string) preg_replace('/[^A-Z0-9]/', '', strtoupper($code)));
+    }
+
+    /** The token of this device that has this hash, or null. */
+    private static function tokenOf(Request $request, ?string $hash): ?string
+    {
+        if ($hash === null || $hash === '') {
+            return null;
+        }
+        foreach (self::tokens($request) as $token) {
+            if (hash_equals($hash, hash('sha256', $token))) {
+                return $token;
+            }
+        }
+
+        return null;
+    }
+
+    private static function keepToken(Request $request, string $token): void
+    {
+        if ($request->hasSession()) {
+            $request->session()->put(self::SESSION, $token);
+        }
+        Cookie::queue(Cookie::make(self::COOKIE, $token, 60 * 24 * 365, '/', null, $request->isSecure(), true, false, 'lax'));
     }
 
     /** @return list<string> the tokens this device shows: its session's and its cookie's */

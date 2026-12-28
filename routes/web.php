@@ -2279,6 +2279,10 @@ Route::prefix('api/flows/{flow}')->where(['flow' => '[a-z][a-z0-9-]{0,39}'])->gr
     Route::post('/back', [$fl, 'back'])->middleware('throttle:120,1,flow-move')->name('api.flows.back');
     Route::post('/restart', [$fl, 'restart'])->middleware('throttle:30,1,flow-restart')->name('api.flows.restart');
     Route::post('/finish', [$fl, 'finish'])->middleware('throttle:30,1,flow-finish')->name('api.flows.finish');
+    // The first start goes on, on a phone (App\Services\Flows\BoxClaim has the rules).
+    Route::post('/handover', [$fl, 'handover'])->middleware('throttle:30,1,flow-handover')->name('api.flows.handover');
+    Route::post('/handover/take', [$fl, 'takeOver'])->middleware('throttle:10,1,flow-handover-take')->name('api.flows.handover.take');
+    Route::post('/handover/back', [$fl, 'goOnHere'])->middleware('throttle:10,1,flow-handover-back')->name('api.flows.handover.back');
     Route::post('/acts/{step}', [$fl, 'act'])->where('step', $step)->middleware('throttle:30,1,flow-act')->name('api.flows.act');
     Route::get('/steps/{step}', [$fl, 'stepData'])->where('step', $step)->middleware('throttle:120,1,flow-step-read')->name('api.flows.step');
     Route::post('/speak', [$fl, 'speak'])->middleware('throttle:60,1,flow-speak')->name('api.flows.speak');
