@@ -92,7 +92,8 @@ mke2fs -q -t ext4 -L STATECRAFT -m 0 -O ^has_journal -E "offset=$(( p2_start * 5
 rm -f "$O/esp.img"
 if [ -d /img ]; then
   say "      copying the image to its folder"
-  cp "$img" "/img/$name.part" && mv -f "/img/$name.part" "/img/$name"
+  cp "$img" "/img/$name.part" && mv -f "/img/$name.part" "/img/$name" \
+    || { rm -f "/img/$name.part"; echo "ready-pack: the image could not be copied to its folder (is the drive full?). It stays at $img" >&2; exit 1; }
   ( cd /img && sha256sum "$name" > "$name.sha256" )
   rm -f "$img"
 fi

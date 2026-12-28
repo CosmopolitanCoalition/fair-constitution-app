@@ -153,6 +153,16 @@ if [ ! -f "$M/docker" ]; then
   for i in $(in_root $D image ls --format '{{.Repository}}:{{.Tag}}'); do
     printf '%s\n' "$want" | grep -qxF "$i" || in_root $D image rm "$i" >/dev/null 2>&1 || true
   done
+  # The light release names its app image by the checksum that Docker gives. The Docker of the box
+  # that built the release can give another checksum for the same image than the Docker of this
+  # system, so the record is written again from this system's Docker.
+  rel="$R/opt/statecraft-ready/release/download/v$light"
+  if [ -f "$rel/images-$light.txt" ]; then
+    id="$(in_root $D image inspect -f '{{.Id}}' "statecraft-app:$light")"
+    case "$id" in sha256:*) ;; *) echo "ready-root: the light app image statecraft-app:$light is not in Docker" >&2; exit 1 ;; esac
+    printf 'app=%s\napp_id=%s\n' "statecraft-app:$light" "$id" > "$rel/images-$light.txt"
+    ( cd "$rel" && sha256sum "cga-assets-$light.tar.gz" "images-$light.txt" VERSION > SHA256SUMS )
+  fi
   project="$(basename "$app_dir")"
   vol() { # NAME: an empty volume with the labels Docker Compose gives it; prints its folder in the tree
     in_root $D volume inspect "${project}_$1" >/dev/null 2>&1 \

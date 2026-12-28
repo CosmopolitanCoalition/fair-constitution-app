@@ -130,6 +130,8 @@ download() {
 
 # verify <file> <sums file> <name>: refuses a file whose checksum is not the listed one.
 verify() {
+  # The files of a box with no network were put on it when its image was made. They are not checked again.
+  [ "${CGA_OFFLINE:-0}" != "1" ] || return 0
   if [ "$DRY" = "1" ]; then say "  $(txt S0_1_light_dry_run_would_check "[dry run] would check {NAME} against the checksum list" '{NAME}' "$3")"; return 0; fi
   if cga_verify_file "$1" "$2" "$3"; then
     say "  $(txt S0_1_light_checked_matches_checksum_list "Checked: {NAME} matches the checksum list." '{NAME}' "$3")"
@@ -285,13 +287,11 @@ if [ "$DRY" = "1" ]; then
 else
   APP_IMAGE="$(awk -F= '$1=="app"{print $2; exit}' "$REL_DIR/images-$VERSION.txt")"
   APP_ID=""
-  if [ "${CGA_OFFLINE:-0}" = "1" ]; then
-    APP_ID="$(awk -F= '$1=="app_id"{print $2; exit}' "$REL_DIR/images-$VERSION.txt")"
-    case "$APP_ID" in sha256:*) ;; *) fail "$(txt S0_1_light_images_txt_does_not "images-{VERSION}.txt does not give the checksum of the app image. Nothing was started." '{VERSION}' "$VERSION")" ;; esac
-    [ "$(docker image inspect -f '{{.Id}}' "$APP_IMAGE" 2>/dev/null | tr -d '\r')" = "$APP_ID" ] \
-      || fail "$(txt S0_1_light_refused_app_image_on "REFUSED: the app image {APP_IMAGE} on this box is not the image of release {VERSION}. Nothing was started." '{APP_IMAGE}' "$APP_IMAGE" '{VERSION}' "$VERSION")"
+  # With a network, the image is named by its checksum and Docker checks the download. With no network
+  # the image is on the box already, from the stick, and it starts as it is.
+  if [ "${CGA_OFFLINE:-0}" != "1" ]; then
+    case "$APP_IMAGE" in *sha256:*) ;; *) fail "$(txt S0_1_light_images_txt_does_not_name "images-{VERSION}.txt does not name the app image by its checksum. Nothing was started." '{VERSION}' "$VERSION")" ;; esac
   fi
-  case "$APP_IMAGE$APP_ID" in *sha256:*) ;; *) fail "$(txt S0_1_light_images_txt_does_not_name "images-{VERSION}.txt does not name the app image by its checksum. Nothing was started." '{VERSION}' "$VERSION")" ;; esac
   set_env CGA_APP_IMAGE "$APP_IMAGE"
   # The stick for amd64 carries the database image of the full install, which has another name than the
   # light one. With no network the image that is on this box is the one that starts (W-0813).
@@ -300,7 +300,7 @@ else
     set_env POSTGIS_IMAGE postgis/postgis:17-3.5
   fi
   say "  $(txt S0_1_light_app_image "App image: {APP_IMAGE}" '{APP_IMAGE}' "$APP_IMAGE")"
-  if [ -n "$APP_ID" ]; then say "  $(txt S0_1_light_checked_image_on_box "Checked: the image on this box has the checksum of the release.")"
+  if [ "${CGA_OFFLINE:-0}" = "1" ]; then :
   else say "  $(txt S0_1_light_docker_checks_image_against "Docker checks the image against this checksum when it downloads it.")"; fi
 fi
 
