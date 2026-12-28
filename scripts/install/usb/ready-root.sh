@@ -63,7 +63,6 @@ if [ ! -f "$M/base" ]; then
   mkdir -p "$R/etc/systemd/network"
   printf '[Match]\nName=en* eth*\n\n[Network]\nDHCP=yes\n' > "$R/etc/systemd/network/80-statecraft-dhcp.network"
   in_root systemctl enable systemd-networkd systemd-resolved systemd-timesyncd >/dev/null 2>&1
-  ln -sf ../run/systemd/resolve/stub-resolv.conf "$R/etc/resolv.conf"
   printf 'deb http://deb.debian.org/debian %s main non-free-firmware\ndeb http://deb.debian.org/debian %s-updates main non-free-firmware\ndeb http://security.debian.org/debian-security %s-security main non-free-firmware\n' "$suite" "$suite" "$suite" > "$R/etc/apt/sources.list"
   rm -f "${R:?}"/etc/apt/sources.list.d/*.list "${R:?}"/etc/apt/sources.list.d/*.sources
   # The disk of each PC gets its own table of file systems from the installer.
@@ -131,10 +130,14 @@ fi
 
 if [ ! -f "$M/docker" ]; then
   say "[root 5/6] The container images and the volumes, in the Docker of the system"
-  in_root dockerd --data-root /var/lib/docker --exec-root /run/ready-docker --pidfile /run/ready-docker.pid \
+  # Docker runs in this container (the same Debian release as the system) and keeps its data in
+  # the system tree. It cannot run inside the tree: it needs a root folder that is a mount.
+  apt-get install -y -qq --no-install-recommends docker.io docker-cli >/dev/null
+  dockerd --data-root "$R/var/lib/docker" --exec-root /run/ready-docker --pidfile /run/ready-docker.pid \
     --host unix:///run/ready-docker.sock --storage-driver overlay2 --iptables=false --ip6tables=false --bridge=none \
     > /work/dockerd.log 2>&1 &
   D="docker -H unix:///run/ready-docker.sock"
+  in_root() { if [ "$1" = docker ]; then "$@"; else chroot "$R" "$@"; fi; }
   i=0
   until in_root $D info >/dev/null 2>&1; do
     i=$((i + 1)); [ "$i" -lt 90 ] || { tail -n 30 /work/dockerd.log >&2; echo "ready-root: Docker did not start in the system tree" >&2; exit 1; }
@@ -144,6 +147,11 @@ if [ ! -f "$M/docker" ]; then
     [ -f "$f" ] || continue
     say "      image $(basename "$f")"
     case "$f" in *.zst) zstd -dc "$f" | in_root $D load >/dev/null ;; *) in_root $D load < "$f" >/dev/null ;; esac
+  done
+  # An image of an earlier run that the list no longer names is removed.
+  want="$(cut -f2 /payload/images/images.list | tr -d '\r' | sort -u)"
+  for i in $(in_root $D image ls --format '{{.Repository}}:{{.Tag}}'); do
+    printf '%s\n' "$want" | grep -qxF "$i" || in_root $D image rm "$i" >/dev/null 2>&1 || true
   done
   project="$(basename "$app_dir")"
   vol() { # NAME: an empty volume with the labels Docker Compose gives it; prints its folder in the tree
@@ -158,8 +166,9 @@ if [ ! -f "$M/docker" ]; then
   d="$(vol postgres_data)"
   printf '%s\n' "/var/lib/docker/volumes/${project}_postgres_data/_data" > "$R/opt/statecraft-ready/data.folder"
   in_root $D image ls --format '{{.Repository}}:{{.Tag}}' | sort > /work/images.loaded
-  kill "$(cat "$R/run/ready-docker.pid")" 2>/dev/null || true
-  i=0; while [ -f "$R/run/ready-docker.pid" ] && [ "$i" -lt 60 ]; do i=$((i + 1)); sleep 1; done
+  kill "$(cat /run/ready-docker.pid)" 2>/dev/null || true
+  i=0; while [ -f /run/ready-docker.pid ] && [ "$i" -lt 60 ]; do i=$((i + 1)); sleep 1; done
+  in_root() { chroot "$R" "$@"; }
   : > "$M/docker"
 fi
 
@@ -178,6 +187,10 @@ case "$key" in
   *) say "      remote login: off" ;;
 esac
 rm -f "${R:?}"/etc/ssh/ssh_host_*
+# The first start of a system switches on the services of its packages. Remote login stays off.
+mkdir -p "$R/etc/systemd/system-preset"
+printf 'disable ssh.service\ndisable ssh.socket\n' > "$R/etc/systemd/system-preset/00-statecraft.preset"
+rm -f "${R:?}/etc/resolv.conf"; ln -s ../run/systemd/resolve/stub-resolv.conf "$R/etc/resolv.conf"
 : > "$R/etc/machine-id"; rm -f "${R:?}/var/lib/dbus/machine-id"
 in_root apt-get clean
 rm -rf "${R:?}"/var/lib/apt/lists/* "${R:?}"/var/cache/apt/*.bin "${R:?}"/var/log/apt/* "${R:?}"/root/.bash_history

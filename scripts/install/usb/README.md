@@ -1,5 +1,31 @@
 # The Statecraft USB installer (W-0813) and live mode (W-0814)
 
+## The ready image (the one a person gets)
+
+`build-ready.sh` makes the image that a person writes to a stick. The stick carries a **finished** system:
+Debian 13, the programs, the Statecraft code, the container images already in Docker, and the database with
+the map base loaded and every index built. The PC of the person installs, unpacks, loads and checks nothing.
+
+1. The PC starts from the stick (`live-boot`; the signed start programs, so Secure Boot stays on).
+2. One page asks the language and the disk, and asks one time to confirm (`ready-page.html`,
+   `ready-server.py`; `ready-text.sh` on a PC with no graphics). **It never chooses a disk by itself.**
+3. `ready-install.sh` makes the partitions and copies the system and the database to the disk. One bar.
+4. The person takes the stick out and restarts.
+5. `ready-start.sh` runs one time: the box makes its own keys and its own database password, and starts
+   Statecraft. The screen shows the welcome page with the QR code for a phone.
+
+```
+bash scripts/install/usb/build-ready.sh
+```
+
+The steps on the box that builds: `ready-db.sh` (the database, the long step), `ready-root.sh` (the system
+tree), `ready-pack.sh` (the image). Each step is kept, so a second run goes on after the last finished step.
+The image is a plain disk image (`.img`). A writing program has one way to write it, and no file is cut.
+Remote login is off in the image. `CGA_READY_DESK_KEY` makes a private image with one login key; never give
+that image to other people.
+
+## The older installer (Debian installer and first-start install)
+
 A stick made from this folder installs Debian 13 and Statecraft on a PC with no network. The Debian
 installer asks its usual questions: the language, the country, the keyboard, the name, the account and
 its password, the name of the PC, and the disk. **It never chooses a disk by itself.** The person

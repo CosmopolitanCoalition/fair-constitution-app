@@ -37,21 +37,20 @@ The installer measures the memory and chooses by itself. Connect the box to your
 **The install erases the disk that you choose.** First copy everything you want to keep to another place.
 
 You need: the PC, a USB stick of 32 GB or more (it is erased too), another computer to write the stick, a
-network cable, a screen and a keyboard.
+network cable and a screen. A mouse, a keyboard or a touch screen answers the three questions.
+
+The stick carries a finished Statecraft system. The PC installs nothing and loads nothing: the system is
+copied to the disk, and that is all.
 
 ### 1. Write the stick
 
-1. Download the file `statecraft-usb.iso` from the releases page. It is large. When it comes in parts, the
-   page says how to join them.
-2. Install [balenaEtcher](https://etcher.balena.io/) and start it.
-3. Choose **Flash from file** and pick `statecraft-usb.iso`.
-4. Choose **Select target** and pick your USB stick. Look at the name and the size twice.
-5. Choose **Flash** and wait until it says that it is finished.
+1. Download the file `statecraft-usb.img` from the releases page. It is large.
+2. Install [Rufus](https://rufus.ie/) or [balenaEtcher](https://etcher.balena.io/) and start it.
+3. Pick the file `statecraft-usb.img`, and pick your USB stick. Look at the name and the size twice.
+4. Press **START** (Rufus) or **Flash** (balenaEtcher) and wait until it says that it is finished.
 
 You do not need to format the stick before. Windows may say that it cannot read the stick, and may offer to
 format it. Choose **Cancel**: the stick is right.
-
-*With Rufus:* pick the file, press START, and choose **Write in DD Image mode** when Rufus asks.
 
 ### 2. Start the PC from the stick
 
@@ -59,36 +58,28 @@ format it. Choose **Cancel**: the stick is right.
 2. Switch the PC on and press the key for the boot menu again and again. The key is often F12, F11, F9, F8 or
    Esc. The first screen of the PC often names it.
 3. Choose the USB stick. If you see it two times, choose the line with **UEFI**.
-4. A menu appears. Choose **Install Statecraft (you choose the disk)**.
 
-### 3. Answer the questions
+Secure Boot can stay on. The stick starts with it.
 
-Statecraft runs on a system called Debian. Its installer asks:
+### 3. Choose the language and the disk
 
-1. The language, the country and the keyboard. Move with the arrow keys, and press Enter to go on.
-2. The name of the PC. Any short name is good, for example `kitchen`.
-3. Your name, a short account name, and a password two times. **Write the password down.** It is for the
-   computer itself. You make your Statecraft account later.
-4. The time zone, when your country has more than one.
-5. How to use the disk. Choose **Guided - use entire disk**.
-6. The disk. When there is more than one, look at the size of each, so that you do not choose the wrong one.
-7. A list of what will be made. Choose **Finish partitioning and write changes to disk**.
-8. The last question, **Write the changes to disks?** It names the disk. **Yes** erases it.
+The screen asks three things:
 
-An older PC asks one more question, **Device for boot loader installation**. The right disk is chosen already, so
-press Enter. Now the installer copies about 20 GB from the stick to
-the disk. This takes from 5 minutes to an hour, and the screen shows the copied amount.
+1. Your language.
+2. The disk. When there is more than one, look at the size of each, so that you do not choose the wrong one.
+3. **Erase this disk and install.** This is the last question. It names the disk.
 
-### 4. Wait for the first start
+One bar shows the copy, with the minutes that are left.
 
-The PC restarts. Take the stick out at that moment. Then lines on the screen show each step, with a count and
-the time. You can leave the PC alone. If the power fails, switch it on again: it goes on where it stopped.
+### 4. Take the stick out and restart
 
-The map of the world loads in the background while you set up the box. It can take more than an hour, and pages
-can open slowly until it is done. When a question about your place finds nothing yet, choose **Skip for now** and
-give your place later on the home page.
+When the bar is full, the screen says so. Take the stick out and choose **Restart**.
 
-At the end the screen shows **Welcome to Statecraft**. Go to [The first start](#the-first-start).
+### 5. Welcome to Statecraft
+
+The PC starts Statecraft. The first start takes some minutes, because the box makes its own keys. Then the
+screen shows **Welcome to Statecraft**, with a QR code. Point the camera of a phone in the same network at the
+code to do the setup on the phone, or go on at the screen. Go to [The first start](#the-first-start).
 
 ## A card for a Raspberry Pi
 
@@ -200,8 +191,8 @@ population and their districts. A box from the one command can get it from a lin
 | What you see | What to do |
 |---|---|
 | The PC starts its old system | The boot menu was not open. Try step 2 again, and press the key earlier. |
-| The PC does not list the stick | Write the stick again with balenaEtcher. Try another USB port. |
-| "Secure Boot" or a security message | Open the settings of the PC (often F2 or Del at the start), switch Secure Boot off, and try again. |
+| The PC does not list the stick | Write the stick again. Try another USB port. |
+| "Secure Boot" or a security message | The stick was not written completely. Write it again. Secure Boot can stay on. |
 | The first start stops with a message | Switch the PC off and on. It goes on after the last finished step. |
 | The page does not open on another device | Check that both are in the same network, and that the address ends with `:8080`. Guest Wi-Fi often blocks this. |
 | `localhost:8080` does not open | Open Docker Desktop and wait until it is running. Then run the start command again. |

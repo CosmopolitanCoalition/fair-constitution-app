@@ -18,8 +18,8 @@ WORKVOL="${READY_WORK_VOLUME:-ready_work}"
 VOL="${READY_DB_VOLUME:-ready_pgdata}"
 PGIMG="${READY_PG_IMAGE:-postgis/postgis:17-3.5}"
 APPIMG="${READY_APP_IMAGE:?READY_APP_IMAGE is not set}"
-CODE=/work/code
-B=/work/payload/statecraft/baseline
+CODE="${READY_CODE:-/work/code}"
+B="${READY_BASELINE_WORK:-/work/payload/statecraft/baseline}"
 NET=ready_net
 PGC=ready_pg
 say() { printf '%s %s\n' "$(date '+%T')" "$*"; }
@@ -39,7 +39,10 @@ docker volume inspect "$VOL" >/dev/null 2>&1 || docker volume create "$VOL" >/de
 mkdir -p /work/pginit && cp "$CODE/docker/postgres/init.sql" /work/pginit/init.sql
 docker rm -f "$PGC" >/dev/null 2>&1 || true
 say "[db 1/4] Starting the database"
-docker run -d --name "$PGC" --network "$NET" --shm-size 1g \
+# The database gets half the memory of the box that builds, as a limit. The loader sizes its index
+# builds from that limit.
+half_mb="${READY_DB_MB:-$(awk '/^MemTotal:/ { print int($2 / 2048) }' /proc/meminfo)}"; [ "${half_mb:-0}" -ge 1024 ] || half_mb=1024
+docker run -d --name "$PGC" --network "$NET" --shm-size 1g --memory "${half_mb}m" --memory-swap "${half_mb}m" \
   -e POSTGRES_DB=fair_constitution -e POSTGRES_USER=fc_user -e POSTGRES_PASSWORD -e POSTGRES_INITDB_ARGS="--encoding=UTF8 --locale=C" \
   -v "$VOL:/var/lib/postgresql/data" \
   --mount "type=volume,src=$WORKVOL,dst=/docker-entrypoint-initdb.d,volume-subpath=pginit,readonly" \
