@@ -4,10 +4,10 @@
 # The screen is drawn with the graphics part of the PC. On some graphics parts that does not
 # start: the screen program ends at once and the person sees an empty screen that flickers.
 # So: when the screen ends in under 20 seconds, this box draws its screen with the processor
-# from then on. That works on every PC. The choice is kept in a file of the account; remove the
-# file to try the graphics part again.
+# until its next start. That works on every PC.
 browser=/usr/local/bin/statecraft-kiosk-browser
-state="${XDG_STATE_HOME:-$HOME/.local/state}/statecraft-kiosk"
+# The choice holds until the box starts again, so every start of the box tries the graphics part first.
+state="${XDG_RUNTIME_DIR:-/tmp}/statecraft-kiosk"
 soft="$state/soft-screen"
 if [ ! -f "$soft" ] && [ "${KIOSK_SOFT_SCREEN:-}" != 1 ]; then
   t0=$(date +%s)
