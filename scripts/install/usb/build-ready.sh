@@ -14,13 +14,15 @@
 # The steps (each one is kept; a second run goes on after the last finished step):
 #   1 database   ready-db.sh    the schema and the map base, loaded, every index built
 #   2 system     ready-root.sh  Debian, the programs, the code, the container images in Docker
-#   3 image      ready-pack.sh  the two compressed files and the image of the stick
+#   3 image      ready-pack.sh  the system, the database in pieces, and the ISO image of the stick
 #
 # Settings (environment):
 #   CGA_READY_PAYLOAD      the payload folder (default dist/usb/stage/statecraft), or
 #                          volume:<name>:<folder> when the files are in a Docker volume
 #   CGA_READY_OUT          the folder the image goes to (default dist/usb)
-#   CGA_READY_NAME         the file name of the image (default statecraft-<commit>.img)
+#   CGA_READY_NAME         the file name of the image (default statecraft-<commit>.iso)
+#   CGA_READY_BASE_ISO     the Debian 13 netinst image. Its start programs start the stick.
+#                          (default dist/usb/debian-13-amd64-netinst.iso in the code folder)
 #   CGA_READY_WORK_VOLUME  the Docker volume of the work (default statecraft_ready_work)
 #   CGA_READY_DB_VOLUME    the Docker volume of the database (default statecraft_ready_db)
 #   CGA_USB_ACCOUNT, CGA_USB_APP_DIR, CGA_USB_DEBIAN_IMAGE   as in build-usb.sh
@@ -38,7 +40,8 @@ DEB="${CGA_USB_DEBIAN_IMAGE:-debian:13}"
 ACCOUNT="${CGA_USB_ACCOUNT:-statecraft}"
 APP_DIR="${CGA_USB_APP_DIR:-/srv/statecraft/fair-constitution-app}"
 COMMIT="$(cd "$REPO" && git rev-parse HEAD 2>/dev/null || cat "$REPO/.usb-commit" 2>/dev/null || echo unknown)"
-NAME="${CGA_READY_NAME:-statecraft-${COMMIT:0:12}.img}"
+NAME="${CGA_READY_NAME:-statecraft-${COMMIT:0:12}.iso}"
+BASE="${CGA_READY_BASE_ISO:-$REPO/dist/usb/debian-13-amd64-netinst.iso}"
 T0=$(date +%s)
 say() { printf '%s\n' "$*"; }
 step() { say "[$1/3] $2 ($(( ($(date +%s) - T0) / 60 )) min)"; }
@@ -55,6 +58,7 @@ case "$PAYLOAD" in
   *) [ -f "$PAYLOAD/images/images.list" ] || die 2 "no payload in $PAYLOAD (run build-usb.sh first)"
      pay=(-v "$(host "$PAYLOAD"):/payload:ro") ;;
 esac
+[ -f "$BASE" ] || die 2 "the Debian image $BASE is missing. Put it there, or name it in CGA_READY_BASE_ISO"
 mkdir -p "$OUT"
 docker volume inspect "$WORK" >/dev/null 2>&1 || docker volume create "$WORK" >/dev/null || die 7 "the work volume could not be made"
 usb=(-v "$(host "$HERE"):/usb:ro")
@@ -80,7 +84,7 @@ docker run --rm --privileged -v "$WORK:/work" "${usb[@]}" "${pay[@]}" \
   "$DEB" sh /usb/ready-root.sh || die 7 "the system could not be made"
 
 step 3 "The image of the stick"
-docker run --rm -v "$WORK:/work" -v "$DBVOL:/pgdata:ro" -v "$(host "$OUT"):/img" "${usb[@]}" \
+docker run --rm -v "$WORK:/work" -v "$DBVOL:/pgdata:ro" -v "$(host "$OUT"):/img" -v "$(host "$BASE"):/base.iso:ro" "${usb[@]}" \
   -e "READY_NAME=$NAME" -e "READY_VERSION=${light##*:}" "$DEB" sh /usb/ready-pack.sh || die 7 "the image could not be made"
 say "The image is at $OUT/$NAME ($(( ($(date +%s) - T0) / 60 )) min)"
-say "Write it to a USB drive of 32 GB or more with Rufus or balenaEtcher. There is one way to write it."
+say "Write it to a USB drive of 32 GB or more with Rufus or balenaEtcher."

@@ -44,9 +44,9 @@ copied to the disk, and that is all.
 
 ### 1. Write the stick
 
-1. Download the file `statecraft-usb.img` from the releases page. It is large.
+1. Download the file `statecraft-usb.iso` from the releases page. It is large.
 2. Install [Rufus](https://rufus.ie/) or [balenaEtcher](https://etcher.balena.io/) and start it.
-3. Pick the file `statecraft-usb.img`, and pick your USB stick. Look at the name and the size twice.
+3. Pick the file `statecraft-usb.iso`, and pick your USB stick. Look at the name and the size twice.
 4. Press **START** (Rufus) or **Flash** (balenaEtcher) and wait until it says that it is finished.
 
 You do not need to format the stick before. Windows may say that it cannot read the stick, and may offer to
