@@ -13,10 +13,11 @@ import { csrfFetch } from '@/lib/csrf.js'
 
 const URL = '/api/box-control'
 
-/** The login password that shows now. Only the memory of the page has it. It lives from one step of the first
- *  start to the next, and the page clears it when the person leaves (forgetPassword). */
+/** The login password and the private login key that show now. Only the memory of the page has them. They live from one step of the first
+ *  start to the next, and the page clears them when the person leaves (forgetPassword). */
 export const shownPassword = ref('')
-export const forgetPassword = () => { shownPassword.value = '' }
+export const shownKey = ref('')
+export const forgetPassword = () => { shownPassword.value = ''; shownKey.value = '' }
 
 export function useBoxControl({ initial = null, failed = () => '' } = {}) {
     const state = ref(initial)
@@ -51,13 +52,13 @@ export function useBoxControl({ initial = null, failed = () => '' } = {}) {
             const r = await csrfFetch(URL + '/' + path, { method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
             const j = await r.json().catch(() => ({}))
             if (!r.ok) throw new Error((j.errors && Object.values(j.errors)[0]?.[0]) || j.message || failed())
-            // The password of the answer goes to the caller only. It is never part of the state.
-            const { password = null, ...rest } = j
+            // The password and the key of the answer go to the caller only. They are never part of the state.
+            const { password = null, private_key: key = null, ...rest } = j
             state.value = rest
             clearTimeout(timer)
             timer = setTimeout(look, 2000)
             timer?.unref?.()
-            return { password }
+            return { password, key }
         } catch (e) { error.value = e.message || failed(); return null } finally { busy.value = false }
     }
     onMounted(look)

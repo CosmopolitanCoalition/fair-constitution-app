@@ -11,6 +11,7 @@ use App\Services\Flows\FlowRefusal;
 use App\Services\Flows\FlowRegistry;
 use App\Services\Flows\FlowRuns;
 use App\Services\Node\BoxControl;
+use App\Services\Node\LoginKey;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -44,7 +45,8 @@ class BoxControlController extends Controller
 
     /**
      * Turns remote login on or off. ON with no password of the person: the app makes one, and this one
-     * answer shows it. It is kept nowhere. ON again makes a new one.
+     * answer shows it. A new login key comes with every password, also with an own one. The password and the
+     * private key are in this answer only, and are kept nowhere. ON again makes new ones.
      */
     public function remoteLogin(Request $r): JsonResponse
     {
@@ -59,10 +61,11 @@ class BoxControlController extends Controller
         $on = (bool) $d['on'];
         $own = $on ? ($d['password'] ?? null) : null;
         $made = $on && $own === null ? BoxControl::makePassword() : null;
-        $said = $this->box->askRemoteLogin($on, $own ?? $made);
+        $key = $on ? LoginKey::make() : null;
+        $said = $this->box->askRemoteLogin($on, $own ?? $made, $key['public'] ?? null);
         abort_if($said !== null, 422, (string) $said);
 
-        return $this->answer(['password' => $made]);
+        return $this->answer(['password' => $made, 'private_key' => $key['private'] ?? null]);
     }
 
     public function sound(Request $r): JsonResponse
