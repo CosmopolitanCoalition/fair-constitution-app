@@ -14,7 +14,7 @@ if [ "$n" -lt 2 ] && ls /dev/dri/card* >/dev/null 2>&1 && command -v cage >/dev/
   for b in chromium chromium-browser; do if command -v "$b" >/dev/null 2>&1; then browser="$b"; break; fi; done
   if [ -n "$browser" ]; then
     t0="$(date +%s)"
-    cage -- "$browser" --ozone-platform=wayland --user-data-dir="${XDG_RUNTIME_DIR:-/tmp}/statecraft-install-browser" \
+    WLR_RENDERER=pixman cage -- "$browser" --ozone-platform=wayland --disable-gpu --user-data-dir="${XDG_RUNTIME_DIR:-/tmp}/statecraft-install-browser" \
       --kiosk --noerrdialogs --disable-infobars --no-first-run --password-store=basic \
       --disable-session-crashed-bubble --overscroll-history-navigation=0 "$url"
     if [ $(( $(date +%s) - t0 )) -lt 20 ]; then echo $((n + 1)) > "$count"; fi
