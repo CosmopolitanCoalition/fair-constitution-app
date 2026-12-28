@@ -128,20 +128,95 @@ class BoxControlTest extends TestCase
         $this->assertTrue(password_verify($password, $ask['remote_login']['password_hash']));
         foreach (File::files($this->dir, true) as $file) {
             $this->assertStringNotContainsString($password, $file->getContents(), $file->getFilename());
+            $this->assertStringNotContainsString('PRIVATE KEY', $file->getContents(), $file->getFilename());
         }
         $this->assertStringNotContainsString($password, json_encode($this->app['session']->all()));
         clearstatcache();
         $this->assertStringNotContainsString($password, is_file($log) ? (string) file_get_contents($log, false, null, $from) : '');
 
         // No later answer has the password or its hash.
-        $later = $this->getJson(self::URL)->assertOk()->assertJsonMissingPath('password')->getContent();
+        $later = $this->getJson(self::URL)->assertOk()->assertJsonMissingPath('password')->assertJsonMissingPath('private_key')->getContent();
         $this->assertStringNotContainsString($password, $later);
         $this->assertStringNotContainsString('password_hash', $later);
+        $this->assertStringNotContainsString('ssh-ed25519', $later);
         // ON again makes a new one.
         $this->assertNotSame($password, $this->postJson(self::URL.'/remote-login', ['on' => true])->assertOk()->json('password'));
         $this->assertSame(2, $this->asked()['id']);
         if (DIRECTORY_SEPARATOR === '/') {
             $this->assertSame('0660', substr(sprintf('%o', fileperms($this->dir.'/ask.json')), -4));
+        }
+    }
+
+    /** Reads an unencrypted OpenSSH private key, checks each field, and answers the public line that belongs to its secret. */
+    private function publicOf(string $pem): string
+    {
+        $this->assertMatchesRegularExpression('~^-----BEGIN OPENSSH PRIVATE KEY-----\n([A-Za-z0-9+/]{70}\n)*[A-Za-z0-9+/=]{1,70}\n-----END OPENSSH PRIVATE KEY-----\n$~', $pem);
+        $all = base64_decode(implode('', array_slice(explode("\n", trim($pem)), 1, -1)), true);
+        $this->assertStringStartsWith("openssh-key-v1\0", $all);
+        $all = substr($all, 15);
+        $take = function (string &$from): string {
+            $n = unpack('N', $from)[1];
+            $out = substr($from, 4, $n);
+            $this->assertSame($n, strlen($out));
+            $from = substr($from, 4 + $n);
+
+            return $out;
+        };
+        $this->assertSame(['none', 'none', ''], [$take($all), $take($all), $take($all)]);
+        $this->assertSame(1, unpack('N', $all)[1]);
+        $all = substr($all, 4);
+        $blob = $take($all);
+        $inner = $take($all);
+        $this->assertSame('', $all);
+        $this->assertSame(0, strlen($inner) % 8);
+        $this->assertSame(substr($inner, 0, 4), substr($inner, 4, 4));
+        $inner = substr($inner, 8);
+        $this->assertSame('ssh-ed25519', $take($inner));
+        $public = $take($inner);
+        $secret = $take($inner);
+        $this->assertSame('statecraft-remote-login', $comment = $take($inner));
+        $this->assertSame(substr("\1\2\3\4\5\6\7", 0, strlen($inner)), $inner, 'the padding counts 1, 2, 3');
+        $derived = sodium_crypto_sign_publickey(sodium_crypto_sign_seed_keypair(substr($secret, 0, 32)));
+        $this->assertSame($derived, $public);
+        $this->assertSame($derived, substr($secret, 32));
+        $this->assertSame($blob, pack('N', 11).'ssh-ed25519'.pack('N', 32).$derived);
+
+        return 'ssh-ed25519 '.base64_encode($blob).' '.$comment;
+    }
+
+    public function test_every_turn_on_makes_a_new_valid_login_key(): void
+    {
+        $this->helper(['has_key' => true]);
+        $this->actingAs($this->person(true));
+        $log = storage_path('logs/testing.log');
+        $from = is_file($log) ? filesize($log) : 0;
+        $first = $this->postJson(self::URL.'/remote-login', ['on' => true])->assertOk()->json('private_key');
+        $line = $this->asked()['remote_login']['public_key'];
+        $this->assertSame($line, $this->publicOf($first));
+        $second = $this->postJson(self::URL.'/remote-login', ['on' => true])->assertOk()->json('private_key');
+        $this->assertSame($this->asked()['remote_login']['public_key'], $this->publicOf($second));
+        $this->assertNotSame($line, $this->asked()['remote_login']['public_key']);
+        $body = explode("\n", $second)[3];
+        foreach (File::files($this->dir, true) as $file) {
+            $this->assertStringNotContainsString($body, $file->getContents());
+        }
+        $this->assertStringNotContainsString($body, json_encode($this->app['session']->all()));
+        clearstatcache();
+        $this->assertStringNotContainsString($body, is_file($log) ? (string) file_get_contents($log, false, null, $from) : '');
+
+        // A sound choice carries the waiting key. OFF drops it, and makes none.
+        $this->postJson(self::URL.'/sound', ['mute' => true])->assertOk()->assertJsonMissingPath('private_key');
+        $this->assertArrayHasKey('public_key', $this->asked()['remote_login']);
+        $this->postJson(self::URL.'/remote-login', ['on' => false])->assertOk()->assertJsonPath('private_key', null);
+        $this->assertArrayNotHasKey('public_key', $this->asked()['remote_login']);
+
+        if (is_executable('/usr/bin/ssh-keygen')) {
+            $file = sys_get_temp_dir().'/key-'.Str::random(8);
+            file_put_contents($file, $second);
+            chmod($file, 0600);
+            $said = trim((string) shell_exec('/usr/bin/ssh-keygen -y -f '.escapeshellarg($file).' 2>&1'));
+            unlink($file);
+            $this->assertSame($this->publicOf($second), $said);
         }
     }
 
@@ -153,6 +228,7 @@ class BoxControlTest extends TestCase
         $this->assertSame('The password needs at least 10 characters.', $short->json('errors.password.0'));
         $this->assertNull($this->asked());
         $res = $this->postJson(self::URL.'/remote-login', ['on' => true, 'password' => ' my own words 1 '])->assertOk()->assertJsonPath('password', null);
+        $this->assertSame($this->asked()['remote_login']['public_key'], $this->publicOf($res->json('private_key')));
         $this->assertStringNotContainsString('my own words', $res->getContent());
         $this->assertStringNotContainsString('my own words', (string) file_get_contents($this->dir.'/ask.json'));
         $this->assertTrue(password_verify(' my own words 1 ', $this->asked()['remote_login']['password_hash']));

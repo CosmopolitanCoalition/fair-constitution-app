@@ -11,13 +11,14 @@ use Illuminate\Support\Str;
  * The helper on the host (scripts/ops/box_control.py, the service statecraft-box-control) applies it and
  * writes what it sees to seen.json. This class owns both files on the side of the app.
  *
- *   ask.json   {id, at, remote_login?: {on, password_hash?}, sound?: {sink?, volume?, mute?}}
+ *   ask.json   {id, at, remote_login?: {on, password_hash?, public_key?}, sound?: {sink?, volume?, mute?}}
  *   seen.json  {at, done, remote_login: {...}, sound: {...}}   done = the id of the last ask it applied
  *
  * An ask that the helper has not applied yet is not lost when the next one comes: the next one carries it.
  *
  * The password is never kept. Only its SHA-512 crypt hash goes into ask.json, and the helper takes the
- * hash out of the file after it used it.
+ * hash out of the file after it used it. Of the login key only the public line goes into the file (LoginKey);
+ * the helper makes it the only key of the account, and removes it when remote login goes off.
  */
 class BoxControl
 {
@@ -66,7 +67,7 @@ class BoxControl
     }
 
     /** Asks the helper to turn remote login on or off. Returns a sentence when that cannot be, else null. */
-    public function askRemoteLogin(bool $on, #[\SensitiveParameter] ?string $password = null): ?string
+    public function askRemoteLogin(bool $on, #[\SensitiveParameter] ?string $password = null, ?string $publicKey = null): ?string
     {
         $seen = $this->seen();
         if (($no = $this->missing($seen)) !== null) {
@@ -78,11 +79,13 @@ class BoxControl
         if ($password !== null && mb_strlen($password) < self::PASSWORD_MIN) {
             return __('The password needs at least 10 characters.');
         }
-        $login = ['on' => $on] + ($password === null ? [] : ['password_hash' => self::hash($password)]);
+        $login = ['on' => $on] + ($password === null ? [] : ['password_hash' => self::hash($password)])
+            + ($on && $publicKey !== null ? ['public_key' => $publicKey] : []);
 
         return $this->ask(function (array $before) use ($login, $seen): array|string {
-            $login += array_intersect_key($before['remote_login'] ?? [], ['password_hash' => true]);
-            if ($login['on'] && ! isset($login['password_hash']) && ! $seen['remote_login']['has_password'] && ! $seen['remote_login']['has_key']) {
+            // A key that still waits is not for a box that goes off.
+            $login += array_intersect_key($before['remote_login'] ?? [], ['password_hash' => true] + ($login['on'] ? ['public_key' => true] : []));
+            if ($login['on'] && ! isset($login['password_hash']) && ! isset($login['public_key']) && ! $seen['remote_login']['has_password'] && ! $seen['remote_login']['has_key']) {
                 return __('Remote login needs a password first.');
             }
 

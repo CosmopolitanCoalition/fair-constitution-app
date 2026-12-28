@@ -120,7 +120,7 @@ Tests: `scripts/ops/test_box_firewall.py`, `tests/deploy/test_box_firewall_rules
 
 The page is `/node/controls`. The same controls are on the first screens of the first start. The app writes the choice to `storage/app/box-control/ask.json` (`app/Services/Node/BoxControl.php`). A program on the host, `scripts/ops/box_control.py`, applies it and writes `seen.json`.
 
-When remote login goes on, the page shows the line `ssh account@address` and a password that the box made. The password shows one time. The file has only its hash, and no log and no table has the password. Before any account exists, only the device at home that runs the first start may use these controls.
+When remote login goes on, the page shows the line `ssh account@address` and a password that the box made. The password shows one time. The file has only its hash, and no log and no table has the password. A new login key comes with every password (`app/Services/Node/LoginKey.php`). The file has only its public line. The private key shows one time too, in a QR code with the rest. Before any account exists, only the device at home that runs the first start may use these controls.
 Tests: `tests/Feature/BoxControlTest.php`, `tests/js/boxControl.test.mjs`.
 
 ### The private network of linked boxes (W-1112)

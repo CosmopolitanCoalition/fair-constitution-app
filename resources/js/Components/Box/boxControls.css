@@ -6,7 +6,12 @@
 .bxc-label { font-weight: 700; }
 .bxc-big { font-size: clamp(1.25rem, 1rem + 1.5vw, 2rem); font-weight: 700; overflow-wrap: anywhere; user-select: all; }
 .bxc [data-ssh], .bxc [data-password] { font-family: var(--font-mono); }
-.bxc-info { display: grid; gap: .6rem; justify-items: start; padding: 1rem; border: 2px solid var(--gov-primary); border-radius: .6rem; }
+/* The words and the QR code stand side by side where there is room, else one under the other. */
+.bxc-info { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(24rem, 100%), 1fr)); gap: .75rem 1.5rem; align-items: start; padding: 1rem; border: 2px solid var(--gov-primary); border-radius: .6rem; }
+.bxc-tx, .bxc-qr { display: grid; gap: .5rem; justify-items: start; min-inline-size: 0; }
+.bxc-key { grid-column: 1 / -1; min-inline-size: 0; }
+.bxc-key pre { margin: .5rem 0 0; font-family: var(--font-mono); font-size: .875rem; white-space: pre-wrap; overflow-wrap: anywhere; user-select: all; }
+.bxc-info .bxc-big { font-size: clamp(1.125rem, .9rem + .8vw, 1.5rem); }
 .bxc-own { display: grid; gap: .75rem; justify-items: start; }
 .bxc-own .field { inline-size: 100%; }
 .bxc-own .btn { min-block-size: 2.75rem; }

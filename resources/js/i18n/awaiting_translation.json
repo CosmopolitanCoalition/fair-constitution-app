@@ -2,7 +2,7 @@
   "note": "Made by scripts/i18n/awaiting.mjs. English text that waits for a translation; it renders as the English fallback until then. \"finished\" names each finished language and what it lacks since then. \"waiting\" names what the other languages lack. Do not edit by hand.",
   "finished": {
     "am": {
-      "texts": 62,
+      "texts": 67,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -22,6 +22,9 @@
           "bxc_helper_none",
           "bxc_helper_silent",
           "bxc_intro",
+          "bxc_key_hide",
+          "bxc_key_label",
+          "bxc_key_show",
           "bxc_login_desc",
           "bxc_login_failed",
           "bxc_login_missing",
@@ -42,6 +45,8 @@
           "bxc_password_new",
           "bxc_password_once",
           "bxc_port",
+          "bxc_qr_note",
+          "bxc_qr_title",
           "bxc_quieter",
           "bxc_sound_missing",
           "bxc_sound_title",
@@ -79,7 +84,7 @@
       ]
     },
     "ar": {
-      "texts": 62,
+      "texts": 67,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -99,6 +104,9 @@
           "bxc_helper_none",
           "bxc_helper_silent",
           "bxc_intro",
+          "bxc_key_hide",
+          "bxc_key_label",
+          "bxc_key_show",
           "bxc_login_desc",
           "bxc_login_failed",
           "bxc_login_missing",
@@ -119,6 +127,8 @@
           "bxc_password_new",
           "bxc_password_once",
           "bxc_port",
+          "bxc_qr_note",
+          "bxc_qr_title",
           "bxc_quieter",
           "bxc_sound_missing",
           "bxc_sound_title",
@@ -156,7 +166,7 @@
       ]
     },
     "az": {
-      "texts": 62,
+      "texts": 67,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -176,6 +186,9 @@
           "bxc_helper_none",
           "bxc_helper_silent",
           "bxc_intro",
+          "bxc_key_hide",
+          "bxc_key_label",
+          "bxc_key_show",
           "bxc_login_desc",
           "bxc_login_failed",
           "bxc_login_missing",
@@ -196,6 +209,8 @@
           "bxc_password_new",
           "bxc_password_once",
           "bxc_port",
+          "bxc_qr_note",
+          "bxc_qr_title",
           "bxc_quieter",
           "bxc_sound_missing",
           "bxc_sound_title",
@@ -233,7 +248,7 @@
       ]
     },
     "bn": {
-      "texts": 62,
+      "texts": 67,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -253,6 +268,9 @@
           "bxc_helper_none",
           "bxc_helper_silent",
           "bxc_intro",
+          "bxc_key_hide",
+          "bxc_key_label",
+          "bxc_key_show",
           "bxc_login_desc",
           "bxc_login_failed",
           "bxc_login_missing",
@@ -273,6 +291,8 @@
           "bxc_password_new",
           "bxc_password_once",
           "bxc_port",
+          "bxc_qr_note",
+          "bxc_qr_title",
           "bxc_quieter",
           "bxc_sound_missing",
           "bxc_sound_title",
@@ -310,7 +330,7 @@
       ]
     },
     "de": {
-      "texts": 62,
+      "texts": 67,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -330,6 +350,9 @@
           "bxc_helper_none",
           "bxc_helper_silent",
           "bxc_intro",
+          "bxc_key_hide",
+          "bxc_key_label",
+          "bxc_key_show",
           "bxc_login_desc",
           "bxc_login_failed",
           "bxc_login_missing",
@@ -350,6 +373,8 @@
           "bxc_password_new",
           "bxc_password_once",
           "bxc_port",
+          "bxc_qr_note",
+          "bxc_qr_title",
           "bxc_quieter",
           "bxc_sound_missing",
           "bxc_sound_title",
@@ -387,7 +412,7 @@
       ]
     },
     "es": {
-      "texts": 62,
+      "texts": 67,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -407,6 +432,9 @@
           "bxc_helper_none",
           "bxc_helper_silent",
           "bxc_intro",
+          "bxc_key_hide",
+          "bxc_key_label",
+          "bxc_key_show",
           "bxc_login_desc",
           "bxc_login_failed",
           "bxc_login_missing",
@@ -427,6 +455,8 @@
           "bxc_password_new",
           "bxc_password_once",
           "bxc_port",
+          "bxc_qr_note",
+          "bxc_qr_title",
           "bxc_quieter",
           "bxc_sound_missing",
           "bxc_sound_title",
@@ -464,7 +494,7 @@
       ]
     },
     "fa": {
-      "texts": 62,
+      "texts": 67,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -484,6 +514,9 @@
           "bxc_helper_none",
           "bxc_helper_silent",
           "bxc_intro",
+          "bxc_key_hide",
+          "bxc_key_label",
+          "bxc_key_show",
           "bxc_login_desc",
           "bxc_login_failed",
           "bxc_login_missing",
@@ -504,6 +537,8 @@
           "bxc_password_new",
           "bxc_password_once",
           "bxc_port",
+          "bxc_qr_note",
+          "bxc_qr_title",
           "bxc_quieter",
           "bxc_sound_missing",
           "bxc_sound_title",
@@ -541,7 +576,7 @@
       ]
     },
     "fil": {
-      "texts": 62,
+      "texts": 67,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -561,6 +596,9 @@
           "bxc_helper_none",
           "bxc_helper_silent",
           "bxc_intro",
+          "bxc_key_hide",
+          "bxc_key_label",
+          "bxc_key_show",
           "bxc_login_desc",
           "bxc_login_failed",
           "bxc_login_missing",
@@ -581,6 +619,8 @@
           "bxc_password_new",
           "bxc_password_once",
           "bxc_port",
+          "bxc_qr_note",
+          "bxc_qr_title",
           "bxc_quieter",
           "bxc_sound_missing",
           "bxc_sound_title",
@@ -618,7 +658,7 @@
       ]
     },
     "fr": {
-      "texts": 62,
+      "texts": 67,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -638,6 +678,9 @@
           "bxc_helper_none",
           "bxc_helper_silent",
           "bxc_intro",
+          "bxc_key_hide",
+          "bxc_key_label",
+          "bxc_key_show",
           "bxc_login_desc",
           "bxc_login_failed",
           "bxc_login_missing",
@@ -658,6 +701,8 @@
           "bxc_password_new",
           "bxc_password_once",
           "bxc_port",
+          "bxc_qr_note",
+          "bxc_qr_title",
           "bxc_quieter",
           "bxc_sound_missing",
           "bxc_sound_title",
@@ -695,7 +740,7 @@
       ]
     },
     "gu": {
-      "texts": 62,
+      "texts": 67,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -715,6 +760,9 @@
           "bxc_helper_none",
           "bxc_helper_silent",
           "bxc_intro",
+          "bxc_key_hide",
+          "bxc_key_label",
+          "bxc_key_show",
           "bxc_login_desc",
           "bxc_login_failed",
           "bxc_login_missing",
@@ -735,6 +783,8 @@
           "bxc_password_new",
           "bxc_password_once",
           "bxc_port",
+          "bxc_qr_note",
+          "bxc_qr_title",
           "bxc_quieter",
           "bxc_sound_missing",
           "bxc_sound_title",
@@ -772,7 +822,7 @@
       ]
     },
     "hi": {
-      "texts": 62,
+      "texts": 67,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -792,6 +842,9 @@
           "bxc_helper_none",
           "bxc_helper_silent",
           "bxc_intro",
+          "bxc_key_hide",
+          "bxc_key_label",
+          "bxc_key_show",
           "bxc_login_desc",
           "bxc_login_failed",
           "bxc_login_missing",
@@ -812,6 +865,8 @@
           "bxc_password_new",
           "bxc_password_once",
           "bxc_port",
+          "bxc_qr_note",
+          "bxc_qr_title",
           "bxc_quieter",
           "bxc_sound_missing",
           "bxc_sound_title",
@@ -849,7 +904,7 @@
       ]
     },
     "id": {
-      "texts": 62,
+      "texts": 67,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -869,6 +924,9 @@
           "bxc_helper_none",
           "bxc_helper_silent",
           "bxc_intro",
+          "bxc_key_hide",
+          "bxc_key_label",
+          "bxc_key_show",
           "bxc_login_desc",
           "bxc_login_failed",
           "bxc_login_missing",
@@ -889,6 +947,8 @@
           "bxc_password_new",
           "bxc_password_once",
           "bxc_port",
+          "bxc_qr_note",
+          "bxc_qr_title",
           "bxc_quieter",
           "bxc_sound_missing",
           "bxc_sound_title",
@@ -926,7 +986,7 @@
       ]
     },
     "it": {
-      "texts": 62,
+      "texts": 67,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -946,6 +1006,9 @@
           "bxc_helper_none",
           "bxc_helper_silent",
           "bxc_intro",
+          "bxc_key_hide",
+          "bxc_key_label",
+          "bxc_key_show",
           "bxc_login_desc",
           "bxc_login_failed",
           "bxc_login_missing",
@@ -966,6 +1029,8 @@
           "bxc_password_new",
           "bxc_password_once",
           "bxc_port",
+          "bxc_qr_note",
+          "bxc_qr_title",
           "bxc_quieter",
           "bxc_sound_missing",
           "bxc_sound_title",
@@ -1003,7 +1068,7 @@
       ]
     },
     "ja": {
-      "texts": 62,
+      "texts": 67,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1023,6 +1088,9 @@
           "bxc_helper_none",
           "bxc_helper_silent",
           "bxc_intro",
+          "bxc_key_hide",
+          "bxc_key_label",
+          "bxc_key_show",
           "bxc_login_desc",
           "bxc_login_failed",
           "bxc_login_missing",
@@ -1043,6 +1111,8 @@
           "bxc_password_new",
           "bxc_password_once",
           "bxc_port",
+          "bxc_qr_note",
+          "bxc_qr_title",
           "bxc_quieter",
           "bxc_sound_missing",
           "bxc_sound_title",
@@ -1080,7 +1150,7 @@
       ]
     },
     "jv": {
-      "texts": 62,
+      "texts": 67,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1100,6 +1170,9 @@
           "bxc_helper_none",
           "bxc_helper_silent",
           "bxc_intro",
+          "bxc_key_hide",
+          "bxc_key_label",
+          "bxc_key_show",
           "bxc_login_desc",
           "bxc_login_failed",
           "bxc_login_missing",
@@ -1120,6 +1193,8 @@
           "bxc_password_new",
           "bxc_password_once",
           "bxc_port",
+          "bxc_qr_note",
+          "bxc_qr_title",
           "bxc_quieter",
           "bxc_sound_missing",
           "bxc_sound_title",
@@ -1157,7 +1232,7 @@
       ]
     },
     "kn": {
-      "texts": 62,
+      "texts": 67,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1177,6 +1252,9 @@
           "bxc_helper_none",
           "bxc_helper_silent",
           "bxc_intro",
+          "bxc_key_hide",
+          "bxc_key_label",
+          "bxc_key_show",
           "bxc_login_desc",
           "bxc_login_failed",
           "bxc_login_missing",
@@ -1197,6 +1275,8 @@
           "bxc_password_new",
           "bxc_password_once",
           "bxc_port",
+          "bxc_qr_note",
+          "bxc_qr_title",
           "bxc_quieter",
           "bxc_sound_missing",
           "bxc_sound_title",
@@ -1234,7 +1314,7 @@
       ]
     },
     "ko": {
-      "texts": 62,
+      "texts": 67,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1254,6 +1334,9 @@
           "bxc_helper_none",
           "bxc_helper_silent",
           "bxc_intro",
+          "bxc_key_hide",
+          "bxc_key_label",
+          "bxc_key_show",
           "bxc_login_desc",
           "bxc_login_failed",
           "bxc_login_missing",
@@ -1274,6 +1357,8 @@
           "bxc_password_new",
           "bxc_password_once",
           "bxc_port",
+          "bxc_qr_note",
+          "bxc_qr_title",
           "bxc_quieter",
           "bxc_sound_missing",
           "bxc_sound_title",
@@ -1311,7 +1396,7 @@
       ]
     },
     "ml": {
-      "texts": 62,
+      "texts": 67,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1331,6 +1416,9 @@
           "bxc_helper_none",
           "bxc_helper_silent",
           "bxc_intro",
+          "bxc_key_hide",
+          "bxc_key_label",
+          "bxc_key_show",
           "bxc_login_desc",
           "bxc_login_failed",
           "bxc_login_missing",
@@ -1351,6 +1439,8 @@
           "bxc_password_new",
           "bxc_password_once",
           "bxc_port",
+          "bxc_qr_note",
+          "bxc_qr_title",
           "bxc_quieter",
           "bxc_sound_missing",
           "bxc_sound_title",
@@ -1388,7 +1478,7 @@
       ]
     },
     "mr": {
-      "texts": 62,
+      "texts": 67,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1408,6 +1498,9 @@
           "bxc_helper_none",
           "bxc_helper_silent",
           "bxc_intro",
+          "bxc_key_hide",
+          "bxc_key_label",
+          "bxc_key_show",
           "bxc_login_desc",
           "bxc_login_failed",
           "bxc_login_missing",
@@ -1428,6 +1521,8 @@
           "bxc_password_new",
           "bxc_password_once",
           "bxc_port",
+          "bxc_qr_note",
+          "bxc_qr_title",
           "bxc_quieter",
           "bxc_sound_missing",
           "bxc_sound_title",
@@ -1465,7 +1560,7 @@
       ]
     },
     "ms": {
-      "texts": 62,
+      "texts": 67,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1485,6 +1580,9 @@
           "bxc_helper_none",
           "bxc_helper_silent",
           "bxc_intro",
+          "bxc_key_hide",
+          "bxc_key_label",
+          "bxc_key_show",
           "bxc_login_desc",
           "bxc_login_failed",
           "bxc_login_missing",
@@ -1505,6 +1603,8 @@
           "bxc_password_new",
           "bxc_password_once",
           "bxc_port",
+          "bxc_qr_note",
+          "bxc_qr_title",
           "bxc_quieter",
           "bxc_sound_missing",
           "bxc_sound_title",
@@ -1542,7 +1642,7 @@
       ]
     },
     "my": {
-      "texts": 62,
+      "texts": 67,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1562,6 +1662,9 @@
           "bxc_helper_none",
           "bxc_helper_silent",
           "bxc_intro",
+          "bxc_key_hide",
+          "bxc_key_label",
+          "bxc_key_show",
           "bxc_login_desc",
           "bxc_login_failed",
           "bxc_login_missing",
@@ -1582,6 +1685,8 @@
           "bxc_password_new",
           "bxc_password_once",
           "bxc_port",
+          "bxc_qr_note",
+          "bxc_qr_title",
           "bxc_quieter",
           "bxc_sound_missing",
           "bxc_sound_title",
@@ -1619,7 +1724,7 @@
       ]
     },
     "ne": {
-      "texts": 62,
+      "texts": 67,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1639,6 +1744,9 @@
           "bxc_helper_none",
           "bxc_helper_silent",
           "bxc_intro",
+          "bxc_key_hide",
+          "bxc_key_label",
+          "bxc_key_show",
           "bxc_login_desc",
           "bxc_login_failed",
           "bxc_login_missing",
@@ -1659,6 +1767,8 @@
           "bxc_password_new",
           "bxc_password_once",
           "bxc_port",
+          "bxc_qr_note",
+          "bxc_qr_title",
           "bxc_quieter",
           "bxc_sound_missing",
           "bxc_sound_title",
@@ -1696,7 +1806,7 @@
       ]
     },
     "nl": {
-      "texts": 62,
+      "texts": 67,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1716,6 +1826,9 @@
           "bxc_helper_none",
           "bxc_helper_silent",
           "bxc_intro",
+          "bxc_key_hide",
+          "bxc_key_label",
+          "bxc_key_show",
           "bxc_login_desc",
           "bxc_login_failed",
           "bxc_login_missing",
@@ -1736,6 +1849,8 @@
           "bxc_password_new",
           "bxc_password_once",
           "bxc_port",
+          "bxc_qr_note",
+          "bxc_qr_title",
           "bxc_quieter",
           "bxc_sound_missing",
           "bxc_sound_title",
@@ -1773,7 +1888,7 @@
       ]
     },
     "pl": {
-      "texts": 62,
+      "texts": 67,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1793,6 +1908,9 @@
           "bxc_helper_none",
           "bxc_helper_silent",
           "bxc_intro",
+          "bxc_key_hide",
+          "bxc_key_label",
+          "bxc_key_show",
           "bxc_login_desc",
           "bxc_login_failed",
           "bxc_login_missing",
@@ -1813,6 +1931,8 @@
           "bxc_password_new",
           "bxc_password_once",
           "bxc_port",
+          "bxc_qr_note",
+          "bxc_qr_title",
           "bxc_quieter",
           "bxc_sound_missing",
           "bxc_sound_title",
@@ -1850,7 +1970,7 @@
       ]
     },
     "ps": {
-      "texts": 62,
+      "texts": 67,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1870,6 +1990,9 @@
           "bxc_helper_none",
           "bxc_helper_silent",
           "bxc_intro",
+          "bxc_key_hide",
+          "bxc_key_label",
+          "bxc_key_show",
           "bxc_login_desc",
           "bxc_login_failed",
           "bxc_login_missing",
@@ -1890,6 +2013,8 @@
           "bxc_password_new",
           "bxc_password_once",
           "bxc_port",
+          "bxc_qr_note",
+          "bxc_qr_title",
           "bxc_quieter",
           "bxc_sound_missing",
           "bxc_sound_title",
@@ -1927,7 +2052,7 @@
       ]
     },
     "pt": {
-      "texts": 62,
+      "texts": 67,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1947,6 +2072,9 @@
           "bxc_helper_none",
           "bxc_helper_silent",
           "bxc_intro",
+          "bxc_key_hide",
+          "bxc_key_label",
+          "bxc_key_show",
           "bxc_login_desc",
           "bxc_login_failed",
           "bxc_login_missing",
@@ -1967,6 +2095,8 @@
           "bxc_password_new",
           "bxc_password_once",
           "bxc_port",
+          "bxc_qr_note",
+          "bxc_qr_title",
           "bxc_quieter",
           "bxc_sound_missing",
           "bxc_sound_title",
@@ -2004,7 +2134,7 @@
       ]
     },
     "ro": {
-      "texts": 62,
+      "texts": 67,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2024,6 +2154,9 @@
           "bxc_helper_none",
           "bxc_helper_silent",
           "bxc_intro",
+          "bxc_key_hide",
+          "bxc_key_label",
+          "bxc_key_show",
           "bxc_login_desc",
           "bxc_login_failed",
           "bxc_login_missing",
@@ -2044,6 +2177,8 @@
           "bxc_password_new",
           "bxc_password_once",
           "bxc_port",
+          "bxc_qr_note",
+          "bxc_qr_title",
           "bxc_quieter",
           "bxc_sound_missing",
           "bxc_sound_title",
@@ -2081,7 +2216,7 @@
       ]
     },
     "ru": {
-      "texts": 62,
+      "texts": 67,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2101,6 +2236,9 @@
           "bxc_helper_none",
           "bxc_helper_silent",
           "bxc_intro",
+          "bxc_key_hide",
+          "bxc_key_label",
+          "bxc_key_show",
           "bxc_login_desc",
           "bxc_login_failed",
           "bxc_login_missing",
@@ -2121,6 +2259,8 @@
           "bxc_password_new",
           "bxc_password_once",
           "bxc_port",
+          "bxc_qr_note",
+          "bxc_qr_title",
           "bxc_quieter",
           "bxc_sound_missing",
           "bxc_sound_title",
@@ -2158,7 +2298,7 @@
       ]
     },
     "so": {
-      "texts": 62,
+      "texts": 67,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2178,6 +2318,9 @@
           "bxc_helper_none",
           "bxc_helper_silent",
           "bxc_intro",
+          "bxc_key_hide",
+          "bxc_key_label",
+          "bxc_key_show",
           "bxc_login_desc",
           "bxc_login_failed",
           "bxc_login_missing",
@@ -2198,6 +2341,8 @@
           "bxc_password_new",
           "bxc_password_once",
           "bxc_port",
+          "bxc_qr_note",
+          "bxc_qr_title",
           "bxc_quieter",
           "bxc_sound_missing",
           "bxc_sound_title",
@@ -2235,7 +2380,7 @@
       ]
     },
     "su": {
-      "texts": 62,
+      "texts": 67,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2255,6 +2400,9 @@
           "bxc_helper_none",
           "bxc_helper_silent",
           "bxc_intro",
+          "bxc_key_hide",
+          "bxc_key_label",
+          "bxc_key_show",
           "bxc_login_desc",
           "bxc_login_failed",
           "bxc_login_missing",
@@ -2275,6 +2423,8 @@
           "bxc_password_new",
           "bxc_password_once",
           "bxc_port",
+          "bxc_qr_note",
+          "bxc_qr_title",
           "bxc_quieter",
           "bxc_sound_missing",
           "bxc_sound_title",
@@ -2312,7 +2462,7 @@
       ]
     },
     "sw": {
-      "texts": 62,
+      "texts": 67,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2332,6 +2482,9 @@
           "bxc_helper_none",
           "bxc_helper_silent",
           "bxc_intro",
+          "bxc_key_hide",
+          "bxc_key_label",
+          "bxc_key_show",
           "bxc_login_desc",
           "bxc_login_failed",
           "bxc_login_missing",
@@ -2352,6 +2505,8 @@
           "bxc_password_new",
           "bxc_password_once",
           "bxc_port",
+          "bxc_qr_note",
+          "bxc_qr_title",
           "bxc_quieter",
           "bxc_sound_missing",
           "bxc_sound_title",
@@ -2389,7 +2544,7 @@
       ]
     },
     "ta": {
-      "texts": 62,
+      "texts": 67,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2409,6 +2564,9 @@
           "bxc_helper_none",
           "bxc_helper_silent",
           "bxc_intro",
+          "bxc_key_hide",
+          "bxc_key_label",
+          "bxc_key_show",
           "bxc_login_desc",
           "bxc_login_failed",
           "bxc_login_missing",
@@ -2429,6 +2587,8 @@
           "bxc_password_new",
           "bxc_password_once",
           "bxc_port",
+          "bxc_qr_note",
+          "bxc_qr_title",
           "bxc_quieter",
           "bxc_sound_missing",
           "bxc_sound_title",
@@ -2466,7 +2626,7 @@
       ]
     },
     "te": {
-      "texts": 62,
+      "texts": 67,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2486,6 +2646,9 @@
           "bxc_helper_none",
           "bxc_helper_silent",
           "bxc_intro",
+          "bxc_key_hide",
+          "bxc_key_label",
+          "bxc_key_show",
           "bxc_login_desc",
           "bxc_login_failed",
           "bxc_login_missing",
@@ -2506,6 +2669,8 @@
           "bxc_password_new",
           "bxc_password_once",
           "bxc_port",
+          "bxc_qr_note",
+          "bxc_qr_title",
           "bxc_quieter",
           "bxc_sound_missing",
           "bxc_sound_title",
@@ -2543,7 +2708,7 @@
       ]
     },
     "th": {
-      "texts": 62,
+      "texts": 67,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2563,6 +2728,9 @@
           "bxc_helper_none",
           "bxc_helper_silent",
           "bxc_intro",
+          "bxc_key_hide",
+          "bxc_key_label",
+          "bxc_key_show",
           "bxc_login_desc",
           "bxc_login_failed",
           "bxc_login_missing",
@@ -2583,6 +2751,8 @@
           "bxc_password_new",
           "bxc_password_once",
           "bxc_port",
+          "bxc_qr_note",
+          "bxc_qr_title",
           "bxc_quieter",
           "bxc_sound_missing",
           "bxc_sound_title",
@@ -2620,7 +2790,7 @@
       ]
     },
     "tr": {
-      "texts": 62,
+      "texts": 67,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2640,6 +2810,9 @@
           "bxc_helper_none",
           "bxc_helper_silent",
           "bxc_intro",
+          "bxc_key_hide",
+          "bxc_key_label",
+          "bxc_key_show",
           "bxc_login_desc",
           "bxc_login_failed",
           "bxc_login_missing",
@@ -2660,6 +2833,8 @@
           "bxc_password_new",
           "bxc_password_once",
           "bxc_port",
+          "bxc_qr_note",
+          "bxc_qr_title",
           "bxc_quieter",
           "bxc_sound_missing",
           "bxc_sound_title",
@@ -2697,7 +2872,7 @@
       ]
     },
     "uk": {
-      "texts": 62,
+      "texts": 67,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2717,6 +2892,9 @@
           "bxc_helper_none",
           "bxc_helper_silent",
           "bxc_intro",
+          "bxc_key_hide",
+          "bxc_key_label",
+          "bxc_key_show",
           "bxc_login_desc",
           "bxc_login_failed",
           "bxc_login_missing",
@@ -2737,6 +2915,8 @@
           "bxc_password_new",
           "bxc_password_once",
           "bxc_port",
+          "bxc_qr_note",
+          "bxc_qr_title",
           "bxc_quieter",
           "bxc_sound_missing",
           "bxc_sound_title",
@@ -2774,7 +2954,7 @@
       ]
     },
     "ur": {
-      "texts": 62,
+      "texts": 67,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2794,6 +2974,9 @@
           "bxc_helper_none",
           "bxc_helper_silent",
           "bxc_intro",
+          "bxc_key_hide",
+          "bxc_key_label",
+          "bxc_key_show",
           "bxc_login_desc",
           "bxc_login_failed",
           "bxc_login_missing",
@@ -2814,6 +2997,8 @@
           "bxc_password_new",
           "bxc_password_once",
           "bxc_port",
+          "bxc_qr_note",
+          "bxc_qr_title",
           "bxc_quieter",
           "bxc_sound_missing",
           "bxc_sound_title",
@@ -2851,7 +3036,7 @@
       ]
     },
     "uz": {
-      "texts": 62,
+      "texts": 67,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2871,6 +3056,9 @@
           "bxc_helper_none",
           "bxc_helper_silent",
           "bxc_intro",
+          "bxc_key_hide",
+          "bxc_key_label",
+          "bxc_key_show",
           "bxc_login_desc",
           "bxc_login_failed",
           "bxc_login_missing",
@@ -2891,6 +3079,8 @@
           "bxc_password_new",
           "bxc_password_once",
           "bxc_port",
+          "bxc_qr_note",
+          "bxc_qr_title",
           "bxc_quieter",
           "bxc_sound_missing",
           "bxc_sound_title",
@@ -2928,7 +3118,7 @@
       ]
     },
     "vi": {
-      "texts": 62,
+      "texts": 67,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2948,6 +3138,9 @@
           "bxc_helper_none",
           "bxc_helper_silent",
           "bxc_intro",
+          "bxc_key_hide",
+          "bxc_key_label",
+          "bxc_key_show",
           "bxc_login_desc",
           "bxc_login_failed",
           "bxc_login_missing",
@@ -2968,6 +3161,8 @@
           "bxc_password_new",
           "bxc_password_once",
           "bxc_port",
+          "bxc_qr_note",
+          "bxc_qr_title",
           "bxc_quieter",
           "bxc_sound_missing",
           "bxc_sound_title",
@@ -3005,7 +3200,7 @@
       ]
     },
     "zh-Hans": {
-      "texts": 62,
+      "texts": 67,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3025,6 +3220,9 @@
           "bxc_helper_none",
           "bxc_helper_silent",
           "bxc_intro",
+          "bxc_key_hide",
+          "bxc_key_label",
+          "bxc_key_show",
           "bxc_login_desc",
           "bxc_login_failed",
           "bxc_login_missing",
@@ -3045,6 +3243,8 @@
           "bxc_password_new",
           "bxc_password_once",
           "bxc_port",
+          "bxc_qr_note",
+          "bxc_qr_title",
           "bxc_quieter",
           "bxc_sound_missing",
           "bxc_sound_title",
@@ -3082,7 +3282,7 @@
       ]
     },
     "zu": {
-      "texts": 62,
+      "texts": 67,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3102,6 +3302,9 @@
           "bxc_helper_none",
           "bxc_helper_silent",
           "bxc_intro",
+          "bxc_key_hide",
+          "bxc_key_label",
+          "bxc_key_show",
           "bxc_login_desc",
           "bxc_login_failed",
           "bxc_login_missing",
@@ -3122,6 +3325,8 @@
           "bxc_password_new",
           "bxc_password_once",
           "bxc_port",
+          "bxc_qr_note",
+          "bxc_qr_title",
           "bxc_quieter",
           "bxc_sound_missing",
           "bxc_sound_title",
@@ -3196,7 +3401,7 @@
       "sr",
       "sv"
     ],
-    "page_texts": 29916,
+    "page_texts": 29921,
     "root_texts": 3,
     "server_texts": 15595,
     "groups": [

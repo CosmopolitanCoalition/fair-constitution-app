@@ -21,7 +21,7 @@ const shows = computed(() => props.flow.mode !== 'practice' && box.state.value !
 
 <template>
     <!-- data-fs-own-keys: on the opening screen Enter and Space work these controls (Run.vue). -->
-    <div v-if="shows" class="fs-boxhelp" data-fs-own-keys>
+    <div v-if="shows" class="fs-boxhelp" :class="{ 'fs-boxhelp--wide': open === 'login' }" data-fs-own-keys>
         <div class="fs-boxhelp-row">
             <button v-for="[k, icon, words] in buttons" :key="k" type="button" class="fs-btn fs-btn--ghost" :aria-expanded="open === k ? 'true' : 'false'" :aria-controls="open === k ? id : undefined"
                     :data-box-help="k" @click="open = open === k ? '' : k"><FsIcon :name="icon" />{{ t(words) }}</button>
@@ -35,6 +35,7 @@ const shows = computed(() => props.flow.mode !== 'practice' && box.state.value !
 
 <style scoped>
 .fs-boxhelp { margin-block: .5rem; inline-size: min(40rem, 100%); cursor: auto; }
+.fs-boxhelp--wide { inline-size: min(66rem, 100%); }
 .fs-boxhelp-row { display: flex; flex-wrap: wrap; gap: .75rem; justify-content: center; }
 .fs-boxhelp-row .fs-btn { font-size: 1.125rem; padding: 0 1.25em; }
 .fs-boxhelp-row svg { inline-size: 1.35rem; block-size: 1.35rem; }

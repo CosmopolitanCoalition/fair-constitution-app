@@ -6,11 +6,13 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { createLoader, mount, settle } from './lib/sfcMount.mjs';
+import { encode, toSvgPath } from '../../resources/js/lib/qrCode.js';
 import { englishCatalogue } from './lib/enI18nStub.mjs';
 
 const CAT = englishCatalogue();
 const en = (k) => CAT['c_personal.bxc_' + k];
 const read = (p) => readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
+const KEY = '-----BEGIN OPENSSH PRIVATE KEY-----\n' + ('A'.repeat(70) + '\n').repeat(4) + 'A'.repeat(48) + '\n-----END OPENSSH PRIVATE KEY-----\n';
 const textIn = (n) => (n.type === 'text' ? n.text : (n.children || []).map(textIn).join(' '));
 const LOGIN = { available: true, on: false, has_password: false, has_key: false, account: 'statecraft', addresses: ['192.168.1.20'], port: 22 };
 const SOUND = { available: true, sinks: [{ name: 'card|hdmi', label: 'HDMI', default: true }, { name: 'card|plug', label: 'Headphones', default: false }], volume: 60, mute: false };
@@ -27,7 +29,7 @@ async function open(first, { status = 200, answer = null, flow = { mode: 'real' 
             '@/lib/csrf.js': { csrfFetch: post, csrfHeaders: () => ({}) },
             '@/firstStart/sound.js': { unlockAudio: () => sounds.push('unlock'), chime: () => sounds.push('chime') },
         },
-        globals: { fetch: async () => reply(net.now, status), setTimeout: () => ({}), clearTimeout: () => {}, document: { documentElement: { dataset: {} } }, navigator: {} },
+        globals: { TextEncoder, fetch: async () => reply(net.now, status), setTimeout: () => ({}), clearTimeout: () => {}, document: { documentElement: { dataset: {} } }, navigator: {} },
     });
     const m = mount(await loader.load('resources/js/Components/FirstStart/BoxSetupHelp.vue'), { flow, only });
     await settle(8);
@@ -39,7 +41,7 @@ async function open(first, { status = 200, answer = null, flow = { mode: 'real' 
 const switchOf = (p, words) => p.m.find((n) => n.props?.role === 'switch' && textIn(n).includes(words))[0];
 
 test('one tap turns remote login on and shows the ssh line and the password', async () => {
-    const p = await open(state(), { answer: () => ({ body: { ...state({ asked: true, wanted: { remote_login: { on: true } } }), password: 'abcde-fghjk-mnpqr-stuvw' } }) });
+    const p = await open(state(), { answer: () => ({ body: { ...state({ asked: true, wanted: { remote_login: { on: true } } }), password: 'abcde-fghjk-mnpqr-stuvw', private_key: KEY } }) });
     assert.equal(p.m.find((n) => n.tag === 'input').length, 0, 'the controls are closed at first');
     await p.press(p.button(en('login_title')));
     assert.equal(p.has('data-login-info').length, 0);
@@ -47,6 +49,16 @@ test('one tap turns remote login on and shows the ssh line and the password', as
     assert.deepEqual(p.sent, [['/api/box-control/remote-login', { on: true }]]);
     assert.equal(textIn(p.has('data-ssh')[0]).trim(), 'ssh statecraft@192.168.1.20');
     assert.equal(textIn(p.has('data-password')[0]).trim(), 'abcde-fghjk-mnpqr-stuvw');
+    // The QR code holds exactly this text. The key as text shows only when the person asks for it.
+    const text = `Statecraft remote login\nssh statecraft@192.168.1.20 -p 22\nPassword: abcde-fghjk-mnpqr-stuvw\nKey:\n${KEY.trim()}`;
+    const code = encode(text);
+    assert.ok(code.version <= 20, 'version ' + code.version);
+    const svg = p.m.find((n) => n.tag === 'svg' && n.props?.['aria-label'] === en('qr_title'))[0];
+    assert.equal(p.m.find((n) => n.tag === 'path' && n.props?.d === toSvgPath(code.modules, 4)).length, 1);
+    assert.ok(parseFloat(svg.props.style.inlineSize) * 16 >= 300);
+    assert.ok(!p.m.text().includes('PRIVATE KEY'));
+    await p.press(p.button(en('key_show')));
+    assert.equal(textIn(p.has('data-key')[0]).trim(), KEY.trim());
     assert.ok(p.m.text().includes(en('waiting')) && p.m.text().includes(en('password_new')));
     assert.deepEqual(p.m.errors, []);
     p.net.answer = () => ({ body: { ...state({ remote_login: { ...LOGIN, on: true } }), password: 'zzzzz-yyyyy-xxxxx-wwwww' } });
@@ -55,7 +67,7 @@ test('one tap turns remote login on and shows the ssh line and the password', as
     p.net.answer = () => ({ body: state() });
     await p.press(switchOf(p, en('login_title')));
     assert.deepEqual(p.sent[2][1], { on: false });
-    assert.equal(p.has('data-password').length, 0);
+    assert.equal(p.has('data-password').length + p.has('data-login-qr').length + p.has('data-key').length, 0);
     p.m.unmount();
 });
 
