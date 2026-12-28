@@ -28,7 +28,8 @@
     background: var(--ground); border: 2px solid var(--line); border-radius: 0.45em; padding: 0.55em 0.8em; cursor: pointer; }
   .choice[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
   .choice[disabled] { opacity: 0.55; cursor: not-allowed; }
-  #v-choose .choice { padding: 0.4em 0.8em; } #v-choose .list { gap: 0.35em; margin-bottom: 0.8em; } #v-choose h1 { font-size: 1.3em; }
+  #v-choose .choice { padding: 0.3em 0.8em; } #v-choose .list { gap: 0.3em; margin-bottom: 0.6em; } #v-choose h1 { font-size: 1.2em; margin-bottom: 0.3em; }
+  #v-choose .choice span { font-size: 0.72em; } #v-choose .group { font-size: 0.9em; margin-bottom: 0.25em; } main:has(#v-choose:not([hidden])) { padding-top: 1em; padding-bottom: 1em; } main:has(#v-choose:not([hidden])) .brand { display: none; }
   .group { color: var(--ink); font-weight: 600; margin: 0 0 0.4em; }
   .choice span { display: block; color: var(--soft); font-size: 0.8em; font-weight: 400; }
   .choice small { color: var(--soft); font-size: 0.75em; white-space: nowrap; }
@@ -273,6 +274,8 @@
       var fit = list.filter(function (d) { return d.fits && !d.outside; });
       if (!list.some(function (d) { return d.disk === disk && d.fits; })) disk = fit.length === 1 ? fit[0].disk : null;
       paintDisks();
+      // One disk that fits is chosen already: the place of the remote goes to Next, so OK goes on.
+      if (!$("v-disk").hidden && disk) $("b-disk-next").focus();
     }).catch(function () { list = []; paintDisks(); });
   }
   function follow() {
