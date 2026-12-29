@@ -622,6 +622,13 @@ function Configure-HostMemory {
     $profAuto  = Get-EnvValue 'CGA_MEM_PROFILE_AUTO'
     $profProv  = Get-EnvValue 'CGA_MEM_PROFILE_PROVISIONAL'
     $mapWas    = Get-EnvValue 'CGA_MAP_LOADED'
+    # The facts of the first start (CGA_FIRST_DB_MB, CGA_FIRST_MAP_LOADED): used while the settings file
+    # holds no fact of its own and the database does not answer. Mirrors get-started.sh.
+    $storedDbMb = Get-EnvValue 'DERIVED_DB_MB'; $firstFacts = $false
+    if ("$storedDbMb" -eq '' -and "$mapWas" -eq '') {
+        if ($env:CGA_FIRST_DB_MB -match '^[0-9]+$') { $storedDbMb = $env:CGA_FIRST_DB_MB; $firstFacts = $true }
+        if ($env:CGA_FIRST_MAP_LOADED -match '^[01]$') { $mapWas = $env:CGA_FIRST_MAP_LOADED; $firstFacts = $true }
+    }
     $mapLoaded = ($mapWas -eq '1')
     $dbMb = 0; $why = ''; $provisional = $false; $pinned = $false
     $publicBox = ((Get-EnvValue 'COMPOSE_FILE') -like '*docker-compose.public.yml*')
@@ -630,9 +637,13 @@ function Configure-HostMemory {
     elseif ($profile -ne '' -and $profAuto -ne '' -and $profile -ne $profAuto) { $pinned = $true }
     elseif ($profile -ne '' -and $profAuto -eq '' -and $profile -notin @('geodata', 'mapping', 'light')) { $pinned = $true }
     if ($pinned) {
-        $why = 'pin'; $dbMb = ConvertTo-WholeMb (Get-EnvValue 'DERIVED_DB_MB')
+        $why = 'pin'; $dbMb = ConvertTo-WholeMb $storedDbMb
     } else {
         $facts = Get-MemFacts
+        if ($firstFacts -and $facts['db'] -ne 'ok') {
+            if ("$storedDbMb" -ne '') { Set-EnvValue 'DERIVED_DB_MB' "$storedDbMb" }
+            Set-EnvValue 'CGA_MAP_LOADED' $(if ($mapLoaded) { '1' } else { '0' })
+        }
         if ($facts['db'] -eq 'ok') {
             $dbMb = ConvertTo-WholeMb $facts['db_mb']
             $mapLoaded = ($facts['map_rows'] -eq '1' -or $facts['map_accepted'] -eq '1')
@@ -647,11 +658,11 @@ function Configure-HostMemory {
             Set-EnvValue 'DERIVED_DB_MB' "$dbMb"
             Set-EnvValue 'CGA_MAP_LOADED' $(if ($mapLoaded) { '1' } else { '0' })
         } elseif ($publicBox) {
-            $new = 'serving'; $why = 'public'; $dbMb = ConvertTo-WholeMb (Get-EnvValue 'DERIVED_DB_MB')
+            $new = 'serving'; $why = 'public'; $dbMb = ConvertTo-WholeMb $storedDbMb
         } elseif ($profile -ne '' -and $profProv -ne '1') {
-            $new = $profile; $why = 'kept'; $dbMb = ConvertTo-WholeMb (Get-EnvValue 'DERIVED_DB_MB')
+            $new = $profile; $why = 'kept'; $dbMb = ConvertTo-WholeMb $storedDbMb
         } else {
-            $provisional = $true; $dbMb = ConvertTo-WholeMb (Get-EnvValue 'DERIVED_DB_MB')
+            $provisional = $true; $dbMb = ConvertTo-WholeMb $storedDbMb
             if ($mapLoaded) { $new = 'serving'; $why = 'map_loaded' }
             elseif (Test-RawMapFiles) { $new = 'geodata'; $why = 'raw_files' }
             else { $new = 'serving'; $why = 'empty' }
@@ -839,9 +850,12 @@ function Configure-HostMemory {
             if ($n -le 0) { return $default }
             return [int]$n
         }
-        if ($cfile -like '*docker-compose.voice-assistant.yml*') {
+        # docker-compose.speech.yml alone (the voice of the box) runs text to speech only.
+        $speechOnly = ($cfile -like '*docker-compose.speech.yml*' -and $cfile -notlike '*docker-compose.voice-assistant.yml*')
+        if ($speechOnly -or $cfile -like '*docker-compose.voice-assistant.yml*') {
             $runVoice = $true
             $voiceRows = @(Get-VoiceSizes (((Get-EnvValue 'VOICE_WHISPER_MODEL') -replace '#.*$', '').Trim()))
+            if ($speechOnly) { $voiceRows = @($voiceRows | Where-Object { $_.svc -eq 'piper' }) }
             foreach ($v in $voiceRows) {
                 $vCur = ConvertTo-MemMb (Get-EnvValue $v.key) 0
                 if ($vCur -gt 0 -and $ledgerNow -notcontains $v.key) {
@@ -956,12 +970,12 @@ function Configure-HostMemory {
         # The speech services that are NOT in the plan (their start needs do not fit in the
         # budget): their limits stay as they are, and the line says what they can take. Mirrors
         # get-started.sh (print_voice_memory).
-        if ($cfile -like '*docker-compose.voice-assistant.yml*' -and -not $runVoice) {
-            $voiceMb = (ConvertTo-MemMb (Get-EnvValue 'VOICE_WHISPER_MEM') 2048) + (ConvertTo-MemMb (Get-EnvValue 'VOICE_LIVE_MEM') 512) + (ConvertTo-MemMb (Get-EnvValue 'VOICE_PIPER_MEM') 512)
+        if (($speechOnly -or $cfile -like '*docker-compose.voice-assistant.yml*') -and -not $runVoice) {
+            $voiceMb = if ($speechOnly) { ConvertTo-MemMb (Get-EnvValue 'VOICE_PIPER_MEM') 512 } else { (ConvertTo-MemMb (Get-EnvValue 'VOICE_WHISPER_MEM') 2048) + (ConvertTo-MemMb (Get-EnvValue 'VOICE_LIVE_MEM') 512) + (ConvertTo-MemMb (Get-EnvValue 'VOICE_PIPER_MEM') 512) }
             $capSum = 0
             foreach ($c in $svc) { if ($c.claim -and $memOff -notcontains $c.svc) { $capSum += [int]$caps[$c.name] } }
             Say ("      " + (Txt 'S0_1_mem_voice' 'The speech services are not in this plan: what they need to start does not fit in the budget. Their limits stay as they are, {VOICE} MB together (VOICE_WHISPER_MEM, VOICE_LIVE_MEM, VOICE_PIPER_MEM in .env). The plan and the speech limits total {TOTAL} MB. This computer has {HOST} MB.' @{ VOICE = $voiceMb; TOTAL = ($capSum + $voiceMb); HOST = $totalMb }))
-            if (($capSum + $voiceMb) -gt $totalMb) {
+            if (-not $speechOnly -and ($capSum + $voiceMb) -gt $totalMb) {
                 Say ("      " + (Txt 'S0_1_mem_voice_over' 'The total is larger than this computer. When speech to text works at its limit, the computer can run short of memory. To prevent this, set a lower VOICE_WHISPER_MEM, or a lower HOST_BUDGET_PCT, in .env.'))
             }
         }

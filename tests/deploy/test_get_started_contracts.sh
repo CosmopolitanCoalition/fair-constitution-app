@@ -43,6 +43,9 @@
 #                              fills a blank DB_PASSWORD and APP_KEY, keeps a set one.
 #   (14) --print-host-units  — prints the program runner and the device control units; installs nothing.
 #   (17) the map data        — a first install writes CGA_MAP_DATA=hold; only a light install leaves it out.
+#   (18) CGA_BOX_SPEECH      — the USB box names its voice: the speech file joins COMPOSE_FILE before the
+#                              memory plan, only when the image and the files are here; an error of that
+#                              part does not stop the install.
 #   (15) --no-host-units     — accepted; the full host unit cases are tests/deploy/test_host_units.sh.
 #
 # Run from the repo:  bash tests/deploy/test_get_started_contracts.sh
@@ -107,6 +110,11 @@ case "\$full" in
   # The boot check reads the parts that run and the parts that keep starting again in one call.
   *"ps --services --status running"*) printf 'app\nhorizon\npostgres\n'; exit 0;;
   *"--status restarting"*)        exit 0;;
+  # The voice of the box: its image, its volume and its files (case 18).
+  *"config --images piper"*)      [[ "\${STUB_PIPER_IMAGE:-0}" == "1" ]] && echo rhasspy/wyoming-piper:latest; exit 0;;
+  "image inspect rhasspy"*)       [[ "\${STUB_PIPER_IMAGE:-0}" == "1" ]]; exit;;
+  "run --rm --pull never"*)       [[ "\${STUB_VOICE_FILES:-0}" == "1" ]]; exit;;
+  "compose up -d")                [[ "\${STUB_PIPER_BROKEN:-0}" == "1" ]] && grep -q '^COMPOSE_FILE=.*speech' "$ws/.env" && exit 1; exit 0;;
   *psql*)                         [[ "\${STUB_DB_AVAILABLE:-0}" == "1" ]] || exit 1; printf 'db=ok\\ndb_mb=%s\\n%s\\n' "\${STUB_DB_MB:-40}" "\${STUB_DB_FACTS:-}" | tr ' ' '\\n'; exit 0;;
   # The web app container: the first STUB_APP_FAILS calls fail (the container is being made again).
   *"exec -T app test -f vendor/autoload.php"*)
@@ -791,6 +799,38 @@ rm -rf "$WS"
 echo "== (15) --no-host-units is accepted =="
 grep -q -- '--no-host-units)' "$SCRIPT" && pass "the flag is parsed" || fail "the flag is parsed"
 grep -q 'NO_HOST_UNITS" != "1"' "$SCRIPT" && pass "the flag skips the host units" || fail "the flag skips the host units"
+
+echo "== (18) the voice of the box starts with the other parts (CGA_BOX_SPEECH) =="
+speech_ws() { local w; w="$(full_ws)"; : > "$w/docker-compose.speech.yml"; printf '#!/usr/bin/env bash\nexit 0\n' > "$w/bin/sleep"; chmod +x "$w/bin/sleep"; echo "$w"; }
+SPEECH_ARGS=(--no-pull --no-boot-unit --no-host-units)
+WS="$(speech_ws)"
+RC="$(run_case "$WS" STUB_COMPOSE_OK=1 STUB_PIPER_IMAGE=1 STUB_VOICE_FILES=1 CGA_BOX_SPEECH=en_US-ljspeech-high -- "${SPEECH_ARGS[@]}")"
+assert_eq       "voice present: exit 0"       "$RC" "0"
+assert_contains "voice present: the speech file is in the list" "$WS/.env" "COMPOSE_FILE=docker-compose.yml:docker-compose.speech.yml"
+assert_contains "voice present: the voice is named" "$WS/.env" "VOICE_PIPER_VOICE=en_US-ljspeech-high"
+assert_contains "voice present: the plan counts it" "$WS/.env" "VOICE_PIPER_MEM=1024m"
+assert_contains "voice present: the check loads nothing from the network" "$WS/docker.log" "run --rm --pull never --network none"
+RC="$(run_case "$WS" STUB_COMPOSE_OK=1 STUB_PIPER_IMAGE=1 STUB_VOICE_FILES=1 CGA_BOX_SPEECH=en_US-ljspeech-high -- "${SPEECH_ARGS[@]}")"
+assert_eq       "second run: the file is in the list one time" "$(grep -c '^COMPOSE_FILE=docker-compose.yml:docker-compose.speech.yml$' "$WS/.env")" "1"
+rm -rf "$WS"
+for MISSING in "STUB_PIPER_IMAGE=0 STUB_VOICE_FILES=1" "STUB_PIPER_IMAGE=1 STUB_VOICE_FILES=0"; do
+  WS="$(speech_ws)"
+  # shellcheck disable=SC2086
+  RC="$(run_case "$WS" STUB_COMPOSE_OK=1 $MISSING CGA_BOX_SPEECH=en_US-ljspeech-high -- "${SPEECH_ARGS[@]}")"
+  assert_eq     "$MISSING: exit 0"            "$RC" "0"
+  assert_absent "$MISSING: the speech file stays out" "$WS/.env" "docker-compose.speech.yml"
+  rm -rf "$WS"
+done
+WS="$(speech_ws)"
+RC="$(run_case "$WS" STUB_COMPOSE_OK=1 STUB_PIPER_IMAGE=1 STUB_VOICE_FILES=1 -- "${SPEECH_ARGS[@]}")"
+assert_absent   "no CGA_BOX_SPEECH: nothing is added" "$WS/.env" "docker-compose.speech.yml"
+rm -rf "$WS"
+WS="$(speech_ws)"
+RC="$(run_case "$WS" STUB_COMPOSE_OK=1 STUB_PIPER_IMAGE=1 STUB_VOICE_FILES=1 STUB_PIPER_BROKEN=1 CGA_BOX_SPEECH=en_US-ljspeech-high -- "${SPEECH_ARGS[@]}")"
+assert_eq       "the voice cannot start: the install goes on" "$RC" "0"
+assert_contains "the voice cannot start: the list has the main file only" "$WS/.env" "COMPOSE_FILE=docker-compose.yml"
+assert_absent   "the voice cannot start: the speech file is out again" "$WS/.env" "docker-compose.speech.yml"
+rm -rf "$WS"
 
 echo "== (16) the files the memory plan depends on =="
 # The boot check gives a part that keeps starting again its new limit too.

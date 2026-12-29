@@ -634,11 +634,12 @@ mem_to_mb() {
 # they are, and the line says what they can take and when the total passes the computer.
 print_voice_memory() {
   local w l p v caps i
-  case "$(get_env COMPOSE_FILE)" in *docker-compose.voice-assistant.yml*) ;; *) return 0 ;; esac
+  case "$(get_env COMPOSE_FILE)" in *docker-compose.voice-assistant.yml*|*docker-compose.speech.yml*) ;; *) return 0 ;; esac
   [ "${run_voice:-0}" = "1" ] && return 0
   w="$(mem_to_mb "$(get_env VOICE_WHISPER_MEM)")"; [ "$w" -gt 0 ] || w=2048
   l="$(mem_to_mb "$(get_env VOICE_LIVE_MEM)")";    [ "$l" -gt 0 ] || l=512
   p="$(mem_to_mb "$(get_env VOICE_PIPER_MEM)")";   [ "$p" -gt 0 ] || p=512
+  [ "${speech_only:-0}" = "1" ] && { w=0; l=0; }   # text to speech alone
   v=$(( w + l + p ))
   caps=0; i=0
   while [ "$i" -lt "${#A_CAP[@]}" ]; do
@@ -646,7 +647,7 @@ print_voice_memory() {
     i=$(( i + 1 ))
   done
   say "      $(txt S0_1_mem_voice "The speech services are not in this plan: what they need to start does not fit in the budget. Their limits stay as they are, {VOICE} MB together (VOICE_WHISPER_MEM, VOICE_LIVE_MEM, VOICE_PIPER_MEM in .env). The plan and the speech limits total {TOTAL} MB. This computer has {HOST} MB." '{VOICE}' "$v" '{TOTAL}' "$(( caps + v ))" '{HOST}' "$total_mb")"
-  if [ $(( caps + v )) -gt "$total_mb" ]; then
+  if [ $(( caps + v )) -gt "$total_mb" ] && [ "${speech_only:-0}" != "1" ]; then
     say "      $(txt S0_1_mem_voice_over "The total is larger than this computer. When speech to text works at its limit, the computer can run short of memory. To prevent this, set a lower VOICE_WHISPER_MEM, or a lower HOST_BUDGET_PCT, in .env.")"
   fi
   return 0
@@ -798,6 +799,16 @@ configure_host_memory() {
   prof_auto="$(get_env CGA_MEM_PROFILE_AUTO)"
   prof_prov="$(get_env CGA_MEM_PROFILE_PROVISIONAL)"
   map_was="$(get_env CGA_MAP_LOADED)"
+  # THE FACTS OF THE FIRST START (the USB box). The first start of a box from a finished system runs
+  # its database one time before this script, and reads there the size of the database and whether the
+  # map is in it (scripts/install/usb/ready-start.sh). It gives them as CGA_FIRST_DB_MB and
+  # CGA_FIRST_MAP_LOADED. They count only while .env holds no fact of its own. They are written to
+  # .env below when the database does not answer; a running database always wins.
+  stored_db_mb="$(get_env DERIVED_DB_MB)"; first_facts=0
+  if [ -z "$stored_db_mb" ] && [ -z "$map_was" ] && [ "${MEM_DRY:-0}" != "1" ]; then
+    case "${CGA_FIRST_DB_MB:-}" in ''|*[!0-9]*) ;; *) stored_db_mb="$CGA_FIRST_DB_MB"; first_facts=1 ;; esac
+    case "${CGA_FIRST_MAP_LOADED:-}" in 0|1) map_was="$CGA_FIRST_MAP_LOADED"; first_facts=1 ;; esac
+  fi
   db_mb=""; map_loaded="${map_was:-0}"; profile_why=""; provisional=0; pinned=0
   # A box with a public address (deploy.sh adds docker-compose.public.yml to COMPOSE_FILE) is a
   # serving box: people reach it from the internet. That fact outranks map work on the box.
@@ -820,9 +831,13 @@ configure_host_memory() {
     :
   elif [ "$pinned" = "1" ]; then
     profile_why=pin
-    db_mb="$(get_env DERIVED_DB_MB)"
+    db_mb="$stored_db_mb"
   else
     facts="$(mem_facts)"
+    if [ "$first_facts" = "1" ] && ! printf '%s\n' "$facts" | grep -qx 'db=ok'; then
+      [ -z "$stored_db_mb" ] || set_env DERIVED_DB_MB "$stored_db_mb"
+      set_env CGA_MAP_LOADED "$map_loaded"
+    fi
     if printf '%s\n' "$facts" | grep -qx 'db=ok'; then
       # fact KEY: the value of one fact line (no program start).
       fact() { local r; case $'\n'"$facts"$'\n' in *$'\n'"$1="*) r=$'\n'"$facts"$'\n'; r="${r#*$'\n'"$1"=}"; r="${r%%$'\n'*}"; printf '%s' "${r//[[:space:]]/}" ;; esac; }
@@ -842,13 +857,13 @@ configure_host_memory() {
       set_env CGA_MAP_LOADED "$map_loaded"
     elif [ "$public_box" = "1" ]; then
       new=serving; profile_why=public
-      db_mb="$(get_env DERIVED_DB_MB)"
+      db_mb="$stored_db_mb"
     elif [ -n "$profile" ] && [ "$prof_prov" != "1" ]; then
       new="$profile"; profile_why=kept
-      db_mb="$(get_env DERIVED_DB_MB)"
+      db_mb="$stored_db_mb"
     else
       provisional=1
-      db_mb="$(get_env DERIVED_DB_MB)"
+      db_mb="$stored_db_mb"
       if [ "$map_loaded" = "1" ]; then new=serving; profile_why=map_loaded
       elif raw_map_files; then new=geodata; profile_why=raw_files
       else new=serving; profile_why=empty
@@ -1071,6 +1086,8 @@ configure_host_memory() {
     # The speech services are an optional part. When the start needs with speech do not fit in
     # the budget, speech leaves the plan: its limits stay as they are and the table says what
     # they can take (print_voice_memory). The box is sized as before.
+    # A box with its own voice only (COMPOSE_FILE holds docker-compose.speech.yml, the box from the
+    # USB stick) runs text to speech alone, so only that part has a claim.
     n_base=${#A_SVC[@]}
     # Lane voice-quality: a NEW install (the settings file was made in this run) picks the box's own voice
     # from host memory (cga_piper_voice): a clearer high-quality voice when the host has the memory, else the
@@ -1083,7 +1100,11 @@ configure_host_memory() {
       # The one exception: a voice that may not be given away (cga_voice_withdrawn).
       set_env VOICE_PIPER_VOICE "$(cga_piper_voice "$total_mb")"
     fi
-    case "$cfile" in *docker-compose.voice-assistant.yml*) command -v cga_voice_sizes >/dev/null 2>&1 && run_voice=1 ;; esac
+    speech_only=0
+    case "$cfile" in
+      *docker-compose.voice-assistant.yml*) command -v cga_voice_sizes >/dev/null 2>&1 && run_voice=1 ;;
+      *docker-compose.speech.yml*) command -v cga_voice_sizes >/dev/null 2>&1 && { run_voice=1; speech_only=1; } ;;
+    esac
     if [ "$run_voice" = "1" ]; then
       voice_model="$(get_env VOICE_WHISPER_MODEL | sed 's/#.*//' | tr -d '[:space:]')"
       # Lane voice-quality: the box's own voice sizes the text to speech part (a "-high" voice needs more).
@@ -1092,6 +1113,7 @@ configure_host_memory() {
         CGA_MEM_WHISPER_LIVE_FLOOR_MB="$(fpm_set CGA_MEM_WHISPER_LIVE_FLOOR_MB)" CGA_MEM_WHISPER_LIVE_NEED_MB="$(fpm_set CGA_MEM_WHISPER_LIVE_NEED_MB)" \
         CGA_MEM_PIPER_FLOOR_MB="$(fpm_set CGA_MEM_PIPER_FLOOR_MB)" CGA_MEM_PIPER_NEED_MB="$(fpm_set CGA_MEM_PIPER_NEED_MB)" \
         cga_voice_sizes "${voice_model:-small-int8}" "${piper_voice:-}")"
+      [ "$speech_only" = "1" ] && voice_rows="$(printf '%s\n' "$voice_rows" | grep '^piper ')"
       while read -r v_svc v_key v_floor v_need; do
         [ -n "$v_svc" ] || continue
         v_cur="$(mem_to_mb "$(get_env "$v_key" | sed 's/#.*//')")"
@@ -1413,6 +1435,13 @@ VOICE_EOF
       done <<VOICE_EOF
 $voice_rows
 VOICE_EOF
+    elif [ "$speech_only" = "1" ] && [ -z "$(get_env VOICE_PIPER_MEM)" ]; then
+      # The voice of the box runs outside the plan (its start need does not fit in the budget). Its
+      # limit is its need, not the smaller value the compose file falls back to.
+      read -r v_svc v_key v_floor v_need <<VOICE_EOF
+$voice_rows
+VOICE_EOF
+      write_derived "$v_key" "${v_need}m"
     fi
   fi
   # Parallel posture: workers=cores, parallel=cores/2, per_gather small
@@ -2339,11 +2368,43 @@ if [ "$(get_env CGA_INSTALL_PROFILE)" = "light" ]; then
   REDERIVE=1
 fi
 
+# THE VOICE OF THE BOX STARTS WITH THE OTHER PARTS (the USB box). The first start of a box from a
+# finished system names its voice in CGA_BOX_SPEECH. The speech file goes into COMPOSE_FILE before the
+# memory plan, so the plan counts text to speech and the one "docker compose up -d" starts it. The
+# voice is optional and must not stop the install: the file goes in only when the image and the files
+# of the voice are on this computer (the image itself reads its volume, with no network and no
+# download). When a check fails nothing changes, and ready-start.sh tries the voice at its end.
+speech_in_list() { case ":$(get_env COMPOSE_FILE | tr -d "'[:space:]"):" in *:docker-compose.speech.yml:*|*:docker-compose.voice-assistant.yml:*) return 0 ;; esac; return 1; }
+adopt_box_speech() {
+  local voice="${CGA_BOX_SPEECH:-}" image volume list
+  case "$voice" in ''|*[!A-Za-z0-9_.-]*) return 0 ;; esac
+  [ -f docker-compose.speech.yml ] || return 0
+  if ! speech_in_list; then
+    image="$(docker compose -f docker-compose.yml -f docker-compose.speech.yml config --images piper 2>/dev/null | tr -d '\r' | grep piper | head -n 1)" || true
+    volume="$(basename "$PWD")_voice_piper"
+    [ -n "$image" ] && docker image inspect "$image" >/dev/null 2>&1 || return 0
+    docker volume inspect "$volume" >/dev/null 2>&1 || return 0
+    docker run --rm --pull never --network none --entrypoint test -v "$volume:/data:ro" "$image" -s "/data/$voice.onnx" >/dev/null 2>&1 || return 0
+    list="$(get_env COMPOSE_FILE | tr -d "'[:space:]")"
+    set_env COMPOSE_FILE "${list:-docker-compose.yml}:docker-compose.speech.yml"
+  fi
+  set_env VOICE_PIPER_VOICE "$voice"
+}
+# drop_box_speech: takes the speech file out of COMPOSE_FILE again. True only when this start put the
+# voice of the box in and something was taken out.
+drop_box_speech() {
+  local list
+  [ -n "${CGA_BOX_SPEECH:-}" ] || return 1
+  list="$(get_env COMPOSE_FILE | tr -d "'[:space:]")"
+  case "$list" in *:docker-compose.speech.yml) set_env COMPOSE_FILE "${list%:docker-compose.speech.yml}" ;; *) return 1 ;; esac
+}
+
 say "$(txt S0_1_step4 "[4/5] Configuring...")"
 configure_map_data "$FIRST_RUN"
 choose_map_data full
 record_archive_identity
 memory_control_check ask
+adopt_box_speech
 configure_host_memory
 
 # THE INTERFACE IS A BUILT BUNDLE BY DEFAULT (WoS 2026-09-02): a remote
@@ -2444,7 +2505,8 @@ if ! docker compose up -d; then
   # restarts) - re-issuing the same command resumes and finishes the job.
   say "$(txt S0_1_start_retry "The first start reported a problem - giving it one more push (this is usually enough)...")"
   sleep 20
-  docker compose up -d || fail "$(txt S0_1_run_app_containers_had_trouble "The app containers had trouble starting. This script is safe to run again and resumes where it left off - try that first. If it keeps failing, run:  docker compose logs app --tail 50   in this folder and report what it says.")"
+  # The last push leaves out the voice of the box, so an error of that part cannot stop the install.
+  docker compose up -d || { drop_box_speech && docker compose up -d; } || fail "$(txt S0_1_run_app_containers_had_trouble "The app containers had trouble starting. This script is safe to run again and resumes where it left off - try that first. If it keeps failing, run:  docker compose logs app --tail 50   in this folder and report what it says.")"
 fi
 if [ "$SEEDED_CONFIG" = "1" ] && docker compose ps -a --services 2>/dev/null | grep -qx matrix; then
   docker compose up -d --force-recreate matrix mas >/dev/null 2>&1 || say "  $(txt S0_1_run_chat_services_did_not "The chat services did not start. The rest of the app is not affected.")"

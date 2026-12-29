@@ -22,6 +22,10 @@
 #   operator pin (in .env, or in the shell) stays; a public box stays serving while map work runs;
 #   a light box too small for the full install keeps its light install on --full.
 #
+# PART E, the first start of the USB box: the database is down and .env holds no fact. The facts come
+#   in the environment (CGA_FIRST_DB_MB, CGA_FIRST_MAP_LOADED), with and without the voice of the box
+#   (docker-compose.speech.yml). Hosts of 4, 6, 8 and 16 GB.
+#
 # PART D, static checks: the peak of the schedule on a sample file (cga_sched_peak), and no
 #   number in the allocator that names a host size.
 #
@@ -408,6 +412,73 @@ grep -q 'rm -sf worker' "$WS_C7/docker.log" 2>/dev/null && breach "C7: the light
 grep -qE '^(MEM_HORIZON|CGA_MEM_CLOCK_BASE_MB|CGA_MEM_PG_NEED_MB_PER_GB)=' "$WS_C7/.env" && breach "C7: the floor check wrote to .env" || ok
 echo "  C6 $(grep -E '^CGA_MEM_PROFILE=' "$WS_C6/.env")  C7 rc=$(cat "$WS_C7/rc.1") $(grep -E '^CGA_INSTALL_PROFILE=' "$WS_C7/.env")"
 echo "  C2 $(grep -E '^CGA_MEM_PROFILE=' "$WS_C2/.env")  C3 $(grep -E '^CGA_MEM_PROFILE=' "$WS_C3/.env")  C4 $(grep -E '^CGA_MEM_PROFILE=' "$WS_C4/.env")  C5 $(grep -E '^CGA_MEM_PROFILE=' "$WS_C5/.env")"
+
+echo ""
+echo "== PART E: the first start of the USB box: database down, the facts in the environment, with and without the voice =="
+# E8 is the measured box of 2026-12-28. PIPER is the start need and the need of a "-high" voice.
+E_HOSTS="E4:3790 E6:5700 E8:7987 E16:15988"; PIPER=1024
+for spec in $E_HOSTS; do
+  IFS=: read -r name host_mb <<<"$spec"
+  for sp in 0 1; do
+    ws="$(make_ws "$name-$sp" "$host_mb" 4 lan)"
+    [[ "$sp" == 1 ]] && printf 'COMPOSE_FILE=docker-compose.yml:docker-compose.speech.yml\nVOICE_PIPER_VOICE=en_US-ljspeech-high\n' >> "$ws/.env"
+    throttle; run "$ws" CGA_FIRST_DB_MB=460000 CGA_FIRST_MAP_LOADED=1 -- --rederive &
+  done
+done
+# E-env: a fact in .env wins over the environment. E-db: a running database wins over both.
+WS_EE="$(make_ws E-env 15988 4 lan)"; printf 'CGA_MAP_LOADED=0\nDERIVED_DB_MB=40\n' >> "$WS_EE/.env"
+throttle; run "$WS_EE" CGA_FIRST_DB_MB=460000 CGA_FIRST_MAP_LOADED=1 -- --rederive &
+WS_ED="$(make_ws E-db 15988 4 lan)"; facts_file "$WS_ED" 0; touch "$WS_ED/db_up"
+throttle; run "$WS_ED" CGA_FIRST_DB_MB=460000 CGA_FIRST_MAP_LOADED=1 -- --rederive &
+WS_EB="$(make_ws E-bad 15988 4 lan)"
+throttle; run "$WS_EB" CGA_FIRST_DB_MB='4x' CGA_FIRST_MAP_LOADED=yes -- --rederive &
+wait
+printf '%-4s %-5s %7s | %6s %6s %6s %5s %5s %5s %5s %5s %4s %4s %5s | %s\n' host voice budget postgr horizn app etl sched rcach rqueu matrx mas ngnx piper buffers/work_mem/cache
+for spec in $E_HOSTS; do
+  IFS=: read -r name host_mb <<<"$spec"
+  for sp in 0 1; do
+    ws="$ROOT/$name-$sp"; tag="E/$name/voice=$sp"; budget=$(( host_mb * 80 / 100 )); pg_need=$(pg_need_for "$host_mb" 460000)
+    sums "$host_mb" lan "$pg_need" 4
+    if (( SUM_FLOOR > budget )); then
+      check_caps "$tag" "$ws" "$ws/out.1" "$host_mb" lan "$pg_need" "$(cat "$ws/rc.1")"
+      printf '%-4s %-5s %7s | %s\n' "$name" "$sp" "$budget" "stopped: the floors do not fit (the box takes the light install)"; continue
+    fi
+    pip=0; in_plan=0
+    if [[ "$sp" == 1 ]]; then
+      pip="$(val "$ws" VOICE_PIPER_MEM)"
+      (( SUM_FLOOR + PIPER <= budget )) && in_plan=1
+      [[ "$pip" == "$PIPER" ]] && ok || breach "$tag: the voice limit is '$pip', want $PIPER"
+      grep -qE '^VOICE_(WHISPER|LIVE)_MEM=' "$ws/.env" && breach "$tag: a limit of speech to text was written, and that part does not run" || ok
+      if [[ "$in_plan" == 1 ]]; then grep -q "not in this plan" "$ws/out.1" && breach "$tag: the voice is not in the plan" || ok
+      else grep -q "not in this plan" "$ws/out.1" && ok || breach "$tag: the voice is outside the plan and nothing says so"; fi
+    fi
+    left=$(( budget - SUM_FLOOR - in_plan * PIPER ))
+    if [[ "$in_plan" == 0 ]]; then
+      check_caps "$tag" "$ws" "$ws/out.1" "$host_mb" lan "$pg_need" "$(cat "$ws/rc.1")"
+    else
+      [[ "$(cat "$ws/rc.1")" == 0 ]] && ok || breach "$tag: get-started exited $(cat "$ws/rc.1")"
+      CAPS=("$(val "$ws" POSTGRES_MEM_LIMIT)" "$(val "$ws" MEM_HORIZON)" "$(val "$ws" MEM_APP)" "$(val "$ws" ETL_MEM_LIMIT)" \
+        "$(val "$ws" MEM_SCHEDULER)" "$(val "$ws" MEM_REDIS_CACHE)" "$(val "$ws" MEM_REDIS_QUEUE)" "$(val "$ws" MEM_MATRIX)" "$(val "$ws" MEM_MAS)" "$(val "$ws" MEM_NGINX)")
+      floors=(1024 "$FLOOR_HZ" "$APP_FLOOR" 96 "$FLOOR_SCHED" 128 240 128 128 32); total=$pip
+      for i in "${!CAPS[@]}"; do
+        total=$(( total + CAPS[i] ))
+        (( CAPS[i] >= floors[i] )) && ok || breach "$tag: L3 cap ${CAPS[i]}m of ${NAMES[i]} is below its floor ${floors[i]}m"
+      done
+      (( total <= budget )) && ok || breach "$tag: L1 caps with the voice ${total}m exceed the budget ${budget}m"
+    fi
+    # The database is first in the order of a serving box: its need, or all that the floors leave.
+    want=$pg_need; (( SUM_NEED + in_plan * PIPER > budget && 1024 + left < want )) && want=$(( 1024 + left ))
+    (( CAPS[0] >= want )) && ok || breach "$tag: the database gets ${CAPS[0]}m, want at least ${want}m"
+    grep -q '^CGA_MAP_LOADED=1' "$ws/.env" && grep -q '^DERIVED_DB_MB=460000' "$ws/.env" && ok || breach "$tag: the facts are not stored in .env"
+    grep -q '^CGA_MEM_PROFILE_PROVISIONAL=1' "$ws/.env" && ok || breach "$tag: a plan with no database answer is not provisional"
+    (( $(val "$ws" PG_SHARED_BUFFERS) <= 512 )) && ok || breach "$tag: shared_buffers passes its cap"
+    printf '%-4s %-5s %7s | %6s %6s %6s %5s %5s %5s %5s %5s %4s %4s %5s | %s\n' "$name" "$sp" "$budget" "${CAPS[@]:0:10}" "$pip" \
+      "$(val "$ws" PG_SHARED_BUFFERS)/$(val "$ws" PG_WORK_MEM)/$(val "$ws" PG_EFFECTIVE_CACHE)"
+  done
+done
+grep -q '^DERIVED_DB_MB=40$' "$WS_EE/.env" && ok || breach "E-env: the environment replaced a fact of .env"
+grep -q '^DERIVED_DB_MB=40$' "$WS_ED/.env" && grep -q '^CGA_MAP_LOADED=0' "$WS_ED/.env" && ok || breach "E-db: the environment won over the running database"
+grep -qE '^(DERIVED_DB_MB|CGA_MAP_LOADED)=' "$WS_EB/.env" && breach "E-bad: a fact that is not a number was stored" || ok
 
 echo ""
 echo "== PART D: static checks =="
