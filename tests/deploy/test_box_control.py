@@ -1,0 +1,269 @@
+"""python tests/deploy/test_box_control.py
+
+The helper of the box (scripts/ops/box_control.py): the first sound output and the router address.
+No sound system, no network and no root: pactl and ip answer from a pretend box here. The sound cards
+are the ones that were read on a real box with `pactl -f json list cards`.
+"""
+import contextlib
+import copy
+import importlib.util
+import json
+import os
+import sys
+import tempfile
+import types
+import unittest
+from pathlib import Path
+from unittest import mock
+
+try:
+    import pwd  # noqa: F401
+except ImportError:  # a Windows PC has no account list; no test here reads it
+    sys.modules["pwd"] = types.ModuleType("pwd")
+
+HELPER = Path(__file__).resolve().parents[2] / "scripts" / "ops" / "box_control.py"
+HDMI_CARD = "alsa_card.pci-0000_00_03.0"
+MAIN_CARD = "alsa_card.pci-0000_00_1b.0"
+TV = HDMI_CARD + "|hdmi-output-0"
+SECOND = HDMI_CARD + "|hdmi-output-1"
+SPEAKER = MAIN_CARD + "|analog-output-speaker"
+
+
+def port(availability, priority, profiles):
+    return {"description": "plug", "availability": availability, "priority": priority, "profiles": profiles}
+
+
+CARDS = [
+    {"name": HDMI_CARD, "active_profile": "off",
+     "profiles": {"output:hdmi-stereo": {"priority": 5900}, "output:hdmi-stereo+input:mic": {"priority": 100}, "output:hdmi-stereo-extra1": {"priority": 5700}},
+     "ports": {"hdmi-output-0": port("available", 5900, ["output:hdmi-stereo", "output:hdmi-stereo+input:mic"]),
+               "hdmi-output-1": port("not available", 5800, ["output:hdmi-stereo-extra1"]),
+               "hdmi-output-2": port("not available", 5700, ["output:hdmi-stereo-extra2"])}},
+    {"name": MAIN_CARD, "active_profile": "output:analog-stereo",
+     "profiles": {"output:analog-stereo": {"priority": 6500}},
+     "ports": {"analog-output-lineout": port("not available", 9000, ["output:analog-stereo"]),
+               "analog-output-speaker": port("availability unknown", 10000, ["output:analog-stereo"]),
+               "analog-output-headphones": port("not available", 9900, ["output:analog-stereo"])}},
+]
+PLUGS = {"output:hdmi-stereo": ["hdmi-output-0"], "output:hdmi-stereo+input:mic": ["hdmi-output-0"], "output:hdmi-stereo-extra1": ["hdmi-output-1"],
+         "output:analog-stereo": ["analog-output-lineout", "analog-output-speaker", "analog-output-headphones"]}
+
+
+class Box:
+    """A pretend box: it keeps the sound cards and the chosen output, and answers pactl and ip."""
+
+    def __init__(self):
+        self.cards = copy.deepcopy(CARDS)
+        self.active = {MAIN_CARD: "analog-output-speaker"}
+        self.default = "sink." + MAIN_CARD
+        self.answers = True
+        self.stuck = False
+        self.changes = []
+        self.routes = "default via 192.168.1.1 dev eno1 proto dhcp src 192.168.1.20 metric 100\n"
+        self.addr = "2: eno1    inet 192.168.1.20/24 brd 192.168.1.255 scope global dynamic eno1\n"
+
+    def set_port(self, name, **values):
+        card, plug = name.split("|")
+        next(c for c in self.cards if c["name"] == card)["ports"][plug].update(values)
+
+    def sinks(self):
+        out = []
+        for card in self.cards:
+            plugs = PLUGS.get(card["active_profile"])
+            if plugs:
+                out.append({"name": "sink." + card["name"], "properties": {"device.name": card["name"]}, "mute": False,
+                            "active_port": self.active.get(card["name"], plugs[0]), "ports": [{"name": p} for p in plugs],
+                            "volume": {"front-left": {"value_percent": "50%"}}})
+        return out
+
+    def output(self):
+        sink = next(s for s in self.sinks() if s["name"] == self.default)
+        return sink["properties"]["device.name"] + "|" + sink["active_port"]
+
+    def run(self, cmd, user=None, timeout=15, stdin=None):
+        if cmd[0] == "ip":
+            return self.routes if "route" in cmd else self.addr
+        if cmd[0] != "pactl" or not self.answers:
+            return None
+        if cmd[1] == "-f":
+            return json.dumps({"cards": self.cards, "sinks": self.sinks(), "sink-inputs": []}[cmd[4]])
+        if cmd[1] == "get-default-sink":
+            return self.default + "\n"
+        self.changes.append(cmd[1:])
+        if self.stuck:
+            return ""
+        if cmd[1] == "set-card-profile":
+            next(c for c in self.cards if c["name"] == cmd[2])["active_profile"] = cmd[3]
+        elif cmd[1] == "set-sink-port":
+            self.active[cmd[2][len("sink."):]] = cmd[3]
+        elif cmd[1] == "set-default-sink":
+            self.default = cmd[2]
+        return ""
+
+
+class BoxControlTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.dir = os.path.join(tmp.name, "box-control")
+        self.state = os.path.join(tmp.name, "state")
+        os.makedirs(self.dir)
+        self.box = Box()
+        self.start()
+
+    def start(self):
+        """Starts the helper again: a new program with the same folders."""
+        spec = importlib.util.spec_from_file_location("box_control", HELPER)
+        self.bc = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.bc)
+        self.bc.DIR, self.bc.STATE = self.dir, self.state
+        self.bc.run = self.box.run
+        self.bc.account = lambda: types.SimpleNamespace(pw_name="statecraft", pw_dir=self.state, pw_uid=1000, pw_gid=1000)
+
+    def look(self):
+        with mock.patch.object(self.bc.time, "sleep"):
+            self.bc.look()
+        return json.loads(Path(self.dir, "seen.json").read_text(encoding="utf-8"))
+
+    def ask(self, number, **parts):
+        Path(self.dir, "ask.json").write_text(json.dumps(dict(parts, id=number)), encoding="utf-8")
+
+    def marker(self):
+        file = Path(self.state, "sound-chosen")
+        return file.read_text(encoding="utf-8") if file.exists() else None
+
+    def test_the_hdmi_output_with_a_screen_is_chosen_one_time(self):
+        seen = self.look()
+        self.assertEqual(TV, self.box.output())
+        self.assertEqual("auto", self.marker())
+        self.assertEqual([TV], [s["name"] for s in seen["sound"]["sinks"] if s["default"]])
+        # The profile with a microphone is kept.
+        self.assertIn(["set-card-profile", HDMI_CARD, "output:hdmi-stereo+input:mic"], self.box.changes)
+        self.box.changes.clear()
+        self.look()
+        self.assertEqual([], self.box.changes)
+
+    def test_an_hdmi_output_that_is_not_available_or_unknown_is_not_chosen(self):
+        for availability in ("not available", "availability unknown", "unknown", "", None):
+            self.box.set_port(TV, availability=availability)
+            self.look()
+            self.assertEqual([], self.box.changes, availability)
+            self.assertIsNone(self.marker())
+        # The TV is switched on late.
+        self.box.set_port(TV, availability="available")
+        self.look()
+        self.assertEqual(TV, self.box.output())
+        self.assertEqual("auto", self.marker())
+
+    def test_an_output_that_is_not_hdmi_is_never_chosen(self):
+        self.box.set_port(TV, availability="not available")
+        self.box.set_port(MAIN_CARD + "|analog-output-headphones", availability="available")
+        self.look()
+        self.assertEqual([], self.box.changes)
+        self.assertIsNone(self.marker())
+
+    def test_the_higher_priority_wins_between_two_screens(self):
+        self.box.set_port(SECOND, availability="available")
+        self.look()
+        self.assertEqual(TV, self.box.output())
+
+        self.box = Box()
+        os.remove(os.path.join(self.state, "sound-chosen"))
+        self.start()
+        self.box.set_port(SECOND, availability="available", priority=6000)
+        self.look()
+        self.assertEqual(SECOND, self.box.output())
+
+    def test_the_choice_of_a_person_stays(self):
+        self.box.set_port(TV, availability="not available")
+        self.look()
+        self.ask(1, sound={"sink": SPEAKER})
+        self.look()
+        self.assertEqual("person", self.marker())
+        self.box.set_port(TV, availability="available")
+        self.box.changes.clear()
+        self.look()
+        self.start()
+        self.look()
+        self.assertEqual([], self.box.changes)
+        self.assertEqual(SPEAKER, self.box.output())
+
+    def test_a_person_changes_the_output_after_the_first_choice(self):
+        self.look()
+        self.ask(1, sound={"sink": SPEAKER})
+        self.look()
+        self.assertEqual("person", self.marker())
+        self.look()
+        self.assertEqual(SPEAKER, self.box.output())
+
+    def test_a_restart_of_the_helper_keeps_the_marker(self):
+        self.look()
+        self.box.default = "sink." + MAIN_CARD
+        self.box.changes.clear()
+        self.start()
+        self.look()
+        self.assertEqual("auto", self.marker())
+        self.assertEqual([], self.box.changes)
+
+    def test_an_older_box_with_requests_keeps_its_output(self):
+        os.makedirs(self.state)
+        Path(self.state, "done").write_text("4", encoding="utf-8")
+        self.look()
+        self.assertEqual("person", self.marker())
+        self.assertEqual([], self.box.changes)
+
+    def test_a_request_that_names_no_output_does_not_stop_the_first_choice(self):
+        self.box.set_port(TV, availability="not available")
+        self.look()
+        self.ask(1, remote_login={"on": False}, sound={"volume": 40})
+        self.assertEqual(1, self.look()["done"])
+        self.start()
+        self.box.set_port(TV, availability="available")
+        self.look()
+        self.assertEqual(TV, self.box.output())
+        self.assertEqual("auto", self.marker())
+
+    def test_a_silent_sound_system_is_asked_again(self):
+        self.box.answers = False
+        self.assertFalse(self.look()["sound"]["available"])
+        self.assertIsNone(self.marker())
+        self.box.answers = True
+        self.look()
+        self.assertEqual(TV, self.box.output())
+
+    def test_a_choice_that_did_not_work_is_not_recorded(self):
+        self.box.stuck = True
+        self.look()
+        self.assertIsNone(self.marker())
+        self.box.stuck = False
+        self.look()
+        self.assertEqual("auto", self.marker())
+
+    def test_an_error_in_the_first_choice_does_not_stop_the_report(self):
+        self.bc.sound_first = mock.Mock(side_effect=OSError("disk"))
+        with contextlib.redirect_stderr(open(os.devnull, "w")) as quiet:
+            self.assertEqual("192.168.1.1", self.look()["network"]["gateway"])
+        quiet.close()
+
+    def test_the_network_part_of_the_report(self):
+        self.box.routes = ("default via 172.18.0.1 dev docker0\n"
+                           "default via 172.19.0.1 dev br-1a2b3c4d5e6f\n"
+                           "default via 172.20.0.1 dev veth12ab\n"
+                           "default via 10.9.9.9 dev eno2 linkdown\n"
+                           "default dev ppp0 scope link\n"
+                           "default via inet6 fe80::1 dev eno1\n"
+                           "default via 172.16.0.1 dev wlan0 proto dhcp src 172.16.0.40 metric 600\n"
+                           "default via 192.168.7.1 dev eno3 metric 700\n")
+        self.box.addr = ("2: eno3    inet 192.168.7.20/24 brd 192.168.7.255 scope global eno3\n"
+                         "3: wlan0    inet 172.16.0.40/24 brd 172.16.0.255 scope global dynamic wlan0\n"
+                         "4: docker0    inet 172.17.0.1/16 brd 172.17.255.255 scope global docker0\n"
+                         "5: br-1a2b3c4d5e6f    inet 172.18.0.1/16 scope global br-1a2b3c4d5e6f\n")
+        self.assertEqual({"addresses": ["172.16.0.40", "192.168.7.20"], "gateway": "172.16.0.1"}, self.look()["network"])
+        self.box.routes = "default via 172.18.0.1 dev docker0\n"
+        self.assertEqual({"addresses": ["192.168.7.20", "172.16.0.40"], "gateway": ""}, self.look()["network"])
+        self.box.routes = self.box.addr = None
+        self.assertEqual({"addresses": [], "gateway": ""}, self.look()["network"])
+
+
+if __name__ == "__main__":
+    unittest.main()

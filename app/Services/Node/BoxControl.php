@@ -12,7 +12,8 @@ use Illuminate\Support\Str;
  * writes what it sees to seen.json. This class owns both files on the side of the app.
  *
  *   ask.json   {id, at, remote_login?: {on, password_hash?, public_key?}, sound?: {sink?, volume?, mute?}}
- *   seen.json  {at, done, remote_login: {...}, sound: {...}}   done = the id of the last ask it applied
+ *   seen.json  {at, done, remote_login: {...}, sound: {...}, network: {addresses, gateway}}
+ *              done = the id of the last ask it applied
  *
  * An ask that the helper has not applied yet is not lost when the next one comes: the next one carries it.
  *
@@ -64,6 +65,19 @@ class BoxControl
             'remote_login' => $seen['remote_login'] ?? self::login([]),
             'sound' => $seen['sound'] ?? self::sound([]),
         ];
+    }
+
+    /**
+     * The home network as the box itself sees it. The app sees only the network of its container.
+     * Null when the helper is silent, is an older one, or wrote a value of another shape.
+     *
+     * @return array{addresses: list<string>, gateway: ?string}|null
+     */
+    public function network(): ?array
+    {
+        $seen = $this->seen();
+
+        return $seen !== null && $this->running($seen) ? $seen['network'] : null;
     }
 
     /** Asks the helper to turn remote login on or off. Returns a sentence when that cannot be, else null. */
@@ -222,7 +236,18 @@ class BoxControl
         }
 
         return ['at' => $raw['at'], 'done' => is_int($raw['done'] ?? null) ? $raw['done'] : 0,
-            'remote_login' => self::login((array) ($raw['remote_login'] ?? [])), 'sound' => self::sound((array) ($raw['sound'] ?? []))];
+            'remote_login' => self::login((array) ($raw['remote_login'] ?? [])), 'sound' => self::sound((array) ($raw['sound'] ?? [])),
+            'network' => self::net($raw['network'] ?? null)];
+    }
+
+    private static function net(mixed $x): ?array
+    {
+        $ip = fn ($a) => is_string($a) && filter_var($a, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4 | FILTER_FLAG_NO_RES_RANGE) !== false;
+        if (! is_array($x) || ! is_array($x['addresses'] ?? null) || ! is_string($x['gateway'] ?? null) || ($x['gateway'] !== '' && ! $ip($x['gateway']))) {
+            return null;
+        }
+
+        return ['addresses' => array_values(array_filter($x['addresses'], $ip)), 'gateway' => $x['gateway'] === '' ? null : $x['gateway']];
     }
 
     private static function login(array $x): array

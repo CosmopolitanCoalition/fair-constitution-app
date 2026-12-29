@@ -4,6 +4,7 @@ namespace App\Services\Reach;
 
 use App\Jobs\Node\RunNetworkCheckJob;
 use App\Services\Node\BoxAddress;
+use App\Services\Node\BoxControl;
 use App\Services\Node\PublicAccess;
 use App\Support\ReaderLanguage;
 use Illuminate\Http\Client\ConnectionException;
@@ -35,6 +36,7 @@ class NetworkCheck
         private readonly PeerPortCheck $peers,
         private readonly PublicAccess $access,
         private readonly RouterGuide $guide,
+        private readonly BoxControl $box,
     ) {}
 
     public function ready(): bool
@@ -158,6 +160,10 @@ class NetworkCheck
         $lanHost = is_string($lanHost) ? trim($lanHost, '[]') : null;
         $home = $lanHost !== null && filter_var($lanHost, FILTER_VALIDATE_IP) ? $lanHost : null;
         if ($home === null) {
+            // The helper on the host sees the real network, so its address needs no container-range test.
+            $home = array_values(array_filter($this->box->network()['addresses'] ?? [], self::isPrivate(...)))[0] ?? null;
+        }
+        if ($home === null) {
             foreach ($all as $ip) {
                 if (self::isPrivate($ip) && ! self::isContainerRange($ip)) {
                     $home = $ip;
@@ -178,7 +184,11 @@ class NetworkCheck
         return self::fail('local_none');
     }
 
-    /** The default gateway from the route table. Inside a container this is the container's own. */
+    /**
+     * The default gateway from the route table. Inside a container this is the container's own; then the
+     * helper on the host names the router. A real home network can use 172.16.0.0/12 too, so the
+     * container-range test is not for the helper's answer.
+     */
     private function checkGateway(array &$ctx): array
     {
         $table = $this->probe->routeTable();
@@ -191,8 +201,12 @@ class NetworkCheck
         }
         if (self::isContainerRange($gw)) {
             $ctx['container'] = true;
-
-            return self::unknown('gateway_container', ['address' => $gw]);
+            $router = $this->box->network()['gateway'] ?? null;
+            if ($router === null) {
+                // The English sentence shows no address. The translated ones still name {address}.
+                return self::unknown('gateway_container', ['address' => $gw]);
+            }
+            $gw = $router;
         }
         $ctx['gateway'] = $gw;
 

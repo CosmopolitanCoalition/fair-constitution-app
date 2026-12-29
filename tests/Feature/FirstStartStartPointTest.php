@@ -136,6 +136,9 @@ class FirstStartStartPointTest extends TestCase
             'backup.root' => $this->tmp.'/backups', 'backup.people_dir' => $this->tmp.'/backups/people', 'backup.batch_rows' => 2,
             'backup.seal_key' => 'the-seal-key-of-the-old-box-0123456789',
         ]);
+        if (! config('app.key')) {
+            config(['app.key' => 'base64:'.base64_encode(random_bytes(32))]);
+        }
         $audit = $this->createMock(AuditService::class);
         $audit->method('append')->willReturnCallback(fn (...$args) => (new AuditEntry)->forceFill(['event' => (string) $args[1]]));
         $this->app->instance(AuditService::class, $audit);
@@ -258,6 +261,28 @@ class FirstStartStartPointTest extends TestCase
             }
         };
         $this->assertSame(['192.168.50.0/24', '10.0.0.0/24', '10.0.1.0/24', '172.16.5.0/24'], $finder->subnets(self::HOME));
+
+        // The app runs in a container and the installer wrote the home address: the home range goes first,
+        // and the range of the container is not searched, also when the box's own screen asks.
+        config(['cga.lan_url' => 'http://192.168.1.50:8080']);
+        $inside = new class(app(FederationDiscoveryService::class)) extends BoxFinder
+        {
+            public array $own = ['127.0.0.1', '172.18.0.5'];
+
+            protected function ownAddresses(): array
+            {
+                return $this->own;
+            }
+        };
+        $this->assertSame(['192.168.1.0/24'], $inside->subnets('172.18.0.1'));
+        $this->assertSame(['192.168.1.0/24', '192.168.50.0/24'], $inside->subnets(self::HOME));
+        // The app runs on the box itself: every network of the box counts.
+        $inside->own = ['192.168.1.50', '10.0.0.4'];
+        $this->assertSame(['192.168.1.0/24', '10.0.0.0/24'], $inside->subnets(null));
+        // Without the installer's address the ranges stay as they were.
+        config(['cga.lan_url' => null]);
+        $inside->own = ['172.18.0.5'];
+        $this->assertSame(['172.18.0.0/24'], $inside->subnets('172.18.0.1'));
         config(['cga.first_start.find_seconds' => 999]);
         $this->assertSame(30, app(BoxFinder::class)->budget());
 

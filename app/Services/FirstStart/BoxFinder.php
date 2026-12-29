@@ -14,12 +14,13 @@ use App\Services\Node\BoxAddress;
  * descriptor, so every row shows the name, the address and the kind exactly as the box reported
  * them. A box that reports no name shows its address. No room name or label is made up here.
  *
- * Where it looks: the /24 of the device that asks (the phone or TV on the home network), the /24 of
- * the home-network address the installer wrote (BoxAddress::lan), and the /24 of each private IPv4
- * address of this machine. At most `cga.first_start.max_subnets` of them (hard cap 4). Each sweep is
- * the existing bounded sweep: RFC1918 only, a /24 at most, at most four ports, the well-known path
- * only, no redirect, 64 requests at a time. The whole search stops at one deadline
- * (`cga.first_start.find_seconds`, between 2 and 30 seconds).
+ * Where it looks: the /24 of the home-network address the installer wrote (BoxAddress::lan), the /24 of
+ * the device that asks (the phone or TV on the home network), and the /24 of each private IPv4 address
+ * of this machine. When the installer's address is not on this machine, the app runs in a container:
+ * the container's own ranges hold no box and are left out.
+ * At most `cga.first_start.max_subnets` of them (hard cap 4). Each sweep is the existing bounded sweep:
+ * RFC1918 only, a /24 at most, at most four ports, the well-known path only, no redirect, 64 requests at
+ * a time. The whole search stops at one deadline (`cga.first_start.find_seconds`, between 2 and 30 seconds).
  *
  * A typed address is read once (FederationDiscoveryService::probeTyped): loopback, link-local and
  * other reserved addresses are refused.
@@ -37,24 +38,22 @@ class BoxFinder
     /** The home-network ranges one search reads, in order. */
     public function subnets(?string $callerIp): array
     {
-        $ips = [];
-        if ($callerIp !== null) {
-            $ips[] = $callerIp;
-        }
-        $lan = BoxAddress::lan();
-        if ($lan !== null) {
-            $ips[] = trim((string) parse_url($lan, PHP_URL_HOST), '[]');
-        }
-        foreach ($this->ownAddresses() as $ip) {
-            $ips[] = $ip;
-        }
+        $range = fn (string $ip) => implode('.', array_slice(explode('.', $ip), 0, 3)).'.0/24';
+        $own = $this->ownAddresses();
+        $lan = trim((string) parse_url((string) BoxAddress::lan(), PHP_URL_HOST), '[]');
+        $inContainer = filter_var($lan, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) !== false && ! in_array($lan, $own, true);
+        // The box's own screen reaches the app through the container gateway, so its caller is in this list too.
+        $skip = $inContainer ? array_diff(array_map($range, $own), [$range($lan)]) : [];
+        $ips = [$lan, (string) $callerIp, ...$own];
         $out = [];
         foreach ($ips as $ip) {
             if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) === false || str_starts_with($ip, '127.') || ! StartPointAccess::privateAddress($ip)) {
                 continue;
             }
-            $cidr = implode('.', array_slice(explode('.', $ip), 0, 3)).'.0/24';
-            $out[$cidr] = $cidr;
+            $cidr = $range($ip);
+            if (! in_array($cidr, $skip, true)) {
+                $out[$cidr] = $cidr;
+            }
         }
         $limit = max(1, min(self::MAX_SUBNETS, (int) config('cga.first_start.max_subnets', 2)));
 

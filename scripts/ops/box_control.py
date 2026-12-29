@@ -10,7 +10,10 @@ writes what it sees to seen.json. app/Services/Node/BoxControl.php owns both fil
              Every part is optional. A password comes only as a SHA-512 hash, never as text.
   seen.json  {"at": <time>, "done": 7,
               "remote_login": {"available", "on", "has_password", "has_key", "account", "addresses", "port"},
-              "sound": {"available", "sinks": [{"name", "label", "default"}], "volume", "mute"}}
+              "sound": {"available", "sinks": [{"name", "label", "default"}], "volume", "mute"},
+              "network": {"addresses": ["192.168.1.20"], "gateway": "192.168.1.1"}}
+             network is what the box itself sees. The app cannot see it from inside its container.
+             The address on the way to the router comes first. gateway is "" when there is none.
 
 Remote login (SSH) is off until the owner turns it on. With it on, the account of the box may log in
 with the key or the password that the app made at that moment, and may use sudo. With it off,
@@ -19,11 +22,16 @@ the SSH service is stopped and the sudo line is removed.
 Sound: an output is a plug of a sound card (HDMI, the headphone plug, a USB speaker). Choosing one
 switches the card to that plug and makes it the output of the screen.
 
+First output: until an output is chosen, the helper looks for an HDMI plug that surely has a screen on it,
+and chooses it one time. The file sound-chosen in the state folder then holds "auto". A choice by a person
+writes "person" there. With the file there, the helper never chooses by itself again.
+
 Settings (environment): BOX_CONTROL_DIR (the folder), BOX_CONTROL_ACCOUNT (the account of the box),
 BOX_CONTROL_EVERY (seconds between two looks, default 5).
   python3 box_control.py          run until stopped
   python3 box_control.py once     look one time, write seen.json, and end
 """
+import ipaddress
 import json
 import os
 import pwd
@@ -42,6 +50,8 @@ SUDOERS = "/etc/sudoers.d/statecraft-remote-login"
 HASH = re.compile(r"^\$6\$(rounds=\d{4,9}\$)?[./0-9A-Za-z]{8,16}\$[./0-9A-Za-z]{86}$")
 KEY = re.compile(r"^ssh-ed25519 [A-Za-z0-9+/]{60,80}={0,2}( [A-Za-z0-9_.@-]{1,60})?$")
 NAME = re.compile(r"^[A-Za-z0-9_.:+-]{1,200}$")
+# Network devices of containers and virtual machines, and the box itself.
+INNER = re.compile(r"^(docker|br-|veth|virbr|lo)")
 
 
 def account():
@@ -117,15 +127,37 @@ def has_key(user):
         return False
 
 
-def addresses():
+def addresses(first=None):
+    """The addresses of the box on its own networks. Those of the device `first` come first."""
     out = run(["ip", "-4", "-o", "addr", "show", "scope", "global"]) or ""
     found = []
     for line in out.splitlines():
         part = line.split()
-        if len(part) < 4 or re.match(r"^(docker|br-|veth|virbr|lo)", part[1]):
+        if len(part) < 4 or INNER.match(part[1]):
             continue
-        found.append(part[3].split("/")[0])
-    return found
+        found.append((part[1] != first, part[3].split("/")[0]))
+    return [ip for _, ip in sorted(found, key=lambda x: x[0])]
+
+
+def gateway():
+    """The router of the box and the network device that leads to it: ("192.168.1.1", "eth0"), or ("", None)."""
+    for line in (run(["ip", "-4", "route", "show", "default"]) or "").splitlines():
+        part = line.split()
+        if part[:1] != ["default"] or "via" not in part[:-1] or "dev" not in part[:-1] or "linkdown" in part:
+            continue
+        ip, device = part[part.index("via") + 1], part[part.index("dev") + 1]
+        if INNER.match(device):
+            continue
+        try:
+            return str(ipaddress.IPv4Address(ip)), device
+        except ValueError:
+            continue
+    return "", None
+
+
+def network_state():
+    router, device = gateway()
+    return {"addresses": addresses(device), "gateway": router}
 
 
 def ssh_program():
@@ -292,6 +324,7 @@ def sound_apply(user, ask):
     if user is None:
         return
     if "sink" in ask:
+        state_write("sound-chosen", "person")
         sound_choose(user, ask["sink"])
     if isinstance(ask.get("volume"), int) and not isinstance(ask.get("volume"), bool):
         pactl(user, "set-sink-volume", "@DEFAULT_SINK@", "%d%%" % max(0, min(100, ask["volume"])))
@@ -299,7 +332,43 @@ def sound_apply(user, ask):
         pactl(user, "set-sink-mute", "@DEFAULT_SINK@", "1" if ask["mute"] else "0")
 
 
+def sound_first(user):
+    """Chooses the HDMI output with a screen on it, one time, on a box where nobody chose an output."""
+    if user is None or os.path.exists(os.path.join(STATE, "sound-chosen")):
+        return
+    # The done file holds only a number, so it does not tell which requests were for sound. A box that did
+    # requests before this helper kept the record may hold the choice of a person. The file sound-watched
+    # says that the record is complete from the first request on.
+    if not os.path.exists(os.path.join(STATE, "sound-watched")):
+        if done_id() > 0:
+            state_write("sound-chosen", "person")
+            return
+        state_write("sound-watched", "yes")
+    best = None
+    for card in pactl_json(user, "cards") or []:
+        for port in port_list(card.get("ports")):
+            cname, pname = str(card.get("name", "")), str(port.get("name", ""))
+            # Only a sure answer counts. "availability unknown" is not one.
+            if not pname.startswith("hdmi-output") or port.get("availability") != "available":
+                continue
+            if not NAME.match(cname) or not NAME.match(pname):
+                continue
+            priority = int(port.get("priority", 0) or 0)
+            if best is None or priority > best[0]:
+                best = (priority, cname + "|" + pname)
+    if best is None:
+        return
+    sound_choose(user, best[1])
+    if any(s["name"] == best[1] and s["default"] for s in sound_state(user)["sinks"]):
+        state_write("sound-chosen", "auto")
+
+
 # -- the loop -------------------------------------------------------------------------------------
+
+def state_write(name, text):
+    os.makedirs(STATE, exist_ok=True)
+    write_file(os.path.join(STATE, name), text, 0o600)
+
 
 def done_id():
     try:
@@ -328,8 +397,7 @@ def look():
         if isinstance(ask.get("sound"), dict):
             sound_apply(user, ask["sound"])
         done = ask["id"]
-        os.makedirs(STATE, exist_ok=True)
-        write_file(os.path.join(STATE, "done"), str(done), 0o600)
+        state_write("done", str(done))
         # The hash of a password has done its work. It does not stay in the file.
         # The file is read again first: the app can have written a newer choice in this moment.
         again = read_json(os.path.join(DIR, "ask.json"))
@@ -342,7 +410,12 @@ def look():
                 os.chown(os.path.join(DIR, "ask.json"), parent.st_uid, parent.st_gid)
             except OSError:
                 pass
-    seen = {"at": int(time.time()), "done": done, "remote_login": login_state(user), "sound": sound_state(user)}
+    try:
+        sound_first(user)
+    except Exception as error:  # the app still gets what the helper sees
+        print("box_control: first sound output: %s" % error, file=sys.stderr)
+    seen = {"at": int(time.time()), "done": done, "remote_login": login_state(user), "sound": sound_state(user),
+            "network": network_state()}
     write_file(os.path.join(DIR, "seen.json"), json.dumps(seen), 0o644)
 
 

@@ -13,6 +13,7 @@ use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Schema;
@@ -31,6 +32,8 @@ class NetworkCheckTest extends TestCase
     private object $probe;
 
     private object $peers;
+
+    private string $helperDir;
 
     protected function setUp(): void
     {
@@ -54,6 +57,13 @@ class NetworkCheckTest extends TestCase
         }
         $this->withoutMiddleware([RedirectIfSetupIncomplete::class, ValidateCsrfToken::class, HandleInertiaRequests::class]);
         config(['cga.network_check.echo_url' => 'https://echo.example.test/', 'cga.network_check.timeout_seconds' => 1, 'cga.lan_url' => null]);
+
+        // No helper on the host, until a test writes its file.
+        $this->helperDir = sys_get_temp_dir().'/network-check-'.Str::random(10);
+        config(['box_control.dir' => $this->helperDir]);
+        if (! config('app.key')) {
+            config(['app.key' => 'base64:'.base64_encode(random_bytes(32))]);
+        }
 
         $this->probe = new class extends NetworkProbe
         {
@@ -111,6 +121,27 @@ class NetworkCheckTest extends TestCase
         };
         $this->app->instance(NetworkProbe::class, $this->probe);
         $this->app->instance(PeerPortCheck::class, $this->peers);
+    }
+
+    protected function tearDown(): void
+    {
+        File::deleteDirectory($this->helperDir);
+        parent::tearDown();
+    }
+
+    /** The helper on the host writes the network it sees. */
+    private function helper(mixed $network, int $secondsAgo = 0): void
+    {
+        @mkdir($this->helperDir, 0770, true);
+        file_put_contents($this->helperDir.'/seen.json', json_encode(['at' => now()->getTimestamp() - $secondsAgo, 'done' => 0, 'network' => $network]));
+    }
+
+    /** The English sentence that the page shows for a result. */
+    private function sentence(array $r): string
+    {
+        $text = json_decode((string) file_get_contents(resource_path('js/i18n/locales/en/c_reachcheck.json')), true)['reason_'.$r['reason']];
+
+        return strtr($text, collect($r['params'])->mapWithKeys(fn ($v, $k) => ['{'.$k.'}' => $v])->all());
     }
 
     private function person(string $email, bool $operator = false): User
@@ -174,6 +205,66 @@ class NetworkCheckTest extends TestCase
         $r = $this->one('gateway', $ctx);
         $this->assertSame(['pass', 'gateway_found'], $this->sr($r));
         $this->assertSame('192.168.1.1', $ctx['gateway']);
+    }
+
+    public function test_inside_a_container_the_helper_names_the_router(): void
+    {
+        $this->probe->routes = $this->routes('010012AC'); // 172.18.0.1, the container's own
+        $this->helper(['addresses' => ['192.168.1.20'], 'gateway' => '192.168.1.1']);
+        $ctx = [];
+        $r = $this->one('gateway', $ctx);
+        $this->assertSame(['pass', 'gateway_found'], $this->sr($r));
+        $this->assertSame('Your router is at 192.168.1.1.', $this->sentence($r));
+        $this->assertSame('192.168.1.1', $ctx['gateway']);
+
+        // With the router known, it is asked for its outside address, also from inside the container.
+        $this->probe->natPmp = '203.0.113.24';
+        $this->assertSame(['pass', 'upnp_yes'], $this->sr($this->one('upnp', $ctx)));
+        $this->assertContains('natpmp:192.168.1.1', $this->probe->asked);
+        $ctx['public'] = '203.0.113.24';
+        $this->assertSame(['pass', 'cgnat_no'], $this->sr($this->one('cgnat', $ctx)));
+
+        // A real home network in the range that containers use too.
+        $this->helper(['addresses' => ['172.16.0.40'], 'gateway' => '172.16.0.1']);
+        $ctx = [];
+        $this->assertSame(['pass', 'gateway_found'], $this->sr($this->one('gateway', $ctx)));
+        $this->assertSame('172.16.0.1', $ctx['gateway']);
+    }
+
+    public function test_without_a_word_from_the_helper_the_router_is_not_known_and_no_container_address_shows(): void
+    {
+        $this->probe->routes = $this->routes('010012AC');
+        $unknown = function (string $case): void {
+            $ctx = [];
+            $r = $this->one('gateway', $ctx);
+            $this->assertSame(['unknown', 'gateway_container'], $this->sr($r), $case);
+            $this->assertStringNotContainsString('172.', $this->sentence($r), $case);
+            $this->assertStringNotContainsString('{', $this->sentence($r), $case);
+            $this->assertArrayNotHasKey('gateway', $ctx, $case);
+        };
+        $unknown('no helper');
+        $good = ['addresses' => ['192.168.1.20'], 'gateway' => '192.168.1.1'];
+        $this->helper($good, 60);
+        $unknown('silent helper');
+        foreach (['an older helper' => null, 'text' => 'x', 'no router' => ['gateway' => ''] + $good, 'no address' => ['gateway' => 'router; reboot'] + $good,
+            'a list' => ['gateway' => ['192.168.1.1']] + $good, 'addresses as text' => ['addresses' => '192.168.1.20'] + $good] as $case => $network) {
+            $this->helper($network);
+            $unknown($case);
+        }
+    }
+
+    public function test_the_helper_gives_the_home_address_when_the_installer_did_not(): void
+    {
+        $this->probe->addresses = ['172.18.0.5'];
+        $this->helper(['addresses' => ['203.0.113.9', '172.16.0.40'], 'gateway' => '172.16.0.1']);
+        $ctx = [];
+        $r = $this->one('local', $ctx);
+        $this->assertSame(['pass', 'local_found'], $this->sr($r));
+        $this->assertSame('172.16.0.40', $r['params']['address']);
+        $this->assertTrue($ctx['container']);
+        // The address of the installer goes first.
+        config(['cga.lan_url' => 'http://192.168.1.50:8080']);
+        $this->assertSame('192.168.1.50', $this->one('local', $ctx)['params']['address']);
     }
 
     public function test_the_public_address_pass_fail_and_unknown_and_no_personal_data_is_sent(): void

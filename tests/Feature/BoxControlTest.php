@@ -294,6 +294,28 @@ class BoxControlTest extends TestCase
         $this->assertNull($this->asked());
     }
 
+    public function test_the_network_of_the_helper_is_read_only_in_its_known_shape(): void
+    {
+        $box = app(BoxControl::class);
+        $this->assertNull($box->network());
+        $this->helper();
+        $this->assertNull($box->network(), 'an older helper writes no network');
+        $good = ['addresses' => ['192.168.1.20', 'x', 7, '127.0.0.1'], 'gateway' => '192.168.1.1'];
+        $this->helper([], ['network' => $good]);
+        $this->assertSame(['addresses' => ['192.168.1.20'], 'gateway' => '192.168.1.1'], $box->network());
+        $this->assertArrayNotHasKey('network', $box->state());
+        $this->helper([], ['network' => ['addresses' => [], 'gateway' => '']]);
+        $this->assertSame(['addresses' => [], 'gateway' => null], $box->network());
+        foreach ([5, 'x', [], ['gateway' => '192.168.1.1'], ['gateway' => 'router'] + $good, ['gateway' => '0.0.0.0'] + $good, ['gateway' => 1] + $good, ['addresses' => 'x'] + $good] as $bad) {
+            $this->helper([], ['network' => $bad]);
+            $this->assertNull($box->network(), json_encode($bad));
+            $this->assertSame('on', $box->state()['helper']);
+        }
+        $this->helper([], ['network' => $good]);
+        $this->travel(BoxControl::SILENT_AFTER + 1)->seconds();
+        $this->assertNull($box->network());
+    }
+
     public function test_only_the_node_operator_uses_the_controls_after_sign_in(): void
     {
         $this->helper();
