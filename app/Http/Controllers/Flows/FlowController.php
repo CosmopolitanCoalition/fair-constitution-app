@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Flows;
 
 use App\Http\Controllers\Controller;
+use App\Services\Assistant\Voice\SpeechNotListening;
 use App\Services\Flows\BoxClaim;
 use App\Services\Flows\FlowActs;
 use App\Services\Flows\FlowCitations;
@@ -281,6 +282,17 @@ class FlowController extends Controller
         } catch (\App\Services\Assistant\Voice\NoBoxVoice $e) {
             // W-0839: the box has no voice for this language. The page says so and the browser's voice reads.
             return response()->json(['no_voice' => true, 'lang' => $e->lang, 'message' => $e->plain()], 409);
+        } catch (SpeechNotListening $e) {
+            $starting = $e->starting();
+            // While the service starts, the page asks again and again: one log line, at the first failure.
+            if (! $starting || $e->first) {
+                report($e);
+            }
+
+            return response()->json($starting
+                ? ['state' => 'starting', 'retry_seconds' => SpeechNotListening::RETRY_SECONDS,
+                    'message' => __('The voice of this box is still starting. The words stay on the screen until then.')]
+                : ['message' => __('The speech service of this box did not answer.')], 503);
         } catch (\Throwable $e) {
             report($e);
 

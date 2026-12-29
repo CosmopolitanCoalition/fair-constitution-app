@@ -398,7 +398,7 @@ class FirstStartTest extends TestCase
                 throw new \RuntimeException('no service');
             }
         });
-        $this->postJson(self::FS.'/speak', ['text' => 'Hello.'])->assertStatus(503);
+        $this->postJson(self::FS.'/speak', ['text' => 'Hello.'])->assertStatus(503)->assertExactJson(['message' => 'The speech service of this box did not answer.']);
 
         $this->person('owner@example.test', true);
         $this->postJson(self::FS.'/speak', ['text' => 'Hello.'])->assertForbidden();

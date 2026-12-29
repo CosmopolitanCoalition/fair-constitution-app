@@ -66,6 +66,10 @@ return [
         'live_port' => (int) env('VOICE_LIVE_CONTAINER_PORT', 10300),
         'piper_host' => env('VOICE_PIPER_HOST', 'piper'),
         'piper_port' => (int) env('VOICE_PIPER_CONTAINER_PORT', 10200),
+        // Seconds to wait for a connection to a speech service.
+        'connect_s' => (float) env('VOICE_CONNECT_S', 3),
+        // Minutes after the first failed connection in which the service counts as still starting (SpeechNotListening).
+        'starting_minutes' => (int) env('VOICE_STARTING_MINUTES', 10),
         'language' => env('VOICE_LANGUAGE', 'en'),
         // Lane voice-quality: the voice and the speaking rate the speech service was started with. The compose
         // file reads the same two keys (docker-compose.voice-assistant.yml), so the node and the service agree.

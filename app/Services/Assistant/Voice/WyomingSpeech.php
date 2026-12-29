@@ -118,13 +118,18 @@ class WyomingSpeech implements Synthesizer, Transcriber
         return ['pcm' => $pcm, 'rate' => (int) ($format['rate'] ?? 22050), 'width' => (int) ($format['width'] ?? 2), 'channels' => (int) ($format['channels'] ?? 1)];
     }
 
-    /** @return resource */
+    /**
+     * @return resource
+     *
+     * @throws SpeechNotListening when no connection can be made
+     */
     private function open(string $host, int $port)
     {
-        $s = @stream_socket_client('tcp://'.$host.':'.$port, $errno, $error, 10);
+        $s = @stream_socket_client('tcp://'.$host.':'.$port, $errno, $error, (float) config('assistant.voice.connect_s', 3));
         if ($s === false) {
-            throw new RuntimeException(__('The speech service at :host::port did not answer.', ['host' => $host, 'port' => $port]));
+            throw SpeechNotListening::at($host, $port);
         }
+        SpeechNotListening::clear($host, $port);
         stream_set_timeout($s, 120);
 
         return $s;
