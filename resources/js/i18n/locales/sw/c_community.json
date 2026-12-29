@@ -1,6 +1,6 @@
 {
-  "association_scope": "Inaonyesha majadiliano kutoka kwa vyama vya ukaazi vyako.",
-  "governance": "Majadiliano ya utawala",
+  "association_scope": "Inaonyesha mijadala kutoka maeneo ya ukaazi wako.",
+  "governance": "Mijadala ya utawala",
   "live_rooms": "Vyumba vya moja kwa moja",
   "messages": "Ujumbe",
   "person_picker.change": "Badilisha",
@@ -15,6 +15,6 @@
   "person_picker.remove_short": "Ondoa",
   "person_picker.results": "Watu waliopatikana",
   "person_picker.searching": "Inatafuta…",
-  "public": "Majadiliano ya umma",
+  "public": "Mijadala ya umma",
   "title": "Jamii"
 }

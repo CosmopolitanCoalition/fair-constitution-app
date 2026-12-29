@@ -1,7 +1,20 @@
 {
-  "association_scope": "Εμφάνιση συζητήσεων από τους οργανισμούς κατοικίας σας.",
+  "association_scope": "Εμφανίζονται συζητήσεις από τους τόπους όπου ανήκετε ως κάτοικος.",
   "governance": "Συζητήσεις διακυβέρνησης",
+  "live_rooms": "Ζωντανά δωμάτια",
   "messages": "Μηνύματα",
+  "person_picker.change": "Αλλαγή",
+  "person_picker.chosen": "Επιλέχθηκε",
+  "person_picker.count": "Βρέθηκε {count} άτομο | Βρέθηκαν {count} άτομα",
+  "person_picker.failed": "Η αναζήτηση δεν φορτώθηκε. Δοκιμάστε ξανά.",
+  "person_picker.label": "Εύρεση ατόμου",
+  "person_picker.more": "Ταιριάζουν περισσότερα άτομα. Γράψτε μεγαλύτερο μέρος του ονόματος.",
+  "person_picker.none": "Δεν βρέθηκε κανένα άτομο",
+  "person_picker.placeholder": "Γράψτε ένα όνομα",
+  "person_picker.remove": "Αφαίρεση: {name}",
+  "person_picker.remove_short": "Αφαίρεση",
+  "person_picker.results": "Άτομα που βρέθηκαν",
+  "person_picker.searching": "Αναζήτηση…",
   "public": "Δημόσιες συζητήσεις",
   "title": "Κοινότητα"
 }

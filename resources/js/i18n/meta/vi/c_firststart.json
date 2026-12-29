@@ -831,6 +831,22 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "phone_how": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "phone_qr_label": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "phone_title": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "phone_type": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "places_add": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -1603,6 +1619,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "where_geo_insecure": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "where_geo_unavailable": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -1692,6 +1712,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "where_no_matches": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "where_no_matches_names": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },

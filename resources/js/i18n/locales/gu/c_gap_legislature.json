@@ -1,10 +1,10 @@
 {
-  "election_kind.executive": "કારોબારી ચૂંટણી",
+  "election_kind.executive": "કારોબારીની ચૂંટણી",
   "election_kind.general": "સામાન્ય ચૂંટણી",
-  "election_kind.judicial": "ન્યાયતંત્ર ચૂંટણી",
-  "election_kind.org_board_owner": "બોર્ડ ચૂંટણી (માલિક બેઠકો)",
-  "election_kind.org_board_worker": "બોર્ડ ચૂંટણી (કર્મચારી બેઠકો)",
+  "election_kind.judicial": "ન્યાયતંત્રની ચૂંટણી",
+  "election_kind.org_board_owner": "બોર્ડની ચૂંટણી (માલિકોની બેઠકો)",
+  "election_kind.org_board_worker": "બોર્ડની ચૂંટણી (કામદારોની બેઠકો)",
   "election_kind.referendum": "જનમત સંગ્રહ",
   "election_kind.restoration": "શાસનની પુનઃસ્થાપનાની ચૂંટણી",
-  "election_kind.special": "વિશેષ ચૂંટણી"
+  "election_kind.special": "ખાસ ચૂંટણી"
 }

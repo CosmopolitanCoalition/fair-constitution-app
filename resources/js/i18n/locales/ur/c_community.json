@@ -1,6 +1,6 @@
 {
   "association_scope": "آپ کی سکونت کی جگہوں کی گفتگو دکھائی جا رہی ہے۔",
-  "governance": "گورننس کے مباحثے",
+  "governance": "حکومتی گفتگو",
   "live_rooms": "براہ راست کمرے",
   "messages": "پیغامات",
   "person_picker.change": "تبدیل کریں",
@@ -15,6 +15,6 @@
   "person_picker.remove_short": "ہٹائیں",
   "person_picker.results": "ملنے والے لوگ",
   "person_picker.searching": "تلاش جاری ہے…",
-  "public": "عوامی مباحثے",
+  "public": "عوامی گفتگو",
   "title": "کمیونٹی"
 }

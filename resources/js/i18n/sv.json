@@ -16,6 +16,9 @@
     "demo": {
         "label": "Mockup-kontroller — endast demo, inte en del av applikationen",
         "rtl": "RTL-vändning",
-        "pseudo": "Pseudo-lokalisering"
+        "pseudo": "Pseudo-lokalisering",
+        "session_notice_title": "Demovärld",
+        "session_notice_body": "Varje ändring du gör här gäller bara under den här sessionen. Den återställs när du loggar ut eller när sessionen avslutas.",
+        "session_notice_dismiss": "Stäng"
     }
 }

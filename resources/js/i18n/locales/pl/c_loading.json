@@ -1,10 +1,10 @@
 {
   "dismiss": "Zamknij",
-  "failed": "Nie udało się zrealizować żądania. Spróbuj ponownie.",
+  "failed": "Nie udało się wykonać żądania. Spróbuj ponownie.",
   "go_back": "Wróć",
   "home": "Strona główna",
-  "loading": "Ładowanie…",
+  "loading": "Wczytywanie…",
   "refresh": "Odśwież, aby spróbować ponownie",
-  "slow": "Nadal ładowanie…",
+  "slow": "Wciąż trwa wczytywanie…",
   "start_failed": "Nie udało się otworzyć strony."
 }

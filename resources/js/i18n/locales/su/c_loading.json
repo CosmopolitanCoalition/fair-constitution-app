@@ -1,10 +1,10 @@
 {
   "dismiss": "Tutup",
-  "failed": "Pamundut teu tiasa réngsé. Mangga cobi deui.",
+  "failed": "Paménta teu bisa diréngsékeun. Mangga cobaan deui.",
   "go_back": "Balik",
   "home": "Kaca utama",
-  "loading": "Ngamimitian...",
-  "refresh": "Refresh kanggo nyobi deui",
-  "slow": "Masih ngamimitian...",
-  "start_failed": "Halaman teu tiasa dibuka."
+  "loading": "Keur ngamuat…",
+  "refresh": "Muat deui pikeun nyobaan deui",
+  "slow": "Masih keur ngamuat…",
+  "start_failed": "Kaca teu bisa dibuka."
 }

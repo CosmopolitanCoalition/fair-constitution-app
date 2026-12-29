@@ -1,12 +1,12 @@
 {
   "adm_chip.level_0": "Planet",
   "adm_chip.level_1": "Negara",
-  "adm_chip.level_2": "Negara Bagian / Provinsi",
+  "adm_chip.level_2": "Negara bagean / Provinsi",
   "adm_chip.level_3": "Kabupaten",
   "adm_chip.level_4": "Kotamadya",
   "adm_chip.level_5": "Kecamatan",
   "adm_chip.level_6": "Lingkungan",
-  "citation_line.as_implemented": "kaya sing ditrapake",
+  "citation_line.as_implemented": "kaya sing dileksanakake",
   "confirmed_by.biometric": "nganggo biometrik liya",
   "confirmed_by.label": "Dikonfirmasi",
   "confirmed_by.screen": "ing layar",
@@ -16,7 +16,7 @@
   "data_table.ascending": "munggah",
   "data_table.caption_scrollable": "{caption} (bisa digulung)",
   "data_table.descending": "mudhun",
-  "data_table.scrollable_table": "Tabel bisa digulung",
+  "data_table.scrollable_table": "Tabel sing bisa digulung",
   "data_table.sort_cleared": "Tabel iki nganggo urutan asline.",
   "data_table.sort_label": "Urutake",
   "data_table.sort_none": "Urutan asli",
@@ -28,7 +28,7 @@
   "data_table.sorted_descending": "Diurutake miturut {column}, mudhun.",
   "history_pager.first_page": "Kaca kapisan",
   "history_pager.load_error": "Kaca iki ora bisa dimuat. Coba maneh.",
-  "history_pager.loading": "Ngmuat cathetan…",
-  "history_pager.next": "Sakbanjure",
+  "history_pager.loading": "Lagi ngemot cathetan…",
+  "history_pager.next": "Terus",
   "history_pager.previous": "Sadurunge"
 }

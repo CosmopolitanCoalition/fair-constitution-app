@@ -1,0 +1,19 @@
+{
+  "board_seat": "Styrelseplats",
+  "cite_finalist_cutoff": "CLK-21 · finalistgräns",
+  "cite_finalist_cutoff_art": "CLK-21 · finalistgräns · Art. II §2",
+  "cite_reg_closed": "CLK-18 · stänger vid finalistgränsen · öppnar igen när resultaten är fastställda",
+  "cite_reg_open": "CLK-18 · öppet sedan de senaste resultaten fastställdes",
+  "codet_below_first": "0 (under gränsen för den första platsen för de anställda)",
+  "codet_owner_seats": "platser för ägarna",
+  "codet_w_means": "W är antalet anställda. Formeln gäller från {min} anställd. | W är antalet anställda. Formeln gäller från {min} anställda.",
+  "codet_worker_seats": "platser för de anställda",
+  "holder_organization": "Organisation",
+  "holder_person": "Person",
+  "holder_place": "Plats",
+  "none": "Inga",
+  "not_counted": "Inte räknat",
+  "not_set": "Inte angivet",
+  "profile_short": "Profil …{ref}",
+  "structure_chip": "Struktur: {name}"
+}

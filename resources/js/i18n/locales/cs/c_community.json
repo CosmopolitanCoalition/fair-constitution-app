@@ -1,7 +1,20 @@
 {
   "association_scope": "Zobrazuji diskuse z vašich asociací bydliště.",
   "governance": "Diskuse o správě",
+  "live_rooms": "Živé místnosti",
   "messages": "Zprávy",
+  "person_picker.change": "Změnit",
+  "person_picker.chosen": "Vybráno",
+  "person_picker.count": "Nalezena {count} osoba | Nalezeny {count} osoby | Nalezeno {count} osob",
+  "person_picker.failed": "Hledání se nenačetlo. Zkuste to znovu.",
+  "person_picker.label": "Najít osobu",
+  "person_picker.more": "Odpovídá více lidí. Napište větší část jména.",
+  "person_picker.none": "Nikdo nebyl nalezen",
+  "person_picker.placeholder": "Napište jméno",
+  "person_picker.remove": "Odebrat: {name}",
+  "person_picker.remove_short": "Odebrat",
+  "person_picker.results": "Nalezené osoby",
+  "person_picker.searching": "Hledá se…",
   "public": "Veřejné diskuse",
   "title": "Komunita"
 }

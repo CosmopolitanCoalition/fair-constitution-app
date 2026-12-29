@@ -1,0 +1,18 @@
+{
+  "back_home": "Gaan na tuisblad",
+  "back_to": "Terug na {name}",
+  "broken_body": "Dit is die bediener se fout, nie joune nie.",
+  "broken_title": "Iets het op hierdie bediener verkeerd geloop",
+  "busy_body": "Dit is die bediener se fout, nie joune nie. Dit sal binnekort terug wees.",
+  "busy_title": "Hierdie bediener is besig of word bygewerk",
+  "closed_body": "Jy kan sien dat dit bestaan, maar jy mag dit nie oopmaak nie.",
+  "closed_title": "Hierdie bladsy is vir jou gesluit",
+  "closed_who": "Net die mense vir wie dit bedoel is, mag dit oopmaak: byvoorbeeld die eienaar van hierdie bediener, 'n lid van die huishouding of organisasie waaraan dit behoort, of die bekleër van 'n amp. Vra een van hulle om jou by te voeg.",
+  "go_back": "Gaan terug",
+  "missing_body": "Die adres is dalk oud, of daar is dalk 'n tikfout in.",
+  "missing_next": "Gaan terug na die tuisblad van hierdie ruimte en maak die bladsy uit die kieslys oop.",
+  "missing_title": "Hierdie bladsy is nie hier nie",
+  "sign_in": "Meld aan",
+  "try_again": "Probeer weer",
+  "try_again_note": "Probeer weer oor 'n minuut. As dit aanhou gebeur, sê vir die eienaar van hierdie bediener."
+}

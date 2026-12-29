@@ -1,7 +1,7 @@
 {
   "election_kind.executive": "pemilihan eksekutif",
   "election_kind.general": "pemilihan umum",
-  "election_kind.judicial": "pemilihan yudikatif",
+  "election_kind.judicial": "pemilihan yudisial",
   "election_kind.org_board_owner": "pemilihan dewan pengurus (kursi pemilik)",
   "election_kind.org_board_worker": "pemilihan dewan pengurus (kursi pekerja)",
   "election_kind.referendum": "referendum",

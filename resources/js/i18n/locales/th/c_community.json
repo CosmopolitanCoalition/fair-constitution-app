@@ -1,6 +1,6 @@
 {
-  "association_scope": "แสดงการอภิปรายจากสมาคมถิ่นที่อยู่ของคุณ",
-  "governance": "การอภิปรายด้านการปกครอง",
+  "association_scope": "แสดงการพูดคุยจากพื้นที่ที่คุณเป็นสมาชิกตามถิ่นที่อยู่",
+  "governance": "การพูดคุยเรื่องการปกครอง",
   "live_rooms": "ห้องสด",
   "messages": "ข้อความ",
   "person_picker.change": "เปลี่ยน",
@@ -15,6 +15,6 @@
   "person_picker.remove_short": "นำออก",
   "person_picker.results": "บุคคลที่พบ",
   "person_picker.searching": "กำลังค้นหา…",
-  "public": "การอภิปรายสาธารณะ",
+  "public": "การพูดคุยสาธารณะ",
   "title": "ชุมชน"
 }

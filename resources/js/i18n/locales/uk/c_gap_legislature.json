@@ -1,9 +1,9 @@
 {
   "election_kind.executive": "вибори виконавчого органу",
   "election_kind.general": "загальні вибори",
-  "election_kind.judicial": "судові вибори",
-  "election_kind.org_board_owner": "вибори до правління (місця власників)",
-  "election_kind.org_board_worker": "вибори до правління (місця працівників)",
+  "election_kind.judicial": "вибори суддів",
+  "election_kind.org_board_owner": "вибори правління (місця власників)",
+  "election_kind.org_board_worker": "вибори правління (місця працівників)",
   "election_kind.referendum": "референдум",
   "election_kind.restoration": "відновлювальні вибори",
   "election_kind.special": "позачергові вибори"

@@ -1,8 +1,8 @@
 {
-  "association_scope": "તમારા નિવાસ મંડળોની ચર્ચાઓ બતાવી રહ્યા છે.",
+  "association_scope": "તમારા નિવાસનાં જોડાણોની ચર્ચાઓ દેખાય છે.",
   "governance": "શાસન ચર્ચાઓ",
   "live_rooms": "લાઇવ રૂમ",
-  "messages": "સંદેશાઓ",
+  "messages": "સંદેશા",
   "person_picker.change": "બદલો",
   "person_picker.chosen": "પસંદ કરેલ",
   "person_picker.count": "{count} વ્યક્તિ મળી | {count} લોકો મળ્યા",

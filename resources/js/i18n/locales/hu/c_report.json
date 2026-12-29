@@ -1,0 +1,10 @@
+{
+  "file_private": "Bizalmas benyújtás ennek a csomópontnak",
+  "github_notice": "A szoftverhibákat a fejlesztőknek a GitHub oldalán lehet bejelenteni. Ott egy GitHub-fiókkal ellenőrizheti és küldheti el a bejelentést. A GitHub-bejelentések nyilvánosak lehetnek: csak a szoftver adatait írja le, magánüzenetet, jelszót vagy személyes adatot ne.",
+  "guest_edit": "Lent megírhatja a bejelentését. Ha bizalmasan szeretné elküldeni ennek a csomópontnak, jelentkezzen be a lenti gombbal; a piszkozata megmarad.",
+  "long_report": "Másolja ki ezeket az adatokat a GitHub megnyitása előtt",
+  "long_report_hint": "Ez a bejelentés túl hosszú egy előre kitöltött hivatkozáshoz. Jelölje ki és másolja ki az összes adatot, majd illessze be a GitHub-bejelentés leírásába. A teljes bejelentése itt megmarad.",
+  "open_github": "Bejelentés megnyitása: GitHub",
+  "sign_in_private": "Bejelentkezés bizalmas benyújtáshoz",
+  "storage_unavailable": "A böngészője nem tudta megőrizni ezt a piszkozatot a bejelentkezéshez. Másolja ki a bejelentését, mielőtt az oldal tetején lévő Bejelentkezés hivatkozást használja."
+}

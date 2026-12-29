@@ -1,10 +1,10 @@
 {
   "dismiss": "Yopish",
-  "failed": "So'rovni bajarib bo'lmadi. Iltimos, qaytadan urinib ko'ring.",
+  "failed": "So'rovni bajarib bo'lmadi. Iltimos, qayta urinib ko'ring.",
   "go_back": "Orqaga qaytish",
   "home": "Bosh sahifa",
   "loading": "Yuklanmoqda…",
-  "refresh": "Qaytadan urinish uchun yangilang",
+  "refresh": "Qayta urinish uchun sahifani qayta yuklang",
   "slow": "Hali yuklanmoqda…",
   "start_failed": "Sahifani ochib bo'lmadi."
 }

@@ -1,6 +1,6 @@
 {
-  "association_scope": "İkamet birliklerinizdeki tartışmalar gösteriliyor.",
-  "governance": "Yönetişim tartışmaları",
+  "association_scope": "İkametinizle bağlı olduğunuz yerlerdeki tartışmalar gösteriliyor.",
+  "governance": "Yönetim tartışmaları",
   "live_rooms": "Canlı odalar",
   "messages": "Mesajlar",
   "person_picker.change": "Değiştir",
@@ -15,6 +15,6 @@
   "person_picker.remove_short": "Kaldır",
   "person_picker.results": "Bulunan kişiler",
   "person_picker.searching": "Aranıyor…",
-  "public": "Kamu tartışmaları",
+  "public": "Herkese açık tartışmalar",
   "title": "Topluluk"
 }

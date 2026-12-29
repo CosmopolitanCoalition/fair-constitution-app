@@ -1,11 +1,11 @@
 {
   "association_scope": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "governance": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "live_rooms": {
     "status": "machine",
@@ -13,7 +13,7 @@
   },
   "messages": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "person_picker.change": {
     "status": "machine",
@@ -65,10 +65,10 @@
   },
   "public": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "title": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   }
 }

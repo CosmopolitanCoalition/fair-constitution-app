@@ -1,0 +1,10 @@
+{
+  "file_private": "Lämna in privat till den här noden",
+  "github_notice": "Rapporter om programmet kan öppnas på GitHub för utvecklarna. Du granskar och skickar ärendet där med ett GitHub-konto. Ärenden på GitHub kan vara offentliga: ta bara med uppgifter om programmet, inte privata meddelanden, lösenord eller personuppgifter.",
+  "guest_edit": "Du kan skriva din rapport nedan. Logga in med knappen nedan om du vill skicka den privat till den här noden; ditt utkast följer med tillbaka.",
+  "long_report": "Kopiera de här uppgifterna innan du öppnar GitHub",
+  "long_report_hint": "Rapporten är för lång för en förifylld länk. Markera och kopiera alla de här uppgifterna och klistra sedan in dem i beskrivningen av ärendet på GitHub. Hela din rapport finns kvar här.",
+  "open_github": "Öppna ärende på GitHub",
+  "sign_in_private": "Logga in och lämna in privat",
+  "storage_unavailable": "Webbläsaren kunde inte behålla utkastet under inloggningen. Kopiera din rapport innan du använder länken Logga in högst upp på sidan."
+}

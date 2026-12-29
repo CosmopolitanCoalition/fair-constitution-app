@@ -5,11 +5,13 @@
   "app_footer.verified": "верификовано",
   "app_shell.settings": "Подешавања",
   "app_shell_v2.guest_after": "— говорите, гласајте и кандидујте се за функцију након што се ваше пребивалиште потврди.",
-  "app_shell_v2.guest_public": "Ови поступци су јавни запис (Art. II §2).",
+  "app_shell_v2.guest_public": "Овај поступак је део јавне евиденције (Art. II §2).",
   "app_shell_v2.guest_signup": "Пријавите се за учешће",
   "app_shell_v2.guest_title": "Гледате као гост",
   "app_shell_v2.log_in": "Пријави се",
   "app_shell_v2.log_out": "Одјави се",
+  "app_shell_v2.paired_screen": "{device}, екран из групе {node}",
+  "app_shell_v2.paired_screen_room": "{device}, {room}, екран из групе {node}",
   "app_shell_v2.register": "Регистрација",
   "app_shell_v2.settings": "Подешавања"
 }

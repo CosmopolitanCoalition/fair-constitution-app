@@ -1,0 +1,22 @@
+{
+  "app_description": "Dina meddelanden, samtal, din kalender, dina uppgifter och anteckningar och det medborgerliga livet i dina samhällen.",
+  "app_name": "World of Statecraft",
+  "app_short_name": "Statecraft",
+  "offline_box": "Den här enheten har ingen anslutning till din server just nu. Appen öppnas igen av sig själv när anslutningen är tillbaka.",
+  "offline_home": "Startsida",
+  "offline_private": "Den här enheten sparar ingen kopia av dina privata sidor. Inget du gör här sparas förrän anslutningen är tillbaka.",
+  "offline_retry": "Försök igen",
+  "offline_state": "Den här enheten är frånkopplad.",
+  "offline_title": "Anslutning krävs",
+  "offline_trying": "Försöker igen.",
+  "offline_where": "Vart du kan gå när du är ansluten:",
+  "push_not_now": "Inte nu",
+  "push_open_call": "Öppna samtalet",
+  "push_update": "Du har en uppdatering. Öppna appen för att se den.",
+  "shortcut_calendar": "Kalender",
+  "shortcut_messages": "Meddelanden och samtal",
+  "shortcut_messages_short": "Meddelanden",
+  "shortcut_notes": "Anteckningar",
+  "shortcut_notifications": "Aviseringar",
+  "shortcut_tasks": "Uppgifter"
+}

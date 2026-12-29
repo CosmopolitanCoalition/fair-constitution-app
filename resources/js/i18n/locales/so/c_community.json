@@ -1,8 +1,8 @@
 {
-  "association_scope": "Waxaa lagu tusayaa wada-hadallada ururrada degganaansho ee aad xubnaha ka tahay.",
-  "governance": "Wada-hadallada maamulka",
+  "association_scope": "Waxaa la muujinayaa doodaha deegaannada degganaanshahaagu ku xiran yahay.",
+  "governance": "Doodaha maamulka",
   "live_rooms": "Qolalka tooska ah",
-  "messages": "Farriimaha",
+  "messages": "Farriimo",
   "person_picker.change": "Beddel",
   "person_picker.chosen": "La doortay",
   "person_picker.count": "{count} qof ayaa la helay | {count} qof ayaa la helay",
@@ -15,6 +15,6 @@
   "person_picker.remove_short": "Ka saar",
   "person_picker.results": "Dadka la helay",
   "person_picker.searching": "Waa la raadinayaa…",
-  "public": "Wada-hadallada dadweynaha",
+  "public": "Doodaha dadweynaha",
   "title": "Bulshada"
 }

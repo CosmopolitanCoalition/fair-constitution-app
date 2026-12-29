@@ -1,17 +1,17 @@
 {
-  "app_footer.accessibility": "رسائی",
-  "app_footer.instance_line": "مثال: {host} · {authoritativeFor} کے لیے مستند",
-  "app_footer.report_issue": "مسئلے کی اطلاع دیں",
+  "app_footer.accessibility": "رسائی میں آسانی",
+  "app_footer.instance_line": "انسٹینس: {host} · با اختیار برائے {authoritativeFor}",
+  "app_footer.report_issue": "مسئلے کی رپورٹ کریں",
   "app_footer.verified": "تصدیق شدہ",
-  "app_shell.settings": "ترتیبات",
+  "app_shell.settings": "سیٹنگز",
   "app_shell_v2.guest_after": ": آپ کی سکونت کی تصدیق کے بعد بات کریں، ووٹ دیں اور عہدے کے لیے امیدوار بنیں۔",
-  "app_shell_v2.guest_public": "یہ کارروائی عوامی ریکارڈ (Art. II §2) ہے۔",
-  "app_shell_v2.guest_signup": "شرکت کے لیے سائن اپ کریں",
-  "app_shell_v2.guest_title": "آپ بطور مہمان دیکھ رہے ہیں",
-  "app_shell_v2.log_in": "لاگ ان",
-  "app_shell_v2.log_out": "لاگ آؤٹ",
+  "app_shell_v2.guest_public": "یہ کارروائی عوامی ریکارڈ ہے (Art. II §2)۔",
+  "app_shell_v2.guest_signup": "حصہ لینے کے لیے اکاؤنٹ بنائیں",
+  "app_shell_v2.guest_title": "آپ مہمان کے طور پر دیکھ رہے ہیں",
+  "app_shell_v2.log_in": "سائن ان کریں",
+  "app_shell_v2.log_out": "سائن آؤٹ کریں",
   "app_shell_v2.paired_screen": "{device}، {node} کی ایک اسکرین",
   "app_shell_v2.paired_screen_room": "{room} میں {device}، {node} کی ایک اسکرین",
-  "app_shell_v2.register": "رجسٹر کریں",
-  "app_shell_v2.settings": "ترتیبات"
+  "app_shell_v2.register": "اکاؤنٹ بنائیں",
+  "app_shell_v2.settings": "سیٹنگز"
 }

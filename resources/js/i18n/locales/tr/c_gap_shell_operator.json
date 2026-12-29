@@ -1,17 +1,17 @@
 {
   "app_footer.accessibility": "Erişilebilirlik",
-  "app_footer.instance_line": "Örnek: {host} · {authoritativeFor} için yetkili",
+  "app_footer.instance_line": "Düğüm: {host} · yetkili olduğu yer: {authoritativeFor}",
   "app_footer.report_issue": "Sorun bildir",
   "app_footer.verified": "doğrulandı",
   "app_shell.settings": "Ayarlar",
-  "app_shell_v2.guest_after": "— ikametiniz onaylandığında konuşun, oy kullanın ve aday olun.",
-  "app_shell_v2.guest_public": "Bu işlemler kamu kaydıdır (Art. II §2).",
-  "app_shell_v2.guest_signup": "Katılmak için kaydolun",
-  "app_shell_v2.guest_title": "Misafir olarak görüntülüyorsunuz",
+  "app_shell_v2.guest_after": ": ikametiniz onaylandığında söz alın, oy verin ve aday olun.",
+  "app_shell_v2.guest_public": "Bu görüşmeler kamu kaydıdır (Art. II §2).",
+  "app_shell_v2.guest_signup": "Katılmak için kaydol",
+  "app_shell_v2.guest_title": "Konuk olarak görüntülüyorsunuz",
   "app_shell_v2.log_in": "Giriş yap",
   "app_shell_v2.log_out": "Çıkış yap",
   "app_shell_v2.paired_screen": "{device}, bir ekran. Ait olduğu yer: {node}",
   "app_shell_v2.paired_screen_room": "{device}, {room} içinde bir ekran. Ait olduğu yer: {node}",
-  "app_shell_v2.register": "Kayıt ol",
+  "app_shell_v2.register": "Kaydol",
   "app_shell_v2.settings": "Ayarlar"
 }

@@ -1,10 +1,10 @@
 {
   "dismiss": "Tutup",
-  "failed": "Permintaan tidak dapat dilengkapkan. Sila cuba lagi.",
+  "failed": "Permintaan tidak dapat diselesaikan. Sila cuba lagi.",
   "go_back": "Kembali",
   "home": "Laman utama",
   "loading": "Memuatkan…",
-  "refresh": "Segarkan untuk cuba lagi",
+  "refresh": "Muat semula untuk mencuba lagi",
   "slow": "Masih memuatkan…",
   "start_failed": "Halaman tidak dapat dibuka."
 }

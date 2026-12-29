@@ -1,7 +1,7 @@
 {
   "election_kind.executive": "pilihan raya badan eksekutif",
   "election_kind.general": "pilihan raya umum",
-  "election_kind.judicial": "pilihan raya badan kehakiman",
+  "election_kind.judicial": "pilihan raya kehakiman",
   "election_kind.org_board_owner": "pilihan raya lembaga tadbir (kerusi pemilik)",
   "election_kind.org_board_worker": "pilihan raya lembaga tadbir (kerusi pekerja)",
   "election_kind.referendum": "referendum",

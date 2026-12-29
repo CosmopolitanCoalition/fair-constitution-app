@@ -4,9 +4,9 @@
   "adm_chip.level_2": "Bundesland / Provinz",
   "adm_chip.level_3": "Landkreis",
   "adm_chip.level_4": "Gemeinde",
-  "adm_chip.level_5": "Gemeindebezirk",
-  "adm_chip.level_6": "Stadtviertel",
-  "citation_line.as_implemented": "wie implementiert",
+  "adm_chip.level_5": "Ortsteil",
+  "adm_chip.level_6": "Nachbarschaft",
+  "citation_line.as_implemented": "wie umgesetzt",
   "confirmed_by.biometric": "durch ein anderes biometrisches Merkmal",
   "confirmed_by.label": "Bestätigt",
   "confirmed_by.screen": "auf einem Bildschirm",
@@ -27,8 +27,8 @@
   "data_table.sorted_ascending": "Sortiert nach {column}, aufsteigend.",
   "data_table.sorted_descending": "Sortiert nach {column}, absteigend.",
   "history_pager.first_page": "Erste Seite",
-  "history_pager.load_error": "Diese Seite konnte nicht geladen werden. Bitte versuchen Sie es erneut.",
-  "history_pager.loading": "Datensätze werden geladen…",
+  "history_pager.load_error": "Diese Seite konnte nicht geladen werden. Versuchen Sie es erneut.",
+  "history_pager.loading": "Einträge werden geladen…",
   "history_pager.next": "Weiter",
   "history_pager.previous": "Zurück"
 }

@@ -1,10 +1,10 @@
 {
-  "dismiss": "忽略",
-  "failed": "请求无法完成。请重试。",
+  "dismiss": "关闭",
+  "failed": "请求未能完成。请重试。",
   "go_back": "返回",
   "home": "首页",
-  "loading": "加载中…",
-  "refresh": "刷新重试",
+  "loading": "正在加载…",
+  "refresh": "刷新以重试",
   "slow": "仍在加载…",
   "start_failed": "页面无法打开。"
 }

@@ -1,0 +1,22 @@
+{
+  "app_description": "ඔබේ පණිවිඩ, ඇමතුම්, දින දර්ශනය, කාර්ය සහ සටහන් මෙන්ම ඔබේ ප්‍රජාවල සිවිල් ජීවිතය.",
+  "app_name": "World of Statecraft",
+  "app_short_name": "Statecraft",
+  "offline_box": "මෙම උපාංගය දැන් ඔබේ සර්වරයට සම්බන්ධ නැත. සම්බන්ධතාව නැවත ලැබුණු විට යෙදුම ඉබේම නැවත විවෘත වේ.",
+  "offline_home": "මුල් පිටුව",
+  "offline_private": "මෙම උපාංගය ඔබේ පෞද්ගලික පිටුවල පිටපතක් තබා ගන්නේ නැත. සම්බන්ධතාව නැවත ලැබෙන තෙක් ඔබ මෙහි කරන කිසිවක් සුරැකෙන්නේ නැත.",
+  "offline_retry": "නැවත උත්සාහ කරන්න",
+  "offline_state": "මෙම උපාංගය නොබැඳිව ඇත.",
+  "offline_title": "සම්බන්ධතාව අවශ්‍යයි",
+  "offline_trying": "නැවත උත්සාහ කරමින්.",
+  "offline_where": "ඔබ සම්බන්ධ වූ විට යා හැකි තැන්:",
+  "push_not_now": "දැන් නොවේ",
+  "push_open_call": "ඇමතුම විවෘත කරන්න",
+  "push_update": "ඔබට අලුත් තොරතුරක් ඇත. එය බැලීමට යෙදුම විවෘත කරන්න.",
+  "shortcut_calendar": "දින දර්ශනය",
+  "shortcut_messages": "පණිවිඩ සහ ඇමතුම්",
+  "shortcut_messages_short": "පණිවිඩ",
+  "shortcut_notes": "සටහන්",
+  "shortcut_notifications": "දැනුම්දීම්",
+  "shortcut_tasks": "කාර්ය"
+}

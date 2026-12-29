@@ -1,10 +1,10 @@
 {
-  "dismiss": "Abaikan",
+  "dismiss": "Tutup",
   "failed": "Permintaan tidak dapat diselesaikan. Silakan coba lagi.",
   "go_back": "Kembali",
   "home": "Beranda",
   "loading": "Memuat…",
-  "refresh": "Segarkan untuk mencoba lagi",
+  "refresh": "Muat ulang untuk mencoba lagi",
   "slow": "Masih memuat…",
   "start_failed": "Halaman tidak dapat dibuka."
 }

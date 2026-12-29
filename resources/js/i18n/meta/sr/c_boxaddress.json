@@ -1,0 +1,18 @@
+{
+  "note_lan": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "note_localhost_only": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "qr_label": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "qr_summary": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  }
+}

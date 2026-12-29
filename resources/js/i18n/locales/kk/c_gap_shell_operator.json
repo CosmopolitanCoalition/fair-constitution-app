@@ -5,11 +5,13 @@
   "app_footer.verified": "расталған",
   "app_shell.settings": "Баптаулар",
   "app_shell_v2.guest_after": "— тұрғылықты жеріңіз расталған соң сөйлеңіз, дауыс беріңіз және лауазымға үміткер болыңыз.",
-  "app_shell_v2.guest_public": "Бұл іс жүргізулер қоғамдық жазба (Art. II §2) болып табылады.",
+  "app_shell_v2.guest_public": "Бұл отырыс жария жазбаға енеді (Art. II §2).",
   "app_shell_v2.guest_signup": "Қатысу үшін тіркеліңіз",
   "app_shell_v2.guest_title": "Сіз қонақ ретінде көріп тұрсыз",
   "app_shell_v2.log_in": "Кіру",
   "app_shell_v2.log_out": "Шығу",
+  "app_shell_v2.paired_screen": "{device}, экран, бөлімі: {node}",
+  "app_shell_v2.paired_screen_room": "{device}, орналасқан жері: {room}, экран, бөлімі: {node}",
   "app_shell_v2.register": "Тіркелу",
   "app_shell_v2.settings": "Баптаулар"
 }

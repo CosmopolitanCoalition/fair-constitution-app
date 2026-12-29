@@ -1,6 +1,6 @@
 {
-  "association_scope": "तपाईंको बसोबास संघका छलफलहरू देखाइँदैछ।",
-  "governance": "शासन छलफलहरू",
+  "association_scope": "तपाईंको बसोबासका आबद्धताबाट आएका छलफल देखाइँदैछ।",
+  "governance": "शासन छलफल",
   "live_rooms": "लाइभ कोठाहरू",
   "messages": "सन्देशहरू",
   "person_picker.change": "बदल्नुहोस्",
@@ -15,6 +15,6 @@
   "person_picker.remove_short": "हटाउनुहोस्",
   "person_picker.results": "भेटिएका व्यक्तिहरू",
   "person_picker.searching": "खोज्दैछ…",
-  "public": "सार्वजनिक छलफलहरू",
+  "public": "सार्वजनिक छलफल",
   "title": "समुदाय"
 }

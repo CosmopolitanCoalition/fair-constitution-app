@@ -1,0 +1,18 @@
+{
+  "back_home": "Ugrás a kezdőlapra",
+  "back_to": "Vissza ide: {name}",
+  "broken_body": "A szerver hibája, nem az Öné.",
+  "broken_title": "Hiba történt ezen a szerveren",
+  "busy_body": "A szerver hibája, nem az Öné. Hamarosan újra elérhető lesz.",
+  "busy_title": "Ez a szerver elfoglalt, vagy éppen frissül",
+  "closed_body": "Láthatja, hogy létezik, de nem nyithatja meg.",
+  "closed_title": "Ez az oldal zárva van Ön előtt",
+  "closed_who": "Csak azok nyithatják meg, akiknek szól: például ennek a szervernek a tulajdonosa, annak a háztartásnak vagy szervezetnek a tagja, amelyhez tartozik, vagy egy tisztség betöltője. Kérje meg egyiküket, hogy adja hozzá Önt.",
+  "go_back": "Vissza",
+  "missing_body": "Lehet, hogy a cím régi, vagy elírás van benne.",
+  "missing_next": "Menjen vissza ennek a térnek a kezdőlapjára, és nyissa meg az oldalt a menüből.",
+  "missing_title": "Ez az oldal nincs itt",
+  "sign_in": "Bejelentkezés",
+  "try_again": "Újra",
+  "try_again_note": "Próbálja újra egy perc múlva. Ha többször is előfordul, szóljon a szerver tulajdonosának."
+}

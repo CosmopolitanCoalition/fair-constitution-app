@@ -4,12 +4,14 @@
   "app_footer.report_issue": "រាយការណ៍បញ្ហា",
   "app_footer.verified": "បានផ្ទៀងផ្ទាត់",
   "app_shell.settings": "ការកំណត់",
-  "app_shell_v2.guest_after": "— អាចបញ្ចេញមតិ បោះឆ្នោត និងឈរឈ្មោះបោះឆ្នោត នៅពេលលំនៅឋានរបស់អ្នកត្រូវបានបញ្ជាក់។",
+  "app_shell_v2.guest_after": "៖ និយាយ បោះឆ្នោត និងឈរឈ្មោះសម្រាប់តំណែង ពេលទីលំនៅរបស់អ្នកបានបញ្ជាក់។",
   "app_shell_v2.guest_public": "នីតិវិធីទាំងនេះគឺជាកំណត់ត្រាសាធារណៈ (Art. II §2)។",
   "app_shell_v2.guest_signup": "ចុះឈ្មោះដើម្បីចូលរួម",
   "app_shell_v2.guest_title": "អ្នកកំពុងមើលក្នុងនាមជាភ្ញៀវ",
   "app_shell_v2.log_in": "ចូលប្រើ",
   "app_shell_v2.log_out": "ចាកចេញ",
+  "app_shell_v2.paired_screen": "{device} អេក្រង់មួយរបស់ {node}",
+  "app_shell_v2.paired_screen_room": "{device} ក្នុង {room} អេក្រង់មួយរបស់ {node}",
   "app_shell_v2.register": "ចុះឈ្មោះ",
   "app_shell_v2.settings": "ការកំណត់"
 }

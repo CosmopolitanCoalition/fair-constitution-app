@@ -1,5 +1,5 @@
 {
-  "association_scope": "ከነዋሪነት ማኅበራትዎ የሚመጡ ውይይቶች እየታዩ ነው።",
+  "association_scope": "በነዋሪነትዎ ከተያያዙባቸው ቦታዎች የመጡ ውይይቶች እየታዩ ነው።",
   "governance": "የአስተዳደር ውይይቶች",
   "live_rooms": "የቀጥታ ክፍሎች",
   "messages": "መልእክቶች",
@@ -15,6 +15,6 @@
   "person_picker.remove_short": "አስወግድ",
   "person_picker.results": "የተገኙ ሰዎች",
   "person_picker.searching": "በመፈለግ ላይ…",
-  "public": "የሕዝብ ውይይቶች",
+  "public": "ይፋዊ ውይይቶች",
   "title": "ማኅበረሰብ"
 }

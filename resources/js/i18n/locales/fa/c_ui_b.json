@@ -1,13 +1,13 @@
 {
-  "law_diff.added": "افزوده شده: ",
+  "law_diff.added": "افزوده‌شده: ",
   "law_diff.label": "تغییرات متن قانون",
-  "law_diff.removed": "حذف شده: ",
-  "planned_banner.default_body": "این بخش از جهان پیش از ساخت طراحی شده است. هنوز هیچ‌چیز در اینجا فعال نیست و هیچ پول واقعی در کار نیست.",
-  "planned_banner.title": "برنامه‌ریزی شده — پیش‌نمایش.",
-  "selection_identity.aria_org": "سابقه سازمان برای {name}، مرجع {id}",
-  "selection_identity.aria_profile": "پروفایل عمومی برای {name}، مرجع {id}",
-  "selection_identity.org_reference": "مرجع سازمان:",
+  "law_diff.removed": "حذف‌شده: ",
+  "planned_banner.default_body": "این بخش جهان پیش از ساخت طراحی شده است. هنوز هیچ چیز در این جا فعال نیست، و هیچ جا پول واقعی وجود ندارد.",
+  "planned_banner.title": "برنامه‌ریزی‌شده: یک پیش‌نمایش.",
+  "selection_identity.aria_org": "سابقه سازمان {name}، شماره مرجع {id}",
+  "selection_identity.aria_profile": "نمایه عمومی {name}، شماره مرجع {id}",
+  "selection_identity.org_reference": "شماره مرجع سازمان:",
   "selection_identity.organization_record": "سابقه سازمان",
-  "selection_identity.profile_reference": "مرجع پروفایل:",
-  "selection_identity.public_profile": "پروفایل عمومی"
+  "selection_identity.profile_reference": "شماره مرجع نمایه:",
+  "selection_identity.public_profile": "نمایه عمومی"
 }

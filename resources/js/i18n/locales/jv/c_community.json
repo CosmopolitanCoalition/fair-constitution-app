@@ -1,6 +1,6 @@
 {
   "association_scope": "Nuduhake diskusi saka panggonan sing kagandheng karo domisili sampeyan.",
-  "governance": "Dhiskusi tata kelola",
+  "governance": "Diskusi pamarentahan",
   "live_rooms": "Ruang langsung",
   "messages": "Pesen",
   "person_picker.change": "Owahi",
@@ -15,6 +15,6 @@
   "person_picker.remove_short": "Busak",
   "person_picker.results": "Wong sing ketemu",
   "person_picker.searching": "Lagi nggoleki…",
-  "public": "Dhiskusi umum",
+  "public": "Diskusi publik",
   "title": "Komunitas"
 }

@@ -1,0 +1,18 @@
+{
+  "back_home": "Přejít na domovskou stránku",
+  "back_to": "Zpět na: {name}",
+  "broken_body": "Chyba je na straně serveru, ne na vaší.",
+  "broken_title": "Na tomto serveru se něco pokazilo",
+  "busy_body": "Chyba je na straně serveru, ne na vaší. Brzy bude zpět.",
+  "busy_title": "Tento server je zaneprázdněný nebo se aktualizuje",
+  "closed_body": "Vidíte, že existuje, ale nesmíte ji otevřít.",
+  "closed_title": "Tato stránka je pro vás zavřená",
+  "closed_who": "Otevřít ji smějí jen lidé, pro které je určena: například vlastník tohoto serveru, člen domácnosti nebo organizace, ke které patří, nebo držitel funkce. Požádejte někoho z nich, aby vás přidal.",
+  "go_back": "Zpět",
+  "missing_body": "Adresa může být stará, nebo je v ní překlep.",
+  "missing_next": "Vraťte se na domovskou stránku tohoto prostoru a otevřete stránku z její nabídky.",
+  "missing_title": "Tato stránka tu není",
+  "sign_in": "Přihlásit se",
+  "try_again": "Zkusit znovu",
+  "try_again_note": "Zkuste to znovu za minutu. Pokud se to opakuje, řekněte to vlastníkovi tohoto serveru."
+}

@@ -1,0 +1,19 @@
+{
+  "board_seat": "Raadsetel",
+  "cite_finalist_cutoff": "CLK-21 · finalisafsnypunt",
+  "cite_finalist_cutoff_art": "CLK-21 · finalisafsnypunt · Art. II §2",
+  "cite_reg_closed": "CLK-18 · sluit by die finalisafsnypunt · open weer wanneer uitslae gesertifiseer word",
+  "cite_reg_open": "CLK-18 · oop sedert die laaste uitslae gesertifiseer is",
+  "codet_below_first": "0 (onder die eerste werkersetel)",
+  "codet_owner_seats": "eienaarsetels",
+  "codet_w_means": "W is die getal werkers. Die formule geld vanaf {min} werker. | W is die getal werkers. Die formule geld vanaf {min} werkers.",
+  "codet_worker_seats": "werkersetels",
+  "holder_organization": "Organisasie",
+  "holder_person": "Persoon",
+  "holder_place": "Plek",
+  "none": "Geen",
+  "not_counted": "Nie getel nie",
+  "not_set": "Nie gestel nie",
+  "profile_short": "Profiel …{ref}",
+  "structure_chip": "Struktuur: {name}"
+}

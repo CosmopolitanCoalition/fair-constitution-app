@@ -1,0 +1,19 @@
+{
+  "board_seat": "អាសនៈក្រុមប្រឹក្សាភិបាល",
+  "cite_finalist_cutoff": "CLK-21 · ពេលកំណត់បេក្ខជនចុងក្រោយ",
+  "cite_finalist_cutoff_art": "CLK-21 · ពេលកំណត់បេក្ខជនចុងក្រោយ · Art. II §2",
+  "cite_reg_closed": "CLK-18 · បិទនៅពេលកំណត់បេក្ខជនចុងក្រោយ · បើកវិញនៅពេលបញ្ជាក់លទ្ធផលជាផ្លូវការ",
+  "cite_reg_open": "CLK-18 · បើកតាំងពីការបញ្ជាក់លទ្ធផលជាផ្លូវការលើកចុងក្រោយ",
+  "codet_below_first": "0 (ក្រោមកម្រិតអាសនៈតំណាងបុគ្គលិកដំបូង)",
+  "codet_owner_seats": "អាសនៈតំណាងម្ចាស់",
+  "codet_w_means": "W គឺជាចំនួនបុគ្គលិក។ រូបមន្តនេះអនុវត្តចាប់ពីបុគ្គលិក {min} នាក់។",
+  "codet_worker_seats": "អាសនៈតំណាងបុគ្គលិក",
+  "holder_organization": "អង្គភាព",
+  "holder_person": "បុគ្គល",
+  "holder_place": "កន្លែង",
+  "none": "គ្មាន",
+  "not_counted": "មិនបានរាប់",
+  "not_set": "មិនបានកំណត់",
+  "profile_short": "ប្រវត្តិរូប …{ref}",
+  "structure_chip": "រចនាសម្ព័ន្ធ៖ {name}"
+}

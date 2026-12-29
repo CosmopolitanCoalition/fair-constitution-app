@@ -1,0 +1,23 @@
+{
+  "cpo_circle_empty": "Ebben a körben még nincs senki. Adjon hozzá valakit az e-mail-címe alapján.",
+  "cpo_empty_body": "Írjon fent egy bejegyzést, és válassza ki, ki olvashatja. Itt jelennek meg azoknak a személyeknek és csoportoknak a bejegyzései is, amelyekhez tartozik.",
+  "cpo_empty_sources_body": "Válassza a Minden forrás lehetőséget vagy egy másik forrást, hogy több bejegyzést lásson.",
+  "lpo_following_none_body": "Nyissa meg egy kedvelt szerző cikkét, és nyomja meg a Követés gombot az oldalán. Ezután az új cikkei itt jelennek meg.",
+  "lpo_none_body": "Kezdjen egy cikket egy címmel. Vázlat marad, amelyet csak Ön olvashat, amíg közzé nem teszi.",
+  "lpo_not_ready_t": "A cikkek még nem állnak készen",
+  "mdc_empty_uses": "Hagyja üresen ennek a használatához: {n}.",
+  "mdc_held_none_body": "Egy szerver akkor jelenik meg itt, amikor lekéri egy bejegyzésének képét vagy videóját.",
+  "olc_channels_none_b": "Adjon hozzá lent egy levelezőfiókot vagy egy telefonszolgáltatást. Ezután ide érkeznek a csomóponthálózaton kívüli emberek üzenetei.",
+  "olc_channels_none_t": "Még nincs csatorna",
+  "olc_no_account_b": "Csatlakoztasson egy levelezőfiókot a Szolgáltatások oldalon. Ezután adja hozzá itt csatornaként.",
+  "olc_none_t": "Még nincs üzenetszál",
+  "opq_add": "Hozzáadás",
+  "opq_no_posts_body": "Írjon fent egy bejegyzést, és mentse el. Itt várja a jóváhagyását és az időpontját.",
+  "share_none_body": "Egy beszélgetés akkor kezdődik, amikor az Üzenetek oldalon ír egy személynek vagy egy szobába.",
+  "sit_analytics_none_t": "Nincs csatlakoztatott statisztika",
+  "sit_no_pictures_b": "Adjon hozzá lent egy képet. Ezután egy képblokk megjelenítheti.",
+  "sit_no_pictures_t": "Még nincs kép",
+  "sites_no_owner_b": "Nincs olyan profilja, háztartása vagy szervezete, amelynek itt webhelye lehetne.",
+  "sites_no_owner_t": "Nincs létrehozható webhely",
+  "sites_not_ready_t": "A webhelyek még nem állnak készen"
+}

@@ -13,7 +13,7 @@
   "arrival_hub.login": "Bejelentkezés",
   "arrival_hub.places": "Helyek és térképek felfedezése",
   "arrival_hub.placesAction": "Válasszon egy helyet",
-  "arrival_hub.placesHint": "Böngészsen a joghatóság fastruktúrájában a világtól a helyi közösségekig. Nyissa meg egy helyet a kormányzati és törvényhozási választókerületi térképekhez.",
+  "arrival_hub.placesHint": "Böngéssze a közigazgatási egységek fáját a világtól a helyi közösségekig. Nyisson meg egy helyet, és megtalálja a kormányzatát és a törvényhozási választókerületek térképeit.",
   "arrival_hub.register": "Fiók létrehozása",
   "arrival_hub.returnHint": "Keresse a közelgő eseményeit és aktuális polgári tevékenységeit.",
   "arrival_hub.returnTitle": "Folytassa a napját",

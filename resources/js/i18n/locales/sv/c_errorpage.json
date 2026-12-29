@@ -1,0 +1,18 @@
+{
+  "back_home": "Gå till startsidan",
+  "back_to": "Tillbaka till {name}",
+  "broken_body": "Det är serverns fel, inte ditt.",
+  "broken_title": "Något gick fel på den här servern",
+  "busy_body": "Det är serverns fel, inte ditt. Den är snart tillbaka.",
+  "busy_title": "Den här servern är upptagen eller uppdateras",
+  "closed_body": "Du kan se att den finns, men du får inte öppna den.",
+  "closed_title": "Den här sidan är stängd för dig",
+  "closed_who": "Bara de som den är avsedd för får öppna den: till exempel ägaren till den här servern, en medlem av hushållet eller organisationen den hör till, eller den som har ett visst uppdrag. Be någon av dem att lägga till dig.",
+  "go_back": "Gå tillbaka",
+  "missing_body": "Adressen kan vara gammal, eller så kan den innehålla ett skrivfel.",
+  "missing_next": "Gå tillbaka till startsidan för den här delen och öppna sidan från menyn.",
+  "missing_title": "Den här sidan finns inte",
+  "sign_in": "Logga in",
+  "try_again": "Försök igen",
+  "try_again_note": "Försök igen om en minut. Om det fortsätter, säg till ägaren av den här servern."
+}

@@ -4,9 +4,9 @@
   "choose_place": "Válasszon egy helyet az élő terének vagy csarnokainak megnyitásához.",
   "choose_residence": "Váltás egy lakóhelyre",
   "compose_placeholder": "Szóljon a közösségben…",
-  "file_testimony": "Tanúvallomásként benyújtás",
+  "file_testimony": "Benyújtás nyilatkozatként",
   "guest": "A nyilvános idővonal látogatók számára is nyitva. Jelentkezzen be üzenet küldéséhez, meghíváshoz vagy a híváshoz való csatlakozáshoz.",
-  "halls_intro": " Saját üzenetét tanúvallomásként nyújthatja be, ha rendelkezik a szükséges lakóhelyi jogállással.",
+  "halls_intro": " Saját üzenetét benyújthatja nyilatkozatként, ha rendelkezik a szükséges lakóhelyi jogosultsággal.",
   "intro": "Olvassa a nyilvános beszélgetést ezen a helyen. Jelentkezzen be a szóláshoz vagy a híváshoz való csatlakozáshoz, függetlenül attól, hogy itt lakik vagy csak látogató.",
   "invite_friend": "Barát meghívása",
   "invite_share": "Ossza meg ennek a {space}-nek és az élő hívásnak a linkjét — így regisztrálhatnak és rögtön ide érkezhetnek.",
@@ -27,6 +27,6 @@
   "space_square": "tér",
   "timeline": "Idővonal",
   "unavailable": "Az élő szoba jelenleg nem érhető el. Próbálja újra a csatlakozást.",
-  "waiting_for_government": "A csarnokok akkor nyílnak meg, amikor a helynek aktív törvényhozása van. A nyilvános tere látogatók számára is elérhető.",
+  "waiting_for_government": "A termek akkor nyílnak meg, amikor ennek a helynek aktív törvényhozó testülete van. A köztere a látogatók számára is elérhető.",
   "you": "ön"
 }

@@ -1,0 +1,6 @@
+{
+  "note_lan": "Hierdie skakel gebruik jou tuisnetwerkadres sodat fone dit kan oopmaak.",
+  "note_localhost_only": "Hierdie skakel werk net op hierdie rekenaar. Maak hierdie bladsy van die tuisnetwerkadres af oop, of stel Bereik op.",
+  "qr_label": "QR-kode van die huishouding se skakel",
+  "qr_summary": "Wys die skakel as 'n QR-kode"
+}

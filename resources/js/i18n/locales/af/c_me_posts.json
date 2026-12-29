@@ -1,0 +1,23 @@
+{
+  "cpo_circle_empty": "Niemand is nog in hierdie kring nie. Voeg 'n persoon by met die e-posadres.",
+  "cpo_empty_body": "Skryf 'n plasing hierbo en kies wie dit lees. Plasings van die mense en groepe by wie jy hoort, wys ook hier.",
+  "cpo_empty_sources_body": "Kies Elke bron, of 'n ander bron, om meer plasings te sien.",
+  "lpo_following_none_body": "Maak 'n artikel oop van 'n skrywer van wie jy hou en druk Volg op die bladsy. Die skrywer se nuwe artikels wys dan hier.",
+  "lpo_none_body": "Begin 'n artikel met 'n titel. Dit bly 'n konsep wat net jy lees totdat jy dit publiseer.",
+  "lpo_not_ready_t": "Artikels is nie gereed nie",
+  "mdc_empty_uses": "Laat dit leeg om {n} te gebruik.",
+  "mdc_held_none_body": "'n Bediener wys hier nadat dit 'n prent of 'n video van een van jou plasings gaan haal het.",
+  "olc_channels_none_b": "Voeg hieronder 'n e-posrekening of 'n telefoondiens by. Dan kom boodskappe van mense buite die netwerk van nodusse hier in.",
+  "olc_channels_none_t": "Nog geen kanale nie",
+  "olc_no_account_b": "Koppel 'n e-posrekening onder Dienste. Voeg dit dan hier as 'n kanaal by.",
+  "olc_none_t": "Nog geen gespreksdrade nie",
+  "opq_add": "Voeg by",
+  "opq_no_posts_body": "Skryf 'n plasing hierbo en stoor dit. Dit wag hier vir goedkeuring en vir sy tyd.",
+  "share_none_body": "'n Gesprek begin wanneer jy onder Boodskappe aan 'n persoon of 'n gespreksruimte skryf.",
+  "sit_analytics_none_t": "Geen statistiekdiens is gekoppel nie",
+  "sit_no_pictures_b": "Voeg hieronder 'n prent by. Dan kan 'n prentblok dit wys.",
+  "sit_no_pictures_t": "Nog geen prente nie",
+  "sites_no_owner_b": "Jy het geen profiel, huishouding of organisasie wat 'n webwerf hier kan hê nie.",
+  "sites_no_owner_t": "Geen webwerf om te maak nie",
+  "sites_not_ready_t": "Webwerwe is nie gereed nie"
+}

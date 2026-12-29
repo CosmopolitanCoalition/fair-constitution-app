@@ -1,17 +1,17 @@
 {
   "app_footer.accessibility": "Aksesibilitas",
-  "app_footer.instance_line": "Instansi: {host} · wewenang kanggo {authoritativeFor}",
-  "app_footer.report_issue": "Laporken masalah",
-  "app_footer.verified": "terverifikasi",
+  "app_footer.instance_line": "Node: {host} · nduweni wewenang kanggo {authoritativeFor}",
+  "app_footer.report_issue": "Laporake masalah",
+  "app_footer.verified": "kabukten",
   "app_shell.settings": "Setelan",
   "app_shell_v2.guest_after": ": guneman, menehi suara, lan dadi calon pejabat sawise domisili sampeyan dikonfirmasi.",
   "app_shell_v2.guest_public": "Proses iki dadi cathetan publik (Art. II §2).",
-  "app_shell_v2.guest_signup": "Daftar kanggo melu",
+  "app_shell_v2.guest_signup": "Dhaptar supaya bisa melu",
   "app_shell_v2.guest_title": "Sampeyan ndeleng minangka tamu",
   "app_shell_v2.log_in": "Mlebu",
   "app_shell_v2.log_out": "Metu",
   "app_shell_v2.paired_screen": "{device}, layar saka {node}",
   "app_shell_v2.paired_screen_room": "{device} ing {room}, layar saka {node}",
-  "app_shell_v2.register": "Daftar",
+  "app_shell_v2.register": "Dhaptar",
   "app_shell_v2.settings": "Setelan"
 }

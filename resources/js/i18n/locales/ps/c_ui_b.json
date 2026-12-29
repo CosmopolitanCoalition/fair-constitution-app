@@ -1,13 +1,13 @@
 {
   "law_diff.added": "زیات شوي: ",
   "law_diff.label": "د قانون د متن بدلونونه",
-  "law_diff.removed": "لیرې شوي: ",
-  "planned_banner.default_body": "دا برخه د نړۍ له جوړونې وړاندې ډیزاین شوې ده. دلته تر اوسه هیڅ شی فعال نه دی، او هیڅ حقیقي پیسې نشته.",
-  "planned_banner.title": "پلان شوی — یو پیش‌نمونش.",
-  "selection_identity.aria_org": "د {name} لپاره د سازمان سابقه، ارجاع {id}",
-  "selection_identity.aria_profile": "د {name} لپاره عامه پروفایل، ارجاع {id}",
-  "selection_identity.org_reference": "د سازمان ارجاع:",
-  "selection_identity.organization_record": "د سازمان سابقه",
-  "selection_identity.profile_reference": "د پروفایل ارجاع:",
+  "law_diff.removed": "لرې شوي: ",
+  "planned_banner.default_body": "د نړۍ دا برخه له جوړولو مخکې ډیزاین شوې ده. دلته لا هېڅ شی ژوندی نه دی، او رښتینې پیسې هېڅ ځای نشته.",
+  "planned_banner.title": "پلان شوی: مخکتنه.",
+  "selection_identity.aria_org": "د سازمان سوابق: {name}، حواله {id}",
+  "selection_identity.aria_profile": "عامه پروفایل: {name}، حواله {id}",
+  "selection_identity.org_reference": "د سازمان حواله:",
+  "selection_identity.organization_record": "د سازمان سوابق",
+  "selection_identity.profile_reference": "د پروفایل حواله:",
   "selection_identity.public_profile": "عامه پروفایل"
 }

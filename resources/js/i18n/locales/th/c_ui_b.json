@@ -1,13 +1,13 @@
 {
   "law_diff.added": "เพิ่ม: ",
-  "law_diff.label": "การเปลี่ยนแปลงข้อความกฎหมาย",
-  "law_diff.removed": "ลบ: ",
-  "planned_banner.default_body": "พื้นที่ส่วนนี้ของโลกถูกออกแบบไว้ก่อนการสร้าง ยังไม่มีส่วนใดใช้งานจริง และไม่มีการใช้เงินจริงในขณะนี้",
-  "planned_banner.title": "วางแผนแล้ว — ตัวอย่าง",
-  "selection_identity.aria_org": "บันทึกองค์กรสำหรับ {name}, อ้างอิง {id}",
-  "selection_identity.aria_profile": "โปรไฟล์สาธารณะสำหรับ {name}, อ้างอิง {id}",
-  "selection_identity.org_reference": "การอ้างอิงองค์กร:",
-  "selection_identity.organization_record": "บันทึกองค์กร",
-  "selection_identity.profile_reference": "การอ้างอิงโปรไฟล์:",
+  "law_diff.label": "การเปลี่ยนแปลงตัวบทกฎหมาย",
+  "law_diff.removed": "ลบออก: ",
+  "planned_banner.default_body": "ส่วนนี้ของโลกออกแบบไว้ก่อนการสร้าง ยังไม่มีสิ่งใดที่นี่ใช้งานจริง และไม่มีเงินจริงอยู่ที่ใดเลย",
+  "planned_banner.title": "อยู่ในแผน: ตัวอย่าง",
+  "selection_identity.aria_org": "บันทึกขององค์กร {name} หมายเลขอ้างอิง {id}",
+  "selection_identity.aria_profile": "โปรไฟล์สาธารณะของ {name} หมายเลขอ้างอิง {id}",
+  "selection_identity.org_reference": "หมายเลขอ้างอิงองค์กร:",
+  "selection_identity.organization_record": "บันทึกขององค์กร",
+  "selection_identity.profile_reference": "หมายเลขอ้างอิงโปรไฟล์:",
   "selection_identity.public_profile": "โปรไฟล์สาธารณะ"
 }

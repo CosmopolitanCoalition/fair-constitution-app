@@ -1,6 +1,6 @@
 {
   "association_scope": "உங்கள் வசிப்பிடத்துடன் தொடர்புள்ள இடங்களின் கலந்துரையாடல்கள் காட்டப்படுகின்றன.",
-  "governance": "நிர்வாக விவாதங்கள்",
+  "governance": "ஆட்சிமுறை உரையாடல்கள்",
   "live_rooms": "நேரடி அறைகள்",
   "messages": "செய்திகள்",
   "person_picker.change": "மாற்று",
@@ -15,6 +15,6 @@
   "person_picker.remove_short": "நீக்கு",
   "person_picker.results": "கிடைத்தவர்கள்",
   "person_picker.searching": "தேடுகிறது…",
-  "public": "பொது விவாதங்கள்",
+  "public": "பொது உரையாடல்கள்",
   "title": "சமூகம்"
 }

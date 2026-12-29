@@ -18,8 +18,8 @@
   "home.intro_root": "{name} är hela världen för denna instans.",
   "home.largest_inside": "De största platserna inuti",
   "home.open_map": "Öppna kartan",
-  "home.people_count": "{n} personer",
-  "home.people_live": "Cirka {people} personer bor här.",
+  "home.people_count": "{n} person | {n} personer",
+  "home.people_live": "Ungefär {people} person bor här. | Ungefär {people} personer bor här.",
   "home.places_inside_title": "Platserna inom",
   "home.population_unmeasured": "befolkning ej mätt",
   "home.region_dataset": "Region och dataset",
@@ -28,6 +28,6 @@
   "home.stat_people": "personer",
   "home.stat_places_inside": "platser inom",
   "home.stat_reach_unmeasured": "räckvidd ej mätt ännu",
-  "home.stat_seats": "platser i dess lagstiftande församling",
+  "home.stat_seats": "mandat i den lagstiftande församlingen",
   "home.take_part": "Delta"
 }

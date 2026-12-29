@@ -141,7 +141,7 @@
   },
   "raster_coverage.why": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "same_space_chain.label": {
     "status": "machine",
@@ -181,6 +181,6 @@
   },
   "stray_synthetic.why": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   }
 }

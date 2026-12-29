@@ -1,0 +1,19 @@
+{
+  "board_seat": "Igazgatótanácsi mandátum",
+  "cite_finalist_cutoff": "CLK-21 · a döntős jelöltek kiválasztása",
+  "cite_finalist_cutoff_art": "CLK-21 · a döntős jelöltek kiválasztása · Art. II §2",
+  "cite_reg_closed": "CLK-18 · a döntős jelöltek kiválasztásakor zárul · az eredmények hitelesítésekor újra megnyílik",
+  "cite_reg_open": "CLK-18 · nyitva az utolsó eredmények hitelesítése óta",
+  "codet_below_first": "0 (az első munkavállalói mandátum alatt)",
+  "codet_owner_seats": "tulajdonosi mandátumok",
+  "codet_w_means": "W a munkavállalók száma. A képlet {min} munkavállalótól érvényes. | W a munkavállalók száma. A képlet {min} munkavállalótól érvényes.",
+  "codet_worker_seats": "munkavállalói mandátumok",
+  "holder_organization": "Szervezet",
+  "holder_person": "Személy",
+  "holder_place": "Hely",
+  "none": "Nincs",
+  "not_counted": "Nincs megszámlálva",
+  "not_set": "Nincs beállítva",
+  "profile_short": "Profil: …{ref}",
+  "structure_chip": "Felépítés: {name}"
+}

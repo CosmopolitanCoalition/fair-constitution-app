@@ -1,6 +1,6 @@
 {
   "association_scope": "Yaşayış yerinizlə bağlı müzakirələr göstərilir.",
-  "governance": "İdarəetmə müzakirələri",
+  "governance": "İdarəçilik müzakirələri",
   "live_rooms": "Canlı otaqlar",
   "messages": "Mesajlar",
   "person_picker.change": "Dəyiş",
@@ -15,6 +15,6 @@
   "person_picker.remove_short": "Sil",
   "person_picker.results": "Tapılan şəxslər",
   "person_picker.searching": "Axtarılır…",
-  "public": "İctimai müzakirələr",
+  "public": "Açıq müzakirələr",
   "title": "İcma"
 }

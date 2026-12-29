@@ -1,10 +1,10 @@
 {
-  "dismiss": "Bỏ qua",
+  "dismiss": "Đóng",
   "failed": "Không thể hoàn tất yêu cầu. Vui lòng thử lại.",
   "go_back": "Quay lại",
   "home": "Trang chủ",
   "loading": "Đang tải…",
-  "refresh": "Tải lại để thử lại",
+  "refresh": "Tải lại để thử lần nữa",
   "slow": "Vẫn đang tải…",
-  "start_failed": "Không thể mở trang này."
+  "start_failed": "Không mở được trang."
 }

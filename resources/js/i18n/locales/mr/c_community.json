@@ -1,8 +1,8 @@
 {
-  "association_scope": "तुमच्या निवास संघटनांमधील चर्चा दाखवत आहे.",
-  "governance": "प्रशासकीय चर्चा",
+  "association_scope": "तुमच्या निवासाशी संलग्न क्षेत्रांतील चर्चा दाखवत आहे.",
+  "governance": "शासकीय चर्चा",
   "live_rooms": "लाइव्ह रूम",
-  "messages": "संदेश",
+  "messages": "मेसेज",
   "person_picker.change": "बदला",
   "person_picker.chosen": "निवडलेले",
   "person_picker.count": "{count} व्यक्ती सापडली | {count} लोक सापडले",

@@ -1,0 +1,22 @@
+{
+  "app_description": "Üzenetei, hívásai, naptára, feladatai és jegyzetei, valamint közösségeinek közélete.",
+  "app_name": "World of Statecraft",
+  "app_short_name": "Statecraft",
+  "offline_box": "Ennek az eszköznek most nincs kapcsolata a szerverével. Az alkalmazás magától újra megnyílik, amikor a kapcsolat helyreáll.",
+  "offline_home": "Kezdőlap",
+  "offline_private": "Ez az eszköz nem őriz másolatot a személyes oldalairól. Amit itt tesz, az nem mentődik, amíg a kapcsolat helyre nem áll.",
+  "offline_retry": "Újrapróbálás",
+  "offline_state": "Ez az eszköz offline.",
+  "offline_title": "Kapcsolat szükséges",
+  "offline_trying": "Újabb próbálkozás.",
+  "offline_where": "Ide mehet, ha van kapcsolat:",
+  "push_not_now": "Most nem",
+  "push_open_call": "Hívás megnyitása",
+  "push_update": "Újdonsága van. Nyissa meg az alkalmazást, hogy lássa.",
+  "shortcut_calendar": "Naptár",
+  "shortcut_messages": "Üzenetek és hívások",
+  "shortcut_messages_short": "Üzenetek",
+  "shortcut_notes": "Jegyzetek",
+  "shortcut_notifications": "Értesítések",
+  "shortcut_tasks": "Feladatok"
+}

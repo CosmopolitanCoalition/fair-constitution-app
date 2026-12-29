@@ -1,10 +1,10 @@
 {
   "dismiss": "Vala",
-  "failed": "Isicelo asikwazanga ukuphothulwa. Sicela uzame futhi.",
+  "failed": "Isicelo asikwazanga ukuqedwa. Sicela uzame futhi.",
   "go_back": "Buyela emuva",
   "home": "Ekhaya",
-  "loading": "Kuyalanda…",
+  "loading": "Kuyalayishwa…",
   "refresh": "Vuselela ukuze uzame futhi",
-  "slow": "Kusase landa…",
+  "slow": "Kusalayishwa…",
   "start_failed": "Ikhasi alikwazanga ukuvulwa."
 }

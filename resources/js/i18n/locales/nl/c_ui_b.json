@@ -1,13 +1,13 @@
 {
   "law_diff.added": "toegevoegd: ",
-  "law_diff.label": "Wijzigingen in wetstekst",
+  "law_diff.label": "Wijzigingen in de wettekst",
   "law_diff.removed": "verwijderd: ",
-  "planned_banner.default_body": "Dit deel van de wereld is ontworpen vóór de bouw. Niets hiervan is live, en er is nergens echt geld aanwezig.",
-  "planned_banner.title": "Gepland — een voorbeeld.",
-  "selection_identity.aria_org": "Organisatie-record voor {name}, referentie {id}",
-  "selection_identity.aria_profile": "Openbaar profiel voor {name}, referentie {id}",
-  "selection_identity.org_reference": "Organisatiereferentie:",
-  "selection_identity.organization_record": "Organisatie-record",
-  "selection_identity.profile_reference": "Profielreferentie:",
+  "planned_banner.default_body": "Dit deel van de wereld is ontworpen voordat het is gebouwd. Niets hier is al live en er is nergens echt geld.",
+  "planned_banner.title": "Gepland: een voorproefje.",
+  "selection_identity.aria_org": "Organisatiegegevens van {name}, referentie {id}",
+  "selection_identity.aria_profile": "Openbaar profiel van {name}, referentie {id}",
+  "selection_identity.org_reference": "Referentie van de organisatie:",
+  "selection_identity.organization_record": "Organisatiegegevens",
+  "selection_identity.profile_reference": "Referentie van het profiel:",
   "selection_identity.public_profile": "Openbaar profiel"
 }

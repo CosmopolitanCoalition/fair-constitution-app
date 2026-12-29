@@ -1,7 +1,20 @@
 {
-  "association_scope": "Visar diskussioner från dina bosättningsföreningar.",
+  "association_scope": "Visar diskussioner från områdena du hör till.",
   "governance": "Diskussioner om styrning",
+  "live_rooms": "Live-rum",
   "messages": "Meddelanden",
+  "person_picker.change": "Ändra",
+  "person_picker.chosen": "Vald",
+  "person_picker.count": "{count} person hittades | {count} personer hittades",
+  "person_picker.failed": "Sökningen gick inte att läsa in. Försök igen.",
+  "person_picker.label": "Hitta en person",
+  "person_picker.more": "Fler personer stämmer. Skriv mer av namnet.",
+  "person_picker.none": "Ingen person hittades",
+  "person_picker.placeholder": "Skriv ett namn",
+  "person_picker.remove": "Ta bort {name}",
+  "person_picker.remove_short": "Ta bort",
+  "person_picker.results": "Personer som hittades",
+  "person_picker.searching": "Söker…",
   "public": "Offentliga diskussioner",
   "title": "Community"
 }

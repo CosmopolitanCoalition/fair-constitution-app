@@ -1,9 +1,9 @@
 {
-  "election_kind.executive": "ukhetho lwesisigungu esiphethe",
+  "election_kind.executive": "ukhetho lwesigungu esiphethe",
   "election_kind.general": "ukhetho jikelele",
-  "election_kind.judicial": "ukhetho lobulungiswa",
+  "election_kind.judicial": "ukhetho lwamajaji",
   "election_kind.org_board_owner": "ukhetho lwebhodi (izihlalo zabanikazi)",
-  "election_kind.org_board_worker": "ukhetho lwebhodi (izihlalo basebenzi)",
+  "election_kind.org_board_worker": "ukhetho lwebhodi (izihlalo zabasebenzi)",
   "election_kind.referendum": "ireferendamu",
   "election_kind.restoration": "ukhetho lokubuyiselwa ekusebenzeni",
   "election_kind.special": "ukhetho olukhethekile"

@@ -1,13 +1,13 @@
 {
   "law_diff.added": "qo'shildi: ",
-  "law_diff.label": "Qonun matni o'zgarishlari",
+  "law_diff.label": "Qonun matnidagi o'zgarishlar",
   "law_diff.removed": "olib tashlandi: ",
-  "planned_banner.default_body": "Dunyoning ushbu qismi qurilishdan oldin loyihalashtirilgan. Hali hech narsa ishga tushmagan va hech qayerda real mablag'lar yo'q.",
-  "planned_banner.title": "Rejalashtirilgan — oldindan ko'rish.",
-  "selection_identity.aria_org": "{name} uchun tashkilot yozuvi, havola {id}",
-  "selection_identity.aria_profile": "{name} uchun ommaviy profil, havola {id}",
-  "selection_identity.org_reference": "Tashkilot havolasi:",
+  "planned_banner.default_body": "Dunyoning bu qismi qurilishidan oldin loyihalangan. Bu yerda hali hech narsa ishlamaydi va hech qayerda haqiqiy pul yo'q.",
+  "planned_banner.title": "Rejada: oldindan ko'rish.",
+  "selection_identity.aria_org": "{name} tashkilotining yozuvi, raqami {id}",
+  "selection_identity.aria_profile": "{name} ochiq profili, raqami {id}",
+  "selection_identity.org_reference": "Tashkilot raqami:",
   "selection_identity.organization_record": "Tashkilot yozuvi",
-  "selection_identity.profile_reference": "Profil havolasi:",
-  "selection_identity.public_profile": "Ommaviy profil"
+  "selection_identity.profile_reference": "Profil raqami:",
+  "selection_identity.public_profile": "Ochiq profil"
 }

@@ -1,10 +1,10 @@
 {
   "dismiss": "Tutup",
-  "failed": "Permintaan ora bisa rampung. Mangga coba maneh.",
+  "failed": "Panjaluk iki ora bisa dirampungake. Mangga coba maneh.",
   "go_back": "Bali",
   "home": "Kaca ngarep",
-  "loading": "Ngmuat…",
-  "refresh": "Refresh kanggo nyoba maneh",
-  "slow": "Isih ngmuat…",
-  "start_failed": "Kaca ora bisa dibukak."
+  "loading": "Lagi ngemot…",
+  "refresh": "Muat maneh kanggo nyoba maneh",
+  "slow": "Isih ngemot…",
+  "start_failed": "Kaca iki ora bisa dibukak."
 }

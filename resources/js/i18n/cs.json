@@ -1,21 +1,24 @@
 {
-  "app": {
-    "name": "World of Statecraft",
-    "skip": "Přeskočit na hlavní obsah"
-  },
-  "header": {
-    "language": "Jazyk",
-    "persona": "Aktivní persona a role"
-  },
-  "nav": {
-    "home": "Domov"
-  },
-  "footer": {
-    "audit": "Audit #{n} · řetězený"
-  },
-  "demo": {
-    "label": "Ovládání makety — pouze demo, není součástí aplikace",
-    "rtl": "Otočení RTL",
-    "pseudo": "Pseudo-lokalita"
-  }
+    "app": {
+        "name": "World of Statecraft",
+        "skip": "Přeskočit na hlavní obsah"
+    },
+    "header": {
+        "language": "Jazyk",
+        "persona": "Aktivní persona a role"
+    },
+    "nav": {
+        "home": "Domov"
+    },
+    "footer": {
+        "audit": "Audit #{n} · řetězený"
+    },
+    "demo": {
+        "label": "Ovládání makety — pouze demo, není součástí aplikace",
+        "rtl": "Otočení RTL",
+        "pseudo": "Pseudo-lokalita",
+        "session_notice_title": "Ukázkový svět",
+        "session_notice_body": "Každá změna, kterou tu uděláte, platí jen pro tuto relaci. Vrátí se zpět, když se odhlásíte nebo když relace skončí.",
+        "session_notice_dismiss": "Zavřít"
+    }
 }

@@ -1,10 +1,10 @@
 {
-  "dismiss": "Iska dhaaf",
-  "failed": "Codsiga lama dhamaystirin karo. Fadlan mar kale isku day.",
+  "dismiss": "Iska xir",
+  "failed": "Codsiga lama dhammayn karin. Fadlan isku day mar kale.",
   "go_back": "Dib u noqo",
   "home": "Bogga hore",
   "loading": "Loading…",
-  "refresh": "Refresh garee si aad mar kale isku daydo",
-  "slow": "Weli waa loading…",
-  "start_failed": "Bogga lama furi karo."
+  "refresh": "Cusboonaysii si aad mar kale isugu daydo",
+  "slow": "Weli waa la soo rarayaa…",
+  "start_failed": "Bogga lama furi karin."
 }

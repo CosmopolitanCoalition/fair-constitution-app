@@ -1,6 +1,6 @@
 {
-  "association_scope": "మీ నివాసం సంఘాల నుండి చర్చలను చూపుతోంది.",
-  "governance": "పాలన చర్చలు",
+  "association_scope": "మీ నివాస అనుబంధాల్లోని చర్చలు కనిపిస్తున్నాయి.",
+  "governance": "పాలనా చర్చలు",
   "live_rooms": "ప్రత్యక్ష రూమ్‌లు",
   "messages": "సందేశాలు",
   "person_picker.change": "మార్చండి",
@@ -15,6 +15,6 @@
   "person_picker.remove_short": "తీసివేయండి",
   "person_picker.results": "కనిపించిన వ్యక్తులు",
   "person_picker.searching": "వెతుకుతోంది…",
-  "public": "ప్రజా చర్చలు",
-  "title": "కమ్యూనిటీ"
+  "public": "బహిరంగ చర్చలు",
+  "title": "సమాజం"
 }

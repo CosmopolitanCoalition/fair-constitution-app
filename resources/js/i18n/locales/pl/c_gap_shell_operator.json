@@ -1,17 +1,17 @@
 {
   "app_footer.accessibility": "Dostępność",
-  "app_footer.instance_line": "Instancja: {host} · wiążąca dla {authoritativeFor}",
+  "app_footer.instance_line": "Węzeł: {host} · źródło nadrzędne dla jurysdykcji {authoritativeFor}",
   "app_footer.report_issue": "Zgłoś problem",
   "app_footer.verified": "zweryfikowano",
   "app_shell.settings": "Ustawienia",
-  "app_shell_v2.guest_after": "— zabieraj głos, głosuj i kandyduj na urząd po potwierdzeniu miejsca zamieszkania.",
-  "app_shell_v2.guest_public": "Te postępowania stanowią rejestr publiczny (Art. II §2).",
-  "app_shell_v2.guest_signup": "Zarejestruj się, aby wziąć udział",
+  "app_shell_v2.guest_after": ": zabieraj głos, głosuj i kandyduj, gdy Twoje miejsce zamieszkania będzie potwierdzone.",
+  "app_shell_v2.guest_public": "Ten przebieg obrad jest w rejestrze publicznym (Art. II §2).",
+  "app_shell_v2.guest_signup": "Załóż konto, aby wziąć udział",
   "app_shell_v2.guest_title": "Przeglądasz jako gość",
   "app_shell_v2.log_in": "Zaloguj się",
   "app_shell_v2.log_out": "Wyloguj się",
   "app_shell_v2.paired_screen": "{device}, ekran: {node}",
   "app_shell_v2.paired_screen_room": "{device}, miejsce: {room}, ekran: {node}",
-  "app_shell_v2.register": "Zarejestruj się",
+  "app_shell_v2.register": "Załóż konto",
   "app_shell_v2.settings": "Ustawienia"
 }

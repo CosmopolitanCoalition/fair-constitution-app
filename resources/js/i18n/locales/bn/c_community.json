@@ -1,6 +1,6 @@
 {
   "association_scope": "আপনার বসবাসের জায়গাগুলোর আলোচনা দেখানো হচ্ছে।",
-  "governance": "শাসন সংক্রান্ত আলোচনা",
+  "governance": "শাসন বিষয়ক আলোচনা",
   "live_rooms": "লাইভ রুম",
   "messages": "মেসেজ",
   "person_picker.change": "বদলান",
@@ -15,6 +15,6 @@
   "person_picker.remove_short": "সরান",
   "person_picker.results": "যাঁদের পাওয়া গেছে",
   "person_picker.searching": "খোঁজা হচ্ছে…",
-  "public": "প্রকাশ্য আলোচনা",
+  "public": "উন্মুক্ত আলোচনা",
   "title": "কমিউনিটি"
 }

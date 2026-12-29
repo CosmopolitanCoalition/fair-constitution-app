@@ -234,13 +234,19 @@ def with_old_word(row: dict, corrected: dict[str, str]) -> list[tuple[str, str]]
 
 def by_old_maker(row: dict, makers: set[str]) -> list[tuple[str, str]]:
     """The texts the language holds that one of these makers wrote (the provider of the record of
-    the text). A text that a person reviewed or locked is never among them."""
+    the text). A text equal to the English is among them: an old model often left the English in
+    place. A text that a person reviewed or locked is never among them."""
     if not makers:
         return []
     waiting = {k for k, _ in row["pending"]}
-    meta = row.get("meta") or {}
-    return [(k, en) for k, en, _ in row["second"]
-            if k not in waiting and str((meta.get(k) or {}).get("provider") or "") in makers]
+    meta, target = row.get("meta") or {}, row.get("target") or {}
+    found = []
+    for key, en in (row.get("english") or {}).items():
+        record, current = meta.get(key) or {}, target.get(key)
+        if (isinstance(en, str) and key not in waiting and isinstance(current, str) and current.strip()
+                and record.get("status") not in tc.PROTECTED_STATUS and str(record.get("provider") or "") in makers):
+            found.append((key, en))
+    return found
 
 
 def export(args, reg: dict) -> int:
@@ -869,10 +875,14 @@ def self_test() -> int:
         ("a", "The quorum holds", "Hay quórum"), ("b", "No quorum", "Sin mayoría"), ("c", "Quorum", "Mitad"), ("d", "Save", "Guardar")]}
     check("a corrected word opens only the held texts that lack it",
           with_old_word(held, {"Quorum": "Quórum"}) == [("b", "No quorum")] and with_old_word(held, {}) == [])
-    made = dict(held, meta={"a": {"provider": "ollama"}, "b": {"provider": "plan"}, "c": {"provider": "ollama"}, "d": {"provider": "nllb"}})
-    check("a maker opens only the held texts that this maker wrote, and none that waits already",
-          by_old_maker(made, {"ollama"}) == [("a", "The quorum holds")]
-          and by_old_maker(made, {"ollama", "nllb"}) == [("a", "The quorum holds"), ("d", "Save")]
+    made = {"pending": [("c", "Quorum")],
+            "english": {"a": "The quorum holds", "b": "No quorum", "c": "Quorum", "d": "Save", "e": "Home", "f": "Vote"},
+            "target": {"a": "Hay quórum", "b": "Sin mayoría", "c": "Mitad", "d": "Guardar", "e": "Home", "f": "Votar"},
+            "meta": {"a": {"provider": "ollama"}, "b": {"provider": "plan"}, "c": {"provider": "ollama"},
+                     "d": {"provider": "nllb"}, "e": {"provider": "ollama"}, "f": {"provider": "ollama", "status": "reviewed"}}}
+    check("a maker opens the held texts that this maker wrote, also one equal to the English, never a reviewed one",
+          by_old_maker(made, {"ollama"}) == [("a", "The quorum holds"), ("e", "Home")]
+          and by_old_maker(made, {"ollama", "nllb"}) == [("a", "The quorum holds"), ("d", "Save"), ("e", "Home")]
           and by_old_maker(made, set()) == [] and by_old_maker(held, {"ollama"}) == [])
     reg = tc.registry()
     es, ar, ja = (instructions(c, reg, False) for c in ("es", "ar", "ja"))

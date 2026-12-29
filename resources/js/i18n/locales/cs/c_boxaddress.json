@@ -1,0 +1,6 @@
+{
+  "note_lan": "Tento odkaz používá adresu ve vaší domácí síti, aby ho mohly otevřít telefony.",
+  "note_localhost_only": "Tento odkaz funguje jen na tomto počítači. Otevřete tuto stránku z adresy v domácí síti nebo nastavte Dostupnost.",
+  "qr_label": "QR kód odkazu domácnosti",
+  "qr_summary": "Zobrazit odkaz jako QR kód"
+}

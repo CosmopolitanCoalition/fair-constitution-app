@@ -1,0 +1,19 @@
+{
+  "board_seat": "Мандат у управном одбору",
+  "cite_finalist_cutoff": "CLK-21 · одређивање финалиста",
+  "cite_finalist_cutoff_art": "CLK-21 · одређивање финалиста · Art. II §2",
+  "cite_reg_closed": "CLK-18 · затвара се када се одреде финалисти · поново се отвара када се резултати потврде",
+  "cite_reg_open": "CLK-18 · отворено од потврде последњих резултата",
+  "codet_below_first": "0 (испод прага за први мандат радника)",
+  "codet_owner_seats": "мандати власника",
+  "codet_w_means": "W је број радника. Формула важи од {min} радника. | W је број радника. Формула важи од {min} радника. | W је број радника. Формула важи од {min} радника.",
+  "codet_worker_seats": "мандати радника",
+  "holder_organization": "Организација",
+  "holder_person": "Особа",
+  "holder_place": "Место",
+  "none": "Нема",
+  "not_counted": "Не рачуна се",
+  "not_set": "Није подешено",
+  "profile_short": "Профил …{ref}",
+  "structure_chip": "Структура: {name}"
+}

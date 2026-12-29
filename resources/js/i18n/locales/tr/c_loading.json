@@ -1,10 +1,10 @@
 {
   "dismiss": "Kapat",
-  "failed": "İstek tamamlanamadı. Lütfen tekrar deneyin.",
+  "failed": "İstek tamamlanamadı. Lütfen yeniden deneyin.",
   "go_back": "Geri dön",
   "home": "Ana sayfa",
   "loading": "Yükleniyor…",
-  "refresh": "Tekrar denemek için yenileyin",
+  "refresh": "Yeniden denemek için sayfayı yenileyin",
   "slow": "Hâlâ yükleniyor…",
   "start_failed": "Sayfa açılamadı."
 }

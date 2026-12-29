@@ -1,21 +1,24 @@
 {
-  "app": {
-    "name": "World of Statecraft",
-    "skip": "Ugrás a főtartalomhoz"
-  },
-  "header": {
-    "language": "Nyelv",
-    "persona": "Aktív persona és szerepkör"
-  },
-  "nav": {
-    "home": "Kezdőlap"
-  },
-  "footer": {
-    "audit": "Audit #{n} · láncolt"
-  },
-  "demo": {
-    "label": "Makett vezérlők — csak demónak, nem része az alkalmazásnak",
-    "rtl": "RTL fordítás",
-    "pseudo": "Pseudo-locale"
-  }
+    "app": {
+        "name": "World of Statecraft",
+        "skip": "Ugrás a főtartalomhoz"
+    },
+    "header": {
+        "language": "Nyelv",
+        "persona": "Aktív persona és szerepkör"
+    },
+    "nav": {
+        "home": "Kezdőlap"
+    },
+    "footer": {
+        "audit": "Audit #{n} · láncolt"
+    },
+    "demo": {
+        "label": "Makett vezérlők — csak demónak, nem része az alkalmazásnak",
+        "rtl": "RTL fordítás",
+        "pseudo": "Pseudo-locale",
+        "session_notice_title": "Bemutató világ",
+        "session_notice_body": "Itt minden módosítása csak erre a munkamenetre érvényes. A rendszer visszavonja, amikor kijelentkezik, vagy amikor a munkamenet véget ér.",
+        "session_notice_dismiss": "Elrejtés"
+    }
 }

@@ -1,0 +1,22 @@
+{
+  "app_description": "Jou boodskappe, oproepe, kalender, take en notas, en die burgerlike lewe van jou gemeenskappe.",
+  "app_name": "World of Statecraft",
+  "app_short_name": "Statecraft",
+  "offline_box": "Hierdie toestel het tans geen verbinding met jou bediener nie. Die toep maak vanself weer oop wanneer die verbinding terug is.",
+  "offline_home": "Tuis",
+  "offline_private": "Hierdie toestel hou nie 'n kopie van jou private bladsye nie. Niks wat jy hier doen, word gestoor voordat die verbinding terug is nie.",
+  "offline_retry": "Probeer weer",
+  "offline_state": "Hierdie toestel is vanlyn.",
+  "offline_title": "Verbinding nodig",
+  "offline_trying": "Probeer tans weer.",
+  "offline_where": "Waarheen om te gaan wanneer jy verbind is:",
+  "push_not_now": "Nie nou nie",
+  "push_open_call": "Maak die oproep oop",
+  "push_update": "Jy het 'n nuwe berig. Maak die toep oop om dit te sien.",
+  "shortcut_calendar": "Kalender",
+  "shortcut_messages": "Boodskappe en oproepe",
+  "shortcut_messages_short": "Boodskappe",
+  "shortcut_notes": "Notas",
+  "shortcut_notifications": "Kennisgewings",
+  "shortcut_tasks": "Take"
+}

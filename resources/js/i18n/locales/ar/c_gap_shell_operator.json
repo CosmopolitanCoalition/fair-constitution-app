@@ -1,17 +1,17 @@
 {
   "app_footer.accessibility": "إمكانية الوصول",
-  "app_footer.instance_line": "النسخة: {host} · مرجعية لـ {authoritativeFor}",
+  "app_footer.instance_line": "الخادم: {host} · المرجع المعتمد لـ: {authoritativeFor}",
   "app_footer.report_issue": "الإبلاغ عن مشكلة",
-  "app_footer.verified": "موثق",
+  "app_footer.verified": "تم التحقق",
   "app_shell.settings": "الإعدادات",
   "app_shell_v2.guest_after": ": التحدث والتصويت والترشح للمناصب بعد تأكيد محل إقامتك.",
-  "app_shell_v2.guest_public": "هذه الإجراءات جزء من السجل العام (Art. II §2).",
-  "app_shell_v2.guest_signup": "سجل للمشاركة",
-  "app_shell_v2.guest_title": "أنت تتصفح كضيف",
+  "app_shell_v2.guest_public": "هذه الجلسات جزء من السجل العام (Art. II §2).",
+  "app_shell_v2.guest_signup": "التسجيل للمشاركة",
+  "app_shell_v2.guest_title": "العرض الحالي بصفة ضيف",
   "app_shell_v2.log_in": "تسجيل الدخول",
   "app_shell_v2.log_out": "تسجيل الخروج",
   "app_shell_v2.paired_screen": "{device}، شاشة من {node}",
   "app_shell_v2.paired_screen_room": "{device} في {room}، شاشة من {node}",
-  "app_shell_v2.register": "تسجيل",
+  "app_shell_v2.register": "إنشاء حساب",
   "app_shell_v2.settings": "الإعدادات"
 }

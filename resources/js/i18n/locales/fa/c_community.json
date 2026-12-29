@@ -1,6 +1,6 @@
 {
   "association_scope": "نمایش گفت‌وگوهای مکان‌هایی که با سکونت خود به آن‌ها تعلق دارید.",
-  "governance": "بحث‌های حکمرانی",
+  "governance": "گفتگوهای حکومتی",
   "live_rooms": "اتاق‌های زنده",
   "messages": "پیام‌ها",
   "person_picker.change": "تغییر",
@@ -15,6 +15,6 @@
   "person_picker.remove_short": "برداشتن",
   "person_picker.results": "افراد پیداشده",
   "person_picker.searching": "در حال جست‌وجو…",
-  "public": "بحث‌های عمومی",
+  "public": "گفتگوهای عمومی",
   "title": "جامعه"
 }

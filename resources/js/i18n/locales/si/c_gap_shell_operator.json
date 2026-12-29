@@ -10,6 +10,8 @@
   "app_shell_v2.guest_title": "ඔබ අමුත්තෙකු ලෙස නරඹයි",
   "app_shell_v2.log_in": "ඇතුළු වන්න",
   "app_shell_v2.log_out": "පිටවන්න",
+  "app_shell_v2.paired_screen": "{device}, {node} හි තිරයක්",
+  "app_shell_v2.paired_screen_room": "{room} හි {device}, {node} හි තිරයක්",
   "app_shell_v2.register": "ලියාපදිංචි වන්න",
   "app_shell_v2.settings": "සැකසුම්"
 }

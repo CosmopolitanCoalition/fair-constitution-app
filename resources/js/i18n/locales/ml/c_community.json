@@ -1,6 +1,6 @@
 {
   "association_scope": "നിങ്ങളുടെ സ്ഥിരതാമസ ബന്ധങ്ങളിൽ നിന്നുള്ള ചർച്ചകളാണ് കാണിക്കുന്നത്.",
-  "governance": "ഭരണനിർവഹണ ചർച്ചകൾ",
+  "governance": "ഭരണ ചർച്ചകൾ",
   "live_rooms": "ലൈവ് റൂമുകൾ",
   "messages": "സന്ദേശങ്ങൾ",
   "person_picker.change": "മാറ്റുക",
@@ -16,5 +16,5 @@
   "person_picker.results": "കണ്ടെത്തിയവർ",
   "person_picker.searching": "തിരയുന്നു…",
   "public": "പൊതു ചർച്ചകൾ",
-  "title": "കമ്മ്യൂണിറ്റി"
+  "title": "സമൂഹം"
 }

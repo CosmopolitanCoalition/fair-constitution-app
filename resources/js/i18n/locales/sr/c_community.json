@@ -1,7 +1,20 @@
 {
   "association_scope": "Приказују се дискусије из ваших удружења становника.",
   "governance": "Дискусије о управљању",
+  "live_rooms": "Собе уживо",
   "messages": "Поруке",
+  "person_picker.change": "Промени",
+  "person_picker.chosen": "Изабрано",
+  "person_picker.count": "Пронађена је {count} особа | Пронађене су {count} особе | Пронађено је {count} особа",
+  "person_picker.failed": "Претрага се није учитала. Покушајте поново.",
+  "person_picker.label": "Пронађи особу",
+  "person_picker.more": "Одговара још људи. Упишите већи део имена.",
+  "person_picker.none": "Није пронађена ниједна особа",
+  "person_picker.placeholder": "Упишите име",
+  "person_picker.remove": "Уклони: {name}",
+  "person_picker.remove_short": "Уклони",
+  "person_picker.results": "Пронађени људи",
+  "person_picker.searching": "Тражи се…",
   "public": "Јавне дискусије",
   "title": "Заједница"
 }

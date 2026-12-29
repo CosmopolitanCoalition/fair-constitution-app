@@ -1,0 +1,23 @@
+{
+  "cpo_circle_empty": "V tomto okruhu zatím nikdo není. Přidejte někoho podle e-mailové adresy.",
+  "cpo_empty_body": "Výše napište příspěvek a vyberte, kdo ho čte. Zobrazují se tu také příspěvky lidí a skupin, ke kterým patříte.",
+  "cpo_empty_sources_body": "Vyberte Všechny zdroje nebo jiný zdroj a uvidíte další příspěvky.",
+  "lpo_following_none_body": "Otevřete článek autora, který se vám líbí, a na jeho stránce stiskněte Sledovat. Nové články autora se pak zobrazí tady.",
+  "lpo_none_body": "Začněte článek názvem. Zůstane konceptem, který čtete jen vy, dokud ho nezveřejníte.",
+  "lpo_not_ready_t": "Články nejsou připravené",
+  "mdc_empty_uses": "Nechte prázdné, pokud se má použít {n}.",
+  "mdc_held_none_body": "Server se tady zobrazí, jakmile si stáhne obrázek nebo video z některého vašeho příspěvku.",
+  "olc_channels_none_b": "Níže přidejte poštovní účet nebo telefonní službu. Zprávy od lidí mimo síť uzlů pak budou chodit sem.",
+  "olc_channels_none_t": "Zatím žádné kanály",
+  "olc_no_account_b": "Připojte poštovní účet v části Služby. Pak ho tady přidejte jako kanál.",
+  "olc_none_t": "Zatím žádná vlákna",
+  "opq_add": "Přidat",
+  "opq_no_posts_body": "Výše napište příspěvek a uložte ho. Čeká tady na schválení a na svůj čas.",
+  "share_none_body": "Konverzace začne, když v části Zprávy napíšete nějaké osobě nebo do místnosti.",
+  "sit_analytics_none_t": "Není připojena žádná analytika",
+  "sit_no_pictures_b": "Níže přidejte obrázek. Pak ho může zobrazit blok s obrázkem.",
+  "sit_no_pictures_t": "Zatím žádné obrázky",
+  "sites_no_owner_b": "Nemáte žádný profil, domácnost ani organizaci, které by tu mohly mít web.",
+  "sites_no_owner_t": "Není pro co vytvořit web",
+  "sites_not_ready_t": "Weby nejsou připravené"
+}

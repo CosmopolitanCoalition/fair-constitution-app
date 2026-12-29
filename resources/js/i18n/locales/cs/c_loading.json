@@ -1,6 +1,8 @@
 {
   "dismiss": "Zavřít",
   "failed": "Požadavek nebylo možné dokončit. Zkuste to prosím znovu.",
+  "go_back": "Zpět",
+  "home": "Domů",
   "loading": "Načítání…",
   "refresh": "Obnovte stránku a zkuste to znovu",
   "slow": "Stále se načítá…",

@@ -1,0 +1,6 @@
+{
+  "note_lan": "Ez a hivatkozás az otthoni hálózati címét használja, hogy telefonról is megnyitható legyen.",
+  "note_localhost_only": "Ez a hivatkozás csak ezen a számítógépen működik. Nyissa meg ezt az oldalt az otthoni hálózati címről, vagy állítsa be az elérést.",
+  "qr_label": "A háztartás hivatkozásának QR-kódja",
+  "qr_summary": "A hivatkozás megjelenítése QR-kódként"
+}

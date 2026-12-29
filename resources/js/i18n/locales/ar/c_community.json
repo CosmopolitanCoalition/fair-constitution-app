@@ -1,6 +1,6 @@
 {
   "association_scope": "تُعرض المناقشات من الأماكن المرتبطة بمحل إقامتك.",
-  "governance": "مناقشات الحوكمة",
+  "governance": "نقاشات الحكم",
   "live_rooms": "الغرف المباشرة",
   "messages": "الرسائل",
   "person_picker.change": "تغيير",
@@ -15,6 +15,6 @@
   "person_picker.remove_short": "إزالة",
   "person_picker.results": "الأشخاص الذين عُثر عليهم",
   "person_picker.searching": "جارٍ البحث…",
-  "public": "مناقشات عامة",
+  "public": "نقاشات عامة",
   "title": "المجتمع"
 }

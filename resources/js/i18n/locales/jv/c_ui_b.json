@@ -1,13 +1,13 @@
 {
-  "law_diff.added": "ditambahake: ",
-  "law_diff.label": "owahan teks undang-undang",
+  "law_diff.added": "ditambah: ",
+  "law_diff.label": "Owah-owahan teks undang-undang",
   "law_diff.removed": "dibusak: ",
-  "planned_banner.default_body": "Bagéan donya iki dirancang sadurunge pembangunan. Durung ana sing aktif, lan ora ana dhuwit nyata ing kene.",
-  "planned_banner.title": "Direncanaake — pratinjau.",
-  "selection_identity.aria_org": "cathetan organisasi kanggo {name}, referensi {id}",
-  "selection_identity.aria_profile": "profil umum kanggo {name}, referensi {id}",
-  "selection_identity.org_reference": "referensi organisasi:",
-  "selection_identity.organization_record": "cathetan organisasi",
-  "selection_identity.profile_reference": "referensi profil:",
-  "selection_identity.public_profile": "profil umum"
+  "planned_banner.default_body": "Bagean donya iki dirancang sadurunge dibangun. Ing kene durung ana sing aktif, lan ora ana dhuwit nyata ing ngendi wae.",
+  "planned_banner.title": "Direncanakake: pratinjau.",
+  "selection_identity.aria_org": "Cathetan organisasi kanggo {name}, referensi {id}",
+  "selection_identity.aria_profile": "Profil publik kanggo {name}, referensi {id}",
+  "selection_identity.org_reference": "Referensi organisasi:",
+  "selection_identity.organization_record": "Cathetan organisasi",
+  "selection_identity.profile_reference": "Referensi profil:",
+  "selection_identity.public_profile": "Profil publik"
 }

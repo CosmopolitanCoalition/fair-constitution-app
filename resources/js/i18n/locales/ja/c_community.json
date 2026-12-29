@@ -1,6 +1,6 @@
 {
-  "association_scope": "あなたの居住協会の討論を表示しています。",
-  "governance": "ガバナンス討論",
+  "association_scope": "居住による所属先の話し合いを表示しています。",
+  "governance": "統治に関する話し合い",
   "live_rooms": "ライブ中のルーム",
   "messages": "メッセージ",
   "person_picker.change": "変更",
@@ -15,6 +15,6 @@
   "person_picker.remove_short": "外す",
   "person_picker.results": "見つかった人",
   "person_picker.searching": "検索中…",
-  "public": "公開討論",
+  "public": "公開の話し合い",
   "title": "コミュニティ"
 }

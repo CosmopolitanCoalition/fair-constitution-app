@@ -1,0 +1,23 @@
+{
+  "cpo_circle_empty": "Ingen är med i den här kretsen än. Lägg till en person med personens e-postadress.",
+  "cpo_empty_body": "Skriv ett inlägg ovan och välj vem som får läsa det. Inlägg från personer och grupper som du hör till visas också här.",
+  "cpo_empty_sources_body": "Välj Alla källor, eller en annan källa, för att se fler inlägg.",
+  "lpo_following_none_body": "Öppna en artikel av en skribent du gillar och tryck på Följ på artikelns sida. Skribentens nya artiklar visas sedan här.",
+  "lpo_none_body": "Börja en artikel med en titel. Den förblir ett utkast som bara du läser tills du publicerar den.",
+  "lpo_not_ready_t": "Artiklar är inte redo",
+  "mdc_empty_uses": "Lämna det tomt för att använda {n}.",
+  "mdc_held_none_body": "En server visas här när den har hämtat en bild eller en video från ett av dina inlägg.",
+  "olc_channels_none_b": "Lägg till ett e-postkonto eller en telefontjänst nedan. Då kommer meddelanden från personer utanför nodnätet in här.",
+  "olc_channels_none_t": "Inga kanaler än",
+  "olc_no_account_b": "Anslut ett e-postkonto under Tjänster. Lägg sedan till det här som en kanal.",
+  "olc_none_t": "Inga trådar än",
+  "opq_add": "Lägg till",
+  "opq_no_posts_body": "Skriv ett inlägg ovan och spara det. Det väntar här på sitt godkännande och sin tid.",
+  "share_none_body": "En konversation börjar när du skriver till en person eller ett rum under Meddelanden.",
+  "sit_analytics_none_t": "Ingen statistik ansluten",
+  "sit_no_pictures_b": "Lägg till en bild nedan. Sedan kan ett bildblock visa den.",
+  "sit_no_pictures_t": "Inga bilder än",
+  "sites_no_owner_b": "Du har ingen profil, inget hushåll och ingen organisation som kan ha en webbplats här.",
+  "sites_no_owner_t": "Ingen webbplats att skapa",
+  "sites_not_ready_t": "Webbplatser är inte redo"
+}

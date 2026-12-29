@@ -18,8 +18,8 @@
   "home.intro_root": "{name} је цео свет ове инстанце.",
   "home.largest_inside": "Највећа места унутар",
   "home.open_map": "Отвори мапу",
-  "home.people_count": "{n} људи",
-  "home.people_live": "Овде живи око {people} људи.",
+  "home.people_count": "{n} особа | {n} особе | {n} особа",
+  "home.people_live": "Овде живи око {people} особе. | Овде живи око {people} особе. | Овде живи око {people} особа.",
   "home.places_inside_title": "Места унутра",
   "home.population_unmeasured": "становништво није измерено",
   "home.region_dataset": "Регион и скуп података",
@@ -28,6 +28,6 @@
   "home.stat_people": "људи",
   "home.stat_places_inside": "места унутра",
   "home.stat_reach_unmeasured": "досег још није измерен",
-  "home.stat_seats": "места у свом законодавном телу",
+  "home.stat_seats": "мандата у законодавном телу",
   "home.take_part": "Учествовајте"
 }

@@ -1,10 +1,10 @@
 {
-  "dismiss": "I-dismiss",
-  "failed": "Hindi nakumpleto ang hiling. Pakisubukan muli.",
+  "dismiss": "Isara",
+  "failed": "Hindi nakumpleto ang kahilingan. Pakisubukan muli.",
   "go_back": "Bumalik",
   "home": "Home",
   "loading": "Naglo-load…",
   "refresh": "I-refresh para subukan muli",
   "slow": "Naglo-load pa rin…",
-  "start_failed": "Hindi mabuksan ang pahina."
+  "start_failed": "Hindi nabuksan ang pahina."
 }

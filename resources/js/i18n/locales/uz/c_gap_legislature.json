@@ -1,7 +1,7 @@
 {
   "election_kind.executive": "ijro etuvchi organ saylovi",
   "election_kind.general": "umumiy saylov",
-  "election_kind.judicial": "sud hokimiyati saylovi",
+  "election_kind.judicial": "sudyalar saylovi",
   "election_kind.org_board_owner": "boshqaruv kengashi saylovi (egalar o'rinlari)",
   "election_kind.org_board_worker": "boshqaruv kengashi saylovi (xodimlar o'rinlari)",
   "election_kind.referendum": "referendum",

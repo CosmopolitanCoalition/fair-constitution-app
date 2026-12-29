@@ -1,7 +1,20 @@
 {
-  "association_scope": "បង្ហាញការពិភាក្សាពីសមាគមលំនៅឋានរបស់អ្នក។",
+  "association_scope": "កំពុងបង្ហាញការពិភាក្សាពីទំនាក់ទំនងទីលំនៅរបស់អ្នក។",
   "governance": "ការពិភាក្សាអំពីអភិបាលកិច្ច",
+  "live_rooms": "បន្ទប់សន្ទនាផ្ទាល់",
   "messages": "សារ",
+  "person_picker.change": "ប្តូរ",
+  "person_picker.chosen": "បានជ្រើសរើស",
+  "person_picker.count": "រកឃើញមនុស្ស {count} នាក់",
+  "person_picker.failed": "ការស្វែងរកមិនបានផ្ទុកទេ។ ព្យាយាមម្តងទៀត។",
+  "person_picker.label": "ស្វែងរកមនុស្ស",
+  "person_picker.more": "មានមនុស្សច្រើនទៀតដែលត្រូវគ្នា។ វាយឈ្មោះបន្ថែម។",
+  "person_picker.none": "រកមិនឃើញមនុស្សណាទេ",
+  "person_picker.placeholder": "វាយឈ្មោះ",
+  "person_picker.remove": "ដក {name} ចេញ",
+  "person_picker.remove_short": "ដកចេញ",
+  "person_picker.results": "មនុស្សដែលរកឃើញ",
+  "person_picker.searching": "កំពុងស្វែងរក…",
   "public": "ការពិភាក្សាសាធារណៈ",
   "title": "សហគមន៍"
 }

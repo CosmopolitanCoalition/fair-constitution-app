@@ -1,0 +1,34 @@
+{
+  "file_private": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "github_notice": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "guest_edit": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "long_report": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "long_report_hint": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "open_github": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "sign_in_private": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "storage_unavailable": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  }
+}

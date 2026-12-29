@@ -1,17 +1,17 @@
 {
   "app_footer.accessibility": "ተደራሽነት",
-  "app_footer.instance_line": "ተቋም፦ {host} · ለ {authoritativeFor} ስልጣን ያለው",
-  "app_footer.report_issue": "ችግርን ሪፖርት አድርግ",
-  "app_footer.verified": "የተረጋገጠ",
+  "app_footer.instance_line": "ኖድ፦ {host} · ዋና መዝገብ የሚይዝለት፦ {authoritativeFor}",
+  "app_footer.report_issue": "ችግር ሪፖርት አድርግ",
+  "app_footer.verified": "ተረጋግጧል",
   "app_shell.settings": "ቅንብሮች",
-  "app_shell_v2.guest_after": "— ነዋሪነትዎ ሲረጋገጥ ይናገሩ፣ ይምረጡ እና ለሥልጣን ይወዳደሩ።",
+  "app_shell_v2.guest_after": "፦ ነዋሪነትዎ ሲረጋገጥ ይናገሩ፣ ድምፅ ይስጡ፣ ለሥልጣንም ይወዳደሩ።",
   "app_shell_v2.guest_public": "እነዚህ የስብሰባ ሂደቶች ይፋዊ መዝገብ ናቸው (Art. II §2)።",
   "app_shell_v2.guest_signup": "ለመሳተፍ ይመዝገቡ",
-  "app_shell_v2.guest_title": "እንደ እንግዳ እያዩ ነው",
+  "app_shell_v2.guest_title": "እንደ እንግዳ እየተመለከቱ ነው",
   "app_shell_v2.log_in": "ግባ",
   "app_shell_v2.log_out": "ውጣ",
   "app_shell_v2.paired_screen": "{device}፣ የ{node} ስክሪን",
   "app_shell_v2.paired_screen_room": "{device} በ{room}፣ የ{node} ስክሪን",
-  "app_shell_v2.register": "ይመዝገቡ",
+  "app_shell_v2.register": "ተመዝገብ",
   "app_shell_v2.settings": "ቅንብሮች"
 }

@@ -1,7 +1,20 @@
 {
   "association_scope": "ඔබේ පදිංචිය සම්බන්ධ සංගම්වල සාකච්ඡා පෙන්වයි.",
   "governance": "පාලන සාකච්ඡා",
+  "live_rooms": "සජීවී කාමර",
   "messages": "පණිවිඩ",
+  "person_picker.change": "වෙනස් කරන්න",
+  "person_picker.chosen": "තෝරා ඇත",
+  "person_picker.count": "හමු වූ අය: {count} | හමු වූ අය: {count}",
+  "person_picker.failed": "සෙවීම පූරණය වූයේ නැත. නැවත උත්සාහ කරන්න.",
+  "person_picker.label": "පුද්ගලයෙකු සොයන්න",
+  "person_picker.more": "තවත් අය ගැළපේ. නමෙන් තවත් කොටසක් ටයිප් කරන්න.",
+  "person_picker.none": "කිසිවෙක් හමු නොවීය",
+  "person_picker.placeholder": "නමක් ටයිප් කරන්න",
+  "person_picker.remove": "{name} ඉවත් කරන්න",
+  "person_picker.remove_short": "ඉවත් කරන්න",
+  "person_picker.results": "හමු වූ අය",
+  "person_picker.searching": "සොයමින්…",
   "public": "පොදු සාකච්ඡා",
   "title": "ප්‍රජාව"
 }

@@ -10,6 +10,8 @@
   "app_shell_v2.guest_title": "Vendégként tekinteti a tartalmat",
   "app_shell_v2.log_in": "Bejelentkezés",
   "app_shell_v2.log_out": "Kijelentkezés",
+  "app_shell_v2.paired_screen": "{device}, a következő képernyője: {node}",
+  "app_shell_v2.paired_screen_room": "{device} itt: {room}, a következő képernyője: {node}",
   "app_shell_v2.register": "Regisztráció",
   "app_shell_v2.settings": "Beállítások"
 }

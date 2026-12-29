@@ -10,6 +10,8 @@
   "app_shell_v2.guest_title": "Zobrazujete obsah jako host",
   "app_shell_v2.log_in": "Přihlásit se",
   "app_shell_v2.log_out": "Odhlásit se",
+  "app_shell_v2.paired_screen": "{device}, obrazovka, vlastník: {node}",
+  "app_shell_v2.paired_screen_room": "{device}, umístění: {room}, obrazovka, vlastník: {node}",
   "app_shell_v2.register": "Registrovat",
   "app_shell_v2.settings": "Nastavení"
 }

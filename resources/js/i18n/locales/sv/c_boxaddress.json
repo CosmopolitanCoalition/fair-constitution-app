@@ -1,0 +1,6 @@
+{
+  "note_lan": "Den här länken använder din adress i hemnätverket så att telefoner kan öppna den.",
+  "note_localhost_only": "Den här länken fungerar bara på den här datorn. Öppna sidan från adressen i hemnätverket, eller ställ in Åtkomst.",
+  "qr_label": "QR-kod för hushållets länk",
+  "qr_summary": "Visa länken som QR-kod"
+}

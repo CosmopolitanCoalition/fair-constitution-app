@@ -1,0 +1,19 @@
+{
+  "board_seat": "මණ්ඩල ආසනය",
+  "cite_finalist_cutoff": "CLK-21 · අවසන් අපේක්ෂකයන් තෝරන අවස්ථාව",
+  "cite_finalist_cutoff_art": "CLK-21 · අවසන් අපේක්ෂකයන් තෝරන අවස්ථාව · Art. II §2",
+  "cite_reg_closed": "CLK-18 · අවසන් අපේක්ෂකයන් තෝරන අවස්ථාවේ වැසේ · ප්‍රතිඵල සහතික කළ විට නැවත විවෘත වේ",
+  "cite_reg_open": "CLK-18 · අවසන් ප්‍රතිඵල සහතික කළ දා සිට විවෘතයි",
+  "codet_below_first": "0 (පළමු සේවක ආසනයට පහළින්)",
+  "codet_owner_seats": "හිමිකරුවන්ගේ ආසන",
+  "codet_w_means": "W යනු සේවකයන් ගණනයි. සූත්‍රය අදාළ වන්නේ සේවකයන් {min} සිටය. | W යනු සේවකයන් ගණනයි. සූත්‍රය අදාළ වන්නේ සේවකයන් {min} සිටය.",
+  "codet_worker_seats": "සේවක ආසන",
+  "holder_organization": "සංවිධානය",
+  "holder_person": "පුද්ගලයා",
+  "holder_place": "ස්ථානය",
+  "none": "කිසිවක් නැත",
+  "not_counted": "ගණන් කර නැත",
+  "not_set": "සකසා නැත",
+  "profile_short": "පැතිකඩ …{ref}",
+  "structure_chip": "ව්‍යුහය: {name}"
+}

@@ -23,7 +23,7 @@
   "nature.informational.text": "Měření",
   "nature.reality.hint": "Věrně zaznamenaná geografie — obvykle přijmout.",
   "nature.reality.text": "Reálný svět",
-  "nature.structural.hint": "Samotný strom je chybný — zadejte akci.",
+  "nature.structural.hint": "Chybný je samotný strom. Je potřeba to řešit.",
   "nature.structural.text": "Strukturální",
   "orphaned_rows.label": "Osirelé řádky",
   "orphaned_rows.measures": "Aktivní jurisdikce bez aktivního nadřazeného prvku — buď bez nadřazeného vůbec, nebo s takovým, který byl odstraněn.",

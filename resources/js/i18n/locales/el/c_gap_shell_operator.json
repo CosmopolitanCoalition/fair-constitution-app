@@ -4,12 +4,14 @@
   "app_footer.report_issue": "Αναφορά προβλήματος",
   "app_footer.verified": "επαληθευμένο",
   "app_shell.settings": "Ρυθμίσεις",
-  "app_shell_v2.guest_after": "— μιλήστε, ψηφίστε και τεθείτε υποψήφιος μόλις επιβεβαιωθεί η κατοικία σας.",
+  "app_shell_v2.guest_after": ": μιλήστε, ψηφίστε και θέστε υποψηφιότητα για αξίωμα μόλις επιβεβαιωθεί ο τόπος κατοικίας σας.",
   "app_shell_v2.guest_public": "Αυτές οι διαδικασίες αποτελούν δημόσιο αρχείο (Art. II §2).",
   "app_shell_v2.guest_signup": "Εγγραφείτε για να συμμετάσχετε",
   "app_shell_v2.guest_title": "Πλοηγείτε ως επισκέπτης",
   "app_shell_v2.log_in": "Σύνδεση",
   "app_shell_v2.log_out": "Αποσύνδεση",
+  "app_shell_v2.paired_screen": "{device}, οθόνη της ενότητας {node}",
+  "app_shell_v2.paired_screen_room": "{device} στην ομάδα {room}, οθόνη της ενότητας {node}",
   "app_shell_v2.register": "Εγγραφή",
   "app_shell_v2.settings": "Ρυθμίσεις"
 }

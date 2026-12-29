@@ -1,7 +1,20 @@
 {
   "association_scope": "A lakóhelyedhez tartozó egyesületek vitái.",
   "governance": "Kormányzati viták",
+  "live_rooms": "Élő hívószobák",
   "messages": "Üzenetek",
+  "person_picker.change": "Módosítás",
+  "person_picker.chosen": "Kiválasztva",
+  "person_picker.count": "{count} személy található | {count} személy található",
+  "person_picker.failed": "A keresés nem töltődött be. Próbálja újra.",
+  "person_picker.label": "Személy keresése",
+  "person_picker.more": "Több személy is megfelel. Írjon be többet a névből.",
+  "person_picker.none": "Nem található ilyen személy",
+  "person_picker.placeholder": "Írjon be egy nevet",
+  "person_picker.remove": "Eltávolítás: {name}",
+  "person_picker.remove_short": "Eltávolítás",
+  "person_picker.results": "Megtalált személyek",
+  "person_picker.searching": "Keresés…",
   "public": "Nyilvános viták",
   "title": "Közösség"
 }

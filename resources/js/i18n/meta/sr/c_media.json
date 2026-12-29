@@ -81,7 +81,7 @@
   },
   "narrated": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "next_film": {
     "status": "machine",
@@ -93,7 +93,7 @@
   },
   "port_note": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "poster_label": {
     "status": "machine",

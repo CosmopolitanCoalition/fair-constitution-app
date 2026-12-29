@@ -2,8 +2,8 @@
   "election_kind.executive": "yürütme organı seçimi",
   "election_kind.general": "genel seçim",
   "election_kind.judicial": "yargı seçimi",
-  "election_kind.org_board_owner": "yönetim kurulu seçimi (sahip sandalyeleri)",
-  "election_kind.org_board_worker": "yönetim kurulu seçimi (işçi sandalyeleri)",
+  "election_kind.org_board_owner": "yönetim kurulu seçimi (sahip üyelikleri)",
+  "election_kind.org_board_worker": "yönetim kurulu seçimi (çalışan üyelikleri)",
   "election_kind.referendum": "referandum",
   "election_kind.restoration": "yönetimin yeniden kurulması seçimi",
   "election_kind.special": "ara seçim"

@@ -1,6 +1,6 @@
 {
-  "association_scope": "Es werden Diskussionen Ihrer Wohnsitz-Vereinigungen angezeigt.",
-  "governance": "Governance-Diskussionen",
+  "association_scope": "Es werden Diskussionen aus den Zuordnungen Ihres Wohnsitzes gezeigt.",
+  "governance": "Politische Diskussionen",
   "live_rooms": "Live-Räume",
   "messages": "Nachrichten",
   "person_picker.change": "Ändern",
