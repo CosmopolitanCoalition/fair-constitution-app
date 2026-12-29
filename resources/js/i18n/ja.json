@@ -1,21 +1,21 @@
 {
     "app": {
         "name": "World of Statecraft",
-        "skip": "メインコンテンツへスキップ"
+        "skip": "本文へ移動"
     },
     "header": {
         "language": "言語",
-        "persona": "有効なペルソナと役割"
+        "persona": "現在の人物と役割"
     },
     "nav": {
         "home": "ホーム"
     },
     "footer": {
-        "audit": "監査 #{n} · チェーン済み"
+        "audit": "監査 #{n} · チェーンに記録済み"
     },
     "demo": {
-        "label": "モックアップ操作 — デモ専用。アプリケーションの一部ではありません",
-        "rtl": "RTL反転",
+        "label": "試作画面の操作：デモ専用で、アプリの一部ではありません",
+        "rtl": "左右反転（RTL）",
         "pseudo": "疑似ロケール",
         "session_notice_title": "デモの世界",
         "session_notice_body": "ここで行う変更は、すべてこのセッションの間だけ有効です。ログアウトするか、セッションが終わると、元に戻ります。",

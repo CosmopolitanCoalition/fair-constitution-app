@@ -799,7 +799,7 @@
   "step5_simulate.dial_this_run": "આ રન: વસ્તીનો નમૂનો {pct}%, પ્રમાણ {floor}. રન બને ત્યારે પ્રમાણ નક્કી થઈ જાય છે.",
   "step5_simulate.enumerating": "આ તબક્કાની કામની યાદી બને છે…",
   "step5_simulate.err_refused": "નકારાયું (HTTP {status}).",
-  "step5_simulate.eta": "ETA {eta}",
+  "step5_simulate.eta": "અંદાજિત સમય: {eta}",
   "step5_simulate.eta_measuring": "(મપાય છે)",
   "step5_simulate.exclusions_confirm": "પગલું 5 નોંધાયેલા અપવાદો સાથે પૂરું કરો.\n\n{total} કાર્યવિસ્તાર ચકાસણીમાં પાસ થયો નથી. નીચેની બાકી યાદી સેટઅપ પૂરું થવાની નોંધમાં લખાય છે. તે તૈયાર હોવાનો મૂક દાવો ક્યારેય નથી.\n\n{list}{more}\n\nઆગળ વધવું છે? | પગલું 5 નોંધાયેલા અપવાદો સાથે પૂરું કરો.\n\n{total} કાર્યવિસ્તારો ચકાસણીમાં પાસ થયા નથી. નીચેની બાકી યાદી સેટઅપ પૂરું થવાની નોંધમાં લખાય છે. તે તૈયાર હોવાનો મૂક દાવો ક્યારેય નથી.\n\n{list}{more}\n\nઆગળ વધવું છે?",
   "step5_simulate.exclusions_more": "\n… અને બીજા {count}",

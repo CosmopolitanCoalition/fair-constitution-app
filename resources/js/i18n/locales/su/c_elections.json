@@ -1,7 +1,7 @@
 {
   "board.board_label": "Panitia",
   "board.bootstrap_body": "Panitia ieu aya ngan pikeun ngajalankeun pamilihan kahiji. Badan législatif anu geus calik kudu nunjuk panitia anu bener, anu nétral sacara pulitik, salaku bagian tina sidang-sidang mimitina.",
-  "board.bootstrap_suffix": " (bootstrap)",
+  "board.bootstrap_suffix": " (mangsa awal)",
   "board.bootstrap_title": "Panitia pamilihan awal: samentara · pangganti geus diantrekeun.",
   "board.cancel": "Batalkeun",
   "board.cert_empty": "Teu aya anu nungguan pangesahan. Itungan muncul di dieu pas mangsa surat sora peringkat ditutup.",
@@ -257,5 +257,5 @@
   "results.tab_running_title": "Tabulasi: itungan langsung keur jalan.",
   "results.title": "Hasil: {race}",
   "results.write_in_note_n": "{names} asup salaku calon anu ditulis ku pamilih jeung ditabulasi sarua pisan. Pindahan ngalir terus sapertos anu séjén.",
-  "results.write_in_tag": "write-in"
+  "results.write_in_tag": "ditulis ku pamilih"
 }

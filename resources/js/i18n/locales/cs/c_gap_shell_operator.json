@@ -1,17 +1,17 @@
 {
   "app_footer.accessibility": "Přístupnost",
-  "app_footer.instance_line": "Instance: {host} · autoritativní pro {authoritativeFor}",
+  "app_footer.instance_line": "Uzel: {host} · autoritativní pro: {authoritativeFor}",
   "app_footer.report_issue": "Nahlásit problém",
   "app_footer.verified": "ověřeno",
   "app_shell.settings": "Nastavení",
-  "app_shell_v2.guest_after": "— mluvte, hlasujte a kandidujte do úřadu, jakmile bude vaše bydliště potvrzeno.",
-  "app_shell_v2.guest_public": "Tato řízení jsou veřejný záznam (Art. II §2).",
-  "app_shell_v2.guest_signup": "Zaregistrujte se a zapojte se",
-  "app_shell_v2.guest_title": "Zobrazujete obsah jako host",
+  "app_shell_v2.guest_after": ": mluvte, hlasujte a kandidujte, jakmile bude vaše bydliště potvrzeno.",
+  "app_shell_v2.guest_public": "Toto jednání je veřejným záznamem (Art. II §2).",
+  "app_shell_v2.guest_signup": "Vytvořit účet a zapojit se",
+  "app_shell_v2.guest_title": "Prohlížíte si aplikaci jako host",
   "app_shell_v2.log_in": "Přihlásit se",
   "app_shell_v2.log_out": "Odhlásit se",
   "app_shell_v2.paired_screen": "{device}, obrazovka, vlastník: {node}",
   "app_shell_v2.paired_screen_room": "{device}, umístění: {room}, obrazovka, vlastník: {node}",
-  "app_shell_v2.register": "Registrovat",
+  "app_shell_v2.register": "Vytvořit účet",
   "app_shell_v2.settings": "Nastavení"
 }

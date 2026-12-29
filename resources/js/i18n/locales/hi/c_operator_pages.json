@@ -613,7 +613,7 @@
   "roles.meter_b_threshold": "घटक इकाइयों का विशेष बहुमत",
   "roles.meter_b_who": "घटक इकाइयों की विधायिकाएँ, विशेष बहुमत से (कई प्रशासनिक इकाइयों का मतदान)",
   "roles.meter_c_applies": "सिर्फ़ वे चैनल जो किसी साथी नोड के ज़ोन में काम करते हैं: broker.dns, authority.grant",
-  "roles.meter_c_chip": "Meter C",
+  "roles.meter_c_chip": "मीटर C",
   "roles.meter_c_name": "साथ में प्रभावित साथी नोड",
   "roles.meter_c_threshold": "सर्वसम्मति (कोई भी एक साथी नोड मना कर सकता है)",
   "roles.meter_c_title": "किसी साथी नोड के ज़ोन में काम करता है: प्रभावित साथी नोड की सहमति ज़रूरी है",

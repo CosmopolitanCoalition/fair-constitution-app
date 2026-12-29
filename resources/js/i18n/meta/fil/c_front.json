@@ -217,11 +217,11 @@
   },
   "login.field_email": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "login.field_password": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "login.head_title": {
     "status": "machine",
@@ -341,7 +341,7 @@
   },
   "material_edit.track_label": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "material_manager.action_label": {
     "status": "machine",
@@ -673,7 +673,7 @@
   },
   "ticket.triage": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "ticket.triage_note": {
     "status": "machine",
@@ -681,7 +681,7 @@
   },
   "tickets.filter": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "tickets.intro_operator": {
     "status": "machine",
@@ -709,7 +709,7 @@
   },
   "tickets.off_queue": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "tickets.status_all": {
     "status": "machine",
@@ -729,7 +729,7 @@
   },
   "tickets.title_operator": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "tickets.title_self": {
     "status": "machine",
@@ -773,7 +773,7 @@
   },
   "video_library.about_2_after": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "video_library.about_2_before": {
     "status": "machine",
@@ -865,7 +865,7 @@
   },
   "video_manager.master_label": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "video_manager.no_films": {
     "status": "machine",
@@ -881,7 +881,7 @@
   },
   "video_manager.progress_line": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "video_manager.replace_master_label": {
     "status": "machine",

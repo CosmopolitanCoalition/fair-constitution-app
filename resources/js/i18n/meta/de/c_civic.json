@@ -145,7 +145,7 @@
   },
   "home.countdown": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "home.feed_loading": {
     "status": "machine",
@@ -549,7 +549,7 @@
   },
   "my_record.tab_wallet": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "my_record.tablist_label": {
     "status": "machine",
@@ -561,7 +561,7 @@
   },
   "my_record.wallet": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "my_record.wallet_gloss": {
     "status": "machine",
@@ -1201,7 +1201,7 @@
   },
   "residency.in_parent": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "residency.instant_note": {
     "status": "machine",

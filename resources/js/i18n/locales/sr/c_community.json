@@ -1,6 +1,6 @@
 {
-  "association_scope": "Приказују се дискусије из ваших удружења становника.",
-  "governance": "Дискусије о управљању",
+  "association_scope": "Приказују се расправе из места којима припадате по пребивалишту.",
+  "governance": "Расправе о управљању",
   "live_rooms": "Собе уживо",
   "messages": "Поруке",
   "person_picker.change": "Промени",
@@ -15,6 +15,6 @@
   "person_picker.remove_short": "Уклони",
   "person_picker.results": "Пронађени људи",
   "person_picker.searching": "Тражи се…",
-  "public": "Јавне дискусије",
+  "public": "Јавне расправе",
   "title": "Заједница"
 }

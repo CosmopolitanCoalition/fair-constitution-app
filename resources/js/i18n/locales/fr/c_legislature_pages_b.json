@@ -275,6 +275,8 @@
   "type_b_districts.integ_unknown": "? Intégrité",
   "type_b_districts.issues": "{count} problème | {count} problèmes",
   "type_b_districts.key_space": "Espace",
+  "type_b_districts.layer_missing_children": "Les lieux de cette carte ne sont pas encore chargés.",
+  "type_b_districts.layer_try_again": "Réessayer",
   "type_b_districts.leaf_col_drawn": "Circonscription tracée",
   "type_b_districts.leaf_intro_after": "sièges sont découpés dans son territoire : choisissez une méthode ci-dessus et cliquez sur ⚡ Tracé auto, ou choisissez ✏️ Tracé manuel.",
   "type_b_districts.leaf_intro_before": "Zone non divisée : aucune unité fille. Ses",

@@ -37,7 +37,7 @@
   },
   "home.fact_continent": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "home.fact_income_group": {
     "status": "machine",

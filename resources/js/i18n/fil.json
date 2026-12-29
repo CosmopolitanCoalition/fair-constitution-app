@@ -1,21 +1,21 @@
 {
     "app": {
         "name": "World of Statecraft",
-        "skip": "Laktawan papunta sa pangunahing nilalaman"
+        "skip": "Lumaktaw sa pangunahing nilalaman"
     },
     "header": {
         "language": "Wika",
-        "persona": "Aktibong persona at papel"
+        "persona": "Aktibong persona at tungkulin"
     },
     "nav": {
         "home": "Home"
     },
     "footer": {
-        "audit": "Awdit #{n} · naka-chain"
+        "audit": "Awdit #{n} · nakakawing"
     },
     "demo": {
-        "label": "Mga kontrol ng mockup — demo lamang, hindi bahagi ng aplikasyon",
-        "rtl": "RTL flip",
+        "label": "Mga kontrol ng mockup: pang-demo lang, hindi bahagi ng application",
+        "rtl": "Baligtarin sa RTL",
         "pseudo": "Pseudo-locale",
         "session_notice_title": "Mundong pang-demo",
         "session_notice_body": "Totoo para sa sesyong ito lang ang bawat pagbabagong gagawin mo rito. Ibinabalik ito sa dati kapag nag-sign out ka o kapag natapos ang sesyon.",

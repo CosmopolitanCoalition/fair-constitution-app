@@ -129,7 +129,7 @@
   },
   "meter_c": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "meter_c_title": {
     "status": "machine",

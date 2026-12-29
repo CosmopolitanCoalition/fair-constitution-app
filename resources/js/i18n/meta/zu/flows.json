@@ -17,7 +17,7 @@
   },
   "accumulate_revocable_approvals_live_stan_afa41758": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "accurate_resident_counts_seats_taxes_res_51f1e293": {
     "status": "machine",

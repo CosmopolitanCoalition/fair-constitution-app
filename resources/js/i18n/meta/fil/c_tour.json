@@ -149,7 +149,7 @@
   },
   "stop.2.title": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "stop.20.blurb": {
     "status": "machine",
@@ -389,7 +389,7 @@
   },
   "stop.47.title": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "stop.48.blurb": {
     "status": "machine",
@@ -477,7 +477,7 @@
   },
   "stop.57.title": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "stop.58.blurb": {
     "status": "machine",

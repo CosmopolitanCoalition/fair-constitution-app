@@ -21,7 +21,7 @@
   },
   "current_jurisdiction_card.adm_5": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "current_jurisdiction_card.adm_6": {
     "status": "machine",
@@ -81,7 +81,7 @@
   },
   "event_toasts.error": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "event_toasts.events": {
     "status": "machine",
@@ -133,7 +133,7 @@
   },
   "export_backup_panel.eta_label": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "export_backup_panel.finished": {
     "status": "machine",
@@ -373,7 +373,7 @@
   },
   "log_tail_panel.log_tail": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "log_tail_panel.no_log_output": {
     "status": "machine",
@@ -449,7 +449,7 @@
   },
   "review_issues_section.adm_3": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "review_issues_section.adm_4": {
     "status": "machine",
@@ -457,11 +457,11 @@
   },
   "review_issues_section.adm_5": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "review_issues_section.adm_6": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "review_issues_section.adm_level_n": {
     "status": "machine",
@@ -497,7 +497,7 @@
   },
   "review_issues_section.col_iso": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "review_issues_section.col_level": {
     "status": "machine",
@@ -613,7 +613,7 @@
   },
   "review_issues_section.source_territory_fallback": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "review_issues_section.sovereign_territories_title": {
     "status": "machine",
@@ -625,7 +625,7 @@
   },
   "review_issues_section.strategy_buffered": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "review_issues_section.strategy_direct": {
     "status": "machine",
@@ -633,7 +633,7 @@
   },
   "review_issues_section.strategy_orphan_or_pre_jk": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "review_issues_section.strategy_skip_ancestor": {
     "status": "machine",
@@ -673,7 +673,7 @@
   },
   "row_detail_panel.adm_3": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "row_detail_panel.adm_4": {
     "status": "machine",
@@ -681,7 +681,7 @@
   },
   "row_detail_panel.adm_5": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "row_detail_panel.adm_6": {
     "status": "machine",
@@ -697,7 +697,7 @@
   },
   "row_detail_panel.centroid_candidates": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "row_detail_panel.children": {
     "status": "machine",
@@ -721,7 +721,7 @@
   },
   "row_detail_panel.delta": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "row_detail_panel.found_at": {
     "status": "machine",
@@ -733,15 +733,15 @@
   },
   "row_detail_panel.inferred_territory_iso": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "row_detail_panel.km": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "row_detail_panel.km2_overlap": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "row_detail_panel.label_area_km2": {
     "status": "machine",
@@ -909,7 +909,7 @@
   },
   "stacked_progress_bars.eta": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "stacked_progress_bars.expected": {
     "status": "machine",

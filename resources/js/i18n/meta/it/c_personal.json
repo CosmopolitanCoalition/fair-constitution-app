@@ -2159,11 +2159,11 @@
   },
   "atb_bg_both": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "plan:claude-opus-5-6"
   },
   "atb_bg_both_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "plan:claude-opus-5-6"
   },
   "atb_bg_credit": {
     "status": "machine",
@@ -2171,7 +2171,7 @@
   },
   "atb_bg_credit_hint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "plan:claude-opus-5-6"
   },
   "atb_bg_intro": {
     "status": "machine",
@@ -2199,19 +2199,19 @@
   },
   "atb_bg_url": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "plan:claude-opus-5-6"
   },
   "atb_bg_url_hint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "plan:claude-opus-5-6"
   },
   "atb_bg_web": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "plan:claude-opus-5-6"
   },
   "atb_bg_web_note": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "plan:claude-opus-5-6"
   },
   "atb_boot_ready": {
     "status": "machine",
@@ -2336,7 +2336,7 @@
   },
   "atb_plain_ground_local": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "plan:claude-opus-5-6"
   },
   "atb_plain_ground_web": {
     "status": "machine",
@@ -4136,6 +4136,162 @@
   "bvc_voices_title": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
+  },
+  "bxc_connect": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bxc_helper_none": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bxc_helper_silent": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bxc_intro": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bxc_key_hide": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bxc_key_label": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bxc_key_show": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bxc_login_desc": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bxc_login_failed": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bxc_login_missing": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bxc_login_title": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bxc_louder": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bxc_mute": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bxc_mute_desc": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bxc_no_address": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bxc_no_sound": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bxc_operator_only": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bxc_output": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bxc_own": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bxc_own_hint": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bxc_own_label": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bxc_own_use": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bxc_password": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bxc_password_gone": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bxc_password_new": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bxc_password_once": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bxc_port": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bxc_qr_note": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bxc_qr_title": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bxc_quieter": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bxc_sound_missing": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bxc_sound_title": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bxc_test": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bxc_test_note": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bxc_title": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bxc_title_hint": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bxc_volume": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bxc_volume_unknown": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bxc_waiting": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "bxf_copies_title": {
     "status": "machine",
@@ -17524,6 +17680,38 @@
   "lrn_node_community_dormant_s1_do": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
+  },
+  "lrn_node_controls_learn": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "lrn_node_controls_not": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "lrn_node_controls_s1_detail": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "lrn_node_controls_s1_do": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "lrn_node_controls_s2_detail": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "lrn_node_controls_s2_do": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "lrn_node_controls_s3_detail": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "lrn_node_controls_s3_do": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "lrn_node_data_learn": {
     "status": "machine",

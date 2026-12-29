@@ -569,7 +569,7 @@
   },
   "case_detail.panel_jury": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "case_detail.pending": {
     "status": "machine",
@@ -817,7 +817,7 @@
   },
   "case_docket.stat_open": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "case_docket.submit_filing": {
     "status": "machine",
@@ -837,7 +837,7 @@
   },
   "cgc_detail.asset_label": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "cgc_detail.board_title": {
     "status": "machine",
@@ -1529,7 +1529,7 @@
   },
   "executive_home.conversion_basis": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "executive_home.conversion_title": {
     "status": "machine",
@@ -1609,7 +1609,7 @@
   },
   "judiciary_home.conversion_basis": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "judiciary_home.conversion_title": {
     "status": "machine",
@@ -2113,7 +2113,7 @@
   },
   "org_detail.f_website": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "org_detail.grant_before": {
     "status": "machine",
@@ -2125,7 +2125,7 @@
   },
   "org_detail.grant_period": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "org_detail.grant_task": {
     "status": "machine",
@@ -2405,7 +2405,7 @@
   },
   "org_detail.type_nonprofit": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "org_detail.type_political_party": {
     "status": "machine",
@@ -2421,7 +2421,7 @@
   },
   "org_detail.version_prefix": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "org_detail.withdraw": {
     "status": "machine",
@@ -2601,11 +2601,11 @@
   },
   "registry.type_field_label": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "registry.type_label": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "registry.worker_seats_required": {
     "status": "machine",
@@ -2685,7 +2685,7 @@
   },
   "transfers_conversions.f_rationale": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "transfers_conversions.f_reason": {
     "status": "machine",
@@ -2757,7 +2757,7 @@
   },
   "transfers_conversions.opt_nonprofit": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "transfers_conversions.opt_organization": {
     "status": "machine",

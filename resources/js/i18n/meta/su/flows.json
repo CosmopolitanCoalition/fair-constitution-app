@@ -1189,7 +1189,7 @@
   },
   "impeachment_censure_expulsion_1e1e483f": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "implement_charter_acts_rules_of_the_depa_1b1cf80f": {
     "status": "machine",

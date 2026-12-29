@@ -13,7 +13,7 @@
   },
   "advanced": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "applies_now": {
     "status": "machine",
@@ -53,15 +53,15 @@
   },
   "col.channel": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "col.consent": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "col.state": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "col.what": {
     "status": "machine",
@@ -77,7 +77,7 @@
   },
   "gate.blocked": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "gate.todo": {
     "status": "machine",
@@ -89,27 +89,27 @@
   },
   "kind.app_release": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "kind.constitutional_bump": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "kind.role_grant": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "kind.schema_bump": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "kind_governed": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "kind_self_asserted": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "manage_capabilities": {
     "status": "machine",
@@ -129,7 +129,7 @@
   },
   "meter_c": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "meter_c_title": {
     "status": "machine",
@@ -169,7 +169,7 @@
   },
   "nav.network": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "nav.node": {
     "status": "machine",

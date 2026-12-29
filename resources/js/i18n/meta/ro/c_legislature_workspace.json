@@ -105,7 +105,7 @@
   },
   "index.act_bootstrapping": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "index.act_critical_population": {
     "status": "machine",
@@ -113,7 +113,7 @@
   },
   "index.act_dormant": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "index.act_founded": {
     "status": "machine",
@@ -205,7 +205,7 @@
   },
   "index.election_final": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "index.election_finalist_cutoff": {
     "status": "machine",
@@ -249,7 +249,7 @@
   },
   "index.seats_ab": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "index.showing_largest": {
     "status": "machine",
@@ -417,7 +417,7 @@
   },
   "session_console.badge_absent": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "session_console.badge_compelled": {
     "status": "machine",
@@ -477,7 +477,7 @@
   },
   "session_console.motion_procedural": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "session_console.motion_replace_speaker": {
     "status": "machine",

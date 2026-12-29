@@ -24,7 +24,7 @@
   "board_elections.composition_invalid": "ဖွဲ့စည်းမှု မမှန်ကန်ပါ: ဘုတ်အဖွဲ့ မလုပ်ဆောင်မီ အလုပ်သမားဘက် ရွေးကောက်ပွဲ လိုအပ်သည်",
   "board_elections.count_rounds": "မဲရေတွက်သည့် အကျော့များ",
   "board_elections.default_schedule": "ဤအဖွဲ့အစည်းသည် အုပ်ချုပ်ရေးနယ်မြေ၏ ရွေးကောက်ပွဲအချိန်ဇယားကို သုံးသည်။",
-  "board_elections.droop_quota": "Droop quota {quota}",
+  "board_elections.droop_quota": "Droop ခွဲတမ်း {quota}",
   "board_elections.election_in_flight": "ရွေးကောက်ပွဲ ကျင်းပဆဲ · {status}",
   "board_elections.elections_explained": "ဘုတ်အဖွဲ့ရာထူးနေရာ ရွေးကောက်ပွဲများသည် အချိုးကျ ဦးစားပေးအစဉ်မဲစနစ်ကို သုံးသည်။ ရာထူးရှိသော ဘုတ်အဖွဲ့ဝင်အားလုံးသည် ဥက္ကဋ္ဌရွေးချယ်ရာတွင် ပါဝင်ပြီး ဥက္ကဋ္ဌသည် ဘုတ်အဖွဲ့တစ်ခုလုံး၏ အများစုမဲကို ရရမည်။",
   "board_elections.eligible_owners": "အကျုံးဝင်သော ပိုင်ရှင်များ သို့မဟုတ် အဖွဲ့ဝင်များ",

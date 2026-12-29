@@ -1,11 +1,11 @@
 {
     "app": {
         "name": "World of Statecraft",
-        "skip": "跳转到主要内容"
+        "skip": "跳到主要内容"
     },
     "header": {
         "language": "语言",
-        "persona": "当前角色扮演与职责"
+        "persona": "当前人物和角色"
     },
     "nav": {
         "home": "首页"
@@ -14,9 +14,9 @@
         "audit": "审计 #{n} · 已链接"
     },
     "demo": {
-        "label": "示意控件——仅用于演示，不属于应用程序的一部分",
-        "rtl": "从右到左翻转",
-        "pseudo": "伪本地化",
+        "label": "样稿控件：仅供演示，不属于应用",
+        "rtl": "RTL 翻转",
+        "pseudo": "伪语言",
         "session_notice_title": "演示世界",
         "session_notice_body": "你在这里做的每项更改只在这次登录会话中有效。退出登录或会话结束时，更改会撤销。",
         "session_notice_dismiss": "关闭"

@@ -179,7 +179,7 @@
   "row_detail_panel.children_have_pop": "{total} tadan {withPop} tasida aholi soni bor",
   "row_detail_panel.children_largest_first": "Quyi birliklar (eng kattasi birinchi)",
   "row_detail_panel.children_sum": "Quyi birliklar yig'indisi",
-  "row_detail_panel.delta": "Delta",
+  "row_detail_panel.delta": "Farq",
   "row_detail_panel.found_at": "Topilgan joyi:",
   "row_detail_panel.incl_at_zero": "(shu jumladan, aholisi 0 bo'lgan yana {n} ta)",
   "row_detail_panel.inferred_territory_iso": "Taxmin qilingan hudud ISO kodi",

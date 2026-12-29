@@ -179,7 +179,7 @@
   "row_detail_panel.children_have_pop": "Əhalisi olan: {withPop} / {total}",
   "row_detail_panel.children_largest_first": "Alt vahidlər (əvvəlcə ən böyüyü)",
   "row_detail_panel.children_sum": "Alt vahidlərin cəmi",
-  "row_detail_panel.delta": "Delta",
+  "row_detail_panel.delta": "Fərq",
   "row_detail_panel.found_at": "Tapıldığı yer",
   "row_detail_panel.incl_at_zero": "(o cümlədən əhalisi 0 olan: {n})",
   "row_detail_panel.inferred_territory_iso": "Ehtimal edilən ərazi ISO kodu",

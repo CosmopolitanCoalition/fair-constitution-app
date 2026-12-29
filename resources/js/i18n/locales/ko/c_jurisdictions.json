@@ -146,7 +146,7 @@
   "federation.broker_token_ph": "Cloudflare DNS 편집 토큰(암호화하여 저장, 다시 표시되지 않음)",
   "federation.broker_zone": "영역 {id}",
   "federation.broker_zone_aria": "Cloudflare 영역 ID",
-  "federation.broker_zone_ph": "Cloudflare zone id",
+  "federation.broker_zone_ph": "Cloudflare 영역 ID",
   "federation.btn_advertise": "알리기",
   "federation.btn_approve": "승인",
   "federation.btn_back": "뒤로",

@@ -1077,7 +1077,7 @@
   },
   "listing.digital": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "listing.first_page": {
     "status": "machine",
@@ -1177,7 +1177,7 @@
   },
   "listing.status_label": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "listing.whats_on_offer": {
     "status": "machine",
@@ -1229,7 +1229,7 @@
   },
   "market.digital": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "market.digital_item": {
     "status": "machine",
@@ -1925,7 +1925,7 @@
   },
   "resident_agreements.opt_edit": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "resident_agreements.opt_strike": {
     "status": "machine",
@@ -2329,7 +2329,7 @@
   },
   "treasury.col_hash": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "treasury.col_issued_withdrawn": {
     "status": "machine",
@@ -2345,7 +2345,7 @@
   },
   "treasury.col_seq": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "treasury.col_when": {
     "status": "machine",
@@ -2533,7 +2533,7 @@
   },
   "treasury.row_debit": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "treasury.row_issued": {
     "status": "machine",
@@ -2969,7 +2969,7 @@
   },
   "wallet.row_digital": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "wallet.row_in": {
     "status": "machine",

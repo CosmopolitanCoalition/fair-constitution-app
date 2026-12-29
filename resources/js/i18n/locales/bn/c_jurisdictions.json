@@ -252,7 +252,7 @@
   "federation.pending_scope": "পরিধি {scope} · অনুরোধ {by} · সম্মতির পক্ষ: {leg}",
   "federation.pending_title": "অপেক্ষমাণ ভূমিকার অনুরোধ",
   "federation.probe_http": "HTTP {status}",
-  "federation.probe_latency": "{n}ms",
+  "federation.probe_latency": "{n} মি.সে.",
   "federation.probe_no_version": "সংস্করণ নেই",
   "federation.probe_ok": "ঠিক আছে",
   "federation.probe_reached": "যেসব যোগাযোগপথ {target} পর্যন্ত পৌঁছেছে: {total}টির মধ্যে {reached}টি",

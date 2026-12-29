@@ -613,7 +613,7 @@
   "roles.meter_b_threshold": "構成管轄区域の特別多数",
   "roles.meter_b_who": "構成管轄区域の議会、特別多数による（複数の管轄区域による投票）",
   "roles.meter_c_applies": "接続先ノードのゾーンの下で働くチャネルだけ：broker.dns、authority.grant",
-  "roles.meter_c_chip": "Meter C",
+  "roles.meter_c_chip": "メーターC",
   "roles.meter_c_name": "共に影響を受ける接続先ノード",
   "roles.meter_c_threshold": "全員一致（どの接続先ノードも1台で拒否できる）",
   "roles.meter_c_title": "接続先ノードのゾーンの下で働く：共に影響を受ける接続先ノードの同意が必要",

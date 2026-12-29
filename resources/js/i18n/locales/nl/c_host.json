@@ -29,7 +29,7 @@
   "kind_self_asserted": "zelf aangegeven",
   "manage_capabilities": "Functies en aanvragen beheren",
   "mesh_gloss": "De volledige tabellen (elke partnernode, het synchronisatielogboek en de transportladder) staan op één plaats:",
-  "mesh_heading": "Peers, sync & transports",
+  "mesh_heading": "Partnernodes, synchronisatie en transport",
   "mesh_link": "Nodenetwerk en federatie",
   "meter_c": "Meter C",
   "meter_c_title": "Handelt binnen de zone van een partnernode: elke betrokken partnernode moet instemmen",

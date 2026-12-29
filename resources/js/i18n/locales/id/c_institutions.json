@@ -128,7 +128,7 @@
   "case_detail.open_hearing_gloss": "Tersedia setelah majelis hakim perkara dibentuk (dan juri, jika ada, ditetapkan).",
   "case_detail.opinion_body_label": "Isi pendapat",
   "case_detail.opinion_concurrence": "Pendapat sependapat",
-  "case_detail.opinion_dissent": "Dissent",
+  "case_detail.opinion_dissent": "Pendapat berbeda",
   "case_detail.opinion_kind_label": "Jenis pendapat",
   "case_detail.opinion_majority": "Mayoritas",
   "case_detail.opinion_title_label": "Judul",

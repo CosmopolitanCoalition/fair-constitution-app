@@ -1,13 +1,13 @@
 {
-  "law_diff.added": "tillagd: ",
-  "law_diff.label": "Ändringar i lagtext",
-  "law_diff.removed": "borttagen: ",
-  "planned_banner.default_body": "Denna del av världen är utformad före bygget. Inget här är live ännu, och inga riktiga pengar finns någonstans.",
-  "planned_banner.title": "Planerad — en förhandsvisning.",
-  "selection_identity.aria_org": "Organisationshandling för {name}, referens {id}",
+  "law_diff.added": "tillagt: ",
+  "law_diff.label": "Ändringar i lagtexten",
+  "law_diff.removed": "borttaget: ",
+  "planned_banner.default_body": "Den här delen av världen är utformad innan den byggs. Inget här är i drift än, och det finns inga riktiga pengar någonstans.",
+  "planned_banner.title": "Planerat: en förhandsvisning.",
+  "selection_identity.aria_org": "Organisationens post för {name}, referens {id}",
   "selection_identity.aria_profile": "Offentlig profil för {name}, referens {id}",
-  "selection_identity.org_reference": "Organisationsreferens:",
-  "selection_identity.organization_record": "Organisationshandling",
-  "selection_identity.profile_reference": "Profilreferens:",
+  "selection_identity.org_reference": "Organisationens referens:",
+  "selection_identity.organization_record": "Organisationens post",
+  "selection_identity.profile_reference": "Profilens referens:",
   "selection_identity.public_profile": "Offentlig profil"
 }

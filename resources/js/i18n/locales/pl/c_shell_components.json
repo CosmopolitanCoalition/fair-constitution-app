@@ -202,7 +202,7 @@
   "geodata_flag_queue.scan_running_since": "Skanowanie trwa od: {time}…",
   "geodata_flag_queue.scanning": "Skanowanie…",
   "geodata_flag_queue.sev_critical": "krytyczne: {count}",
-  "geodata_flag_queue.sev_info": "{count} info",
+  "geodata_flag_queue.sev_info": "Informacje: {count}",
   "geodata_flag_queue.sev_warning": "ostrzeżenia: {count}",
   "geodata_flag_queue.starting": "Uruchamianie…",
   "geodata_flag_queue.tab_flags": "Flagi",

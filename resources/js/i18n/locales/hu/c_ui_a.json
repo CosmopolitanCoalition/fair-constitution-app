@@ -1,12 +1,12 @@
 {
   "adm_chip.level_0": "Bolygó",
   "adm_chip.level_1": "Ország",
-  "adm_chip.level_2": "Állam / Tartomány",
-  "adm_chip.level_3": "Vármegye",
-  "adm_chip.level_4": "Önkormányzat",
-  "adm_chip.level_5": "Település",
+  "adm_chip.level_2": "Állam / tartomány",
+  "adm_chip.level_3": "Megye",
+  "adm_chip.level_4": "Település",
+  "adm_chip.level_5": "Kisközség",
   "adm_chip.level_6": "Városrész",
-  "citation_line.as_implemented": "alkalmazása szerint",
+  "citation_line.as_implemented": "a megvalósítás szerint",
   "confirmed_by.biometric": "más biometrikus azonosítással",
   "confirmed_by.label": "Megerősítve",
   "confirmed_by.screen": "képernyőn",
@@ -27,8 +27,8 @@
   "data_table.sorted_ascending": "Rendezés alapja: {column}, növekvő.",
   "data_table.sorted_descending": "Rendezés alapja: {column}, csökkenő.",
   "history_pager.first_page": "Első oldal",
-  "history_pager.load_error": "Az oldal nem töltődött be. Próbálja újra.",
-  "history_pager.loading": "Rekordok betöltése…",
+  "history_pager.load_error": "Ez az oldal nem tölthető be. Próbálja újra.",
+  "history_pager.loading": "Bejegyzések betöltése…",
   "history_pager.next": "Következő",
   "history_pager.previous": "Előző"
 }

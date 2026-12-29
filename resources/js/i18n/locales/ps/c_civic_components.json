@@ -72,7 +72,7 @@
   "sync_progress.lifecycle_running": "همغږي کېږي…",
   "sync_progress.of": "له {total} څخه {current}",
   "sync_progress.pages": "· {count} پاڼه | · {count} پاڼې",
-  "sync_progress.rate_per_sec": "{n}/s",
+  "sync_progress.rate_per_sec": "{n} په ثانیه کې",
   "sync_progress.records": "{count} ثبت | {count} ثبتونه",
   "sync_progress.status_done": "بشپړ شو",
   "sync_progress.status_failed": "ناکام شو",

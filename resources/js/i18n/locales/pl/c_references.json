@@ -105,7 +105,7 @@
   "board_strip.class_worker_elected": "Z wyboru pracowników",
   "board_strip.col_member": "Członek",
   "board_strip.col_seat_type": "Rodzaj mandatu",
-  "board_strip.col_status": "Status",
+  "board_strip.col_status": "Stan",
   "board_strip.col_term": "Kadencja",
   "board_strip.invalid_banner": "Skład rady nie odpowiada już skali współdecydowania (mandaty pracowników: {seated} z {required}): rada jest ważna tylko wtedy, gdy skład odpowiada skali; wymagane są wybory pracownicze, a każda zmiana składu ponownie uruchamia wspólny wybór przewodniczącego · Art. III §6",
   "board_strip.invalid_title": "Skład rady nie odpowiada skali.",

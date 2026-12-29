@@ -105,7 +105,7 @@
   },
   "journeys.start": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "journeys.steps_progress": {
     "status": "machine",
@@ -257,7 +257,7 @@
   },
   "messages.empty_after": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "messages.empty_before": {
     "status": "machine",

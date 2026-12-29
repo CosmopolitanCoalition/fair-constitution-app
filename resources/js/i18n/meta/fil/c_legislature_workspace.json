@@ -105,7 +105,7 @@
   },
   "index.act_bootstrapping": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "index.act_critical_population": {
     "status": "machine",
@@ -113,7 +113,7 @@
   },
   "index.act_dormant": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "index.act_founded": {
     "status": "machine",
@@ -145,7 +145,7 @@
   },
   "index.adm_5": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "index.adm_6": {
     "status": "machine",
@@ -213,7 +213,7 @@
   },
   "index.election_ranked_open": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "index.election_scheduled": {
     "status": "machine",
@@ -249,7 +249,7 @@
   },
   "index.seats_ab": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "index.showing_largest": {
     "status": "machine",
@@ -425,7 +425,7 @@
   },
   "session_console.badge_excused": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "session_console.badge_present": {
     "status": "machine",
@@ -557,7 +557,7 @@
   },
   "session_console.round_label": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "session_console.session_no": {
     "status": "machine",
@@ -581,7 +581,7 @@
   },
   "session_console.tiebreak_label": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "session_console.title": {
     "status": "machine",

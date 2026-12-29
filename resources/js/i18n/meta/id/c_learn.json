@@ -593,7 +593,7 @@
   },
   "ui.title": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "ui.up_next": {
     "status": "machine",

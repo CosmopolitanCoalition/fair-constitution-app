@@ -1,7 +1,7 @@
 {
   "board.board_label": "Birou electoral",
   "board.bootstrap_body": "Acest birou există doar pentru a organiza primele alegeri. Adunarea legislativă în funcție trebuie să numească în primele ei ședințe un birou propriu-zis, neutru politic.",
-  "board.bootstrap_suffix": " (bootstrap)",
+  "board.bootstrap_suffix": " (în constituire)",
   "board.bootstrap_title": "Birou electoral inițial: temporar · înlocuire în așteptare.",
   "board.cancel": "Anulează",
   "board.cert_empty": "Nimic nu așteaptă certificarea. Numărările apar aici în clipa în care se încheie perioada votului cu preferințe.",
@@ -257,5 +257,5 @@
   "results.tab_running_title": "Totalizare: numărare instantanee în curs.",
   "results.title": "Rezultate: {race}",
   "results.write_in_note_n": "{names} a intrat ca nume scris de alegători și a fost numărat la fel. Transferurile merg mai departe ca pentru oricare altul. | {names} au intrat ca nume scrise de alegători și au fost numărate la fel. Transferurile merg mai departe ca pentru oricare altele. | {names} de nume au fost scrise de alegători și au fost numărate la fel. Transferurile merg mai departe ca pentru oricare altele.",
-  "results.write_in_tag": "write-in"
+  "results.write_in_tag": "înscris de alegători"
 }

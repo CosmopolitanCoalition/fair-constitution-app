@@ -167,7 +167,7 @@
   "ticket.severity_label": "Tingkat keparahan",
   "ticket.severity_none": "Tidak ada",
   "ticket.status_label": "Status",
-  "ticket.triage": "Triage",
+  "ticket.triage": "Pemilahan",
   "ticket.triage_note": "Pemilahan adalah perubahan catatan yang menyebut pelakunya: pemilahan meneruskan dan melacak, tidak pernah menghapus konten.",
   "tickets.filter": "Filter",
   "tickets.intro_operator": "Setiap laporan yang diajukan di node ini, aktivitas terbaru lebih dahulu: antrean pemilahan. Laporan penyalahgunaan dan konten ilegal diteruskan ke moderasi & batas bawah hukum dan ditandai di luar antrean di sini.",

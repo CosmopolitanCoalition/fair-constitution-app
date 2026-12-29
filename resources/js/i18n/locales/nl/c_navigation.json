@@ -75,7 +75,7 @@
   "operator-dns": "DNS en certificaten",
   "operator-home": "Overzicht van de box",
   "operator-identity": "Identiteit",
-  "operator-mesh": "Mesh & peers",
+  "operator-mesh": "Nodenetwerk en partnernodes",
   "operator-moderation": "Moderatie en de wettelijke ondergrens",
   "operator-operations": "Beheer (oude console)",
   "operator-roles": "Rollen en kanalen",

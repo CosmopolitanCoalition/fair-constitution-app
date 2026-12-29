@@ -1529,7 +1529,7 @@
   },
   "executive_home.conversion_basis": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "executive_home.conversion_title": {
     "status": "machine",
@@ -1609,7 +1609,7 @@
   },
   "judiciary_home.conversion_basis": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "judiciary_home.conversion_title": {
     "status": "machine",
@@ -2125,7 +2125,7 @@
   },
   "org_detail.grant_period": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "org_detail.grant_task": {
     "status": "machine",
@@ -2405,7 +2405,7 @@
   },
   "org_detail.type_nonprofit": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "org_detail.type_political_party": {
     "status": "machine",
@@ -2421,7 +2421,7 @@
   },
   "org_detail.version_prefix": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "org_detail.withdraw": {
     "status": "machine",
@@ -2757,7 +2757,7 @@
   },
   "transfers_conversions.opt_nonprofit": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "transfers_conversions.opt_organization": {
     "status": "machine",

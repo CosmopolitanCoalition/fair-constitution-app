@@ -425,7 +425,7 @@
   },
   "board_strip.col_status": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "board_strip.col_term": {
     "status": "machine",
@@ -485,7 +485,7 @@
   },
   "board_strip.status_vacant": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "board_strip.term_ends": {
     "status": "machine",
@@ -497,7 +497,7 @@
   },
   "board_strip.vacant": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "catalog_reference": {
     "status": "machine",
@@ -677,7 +677,7 @@
   },
   "department.dossier_label": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "department.executive_actions": {
     "status": "machine",
@@ -709,7 +709,7 @@
   },
   "department.kind_chief_executive": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "department.kind_defense": {
     "status": "machine",

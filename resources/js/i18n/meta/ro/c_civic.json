@@ -337,7 +337,7 @@
   },
   "journey.flagship": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "journey.from_record": {
     "status": "machine",
@@ -777,7 +777,7 @@
   },
   "reach.gates_start": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "reach.gauge_banner": {
     "status": "machine",
@@ -1209,7 +1209,7 @@
   },
   "residency.instant_value": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "residency.intro": {
     "status": "machine",

@@ -25,7 +25,7 @@
   "journeys.planned": "Planificat",
   "journeys.planned_note": "Încă nu este activ în această lume. Vine într-o etapă ulterioară.",
   "journeys.progress_aria": "Progresul tău: {done} din {total} pas făcut | Progresul tău: {done} din {total} pași făcuți | Progresul tău: {done} din {total} de pași făcuți",
-  "journeys.start": "Start",
+  "journeys.start": "Începe",
   "journeys.steps_progress": "{done} din {total} pas | {done} din {total} pași | {done} din {total} de pași",
   "journeys.steps_total": "{total} pas | {total} pași | {total} de pași",
   "leaf_hint": "Deschide această colectivitate ca să îi vezi guvernarea și registrele sau urcă un nivel ca să explorezi colectivitățile din apropiere.",

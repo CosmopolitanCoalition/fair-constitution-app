@@ -1,7 +1,7 @@
 {
     "app": {
         "name": "World of Statecraft",
-        "skip": "Spring na hoofinhoud"
+        "skip": "Slaan oor na hoofinhoud"
     },
     "header": {
         "language": "Taal",
@@ -11,12 +11,12 @@
         "home": "Tuis"
     },
     "footer": {
-        "audit": "Oudit #{n} · geketting"
+        "audit": "Oudit {n} · in die ketting"
     },
     "demo": {
-        "label": "Mockup-beheerpanele — slegs demo, nie deel van die toepassing nie",
-        "rtl": "RTL-omkeer",
-        "pseudo": "Pseudo-lokaal",
+        "label": "Modelkontroles: slegs vir die demonstrasie, nie deel van die toepassing nie",
+        "rtl": "RTL-omkering",
+        "pseudo": "Pseudotaal",
         "session_notice_title": "Demowêreld",
         "session_notice_body": "Elke verandering wat jy hier maak, is slegs vir hierdie sessie werklik. Dit word ongedaan gemaak wanneer jy afmeld of wanneer die sessie eindig.",
         "session_notice_dismiss": "Maak toe"

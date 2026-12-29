@@ -275,6 +275,8 @@
   "type_b_districts.integ_unknown": "? Integridad",
   "type_b_districts.issues": "{count} problema | {count} problemas",
   "type_b_districts.key_space": "Espacio",
+  "type_b_districts.layer_missing_children": "Los lugares de este mapa todavía no se han cargado.",
+  "type_b_districts.layer_try_again": "Reintentar",
   "type_b_districts.leaf_col_drawn": "Distrito dibujado",
   "type_b_districts.leaf_intro_after": "escaños se cortan de su territorio: elija un método arriba y use ⚡ Generar automáticamente, o elija ✏️ Dibujo manual.",
   "type_b_districts.leaf_intro_before": "Área no dividida: no tiene unidades hijas. Sus",

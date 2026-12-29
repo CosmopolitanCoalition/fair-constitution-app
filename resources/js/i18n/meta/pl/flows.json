@@ -2322,7 +2322,7 @@
   },
   "system_6725e7bb": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "table_0d4fc4a7": {
     "status": "machine",

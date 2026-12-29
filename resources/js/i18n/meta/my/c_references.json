@@ -101,7 +101,7 @@
   },
   "board_elections.droop_quota": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "board_elections.election_in_flight": {
     "status": "machine",

@@ -223,6 +223,14 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "roles_locked": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "roles_locked_note": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "roles_needs_setup": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -315,6 +323,30 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "rules_edit_intro": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "rules_field_election_interval_months": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "rules_field_initiative_petition_threshold_pct": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "rules_field_judiciary_is_elected": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "rules_field_residency_confirmation_days": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "rules_field_type_b_seats_per_child": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "rules_hard": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -336,6 +368,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "rules_no": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "rules_save": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },

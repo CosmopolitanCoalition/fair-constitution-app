@@ -206,7 +206,7 @@
   "type_b_districts.create_btn": "సృష్టించండి",
   "type_b_districts.create_count": "సృష్టించండి ({n})",
   "type_b_districts.creating": "సృష్టిస్తోంది…",
-  "type_b_districts.ctrl_drag": "Ctrl+drag",
+  "type_b_districts.ctrl_drag": "Ctrl+లాగడం",
   "type_b_districts.current_label": "ప్రస్తుతం:",
   "type_b_districts.deep_overage": "నియోజకవర్గాల మొత్తం {actual} స్థానం (కేటాయింపు {budget}, {delta}) | నియోజకవర్గాల మొత్తం {actual} స్థానాలు (కేటాయింపు {budget}, {delta})",
   "type_b_districts.delete_btn": "తొలగించండి",

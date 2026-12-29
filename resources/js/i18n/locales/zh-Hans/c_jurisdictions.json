@@ -252,7 +252,7 @@
   "federation.pending_scope": "范围 {scope} · 提交者 {by} · 立法机构：{leg}",
   "federation.pending_title": "待处理的角色请求",
   "federation.probe_http": "HTTP {status}",
-  "federation.probe_latency": "{n}ms",
+  "federation.probe_latency": "{n} 毫秒",
   "federation.probe_no_version": "无版本",
   "federation.probe_ok": "正常",
   "federation.probe_reached": "已到达 {target} 的传输方式：{reached}/{total}",

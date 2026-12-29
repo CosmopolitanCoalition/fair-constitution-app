@@ -2,12 +2,12 @@
   "law_diff.added": "προστέθηκε: ",
   "law_diff.label": "Αλλαγές στο κείμενο του νόμου",
   "law_diff.removed": "αφαιρέθηκε: ",
-  "planned_banner.default_body": "Αυτό το τμήμα του κόσμου έχει σχεδιαστεί πριν από την κατασκευή. Τίποτα εδώ δεν είναι ακόμα ενεργό και δεν υπάρχουν πραγματικά χρήματα πουθενά.",
-  "planned_banner.title": "Προγραμματισμένο — μια προεπισκόπηση.",
-  "selection_identity.aria_org": "Αρχείο οργανισμού για {name}, αναφορά {id}",
-  "selection_identity.aria_profile": "Δημόσιο προφίλ για {name}, αναφορά {id}",
+  "planned_banner.default_body": "Αυτό το μέρος του κόσμου σχεδιάστηκε πριν κατασκευαστεί. Τίποτα εδώ δεν λειτουργεί ακόμη και πουθενά δεν υπάρχουν πραγματικά χρήματα.",
+  "planned_banner.title": "Προγραμματισμένο: προεπισκόπηση.",
+  "selection_identity.aria_org": "Εγγραφή οργανισμού: {name}, αναφορά {id}",
+  "selection_identity.aria_profile": "Δημόσιο προφίλ: {name}, αναφορά {id}",
   "selection_identity.org_reference": "Αναφορά οργανισμού:",
-  "selection_identity.organization_record": "Αρχείο οργανισμού",
+  "selection_identity.organization_record": "Εγγραφή οργανισμού",
   "selection_identity.profile_reference": "Αναφορά προφίλ:",
   "selection_identity.public_profile": "Δημόσιο προφίλ"
 }

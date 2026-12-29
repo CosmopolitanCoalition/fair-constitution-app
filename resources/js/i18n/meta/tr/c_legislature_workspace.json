@@ -205,7 +205,7 @@
   },
   "index.election_final": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "index.election_finalist_cutoff": {
     "status": "machine",
@@ -249,7 +249,7 @@
   },
   "index.seats_ab": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "index.showing_largest": {
     "status": "machine",

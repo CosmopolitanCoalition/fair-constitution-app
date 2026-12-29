@@ -497,7 +497,7 @@
   },
   "review_issues_section.col_iso": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "review_issues_section.col_level": {
     "status": "machine",

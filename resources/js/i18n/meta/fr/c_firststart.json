@@ -37,7 +37,7 @@
   },
   "accounts_sign_in": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-opus-5-6",
     "second_pass_reason": "The French spoke of creating a person."
   },
   "accounts_title": {
@@ -843,6 +843,22 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "phone_how": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "phone_qr_label": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "phone_title": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "phone_type": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "places_add": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -885,7 +901,7 @@
   },
   "places_residency_waiting": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "plan:claude-opus-5-6"
   },
   "places_rule": {
     "status": "machine",
@@ -893,7 +909,7 @@
   },
   "places_rule_days": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "plan:claude-opus-5-6"
   },
   "places_rule_declared": {
     "status": "machine",
@@ -901,7 +917,7 @@
   },
   "places_rule_first_owner": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "plan:claude-opus-5-6"
   },
   "places_rule_verified": {
     "status": "machine",
@@ -913,7 +929,7 @@
   },
   "places_unplaced": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "plan:claude-opus-5-6"
   },
   "planned": {
     "status": "machine",
@@ -1082,7 +1098,7 @@
   },
   "restore_holds": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "plan:claude-opus-5-6"
   },
   "restore_key_hint": {
     "status": "machine",
@@ -1240,7 +1256,7 @@
   },
   "say_places": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "plan:claude-opus-5-6"
   },
   "say_reach": {
     "status": "machine",
@@ -1556,7 +1572,7 @@
   },
   "voice_lede": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "plan:claude-opus-5-6"
   },
   "voice_medium": {
     "status": "machine",
@@ -1600,7 +1616,7 @@
   },
   "where_address_hint": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "plan:claude-opus-5-6"
   },
   "where_address_label": {
     "status": "machine",
@@ -1621,6 +1637,10 @@
   "where_geo_denied": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
+  },
+  "where_geo_insecure": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "where_geo_unavailable": {
     "status": "machine",
@@ -1677,7 +1697,7 @@
   },
   "where_mode_address_desc": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "plan:claude-opus-5-6"
   },
   "where_mode_coords": {
     "status": "machine",
@@ -1714,6 +1734,10 @@
   "where_no_matches": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
+  },
+  "where_no_matches_names": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "where_not_found": {
     "status": "machine",

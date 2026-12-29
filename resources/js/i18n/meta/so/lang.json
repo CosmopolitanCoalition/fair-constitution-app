@@ -311,6 +311,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  ":committee: hearing": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   ":count connected": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -665,7 +669,7 @@
   },
   ":kind: :reason · :citation": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   ":kind: testing :backup from :place.": {
     "status": "machine",
@@ -717,7 +721,11 @@
   },
   ":label · :members": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
+  },
+  ":label, emergency power": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   ":label: :used GB used of :total GB (:pct percent).": {
     "status": "machine",
@@ -765,7 +773,7 @@
   },
   ":name (:level)": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   ":name (assistant)": {
     "status": "machine",
@@ -1160,6 +1168,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   ":name legislature · :seat": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  ":name legislature · :seat, :who": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -1987,6 +1999,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "A :kind appeal is recorded as :allowed. A criminal appeal may only affirm or vacate, never order a re-trial.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "A :kind cannot be docketed while the case is :status. Its attach-window has closed (Art. IV §4).": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -2375,6 +2391,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "A box operator": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "A box that other computers can reach from the internet. Instagram gets the pictures and videos from the box.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -2743,7 +2763,23 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "A constitutional finding issues after the case is heard (the court must hear the challenge before resolving the question of law), Art. IV §5.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "A constitutional finding names a law in error (Art. IV §5.2). It never re-opens a closed criminal judgement (Art. II §8).": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "A constitutional-version upgrade affecting a subtree a peer is authoritative for requires that peer's mesh consent (Meter C) before the mesh resumes cross-counting. It has not been recorded for every co-affected peer.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "A constitutional-version upgrade cannot disrupt a process in flight (:count live: :kinds). Wait for the thaw, or scope the upgrade to a quiet subtree.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "A constitutional-version upgrade in bootstrap mode requires the operator board's attestation (Meter A). The scaling-consent threshold has not been reached.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -2756,6 +2792,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "A conversation of two people has no rules to set.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "A conversion proceeds only on an enacted authorizing law. CGCs are never self-converted.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -3591,11 +3631,19 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "A list, never a score. Achievements decorate, they never empower. No vote, seat, role or eligibility ever consults this page · Art. I; CI-1; PI-6": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "A listing is a good or a service, got [:kind].": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
   "A listing needs a title.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "A live heartbeat of the whole game. A gauge, never a lever: nothing here changes a vote, a seat or a right, and no figure on it is ever consulted on a rights path. A withheld number is a gap, never a zero (k-anonymity floor 5) · Preamble; Art. I": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -3820,6 +3868,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "A monopoly acquisition records the fair-market floor and its published valuation basis BEFORE any vote — fair-market compensation is the constitutional condition.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "A monopoly acquisition records the fair-market floor and its published valuation basis BEFORE any vote. Fair-market compensation is the constitutional condition.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -4547,6 +4599,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "A reason is required. The record must say WHY the break is grounded.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "A recount is under way": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -4616,6 +4672,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "A removal request is filed by a seated principal of the overseeing executive (good-faith finding).": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "A removal request states good-faith competence/ethics grounds, published at filing.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -4835,6 +4895,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "A separate box, a sealed token: the write token never leaves the broker · authority ≠ leadership": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "A server ACL must always retain the local server + every mesh peer (allow:[] self-bricks the room).": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -4955,6 +5019,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "A speaker balloting is already open for this chamber. Close it before opening another.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "A speaker has no such menu. Find the device in the list of connected devices of your router. The app or the web page of the router has this list.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -5048,6 +5116,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "A supermajority chamber vote is open. The place is handed over only if every chamber adopts it and the other node confirms.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "A supermajority tie is unbreakable by a single vote. The tie-break never manufactures a supermajority.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -5160,6 +5232,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "A training check is answered by you on the lesson page.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "A transfer is made by a person. System filing is not defined.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -5300,6 +5376,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "A wait step needs either a number of minutes or a time of day, not both.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "A warrant must establish the reason. No warrant issues without a stated reason (Art. II §8).": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -5456,6 +5536,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "Accepted change": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Accepted. Panel assignment with conflict screening is next": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -5628,6 +5712,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "Active": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Active emergency powers are the first order of business. General business (:votetype) cannot open while slot-1 agenda items are pending.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -6011,6 +6099,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Agency transferred, effective immediately; the new representative now manages this organization.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Agenda": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -6056,6 +6148,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "Agreement between residents": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Agreement offered. It takes effect only when every party has signed. A one-sided contract never takes effect (Art. I).": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -6123,6 +6219,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Already certified. The replacement holds the seat.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Alteration proposed. The constituent legislatures now decide.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -6168,6 +6268,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "Amending [:key] requires a Supermajority of Constituent Jurisdictions to ALSO consent — it cannot be changed by a single legislature's supermajority alone (Art. IV §3).": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Amendment bill introduced for :key. It takes effect only when the chamber enacts it at a peg-quorum floor vote. Track it on the amendments ledger.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -6495,6 +6599,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "An asset belongs to somebody. System filing is not defined.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "An asset is physical or virtual, got [:kind].": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -6540,6 +6648,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "An emergency declaration names its emergency.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "An emergency declaration states its methods: \"within constitutional order\" is published, not implied.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -6604,6 +6716,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "An exercise of \":day_name\" is not readable.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "An expired or struck power cannot be renewed (status: :status). A new emergency requires a new declaration.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -6808,6 +6924,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "An organization type with presets and succession triggers.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "An organization's settings are changed by a person. System filing is not defined.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -7171,6 +7291,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Appeal filed. A new case opens at the appellate court and the original judgement rests as appealed; its verdict and opinion are preserved (Art. II §8).": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Appeal of :docket_no": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -7180,6 +7304,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "Appealed": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Appealed: re-enters the lifecycle at a wider panel": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -7211,6 +7339,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Application declined. The applicant may apply again.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Application key": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -7219,7 +7351,15 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Applied. The organization decides. If it accepts, the work agreement is recorded with both signatures, never one.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Apply for membership from the organization's listing page.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Apply requested. The host supervisor will rewrite .env and recreate the service. Watch the status below.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -7232,6 +7372,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "Apply. Then choose Check again on this page.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Applying for work is done by a person. System filing is not defined.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -7268,6 +7412,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "Approval opens": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Approval phase opens: registration + open ballot": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -7335,6 +7483,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Approved, revocable until the finalist cutoff.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Approved.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -7383,6 +7535,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Archive and folder ingestion run on the pull engine. Use the pull-start endpoint.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Archivist": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -7421,13 +7577,29 @@
   },
   "Art. I": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "Art. I (Economic Freedom)": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Art. I (Economic Freedom): any associated resident may register": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Art. I (Economic Freedom): self-managed profile": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Art. I (Economic Freedom): the agent delegates a scoped task; it confers no office (R-31)": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Art. I (Economic Freedom): the agent records the map of the areas where the organization works": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Art. I (Economic Freedom): voluntary; judicial dissolution (WF-ORG-10) is Phase E": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -7443,11 +7615,31 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Art. I (Freedom of Assembly): creates the membership record (R-24)": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Art. I (Freedom of Assembly): granting confers R-07": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Art. I (Freedom of Assembly): the candidate requests": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Art. I (Freedom to Contract): mutual consent mandatory, no hostile path": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Art. I (Right to Reside)": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
   "Art. I (Right to Stand for Office)": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Art. I (a resident's own public endorsement of a candidacy. The endorser's choice, distinct from the secret approval vote and the organization handshake)": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -7491,6 +7683,18 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Art. I: case filing on behalf of a client": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Art. I: new case on behalf of a client; queued for acceptance + panel assignment": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Art. I: the public square cannot be censored": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Art. I: warrant; stated reason and duration required": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -7509,7 +7713,11 @@
   },
   "Art. II §2": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Art. II §2 (Enact Laws via Art. V §4): scale & scope fixed at introduction": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "Art. II §2 (Execute Legislative Priorities)": {
     "status": "machine",
@@ -7527,6 +7735,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Art. II §2 (Peg Quorum): feeds the quorum call, never a vote denominator": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Art. II §2 (Publish Public Records)": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -7536,6 +7748,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "Art. II §2 (Publish Public Records) · adjourning re-arms CLK-02": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Art. II §2 (Publish Public Records): corrections append, never edit": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -7551,6 +7767,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Art. II §2 (campaign statement: self-managed, every edit on the record)": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Art. II §2 (compel attendance)": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -7559,11 +7779,27 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Art. II §2 (endorsement request. The org's agent decides via F-ORG-002)": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Art. II §2 (ethics code)": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Art. II §2 (ethics code: binds all elected officials and civil officers)": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Art. II §2 (independent administrative office)": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Art. II §2 (manual district draw: childless leaf giants)": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Art. II §2 (proper election board: bootstrap board retired)": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -7643,6 +7879,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Art. II §3 (Speaker election: supermajority RCV)": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Art. II §3 (Tie-Breaking Vote)": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -7661,9 +7901,13 @@
   },
   "Art. II §4": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "Art. II §4 (adjournment and minutes)": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Art. II §4 (chair/alternate: whole-legislature RCV)": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -7713,7 +7957,7 @@
   },
   "Art. II §6": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "Art. II §6 (Creation of Laws by Petition)": {
     "status": "machine",
@@ -7735,7 +7979,15 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Art. II §6: revocable until the audited count freezes": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Art. II §6: threshold derived from the act type, never editable": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Art. II §7 (Judicial Review): available at any time, by any inhabitant": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -7747,7 +7999,19 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Art. II §7: disaster or invasion only · ≤ 90 days, validated pre-vote": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Art. II §7: fresh supermajority, fresh ≤ 90-day maximum": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Art. II §8 · prereq: chamber seats > 9": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Art. II §8: appeal a decided/sentenced judgement; a party files, the parent court (or the same court en banc) hears it; criminal appeals affirm or vacate only": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -7756,6 +8020,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "Art. II §8: double jeopardy claim; a party of the case, or an advocate joined to it, files it with the reason": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Art. II §8: sentencing order; criminal outcome carries the double-jeopardy flag": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -7783,6 +8051,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Art. III §1 to 3: scope validated pre-issuance; rejections go on the public record": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Art. III §2: delegation by act; members remain seated legislators": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -7791,11 +8063,47 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Art. III §3; Art. IV §4; Art. II §3: removal parity, supermajority of all serving": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Art. III §4 (Powers and Oversight): the board adopts, amends, or declines": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Art. III §4, §6: owner track; the same PR-STV engine as public elections": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Art. III §4: consent = peg-quorum majority of all serving": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Art. III §4: full and equal investigative power over overseen departments": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Art. III §4: good-faith competence/ethics finding; grounds published": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Art. III §4: nomination dossier; governors are politically neutral": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Art. III §4: removal by ordinary majority of all serving (hiring and firing)": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Art. III §4: reports to executive + legislature, published to public record": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
   "Art. III §4: rules implement, they cannot exceed, the charter and enabling acts": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Art. III §4: triggers the F-LEG-020 consent vote (peg-quorum majority of all serving)": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -7819,11 +8127,47 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Art. III §5: public→private runs through the legislature; public-domain IP stays public": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Art. III §5: removal by ordinary majority of all serving through the creating legislature": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Art. III §5: the legislature creates; oversight assigned at creation": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Art. III §5: the only path overriding owner consent; ordinary majority of all serving": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Art. III §6": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Art. III §6 (Work Councils): THE co-determination headcount feed · CLK-13 / CLK-14": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "Art. III §6 (a hire records a labor agreement)": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Art. III §6 (filed on acceptance: the hire chain)": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Art. III §6: composition change re-triggers the joint chair election": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Art. III §6: seated members jointly elect the board chair": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Art. III §6: worker track; also fired system-side by CLK-13": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -7839,6 +8183,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Art. IV §2: judicial nomination confirmed by a majority of all serving members": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Art. IV §2: judiciary creation by supermajority act of the legislature": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -7847,11 +8195,55 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Art. IV §4 to §5: opinion / ruling, commentary on the law as written or edited; on an appeal case it carries the appellate outcome (IO-2)": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Art. IV §4: a party invites an advocate; a party or a judge of the case answers the request of an advocate": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
   "Art. IV §4: an advocate asks to join a case, or answers the invitation of a party": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Art. IV §4: brief / argument; accepted until deliberation": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Art. IV §4: case acceptance + conflict-screened panel; hardened": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Art. IV §4: case acceptance + panel assignment with conflict screening; hardened": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Art. IV §4: civil/criminal case filing": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Art. IV §4: civil/criminal case filing; the court classifies justiciability + severity at acceptance": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Art. IV §4: deliberation order; submits the case (heard → deliberation)": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Art. IV §4: dismissal order; not justiciable or withdrawn, with a stated reason": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Art. IV §4: evidence submission": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Art. IV §4: evidence submission; on the open docket": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Art. IV §4: hearing order; opens arguments (paneled/jury_empaneled → heard)": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -7867,7 +8259,51 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Art. IV §4: jury selection order; random draw, seed published to the audit chain": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Art. IV §4: motion / evidence ruling; an appended follow-up with a written reason": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Art. IV §4: motion filing": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Art. IV §4: motion filing; stage-gated by the engine": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Art. IV §4: testimony record; a judge of the panel files what a witness said in the hearing": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Art. IV §4: the Jury Selection Order that created this summons": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Art. IV §4; Art. I: advocate registration; confers R-21, keeps the bar zealous and competent": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Art. IV §5: constitutional challenge filing; any inhabitant, no standing gatekeeper": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Art. IV §5: constitutional challenge; any inhabitant, no standing gatekeeper": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Art. IV §5: constitutional finding (a contradiction in law)": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Art. IV §5: judiciary applies the remedy directly when the window closes; judicial_remedy law version": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Art. IV §5: remedy recommendation; sets the CLK-11/CLK-12 per-case windows": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -7876,6 +8312,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "Art. V §2 (single-chamber cultural institution recognition)": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Art. V §2; Art. I (joint movement: consent before money)": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -7893,11 +8333,11 @@
   },
   "Art. V §7": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "Art. V §8": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "Art. V §8 · one bounded closing step, filed by the closing job": {
     "status": "machine",
@@ -7905,9 +8345,13 @@
   },
   "Art. VII": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "Art. VII · add, amend or repeal an additional article": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Art. VII; \"unless otherwise amended\" clauses: out-of-range rejected pre-vote": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -8227,6 +8671,14 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Attendance registered, feeds the quorum call, never a vote denominator.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Attestation appointment requested. Your rights are unaffected while this is pending.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Attributes": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -8240,6 +8692,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "Audit history": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Audit re-run ordered. Tabulation re-runs from the stored ballots (no hand count).": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -8391,6 +8847,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Ballot committed. Your participation is recorded; your choices are sealed.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Ballot-key re-wrap refused for election :election_id: :reason": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -8499,6 +8959,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Bill introduced. Version 1 recorded; scale & scope are fixed at introduction (Art. V §4).": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Bill pass": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -8508,6 +8972,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "Bill status": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Bill: :title": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -8667,7 +9135,15 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Board seats are stood for from the organization's board-elections page. The worker or owner class decides eligibility there, not the open right to stand for public office (Art. III §6).": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Board vote": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Board-seat casts belong to board votes. Chamber members cast through their member row.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -9039,6 +9515,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Built from the manifest and the routes. Anything not green is Planned across the site": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Bundle written: :files files, :bytes bytes (:gb GB), manifest sha256 :sha.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -9083,6 +9563,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Buying and selling is done by a person. System filing is not defined.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "By :name": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -9111,25 +9595,33 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "CGC public-domain dedications are irreversible. No sale or reorganization may reclaim or privatize dedicated IP.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "CHAIN BROKEN at seq #:seq. The link does not recompute. Investigate immediately.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "CLK-02": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "CLK-03": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "CLK-04": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "CLK-09": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "CLK-16": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "CSAM matched by hash, or a specific court order naming the material.": {
     "status": "machine",
@@ -9267,6 +9759,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Campaign profile updated. The change is on the public record.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Can I vote": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -9315,6 +9811,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Candidacy registered, awaiting board validation (residency is the only check).": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Candidacy registration": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -9328,6 +9828,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "Candidacy rejection knows a single permissible ground — no_residency_association. Ground :ground is unconstitutional (candidacy is an absolute right of residency).": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Candidacy withdrawn, recorded permanently on the public record.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -9396,6 +9900,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "Cannot request [:capability] — this box does not qualify to host it: :detail. Drop the required tokens/keys and re-probe (capable-before-request).": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Cannot resolve the grantee's public key (server :granteeServerId): discover/handshake it first.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -9491,7 +9999,15 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Case accepted: severity classified and the panel seated with conflict screening (Art. IV §4). Recused judges are excluded and the draw re-runs.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Case detail": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Case dismissed. The public record names the reason (Art. IV §4).": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -9504,6 +10020,22 @@
     "provider": "plan:claude-opus-5-6"
   },
   "Case ended, barred by double jeopardy — %s (%s)": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Case filed on behalf of your client. A docket number is assigned (Art. IV §4).": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Case filing: on behalf of client": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Case lifecycle · panel ≥3 odd · Art. IV §4 · CLK-16: double jeopardy barred · Art. II §8": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Case submitted to deliberation, the only unrecorded space; the verdict is recorded (Art. IV §4).": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -9611,6 +10143,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Certification cannot seat winners. The election has no legislature.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Certification makes the legislature of the place active.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -9623,6 +10159,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Certified: winners granted roles; the next cycle's approval phase is open.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Certify the linked general election before its elected office contest.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -9631,11 +10171,19 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Chain verified: every link recomputed through head #:head in :ms ms.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Chair ballot is open.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
   "Chair ballot rankings must name seated members of this committee.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Chair balloting opened for :name. Whole-legislature ranked-choice vote; candidates are the committee's seated members.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -9784,6 +10332,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "Charter text": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Charter: :name": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -11035,6 +11587,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Clocks hold no state. They move other things · the registry is the scheduler spec": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Close a tile": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -11068,6 +11624,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "Closed: :date": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Closed: no further filings": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -11319,7 +11879,15 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Committee meeting adjourned. Minutes sealed into the public record.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Committee meeting called.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Committee meeting opened. The hearing floor is live.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -11339,7 +11907,19 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Committee preferences recorded: input to the assignment algorithm; re-submittable until a run consumes them.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Committee record": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Committee report filed, sealed into the public record.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Committee report: publication unavailable": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -11471,6 +12051,14 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Complaint docketed as :code. Intake is open to any resident; the docket is public.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Complete Step 5 verification first: the world-readiness scan must pass (or finish with documented exclusions) before setup can close.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Complete the charter details on the organization's profile page.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -11496,6 +12084,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "Composition": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Compulsion order issued, recorded publicly; re-publish the quorum count when members arrive.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -11623,6 +12215,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Connected, but the sync did not finish. Re-submit to resume: :error": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Connected.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -11647,11 +12243,19 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Consent recorded. Both consents are now on record. Ownership transfers by mutual consent, never by a hostile path.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Consent vote": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
   "Consent vote · F-LEG-020": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Consented. If yours met the current structure's rule, the new structure is adopted. Structure history stays on the public record.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -11792,6 +12396,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "Contract [:id] is not open for countersigning (status: :status).": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Contract countersigned: both signatures on record; the contract takes effect only with both.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -12375,6 +12983,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Cultural-institution recognition proposed (:name). It opens a supermajority chamber vote; the institution is recognised only if the chamber adopts it.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Currency": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -12583,6 +13195,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Dedicated to the public domain, irreversibly (Art. III §5). The entry is appended to the register and sealed to the public record. It can never be edited or revoked.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "DeepL API key": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -12759,6 +13375,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Department charter & board · Art. II §9 · Art. III §4 · worker seats · Art. III §6": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Department detail": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -12780,6 +13400,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "Department worker contracts land with the executive scope. File against the department once its contracting surface ships.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Departments · Art. II §9 · boards & oversight · Art. III §4 · co-determination · Art. III §6": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -12816,6 +13440,22 @@
     "provider": "plan:claude-opus-5-6"
   },
   "Details need a key. Add your own key for :name under Connected services.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Dev harness: fixture-first component verification (FE-B1) · not product UI": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Dev harness: fixture-first component verification (FE-C1) · not product UI": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Dev harness: fixture-first component verification (FE-D1) · not product UI": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Dev harness: fixture-first component verification (FE-E1) · not product UI": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -13099,6 +13739,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Dismissed: no further filings": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Display name": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -13156,6 +13800,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "District map [:map_id] is not a draft (status: :status).": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "District map is not a draft (status: :status). A standing government drafts new plans and votes them active.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -13583,6 +14231,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "EO: pending": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Each Instagram post needs at least one picture or video.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -13855,7 +14507,15 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Emergency power: :label (expires :date)": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Emergency powers": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Emergency powers exist for natural disaster or actual invasion only. Cause :cause is rejected pre-vote (economic, political, or public-order rationales are not causes).": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -13991,6 +14651,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Endorsement recorded, private unless you chose to make it public.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Endorsement request [:request_id] is already decided (status: :status).": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -14004,6 +14668,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "Endorsement withdrawn. You may endorse again at any time.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Endorsements are polymorphic. Granting confers R-07 · Art. I · Art. II §2": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -14359,6 +15027,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Every carve-out is exercised by judicial authority and written to the public record (a moderation-flip entry). The removal is as visible as the post was.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Every committee of 2+ seats must seat both chamber kinds — per-kind dual agreement may never be vacuous.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -14423,6 +15095,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Every place governs itself. Sitting inside a bigger one changes scope, never rank · Art. V §1": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Every place is given the same institutions before anyone arrives: a chamber, an executive, a court, an election board, and somewhere to talk · Art. II §2; Art. III; Art. IV §1": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -14435,6 +15111,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Every registry row, tour stop, and surface must resolve before handoff. That green is what \"done\" means": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Every seat of your group is given. Take one back, or ask for more seats.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -14444,6 +15124,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "Every step of the box setup is done or skipped.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Every training is open to every user. Recommended by role, hidden from no one. Acquiring is free, acting asks · GOVERNING EFFECTIVELY (ruling A5); K2 §5.0.2": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -14480,6 +15164,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "Evidence docket": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Evidence docket open, submissions accepted": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -14679,6 +15367,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "F-ADV-001 is filed ON BEHALF OF a client. Name filed_on_behalf_of_user_id.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "F-ADV-001 is filed by a registered advocate.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -14691,11 +15383,19 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "F-BOG-001 is filed by a seated board member. System filings name no seat.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "F-BOG-001 is filed by a seated member of THIS department's board (R-18).": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
   "F-BOG-001 names a chartered department.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "F-BOG-002 is filed by a seated board member. System filings name no seat.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -14900,6 +15600,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "F-IND-027 requires a valid case_id (the original case).": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "F-IND-027 states the grounds: the contradiction in law or the error in the case (Art. II §8).": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -15311,6 +16015,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Filed FOR you when you pass the check. Grading is server-side and the filing records the pass, never answers": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Filed as testimony, sealed into the append-only record (Art. II §2).": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -15372,6 +16080,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "Filing :canonical requires role :required; actor holds [:held].": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Filing accepted for review. A docket number is assigned. The court will classify justiciability and severity, then assign a panel with conflict screening (Art. IV §4).": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -15484,6 +16196,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "Finalists are set: :date": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Finalists confirmed, ranked ballot finalized": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -15627,7 +16343,15 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Findings publication is the operative constitutional duty. Findings text is required.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Findings published. :code is referred to a removal proceeding. The presider is designated next.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Findings published: :code closed with no finding; the record stands.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -16127,6 +16851,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Freedom to contract, on a floor no clause can lower: both parties sign · Art. I": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Freedom to contract; a clause redline that waives a right is refused · Art. I": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -16192,6 +16920,14 @@
     "provider": "plan:claude-opus-5-6"
   },
   "Full court": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Full court: all judges": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Full court: all judges hear major constitutional questions · Art. IV §4": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -16895,6 +17631,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Grading is server-side; a pass files the completion on the record and the answer key never reaches a browser. Retakes unlimited. The check teaches, it never filters · K2_ENGINE_PLAN §2/§3.5": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Grant Application": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -16936,6 +17676,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "Granting [:capability] in a jurisdiction with a seated government requires that government's supermajority consent (Meter B). It has not been reached.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Granting [:capability] in bootstrap mode requires the operator board's attestation (Meter A). The scaling-consent threshold has not been reached.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -17180,6 +17924,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "Hearing order: arguments open": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Hearing ordered. Arguments are open on the record (Art. IV §4).": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -18091,6 +18839,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "IP dedications belong to Common Good Corporations. This organization is not a CGC.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Idea": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -18112,6 +18864,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "Identity verification": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Identity verification strengthens election integrity, never a voting requirement · Art. I; Art. II §2": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -18364,6 +19120,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "In deliberation": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "In deliberation: no filings accepted; await judgement": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -18623,6 +19383,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Independent election board, politically neutral · Art. II §2": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Individual": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -18743,6 +19507,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Instruments and holdings, on the open market's terms. No privileged floor · Art. III §5": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Insufficient balance: the individual economy has no overdraft.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -18832,6 +19600,18 @@
     "provider": "plan:claude-opus-5-6"
   },
   "Investigation :code is now investigating.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Investigation opened: full and equal investigative power; findings publish to the public record.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Investigation subjects are legislature_members, users, legislatures, executive_members, board_seats, or judicial_seats, not [:subjectType].": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Investigation: :scope": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -19539,6 +20319,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Judgement entered. Opinions and sentencing follow (court action)": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Judges are elected": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -19791,6 +20575,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Jury of peers · Art. IV §4: no interference, no fees · Art. II §8": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Jury order: :cause (:voted).": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -19812,6 +20600,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "Jury selection": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Jury selection ordered: jurors drawn at random from the eligible pool; the selection seed is published to the audit chain (Art. IV §4).": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -20771,6 +21563,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Listed. Anyone in this world can see it and order it. The market is open (Art. III §5).": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Listing": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -20869,7 +21665,7 @@
   },
   "Loading…": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "Local Coalition Support": {
     "status": "machine",
@@ -20880,6 +21676,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "Local models need the most memory. Cloud endpoints need none.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Lock Step 4 first. The simulation needs the scaled institutions in place before it can populate them.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -21399,6 +22199,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Marked as travel. Nothing changes. Your residency and every association in your chain stay active; the system only asks again if a new sustained pattern forms (Art. V §1).": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Marked as unread.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -21559,11 +22363,19 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Member has already cast on this vote. Casts are immutable (the record is the record).": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Member has no lane on this committee vote.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
   "Member priorities are facilitated for currently serving members of this chamber.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Member priority facilitated: added to the session's unlocked agenda tail; the filing is the priorities log.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -21784,6 +22596,18 @@
     "provider": "plan:claude-opus-5-6"
   },
   "Meta takes a free text only in the 24 hours after the person wrote to your number. Ask the person to write to your number first.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Meter A: the operator board": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Meter B: the seated government": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Meter C: co-affected peers": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -22203,11 +23027,19 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Motion submitted. Adoption applies the referral in the same transaction as the closing vote.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Motion submitted. If the body adopts it, the next reading is waived.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
   "Motion submitted. It waits for the Speaker to put it to the vote.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Motion submitted. Its majority vote is open; every cast publishes.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -23119,6 +23951,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "No changes. Nothing was filed.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "No channel could be turned on: :list": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -23195,6 +24031,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "No control on this page removes a post, and no code path removes one for its content or opinion. The only removals are four narrow, content-neutral carve-outs, each judicially authorised and logged on the public record.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "No copies leave the box.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -23207,7 +24047,15 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "No count exists yet. Results appear once the ranked window closes and tabulation runs.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "No counted election waits for this board now. Nothing was filed.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "No court in your association chain yet. Judiciaries form when a legislature creates one.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -23411,6 +24259,14 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "No legislature exists to consent. The BoG pipeline requires the chartering chamber.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "No legislature exists to consent. The judicial consent pipeline requires the chartering chamber.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "No legislature found for that identifier.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -23476,6 +24332,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "No locally-dialable federation transport to reach server [:server_id] (check SOCKS proxy / registered transports).": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "No lockstep expiry exists to inherit. The chamber has no term schedule.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -23819,6 +24679,14 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "No residency claim is under ping monitoring for this individual. Declare residency first.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "No residency claim is under ping monitoring. Declare residency first.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "No resident of this place has that name.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -24011,6 +24879,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "No unacknowledged chain breaks. The chain is grounded.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "No unassigned compositable children found at this scope": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -24028,6 +24900,14 @@
     "provider": "plan:claude-opus-5-6"
   },
   "No vacant governor seat exists on this institution's current board.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "No vacant owner-elected seats. Nothing to elect.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "No vacant worker-elected seats. Nothing to elect.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -24211,6 +25091,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Nonprofit; no ownership stakes. The board governs per its charter.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Not Found": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -24224,6 +25108,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "Not a receipt hash — receipts are 64 hexadecimal characters.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Not a receipt hash. Receipts are 64 hexadecimal characters.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -24272,6 +25160,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "Not found.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Not found. Check for typos; hashes are 64 characters.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -24463,6 +25355,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Nothing remains to draw. The whole area is already districted.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Nothing to cast — give at least one of yes/no/abstain.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -24627,6 +25523,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Oath taken. You are seated (Art. II §1). The public record carries the entry.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Objection to moving past the :reading of the bill: :title": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -24688,6 +25588,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "Offered to a new owner": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Offered. Your shares are listed at a fixed price. A buyer takes the whole offer, money and units moving together or not at all.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -24979,6 +25883,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Once a government seats for the scope, its supermajority consent supersedes the operator board. Operators can no longer attest on its behalf.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "One Twilio number that can send texts and take calls. Twilio charges for the number, the texts and the calls.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -25147,6 +26055,14 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "One person, one profile: candidacy and office are tabs, never separate identities; a pseudonym is a first-class civic life · Art. I; Art. II §2": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "One person’s speech cannot erase another’s Art. I privacy. This protects a right, it does not police an opinion.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "One phrase held no sound. Try again.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -25156,6 +26072,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "One post from you, after you approve the audience and the text.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "One process to peerage: a node that can get a cert and take clients is a full, equal peer · authority attaches to a place, never a node": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -25328,6 +26248,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "Only a currently seated member of this legislature may sponsor a bill.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Only a decided or sentenced judgement can be appealed. This case is :status.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -25596,6 +26520,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "Only a stock organization has shares to trade. This organization no longer does.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Only a stock organization issues shares. Ownership elsewhere is by membership, not equity.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -26732,6 +27660,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "Only the secure pages of this box pass visitors of the meeting point on to it.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Only the seller accepts an order. A buyer cannot settle their own purchase.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -27995,6 +28927,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Opened. Fund it with a plain transfer to its account, and from here on, no movement leaves it without the agreed signatures.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Opened: :opened_at. Closed: :adjourned_at.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -28059,6 +28995,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Opinion published to the public record. Commentary on the law as written or edited; only the Art. IV §5 process can change a law's text (Art. IV §4–§5).": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Opinion text": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -28099,6 +29039,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Order issued: scope validated pre-issuance; judicially reviewable at any time (Art. IV §5).": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Order review": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -28108,6 +29052,14 @@
     "provider": "plan:claude-opus-5-6"
   },
   "Order you settle": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Ordered. Nothing has moved yet. The seller accepts, and money and thing move together or not at all.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Orders within delegated scope · Art. III §2 to 3 · judicially reviewable · Art. IV §5": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -28180,6 +29132,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "Organization records": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Organization registered (Art. I). Association is the only requirement; the public record carries the entry.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -28559,6 +29515,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Panel seated, motions and evidence accepted": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Panel ≥3 and odd, scaled to severity · full court for major constitutional questions · Art. IV §4 · CLK-16": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -28848,6 +29808,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "Peers replicate the record in full faith & credit; each place's home copy decides its writes · Art. V": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Peg quorum of all serving, never of those present · constitutional order of business · Art. II §2": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -29411,6 +30375,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Policy proposed. The board adopts, amends, or declines; proposals never bypass the board.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Politically neutral · votes only to break ties · Art. II §3": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -29520,6 +30488,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "Posted to the live commons.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Posted to the public square: open discourse, residency-only, uncensorable (Art. I).": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -29907,6 +30879,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Presider designated. The engine blocks the subject from presiding.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Presider member": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -30181,7 +31157,7 @@
   },
   "Profile": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "Profile Management": {
     "status": "machine",
@@ -30200,6 +31176,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "Profile updated.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Profile updated. The change is on your record.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -30256,6 +31236,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "Proposed, not kept yet: \":text\". Somebody who manages this assistant can say \"yes, remember that\".": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Proposed. Your signature is on it; the movement waits until the ledger's rule is met. One signer never moves shared money alone.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -30320,6 +31304,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "Public ledger": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Public money in public view: every movement on the record · Art. V §4": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -30535,6 +31523,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Queued, waiting for worker": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Quiet hours need a start time and a different end time.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -30563,11 +31555,19 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Quorum met, published to the public record.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Quote in notes": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
   "Race": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Race [:id] has no complete tabulation. Certification requires every race counted.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -30676,6 +31676,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "Ranking filed.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Ranking filed. The ballot closes when every serving member has cast.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -31331,6 +32335,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Redline resolved. An accepted change voids the signatures. The parties re-sign the changed text.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Refer “:title” to committee": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -31360,6 +32368,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "Referendum act modify": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Referendum ballot committed. Your participation is recorded; your choice is sealed.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -31399,7 +32411,15 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Referral to floor follows a passed committee vote. The bill stands [:status], not reported.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Referred by executive investigation: :findings": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Referred to the floor. The floor vote is open.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -31451,6 +32471,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Registration is open to any person. Rights are inherent · Art. I": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Regulated identically to private peers · IP perpetually public domain · Art. III §5": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -31472,6 +32496,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "Rejected. Nothing was done.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Rejected: no residency association found; the appeal path is open (Art. I).": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -31555,11 +32583,31 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Removal proceeding opened. The Speaker presides, never over their own case (Art. II §3).": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Removal proceedings run against CURRENT members of this chamber.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Removal requested: grounds published; the creating legislature decides by ordinary majority of all serving members (hiring and firing, never the supermajority machinery).": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Removal requested: grounds published; the legislature decides by ordinary majority of all serving (hiring and firing, never the supermajority machinery).": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Removal requests run against SEATED board members.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Removal vote cast recorded, published with your name · Art. II §2.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Removal vote opened: supermajority of ALL serving; vacancies stay in the denominator (Art. VII).": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -31639,6 +32687,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Renewal filed: a fresh supermajority with its own ≤ 90-day ceiling; nothing rolls over silently (Art. II §7).": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Renewed by this box.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -31700,6 +32752,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "Reports are filed by SEATED committees.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Reports route, they never remove: the routed six · Art. I": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -31795,11 +32851,23 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Residency confirmed. You now belong to every place that contains your home.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Residency declaration requires explicit consent to location pings. Verification cannot run without it.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Residency declared. Check in from home to confirm it.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Residency verified → all associations → rights unlocked · Art. I; Art. V §1 · CLK-05": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Residency verified. Your jurisdictional associations are active.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -31963,6 +33031,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Restructuring proposed. Your consent is on it; the change adopts only when the current structure's own rule is met. The organization stays private throughout.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Result": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -32055,7 +33127,15 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Rewind refused: halt the run first and wait for workers to park.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Ride the bike at a steady pace.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Right to stand: residency is the only requirement · Art. I · CLK-18": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -33315,6 +34395,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Saved. To apply it, re-run the start script from the app folder (\"./get-started.sh --reconfigure\" or \".\\get-started.ps1 -Reconfigure\"), or run \"docker compose up -d\" directly. Both RECREATE the containers so they pick up your folder. A plain stop/start or restart is NOT enough. Then click \"Re-check\". Tip: next time, the start script asks for your map folder up front so no recreate is needed.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Saved. Your captions are in the language of your screen when the meeting has translation.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -33851,6 +34935,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Scheduling order issued: X pre-published per race.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Schema updates are pending. Apply them at /setup/bootstrap before starting an ETL run.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -33932,6 +35020,18 @@
     "provider": "plan:claude-opus-5-6"
   },
   "Screen routing from the assistant": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Screening answers recorded, flagged for voir dire review (Art. IV §4). A panel judge follows up; if a conflict is confirmed you are excused without penalty and the draw selects a replacement.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Screening answers recorded: no conflicts declared (Art. IV §4). You remain in the panel pool; empanelment is confirmed at voir dire.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Screening is closed for this summons. Voir dire has moved on.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -34527,7 +35627,15 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Sent. It is on the ledger, and the ledger is append-only. A transfer cannot be unsent, only sent back.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Sentenced": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Sentenced: the order is on the public record": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -34536,6 +35644,14 @@
     "provider": "plan:claude-opus-5-6"
   },
   "Sentencing order": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Sentencing order issued on the guilty verdict. The outcome record carries the double-jeopardy flag (Art. II §8).": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Sentencing requires a GUILTY verdict on the record. A sentence without a guilty verdict is rejected (Art. IV §4).": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -34659,7 +35775,15 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Session adjourned. Minutes sealed to the public record.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Session adjourned. Minutes sealed to the public record. The next meeting is due by :due.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Session called and opened. Attendance and the quorum call are live.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -34855,11 +35979,19 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Setting recorded: an organization's own rule about itself, on the audit chain, never a constitutional value.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Settle questions that come from reading the constitution of the place.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
   "Settled": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Settled. Money and thing moved in ONE transaction: both, or neither.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -34876,6 +36008,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "Setup is complete — the geodata scan is setup-window tooling.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Setup is complete. The accepted map data is locked and cannot be reopened.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -34968,6 +36104,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "Shared model": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Shared money moves only by agreement: one signer never moves it alone · Art. V §2; Art. I": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -35239,7 +36379,15 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Signature audit complete: :valid of :checked valid (:pct%): :verdict": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Signature or checksum": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Signature revoked. Signatures stay revocable until the audited count freezes.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -35679,6 +36827,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Speaker election: supermajority RCV": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Speaker replace": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -35700,6 +36852,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "Special election ranked window falls outside the constitutional window.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Special election scheduled: ranked window opens :date · scheduling order issued.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -35784,6 +36940,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "Staff Delegation": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Staff delegation is granted by a person. System filing is not defined.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -36068,6 +37228,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "Statement entered verbatim into the immutable public record.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Statement entered verbatim into the immutable public record: record #:seq, sealed into the audit chain at commit.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -36871,6 +38035,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Tabulation & certification: winners seated": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Take a note": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -36956,6 +38124,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "Task [:bucket] is not delegable. A delegate never receives agency, ownership, board, conversion, dissolution or IP-dedication powers.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Task delegated: a scoped staff grant on the audit chain; it confers no constitutional office and you can revoke it.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -38957,7 +40129,7 @@
   },
   "The": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "The :field is a short list label / statute citation, not a payload.": {
     "status": "machine",
@@ -39153,7 +40325,7 @@
   },
   "The Atlas": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "The BTCPay Server of the owner did not answer. Try again later.": {
     "status": "machine",
@@ -39263,6 +40435,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "The Open Market: CGCs trade on identical terms to private enterprise · Art. III §5": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "The PIN is 6 to 12 digits.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -39308,6 +40484,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "The Speaker votes only to break a tied decision.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "The Speaker votes only to break ties. They remain a serving member and stay in every denominator.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -40155,6 +41335,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "The bill has no committee. Direct-to-floor bills move by motion, not F-CHR-003.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "The bill reaches the required majority and is recorded as a new law.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -40963,6 +42147,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "The chamber has a Speaker. Replacement runs through a replace_speaker motion (Art. II §3).": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "The chamber has no open sitting. A motion is made in an open sitting.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -41371,6 +42559,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "The consent meters govern capability grants and upgrades, never a caste of node · Art. II §2; Art. VII": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "The constituent decision is open for this legislature’s votes.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -41772,6 +42964,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "The delivery step sent one signed test item, and the message path there checked it and stored nothing.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "The department has no board to decide the proposal. Proposals never bypass the board.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -42795,6 +43991,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "The floor is open. Recognize the next speaker.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "The flow has a field this box does not read: :unknown.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -43232,6 +44432,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "The import stopped: :error": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "The independent admin office (I-ADM): oversight intake and record-keeping.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -44743,6 +45947,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "The node signs as itself (Ed25519); operators are recognized by device-key possession, the password never federates": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "The node that holds this place is blocked here. Nothing can be carried to it.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -44923,6 +46131,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "The operator plane: capability, not role · off the constitutional plane": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "The operators": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -44948,6 +46160,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "The order would delay the election past the lockstep boundary (:to_iso8601_string): officials cannot delay elections.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "The org sets its own dues policy, not a constitutional value": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -45963,6 +47179,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "The power expired before the renewal vote closed (status: :status). Nothing rolls over silently; a new declaration is required.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "The presiding person stopped the transcript. The reason: :reason": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -46260,6 +47480,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "The ranked ballot of an election in your place is open. You can rank the finalists now.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "The ranked ballot requires a jurisdictional association inside this race. Voting and candidacy unlock together at residency verification (Art. I). You can browse the open ballot.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -46892,6 +48116,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "The secret of the webhook has at least 12 letters or digits and no space.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "The seed list for the post-game redraft: every \"as implemented\" marker resolves here": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -48011,6 +49239,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "The tie-breaking vote is the Speaker's own: never the system's.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "The time for the jury is a whole number of days, one or more.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -48268,6 +49500,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "The two tasks would wait on each other: :number.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "The unavoidable legal minimum: a hash match or a named judicial order, never a discretionary content call.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -48763,6 +49999,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "There is no “remove for content” or “community-guidelines” action anywhere in the code. The carve-out map knows only the classes above. A removal that isn’t one of them cannot be invoked.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "There is not enough free space in your media folder. The copy needs :need and :free is free.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -48788,6 +50028,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "There is nothing here the display can open, so there is nothing to copy.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "There is nothing to agree. The constitutional_version is unchanged.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -49127,6 +50371,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "This bill has no discussion space yet. It opens when the bill is live in the halls.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "This bill: :title": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -49328,6 +50576,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "This box cannot make tunnel keys.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "This box cannot mint the grant: :detail. An authority.grant holder for the scope mints + signs it (the grant is delivered to the grantee for cross-instance requests).": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -50408,6 +51660,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "This certificate is not yours.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "This challenge is not at the legislative-window-open stage. There is no remedy to apply (it has already been amended, overridden, or remedied).": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -52031,6 +53287,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "This organization carries no ownership structure. It accepts no membership class.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "This organization charges no dues.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -52044,6 +53304,14 @@
     "provider": "plan:claude-opus-5-6"
   },
   "This organization has no active endorsement of this candidacy to withdraw.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "This organization has no board yet. Provision the board on the owner track first.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "This organization has no board: provision_board first.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -52431,6 +53699,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "This proceeding has no open vote. The presider opens it (F-SPK-007).": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "This process has no constituent vote to close.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -52676,6 +53948,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "This screen shows only shared things. Nobody can sign in on it.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "This seat has already cast on this vote. Casts are immutable (the record is the record).": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -53124,6 +54400,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "Tick Organization.Read.All and User.Read.All. The test needs the first one. The list of users needs the second one. Press Add permissions.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Tie broken, recomputed against the unchanged peg threshold.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -53612,6 +54892,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "Transfer [:id] is not consented (status: :status).": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Transfer initiated: your side has consented. The transferee must consent before anything moves; the engine rejects completion with anything less than both consents.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -54539,6 +55823,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Unknown F-ORG-009 action [:action]: propose or consent.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Unknown F-ORG-011 action [:action].": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -54572,6 +55860,14 @@
     "provider": "plan:claude-opus-5-6"
   },
   "Unknown act_type [:acttype].": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Unknown action [:action]: draft or enact.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Unknown action [:action]: transfer, joint_open, joint_propose or joint_approve.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -54823,6 +56119,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Unknown market action [:action]: list, order or settle.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Unknown media id [:id]: regenerate config/cga/media.php (box scripts/i18n/build_media_registry.mjs), upload it, or check the id.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -54948,6 +56248,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "Unknown redline.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Unknown referendum act_type [:actType]: ordinary, setting_change, or supermajority.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -55283,6 +56587,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Validated: the candidate is in the approval pool.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Value": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -55299,6 +56607,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Verdict recorded. The outcome is on the public record (a criminal verdict locks double jeopardy · Art. II §8; Art. IV §4).": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Verdict stands": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -55308,6 +56620,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "Verification code": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Verification pending: the run finished but the acceptance scan (the verifying phase) never ran. Run the verify phase before locking. This cannot be forced past: nothing has been verified.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -55423,6 +56739,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Voir dire under way: challenge motions only": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Volume": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -55487,6 +56807,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Volume-based spam suppression, by behaviour and rate, never by what is said.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Volunteer Directory": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -55500,6 +56824,14 @@
     "provider": "plan:claude-opus-5-6"
   },
   "Vote Closing": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Vote cast, published with your name (Art. II §2).": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Vote cast, published with your name and explanation (Art. II §2).": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -55551,11 +56883,19 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Vote: :type (:status)": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Votes cast in this meeting:": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
   "Voting": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Voting and candidacy unlocked, no other requirements · Art. I; Art. V §1": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -55707,6 +57047,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Walkthroughs of the things people actually do. The live half is the journeys engine · K2": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Wall sit": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -55716,6 +57060,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "Warrant Issuance": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Warrant issued with a stated reason and (for an arrest) a maximum hold duration. The two constitutional facts are mandatory (Art. II §8).": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -56652,6 +58000,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "Worker registration did not return an agreement. No offer was accepted.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Worker registration filed (Art. III §6). Activates on the organization's countersign; headcount feeds the co-determination scale.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -58099,11 +59451,19 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "You have no account in this world yet. One opens with confirmed residency.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "You have no account of this service yet. Connect the first one, then add the second one.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
   "You have no active endorsement of this candidacy to withdraw.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "You have no active jury summons. Jurors are drawn per case from the residency pool.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -58279,6 +59639,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "You have no wallet in this currency yet. One opens with confirmed residency.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "You have no wallet yet. A wallet needs a confirmed residency, and you have none. Confirm where you live first. Page: :residency_page": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -58400,6 +59764,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "You hold no seats in that organization.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "You hold seats in more than one chamber. Pick one below (its Chamber link opens the legislature surfaces).": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -58592,6 +59960,14 @@
     "provider": "plan:claude-opus-5-6"
   },
   "You signed it. You can take your signature back while it is open.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "You sit on more than one court. Showing one; switch from the court page.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "You sit on more than one department board. Showing one; pick another from its department page.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -59135,6 +60511,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Your conversation is ready. Share a link to bring people in.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Your conversations and the model connection stay.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -59228,6 +60608,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "Your hand is raised.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Your hand is raised. The chair recognizes speakers in turn.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -59939,6 +61323,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "Zealous & competent advocates · Art. IV §4 · right to legal representation · Art. I": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Zero Type B seats needs the consent of a supermajority of the constituent places. A single legislature cannot set it alone.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -59964,6 +61352,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "[:capability] is not a live-service channel — only :channels reach across a light node to a capable peer; copy channels (geodata) use the 307 redirect reach.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "[:capability] is self-asserted: enable it directly (CapabilityService::registerSelf), it needs no grant.": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -60085,7 +61477,35 @@
   },
   "[DROPPED] :capability.": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
+  },
+  "[ESTABLISHED] :capability (self-asserted, founding box).": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "[ESTABLISHED] :capability (self-asserted, no consent needed).": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "[GRANTED] :capability: channel enabled, grant minted (:status).": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "[NOT QUALIFIED] :capability: :detail": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "[QUALIFIED] :capability: :detail": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "[QUALIFIED] :capability: founding box self-asserts every role.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "[REQUESTED] :capability: proposal :id…. The dual-meter consent decides; approve it from the pending list.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "a \":type\" question (the node keeps one-answer choice and true or false questions)": {
     "status": "machine",
@@ -60735,11 +62155,19 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "castManyYes is the yes/no bulk path. A ranked vote is cast through cast().": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "ceil(serving × 2/3) of all serving · Art. VII": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
   "ceil(serving × n/d) of all serving": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ceiling 9, mandatory subdivision above": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -60785,7 +62213,7 @@
   },
   "charter": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "checks: :count": {
     "status": "machine",
@@ -60944,6 +62372,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "criminal": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "criminal: will carry the double-jeopardy flag · Art. II §8": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -61429,7 +62861,7 @@
   },
   "floor(:total ÷ :n) + 1 = :quota": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "followers": {
     "status": "machine",
@@ -61557,7 +62989,7 @@
   },
   "hardened · Art. IV §4": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "hash :hash": {
     "status": "machine",
@@ -62159,6 +63591,10 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
+  "no Speaker yet: first order of the first session": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "no Statecraft page or tool": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -62245,7 +63681,7 @@
   },
   "node": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "none": {
     "status": "machine",
@@ -62453,7 +63889,7 @@
   },
   "operator :username": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "opinion": {
     "status": "machine",
@@ -63896,6 +65332,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "vacancy:declare reaches the branch, but exhaustion is not guaranteed": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "vacant: :reason": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
@@ -68304,6 +69744,10 @@
     "provider": "plan:claude-opus-5-6"
   },
   "verified residents who vouch before a person is verified, default 2": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "version :n, supersedes a prior rule": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },

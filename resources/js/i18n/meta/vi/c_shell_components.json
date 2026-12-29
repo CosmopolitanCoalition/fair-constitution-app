@@ -21,7 +21,7 @@
   },
   "cmd_bar.demo": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "cmd_bar.demo_as": {
     "status": "machine",
@@ -37,7 +37,7 @@
   },
   "cmd_bar.menu": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "cosmic_address_picker.coming_soon": {
     "status": "machine",
@@ -365,7 +365,7 @@
   },
   "dev_clock_controls.follows_after": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "dev_clock_controls.follows_before": {
     "status": "machine",
@@ -1017,7 +1017,7 @@
   },
   "geodata_pull_panel.phase_rasters": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "geodata_pull_panel.phase_resolving": {
     "status": "machine",

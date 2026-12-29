@@ -185,7 +185,7 @@
   "atlas.reach_measured": "የተለኩ ቦታዎች",
   "atlas.reach_nights_prefix": "30 ሌሊቶች ·",
   "atlas.reach_no_nights": "አዝማሚያ ለማሳየት የሚበቁ የተለኩ ሌሊቶች ገና የሉም። ያልታተመ ሌሊት ክፍተት ነው እንጂ ፈጽሞ ዜሮ አይደለም።",
-  "atlas.reach_place": "reach · {name}",
+  "atlas.reach_place": "ተደራሽነት · {name}",
   "atlas.reach_spark_label": "ተደራሽነት በ30 ሌሊቶች ውስጥ፣ {name}",
   "atlas.reach_title": "ተደራሽነትና ቅቡልነት",
   "atlas.reach_verified": "የተረጋገጡ ነዋሪዎች",

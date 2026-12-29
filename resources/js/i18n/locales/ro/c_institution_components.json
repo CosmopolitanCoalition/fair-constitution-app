@@ -305,7 +305,7 @@
   "panel_table.caption": "Alcătuirea completului și rezultatele verificării conflictelor",
   "panel_table.col_judge": "Judecător",
   "panel_table.col_result": "Rezultat",
-  "panel_table.col_screening": "Screening",
+  "panel_table.col_screening": "Verificare",
   "panel_table.gloss": "Adaptare la gravitate: cu cât consecința posibilă este mai grea, cu atât mai mulți judecători trebuie să examineze cauza. Completul are mereu un număr impar, ca nicio cauză să nu se blocheze.",
   "panel_table.headline_full": "Instanța în complet: tot {n} judecător | Instanța în complet: toți cei {n} judecători | Instanța în complet: toți cei {n} de judecători",
   "panel_table.headline_panel": "Complet de judecată: {n}, număr impar, adaptat la gravitate",

@@ -685,19 +685,19 @@
   },
   "case_detail.verdict_guilty": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "case_detail.verdict_liable": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "case_detail.verdict_not_guilty": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "case_detail.verdict_not_liable": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "case_detail.warrant_arrest": {
     "status": "machine",
@@ -837,7 +837,7 @@
   },
   "cgc_detail.asset_label": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "cgc_detail.board_title": {
     "status": "machine",
@@ -1093,7 +1093,7 @@
   },
   "co_determination.intro_em": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "co_determination.next_boards": {
     "status": "machine",
@@ -1153,11 +1153,11 @@
   },
   "co_determination.state_parity": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "co_determination.state_scaling": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "constitutional_challenge.basis_label": {
     "status": "machine",
@@ -1529,7 +1529,7 @@
   },
   "executive_home.conversion_basis": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "executive_home.conversion_title": {
     "status": "machine",
@@ -1609,7 +1609,7 @@
   },
   "judiciary_home.conversion_basis": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "judiciary_home.conversion_title": {
     "status": "machine",
@@ -1997,7 +1997,7 @@
   },
   "org_detail.contract_signatures": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "org_detail.contracts_title": {
     "status": "machine",
@@ -2009,7 +2009,7 @@
   },
   "org_detail.counterparty_label": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "org_detail.current_representative": {
     "status": "machine",
@@ -2113,7 +2113,7 @@
   },
   "org_detail.f_website": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "org_detail.grant_before": {
     "status": "machine",
@@ -2125,7 +2125,7 @@
   },
   "org_detail.grant_period": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "org_detail.grant_task": {
     "status": "machine",
@@ -2153,7 +2153,7 @@
   },
   "org_detail.job_board_title": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "org_detail.manage_hiring": {
     "status": "machine",
@@ -2405,7 +2405,7 @@
   },
   "org_detail.type_nonprofit": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "org_detail.type_political_party": {
     "status": "machine",
@@ -2421,7 +2421,7 @@
   },
   "org_detail.version_prefix": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "org_detail.withdraw": {
     "status": "machine",
@@ -2613,7 +2613,7 @@
   },
   "registry.worldwide": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "transfers_conversions.about": {
     "status": "machine",
@@ -2665,7 +2665,7 @@
   },
   "transfers_conversions.conversion_title": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "transfers_conversions.dissolution_processing": {
     "status": "machine",
@@ -2757,7 +2757,7 @@
   },
   "transfers_conversions.opt_nonprofit": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "transfers_conversions.opt_organization": {
     "status": "machine",
@@ -2765,7 +2765,7 @@
   },
   "transfers_conversions.opt_partnership": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "transfers_conversions.opt_private_to_cgc": {
     "status": "machine",
@@ -2773,7 +2773,7 @@
   },
   "transfers_conversions.opt_stock": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "transfers_conversions.opt_worker_owned": {
     "status": "machine",

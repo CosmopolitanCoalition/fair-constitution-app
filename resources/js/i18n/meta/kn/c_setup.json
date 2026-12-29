@@ -93,7 +93,7 @@
   },
   "join_host.host_url_ph": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "join_host.intro": {
     "status": "machine",
@@ -109,7 +109,7 @@
   },
   "join_host.join_key_ph": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "join_host.lan_range": {
     "status": "machine",
@@ -141,7 +141,7 @@
   },
   "join_host.source_lan": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "join_host.syncing_body": {
     "status": "machine",
@@ -445,7 +445,7 @@
   },
   "operator_setup.self_url_ph": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "operator_setup.share_heading": {
     "status": "machine",
@@ -1065,7 +1065,7 @@
   },
   "step2_map_data.archive_path_ph": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "step2_map_data.back": {
     "status": "machine",
@@ -1165,7 +1165,7 @@
   },
   "step2_map_data.custom_root_ph": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "step2_map_data.data_source_heading": {
     "status": "machine",
@@ -1389,7 +1389,7 @@
   },
   "step2_map_data.protomaps_path_ph": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "step2_map_data.protomaps_warning": {
     "status": "machine",
@@ -1653,7 +1653,7 @@
   },
   "step2_media.current_item": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "step2_media.download": {
     "status": "machine",
@@ -1697,7 +1697,7 @@
   },
   "step2_media.from_ph": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "step2_media.halt": {
     "status": "machine",
@@ -1717,7 +1717,7 @@
   },
   "step2_media.media_dir_ph": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "step2_media.media_source_label": {
     "status": "machine",
@@ -1725,7 +1725,7 @@
   },
   "step2_media.media_source_ph": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "step2_media.progress_bytes": {
     "status": "machine",
@@ -2073,7 +2073,7 @@
   },
   "step3_districts.layer_label": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "step3_districts.leaf_councils": {
     "status": "machine",
@@ -2149,7 +2149,7 @@
   },
   "step3_districts.method_row": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "step3_districts.method_shortest": {
     "status": "machine",
@@ -3201,7 +3201,7 @@
   },
   "step5_simulate.eta": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "step5_simulate.eta_measuring": {
     "status": "machine",

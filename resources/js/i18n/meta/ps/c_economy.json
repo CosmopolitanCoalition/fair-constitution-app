@@ -377,7 +377,7 @@
   },
   "exchange.title": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "exchange.units_fallback": {
     "status": "machine",
@@ -2345,7 +2345,7 @@
   },
   "treasury.col_seq": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "treasury.col_when": {
     "status": "machine",

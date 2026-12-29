@@ -1,22 +1,22 @@
 {
     "app": {
         "name": "World of Statecraft",
-        "skip": "Ana içeriğe atla"
+        "skip": "Ana içeriğe geç"
     },
     "header": {
         "language": "Dil",
-        "persona": "Aktif persona ve rol"
+        "persona": "Etkin kimlik ve rol"
     },
     "nav": {
-        "home": "Ana Sayfa"
+        "home": "Ana sayfa"
     },
     "footer": {
-        "audit": "Denetim #{n} · zincirlenmiş"
+        "audit": "Denetim #{n} · zincirli"
     },
     "demo": {
-        "label": "Maket kontrolleri — sadece demo, uygulamanın parçası değil",
-        "rtl": "RTL çevirme",
-        "pseudo": "Sözde yerel ayar",
+        "label": "Taslak denetimleri: yalnızca demo, uygulamanın parçası değil",
+        "rtl": "Sağdan sola çevir",
+        "pseudo": "Sahte yerel ayar",
         "session_notice_title": "Demo dünyası",
         "session_notice_body": "Burada yaptığınız her değişiklik yalnızca bu oturum için gerçektir. Çıkış yaptığınızda veya oturum sona erdiğinde geri alınır.",
         "session_notice_dismiss": "Kapat"

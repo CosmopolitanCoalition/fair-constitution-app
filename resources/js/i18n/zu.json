@@ -1,22 +1,22 @@
 {
     "app": {
         "name": "World of Statecraft",
-        "skip": "Giya okuqukethwe okuyinhloko"
+        "skip": "Yeqela kokuqukethwe okuyinhloko"
     },
     "header": {
         "language": "Ulimi",
-        "persona": "Isimo nomsebenzi osebenza"
+        "persona": "Umuntu nendima esebenzayo"
     },
     "nav": {
-        "home": "Ikhaya"
+        "home": "Ikhasi lasekhaya"
     },
     "footer": {
-        "audit": "Ukucwaninga #{n} · okuhlanganisiwe"
+        "audit": "Ukuhlola #{n} · kusochungechungeni"
     },
     "demo": {
-        "label": "Izilawuli ze-mockup — idemo kuphela, akuyona ingxenye yohlelo",
-        "rtl": "Ukugelezisa kweright-to-left",
-        "pseudo": "Indawo yobunye",
+        "label": "Izilawuli zemodeli: ezombukiso kuphela, aziyona ingxenye yohlelo",
+        "rtl": "Phendulela kwesokunxele",
+        "pseudo": "Ulimi lokuhlola",
         "session_notice_title": "Umhlaba wedemo",
         "session_notice_body": "Zonke izinguquko ozenzayo lapha zingokoqobo kule seshini kuphela. Ziyahlehliswa lapho uphuma noma lapho iseshini iphela.",
         "session_notice_dismiss": "Vala"

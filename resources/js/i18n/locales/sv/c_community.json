@@ -1,6 +1,6 @@
 {
   "association_scope": "Visar diskussioner från områdena du hör till.",
-  "governance": "Diskussioner om styrning",
+  "governance": "Diskussioner om styret",
   "live_rooms": "Live-rum",
   "messages": "Meddelanden",
   "person_picker.change": "Ändra",
@@ -16,5 +16,5 @@
   "person_picker.results": "Personer som hittades",
   "person_picker.searching": "Söker…",
   "public": "Offentliga diskussioner",
-  "title": "Community"
+  "title": "Gemenskap"
 }

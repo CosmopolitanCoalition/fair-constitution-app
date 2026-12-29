@@ -1,7 +1,7 @@
 {
   "board.board_label": "Kiescommissie",
   "board.bootstrap_body": "Deze kiescommissie bestaat alleen om de eerste verkiezing te houden. De wetgevende vergadering in functie moet in haar eerste zittingen een echte, politiek neutrale kiescommissie benoemen.",
-  "board.bootstrap_suffix": " (bootstrap)",
+  "board.bootstrap_suffix": " (opstartfase)",
   "board.bootstrap_title": "Tijdelijke kiescommissie voor de start: vervanging staat gepland.",
   "board.cancel": "Annuleren",
   "board.cert_empty": "Niets wacht op certificering. Tellingen verschijnen hier zodra een rangschikkingsperiode sluit.",
@@ -241,7 +241,7 @@
   "results.phase_certifying": "Wordt gecertificeerd",
   "results.phase_recount": "Hertelling: audittelling",
   "results.phase_tabulating": "Wordt geteld",
-  "results.race_label": "Race",
+  "results.race_label": "Verkiezing",
   "results.rcv_body": "Stemmen met rangschikking voor één winnaar geldt alleen voor het model met één persoon in het uitvoerende ambt. De 4 eerstvolgende kandidaten worden automatisch adviseurs en plaatsvervangers van de uitvoerende macht, bepaald door stap voor stap uit te sluiten.",
   "results.recount_cause_label": "Reden voor de audithertelling (verplicht)",
   "results.recount_confirm_btn": "Hertelling bevestigen",
@@ -257,5 +257,5 @@
   "results.tab_running_title": "Tellen: directe telling bezig.",
   "results.title": "Uitslag: {race}",
   "results.write_in_note_n": "{names} is als toegevoegde naam ingevuld en op dezelfde manier geteld. Overdrachten lopen door zoals bij elke andere. | {names} zijn als toegevoegde namen ingevuld en op dezelfde manier geteld. Overdrachten lopen door zoals bij elke andere.",
-  "results.write_in_tag": "write-in"
+  "results.write_in_tag": "zelf ingevulde naam"
 }

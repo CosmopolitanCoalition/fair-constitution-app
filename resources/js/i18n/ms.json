@@ -8,15 +8,15 @@
         "persona": "Persona dan peranan aktif"
     },
     "nav": {
-        "home": "Laman Utama"
+        "home": "Laman utama"
     },
     "footer": {
         "audit": "Audit #{n} · berantai"
     },
     "demo": {
-        "label": "Kawalan mockup — demo sahaja, bukan sebahagian daripada aplikasi",
-        "rtl": "Terbalikan RTL",
-        "pseudo": "Pseudo-lokal",
+        "label": "Kawalan mock-up: demo sahaja, bukan sebahagian daripada aplikasi",
+        "rtl": "Balikkan arah RTL",
+        "pseudo": "Bahasa olok-olok",
         "session_notice_title": "Dunia demo",
         "session_notice_body": "Setiap perubahan yang anda buat di sini adalah benar untuk sesi ini sahaja. Perubahan itu dibatalkan apabila anda log keluar atau apabila sesi tamat.",
         "session_notice_dismiss": "Tutup"

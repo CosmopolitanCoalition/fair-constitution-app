@@ -1,7 +1,7 @@
 {
     "app": {
         "name": "World of Statecraft",
-        "skip": "Əsas məzmuna keçid"
+        "skip": "Əsas məzmuna keç"
     },
     "header": {
         "language": "Dil",
@@ -11,12 +11,12 @@
         "home": "Ana səhifə"
     },
     "footer": {
-        "audit": "Audit #{n} · zəncirvari"
+        "audit": "Audit #{n} · zəncirdə"
     },
     "demo": {
-        "label": "Maket idarəetməsi — yalnız demo üçün, tətbiqin hissəsi deyil",
-        "rtl": "RTL çevirmə",
-        "pseudo": "Pseudo-lokal",
+        "label": "Maket idarəetmələri: yalnız nümayiş üçün, tətbiqin hissəsi deyil",
+        "rtl": "RTL çevirməsi",
+        "pseudo": "Psevdo-dil",
         "session_notice_title": "Demo dünyası",
         "session_notice_body": "Burada etdiyiniz hər dəyişiklik yalnız bu seans üçün realdır. Çıxış etdikdə və ya seans bitdikdə geri qaytarılır.",
         "session_notice_dismiss": "Bağla"

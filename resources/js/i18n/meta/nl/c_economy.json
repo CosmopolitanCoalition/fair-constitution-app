@@ -485,7 +485,7 @@
   },
   "help.status_open": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "help.status_recorded": {
     "status": "machine",
@@ -1085,7 +1085,7 @@
   },
   "listing.item_label": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "listing.kind_label": {
     "status": "machine",
@@ -1177,7 +1177,7 @@
   },
   "listing.status_label": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "listing.whats_on_offer": {
     "status": "machine",
@@ -1485,7 +1485,7 @@
   },
   "org_settings.dir_in": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "org_settings.dir_out": {
     "status": "machine",
@@ -1757,7 +1757,7 @@
   },
   "org_settings.th_via": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "org_settings.units_fallback": {
     "status": "machine",
@@ -2329,7 +2329,7 @@
   },
   "treasury.col_hash": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "treasury.col_issued_withdrawn": {
     "status": "machine",
@@ -2345,7 +2345,7 @@
   },
   "treasury.col_seq": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "treasury.col_when": {
     "status": "machine",
@@ -2729,7 +2729,7 @@
   },
   "units.stat_code": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "units.stat_in_treasuries": {
     "status": "machine",
@@ -2737,7 +2737,7 @@
   },
   "units.stat_in_wallets": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "units.stat_inflation": {
     "status": "machine",
@@ -2973,7 +2973,7 @@
   },
   "wallet.row_in": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "wallet.row_out": {
     "status": "machine",
@@ -3165,7 +3165,7 @@
   },
   "work.posting_open": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "work.posting_pages": {
     "status": "machine",

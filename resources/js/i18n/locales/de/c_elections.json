@@ -217,7 +217,7 @@
   "ranked.writein_hint": "Suchen Sie nach dem Namen. Freie Namen findet man nur über die Suche, sie werden nie aufgelistet.",
   "ranked.writein_label": "Geprüfte kandidierende Person eintragen",
   "ranked.writein_tag": "(freier Name)",
-  "ranked.writein_title": "Write-in",
+  "ranked.writein_title": "Frei eingetragener Name",
   "ranked.your_ranking": "Ihre Rangfolge",
   "results.attested": "beglaubigt",
   "results.audit_gloss": "Eine Neuauszählung ist ein erneuter Prüflauf der gespeicherten Stimmzettel durch dasselbe geschützte Zählsystem. Es gibt keine Auszählung von Hand. Gleiche Eingaben ergeben einen gleichen Hashwert des Protokolls.",

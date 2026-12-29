@@ -105,7 +105,7 @@
   "board_strip.class_worker_elected": "İşçilərin seçdiyi",
   "board_strip.col_member": "Üzv",
   "board_strip.col_seat_type": "Mandat növü",
-  "board_strip.col_status": "Status",
+  "board_strip.col_status": "Vəziyyət",
   "board_strip.col_term": "Səlahiyyət müddəti",
   "board_strip.invalid_banner": "İdarə heyətinin tərkibi artıq birgə idarəetmə şkalasına uyğun deyil ({required} işçi mandatından {seated}): heyət yalnız tərkibi şkalaya uyğun olanda etibarlıdır; işçilər üzrə seçki tələb olunur və tərkibdəki hər dəyişiklik sədrin birgə seçkisini yenidən başladır · Art. III §6",
   "board_strip.invalid_title": "İdarə heyətinin tərkibi şkalaya uyğun gəlmir.",

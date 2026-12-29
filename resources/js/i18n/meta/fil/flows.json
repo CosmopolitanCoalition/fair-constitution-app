@@ -213,7 +213,7 @@
   },
   "bicameral_dual_agreement_bill_lifecycle_0c808a76": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "bill_introduced_in_bicameral_legislature_61eb1726": {
     "status": "machine",
@@ -225,7 +225,7 @@
   },
   "bill_lifecycle_unicameral_239d32a8": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "bill_targeting_a_constitutional_settings_ebac6c4c": {
     "status": "machine",
@@ -261,7 +261,7 @@
   },
   "bootstrap_first_election_daaddcc5": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "bootstrap_system_or_f_leg_012_election_b_63a62401": {
     "status": "machine",
@@ -305,7 +305,7 @@
   },
   "candidacy_lifecycle_989111ef": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "candidate_endorsement_4f24749d": {
     "status": "machine",
@@ -421,7 +421,7 @@
   },
   "co_determination_scaling_event_c6ebdaec": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "codify_amendable_variables_any_additiona_c3ebe507": {
     "status": "machine",
@@ -1113,7 +1113,7 @@
   },
   "full_faith_credit_record_sync_753c2231": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "fully_organized_legislature_seated_speak_744a184c": {
     "status": "machine",
@@ -1189,7 +1189,7 @@
   },
   "impeachment_censure_expulsion_1e1e483f": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "implement_charter_acts_rules_of_the_depa_1b1cf80f": {
     "status": "machine",
@@ -2353,7 +2353,7 @@
   },
   "term_synchronization_engine_8d801322": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "test_real_disaster_invasion_duration_are_f94636b2": {
     "status": "machine",

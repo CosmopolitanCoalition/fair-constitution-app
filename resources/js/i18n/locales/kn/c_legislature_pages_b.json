@@ -206,7 +206,7 @@
   "type_b_districts.create_btn": "ರಚಿಸಿ",
   "type_b_districts.create_count": "ರಚಿಸಿ ({n})",
   "type_b_districts.creating": "ರಚಿಸಲಾಗುತ್ತಿದೆ…",
-  "type_b_districts.ctrl_drag": "Ctrl+drag",
+  "type_b_districts.ctrl_drag": "Ctrl+ಎಳೆಯಿರಿ",
   "type_b_districts.current_label": "ಈಗಿನದು:",
   "type_b_districts.deep_overage": "ಮತಕ್ಷೇತ್ರಗಳ ಒಟ್ಟು {actual} ಸ್ಥಾನ (ಹಂಚಿಕೆ {budget}, {delta}) | ಮತಕ್ಷೇತ್ರಗಳ ಒಟ್ಟು {actual} ಸ್ಥಾನಗಳು (ಹಂಚಿಕೆ {budget}, {delta})",
   "type_b_districts.delete_btn": "ಅಳಿಸಿ",

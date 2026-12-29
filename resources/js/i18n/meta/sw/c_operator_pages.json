@@ -481,7 +481,7 @@
   },
   "executive_org_kit.th_pin": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "host_proposals.app_release": {
     "status": "machine",
@@ -581,7 +581,7 @@
   },
   "identity.device_active": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "identity.device_revoked": {
     "status": "machine",
@@ -1074,7 +1074,7 @@
   },
   "judiciary_kit.th_pin": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "judiciary_kit.th_size": {
     "status": "machine",
@@ -1354,7 +1354,7 @@
   },
   "mesh.becoming_after": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "mesh.becoming_before": {
     "status": "machine",
@@ -1390,7 +1390,7 @@
   },
   "mesh.col_peer": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "mesh.col_range": {
     "status": "machine",
@@ -1414,7 +1414,7 @@
   },
   "mesh.col_url": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "mesh.col_version": {
     "status": "machine",
@@ -1706,7 +1706,7 @@
   },
   "moderation.about_after": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "moderation.about_before": {
     "status": "machine",
@@ -2326,7 +2326,7 @@
   },
   "roles.mesh_channel.etl.label": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "roles.mesh_channel.etl.what": {
     "status": "machine",
@@ -2458,7 +2458,7 @@
   },
   "roles.meter_c_chip": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "roles.meter_c_name": {
     "status": "machine",
@@ -3042,7 +3042,7 @@
   },
   "versioning.kind_schema": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "versioning.leg_board": {
     "status": "machine",

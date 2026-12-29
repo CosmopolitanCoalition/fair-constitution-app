@@ -5019,6 +5019,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "A side of the dispute cannot judge it.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "A signal needs a title.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -6191,6 +6195,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "Agenda updated. The program makes the locked items at the start of the agenda. Nobody can change them.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Agenda:": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -6350,6 +6358,26 @@
   "Amendments": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
+  },
+  "American English, voice of a man": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "American English, voice of a man, very clear": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "American English, voice of a woman": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "American English, voice of a woman, calm, for reading": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "American English, voice of a woman, very clear": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "Amount": {
     "status": "machine",
@@ -6906,6 +6934,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "An order must say which listing it is for.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "An organization": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -7131,6 +7163,10 @@
   "Another owner has already proved this host name on this box.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
+  },
+  "Another owner has already verified this domain on this box.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "Another person wrote this. It cannot be promoted.": {
     "status": "machine",
@@ -7481,6 +7517,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "Approval → finalists → ranked → certified, real ballots, real count. San Marino fills the seats of both chambers.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Approvals can only be cast for standing candidacies.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -7585,6 +7625,14 @@
   "Archivist": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
+  },
+  "Are there any elections": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Are there any open problems": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "Are you still there?": {
     "status": "machine",
@@ -8165,6 +8213,10 @@
   "Art. III §5 (the Open Market)": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
+  },
+  "Art. III §5 (the settlement of a trade records a commercial agreement)": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "Art. III §5: public→private runs through the legislature; public-domain IP stays public": {
     "status": "machine",
@@ -8936,6 +8988,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "Before a government exists, a removal of content that protects the rights of a person must be relayed by an ACTIVE operator board (R-08).": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Before the whole chamber": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -9426,6 +9482,18 @@
   "Brisk walk": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
+  },
+  "British English, voice of a man": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "British English, voice of a woman": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "British English, voice of a woman, very clear": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "Broadcast a room on another box": {
     "status": "machine",
@@ -13113,6 +13181,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "Daily briefing at :time": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Daily check off": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -15023,6 +15095,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "Enter your PIN, then press the hash key.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Enter your PayPal.me name or your paypal.me link.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -15087,6 +15163,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "Every branch of government is in place. The place is self-governing.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Every carve-out is exercised by judicial authority and written to the public record (a moderation-flip entry). The removal is as visible as the post was.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -15110,6 +15190,10 @@
   "Every file in the files folder, where it came from, and its size.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
+  },
+  "Every file is here and checked. The next step, on the host computer, loads them.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "Every government receipt and disbursement is recorded and open for any resident to read.": {
     "status": "machine",
@@ -16184,6 +16268,10 @@
   "Filing you rule on": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
+  },
+  "Filings may not insert locked agenda items. The program makes the locked items at the start of the agenda.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "Fill in \"App name\", \"LinkedIn Page\" and \"Privacy policy URL\". At \"LinkedIn Page\", choose the Page that posts. Do not use the word LinkedIn in the name or the logo. Press \"Upload a logo\". Tick the terms. Press \"Create app\".": {
     "status": "machine",
@@ -17456,6 +17544,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "Given so far: :raised": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Given to": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -17965,6 +18057,10 @@
   "Have a good trip.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
+  },
+  "Have you formed a fixed opinion about this case from the news or from conversation?": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "Have you served on a jury or panel in a related case?": {
     "status": "machine",
@@ -19222,6 +19318,10 @@
   "In n8n open Instance settings, then n8n API. If you did not copy the key, create a new one.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
+  },
+  "In practice mode you are a candidate in the sample election. Go back and choose that election.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "In practice the home is in the sample town. Go back and choose it.": {
     "status": "machine",
@@ -24118,6 +24218,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "No constituent jurisdictions selected.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "No constituent legislatures exist to consent to the alteration.": {
     "status": "machine",
     "provider": "second-pass:claude-sonnet-5-6",
@@ -26470,6 +26574,18 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "Only a member of the board of this election can file this.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Only a member of the election board can certify a countback.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "Only a member of the election board of the petition's jurisdiction can file this.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Only a member of the election board or of the legislature of this place answers this notice.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -27070,6 +27186,10 @@
   "Only the box operator starts or stops a program, from their own signed-in device.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
+  },
+  "Only the box operator turns the media worker on or off, from their own signed-in device.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "Only the box owner decides this, from their own signed-in device.": {
     "status": "machine",
@@ -29154,6 +29274,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "Or tell me your ranking. For example: cast my ballot, first one name, second another name.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Or turn it up or down": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -30057,6 +30181,10 @@
   "Person or organization that receives them": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
+  },
+  "Person speaking not known": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "Person to person": {
     "status": "machine",
@@ -32270,6 +32398,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "Reads your events and adds new ones.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Reads your inbox and drafts replies.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -32707,6 +32839,10 @@
   "Reminder: connect :name": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
+  },
+  "Remote login needs a password first.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "Remote sign-in": {
     "status": "machine",
@@ -34936,6 +35072,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "Say which household. You are the head of: :names.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Say which layout: one screen, split, top and bottom, three, four, six or eight screens.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -34983,6 +35123,10 @@
   "Say which services of this box answer, from where, and which open port is not on the list.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
+  },
+  "Say which two or more waiting questions to join.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "Say who or what you want to join on the other box.": {
     "status": "machine",
@@ -35788,6 +35932,10 @@
   "Sent to a committee": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
+  },
+  "Sent. Each background process stores its own row.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "Sent. It is on the ledger, and the ledger is append-only. A transfer cannot be unsent, only sent back.": {
     "status": "machine",
@@ -37930,6 +38078,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "Subject matter of the court": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "Subject member": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -38718,6 +38870,10 @@
   "That PIN is not right.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
+  },
+  "That PIN is not right. Enter your PIN, then press the hash key.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "That PIN is not right. Goodbye.": {
     "status": "machine",
@@ -40104,6 +40260,10 @@
   "That slide was not found.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
+  },
+  "That sound output is not there any more. Choose another one.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "That source is not known.": {
     "status": "machine",
@@ -42321,6 +42481,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "The chair ballot of :organization is open to you. :board_chair_public :board_chair Or tell me your ranking. For example: cast my board chair ballot, first one name, second another name. On this board: :members.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "The chair files a formal report recording the committee's decisions and recommendations.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -42616,6 +42780,10 @@
   "The coding agent gave no answer.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
+  },
+  "The coding agent gave no text.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "The coding agent has no command set. The owner sets it on the coding agent page.": {
     "status": "machine",
@@ -42988,6 +43156,10 @@
   "The court accepts the case and assigns a panel of judges to hear it.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
+  },
+  "The court can accept only a juror who is in screening. This juror is :screening_status.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "The court decides whether it takes the case.": {
     "status": "machine",
@@ -44427,6 +44599,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "The helper for these controls does not answer now.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "The history of one measure of the Zabbix connections you may use, in a bounded number of points.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -45086,6 +45262,10 @@
   "The legislature reviews the jurisdiction's projected income for the period.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
+  },
+  "The legislature that created the institution decides on the current nomination of a governor by a recorded vote.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "The legislature then votes on each person named. A person with a majority is seated.": {
     "status": "machine",
@@ -46472,6 +46652,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "The original case names no court, so there is no decision to appeal from.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "The original parent of [:target_slug] is no longer live — reverting would strand it under a deleted row.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -47018,6 +47202,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "The password needs at least 10 characters.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "The password of this mailbox could not be opened. Connect the mailbox again.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -47078,6 +47266,14 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "The person who approved this post is no longer allowed to approve for its owner, so nothing was sent. It needs a new approval.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "The person who approved this post is no longer allowed to use the accounts of the organization, so nothing was sent. It needs a new approval.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "The person who approved this post no longer has an account here, so nothing was sent. It needs a new approval.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -47101,6 +47297,10 @@
   "The person who looks after this box shares that folder with the app. The app sees only folders that are shared with it.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
+  },
+  "The person who made this schedule is no longer allowed to broadcast for the organization.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "The person who made this schedule no longer has an account here.": {
     "status": "machine",
@@ -47736,6 +47936,10 @@
   "The record is there. The domain is yours on this box.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
+  },
+  "The record of that person cannot be changed.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "The record that proves the host name was not found. A new record can take some time to appear. Try again later.": {
     "status": "machine",
@@ -48608,6 +48812,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "The setup of this box is on an account already.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "The setup rehearsal wrote to the database: :sql": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -49219,6 +49427,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "The subject matter of a court is at most 64 characters.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "The subject produces an empty slug. Use letters or digits.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -49776,6 +49988,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "The voice of this box is still starting. The words stay on the screen until then.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "The volume of a speaker or of this screen.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -49791,6 +50007,10 @@
   "The vote is open in the chamber. It passes with a supermajority of all serving members in each chamber.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
+  },
+  "The vote of the seated government has not been opened.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "The votes are being counted": {
     "status": "machine",
@@ -50877,6 +51097,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "This box cannot write your choice for the helper.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "This box carries mail for other boxes. End that first.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -50997,6 +51221,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "This box found no sound output.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "This box has a real government. The display demo cannot be turned on.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -51089,6 +51317,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "This box has no helper for these controls.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "This box has no key yet. Switch on links to other boxes first.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -51136,6 +51368,10 @@
   "This box has no record of when :node last answered. Press Retry for :node first.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
+  },
+  "This box has no remote login program.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "This box has no rsync or ssh program. Rebuild the app container, or choose a folder as the backup target.": {
     "status": "machine",
@@ -51917,9 +52153,17 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "This code does not work any more. Scan the code that the screen of the box shows now.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "This code is not right, or it ran out. Ask the device for a new code.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
+  },
+  "This code works only on the home network of the box. Connect to that network and scan the code again.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "This collection ended on :day.": {
     "status": "machine",
@@ -53664,6 +53908,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "This password cannot be used. Type another one.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "This path has already ended.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -54723,6 +54971,10 @@
   "Time left": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
+  },
+  "Time left for :what: :left.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "Time offered to the community.": {
     "status": "machine",
@@ -58019,6 +58271,10 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "While no government is seated for the scope, the vetted operator board attests. The number of yes votes needed grows with the number of operators: 1 operator ⇒ 1, 2 ⇒ both, 3+ ⇒ two-thirds of active operators.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "While your app at Google has the status Testing, Google ends the sign-in after seven days. Then you sign in again. To stop this, press Publish app on the page Audience. Google can ask for a check of your app.": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -58178,6 +58434,10 @@
   "Withdrawn": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
+  },
+  "Withdrawn. The offer is no longer on the market. No shares and no money moved.": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "Within delegated scope · validated pre-issuance": {
     "status": "machine",
@@ -64876,6 +65136,10 @@
     "status": "machine",
     "provider": "second-pass:claude-sonnet-5-6",
     "second_pass_reason": "\"in anticipo\" means early, the meaning is the coming six weeks"
+  },
+  "smallest number of members with which an election board takes over from the first board, default 3": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "someone": {
     "status": "machine",

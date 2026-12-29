@@ -52,7 +52,7 @@
   "person_profile.frozen_cutoff": "bevroren bij de finalistenselectie",
   "person_profile.full_race_rank": "rang in de hele verkiezing",
   "person_profile.handle_hint": "3 tot 64 tekens: a tot z, 0 tot 9, koppelteken of laag streepje. Je {'@'}adres.",
-  "person_profile.handle_label": "Handle",
+  "person_profile.handle_label": "Accountnaam",
   "person_profile.handle_placeholder": "bijv. jordan-r",
   "person_profile.incumbent": "zittende ambtsdrager",
   "person_profile.keep_running": "Kandidaat blijven",

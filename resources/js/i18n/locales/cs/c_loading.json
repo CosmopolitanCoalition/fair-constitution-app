@@ -1,10 +1,10 @@
 {
   "dismiss": "Zavřít",
-  "failed": "Požadavek nebylo možné dokončit. Zkuste to prosím znovu.",
+  "failed": "Požadavek se nepodařilo dokončit. Zkuste to prosím znovu.",
   "go_back": "Zpět",
   "home": "Domů",
-  "loading": "Načítání…",
+  "loading": "Načítá se…",
   "refresh": "Obnovte stránku a zkuste to znovu",
   "slow": "Stále se načítá…",
-  "start_failed": "Stránka se nepodařila otevřít."
+  "start_failed": "Stránku se nepodařilo otevřít."
 }

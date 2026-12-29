@@ -77,7 +77,7 @@
   },
   "legislator.title": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "link.bills": {
     "status": "machine",

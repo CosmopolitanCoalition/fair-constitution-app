@@ -65,7 +65,7 @@
   },
   "chamber": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "change": {
     "status": "machine",

@@ -1,9 +1,9 @@
 {
-  "app_footer.accessibility": "Accessibility",
+  "app_footer.accessibility": "Aksesibilidad",
   "app_footer.instance_line": "Node: {host} · may awtoridad para sa {authoritativeFor}",
   "app_footer.report_issue": "Mag-ulat ng problema",
   "app_footer.verified": "beripikado",
-  "app_shell.settings": "Settings",
+  "app_shell.settings": "Mga setting",
   "app_shell_v2.guest_after": ": magsalita, bumoto, at kumandidato kapag nakumpirma na ang iyong paninirahan.",
   "app_shell_v2.guest_public": "Pampublikong rekord ang mga pagpupulong na ito (Art. II §2).",
   "app_shell_v2.guest_signup": "Mag-sign up para makilahok",
@@ -13,5 +13,5 @@
   "app_shell_v2.paired_screen": "{device}, screen ng {node}",
   "app_shell_v2.paired_screen_room": "{device} sa {room}, screen ng {node}",
   "app_shell_v2.register": "Magrehistro",
-  "app_shell_v2.settings": "Settings"
+  "app_shell_v2.settings": "Mga setting"
 }

@@ -1,10 +1,10 @@
 {
-  "dismiss": "Avfärda",
+  "dismiss": "Stäng",
   "failed": "Begäran kunde inte slutföras. Försök igen.",
   "go_back": "Gå tillbaka",
   "home": "Startsida",
-  "loading": "Laddar…",
-  "refresh": "Uppdatera för att försöka igen",
-  "slow": "Laddar fortfarande…",
+  "loading": "Läser in…",
+  "refresh": "Uppdatera sidan för att försöka igen",
+  "slow": "Läser fortfarande in…",
   "start_failed": "Sidan kunde inte öppnas."
 }

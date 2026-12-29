@@ -167,7 +167,7 @@
   "ticket.severity_label": "Tahap keterukan",
   "ticket.severity_none": "Tiada",
   "ticket.status_label": "Status",
-  "ticket.triage": "Triage",
+  "ticket.triage": "Saringan",
   "ticket.triage_note": "Saringan ialah perubahan rekod yang menunjukkan siapa pembuatnya: ia menentukan arah dan menjejak, tidak pernah mengalih keluar kandungan.",
   "tickets.filter": "Tapis",
   "tickets.intro_operator": "Setiap laporan yang dihantar pada nod ini, aktiviti terbaharu dahulu: barisan saringan. Laporan penyalahgunaan dan kandungan yang menyalahi undang-undang pergi ke penyederhanaan & had minimum undang-undang dan ditandakan sebagai luar barisan di sini.",

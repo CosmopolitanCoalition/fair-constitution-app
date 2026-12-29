@@ -300,7 +300,7 @@
   "market.assistance_section": "Codsiyada caawimo",
   "market.available_item_pages": "Bogagga alaabta la heli karo",
   "market.available_items": "Boggan waxaa ku jira {count} shay oo la heli karo. Xulashadaadu way sii jirtaa inta aad daalacanayso. | Boggan waxaa ku jira {count} shay oo la heli karo. Xulashadaadu way sii jirtaa inta aad daalacanayso.",
-  "market.by_seller": "by {name}",
+  "market.by_seller": "Iibiyaha: {name}",
   "market.check_prefix": "Hubi",
   "market.choose_item_legend": "Dooro shay diiwaangashan",
   "market.clear_selection": "Ka saar doorashada",

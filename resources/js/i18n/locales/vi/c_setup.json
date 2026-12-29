@@ -799,7 +799,7 @@
   "step5_simulate.dial_this_run": "Lần chạy này: mẫu dân số {pct} %, mức {floor}. Mức được cố định khi tạo lần chạy.",
   "step5_simulate.enumerating": "Đang lập danh sách việc của giai đoạn này…",
   "step5_simulate.err_refused": "Bị từ chối (HTTP {status}).",
-  "step5_simulate.eta": "ETA {eta}",
+  "step5_simulate.eta": "Còn lại: {eta}",
   "step5_simulate.eta_measuring": "(đang đo)",
   "step5_simulate.exclusions_confirm": "Hoàn tất Bước 5 với CÁC NGOẠI LỆ ĐƯỢC GHI LẠI.\n\n{total} phạm vi không qua được xác minh. Danh sách còn tồn đọng bên dưới được ghi vào ghi chú hoàn tất thiết lập. Đây không bao giờ là lời khẳng định ngầm rằng mọi thứ đã sẵn sàng.\n\n{list}{more}\n\nTiếp tục?",
   "step5_simulate.exclusions_more": "\n… và {count} mục nữa",

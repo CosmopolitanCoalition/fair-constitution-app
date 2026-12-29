@@ -5,7 +5,7 @@
     },
     "header": {
         "language": "언어",
-        "persona": "활성 페르소나 및 역할"
+        "persona": "현재 페르소나와 역할"
     },
     "nav": {
         "home": "홈"
@@ -14,9 +14,9 @@
         "audit": "감사 #{n} · 체인 연결됨"
     },
     "demo": {
-        "label": "목업 컨트롤 — 데모 전용, 애플리케이션의 일부가 아님",
-        "rtl": "RTL 반전",
-        "pseudo": "가상 로캘",
+        "label": "목업 조작: 데모 전용이며 애플리케이션의 일부가 아닙니다",
+        "rtl": "RTL 전환",
+        "pseudo": "의사 로캘",
         "session_notice_title": "데모 세계",
         "session_notice_body": "여기서 변경한 내용은 모두 이 세션에서만 실제로 적용됩니다. 로그아웃하거나 세션이 끝나면 되돌려집니다.",
         "session_notice_dismiss": "닫기"

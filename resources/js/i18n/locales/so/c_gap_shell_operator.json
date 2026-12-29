@@ -3,7 +3,7 @@
   "app_footer.instance_line": "Node: {host} · awoodda rasmiga ah ee {authoritativeFor}",
   "app_footer.report_issue": "Soo sheeg cillad",
   "app_footer.verified": "la xaqiijiyay",
-  "app_shell.settings": "Settings",
+  "app_shell.settings": "Habaynta",
   "app_shell_v2.guest_after": ": hadal, codee, oo xil u tartan marka degganaanshahaaga la xaqiijiyo.",
   "app_shell_v2.guest_public": "Hawlahani waa diiwaan dadweyne (Art. II §2).",
   "app_shell_v2.guest_signup": "Isdiiwaangeli si aad uga qayb qaadato",
@@ -13,5 +13,5 @@
   "app_shell_v2.paired_screen": "{device}, shaashad ka mid ah {node}",
   "app_shell_v2.paired_screen_room": "{device} ee ku jira {room}, shaashad ka mid ah {node}",
   "app_shell_v2.register": "Isdiiwaangeli",
-  "app_shell_v2.settings": "Settings"
+  "app_shell_v2.settings": "Habaynta"
 }

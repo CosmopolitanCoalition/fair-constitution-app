@@ -17,7 +17,7 @@
   },
   "appointment_record": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "appointment_settings": {
     "status": "machine",

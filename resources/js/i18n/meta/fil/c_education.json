@@ -17,7 +17,7 @@
   },
   "education_auth_login.s2_do": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "education_auth_login.s3_detail": {
     "status": "machine",

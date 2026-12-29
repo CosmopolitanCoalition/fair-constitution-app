@@ -353,7 +353,7 @@
   "stv_round.exhausted": "→ ကုန်ဆုံးပြီး (နောက်ထပ် ဦးစားပေး မရှိ)",
   "stv_round.kind_elimination": "(ဖယ်ထုတ်ခြင်း၊ လက်ရှိတန်ဖိုးဖြင့်)",
   "stv_round.kind_surplus": "(ပိုလျှံမဲ၊ အချိုးကျ Gregory တန်ဖိုးများ)",
-  "stv_round.quota_title": "Droop quota {quota}",
+  "stv_round.quota_title": "Droop ခွဲတမ်း {quota}",
   "stv_round.round_n": "အကျော့ {n}",
   "stv_round.transfer_summary": "{name}၏ မဲများ ရောက်သွားရာ · {count} မဲ {kind}",
   "vote_cast_list.absent_title": "ကန့်ကွက်မဲနှင့် တူညီစွာ ရေတွက်သည်၊ ပုံသေ အထမြောက်သည့်ဦးရေ (Art. II §2)",

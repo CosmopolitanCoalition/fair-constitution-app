@@ -604,7 +604,7 @@
   "org_detail.type_political_party": "حزب سیاسی",
   "org_detail.unpaid": "بدون مزد / طبق توافق",
   "org_detail.unsigned": "امضانشده",
-  "org_detail.version_prefix": "v{version}",
+  "org_detail.version_prefix": "نسخه {version}",
   "org_detail.withdraw": "پس گرفتن",
   "org_detail.withdrawing": "در حال پس گرفتن…",
   "org_detail.worker_banner_title": "شما به عنوان کارمند ثبت شده‌اید.",

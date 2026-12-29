@@ -68,7 +68,7 @@
   "live_progress.aborting": "ဖျက်သိမ်းနေသည်…",
   "live_progress.country": "နိုင်ငံ",
   "live_progress.finished_at": "{at} ပြီးပါပြီ။",
-  "live_progress.full_traceback": "Full traceback",
+  "live_progress.full_traceback": "အမှားခြေရာခံမှတ်တမ်း အပြည့်အစုံ",
   "live_progress.halt": "ရပ်ရန်",
   "live_progress.halt_title": "လုပ်ဆောင်မှုကို ရပ်ရန် (SIGTERM)",
   "live_progress.halting": "ရပ်နေသည်…",

@@ -1,7 +1,7 @@
 {
   "board.board_label": "Kurul",
   "board.bootstrap_body": "Bu kurul yalnızca ilk seçimi yürütmek için vardır. Göreve başlayan yasama meclisi, ilk oturumlarında siyasi açıdan tarafsız, asıl bir kurul atamak zorundadır.",
-  "board.bootstrap_suffix": " (bootstrap)",
+  "board.bootstrap_suffix": " (başlangıç dönemi)",
   "board.bootstrap_title": "Başlangıç seçim kurulu: geçici · yerine geçecek kurul sırada.",
   "board.cancel": "İptal",
   "board.cert_empty": "Kesinleştirme bekleyen bir şey yok. Sıralamalı oy süresi kapandığı anda sayımlar burada görünür.",

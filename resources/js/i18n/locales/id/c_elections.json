@@ -1,7 +1,7 @@
 {
   "board.board_label": "Panitia pemilihan",
   "board.bootstrap_body": "Panitia ini hanya ada untuk menjalankan pemilihan pertama. Badan legislatif yang menjabat harus menunjuk panitia yang semestinya dan netral secara politik dalam sidang-sidang pertamanya.",
-  "board.bootstrap_suffix": " (bootstrap)",
+  "board.bootstrap_suffix": " (masa awal)",
   "board.bootstrap_title": "Panitia pemilihan masa awal: sementara · penggantian dalam antrean.",
   "board.cancel": "Batal",
   "board.cert_empty": "Tidak ada yang menunggu sertifikasi. Penghitungan muncul di sini begitu masa pemungutan suara berperingkat ditutup.",

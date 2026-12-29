@@ -294,7 +294,7 @@
   "federation.step_what_pull": "काय घ्यायचे",
   "federation.subtree_uuid_ph": "प्रशासकीय क्षेत्राचा UUID",
   "federation.sync_appendonly": "(फक्त भर घालता येते)",
-  "federation.sync_seqs": "Seqs",
+  "federation.sync_seqs": "अनुक्रमांक",
   "federation.sync_title": "सिंकची नोंदवही",
   "federation.tag_mirror": "मिरर प्रत",
   "federation.th_expires": "मुदत",

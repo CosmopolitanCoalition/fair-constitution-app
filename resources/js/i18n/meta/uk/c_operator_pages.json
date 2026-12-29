@@ -1353,7 +1353,7 @@
   },
   "mesh.becoming_after": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "mesh.becoming_before": {
     "status": "machine",
@@ -1413,7 +1413,7 @@
   },
   "mesh.col_url": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "mesh.col_version": {
     "status": "machine",
@@ -1705,7 +1705,7 @@
   },
   "moderation.about_after": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "moderation.about_before": {
     "status": "machine",
@@ -2333,7 +2333,7 @@
   },
   "roles.mesh_channel.matrix.homeserver.label": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "roles.mesh_channel.matrix.homeserver.what": {
     "status": "machine",
@@ -2457,7 +2457,7 @@
   },
   "roles.meter_c_chip": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "roles.meter_c_name": {
     "status": "machine",

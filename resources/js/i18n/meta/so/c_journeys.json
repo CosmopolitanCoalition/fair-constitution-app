@@ -917,7 +917,7 @@
   },
   "public-service.step.0.label": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "public-service.step.0.what": {
     "status": "machine",
@@ -1009,7 +1009,7 @@
   },
   "start-org.step.1.label": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "start-org.step.1.what": {
     "status": "machine",

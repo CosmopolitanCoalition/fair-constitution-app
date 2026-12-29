@@ -1,8 +1,8 @@
 {
-  "association_scope": "Тұрғылықты жеріңіздің қауымдастықтарынан талқылаулар көрсетілуде.",
+  "association_scope": "Тұрғылықты жеріңізге байланысты аумақтардың талқылаулары көрсетілген.",
   "governance": "Басқару талқылаулары",
   "live_rooms": "Тікелей эфирдегі бөлмелер",
-  "messages": "Хабарламалар",
+  "messages": "Хабарлар",
   "person_picker.change": "Өзгерту",
   "person_picker.chosen": "Таңдалған",
   "person_picker.count": "{count} адам табылды | {count} адам табылды",
@@ -15,6 +15,6 @@
   "person_picker.remove_short": "Алып тастау",
   "person_picker.results": "Табылған адамдар",
   "person_picker.searching": "Ізделуде…",
-  "public": "Қоғамдық талқылаулар",
-  "title": "Қоғамдастық"
+  "public": "Ашық талқылаулар",
+  "title": "Қауымдастық"
 }

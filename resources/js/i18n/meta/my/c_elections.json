@@ -9,7 +9,7 @@
   },
   "board.bootstrap_suffix": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "board.bootstrap_title": {
     "status": "machine",
@@ -325,7 +325,7 @@
   },
   "countback.droop_quota_sr": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "countback.intro": {
     "status": "machine",
@@ -925,7 +925,7 @@
   },
   "results.droop_quota_sr": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "results.elected_round": {
     "status": "machine",

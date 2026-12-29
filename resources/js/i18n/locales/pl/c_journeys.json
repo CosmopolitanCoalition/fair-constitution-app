@@ -87,7 +87,7 @@
   "committee-session.step.1.label": "Kworum",
   "committee-session.step.1.what": "Członkowie zgłaszają obecność, a system sprawdza, czy obecna jest większość potrzebna do obrad.",
   "committee-session.step.1.you": "Zgłoś obecność, aby liczyła się do kworum.",
-  "committee-session.step.2.label": "Agenda",
+  "committee-session.step.2.label": "Porządek obrad",
   "committee-session.step.2.what": "Przewodniczący ogłasza listę spraw, którymi zajmie się komisja.",
   "committee-session.step.2.you": "Przejrzyj porządek obrad, aby zobaczyć, czym komisja zajmie się dzisiaj.",
   "committee-session.step.3.label": "Oświadczenie",

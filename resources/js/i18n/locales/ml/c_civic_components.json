@@ -72,7 +72,7 @@
   "sync_progress.lifecycle_running": "സിങ്ക് ചെയ്യുന്നു…",
   "sync_progress.of": "ആകെ {total}, അതിൽ {current}",
   "sync_progress.pages": "· {count} പേജ് | · {count} പേജ്",
-  "sync_progress.rate_per_sec": "{n}/s",
+  "sync_progress.rate_per_sec": "{n}/സെക്കൻഡ്",
   "sync_progress.records": "{count} രേഖ | {count} രേഖ",
   "sync_progress.status_done": "കഴിഞ്ഞു",
   "sync_progress.status_failed": "പരാജയപ്പെട്ടു",

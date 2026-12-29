@@ -288,7 +288,7 @@
   "type_b_districts.leg_seats": "विधायिका की सीटें",
   "type_b_districts.loading_lc": "लोड हो रहा है…",
   "type_b_districts.loading_raster": "रास्टर लोड हो रहा है…",
-  "type_b_districts.manual_draw": "✏️ Manual draw",
+  "type_b_districts.manual_draw": "✏️ हाथ से बनाएँ",
   "type_b_districts.map_complete_clean": "नक्शा पूरा: हर दायरे में निर्वाचन क्षेत्र बन गए। ऑटो स्टेप बंद।",
   "type_b_districts.map_complete_flags": "नक्शा पूरा बन गया: ऑटो स्टेप बंद। गुणवत्ता की चेतावनियाँ बाकी हैं (नक्शे की गुणवत्ता देखें)।",
   "type_b_districts.map_delete_confirm": "“{name}” हटाएँ?",

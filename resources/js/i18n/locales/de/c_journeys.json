@@ -87,7 +87,7 @@
   "committee-session.step.1.label": "Quorum",
   "committee-session.step.1.what": "Die Mitglieder tragen ihre Anwesenheit ein, und das System prüft, ob der Ausschuss beschlussfähig ist.",
   "committee-session.step.1.you": "Tragen Sie Ihre Anwesenheit ein, damit Sie für das Quorum mitgezählt werden.",
-  "committee-session.step.2.label": "Agenda",
+  "committee-session.step.2.label": "Tagesordnung",
   "committee-session.step.2.what": "Der Vorsitz veröffentlicht die Liste der Punkte, die der Ausschuss behandeln wird.",
   "committee-session.step.2.you": "Lesen Sie die Tagesordnung, um zu sehen, was der Ausschuss heute behandelt.",
   "committee-session.step.3.label": "Stellungnahme",

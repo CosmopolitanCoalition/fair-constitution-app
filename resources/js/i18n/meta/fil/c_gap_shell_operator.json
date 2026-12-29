@@ -1,7 +1,7 @@
 {
   "app_footer.accessibility": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "app_footer.instance_line": {
     "status": "machine",
@@ -17,7 +17,7 @@
   },
   "app_shell.settings": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "app_shell_v2.guest_after": {
     "status": "machine",
@@ -57,6 +57,6 @@
   },
   "app_shell_v2.settings": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   }
 }

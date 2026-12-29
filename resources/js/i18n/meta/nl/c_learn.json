@@ -529,7 +529,7 @@
   },
   "ui.minutes": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "ui.nothing_published": {
     "status": "machine",
@@ -573,7 +573,7 @@
   },
   "ui.score": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "ui.sign_in_to_complete": {
     "status": "machine",

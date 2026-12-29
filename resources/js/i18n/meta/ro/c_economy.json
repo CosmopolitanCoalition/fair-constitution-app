@@ -521,7 +521,7 @@
   },
   "help.vis_public": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "help.vis_restricted": {
     "status": "machine",
@@ -1077,7 +1077,7 @@
   },
   "listing.digital": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "listing.first_page": {
     "status": "machine",
@@ -1229,7 +1229,7 @@
   },
   "market.digital": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "market.digital_item": {
     "status": "machine",
@@ -2257,7 +2257,7 @@
   },
   "treasury.act_number": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "treasury.all_currency_accounts": {
     "status": "machine",
@@ -2325,11 +2325,11 @@
   },
   "treasury.col_debit_credit": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "treasury.col_hash": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "treasury.col_issued_withdrawn": {
     "status": "machine",
@@ -2345,7 +2345,7 @@
   },
   "treasury.col_seq": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "treasury.col_when": {
     "status": "machine",
@@ -2529,11 +2529,11 @@
   },
   "treasury.row_credit": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "treasury.row_debit": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "treasury.row_issued": {
     "status": "machine",
@@ -2577,7 +2577,7 @@
   },
   "units.act_label": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "units.bounds_at_least": {
     "status": "machine",
@@ -2969,7 +2969,7 @@
   },
   "wallet.row_digital": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "wallet.row_in": {
     "status": "machine",

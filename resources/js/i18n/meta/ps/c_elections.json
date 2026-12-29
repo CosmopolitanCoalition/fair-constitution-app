@@ -273,7 +273,7 @@
   },
   "candidacy.rejected_pool_after": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "candidacy.rejected_pool_before": {
     "status": "machine",
@@ -501,7 +501,7 @@
   },
   "open.loading": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "open.more_endorsements": {
     "status": "machine",

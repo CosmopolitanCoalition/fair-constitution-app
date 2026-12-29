@@ -1221,7 +1221,7 @@
   },
   "residency.latitude": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "residency.locate_not_found": {
     "status": "machine",
@@ -1233,7 +1233,7 @@
   },
   "residency.longitude": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "residency.map_click": {
     "status": "machine",

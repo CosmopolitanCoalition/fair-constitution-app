@@ -49,7 +49,7 @@
   },
   "agenda_strip.open": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "agenda_strip.status_done": {
     "status": "machine",
@@ -113,7 +113,7 @@
   },
   "art4_section5_tracker.badge_open": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "art4_section5_tracker.badge_pending_window": {
     "status": "machine",
@@ -1161,7 +1161,7 @@
   },
   "ownership_panel.count_partners": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "ownership_panel.count_shareholders": {
     "status": "machine",
@@ -1225,7 +1225,7 @@
   },
   "panel_table.col_screening": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "panel_table.gloss": {
     "status": "machine",
@@ -1349,7 +1349,7 @@
   },
   "seat_map.district_suffix": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "seat_map.floor": {
     "status": "machine",
@@ -1357,7 +1357,7 @@
   },
   "seat_map.kind_suffix": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "seat_map.kind_type_a": {
     "status": "machine",
@@ -1433,11 +1433,11 @@
   },
   "vote_cast_list.chip_type_a": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "vote_cast_list.chip_type_b": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "vote_cast_list.explanation": {
     "status": "machine",

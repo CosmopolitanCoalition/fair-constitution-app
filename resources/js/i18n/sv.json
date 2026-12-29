@@ -1,22 +1,22 @@
 {
     "app": {
         "name": "World of Statecraft",
-        "skip": "Hoppa till huvudinnehåll"
+        "skip": "Hoppa till huvudinnehållet"
     },
     "header": {
         "language": "Språk",
         "persona": "Aktiv persona och roll"
     },
     "nav": {
-        "home": "Hem"
+        "home": "Startsida"
     },
     "footer": {
-        "audit": "Revisionslogg #{n} · kedjad"
+        "audit": "Revision #{n} · kedjad"
     },
     "demo": {
-        "label": "Mockup-kontroller — endast demo, inte en del av applikationen",
-        "rtl": "RTL-vändning",
-        "pseudo": "Pseudo-lokalisering",
+        "label": "Reglage för prototypen: endast demo, inte en del av programmet",
+        "rtl": "Spegelvänd (RTL)",
+        "pseudo": "Pseudospråk",
         "session_notice_title": "Demovärld",
         "session_notice_body": "Varje ändring du gör här gäller bara under den här sessionen. Den återställs när du loggar ut eller när sessionen avslutas.",
         "session_notice_dismiss": "Stäng"

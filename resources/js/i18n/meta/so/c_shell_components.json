@@ -37,7 +37,7 @@
   },
   "cmd_bar.menu": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "cosmic_address_picker.coming_soon": {
     "status": "machine",
@@ -73,7 +73,7 @@
   },
   "cosmic_address_picker.level_supercluster": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "cosmic_address_picker.level_world": {
     "status": "machine",
@@ -89,7 +89,7 @@
   },
   "cosmic_address_picker.multiverse": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "dev_assume.assume": {
     "status": "machine",
@@ -365,7 +365,7 @@
   },
   "dev_clock_controls.follows_after": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "dev_clock_controls.follows_before": {
     "status": "machine",
@@ -473,7 +473,7 @@
   },
   "dev_persona_switcher.operator": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "dev_persona_switcher.prompt": {
     "status": "machine",
@@ -945,7 +945,7 @@
   },
   "geodata_pull_panel.kind_rasters": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "geodata_pull_panel.level_1": {
     "status": "machine",
@@ -1017,7 +1017,7 @@
   },
   "geodata_pull_panel.phase_rasters": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "geodata_pull_panel.phase_resolving": {
     "status": "machine",
@@ -1441,7 +1441,7 @@
   },
   "setup_stepper.step_5": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "setup_stepper.step_6": {
     "status": "machine",

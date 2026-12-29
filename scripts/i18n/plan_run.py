@@ -45,7 +45,8 @@ export options:
   --force        every text a person has not reviewed, also those the language holds
   --corrected F  also the texts the language holds that name a corrected term without its new word
   --made-by M    also the texts the language holds whose record names one of these makers, for example
-                 ollama,nllb (the old local models). A text that a person reviewed or locked stays.
+                 ollama,nllb (the old local models). The word none takes the texts that have no
+                 record of a maker. A text that a person reviewed or locked stays.
                  (F is JSON: {"terms": {"Quorum": {"new": "..."}}})
   --namespace NS one catalogue only
   --chunk N      most texts for each work file (default 200)
@@ -235,9 +236,11 @@ def with_old_word(row: dict, corrected: dict[str, str]) -> list[tuple[str, str]]
 def by_old_maker(row: dict, makers: set[str]) -> list[tuple[str, str]]:
     """The texts the language holds that one of these makers wrote (the provider of the record of
     the text). A text equal to the English is among them: an old model often left the English in
-    place. A text that a person reviewed or locked is never among them."""
+    place. The maker "none" stands for a text with no record of a maker. A text that a person
+    reviewed or locked is never among them."""
     if not makers:
         return []
+    makers = {"" if m == "none" else m for m in makers}
     waiting = {k for k, _ in row["pending"]}
     meta, target = row.get("meta") or {}, row.get("target") or {}
     found = []
@@ -884,6 +887,9 @@ def self_test() -> int:
           by_old_maker(made, {"ollama"}) == [("a", "The quorum holds"), ("e", "Home")]
           and by_old_maker(made, {"ollama", "nllb"}) == [("a", "The quorum holds"), ("d", "Save"), ("e", "Home")]
           and by_old_maker(made, set()) == [] and by_old_maker(held, {"ollama"}) == [])
+    bare = dict(made, meta={"a": {"provider": "plan"}, "b": {}, "f": {"status": "locked"}})
+    check("the maker none opens the held texts that have no record of a maker",
+          by_old_maker(bare, {"none"}) == [("b", "No quorum"), ("d", "Save"), ("e", "Home")])
     reg = tc.registry()
     es, ar, ja = (instructions(c, reg, False) for c in ("es", "ar", "ja"))
     check("the instructions name the plural forms of the language",

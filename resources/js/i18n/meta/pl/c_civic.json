@@ -777,7 +777,7 @@
   },
   "reach.gates_start": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "reach.gauge_banner": {
     "status": "machine",

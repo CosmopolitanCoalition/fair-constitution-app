@@ -1,6 +1,6 @@
 {
-  "association_scope": "A lakóhelyedhez tartozó egyesületek vitái.",
-  "governance": "Kormányzati viták",
+  "association_scope": "A lakóhelyi kötődéseihez tartozó beszélgetések láthatók.",
+  "governance": "Kormányzati beszélgetések",
   "live_rooms": "Élő hívószobák",
   "messages": "Üzenetek",
   "person_picker.change": "Módosítás",
@@ -15,6 +15,6 @@
   "person_picker.remove_short": "Eltávolítás",
   "person_picker.results": "Megtalált személyek",
   "person_picker.searching": "Keresés…",
-  "public": "Nyilvános viták",
+  "public": "Nyilvános beszélgetések",
   "title": "Közösség"
 }

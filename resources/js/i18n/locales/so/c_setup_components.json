@@ -179,7 +179,7 @@
   "row_detail_panel.children_have_pop": "{withPop} ee {total} ayaa leh tirada dadka",
   "row_detail_panel.children_largest_first": "Carruurta (kan ugu weyn ka bilow)",
   "row_detail_panel.children_sum": "Wadarta carruurta",
-  "row_detail_panel.delta": "Delta",
+  "row_detail_panel.delta": "Farqiga",
   "row_detail_panel.found_at": "Laga helay",
   "row_detail_panel.incl_at_zero": "(oo ay ku jiraan {n} sidoo kale dadkoodu yahay 0)",
   "row_detail_panel.inferred_territory_iso": "ISO-ga dhulka ee la qiyaasay",

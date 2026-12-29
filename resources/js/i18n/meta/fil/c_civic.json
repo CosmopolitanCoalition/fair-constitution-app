@@ -73,7 +73,7 @@
   },
   "halls.append_only_record": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "halls.declare_residency": {
     "status": "machine",
@@ -193,7 +193,7 @@
   },
   "home.page_title": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "home.page_title_count_n": {
     "status": "machine",
@@ -337,7 +337,7 @@
   },
   "journey.flagship": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "journey.from_record": {
     "status": "machine",
@@ -429,7 +429,7 @@
   },
   "my_record.display_name": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "my_record.earned": {
     "status": "machine",
@@ -549,7 +549,7 @@
   },
   "my_record.tab_wallet": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "my_record.tablist_label": {
     "status": "machine",
@@ -557,11 +557,11 @@
   },
   "my_record.timezone_label": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "my_record.wallet": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "my_record.wallet_gloss": {
     "status": "machine",
@@ -765,7 +765,7 @@
   },
   "reach.estimate_year": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "reach.gates_a": {
     "status": "machine",
@@ -881,7 +881,7 @@
   },
   "relocation.detection_title": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "relocation.grace_meter": {
     "status": "machine",
@@ -1221,7 +1221,7 @@
   },
   "residency.latitude": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "residency.locate_not_found": {
     "status": "machine",
@@ -1233,7 +1233,7 @@
   },
   "residency.longitude": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "residency.map_click": {
     "status": "machine",

@@ -1,7 +1,7 @@
 {
   "election_kind.executive": "избори за извршни орган",
-  "election_kind.general": "општи избори",
-  "election_kind.judicial": "избори за судску власт",
+  "election_kind.general": "редовни избори",
+  "election_kind.judicial": "избори за судије",
   "election_kind.org_board_owner": "избори за управни одбор (мандати власника)",
   "election_kind.org_board_worker": "избори за управни одбор (мандати радника)",
   "election_kind.referendum": "референдум",

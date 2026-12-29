@@ -217,7 +217,7 @@
   },
   "login.field_email": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "login.field_password": {
     "status": "machine",
@@ -773,7 +773,7 @@
   },
   "video_library.about_2_after": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "video_library.about_2_before": {
     "status": "machine",

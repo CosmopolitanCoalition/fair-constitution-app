@@ -485,7 +485,7 @@
   "operations.apply_applied": "നടപ്പാക്കി ✓",
   "operations.apply_applying": "നടപ്പാക്കുന്നു…",
   "operations.apply_failed": "പരാജയപ്പെട്ടു",
-  "operations.apply_pending": "Pending",
+  "operations.apply_pending": "കാത്തിരിക്കുന്നു",
   "operations.apply_recreate": "നടപ്പാക്കി വീണ്ടും ഉണ്ടാക്കുക",
   "operations.apply_restart_after": "ആദ്യം ഹോസ്റ്റിൽ (LiveKit നടപടിക്കുറിപ്പ് കാണുക). ഇവിടെ രഹസ്യ വിവരങ്ങളൊന്നും നടപ്പാക്കാനാവില്ല.",
   "operations.apply_restart_before": "ഈ ക്രമീകരണങ്ങൾ എൻവയോൺമെന്റിൽ ഉറപ്പിച്ചതാണ്, അതിനാൽ നടപ്പാക്കുമ്പോൾ മാറ്റിയെഴുതുന്നത്",

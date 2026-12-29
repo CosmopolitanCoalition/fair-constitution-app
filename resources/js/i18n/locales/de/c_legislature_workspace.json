@@ -1,5 +1,5 @@
 {
-  "agenda": "Agenda",
+  "agenda": "Tagesordnung",
   "attendance": "Anwesenheit",
   "bicameral_note": "Die Vertretung nach Bevölkerung und die gleiche Vertretung der Teilgebiete stimmen als getrennte Arten ab; wo es verlangt ist, müssen beide zustimmen.",
   "bills": "Gesetzentwürfe",
@@ -25,7 +25,7 @@
   "committees": "Ausschüsse",
   "gallery": "Öffentliche Galerie · Sie sehen die öffentliche Aufzeichnung dieser Sitzung.",
   "index.about": "WF-JUR-01: Gebietskörperschaften entwickeln sich von der ruhenden Grenze zur Selbstverwaltung. Jede Aktivierung schafft ein Parlament nach dem Kubikwurzelgesetz (mit zwei Kammern, wo es Teilgebiete gibt, Art. V §3) sowie Anlagen für Exekutive und Justiz.",
-  "index.act_bootstrapping": "Bootstrapping",
+  "index.act_bootstrapping": "Startphase",
   "index.act_critical_population": "Kritische Bevölkerungszahl",
   "index.act_dormant": "Ruhend",
   "index.act_founded": "Bei der Einrichtung gegründet",

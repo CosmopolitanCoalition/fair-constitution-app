@@ -179,7 +179,7 @@
   "row_detail_panel.children_have_pop": "{withPop} / {total} alt birimin nüfusu var",
   "row_detail_panel.children_largest_first": "Alt birimler (en büyükten başlayarak)",
   "row_detail_panel.children_sum": "Alt birimlerin toplamı",
-  "row_detail_panel.delta": "Delta",
+  "row_detail_panel.delta": "Fark",
   "row_detail_panel.found_at": "Bulunduğu yer",
   "row_detail_panel.incl_at_zero": "({n} tanesi de 0 nüfuslu)",
   "row_detail_panel.inferred_territory_iso": "Çıkarımla bulunan bölge ISO kodu",

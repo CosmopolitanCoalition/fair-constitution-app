@@ -365,7 +365,7 @@
   },
   "voice_controls.device_camera": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "voice_controls.device_microphone": {
     "status": "machine",

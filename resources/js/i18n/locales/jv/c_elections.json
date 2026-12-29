@@ -1,7 +1,7 @@
 {
   "board.board_label": "Panitia pemilihan",
   "board.bootstrap_body": "Panitia iki ana mung kanggo nglakokake pemilihan kapisan. Badan legislatif sing wis njabat kudu nunjuk panitia sing bener lan netral kanthi politik ing sidang-sidang kapisane.",
-  "board.bootstrap_suffix": " (bootstrap)",
+  "board.bootstrap_suffix": " (masa wiwitan)",
   "board.bootstrap_title": "Panitia pemilihan wiwitan: sementara · panggentine wis antri.",
   "board.cancel": "Batal",
   "board.cert_empty": "Ora ana sing ngenteni sertifikasi. Pengetungan katon ing kene nalika jangka wektu peringkat ditutup.",
@@ -257,5 +257,5 @@
   "results.tab_running_title": "Lagi diitung: pengetungan langsung lagi mlaku.",
   "results.title": "Asil: {race}",
   "results.write_in_note_n": "{names} mlebu minangka jeneng sing ditulis dhewe lan dietung kanthi cara sing padha. Pindhahan suara mili terus kaya liyane.",
-  "results.write_in_tag": "write-in"
+  "results.write_in_tag": "calon sing ditulis dhewe"
 }

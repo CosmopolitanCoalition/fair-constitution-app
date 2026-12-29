@@ -1,10 +1,10 @@
 {
   "dismiss": "Bezárás",
-  "failed": "A kérést nem lehetett teljesíteni. Kérjük, próbálja újra.",
+  "failed": "A kérést nem sikerült teljesíteni. Kérjük, próbálja újra.",
   "go_back": "Vissza",
   "home": "Kezdőlap",
-  "loading": "Betöltés...",
-  "refresh": "Frissítse a próbálkozáshoz",
-  "slow": "Még betöltés...",
-  "start_failed": "Az oldal nem nyitható meg."
+  "loading": "Betöltés…",
+  "refresh": "Frissítse az oldalt, és próbálja újra",
+  "slow": "Még tart a betöltés…",
+  "start_failed": "Az oldalt nem sikerült megnyitni."
 }

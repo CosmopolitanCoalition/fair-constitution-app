@@ -1,22 +1,22 @@
 {
     "app": {
         "name": "World of Statecraft",
-        "skip": "Ugrás a főtartalomhoz"
+        "skip": "Ugrás a fő tartalomra"
     },
     "header": {
         "language": "Nyelv",
-        "persona": "Aktív persona és szerepkör"
+        "persona": "Aktív személy és szerepkör"
     },
     "nav": {
         "home": "Kezdőlap"
     },
     "footer": {
-        "audit": "Audit #{n} · láncolt"
+        "audit": "Audit #{n} · láncolva"
     },
     "demo": {
-        "label": "Makett vezérlők — csak demónak, nem része az alkalmazásnak",
-        "rtl": "RTL fordítás",
-        "pseudo": "Pseudo-locale",
+        "label": "Makett vezérlői: csak bemutatóhoz, nem az alkalmazás része",
+        "rtl": "Jobbról balra tükrözés",
+        "pseudo": "Pszeudonyelv",
         "session_notice_title": "Bemutató világ",
         "session_notice_body": "Itt minden módosítása csak erre a munkamenetre érvényes. A rendszer visszavonja, amikor kijelentkezik, vagy amikor a munkamenet véget ér.",
         "session_notice_dismiss": "Elrejtés"

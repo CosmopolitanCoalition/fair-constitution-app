@@ -1,7 +1,7 @@
 {
   "board.board_label": "Komissiya",
   "board.bootstrap_body": "Bu komissiya yalnız ilk seçkini keçirmək üçün mövcuddur. Vəzifəyə başlayan qanunverici orqan ilk iclaslarında əsl, siyasi cəhətdən neytral komissiya təyin etməlidir.",
-  "board.bootstrap_suffix": " (bootstrap)",
+  "board.bootstrap_suffix": " (ilkin dövr)",
   "board.bootstrap_title": "İlkin seçki komissiyası: müvəqqəti · əvəzlənməsi növbədədir.",
   "board.cancel": "Ləğv et",
   "board.cert_empty": "Rəsmi təsdiq gözləyən heç nə yoxdur. Sıralama səsverməsinin müddəti bitən kimi sayımlar burada görünür.",

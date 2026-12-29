@@ -527,7 +527,7 @@
   "org_detail.f_purpose": "Mục đích",
   "org_detail.f_start_name": "Phần đầu của tên công khai hoặc {'@'}tên người dùng",
   "org_detail.f_task": "Nhiệm vụ cần ủy quyền",
-  "org_detail.f_website": "Website",
+  "org_detail.f_website": "Trang web",
   "org_detail.grant_before": "Giao",
   "org_detail.grant_btn": "Giao",
   "org_detail.grant_period": ".",

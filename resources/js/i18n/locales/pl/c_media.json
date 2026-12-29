@@ -1,5 +1,5 @@
 {
-  "audio_label": "Audio",
+  "audio_label": "Dźwięk",
   "caption_sample": "Język wyświetlanych napisów: {native}.",
   "captions_label": "Napisy",
   "captions_off": "Napisy wyłączone",
@@ -10,7 +10,7 @@
   "error.retry_captions": "Ponów napisy",
   "error.retry_video": "Ponów wideo",
   "error.video": "Nie udało się odtworzyć wideo.",
-  "line.audio": "audio",
+  "line.audio": "dźwięk",
   "line.captions": "napisy",
   "line.linked": "połączone",
   "line.loading_captions": "wczytywanie napisów",

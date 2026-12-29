@@ -473,7 +473,7 @@
   },
   "executive_org_kit.th_case": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "executive_org_kit.th_expected": {
     "status": "machine",
@@ -481,7 +481,7 @@
   },
   "executive_org_kit.th_pin": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "host_proposals.app_release": {
     "status": "machine",
@@ -737,8 +737,7 @@
   },
   "identity.operator": {
     "status": "machine",
-    "reason": "provider returned nothing",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "identity.public": {
     "status": "machine",
@@ -758,13 +757,11 @@
   },
   "identity.server_id": {
     "status": "machine",
-    "reason": "provider returned nothing",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "identity.status": {
     "status": "machine",
-    "reason": "provider returned nothing",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "identity.status_unknown": {
     "status": "machine",
@@ -1076,7 +1073,7 @@
   },
   "judiciary_kit.th_pin": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "judiciary_kit.th_size": {
     "status": "machine",
@@ -1356,7 +1353,7 @@
   },
   "mesh.becoming_after": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "mesh.becoming_before": {
     "status": "machine",
@@ -1376,7 +1373,7 @@
   },
   "mesh.col_at": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "mesh.col_direction": {
     "status": "machine",
@@ -1392,7 +1389,7 @@
   },
   "mesh.col_peer": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "mesh.col_range": {
     "status": "machine",
@@ -1408,7 +1405,7 @@
   },
   "mesh.col_status": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "mesh.col_sync_seq": {
     "status": "machine",
@@ -1416,7 +1413,7 @@
   },
   "mesh.col_url": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "mesh.col_version": {
     "status": "machine",
@@ -1708,7 +1705,7 @@
   },
   "moderation.about_after": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "moderation.about_before": {
     "status": "machine",
@@ -1772,7 +1769,7 @@
   },
   "moderation.carve_m4_name": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "moderation.carve_m4_who": {
     "status": "machine",
@@ -1976,7 +1973,7 @@
   },
   "operations.applyable_node_ip": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "operations.applyable_public_url": {
     "status": "machine",
@@ -2088,7 +2085,7 @@
   },
   "operations.runbook": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "operations.save": {
     "status": "machine",
@@ -2312,7 +2309,7 @@
   },
   "roles.mesh_channel.broker.tls.label": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "roles.mesh_channel.broker.tls.what": {
     "status": "machine",
@@ -2328,7 +2325,7 @@
   },
   "roles.mesh_channel.etl.label": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "roles.mesh_channel.etl.what": {
     "status": "machine",
@@ -2460,7 +2457,7 @@
   },
   "roles.meter_c_chip": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "roles.meter_c_name": {
     "status": "machine",
@@ -2920,7 +2917,7 @@
   },
   "sim_console.status": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "sim_console.unallotted": {
     "status": "machine",
@@ -2980,7 +2977,7 @@
   },
   "versioning.col_status": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "versioning.consent_falls": {
     "status": "machine",

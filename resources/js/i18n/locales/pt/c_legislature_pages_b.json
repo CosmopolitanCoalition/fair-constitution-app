@@ -275,6 +275,8 @@
   "type_b_districts.integ_unknown": "? Integridade",
   "type_b_districts.issues": "{count} problema | {count} problemas",
   "type_b_districts.key_space": "Espaço",
+  "type_b_districts.layer_missing_children": "Os lugares deste mapa ainda não foram carregados.",
+  "type_b_districts.layer_try_again": "Tentar novamente",
   "type_b_districts.leaf_col_drawn": "Distrito desenhado",
   "type_b_districts.leaf_intro_after": "assentos são recortados do território dela: escolha um método acima e ⚡ Gerar automaticamente, ou escolha ✏️ Desenho manual.",
   "type_b_districts.leaf_intro_before": "Área não dividida: sem unidades internas. Os",

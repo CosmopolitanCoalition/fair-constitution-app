@@ -86,7 +86,7 @@
   "candidate_row.no_endorsements": "dəstək yoxdur",
   "candidate_row.profile_aria": "Namizədin profilini aç: {name}, istinad: {reference}",
   "candidate_row.public_profile_suffix": ", açıq profil: {handle}",
-  "candidate_row.rank_n": "rank {rank}",
+  "candidate_row.rank_n": "sıra {rank}",
   "candidate_row.reference_title": "Namizədliyin açıq istinadı: {reference}",
   "case_lifecycle.advance": "İrəli",
   "case_lifecycle.back": "Geri",

@@ -13,7 +13,7 @@
   },
   "advanced": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "applies_now": {
     "status": "machine",
@@ -93,7 +93,7 @@
   },
   "kind.constitutional_bump": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "kind.role_grant": {
     "status": "machine",
@@ -101,7 +101,7 @@
   },
   "kind.schema_bump": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "kind_governed": {
     "status": "machine",
@@ -109,7 +109,7 @@
   },
   "kind_self_asserted": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "manage_capabilities": {
     "status": "machine",

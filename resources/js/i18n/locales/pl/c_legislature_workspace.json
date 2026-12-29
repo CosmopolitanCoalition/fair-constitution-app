@@ -1,5 +1,5 @@
 {
-  "agenda": "Agenda",
+  "agenda": "Porządek obrad",
   "attendance": "Obecność",
   "bicameral_note": "Przedstawicielstwo ludności i równe przedstawicielstwo jurysdykcji składowych głosują jako osobne rodzaje; gdy to wymagane, oba muszą się zgodzić.",
   "bills": "Projekty ustaw",
@@ -45,7 +45,7 @@
   "index.col_jurisdiction": "Jurysdykcja",
   "index.col_level": "Szczebel",
   "index.col_seats": "Mandaty",
-  "index.col_status": "Status",
+  "index.col_status": "Stan",
   "index.election": "Wybory",
   "index.election_approval_open": "Trwa etap aprobaty",
   "index.election_audit_rerun": "Ponowne liczenie kontrolne",

@@ -1,22 +1,22 @@
 {
     "app": {
         "name": "World of Statecraft",
-        "skip": "Přeskočit na hlavní obsah"
+        "skip": "Přejít k hlavnímu obsahu"
     },
     "header": {
         "language": "Jazyk",
-        "persona": "Aktivní persona a role"
+        "persona": "Aktivní osoba a role"
     },
     "nav": {
-        "home": "Domov"
+        "home": "Domů"
     },
     "footer": {
-        "audit": "Audit #{n} · řetězený"
+        "audit": "Audit č. {n} · zřetězeno"
     },
     "demo": {
-        "label": "Ovládání makety — pouze demo, není součástí aplikace",
-        "rtl": "Otočení RTL",
-        "pseudo": "Pseudo-lokalita",
+        "label": "Ovládací prvky makety: jen pro ukázku, nejsou součástí aplikace",
+        "rtl": "Převrátit na RTL",
+        "pseudo": "Pseudojazyk",
         "session_notice_title": "Ukázkový svět",
         "session_notice_body": "Každá změna, kterou tu uděláte, platí jen pro tuto relaci. Vrátí se zpět, když se odhlásíte nebo když relace skončí.",
         "session_notice_dismiss": "Zavřít"

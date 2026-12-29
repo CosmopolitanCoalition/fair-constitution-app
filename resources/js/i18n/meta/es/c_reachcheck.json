@@ -162,7 +162,7 @@
   },
   "reason_gateway_container": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "plan:claude-opus-5-6"
   },
   "reason_gateway_found": {
     "status": "machine",
@@ -178,7 +178,7 @@
   },
   "reason_local_container": {
     "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
+    "provider": "plan:claude-opus-5-6"
   },
   "reason_local_found": {
     "status": "machine",

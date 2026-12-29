@@ -361,7 +361,7 @@
   },
   "ranked-ballot": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "reach": {
     "status": "machine",
@@ -497,7 +497,7 @@
   },
   "tour": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "transfers-conversions": {
     "status": "machine",
@@ -505,7 +505,7 @@
   },
   "treasury": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "union-formation": {
     "status": "machine",

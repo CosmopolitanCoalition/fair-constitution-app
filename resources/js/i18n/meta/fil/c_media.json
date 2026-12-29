@@ -1,7 +1,7 @@
 {
   "audio_label": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "caption_sample": {
     "status": "machine",
@@ -45,7 +45,7 @@
   },
   "line.audio": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "line.captions": {
     "status": "machine",
@@ -61,7 +61,7 @@
   },
   "line.off": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "line.unlinked": {
     "status": "machine",
@@ -205,7 +205,7 @@
   },
   "video.discord": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "video.donors-list": {
     "status": "machine",
@@ -313,11 +313,11 @@
   },
   "video.onboarding": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "video.plurality-voting": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "video.preamble": {
     "status": "machine",
@@ -325,7 +325,7 @@
   },
   "video.proportional-ranked-choice-voting": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "video.public-profile": {
     "status": "machine",
@@ -333,7 +333,7 @@
   },
   "video.ranked-choice-voting": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "video.ratification": {
     "status": "machine",
@@ -345,7 +345,7 @@
   },
   "video.regulatory-parity": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "video.remove-role": {
     "status": "machine",
@@ -361,7 +361,7 @@
   },
   "video.scaling-co-determination": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "video.shop": {
     "status": "machine",

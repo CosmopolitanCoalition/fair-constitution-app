@@ -11,7 +11,7 @@
   "agenda_strip.move_down_aria": "{title} omlaag verplaatsen",
   "agenda_strip.move_up_aria": "{title} omhoog verplaatsen",
   "agenda_strip.moved_announce": "{title} verplaatst naar positie {pos} van {total}",
-  "agenda_strip.open": "Open",
+  "agenda_strip.open": "Openen",
   "agenda_strip.status_done": "Klaar",
   "agenda_strip.status_in_progress": "Bezig",
   "agenda_strip.status_pending": "In afwachting",

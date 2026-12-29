@@ -604,7 +604,7 @@
   "org_detail.type_political_party": "سیاسي ګوند",
   "org_detail.unpaid": "بې معاشه / د موافقې له مخې",
   "org_detail.unsigned": "لاسلیک شوی نه دی",
-  "org_detail.version_prefix": "v{version}",
+  "org_detail.version_prefix": "نسخه {version}",
   "org_detail.withdraw": "بېرته اخیستل",
   "org_detail.withdrawing": "بېرته اخیستل کېږي…",
   "org_detail.worker_banner_title": "تاسو د کارکوونکي په توګه ثبت یاست.",

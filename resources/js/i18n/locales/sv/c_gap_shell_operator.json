@@ -1,17 +1,17 @@
 {
   "app_footer.accessibility": "Tillgänglighet",
-  "app_footer.instance_line": "Instans: {host} · auktoritativ för {authoritativeFor}",
+  "app_footer.instance_line": "Nod: {host} · huvudansvarig för {authoritativeFor}",
   "app_footer.report_issue": "Rapportera ett problem",
   "app_footer.verified": "verifierad",
   "app_shell.settings": "Inställningar",
   "app_shell_v2.guest_after": ": yttra dig, rösta och kandidera till uppdrag när din hemvist är bekräftad.",
   "app_shell_v2.guest_public": "Det som sägs och görs här förs in i det offentliga registret (Art. II §2).",
-  "app_shell_v2.guest_signup": "Registrera dig för att delta",
-  "app_shell_v2.guest_title": "Du tittar som gäst",
+  "app_shell_v2.guest_signup": "Skapa konto för att delta",
+  "app_shell_v2.guest_title": "Du besöker sidan som gäst",
   "app_shell_v2.log_in": "Logga in",
   "app_shell_v2.log_out": "Logga ut",
   "app_shell_v2.paired_screen": "{device}, en skärm i {node}",
   "app_shell_v2.paired_screen_room": "{device} i {room}, en skärm i {node}",
-  "app_shell_v2.register": "Registrera",
+  "app_shell_v2.register": "Skapa konto",
   "app_shell_v2.settings": "Inställningar"
 }

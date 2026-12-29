@@ -209,7 +209,7 @@
   },
   "office_history.status_succeeded": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "office_history.status_term_ended": {
     "status": "machine",
@@ -293,7 +293,7 @@
   },
   "sync_progress.rate_per_sec": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "sync_progress.records": {
     "status": "machine",

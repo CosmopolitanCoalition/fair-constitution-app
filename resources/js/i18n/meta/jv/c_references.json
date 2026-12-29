@@ -425,7 +425,7 @@
   },
   "board_strip.col_status": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "board_strip.col_term": {
     "status": "machine",

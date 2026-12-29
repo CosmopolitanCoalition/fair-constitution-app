@@ -157,7 +157,7 @@
   "review_issues_section.sovereign_territories_why": "Imigqa yezinsimu ephawulwe nge-iso_code yombuso oyiphethe (isib. USA) enenani labantu=0 ngoba i-raster ye-WorldPop yensimu uqobo ayilayishwanga. Njengoba isipele se-raster yezinsimu seSigaba K sesikhona, lesi sibalo kufanele sehle siye ku-~0 ngemva kwe-ETL entsha elandelayo. Noma yikuphi okusele kuvela lapha ukuze kuhlolwe.",
   "review_issues_section.strategy_buffered": "Kunwetshiwe (ukubekezelela kuka-110m)",
   "review_issues_section.strategy_direct": "Ngqo (umzali ungaphezulu ngezinga elingu-1)",
-  "review_issues_section.strategy_orphan_or_pre_jk": "Orphan / pre-JK",
+  "review_issues_section.strategy_orphan_or_pre_jk": "Engenamzali / ngaphambi kwe-JK",
   "review_issues_section.strategy_skip_ancestor": "Ukweqela kukhokho (igebe lamazinga)",
   "review_issues_section.top_countries": "Amazwe aphambili:",
   "row_detail_panel.ad_investigate": "Phenya kabanzi (akukanqunywa)",

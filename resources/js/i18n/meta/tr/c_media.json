@@ -205,7 +205,7 @@
   },
   "video.discord": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "video.donors-list": {
     "status": "machine",

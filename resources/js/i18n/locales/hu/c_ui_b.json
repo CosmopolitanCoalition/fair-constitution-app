@@ -1,13 +1,13 @@
 {
   "law_diff.added": "hozzáadva: ",
-  "law_diff.label": "Törvény szövegének módosításai",
+  "law_diff.label": "A törvényszöveg változásai",
   "law_diff.removed": "eltávolítva: ",
-  "planned_banner.default_body": "A világ ezen része a build előtt lett tervezve. Itt még semmi sincs aktív, és sehol nincs valódi pénz.",
-  "planned_banner.title": "Tervezett — egy előnézet.",
-  "selection_identity.aria_org": "Szervezet nyilvántartása: {name}, hivatkozás {id}",
-  "selection_identity.aria_profile": "Nyilvános profil: {name}, hivatkozás {id}",
-  "selection_identity.org_reference": "Szervezeti hivatkozás:",
-  "selection_identity.organization_record": "Szervezeti nyilvántartás",
-  "selection_identity.profile_reference": "Profil hivatkozás:",
+  "planned_banner.default_body": "A világ e része a megépítése előtt készült el tervként. Itt még semmi sem él, és valódi pénz sehol sincs.",
+  "planned_banner.title": "Tervezett: előnézet.",
+  "selection_identity.aria_org": "Szervezet nyilvántartási lapja: {name}, hivatkozás: {id}",
+  "selection_identity.aria_profile": "Nyilvános profil: {name}, hivatkozás: {id}",
+  "selection_identity.org_reference": "Szervezet hivatkozása:",
+  "selection_identity.organization_record": "Szervezet nyilvántartási lapja",
+  "selection_identity.profile_reference": "Profil hivatkozása:",
   "selection_identity.public_profile": "Nyilvános profil"
 }

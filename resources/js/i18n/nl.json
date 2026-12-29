@@ -1,22 +1,22 @@
 {
     "app": {
         "name": "World of Statecraft",
-        "skip": "Ga naar hoofdinhoud"
+        "skip": "Naar hoofdinhoud"
     },
     "header": {
         "language": "Taal",
         "persona": "Actieve persona en rol"
     },
     "nav": {
-        "home": "Home"
+        "home": "Start"
     },
     "footer": {
-        "audit": "Audit #{n} · geketend"
+        "audit": "Audit #{n} · in de keten"
     },
     "demo": {
-        "label": "Mockup-bediening — demo alleen, geen onderdeel van de applicatie",
-        "rtl": "RTL-omdraaiing",
-        "pseudo": "Pseudo-locale",
+        "label": "Bediening van het voorbeeld: alleen demo, geen deel van de applicatie",
+        "rtl": "RTL omdraaien",
+        "pseudo": "Pseudotaal",
         "session_notice_title": "Demowereld",
         "session_notice_body": "Elke wijziging die je hier maakt, geldt alleen echt voor deze sessie. Die wordt teruggedraaid als je uitlogt of als de sessie eindigt.",
         "session_notice_dismiss": "Sluiten"

@@ -1,7 +1,7 @@
 {
     "app": {
         "name": "World of Statecraft",
-        "skip": "Loncati ke konten utama"
+        "skip": "Langsung ke konten utama"
     },
     "header": {
         "language": "Bahasa",
@@ -14,9 +14,9 @@
         "audit": "Audit #{n} · berantai"
     },
     "demo": {
-        "label": "Kontrol mockup — hanya demo, bukan bagian dari aplikasi",
+        "label": "Kontrol maket: hanya demo, bukan bagian dari aplikasi",
         "rtl": "Balik RTL",
-        "pseudo": "Pseudo-lokal",
+        "pseudo": "Lokal semu",
         "session_notice_title": "Dunia demo",
         "session_notice_body": "Setiap perubahan yang Anda buat di sini hanya berlaku nyata untuk sesi ini. Perubahan dibatalkan saat Anda keluar atau saat sesi berakhir.",
         "session_notice_dismiss": "Tutup"

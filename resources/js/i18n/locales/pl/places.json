@@ -25,7 +25,7 @@
   "journeys.planned": "Planowane",
   "journeys.planned_note": "Jeszcze nie działa w tym świecie. Pojawi się w późniejszym etapie.",
   "journeys.progress_aria": "Twój postęp: ukończono {done} z {total} kroku | Twój postęp: ukończono {done} z {total} kroków | Twój postęp: ukończono {done} z {total} kroków",
-  "journeys.start": "Start",
+  "journeys.start": "Zacznij",
   "journeys.steps_progress": "{done} z {total} kroku | {done} z {total} kroków | {done} z {total} kroków",
   "journeys.steps_total": "{total} krok | {total} kroki | {total} kroków",
   "leaf_hint": "Otwórz to miejsce, aby zobaczyć jego władze i rejestry, albo przejdź poziom wyżej, aby poznać pobliskie miejsca.",

@@ -365,7 +365,7 @@
   },
   "dev_clock_controls.follows_after": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "dev_clock_controls.follows_before": {
     "status": "machine",

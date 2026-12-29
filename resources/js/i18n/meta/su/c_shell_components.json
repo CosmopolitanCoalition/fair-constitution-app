@@ -21,7 +21,7 @@
   },
   "cmd_bar.demo": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "cmd_bar.demo_as": {
     "status": "machine",
@@ -37,7 +37,7 @@
   },
   "cmd_bar.menu": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "cosmic_address_picker.coming_soon": {
     "status": "machine",
@@ -89,7 +89,7 @@
   },
   "cosmic_address_picker.multiverse": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "dev_assume.assume": {
     "status": "machine",
@@ -365,7 +365,7 @@
   },
   "dev_clock_controls.follows_after": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "dev_clock_controls.follows_before": {
     "status": "machine",
@@ -473,7 +473,7 @@
   },
   "dev_persona_switcher.operator": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "dev_persona_switcher.prompt": {
     "status": "machine",
@@ -813,7 +813,7 @@
   },
   "geodata_flag_queue.sev_info": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "geodata_flag_queue.sev_warning": {
     "status": "machine",
@@ -845,7 +845,7 @@
   },
   "geodata_pull_panel.col_level": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "geodata_pull_panel.col_populated": {
     "status": "machine",
@@ -1073,7 +1073,7 @@
   },
   "geodata_pull_panel.total": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "geodata_pull_panel.wb_all_covered": {
     "status": "machine",
@@ -1345,11 +1345,11 @@
   },
   "lane_strip.decompose_suffix": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "lane_strip.slice_suffix": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "scan_detector_bars.errored": {
     "status": "machine",

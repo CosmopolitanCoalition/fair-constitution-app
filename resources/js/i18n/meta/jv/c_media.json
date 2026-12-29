@@ -1,7 +1,7 @@
 {
   "audio_label": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "caption_sample": {
     "status": "machine",
@@ -45,7 +45,7 @@
   },
   "line.audio": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "line.captions": {
     "status": "machine",
@@ -121,7 +121,7 @@
   },
   "status.buffering": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "status.ended": {
     "status": "machine",
@@ -205,7 +205,7 @@
   },
   "video.discord": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "video.donors-list": {
     "status": "machine",
@@ -305,7 +305,7 @@
   },
   "video.login": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "video.manage-account": {
     "status": "machine",
@@ -313,7 +313,7 @@
   },
   "video.onboarding": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "video.plurality-voting": {
     "status": "machine",

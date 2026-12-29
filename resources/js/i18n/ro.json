@@ -5,18 +5,18 @@
     },
     "header": {
         "language": "Limbă",
-        "persona": "Personă și rol activ"
+        "persona": "Identitatea și rolul active"
     },
     "nav": {
-        "home": "Acasă"
+        "home": "Pagina principală"
     },
     "footer": {
-        "audit": "Audit #{n} · înlănțuit"
+        "audit": "Audit #{n} · în lanț"
     },
     "demo": {
-        "label": "Controale mockup — doar demo, nu fac parte din aplicație",
+        "label": "Comenzi ale machetei: numai pentru demonstrație, nu fac parte din aplicație",
         "rtl": "Inversare RTL",
-        "pseudo": "Pseudo-localitate",
+        "pseudo": "Pseudolimbă",
         "session_notice_title": "Lume demonstrativă",
         "session_notice_body": "Orice modificare pe care o faci aici este reală numai în această sesiune. Este anulată când ieși din cont sau când sesiunea se încheie.",
         "session_notice_dismiss": "Închide"

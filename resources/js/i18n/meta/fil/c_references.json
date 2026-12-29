@@ -101,7 +101,7 @@
   },
   "board_elections.droop_quota": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "board_elections.election_in_flight": {
     "status": "machine",
@@ -269,7 +269,7 @@
   },
   "board_elections.rank_member": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "board_elections.remove": {
     "status": "machine",
@@ -581,7 +581,7 @@
   },
   "clock.CLK-20": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "clock.CLK-21": {
     "status": "machine",
@@ -677,7 +677,7 @@
   },
   "department.dossier_label": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "department.executive_actions": {
     "status": "machine",
@@ -709,7 +709,7 @@
   },
   "department.kind_chief_executive": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "department.kind_defense": {
     "status": "machine",
@@ -729,7 +729,7 @@
   },
   "department.kind_treasury": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "department.last_filed": {
     "status": "machine",
@@ -793,7 +793,7 @@
   },
   "department.nomination_pipeline": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "department.nomination_reopened": {
     "status": "machine",
@@ -1089,7 +1089,7 @@
   },
   "form.F-IND-005": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "form.F-IND-006": {
     "status": "machine",
@@ -1545,7 +1545,7 @@
   },
   "form.F-SOC-001": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "form.F-SOC-002": {
     "status": "machine",

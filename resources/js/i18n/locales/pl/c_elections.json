@@ -1,7 +1,7 @@
 {
   "board.board_label": "Komisja wyborcza",
   "board.bootstrap_body": "Ta komisja istnieje tylko po to, aby przeprowadzić pierwsze wybory. Zgromadzenie ustawodawcze po objęciu mandatów musi na jednym z pierwszych posiedzeń powołać właściwą, politycznie neutralną komisję.",
-  "board.bootstrap_suffix": " (bootstrap)",
+  "board.bootstrap_suffix": " (okres przejściowy)",
   "board.bootstrap_title": "Początkowa komisja wyborcza: tymczasowa · zastąpienie w kolejce.",
   "board.cancel": "Anuluj",
   "board.cert_empty": "Nic nie czeka na poświadczenie. Wyniki liczenia pojawiają się tu, gdy tylko zamknie się okres głosowania rankingowego.",

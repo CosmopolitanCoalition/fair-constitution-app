@@ -653,7 +653,7 @@
   },
   "type_b_districts.chr": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "type_b_districts.chr_unknown": {
     "status": "machine",
@@ -661,7 +661,7 @@
   },
   "type_b_districts.chr_value": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "type_b_districts.ci_tooltip": {
     "status": "machine",
@@ -705,7 +705,7 @@
   },
   "type_b_districts.col_chr": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "type_b_districts.col_chr_title": {
     "status": "machine",

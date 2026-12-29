@@ -497,7 +497,7 @@
   },
   "review_issues_section.col_iso": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "review_issues_section.col_level": {
     "status": "machine",
@@ -633,7 +633,7 @@
   },
   "review_issues_section.strategy_orphan_or_pre_jk": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "review_issues_section.strategy_skip_ancestor": {
     "status": "machine",
@@ -737,7 +737,7 @@
   },
   "row_detail_panel.km": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "row_detail_panel.km2_overlap": {
     "status": "machine",

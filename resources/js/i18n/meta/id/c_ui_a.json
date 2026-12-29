@@ -1,7 +1,7 @@
 {
   "adm_chip.level_0": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "adm_chip.level_1": {
     "status": "machine",

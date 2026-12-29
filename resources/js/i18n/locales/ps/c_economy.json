@@ -93,7 +93,7 @@
   "exchange.quantity_hint": "له صفر لویه اندازه ولیکئ چې تر شپږو اعشاري رقمونو پورې ولري.",
   "exchange.shares_for_sale": "د پلور ونډې",
   "exchange.the_market": "بازار",
-  "exchange.title": "Shares",
+  "exchange.title": "ونډې",
   "exchange.units_fallback": "ونډې",
   "exchange.units_label": "ونډې",
   "exchange.units_sold_by": "{units} دانه · پلورونکی: {seller} | {units} دانې · پلورونکی: {seller}",

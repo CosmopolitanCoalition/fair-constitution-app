@@ -301,7 +301,7 @@
   },
   "floor_heading": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "floor_open": {
     "status": "machine",
@@ -349,7 +349,7 @@
   },
   "live_call": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "lower_hand": {
     "status": "machine",
@@ -493,7 +493,7 @@
   },
   "screen": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "screen_share": {
     "status": "machine",
@@ -565,7 +565,7 @@
   },
   "title.board": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "title.committee": {
     "status": "machine",

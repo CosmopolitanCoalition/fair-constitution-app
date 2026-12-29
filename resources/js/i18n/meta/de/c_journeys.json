@@ -341,7 +341,7 @@
   },
   "committee-session.step.1.label": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "committee-session.step.1.what": {
     "status": "machine",
@@ -353,7 +353,7 @@
   },
   "committee-session.step.2.label": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "committee-session.step.2.what": {
     "status": "machine",
@@ -821,7 +821,7 @@
   },
   "petition-to-referendum.step.0.label": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "petition-to-referendum.step.0.what": {
     "status": "machine",
@@ -857,7 +857,7 @@
   },
   "petition-to-referendum.step.3.label": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "petition-to-referendum.step.3.what": {
     "status": "machine",

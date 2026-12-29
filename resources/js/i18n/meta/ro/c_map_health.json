@@ -101,7 +101,7 @@
   },
   "nature.structural.text": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "orphaned_rows.label": {
     "status": "machine",

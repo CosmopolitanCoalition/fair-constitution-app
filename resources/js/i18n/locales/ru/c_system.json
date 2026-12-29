@@ -431,7 +431,7 @@
   "coverage_ops.back_link": "← назад к сводке покрытия",
   "coverage_ops.col_act": "Действие",
   "coverage_ops.col_hash": "#",
-  "coverage_ops.col_href": "Href",
+  "coverage_ops.col_href": "Ссылка",
   "coverage_ops.col_id": "ID",
   "coverage_ops.col_module": "Модуль",
   "coverage_ops.col_nav": "Навигация",

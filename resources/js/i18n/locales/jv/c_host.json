@@ -31,7 +31,7 @@
   "mesh_gloss": "Tabel jangkep (saben node mitra, buku cathetan sinkron, lan undhak-undhakan transport) ana ing siji panggonan:",
   "mesh_heading": "Node mitra, sinkron & transport",
   "mesh_link": "Jaringan node & federasi",
-  "meter_c": "Meter C",
+  "meter_c": "Pangukur C",
   "meter_c_title": "Tumindak ing zona duweke node mitra: saben node mitra sing padha kena pengaruh kudu setuju",
   "meters_gloss": "Saluran sing diatur butuh persetujuan. Meter A nglakokake dalan wiwitan; sanalika badan legislatif wis njabat, Meter B nggenteni kanthi otomatis. Meter C mung lumaku kanggo saluran sing tumindak ing zona duweke node mitra.",
   "meters_heading": "Persetujuan rong meter",

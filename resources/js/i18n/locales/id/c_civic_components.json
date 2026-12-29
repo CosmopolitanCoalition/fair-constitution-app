@@ -72,7 +72,7 @@
   "sync_progress.lifecycle_running": "Menyinkronkan…",
   "sync_progress.of": "{current} dari {total}",
   "sync_progress.pages": "· {count} halaman",
-  "sync_progress.rate_per_sec": "{n}/s",
+  "sync_progress.rate_per_sec": "{n}/dtk",
   "sync_progress.records": "{count} catatan",
   "sync_progress.status_done": "selesai",
   "sync_progress.status_failed": "gagal",

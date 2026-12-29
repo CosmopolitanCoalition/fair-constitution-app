@@ -1,7 +1,7 @@
 {
   "board.board_label": "Saylov komissiyasi",
   "board.bootstrap_body": "Bu komissiya faqat birinchi saylovni o'tkazish uchun mavjud. O'rin egallagan qonun chiqaruvchi organ dastlabki sessiyalarida tegishli, siyosiy jihatdan betaraf komissiyani tayinlashi shart.",
-  "board.bootstrap_suffix": " (bootstrap)",
+  "board.bootstrap_suffix": " (boshlang'ich davr)",
   "board.bootstrap_title": "Dastlabki saylov komissiyasi: vaqtinchalik · o'rniga boshqasi navbatda.",
   "board.cancel": "Bekor qilish",
   "board.cert_empty": "Rasman tasdiqlashni kutayotgan natija yo'q. Tartiblab ovoz berish muddati yopilgan zahoti natijalar shu yerda ko'rinadi.",

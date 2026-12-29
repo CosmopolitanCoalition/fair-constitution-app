@@ -29,7 +29,7 @@
   "select_film": "Alege filmul",
   "status.audio_buffering": "Filmul rulează; sunetul se încarcă în memoria tampon",
   "status.audio_loading": "Filmul rulează; sunetul se încarcă",
-  "status.buffering": "Buffering video",
+  "status.buffering": "Se încarcă videoclipul",
   "status.ended": "Film încheiat",
   "status.loading": "Se încarcă filmul",
   "status.playing": "Se redă",

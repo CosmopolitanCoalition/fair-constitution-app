@@ -354,9 +354,25 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
+  "held_here": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
   "held_lede": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
+  },
+  "held_phone_lede": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "held_phone_title": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "held_taking": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
   },
   "held_title": {
     "status": "machine",

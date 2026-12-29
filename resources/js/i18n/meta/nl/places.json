@@ -145,7 +145,7 @@
   },
   "level_5": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "level_6": {
     "status": "machine",
@@ -257,7 +257,7 @@
   },
   "messages.empty_after": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "messages.empty_before": {
     "status": "machine",
@@ -365,7 +365,7 @@
   },
   "open_place": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "page": {
     "status": "machine",

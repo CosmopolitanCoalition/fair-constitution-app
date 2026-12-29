@@ -72,7 +72,7 @@
   "sync_progress.lifecycle_running": "Inasawazisha…",
   "sync_progress.of": "{current} kati ya {total}",
   "sync_progress.pages": "· ukurasa {count} | · kurasa {count}",
-  "sync_progress.rate_per_sec": "{n}/s",
+  "sync_progress.rate_per_sec": "{n}/sek",
   "sync_progress.records": "Rekodi {count} | Rekodi {count}",
   "sync_progress.status_done": "imekamilika",
   "sync_progress.status_failed": "imeshindwa",

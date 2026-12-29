@@ -1,12 +1,12 @@
 {
   "adm_chip.level_0": "Планета",
-  "adm_chip.level_1": "Држава",
-  "adm_chip.level_2": "Држава / Провинција",
+  "adm_chip.level_1": "Земља",
+  "adm_chip.level_2": "Савезна држава / покрајина",
   "adm_chip.level_3": "Округ",
   "adm_chip.level_4": "Општина",
   "adm_chip.level_5": "Насеље",
-  "adm_chip.level_6": "Комшилук",
-  "citation_line.as_implemented": "као што је спроведено",
+  "adm_chip.level_6": "Крај",
+  "citation_line.as_implemented": "како је примењено",
   "confirmed_by.biometric": "другим биометријским податком",
   "confirmed_by.label": "Потврђено",
   "confirmed_by.screen": "на екрану",
@@ -14,9 +14,9 @@
   "confirmed_by.voice": "изговореним да",
   "confirmed_by.voice_print": "гласовним отиском",
   "data_table.ascending": "растуће",
-  "data_table.caption_scrollable": "{caption} (може се скроловати)",
+  "data_table.caption_scrollable": "{caption} (може да се помера)",
   "data_table.descending": "опадајуће",
-  "data_table.scrollable_table": "Табела са скроловањем",
+  "data_table.scrollable_table": "Табела која може да се помера",
   "data_table.sort_cleared": "Табела је у изворном редоследу.",
   "data_table.sort_label": "Сортирање",
   "data_table.sort_none": "Изворни редослед",
@@ -29,6 +29,6 @@
   "history_pager.first_page": "Прва страница",
   "history_pager.load_error": "Ова страница није могла да се учита. Покушајте поново.",
   "history_pager.loading": "Учитавање записа…",
-  "history_pager.next": "Следеће",
-  "history_pager.previous": "Претходно"
+  "history_pager.next": "Следећа",
+  "history_pager.previous": "Претходна"
 }

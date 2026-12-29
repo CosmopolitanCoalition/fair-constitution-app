@@ -1,7 +1,7 @@
 {
   "agenda": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "attendance": {
     "status": "machine",
@@ -105,7 +105,7 @@
   },
   "index.act_bootstrapping": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "index.act_critical_population": {
     "status": "machine",
@@ -137,7 +137,7 @@
   },
   "index.adm_3": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "index.adm_4": {
     "status": "machine",
@@ -145,7 +145,7 @@
   },
   "index.adm_5": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "index.adm_6": {
     "status": "machine",
@@ -185,7 +185,7 @@
   },
   "index.col_status": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "index.election": {
     "status": "machine",
@@ -249,7 +249,7 @@
   },
   "index.seats_ab": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "index.showing_largest": {
     "status": "machine",
@@ -333,7 +333,7 @@
   },
   "quorum": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "referendums": {
     "status": "machine",

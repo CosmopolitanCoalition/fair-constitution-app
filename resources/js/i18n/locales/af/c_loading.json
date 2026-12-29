@@ -1,10 +1,10 @@
 {
-  "dismiss": "Verwyder",
+  "dismiss": "Maak toe",
   "failed": "Die versoek kon nie voltooi word nie. Probeer asseblief weer.",
   "go_back": "Gaan terug",
   "home": "Tuis",
-  "loading": "Laai…",
+  "loading": "Laai tans…",
   "refresh": "Verfris om weer te probeer",
-  "slow": "Laai steeds…",
-  "start_failed": "Die bladsy kon nie geopen word nie."
+  "slow": "Laai nog…",
+  "start_failed": "Die bladsy kon nie oopgemaak word nie."
 }

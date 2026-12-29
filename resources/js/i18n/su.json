@@ -1,22 +1,22 @@
 {
     "app": {
         "name": "World of Statecraft",
-        "skip": "Luncat ka eusi utama"
+        "skip": "Langsung ka eusi utama"
     },
     "header": {
         "language": "Basa",
         "persona": "Persona jeung peran aktif"
     },
     "nav": {
-        "home": "Beranda"
+        "home": "Utama"
     },
     "footer": {
-        "audit": "Audit #{n} · dirantai"
+        "audit": "Audit #{n} · karanté"
     },
     "demo": {
-        "label": "Kontrol mockup — demo hungkul, lain bagian tina aplikasi",
-        "rtl": "Flip RTL",
-        "pseudo": "Pseudo-lélokal",
+        "label": "Kadali maket: ngan pikeun démo, lain bagian aplikasi",
+        "rtl": "Balik arah RTL",
+        "pseudo": "Basa tiruan",
         "session_notice_title": "Dunya demo",
         "session_notice_body": "Unggal parobahan anu dijieun ku anjeun di dieu nyata ngan pikeun sési ieu. Parobahan éta dibalikkeun nalika anjeun kaluar atawa nalika sési réngsé.",
         "session_notice_dismiss": "Tutup"

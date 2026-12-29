@@ -2529,7 +2529,7 @@
   },
   "vote_cd5588db": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "voter_rolls_updated_e69869e1": {
     "status": "machine",

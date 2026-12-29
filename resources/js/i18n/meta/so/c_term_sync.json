@@ -205,7 +205,7 @@
   },
   "settings": {
     "status": "machine",
-    "provider": "ollama"
+    "provider": "plan:claude-opus-5-6"
   },
   "source": {
     "status": "machine",

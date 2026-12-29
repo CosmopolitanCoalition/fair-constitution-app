@@ -509,7 +509,7 @@
   "step3_districts.kill_title_armed": "ይህን መስመር ለማስቆም እንደገና ጠቅ ያድርጉ። የካርታው ክፍል ለግምገማ ይቆያል።",
   "step3_districts.kill_title_idle": "ይህን መስመር በሚቀጥለው ወሰኑ ላይ ያስቁሙ። ሁለት ጠቅታዎች።",
   "step3_districts.kind_single": "ነጠላ",
-  "step3_districts.kind_sweep": "sweep",
+  "step3_districts.kind_sweep": "ሙሉ ዙር",
   "step3_districts.lane_title_amber": " የመጀመሪያውን ማስጠንቀቂያ አልፏል።",
   "step3_districts.lane_title_base": "ሥራው የቆየበት ጊዜ፦ {elapsed}። ከ{amber} በኋላ ቢጫ፣ ከ{red} በኋላ ቀይ።",
   "step3_districts.lane_title_red": " ሁለተኛውን ማስጠንቀቂያ አልፏል። ማስቆም የካርታውን ክፍል ለግምገማ ያቆየዋል።",

@@ -431,7 +431,7 @@
   "coverage_ops.back_link": "← 커버리지 대시보드로 돌아가기",
   "coverage_ops.col_act": "막",
   "coverage_ops.col_hash": "#",
-  "coverage_ops.col_href": "Href",
+  "coverage_ops.col_href": "링크 주소",
   "coverage_ops.col_id": "ID",
   "coverage_ops.col_module": "모듈",
   "coverage_ops.col_nav": "탐색",
