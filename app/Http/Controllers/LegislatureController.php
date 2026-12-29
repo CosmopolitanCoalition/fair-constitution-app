@@ -2158,7 +2158,7 @@ class LegislatureController extends Controller
      * "broken down" into sub-districts. Used to display sub-district polygons
      * on the Earth-level map instead of a single red giant blob.
      */
-    public function revealedGeoJson(Request $request, string $legislature_id): JsonResponse
+    public function revealedGeoJson(Request $request, string $legislature_id): \Symfony\Component\HttpFoundation\Response
     {
         $this->readSeatsForPage();
         $scopeId = $request->query('scope');
@@ -2197,7 +2197,12 @@ class LegislatureController extends Controller
         // Every zoom up to 7 simplifies at the same 0.01 degree cap (toleranceForZoom), so the
         // result is identical. One entry serves them all instead of one per zoom level.
         $keyZoom   = $zoom <= 7 ? 7 : $zoom;
-        $cacheKey  = "geojson.revealed.{$legislature_id}.{$scopeId}.{$mapKey}.z{$keyZoom}";
+        // The entry is TEXT, one line per feature: "<district id>\t<feature JSON>". The geometry is
+        // Postgres's own ST_AsGeoJSON text and is never decoded. A layer of the whole planet is
+        // about 19 MB; as PHP objects it needed several hundred MB, more than one web request may
+        // use on a computer with 8 GB. (The name "revealedlines" keeps the older entries, which
+        // held one JSON object, out of this path.)
+        $cacheKey  = "geojson.revealedlines.{$legislature_id}.{$scopeId}.{$mapKey}.z{$keyZoom}";
         $cacheTag  = "revealed.{$legislature_id}.{$mapKey}.{$scopeId}";
 
         // Broad tag allows recomputeDistrict() to flush all revealed caches for this
@@ -2208,7 +2213,7 @@ class LegislatureController extends Controller
         // Earth/giant payloads stay hot until a district edit flushes their tag
         // (flushRevealedCache) or a giants-reconfig / ETL flush fires. The heavy
         // cold build (~90s at Earth scope) is then paid once, by the prewarm job.
-        $payload = \App\Services\GeojsonDurableCache::rememberTagged($cacheKey, [$cacheTag, "revealed.{$legislature_id}"], (string) $legislature_id, $cacheTag, function () use (
+        $lines = \App\Services\GeojsonDurableCache::rememberTaggedText($cacheKey, [$cacheTag, "revealed.{$legislature_id}"], (string) $legislature_id, $cacheTag, function () use (
             $legislature_id, $scopeId, $revMapId, $revMapFilt, $revMapFil2, $revMapFil3, $revMapFil4, $revMapFil5, $revMapBind,
             $revRootPop, $revTotalSeats, $giantThreshold, $tol
         ) {
@@ -2534,23 +2539,26 @@ class LegislatureController extends Controller
         // the Phase-4 sub-districts of their giant neighbors. Sharing the
         // coloring eliminates the cross-set collisions.
         // Colors are overlaid per request after the cache read (see below): the cached
-        // payload carries no coloring, so a cold color map never blocks it.
-        $colorMap = [];
+        // text carries no coloring, so a cold color map never blocks it. Each district line ends
+        // at `"color_index":` and the request writes the value and closes the feature.
+        $jsonFlags = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE;
 
         $features = [];
-        foreach ($rows as $row) {
+        // A counted loop, not foreach: foreach holds every row until it ends. Each row's text is
+        // freed as soon as its line is built.
+        for ($i = 0, $n = count($rows); $i < $n; $i++) {
+            $row = $rows[$i];
+            $rows[$i] = null;
             if (!$row->geojson) continue;
-            $features[] = [
-                'type'     => 'Feature',
-                'id'       => $row->jurisdiction_id,
-                'geometry' => json_decode($row->geojson),
-                'properties' => [
+            $features[] = $row->district_id."\t"
+                .'{"type":"Feature","id":'.json_encode($row->jurisdiction_id, $jsonFlags)
+                .',"geometry":'.$row->geojson
+                .',"properties":'.substr(json_encode([
                     'district_id'            => $row->district_id,
                     'jurisdiction_id'        => $row->jurisdiction_id,
                     'parent_jurisdiction_id' => $row->parent_jurisdiction_id,
                     'parent_name'            => $row->parent_name,
                     'seats'                  => (int) $row->seats,
-                    'color_index'            => $colorMap[$row->district_id] ?? 0,
                     'floor_override'         => (bool) $row->floor_override,
                     'district_number'           => (int) $row->district_number,
                     'parent_iso_code'           => $row->parent_iso_code,
@@ -2569,9 +2577,9 @@ class LegislatureController extends Controller
                     'member_iso_code'           => $row->member_iso_code,
                     'member_adm_level'          => $row->member_adm_level !== null ? (int) $row->member_adm_level : null,
                     'type'                      => 'sub_district',
-                ],
-            ];
+                ], $jsonFlags), 0, -1).',"color_index":';
         }
+        unset($rows);
 
         // Parent outline features — giant country borders (depth 1, solid) and sub-giant
         // state borders (depth 2, dashed) drawn on top of the revealed sub-district fill.
@@ -2705,38 +2713,68 @@ class LegislatureController extends Controller
             'scope_id_o4' => $scopeId,
         ]);
 
-        $outlineFeatures = [];
-        foreach ($outlineRows as $row) {
+        // An outline line has no district id before the tab: it is a whole feature and takes no color.
+        for ($i = 0, $n = count($outlineRows); $i < $n; $i++) {
+            $row = $outlineRows[$i];
+            $outlineRows[$i] = null;
             if (!$row->geojson) continue;
-            $outlineFeatures[] = [
-                'type'     => 'Feature',
-                'id'       => 'outline_' . $row->jurisdiction_id,
-                'geometry' => json_decode($row->geojson),
-                'properties' => [
+            $features[] = "\t"
+                .'{"type":"Feature","id":'.json_encode('outline_'.$row->jurisdiction_id, $jsonFlags)
+                .',"geometry":'.$row->geojson
+                .',"properties":'.json_encode([
                     'type'            => 'parent_outline',
                     'jurisdiction_id' => $row->jurisdiction_id,
                     'parent_name'     => $row->parent_name,
                     'depth'           => (int) $row->depth,
-                ],
-            ];
+                ], $jsonFlags).'}';
         }
 
-        return ['type' => 'FeatureCollection', 'features' => array_merge($features, $outlineFeatures)];
+        return implode("\n", $features);
         }); // end Cache::remember
 
         // Overlay the coloring. A cold color map answers at once with placeholder colors and
         // builds in the background (BuildLegislatureColorsJob); the next load shows the real ones.
         $colorMap = $this->legislatureColorMap($legislature_id, $revMapId);
-        foreach ($payload['features'] as $i => $feature) {
-            $did = $feature['properties']['district_id'] ?? null;
-            if ($did !== null) {
-                $payload['features'][$i]['properties']['color_index'] = $colorMap[$did] ?? 0;
-            }
-        }
 
         // no-store prevents browser HTTP caching — staleness is handled by the Redis
         // version counter, but the browser must always hit the server to check the key.
-        return response()->json($payload)->header('Cache-Control', 'no-store');
+        return response(self::revealedCollection($lines, $colorMap), 200, [
+            'Content-Type'  => 'application/json',
+            'Cache-Control' => 'no-store',
+        ]);
+    }
+
+    /**
+     * The FeatureCollection text of the revealed layer, from its cached lines. Strings only:
+     * no decode and no re-encode. The text is read in place (no array of lines), so the memory
+     * of a request stays near twice the size of the layer.
+     *
+     * @param  array<string,int>  $colorMap  district id => color index
+     */
+    public static function revealedCollection(string $lines, array $colorMap): string
+    {
+        $out = '{"type":"FeatureCollection","features":[';
+        $length = strlen($lines);
+        $pos = 0;
+        $first = true;
+        while ($pos < $length) {
+            $end = strpos($lines, "\n", $pos);
+            if ($end === false) {
+                $end = $length;
+            }
+            $tab = strpos($lines, "\t", $pos);
+            if ($tab !== false && $tab < $end) {
+                $districtId = substr($lines, $pos, $tab - $pos);
+                $out .= ($first ? '' : ',').substr($lines, $tab + 1, $end - $tab - 1);
+                if ($districtId !== '') {
+                    $out .= ((int) ($colorMap[$districtId] ?? 0)).'}}';
+                }
+                $first = false;
+            }
+            $pos = $end + 1;
+        }
+
+        return $out.']}';
     }
 
     /**

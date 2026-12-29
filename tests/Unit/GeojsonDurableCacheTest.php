@@ -141,4 +141,40 @@ class GeojsonDurableCacheTest extends TestCase
         $keys = DB::table('geojson_cache')->orderBy('cache_key')->pluck('cache_key')->all();
         $this->assertSame(['b', 'colors.L1.null'], $keys);
     }
+
+    public function test_a_tagged_text_result_is_stored_untouched_and_survives_a_reboot(): void
+    {
+        $tags = ['revealed.L1.null.S1', 'revealed.L1'];
+        $text = "d1\t{\"type\":\"Feature\",\"color_index\":\n\t{\"type\":\"Feature\"}";
+        $runs = 0;
+        $build = function () use (&$runs, $text): string {
+            $runs++;
+
+            return $text;
+        };
+
+        $this->assertSame($text, GeojsonDurableCache::rememberTaggedText('geojson.revealedlines.L1.S1.null.z7', $tags, 'L1', 'revealed.L1.null.S1', $build));
+        Cache::flush(); // the reboot: the cache store is empty, the table is not
+        $this->assertSame($text, GeojsonDurableCache::rememberTaggedText('geojson.revealedlines.L1.S1.null.z7', $tags, 'L1', 'revealed.L1.null.S1', $build));
+        $this->assertSame(1, $runs);
+
+        $row = DB::table('geojson_cache')->first();
+        $this->assertSame($text, $row->payload);
+        $this->assertSame('L1', $row->legislature_id);
+        $this->assertSame('revealed.L1.null.S1', $row->scope_tag);
+    }
+
+    public function test_a_tagged_text_result_clears_with_its_legislature_and_with_its_scope(): void
+    {
+        GeojsonDurableCache::rememberTaggedText('a', ['revealed.L1.m.S1', 'revealed.L1'], 'L1', 'revealed.L1.m.S1', fn (): string => 'one');
+        GeojsonDurableCache::rememberTaggedText('b', ['revealed.L1.m.S2', 'revealed.L1'], 'L1', 'revealed.L1.m.S2', fn (): string => 'two');
+        GeojsonDurableCache::rememberTaggedText('c', ['revealed.L2.m.S1', 'revealed.L2'], 'L2', 'revealed.L2.m.S1', fn (): string => 'three');
+
+        GeojsonDurableCache::flushScope('L1', 'm', 'S1');
+        $this->assertSame(['b', 'c'], DB::table('geojson_cache')->orderBy('cache_key')->pluck('cache_key')->all());
+        $this->assertSame('new', GeojsonDurableCache::rememberTaggedText('a', ['revealed.L1.m.S1', 'revealed.L1'], 'L1', 'revealed.L1.m.S1', fn (): string => 'new'));
+
+        GeojsonDurableCache::flushLegislature('L1');
+        $this->assertSame(['c'], DB::table('geojson_cache')->pluck('cache_key')->all());
+    }
 }

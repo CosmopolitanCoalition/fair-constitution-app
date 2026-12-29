@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\DB;
  * Jurisdiction Viewer and the District Mapper read:
  *
  *   - geojson.children / self / siblings.{id}.z{zoom}   (JurisdictionController)
- *   - geojson.revealed.{leg}.{scope}.{map}.z{zoom}      (LegislatureController)
+ *   - geojson.revealedlines.{leg}.{scope}.{map}.z{zoom}      (LegislatureController)
  *
  * Those caches are now `rememberForever` (persist-until-invalidated), so a
  * single warm pass keeps them hot until an operator action invalidates the

@@ -137,8 +137,12 @@ class ShortHardwareGuardsTest extends TestCase
         $this->assertStringContainsString('bool $blocking = false', $src);
         // the three mutation reads, the scope map and the background build stay exact and inline
         $this->assertSame(5, preg_match_all('/legislatureColorMap\([^)]*, true\)/', $src));
-        // the cached revealed payload carries no coloring; colors are overlaid per request
-        $this->assertStringContainsString("\$payload['features'][\$i]['properties']['color_index']", $src);
+        // the cached revealed text carries no coloring (a district line ends at the color key);
+        // colors are overlaid per request, and the text is never decoded into PHP objects
+        $this->assertStringContainsString("], \$jsonFlags), 0, -1).',\"color_index\":';", $src);
+        $this->assertStringContainsString('self::revealedCollection($lines, $colorMap)', $src);
+        $this->assertStringContainsString("\$out .= ((int) (\$colorMap[\$districtId] ?? 0)).'}}';", $src);
+        $this->assertStringContainsString('GeojsonDurableCache::rememberTaggedText($cacheKey', $src);
 
         $job = new \App\Jobs\Legislature\BuildLegislatureColorsJob('L1', null);
         $this->assertSame('L1:null', $job->uniqueId());

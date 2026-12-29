@@ -50,6 +50,28 @@ class GeojsonDurableCache
     }
 
     /**
+     * A district result kept as TEXT (the revealed district layer: one line per feature). Hits
+     * return the stored string untouched, as rememberText does. $tags, $legislatureId and
+     * $scopeTag are the flush keys, as in rememberTagged.
+     *
+     * @param  array<int,string>  $tags
+     */
+    public static function rememberTaggedText(string $key, array $tags, ?string $legislatureId, ?string $scopeTag, Closure $build): string
+    {
+        return Cache::tags($tags)->rememberForever($key, function () use ($key, $legislatureId, $scopeTag, $build): string {
+            $stored = self::readText($key);
+            if ($stored !== null) {
+                return $stored;
+            }
+
+            $text = $build();
+            self::writeText($key, $text, $legislatureId, $scopeTag);
+
+            return $text;
+        });
+    }
+
+    /**
      * District results. $tags are the Redis tags. $legislatureId and $scopeTag are the
      * durable tier's flush keys, the same two the Redis tags express.
      *
@@ -164,11 +186,11 @@ class GeojsonDurableCache
         return is_string($payload) ? $payload : null;
     }
 
-    private static function writeText(string $key, string $text): void
+    private static function writeText(string $key, string $text, ?string $legislatureId = null, ?string $scopeTag = null): void
     {
         try {
             DB::table('geojson_cache')->upsert(
-                [['cache_key' => $key, 'payload' => $text, 'legislature_id' => null, 'scope_tag' => null, 'created_at' => now()]],
+                [['cache_key' => $key, 'payload' => $text, 'legislature_id' => $legislatureId, 'scope_tag' => $scopeTag, 'created_at' => now()]],
                 ['cache_key'],
                 ['payload', 'legislature_id', 'scope_tag', 'created_at'],
             );
