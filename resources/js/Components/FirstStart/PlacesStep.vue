@@ -85,12 +85,12 @@ async function save() {
         <p v-if="!list.length" class="text-gov-fg-muted">{{ t('c_firststart.places_empty') }}</p>
         <ul class="grid gap-3">
             <li v-for="(p, i) in list" :key="i" class="grid gap-2 rounded-xl border-2 border-gov-border bg-gov-surface p-4">
-                <div class="flex items-center gap-3">
-                    <h2 class="text-xl font-semibold text-gov-fg flex-1">
+                <div class="flex flex-wrap items-center gap-3">
+                    <h2 class="text-xl font-semibold text-gov-fg grow basis-40 min-w-0 wrap-anywhere">
                         {{ p.label }}
                         <span v-if="i === homeIndex" class="text-sm text-gov-fg-subtle"> · {{ t('c_firststart.places_home') }}</span>
                     </h2>
-                    <button type="button" class="btn min-h-12" :disabled="busy" @click="remove(i)">
+                    <button type="button" class="btn min-h-12 max-w-full wrap-anywhere" :disabled="busy" @click="remove(i)">
                         {{ t('c_firststart.places_remove', { label: p.label }) }}
                     </button>
                 </div>
@@ -112,10 +112,10 @@ async function save() {
             <p v-if="saved.rule && saved.rule.instant && saved.verified_via === 'first_start'" data-places-rule-first-owner class="text-gov-fg-muted">
                 {{ t('c_firststart.places_rule_first_owner') }}
             </p>
-            <p v-if="saved.unplaced.length" class="text-status-warning">{{ t('c_firststart.places_unplaced') }}</p>
+            <p v-if="saved.unplaced.length" class="text-status-warning">{{ t('c_firststart.places_unplaced', { n: saved.unplaced.length }) }}</p>
             <button data-fs-next type="button" class="btn btn--primary min-h-14 text-lg" @click="emit('done', saved)">{{ t('c_firststart.continue') }}</button>
         </div>
-        <div v-else class="flex gap-3">
+        <div v-else class="flex flex-wrap gap-3">
             <button v-if="!list.length" type="button" class="btn min-h-14 text-lg"
                 @click="emit('done', { places: [], residency: 'none', unplaced: [], skipped: true })">{{ t('c_firststart.skip') }}</button>
             <button data-fs-next type="button" class="btn btn--primary min-h-14 text-lg flex-1" :disabled="busy || !list.length" @click="save">

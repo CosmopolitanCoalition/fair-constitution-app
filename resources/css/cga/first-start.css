@@ -278,6 +278,21 @@ html.fs-on, html.fs-on body { height: 100%; overflow: hidden; overflow: clip; ov
   .fs.fs-hero .fs-asst { padding-top: 1rem; }
 }
 
+/* The step "Where is this box?" is the tallest one. Only this step gets smaller parts here. The values are important
+   because the utility classes of its parts stand in a later layer. The previous tile stays partly in view above a
+   chosen tile, as a sign that there is more. */
+@media (max-aspect-ratio: 1/1) and (max-width: 63.99rem), (max-width: 29.99rem) {
+  .fs-stage:has(.fs-where) { scroll-padding-block: 2rem 1rem; }
+  .fs-where { gap: 1rem !important; }
+  .fs-where h1 { font-size: 1.5rem !important; line-height: 1.2 !important; }
+  .fs-where [role='radiogroup'] { gap: .5rem !important; }
+  .fs-where [data-tile] { min-height: 3.5rem !important; padding: .5rem .875rem !important; }
+  /* The assistant row says the words of the title: it leaves the screen and stays for a screen reader. The line
+     about a missing voice keeps the row. */
+  .fs:has([data-fs-title-said]):not(:has(.fs-novoice)) > .fs-asst {
+    position: absolute; inline-size: 1px; block-size: 1px; padding: 0; border: 0; overflow: clip; clip-path: inset(50%); white-space: nowrap; }
+}
+
 /* Short and wide (phones sideways, small touch screens): compact two columns. */
 @media (max-height: 33rem) and (min-aspect-ratio: 1/1) {
   .fs { grid-template-columns: minmax(10rem, 26%) minmax(0, 1fr); }

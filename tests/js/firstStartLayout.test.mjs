@@ -9,6 +9,8 @@
 //      screen marks with data-fs-next, which hides in the stage.
 //   4. The two sound buttons are inside the frame on every step, Welcome included.
 //   5. Compact tiles (language names) size to their words and never break inside a word.
+//   7. The step "Where is this box?" on a narrow screen: smaller parts for this step only, and the
+//      assistant row leaves the screen while it says the words of the title.
 //   6. A linked box's state reads as plain words with a shape; the copy times read as sentences.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -123,4 +125,22 @@ test('6: link states and copy times are plain sentences', () => {
     assert.equal(en.box_backup_people, 'A copy of the people is made {when}.');
     assert.match(en.box_backup_daily_at, /\{time\}/);
     assert.equal(en.box_backup_when, undefined, 'the joined line is gone');
+});
+
+test('7: the Where step on a narrow screen', () => {
+    const at = css.indexOf('.fs-stage:has(.fs-where)');
+    const block = css.slice(css.lastIndexOf('@media', at), css.indexOf('/* Short and wide', at));
+    assert.match(block, /^@media \(max-aspect-ratio: 1\/1\) and \(max-width: 63\.99rem\), \(max-width: 29\.99rem\) \{/);
+    // Each rule of the block names the step, so no other step or flow changes.
+    for (const m of block.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/^ {2}(\S[^{]*)\{/gm)) assert.match(m[1], /\.fs-where|data-fs-title-said/, m[1]);
+    // The row is cut from the screen and stays for a screen reader; the line about a missing voice keeps it.
+    assert.match(block, /\.fs:has\(\[data-fs-title-said\]\):not\(:has\(\.fs-novoice\)\) > \.fs-asst \{[^}]*clip-path: inset\(50%\)/);
+    assert.doesNotMatch(block, /display: none|visibility: hidden/);
+    const where = read('resources/js/Components/FirstStart/WhereStep.vue');
+    assert.match(where, /class="fs-where /);
+    assert.match(where, /tile\.scrollIntoView\(\{ block: 'start' \}\)/);
+    // A row of buttons wraps on a narrow screen.
+    for (const name of ['WhereStep', 'PlacesStep', 'WhoStep']) {
+        assert.doesNotMatch(read('resources/js/Components/FirstStart/' + name + '.vue'), /class="flex (items-center )?gap-3"/, name);
+    }
 });

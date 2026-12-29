@@ -364,6 +364,34 @@ class FirstStartWhoWhereTest extends TestCase
         $this->postJson('/first-start/where/search', ['q' => 'spring'])->assertForbidden();
     }
 
+    public function test_a_typed_address_finds_its_town(): void
+    {
+        Schema::dropIfExists('jurisdictions');
+        Schema::create('jurisdictions', function ($t) {
+            $t->uuid('id')->primary();
+            $t->string('name');
+            $t->smallInteger('adm_level');
+            $t->uuid('parent_id')->nullable();
+            $t->softDeletes();
+        });
+        foreach (['Sometown', 'Sometown Cape', 'Cadale', 'Camford', 'Mainz'] as $name) {
+            DB::table('jurisdictions')->insert(['id' => (string) Str::uuid(), 'name' => $name, 'adm_level' => 4, 'parent_id' => null]);
+        }
+        $names = fn (string $q) => array_column($this->postJson('/first-start/where/search', ['q' => $q])->assertOk()->json('places'), 'name');
+
+        $this->assertSame('Sometown', $names('123 Main St, Sometown, CA')[0], 'street, town and state');
+        $this->assertSame('Sometown', $names('123 Main St, Sometown CA 90210')[0], 'the state and the postcode in the part of the town');
+        $this->assertSame('Sometown', $names('123 Main St, 90210 Sometown')[0], 'the postcode before the town');
+        $this->assertSame('Sometown', $names('Sometown, CA 90210')[0], 'town, state and postcode');
+        $this->assertSame(['Sometown', 'Sometown Cape'], $names('123 Main St, Somet'), 'a later part of 4 letters or more may be a start');
+
+        // A short later part is a whole name or nothing: "CA" does not give every name that starts with it.
+        $this->assertSame([], $names('123 Main St, CA'));
+        $this->assertSame([], $names('123 Main St, CA 90210'));
+        // Not more than four parts are read.
+        $this->assertSame([], $names('1 a, 2 b, 3 c, 4 d, Sometown'));
+    }
+
     public function test_a_search_before_the_places_are_loaded_says_the_map_is_not_ready(): void
     {
         Schema::dropIfExists('jurisdictions');

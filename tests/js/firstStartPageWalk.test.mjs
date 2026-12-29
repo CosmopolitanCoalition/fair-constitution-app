@@ -14,6 +14,8 @@
 //   - a sound button keeps the extra answer "sound" in the run; "all sound" also keeps "hearing";
 //   - a screen with its own buttons: flow.next() goes on whatever the page's own check says;
 //   - flow.answer of a first-start screen resolves to the kept answer and rejects on a refusal;
+//   - "Where is this box?" asks for a location only on a secure page, and says what the box can search;
+//   - "Your places" counts the places that were not found;
 //   - the page draws the path of the run's variant, and of a person who signed in on the page.
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -358,4 +360,65 @@ test('the page draws the path of the run\'s variant; a run with no variant draws
     const t = createNavigator({ definition: task, run: { mode: 'real', subject: '', at: 'title', answers: {}, acts: {}, pass: 1 }, api: {} });
     assert.equal(t.hasBack(), false);
     assert.ok(t.progress().count >= 3);
+});
+
+/* ------------------------------------------------ "Where is this box?" and "Your places" */
+
+async function part(name, { win = {}, nav = {}, answer = {}, props = {} } = {}) {
+    const loader = createLoader({
+        stubs: { './firstStartApi.js': { firstStartPost: async () => structuredClone(answer), arrowFocus: noop } },
+        globals: { window: win, navigator: nav },
+    });
+    const m = mount(await loader.load('resources/js/Components/FirstStart/' + name + '.vue'), props);
+    await settle();
+    return m;
+}
+const tile = (m, words) => m.find((n) => n.tag === 'button' && 'data-tile' in n.props).find((b) => textOfNode(b).startsWith(words));
+
+test('a page that is not secure says so in place of the location button; a secure page asks the device', async () => {
+    let asked = 0;
+    const geolocation = { getCurrentPosition: () => { asked++; } };
+    const plain = await part('WhereStep', { win: { isSecureContext: false }, nav: { geolocation } });
+    await press(tile(plain, fs('where_mode_current')));
+    assert.ok(plain.text().includes(fs('where_geo_insecure')));
+    assert.equal(button(plain, fs('where_locate_button')), null, 'no button that cannot work');
+    assert.ok(!plain.text().includes(fs('where_geo_denied')));
+    assert.equal(asked, 0);
+
+    const secure = await part('WhereStep', { win: { isSecureContext: true }, nav: { geolocation } });
+    await press(tile(secure, fs('where_mode_current')));
+    await press(button(secure, fs('where_locate_button')));
+    assert.equal(asked, 1);
+    assert.ok(!secure.text().includes(fs('where_geo_insecure')));
+
+    const none = await part('WhereStep', { win: { isSecureContext: true }, nav: {} });
+    await press(tile(none, fs('where_mode_current')));
+    assert.ok(none.text().includes(fs('where_geo_unavailable')), 'a secure page with no location service is not called insecure');
+});
+
+test('no match: a box that knows names only says that it knows no streets', async () => {
+    for (const [source, key] of [['names', 'where_no_matches_names'], ['address', 'where_no_matches']]) {
+        const m = await part('WhereStep', { win: {}, nav: {}, answer: { source, points: [], places: [] } });
+        await press(tile(m, fs('where_mode_address')));
+        const field = m.find((n) => n.tag === 'input' && n.props.autocomplete === 'street-address')[0];
+        field.props['onUpdate:modelValue']('123 Main St');
+        await settle();
+        await press(button(m, fs('where_search_button')));
+        assert.ok(m.text().includes(fs(key)), source);
+        assert.ok(m.text().includes(fs('where_address_hint')));
+    }
+});
+
+test('"Your places" says how many places were not found, and one check-in day or many', async () => {
+    for (const [n, days] of [[1, 1], [3, 30]]) {
+        const m = await part('PlacesStep', {
+            props: { places: [{ label: 'Home', mode: 'place', jurisdiction_id: 'j1', chain: [] }] },
+            answer: { places: [], residency: 'waiting', rule: { instant: false, days }, unplaced: Array(n).fill('x') },
+        });
+        await press(button(m, fs('continue')));
+        const form = (key) => fs(key).split(' | ')[n === 1 ? 0 : 1].replace('{n}', n).replace('{days}', days);
+        assert.ok(m.text().includes(form('places_unplaced')), m.text());
+        assert.ok(m.text().includes(form('places_rule_days')), m.text());
+        assert.ok(!m.text().includes(' | '));
+    }
 });

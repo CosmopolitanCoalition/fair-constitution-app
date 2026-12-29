@@ -157,7 +157,7 @@ function pairInstead() {
         <div v-else-if="part === 'first'" class="grid gap-6">
             <h1 ref="heading" tabindex="-1" class="text-3xl font-semibold text-gov-fg">{{ t('c_firststart.who_first_title') }}</h1>
             <ChoiceTiles v-model="first" :options="firstOptions" :label="t('c_firststart.who_first_title')" />
-            <div class="flex gap-3">
+            <div class="flex flex-wrap gap-3">
                 <button type="button" class="btn min-h-14 text-lg" @click="go('name')">{{ t('c_firststart.back') }}</button>
                 <button data-fs-next type="button" class="btn btn--primary min-h-14 text-lg flex-1" :disabled="first === null" @click="nextFromFirst">{{ t('c_firststart.continue') }}</button>
             </div>
@@ -179,7 +179,7 @@ function pairInstead() {
                     class="min-h-14 text-2xl rounded-xl border-2 border-gov-border bg-gov-surface text-gov-fg px-4 focus:outline-none focus-visible:ring-4 focus-visible:ring-gov-primary">
                 <small class="text-gov-fg-muted">{{ t('c_firststart.who_box_hint') }}</small>
             </label>
-            <div class="flex gap-3">
+            <div class="flex flex-wrap gap-3">
                 <button type="button" class="btn min-h-14 text-lg" @click="go('first')">{{ t('c_firststart.back') }}</button>
                 <button data-fs-next type="submit" class="btn btn--primary min-h-14 text-lg flex-1">{{ t('c_firststart.continue') }}</button>
             </div>
@@ -209,7 +209,7 @@ function pairInstead() {
                         class="min-h-14 text-xl rounded-xl border-2 border-gov-border bg-gov-surface text-gov-fg px-4 focus:outline-none focus-visible:ring-4 focus-visible:ring-gov-primary">
                 </label>
             </div>
-            <div class="flex gap-3">
+            <div class="flex flex-wrap gap-3">
                 <button type="button" class="btn min-h-14 text-lg" :disabled="busy" @click="go('box')">{{ t('c_firststart.back') }}</button>
                 <button data-fs-next type="submit" class="btn btn--primary min-h-14 text-lg flex-1" :disabled="busy">
                     {{ busy ? t('c_firststart.saving') : t('c_firststart.who_create') }}

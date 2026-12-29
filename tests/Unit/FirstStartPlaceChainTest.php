@@ -86,6 +86,17 @@ class FirstStartPlaceChainTest extends TestCase
         $this->assertSame(['t', 'c', 'p'], array_column($chain, 'id'));
     }
 
+    public function test_the_parts_of_a_typed_address(): void
+    {
+        $this->assertSame([['springfield' => true], ['velmora' => true]], PlaceChain::nameParts('Springfield, Velmora'));
+        $this->assertSame(
+            [['123 main st' => true], ['sometown ca' => true, 'sometown' => true]],
+            PlaceChain::nameParts('123 Main St, Sometown CA 90210'),
+        );
+        $this->assertSame([['12 high st' => true], ['ca' => false]], PlaceChain::nameParts('12 High St, 90210, CA, ,'));
+        $this->assertSame([], PlaceChain::nameParts(' , '));
+    }
+
     public function test_an_empty_chain_stays_empty(): void
     {
         $this->assertSame([], PlaceChain::clean([]));

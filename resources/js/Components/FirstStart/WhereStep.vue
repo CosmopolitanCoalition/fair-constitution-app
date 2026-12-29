@@ -14,7 +14,7 @@
  *   done    { skipped: true }  (first place only)
  *   cancel  (another place only: the person went back)
  */
-import { computed, nextTick, onMounted, ref } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import ChoiceTiles from './ChoiceTiles.vue';
 import PlaceCrumbs from './PlaceCrumbs.vue';
@@ -39,6 +39,12 @@ const found = ref(null); // { place, chain } plus the source fields
 const busy = ref(false);
 const error = ref('');
 const heading = ref(null);
+const root = ref(null);
+
+// A browser gives a location only to a secure page (https, or the box itself). On plain http it refuses with
+// the code of a person who said no, so the page asks first and says the real cause.
+const securePage = typeof window !== 'undefined' && window.isSecureContext === true;
+const canLocate = securePage && !!navigator.geolocation;
 
 const quickLabels = computed(() => ['home', 'work', 'second_home'].map((k) => t('c_firststart.where_label_' + k)));
 
@@ -48,6 +54,11 @@ const modes = computed(() => [
     { value: 'coords', title: t('c_firststart.where_mode_coords'), desc: t('c_firststart.where_mode_coords_desc'), icon: 'globe' },
     props.first ? { value: 'move', title: t('c_firststart.where_mode_move'), desc: t('c_firststart.where_mode_move_desc'), icon: 'arrow-right' } : null,
 ].filter(Boolean));
+
+const noLocation = computed(() => t(securePage ? 'c_firststart.where_geo_unavailable' : 'c_firststart.where_geo_insecure'));
+
+// Without an address service the box searches place names only ('names'). With one, streets work too.
+const noMatches = computed(() => t(matches.value?.source === 'names' ? 'c_firststart.where_no_matches_names' : 'c_firststart.where_no_matches'));
 
 const matchOptions = computed(() => {
     if (!matches.value) return [];
@@ -61,16 +72,41 @@ const matchOptions = computed(() => {
     return [...points, ...places];
 });
 
-onMounted(async () => { await nextTick(); heading.value?.focus(); });
+/* On a narrow screen the assistant line stands right above the title. While both hold the same words the line
+ * hides there (first-start.css, data-fs-title-said). Any other line, such as "Pick one to go on.", shows. */
+const titleSaid = ref(false);
+let lineWatch = null;
+function watchLine() {
+    const line = root.value?.closest?.('.fs')?.querySelector?.('.fs-cap');
+    if (!line) return;
+    const read = () => { titleSaid.value = line.textContent.trim() === heading.value?.textContent.trim(); };
+    read();
+    if (typeof MutationObserver === 'undefined') return;
+    lineWatch = new MutationObserver(read);
+    lineWatch.observe(line, { subtree: true, childList: true, characterData: true });
+}
+
+onMounted(async () => { await nextTick(); heading.value?.focus(); watchLine(); });
+onBeforeUnmount(() => lineWatch?.disconnect());
 
 function chooseMode() {
     error.value = '';
     found.value = null;
     matches.value = null;
     picked.value = null;
-    // The field of the choice opens under the list, on a low screen below its edge. It comes into view; the
-    // focus stays on the list, so the arrow keys still work there.
-    nextTick(() => panel.value?.scrollIntoView({ block: 'nearest' }));
+    // The focus stays on the list, so the arrow keys still work there.
+    nextTick(showPanel);
+}
+
+/** The field of the choice opens under the list. When it is not all in view, the chosen tile goes to the top of the stage. */
+function showPanel() {
+    const stage = root.value?.closest?.('.fs-stage');
+    const tile = root.value?.querySelector?.('[data-tile][aria-checked="true"]');
+    if (!stage || !tile || !panel.value) return;
+    const s = stage.getBoundingClientRect();
+    const p = panel.value.getBoundingClientRect();
+    if (p.top >= s.top && p.bottom <= s.bottom) return;
+    tile.scrollIntoView({ block: 'start' });
 }
 
 function fail(e) {
@@ -93,7 +129,7 @@ async function locate(body, source) {
 }
 
 function useDevice() {
-    if (!navigator.geolocation) { error.value = t('c_firststart.where_geo_unavailable'); return; }
+    if (!canLocate) { error.value = noLocation.value; return; }
     busy.value = true;
     error.value = '';
     navigator.geolocation.getCurrentPosition(
@@ -160,7 +196,7 @@ const inputClass = 'min-h-14 text-xl rounded-xl border-2 border-gov-border bg-go
 </script>
 
 <template>
-    <form class="max-w-2xl mx-auto w-full grid gap-6" @submit.prevent="finish">
+    <form ref="root" class="fs-where max-w-2xl mx-auto w-full grid gap-6" :data-fs-title-said="titleSaid ? '' : undefined" @submit.prevent="finish">
         <h1 ref="heading" tabindex="-1" class="text-3xl font-semibold text-gov-fg">
             {{ first ? t('c_firststart.where_title_first') : t('c_firststart.where_title_more') }}
         </h1>
@@ -181,10 +217,13 @@ const inputClass = 'min-h-14 text-xl rounded-xl border-2 border-gov-border bg-go
 
         <!-- Where the device is now -->
         <div ref="panel" v-if="mode === 'current'" class="grid gap-4">
-            <p class="text-gov-fg-muted">{{ t('c_firststart.where_consent') }}</p>
-            <button type="button" class="btn btn--primary min-h-14 text-lg" :disabled="busy" @click="useDevice">
-                {{ busy ? t('c_firststart.where_locating') : t('c_firststart.where_locate_button') }}
-            </button>
+            <template v-if="canLocate">
+                <p class="text-gov-fg-muted">{{ t('c_firststart.where_consent') }}</p>
+                <button type="button" class="btn btn--primary min-h-14 text-lg" :disabled="busy" @click="useDevice">
+                    {{ busy ? t('c_firststart.where_locating') : t('c_firststart.where_locate_button') }}
+                </button>
+            </template>
+            <p v-else data-where-no-location role="status" class="text-lg text-gov-fg">{{ noLocation }}</p>
         </div>
 
         <!-- A typed address or place name -->
@@ -198,7 +237,7 @@ const inputClass = 'min-h-14 text-xl rounded-xl border-2 border-gov-border bg-go
             <button type="button" class="btn min-h-14 text-lg" :disabled="busy || typed.trim().length < 2" @click="search">
                 {{ busy ? t('c_firststart.where_searching') : t('c_firststart.where_search_button') }}
             </button>
-            <p v-if="matches && !matchOptions.length" role="status" class="text-gov-fg-muted">{{ t('c_firststart.where_no_matches') }}</p>
+            <p v-if="matches && !matchOptions.length" role="status" class="text-gov-fg-muted">{{ noMatches }}</p>
             <ChoiceTiles v-if="matchOptions.length" v-model="picked" :options="matchOptions"
                 :label="t('c_firststart.where_matches_label')" @choose="pickMatch" />
         </div>
@@ -206,26 +245,26 @@ const inputClass = 'min-h-14 text-xl rounded-xl border-2 border-gov-border bg-go
         <!-- Coordinates -->
         <div ref="panel" v-else-if="mode === 'coords'" class="grid gap-4">
             <div class="grid grid-cols-2 gap-3">
-                <label class="grid gap-2">
+                <label class="grid gap-2 min-w-0">
                     <span class="text-lg text-gov-fg">{{ t('c_firststart.where_lat_label') }}</span>
-                    <input v-model="lat" type="text" inputmode="decimal" autocomplete="off" :class="inputClass">
+                    <input v-model="lat" type="text" inputmode="decimal" autocomplete="off" class="w-full min-w-0" :class="inputClass">
                 </label>
-                <label class="grid gap-2">
+                <label class="grid gap-2 min-w-0">
                     <span class="text-lg text-gov-fg">{{ t('c_firststart.where_lng_label') }}</span>
-                    <input v-model="lng" type="text" inputmode="decimal" autocomplete="off" :class="inputClass">
+                    <input v-model="lng" type="text" inputmode="decimal" autocomplete="off" class="w-full min-w-0" :class="inputClass">
                 </label>
             </div>
             <button type="button" class="btn min-h-14 text-lg" :disabled="busy" @click="checkCoords">{{ t('c_firststart.where_check_button') }}</button>
         </div>
 
         <!-- On the move -->
-        <p v-else-if="mode === 'move'" class="text-lg text-gov-fg-muted">{{ t('c_firststart.where_move_note') }}</p>
+        <p ref="panel" v-else-if="mode === 'move'" class="text-lg text-gov-fg-muted">{{ t('c_firststart.where_move_note') }}</p>
 
         <div v-if="found" class="grid gap-3 rounded-xl border-2 border-gov-border bg-gov-surface p-4" role="status">
             <PlaceCrumbs :chain="found.chain" :label="label" />
         </div>
 
-        <div class="flex gap-3">
+        <div class="flex flex-wrap gap-3">
             <button v-if="first" type="button" class="btn min-h-14 text-lg" @click="emit('done', { skipped: true })">{{ t('c_firststart.skip') }}</button>
             <button v-else type="button" class="btn min-h-14 text-lg" @click="emit('cancel')">{{ t('c_firststart.back') }}</button>
             <button data-fs-next type="submit" class="btn btn--primary min-h-14 text-lg flex-1" :disabled="busy || !(mode === 'move' || found)">

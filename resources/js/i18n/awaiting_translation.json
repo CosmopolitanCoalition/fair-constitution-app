@@ -2,20 +2,31 @@
   "note": "Made by scripts/i18n/awaiting.mjs. English text that waits for a translation; it renders as the English fallback until then. \"finished\" names each finished language and what it lacks since then. \"waiting\" names what the other languages lack. Do not edit by hand.",
   "finished": {
     "am": {
-      "texts": 67,
+      "texts": 75,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "phone_how",
           "phone_qr_label",
           "phone_title",
-          "phone_type"
+          "phone_type",
+          "where_geo_insecure",
+          "where_no_matches_names"
         ],
         "c_flow.json": [
           "held_here",
           "held_phone_lede",
           "held_phone_title",
           "held_taking"
+        ],
+        "c_legislature_pages.json": [
+          "districts.layer_missing_children",
+          "districts.layer_missing_revealed",
+          "districts.layer_try_again"
+        ],
+        "c_legislature_pages_b.json": [
+          "type_b_districts.layer_missing_children",
+          "type_b_districts.layer_try_again"
         ],
         "c_personal.json": [
           "bxc_connect",
@@ -74,6 +85,7 @@
         "The helper for these controls does not answer now.",
         "The password needs at least 10 characters.",
         "The setup of this box is on an account already.",
+        "The voice of this box is still starting. The words stay on the screen until then.",
         "This box cannot write your choice for the helper.",
         "This box found no sound output.",
         "This box has no helper for these controls.",
@@ -84,20 +96,31 @@
       ]
     },
     "ar": {
-      "texts": 67,
+      "texts": 75,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "phone_how",
           "phone_qr_label",
           "phone_title",
-          "phone_type"
+          "phone_type",
+          "where_geo_insecure",
+          "where_no_matches_names"
         ],
         "c_flow.json": [
           "held_here",
           "held_phone_lede",
           "held_phone_title",
           "held_taking"
+        ],
+        "c_legislature_pages.json": [
+          "districts.layer_missing_children",
+          "districts.layer_missing_revealed",
+          "districts.layer_try_again"
+        ],
+        "c_legislature_pages_b.json": [
+          "type_b_districts.layer_missing_children",
+          "type_b_districts.layer_try_again"
         ],
         "c_personal.json": [
           "bxc_connect",
@@ -156,6 +179,7 @@
         "The helper for these controls does not answer now.",
         "The password needs at least 10 characters.",
         "The setup of this box is on an account already.",
+        "The voice of this box is still starting. The words stay on the screen until then.",
         "This box cannot write your choice for the helper.",
         "This box found no sound output.",
         "This box has no helper for these controls.",
@@ -166,20 +190,31 @@
       ]
     },
     "az": {
-      "texts": 67,
+      "texts": 75,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "phone_how",
           "phone_qr_label",
           "phone_title",
-          "phone_type"
+          "phone_type",
+          "where_geo_insecure",
+          "where_no_matches_names"
         ],
         "c_flow.json": [
           "held_here",
           "held_phone_lede",
           "held_phone_title",
           "held_taking"
+        ],
+        "c_legislature_pages.json": [
+          "districts.layer_missing_children",
+          "districts.layer_missing_revealed",
+          "districts.layer_try_again"
+        ],
+        "c_legislature_pages_b.json": [
+          "type_b_districts.layer_missing_children",
+          "type_b_districts.layer_try_again"
         ],
         "c_personal.json": [
           "bxc_connect",
@@ -238,6 +273,7 @@
         "The helper for these controls does not answer now.",
         "The password needs at least 10 characters.",
         "The setup of this box is on an account already.",
+        "The voice of this box is still starting. The words stay on the screen until then.",
         "This box cannot write your choice for the helper.",
         "This box found no sound output.",
         "This box has no helper for these controls.",
@@ -248,20 +284,31 @@
       ]
     },
     "bn": {
-      "texts": 67,
+      "texts": 75,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "phone_how",
           "phone_qr_label",
           "phone_title",
-          "phone_type"
+          "phone_type",
+          "where_geo_insecure",
+          "where_no_matches_names"
         ],
         "c_flow.json": [
           "held_here",
           "held_phone_lede",
           "held_phone_title",
           "held_taking"
+        ],
+        "c_legislature_pages.json": [
+          "districts.layer_missing_children",
+          "districts.layer_missing_revealed",
+          "districts.layer_try_again"
+        ],
+        "c_legislature_pages_b.json": [
+          "type_b_districts.layer_missing_children",
+          "type_b_districts.layer_try_again"
         ],
         "c_personal.json": [
           "bxc_connect",
@@ -320,6 +367,7 @@
         "The helper for these controls does not answer now.",
         "The password needs at least 10 characters.",
         "The setup of this box is on an account already.",
+        "The voice of this box is still starting. The words stay on the screen until then.",
         "This box cannot write your choice for the helper.",
         "This box found no sound output.",
         "This box has no helper for these controls.",
@@ -330,20 +378,31 @@
       ]
     },
     "de": {
-      "texts": 67,
+      "texts": 75,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "phone_how",
           "phone_qr_label",
           "phone_title",
-          "phone_type"
+          "phone_type",
+          "where_geo_insecure",
+          "where_no_matches_names"
         ],
         "c_flow.json": [
           "held_here",
           "held_phone_lede",
           "held_phone_title",
           "held_taking"
+        ],
+        "c_legislature_pages.json": [
+          "districts.layer_missing_children",
+          "districts.layer_missing_revealed",
+          "districts.layer_try_again"
+        ],
+        "c_legislature_pages_b.json": [
+          "type_b_districts.layer_missing_children",
+          "type_b_districts.layer_try_again"
         ],
         "c_personal.json": [
           "bxc_connect",
@@ -402,6 +461,7 @@
         "The helper for these controls does not answer now.",
         "The password needs at least 10 characters.",
         "The setup of this box is on an account already.",
+        "The voice of this box is still starting. The words stay on the screen until then.",
         "This box cannot write your choice for the helper.",
         "This box found no sound output.",
         "This box has no helper for these controls.",
@@ -412,20 +472,31 @@
       ]
     },
     "es": {
-      "texts": 67,
+      "texts": 75,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "phone_how",
           "phone_qr_label",
           "phone_title",
-          "phone_type"
+          "phone_type",
+          "where_geo_insecure",
+          "where_no_matches_names"
         ],
         "c_flow.json": [
           "held_here",
           "held_phone_lede",
           "held_phone_title",
           "held_taking"
+        ],
+        "c_legislature_pages.json": [
+          "districts.layer_missing_children",
+          "districts.layer_missing_revealed",
+          "districts.layer_try_again"
+        ],
+        "c_legislature_pages_b.json": [
+          "type_b_districts.layer_missing_children",
+          "type_b_districts.layer_try_again"
         ],
         "c_personal.json": [
           "bxc_connect",
@@ -484,6 +555,7 @@
         "The helper for these controls does not answer now.",
         "The password needs at least 10 characters.",
         "The setup of this box is on an account already.",
+        "The voice of this box is still starting. The words stay on the screen until then.",
         "This box cannot write your choice for the helper.",
         "This box found no sound output.",
         "This box has no helper for these controls.",
@@ -494,20 +566,31 @@
       ]
     },
     "fa": {
-      "texts": 67,
+      "texts": 75,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "phone_how",
           "phone_qr_label",
           "phone_title",
-          "phone_type"
+          "phone_type",
+          "where_geo_insecure",
+          "where_no_matches_names"
         ],
         "c_flow.json": [
           "held_here",
           "held_phone_lede",
           "held_phone_title",
           "held_taking"
+        ],
+        "c_legislature_pages.json": [
+          "districts.layer_missing_children",
+          "districts.layer_missing_revealed",
+          "districts.layer_try_again"
+        ],
+        "c_legislature_pages_b.json": [
+          "type_b_districts.layer_missing_children",
+          "type_b_districts.layer_try_again"
         ],
         "c_personal.json": [
           "bxc_connect",
@@ -566,6 +649,7 @@
         "The helper for these controls does not answer now.",
         "The password needs at least 10 characters.",
         "The setup of this box is on an account already.",
+        "The voice of this box is still starting. The words stay on the screen until then.",
         "This box cannot write your choice for the helper.",
         "This box found no sound output.",
         "This box has no helper for these controls.",
@@ -576,20 +660,31 @@
       ]
     },
     "fil": {
-      "texts": 67,
+      "texts": 75,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "phone_how",
           "phone_qr_label",
           "phone_title",
-          "phone_type"
+          "phone_type",
+          "where_geo_insecure",
+          "where_no_matches_names"
         ],
         "c_flow.json": [
           "held_here",
           "held_phone_lede",
           "held_phone_title",
           "held_taking"
+        ],
+        "c_legislature_pages.json": [
+          "districts.layer_missing_children",
+          "districts.layer_missing_revealed",
+          "districts.layer_try_again"
+        ],
+        "c_legislature_pages_b.json": [
+          "type_b_districts.layer_missing_children",
+          "type_b_districts.layer_try_again"
         ],
         "c_personal.json": [
           "bxc_connect",
@@ -648,6 +743,7 @@
         "The helper for these controls does not answer now.",
         "The password needs at least 10 characters.",
         "The setup of this box is on an account already.",
+        "The voice of this box is still starting. The words stay on the screen until then.",
         "This box cannot write your choice for the helper.",
         "This box found no sound output.",
         "This box has no helper for these controls.",
@@ -658,20 +754,31 @@
       ]
     },
     "fr": {
-      "texts": 67,
+      "texts": 75,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "phone_how",
           "phone_qr_label",
           "phone_title",
-          "phone_type"
+          "phone_type",
+          "where_geo_insecure",
+          "where_no_matches_names"
         ],
         "c_flow.json": [
           "held_here",
           "held_phone_lede",
           "held_phone_title",
           "held_taking"
+        ],
+        "c_legislature_pages.json": [
+          "districts.layer_missing_children",
+          "districts.layer_missing_revealed",
+          "districts.layer_try_again"
+        ],
+        "c_legislature_pages_b.json": [
+          "type_b_districts.layer_missing_children",
+          "type_b_districts.layer_try_again"
         ],
         "c_personal.json": [
           "bxc_connect",
@@ -730,6 +837,7 @@
         "The helper for these controls does not answer now.",
         "The password needs at least 10 characters.",
         "The setup of this box is on an account already.",
+        "The voice of this box is still starting. The words stay on the screen until then.",
         "This box cannot write your choice for the helper.",
         "This box found no sound output.",
         "This box has no helper for these controls.",
@@ -740,20 +848,31 @@
       ]
     },
     "gu": {
-      "texts": 67,
+      "texts": 75,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "phone_how",
           "phone_qr_label",
           "phone_title",
-          "phone_type"
+          "phone_type",
+          "where_geo_insecure",
+          "where_no_matches_names"
         ],
         "c_flow.json": [
           "held_here",
           "held_phone_lede",
           "held_phone_title",
           "held_taking"
+        ],
+        "c_legislature_pages.json": [
+          "districts.layer_missing_children",
+          "districts.layer_missing_revealed",
+          "districts.layer_try_again"
+        ],
+        "c_legislature_pages_b.json": [
+          "type_b_districts.layer_missing_children",
+          "type_b_districts.layer_try_again"
         ],
         "c_personal.json": [
           "bxc_connect",
@@ -812,6 +931,7 @@
         "The helper for these controls does not answer now.",
         "The password needs at least 10 characters.",
         "The setup of this box is on an account already.",
+        "The voice of this box is still starting. The words stay on the screen until then.",
         "This box cannot write your choice for the helper.",
         "This box found no sound output.",
         "This box has no helper for these controls.",
@@ -822,20 +942,31 @@
       ]
     },
     "hi": {
-      "texts": 67,
+      "texts": 75,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "phone_how",
           "phone_qr_label",
           "phone_title",
-          "phone_type"
+          "phone_type",
+          "where_geo_insecure",
+          "where_no_matches_names"
         ],
         "c_flow.json": [
           "held_here",
           "held_phone_lede",
           "held_phone_title",
           "held_taking"
+        ],
+        "c_legislature_pages.json": [
+          "districts.layer_missing_children",
+          "districts.layer_missing_revealed",
+          "districts.layer_try_again"
+        ],
+        "c_legislature_pages_b.json": [
+          "type_b_districts.layer_missing_children",
+          "type_b_districts.layer_try_again"
         ],
         "c_personal.json": [
           "bxc_connect",
@@ -894,6 +1025,7 @@
         "The helper for these controls does not answer now.",
         "The password needs at least 10 characters.",
         "The setup of this box is on an account already.",
+        "The voice of this box is still starting. The words stay on the screen until then.",
         "This box cannot write your choice for the helper.",
         "This box found no sound output.",
         "This box has no helper for these controls.",
@@ -904,20 +1036,31 @@
       ]
     },
     "id": {
-      "texts": 67,
+      "texts": 75,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "phone_how",
           "phone_qr_label",
           "phone_title",
-          "phone_type"
+          "phone_type",
+          "where_geo_insecure",
+          "where_no_matches_names"
         ],
         "c_flow.json": [
           "held_here",
           "held_phone_lede",
           "held_phone_title",
           "held_taking"
+        ],
+        "c_legislature_pages.json": [
+          "districts.layer_missing_children",
+          "districts.layer_missing_revealed",
+          "districts.layer_try_again"
+        ],
+        "c_legislature_pages_b.json": [
+          "type_b_districts.layer_missing_children",
+          "type_b_districts.layer_try_again"
         ],
         "c_personal.json": [
           "bxc_connect",
@@ -976,6 +1119,7 @@
         "The helper for these controls does not answer now.",
         "The password needs at least 10 characters.",
         "The setup of this box is on an account already.",
+        "The voice of this box is still starting. The words stay on the screen until then.",
         "This box cannot write your choice for the helper.",
         "This box found no sound output.",
         "This box has no helper for these controls.",
@@ -986,20 +1130,31 @@
       ]
     },
     "it": {
-      "texts": 67,
+      "texts": 75,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "phone_how",
           "phone_qr_label",
           "phone_title",
-          "phone_type"
+          "phone_type",
+          "where_geo_insecure",
+          "where_no_matches_names"
         ],
         "c_flow.json": [
           "held_here",
           "held_phone_lede",
           "held_phone_title",
           "held_taking"
+        ],
+        "c_legislature_pages.json": [
+          "districts.layer_missing_children",
+          "districts.layer_missing_revealed",
+          "districts.layer_try_again"
+        ],
+        "c_legislature_pages_b.json": [
+          "type_b_districts.layer_missing_children",
+          "type_b_districts.layer_try_again"
         ],
         "c_personal.json": [
           "bxc_connect",
@@ -1058,6 +1213,7 @@
         "The helper for these controls does not answer now.",
         "The password needs at least 10 characters.",
         "The setup of this box is on an account already.",
+        "The voice of this box is still starting. The words stay on the screen until then.",
         "This box cannot write your choice for the helper.",
         "This box found no sound output.",
         "This box has no helper for these controls.",
@@ -1068,20 +1224,31 @@
       ]
     },
     "ja": {
-      "texts": 67,
+      "texts": 75,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "phone_how",
           "phone_qr_label",
           "phone_title",
-          "phone_type"
+          "phone_type",
+          "where_geo_insecure",
+          "where_no_matches_names"
         ],
         "c_flow.json": [
           "held_here",
           "held_phone_lede",
           "held_phone_title",
           "held_taking"
+        ],
+        "c_legislature_pages.json": [
+          "districts.layer_missing_children",
+          "districts.layer_missing_revealed",
+          "districts.layer_try_again"
+        ],
+        "c_legislature_pages_b.json": [
+          "type_b_districts.layer_missing_children",
+          "type_b_districts.layer_try_again"
         ],
         "c_personal.json": [
           "bxc_connect",
@@ -1140,6 +1307,7 @@
         "The helper for these controls does not answer now.",
         "The password needs at least 10 characters.",
         "The setup of this box is on an account already.",
+        "The voice of this box is still starting. The words stay on the screen until then.",
         "This box cannot write your choice for the helper.",
         "This box found no sound output.",
         "This box has no helper for these controls.",
@@ -1150,20 +1318,31 @@
       ]
     },
     "jv": {
-      "texts": 67,
+      "texts": 75,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "phone_how",
           "phone_qr_label",
           "phone_title",
-          "phone_type"
+          "phone_type",
+          "where_geo_insecure",
+          "where_no_matches_names"
         ],
         "c_flow.json": [
           "held_here",
           "held_phone_lede",
           "held_phone_title",
           "held_taking"
+        ],
+        "c_legislature_pages.json": [
+          "districts.layer_missing_children",
+          "districts.layer_missing_revealed",
+          "districts.layer_try_again"
+        ],
+        "c_legislature_pages_b.json": [
+          "type_b_districts.layer_missing_children",
+          "type_b_districts.layer_try_again"
         ],
         "c_personal.json": [
           "bxc_connect",
@@ -1222,6 +1401,7 @@
         "The helper for these controls does not answer now.",
         "The password needs at least 10 characters.",
         "The setup of this box is on an account already.",
+        "The voice of this box is still starting. The words stay on the screen until then.",
         "This box cannot write your choice for the helper.",
         "This box found no sound output.",
         "This box has no helper for these controls.",
@@ -1232,20 +1412,31 @@
       ]
     },
     "kn": {
-      "texts": 67,
+      "texts": 75,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "phone_how",
           "phone_qr_label",
           "phone_title",
-          "phone_type"
+          "phone_type",
+          "where_geo_insecure",
+          "where_no_matches_names"
         ],
         "c_flow.json": [
           "held_here",
           "held_phone_lede",
           "held_phone_title",
           "held_taking"
+        ],
+        "c_legislature_pages.json": [
+          "districts.layer_missing_children",
+          "districts.layer_missing_revealed",
+          "districts.layer_try_again"
+        ],
+        "c_legislature_pages_b.json": [
+          "type_b_districts.layer_missing_children",
+          "type_b_districts.layer_try_again"
         ],
         "c_personal.json": [
           "bxc_connect",
@@ -1304,6 +1495,7 @@
         "The helper for these controls does not answer now.",
         "The password needs at least 10 characters.",
         "The setup of this box is on an account already.",
+        "The voice of this box is still starting. The words stay on the screen until then.",
         "This box cannot write your choice for the helper.",
         "This box found no sound output.",
         "This box has no helper for these controls.",
@@ -1314,20 +1506,31 @@
       ]
     },
     "ko": {
-      "texts": 67,
+      "texts": 75,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "phone_how",
           "phone_qr_label",
           "phone_title",
-          "phone_type"
+          "phone_type",
+          "where_geo_insecure",
+          "where_no_matches_names"
         ],
         "c_flow.json": [
           "held_here",
           "held_phone_lede",
           "held_phone_title",
           "held_taking"
+        ],
+        "c_legislature_pages.json": [
+          "districts.layer_missing_children",
+          "districts.layer_missing_revealed",
+          "districts.layer_try_again"
+        ],
+        "c_legislature_pages_b.json": [
+          "type_b_districts.layer_missing_children",
+          "type_b_districts.layer_try_again"
         ],
         "c_personal.json": [
           "bxc_connect",
@@ -1386,6 +1589,7 @@
         "The helper for these controls does not answer now.",
         "The password needs at least 10 characters.",
         "The setup of this box is on an account already.",
+        "The voice of this box is still starting. The words stay on the screen until then.",
         "This box cannot write your choice for the helper.",
         "This box found no sound output.",
         "This box has no helper for these controls.",
@@ -1396,20 +1600,31 @@
       ]
     },
     "ml": {
-      "texts": 67,
+      "texts": 75,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "phone_how",
           "phone_qr_label",
           "phone_title",
-          "phone_type"
+          "phone_type",
+          "where_geo_insecure",
+          "where_no_matches_names"
         ],
         "c_flow.json": [
           "held_here",
           "held_phone_lede",
           "held_phone_title",
           "held_taking"
+        ],
+        "c_legislature_pages.json": [
+          "districts.layer_missing_children",
+          "districts.layer_missing_revealed",
+          "districts.layer_try_again"
+        ],
+        "c_legislature_pages_b.json": [
+          "type_b_districts.layer_missing_children",
+          "type_b_districts.layer_try_again"
         ],
         "c_personal.json": [
           "bxc_connect",
@@ -1468,6 +1683,7 @@
         "The helper for these controls does not answer now.",
         "The password needs at least 10 characters.",
         "The setup of this box is on an account already.",
+        "The voice of this box is still starting. The words stay on the screen until then.",
         "This box cannot write your choice for the helper.",
         "This box found no sound output.",
         "This box has no helper for these controls.",
@@ -1478,20 +1694,31 @@
       ]
     },
     "mr": {
-      "texts": 67,
+      "texts": 75,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "phone_how",
           "phone_qr_label",
           "phone_title",
-          "phone_type"
+          "phone_type",
+          "where_geo_insecure",
+          "where_no_matches_names"
         ],
         "c_flow.json": [
           "held_here",
           "held_phone_lede",
           "held_phone_title",
           "held_taking"
+        ],
+        "c_legislature_pages.json": [
+          "districts.layer_missing_children",
+          "districts.layer_missing_revealed",
+          "districts.layer_try_again"
+        ],
+        "c_legislature_pages_b.json": [
+          "type_b_districts.layer_missing_children",
+          "type_b_districts.layer_try_again"
         ],
         "c_personal.json": [
           "bxc_connect",
@@ -1550,6 +1777,7 @@
         "The helper for these controls does not answer now.",
         "The password needs at least 10 characters.",
         "The setup of this box is on an account already.",
+        "The voice of this box is still starting. The words stay on the screen until then.",
         "This box cannot write your choice for the helper.",
         "This box found no sound output.",
         "This box has no helper for these controls.",
@@ -1560,20 +1788,31 @@
       ]
     },
     "ms": {
-      "texts": 67,
+      "texts": 75,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "phone_how",
           "phone_qr_label",
           "phone_title",
-          "phone_type"
+          "phone_type",
+          "where_geo_insecure",
+          "where_no_matches_names"
         ],
         "c_flow.json": [
           "held_here",
           "held_phone_lede",
           "held_phone_title",
           "held_taking"
+        ],
+        "c_legislature_pages.json": [
+          "districts.layer_missing_children",
+          "districts.layer_missing_revealed",
+          "districts.layer_try_again"
+        ],
+        "c_legislature_pages_b.json": [
+          "type_b_districts.layer_missing_children",
+          "type_b_districts.layer_try_again"
         ],
         "c_personal.json": [
           "bxc_connect",
@@ -1632,6 +1871,7 @@
         "The helper for these controls does not answer now.",
         "The password needs at least 10 characters.",
         "The setup of this box is on an account already.",
+        "The voice of this box is still starting. The words stay on the screen until then.",
         "This box cannot write your choice for the helper.",
         "This box found no sound output.",
         "This box has no helper for these controls.",
@@ -1642,20 +1882,31 @@
       ]
     },
     "my": {
-      "texts": 67,
+      "texts": 75,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "phone_how",
           "phone_qr_label",
           "phone_title",
-          "phone_type"
+          "phone_type",
+          "where_geo_insecure",
+          "where_no_matches_names"
         ],
         "c_flow.json": [
           "held_here",
           "held_phone_lede",
           "held_phone_title",
           "held_taking"
+        ],
+        "c_legislature_pages.json": [
+          "districts.layer_missing_children",
+          "districts.layer_missing_revealed",
+          "districts.layer_try_again"
+        ],
+        "c_legislature_pages_b.json": [
+          "type_b_districts.layer_missing_children",
+          "type_b_districts.layer_try_again"
         ],
         "c_personal.json": [
           "bxc_connect",
@@ -1714,6 +1965,7 @@
         "The helper for these controls does not answer now.",
         "The password needs at least 10 characters.",
         "The setup of this box is on an account already.",
+        "The voice of this box is still starting. The words stay on the screen until then.",
         "This box cannot write your choice for the helper.",
         "This box found no sound output.",
         "This box has no helper for these controls.",
@@ -1724,20 +1976,31 @@
       ]
     },
     "ne": {
-      "texts": 67,
+      "texts": 75,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "phone_how",
           "phone_qr_label",
           "phone_title",
-          "phone_type"
+          "phone_type",
+          "where_geo_insecure",
+          "where_no_matches_names"
         ],
         "c_flow.json": [
           "held_here",
           "held_phone_lede",
           "held_phone_title",
           "held_taking"
+        ],
+        "c_legislature_pages.json": [
+          "districts.layer_missing_children",
+          "districts.layer_missing_revealed",
+          "districts.layer_try_again"
+        ],
+        "c_legislature_pages_b.json": [
+          "type_b_districts.layer_missing_children",
+          "type_b_districts.layer_try_again"
         ],
         "c_personal.json": [
           "bxc_connect",
@@ -1796,6 +2059,7 @@
         "The helper for these controls does not answer now.",
         "The password needs at least 10 characters.",
         "The setup of this box is on an account already.",
+        "The voice of this box is still starting. The words stay on the screen until then.",
         "This box cannot write your choice for the helper.",
         "This box found no sound output.",
         "This box has no helper for these controls.",
@@ -1806,20 +2070,31 @@
       ]
     },
     "nl": {
-      "texts": 67,
+      "texts": 75,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "phone_how",
           "phone_qr_label",
           "phone_title",
-          "phone_type"
+          "phone_type",
+          "where_geo_insecure",
+          "where_no_matches_names"
         ],
         "c_flow.json": [
           "held_here",
           "held_phone_lede",
           "held_phone_title",
           "held_taking"
+        ],
+        "c_legislature_pages.json": [
+          "districts.layer_missing_children",
+          "districts.layer_missing_revealed",
+          "districts.layer_try_again"
+        ],
+        "c_legislature_pages_b.json": [
+          "type_b_districts.layer_missing_children",
+          "type_b_districts.layer_try_again"
         ],
         "c_personal.json": [
           "bxc_connect",
@@ -1878,6 +2153,7 @@
         "The helper for these controls does not answer now.",
         "The password needs at least 10 characters.",
         "The setup of this box is on an account already.",
+        "The voice of this box is still starting. The words stay on the screen until then.",
         "This box cannot write your choice for the helper.",
         "This box found no sound output.",
         "This box has no helper for these controls.",
@@ -1888,20 +2164,31 @@
       ]
     },
     "pl": {
-      "texts": 67,
+      "texts": 75,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "phone_how",
           "phone_qr_label",
           "phone_title",
-          "phone_type"
+          "phone_type",
+          "where_geo_insecure",
+          "where_no_matches_names"
         ],
         "c_flow.json": [
           "held_here",
           "held_phone_lede",
           "held_phone_title",
           "held_taking"
+        ],
+        "c_legislature_pages.json": [
+          "districts.layer_missing_children",
+          "districts.layer_missing_revealed",
+          "districts.layer_try_again"
+        ],
+        "c_legislature_pages_b.json": [
+          "type_b_districts.layer_missing_children",
+          "type_b_districts.layer_try_again"
         ],
         "c_personal.json": [
           "bxc_connect",
@@ -1960,6 +2247,7 @@
         "The helper for these controls does not answer now.",
         "The password needs at least 10 characters.",
         "The setup of this box is on an account already.",
+        "The voice of this box is still starting. The words stay on the screen until then.",
         "This box cannot write your choice for the helper.",
         "This box found no sound output.",
         "This box has no helper for these controls.",
@@ -1970,20 +2258,31 @@
       ]
     },
     "ps": {
-      "texts": 67,
+      "texts": 75,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "phone_how",
           "phone_qr_label",
           "phone_title",
-          "phone_type"
+          "phone_type",
+          "where_geo_insecure",
+          "where_no_matches_names"
         ],
         "c_flow.json": [
           "held_here",
           "held_phone_lede",
           "held_phone_title",
           "held_taking"
+        ],
+        "c_legislature_pages.json": [
+          "districts.layer_missing_children",
+          "districts.layer_missing_revealed",
+          "districts.layer_try_again"
+        ],
+        "c_legislature_pages_b.json": [
+          "type_b_districts.layer_missing_children",
+          "type_b_districts.layer_try_again"
         ],
         "c_personal.json": [
           "bxc_connect",
@@ -2042,6 +2341,7 @@
         "The helper for these controls does not answer now.",
         "The password needs at least 10 characters.",
         "The setup of this box is on an account already.",
+        "The voice of this box is still starting. The words stay on the screen until then.",
         "This box cannot write your choice for the helper.",
         "This box found no sound output.",
         "This box has no helper for these controls.",
@@ -2052,20 +2352,31 @@
       ]
     },
     "pt": {
-      "texts": 67,
+      "texts": 75,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "phone_how",
           "phone_qr_label",
           "phone_title",
-          "phone_type"
+          "phone_type",
+          "where_geo_insecure",
+          "where_no_matches_names"
         ],
         "c_flow.json": [
           "held_here",
           "held_phone_lede",
           "held_phone_title",
           "held_taking"
+        ],
+        "c_legislature_pages.json": [
+          "districts.layer_missing_children",
+          "districts.layer_missing_revealed",
+          "districts.layer_try_again"
+        ],
+        "c_legislature_pages_b.json": [
+          "type_b_districts.layer_missing_children",
+          "type_b_districts.layer_try_again"
         ],
         "c_personal.json": [
           "bxc_connect",
@@ -2124,6 +2435,7 @@
         "The helper for these controls does not answer now.",
         "The password needs at least 10 characters.",
         "The setup of this box is on an account already.",
+        "The voice of this box is still starting. The words stay on the screen until then.",
         "This box cannot write your choice for the helper.",
         "This box found no sound output.",
         "This box has no helper for these controls.",
@@ -2134,20 +2446,31 @@
       ]
     },
     "ro": {
-      "texts": 67,
+      "texts": 75,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "phone_how",
           "phone_qr_label",
           "phone_title",
-          "phone_type"
+          "phone_type",
+          "where_geo_insecure",
+          "where_no_matches_names"
         ],
         "c_flow.json": [
           "held_here",
           "held_phone_lede",
           "held_phone_title",
           "held_taking"
+        ],
+        "c_legislature_pages.json": [
+          "districts.layer_missing_children",
+          "districts.layer_missing_revealed",
+          "districts.layer_try_again"
+        ],
+        "c_legislature_pages_b.json": [
+          "type_b_districts.layer_missing_children",
+          "type_b_districts.layer_try_again"
         ],
         "c_personal.json": [
           "bxc_connect",
@@ -2206,6 +2529,7 @@
         "The helper for these controls does not answer now.",
         "The password needs at least 10 characters.",
         "The setup of this box is on an account already.",
+        "The voice of this box is still starting. The words stay on the screen until then.",
         "This box cannot write your choice for the helper.",
         "This box found no sound output.",
         "This box has no helper for these controls.",
@@ -2216,20 +2540,31 @@
       ]
     },
     "ru": {
-      "texts": 67,
+      "texts": 75,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "phone_how",
           "phone_qr_label",
           "phone_title",
-          "phone_type"
+          "phone_type",
+          "where_geo_insecure",
+          "where_no_matches_names"
         ],
         "c_flow.json": [
           "held_here",
           "held_phone_lede",
           "held_phone_title",
           "held_taking"
+        ],
+        "c_legislature_pages.json": [
+          "districts.layer_missing_children",
+          "districts.layer_missing_revealed",
+          "districts.layer_try_again"
+        ],
+        "c_legislature_pages_b.json": [
+          "type_b_districts.layer_missing_children",
+          "type_b_districts.layer_try_again"
         ],
         "c_personal.json": [
           "bxc_connect",
@@ -2288,6 +2623,7 @@
         "The helper for these controls does not answer now.",
         "The password needs at least 10 characters.",
         "The setup of this box is on an account already.",
+        "The voice of this box is still starting. The words stay on the screen until then.",
         "This box cannot write your choice for the helper.",
         "This box found no sound output.",
         "This box has no helper for these controls.",
@@ -2298,20 +2634,31 @@
       ]
     },
     "so": {
-      "texts": 67,
+      "texts": 75,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "phone_how",
           "phone_qr_label",
           "phone_title",
-          "phone_type"
+          "phone_type",
+          "where_geo_insecure",
+          "where_no_matches_names"
         ],
         "c_flow.json": [
           "held_here",
           "held_phone_lede",
           "held_phone_title",
           "held_taking"
+        ],
+        "c_legislature_pages.json": [
+          "districts.layer_missing_children",
+          "districts.layer_missing_revealed",
+          "districts.layer_try_again"
+        ],
+        "c_legislature_pages_b.json": [
+          "type_b_districts.layer_missing_children",
+          "type_b_districts.layer_try_again"
         ],
         "c_personal.json": [
           "bxc_connect",
@@ -2370,6 +2717,7 @@
         "The helper for these controls does not answer now.",
         "The password needs at least 10 characters.",
         "The setup of this box is on an account already.",
+        "The voice of this box is still starting. The words stay on the screen until then.",
         "This box cannot write your choice for the helper.",
         "This box found no sound output.",
         "This box has no helper for these controls.",
@@ -2380,20 +2728,31 @@
       ]
     },
     "su": {
-      "texts": 67,
+      "texts": 75,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "phone_how",
           "phone_qr_label",
           "phone_title",
-          "phone_type"
+          "phone_type",
+          "where_geo_insecure",
+          "where_no_matches_names"
         ],
         "c_flow.json": [
           "held_here",
           "held_phone_lede",
           "held_phone_title",
           "held_taking"
+        ],
+        "c_legislature_pages.json": [
+          "districts.layer_missing_children",
+          "districts.layer_missing_revealed",
+          "districts.layer_try_again"
+        ],
+        "c_legislature_pages_b.json": [
+          "type_b_districts.layer_missing_children",
+          "type_b_districts.layer_try_again"
         ],
         "c_personal.json": [
           "bxc_connect",
@@ -2452,6 +2811,7 @@
         "The helper for these controls does not answer now.",
         "The password needs at least 10 characters.",
         "The setup of this box is on an account already.",
+        "The voice of this box is still starting. The words stay on the screen until then.",
         "This box cannot write your choice for the helper.",
         "This box found no sound output.",
         "This box has no helper for these controls.",
@@ -2462,20 +2822,31 @@
       ]
     },
     "sw": {
-      "texts": 67,
+      "texts": 75,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "phone_how",
           "phone_qr_label",
           "phone_title",
-          "phone_type"
+          "phone_type",
+          "where_geo_insecure",
+          "where_no_matches_names"
         ],
         "c_flow.json": [
           "held_here",
           "held_phone_lede",
           "held_phone_title",
           "held_taking"
+        ],
+        "c_legislature_pages.json": [
+          "districts.layer_missing_children",
+          "districts.layer_missing_revealed",
+          "districts.layer_try_again"
+        ],
+        "c_legislature_pages_b.json": [
+          "type_b_districts.layer_missing_children",
+          "type_b_districts.layer_try_again"
         ],
         "c_personal.json": [
           "bxc_connect",
@@ -2534,6 +2905,7 @@
         "The helper for these controls does not answer now.",
         "The password needs at least 10 characters.",
         "The setup of this box is on an account already.",
+        "The voice of this box is still starting. The words stay on the screen until then.",
         "This box cannot write your choice for the helper.",
         "This box found no sound output.",
         "This box has no helper for these controls.",
@@ -2544,20 +2916,31 @@
       ]
     },
     "ta": {
-      "texts": 67,
+      "texts": 75,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "phone_how",
           "phone_qr_label",
           "phone_title",
-          "phone_type"
+          "phone_type",
+          "where_geo_insecure",
+          "where_no_matches_names"
         ],
         "c_flow.json": [
           "held_here",
           "held_phone_lede",
           "held_phone_title",
           "held_taking"
+        ],
+        "c_legislature_pages.json": [
+          "districts.layer_missing_children",
+          "districts.layer_missing_revealed",
+          "districts.layer_try_again"
+        ],
+        "c_legislature_pages_b.json": [
+          "type_b_districts.layer_missing_children",
+          "type_b_districts.layer_try_again"
         ],
         "c_personal.json": [
           "bxc_connect",
@@ -2616,6 +2999,7 @@
         "The helper for these controls does not answer now.",
         "The password needs at least 10 characters.",
         "The setup of this box is on an account already.",
+        "The voice of this box is still starting. The words stay on the screen until then.",
         "This box cannot write your choice for the helper.",
         "This box found no sound output.",
         "This box has no helper for these controls.",
@@ -2626,20 +3010,31 @@
       ]
     },
     "te": {
-      "texts": 67,
+      "texts": 75,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "phone_how",
           "phone_qr_label",
           "phone_title",
-          "phone_type"
+          "phone_type",
+          "where_geo_insecure",
+          "where_no_matches_names"
         ],
         "c_flow.json": [
           "held_here",
           "held_phone_lede",
           "held_phone_title",
           "held_taking"
+        ],
+        "c_legislature_pages.json": [
+          "districts.layer_missing_children",
+          "districts.layer_missing_revealed",
+          "districts.layer_try_again"
+        ],
+        "c_legislature_pages_b.json": [
+          "type_b_districts.layer_missing_children",
+          "type_b_districts.layer_try_again"
         ],
         "c_personal.json": [
           "bxc_connect",
@@ -2698,6 +3093,7 @@
         "The helper for these controls does not answer now.",
         "The password needs at least 10 characters.",
         "The setup of this box is on an account already.",
+        "The voice of this box is still starting. The words stay on the screen until then.",
         "This box cannot write your choice for the helper.",
         "This box found no sound output.",
         "This box has no helper for these controls.",
@@ -2708,20 +3104,31 @@
       ]
     },
     "th": {
-      "texts": 67,
+      "texts": 75,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "phone_how",
           "phone_qr_label",
           "phone_title",
-          "phone_type"
+          "phone_type",
+          "where_geo_insecure",
+          "where_no_matches_names"
         ],
         "c_flow.json": [
           "held_here",
           "held_phone_lede",
           "held_phone_title",
           "held_taking"
+        ],
+        "c_legislature_pages.json": [
+          "districts.layer_missing_children",
+          "districts.layer_missing_revealed",
+          "districts.layer_try_again"
+        ],
+        "c_legislature_pages_b.json": [
+          "type_b_districts.layer_missing_children",
+          "type_b_districts.layer_try_again"
         ],
         "c_personal.json": [
           "bxc_connect",
@@ -2780,6 +3187,7 @@
         "The helper for these controls does not answer now.",
         "The password needs at least 10 characters.",
         "The setup of this box is on an account already.",
+        "The voice of this box is still starting. The words stay on the screen until then.",
         "This box cannot write your choice for the helper.",
         "This box found no sound output.",
         "This box has no helper for these controls.",
@@ -2790,20 +3198,31 @@
       ]
     },
     "tr": {
-      "texts": 67,
+      "texts": 75,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "phone_how",
           "phone_qr_label",
           "phone_title",
-          "phone_type"
+          "phone_type",
+          "where_geo_insecure",
+          "where_no_matches_names"
         ],
         "c_flow.json": [
           "held_here",
           "held_phone_lede",
           "held_phone_title",
           "held_taking"
+        ],
+        "c_legislature_pages.json": [
+          "districts.layer_missing_children",
+          "districts.layer_missing_revealed",
+          "districts.layer_try_again"
+        ],
+        "c_legislature_pages_b.json": [
+          "type_b_districts.layer_missing_children",
+          "type_b_districts.layer_try_again"
         ],
         "c_personal.json": [
           "bxc_connect",
@@ -2862,6 +3281,7 @@
         "The helper for these controls does not answer now.",
         "The password needs at least 10 characters.",
         "The setup of this box is on an account already.",
+        "The voice of this box is still starting. The words stay on the screen until then.",
         "This box cannot write your choice for the helper.",
         "This box found no sound output.",
         "This box has no helper for these controls.",
@@ -2872,20 +3292,31 @@
       ]
     },
     "uk": {
-      "texts": 67,
+      "texts": 75,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "phone_how",
           "phone_qr_label",
           "phone_title",
-          "phone_type"
+          "phone_type",
+          "where_geo_insecure",
+          "where_no_matches_names"
         ],
         "c_flow.json": [
           "held_here",
           "held_phone_lede",
           "held_phone_title",
           "held_taking"
+        ],
+        "c_legislature_pages.json": [
+          "districts.layer_missing_children",
+          "districts.layer_missing_revealed",
+          "districts.layer_try_again"
+        ],
+        "c_legislature_pages_b.json": [
+          "type_b_districts.layer_missing_children",
+          "type_b_districts.layer_try_again"
         ],
         "c_personal.json": [
           "bxc_connect",
@@ -2944,6 +3375,7 @@
         "The helper for these controls does not answer now.",
         "The password needs at least 10 characters.",
         "The setup of this box is on an account already.",
+        "The voice of this box is still starting. The words stay on the screen until then.",
         "This box cannot write your choice for the helper.",
         "This box found no sound output.",
         "This box has no helper for these controls.",
@@ -2954,20 +3386,31 @@
       ]
     },
     "ur": {
-      "texts": 67,
+      "texts": 75,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "phone_how",
           "phone_qr_label",
           "phone_title",
-          "phone_type"
+          "phone_type",
+          "where_geo_insecure",
+          "where_no_matches_names"
         ],
         "c_flow.json": [
           "held_here",
           "held_phone_lede",
           "held_phone_title",
           "held_taking"
+        ],
+        "c_legislature_pages.json": [
+          "districts.layer_missing_children",
+          "districts.layer_missing_revealed",
+          "districts.layer_try_again"
+        ],
+        "c_legislature_pages_b.json": [
+          "type_b_districts.layer_missing_children",
+          "type_b_districts.layer_try_again"
         ],
         "c_personal.json": [
           "bxc_connect",
@@ -3026,6 +3469,7 @@
         "The helper for these controls does not answer now.",
         "The password needs at least 10 characters.",
         "The setup of this box is on an account already.",
+        "The voice of this box is still starting. The words stay on the screen until then.",
         "This box cannot write your choice for the helper.",
         "This box found no sound output.",
         "This box has no helper for these controls.",
@@ -3036,20 +3480,31 @@
       ]
     },
     "uz": {
-      "texts": 67,
+      "texts": 75,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "phone_how",
           "phone_qr_label",
           "phone_title",
-          "phone_type"
+          "phone_type",
+          "where_geo_insecure",
+          "where_no_matches_names"
         ],
         "c_flow.json": [
           "held_here",
           "held_phone_lede",
           "held_phone_title",
           "held_taking"
+        ],
+        "c_legislature_pages.json": [
+          "districts.layer_missing_children",
+          "districts.layer_missing_revealed",
+          "districts.layer_try_again"
+        ],
+        "c_legislature_pages_b.json": [
+          "type_b_districts.layer_missing_children",
+          "type_b_districts.layer_try_again"
         ],
         "c_personal.json": [
           "bxc_connect",
@@ -3108,6 +3563,7 @@
         "The helper for these controls does not answer now.",
         "The password needs at least 10 characters.",
         "The setup of this box is on an account already.",
+        "The voice of this box is still starting. The words stay on the screen until then.",
         "This box cannot write your choice for the helper.",
         "This box found no sound output.",
         "This box has no helper for these controls.",
@@ -3118,20 +3574,31 @@
       ]
     },
     "vi": {
-      "texts": 67,
+      "texts": 75,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "phone_how",
           "phone_qr_label",
           "phone_title",
-          "phone_type"
+          "phone_type",
+          "where_geo_insecure",
+          "where_no_matches_names"
         ],
         "c_flow.json": [
           "held_here",
           "held_phone_lede",
           "held_phone_title",
           "held_taking"
+        ],
+        "c_legislature_pages.json": [
+          "districts.layer_missing_children",
+          "districts.layer_missing_revealed",
+          "districts.layer_try_again"
+        ],
+        "c_legislature_pages_b.json": [
+          "type_b_districts.layer_missing_children",
+          "type_b_districts.layer_try_again"
         ],
         "c_personal.json": [
           "bxc_connect",
@@ -3190,6 +3657,7 @@
         "The helper for these controls does not answer now.",
         "The password needs at least 10 characters.",
         "The setup of this box is on an account already.",
+        "The voice of this box is still starting. The words stay on the screen until then.",
         "This box cannot write your choice for the helper.",
         "This box found no sound output.",
         "This box has no helper for these controls.",
@@ -3200,20 +3668,31 @@
       ]
     },
     "zh-Hans": {
-      "texts": 67,
+      "texts": 75,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "phone_how",
           "phone_qr_label",
           "phone_title",
-          "phone_type"
+          "phone_type",
+          "where_geo_insecure",
+          "where_no_matches_names"
         ],
         "c_flow.json": [
           "held_here",
           "held_phone_lede",
           "held_phone_title",
           "held_taking"
+        ],
+        "c_legislature_pages.json": [
+          "districts.layer_missing_children",
+          "districts.layer_missing_revealed",
+          "districts.layer_try_again"
+        ],
+        "c_legislature_pages_b.json": [
+          "type_b_districts.layer_missing_children",
+          "type_b_districts.layer_try_again"
         ],
         "c_personal.json": [
           "bxc_connect",
@@ -3272,6 +3751,7 @@
         "The helper for these controls does not answer now.",
         "The password needs at least 10 characters.",
         "The setup of this box is on an account already.",
+        "The voice of this box is still starting. The words stay on the screen until then.",
         "This box cannot write your choice for the helper.",
         "This box found no sound output.",
         "This box has no helper for these controls.",
@@ -3282,20 +3762,31 @@
       ]
     },
     "zu": {
-      "texts": 67,
+      "texts": 75,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "phone_how",
           "phone_qr_label",
           "phone_title",
-          "phone_type"
+          "phone_type",
+          "where_geo_insecure",
+          "where_no_matches_names"
         ],
         "c_flow.json": [
           "held_here",
           "held_phone_lede",
           "held_phone_title",
           "held_taking"
+        ],
+        "c_legislature_pages.json": [
+          "districts.layer_missing_children",
+          "districts.layer_missing_revealed",
+          "districts.layer_try_again"
+        ],
+        "c_legislature_pages_b.json": [
+          "type_b_districts.layer_missing_children",
+          "type_b_districts.layer_try_again"
         ],
         "c_personal.json": [
           "bxc_connect",
@@ -3354,6 +3845,7 @@
         "The helper for these controls does not answer now.",
         "The password needs at least 10 characters.",
         "The setup of this box is on an account already.",
+        "The voice of this box is still starting. The words stay on the screen until then.",
         "This box cannot write your choice for the helper.",
         "This box found no sound output.",
         "This box has no helper for these controls.",
@@ -3401,9 +3893,9 @@
       "sr",
       "sv"
     ],
-    "page_texts": 29921,
+    "page_texts": 29928,
     "root_texts": 3,
-    "server_texts": 15595,
+    "server_texts": 15596,
     "groups": [
       {
         "languages": "all",
@@ -3856,6 +4348,9 @@
             "districts.floor_exc_n",
             "districts.giant_partial_title",
             "districts.issue_count",
+            "districts.layer_missing_children",
+            "districts.layer_missing_revealed",
+            "districts.layer_try_again",
             "districts.seats_n",
             "districts.tip_sub_district",
             "districts.toast_autoseed_skipped",
@@ -3877,7 +4372,9 @@
             "type_b_districts.draw_needs_draft",
             "type_b_districts.drawing_needed_above",
             "type_b_districts.giant_title_partial",
-            "type_b_districts.issues"
+            "type_b_districts.issues",
+            "type_b_districts.layer_missing_children",
+            "type_b_districts.layer_try_again"
           ],
           "c_legislature_workspace.json": [
             "session_console.due_banner_n",
@@ -14991,6 +15488,7 @@
           "The video :file_name is :seconds long. :name takes at most :longest.",
           "The video projects you see, their stage and their jobs.",
           "The voice of the box turns speech into words and words into speech here.",
+          "The voice of this box is still starting. The words stay on the screen until then.",
           "The volume of a speaker or of this screen.",
           "The volume, from 0 to 100",
           "The vote is closed. The result is on the record.",

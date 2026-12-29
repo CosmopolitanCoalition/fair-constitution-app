@@ -20,7 +20,8 @@ use Illuminate\Support\Facades\Schema;
  * Without it, the typed text is matched against place names through the lower(name)
  * text_pattern_ops index (migration 2026_09_14_213000): an exact match, then a prefix, each an
  * index range scan with a LIMIT and no ORDER BY, so the scan stops at the limit. The few rows that
- * come back are sorted here.
+ * come back are sorted here. An address keeps its street first, so each part between commas is tried
+ * in turn: "123 Main St, Marrowford, LA 70601" finds Marrowford. The parts are bounded (MAX_PARTS).
  *
  * clean() is the breadcrumb rule: one entry per level, no two names in a row the same, levels the
  * data lacks are skipped, smallest place first. Place names are shown as the map data holds them:
@@ -34,6 +35,14 @@ class PlaceChain
 
     /** The fewest characters of a typed place name before the name table is read. */
     public const MIN_TYPED = 2;
+
+    private const COLS = ['id', 'name', 'adm_level', 'parent_id'];
+
+    /** The parts of a typed address, split at its commas, that are read. */
+    public const MAX_PARTS = 4;
+
+    /** The fewest letters of a later part before names that only start with it count ("CA" is not a prefix). */
+    public const MIN_PREFIX_LETTERS = 4;
 
     public function __construct(private readonly ResidencyService $residency) {}
 
@@ -88,37 +97,40 @@ class PlaceChain
     }
 
     /**
-     * Places whose name equals or starts with the typed text. Bounded by the name index and LIMIT.
+     * Places whose name equals or starts with a part of the typed text: the first part that gives a match,
+     * from left to right ("Marrowford, Lareth" -> "marrowford"). Bounded by the name index and LIMIT.
      *
      * @return list<array{id: string, name: string, adm_level: int, level: string, within: ?string}>
      */
     public function byName(string $typed): array
     {
-        // The address part before the first comma names the place ("Marrowford, Lareth" -> "marrowford").
-        $q = mb_strtolower(trim(explode(',', $typed)[0]));
-        if (mb_strlen($q) < self::MIN_TYPED || ! Schema::hasTable('jurisdictions')) {
+        $parts = self::nameParts($typed);
+        if ($parts === [] || ! Schema::hasTable('jurisdictions')) {
             return [];
         }
-        $q = mb_substr($q, 0, 80);
-        $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $q);
-        $cols = ['id', 'name', 'adm_level', 'parent_id'];
 
-        $rows = DB::table('jurisdictions')->whereNull('deleted_at')
-            ->whereRaw('lower(name) = ?', [$q])->limit(self::MATCHES)->get($cols)->all();
-        if (count($rows) < self::MATCHES) {
-            $seen = array_map(fn ($r) => (string) $r->id, $rows);
-            $more = DB::table('jurisdictions')->whereNull('deleted_at')
-                ->whereRaw("lower(name) LIKE ? ESCAPE '\\'", [$escaped.'%'])
-                ->limit(self::MATCHES * 2)->get($cols)->all();
-            foreach ($more as $r) {
-                if (count($rows) >= self::MATCHES) {
-                    break;
-                }
-                if (! in_array((string) $r->id, $seen, true)) {
-                    $rows[] = $r;
-                    $seen[] = (string) $r->id;
+        $q = '';
+        $rows = [];
+        foreach ($parts as $names) {
+            // An exact name wins over a longer name, so "boston ma" is Boston before it is "Boston Ma...".
+            foreach ($names as $name => $mayPrefix) {
+                $q = (string) $name;
+                $rows = $this->exactName($q);
+                if ($rows !== []) {
+                    $rows = $mayPrefix ? $this->withPrefix($q, $rows) : $rows;
+                    break 2;
                 }
             }
+            foreach ($names as $name => $mayPrefix) {
+                $q = (string) $name;
+                $rows = $mayPrefix ? $this->withPrefix($q, []) : [];
+                if ($rows !== []) {
+                    break 2;
+                }
+            }
+        }
+        if ($rows === []) {
+            return [];
         }
 
         // The place each match sits in, so two places of one name can be told apart. One key read.
@@ -138,6 +150,80 @@ class PlaceChain
             <=> [mb_strtolower($b['name']) !== $q, -$b['adm_level'], $b['name']]);
 
         return $out;
+    }
+
+    /**
+     * The names to look for in each part of the typed text, in order: name => a longer name may match too.
+     * The first part is taken as typed. A later part loses its words with a digit (a postcode), and its
+     * last word may go too ("marrowford la" -> "marrowford").
+     *
+     * @return list<array<string, bool>>
+     */
+    public static function nameParts(string $typed): array
+    {
+        $out = [];
+        foreach (array_slice(explode(',', $typed), 0, self::MAX_PARTS) as $i => $part) {
+            $part = mb_strtolower(trim($part));
+            $names = [$part];
+            if ($i > 0) {
+                $words = array_values(array_filter(
+                    preg_split('/\s+/u', $part) ?: [],
+                    fn ($w) => $w !== '' && ! preg_match('/\p{N}/u', $w),
+                ));
+                $names = [implode(' ', $words)];
+                if (count($words) > 1) {
+                    $names[] = implode(' ', array_slice($words, 0, -1));
+                }
+            }
+            $part = [];
+            foreach ($names as $name) {
+                $name = mb_substr($name, 0, 80);
+                if (mb_strlen($name) >= self::MIN_TYPED) {
+                    $part[$name] = $i === 0 || preg_match_all('/\p{L}/u', $name) >= self::MIN_PREFIX_LETTERS;
+                }
+            }
+            if ($part !== []) {
+                $out[] = $part;
+            }
+        }
+
+        return $out;
+    }
+
+    /** @return list<object> */
+    private function exactName(string $q): array
+    {
+        return DB::table('jurisdictions')->whereNull('deleted_at')
+            ->whereRaw('lower(name) = ?', [$q])->limit(self::MATCHES)->get(self::COLS)->all();
+    }
+
+    /**
+     * The rows, filled up to MATCHES with places whose name starts with the text.
+     *
+     * @param  list<object>  $rows
+     * @return list<object>
+     */
+    private function withPrefix(string $q, array $rows): array
+    {
+        if (count($rows) >= self::MATCHES) {
+            return $rows;
+        }
+        $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $q);
+        $seen = array_map(fn ($r) => (string) $r->id, $rows);
+        $more = DB::table('jurisdictions')->whereNull('deleted_at')
+            ->whereRaw("lower(name) LIKE ? ESCAPE '\\'", [$escaped.'%'])
+            ->limit(self::MATCHES * 2)->get(self::COLS)->all();
+        foreach ($more as $r) {
+            if (count($rows) >= self::MATCHES) {
+                break;
+            }
+            if (! in_array((string) $r->id, $seen, true)) {
+                $rows[] = $r;
+                $seen[] = (string) $r->id;
+            }
+        }
+
+        return $rows;
     }
 
     /**
