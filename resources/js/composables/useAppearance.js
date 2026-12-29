@@ -35,6 +35,7 @@ import { csrfFetch } from '../lib/csrf.js';
 import { say } from '../lib/say.js';
 import { ensureDeviceMode, setDeviceMode, setTvDisplay, useDeviceMode, screenClassOf, SCREEN_CLASSES } from '../lib/deviceMode.js';
 import { startTvFocus } from '../lib/tvFocus.js';
+import { startPointerHide } from '../lib/pointerHide.js';
 
 /** The options of each field, in the names the server and the root attribute use (text = textSize). */
 export const APPEARANCE_OPTIONS = Object.freeze({
@@ -116,11 +117,12 @@ function adopt(props) {
     if (typeof window !== 'undefined') setTvDisplay(!!props?.kiosk);
 }
 
-/** Boot, once, from app.js with the first page's props. Also starts the device mode and TV focus. */
+/** Boot, once, from app.js with the first page's props. Also starts the device mode, the TV focus and the pointer rule. */
 export function startAppearance(props) {
     if (typeof window !== 'undefined') {
         ensureDeviceMode();
         startTvFocus();
+        startPointerHide();
     }
     adopt(props);
 }

@@ -1749,6 +1749,20 @@
                         {{ statusMsg.text }}
                     </div>
                 </transition>
+
+                <!-- A map layer that did not load. The message stays until the layer is drawn. The status
+                     box is always in the page, so a screen reader hears the text when it comes. -->
+                <div role="status" class="absolute bottom-24 start-3 z-[1001] max-w-xs">
+                    <div v-if="layersMissing.length"
+                         class="flex flex-col items-start gap-2 px-3 py-2 rounded text-sm shadow-lg bg-gray-900 border border-gray-700 text-gray-200">
+                        <span v-if="layersMissing.includes('children')">{{ t('c_legislature_pages.districts.layer_missing_children', 'The places of this map are not loaded yet.') }}</span>
+                        <span v-if="layersMissing.includes('revealed')">{{ t('c_legislature_pages.districts.layer_missing_revealed', 'The districts inside the large places are not loaded yet. The box is still working on them.') }}</span>
+                        <button type="button" class="px-3 min-h-[44px] rounded border border-gray-600 bg-gray-800 text-gray-200"
+                                :aria-disabled="layerBusy" @click="retryMissingLayers">
+                            {{ layerBusy ? t('c_personal.mro_loading') : t('c_legislature_pages.districts.layer_try_again', 'Try again') }}
+                        </button>
+                    </div>
+                </div>
                 </div><!-- end inner map area wrapper -->
             </div>
         </div>
@@ -1777,6 +1791,7 @@ import { moveRequest } from '@/lib/districtMoves.js'
 import { mapToolsFor } from '@/Components/Legislature/mapTools'
 import { useDeviceMode } from '@/lib/deviceMode'
 import { fetchShapePages, shapeCanvasRenderer } from '@/lib/districtShapes'
+import { LATE_LAYER_MS, layerRetryDelay, missingLayers } from '@/lib/layerRetry'
 import { webBackgroundInsteadOfLocal, webBackgroundForMissingLocal } from '@/lib/protomapsBasemap.js'
 import L from 'leaflet'
 import { attachMapRemote, mapRemoteWords } from '@/lib/mapRemote'
@@ -5576,9 +5591,10 @@ async function runMassDisband(scope) {
 // the compressed size, so progress immediately overshoots 100%.  XHR's onprogress
 // reports *network* bytes (compressed), matching Content-Length exactly.
 // onBytes(received, total) — total is 0 when Content-Length is absent.
-// timeout=0 means no client-side timeout (rely on server/nginx limit instead).
-// Use 0 for slow cold-cache endpoints like revealed.geojson; 45s for fast ones.
-function fetchJsonXhr(url, onBytes, timeout = 45000) {
+// timeout=0 means no limit in the browser. That is the rule for every map layer: a browser that
+// stops first leaves the server at work and then starts a second heavy read. The server ends a
+// layer that takes too long (config cga.page_abort).
+function fetchJsonXhr(url, onBytes, timeout = 0) {
     return new Promise((resolve, reject) => {
         const xhr = new XMLHttpRequest()
         xhr.open('GET', url)
@@ -5599,13 +5615,89 @@ function fetchJsonXhr(url, onBytes, timeout = 45000) {
     })
 }
 
+// ── The two place layers, and what happens when one does not load ─────────────
+// Child shapes arrive in bounded pages (W-0670); the old one-answer layer is the fallback.
+function fetchChildLayer(z, onBytes = () => {}) {
+    let done = 0, now = 0
+    return fetchShapePages(props.scope.id, z, {
+        fetchPage: url => fetchJsonXhr(url, b => { now = done + b; onBytes(now, 0) })
+            .then(d => { done = now; return d }),
+    }).catch(() => fetchJsonXhr(`/api/jurisdictions/${props.scope.id}/children.geojson?zoom=${z}`, onBytes))
+}
+function fetchRevealedLayer(z, onBytes = () => {}) {
+    return fetchJsonXhr(
+        `/api/legislatures/${props.legislature.id}/revealed.geojson?scope=${props.scope.id}&map=${props.active_map?.id ?? ''}&zoom=${z}`,
+        onBytes,
+    )
+}
+
+const layersMissing = ref([])      // 'children' and/or 'revealed': not on the map, the message says so
+const layerBusy     = ref(false)   // a missing layer is being read now
+let _layerParts = null             // the answers of this scope and map: { z, children, revealed, self }
+let _layerTimer = null
+let _layerTries = 0
+
+function clearLayerTimer() {
+    if (_layerTimer) { clearTimeout(_layerTimer); _layerTimer = null }
+}
+function noteLayerFailure(name) {
+    return e => { console.error(`map layer ${name} did not load:`, e); return null }
+}
+// A redraw clears the edit, the placed cut and the proposal. It waits until the person has none open.
+function personIsEditing() {
+    return !!editingDistrictId.value || pendingAdd.value.size > 0 || pendingRemove.value.size > 0
+        || savingEdit.value || drawMode.value || !!autoseedPlan.value
+}
+
+// Draws what arrived. With nothing new, or while a person edits, the message stays and the next try is set.
+async function settleLayers() {
+    const parts = _layerParts
+    const still = missingLayers(parts)
+    const arrived = layersMissing.value.some(name => !still.includes(name))
+    if (arrived && !personIsEditing()) {
+        await reinitMapLayers({ parts, keepView: !layersMissing.value.includes('children') })
+        return
+    }
+    // An answer that waits for the end of an edit costs no new read, so it never runs out of tries.
+    const delay = layerRetryDelay(still.length === 0 ? 0 : _layerTries)
+    clearLayerTimer()
+    if (delay !== null) _layerTimer = setTimeout(retryMissingLayers, delay)
+}
+
+// Reads each missing layer again: by the timer, and by the Try again button. One read at a time.
+async function retryMissingLayers() {
+    if (layerBusy.value || !_layerParts || layersMissing.value.length === 0) return
+    clearLayerTimer()
+    const revision = _reinitRevision
+    const parts = _layerParts
+    if (missingLayers(parts).length > 0) {
+        layerBusy.value = true
+        _layerTries++
+        if (!parts.children) parts.children = await fetchChildLayer(parts.z).catch(noteLayerFailure('children'))
+        if (revision !== _reinitRevision) return   // another scope or map: the new drawing owns the state
+        if (!parts.revealed) parts.revealed = await fetchRevealedLayer(parts.z).catch(noteLayerFailure('revealed'))
+        if (revision !== _reinitRevision) return
+        layerBusy.value = false
+    }
+    await settleLayers()
+}
+
 // ── Map layer init (called on mount AND on every scope change via watch) ───────
-async function reinitMapLayers() {
+// `parts` are layers already read for this same scope and map (a retry): they are drawn, not read again.
+async function reinitMapLayers({ parts = null, keepView = false } = {}) {
     if (!_map) return
 
     // Capture revision immediately — any later reinitMapLayers() call will increment this,
     // letting us detect that our in-flight fetches have been superseded and should be discarded.
     const myRevision = ++_reinitRevision
+    clearLayerTimer()
+    layerBusy.value = false
+    if (!parts) {
+        _layerParts = null
+        _layerTries = 0
+        layersMissing.value = []
+    }
+    const keptSelection = parts ? selectedDistrictId.value : null
 
     // 1. Remove all per-scope Leaflet layers, but PRESERVE the basemap and
     //    the WorldPop raster TileLayer — those are mounted once in onMounted
@@ -5623,7 +5715,7 @@ async function reinitMapLayers() {
 
     // 3. Reset reactive state for the new scope
     brokenGiantIds.value     = new Set()
-    selectedDistrictId.value = null
+    selectedDistrictId.value = keptSelection
     editingDistrictId.value  = null
     pendingAdd.value         = new Set()
     pendingRemove.value      = new Set()
@@ -5644,9 +5736,12 @@ async function reinitMapLayers() {
     _snapRings  = []
     _snapMarker = null
 
-    // 5. Sync childrenRef / districtsRef from the latest Inertia props
-    childrenRef.value  = props.children.map(c => ({ ...c }))
-    districtsRef.value = props.districts.map(districtRowFromProp)
+    // 5. Sync childrenRef / districtsRef from the latest Inertia props. A retry keeps the rows:
+    //    an edit saved since the page load is in them and not in the props.
+    if (!parts) {
+        childrenRef.value  = props.children.map(c => ({ ...c }))
+        districtsRef.value = props.districts.map(districtRowFromProp)
+    }
 
     mapLoading.value   = true
     mapLoadBytes.value = 0
@@ -5697,31 +5792,28 @@ async function reinitMapLayers() {
         // boundary so there is a canvas to hand-draw within (else the map is blank
         // and never fits bounds).
         const needSelf = isLeafGiantScope.value
-        // Child shapes arrive in bounded pages (W-0670); the old one-answer layer is the fallback.
-        let childDone = 0
-        const childLayerUrl = `/api/jurisdictions/${props.scope.id}/children.geojson?zoom=${z}`
-        const [gj, revGj, selfGj] = await Promise.all([
-            fetchShapePages(props.scope.id, z, {
-                fetchPage: url => fetchJsonXhr(url, b => { childBytes = childDone + b; childTotal = 0; updateProgress() })
-                    .then(d => { childDone = childBytes; return d }),
-            }).catch(() => fetchJsonXhr(
-                childLayerUrl,
-                (b, t) => { childBytes = b; childTotal = t; updateProgress() }
-            )).catch(() => ({ features: [] })),
-            fetchJsonXhr(
-                `/api/legislatures/${props.legislature.id}/revealed.geojson?scope=${props.scope.id}&map=${props.active_map?.id ?? ''}&zoom=${z}`,
-                (b, t) => { revBytes = b; revTotal = t; updateProgress() },
-                0   // no client timeout — cold PostGIS query can take >45s; nginx allows 300s
-            ).catch(() => ({ features: [] })),
-            needSelf
-                // timeout 0 (like revealed.geojson): a cold PostGIS
-                // ST_Simplify over a giant's full geometry can exceed the
-                // default 45s — a timed-out fetch silently killed BOTH the
-                // draw canvas and every polygon-snap target. Fail loudly.
-                ? fetchJsonXhr(`/api/jurisdictions/${props.scope.id}/self.geojson?zoom=${z}`, () => {}, 0)
-                    .catch(e => { console.error('self.geojson failed — no draw canvas or snap outline:', e); return null })
-                : Promise.resolve(null),
-        ])
+        let revealedWork = null
+        if (!parts) {
+            revealedWork = fetchRevealedLayer(z, (b, total) => { revBytes = b; revTotal = total; updateProgress() })
+                .catch(noteLayerFailure('revealed'))
+            const [children, self] = await Promise.all([
+                fetchChildLayer(z, (b, total) => { childBytes = b; childTotal = total; updateProgress() })
+                    .catch(noteLayerFailure('children')),
+                needSelf
+                    // A failed fetch kills BOTH the draw canvas and every
+                    // polygon-snap target. Fail loudly.
+                    ? fetchJsonXhr(`/api/jurisdictions/${props.scope.id}/self.geojson?zoom=${z}`, () => {})
+                        .catch(e => { console.error('self.geojson failed — no draw canvas or snap outline:', e); return null })
+                    : Promise.resolve(null),
+            ])
+            // On a slow box the revealed layer takes minutes. The map does not wait that long: past
+            // LATE_LAYER_MS it is drawn without the layer, with the message (undefined = still at work).
+            const revealed = await Promise.race([
+                revealedWork,
+                new Promise(resolve => setTimeout(resolve, LATE_LAYER_MS)),
+            ])
+            parts = { z, children, revealed, self }
+        }
 
         // Guard: if the user navigated to a different scope/map while our fetches were in flight,
         // a newer reinitMapLayers() has already started (and cleared the map). Adding our now-stale
@@ -5732,6 +5824,24 @@ async function reinitMapLayers() {
             mapLoading.value = false
             return
         }
+
+        _layerParts = parts
+        layersMissing.value = missingLayers(parts)
+        if (parts.revealed === undefined) {
+            // Still at work on the server: take that answer. A second read would only add load.
+            layerBusy.value = true
+            revealedWork.then(answer => {
+                if (myRevision !== _reinitRevision) return
+                parts.revealed = answer
+                layerBusy.value = false
+                settleLayers()
+            })
+        } else if (layersMissing.value.length > 0) {
+            settleLayers()   // nothing new arrived: this sets the next try
+        }
+        const gj     = parts.children ?? { features: [] }
+        const revGj  = parts.revealed ?? { features: [] }
+        const selfGj = parts.self
 
         // Split revealed features: parent_outline features become the non-interactive outline layer;
         // sub_district features become the coloured revealed layer.
@@ -5895,7 +6005,9 @@ async function reinitMapLayers() {
         // the native one and registers under layerByJid for cross-copy restyle.
         addAntimeridianWraps(gj, feat => getLayerStyle(feat.id ?? feat.properties?.id), bindChildFeature)
 
-        if (gj.features.length > 0) {
+        if (keepView) {
+            // A retry added the revealed layer only: the map stays where the person moved it.
+        } else if (gj.features.length > 0) {
             _map.fitBounds(childLayer.getBounds(), { padding: [30, 30] })
         } else if (selfGj && (selfGj.features?.length ?? 0) > 0) {
             // Leaf giant — render its OWN boundary as the drawing canvas (faint,
@@ -6655,6 +6767,8 @@ onUnmounted(() => {
     if (_mapResizeTimer) { clearTimeout(_mapResizeTimer); _mapResizeTimer = null }
     clearAutoseedOverlay()  // detach proposal layers from the outgoing map instance
     clearAutoStepTimer()   // safety cleanup in case of unexpected unmount mid-countdown
+    clearLayerTimer()
+    _reinitRevision++      // an answer that arrives after this draws nothing and sets no new try
     // The mass-status + elapsed timers leak across navigation if a job is
     // running when the operator leaves the page. Without this cleanup, every
     // 2.5s the dead component still hits /api/legislatures/{id}/mass-status,

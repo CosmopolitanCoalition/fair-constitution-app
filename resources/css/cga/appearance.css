@@ -251,3 +251,6 @@ html { font-size: calc(100% * var(--text-scale)); }
   --gov-fg-strong:       #000000;
   --ring-focus-strength: 100%;
 }
+
+/* 7. The mouse pointer is hidden while a person uses a remote (lib/pointerHide.js sets the attribute). */
+:root[data-pointer='hidden'], :root[data-pointer='hidden'] * { cursor: none !important; }

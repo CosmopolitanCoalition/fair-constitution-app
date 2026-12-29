@@ -633,7 +633,9 @@ return [
     | client_check_ms     how often the database checks, while a statement runs, that the web worker
     |                     is still connected. A statement of a worker that ended is cancelled. 0 = off.
     | route_ms            a higher statement limit for named routes that need it (route name => ms).
-    |                     The map layers build once and are then kept in the cache for every visitor.
+    |                     The map layers build once and are then kept in the cache for every visitor:
+    |                     the place shapes, the district shape pages of the district maps page and the
+    |                     districts inside the large places (revealed).
     */
     'page_abort' => [
         'enabled' => (bool) env('CGA_PAGE_ABORT', true),
@@ -645,6 +647,8 @@ return [
             'jurisdictions.children.geojson' => (int) env('CGA_WEB_MAP_LAYER_STATEMENT_MS', 300000),
             'jurisdictions.siblings.geojson' => (int) env('CGA_WEB_MAP_LAYER_STATEMENT_MS', 300000),
             'jurisdictions.self.geojson' => (int) env('CGA_WEB_MAP_LAYER_STATEMENT_MS', 300000),
+            'legislatures.revealed.geojson' => (int) env('CGA_WEB_MAP_LAYER_STATEMENT_MS', 300000),
+            'district-shapes.page' => (int) env('CGA_WEB_MAP_LAYER_STATEMENT_MS', 300000),
         ],
     ],
 

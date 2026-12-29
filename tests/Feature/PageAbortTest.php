@@ -304,6 +304,39 @@ class PageAbortTest extends TestCase
         $this->assertSame(60000, $plain['statement_ms'], 'Other routes keep the default.');
     }
 
+    public function test_the_layers_of_the_district_map_get_the_raised_number(): void
+    {
+        $shipped = (require base_path('config/cga.php'))['page_abort']['route_ms'];
+        config(['cga.page_abort.route_ms' => $shipped]);
+
+        $layers = [
+            'legislatures.revealed.geojson' => 'api/legislatures/{legislature_id}/revealed.geojson',
+            'district-shapes.page' => 'api/district-shapes',
+            'jurisdictions.children.geojson' => null,
+        ];
+        foreach ($layers as $name => $uri) {
+            $real = Route::getRoutes()->getByName($name);
+            $this->assertNotNull($real, "{$name} is the name of a real route.");
+            if ($uri !== null) {
+                $this->assertSame($uri, $real->uri());
+            }
+
+            // A probe page with the same route name shows the limit in force for that name.
+            Route::get("/_pgb/layer/{$name}", function () {
+                DB::select('select 1');
+
+                return response()->json([
+                    'name' => request()->route()->getName(),
+                    'statement_ms' => PageAbort::current()?->statementMs(),
+                ]);
+            })->name($name);
+            $seen = $this->getJson("/_pgb/layer/{$name}")->assertOk()->json();
+            $this->assertSame($name, $seen['name']);
+            $this->assertSame($shipped[$name], $seen['statement_ms']);
+            $this->assertGreaterThan(60000, $seen['statement_ms'], "{$name} runs longer than an ordinary page.");
+        }
+    }
+
     public function test_a_transaction_left_open_is_rolled_back_when_the_request_ends(): void
     {
         $this->getJson('/_pgb/left-open')->assertOk();

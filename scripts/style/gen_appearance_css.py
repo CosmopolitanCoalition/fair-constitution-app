@@ -94,4 +94,7 @@ for name, (title, dark, light) in SCHEMES.items():
     parts.append(f"/* {n}. {title} */\n" + block(f":root[data-scheme='{name}']", dark, '') + "\n" + light_pair(f"[data-scheme='{name}']", light))
     n += 1
 parts.append(f"/* {n}. High contrast: plain ground, full-strength text, strong edges, a full-strength focus ring.\n   It applies over any scheme. */\n" + block(":root[data-contrast='high']", HIGH_DARK, '') + "\n" + light_pair("[data-contrast='high']", HIGH_LIGHT))
+n += 1
+parts.append(f"/* {n}. The mouse pointer is hidden while a person uses a remote (lib/pointerHide.js sets the attribute). */\n"
+             ":root[data-pointer='hidden'], :root[data-pointer='hidden'] * { cursor: none !important; }\n")
 open(out_path, 'w', encoding='utf-8', newline='\n').write('\n'.join(parts))

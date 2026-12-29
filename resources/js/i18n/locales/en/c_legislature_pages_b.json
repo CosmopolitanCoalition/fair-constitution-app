@@ -279,6 +279,8 @@
   "type_b_districts.leaf_title_manual": "Manual draw is selected: the draw tools below are active",
   "type_b_districts.leaf_title_needdraft": "Pick or create a draft plan first",
   "type_b_districts.leaf_title_propose": "Propose a full plan with the selected method",
+  "type_b_districts.layer_missing_children": "The places of this map are not loaded yet.",
+  "type_b_districts.layer_try_again": "Try again",
   "type_b_districts.leg_browser": "Legislature Browser",
   "type_b_districts.leg_seats": "Legislature Seats",
   "type_b_districts.loading_lc": "loading…",
