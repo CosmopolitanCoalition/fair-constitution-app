@@ -44,6 +44,8 @@ Usage:
 export options:
   --force        every text a person has not reviewed, also those the language holds
   --corrected F  also the texts the language holds that name a corrected term without its new word
+  --made-by M    also the texts the language holds whose record names one of these makers, for example
+                 ollama,nllb (the old local models). A text that a person reviewed or locked stays.
                  (F is JSON: {"terms": {"Quorum": {"new": "..."}}})
   --namespace NS one catalogue only
   --chunk N      most texts for each work file (default 200)
@@ -230,6 +232,17 @@ def with_old_word(row: dict, corrected: dict[str, str]) -> list[tuple[str, str]]
         kind == "glossary" for kind, _ in text_checks.notes(en, current, glossary=corrected))]
 
 
+def by_old_maker(row: dict, makers: set[str]) -> list[tuple[str, str]]:
+    """The texts the language holds that one of these makers wrote (the provider of the record of
+    the text). A text that a person reviewed or locked is never among them."""
+    if not makers:
+        return []
+    waiting = {k for k, _ in row["pending"]}
+    meta = row.get("meta") or {}
+    return [(k, en) for k, en, _ in row["second"]
+            if k not in waiting and str((meta.get(k) or {}).get("provider") or "") in makers]
+
+
 def export(args, reg: dict) -> int:
     folder, second = Folder(args.out), args.which == "second"
     table = model_table.load()
@@ -242,6 +255,7 @@ def export(args, reg: dict) -> int:
     number = max([int(re.match(r"\d+", tid).group()) for p in plans.values() for tid in p["rows"]], default=0)
     script = reg[args.locale].get("script") or "Latn"
     corrected = {t: r["new"] for t, r in tc.load(args.corrected)["terms"].items()} if args.corrected else {}
+    makers = {m.strip() for m in (args.made_by or "").split(",") if m.strip()}
     items: list[tuple[str, str, dict]] = []
     copies: dict[str, dict] = {}
     already = chars = 0
@@ -252,6 +266,8 @@ def export(args, reg: dict) -> int:
         else:
             work = [(k, en, None) for k, en in row["pending"]]
             work += [(k, en, None) for k, en in with_old_word(row, corrected)]
+            have = {k for k, _, _ in work}
+            work += [(k, en, None) for k, en in by_old_maker(row, makers) if k not in have]
         for key, en, cur in work:
             if (ns, key, en, cur) in held:
                 already += 1
@@ -853,6 +869,11 @@ def self_test() -> int:
         ("a", "The quorum holds", "Hay quórum"), ("b", "No quorum", "Sin mayoría"), ("c", "Quorum", "Mitad"), ("d", "Save", "Guardar")]}
     check("a corrected word opens only the held texts that lack it",
           with_old_word(held, {"Quorum": "Quórum"}) == [("b", "No quorum")] and with_old_word(held, {}) == [])
+    made = dict(held, meta={"a": {"provider": "ollama"}, "b": {"provider": "plan"}, "c": {"provider": "ollama"}, "d": {"provider": "nllb"}})
+    check("a maker opens only the held texts that this maker wrote, and none that waits already",
+          by_old_maker(made, {"ollama"}) == [("a", "The quorum holds")]
+          and by_old_maker(made, {"ollama", "nllb"}) == [("a", "The quorum holds"), ("d", "Save")]
+          and by_old_maker(made, set()) == [] and by_old_maker(held, {"ollama"}) == [])
     reg = tc.registry()
     es, ar, ja = (instructions(c, reg, False) for c in ("es", "ar", "ja"))
     check("the instructions name the plural forms of the language",
@@ -883,6 +904,7 @@ def main() -> int:
             p.add_argument("--pass", dest="which", choices=["first", "second"], default="first")
             p.add_argument("--force", action="store_true")
             p.add_argument("--corrected", type=Path)
+            p.add_argument("--made-by", dest="made_by")
             p.add_argument("--namespace")
             p.add_argument("--chunk", type=int, default=200)
             p.add_argument("--chars", type=int)
