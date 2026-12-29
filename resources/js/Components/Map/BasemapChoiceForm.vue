@@ -2,11 +2,12 @@
 /**
  * Map/BasemapChoiceForm — lane atlas-boot (W-0718).
  *
- * The map background choice: the local file, a web tile service, or both. The node operator
- * changes it. Everyone else reads it. The setup step and the Map settings page both show this
- * form. The choice is saved on the server and every map reads it when it opens, so a change
- * needs no rebuild. No web address ships as a default: the operator types the address of a
- * service they chose, with the credit text that service asks for.
+ * The map background choice: the local file, the web, or both. The node operator changes it.
+ * Everyone else reads it. The setup step and the Map settings page both show this form. The
+ * choice is saved on the server and every map reads it when it opens, so a change needs no
+ * rebuild. A box whose operator chose nothing uses both. With an empty address the web is the
+ * public map file, read in parts. The operator can type a link to another .pmtiles file, or
+ * the address of a tile service with the credit text that service asks for.
  */
 import { onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -22,8 +23,8 @@ const props = defineProps({
 const emit = defineEmits(['saved']);
 const { t } = useI18n();
 
-const mode = ref(props.background?.mode || 'local');
-const url = ref(props.background?.web_url || '');
+const mode = ref(props.background?.mode || 'both');
+const url = ref(props.background?.address || props.background?.web_url || '');
 const attribution = ref(props.background?.attribution || '');
 const busy = ref(false);
 const error = ref('');
@@ -42,10 +43,10 @@ onMounted(async () => {
         const r = await fetch('/api/maps/background', { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
         if (!r.ok) return;
         const j = await r.json();
-        mode.value = j.mode || 'local';
-        url.value = j.web_url || '';
+        mode.value = j.mode || 'both';
+        url.value = j.address || j.web_url || '';
         attribution.value = j.attribution || '';
-    } catch { /* the form keeps the local choice */ }
+    } catch { /* the form keeps the choice it shows */ }
 });
 
 async function save() {

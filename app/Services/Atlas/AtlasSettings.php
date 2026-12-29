@@ -12,9 +12,10 @@ use Illuminate\Support\Str;
  * The people layer: the size of the coarse grid in degrees, and the smallest number of people a
  * shown cell may hold (the k-anonymity floor). A smaller cell merges into the next coarser one.
  *
- * The map background: the local file, a web tile service whose address the node operator
- * enters, or both. With both, the web service shows until the local file is present. No tile
- * service address ships as a default: the web choice needs an address the operator typed.
+ * The map background: the local file, the web, or both. A node whose operator chose nothing
+ * uses both (his order of 2026-12-29): the local file when it is present, else the public map
+ * file on the internet, which the browser reads in parts (config cga.maps.stream_url). The
+ * operator can enter another address: a link to a .pmtiles file, or a web tile service.
  *
  * Methods that change something return null when they succeed, or one plain sentence.
  */
@@ -39,6 +40,9 @@ class AtlasSettings
     public const MAX_K_FLOOR = 1000;
 
     public const MODES = ['local', 'web', 'both'];
+
+    /** The choice of a node whose operator chose nothing. */
+    public const DEFAULT_MODE = 'both';
 
     private ?object $row = null;
 
@@ -71,24 +75,60 @@ class AtlasSettings
     /**
      * The map background choice as the browser reads it.
      *
-     * @return array{mode: string, web_url: string|null, attribution: string|null, web_origin: string|null}
+     * web_url is the address of a web tile service (pictures, with {z}, {x}, {y}). stream_url is
+     * a link to a .pmtiles file that the browser reads in parts. At most one of the two is set:
+     * the address the operator typed, else the public map file of this node's settings. address
+     * is what the operator typed, for the settings form; null when the public map file is used.
+     *
+     * @return array{mode: string, web_url: string|null, stream_url: string|null, address: string|null, attribution: string|null, web_origin: string|null}
      */
     public function basemap(): array
     {
         $row = $this->row();
-        $mode = in_array($row?->basemap_mode, self::MODES, true) ? (string) $row->basemap_mode : 'local';
+        $mode = in_array($row?->basemap_mode, self::MODES, true) ? (string) $row->basemap_mode : self::DEFAULT_MODE;
         $url = is_string($row?->basemap_url) && $row->basemap_url !== '' ? (string) $row->basemap_url : null;
-        if ($url === null && $mode !== 'local') {
-            // A web choice without an address cannot show a web background. It reads as local.
-            $mode = 'local';
+
+        $tiles = null;
+        $stream = null;
+        if ($mode !== 'local') {
+            if ($url !== null && self::isFileLink($url)) {
+                $stream = $url;
+            } elseif ($url !== null) {
+                $tiles = $url;
+            } else {
+                $stream = self::defaultStream();
+            }
+            if ($tiles === null && $stream === null) {
+                // No address at all (the node turned the internet file off): only the local file is left.
+                $mode = 'local';
+            }
         }
 
         return [
             'mode' => $mode,
-            'web_url' => $mode === 'local' ? null : $url,
+            'web_url' => $tiles,
+            'stream_url' => $stream,
+            'address' => $mode === 'local' ? null : $url,
             'attribution' => $mode === 'local' ? null : ($row?->basemap_attribution ?: null),
-            'web_origin' => $mode === 'local' ? null : self::origin($url),
+            'web_origin' => self::origin($tiles ?? $stream),
         ];
+    }
+
+    /** The public map file of this node, or null when the node turned it off or the value is not usable. */
+    public static function defaultStream(): ?string
+    {
+        $url = config('cga.maps.stream_url');
+        $url = is_string($url) ? trim($url) : '';
+
+        return $url !== '' && self::isFileLink($url) && self::checkUrl($url) === null ? $url : null;
+    }
+
+    /** True for a link to one map file (.pmtiles), false for the address of a tile service. */
+    public static function isFileLink(string $url): bool
+    {
+        $path = (string) (parse_url($url, PHP_URL_PATH) ?? '');
+
+        return ! str_contains($url, '{') && str_ends_with(strtolower($path), '.pmtiles');
     }
 
     /**
@@ -124,9 +164,10 @@ class AtlasSettings
     }
 
     /**
-     * Save the map background choice. The web address must be https, must name a host, and must
-     * hold the {z}, {x} and {y} places of a tile address. The attribution text is required with a
-     * web service, because a tile service asks for its credit to be shown.
+     * Save the map background choice. With the web or both, the address may be empty (the public
+     * map file is then used), a link to a .pmtiles file, or the address of a tile service with the
+     * {z}, {x} and {y} places. An address must be https and must name a host. The attribution
+     * text is required with a tile service, because a tile service asks for its credit to be shown.
      */
     public function saveBasemap(string $actorId, string $mode, ?string $url, ?string $attribution): ?string
     {
@@ -143,22 +184,30 @@ class AtlasSettings
 
             return null;
         }
+        if ($url === null || $url === '') {
+            if (self::defaultStream() === null) {
+                return __('Enter the address of the tile service.');
+            }
+            $this->write(['basemap_mode' => $mode, 'basemap_url' => null, 'basemap_attribution' => null, 'updated_by' => $actorId]);
+
+            return null;
+        }
         $problem = self::checkUrl($url);
         if ($problem !== null) {
             return $problem;
         }
-        if ($attribution === null || $attribution === '') {
-            return __('Enter the credit text the tile service asks you to show.');
-        }
-        if (mb_strlen($attribution) > 300) {
+        if (mb_strlen((string) $attribution) > 300) {
             return __('The credit text is too long. Keep it under 300 characters.');
         }
-        $this->write(['basemap_mode' => $mode, 'basemap_url' => $url, 'basemap_attribution' => $attribution, 'updated_by' => $actorId]);
+        if (! self::isFileLink($url) && ($attribution === null || $attribution === '')) {
+            return __('Enter the credit text the tile service asks you to show.');
+        }
+        $this->write(['basemap_mode' => $mode, 'basemap_url' => $url, 'basemap_attribution' => ($attribution === '' ? null : $attribution), 'updated_by' => $actorId]);
 
         return null;
     }
 
-    /** Null when the address is a usable https tile address, else one plain sentence. */
+    /** Null when the address is a usable https tile address or a link to a .pmtiles file, else one plain sentence. */
     public static function checkUrl(?string $url): ?string
     {
         if ($url === null || $url === '') {
@@ -175,9 +224,11 @@ class AtlasSettings
         if ($host === '' || isset($parts['user']) || isset($parts['pass'])) {
             return __('The address must name a host, with no user name or password in it.');
         }
-        foreach (['{z}', '{x}', '{y}'] as $place) {
-            if (! str_contains($url, $place)) {
-                return __('The address must hold {z}, {x} and {y}, the places of a map tile.');
+        if (! self::isFileLink($url)) {
+            foreach (['{z}', '{x}', '{y}'] as $place) {
+                if (! str_contains($url, $place)) {
+                    return __('The address must hold {z}, {x} and {y}, the places of a map tile.');
+                }
             }
         }
         if (preg_match('/\s|["\'<>]/', $url) === 1) {

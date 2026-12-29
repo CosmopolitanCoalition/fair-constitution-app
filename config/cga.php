@@ -661,4 +661,18 @@ return [
     'signing_paper_python' => env('CGA_SIGNING_PAPER_PYTHON', 'python3'),
     'signing_paper_seconds' => (int) env('CGA_SIGNING_PAPER_SECONDS', 180),
 
+    /*
+    | The map background that is read from the internet (his order of 2026-12-29).
+    |
+    | A box with no local map file still shows a map background: the browser reads the public
+    | Protomaps planet file in parts (HTTP range requests), only the tiles a person looks at.
+    | Nothing is downloaded to the box. The file is the Protomaps basemap of OpenStreetMap data,
+    | an ODbL Produced Work (credit to OpenStreetMap is shown on the map). The host below is
+    | Source Cooperative, which allows a browser of any site to read the file. The node operator
+    | can enter another address in Map settings, for example a copy in their own storage.
+    | An empty value turns the internet file off.
+    */
+    'maps' => [
+        'stream_url' => env('CGA_BASEMAP_STREAM_URL', 'https://data.source.coop/protomaps/openstreetmap/v4.pmtiles'),
+    ],
 ];

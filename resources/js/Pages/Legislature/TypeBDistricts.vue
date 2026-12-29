@@ -1718,7 +1718,7 @@ import { mapToolsFor } from '@/Components/Legislature/mapTools'
 import { useDeviceMode } from '@/lib/deviceMode'
 import { fetchShapePages, shapeCanvasRenderer } from '@/lib/districtShapes'
 import { layerRetryDelay } from '@/lib/layerRetry'
-import { webBackgroundInsteadOfLocal, webBackgroundForMissingLocal } from '@/lib/protomapsBasemap.js'
+import { webBackgroundInsteadOfLocal, webBackgroundForMissingLocal, backgroundFileFor, BASEMAP_CREDIT } from '@/lib/protomapsBasemap.js'
 import L from 'leaflet'
 import { attachMapRemote, mapRemoteWords } from '@/lib/mapRemote'
 import { nameZoomButtons } from '@/lib/mapWords.js'
@@ -6427,6 +6427,9 @@ onMounted(async () => {
             }
 
             if (webOnly) return
+            // The choice of the operator ("both" when none was made): the file on this box,
+            // else the map file on the internet, which the browser reads in parts.
+            pmtilesUrl = await backgroundFileFor(pmtilesUrl)
             if (!pmtilesUrl) {
                 if (await webBackgroundForMissingLocal(_map)) return
                 console.info('Protomaps PMTiles not configured for Legislature view — polygon-only basemap.')
@@ -6469,6 +6472,7 @@ onMounted(async () => {
                 labelRules: labelRules,
                 lang:       browserLang,
                 pane:       'basemapPane',
+                attribution: BASEMAP_CREDIT,
             })
             layer.addTo(_map)
             console.info('Protomaps basemap loaded from', pmtilesUrl, '(lang:', browserLang + ')')

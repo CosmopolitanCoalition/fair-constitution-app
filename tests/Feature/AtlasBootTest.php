@@ -320,15 +320,23 @@ class AtlasBootTest extends TestCase
         $op = $this->person('op@example.test', true);
         $citizen = $this->person('cy@example.test');
 
-        // No tile service address ships as a default.
-        $this->getJson('/api/maps/background')->assertOk()->assertJsonPath('mode', 'local')->assertJsonPath('web_url', null);
+        // A node whose operator chose nothing uses both: the local file when it is present, else
+        // the public map file on the internet, which the browser reads in parts.
+        $public = 'https://data.source.coop/protomaps/openstreetmap/v4.pmtiles';
+        $this->assertSame($public, config('cga.maps.stream_url'));
+        $this->getJson('/api/maps/background')->assertOk()
+            ->assertJsonPath('mode', 'both')
+            ->assertJsonPath('web_url', null)
+            ->assertJsonPath('stream_url', $public)
+            ->assertJsonPath('address', null)
+            ->assertJsonPath('web_origin', 'https://data.source.coop');
 
         $tiles = 'https://tiles.example.test/{z}/{x}/{y}.png';
         $this->actingAs($citizen)->putJson('/settings/map/background', ['mode' => 'web', 'url' => $tiles, 'attribution' => 'Example maps'])->assertStatus(403);
         $this->actingAs($op)->putJson('/settings/map/background', ['mode' => 'web', 'url' => 'http://tiles.example.test/{z}/{x}/{y}.png', 'attribution' => 'Example maps'])->assertStatus(422);
         $this->actingAs($op)->putJson('/settings/map/background', ['mode' => 'web', 'url' => 'https://tiles.example.test/tiles.png', 'attribution' => 'Example maps'])->assertStatus(422);
         $this->actingAs($op)->putJson('/settings/map/background', ['mode' => 'web', 'url' => $tiles, 'attribution' => ''])->assertStatus(422);
-        $this->getJson('/api/maps/background')->assertJsonPath('mode', 'local');
+        $this->getJson('/api/maps/background')->assertJsonPath('mode', 'both')->assertJsonPath('stream_url', $public);
 
         $this->actingAs($op)->putJson('/settings/map/background', ['mode' => 'web', 'url' => $tiles, 'attribution' => 'Example maps'])->assertOk();
         $this->getJson('/api/maps/background')->assertOk()
@@ -342,8 +350,40 @@ class AtlasBootTest extends TestCase
         $this->getJson('/api/maps/background')->assertJsonPath('mode', 'both')->assertJsonPath('web_url', $tiles);
 
         $this->actingAs($op)->putJson('/settings/map/background', ['mode' => 'local'])->assertOk();
-        $this->getJson('/api/maps/background')->assertJsonPath('mode', 'local')->assertJsonPath('web_url', null);
+        $this->getJson('/api/maps/background')->assertJsonPath('mode', 'local')->assertJsonPath('web_url', null)->assertJsonPath('stream_url', null);
         $this->assertSame([], app(AtlasSettings::class)->cspImgSources(), 'The page security policy names the host only while the web service is chosen.');
+    }
+
+    public function test_the_web_choice_takes_no_address_a_map_file_link_or_a_tile_service(): void
+    {
+        $op = $this->person('op2@example.test', true);
+        $public = (string) config('cga.maps.stream_url');
+
+        // The web with no address: the public map file. No credit text is needed.
+        $this->actingAs($op)->putJson('/settings/map/background', ['mode' => 'web', 'url' => '', 'attribution' => ''])->assertOk();
+        $this->getJson('/api/maps/background')->assertJsonPath('mode', 'web')->assertJsonPath('stream_url', $public)->assertJsonPath('web_url', null)->assertJsonPath('address', null);
+
+        // A link to a map file of the operator: read in parts, no credit text needed.
+        $own = 'https://maps.example.test/planet/v4.pmtiles';
+        $this->actingAs($op)->putJson('/settings/map/background', ['mode' => 'both', 'url' => 'http://maps.example.test/planet/v4.pmtiles'])->assertStatus(422);
+        $this->actingAs($op)->putJson('/settings/map/background', ['mode' => 'both', 'url' => $own])->assertOk();
+        $this->getJson('/api/maps/background')->assertJsonPath('mode', 'both')->assertJsonPath('stream_url', $own)->assertJsonPath('web_url', null)
+            ->assertJsonPath('address', $own)->assertJsonPath('web_origin', 'https://maps.example.test');
+
+        // A tile service keeps its rules: the three places and the credit text.
+        $tiles = 'https://tiles.example.test/{z}/{x}/{y}.png';
+        $this->actingAs($op)->putJson('/settings/map/background', ['mode' => 'both', 'url' => $tiles, 'attribution' => 'Example maps'])->assertOk();
+        $this->getJson('/api/maps/background')->assertJsonPath('web_url', $tiles)->assertJsonPath('stream_url', null)->assertJsonPath('address', $tiles);
+
+        // A node that turned the internet file off, with no address typed, has only its local file.
+        $this->actingAs($op)->putJson('/settings/map/background', ['mode' => 'both', 'url' => ''])->assertOk();
+        config(['cga.maps.stream_url' => '']);
+        $this->getJson('/api/maps/background')->assertJsonPath('mode', 'local')->assertJsonPath('stream_url', null);
+        $this->actingAs($op)->putJson('/settings/map/background', ['mode' => 'web', 'url' => ''])->assertStatus(422);
+
+        $this->assertTrue(AtlasSettings::isFileLink('https://h.example.test/a/b.PMTILES?v=2'));
+        $this->assertFalse(AtlasSettings::isFileLink('https://h.example.test/{z}/{x}/{y}.pmtiles'));
+        $this->assertFalse(AtlasSettings::isFileLink('https://h.example.test/tiles.png'));
     }
 
     public function test_opening_a_deep_pending_place_makes_it_boot_next(): void

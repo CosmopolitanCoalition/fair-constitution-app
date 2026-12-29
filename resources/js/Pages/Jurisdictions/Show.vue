@@ -579,7 +579,7 @@ import ReadOnlyMapList from '@/Components/Legislature/ReadOnlyMapList.vue'
 import { mapToolsFor } from '@/Components/Legislature/mapTools'
 import { useDeviceMode } from '@/lib/deviceMode'
 import { csrfFetch } from '@/lib/csrf'
-import { webBackgroundInsteadOfLocal, webBackgroundForMissingLocal } from '@/lib/protomapsBasemap.js'
+import { webBackgroundInsteadOfLocal, webBackgroundForMissingLocal, backgroundFileFor, BASEMAP_CREDIT } from '@/lib/protomapsBasemap.js'
 import L from 'leaflet'
 import { attachMapRemote, mapRemoteWords } from '@/lib/mapRemote'
 import { compactText, writtenText } from '@/lib/numberText.js';
@@ -1216,7 +1216,9 @@ onMounted(async () => {
             const remote = import.meta.env?.VITE_PROTOMAPS_URL || ''
             if (remote) pmtilesUrl = remote
         }
-        if (webOnly) pmtilesUrl = null
+        // 4. The choice of the operator ("both" when none was made): the file on this box,
+        //    else the map file on the internet, which the browser reads in parts.
+        pmtilesUrl = webOnly ? null : await backgroundFileFor(pmtilesUrl)
 
         if (mapRequests.signal.aborted) return
         if (pmtilesUrl) {
@@ -1284,6 +1286,7 @@ onMounted(async () => {
                 labelRules: labelRules,
                 lang:       browserLang,
                 pane:       'basemapPane',
+                attribution: BASEMAP_CREDIT,
             })
             layer.addTo(map)
             console.info('Protomaps basemap loaded from', pmtilesUrl, '(lang:', browserLang + ', bilingual labels)')
