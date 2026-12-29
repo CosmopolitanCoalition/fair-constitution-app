@@ -14,8 +14,6 @@ It runs on a PC that was started from the stick, as root, and listens only on th
                       erases that disk and copies Statecraft to it
   POST /api/restart   restarts the PC        POST /api/off   switches the PC off
 
-When the copy is done and the USB drive is taken out, it restarts the PC by itself.
-
 A request that changes something needs the header X-Statecraft: 1, so no other page can send it.
 """
 import ctypes
@@ -25,7 +23,6 @@ import os
 import re
 import subprocess
 import sys
-import threading
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -113,128 +110,6 @@ def text(cmd):
         return ""
 
 
-def stick():
-    source = text(["findmnt", "-no", "SOURCE", MEDIUM]).strip()
-    if not source:
-        return ""
-    # A stick written as a whole image has no partition: the stick itself is the source.
-    parent = text(["lsblk", "-no", "PKNAME", source]).strip().splitlines()
-    return parent[0] if parent and parent[0] else os.path.basename(source)
-
-
-def disks():
-    try:
-        rows = json.loads(text(["lsblk", "-J", "-b", "-d", "-o", "NAME,SIZE,MODEL,VENDOR,TYPE,RM,RO,TRAN"]) or "{}").get("blockdevices", [])
-    except ValueError:
-        rows = []
-    own = stick()
-    out = []
-    for r in rows:
-        if r.get("type") != "disk" or r.get("ro") in (True, "1", 1) or r.get("name") == own:
-            continue
-        size = int(r.get("size") or 0)
-        if size <= 0:
-            continue
-        name = " ".join(x for x in [(r.get("vendor") or "").strip(), (r.get("model") or "").strip()] if x) or r["name"]
-        out.append({"disk": "/dev/" + r["name"], "name": name, "bytes": size, "fits": size >= need_bytes(),
-                    "outside": r.get("tran") == "usb" or r.get("rm") in (True, "1", 1)})
-    out.sort(key=lambda d: (not d["fits"], d["outside"], -d["bytes"]))
-    return out
-
-
-def state():
-    try:
-        with open(os.path.join(STATE, "phase"), encoding="utf-8") as f:
-            phase = f.read().strip()
-    except OSError:
-        phase = "idle"
-    percent = 0
-    if phase == "copying":
-        try:
-            s = os.statvfs(TARGET)
-            used_kb = (s.f_blocks - s.f_bfree) * s.f_frsize // 1024
-            percent = min(99, used_kb * 100 // chosen_kb())
-        except OSError:
-            percent = 0
-    elif phase == "finishing":
-        percent = 99
-    elif phase == "done":
-        percent = 100
-    error = ""
-    if phase == "failed":
-        try:
-            with open(os.path.join(STATE, "error"), encoding="utf-8") as f:
-                error = f.read().strip()[:80]
-        except OSError:
-            pass
-    return {"phase": phase, "percent": percent, "error": error, "need_bytes": need_bytes()}
-
-
-def hold():
-    """Keep this program whole in the memory of the PC, and open the restart door of the kernel.
-
-    The person takes the USB drive out at the end. From then on nothing more can be read from the
-    stick: a part of a program that is not in memory yet cannot be loaded. So every part is loaded
-    and held now, while the stick is in.
-    """
-    try:
-        TRIGGER["fd"] = os.open("/proc/sysrq-trigger", os.O_WRONLY)
-    except OSError:
-        pass
-    try:
-        ctypes.CDLL(None).mlockall(3)  # the parts loaded now, and the parts loaded later
-    except (OSError, AttributeError):
-        pass
-
-
-def leave(how):
-    """Restart ("b") or switch off ("o") the PC at once, by the kernel.
-
-    A normal shutdown cannot run with the USB drive out: it hangs on a black screen. Nothing is
-    lost here: the stick is read-only, and ready-install.sh has closed the disk of the PC and
-    written everything to it before the page says that the copy is done.
-    """
-    try:
-        os.write(TRIGGER["fd"], how.encode())
-    except OSError:
-        subprocess.Popen(["systemctl", "reboot" if how == "b" else "poweroff", "--force", "--force"])
-
-
-def stick():
-    """The name of the part of the USB drive the PC was started from, for example sdb1."""
-    try:
-        with open("/proc/mounts", encoding="utf-8") as f:
-            for line in f:
-                part = line.split()
-                if len(part) > 1 and part[1] == MEDIUM and part[0].startswith("/dev/"):
-                    return os.path.basename(part[0])
-    except OSError:
-        pass
-    return ""
-
-
-def phase_now():
-    try:
-        with open(os.path.join(STATE, "phase"), encoding="utf-8") as f:
-            return f.read().strip()
-    except OSError:
-        return "idle"
-
-
-def watch():
-    """When the copy is done and the person takes the USB drive out, the PC restarts by itself."""
-    name = stick()
-    if not name:
-        return
-    here = "/sys/class/block/" + name
-    while True:
-        time.sleep(1)
-        if not os.path.exists(here) and phase_now() == "done":
-            time.sleep(2)
-            leave("b")
-            return
-
-
 class Page(http.server.BaseHTTPRequestHandler):
     server_version = "Statecraft"
 
@@ -316,7 +191,6 @@ class Page(http.server.BaseHTTPRequestHandler):
 if __name__ == "__main__":
     http.server.ThreadingHTTPServer.allow_reuse_address = True
     hold()
-    threading.Thread(target=watch, daemon=True).start()
     try:
         http.server.ThreadingHTTPServer(("127.0.0.1", PORT), Page).serve_forever()
     except KeyboardInterrupt:
