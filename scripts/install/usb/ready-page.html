@@ -177,9 +177,12 @@
     all.forEach(function (b) {
       if (b === now) return;
       var r = b.getBoundingClientRect(), x = r.left + r.width / 2 - ax, y = r.top + r.height / 2 - ay;
-      var along = dx ? x * dx : y * dy, across = dx ? Math.abs(y) : Math.abs(x);
+      var along = dx ? x * dx : y * dy;
+      // A button that lies in the line of this one is not to the side. Of two such buttons in one row
+      // (Back and Next under a wide choice) the one that goes on is taken.
+      var across = Math.max(0, dx ? Math.max(r.top - a.bottom, a.top - r.bottom) : Math.max(r.left - a.right, a.left - r.right));
       if (along <= 1) return;
-      var score = along + across * 3;
+      var score = along + across * 3 - (b.className === "act" ? 1 : 0);
       if (score < bestScore) { bestScore = score; best = b; }
     });
     if (best) { best.focus(); best.scrollIntoView({ block: "nearest" }); }

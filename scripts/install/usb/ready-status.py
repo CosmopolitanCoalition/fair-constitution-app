@@ -19,6 +19,7 @@ import time
 
 STATE = os.environ.get("READY_STATE_DIR", "/var/lib/statecraft-ready")
 LOG = os.path.join(STATE, "start.log")
+HERE = os.path.dirname(os.path.abspath(__file__))
 PORT = int(os.environ.get("READY_STATUS_PORT", "8079"))
 BOOT = time.time()
 ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
@@ -95,7 +96,7 @@ def state():
         return out
     if read_only():
         out["step"] = "stopped"
-        out["stopped"] = "The disk of this box cannot be written."
+        out["stopped"] = "disk"
         return out
     try:
         age = time.time() - os.path.getmtime(LOG)
@@ -115,7 +116,8 @@ def state():
             out["step"] = "system"
         if lines and "STOPPED:" in lines[-1] and ready == "failed":
             out["step"] = "stopped"
-            out["stopped"] = lines[-1].split("STOPPED:", 1)[1].strip()[:160]
+            out["stopped"] = "start"
+            out["line"] = lines[-1].split("STOPPED:", 1)[1].strip()[:160]
         return out
     out["quiet"] = int(age)
     out["step"] = {1: "database", 2: "parts", 3: "voice"}.get(step, "docker")
@@ -127,6 +129,28 @@ def state():
         last = ""
     out["line"] = re.sub(r"^#\d+ [0-9.]+ ", "", last)[:110]
     return out
+
+
+def words():
+    """The language chosen in the installer (box.conf), and the words of this page in it."""
+    lang = "en"
+    try:
+        with open(os.path.join(HERE, "box.conf"), encoding="utf-8") as f:
+            for line in f:
+                if line.startswith("LANGUAGE="):
+                    lang = line.split("=", 1)[1].strip()
+    except OSError:
+        pass
+    try:
+        with open(os.path.join(HERE, "ready-words.json"), encoding="utf-8") as f:
+            book = json.load(f)
+    except (OSError, ValueError):
+        return {"lang": "en", "dir": "ltr", "words": {}}
+    if lang not in book["words"]:
+        lang = "en"
+    way = next((x.get("dir") for x in book["languages"] if x["code"] == lang), None) or "ltr"
+    text = {**book["words"]["en"], **book["words"][lang]}
+    return {"lang": lang, "dir": way, "words": {k: v for k, v in text.items() if k.startswith("st_")}}
 
 
 PAGE = r"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Statecraft</title>
@@ -152,36 +176,35 @@ li small{font-weight:400;color:var(--soft);font-size:.8em}
 .warn{color:#9b2c1f;font-weight:600}
 </style></head><body><main>
 <p class="brand">Statecraft</p>
-<h1 id="h">This box is getting ready</h1>
+<h1 id="h"></h1>
 <ol id="steps"></ol>
 <p class="warn" id="warn" hidden></p>
 <div class="facts"><span id="run"></span><span id="quiet"></span></div>
 <p class="line" id="line"></p>
 </main><script>
 (function(){
-var STEPS=[["network","Looking for a network","The box waits up to 15 seconds for a network cable or Wi-Fi."],
-["docker","Starting the system programs",""],
-["database","Giving the database the password of this box","About half a minute."],
-["parts","Starting the parts of Statecraft","A few minutes. Nothing is downloaded."],
-["voice","Starting the voice",""],
-["done","Opening Statecraft",""]];
-var SUB=["","checking the system programs","reading the code on this box","making the settings of this box","setting the sizes for this PC","starting each part"];
+var B=/*WORDS*/{"lang":"en","dir":"ltr","words":{}};
+document.documentElement.lang=B.lang;document.documentElement.dir=B.dir;
+function w(k,m){var s=B.words[k]||"";for(var x in (m||{}))s=s.split("{"+x+"}").join(m[x]);return s;}
+document.getElementById("h").textContent=w("st_title");
+var STEPS=["network","docker","database","parts","voice","done"].map(function(x){return [x,w("st_"+x),w("st_"+x+"_note")];});
+function unit(n,u){return new Intl.NumberFormat(B.lang,{style:"unit",unit:u,unitDisplay:"short"}).format(n);}
 var since=Date.now(),last="";
-function time(s){s=Math.max(0,Math.round(s));var m=Math.floor(s/60);return m?m+" min "+(s%60)+" s":s+" s";}
+function time(s){s=Math.max(0,Math.round(s));var m=Math.floor(s/60);return m?unit(m,"minute")+" "+unit(s%60,"second"):unit(s,"second");}
 function paint(s){
   var at=STEPS.map(function(x){return x[0]}).indexOf(s.step); if(s.step==="system")at=1; if(s.step==="stopped")at=-1;
   if(s.step!==last){last=s.step;since=Date.now();}
   var ol=document.getElementById("steps");ol.textContent="";
   STEPS.forEach(function(x,i){var li=document.createElement("li");li.className=i<at?"was":i===at?"now":"";
     var d=document.createElement("i"),t=document.createElement("span");t.textContent=x[1];
-    if(i===at){var n=x[2];if(x[0]==="parts"&&s.sub)n="Step "+s.sub+" of 5: "+SUB[s.sub]+".";if(n){var sm=document.createElement("small");sm.textContent=" "+n;t.appendChild(sm);}}
+    if(i===at){var n=x[2];if(x[0]==="parts"&&s.sub)n=w("st_sub",{N:String(s.sub),WHAT:w("st_sub"+s.sub)});if(n){var sm=document.createElement("small");sm.textContent=" "+n;t.appendChild(sm);}}
     li.appendChild(d);li.appendChild(t);ol.appendChild(li);});
-  var w=document.getElementById("warn");
-  if(s.step==="stopped"){w.hidden=false;w.textContent="The start stopped: "+s.stopped+" Switch the box off and on again. The box then tries again.";}else w.hidden=true;
-  document.getElementById("run").textContent="This step runs for "+time((Date.now()-since)/1000);
+  var warn=document.getElementById("warn");
+  if(s.step==="stopped"){warn.hidden=false;warn.textContent=(s.stopped==="disk"?w("st_disk")+" ":"")+w("st_stopped");}else warn.hidden=true;
+  document.getElementById("run").textContent=w("st_run",{TIME:time((Date.now()-since)/1000)});
   var q=document.getElementById("quiet");
   if(s.quiet===null||s.quiet===undefined)q.textContent="";
-  else{q.textContent="Last sign of work: "+time(s.quiet)+" ago";q.className=s.quiet>300?"warn":"";}
+  else{q.textContent=w("st_quiet",{TIME:time(s.quiet)});q.className=s.quiet>300?"warn":"";}
   document.getElementById("line").textContent=s.line||"";
 }
 function ask(){fetch("/state",{cache:"no-store"}).then(function(r){return r.json()}).then(paint).catch(function(){});}
@@ -200,7 +223,8 @@ class Page(http.server.BaseHTTPRequestHandler):
         if self.path.split("?", 1)[0] == "/state":
             body, kind = json.dumps(state()).encode(), "application/json"
         else:
-            body, kind = PAGE.encode(), "text/html"
+            book = json.dumps(words(), ensure_ascii=False).replace("</", "<\\/")
+            body, kind = re.sub(r"/\*WORDS\*/\{.*?\}\};", lambda _: book + ";", PAGE).encode(), "text/html"
         self.send_response(200)
         self.send_header("Content-Type", kind + "; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
