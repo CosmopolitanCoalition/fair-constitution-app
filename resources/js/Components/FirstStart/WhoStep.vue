@@ -21,6 +21,8 @@ import { addPasskey, deviceLockAvailable, passkeysSupported } from '@/lib/passke
 
 const props = defineProps({
     hasOwner: { type: Boolean, default: null },
+    // flow.inside: the one Back of the page goes one question back here first.
+    inside: { type: Function, default: null },
 });
 const emit = defineEmits(['done']);
 const { t } = useI18n();
@@ -81,6 +83,16 @@ function go(next) {
     part.value = next;
     focusHeading();
 }
+
+/** One question back. False on the first question and after the account exists: the page goes back then. */
+function goBack() {
+    const to = { first: 'name', box: 'first', way: 'box', owned: first.value === 'no' && !owned.value ? 'first' : null }[part.value];
+    if (busy.value) return true;
+    if (!to) return false;
+    go(to);
+    return true;
+}
+props.inside?.(goBack);
 
 function nextFromName() {
     if (!name.value.trim()) { error.value = t('c_firststart.who_name_need'); return; }
@@ -158,7 +170,6 @@ function pairInstead() {
             <h1 ref="heading" tabindex="-1" class="text-3xl font-semibold text-gov-fg">{{ t('c_firststart.who_first_title') }}</h1>
             <ChoiceTiles v-model="first" :options="firstOptions" :label="t('c_firststart.who_first_title')" />
             <div class="flex flex-wrap gap-3">
-                <button type="button" class="btn min-h-14 text-lg" @click="go('name')">{{ t('c_firststart.back') }}</button>
                 <button data-fs-next type="button" class="btn btn--primary min-h-14 text-lg flex-1" :disabled="first === null" @click="nextFromFirst">{{ t('c_firststart.continue') }}</button>
             </div>
         </div>
@@ -180,7 +191,6 @@ function pairInstead() {
                 <small class="text-gov-fg-muted">{{ t('c_firststart.who_box_hint') }}</small>
             </label>
             <div class="flex flex-wrap gap-3">
-                <button type="button" class="btn min-h-14 text-lg" @click="go('first')">{{ t('c_firststart.back') }}</button>
                 <button data-fs-next type="submit" class="btn btn--primary min-h-14 text-lg flex-1">{{ t('c_firststart.continue') }}</button>
             </div>
         </form>
@@ -210,7 +220,6 @@ function pairInstead() {
                 </label>
             </div>
             <div class="flex flex-wrap gap-3">
-                <button type="button" class="btn min-h-14 text-lg" :disabled="busy" @click="go('box')">{{ t('c_firststart.back') }}</button>
                 <button data-fs-next type="submit" class="btn btn--primary min-h-14 text-lg flex-1" :disabled="busy">
                     {{ busy ? t('c_firststart.saving') : t('c_firststart.who_create') }}
                 </button>

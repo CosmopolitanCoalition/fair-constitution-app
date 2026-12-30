@@ -12,7 +12,6 @@
  *   done    { label, mode: 'current'|'address'|'coords'|'place'|'move', lat?, lng?, jurisdiction_id?,
  *             chain: [{ id, name, level, adm_level }] | null }
  *   done    { skipped: true }  (first place only)
- *   cancel  (another place only: the person went back)
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -24,7 +23,7 @@ const props = defineProps({
     first: { type: Boolean, default: true },
     initialLabel: { type: String, default: '' },
 });
-const emit = defineEmits(['done', 'cancel']);
+const emit = defineEmits(['done']);
 const { t } = useI18n();
 
 const label = ref(props.initialLabel || (props.first ? t('c_firststart.where_label_home') : ''));
@@ -266,7 +265,6 @@ const inputClass = 'min-h-14 text-xl rounded-xl border-2 border-gov-border bg-go
 
         <div class="flex flex-wrap gap-3">
             <button v-if="first" type="button" class="btn min-h-14 text-lg" @click="emit('done', { skipped: true })">{{ t('c_firststart.skip') }}</button>
-            <button v-else type="button" class="btn min-h-14 text-lg" @click="emit('cancel')">{{ t('c_firststart.back') }}</button>
             <button data-fs-next type="submit" class="btn btn--primary min-h-14 text-lg flex-1" :disabled="busy || !(mode === 'move' || found)">
                 {{ mode === 'move' ? t('c_firststart.continue') : t('c_firststart.where_use_place') }}
             </button>

@@ -27,6 +27,21 @@ test('the first page starts with the choice that every device can do', () => {
     assert.match(page, /lock\.value\s*\?\s*\{ value: 'passkey'/);
 });
 
+test('a step of the first setup has one Back: the one of the page', () => {
+    const dir = new URL('../../resources/js/Components/FirstStart/', import.meta.url);
+    for (const f of ['WhoStep', 'WhereStep', 'PlacesStep', 'FindBoxStep', 'RestoreStep']) assert.doesNotMatch(fs.readFileSync(new URL(f + '.vue', dir), 'utf8'), /c_firststart\.back'/, f);
+    const who = fs.readFileSync(new URL('WhoStep.vue', dir), 'utf8');
+    const back = new Function('part', 'first', 'owned', 'busy', 'go', who.match(/function goBack\(\) \{[\s\S]*?\n\}/)[0] + 'return goBack();');
+    const from = (part, first = 'yes') => { let to = null; const kept = back({ value: part }, { value: first }, { value: false }, { value: false }, (x) => { to = x; }); return [kept, to]; };
+    assert.deepEqual(from('way'), [true, 'box']);
+    assert.deepEqual(from('box'), [true, 'first']);
+    assert.deepEqual(from('first'), [true, 'name']);
+    assert.deepEqual(from('owned', 'no'), [true, 'first']);
+    assert.deepEqual(from('name'), [false, null]);
+    const run = fs.readFileSync(new URL('../../resources/js/Pages/Flows/Run.vue', import.meta.url), 'utf8');
+    assert.match(run, /if \(insiders\[step\.value\?\.id\]\?\.\(\) === true\) \{ blip\(\); return \}\n    await nav\.back\(\)/);
+});
+
 test('a way out of the first setup is never locked while something runs', () => {
     for (const name of ['WhereStep', 'UsesStep']) {
         const page = fs.readFileSync(new URL(`../../resources/js/Components/FirstStart/${name}.vue`, import.meta.url), 'utf8');

@@ -28,5 +28,5 @@ async function done(v) {
 </script>
 
 <template>
-    <PlacesStep :places="start" @done="done" />
+    <PlacesStep :places="start" :inside="flow.inside" @done="done" />
 </template>

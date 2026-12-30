@@ -11,7 +11,6 @@
  * Props:   base   the address prefix, default /first-start/start-point
  * Emits:   done   { joined: true, connection_id, peer_id, server_id, name, address, kind }
  *                 when the other box approved. The other box is then a trusted node of this box.
- *          back   when the person goes back to the start point
  * Keys:    arrow keys, Home and End move between found boxes; every control is a large button.
  */
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
@@ -24,7 +23,7 @@ const { t } = useI18n()
 const props = defineProps({
     base: { type: String, default: '/first-start/start-point' },
 })
-const emit = defineEmits(['done', 'back'])
+const emit = defineEmits(['done'])
 
 const POLL_MS = 3000
 
@@ -216,7 +215,6 @@ onBeforeUnmount(() => clearTimeout(timer))
 
             <p v-if="askError" class="fs-panel fs-panel-bad" role="alert">{{ askError }}</p>
             <div class="fs-row">
-                <button type="button" class="fs-btn" @click="emit('back')">{{ t('c_firststart.back') }}</button>
                 <button data-fs-next type="button" class="fs-btn fs-btn-primary" :disabled="!target || asking" @click="ask">
                     {{ asking ? t('c_firststart.join_asking') : t('c_firststart.join_ask') }}
                 </button>

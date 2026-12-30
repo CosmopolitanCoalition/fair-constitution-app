@@ -52,6 +52,9 @@ class RedirectIfSetupIncomplete
         'node', 'settings', 'workspace',
         // Lane S1: the first start comes before the setup path.
         'first-start',
+        // The screen that showed the QR code waits here while the setup goes on, on the phone, and connects here at
+        // its end (FirstStart\SetupScreen). A new screen of a box that is still being set up shows its code here.
+        'pair',
         // Work row W-1108: the link of the code that opens one connection step on a phone, and the page of that step.
         'phone-step',
         // Public read surfaces (operator ruling 2026-09-10).

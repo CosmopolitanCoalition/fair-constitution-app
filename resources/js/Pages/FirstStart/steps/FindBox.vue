@@ -21,5 +21,5 @@ async function done(v) {
         <p class="fs-lede">{{ t('c_firststart.find_joined', { name: flow.mine.name || flow.mine.address }) }}</p>
         <div class="fs-row"><button data-fs-next type="button" class="fs-btn fs-btn--primary" @click="flow.next()">{{ t('c_firststart.btn_next') }}</button></div>
     </div>
-    <FindBoxStep v-else @done="done" @back="flow.back()" />
+    <FindBoxStep v-else @done="done" />
 </template>

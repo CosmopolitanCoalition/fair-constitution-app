@@ -157,11 +157,17 @@ class SpeechStyle
      * The WAV bytes of the sample sentence in a voice (null: the box's own voice). The speed is not in the
      * bytes: the browser plays them at the tempo of the speed. A voice the service does not have yet is
      * downloaded by the service first, so the first "Hear it" of a voice can take a while.
+     * The box's own voice speaks the language of the screens (LanguageVoices). The voices of VOICES speak English,
+     * so one of them says the English sentence.
      */
     public function hear(?string $voice): string
     {
         $tts = app()->bound(Synthesizer::class) ? app(Synthesizer::class) : new WyomingSpeech;
-        $out = $voice !== null && method_exists($tts, 'synthesizeVoice') ? $tts->synthesizeVoice(__(self::SAMPLE), $voice) : $tts->synthesize(__(self::SAMPLE));
+        $named = method_exists($tts, 'synthesizeVoice');
+        $own = $voice === null && $named ? LanguageVoices::voiceFor(app()->getLocale()) : null;
+        $text = $own !== null ? __(self::SAMPLE) : self::SAMPLE;
+        $voice ??= $own;
+        $out = $voice !== null && $named ? $tts->synthesizeVoice($text, $voice) : $tts->synthesize($text);
 
         return WavFile::bytes((string) $out['pcm'], (int) $out['rate'], (int) $out['width'], (int) $out['channels']);
     }

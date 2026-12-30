@@ -23,6 +23,8 @@ import { firstStartPost } from './firstStartApi.js';
 
 const props = defineProps({
     places: { type: Array, default: () => [] },
+    // flow.inside: the one Back of the page closes "add a place" first.
+    inside: { type: Function, default: null },
 });
 const emit = defineEmits(['done']);
 const { t } = useI18n();
@@ -50,6 +52,12 @@ function added(place) {
     focusHeading();
 }
 
+props.inside?.(() => {
+    if (!adding.value) return false;
+    added({ skipped: true });
+    return true;
+});
+
 function remove(i) {
     list.value.splice(i, 1);
     saved.value = null;
@@ -75,7 +83,7 @@ async function save() {
 </script>
 
 <template>
-    <WhereStep v-if="adding" :first="false" @done="added" @cancel="added({ skipped: true })" />
+    <WhereStep v-if="adding" :first="false" @done="added" />
     <section v-else class="max-w-2xl mx-auto w-full grid gap-6">
         <h1 ref="heading" tabindex="-1" class="text-3xl font-semibold text-gov-fg">{{ t('c_firststart.places_title') }}</h1>
         <p class="text-lg text-gov-fg-muted">{{ t('c_firststart.places_intro') }}</p>

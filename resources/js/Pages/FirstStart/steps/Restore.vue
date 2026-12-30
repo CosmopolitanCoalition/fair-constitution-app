@@ -28,5 +28,5 @@ async function done(v) {
         <div class="fs-row"><button data-fs-next type="button" class="fs-btn fs-btn--primary" @click="flow.next()">{{ t('c_firststart.btn_next') }}</button></div>
     </div>
     <p v-else-if="leaving" class="fs-lede" role="status">{{ t('c_firststart.restore_sign_in_next') }}</p>
-    <RestoreStep v-else @done="done" @back="flow.back()" />
+    <RestoreStep v-else @done="done" />
 </template>

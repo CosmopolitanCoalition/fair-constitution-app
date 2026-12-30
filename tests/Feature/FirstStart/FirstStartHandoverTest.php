@@ -226,7 +226,9 @@ class FirstStartHandoverTest extends TestCase
         $this->get('/pair')->assertInertia(fn (Assert $p) => $p->component('Flows/Held', false)->where('connects', true)->etc());
         $this->getJson('/pair/screen')->assertOk()->assertJsonPath('waiting', true);
         $this->get('/pair?code=1')->assertInertia(fn (Assert $p) => $p->component('Device/Pair', false)->etc());
+        $this->get('/first-start')->assertRedirect('/pair');
         $this->fsSecondDevice();
+        $this->get('/first-start')->assertRedirect('/login');
         $this->get('/pair')->assertInertia(fn (Assert $p) => $p->component('Device/Pair', false)->etc());
 
         DB::table('flow_runs')->update(['finished_at' => now()]);

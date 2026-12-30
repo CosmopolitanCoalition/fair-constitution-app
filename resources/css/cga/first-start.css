@@ -279,6 +279,9 @@ html.fs-on, html.fs-on body { height: 100%; overflow: hidden; overflow: clip; ov
   .fs-opts { --fs-col: 100%; margin-top: 1rem; }
   .fs-opts--compact { --fs-col: 8rem; }
   .fs-opt { padding: .75rem 1rem; }
+  /* A switch on a phone: the words get the width of the picture, so no word breaks in two. */
+  .fs-switch { padding: .75rem 1rem; gap: .75rem; }
+  .fs-switch .fs-opt-ic { display: none; }
   .fs-nav { padding: .5rem 1rem calc(.5rem + env(safe-area-inset-bottom, 0px)); gap: .5rem; }
   .fs-btn { padding: 0 1em; font-size: 1rem; }
   /* Lane F29-W5, 360 wide: the bar wraps before it scrolls sideways, and a long button label wraps

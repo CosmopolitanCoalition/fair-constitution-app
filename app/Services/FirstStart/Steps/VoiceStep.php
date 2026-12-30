@@ -2,6 +2,7 @@
 
 namespace App\Services\FirstStart\Steps;
 
+use App\Services\Assistant\Voice\LanguageVoices;
 use App\Services\Assistant\Voice\SpeechStyle;
 use App\Services\FirstStart\FirstStartContext;
 use App\Services\FirstStart\FirstStartStep;
@@ -24,10 +25,13 @@ class VoiceStep implements FirstStartStep
             $mine = ['voice' => $p['voice'], 'speed' => $p['speed']];
         }
 
+        // The voices to choose from speak English. Another language has one voice (LanguageVoices), so it is the only row.
+        $english = LanguageVoices::english(app()->getLocale());
+
         return [
-            'voices' => SpeechStyle::VOICES,
+            'voices' => $english ? SpeechStyle::VOICES : [],
             'speeds' => array_map(fn ($k) => ['key' => $k, 'tempo' => SpeechStyle::tempo($k)], array_keys(SpeechStyle::SPEEDS)),
-            'box_voice' => (string) config('assistant.voice.piper_voice', ''),
+            'box_voice' => $english ? (string) config('assistant.voice.piper_voice', '') : (string) LanguageVoices::voiceFor(app()->getLocale()),
             'mine' => $mine,
         ];
     }

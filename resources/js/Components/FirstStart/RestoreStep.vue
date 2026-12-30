@@ -17,7 +17,6 @@
  * Emits:   done   { place: 'household' }  or
  *                 { place: 'file' | 'folder', restored: true, run, backup: { label, made_at, people },
  *                   tables: [{ table, want, read, written, kept }] }
- *          back   when the person goes back to the start point
  * Keys:    arrow keys, Home and End move the choice in each list; every control is a large button.
  */
 import { sizeIn } from '@/lib/fileSize.js';
@@ -31,7 +30,7 @@ const { t, locale } = useI18n()
 const props = defineProps({
     base: { type: String, default: '/first-start/start-point' },
 })
-const emit = defineEmits(['done', 'back'])
+const emit = defineEmits(['done'])
 
 const POLL_MS = 1500
 const PLACES = ['file', 'folder', 'household']
@@ -285,7 +284,6 @@ onBeforeUnmount(() => { clearTimeout(timer); clearTimeout(loadTimer) })
             <p v-if="startError" class="fs-panel fs-panel-bad" role="alert">{{ t('c_firststart.restore_error_' + startError) }}</p>
 
             <div class="fs-row">
-                <button type="button" class="fs-btn" @click="emit('back')">{{ t('c_firststart.back') }}</button>
                 <button data-fs-next v-if="place === 'household'" type="button" class="fs-btn fs-btn-primary" @click="goOn">{{ t('c_firststart.restore_sign_in_first') }}</button>
                 <button data-fs-next v-else type="button" class="fs-btn fs-btn-primary" :disabled="!canStart" @click="start">
                     {{ starting ? t('c_firststart.restore_starting') : t('c_firststart.restore_start') }}

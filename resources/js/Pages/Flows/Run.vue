@@ -26,6 +26,8 @@
  *   `ownButtons` on a step   the screen has its own go-on button (data-fs-next). It hides in the
  *                            stage, and the Next of the page takes its words and presses it.
  *   `next` on a step         the words of Next on that step.
+ *   flow.inside(fn)          a screen with questions of its own inside registers fn. Back asks it first; true: it went
+ *                            one question back, so the page stays. So a screen has one Back.
  *   flow.confirm(fn)         a screen that shows a default registers fn () => values. Next with no
  *                            answer yet keeps those values. Skip keeps nothing.
  *   screens "first-start"    the screens of resources/js/Pages/FirstStart/steps.
@@ -377,6 +379,8 @@ async function begin({ askLanguage = false } = {}) {
    values it shows (flow.confirm). Next on that screen with no answer yet keeps those values as the
    answer, so a summary lists a default the person confirmed too. Skip keeps nothing. */
 const confirmers = {}
+/* A screen with questions of its own inside (flow.inside) goes one question back first. fn answers true when it did. */
+const insiders = {}
 async function keepShownDefault(id) {
     if (answers.value[id] !== undefined || typeof confirmers[id] !== 'function') return
     const values = confirmers[id]()
@@ -414,6 +418,7 @@ async function goBack() {
     dir.value = 'back'
     // Lane T1: in the tour, Back is one step back, and the tour pauses there.
     if (player) { await player.backStep(); return }
+    if (insiders[step.value?.id]?.() === true) { blip(); return }
     await nav.back()
 }
 async function skip() {
@@ -455,6 +460,7 @@ const flow = computed(() => {
             boxName: props.box_name,
             boxLanguage: props.box_language,
             confirm: (fn) => { if (id) confirmers[id] = fn },
+            inside: (fn) => { if (id) insiders[id] = fn },
             signIn: () => { signedIn.value = true; nav.signIn() },
             begin,
             // The QR code to go on, on a phone (Components/FirstStart/PhoneHere.vue): only a run the box holds.

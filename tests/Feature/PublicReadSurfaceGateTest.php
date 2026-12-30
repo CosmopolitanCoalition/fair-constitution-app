@@ -134,6 +134,15 @@ class PublicReadSurfaceGateTest extends TestCase
         $this->assertSame([], $open, 'these drive routes are no longer gated: '.implode(', ', $open));
     }
 
+    /** The gate does nothing in a test request, so this asks it directly. The screen of a box waited at /pair and was sent to the sign-in (2026-12-30). */
+    public function test_setup_lock_lets_a_screen_wait_and_connect_while_the_setup_goes_on_on_a_phone(): void
+    {
+        $allowed = new ReflectionMethod(RedirectIfSetupIncomplete::class, 'allowed');
+        foreach (['/first-start', '/pair', '/pair?code=1', '/pair/screen', '/workspace'] as $path) {
+            $this->assertTrue($allowed->invoke(new RedirectIfSetupIncomplete(), Request::create($path, 'GET')), $path);
+        }
+    }
+
     public function test_setup_lock_allows_every_public_read_page(): void
     {
         $middleware = new RedirectIfSetupIncomplete();

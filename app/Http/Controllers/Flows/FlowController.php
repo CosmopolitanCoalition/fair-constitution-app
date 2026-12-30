@@ -79,7 +79,10 @@ class FlowController extends Controller
         }
         $holder = $host->holder($request, $def);
         if ($holder === null) {
-            return redirect('/login');
+            // The screen that handed the setup to a phone waits and connects at /pair (FirstStart\SetupScreen).
+            $waits = (string) $def['id'] === 'first-start' && app(\App\Services\FirstStart\SetupScreen::class)->state($request) !== 'none';
+
+            return redirect($waits ? '/pair' : '/login');
         }
         try {
             $row = $this->row($request, $def, $holder, false);

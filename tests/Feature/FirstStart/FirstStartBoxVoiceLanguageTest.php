@@ -137,6 +137,19 @@ class FirstStartBoxVoiceLanguageTest extends TestCase
         $this->assertSame(['en_US-ryan-medium', 'fr_FR-siwis-medium', null], $this->voices);
     }
 
+    public function test_a_screen_in_another_language_offers_and_plays_the_voice_of_that_language(): void
+    {
+        $this->app->setLocale('de');
+        $data = app(\App\Services\FirstStart\Steps\VoiceStep::class)->data(new \App\Services\FirstStart\FirstStartContext('box', null, null));
+        $this->assertSame([], $data['voices']);
+        $this->assertSame('de_DE-thorsten-medium', $data['box_voice']);
+        app(\App\Services\Assistant\Voice\SpeechStyle::class)->hear(null);
+        app(\App\Services\Assistant\Voice\SpeechStyle::class)->hear('en_US-ryan-medium');
+        $this->app->setLocale('en');
+        app(\App\Services\Assistant\Voice\SpeechStyle::class)->hear(null);
+        $this->assertSame(['de_DE-thorsten-medium', 'en_US-ryan-medium', null], $this->voices);
+    }
+
     public function test_the_box_limits_its_languages_and_names_the_rest(): void
     {
         config(['assistant.voice.languages' => 'de, fr']);

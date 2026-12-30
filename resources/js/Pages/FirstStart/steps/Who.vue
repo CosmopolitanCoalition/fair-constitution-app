@@ -29,5 +29,5 @@ async function done(v) {
         <p v-if="flow.mine.box_name" class="fs-lede">{{ t('c_firststart.who_done_box', { box: flow.mine.box_name }) }}</p>
         <div class="fs-row"><button data-fs-next type="button" class="fs-btn fs-btn--primary" @click="flow.next()">{{ t('c_firststart.btn_next') }}</button></div>
     </div>
-    <WhoStep v-else :has-owner="flow.signedIn ? true : null" @done="done" />
+    <WhoStep v-else :has-owner="flow.signedIn ? true : null" :inside="flow.inside" @done="done" />
 </template>
