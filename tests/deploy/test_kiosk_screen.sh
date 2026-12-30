@@ -252,7 +252,7 @@ mkdir -p "$APP/scripts" "$APP/kiosk"
 cp "$INSTALL" "$APP/scripts/install-kiosk-display.sh"
 mkdir -p "$APP/scripts/install"; cp "$REPO/scripts/install/setup_txt.sh" "$REPO/scripts/install/setup_text.env" "$APP/scripts/install/"
 cp "$REPO/scripts/kiosk-display.conf.example" "$APP/scripts/"
-cp "$LIB" "$APP/kiosk/screen-wait.sh"; cp "$REPO/kiosk/browser-policy.sh" "$APP/kiosk/"
+cp "$LIB" "$APP/kiosk/screen-wait.sh"; cp "$REPO/kiosk/browser-policy.sh" "$REPO/kiosk/pointer-corner.py" "$APP/kiosk/"
 printf 'APP_KEY=x\nNGINX_HOST_PORT=127.0.0.1:8181\n' > "$APP/.env"
 STAGE="$WS/stage"
 env PATH="$WS/bin:$PATH" STUB_DIR="$WS" STUB_OWNER=roomtester KIOSK_YES=1 KIOSK_USER= sh "$APP/scripts/install-kiosk-display.sh" --stage "$STAGE" > "$WS/out" 2>&1
@@ -367,7 +367,7 @@ cp "$INSTALL" "$APP/scripts/install-kiosk-display.sh"
 mkdir -p "$APP/scripts/install"; cp "$REPO/scripts/install/setup_txt.sh" "$REPO/scripts/install/setup_text.env" "$APP/scripts/install/"
 cp "$REPO/scripts/kiosk-display.conf.example" "$APP/scripts/"
 cp "$REPO/scripts/install/setup_text.env" "$APP/scripts/install/"
-cp "$LIB" "$APP/kiosk/screen-wait.sh"; cp "$REPO/kiosk/browser-policy.sh" "$APP/kiosk/"
+cp "$LIB" "$APP/kiosk/screen-wait.sh"; cp "$REPO/kiosk/browser-policy.sh" "$REPO/kiosk/pointer-corner.py" "$APP/kiosk/"
 printf 'APP_KEY=x\nNGINX_HOST_PORT=8080\n' > "$APP/.env"
 cat > "$WS/bin/id" <<'STUB'
 #!/usr/bin/env bash
@@ -559,7 +559,7 @@ assert_absent "refused from the settings file too" "$WS/log" "remote-debugging"
 # The start program of the installer reads the same setting from /etc/statecraft-kiosk/kiosk.conf.
 WS=$(make_ws 200)
 APP="$WS/app"; mkdir -p "$APP/scripts" "$APP/kiosk"
-cp "$INSTALL" "$APP/scripts/"; mkdir -p "$APP/scripts/install"; cp "$REPO/scripts/install/setup_txt.sh" "$REPO/scripts/install/setup_text.env" "$APP/scripts/install/"; cp "$REPO/scripts/kiosk-display.conf.example" "$APP/scripts/"; cp "$LIB" "$APP/kiosk/"; cp "$REPO/kiosk/browser-policy.sh" "$APP/kiosk/"
+cp "$INSTALL" "$APP/scripts/"; mkdir -p "$APP/scripts/install"; cp "$REPO/scripts/install/setup_txt.sh" "$REPO/scripts/install/setup_text.env" "$APP/scripts/install/"; cp "$REPO/scripts/kiosk-display.conf.example" "$APP/scripts/"; cp "$LIB" "$APP/kiosk/"; cp "$REPO/kiosk/browser-policy.sh" "$REPO/kiosk/pointer-corner.py" "$APP/kiosk/"
 STAGE="$WS/stage"
 env PATH="$WS/bin:$PATH" STUB_DIR="$WS" STUB_OWNER=roomtester KIOSK_YES=1 KIOSK_USER= KIOSK_NODE_URL=http://localhost:8181 sh "$APP/scripts/install-kiosk-display.sh" --stage "$STAGE" > "$WS/out" 2>&1
 CONF="$STAGE/etc/statecraft-kiosk/kiosk.conf"; LAUNCH="$STAGE/usr/local/bin/statecraft-kiosk-browser"
@@ -626,7 +626,7 @@ assert_contains "the display install names the screen share programs" "$INSTALL"
 # The start program of a box with no desktop reads the same function and the setting CAMERA.
 WS=$(make_ws 200 200)
 APP="$WS/app"; mkdir -p "$APP/scripts" "$APP/kiosk"
-cp "$INSTALL" "$APP/scripts/install-kiosk-display.sh"; mkdir -p "$APP/scripts/install"; cp "$REPO/scripts/install/setup_txt.sh" "$REPO/scripts/install/setup_text.env" "$APP/scripts/install/"; cp "$REPO/scripts/kiosk-display.conf.example" "$APP/scripts/"; cp "$LIB" "$APP/kiosk/screen-wait.sh"; cp "$REPO/kiosk/browser-policy.sh" "$APP/kiosk/"
+cp "$INSTALL" "$APP/scripts/install-kiosk-display.sh"; mkdir -p "$APP/scripts/install"; cp "$REPO/scripts/install/setup_txt.sh" "$REPO/scripts/install/setup_text.env" "$APP/scripts/install/"; cp "$REPO/scripts/kiosk-display.conf.example" "$APP/scripts/"; cp "$LIB" "$APP/kiosk/screen-wait.sh"; cp "$REPO/kiosk/browser-policy.sh" "$REPO/kiosk/pointer-corner.py" "$APP/kiosk/"
 printf 'APP_KEY=x\nNGINX_HOST_PORT=127.0.0.1:8181\n' > "$APP/.env"
 STAGE="$WS/stage"
 env PATH="$WS/bin:$PATH" STUB_DIR="$WS" STUB_OWNER=roomtester KIOSK_YES=1 KIOSK_USER= sh "$APP/scripts/install-kiosk-display.sh" --stage "$STAGE" > "$WS/out" 2>&1
@@ -678,7 +678,7 @@ fi
 echo "(17) the lock rule follows the desk tool port"
 WS=$(make_ws 200 200)
 APP="$WS/app"; mkdir -p "$APP/scripts" "$APP/kiosk"
-cp "$INSTALL" "$APP/scripts/install-kiosk-display.sh"; mkdir -p "$APP/scripts/install"; cp "$REPO/scripts/install/setup_txt.sh" "$REPO/scripts/install/setup_text.env" "$APP/scripts/install/"; cp "$REPO/scripts/kiosk-display.conf.example" "$APP/scripts/"; cp "$LIB" "$APP/kiosk/screen-wait.sh"; cp "$REPO/kiosk/browser-policy.sh" "$APP/kiosk/"
+cp "$INSTALL" "$APP/scripts/install-kiosk-display.sh"; mkdir -p "$APP/scripts/install"; cp "$REPO/scripts/install/setup_txt.sh" "$REPO/scripts/install/setup_text.env" "$APP/scripts/install/"; cp "$REPO/scripts/kiosk-display.conf.example" "$APP/scripts/"; cp "$LIB" "$APP/kiosk/screen-wait.sh"; cp "$REPO/kiosk/browser-policy.sh" "$REPO/kiosk/pointer-corner.py" "$APP/kiosk/"
 printf 'APP_KEY=x\nNGINX_HOST_PORT=127.0.0.1:8181\n' > "$APP/.env"
 STAGE="$WS/stage"
 stage_install() { env PATH="$WS/bin:$PATH" STUB_DIR="$WS" STUB_OWNER=roomtester KIOSK_YES=1 KIOSK_USER= sh "$APP/scripts/install-kiosk-display.sh" --stage "$STAGE" > "$WS/out" 2>&1; }

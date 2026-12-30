@@ -123,7 +123,7 @@ echo "(7) the screen"
 A=$(mktemp -d); mkdir -p "$A/app/scripts/install" "$A/app/kiosk"
 cp "$REPO/scripts/install-kiosk-display.sh" "$REPO/scripts/kiosk-display.conf.example" "$A/app/scripts/"
 cp "$REPO/scripts/install/"{setup_txt.sh,setup_text.env,box-devices.sh} "$A/app/scripts/install/"
-cp "$REPO/kiosk/"{screen-wait.sh,browser-policy.sh} "$A/app/kiosk/"
+cp "$REPO/kiosk/"{screen-wait.sh,browser-policy.sh,pointer-corner.py} "$A/app/kiosk/"
 kiosk() { env KIOSK_YES=1 KIOSK_USER=anna sh "$A/app/scripts/install-kiosk-display.sh" --stage "$A/s" "$@" > "$A/out" 2>&1; }
 kiosk; assert_eq "the staged install of the screen ends with 0" "$?" 0
 assert_contains "the account of the screen gets the drives" "$A/s/$POLKIT" 'subject.user === "anna"'
