@@ -26,7 +26,8 @@ const busy = computed(() => props.box.busy.value)
 const lines = computed(() => (login.value.addresses || []).map((a) => `ssh ${login.value.port === 22 ? '' : `-p ${login.value.port} `}${login.value.account}@${a}`))
 /* The text of the QR code. The phone shows it as plain text to copy. */
 const all = computed(() => (key.value && password.value && lines.value.length
-    ? `Statecraft remote login\nssh ${login.value.account}@${login.value.addresses[0]} -p ${login.value.port}\nPassword: ${password.value}\nKey:\n${key.value.trim()}`
+    ? [t('c_personal.bxc_login_title'), `ssh ${login.value.account}@${login.value.addresses[0]} -p ${login.value.port}`,
+        `${t('c_personal.bxc_password')} ${password.value}`, `${t('c_personal.bxc_key_label')}:`, key.value.trim()].join('\n')
     : ''))
 /* The box took the choice, and remote login is still off. */
 const failed = computed(() => turnedOn.value && !state.value.asked && !login.value.on)

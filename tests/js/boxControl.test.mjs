@@ -50,7 +50,7 @@ test('one tap turns remote login on and shows the ssh line and the password', as
     assert.equal(textIn(p.has('data-ssh')[0]).trim(), 'ssh statecraft@192.168.1.20');
     assert.equal(textIn(p.has('data-password')[0]).trim(), 'abcde-fghjk-mnpqr-stuvw');
     // The QR code holds exactly this text. The key as text shows only when the person asks for it.
-    const text = `Statecraft remote login\nssh statecraft@192.168.1.20 -p 22\nPassword: abcde-fghjk-mnpqr-stuvw\nKey:\n${KEY.trim()}`;
+    const text = `Remote login\nssh statecraft@192.168.1.20 -p 22\nPassword: abcde-fghjk-mnpqr-stuvw\nLogin key:\n${KEY.trim()}`;
     const code = encode(text);
     assert.ok(code.version <= 20, 'version ' + code.version);
     const svg = p.m.find((n) => n.tag === 'svg' && n.props?.['aria-label'] === en('qr_title'))[0];

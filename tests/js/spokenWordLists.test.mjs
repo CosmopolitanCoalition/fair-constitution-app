@@ -217,6 +217,7 @@ const OTHER_PATTERNS = {
     'Assistant/HostHealth.php': 1, // a line of /proc/meminfo
     'Assistant/Publish/PostDraftShape.php': 1, // the marks around the answer of a model
     'Assistant/ReadContent.php': 2, // the mark of a tool result
+    'Assistant/Voice/VoiceLicences.php': 1, // the file name of a voice
     'Assistant/Voice/VoiceConfirm.php': 2, // answer texts of the box, not words a person says
     'Devices/DeviceDisplay.php': 3, // web addresses
     'Devices/Discovery/DeviceDiscovery.php': 1, // web addresses

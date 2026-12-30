@@ -19,6 +19,8 @@ const ALLOW = [
     { file: /./, text: /^HTTP \{\}$/, why: 'an HTTP status code, the same in every language' },
     { file: /./, text: /^\{\} UTC$/, why: 'the time zone code' },
     { file: /./, text: /^docker (compose|info)\b|^python -m |^powershell -/, why: 'a command to copy' },
+    { file: /^Components\/Box\/BoxRemoteLogin\.vue$/, text: /^ssh \{\}/, why: 'a command to copy' },
+    { file: /^lib\/protomapsBasemap\.js$/, text: /^Basemap © /, why: 'the credit line that the licence of the map asks for' },
     { file: /./, text: /geoboundaries\.org|leafletjs\.com/, why: 'the credit line of the map data or of the map library' },
     { file: /./, text: /^name@example\.org$/, why: 'an example address' },
     { file: /^Components\/Organizations\/CoDetScale\.vue$/, text: /max\(1, round\(/, why: 'a formula' },

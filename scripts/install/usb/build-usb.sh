@@ -275,8 +275,9 @@ if [ "${CGA_USB_VOICE:-1}" = 1 ] && [ "$DRY" != 1 ]; then
   voice="$(bash -c '. "$1"; cga_piper_voice 8192' _ "$REPO/scripts/install/light_lib.sh" 2>/dev/null)"
   rm -rf "$P/voice"
   # No voice goes on an image that people pass on without a row in voice_licences.tsv.
-  bash -c '. "$1"; cga_voice_licensed "$2" "$3"' _ "$REPO/scripts/install/light_lib.sh" "$voice" "$REPO/scripts/install/voice_licences.tsv" \
-    || die 6 "$(txt S0_1_stick_voice_no_licence "the voice {VOICE} has no licence row in scripts/install/voice_licences.tsv, so it does not go on the image" '{VOICE}' "$voice")"
+  licences="$REPO/scripts/install/voice_licences.tsv"
+  bash -c '. "$1"; cga_voice_licensed "$2" "$3"' _ "$REPO/scripts/install/light_lib.sh" "$voice" "$licences" \
+    || die 6 "$licences: $voice"
   if [[ $voice =~ ^[A-Za-z0-9_-]{3,60}$ ]] && docker image inspect "$VOICE_IMAGE" >/dev/null 2>&1; then
     mkdir -p "$P/voice"
     if docker run --rm --network none --entrypoint tar -v "$(basename "$APP_DIR_BOX")_voice_piper:/d:ro" "$VOICE_IMAGE" -C /d -cf - "$voice.onnx" "$voice.onnx.json" 2>/dev/null | tar -xf - -C "$P/voice" 2>/dev/null \

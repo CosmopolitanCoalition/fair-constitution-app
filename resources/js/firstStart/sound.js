@@ -230,7 +230,7 @@ async function postWav(url, body) {
         headers: { Accept: 'audio/wav', 'Content-Type': 'application/json', ...csrfHeaders() },
         body: JSON.stringify(body),
     });
-    if (r.status === 204) throw Object.assign(new Error('a newer line came first'), { dropped: true });
+    if (r.status === 204) throw Object.assign(new Error('dropped'), { dropped: true });
     if (r.status === 409) {
         let d = {};
         try { d = await r.json(); } catch { d = {}; }
