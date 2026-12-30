@@ -117,6 +117,7 @@ def state():
         if lines and "STOPPED:" in lines[-1] and ready == "failed":
             out["step"] = "stopped"
             out["stopped"] = "start"
+            out["at"] = {1: "database", 2: "parts", 3: "voice"}.get(steps()[0], "")
             out["line"] = lines[-1].split("STOPPED:", 1)[1].strip()[:160]
         return out
     out["quiet"] = int(age)
@@ -170,6 +171,7 @@ li.now{color:var(--ink);font-weight:600}
 li.now i{border-color:var(--gold);border-top-color:transparent;animation:t 1s linear infinite}
 @keyframes t{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){li.now i{animation:none;background:var(--gold)}}
+li.halt{color:var(--ink);font-weight:600}li.halt i{border-color:#9b2c1f;background:#9b2c1f}
 li small{font-weight:400;color:var(--soft);font-size:.8em}
 .facts{display:flex;justify-content:space-between;gap:1em;flex-wrap:wrap;font-variant-numeric:tabular-nums;color:var(--soft);font-size:.85em;border-top:1px solid var(--line);padding-top:.7em}
 .line{font:400 .6em/1.4 "DejaVu Sans Mono",monospace;color:var(--soft);margin:.6em 0 0;min-height:1.4em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
@@ -192,16 +194,16 @@ function unit(n,u){return new Intl.NumberFormat(B.lang,{style:"unit",unit:u,unit
 var since=Date.now(),last="";
 function time(s){s=Math.max(0,Math.round(s));var m=Math.floor(s/60);return m?unit(m,"minute")+" "+unit(s%60,"second"):unit(s,"second");}
 function paint(s){
-  var at=STEPS.map(function(x){return x[0]}).indexOf(s.step); if(s.step==="system")at=1; if(s.step==="stopped")at=-1;
+  var at=STEPS.map(function(x){return x[0]}).indexOf(s.step); if(s.step==="system")at=1; var halt=s.step==="stopped"; if(halt)at=STEPS.map(function(x){return x[0]}).indexOf(s.at);
   if(s.step!==last){last=s.step;since=Date.now();}
   var ol=document.getElementById("steps");ol.textContent="";
-  STEPS.forEach(function(x,i){var li=document.createElement("li");li.className=i<at?"was":i===at?"now":"";
+  STEPS.forEach(function(x,i){var li=document.createElement("li");li.className=i<at?"was":i===at?(halt?"halt":"now"):"";
     var d=document.createElement("i"),t=document.createElement("span");t.textContent=x[1];
-    if(i===at){var n=x[2];if(x[0]==="parts"&&s.sub)n=w("st_sub",{N:String(s.sub),WHAT:w("st_sub"+s.sub)});if(n){var sm=document.createElement("small");sm.textContent=" "+n;t.appendChild(sm);}}
+    if(i===at&&!halt){var n=x[2];if(x[0]==="parts"&&s.sub)n=w("st_sub",{N:String(s.sub),WHAT:w("st_sub"+s.sub)});if(n){var sm=document.createElement("small");sm.textContent=" "+n;t.appendChild(sm);}}
     li.appendChild(d);li.appendChild(t);ol.appendChild(li);});
   var warn=document.getElementById("warn");
-  if(s.step==="stopped"){warn.hidden=false;warn.textContent=(s.stopped==="disk"?w("st_disk")+" ":"")+w("st_stopped");}else warn.hidden=true;
-  document.getElementById("run").textContent=w("st_run",{TIME:time((Date.now()-since)/1000)});
+  if(halt){warn.hidden=false;warn.textContent=(s.stopped==="disk"?w("st_disk")+" ":"")+w("st_stopped");}else warn.hidden=true;
+  document.getElementById("run").textContent=halt?"":w("st_run",{TIME:time((Date.now()-since)/1000)});
   var q=document.getElementById("quiet");
   if(s.quiet===null||s.quiet===undefined)q.textContent="";
   else{q.textContent=w("st_quiet",{TIME:time(s.quiet)});q.className=s.quiet>300?"warn":"";}

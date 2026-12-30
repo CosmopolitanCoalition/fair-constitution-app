@@ -112,7 +112,9 @@ for u in statecraft-ready.service statecraft-install.service statecraft-install-
 done
 in_root systemctl enable statecraft-ready.service statecraft-install.service statecraft-install-screen.service statecraft-preload.service >/dev/null 2>&1
 
-if [ ! -f "$M/screen" ]; then
+# The programs of the screen come from the code. A change in them makes them again.
+screen_sum="$(cd "$R$app_dir" && cat scripts/install-kiosk-display.sh $(find kiosk -type f | sort) $(find scripts/install -maxdepth 1 -name 'setup_text*.env' | sort) | sha256sum | cut -d' ' -f1)"
+if [ "$(cat "$M/screen" 2>/dev/null)" != "$screen_sum" ]; then
   say "[root 4/6] The screen of the box"
   in_root env KIOSK_YES=1 KIOSK_USER="$account" KIOSK_NODE_URL=http://localhost:8080 sh "$app_dir/scripts/install-kiosk-display.sh" || true
   [ -f "$R/etc/systemd/system/statecraft-kiosk.service" ] || { echo "ready-root: the screen service was not written" >&2; exit 1; }
@@ -124,7 +126,7 @@ if [ ! -f "$M/screen" ]; then
     mkdir -p "$R/etc/systemd/system/$u.d"
     printf '[Unit]\nConditionKernelCommandLine=!boot=live\n' > "$R/etc/systemd/system/$u.d/10-not-from-stick.conf"
   done
-  : > "$M/screen"
+  printf '%s\n' "$screen_sum" > "$M/screen"
 fi
 
 if [ ! -f "$M/docker" ]; then

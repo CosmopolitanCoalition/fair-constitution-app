@@ -10,6 +10,7 @@
 #   (3) step 2 put the voice in the list and wrote its limit: step 3 keeps that limit
 #   (4) the facts cannot be read: the start goes on, and step 2 gets empty facts
 #   (5) the light install: no voice name, no step 3
+#   (5b) full was chosen on a PC with too little memory: the light install starts
 #   (6) a box with no voice files: no voice name, no step 3
 #   (7) a start that stopped in step 2 goes on at the next start with the kept facts
 #   (8) an error of the voice in step 3 does not stop the box
@@ -120,6 +121,17 @@ D="$(make_box five)"; mkdir -p "$(state "$D")"; echo light > "$(state "$D")/kind
 eq "exit 0" "$(start_box "$D")" 0
 eq "step 2 gets no voice" "$(sed -n 's/^speech=//p' "$D/got")" unset
 eq "no voice starts" "$(ups "$D")" 0
+
+echo "== (5b) the full install on a PC that is too small for it =="
+for mb in 4381 5099 5100; do
+  D="$(make_box "small$mb")"; mkdir -p "$(state "$D")"; echo full > "$(state "$D")/kind"
+  sed -i 's/^LIGHT_VERSION=$/LIGHT_VERSION=usb-0123abcd/' "$D/root/opt/statecraft-ready/ready.conf"
+  cp "$(dirname "$SCRIPT")/../light_lib.sh" "$D/root/opt/statecraft-ready/light_lib.sh"
+  eq "exit 0" "$(start_box "$D" CGA_HOST_MB=$mb)" 0
+  want=light; [[ $mb -lt 5100 ]] || want=full
+  has "$mb MB starts the $want install" "$D/got" "--$want"
+  eq "the box keeps the kind $want" "$(cat "$(state "$D")/kind")" "$want"
+done
 
 echo "== (6) no voice files =="
 D="$(make_box six "")"

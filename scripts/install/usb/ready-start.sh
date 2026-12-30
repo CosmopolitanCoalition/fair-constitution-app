@@ -94,6 +94,12 @@ if [ ! -f "$STATE/start.done" ]; then
     KIND="$(cd "$APP" && bash -c '. "$1"; cga_install_mode "$(cga_host_mb)" 80' _ "$P/light_lib.sh" 2>/dev/null)"
   fi
   [ "$KIND" = light ] || KIND=full
+  # The parts of the full install need 5100 MB only to start (ready-server.py has the same number). A PC
+  # below it, also a disk that moved to a smaller PC, gets the light install, so the box always starts.
+  if [ "$KIND" = full ] && [ -n "$LIGHT_VERSION" ] && [ -f "$P/light_lib.sh" ]; then
+    HOST_MB="$(bash -c '. "$1"; cga_host_mb' _ "$P/light_lib.sh" 2>/dev/null)"
+    if [ "${HOST_MB:-0}" -gt 0 ] && [ "$HOST_MB" -lt 5100 ]; then say "This PC has $HOST_MB MB of memory: the light install is used."; KIND=light; fi
+  fi
   printf '%s\n' "$KIND" > "$STATE/kind"
   say "[2/3] Starting Statecraft ($KIND install) ($(( ($(date +%s) - T0) )) s)"
   mkdir -p "$(dirname "$SUDOERS")"

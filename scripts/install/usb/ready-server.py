@@ -97,10 +97,15 @@ def memory_mb():
     return 0
 
 
+# The parts of the full install need this much memory only to start (get-started.sh, the floors of its
+# memory plan). Below it the full install cannot start, so it is not a choice. ready-start.sh has the same number.
+FULL_MIN_MB = 5100
+
+
 def options():
     mb = memory_mb()
     return {"memory_mb": mb, "suggest_kind": "full" if mb >= 6261 else "light",
-            "map_none": has_nomap(), "need_here": need_bytes("here"), "need_none": need_bytes("none")}
+            "full_fits": mb >= FULL_MIN_MB, "map_none": has_nomap(), "need_here": need_bytes("here"), "need_none": need_bytes("none")}
 
 
 def text(cmd):
@@ -254,6 +259,8 @@ class Page(http.server.BaseHTTPRequestHandler):
             kind = str(body.get("kind", "auto"))
             if kind not in ("full", "light"):
                 kind = "auto"
+            if kind == "full" and memory_mb() < FULL_MIN_MB:
+                kind = "light"
             where = "none" if body.get("map") == "none" and has_nomap() else "here"
             match = [d for d in disks() if d["disk"] == disk and d["bytes"] >= need_bytes(where)]
             if not match:

@@ -140,7 +140,7 @@
     failed_note: "The disk may have a fault. Choose a disk and try again.", try_again: "Try again"
   };
   var words = { en: EN }, languages = [{ code: "en", name: "English", dir: "ltr" }];
-  var kind = null, picked = false, map = "here", opts = { suggest_kind: "full", map_none: false, need_here: 0, need_none: 0 };
+  var kind = null, picked = false, map = "here", opts = { suggest_kind: "full", full_fits: true, map_none: false, need_here: 0, need_none: 0 };
   var lang = "en", disk = null, list = [], need = 0, started = 0, firstPct = null, timer = null;
   function $(id) { return document.getElementById(id); }
   function w(key, map) {
@@ -233,11 +233,11 @@
     var d = list.filter(function (x) { return x.disk === disk; })[0], room = d ? d.bytes : 0;
     var hereFits = !opts.need_here || room >= opts.need_here;
     // The install that suits this PC is the choice until the person makes one.
-    if (!picked) kind = opts.suggest_kind;
+    if (!picked || (kind === "full" && !opts.full_fits)) kind = opts.suggest_kind;
     if (!opts.map_none) map = "here"; else if (!hereFits) map = "none";
     var k = $("kinds"), m = $("maps"); k.textContent = ""; m.textContent = "";
     ["full", "light"].forEach(function (v) {
-      option(k, kind === v, w("kind_" + v), w("kind_" + v + "_note"), opts.suggest_kind === v ? w("suggested") : "", false,
+      option(k, kind === v, w("kind_" + v), w("kind_" + v + "_note"), opts.suggest_kind === v ? w("suggested") : "", v === "full" && !opts.full_fits,
         function () { kind = v; picked = true; keep(paintChoices); });
     });
     $("g-map").hidden = m.hidden = !opts.map_none;

@@ -36,3 +36,9 @@ test('the getting-ready page takes each text from the book of words', () => {
     for (const key of ['st_network', 'st_docker', 'st_database', 'st_parts', 'st_voice', 'st_done', 'st_sub1', 'st_sub5']) assert.ok(book.words.en[key], key);
     assert.doesNotMatch(script, /textContent="[A-Za-z]/);
 });
+
+test('the installer and the first start use one number for the memory that the full install needs', () => {
+    const min = read('ready-server.py').match(/^FULL_MIN_MB = (\d+)$/m)[1];
+    assert.ok(read('ready-start.sh').includes(`"$HOST_MB" -lt ${min} ]`));
+    assert.match(page, /v === "full" && !opts\.full_fits/);
+});
