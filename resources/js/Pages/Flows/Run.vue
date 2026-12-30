@@ -763,8 +763,12 @@ const keepPageStill = () => { if (window.scrollX || window.scrollY) window.scrol
 // The stage scrolls up and down only.
 const keepStageStraight = () => { if (stageEl.value?.scrollLeft) stageEl.value.scrollLeft = 0 }
 
+/* Back from the next page can show this page again as it was left: faded out and blank. It loads again. */
+const onShownAgain = (e) => { if (e.persisted && leaving.value) window.location.reload() }
+
 onMounted(() => {
     document.documentElement.classList.add('fs-on')
+    window.addEventListener('pageshow', onShownAgain)
     if (welcome) {
         // The first start is on screen: the "back to the first start" note of another page is done.
         try { sessionStorage.removeItem('fs-return') } catch { /* no storage: nothing to clear */ }
@@ -797,6 +801,7 @@ onBeforeUnmount(() => {
     follower.stop()
     document.documentElement.classList.remove('fs-on')
     sizeOff?.()
+    window.removeEventListener('pageshow', onShownAgain)
     window.removeEventListener('keydown', onKey, true)
     window.removeEventListener('pointerdown', onPointer, true)
     if (welcome) window.removeEventListener('scroll', keepPageStill)
