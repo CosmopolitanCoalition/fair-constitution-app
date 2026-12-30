@@ -1786,7 +1786,7 @@
   },
   "amd_tabs_hint": {
     "status": "machine",
-    "provider": "second-pass:claude-sonnet-5-6",
+    "provider": "plan:claude-sonnet-5-6",
     "second_pass_reason": "The example label \"Mail\" was left in English."
   },
   "amd_title": {

@@ -1,0 +1,6 @@
+{
+  "note_lan": "Esta ligazón usa o enderezo da túa rede doméstica para que os teléfonos poidan abrila.",
+  "note_localhost_only": "Esta ligazón só funciona neste ordenador. Abre esta páxina desde o enderezo da rede doméstica ou configura o acceso desde fóra.",
+  "qr_label": "Código QR da ligazón do fogar",
+  "qr_summary": "Mostrar a ligazón como código QR"
+}

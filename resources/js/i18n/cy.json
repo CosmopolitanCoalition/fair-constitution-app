@@ -1,21 +1,24 @@
 {
-  "app": {
-    "name": "World of Statecraft",
-    "skip": "Neidio i'r cynnwys prif"
-  },
-  "header": {
-    "language": "Iaith",
-    "persona": "Persona a rôl weithredol"
-  },
-  "nav": {
-    "home": "Hafan"
-  },
-  "footer": {
-    "audit": "Archwiliad #{n} · cadwynol"
-  },
-  "demo": {
-    "label": "Rheoliadau mock-up — demo yn unig, nid rhan o'r cais",
-    "rtl": "Trosi RTL",
-    "pseudo": "Lle-ffug"
-  }
+    "app": {
+        "name": "World of Statecraft",
+        "skip": "Neidio i'r prif gynnwys"
+    },
+    "header": {
+        "language": "Iaith",
+        "persona": "Persona a rôl weithredol"
+    },
+    "nav": {
+        "home": "Tudalen gartref"
+    },
+    "footer": {
+        "audit": "Archwiliad rhif {n} · yn y gadwyn"
+    },
+    "demo": {
+        "label": "Rheolyddion y ffug-lun: ar gyfer y demo yn unig, nid rhan o'r ap",
+        "rtl": "Troi o'r dde i'r chwith",
+        "pseudo": "Iaith ffug",
+        "session_notice_title": "Byd arddangos",
+        "session_notice_body": "Mae pob newid a wnewch yma yn real ar gyfer y sesiwn hon yn unig. Mae'n cael ei ddadwneud pan fyddwch yn allgofnodi neu pan ddaw'r sesiwn i ben.",
+        "session_notice_dismiss": "Cau"
+    }
 }

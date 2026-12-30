@@ -1,7 +1,20 @@
 {
-  "association_scope": "Näidatakse teie elukoha assotsiatsioonide arutelusid.",
-  "governance": "Juhtimise arutelud",
+  "association_scope": "Näidatakse arutelusid kohtadest, kuhu sa elukoha järgi kuulud.",
+  "governance": "Valitsemise arutelud",
+  "live_rooms": "Otseruumid",
   "messages": "Sõnumid",
+  "person_picker.change": "Muuda",
+  "person_picker.chosen": "Valitud",
+  "person_picker.count": "Leiti {count} inimene | Leiti {count} inimest",
+  "person_picker.failed": "Otsingut ei saanud laadida. Proovi uuesti.",
+  "person_picker.label": "Leia inimene",
+  "person_picker.more": "Sobivaid inimesi on rohkem. Kirjuta nimest pikem osa.",
+  "person_picker.none": "Kedagi ei leitud",
+  "person_picker.placeholder": "Kirjuta nimi",
+  "person_picker.remove": "Eemalda {name}",
+  "person_picker.remove_short": "Eemalda",
+  "person_picker.results": "Leitud inimesed",
+  "person_picker.searching": "Otsitakse…",
   "public": "Avalikud arutelud",
   "title": "Kogukond"
 }

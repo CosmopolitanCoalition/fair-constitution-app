@@ -438,7 +438,7 @@
   "amd_source_household": "Modo del hogar",
   "amd_source_person": "Cambiado por usted",
   "amd_tabs": "Pestañas",
-  "amd_tabs_hint": "Una pestaña por línea: una etiqueta, una barra vertical y luego la página. Por ejemplo: Correo | /workspace/inbox",
+  "amd_tabs_hint": "Una pestaña en cada línea: un nombre, una barra vertical y luego la página. Por ejemplo: Correo {'|'} /workspace/inbox",
   "amd_title": "Modos del asistente",
   "amd_title_hint": "Disposiciones de pantalla y palabras preparadas para cada modo del asistente.",
   "amd_tools": "Herramientas que probar primero",

@@ -1,0 +1,10 @@
+{
+  "file_private": "Senda þessum hnúti í trúnaði",
+  "github_notice": "Hægt er að opna ábendingar um hugbúnaðinn á GitHub fyrir forritarana. Þú ferð yfir málið og sendir það inn þar með GitHub-aðgangi. Mál á GitHub geta verið opinber: skrifaðu aðeins um hugbúnaðinn og ekki einkaskilaboð, lykilorð eða persónuupplýsingar.",
+  "guest_edit": "Þú getur skrifað ábendinguna þína hér fyrir neðan. Til að senda hana í trúnaði til þessa hnúts skaltu skrá þig inn með hnappinum hér fyrir neðan; drögin þín fylgja þér til baka.",
+  "long_report": "Afritaðu þessar upplýsingar áður en þú opnar GitHub",
+  "long_report_hint": "Þessi ábending er of löng fyrir útfylltan tengil. Veldu og afritaðu allar þessar upplýsingar og límdu þær svo í lýsingu málsins á GitHub. Öll ábendingin þín er geymd hér.",
+  "open_github": "Opna mál á GitHub",
+  "sign_in_private": "Skrá inn til að senda í trúnaði",
+  "storage_unavailable": "Vafrinn þinn gat ekki geymt þessi drög fyrir innskráningu. Afritaðu ábendinguna þína áður en þú notar innskráningartengilinn efst á síðunni."
+}

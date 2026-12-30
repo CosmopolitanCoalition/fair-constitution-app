@@ -1,0 +1,10 @@
+{
+  "file_private": "Presentar en privado neste nodo",
+  "github_notice": "Os informes sobre o programa pódense abrir en GitHub para as persoas que o desenvolven. Alí revisarás e enviarás a incidencia cunha conta de GitHub. As incidencias de GitHub poden ser públicas: inclúe só detalles do programa, non mensaxes privadas, contrasinais nin información persoal.",
+  "guest_edit": "Podes escribir abaixo o teu informe. Para envialo en privado a este nodo, inicia sesión co botón de abaixo; o teu borrador volverá contigo.",
+  "long_report": "Copia estes detalles antes de abrir GitHub",
+  "long_report_hint": "Este informe é longo de máis para unha ligazón xa cuberta. Selecciona e copia todos estes detalles e despois pégaos na descrición da incidencia de GitHub. O teu informe completo consérvase aquí.",
+  "open_github": "Abrir unha incidencia en GitHub",
+  "sign_in_private": "Iniciar sesión para presentar en privado",
+  "storage_unavailable": "O teu navegador non puido conservar este borrador para o inicio de sesión. Copia o teu informe antes de usar a ligazón Iniciar sesión da parte de arriba da páxina."
+}

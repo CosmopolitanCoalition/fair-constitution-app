@@ -438,7 +438,7 @@
   "amd_source_household": "Chế độ của hộ gia đình",
   "amd_source_person": "Bạn đã thay đổi",
   "amd_tabs": "Thẻ",
-  "amd_tabs_hint": "Mỗi dòng một thẻ: nhãn, dấu gạch đứng, rồi trang. Ví dụ: Thư | /workspace/inbox",
+  "amd_tabs_hint": "Mỗi dòng một thẻ: nhãn, một dấu gạch đứng, rồi đến trang. Ví dụ: Thư {'|'} /workspace/inbox",
   "amd_title": "Chế độ của trợ lý",
   "amd_title_hint": "Bố cục màn hình và các từ ưu tiên nghe cho từng chế độ của trợ lý.",
   "amd_tools": "Công cụ thử trước",

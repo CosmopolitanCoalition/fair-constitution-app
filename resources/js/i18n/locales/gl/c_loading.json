@@ -1,8 +1,10 @@
 {
-  "dismiss": "Descartar",
-  "failed": "Non se puido completar a solicitude. Tente de novo.",
+  "dismiss": "Pechar",
+  "failed": "Non se puido completar a solicitude. Téntao de novo.",
+  "go_back": "Volver",
+  "home": "Inicio",
   "loading": "Cargando…",
-  "refresh": "Actualice para tentar de novo",
-  "slow": "Aínda cargando…",
+  "refresh": "Actualiza a páxina para tentalo de novo",
+  "slow": "Aínda está a cargar…",
   "start_failed": "Non se puido abrir a páxina."
 }

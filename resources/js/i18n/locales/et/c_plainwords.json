@@ -1,0 +1,19 @@
+{
+  "board_seat": "Nõukogu mandaat",
+  "cite_finalist_cutoff": "CLK-21 · finalistide valimise tähtaeg",
+  "cite_finalist_cutoff_art": "CLK-21 · finalistide valimise tähtaeg · Art. II §2",
+  "cite_reg_closed": "CLK-18 · suletakse finalistide valimise tähtajal · avatakse uuesti, kui tulemused on kinnitatud",
+  "cite_reg_open": "CLK-18 · avatud alates viimaste tulemuste kinnitamisest",
+  "codet_below_first": "0 (alla esimese töötajate mandaadi)",
+  "codet_owner_seats": "omanike mandaadid",
+  "codet_w_means": "W on töötajate arv. Valem kehtib alates {min} töötajast. | W on töötajate arv. Valem kehtib alates {min} töötajast.",
+  "codet_worker_seats": "töötajate mandaadid",
+  "holder_organization": "Organisatsioon",
+  "holder_person": "Inimene",
+  "holder_place": "Koht",
+  "none": "Puudub",
+  "not_counted": "Pole loetud",
+  "not_set": "Määramata",
+  "profile_short": "Profiil …{ref}",
+  "structure_chip": "Struktuur: {name}"
+}

@@ -1,0 +1,18 @@
+{
+  "back_home": "Joan hasierako orrira",
+  "back_to": "Atzera: {name}",
+  "broken_body": "Zerbitzariaren errua da, ez zurea.",
+  "broken_title": "Zerbait gaizki joan da zerbitzari honetan",
+  "busy_body": "Zerbitzariaren errua da, ez zurea. Laster itzuliko da.",
+  "busy_title": "Zerbitzari hau lanpetuta dago edo eguneratzen ari da",
+  "closed_body": "Badagoela ikus dezakezu, baina ezin duzu ireki.",
+  "closed_title": "Orri hau itxita dago zuretzat",
+  "closed_who": "Norentzat den, haiek bakarrik ireki dezakete: adibidez, zerbitzari honen jabeak, zerbitzariaren etxeko edo erakundeko kide batek, edo kargu bat duen pertsonak. Eskatu haietako bati zu gehitzeko.",
+  "go_back": "Joan atzera",
+  "missing_body": "Baliteke helbidea zaharra izatea, edo idazketa-akats bat izatea.",
+  "missing_next": "Itzuli espazio honen hasierara eta ireki orria bertako menutik.",
+  "missing_title": "Orri hau ez dago hemen",
+  "sign_in": "Hasi saioa",
+  "try_again": "Saiatu berriro",
+  "try_again_note": "Saiatu berriro minutu bat barru. Gertatzen jarraitzen badu, esan zerbitzari honen jabeari."
+}

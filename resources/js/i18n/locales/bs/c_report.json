@@ -1,0 +1,10 @@
+{
+  "file_private": "Podnesi privatno ovom čvoru",
+  "github_notice": "Izvještaji o softveru mogu se otvoriti za programere na stranici GitHub. Tamo ćete prijavu pregledati i poslati s GitHub računom. Prijave na stranici GitHub mogu biti javne: navedite samo podatke o softveru, bez privatnih poruka, lozinki i ličnih podataka.",
+  "guest_edit": "Svoj izvještaj možete napisati ispod. Da biste ga privatno poslali ovom čvoru, prijavite se dugmetom ispod; vaša skica će se vratiti s vama.",
+  "long_report": "Kopirajte ove podatke prije otvaranja stranice GitHub",
+  "long_report_hint": "Ovaj izvještaj je predug za unaprijed popunjen link. Označite i kopirajte sve ove podatke, pa ih zalijepite u opis prijave na stranici GitHub. Vaš cijeli izvještaj ostaje sačuvan ovdje.",
+  "open_github": "Otvori prijavu na GitHub",
+  "sign_in_private": "Prijavi se za privatno podnošenje",
+  "storage_unavailable": "Vaš preglednik nije mogao sačuvati ovu skicu za prijavu. Kopirajte svoj izvještaj prije nego što otvorite link Prijavi se na vrhu stranice."
+}

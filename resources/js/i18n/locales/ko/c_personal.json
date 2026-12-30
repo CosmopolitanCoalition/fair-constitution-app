@@ -438,7 +438,7 @@
   "amd_source_household": "가정 모드",
   "amd_source_person": "내가 변경함",
   "amd_tabs": "탭",
-  "amd_tabs_hint": "한 줄에 탭 하나를 쓰세요. 라벨, 세로줄, 페이지 순서입니다. 예: Mail | /workspace/inbox",
+  "amd_tabs_hint": "한 줄에 탭을 하나씩 쓰세요: 이름, 세로줄, 페이지 순서입니다. 예: 메일 {'|'} /workspace/inbox",
   "amd_title": "어시스턴트 모드",
   "amd_title_hint": "어시스턴트 모드별 화면 배치와 먼저 들을 말입니다.",
   "amd_tools": "먼저 써 볼 도구",

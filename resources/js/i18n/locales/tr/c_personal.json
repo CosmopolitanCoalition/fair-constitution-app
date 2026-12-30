@@ -438,7 +438,7 @@
   "amd_source_household": "Hane kipi",
   "amd_source_person": "Siz değiştirdiniz",
   "amd_tabs": "Sekmeler",
-  "amd_tabs_hint": "Her satıra bir sekme: etiket, dikey çizgi, sonra sayfa. Örneğin: Posta | /workspace/inbox",
+  "amd_tabs_hint": "Her satıra bir sekme: bir etiket, bir çubuk, sonra sayfa. Örneğin: Posta {'|'} /workspace/inbox",
   "amd_title": "Asistan kipleri",
   "amd_title_hint": "Her asistan kipi için ekran düzenleri ve öncelikli sözler.",
   "amd_tools": "Önce denenecek araçlar",

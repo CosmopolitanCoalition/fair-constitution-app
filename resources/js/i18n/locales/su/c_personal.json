@@ -438,7 +438,7 @@
   "amd_source_household": "Mode rumah tangga",
   "amd_source_person": "Dirobah ku anjeun",
   "amd_tabs": "Tab",
-  "amd_tabs_hint": "Hiji tab dina unggal baris: labél, garis nangtung, tuluy kaca. Contona: Surélék | /workspace/inbox",
+  "amd_tabs_hint": "Hiji tab dina unggal baris: labél, garis nangtung, tuluy kacana. Contona: Surat {'|'} /workspace/inbox",
   "amd_title": "Mode asistén",
   "amd_title_hint": "Tata letak layar jeung kecap anu disiapkeun pikeun unggal mode asistén.",
   "amd_tools": "Pakakas anu dicoba heula",

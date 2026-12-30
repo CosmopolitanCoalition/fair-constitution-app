@@ -16,6 +16,7 @@ const localeFmt = useLocaleFormat();
  * no vote, no seat, no constitutional say; "authority" attaches to places, never
  * to this box as a rank.
  */
+import { tail } from '@/lib/joinText.js';
 import { computed, ref } from 'vue';
 import { noneWord } from '@/lib/emptyValue.js';
 import { usePage } from '@inertiajs/vue3';
@@ -366,7 +367,7 @@ const checkSteps = forwardedChecks.map((c, i) => ({
                         <div class="lr-note">
                             <Icon name="lock" size="sm" />
                             <div>
-                                {{ t('c_operator_pages.identity.enrol_lr_before', 'The Ed25519') }} <strong>{{ t('c_operator_pages.identity.public', 'public') }}</strong> {{ t('c_operator_pages.identity.enrol_lr_after', 'key is published; the secret half never leaves the device. There is nowhere for a private key to be escrowed.') }}
+                                {{ t('c_operator_pages.identity.enrol_lr_before', 'The Ed25519') }} <strong>{{ t('c_operator_pages.identity.public', 'public') }}</strong>{{ tail(t('c_operator_pages.identity.enrol_lr_after', 'key is published; the secret half never leaves the device. There is nowhere for a private key to be escrowed.')) }}
                             </div>
                         </div>
                     </Card>

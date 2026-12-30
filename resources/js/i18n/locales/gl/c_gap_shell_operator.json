@@ -1,15 +1,17 @@
 {
   "app_footer.accessibility": "Accesibilidade",
-  "app_footer.instance_line": "Instancia: {host} · autoritativa para {authoritativeFor}",
+  "app_footer.instance_line": "Nodo: {host} · autoridade sobre: {authoritativeFor}",
   "app_footer.report_issue": "Informar dun problema",
   "app_footer.verified": "verificado",
-  "app_shell.settings": "Ajustes",
-  "app_shell_v2.guest_after": "— fala, vota e preséntate a cargos unha vez confirmada a túa residencia.",
-  "app_shell_v2.guest_public": "Estes procedementos son rexistro público (Art. II §2).",
-  "app_shell_v2.guest_signup": "Rexistrate para participar",
-  "app_shell_v2.guest_title": "Estás navegando como convidado",
+  "app_shell.settings": "Configuración",
+  "app_shell_v2.guest_after": ": fala, vota e preséntate a un cargo cando se confirme a túa residencia.",
+  "app_shell_v2.guest_public": "Estas actuacións constan no rexistro público (Art. II §2).",
+  "app_shell_v2.guest_signup": "Crear unha conta para participar",
+  "app_shell_v2.guest_title": "Estás a ver isto como persoa convidada",
   "app_shell_v2.log_in": "Iniciar sesión",
-  "app_shell_v2.log_out": "Cerrar sesión",
-  "app_shell_v2.register": "Rexistrarse",
-  "app_shell_v2.settings": "Ajustes"
+  "app_shell_v2.log_out": "Pechar sesión",
+  "app_shell_v2.paired_screen": "{device}, unha pantalla de {node}",
+  "app_shell_v2.paired_screen_room": "{device} en {room}, unha pantalla de {node}",
+  "app_shell_v2.register": "Crear unha conta",
+  "app_shell_v2.settings": "Configuración"
 }

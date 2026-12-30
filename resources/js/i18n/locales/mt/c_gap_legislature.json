@@ -1,10 +1,10 @@
 {
-  "election_kind.executive": "elezzjoni eżekuttiva",
+  "election_kind.executive": "elezzjoni tal-eżekuttiv",
   "election_kind.general": "elezzjoni ġenerali",
-  "election_kind.judicial": "elezzjoni ġudikatura",
-  "election_kind.org_board_owner": "elezzjoni tal-bord (siġġijiet tas-sid)",
-  "election_kind.org_board_worker": "elezzjoni tal-bord (siġġijiet tal-ħaddiem)",
+  "election_kind.judicial": "elezzjoni tal-ġudikatura",
+  "election_kind.org_board_owner": "elezzjoni tal-bord (siġġijiet tas-sidien)",
+  "election_kind.org_board_worker": "elezzjoni tal-bord (siġġijiet tal-ħaddiema)",
   "election_kind.referendum": "referendum",
-  "election_kind.restoration": "elezzjoni ta' restawr",
+  "election_kind.restoration": "elezzjoni ta' riattivazzjoni",
   "election_kind.special": "elezzjoni speċjali"
 }

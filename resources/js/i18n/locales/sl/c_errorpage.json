@@ -1,0 +1,18 @@
+{
+  "back_home": "Pojdi na domačo stran",
+  "back_to": "Nazaj: {name}",
+  "broken_body": "Napaka je na strežniku in ne pri vas.",
+  "broken_title": "Na tem strežniku je šlo nekaj narobe",
+  "busy_body": "Vzrok je na strežniku in ne pri vas. Kmalu bo spet na voljo.",
+  "busy_title": "Ta strežnik je zaseden ali se posodablja",
+  "closed_body": "Vidite, da obstaja, vendar je ne smete odpreti.",
+  "closed_title": "Ta stran je za vas zaprta",
+  "closed_who": "Odprejo jo lahko samo ljudje, ki jim je namenjena: na primer lastnik tega strežnika, član gospodinjstva ali organizacije, ki ji pripada, ali nosilec funkcije. Prosite koga od njih, naj vas doda.",
+  "go_back": "Nazaj",
+  "missing_body": "Naslov je morda star ali pa je v njem tipkarska napaka.",
+  "missing_next": "Vrnite se na domačo stran tega prostora in stran odprite iz njegovega menija.",
+  "missing_title": "Te strani tu ni",
+  "sign_in": "Prijava",
+  "try_again": "Poskusi znova",
+  "try_again_note": "Poskusite znova čez minuto. Če se to ponavlja, povejte lastniku tega strežnika."
+}

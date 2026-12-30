@@ -1,7 +1,20 @@
 {
-  "association_scope": "ნაჩვენებია თქვენი საცხოვრებელი ასოციაციების დისკუსიები.",
-  "governance": "მმართველობის დისკუსიები",
+  "association_scope": "ნაჩვენებია განხილვები თქვენს საცხოვრებელ ადგილთან დაკავშირებული ერთეულებიდან.",
+  "governance": "განხილვები მმართველობაზე",
+  "live_rooms": "ოთახები პირდაპირ ეთერში",
   "messages": "შეტყობინებები",
-  "public": "საჯარო დისკუსიები",
-  "title": "საზოგადოება"
+  "person_picker.change": "შეცვლა",
+  "person_picker.chosen": "არჩეული",
+  "person_picker.count": "ნაპოვნია {count} ადამიანი | ნაპოვნია {count} ადამიანი",
+  "person_picker.failed": "ძებნა ვერ ჩაიტვირთა. სცადეთ ხელახლა.",
+  "person_picker.label": "ადამიანის პოვნა",
+  "person_picker.more": "სხვა ადამიანებიც შეესაბამებიან. ჩაწერეთ სახელის მეტი ასო.",
+  "person_picker.none": "ადამიანი ვერ მოიძებნა",
+  "person_picker.placeholder": "ჩაწერეთ სახელი",
+  "person_picker.remove": "ამოღება: {name}",
+  "person_picker.remove_short": "ამოღება",
+  "person_picker.results": "ნაპოვნი ადამიანები",
+  "person_picker.searching": "მიმდინარეობს ძებნა…",
+  "public": "საჯარო განხილვები",
+  "title": "თემი"
 }

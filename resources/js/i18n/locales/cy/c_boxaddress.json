@@ -1,0 +1,6 @@
+{
+  "note_lan": "Mae'r ddolen hon yn defnyddio cyfeiriad eich rhwydwaith cartref fel y gall ffonau ei hagor.",
+  "note_localhost_only": "Ar y cyfrifiadur hwn yn unig y mae'r ddolen hon yn gweithio. Agorwch y dudalen hon o gyfeiriad y rhwydwaith cartref, neu gosodwch fynediad o'r tu allan.",
+  "qr_label": "Cod QR dolen yr aelwyd",
+  "qr_summary": "Dangos y ddolen fel cod QR"
+}

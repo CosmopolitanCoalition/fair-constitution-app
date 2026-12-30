@@ -1,0 +1,23 @@
+{
+  "cpo_circle_empty": "Selles ringis pole veel kedagi. Lisa inimene tema e-posti aadressi järgi.",
+  "cpo_empty_body": "Kirjuta ülal postitus ja vali, kes seda loeb. Siin on näha ka nende inimeste ja rühmade postitused, kelle hulka kuulud.",
+  "cpo_empty_sources_body": "Vali „Kõik allikad” või mõni teine allikas, et näha rohkem postitusi.",
+  "lpo_following_none_body": "Ava artikkel autorilt, kes sulle meeldib, ja vajuta selle lehel „Jälgi”. Seejärel on tema uued artiklid siin näha.",
+  "lpo_none_body": "Alusta artiklit pealkirjast. See jääb mustandiks, mida loed ainult sina, kuni selle avaldad.",
+  "lpo_not_ready_t": "Artiklid pole valmis",
+  "mdc_empty_uses": "Jäta tühjaks, et kasutada väärtust {n}.",
+  "mdc_held_none_body": "Server on siin näha pärast seda, kui see laadib mõne sinu postituse pildi või video.",
+  "olc_channels_none_b": "Lisa allpool e-posti konto või telefoniteenus. Siis jõuavad siia sõnumid inimestelt väljastpoolt sõlmede võrku.",
+  "olc_channels_none_t": "Kanaleid veel pole",
+  "olc_no_account_b": "Ühenda teenuste lehel e-posti konto. Seejärel lisa see siin kanalina.",
+  "olc_none_t": "Lõimi veel pole",
+  "opq_add": "Lisa",
+  "opq_no_posts_body": "Kirjuta ülal postitus ja salvesta see. See ootab siin heakskiitu ja oma aega.",
+  "share_none_body": "Vestlus algab, kui kirjutad sõnumite lehel inimesele või vestlusruumi.",
+  "sit_analytics_none_t": "Analüütikat pole ühendatud",
+  "sit_no_pictures_b": "Lisa allpool pilt. Siis saab pildiplokk seda näidata.",
+  "sit_no_pictures_t": "Pilte veel pole",
+  "sites_no_owner_b": "Sul pole profiili, leibkonda ega organisatsiooni, millel võiks siin sait olla.",
+  "sites_no_owner_t": "Pole saiti, mida teha",
+  "sites_not_ready_t": "Saidid pole valmis"
+}

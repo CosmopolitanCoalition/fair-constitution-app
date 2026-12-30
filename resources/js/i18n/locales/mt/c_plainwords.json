@@ -1,0 +1,19 @@
+{
+  "board_seat": "Siġġu fil-bord",
+  "cite_finalist_cutoff": "CLK-21 · għeluq tal-lista tal-finalisti",
+  "cite_finalist_cutoff_art": "CLK-21 · għeluq tal-lista tal-finalisti · Art. II §2",
+  "cite_reg_closed": "CLK-18 · tagħlaq mal-għeluq tal-lista tal-finalisti · terġa' tinfetaħ meta jiġu ċċertifikati r-riżultati",
+  "cite_reg_open": "CLK-18 · miftuħa minn meta ġew iċċertifikati l-aħħar riżultati",
+  "codet_below_first": "0 (taħt l-ewwel siġġu tal-ħaddiema)",
+  "codet_owner_seats": "siġġijiet tas-sidien",
+  "codet_w_means": "W hija l-għadd tal-ħaddiema. Il-formula tapplika minn {min} ħaddiem. | W hija l-għadd tal-ħaddiema. Il-formula tapplika minn {min} ħaddiema. | W hija l-għadd tal-ħaddiema. Il-formula tapplika minn {min}-il ħaddiem. | W hija l-għadd tal-ħaddiema. Il-formula tapplika minn {min} ħaddiem.",
+  "codet_worker_seats": "siġġijiet tal-ħaddiema",
+  "holder_organization": "Organizzazzjoni",
+  "holder_person": "Persuna",
+  "holder_place": "Post",
+  "none": "Xejn",
+  "not_counted": "Mhux magħdud",
+  "not_set": "Mhux issettjat",
+  "profile_short": "Profil …{ref}",
+  "structure_chip": "Struttura: {name}"
+}

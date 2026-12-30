@@ -1,0 +1,23 @@
+{
+  "cpo_circle_empty": "Does neb yn y cylch hwn eto. Ychwanegwch berson drwy eu cyfeiriad ebost.",
+  "cpo_empty_body": "Ysgrifennwch bostiad uchod a dewiswch pwy sy'n ei ddarllen. Mae postiadau'r bobl a'r grwpiau rydych yn perthyn iddyn nhw yn ymddangos yma hefyd.",
+  "cpo_empty_sources_body": "Dewiswch Pob ffynhonnell, neu ffynhonnell arall, i weld rhagor o bostiadau.",
+  "lpo_following_none_body": "Agorwch erthygl gan awdur rydych yn ei hoffi a phwyswch Dilyn ar ei thudalen. Bydd eu herthyglau newydd yn ymddangos yma wedyn.",
+  "lpo_none_body": "Dechreuwch erthygl gyda theitl. Mae'n aros yn ddrafft y gallwch chi yn unig ei ddarllen nes i chi ei chyhoeddi.",
+  "lpo_not_ready_t": "Nid yw erthyglau yn barod",
+  "mdc_empty_uses": "Gadewch yn wag i ddefnyddio {n}.",
+  "mdc_held_none_body": "Mae gweinydd yn ymddangos yma ar ôl iddo nôl llun neu fideo o un o'ch postiadau.",
+  "olc_channels_none_b": "Ychwanegwch gyfrif post neu wasanaeth ffôn isod. Yna bydd negeseuon gan bobl y tu allan i'r rhwydwaith nodau yn dod i mewn yma.",
+  "olc_channels_none_t": "Dim sianeli eto",
+  "olc_no_account_b": "Cysylltwch gyfrif post o dan Gwasanaethau. Yna ychwanegwch ef yma fel sianel.",
+  "olc_none_t": "Dim sgyrsiau eto",
+  "opq_add": "Ychwanegu",
+  "opq_no_posts_body": "Ysgrifennwch bostiad uchod a'i gadw. Mae'n aros yma am ei gymeradwyaeth a'i amser.",
+  "share_none_body": "Mae sgwrs yn dechrau pan fyddwch yn ysgrifennu at berson neu ystafell o dan Negeseuon.",
+  "sit_analytics_none_t": "Dim gwasanaeth dadansoddi wedi'i gysylltu",
+  "sit_no_pictures_b": "Ychwanegwch lun isod. Yna gall bloc llun ei ddangos.",
+  "sit_no_pictures_t": "Dim lluniau eto",
+  "sites_no_owner_b": "Does gennych chi ddim proffil, aelwyd na sefydliad a all gael gwefan yma.",
+  "sites_no_owner_t": "Dim gwefan i'w gwneud",
+  "sites_not_ready_t": "Nid yw gwefannau yn barod"
+}

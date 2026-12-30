@@ -1,7 +1,20 @@
 {
-  "association_scope": "Mostrando discusións das túas asociacións de residencia.",
-  "governance": "Discusións de gobernanza",
+  "association_scope": "Móstranse as conversas dos lugares da túa residencia.",
+  "governance": "Conversas de goberno",
+  "live_rooms": "Salas en directo",
   "messages": "Mensaxes",
-  "public": "Discusións públicas",
+  "person_picker.change": "Cambiar",
+  "person_picker.chosen": "Selección",
+  "person_picker.count": "{count} persoa atopada | {count} persoas atopadas",
+  "person_picker.failed": "A busca non cargou. Téntao de novo.",
+  "person_picker.label": "Buscar unha persoa",
+  "person_picker.more": "Hai máis persoas que coinciden. Escribe máis letras do nome.",
+  "person_picker.none": "Non se atopou ninguén",
+  "person_picker.placeholder": "Escribe un nome",
+  "person_picker.remove": "Quitar {name}",
+  "person_picker.remove_short": "Quitar",
+  "person_picker.results": "Persoas atopadas",
+  "person_picker.searching": "Buscando…",
+  "public": "Conversas públicas",
   "title": "Comunidade"
 }

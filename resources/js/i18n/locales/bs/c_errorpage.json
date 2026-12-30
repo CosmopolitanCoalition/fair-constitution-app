@@ -1,0 +1,18 @@
+{
+  "back_home": "Idi na početnu stranicu",
+  "back_to": "Nazad: {name}",
+  "broken_body": "Greška je do servera, a ne do vas.",
+  "broken_title": "Nešto nije u redu na ovom serveru",
+  "busy_body": "Greška je do servera, a ne do vas. Uskoro će opet raditi.",
+  "busy_title": "Ovaj server je zauzet ili se ažurira",
+  "closed_body": "Možete vidjeti da postoji, ali je ne možete otvoriti.",
+  "closed_title": "Ova stranica vam je zatvorena",
+  "closed_who": "Mogu je otvoriti samo ljudi kojima je namijenjena: na primjer vlasnik ovog servera, član domaćinstva ili organizacije kojoj pripada ili nosilac funkcije. Zamolite nekoga od njih da vas doda.",
+  "go_back": "Nazad",
+  "missing_body": "Adresa je možda stara ili u njoj ima greška u kucanju.",
+  "missing_next": "Vratite se na početnu stranicu ovog prostora i otvorite stranicu iz njenog menija.",
+  "missing_title": "Ova stranica nije ovdje",
+  "sign_in": "Prijavi se",
+  "try_again": "Pokušaj ponovo",
+  "try_again_note": "Pokušajte ponovo za minutu. Ako se to ponavlja, javite vlasniku ovog servera."
+}

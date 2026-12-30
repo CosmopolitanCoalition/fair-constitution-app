@@ -1,0 +1,22 @@
+{
+  "app_description": "Sinu sõnumid, kõned, kalender, ülesanded ja märkmed ning sinu kogukondade ühiskonnaelu.",
+  "app_name": "World of Statecraft",
+  "app_short_name": "Statecraft",
+  "offline_box": "Sellel seadmel ei ole praegu sinu serveriga ühendust. Rakendus avaneb ise uuesti, kui ühendus on tagasi.",
+  "offline_home": "Avaleht",
+  "offline_private": "See seade ei hoia sinu privaatsetest lehtedest koopiat. Midagi, mida siin teed, ei salvestata enne, kui ühendus on tagasi.",
+  "offline_retry": "Proovi uuesti",
+  "offline_state": "Sellel seadmel ei ole ühendust.",
+  "offline_title": "Vajalik on ühendus",
+  "offline_trying": "Proovitakse uuesti.",
+  "offline_where": "Kuhu minna, kui oled ühendatud:",
+  "push_not_now": "Mitte praegu",
+  "push_open_call": "Ava kõne",
+  "push_update": "Sul on uus teade. Ava rakendus, et seda näha.",
+  "shortcut_calendar": "Kalender",
+  "shortcut_messages": "Sõnumid ja kõned",
+  "shortcut_messages_short": "Sõnumid",
+  "shortcut_notes": "Märkmed",
+  "shortcut_notifications": "Teavitused",
+  "shortcut_tasks": "Ülesanded"
+}

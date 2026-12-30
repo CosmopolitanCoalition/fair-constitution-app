@@ -1,0 +1,22 @@
+{
+  "app_description": "Do theachtaireachtaí, glaonna, féilire, tascanna agus nótaí, agus saol cathartha do phobal.",
+  "app_name": "World of Statecraft",
+  "app_short_name": "Statecraft",
+  "offline_box": "Níl aon cheangal ag an ngléas seo le do fhreastalaí faoi láthair. Osclaíonn an aip arís uaithi féin nuair a thagann an ceangal ar ais.",
+  "offline_home": "Baile",
+  "offline_private": "Ní choinníonn an gléas seo cóip de do leathanaigh phríobháideacha. Ní shábháiltear aon rud a dhéanann tú anseo go dtí go mbíonn an ceangal ar ais.",
+  "offline_retry": "Triail arís",
+  "offline_state": "Tá an gléas seo as líne.",
+  "offline_title": "Ceangal de dhíth",
+  "offline_trying": "Ag triail arís.",
+  "offline_where": "Cá rachaidh tú nuair atá ceangal agat:",
+  "push_not_now": "Ní anois",
+  "push_open_call": "Oscail an glao",
+  "push_update": "Tá nuashonrú agat. Oscail an aip chun é a fheiceáil.",
+  "shortcut_calendar": "Féilire",
+  "shortcut_messages": "Teachtaireachtaí agus glaonna",
+  "shortcut_messages_short": "Teachtaireachtaí",
+  "shortcut_notes": "Nótaí",
+  "shortcut_notifications": "Fógraí",
+  "shortcut_tasks": "Tascanna"
+}

@@ -1,0 +1,18 @@
+{
+  "back_home": "Mynd i'r dudalen gartref",
+  "back_to": "Yn ôl: {name}",
+  "broken_body": "Bai'r gweinydd yw hyn, nid eich bai chi.",
+  "broken_title": "Aeth rhywbeth o'i le ar y gweinydd hwn",
+  "busy_body": "Bai'r gweinydd yw hyn, nid eich bai chi. Bydd yn ôl cyn bo hir.",
+  "busy_title": "Mae'r gweinydd hwn yn brysur neu'n cael ei ddiweddaru",
+  "closed_body": "Gallwch weld ei bod yn bodoli, ond ni chewch ei hagor.",
+  "closed_title": "Mae'r dudalen hon ar gau i chi",
+  "closed_who": "Dim ond y bobl y mae ar eu cyfer gaiff ei hagor: er enghraifft perchennog y gweinydd hwn, aelod o'r aelwyd neu'r sefydliad y mae'n perthyn iddo, neu ddeiliad swydd. Gofynnwch i un ohonyn nhw eich ychwanegu.",
+  "go_back": "Mynd yn ôl",
+  "missing_body": "Efallai fod y cyfeiriad yn hen, neu fod gwall teipio ynddo.",
+  "missing_next": "Ewch yn ôl i dudalen gartref y rhan hon ac agorwch y dudalen o'i dewislen.",
+  "missing_title": "Nid yw'r dudalen hon yma",
+  "sign_in": "Mewngofnodi",
+  "try_again": "Rhoi cynnig arall arni",
+  "try_again_note": "Rhowch gynnig arall arni ymhen munud. Os yw'n dal i ddigwydd, dywedwch wrth berchennog y gweinydd hwn."
+}

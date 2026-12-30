@@ -1,0 +1,22 @@
+{
+  "app_description": "Eich negeseuon, galwadau, calendr, tasgau a nodiadau, a bywyd dinesig eich cymunedau.",
+  "app_name": "World of Statecraft",
+  "app_short_name": "Statecraft",
+  "offline_box": "Does gan y ddyfais hon ddim cysylltiad â'ch gweinydd ar hyn o bryd. Bydd yr ap yn agor eto ar ei ben ei hun pan ddaw'r cysylltiad yn ôl.",
+  "offline_home": "Cartref",
+  "offline_private": "Nid yw'r ddyfais hon yn cadw copi o'ch tudalennau preifat. Ni chedwir dim a wnewch yma nes i'r cysylltiad ddod yn ôl.",
+  "offline_retry": "Rhoi cynnig arall arni",
+  "offline_state": "Mae'r ddyfais hon all-lein.",
+  "offline_title": "Mae angen cysylltiad",
+  "offline_trying": "Yn rhoi cynnig arall arni.",
+  "offline_where": "Lle i fynd ar ôl i chi gysylltu:",
+  "push_not_now": "Nid nawr",
+  "push_open_call": "Agor yr alwad",
+  "push_update": "Mae gennych chi ddiweddariad. Agorwch yr ap i'w weld.",
+  "shortcut_calendar": "Calendr",
+  "shortcut_messages": "Negeseuon a galwadau",
+  "shortcut_messages_short": "Negeseuon",
+  "shortcut_notes": "Nodiadau",
+  "shortcut_notifications": "Hysbysiadau",
+  "shortcut_tasks": "Tasgau"
+}

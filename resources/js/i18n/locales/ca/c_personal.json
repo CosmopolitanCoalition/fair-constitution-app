@@ -438,7 +438,7 @@
   "amd_source_household": "Mode de la llar",
   "amd_source_person": "Amb canvis teus",
   "amd_tabs": "Pestanyes",
-  "amd_tabs_hint": "Una pestanya a cada línia: una etiqueta, una barra i després la pàgina. Per exemple: Correu | /workspace/inbox",
+  "amd_tabs_hint": "Una pestanya a cada línia: una etiqueta, una barra vertical i després la pàgina. Per exemple: Correu {'|'} /workspace/inbox",
   "amd_title": "Modes de l'assistent",
   "amd_title_hint": "Disposicions de pantalla i paraules prioritàries per a cada mode de l'assistent.",
   "amd_tools": "Eines que cal provar primer",

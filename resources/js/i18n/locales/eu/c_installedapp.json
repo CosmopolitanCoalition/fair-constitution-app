@@ -1,0 +1,22 @@
+{
+  "app_description": "Zure mezuak, deiak, egutegia, zereginak eta oharrak, eta zure komunitateetako herritar-bizitza.",
+  "app_name": "World of Statecraft",
+  "app_short_name": "Statecraft",
+  "offline_box": "Gailu honek ez du orain konexiorik zure zerbitzariarekin. Aplikazioa berez irekiko da berriro konexioa itzultzen denean.",
+  "offline_home": "Hasiera",
+  "offline_private": "Gailu honek ez du zure orri pribatuen kopiarik gordetzen. Hemen egiten duzun ezer ez da gordeko konexioa itzuli arte.",
+  "offline_retry": "Saiatu berriro",
+  "offline_state": "Gailu hau konexiorik gabe dago.",
+  "offline_title": "Konexioa behar da",
+  "offline_trying": "Berriro saiatzen.",
+  "offline_where": "Nora joan konektatuta zaudenean:",
+  "push_not_now": "Orain ez",
+  "push_open_call": "Ireki deia",
+  "push_update": "Berritasun bat duzu. Ireki aplikazioa ikusteko.",
+  "shortcut_calendar": "Egutegia",
+  "shortcut_messages": "Mezuak eta deiak",
+  "shortcut_messages_short": "Mezuak",
+  "shortcut_notes": "Oharrak",
+  "shortcut_notifications": "Jakinarazpenak",
+  "shortcut_tasks": "Zereginak"
+}

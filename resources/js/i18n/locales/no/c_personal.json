@@ -438,7 +438,7 @@
   "amd_source_household": "Husstandens modus",
   "amd_source_person": "Endret av deg",
   "amd_tabs": "Faner",
-  "amd_tabs_hint": "Én fane på hver linje: et navn, en loddrett strek og så siden. For eksempel: E-post | /workspace/inbox",
+  "amd_tabs_hint": "Én fane på hver linje: et navn, en loddrett strek og så siden. For eksempel: E-post {'|'} /workspace/inbox",
   "amd_title": "Assistentmoduser",
   "amd_title_hint": "Skjermoppsett og prioriterte ord for hver assistentmodus.",
   "amd_tools": "Verktøy å prøve først",

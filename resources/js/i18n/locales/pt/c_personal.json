@@ -438,7 +438,7 @@
   "amd_source_household": "Modo da casa",
   "amd_source_person": "Alterado por você",
   "amd_tabs": "Abas",
-  "amd_tabs_hint": "Uma aba em cada linha: um rótulo, uma barra vertical e depois a página. Por exemplo: Mail | /workspace/inbox",
+  "amd_tabs_hint": "Uma aba em cada linha: um nome, uma barra e depois a página. Por exemplo: Mensagens {'|'} /workspace/inbox",
   "amd_title": "Modos do assistente",
   "amd_title_hint": "Disposições de tela e palavras preparadas para cada modo do assistente.",
   "amd_tools": "Ferramentas para tentar primeiro",

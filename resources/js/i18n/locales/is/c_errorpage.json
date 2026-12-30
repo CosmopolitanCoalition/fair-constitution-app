@@ -1,0 +1,18 @@
+{
+  "back_home": "Fara á forsíðu",
+  "back_to": "Til baka: {name}",
+  "broken_body": "Þetta er netþjóninum að kenna, ekki þér.",
+  "broken_title": "Eitthvað fór úrskeiðis á þessum netþjóni",
+  "busy_body": "Þetta er netþjóninum að kenna, ekki þér. Hann kemur fljótt aftur.",
+  "busy_title": "Þessi netþjónn er upptekinn eða í uppfærslu",
+  "closed_body": "Þú sérð að hún er til en þú mátt ekki opna hana.",
+  "closed_title": "Þessi síða er þér lokuð",
+  "closed_who": "Aðeins fólkið sem hún er ætluð má opna hana: til dæmis eigandi þessa netþjóns, einhver úr heimilinu eða félaginu sem hún tilheyrir eða handhafi embættis. Biddu eitthvert þeirra að bæta þér við.",
+  "go_back": "Til baka",
+  "missing_body": "Veffangið gæti verið gamalt eða í því gæti verið innsláttarvilla.",
+  "missing_next": "Farðu aftur á forsíðu þessa svæðis og opnaðu síðuna úr valmyndinni þar.",
+  "missing_title": "Þessi síða er ekki hér",
+  "sign_in": "Skrá inn",
+  "try_again": "Reyna aftur",
+  "try_again_note": "Reyndu aftur eftir mínútu. Ef þetta heldur áfram skaltu láta eiganda þessa netþjóns vita."
+}

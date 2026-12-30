@@ -438,7 +438,7 @@
   "amd_source_household": "Režim domácnosti",
   "amd_source_person": "Změněno vámi",
   "amd_tabs": "Karty",
-  "amd_tabs_hint": "Na každém řádku jedna karta: popisek, svislá čára a potom stránka. Například: Pošta, svislá čára, /workspace/inbox | Na každém řádku jedna karta: popisek, svislá čára a potom stránka. Například: Pošta, svislá čára, /workspace/inbox | Na každém řádku jedna karta: popisek, svislá čára a potom stránka. Například: Pošta, svislá čára, /workspace/inbox",
+  "amd_tabs_hint": "Na každém řádku jedna karta: popisek, svislá čára a potom stránka. Například: Pošta {'|'} /workspace/inbox",
   "amd_title": "Režimy asistenta",
   "amd_title_hint": "Rozložení obrazovky a přednostní slova pro každý režim asistenta.",
   "amd_tools": "Nástroje, které zkusit nejdříve",

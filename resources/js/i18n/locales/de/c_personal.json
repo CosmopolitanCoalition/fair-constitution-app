@@ -438,7 +438,7 @@
   "amd_source_household": "Haushaltsmodus",
   "amd_source_person": "Von Ihnen geändert",
   "amd_tabs": "Tabs",
-  "amd_tabs_hint": "Ein Tab pro Zeile: eine Beschriftung, ein senkrechter Strich, dann die Seite. Zum Beispiel: E-Mail | /workspace/inbox",
+  "amd_tabs_hint": "Ein Tab pro Zeile: eine Beschriftung, ein senkrechter Strich, dann die Seite. Zum Beispiel: E-Mail {'|'} /workspace/inbox",
   "amd_title": "Modi des Assistenten",
   "amd_title_hint": "Bildschirmlayouts und bevorzugte Wörter für jeden Modus des Assistenten.",
   "amd_tools": "Werkzeuge, die zuerst versucht werden",

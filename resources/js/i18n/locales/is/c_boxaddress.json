@@ -1,0 +1,6 @@
+{
+  "note_lan": "Þessi tengill notar heimanetsfangið þitt svo símar geti opnað hann.",
+  "note_localhost_only": "Þessi tengill virkar aðeins á þessari tölvu. Opnaðu þessa síðu á heimanetsfanginu eða settu upp aðgang utan frá.",
+  "qr_label": "QR-kóði tengils heimilisins",
+  "qr_summary": "Sýna tengilinn sem QR-kóða"
+}

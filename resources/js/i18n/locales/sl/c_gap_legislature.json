@@ -1,10 +1,10 @@
 {
-  "election_kind.executive": "volitve izvršilne oblasti",
+  "election_kind.executive": "volitve izvršilnega organa",
   "election_kind.general": "splošne volitve",
-  "election_kind.judicial": "volitve sodne oblasti",
-  "election_kind.org_board_owner": "volitve upravnega odbora (sedeže lastnikov)",
-  "election_kind.org_board_worker": "volitve upravnega odbora (sedeže delavcev)",
+  "election_kind.judicial": "sodne volitve",
+  "election_kind.org_board_owner": "volitve upravnega odbora (sedeži lastnikov)",
+  "election_kind.org_board_worker": "volitve upravnega odbora (sedeži delavcev)",
   "election_kind.referendum": "referendum",
-  "election_kind.restoration": "volitve za obnovo",
-  "election_kind.special": "izjemne volitve"
+  "election_kind.restoration": "volitve za ponovno vzpostavitev oblasti",
+  "election_kind.special": "nadomestne volitve"
 }

@@ -1,7 +1,20 @@
 {
-  "association_scope": "Prikaz razprav vaših združenj prebivališča.",
+  "association_scope": "Prikazane so razprave iz krajev, ki jim pripadate po prebivališču.",
   "governance": "Razprave o upravljanju",
+  "live_rooms": "Sobe v živo",
   "messages": "Sporočila",
+  "person_picker.change": "Spremeni",
+  "person_picker.chosen": "Izbrano",
+  "person_picker.count": "Najdena je {count} oseba | Najdeni sta {count} osebi | Najdene so {count} osebe | Najdenih je {count} oseb",
+  "person_picker.failed": "Iskanje se ni naložilo. Poskusite znova.",
+  "person_picker.label": "Poišči osebo",
+  "person_picker.more": "Zadetkov je več. Vnesite več črk imena.",
+  "person_picker.none": "Nobena oseba ni najdena",
+  "person_picker.placeholder": "Vnesite ime",
+  "person_picker.remove": "Odstrani: {name}",
+  "person_picker.remove_short": "Odstrani",
+  "person_picker.results": "Najdene osebe",
+  "person_picker.searching": "Iskanje…",
   "public": "Javne razprave",
   "title": "Skupnost"
 }

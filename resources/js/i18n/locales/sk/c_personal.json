@@ -438,7 +438,7 @@
   "amd_source_household": "Režim domácnosti",
   "amd_source_person": "Zmenené vami",
   "amd_tabs": "Karty",
-  "amd_tabs_hint": "Na každom riadku jedna karta: názov, zvislá čiara a potom stránka. Napríklad: Pošta | /workspace/inbox | /workspace/inbox",
+  "amd_tabs_hint": "Na každom riadku jedna karta: názov, zvislá čiara, potom stránka. Napríklad: Pošta {'|'} /workspace/inbox",
   "amd_title": "Režimy asistenta",
   "amd_title_hint": "Rozloženia obrazovky a prednostné slová pre každý režim asistenta.",
   "amd_tools": "Nástroje, ktoré skúsiť najskôr",

@@ -1,8 +1,10 @@
 {
-  "dismiss": "Zapri",
-  "failed": "Zahteve ni bilo mogoče izpolniti. Poskusite znova.",
+  "dismiss": "Opusti",
+  "failed": "Zahteve ni bilo mogoče dokončati. Prosimo, poskusite znova.",
+  "go_back": "Nazaj",
+  "home": "Domača stran",
   "loading": "Nalaganje…",
   "refresh": "Osvežite za nov poskus",
-  "slow": "Še vedno nalaga…",
+  "slow": "Še vedno se nalaga…",
   "start_failed": "Strani ni bilo mogoče odpreti."
 }

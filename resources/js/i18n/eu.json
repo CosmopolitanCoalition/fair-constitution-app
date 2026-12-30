@@ -1,21 +1,24 @@
 {
-  "app": {
-    "name": "World of Statecraft",
-    "skip": "Eduki nagusira salto"
-  },
-  "header": {
-    "language": "Hizkuntza",
-    "persona": "Pertsona eta rol aktiboak"
-  },
-  "nav": {
-    "home": "Home"
-  },
-  "footer": {
-    "audit": "Audit #{n} · kateatua"
-  },
-  "demo": {
-    "label": "Maketa-kontrolak — demoa soilik, ez aplikazioaren parte",
-    "rtl": "RTL aldaketa",
-    "pseudo": "Pseudo-tokia"
-  }
+    "app": {
+        "name": "World of Statecraft",
+        "skip": "Joan eduki nagusira"
+    },
+    "header": {
+        "language": "Hizkuntza",
+        "persona": "Pertsona eta eginkizun aktiboa"
+    },
+    "nav": {
+        "home": "Hasiera"
+    },
+    "footer": {
+        "audit": "Auditoria-zk. {n} · kateatuta"
+    },
+    "demo": {
+        "label": "Maketaren kontrolak: demorako bakarrik, ez dira aplikazioaren parte",
+        "rtl": "RTL aldaketa",
+        "pseudo": "Sasi-hizkuntza",
+        "session_notice_title": "Erakustaldiko mundua",
+        "session_notice_body": "Hemen egiten duzun aldaketa bakoitza saio honetarako bakarrik da benetakoa. Desegin egiten da saioa ixten duzunean edo saioa amaitzen denean.",
+        "session_notice_dismiss": "Baztertu"
+    }
 }

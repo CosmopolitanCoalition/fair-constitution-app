@@ -438,7 +438,7 @@
   "amd_source_household": "Mod de gospodărie",
   "amd_source_person": "Modificat de tine",
   "amd_tabs": "File",
-  "amd_tabs_hint": "O filă pe fiecare rând: o etichetă, o bară verticală, apoi pagina. De exemplu: Poștă | /workspace/inbox | /workspace/inbox",
+  "amd_tabs_hint": "Câte o filă pe fiecare rând: o etichetă, o bară verticală, apoi pagina. De exemplu: E-mail {'|'} /workspace/inbox",
   "amd_title": "Modurile asistentului",
   "amd_title_hint": "Aranjamente de ecran și cuvinte pregătite pentru fiecare mod al asistentului.",
   "amd_tools": "Instrumente de încercat mai întâi",

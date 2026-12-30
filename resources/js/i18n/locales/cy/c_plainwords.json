@@ -1,0 +1,19 @@
+{
+  "board_seat": "Sedd ar y bwrdd",
+  "cite_finalist_cutoff": "CLK-21 · dewis yr ymgeiswyr terfynol",
+  "cite_finalist_cutoff_art": "CLK-21 · dewis yr ymgeiswyr terfynol · Art. II §2",
+  "cite_reg_closed": "CLK-18 · yn cau wrth ddewis yr ymgeiswyr terfynol · yn agor eto pan fydd y canlyniadau wedi'u hardystio",
+  "cite_reg_open": "CLK-18 · ar agor ers ardystio'r canlyniadau diwethaf",
+  "codet_below_first": "0 (islaw sedd gyntaf y gweithwyr)",
+  "codet_owner_seats": "seddi'r perchnogion",
+  "codet_w_means": "W yw nifer y gweithwyr. Mae'r fformiwla yn gymwys o {min} gweithiwr ymlaen. | W yw nifer y gweithwyr. Mae'r fformiwla yn gymwys o {min} gweithiwr ymlaen. | W yw nifer y gweithwyr. Mae'r fformiwla yn gymwys o {min} weithiwr ymlaen. | W yw nifer y gweithwyr. Mae'r fformiwla yn gymwys o {min} gweithiwr ymlaen. | W yw nifer y gweithwyr. Mae'r fformiwla yn gymwys o {min} gweithiwr ymlaen. | W yw nifer y gweithwyr. Mae'r fformiwla yn gymwys o {min} gweithiwr ymlaen.",
+  "codet_worker_seats": "seddi'r gweithwyr",
+  "holder_organization": "Sefydliad",
+  "holder_person": "Person",
+  "holder_place": "Lle",
+  "none": "Dim",
+  "not_counted": "Heb ei gyfrif",
+  "not_set": "Heb ei osod",
+  "profile_short": "Proffil …{ref}",
+  "structure_chip": "Strwythur: {name}"
+}

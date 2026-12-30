@@ -1,13 +1,13 @@
 {
-  "law_diff.added": "żidut: ",
-  "law_diff.label": "Bidli fit-test tal-liġi",
-  "law_diff.removed": "immiżi: ",
-  "planned_banner.default_body": "Din il-parti tad-dinja hija ddisinjata qabel il-bniya. Xejn hawn hu live għadu, u m'hemm l-ebda flus reali.",
-  "planned_banner.title": "Ippjanat — preview.",
-  "selection_identity.aria_org": "Rekord ta' organizzazzjoni għal {name}, referenza {id}",
-  "selection_identity.aria_profile": "Profil pubbliku għal {name}, referenza {id}",
-  "selection_identity.org_reference": "Referenza ta' organizzazzjoni:",
-  "selection_identity.organization_record": "Rekord ta' organizzazzjoni",
+  "law_diff.added": "miżjud: ",
+  "law_diff.label": "Bidliet fit-test tal-liġi",
+  "law_diff.removed": "imneħħi: ",
+  "planned_banner.default_body": "Din il-parti tad-dinja hija ddisinjata qabel ma tinbena. Hawn għad m'hemm xejn attiv, u m'hemm flus reali mkien.",
+  "planned_banner.title": "Ippjanat: dehra minn qabel.",
+  "selection_identity.aria_org": "Rekord tal-organizzazzjoni {name}, referenza {id}",
+  "selection_identity.aria_profile": "Profil pubbliku ta' {name}, referenza {id}",
+  "selection_identity.org_reference": "Referenza tal-organizzazzjoni:",
+  "selection_identity.organization_record": "Rekord tal-organizzazzjoni",
   "selection_identity.profile_reference": "Referenza tal-profil:",
   "selection_identity.public_profile": "Profil pubbliku"
 }

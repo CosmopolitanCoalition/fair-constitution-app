@@ -438,7 +438,7 @@
   "amd_source_household": "Mode rumah tangga",
   "amd_source_person": "Wis sampeyan owahi",
   "amd_tabs": "Tab",
-  "amd_tabs_hint": "Siji tab saben baris: label, garis jejeg, banjur kaca. Contone: Email | /workspace/inbox",
+  "amd_tabs_hint": "Siji tab ing saben larik: label, garis jejeg, banjur kaca. Contone: Email {'|'} /workspace/inbox",
   "amd_title": "Mode asisten",
   "amd_title_hint": "Tata letak layar lan tembung sing wis disiapake kanggo saben mode asisten.",
   "amd_tools": "Alat sing dicoba dhisik",

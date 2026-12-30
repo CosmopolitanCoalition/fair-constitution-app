@@ -1,0 +1,22 @@
+{
+  "app_description": "Il-messaġġi, is-sejħiet, il-kalendarju, il-kompiti u n-noti tiegħek, u l-ħajja ċivika tal-komunitajiet tiegħek.",
+  "app_name": "World of Statecraft",
+  "app_short_name": "Statecraft",
+  "offline_box": "Bħalissa dan l-apparat m'għandux konnessjoni mas-server tiegħek. L-app terġa' tinfetaħ waħedha meta terġa' lura l-konnessjoni.",
+  "offline_home": "Paġna ewlenija",
+  "offline_private": "Dan l-apparat ma jżommx kopja tal-paġni privati tiegħek. Xejn minn dak li tagħmel hawn ma jiġi ssejvjat qabel ma terġa' lura l-konnessjoni.",
+  "offline_retry": "Erġa' pprova",
+  "offline_state": "Dan l-apparat m'għandux konnessjoni.",
+  "offline_title": "Hemm bżonn ta' konnessjoni",
+  "offline_trying": "Qed nerġgħu nippruvaw.",
+  "offline_where": "Fejn tmur meta jkollok konnessjoni:",
+  "push_not_now": "Mhux issa",
+  "push_open_call": "Iftaħ is-sejħa",
+  "push_update": "Għandek aġġornament. Iftaħ l-app biex tarah.",
+  "shortcut_calendar": "Kalendarju",
+  "shortcut_messages": "Messaġġi u sejħiet",
+  "shortcut_messages_short": "Messaġġi",
+  "shortcut_notes": "Noti",
+  "shortcut_notifications": "Notifiki",
+  "shortcut_tasks": "Kompiti"
+}

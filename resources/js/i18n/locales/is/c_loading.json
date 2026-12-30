@@ -1,8 +1,10 @@
 {
   "dismiss": "Loka",
-  "failed": "Gat ekki fullbúið beiðnina. Reyndu aftur.",
-  "loading": "Hleður…",
-  "refresh": "endurnýta til að reyna aftur",
-  "slow": "Hleður ennþá…",
-  "start_failed": "Gat ekki opnað síðuna."
+  "failed": "Ekki tókst að ljúka beiðninni. Vinsamlegast reyndu aftur.",
+  "go_back": "Fara til baka",
+  "home": "Forsíða",
+  "loading": "Sækir…",
+  "refresh": "Endurnýjaðu síðuna til að reyna aftur",
+  "slow": "Sækir enn…",
+  "start_failed": "Ekki tókst að opna síðuna."
 }

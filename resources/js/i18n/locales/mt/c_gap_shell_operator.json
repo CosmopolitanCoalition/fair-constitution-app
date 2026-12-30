@@ -1,15 +1,17 @@
 {
-  "app_footer.accessibility": "Aċċessibiltà",
-  "app_footer.instance_line": "Istanza: {host} · awtoritattiva għal {authoritativeFor}",
+  "app_footer.accessibility": "Aċċessibbiltà",
+  "app_footer.instance_line": "Nodu: {host} · awtorevoli għal {authoritativeFor}",
   "app_footer.report_issue": "Irrapporta problema",
   "app_footer.verified": "ivverifikat",
   "app_shell.settings": "Settings",
-  "app_shell_v2.guest_after": "— tkellem, vota, u kkandida għal uffiċċju ladarba tkun konfermata r-residenza tiegħek.",
-  "app_shell_v2.guest_public": "dawn il-proċedimenti huma rekord pubbliku (Art. II §2).",
-  "app_shell_v2.guest_signup": "Irreġistra biex tieħu part",
-  "app_shell_v2.guest_title": "Qed tara bħala mistumiel",
+  "app_shell_v2.guest_after": ": tkellem, ivvota u oħroġ għall-kariga ladarba r-residenza tiegħek tkun ikkonfermata.",
+  "app_shell_v2.guest_public": "Dawn il-proċeduri huma rekord pubbliku (Art. II §2).",
+  "app_shell_v2.guest_signup": "Irreġistra biex tieħu sehem",
+  "app_shell_v2.guest_title": "Qed tara bħala mistieden",
   "app_shell_v2.log_in": "Idħol",
   "app_shell_v2.log_out": "Oħroġ",
+  "app_shell_v2.paired_screen": "{device}, skrin ta' {node}",
+  "app_shell_v2.paired_screen_room": "{device} ġewwa {room}, skrin ta' {node}",
   "app_shell_v2.register": "Irreġistra",
   "app_shell_v2.settings": "Settings"
 }

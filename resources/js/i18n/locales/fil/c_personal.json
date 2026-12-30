@@ -438,7 +438,7 @@
   "amd_source_household": "Mode ng sambahayan",
   "amd_source_person": "Binago mo",
   "amd_tabs": "Mga tab",
-  "amd_tabs_hint": "Isang tab sa bawat linya: isang label, isang bar, saka ang pahina. Halimbawa: Mail | /workspace/inbox",
+  "amd_tabs_hint": "Isang tab sa bawat linya: isang label, isang patayong guhit, saka ang pahina. Halimbawa: Mail {'|'} /workspace/inbox",
   "amd_title": "Mga mode ng assistant",
   "amd_title_hint": "Mga ayos ng screen at mga inihandang salita para sa bawat mode ng assistant.",
   "amd_tools": "Mga tool na unang susubukan",

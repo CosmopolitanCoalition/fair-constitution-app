@@ -1,0 +1,10 @@
+{
+  "file_private": "Esita privaatselt sellele sõlmele",
+  "github_notice": "Tarkvara puudutavaid teateid saab avada arendajatele GitHubis. Vaatad teate seal üle ja esitad selle GitHubi kontoga. GitHubi teated võivad olla avalikud: lisa ainult tarkvara üksikasjad, mitte privaatsõnumeid, paroole ega isikuandmeid.",
+  "guest_edit": "Võid oma teate kirjutada allpool. Et saata see privaatselt sellele sõlmele, logi sisse alloleva nupuga; sinu mustand tuleb sinuga tagasi.",
+  "long_report": "Kopeeri need üksikasjad enne GitHubi avamist",
+  "long_report_hint": "See teade on eeltäidetud lingi jaoks liiga pikk. Vali ja kopeeri kõik need üksikasjad ning kleebi need siis GitHubi teate kirjeldusse. Sinu täielik teade jääb siia alles.",
+  "open_github": "Ava teade GitHubis",
+  "sign_in_private": "Logi sisse, et esitada privaatselt",
+  "storage_unavailable": "Sinu brauser ei saanud seda mustandit sisselogimise ajaks alles hoida. Kopeeri oma teade, enne kui kasutad lehe ülaosas linki Logi sisse."
+}

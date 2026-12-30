@@ -438,7 +438,7 @@
   "amd_source_household": "Hali ya kaya",
   "amd_source_person": "Umeibadilisha",
   "amd_tabs": "Vichupo",
-  "amd_tabs_hint": "Kichupo kimoja kwenye kila mstari: lebo, mstari wima, kisha ukurasa. Kwa mfano: Barua | /workspace/inbox",
+  "amd_tabs_hint": "Kichupo kimoja katika kila mstari: lebo, alama ya mstari wima, kisha ukurasa. Kwa mfano: Barua pepe {'|'} /workspace/inbox",
   "amd_title": "Hali za msaidizi",
   "amd_title_hint": "Mipangilio ya skrini na maneno yaliyoandaliwa kwa kila hali ya msaidizi.",
   "amd_tools": "Zana za kujaribu kwanza",

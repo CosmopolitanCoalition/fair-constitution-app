@@ -1,0 +1,6 @@
+{
+  "note_lan": "Ovaj link koristi adresu vaše kućne mreže da bi ga telefoni mogli otvoriti.",
+  "note_localhost_only": "Ovaj link radi samo na ovom računaru. Otvorite ovu stranicu preko adrese kućne mreže ili postavite pristup izvana.",
+  "qr_label": "QR kod linka domaćinstva",
+  "qr_summary": "Prikaži link kao QR kod"
+}

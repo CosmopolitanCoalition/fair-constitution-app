@@ -1,8 +1,10 @@
 {
   "dismiss": "Uždaryti",
-  "failed": "Užklauso nepavyko įvykdyti. Bandykite dar kartą.",
-  "loading": "Kraunama…",
-  "refresh": "Atnaujinkite, kad pabandytumėte dar kartą",
-  "slow": "Vis dar kraunama…",
-  "start_failed": "Puslapio nepavyko atidaryti."
+  "failed": "Užklausos įvykdyti nepavyko. Bandykite dar kartą.",
+  "go_back": "Grįžti",
+  "home": "Pradžia",
+  "loading": "Įkeliama…",
+  "refresh": "Atnaujinkite puslapį ir bandykite dar kartą",
+  "slow": "Vis dar įkeliama…",
+  "start_failed": "Puslapio atidaryti nepavyko."
 }

@@ -438,7 +438,7 @@
   "amd_source_household": "Xonadon rejimi",
   "amd_source_person": "Siz o'zgartirgan",
   "amd_tabs": "Varaqlar",
-  "amd_tabs_hint": "Har bir satrda bitta varaq: yorliq, chiziq, so'ng sahifa. Masalan: Pochta | /workspace/inbox",
+  "amd_tabs_hint": "Har bir qatorda bitta varaq: nomi, tik chiziq, keyin sahifa. Masalan: Pochta {'|'} /workspace/inbox",
   "amd_title": "Yordamchi rejimlari",
   "amd_title_hint": "Yordamchining har bir rejimi uchun ekran joylashuvlari va oldindan o'rgatilgan so'zlar.",
   "amd_tools": "Avval sinaladigan vositalar",

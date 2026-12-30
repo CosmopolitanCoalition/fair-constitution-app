@@ -878,7 +878,7 @@
                              selected method — the draw tools. -->
                         <template v-if="!drawMode && !autoseedPlan">
                             <div class="text-amber-300">
-                                {{ t('c_legislature_pages.districts.undivided_before', 'Undivided area — no child units. Its') }} <span class="font-semibold">{{ scope_seats }}</span> {{ t('c_legislature_pages.districts.undivided_after', 'seats are cut from its territory: pick a method above and ⚡ Autoseed, or choose ✏️ Manual draw.') }}
+                                {{ t('c_legislature_pages.districts.undivided_before', 'Undivided area — no child units. Its') }} <span class="font-semibold">{{ scope_seats }}</span>{{ tail(t('c_legislature_pages.districts.undivided_after', 'seats are cut from its territory: pick a method above and ⚡ Autoseed, or choose ✏️ Manual draw.')) }}
                             </div>
                             <!-- Drawing NEVER mints a plan from this panel — draft creation lives
                                  only at the map controls (operator ruling: no silent drafts). -->

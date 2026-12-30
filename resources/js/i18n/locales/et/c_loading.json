@@ -1,8 +1,10 @@
 {
   "dismiss": "Sulge",
-  "failed": "Päisindust ei õnnestunud. Proovige uuesti.",
-  "loading": "Laaditakse…",
-  "refresh": "Proovige uuesti värskendades",
-  "slow": "Laaditakse veel…",
-  "start_failed": "Lehte ei õnnestunud avada."
+  "failed": "Päringut ei saanud lõpule viia. Palun proovi uuesti.",
+  "go_back": "Mine tagasi",
+  "home": "Avaleht",
+  "loading": "Laadimine…",
+  "refresh": "Uuesti proovimiseks värskenda lehte",
+  "slow": "Laadimine kestab…",
+  "start_failed": "Lehte ei saanud avada."
 }

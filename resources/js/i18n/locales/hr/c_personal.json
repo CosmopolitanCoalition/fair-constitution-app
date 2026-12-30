@@ -438,7 +438,7 @@
   "amd_source_household": "Način rada kućanstva",
   "amd_source_person": "Promijenili ste ga",
   "amd_tabs": "Kartice",
-  "amd_tabs_hint": "Jedna kartica u svakom retku: naziv, okomita crta, zatim stranica. Na primjer: Pošta, okomita crta, /workspace/inbox | Jedna kartica u svakom retku: naziv, okomita crta, zatim stranica. Na primjer: Pošta, okomita crta, /workspace/inbox | Jedna kartica u svakom retku: naziv, okomita crta, zatim stranica. Na primjer: Pošta, okomita crta, /workspace/inbox",
+  "amd_tabs_hint": "Jedna kartica u svakom retku: naziv, okomita crta, zatim stranica. Na primjer: Pošta {'|'} /workspace/inbox",
   "amd_title": "Načini rada pomoćnika",
   "amd_title_hint": "Rasporedi zaslona i riječi koje se prve slušaju za svaki način rada pomoćnika.",
   "amd_tools": "Alati koji se prvi isprobavaju",

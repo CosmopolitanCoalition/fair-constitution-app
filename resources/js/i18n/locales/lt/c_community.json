@@ -1,7 +1,20 @@
 {
-  "association_scope": "Rodomos jūsų gyvenamosios vietos asociacijų diskusijos.",
+  "association_scope": "Rodomos vietų, kurioms priklausote pagal gyvenamąją vietą, diskusijos.",
   "governance": "Valdymo diskusijos",
+  "live_rooms": "Tiesioginiai kambariai",
   "messages": "Žinutės",
+  "person_picker.change": "Keisti",
+  "person_picker.chosen": "Pasirinkta",
+  "person_picker.count": "Rastas {count} žmogus | Rasti {count} žmonės | Rasta {count} žmonių",
+  "person_picker.failed": "Paieška neįkelta. Bandykite dar kartą.",
+  "person_picker.label": "Rasti žmogų",
+  "person_picker.more": "Atitinka daugiau žmonių. Įveskite daugiau vardo raidžių.",
+  "person_picker.none": "Žmogus nerastas",
+  "person_picker.placeholder": "Įveskite vardą",
+  "person_picker.remove": "Pašalinti: {name}",
+  "person_picker.remove_short": "Pašalinti",
+  "person_picker.results": "Rasti žmonės",
+  "person_picker.searching": "Ieškoma…",
   "public": "Viešos diskusijos",
   "title": "Bendruomenė"
 }

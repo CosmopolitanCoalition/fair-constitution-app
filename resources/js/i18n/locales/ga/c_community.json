@@ -1,7 +1,20 @@
 {
-  "association_scope": "Ag taispeáint plé ó choisteanna cónaí agat.",
-  "governance": "Plé rialaithe",
+  "association_scope": "Tá plé ó na háiteanna a mbaineann do chónaí leo á thaispeáint.",
+  "governance": "Plé rialachais",
+  "live_rooms": "Seomraí beo",
   "messages": "Teachtaireachtaí",
+  "person_picker.change": "Athraigh",
+  "person_picker.chosen": "Roghnaithe",
+  "person_picker.count": "Aimsíodh {count} duine | Aimsíodh {count} dhuine | Aimsíodh {count} dhuine | Aimsíodh {count} nduine | Aimsíodh {count} duine",
+  "person_picker.failed": "Níor lódáil an cuardach. Bain triail eile as.",
+  "person_picker.label": "Aimsigh duine",
+  "person_picker.more": "Tá tuilleadh daoine ann a oireann. Clóscríobh níos mó den ainm.",
+  "person_picker.none": "Níor aimsíodh aon duine",
+  "person_picker.placeholder": "Clóscríobh ainm",
+  "person_picker.remove": "Bain {name}",
+  "person_picker.remove_short": "Bain",
+  "person_picker.results": "Daoine a aimsíodh",
+  "person_picker.searching": "Ag cuardach…",
   "public": "Plé poiblí",
   "title": "Pobal"
 }

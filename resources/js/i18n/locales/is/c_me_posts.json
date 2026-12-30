@@ -1,0 +1,23 @@
+{
+  "cpo_circle_empty": "Enginn er í þessum hring enn. Bættu við manneskju með netfangi hennar.",
+  "cpo_empty_body": "Skrifaðu færslu hér fyrir ofan og veldu hver les hana. Færslur fólks og hópa sem þú tilheyrir birtast líka hér.",
+  "cpo_empty_sources_body": "Veldu Allar uppsprettur, eða aðra uppsprettu, til að sjá fleiri færslur.",
+  "lpo_following_none_body": "Opnaðu grein eftir höfund sem þér líkar við og ýttu á Fylgja á síðu greinarinnar. Nýjar greinar höfundarins birtast þá hér.",
+  "lpo_none_body": "Byrjaðu grein með titli. Hún er áfram drög sem aðeins þú lest þangað til þú birtir hana.",
+  "lpo_not_ready_t": "Greinar eru ekki tilbúnar",
+  "mdc_empty_uses": "Hafðu reitinn auðan til að nota {n}.",
+  "mdc_held_none_body": "Netþjónn birtist hér eftir að hann sækir mynd eða myndband úr einni af færslunum þínum.",
+  "olc_channels_none_b": "Bættu við póstreikningi eða símaþjónustu hér fyrir neðan. Þá berast skilaboð frá fólki utan hnútanetsins hingað.",
+  "olc_channels_none_t": "Engar rásir enn",
+  "olc_no_account_b": "Tengdu póstreikning undir Þjónustur. Bættu honum síðan við hér sem rás.",
+  "olc_none_t": "Engir þræðir enn",
+  "opq_add": "Bæta við",
+  "opq_no_posts_body": "Skrifaðu færslu hér fyrir ofan og vistaðu hana. Hún bíður hér eftir samþykki og réttum tíma.",
+  "share_none_body": "Samtal hefst þegar þú skrifar manneskju eða herbergi undir Skilaboð.",
+  "sit_analytics_none_t": "Engin greining tengd",
+  "sit_no_pictures_b": "Bættu við mynd hér fyrir neðan. Þá getur myndareitur sýnt hana.",
+  "sit_no_pictures_t": "Engar myndir enn",
+  "sites_no_owner_b": "Þú hefur engan prófíl, heimili eða félag sem getur átt vef hér.",
+  "sites_no_owner_t": "Enginn vefur til að búa til",
+  "sites_not_ready_t": "Vefir eru ekki tilbúnir"
+}

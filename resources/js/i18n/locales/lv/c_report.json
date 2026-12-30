@@ -1,0 +1,10 @@
+{
+  "file_private": "Iesniegt privāti šim mezglam",
+  "github_notice": "Ziņojumus par programmatūru var atvērt vietnē GitHub izstrādātājiem. Tur pārskatīsiet un iesniegsiet pieteikumu ar GitHub kontu. GitHub pieteikumi var būt publiski: iekļaujiet tikai informāciju par programmatūru, nevis privātas ziņas, paroles vai personas datus.",
+  "guest_edit": "Tālāk varat uzrakstīt savu ziņojumu. Lai to privāti nosūtītu šim mezglam, pierakstieties ar tālāk redzamo pogu; jūsu melnraksts būs saglabāts, kad atgriezīsieties.",
+  "long_report": "Pirms GitHub atvēršanas nokopējiet šo informāciju",
+  "long_report_hint": "Šis ziņojums ir pārāk garš iepriekš aizpildītai saitei. Atlasiet un nokopējiet visu šo informāciju, pēc tam ielīmējiet to GitHub pieteikuma aprakstā. Jūsu pilnais ziņojums tiek glabāts šeit.",
+  "open_github": "Atvērt pieteikumu vietnē GitHub",
+  "sign_in_private": "Pierakstīties, lai iesniegtu privāti",
+  "storage_unavailable": "Jūsu pārlūks nevarēja saglabāt šo melnrakstu līdz pierakstīšanās brīdim. Nokopējiet savu ziņojumu, pirms lietojat saiti Pierakstīties lapas augšā."
+}

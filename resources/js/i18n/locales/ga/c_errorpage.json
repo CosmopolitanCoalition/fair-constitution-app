@@ -1,0 +1,18 @@
+{
+  "back_home": "Téigh go dtí an leathanach baile",
+  "back_to": "Siar go dtí {name}",
+  "broken_body": "Is é an freastalaí is cúis leis, ní tusa.",
+  "broken_title": "Chuaigh rud éigin mícheart ar an bhfreastalaí seo",
+  "busy_body": "Is é an freastalaí is cúis leis, ní tusa. Beidh sé ar ais go luath.",
+  "busy_title": "Tá an freastalaí seo gnóthach nó á nuashonrú",
+  "closed_body": "Feiceann tú go bhfuil sé ann, ach níl cead agat é a oscailt.",
+  "closed_title": "Tá an leathanach seo dúnta duit",
+  "closed_who": "Níl cead ach ag na daoine ar dóibh é é a oscailt: mar shampla úinéir an fhreastalaí seo, ball den teaghlach nó den eagraíocht ar leis é, nó sealbhóir oifige. Iarr ar dhuine acu thú a chur leis.",
+  "go_back": "Siar",
+  "missing_body": "B'fhéidir go bhfuil an seoladh sean, nó go bhfuil botún clóscríofa ann.",
+  "missing_next": "Téigh ar ais go dtí baile an spáis seo agus oscail an leathanach óna roghchlár.",
+  "missing_title": "Níl an leathanach seo anseo",
+  "sign_in": "Logáil isteach",
+  "try_again": "Bain triail eile as",
+  "try_again_note": "Bain triail eile as i gceann nóiméid. Má leanann sé ag tarlú, abair le húinéir an fhreastalaí seo é."
+}

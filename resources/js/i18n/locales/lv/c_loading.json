@@ -1,8 +1,10 @@
 {
-  "dismiss": "Novalstīt",
-  "failed": "Pieprasījumu neizdevās pabeigt. Lūdzu, mēģiniet vēlreiz.",
-  "loading": "Ielādē…",
-  "refresh": "Atjaunojiet, lai mēģinātu vēlreiz",
-  "slow": "Jauši ielādē…",
-  "start_failed": "Lappu neizdevās atvērt."
+  "dismiss": "Aizvērt",
+  "failed": "Neizdevās izpildīt pieprasījumu. Lūdzu, mēģiniet vēlreiz.",
+  "go_back": "Atpakaļ",
+  "home": "Sākums",
+  "loading": "Notiek ielāde…",
+  "refresh": "Atsvaidziniet, lai mēģinātu vēlreiz",
+  "slow": "Ielāde vēl notiek…",
+  "start_failed": "Neizdevās atvērt lapu."
 }

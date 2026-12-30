@@ -43,7 +43,7 @@ defineProps({
     <CivicPage :surface="surface">
         <template #intro>
             {{ t('c_system.constitutional_questions.intro_a', 'Places where building the game forced a decision the constitution\'s text didn\'t make. This is the home of the open "why" debates. Each entry records the question, the answer the build chose, and where to see it working. Every') }}
-            <span class="civ-note">{{ t('c_system.constitutional_questions.as_implemented', '· as implemented') }}</span> {{ t('c_system.constitutional_questions.intro_b', 'marker across the app links here, and the whole list seeds the next draft of') }} <em>{{ t('c_system.constitutional_questions.fair_constitution', 'A Fair Constitution') }}</em>.
+            <span class="civ-note">{{ t('c_system.constitutional_questions.as_implemented', '· as implemented') }}</span>{{ tail(t('c_system.constitutional_questions.intro_b', 'marker across the app links here, and the whole list seeds the next draft of')) }} <em>{{ t('c_system.constitutional_questions.fair_constitution', 'A Fair Constitution') }}</em>.
         </template>
 
         <template #about>
@@ -199,7 +199,7 @@ defineProps({
         <FrameCard :title="t('c_system.constitutional_questions.how_lands_title', 'How an entry lands here')">
             <p>
                 {{ t('c_system.constitutional_questions.how_lands_a', 'A question qualifies when the constitutional text under-determines a mechanism the software must decide, and the build picks an answer. The entry names only the part of the text touched, states the implemented answer in one paragraph, and describes the surfaces where the answer is visible. Every') }}
-                <span class="civ-note">{{ t('c_system.constitutional_questions.as_implemented', '· as implemented') }}</span> {{ t('c_system.constitutional_questions.how_lands_b', 'marker elsewhere in the app resolves to its anchor here') }} (<span class="citation" data-no-i18n>#q1 to #q7</span>).
+                <span class="civ-note">{{ t('c_system.constitutional_questions.as_implemented', '· as implemented') }}</span>{{ tail(t('c_system.constitutional_questions.how_lands_b', 'marker elsewhere in the app resolves to its anchor here')) }} (<span class="citation" data-no-i18n>#q1 to #q7</span>).
             </p>
             <p>
                 <strong>{{ t('c_system.constitutional_questions.status_legend_label', 'Status legend:') }}</strong>

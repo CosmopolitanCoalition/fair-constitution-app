@@ -1,0 +1,19 @@
+{
+  "board_seat": "Valdes mandāts",
+  "cite_finalist_cutoff": "CLK-21 · finālistu atlase",
+  "cite_finalist_cutoff_art": "CLK-21 · finālistu atlase · Art. II §2",
+  "cite_reg_closed": "CLK-18 · tiek slēgts finālistu atlases brīdī · atkal tiek atvērts, kad rezultāti ir apstiprināti",
+  "cite_reg_open": "CLK-18 · atvērts kopš pēdējo rezultātu apstiprināšanas",
+  "codet_below_first": "0 (zem pirmā darbinieku mandāta sliekšņa)",
+  "codet_owner_seats": "īpašnieku mandāti",
+  "codet_w_means": "W ir darbinieku skaits. Formulu piemēro no {min} darbiniekiem. | W ir darbinieku skaits. Formulu piemēro no {min} darbinieka. | W ir darbinieku skaits. Formulu piemēro no {min} darbiniekiem.",
+  "codet_worker_seats": "darbinieku mandāti",
+  "holder_organization": "Organizācija",
+  "holder_person": "Persona",
+  "holder_place": "Vieta",
+  "none": "Nav",
+  "not_counted": "Nav saskaitīts",
+  "not_set": "Nav iestatīts",
+  "profile_short": "Profils …{ref}",
+  "structure_chip": "Struktūra: {name}"
+}

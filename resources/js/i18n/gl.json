@@ -1,21 +1,24 @@
 {
-  "app": {
-    "name": "World of Statecraft",
-    "skip": "Saltar ao contido principal"
-  },
-  "header": {
-    "language": "Idioma",
-    "persona": "Persona e papel activos"
-  },
-  "nav": {
-    "home": "Inicio"
-  },
-  "footer": {
-    "audit": "Auditoría #{n} · encadeada"
-  },
-  "demo": {
-    "label": "Controles de maqueta — só demostración, non forman parte da aplicación",
-    "rtl": "Inversión RTL",
-    "pseudo": "Pseudo-localidade"
-  }
+    "app": {
+        "name": "World of Statecraft",
+        "skip": "Ir ao contido principal"
+    },
+    "header": {
+        "language": "Lingua",
+        "persona": "Persoa e rol activos"
+    },
+    "nav": {
+        "home": "Inicio"
+    },
+    "footer": {
+        "audit": "Auditoría n.º {n} · en cadea"
+    },
+    "demo": {
+        "label": "Controis da maqueta: só para a demostración, non forman parte da aplicación",
+        "rtl": "Inverter a dirección (RTL)",
+        "pseudo": "Pseudolingua",
+        "session_notice_title": "Mundo de demostración",
+        "session_notice_body": "Cada cambio que fas aquí é real só para esta sesión. Desfaise cando pechas a sesión ou cando a sesión remata.",
+        "session_notice_dismiss": "Pechar"
+    }
 }

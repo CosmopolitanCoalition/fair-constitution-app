@@ -438,7 +438,7 @@
   "amd_source_household": "Hushållets läge",
   "amd_source_person": "Ändrat av dig",
   "amd_tabs": "Flikar",
-  "amd_tabs_hint": "En flik på varje rad: en etikett, ett lodstreck och sedan sidan. Till exempel: E-post | /workspace/inbox",
+  "amd_tabs_hint": "En flik på varje rad: en etikett, ett lodstreck och sedan sidan. Till exempel: E-post {'|'} /workspace/inbox",
   "amd_title": "Assistentens lägen",
   "amd_title_hint": "Skärmlayouter och förberedda ord för varje läge hos assistenten.",
   "amd_tools": "Verktyg att prova först",

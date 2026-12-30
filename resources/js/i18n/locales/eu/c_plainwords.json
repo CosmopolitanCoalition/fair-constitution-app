@@ -1,0 +1,19 @@
+{
+  "board_seat": "Kontseiluko eserlekua",
+  "cite_finalist_cutoff": "CLK-21 · finalisten muga",
+  "cite_finalist_cutoff_art": "CLK-21 · finalisten muga · Art. II §2",
+  "cite_reg_closed": "CLK-18 · finalisten mugan ixten da · emaitzak ziurtatzean irekitzen da berriro",
+  "cite_reg_open": "CLK-18 · irekita azken emaitzak ziurtatu zirenetik",
+  "codet_below_first": "0 (langileen lehen eserlekuaren azpitik)",
+  "codet_owner_seats": "jabeen eserlekuak",
+  "codet_w_means": "W langileen kopurua da. Formula langile kopuru honetatik gora aplikatzen da: {min}. | W langileen kopurua da. Formula langile kopuru honetatik gora aplikatzen da: {min}.",
+  "codet_worker_seats": "langileen eserlekuak",
+  "holder_organization": "Erakundea",
+  "holder_person": "Pertsona",
+  "holder_place": "Lekua",
+  "none": "Bat ere ez",
+  "not_counted": "Zenbatu gabe",
+  "not_set": "Ezarri gabe",
+  "profile_short": "Profila …{ref}",
+  "structure_chip": "Egitura: {name}"
+}

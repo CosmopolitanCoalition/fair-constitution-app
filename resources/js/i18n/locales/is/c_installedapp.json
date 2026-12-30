@@ -1,0 +1,22 @@
+{
+  "app_description": "Skilaboðin þín, símtöl, dagatal, verkefni og minnispunktar, og borgaralegt líf samfélaganna þinna.",
+  "app_name": "World of Statecraft",
+  "app_short_name": "Statecraft",
+  "offline_box": "Þetta tæki er ekki með neina tengingu við netþjóninn þinn núna. Appið opnast aftur af sjálfu sér þegar tengingin er komin á ný.",
+  "offline_home": "Forsíða",
+  "offline_private": "Þetta tæki geymir ekki afrit af einkasíðunum þínum. Ekkert sem þú gerir hér vistast fyrr en tengingin er komin á ný.",
+  "offline_retry": "Reyna aftur",
+  "offline_state": "Þetta tæki er ekki nettengt.",
+  "offline_title": "Tenging nauðsynleg",
+  "offline_trying": "Reynir aftur.",
+  "offline_where": "Hvert þú getur farið þegar tengingin er komin á:",
+  "push_not_now": "Ekki núna",
+  "push_open_call": "Opna símtalið",
+  "push_update": "Þú ert með nýja tilkynningu. Opnaðu appið til að sjá hana.",
+  "shortcut_calendar": "Dagatal",
+  "shortcut_messages": "Skilaboð og símtöl",
+  "shortcut_messages_short": "Skilaboð",
+  "shortcut_notes": "Minnispunktar",
+  "shortcut_notifications": "Tilkynningar",
+  "shortcut_tasks": "Verkefni"
+}

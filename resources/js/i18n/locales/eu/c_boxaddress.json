@@ -1,0 +1,6 @@
+{
+  "note_lan": "Esteka honek zure etxeko sareko helbidea erabiltzen du, telefonoek ireki ahal izateko.",
+  "note_localhost_only": "Esteka honek ordenagailu honetan bakarrik funtzionatzen du. Ireki orri hau etxeko sareko helbidetik, edo konfiguratu Sarbidea.",
+  "qr_label": "Bizikidetza-unitatearen estekaren QR kodea",
+  "qr_summary": "Erakutsi esteka QR kode gisa"
+}

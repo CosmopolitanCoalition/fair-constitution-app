@@ -438,7 +438,7 @@
   "amd_source_household": "Tryb gospodarstwa domowego",
   "amd_source_person": "Zmieniony przez Ciebie",
   "amd_tabs": "Karty",
-  "amd_tabs_hint": "Jedna karta w każdym wierszu: etykieta, pionowa kreska, potem strona. Na przykład: Poczta, pionowa kreska, /workspace/inbox | Jedna karta w każdym wierszu: etykieta, pionowa kreska, potem strona. Na przykład: Poczta, pionowa kreska, /workspace/inbox | Jedna karta w każdym wierszu: etykieta, pionowa kreska, potem strona. Na przykład: Poczta, pionowa kreska, /workspace/inbox",
+  "amd_tabs_hint": "Jedna karta w każdym wierszu: etykieta, kreska pionowa, potem strona. Na przykład: Poczta {'|'} /workspace/inbox",
   "amd_title": "Tryby asystenta",
   "amd_title_hint": "Układy ekranu i oczekiwane słowa dla każdego trybu asystenta.",
   "amd_tools": "Narzędzia do użycia najpierw",

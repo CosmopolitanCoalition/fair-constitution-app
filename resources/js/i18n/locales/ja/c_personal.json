@@ -438,7 +438,7 @@
   "amd_source_household": "世帯のモード",
   "amd_source_person": "自分で変更済み",
   "amd_tabs": "タブ",
-  "amd_tabs_hint": "1行にタブを1つ、ラベル、縦棒、ページの順に書きます。例：メール | /workspace/inbox",
+  "amd_tabs_hint": "1行に1つのタブを、ラベル、縦棒、ページの順に書きます。例：メール {'|'} /workspace/inbox",
   "amd_title": "アシスタントのモード",
   "amd_title_hint": "アシスタントの各モードの画面レイアウトと、先に聞き取る言葉です。",
   "amd_tools": "先に試すツール",

@@ -438,7 +438,7 @@
   "amd_source_household": "Modalità del nucleo domestico",
   "amd_source_person": "Cambiata da te",
   "amd_tabs": "Schede",
-  "amd_tabs_hint": "Una scheda per riga: un'etichetta, una barra verticale, poi la pagina. Per esempio: Posta | /workspace/inbox",
+  "amd_tabs_hint": "Una scheda per riga: un'etichetta, una barra verticale, poi la pagina. Per esempio: Posta {'|'} /workspace/inbox",
   "amd_title": "Modalità dell'assistente",
   "amd_title_hint": "Disposizioni dello schermo e parole ascoltate per prime in ogni modalità dell'assistente.",
   "amd_tools": "Strumenti da provare per primi",

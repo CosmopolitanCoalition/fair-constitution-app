@@ -24,7 +24,8 @@ const { bundleFor } = await import('../../scripts/i18n/bundle_locales.mjs');
 const ROOT = new URL('../../', import.meta.url);
 const awaiting = JSON.parse(readFileSync(new URL('resources/js/i18n/awaiting_translation.json', ROOT), 'utf8'));
 // The first of these languages that still waits: a finished language proves nothing here.
-const OTHER = ['de', 'ru', 'ja', 'sw', 'cy', 'mt', 'zu'].find((code) => !(code in awaiting.finished));
+const WAITS = ['de', 'ru', 'ja', 'sw', 'cy', 'mt', 'zu'].find((code) => !(code in awaiting.finished));
+const OTHER = WAITS ?? 'de';
 const enCatalogue = (file) => JSON.parse(readFileSync(new URL('resources/js/i18n/locales/en/' + file, ROOT), 'utf8'));
 
 function* leafKeys(node, prefix = '') {
@@ -40,7 +41,7 @@ const fetcher = async (url) => {
     return { ok: true, status: 200, json: async () => bundleFor(code).messages };
 };
 
-test('the waiting English text falls back to English in another locale, never to a raw key', async () => {
+test('the waiting English text falls back to English in another locale, never to a raw key', { skip: WAITS ? false : 'every language is finished: no text waits' }, async () => {
     assert.ok(OTHER && OTHER !== 'en' && !(OTHER in awaiting.finished), 'the other locale is a language that waits');
     assert.equal(await loadLocale('en', { fetcher }), true, 'the English bundle loads');
     assert.equal(await loadLocale(OTHER, { fetcher }), true, `the ${OTHER} bundle loads`);

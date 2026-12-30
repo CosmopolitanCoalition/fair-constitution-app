@@ -1,7 +1,20 @@
 {
-  "association_scope": "Zure egoitza-elkarteen diskutazioak erakusten dira.",
-  "governance": "Gobernantza-diskutazioak",
+  "association_scope": "Zure bizilekuari lotutako jurisdikzioetako eztabaidak erakusten dira.",
+  "governance": "Gobernantza-eztabaidak",
+  "live_rooms": "Zuzeneko gelak",
   "messages": "Mezuak",
-  "public": "Diskutazio publikoak",
+  "person_picker.change": "Aldatu",
+  "person_picker.chosen": "Aukeratuta",
+  "person_picker.count": "{count} pertsona aurkitu da | {count} pertsona aurkitu dira",
+  "person_picker.failed": "Bilaketa ez da kargatu. Saiatu berriro.",
+  "person_picker.label": "Bilatu pertsona bat",
+  "person_picker.more": "Pertsona gehiago datoz bat. Idatzi izenaren zati handiagoa.",
+  "person_picker.none": "Ez da inor aurkitu",
+  "person_picker.placeholder": "Idatzi izen bat",
+  "person_picker.remove": "Kendu {name}",
+  "person_picker.remove_short": "Kendu",
+  "person_picker.results": "Aurkitutako pertsonak",
+  "person_picker.searching": "Bilatzen…",
+  "public": "Eztabaida publikoak",
   "title": "Komunitatea"
 }

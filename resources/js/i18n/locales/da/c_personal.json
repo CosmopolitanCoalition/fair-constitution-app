@@ -438,7 +438,7 @@
   "amd_source_household": "Husstandens tilstand",
   "amd_source_person": "Ændret af dig",
   "amd_tabs": "Faner",
-  "amd_tabs_hint": "Én fane på hver linje: en etiket, en lodret streg og så siden. For eksempel: Mail | /workspace/inbox",
+  "amd_tabs_hint": "Én fane på hver linje: et navn, en lodret streg og derefter siden. For eksempel: E-mail {'|'} /workspace/inbox",
   "amd_title": "Assistentens tilstande",
   "amd_title_hint": "Skærmlayout og ord, der lyttes efter først, for hver af assistentens tilstande.",
   "amd_tools": "Værktøjer, der prøves først",

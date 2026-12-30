@@ -1,0 +1,23 @@
+{
+  "cpo_circle_empty": "Aínda non hai ninguén neste círculo. Engade unha persoa polo seu enderezo de correo electrónico.",
+  "cpo_empty_body": "Escribe unha publicación arriba e escolle quen a le. As publicacións das persoas e dos grupos dos que formas parte tamén aparecen aquí.",
+  "cpo_empty_sources_body": "Escolle Todas as fontes, ou outra fonte, para ver máis publicacións.",
+  "lpo_following_none_body": "Abre un artigo de alguén que che guste ler e preme Seguir na súa páxina. Os seus artigos novos aparecerán entón aquí.",
+  "lpo_none_body": "Comeza un artigo cun título. É un borrador que só les ti ata que o publiques.",
+  "lpo_not_ready_t": "Os artigos non están dispoñibles",
+  "mdc_empty_uses": "Déixao baleiro para usar {n}.",
+  "mdc_held_none_body": "Un servidor aparece aquí despois de obter unha imaxe ou un vídeo dunha das túas publicacións.",
+  "olc_channels_none_b": "Engade aquí abaixo unha conta de correo ou un servizo de teléfono. Entón chegan aquí as mensaxes das persoas de fóra da rede de nodos.",
+  "olc_channels_none_t": "Aínda non hai canles",
+  "olc_no_account_b": "Conecta unha conta de correo en Servizos. Despois engádea aquí como canle.",
+  "olc_none_t": "Aínda non hai conversas",
+  "opq_add": "Engadir",
+  "opq_no_posts_body": "Escribe unha publicación arriba e gárdaa. Aquí agarda pola súa aprobación e pola súa hora.",
+  "share_none_body": "Unha conversa comeza cando lle escribes a unha persoa ou a unha sala en Mensaxes.",
+  "sit_analytics_none_t": "Non hai ningunha analítica conectada",
+  "sit_no_pictures_b": "Engade unha imaxe aquí abaixo. Despois, un bloque de imaxe pode mostrala.",
+  "sit_no_pictures_t": "Aínda non hai imaxes",
+  "sites_no_owner_b": "Non tes ningún perfil, fogar ou organización que poida ter un sitio aquí.",
+  "sites_no_owner_t": "Non hai ningún sitio que crear",
+  "sites_not_ready_t": "Os sitios non están dispoñibles"
+}

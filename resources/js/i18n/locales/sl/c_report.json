@@ -1,0 +1,10 @@
+{
+  "file_private": "Vloži zasebno pri tem vozlišču",
+  "github_notice": "Poročila o programski opremi lahko odprete na GitHubu za razvijalce. Prijavo težave boste tam pregledali in oddali z računom GitHub. Prijave težav na GitHubu so lahko javne: navedite samo podatke o programski opremi, ne zasebnih sporočil, gesel ali osebnih podatkov.",
+  "guest_edit": "Svoje poročilo lahko napišete spodaj. Če ga želite temu vozlišču poslati zasebno, se prijavite s spodnjim gumbom; vaš osnutek se bo vrnil z vami.",
+  "long_report": "Kopirajte te podatke, preden odprete GitHub",
+  "long_report_hint": "To poročilo je predolgo za vnaprej izpolnjeno povezavo. Izberite in kopirajte vse te podatke, nato jih prilepite v opis prijave težave na GitHubu. Vaše celotno poročilo ostane tukaj.",
+  "open_github": "Odpri prijavo na GitHubu",
+  "sign_in_private": "Prijava za zasebno vložitev",
+  "storage_unavailable": "Vaš brskalnik ni mogel ohraniti tega osnutka za čas prijave. Kopirajte poročilo, preden uporabite povezavo Prijava na vrhu strani."
+}

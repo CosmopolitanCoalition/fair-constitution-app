@@ -1,21 +1,24 @@
 {
-  "app": {
-    "name": "World of Statecraft",
-    "skip": "Hoppa til aðalefnis"
-  },
-  "header": {
-    "language": "Tungumál",
-    "persona": "Virk persóna og hlutverk"
-  },
-  "nav": {
-    "home": "Heima"
-  },
-  "footer": {
-    "audit": "Endurskoðunarskrá #{n} · keðja"
-  },
-  "demo": {
-    "label": "Stýringar útsnúðs — aðeins fyrir sýningu, ekki hluti af forritinu",
-    "rtl": "RTL-snúningur",
-    "pseudo": "Gervi-staðsetning"
-  }
+    "app": {
+        "name": "World of Statecraft",
+        "skip": "Fara beint í meginefni"
+    },
+    "header": {
+        "language": "Tungumál",
+        "persona": "Virk persóna og hlutverk"
+    },
+    "nav": {
+        "home": "Forsíða"
+    },
+    "footer": {
+        "audit": "Endurskoðunarskrá #{n} · keðjuð"
+    },
+    "demo": {
+        "label": "Stýringar sýnishorns: aðeins til sýnis, ekki hluti af appinu",
+        "rtl": "Spegla (RTL)",
+        "pseudo": "Gervitungumál",
+        "session_notice_title": "Sýniheimur",
+        "session_notice_body": "Allar breytingar sem þú gerir hér eru raunverulegar en aðeins í þessari innskráningu. Þær ganga til baka þegar þú skráir þig út eða þegar innskráningunni lýkur.",
+        "session_notice_dismiss": "Loka"
+    }
 }

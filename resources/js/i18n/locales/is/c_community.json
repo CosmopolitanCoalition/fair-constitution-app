@@ -1,7 +1,20 @@
 {
-  "association_scope": "Sýnir umræður frá félögum í þinni búsetu.",
-  "governance": "Stjórnsýsluræður",
-  "messages": "skilaboð",
+  "association_scope": "Sýnir umræður frá stöðum sem þú tilheyrir vegna búsetu.",
+  "governance": "Umræður um stjórnmál",
+  "live_rooms": "Spjallrásir í beinni",
+  "messages": "Skilaboð",
+  "person_picker.change": "Breyta",
+  "person_picker.chosen": "Valið",
+  "person_picker.count": "{count} manneskja fannst | {count} manneskjur fundust",
+  "person_picker.failed": "Ekki tókst að sækja leitina. Reyndu aftur.",
+  "person_picker.label": "Finna manneskju",
+  "person_picker.more": "Fleiri passa við leitina. Skrifaðu meira af nafninu.",
+  "person_picker.none": "Enginn fannst",
+  "person_picker.placeholder": "Skrifaðu nafn",
+  "person_picker.remove": "Fjarlægja {name}",
+  "person_picker.remove_short": "Fjarlægja",
+  "person_picker.results": "Fólk sem fannst",
+  "person_picker.searching": "Leitar…",
   "public": "Opinberar umræður",
   "title": "Samfélag"
 }

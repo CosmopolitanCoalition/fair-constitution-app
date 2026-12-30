@@ -1,0 +1,23 @@
+{
+  "cpo_circle_empty": "Għad m'hemm ħadd f'dan iċ-ċirku. Żid persuna bl-indirizz tal-email tagħha.",
+  "cpo_empty_body": "Ikteb post hawn fuq u agħżel min jaqrah. Il-posts tan-nies u tal-gruppi li tagħmel parti minnhom jidhru hawn ukoll.",
+  "cpo_empty_sources_body": "Agħżel Is-sorsi kollha, jew sors ieħor, biex tara aktar posts.",
+  "lpo_following_none_body": "Iftaħ artiklu ta' kittieb li jogħġbok u agħfas Segwi fuq il-paġna tiegħu. Imbagħad l-artikli l-ġodda tiegħu jidhru hawn.",
+  "lpo_none_body": "Ibda artiklu b'titlu. Jibqa' abbozz li taqrah int biss sakemm tippubblikah.",
+  "lpo_not_ready_t": "L-artikli għadhom mhux lesti",
+  "mdc_empty_uses": "Ħallih vojt biex tuża: {n}.",
+  "mdc_held_none_body": "Server jidher hawn wara li jġib stampa jew filmat ta' wieħed mill-posts tiegħek.",
+  "olc_channels_none_b": "Żid kont tal-posta jew servizz tat-telefon hawn taħt. Imbagħad il-messaġġi minn nies barra n-netwerk tan-nodi jaslu hawn.",
+  "olc_channels_none_t": "Għad m'hemmx kanali",
+  "olc_no_account_b": "Qabbad kont tal-posta taħt Servizzi. Imbagħad żidu hawn bħala kanal.",
+  "olc_none_t": "Għad m'hemmx konversazzjonijiet",
+  "opq_add": "Żid",
+  "opq_no_posts_body": "Ikteb post hawn fuq u ssejvjah. Jistenna hawn l-approvazzjoni u l-ħin tiegħu.",
+  "share_none_body": "Konversazzjoni tibda meta tikteb lil persuna jew lil kamra taħt Messaġġi.",
+  "sit_analytics_none_t": "L-ebda servizz tal-istatistika mhu mqabbad",
+  "sit_no_pictures_b": "Żid stampa hawn taħt. Imbagħad blokka tal-istampi tkun tista' turiha.",
+  "sit_no_pictures_t": "Għad m'hemmx stampi",
+  "sites_no_owner_b": "M'għandekx profil, unità domestika jew organizzazzjoni li jista' jkollhom sit hawn.",
+  "sites_no_owner_t": "M'hemmx sit x'jinħoloq",
+  "sites_not_ready_t": "Is-siti għadhom mhux lesti"
+}

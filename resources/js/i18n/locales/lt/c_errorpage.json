@@ -1,0 +1,18 @@
+{
+  "back_home": "Eiti į pradžios puslapį",
+  "back_to": "Atgal: {name}",
+  "broken_body": "Tai serverio kaltė, ne jūsų.",
+  "broken_title": "Šiame serveryje įvyko klaida",
+  "busy_body": "Tai serverio kaltė, ne jūsų. Netrukus jis vėl veiks.",
+  "busy_title": "Šis serveris užimtas arba atnaujinamas",
+  "closed_body": "Matote, kad jis yra, bet atidaryti jo negalite.",
+  "closed_title": "Šis puslapis jums neprieinamas",
+  "closed_who": "Jį atidaryti gali tik tie žmonės, kuriems jis skirtas: pavyzdžiui, šio serverio savininkas, namų ūkio ar organizacijos, kuriai jis priklauso, narys arba pareigūnas. Paprašykite vieno iš jų jus pridėti.",
+  "go_back": "Grįžti",
+  "missing_body": "Adresas gali būti senas arba jame gali būti rašybos klaida.",
+  "missing_next": "Grįžkite į šios erdvės pradžios puslapį ir atidarykite puslapį iš jos meniu.",
+  "missing_title": "Šio puslapio čia nėra",
+  "sign_in": "Prisijungti",
+  "try_again": "Bandyti dar kartą",
+  "try_again_note": "Bandykite dar kartą po minutės. Jei tai kartojasi, praneškite šio serverio savininkui."
+}

@@ -1,7 +1,20 @@
 {
-  "association_scope": "Qed juri diskussjonijiet mill-assoċjazzjonijiet tar-residenza tiegħek.",
-  "governance": "Diskussjonijiet dwar igvernanza",
+  "association_scope": "Jidhru d-diskussjonijiet tal-postijiet fejn għandek residenza.",
+  "governance": "Diskussjonijiet dwar il-governanza",
+  "live_rooms": "Kmamar diretti",
   "messages": "Messaġġi",
+  "person_picker.change": "Ibdel",
+  "person_picker.chosen": "Magħżul",
+  "person_picker.count": "Instabet {count} persuna | Instabu {count} persuni | Instabu {count}-il persuna | Instabu {count} persuna",
+  "person_picker.failed": "It-tiftixa ma tgħabbietx. Erġa' pprova.",
+  "person_picker.label": "Sib persuna",
+  "person_picker.more": "Hemm aktar nies li jaqblu. Ikteb aktar mill-isem.",
+  "person_picker.none": "Ma nstabet l-ebda persuna",
+  "person_picker.placeholder": "Ikteb isem",
+  "person_picker.remove": "Neħħi: {name}",
+  "person_picker.remove_short": "Neħħi",
+  "person_picker.results": "Nies li nstabu",
+  "person_picker.searching": "Qed isir it-tiftix…",
   "public": "Diskussjonijiet pubbliċi",
   "title": "Komunità"
 }

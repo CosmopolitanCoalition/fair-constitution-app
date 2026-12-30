@@ -438,7 +438,7 @@
   "amd_source_household": "Mod isi rumah",
   "amd_source_person": "Diubah oleh anda",
   "amd_tabs": "Tab",
-  "amd_tabs_hint": "Satu tab pada setiap baris: label, tanda palang tegak, kemudian halaman. Contohnya: Mel | /workspace/inbox",
+  "amd_tabs_hint": "Satu tab pada setiap baris: label, garis tegak, kemudian halaman. Contohnya: Mel {'|'} /workspace/inbox",
   "amd_title": "Mod pembantu",
   "amd_title_hint": "Susun atur skrin dan perkataan sedia untuk setiap mod pembantu.",
   "amd_tools": "Alat untuk dicuba dahulu",

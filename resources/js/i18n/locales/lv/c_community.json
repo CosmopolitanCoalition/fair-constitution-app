@@ -1,7 +1,20 @@
 {
-  "association_scope": "Rāda diskusijas no jūsu dzīvesvietas asociācijām.",
-  "governance": "Pārvaldības diskusijas",
-  "messages": "Ziņojumi",
+  "association_scope": "Redzamas diskusijas no vietām, ar kurām jūs saista dzīvesvieta.",
+  "governance": "Pārvaldes diskusijas",
+  "live_rooms": "Telpas tiešraidē",
+  "messages": "Ziņas",
+  "person_picker.change": "Mainīt",
+  "person_picker.chosen": "Izvēle",
+  "person_picker.count": "Atrasts: {count} personu | Atrasts: {count} persona | Atrasts: {count} personas",
+  "person_picker.failed": "Meklēšana neizdevās. Mēģiniet vēlreiz.",
+  "person_picker.label": "Atrast personu",
+  "person_picker.more": "Atbilst vairāk cilvēku. Ierakstiet garāku vārda daļu.",
+  "person_picker.none": "Neviena persona nav atrasta",
+  "person_picker.placeholder": "Rakstiet vārdu",
+  "person_picker.remove": "Noņemt: {name}",
+  "person_picker.remove_short": "Noņemt",
+  "person_picker.results": "Atrastās personas",
+  "person_picker.searching": "Notiek meklēšana…",
   "public": "Publiskas diskusijas",
   "title": "Kopiena"
 }

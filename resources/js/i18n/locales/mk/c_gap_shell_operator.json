@@ -1,15 +1,17 @@
 {
   "app_footer.accessibility": "Пристапност",
-  "app_footer.instance_line": "Инстанца: {host} · авторитетна за {authoritativeFor}",
+  "app_footer.instance_line": "Јазол: {host} · меродавен за {authoritativeFor}",
   "app_footer.report_issue": "Пријави проблем",
-  "app_footer.verified": "потврдено",
-  "app_shell.settings": "Подесувања",
-  "app_shell_v2.guest_after": "— зборувајте, гласајте и кандидатирајте се за функција штом вашето живеалиште биде потврдено.",
-  "app_shell_v2.guest_public": "Овие постапки се јавен запис (Art. II §2).",
-  "app_shell_v2.guest_signup": "Регистрирајте се за да учествувате",
-  "app_shell_v2.guest_title": "Гледате како гостин",
+  "app_footer.verified": "проверено",
+  "app_shell.settings": "Поставки",
+  "app_shell_v2.guest_after": ": зборувајте, гласајте и кандидирајте се штом ќе се потврди вашето живеалиште.",
+  "app_shell_v2.guest_public": "Оваа постапка е јавна евиденција (Art. II §2).",
+  "app_shell_v2.guest_signup": "Регистрирај се за да учествуваш",
+  "app_shell_v2.guest_title": "Разгледувате како гостин",
   "app_shell_v2.log_in": "Најави се",
   "app_shell_v2.log_out": "Одјави се",
+  "app_shell_v2.paired_screen": "{device}, екран од {node}",
+  "app_shell_v2.paired_screen_room": "{device} во {room}, екран од {node}",
   "app_shell_v2.register": "Регистрирај се",
-  "app_shell_v2.settings": "Подесувања"
+  "app_shell_v2.settings": "Поставки"
 }

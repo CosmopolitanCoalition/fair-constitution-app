@@ -1,10 +1,10 @@
 {
-  "election_kind.executive": "täitevvõimu valimised",
-  "election_kind.general": "üldvalimised",
-  "election_kind.judicial": "kohtuvõimu valimised",
-  "election_kind.org_board_owner": "juhatuse valimised (omaniku kohad)",
-  "election_kind.org_board_worker": "juhatuse valimised (tööliste kohad)",
+  "election_kind.executive": "täitevorgani valimised",
+  "election_kind.general": "korralised valimised",
+  "election_kind.judicial": "kohtunike valimised",
+  "election_kind.org_board_owner": "nõukogu valimised (omanike mandaadid)",
+  "election_kind.org_board_worker": "nõukogu valimised (töötajate mandaadid)",
   "election_kind.referendum": "rahvahääletus",
-  "election_kind.restoration": "taastamise valimised",
-  "election_kind.special": "erivalimised"
+  "election_kind.restoration": "taastamisvalimised",
+  "election_kind.special": "täiendavad valimised"
 }

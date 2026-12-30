@@ -1,0 +1,6 @@
+{
+  "note_lan": "See link kasutab sinu koduvõrgu aadressi, et telefonid saaksid selle avada.",
+  "note_localhost_only": "See link töötab ainult selles arvutis. Ava see leht koduvõrgu aadressilt või seadista Kättesaadavus.",
+  "qr_label": "Leibkonna lingi QR-kood",
+  "qr_summary": "Näita linki QR-koodina"
+}

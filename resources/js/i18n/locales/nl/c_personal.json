@@ -438,7 +438,7 @@
   "amd_source_household": "Modus van het huishouden",
   "amd_source_person": "Door jou gewijzigd",
   "amd_tabs": "Tabbladen",
-  "amd_tabs_hint": "Eén tabblad per regel: een label, een verticale streep en dan de pagina. Bijvoorbeeld: Mail | /workspace/inbox",
+  "amd_tabs_hint": "Eén tabblad op elke regel: een label, een streep, dan de pagina. Bijvoorbeeld: E-mail {'|'} /workspace/inbox",
   "amd_title": "Modi van de assistent",
   "amd_title_hint": "Schermindelingen en voorrangswoorden voor elke modus van de assistent.",
   "amd_tools": "Hulpmiddelen om eerst te proberen",

@@ -1,0 +1,22 @@
+{
+  "app_description": "Vaše poruke, pozivi, kalendar, zadaci i bilješke, te građanski život vaših zajednica.",
+  "app_name": "World of Statecraft",
+  "app_short_name": "Statecraft",
+  "offline_box": "Ovaj uređaj trenutno nema vezu s vašim serverom. Aplikacija se sama ponovo otvara kada se veza vrati.",
+  "offline_home": "Početna",
+  "offline_private": "Ovaj uređaj ne čuva kopiju vaših privatnih stranica. Ništa što ovdje uradite neće biti sačuvano dok se veza ne vrati.",
+  "offline_retry": "Pokušaj ponovo",
+  "offline_state": "Ovaj uređaj nije na mreži.",
+  "offline_title": "Potrebna je veza",
+  "offline_trying": "Novi pokušaj je u toku.",
+  "offline_where": "Kuda ići kada ste povezani:",
+  "push_not_now": "Ne sada",
+  "push_open_call": "Otvori poziv",
+  "push_update": "Imate novost. Otvorite aplikaciju da je vidite.",
+  "shortcut_calendar": "Kalendar",
+  "shortcut_messages": "Poruke i pozivi",
+  "shortcut_messages_short": "Poruke",
+  "shortcut_notes": "Bilješke",
+  "shortcut_notifications": "Obavijesti",
+  "shortcut_tasks": "Zadaci"
+}

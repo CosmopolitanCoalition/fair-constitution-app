@@ -438,7 +438,7 @@
   "amd_source_household": "Huishoudingmodus",
   "amd_source_person": "Deur jou verander",
   "amd_tabs": "Oortjies",
-  "amd_tabs_hint": "Een oortjie op elke reël: 'n etiket, 'n strepie, dan die bladsy. Byvoorbeeld: Pos | /workspace/inbox",
+  "amd_tabs_hint": "Een oortjie op elke reël: 'n etiket, 'n vertikale strepie, dan die bladsy. Byvoorbeeld: E-pos {'|'} /workspace/inbox",
   "amd_title": "Assistentmodusse",
   "amd_title_hint": "Skermuitlegte en voorbereide woorde vir elke assistentmodus.",
   "amd_tools": "Gereedskap om eerste te probeer",

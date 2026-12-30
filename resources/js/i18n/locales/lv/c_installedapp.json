@@ -1,0 +1,22 @@
+{
+  "app_description": "Jūsu ziņas, zvani, kalendārs, uzdevumi un piezīmes, kā arī jūsu kopienu sabiedriskā dzīve.",
+  "app_name": "World of Statecraft",
+  "app_short_name": "Statecraft",
+  "offline_box": "Šai ierīcei pašlaik nav savienojuma ar jūsu serveri. Lietotne pati atvērsies no jauna, kad savienojums atjaunosies.",
+  "offline_home": "Sākums",
+  "offline_private": "Šī ierīce neglabā jūsu privāto lapu kopiju. Nekas, ko šeit darāt, netiek saglabāts, līdz savienojums atjaunojas.",
+  "offline_retry": "Mēģināt vēlreiz",
+  "offline_state": "Šī ierīce ir bezsaistē.",
+  "offline_title": "Vajadzīgs savienojums",
+  "offline_trying": "Notiek atkārtots mēģinājums.",
+  "offline_where": "Kurp doties, kad ir savienojums:",
+  "push_not_now": "Ne tagad",
+  "push_open_call": "Atvērt zvanu",
+  "push_update": "Jums ir jaunums. Atveriet lietotni, lai to redzētu.",
+  "shortcut_calendar": "Kalendārs",
+  "shortcut_messages": "Ziņas un zvani",
+  "shortcut_messages_short": "Ziņas",
+  "shortcut_notes": "Piezīmes",
+  "shortcut_notifications": "Paziņojumi",
+  "shortcut_tasks": "Uzdevumi"
+}

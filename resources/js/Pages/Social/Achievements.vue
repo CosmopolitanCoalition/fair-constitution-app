@@ -16,6 +16,7 @@ const localeFmt = useLocaleFormat();
  * user, ever — what makes a place leaderboard lawful while an individual
  * one never is, PI-1); SYSTEM milestones mark the whole instance.
  */
+import { tail } from '@/lib/joinText.js';
 import { computed } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
@@ -64,7 +65,7 @@ const title = (entry) => achievementTitle(entry.title_key, t);
         <template #about>{{ t('c_me.ach_about') }}</template>
 
         <EmptyState v-if="!signedIn" icon="lock" :title="t('c_me.ach_signed_out_title')">
-            <p class="ach-signin"><Link href="/login" class="prose-link">{{ t('c_gap_civic_social.achievements.sign_in', 'Sign in') }}</Link> {{ t('c_me.ach_signed_out_body') }}</p>
+            <p class="ach-signin"><Link href="/login" class="prose-link">{{ t('c_gap_civic_social.achievements.sign_in', 'Sign in') }}</Link>{{ tail(t('c_me.ach_signed_out_body')) }}</p>
         </EmptyState>
 
         <section class="frame-card" aria-labelledby="ach-verified">

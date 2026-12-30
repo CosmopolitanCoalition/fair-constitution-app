@@ -1,21 +1,24 @@
 {
-  "app": {
-    "name": "World of Statecraft",
-    "skip": "Preskoči na glavni sadržaj"
-  },
-  "header": {
-    "language": "Jezik",
-    "persona": "Aktivna persona i uloga"
-  },
-  "nav": {
-    "home": "Početna"
-  },
-  "footer": {
-    "audit": "Revizijski dnevnik #{n} · povezan"
-  },
-  "demo": {
-    "label": "Kontrole makete — samo za demo, nije dio aplikacije",
-    "rtl": "RTL preokret",
-    "pseudo": "Pseudo-lokalizacija"
-  }
+    "app": {
+        "name": "World of Statecraft",
+        "skip": "Pređi na glavni sadržaj"
+    },
+    "header": {
+        "language": "Jezik",
+        "persona": "Aktivna persona i uloga"
+    },
+    "nav": {
+        "home": "Početna"
+    },
+    "footer": {
+        "audit": "Revizijski dnevnik #{n} · ulančan"
+    },
+    "demo": {
+        "label": "Komande makete: samo za demo, nisu dio aplikacije",
+        "rtl": "Zdesna nalijevo",
+        "pseudo": "Pseudojezik",
+        "session_notice_title": "Pokazni svijet",
+        "session_notice_body": "Svaka promjena koju ovdje napravite stvarna je samo za ovu sesiju. Poništava se kada se odjavite ili kada sesija završi.",
+        "session_notice_dismiss": "Zatvori"
+    }
 }

@@ -1,21 +1,24 @@
 {
-  "app": {
-    "name": "World of Statecraft",
-    "skip": "Scaip go dtí an príomh-ábhar"
-  },
-  "header": {
-    "language": "Teanga",
-    "persona": "Pearsóna agus ról gníomhach"
-  },
-  "nav": {
-    "home": "Baile"
-  },
-  "footer": {
-    "audit": "Iniúcht #{n} · nasctha"
-  },
-  "demo": {
-    "label": "Rialaitheáin múnla — demo amháin, ní forbáireann an chóir",
-    "rtl": "Casadh RTL",
-    "pseudo": "Áit pseudo"
-  }
+    "app": {
+        "name": "World of Statecraft",
+        "skip": "Léim go dtí an príomhábhar"
+    },
+    "header": {
+        "language": "Teanga",
+        "persona": "Pearsa agus ról gníomhach"
+    },
+    "nav": {
+        "home": "Baile"
+    },
+    "footer": {
+        "audit": "Iniúchadh #{n} · slabhraithe"
+    },
+    "demo": {
+        "label": "Rialtáin an tsamhalta: taispeántas amháin, ní cuid den aip iad",
+        "rtl": "Iompú ó dheis go clé",
+        "pseudo": "Bréagtheanga",
+        "session_notice_title": "Domhan taispeána",
+        "session_notice_body": "Tá gach athrú a dhéanann tú anseo fíor don seisiún seo amháin. Cuirtear ar ceal é nuair a logálann tú amach nó nuair a chríochnaíonn an seisiún.",
+        "session_notice_dismiss": "Dún"
+    }
 }

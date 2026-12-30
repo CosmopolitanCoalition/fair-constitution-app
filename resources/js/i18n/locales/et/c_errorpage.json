@@ -1,0 +1,18 @@
+{
+  "back_home": "Mine avalehele",
+  "back_to": "Tagasi: {name}",
+  "broken_body": "Viga on serveris, mitte sinus.",
+  "broken_title": "Selles serveris läks midagi valesti",
+  "busy_body": "Viga on serveris, mitte sinus. See on varsti tagasi.",
+  "busy_title": "See server on hõivatud või seda uuendatakse",
+  "closed_body": "Näed, et see on olemas, aga sa ei tohi seda avada.",
+  "closed_title": "See leht on sulle suletud",
+  "closed_who": "Seda tohivad avada ainult inimesed, kellele see on mõeldud: näiteks selle serveri omanik, selle leibkonna või organisatsiooni liige, millele see kuulub, või ametikandja. Palu ühel neist sind lisada.",
+  "go_back": "Mine tagasi",
+  "missing_body": "Aadress võib olla vana või selles võib olla kirjaviga.",
+  "missing_next": "Mine tagasi selle ala avalehele ja ava leht menüüst.",
+  "missing_title": "Seda lehte siin ei ole",
+  "sign_in": "Logi sisse",
+  "try_again": "Proovi uuesti",
+  "try_again_note": "Proovi minuti pärast uuesti. Kui see kordub, ütle selle serveri omanikule."
+}

@@ -438,7 +438,7 @@
   "amd_source_household": "Kotitalouden tila",
   "amd_source_person": "Muutit tätä",
   "amd_tabs": "Välilehdet",
-  "amd_tabs_hint": "Yksi välilehti kullekin riville: nimi, pystyviiva ja sitten sivu. Esimerkiksi: Posti | /workspace/inbox",
+  "amd_tabs_hint": "Yksi välilehti kullekin riville: nimi, pystyviiva ja sitten sivu. Esimerkiksi: Posti {'|'} /workspace/inbox",
   "amd_title": "Avustajan tilat",
   "amd_title_hint": "Näyttöjen asettelut ja ensin kuunneltavat sanat avustajan kullekin tilalle.",
   "amd_tools": "Ensin kokeiltavat työkalut",

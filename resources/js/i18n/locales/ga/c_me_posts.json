@@ -1,0 +1,23 @@
+{
+  "cpo_circle_empty": "Níl aon duine sa chiorcal seo fós. Cuir duine leis lena seoladh ríomhphoist.",
+  "cpo_empty_body": "Scríobh postáil thuas agus roghnaigh cé a léann í. Taispeántar anseo freisin postálacha ó na daoine agus ó na grúpaí a mbaineann tú leo.",
+  "cpo_empty_sources_body": "Roghnaigh Gach foinse, nó foinse eile, chun tuilleadh postálacha a fheiceáil.",
+  "lpo_following_none_body": "Oscail alt le scríbhneoir a thaitníonn leat agus brúigh Lean ar a leathanach. Taispeántar a n-ailt nua anseo ansin.",
+  "lpo_none_body": "Tosaigh alt le teideal. Fanann sé ina dhréacht nach léann ach tusa go dtí go bhfoilsíonn tú é.",
+  "lpo_not_ready_t": "Níl na hailt réidh",
+  "mdc_empty_uses": "Fág folamh é chun {n} a úsáid.",
+  "mdc_held_none_body": "Taispeántar freastalaí anseo tar éis dó pictiúr nó físeán ó cheann de do phostálacha a fháil.",
+  "olc_channels_none_b": "Cuir cuntas ríomhphoist nó seirbhís teileafóin leis thíos. Ansin tagann teachtaireachtaí ó dhaoine lasmuigh den mhogalra isteach anseo.",
+  "olc_channels_none_t": "Níl aon chainéal ann fós",
+  "olc_no_account_b": "Ceangail cuntas ríomhphoist faoi Seirbhísí. Ansin cuir leis anseo é mar chainéal.",
+  "olc_none_t": "Níl aon snáithe ann fós",
+  "opq_add": "Cuir leis",
+  "opq_no_posts_body": "Scríobh postáil thuas agus sábháil í. Fanann sí anseo lena faomhadh agus lena ham.",
+  "share_none_body": "Tosaíonn comhrá nuair a scríobhann tú chuig duine nó chuig seomra faoi Teachtaireachtaí.",
+  "sit_analytics_none_t": "Níl aon anailísíocht ceangailte",
+  "sit_no_pictures_b": "Cuir pictiúr leis thíos. Ansin is féidir le bloc pictiúir é a thaispeáint.",
+  "sit_no_pictures_t": "Níl aon phictiúr ann fós",
+  "sites_no_owner_b": "Níl aon phróifíl, teaghlach ná eagraíocht agat ar féidir suíomh a bheith aici anseo.",
+  "sites_no_owner_t": "Níl aon suíomh le cruthú",
+  "sites_not_ready_t": "Níl na suíomhanna réidh"
+}

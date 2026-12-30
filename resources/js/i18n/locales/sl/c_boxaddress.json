@@ -1,0 +1,6 @@
+{
+  "note_lan": "Ta povezava uporablja naslov v vašem domačem omrežju, da jo lahko odprejo telefoni.",
+  "note_localhost_only": "Ta povezava deluje samo na tem računalniku. Odprite to stran z naslova v domačem omrežju ali nastavite Doseg.",
+  "qr_label": "QR-koda povezave gospodinjstva",
+  "qr_summary": "Pokaži povezavo kot QR-kodo"
+}

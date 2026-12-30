@@ -1,8 +1,10 @@
 {
-  "dismiss": "Kendu",
-  "failed": "Eskabidea ezin da osatu. Mesedez, saiatu berriro.",
+  "dismiss": "Baztertu",
+  "failed": "Ezin izan da eskaera osatu. Saiatu berriro, mesedez.",
+  "go_back": "Joan atzera",
+  "home": "Hasiera",
   "loading": "Kargatzen…",
-  "refresh": "Aktualizatu berriro saiatzeko",
-  "slow": "Kargatzen oraindik…",
-  "start_failed": "Orria ezin da ireki."
+  "refresh": "Freskatu berriro saiatzeko",
+  "slow": "Oraindik kargatzen…",
+  "start_failed": "Ezin izan da orria ireki."
 }

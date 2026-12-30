@@ -1,0 +1,23 @@
+{
+  "cpo_circle_empty": "Oraindik ez dago inor zirkulu honetan. Gehitu pertsona bat bere posta elektronikoaren bidez.",
+  "cpo_empty_body": "Idatzi argitalpen bat goian eta aukeratu nork irakurtzen duen. Zure pertsonen eta taldeen argitalpenak ere hemen agertzen dira.",
+  "cpo_empty_sources_body": "Aukeratu Iturri guztiak, edo beste iturri bat, argitalpen gehiago ikusteko.",
+  "lpo_following_none_body": "Ireki gustuko duzun idazle baten artikulu bat eta sakatu Jarraitu haren orrian. Haren artikulu berriak hemen agertzen dira gero.",
+  "lpo_none_body": "Hasi artikulu bat izenburu batekin. Zuk bakarrik irakurtzen duzun zirriborroa da argitaratu arte.",
+  "lpo_not_ready_t": "Artikuluak ez daude prest",
+  "mdc_empty_uses": "Utzi hutsik hau erabiltzeko: {n}.",
+  "mdc_held_none_body": "Zerbitzari bat hemen agertzen da zure argitalpen baten irudi edo bideo bat eskuratu ondoren.",
+  "olc_channels_none_b": "Gehitu posta-kontu bat edo telefono-zerbitzu bat behean. Gero nodo-saretik kanpoko pertsonen mezuak hona iristen dira.",
+  "olc_channels_none_t": "Oraindik ez dago kanalik",
+  "olc_no_account_b": "Konektatu posta-kontu bat Zerbitzuak atalean. Gero gehitu hemen kanal gisa.",
+  "olc_none_t": "Oraindik ez dago haririk",
+  "opq_add": "Gehitu",
+  "opq_no_posts_body": "Idatzi argitalpen bat goian eta gorde. Hemen itxaroten du onespena eta ordua iritsi arte.",
+  "share_none_body": "Elkarrizketa bat hasten da Mezuak atalean pertsona bati edo gela bati idazten diozunean.",
+  "sit_analytics_none_t": "Ez dago analitikarik konektatuta",
+  "sit_no_pictures_b": "Gehitu irudi bat behean. Gero irudi-bloke batek erakuts dezake.",
+  "sit_no_pictures_t": "Oraindik ez dago irudirik",
+  "sites_no_owner_b": "Ez duzu hemen gune bat izan dezakeen profilik, etxerik edo erakunderik.",
+  "sites_no_owner_t": "Ez dago sortzeko gunerik",
+  "sites_not_ready_t": "Guneak ez daude prest"
+}

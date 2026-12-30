@@ -1,0 +1,18 @@
+{
+  "back_home": "Uz sākumlapu",
+  "back_to": "Atpakaļ: {name}",
+  "broken_body": "Tā ir servera vaina, nevis jūsu.",
+  "broken_title": "Šajā serverī radās kļūda",
+  "busy_body": "Tā ir servera vaina, nevis jūsu. Tas drīz atkal darbosies.",
+  "busy_title": "Šis serveris ir aizņemts, vai to atjaunina",
+  "closed_body": "Varat redzēt, ka tā pastāv, bet nedrīkstat to atvērt.",
+  "closed_title": "Šī lapa jums ir slēgta",
+  "closed_who": "To drīkst atvērt tikai cilvēki, kam tā domāta: piemēram, šī servera īpašnieks, tās mājsaimniecības vai organizācijas dalībnieks, kurai tā pieder, vai amatpersona. Palūdziet kādam no viņiem jūs pievienot.",
+  "go_back": "Atpakaļ",
+  "missing_body": "Adrese var būt veca, vai tajā var būt drukas kļūda.",
+  "missing_next": "Atgriezieties šīs telpas sākumlapā un atveriet lapu no tās izvēlnes.",
+  "missing_title": "Šīs lapas šeit nav",
+  "sign_in": "Pierakstīties",
+  "try_again": "Mēģināt vēlreiz",
+  "try_again_note": "Mēģiniet vēlreiz pēc minūtes. Ja tas turpinās, pasakiet šī servera īpašniekam."
+}

@@ -2,12 +2,12 @@
   "law_diff.added": "dodano: ",
   "law_diff.label": "Izmjene teksta zakona",
   "law_diff.removed": "uklonjeno: ",
-  "planned_banner.default_body": "Ovaj dio svijeta je dizajniran prije izgradnje. Ništa ovdje još nije aktivno i nema pravog novca.",
-  "planned_banner.title": "Planirano — pregled.",
-  "selection_identity.aria_org": "Zapis organizacije za {name}, referenca {id}",
-  "selection_identity.aria_profile": "Javni profil za {name}, referenca {id}",
-  "selection_identity.org_reference": "Referenca organizacije:",
+  "planned_banner.default_body": "Ovaj dio svijeta dizajniran je prije izgradnje. Ništa ovdje još ne radi uživo i nigdje nema stvarnog novca.",
+  "planned_banner.title": "Planirano: pregled unaprijed.",
+  "selection_identity.aria_org": "Zapis organizacije {name}, oznaka {id}",
+  "selection_identity.aria_profile": "Javni profil korisnika {name}, oznaka {id}",
+  "selection_identity.org_reference": "Oznaka organizacije:",
   "selection_identity.organization_record": "Zapis organizacije",
-  "selection_identity.profile_reference": "Referenca profila:",
+  "selection_identity.profile_reference": "Oznaka profila:",
   "selection_identity.public_profile": "Javni profil"
 }

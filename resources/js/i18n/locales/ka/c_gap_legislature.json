@@ -1,10 +1,10 @@
 {
-  "election_kind.executive": "აღსრულებადი ხელისუფლების არჩევნები",
-  "election_kind.general": "საერთო არჩევნები",
-  "election_kind.judicial": "სასამართლო ხელისუფლების არჩევნები",
-  "election_kind.org_board_owner": "საბჭოს არჩევნები (მფლობელის ადგილები)",
-  "election_kind.org_board_worker": "საბჭოს არჩევნები (მუშაკის ადგილები)",
+  "election_kind.executive": "აღმასრულებელი ორგანოს არჩევნები",
+  "election_kind.general": "საყოველთაო არჩევნები",
+  "election_kind.judicial": "მოსამართლეთა არჩევნები",
+  "election_kind.org_board_owner": "საბჭოს არჩევნები (მფლობელების მანდატები)",
+  "election_kind.org_board_worker": "საბჭოს არჩევნები (თანამშრომლების მანდატები)",
   "election_kind.referendum": "რეფერენდუმი",
-  "election_kind.restoration": "აღდგენითი არჩევნები",
-  "election_kind.special": "განრიგვ外的 არჩევნები"
+  "election_kind.restoration": "მმართველობის აღდგენის არჩევნები",
+  "election_kind.special": "რიგგარეშე არჩევნები"
 }

@@ -1,0 +1,18 @@
+{
+  "back_home": "Ir ao Inicio",
+  "back_to": "Volver a {name}",
+  "broken_body": "A culpa é do servidor, non túa.",
+  "broken_title": "Algo fallou neste servidor",
+  "busy_body": "A culpa é do servidor, non túa. Volverá funcionar axiña.",
+  "busy_title": "Este servidor está ocupado ou en actualización",
+  "closed_body": "Podes ver que existe, pero non a podes abrir.",
+  "closed_title": "Esta páxina está pechada para ti",
+  "closed_who": "Só poden abrila as persoas para as que é: por exemplo, quen ten este servidor, un membro do fogar ou da organización á que pertence, ou quen ocupa un cargo. Pídelle a unha delas que te engada.",
+  "go_back": "Volver",
+  "missing_body": "O enderezo pode ser antigo ou pode ter un erro ao escribilo.",
+  "missing_next": "Volve ao inicio deste espazo e abre a páxina desde o seu menú.",
+  "missing_title": "Esta páxina non está aquí",
+  "sign_in": "Iniciar sesión",
+  "try_again": "Tentar de novo",
+  "try_again_note": "Téntao de novo nun minuto. Se segue a pasar, avisa a quen ten este servidor."
+}

@@ -6572,7 +6572,7 @@
   "amd_open": "Page that opens",
   "amd_open_hint": "A page of this box, for example /node/health. Leave it empty to keep the page in front.",
   "amd_tabs": "Tabs",
-  "amd_tabs_hint": "One tab on each line: a label, a bar, then the page. For example: Mail | /workspace/inbox",
+  "amd_tabs_hint": "One tab on each line: a label, a bar, then the page. For example: Mail {'|'} /workspace/inbox",
   "amd_primed": "Words to listen for first",
   "amd_primed_hint": "One word or phrase on each line.",
   "amd_tools": "Tools to try first",

@@ -438,7 +438,7 @@
   "amd_source_household": "Modalitet i shtëpisë",
   "amd_source_person": "Ndryshuar nga ju",
   "amd_tabs": "Skedat",
-  "amd_tabs_hint": "Një skedë në çdo rresht: një emërtim, një vizë, pastaj faqja. Për shembull: Posta | /workspace/inbox",
+  "amd_tabs_hint": "Një skedë në çdo rresht: një etiketë, një vijë vertikale, pastaj faqja. Për shembull: Posta {'|'} /workspace/inbox",
   "amd_title": "Modalitetet e asistentit",
   "amd_title_hint": "Paraqitjet e ekranit dhe fjalët e përgatitura për çdo modalitet të asistentit.",
   "amd_tools": "Mjetet për t'u provuar më parë",

@@ -1,13 +1,13 @@
 {
   "law_diff.added": "დაემატა: ",
-  "law_diff.label": "კანონის ტექსტის ცვლილებები",
-  "law_diff.removed": "წაშლილია: ",
-  "planned_banner.default_body": "სამყაროს ეს ნაწილი შექმნილია მშენებლობამდე. აქ ჯერ არაფერია აქტიური და რეალური ფული არსად არის.",
-  "planned_banner.title": "დაგეგმილი — წინასწარი ნახვა.",
-  "selection_identity.aria_org": "ორგანიზაციის ჩანაწერი {name}-სთვის, რეფერენსი {id}",
-  "selection_identity.aria_profile": "საჯარო პროფილის {name}-სთვის, რეფერენსი {id}",
-  "selection_identity.org_reference": "ორგანიზაციის რეფერენსი:",
+  "law_diff.label": "ცვლილებები კანონის ტექსტში",
+  "law_diff.removed": "ამოიღეს: ",
+  "planned_banner.default_body": "სამყაროს ეს ნაწილი აწყობამდეა დაპროექტებული. აქ ჯერ არაფერი მუშაობს და ნამდვილი ფული არსად არის.",
+  "planned_banner.title": "დაგეგმილია: წინასწარი ხედი.",
+  "selection_identity.aria_org": "ორგანიზაციის ჩანაწერი: {name}, მითითება {id}",
+  "selection_identity.aria_profile": "საჯარო პროფილი: {name}, მითითება {id}",
+  "selection_identity.org_reference": "ორგანიზაციის მითითება:",
   "selection_identity.organization_record": "ორგანიზაციის ჩანაწერი",
-  "selection_identity.profile_reference": "პროფილის რეფერენსი:",
-  "selection_identity.public_profile": "საჯარო პროფილის"
+  "selection_identity.profile_reference": "პროფილის მითითება:",
+  "selection_identity.public_profile": "საჯარო პროფილი"
 }

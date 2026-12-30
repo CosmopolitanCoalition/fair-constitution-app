@@ -1,8 +1,10 @@
 {
-  "dismiss": "Dírios",
-  "failed": "Ní féidir an iarratas a chríochnú. Déan iarracht arís.",
-  "loading": "Ag lódáil…",
-  "refresh": "Athnuachan chun iarracht a dhéanamh arís",
-  "slow": "Ag lódáil fós…",
-  "start_failed": "Ní féidir an leathanach a oscailt."
+  "dismiss": "Dún",
+  "failed": "Níorbh fhéidir an t-iarratas a chríochnú. Bain triail eile as, le do thoil.",
+  "go_back": "Téigh siar",
+  "home": "Baile",
+  "loading": "Á lódáil…",
+  "refresh": "Athnuaigh chun triail eile a bhaint as",
+  "slow": "Fós á lódáil…",
+  "start_failed": "Níorbh fhéidir an leathanach a oscailt."
 }

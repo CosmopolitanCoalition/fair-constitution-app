@@ -438,7 +438,7 @@
   "amd_source_household": "Mode rumah tangga",
   "amd_source_person": "Diubah oleh Anda",
   "amd_tabs": "Tab",
-  "amd_tabs_hint": "Satu tab di setiap baris: label, garis tegak, lalu halaman. Misalnya: Email | /workspace/inbox",
+  "amd_tabs_hint": "Satu tab di setiap baris: label, garis tegak, lalu halaman. Contoh: Email {'|'} /workspace/inbox",
   "amd_title": "Mode asisten",
   "amd_title_hint": "Tata letak layar dan kata yang diutamakan untuk setiap mode asisten.",
   "amd_tools": "Alat yang dicoba lebih dahulu",

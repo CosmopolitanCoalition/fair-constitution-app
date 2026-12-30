@@ -438,7 +438,7 @@
   "amd_source_household": "የቤተሰብ ሁነታ",
   "amd_source_person": "በእርስዎ የተቀየረ",
   "amd_tabs": "ትሮች",
-  "amd_tabs_hint": "በእያንዳንዱ መስመር አንድ ትር፦ ስያሜ፣ ቀጥ ያለ መስመር፣ ከዚያ ገጹ። ለምሳሌ፦ ኢሜይል | /workspace/inbox",
+  "amd_tabs_hint": "በእያንዳንዱ መስመር ላይ አንድ ትር ይጻፉ፦ ስም፣ ቋሚ መስመር፣ ከዚያ ገጹ። ለምሳሌ፦ ኢሜይል {'|'} /workspace/inbox",
   "amd_title": "የረዳቱ ሁነታዎች",
   "amd_title_hint": "ለእያንዳንዱ የረዳት ሁነታ የስክሪን አቀማመጦች እና የተዘጋጁ ቃላት።",
   "amd_tools": "መጀመሪያ የሚሞከሩ መሣሪያዎች",

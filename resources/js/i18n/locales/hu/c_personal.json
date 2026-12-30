@@ -438,7 +438,7 @@
   "amd_source_household": "A háztartás módja",
   "amd_source_person": "Ön módosította",
   "amd_tabs": "Lapok",
-  "amd_tabs_hint": "Soronként egy lap: egy felirat, egy függőleges vonal, majd az oldal. Például: Mail | /workspace/inbox",
+  "amd_tabs_hint": "Minden sorba egy lap kerül: egy felirat, egy függőleges vonal, majd az oldal. Például: Levelek {'|'} /workspace/inbox",
   "amd_title": "Az asszisztens módjai",
   "amd_title_hint": "Képernyő-elrendezések és elsőként figyelt szavak az asszisztens minden módjához.",
   "amd_tools": "Elsőként kipróbált eszközök",

@@ -1,0 +1,10 @@
+{
+  "file_private": "Pateikti privačiai šiam mazgui",
+  "github_notice": "Pranešimus apie programinę įrangą galima pateikti kūrėjams svetainėje GitHub. Ten peržiūrėsite ir pateiksite pranešimą naudodami GitHub paskyrą. GitHub pranešimai gali būti vieši: rašykite tik apie programinę įrangą, o ne privačias žinutes, slaptažodžius ar asmens duomenis.",
+  "guest_edit": "Toliau galite parašyti savo pranešimą. Norėdami jį privačiai išsiųsti šiam mazgui, prisijunkite toliau esančiu mygtuku; jūsų juodraštis bus išsaugotas ir grįžus.",
+  "long_report": "Prieš atidarydami GitHub nukopijuokite šią informaciją",
+  "long_report_hint": "Šis pranešimas per ilgas iš anksto užpildytai nuorodai. Pažymėkite ir nukopijuokite visą šią informaciją, tada įklijuokite ją į GitHub pranešimo aprašymą. Visas jūsų pranešimas saugomas čia.",
+  "open_github": "Atidaryti pranešimą GitHub",
+  "sign_in_private": "Prisijungti ir pateikti privačiai",
+  "storage_unavailable": "Jūsų naršyklė negalėjo išsaugoti šio juodraščio prisijungimo metu. Prieš naudodami puslapio viršuje esančią nuorodą „Prisijungti“, nukopijuokite savo pranešimą."
+}

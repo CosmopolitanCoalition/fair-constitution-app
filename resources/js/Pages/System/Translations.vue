@@ -596,7 +596,7 @@ onUnmounted(() => { if (pkgTimer) clearInterval(pkgTimer); });
                     </template>
                 </DataTable>
                 <p class="muted">
-                    <strong>{{ t('c_system.translations.same_english_label', 'Same as English') }}</strong> {{ t('c_system.translations.same_english_body', 'counts values byte-identical to the source: a proper noun that legitimately does not translate, or a string nobody has translated yet. It is a hint for reviewers, not a failure.') }}
+                    <strong>{{ t('c_system.translations.same_english_label', 'Same as English') }}</strong>{{ tail(t('c_system.translations.same_english_body', 'counts values byte-identical to the source: a proper noun that legitimately does not translate, or a string nobody has translated yet. It is a hint for reviewers, not a failure.')) }}
                 </p>
             </Card>
 

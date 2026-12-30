@@ -1,7 +1,20 @@
 {
-  "association_scope": "Се прикажуваат дискусии од вашите здруженија по живеалиште.",
-  "governance": "Дискусии за управување",
+  "association_scope": "Прикажани се дискусии од местата поврзани со вашето живеалиште.",
+  "governance": "Дискусии за управувањето",
+  "live_rooms": "Соби во живо",
   "messages": "Пораки",
+  "person_picker.change": "Промени",
+  "person_picker.chosen": "Избрано",
+  "person_picker.count": "Најден е {count} човек | Најдени се {count} луѓе",
+  "person_picker.failed": "Пребарувањето не се вчита. Обидете се повторно.",
+  "person_picker.label": "Најдете лице",
+  "person_picker.more": "Има уште луѓе што одговараат. Напишете повеќе од името.",
+  "person_picker.none": "Никој не е најден",
+  "person_picker.placeholder": "Напишете име",
+  "person_picker.remove": "Отстрани го лицето {name}",
+  "person_picker.remove_short": "Отстрани",
+  "person_picker.results": "Најдени луѓе",
+  "person_picker.searching": "Пребарување…",
   "public": "Јавни дискусии",
   "title": "Заедница"
 }

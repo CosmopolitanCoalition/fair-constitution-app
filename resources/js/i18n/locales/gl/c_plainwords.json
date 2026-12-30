@@ -1,0 +1,19 @@
+{
+  "board_seat": "Escano do consello reitor",
+  "cite_finalist_cutoff": "CLK-21 · corte de finalistas",
+  "cite_finalist_cutoff_art": "CLK-21 · corte de finalistas · Art. II §2",
+  "cite_reg_closed": "CLK-18 · pecha no corte de finalistas · abre de novo cando se certifican os resultados",
+  "cite_reg_open": "CLK-18 · aberta desde a certificación dos últimos resultados",
+  "codet_below_first": "0 (por debaixo do primeiro escano do persoal traballador)",
+  "codet_owner_seats": "escanos da propiedade",
+  "codet_w_means": "W é o número de persoas traballadoras. A fórmula aplícase a partir de {min} persoa traballadora. | W é o número de persoas traballadoras. A fórmula aplícase a partir de {min} persoas traballadoras.",
+  "codet_worker_seats": "escanos do persoal traballador",
+  "holder_organization": "Organización",
+  "holder_person": "Persoa",
+  "holder_place": "Lugar",
+  "none": "Ningún",
+  "not_counted": "Sen contar",
+  "not_set": "Sen definir",
+  "profile_short": "Perfil …{ref}",
+  "structure_chip": "Estrutura: {name}"
+}

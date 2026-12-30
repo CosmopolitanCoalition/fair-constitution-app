@@ -1,0 +1,19 @@
+{
+  "board_seat": "Valdybos mandatas",
+  "cite_finalist_cutoff": "CLK-21 · finalininkų atranka",
+  "cite_finalist_cutoff_art": "CLK-21 · finalininkų atranka · Art. II §2",
+  "cite_reg_closed": "CLK-18 · užsidaro atrinkus finalininkus · vėl atsidaro patvirtinus rezultatus",
+  "cite_reg_open": "CLK-18 · atidaryta nuo paskutinio rezultatų patvirtinimo",
+  "codet_below_first": "0 (mažiau, nei reikia pirmam darbuotojų mandatui)",
+  "codet_owner_seats": "savininkų mandatai",
+  "codet_w_means": "W yra darbuotojų skaičius. Formulė taikoma nuo {min} darbuotojo. | W yra darbuotojų skaičius. Formulė taikoma nuo {min} darbuotojų. | W yra darbuotojų skaičius. Formulė taikoma nuo {min} darbuotojų.",
+  "codet_worker_seats": "darbuotojų mandatai",
+  "holder_organization": "Organizacija",
+  "holder_person": "Asmuo",
+  "holder_place": "Vieta",
+  "none": "Nėra",
+  "not_counted": "Neskaičiuota",
+  "not_set": "Nenustatyta",
+  "profile_short": "Profilis …{ref}",
+  "structure_chip": "Struktūra: {name}"
+}

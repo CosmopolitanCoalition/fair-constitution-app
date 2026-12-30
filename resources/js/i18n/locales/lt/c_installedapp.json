@@ -1,0 +1,22 @@
+{
+  "app_description": "Jūsų žinutės, pokalbiai, kalendorius, užduotys ir užrašai bei jūsų bendruomenių pilietinis gyvenimas.",
+  "app_name": "World of Statecraft",
+  "app_short_name": "Statecraft",
+  "offline_box": "Šis įrenginys dabar neturi ryšio su jūsų serveriu. Kai ryšys atsiras, programa vėl atsidarys pati.",
+  "offline_home": "Pradžia",
+  "offline_private": "Šis įrenginys nelaiko jūsų privačių puslapių kopijos. Kol ryšio nėra, niekas, ką čia darote, neišsaugoma.",
+  "offline_retry": "Bandyti dar kartą",
+  "offline_state": "Šis įrenginys neprisijungęs prie tinklo.",
+  "offline_title": "Reikia ryšio",
+  "offline_trying": "Bandoma dar kartą.",
+  "offline_where": "Kur eiti, kai ryšys atsiras:",
+  "push_not_now": "Ne dabar",
+  "push_open_call": "Atidaryti pokalbį",
+  "push_update": "Turite naujieną. Atidarykite programą ir ją pamatysite.",
+  "shortcut_calendar": "Kalendorius",
+  "shortcut_messages": "Žinutės ir pokalbiai",
+  "shortcut_messages_short": "Žinutės",
+  "shortcut_notes": "Užrašai",
+  "shortcut_notifications": "Pranešimai",
+  "shortcut_tasks": "Užduotys"
+}

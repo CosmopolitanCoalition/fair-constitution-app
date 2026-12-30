@@ -1,0 +1,19 @@
+{
+  "board_seat": "Suíochán boird",
+  "cite_finalist_cutoff": "CLK-21 · spriocdháta na n-iarrthóirí deiridh",
+  "cite_finalist_cutoff_art": "CLK-21 · spriocdháta na n-iarrthóirí deiridh · Art. II §2",
+  "cite_reg_closed": "CLK-18 · dúnann ag spriocdháta na n-iarrthóirí deiridh · osclaíonn arís nuair a dheimhnítear na torthaí",
+  "cite_reg_open": "CLK-18 · oscailte ó deimhníodh na torthaí deireanacha",
+  "codet_below_first": "0 (faoi bhun an chéad suíocháin oibrithe)",
+  "codet_owner_seats": "suíocháin úinéirí",
+  "codet_w_means": "Is é W líon na n-oibrithe. Tá an fhoirmle i bhfeidhm ó {min} oibrí ar aghaidh. | Is é W líon na n-oibrithe. Tá an fhoirmle i bhfeidhm ó {min} oibrí ar aghaidh. | Is é W líon na n-oibrithe. Tá an fhoirmle i bhfeidhm ó {min} oibrí ar aghaidh. | Is é W líon na n-oibrithe. Tá an fhoirmle i bhfeidhm ó {min} n-oibrí ar aghaidh. | Is é W líon na n-oibrithe. Tá an fhoirmle i bhfeidhm ó {min} oibrí ar aghaidh.",
+  "codet_worker_seats": "suíocháin oibrithe",
+  "holder_organization": "Eagraíocht",
+  "holder_person": "Duine",
+  "holder_place": "Áit",
+  "none": "Dada",
+  "not_counted": "Níor comhairíodh",
+  "not_set": "Gan socrú",
+  "profile_short": "Próifíl …{ref}",
+  "structure_chip": "Struchtúr: {name}"
+}

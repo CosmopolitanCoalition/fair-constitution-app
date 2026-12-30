@@ -1,0 +1,86 @@
+{
+  "cpo_circle_empty": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "cpo_empty_body": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "cpo_empty_sources_body": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "lpo_following_none_body": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "lpo_none_body": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "lpo_not_ready_t": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "mdc_empty_uses": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "mdc_held_none_body": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "olc_channels_none_b": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "olc_channels_none_t": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "olc_no_account_b": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "olc_none_t": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "opq_add": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "opq_no_posts_body": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "share_none_body": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "sit_analytics_none_t": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "sit_no_pictures_b": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "sit_no_pictures_t": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "sites_no_owner_b": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "sites_no_owner_t": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "sites_not_ready_t": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  }
+}

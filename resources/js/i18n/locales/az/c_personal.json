@@ -438,7 +438,7 @@
   "amd_source_household": "Ev rejimi",
   "amd_source_person": "Sizin tərəfinizdən dəyişdirilib",
   "amd_tabs": "Tablar",
-  "amd_tabs_hint": "Hər sətirdə bir tab: etiket, şaquli xətt, sonra səhifə. Məsələn: Mail | /workspace/inbox",
+  "amd_tabs_hint": "Hər sətirdə bir vərəq yazın: ad, şaquli xətt, sonra səhifə. Məsələn: Poçt {'|'} /workspace/inbox",
   "amd_title": "Köməkçi rejimləri",
   "amd_title_hint": "Köməkçinin hər rejimi üçün ekran düzümləri və hazır sözlər.",
   "amd_tools": "Əvvəlcə sınanacaq alətlər",

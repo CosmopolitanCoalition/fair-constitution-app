@@ -1,0 +1,23 @@
+{
+  "cpo_circle_empty": "V tem krogu še ni nikogar. Dodajte osebo z njenim e-poštnim naslovom.",
+  "cpo_empty_body": "Zgoraj napišite objavo in izberite, kdo jo bere. Tukaj se pokažejo tudi objave ljudi in skupin, ki jim pripadate.",
+  "cpo_empty_sources_body": "Izberite Vsi viri ali drug vir, da vidite več objav.",
+  "lpo_following_none_body": "Odprite članek avtorja, ki vam je všeč, in na njegovi strani pritisnite Sledi. Njegovi novi članki se nato pokažejo tukaj.",
+  "lpo_none_body": "Začnite članek z naslovom. Ostane osnutek, ki ga berete samo vi, dokler ga ne objavite.",
+  "lpo_not_ready_t": "Članki niso pripravljeni",
+  "mdc_empty_uses": "Pustite prazno, da se uporabi: {n}.",
+  "mdc_held_none_body": "Strežnik se pokaže tukaj, ko prenese sliko ali video ene od vaših objav.",
+  "olc_channels_none_b": "Spodaj dodajte poštni račun ali telefonsko storitev. Potem sporočila ljudi zunaj omrežja vozlišč prihajajo sem.",
+  "olc_channels_none_t": "Ni še kanalov",
+  "olc_no_account_b": "Povežite poštni račun v razdelku Storitve. Nato ga tukaj dodajte kot kanal.",
+  "olc_none_t": "Ni še niti pogovorov",
+  "opq_add": "Dodaj",
+  "opq_no_posts_body": "Zgoraj napišite objavo in jo shranite. Tukaj čaka na odobritev in svoj čas.",
+  "share_none_body": "Pogovor se začne, ko v razdelku Sporočila pišete osebi ali sobi.",
+  "sit_analytics_none_t": "Nobena analitika ni povezana",
+  "sit_no_pictures_b": "Spodaj dodajte sliko. Potem jo lahko pokaže blok s sliko.",
+  "sit_no_pictures_t": "Ni še slik",
+  "sites_no_owner_b": "Nimate profila, gospodinjstva ali organizacije, ki bi lahko imela tukaj spletno mesto.",
+  "sites_no_owner_t": "Ni spletnega mesta, ki bi ga lahko naredili",
+  "sites_not_ready_t": "Spletna mesta niso pripravljena"
+}

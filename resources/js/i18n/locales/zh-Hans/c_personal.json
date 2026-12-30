@@ -438,7 +438,7 @@
   "amd_source_household": "家庭模式",
   "amd_source_person": "由你修改",
   "amd_tabs": "标签页",
-  "amd_tabs_hint": "每行一个标签页：先写名称，再写竖线，然后写页面。例如：邮件 | /workspace/inbox",
+  "amd_tabs_hint": "每行一个标签页：先写名称，再写竖线，然后写页面。例如：邮件 {'|'} /workspace/inbox",
   "amd_title": "助手模式",
   "amd_title_hint": "每种助手模式的屏幕布局和预设词语。",
   "amd_tools": "先尝试的工具",

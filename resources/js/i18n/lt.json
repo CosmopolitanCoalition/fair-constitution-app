@@ -1,21 +1,24 @@
 {
-  "app": {
-    "name": "World of Statecraft",
-    "skip": "Pereiti prie pagrindinio turinio"
-  },
-  "header": {
-    "language": "Kalba",
-    "persona": "Aktyvus personažas ir vaidmuo"
-  },
-  "nav": {
-    "home": "Pradžia"
-  },
-  "footer": {
-    "audit": "Auditas #{n} · sujungtas"
-  },
-  "demo": {
-    "label": "Maketo valdymai — tik demo, ne programėlės dalis",
-    "rtl": "RTL flip",
-    "pseudo": "Psudo-vietovė"
-  }
+    "app": {
+        "name": "World of Statecraft",
+        "skip": "Pereiti prie pagrindinio turinio"
+    },
+    "header": {
+        "language": "Kalba",
+        "persona": "Aktyvi tapatybė ir vaidmuo"
+    },
+    "nav": {
+        "home": "Pradžia"
+    },
+    "footer": {
+        "audit": "Auditas #{n} · susieta grandine"
+    },
+    "demo": {
+        "label": "Maketo valdikliai: tik demonstracijai, ne programos dalis",
+        "rtl": "Keisti kryptį (RTL)",
+        "pseudo": "Bandomoji lokalė",
+        "session_notice_title": "Demonstracinis pasaulis",
+        "session_notice_body": "Kiekvienas čia padarytas pakeitimas galioja tik šios sesijos metu. Jis atšaukiamas, kai atsijungiate arba kai sesija baigiasi.",
+        "session_notice_dismiss": "Užverti"
+    }
 }

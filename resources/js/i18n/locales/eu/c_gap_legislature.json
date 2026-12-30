@@ -1,10 +1,10 @@
 {
-  "election_kind.executive": "botere exekutiboko hauteskundea",
-  "election_kind.general": "hauteskundea orokorra",
-  "election_kind.judicial": "botere judizialako hauteskundea",
-  "election_kind.org_board_owner": "administrazio-kontseiluko hauteskundea (jabeen eserlekuak)",
-  "election_kind.org_board_worker": "administrazio-kontseiluko hauteskundea (langileen eserlekuak)",
+  "election_kind.executive": "organo betearazlearen hauteskundeak",
+  "election_kind.general": "hauteskunde orokorrak",
+  "election_kind.judicial": "epaileen hauteskundeak",
+  "election_kind.org_board_owner": "zuzendaritza-kontseiluaren hauteskundeak (jabeen eserlekuak)",
+  "election_kind.org_board_worker": "zuzendaritza-kontseiluaren hauteskundeak (langileen eserlekuak)",
   "election_kind.referendum": "erreferenduma",
-  "election_kind.restoration": "leheneratze-hauteskundea",
-  "election_kind.special": "hauteskundea berezia"
+  "election_kind.restoration": "instituzioak berrezartzeko hauteskundeak",
+  "election_kind.special": "ezohiko hauteskundeak"
 }

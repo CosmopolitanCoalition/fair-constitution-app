@@ -1,21 +1,24 @@
 {
-  "app": {
-    "name": "World of Statecraft",
-    "skip": "printable pāriet uz galveno saturu"
-  },
-  "header": {
-    "language": "Valoda",
-    "persona": "Aktīvā persona un loma"
-  },
-  "nav": {
-    "home": "Sākums"
-  },
-  "footer": {
-    "audit": "Audits #{n} · savārtots"
-  },
-  "demo": {
-    "label": "Maketa vadība — tikai demo, nav lietotnes daļa",
-    "rtl": "RTL pārslēgšana",
-    "pseudo": "Pseudo-lokāle"
-  }
+    "app": {
+        "name": "World of Statecraft",
+        "skip": "Pāriet uz galveno saturu"
+    },
+    "header": {
+        "language": "Valoda",
+        "persona": "Aktīvā persona un loma"
+    },
+    "nav": {
+        "home": "Sākums"
+    },
+    "footer": {
+        "audit": "Audits #{n} · ķēdē"
+    },
+    "demo": {
+        "label": "Maketa vadīklas: tikai demonstrācijai, nav lietotnes daļa",
+        "rtl": "RTL maiņa",
+        "pseudo": "Pseidovaloda",
+        "session_notice_title": "Demonstrācijas pasaule",
+        "session_notice_body": "Katra izmaiņa, ko šeit veicat, ir īsta tikai šajā sesijā. Tā tiek atcelta, kad izrakstāties vai kad sesija beidzas.",
+        "session_notice_dismiss": "Aizvērt"
+    }
 }

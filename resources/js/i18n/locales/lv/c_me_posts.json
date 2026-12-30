@@ -1,0 +1,23 @@
+{
+  "cpo_circle_empty": "Šajā lokā vēl neviena nav. Pievienojiet personu pēc e-pasta adreses.",
+  "cpo_empty_body": "Uzrakstiet augstāk ziņu un izvēlieties, kas to lasa. Šeit redzamas arī to cilvēku un grupu ziņas, ar kuriem esat saistībā.",
+  "cpo_empty_sources_body": "Lai redzētu vairāk ziņu, izvēlieties Visi avoti vai citu avotu.",
+  "lpo_following_none_body": "Atveriet jums tīkama autora rakstu un tā lapā nospiediet Sekot. Pēc tam šeit redzēsiet šī autora jaunos rakstus.",
+  "lpo_none_body": "Sāciet rakstu ar virsrakstu. Tas paliek melnraksts, ko lasāt tikai jūs, līdz to publicējat.",
+  "lpo_not_ready_t": "Raksti nav gatavi",
+  "mdc_empty_uses": "Atstājiet tukšu, lai izmantotu: {n}.",
+  "mdc_held_none_body": "Serveris redzams šeit pēc tam, kad tas ielādē attēlu vai video no kādas jūsu ziņas.",
+  "olc_channels_none_b": "Zemāk pievienojiet pasta kontu vai tālruņa pakalpojumu. Tad šeit pienāks ziņas no cilvēkiem ārpus mezglu tīkla.",
+  "olc_channels_none_t": "Vēl nav kanālu",
+  "olc_no_account_b": "Pievienojiet pasta kontu sadaļā Pakalpojumi. Pēc tam pievienojiet to šeit kā kanālu.",
+  "olc_none_t": "Vēl nav sarunu",
+  "opq_add": "Pievienot",
+  "opq_no_posts_body": "Uzrakstiet augstāk ziņu un saglabājiet to. Šeit tā gaida apstiprinājumu un savu laiku.",
+  "share_none_body": "Saruna sākas, kad sadaļā Ziņas rakstāt personai vai telpai.",
+  "sit_analytics_none_t": "Nav pievienotas analītikas",
+  "sit_no_pictures_b": "Zemāk pievienojiet attēlu. Pēc tam attēla bloks varēs to rādīt.",
+  "sit_no_pictures_t": "Vēl nav attēlu",
+  "sites_no_owner_b": "Jums nav profila, mājsaimniecības vai organizācijas, kam šeit var būt vietne.",
+  "sites_no_owner_t": "Nav vietnes, ko izveidot",
+  "sites_not_ready_t": "Vietnes nav gatavas"
+}

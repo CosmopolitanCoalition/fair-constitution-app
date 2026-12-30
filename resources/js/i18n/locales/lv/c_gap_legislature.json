@@ -1,10 +1,10 @@
 {
-  "election_kind.executive": "izpildvaras vēlēšanas",
-  "election_kind.general": "vispārējas vēlēšanas",
-  "election_kind.judicial": "tiesu varas vēlēšanas",
-  "election_kind.org_board_owner": "valdes vēlēšanas (īpašnieku vietas)",
-  "election_kind.org_board_worker": "valdes vēlēšanas (strādnieku vietas)",
+  "election_kind.executive": "izpildinstitūcijas vēlēšanas",
+  "election_kind.general": "vispārējās vēlēšanas",
+  "election_kind.judicial": "tiesnešu vēlēšanas",
+  "election_kind.org_board_owner": "valdes vēlēšanas (īpašnieku mandāti)",
+  "election_kind.org_board_worker": "valdes vēlēšanas (darbinieku mandāti)",
   "election_kind.referendum": "referendums",
-  "election_kind.restoration": "atjaunošanas vēlēšanas",
-  "election_kind.special": "laiksnīgas vēlēšanas"
+  "election_kind.restoration": "pārvaldes atjaunošanas vēlēšanas",
+  "election_kind.special": "ārkārtas vēlēšanas"
 }

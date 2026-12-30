@@ -1,21 +1,24 @@
 {
-  "app": {
-    "name": "World of Statecraft",
-    "skip": "Mine peasisule"
-  },
-  "header": {
-    "language": "Keel",
-    "persona": "Aktiivne persona ja roll"
-  },
-  "nav": {
-    "home": "Kuu"
-  },
-  "footer": {
-    "audit": "Audit #{n} · ketistatud"
-  },
-  "demo": {
-    "label": "Maketi juhtimispaneel — ainult demo, ei kuulu rakenduse koppa",
-    "rtl": "RTL peegeldamine",
-    "pseudo": "Pseudo-keeleala"
-  }
+    "app": {
+        "name": "World of Statecraft",
+        "skip": "Liigu põhisisu juurde"
+    },
+    "header": {
+        "language": "Keel",
+        "persona": "Praegune isik ja roll"
+    },
+    "nav": {
+        "home": "Avaleht"
+    },
+    "footer": {
+        "audit": "Audit #{n} · ahelas"
+    },
+    "demo": {
+        "label": "Maketi nupud: ainult demo jaoks, ei kuulu rakendusse",
+        "rtl": "Paremalt vasakule",
+        "pseudo": "Pseudokeel",
+        "session_notice_title": "Näidismaailm",
+        "session_notice_body": "Iga muudatus, mille siin teed, kehtib päriselt ainult selles seansis. See võetakse tagasi, kui välja logid või kui seanss lõpeb.",
+        "session_notice_dismiss": "Sulge"
+    }
 }

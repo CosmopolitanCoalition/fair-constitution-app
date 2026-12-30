@@ -1,0 +1,18 @@
+{
+  "back_home": "Mur fil-paġna ewlenija",
+  "back_to": "Lura għal {name}",
+  "broken_body": "It-tort huwa tas-server, mhux tiegħek.",
+  "broken_title": "Xi ħaġa marret ħażin fuq dan is-server",
+  "busy_body": "It-tort huwa tas-server, mhux tiegħek. Dalwaqt jerġa' lura.",
+  "busy_title": "Dan is-server huwa okkupat jew qed jiġi aġġornat",
+  "closed_body": "Tista' tara li teżisti, iżda ma tistax tiftaħha.",
+  "closed_title": "Din il-paġna hija magħluqa għalik",
+  "closed_who": "Jistgħu jiftħuha biss in-nies li hija għalihom: pereżempju sid dan is-server, membru tal-unità domestika jew tal-organizzazzjoni li tagħha hi, jew min għandu kariga. Itlob lil wieħed minnhom iżidek.",
+  "go_back": "Mur lura",
+  "missing_body": "L-indirizz jista' jkun qadim, jew jista' jkun fih żball tal-kitba.",
+  "missing_next": "Mur lura għall-paġna ewlenija ta' dan l-ispazju u iftaħ il-paġna mill-menu tiegħu.",
+  "missing_title": "Din il-paġna mhijiex hawn",
+  "sign_in": "Idħol",
+  "try_again": "Erġa' pprova",
+  "try_again_note": "Erġa' pprova wara minuta. Jekk jibqa' jiġri, għid lil sid dan is-server."
+}

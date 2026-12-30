@@ -1,13 +1,13 @@
 {
   "law_diff.added": "ychwanegwyd: ",
-  "law_diff.label": "Newryddion i destun cyfraith",
-  "law_diff.removed": "tynnu: ",
-  "planned_banner.default_body": "Mae rhan hon o'r byd wedi'i ddylunio cyn y build. Dim byd yma sy'n fyw eto, ac nid oes ariannau go iawn unrhymaeth.",
-  "planned_banner.title": "Cynllunedig — rhagolyg.",
+  "law_diff.label": "Newidiadau i destun y gyfraith",
+  "law_diff.removed": "tynnwyd: ",
+  "planned_banner.default_body": "Mae'r rhan hon o'r byd wedi'i dylunio cyn ei hadeiladu. Nid oes dim yma'n fyw eto, ac nid oes arian go iawn yn unman.",
+  "planned_banner.title": "Yn yr arfaeth: rhagolwg.",
   "selection_identity.aria_org": "Cofnod sefydliad ar gyfer {name}, cyfeirnod {id}",
   "selection_identity.aria_profile": "Proffil cyhoeddus ar gyfer {name}, cyfeirnod {id}",
-  "selection_identity.org_reference": "Cyfeirnod sefydliad:",
-  "selection_identity.organization_record": "Cofnod sefydliad",
-  "selection_identity.profile_reference": "Cyfeirnod proffil:",
+  "selection_identity.org_reference": "Cyfeirnod y sefydliad:",
+  "selection_identity.organization_record": "Cofnod y sefydliad",
+  "selection_identity.profile_reference": "Cyfeirnod y proffil:",
   "selection_identity.public_profile": "Proffil cyhoeddus"
 }

@@ -1,21 +1,24 @@
 {
-  "app": {
-    "name": "World of Statecraft",
-    "skip": "Uċċaqleq lejn il-kontenut prinċipali"
-  },
-  "header": {
-    "language": "Lingwa",
-    "persona": "Persona u rwol attivi"
-  },
-  "nav": {
-    "home": "Dar"
-  },
-  "footer": {
-    "audit": "Verifika #{n} · chainata"
-  },
-  "demo": {
-    "label": "Kontrolli ta' mockup — demo biss, mhux parti mill-applikazzjoni",
-    "rtl": "Flip RTL",
-    "pseudo": "Pseudo-lokali"
-  }
+    "app": {
+        "name": "World of Statecraft",
+        "skip": "Aqbeż għall-kontenut ewlieni"
+    },
+    "header": {
+        "language": "Lingwa",
+        "persona": "Persuna u rwol attivi"
+    },
+    "nav": {
+        "home": "Paġna ewlenija"
+    },
+    "footer": {
+        "audit": "Awditjar #{n} · f'katina"
+    },
+    "demo": {
+        "label": "Kontrolli tal-mudell: għad-demo biss, mhux parti mill-applikazzjoni",
+        "rtl": "Aqleb id-direzzjoni (RTL)",
+        "pseudo": "Psewdolingwa",
+        "session_notice_title": "Dinja ta' dimostrazzjoni",
+        "session_notice_body": "Kull bidla li tagħmel hawn hija reali għal din is-sessjoni biss. Titreġġa' lura meta toħroġ mill-kont jew meta tintemm is-sessjoni.",
+        "session_notice_dismiss": "Agħlaq"
+    }
 }

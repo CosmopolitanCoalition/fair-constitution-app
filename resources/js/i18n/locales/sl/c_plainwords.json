@@ -1,0 +1,19 @@
+{
+  "board_seat": "Sedež v upravnem odboru",
+  "cite_finalist_cutoff": "CLK-21 · izbor finalistov",
+  "cite_finalist_cutoff_art": "CLK-21 · izbor finalistov · Art. II §2",
+  "cite_reg_closed": "CLK-18 · zapre se ob izboru finalistov · znova se odpre ob potrditvi izidov",
+  "cite_reg_open": "CLK-18 · odprto od zadnje potrditve izidov",
+  "codet_below_first": "0 (pod pragom za prvi sedež delavcev)",
+  "codet_owner_seats": "sedeži lastnikov",
+  "codet_w_means": "W je število delavcev. Formula velja od {min} delavca naprej. | W je število delavcev. Formula velja od {min} delavcev naprej. | W je število delavcev. Formula velja od {min} delavcev naprej. | W je število delavcev. Formula velja od {min} delavcev naprej.",
+  "codet_worker_seats": "sedeži delavcev",
+  "holder_organization": "Organizacija",
+  "holder_person": "Oseba",
+  "holder_place": "Kraj",
+  "none": "Brez",
+  "not_counted": "Ni prešteto",
+  "not_set": "Ni nastavljeno",
+  "profile_short": "Profil …{ref}",
+  "structure_chip": "Struktura: {name}"
+}

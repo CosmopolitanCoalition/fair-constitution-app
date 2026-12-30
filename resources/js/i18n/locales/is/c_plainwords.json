@@ -1,0 +1,19 @@
+{
+  "board_seat": "Stjórnarsæti",
+  "cite_finalist_cutoff": "CLK-21 · val lokahóps",
+  "cite_finalist_cutoff_art": "CLK-21 · val lokahóps · Art. II §2",
+  "cite_reg_closed": "CLK-18 · lokast þegar lokahópur er valinn · opnast aftur þegar úrslit eru staðfest",
+  "cite_reg_open": "CLK-18 · opið síðan síðustu úrslit voru staðfest",
+  "codet_below_first": "0 (undir fyrsta sæti starfsfólks)",
+  "codet_owner_seats": "sæti eigenda",
+  "codet_w_means": "W er fjöldi starfsfólks. Formúlan gildir frá {min} starfsmanni. | W er fjöldi starfsfólks. Formúlan gildir frá {min} starfsmönnum.",
+  "codet_worker_seats": "sæti starfsfólks",
+  "holder_organization": "Félag",
+  "holder_person": "Manneskja",
+  "holder_place": "Staður",
+  "none": "Ekkert",
+  "not_counted": "Ekki talið",
+  "not_set": "Ekki stillt",
+  "profile_short": "Prófíll …{ref}",
+  "structure_chip": "Skipulag: {name}"
+}

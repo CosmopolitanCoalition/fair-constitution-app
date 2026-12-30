@@ -438,7 +438,7 @@
   "amd_source_household": "Mode du foyer",
   "amd_source_person": "Modifié par vous",
   "amd_tabs": "Onglets",
-  "amd_tabs_hint": "Un onglet par ligne : un libellé, une barre, puis la page. Par exemple : Courrier | /workspace/inbox",
+  "amd_tabs_hint": "Un onglet par ligne : un libellé, une barre verticale, puis la page. Par exemple : E-mails {'|'} /workspace/inbox",
   "amd_title": "Modes de l'assistant",
   "amd_title_hint": "Les dispositions d'écran et les mots prioritaires de chaque mode de l'assistant.",
   "amd_tools": "Outils à essayer en premier",

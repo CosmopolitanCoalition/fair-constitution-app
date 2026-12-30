@@ -1,0 +1,23 @@
+{
+  "cpo_circle_empty": "Šiame rate dar nieko nėra. Pridėkite asmenį pagal el. pašto adresą.",
+  "cpo_empty_body": "Viršuje parašykite įrašą ir pasirinkite, kas jį skaitys. Čia rodomi ir žmonių bei grupių, kurioms priklausote, įrašai.",
+  "cpo_empty_sources_body": "Pasirinkite visus šaltinius arba kitą šaltinį, kad matytumėte daugiau įrašų.",
+  "lpo_following_none_body": "Atidarykite patinkančio autoriaus straipsnį ir jo puslapyje paspauskite „Sekti“. Tada čia bus rodomi nauji to autoriaus straipsniai.",
+  "lpo_none_body": "Pradėkite straipsnį nuo pavadinimo. Jis lieka juodraštis, kurį skaitote tik jūs, kol jo nepaskelbiate.",
+  "lpo_not_ready_t": "Straipsniai neparengti",
+  "mdc_empty_uses": "Palikite tuščią, jei norite naudoti šią reikšmę: {n}.",
+  "mdc_held_none_body": "Serveris rodomas čia, kai jis parsisiunčia vieno iš jūsų įrašų paveikslėlį ar vaizdo įrašą.",
+  "olc_channels_none_b": "Žemiau pridėkite pašto paskyrą arba telefono paslaugą. Tada čia ateis žinutės iš žmonių už mazgų tinklo ribų.",
+  "olc_channels_none_t": "Kanalų dar nėra",
+  "olc_no_account_b": "Prijunkite pašto paskyrą puslapyje „Paslaugos“. Tada pridėkite ją čia kaip kanalą.",
+  "olc_none_t": "Gijų dar nėra",
+  "opq_add": "Pridėti",
+  "opq_no_posts_body": "Viršuje parašykite įrašą ir išsaugokite. Čia jis laukia patvirtinimo ir savo laiko.",
+  "share_none_body": "Pokalbis prasideda, kai puslapyje „Žinutės“ parašote asmeniui arba į pokalbių kambarį.",
+  "sit_analytics_none_t": "Analizės paslauga neprijungta",
+  "sit_no_pictures_b": "Žemiau pridėkite paveikslėlį. Tada jį galės rodyti paveikslėlio blokas.",
+  "sit_no_pictures_t": "Paveikslėlių dar nėra",
+  "sites_no_owner_b": "Neturite profilio, namų ūkio ar organizacijos, kurie galėtų čia turėti svetainę.",
+  "sites_no_owner_t": "Nėra kam kurti svetainės",
+  "sites_not_ready_t": "Svetainės neparengtos"
+}

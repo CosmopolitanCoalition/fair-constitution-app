@@ -1,8 +1,10 @@
 {
-  "dismiss": "Dawnsio",
-  "failed": "Ni allai gwblhau'r cais. Rhowch gynnig arno eto.",
+  "dismiss": "Cau",
+  "failed": "Nid oedd modd cwblhau'r cais. Ceisiwch eto.",
+  "go_back": "Mynd yn ôl",
+  "home": "Hafan",
   "loading": "Yn llwytho…",
-  "refresh": "Diweddaru i drio eto",
+  "refresh": "Ail-lwythwch i geisio eto",
   "slow": "Yn dal i lwytho…",
-  "start_failed": "Ni allai agor y dudalen."
+  "start_failed": "Nid oedd modd agor y dudalen."
 }
