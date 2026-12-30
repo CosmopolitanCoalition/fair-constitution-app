@@ -290,7 +290,8 @@ if [ "$board" = pi ]; then : > "$R/etc/resolv.conf"; else ln -s ../run/systemd/r
 in_root apt-get clean
 rm -rf "${R:?}"/var/lib/apt/lists/* "${R:?}"/var/cache/apt/*.bin "${R:?}"/var/log/apt/* "${R:?}"/root/.bash_history
 find "${R:?}/tmp" "${R:?}/var/tmp" -mindepth 1 -delete 2>/dev/null || true
-in_root update-initramfs -u >/dev/null 2>&1 || in_root update-initramfs -c -k all >/dev/null
+# A Pi gets the start files of Raspberry Pi OS back (../pi/ready-pi.sh).
+[ "$board" = pi ] || in_root update-initramfs -u >/dev/null 2>&1 || in_root update-initramfs -c -k all >/dev/null
 ls "$R"/boot/vmlinuz-* "$R"/boot/initrd.img-* >/dev/null
 du -skx "$R" | cut -f1 > /work/root.kb
 say "The system tree is ready: $(( $(cat /work/root.kb) / 1024 )) MB"

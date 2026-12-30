@@ -16,6 +16,7 @@
 #   data    reads the database from standard input (a tar stream) into the image. The data folder of a PC
 #           works on a Pi: both store numbers the same way, and the database sorts text by plain bytes.
 #   verify  reads the same stream again and compares every file with the card
+#   stock   puts the start files of Raspberry Pi OS back (root does this at its end)
 #   check   opens the image read-only and checks what must and must not be in it
 set -euo pipefail
 MODE="${1:?root, data, verify or check}"
@@ -32,6 +33,17 @@ open() { # rw or ro
 }
 trap close EXIT
 folder() { local f; f="$(cat "$R/opt/statecraft-ready/data.folder")"; case "$f" in /var/lib/docker/volumes/*/_data) printf '%s' "$R$f" ;; *) echo "ready-pi: no database folder" >&2; exit 3 ;; esac; }
+
+# A start file that is made in a container holds only the drivers of the computer that made it, so a Pi with a
+# USB drive or an SSD would not start. The start files of Raspberry Pi OS go back in their place.
+stock() {
+  local s d=/work/stock; mkdir -p "$d/r" "$d/b"
+  read -r -a s <<< "$(IMG=/base.img; part 2)"; mount -o "ro,loop,offset=$((s[0] * 512)),sizelimit=$((s[1] * 512))" /base.img "$d/r"
+  read -r -a s <<< "$(IMG=/base.img; part 1)"; mount -o "ro,loop,offset=$((s[0] * 512)),sizelimit=$((s[1] * 512))" /base.img "$d/b"
+  cp "$d"/r/boot/initrd.img-* "$R/boot/"; cp "$d"/b/initramfs* "$R/boot/firmware/"
+  ( cd "$d/b" && sha256sum initramfs* ) > /work/stock.sha256
+  umount "$d/r" "$d/b"
+}
 
 case "$MODE" in
 root)
@@ -65,11 +77,13 @@ root)
   cga_cmdline_has_memory "$line" || printf '%s\n' "$(cga_cmdline_with_memory "$line")" > "$R/boot/firmware/cmdline.txt"
   printf '%s\r\n' "Statecraft card for a Raspberry Pi 5 with 8 GB of memory." "Put the card in the Pi, plug in the screen and the network cable, then the power." > "$R/boot/firmware/statecraft-card.txt"
   READY_BOARD=pi READY_ACCOUNT="$ACCOUNT" sh /usb/ready-root.sh
+  stock
   df -h "$R" | tail -n 1 ;;
 data)
   open rw; d="$(folder)"; find "$d" -mindepth 1 -delete
   zstd -dc | tar -x --numeric-owner -p -C "$d"
   chown 999:999 "$d"; chmod 700 "$d"; rm -f "$d/postmaster.pid"; sync; df -h "$R" | tail -n 1; say "The database is on the card" ;;
+stock) open rw; stock ;;
 verify)
   open ro; d="$(folder)"; zstd -dc | tar -d --numeric-owner -C "$d" && say "Every file of the database equals its source" ;;
 check)
@@ -88,6 +102,7 @@ check)
   is "the memory control is on" 'grep -q cgroup_enable=memory "$R/boot/firmware/cmdline.txt"'
   is "the card grows to its full size" 'grep -qw resize "$R/boot/firmware/cmdline.txt"'
   is "a kernel and start files for the Pi 5" 'ls "$R"/boot/firmware/kernel_2712.img "$R"/boot/firmware/initramfs_2712'
+  is "the start files are the ones of Raspberry Pi OS" '( cd "$R/boot/firmware" && sha256sum -c --quiet /work/stock.sha256 )'
   is "every container image of the list" '! cut -f2 "$R/opt/statecraft-ready/images.list" | awk '"'"'{ n = $0; sub(/^.*\//, "", n); print (n ~ /:/ ? $0 : $0 ":latest") }'"'"' | grep -vxFf /work/images.loaded | grep -q .'
   [ "$bad" = 0 ] || exit 9
   echo "Every point holds." ;;
