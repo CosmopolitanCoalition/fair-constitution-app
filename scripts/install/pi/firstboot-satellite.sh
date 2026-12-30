@@ -136,6 +136,33 @@ if [ -z "$NODE_URL" ]; then
 fi
 say "[4/$STEPS] $(txt S0_1_pi_node_pi "The node of this Pi: {NODE_URL}" '{NODE_URL}' "$NODE_URL") ($(elapsed))"
 
+# -- remote login, only when the owner asked for it on the card -----------------------------------
+# The line "remote-login=on" in statecraft-node.txt. This Pi makes the password now and shows it on its
+# own screen. It is in no file and not in the log: a password on the card would be the same for every Pi.
+if [ -n "$NODE_FILE" ] && tr -d '\r' < "$NODE_FILE" | grep -qiE '^[[:space:]]*remote-login[[:space:]]*=[[:space:]]*on[[:space:]]*$' && ! done_mark login; then
+  pass="$(LC_ALL=C tr -dc 'a-hjkmnp-z2-9' < /dev/urandom 2>/dev/null | head -c 16 | sed 's/..../&-/g; s/-$//')"
+  if [ "${#pass}" = 19 ] && printf '%s:%s\n' "$ACCOUNT" "$pass" | chpasswd; then
+    mkdir -p "$ROOT/etc/ssh/sshd_config.d" "$ROOT/etc/sudoers.d"
+    printf 'PasswordAuthentication yes\nPermitRootLogin no\nAllowUsers %s\n' "$ACCOUNT" > "$ROOT/etc/ssh/sshd_config.d/10-statecraft.conf"
+    printf '%s ALL=(ALL) ALL\n' "$ACCOUNT" > "$ROOT/etc/sudoers.d/statecraft-owner"; chmod 440 "$ROOT/etc/sudoers.d/statecraft-owner"
+    ssh-keygen -A >> "$LOG" 2>&1 || true
+    systemctl unmask ssh.service >> "$LOG" 2>&1 || true
+    systemctl enable ssh.service >> "$LOG" 2>&1 || true
+    systemctl restart ssh.service >> "$LOG" 2>&1 || true
+    addr="$(hostname -I 2>/dev/null | tr ' ' '\n' | grep -m 1 '\.')"
+    say "$(txt S0_1_pi_login_on "Remote login is on.")"
+    printf '\n    ssh %s@%s\n    %s\n\n' "$ACCOUNT" "${addr:-?}" "$(txt S0_1_pi_login_password "Password: {PASSWORD}" '{PASSWORD}' "$pass")"
+    printf '%s\n' "$(txt S0_1_pi_login_photo "Take a photo of these lines now. They are not shown again. Press OK or Enter to go on. This Pi goes on by itself after {N} minutes." '{N}' "$(( ${FIRSTBOOT_LOGIN_WAIT:-1800} / 60 ))")"
+    # shellcheck disable=SC2034
+    { read -r -t "${FIRSTBOOT_LOGIN_WAIT:-1800}" _enter < "${FIRSTBOOT_TTY:-/dev/tty1}"; } 2>/dev/null || true
+    pass=""
+    printf '\033c' 2>/dev/null || true
+    mark login
+  else
+    say "$(txt S0_1_pi_login_failed "Remote login could not be switched on. The Pi goes on without it.")"
+  fi
+fi
+
 # -- 5 screen -----------------------------------------------------------------------------------
 if ! done_mark screen || [ "$(cat "$STATE/node" 2>/dev/null)" != "$NODE_URL" ]; then
   say "[5/$STEPS] $(txt S0_1_pi_setting_up_screen_pi "Setting up the screen of the Pi") ($(elapsed))"

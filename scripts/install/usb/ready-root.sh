@@ -18,6 +18,11 @@ account="${READY_ACCOUNT:-statecraft}"
 app_dir="${READY_APP_DIR:-/srv/statecraft/fair-constitution-app}"
 suite="${READY_SUITE:-trixie}"
 light="${READY_LIGHT_VERSION:-}"
+# READY_BOARD=pi: the tree is the system part of a Raspberry Pi card (../pi/ready-pi.sh opened it at
+# /work/root). It is Raspberry Pi OS with its own kernel, start files, network and disk table: these stay.
+board="${READY_BOARD:-pc}"
+# The packages of a PC that a Pi has no use for: the start programs of a PC, the installer, PC processors.
+pc_only='^(linux-image-.*|live-boot|grub-.*|shim-signed|efibootmgr|parted|squashfs-tools|systemd-resolved|systemd-timesyncd|firmware-.*|.*-microcode)$'
 R=/work/root
 M=/work/marks
 export DEBIAN_FRONTEND=noninteractive
@@ -26,9 +31,10 @@ say() { printf '%s %s\n' "$(date '+%T')" "$*"; }
 mkdir -p "$M"
 
 apt-get update -qq
-apt-get install -y -qq --no-install-recommends mmdebstrap ca-certificates zstd >/dev/null
+apt-get install -y -qq --no-install-recommends ca-certificates zstd >/dev/null
+[ "$board" = pi ] || apt-get install -y -qq --no-install-recommends mmdebstrap >/dev/null
 
-if [ ! -f "$M/root" ]; then
+if [ "$board" != pi ] && [ ! -f "$M/root" ]; then
   say "[root 1/6] Debian $suite with the programs (the packages are downloaded)"
   rm -rf "${R:?}"; mkdir -p "$R"
   pkgs="$(cat /usb/packages.list /usb/packages-ready.list | tr -d '\r' | grep -Ev '^[[:space:]]*(#|$)' | tr ' ' '\n' | grep -v '^$' | sed "s/@ARCH@/$arch/g" | sort -u | tr '\n' ',')"
@@ -49,6 +55,32 @@ mounts_off() {
 }
 trap mounts_off EXIT
 mounts_on
+
+if [ "$board" = pi ] && [ ! -f "$M/root" ]; then
+  say "[root 1/6] The programs, from the sources of Raspberry Pi OS (the packages are downloaded)"
+  rm -f "${R:?}/etc/resolv.conf"; cp /etc/resolv.conf "$R/etc/resolv.conf"
+  pkgs="$(cat /usb/packages.list /usb/packages-ready.list | tr -d '\r' | grep -Ev '^[[:space:]]*(#|$)' | tr ' ' '\n' | grep -v '^$' | sed "s/@ARCH@/$arch/g" | grep -Ev "$pc_only" | sort -u | tr '\n' ' ')"
+  # The programs must not start while they are installed: this is not a running system.
+  printf '#!/bin/sh\nexit 101\n' > "$R/usr/sbin/policy-rc.d"; chmod 755 "$R/usr/sbin/policy-rc.d"
+  # shellcheck disable=SC2086
+  in_root sh -c "apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends $pkgs >/dev/null && apt-get clean"
+  rm -f "$R/usr/sbin/policy-rc.d"
+  : > "$M/root"
+fi
+
+if [ "$board" = pi ] && [ ! -f "$M/base" ]; then
+  say "[root 2/6] The groups of the account, the network wait and remote login"
+  for g in docker video audio input render plugdev netdev; do
+    if in_root getent group "$g" >/dev/null; then in_root usermod -aG "$g" "$account"; fi
+  done
+  # A Pi with no network cable goes on after 15 seconds.
+  mkdir -p "$R/etc/systemd/system/NetworkManager-wait-online.service.d"
+  printf '[Service]\nEnvironment=NM_ONLINE_TIMEOUT=15\n' > "$R/etc/systemd/system/NetworkManager-wait-online.service.d/10-statecraft.conf"
+  in_root systemctl disable ssh.service ssh.socket >/dev/null 2>&1 || true
+  mkdir -p "$R/etc/ssh/sshd_config.d"
+  printf 'PasswordAuthentication no\nPermitRootLogin no\n' > "$R/etc/ssh/sshd_config.d/10-statecraft.conf"
+  : > "$M/base"
+fi
 
 if [ ! -f "$M/base" ]; then
   say "[root 2/6] The account, the network and the start settings"
@@ -149,6 +181,12 @@ if [ ! -f "$M/docker" ]; then
     say "      image $(basename "$f")"
     case "$f" in *.zst) zstd -dc "$f" | in_root $D load >/dev/null ;; *) in_root $D load < "$f" >/dev/null ;; esac
   done
+  # An image file can hold the image under the name of its build (pi5-app). It gets the names of the list.
+  while IFS="$(printf '\t')" read -r f n _; do
+    in_root $D image inspect "$n" >/dev/null 2>&1 && continue
+    src="$(in_root $D image ls --format '{{.Repository}}' | grep -x "pi5-$(echo "$f" | sed 's/^[0-9]*-//; s/\.tar.*//')" | head -n 1)"
+    [ -z "$src" ] || in_root $D tag "$src" "$n"
+  done < /payload/images/images.list
   # An image of an earlier run that the list no longer names is removed.
   # A name with no tag in the list is the tag "latest" in Docker.
   want="$(cut -f2 /payload/images/images.list | tr -d '\r' | awk '{ n = $0; sub(/^.*\//, "", n); print (n ~ /:/ ? $0 : $0 ":latest") }' | sort -u)"
@@ -190,7 +228,8 @@ fi
 
 # A program that was added to the list after the system tree was made is installed here.
 missing=""
-for p in $(sed -e 's/#.*//' -e "s/@ARCH@/$(dpkg --print-architecture)/g" /usb/packages-ready.list); do
+for p in $(sed -e 's/#.*//' -e "s/@ARCH@/$(dpkg --print-architecture)/g" /usb/packages-ready.list | tr -d '\r'); do
+  if [ "$board" = pi ] && printf '%s\n' "$p" | grep -Eq "$pc_only"; then continue; fi
   in_root dpkg-query -W -f='${Status}' "$p" 2>/dev/null | grep -q 'install ok installed' || missing="$missing $p"
 done
 if [ -n "$missing" ]; then
@@ -230,7 +269,7 @@ sed -i -e '/^After=/s/ network-online.target//' -e '/^Wants=/s/network-online.ta
   "$R/etc/systemd/system/statecraft-kiosk.service"
 install -m 644 /usb/ready-screen-lib.sh "$R/usr/local/lib/statecraft-kiosk/ready-screen-lib.sh"
 # The start of the box shows its lines on the screen until the Statecraft screen opens.
-sed -i 's/^GRUB_CMDLINE_LINUX_DEFAULT=.*/GRUB_CMDLINE_LINUX_DEFAULT="loglevel=3"/' "$R/etc/default/grub"
+[ "$board" = pi ] || sed -i 's/^GRUB_CMDLINE_LINUX_DEFAULT=.*/GRUB_CMDLINE_LINUX_DEFAULT="loglevel=3"/' "$R/etc/default/grub"
 # The page that tells the person which step of the first start the box is doing.
 install -m 755 /usb/ready-status.py "$R/opt/statecraft-ready/ready-status.py"
 install -m 644 /usb/statecraft-ready-status.service "$R/etc/systemd/system/statecraft-ready-status.service"
@@ -242,7 +281,9 @@ rm -f "${R:?}"/etc/ssh/ssh_host_*
 # The first start of a system switches on the services of its packages. Remote login stays off.
 mkdir -p "$R/etc/systemd/system-preset"
 printf 'disable ssh.service\ndisable ssh.socket\n' > "$R/etc/systemd/system-preset/00-statecraft.preset"
-rm -f "${R:?}/etc/resolv.conf"; ln -s ../run/systemd/resolve/stub-resolv.conf "$R/etc/resolv.conf"
+rm -f "${R:?}/etc/resolv.conf"
+# The network program of a Pi writes the file itself.
+if [ "$board" = pi ]; then : > "$R/etc/resolv.conf"; else ln -s ../run/systemd/resolve/stub-resolv.conf "$R/etc/resolv.conf"; fi
 : > "$R/etc/machine-id"; rm -f "${R:?}/var/lib/dbus/machine-id"
 in_root apt-get clean
 rm -rf "${R:?}"/var/lib/apt/lists/* "${R:?}"/var/cache/apt/*.bin "${R:?}"/var/log/apt/* "${R:?}"/root/.bash_history

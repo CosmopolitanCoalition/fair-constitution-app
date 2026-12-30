@@ -265,6 +265,7 @@ assert_contains "the kernel line of a pi3 card is not changed" "$C3/boot/cmdline
 assert_absent "a pi3 card needs no memory control for containers" "$C3/boot/cmdline.txt" "cgroup_enable"
 assert_eq "the pi3 card has its own host name" "$(cat "$C3/root/etc/hostname")" "statecraft-room"
 assert_contains "the pi3 card passes its check" "$B/out.txt" "ok: the card carries no container image, no database and no map data"
+assert_contains "remote login is off on a card, unless the maker asked for it" "$C3/boot/statecraft-node.txt" "remote-login=off"
 assert_contains "the last lines name the node file" "$B/out.txt" "statecraft-node.txt"
 
 # ── (5) the first start of a pi5 card ──────────────────────────────────────────────────────────
@@ -333,6 +334,18 @@ assert_file "the first start is marked finished" "$F/root/var/lib/statecraft-fir
 assert_no_path "the files of the card leave the disk" "$F/root/opt/statecraft-usb"
 assert_no_path "the package source of the card is removed" "$F/root/etc/apt/sources.list.d/statecraft-usb.list"
 assert_contains "the last line names the node" "$F/out.txt" "This Pi is ready. The screen shows the Statecraft node at http://192.0.2.77:8080."
+
+new_pi3 login3
+printf 'http://192.0.2.10:8080\r\nremote-login=on\r\n' > "$F/root/boot/firmware/statecraft-node.txt"
+for s in ssh-keygen chpasswd; do printf '#!/bin/sh\n[ "$0" = "${0%%chpasswd}" ] || cat > "%s"\nexit 0\n' "$F/pw" > "$F/bin/$s"; chmod +x "$F/bin/$s"; done
+printf '#!/bin/sh\necho 192.0.2.55\n' > "$F/bin/hostname"; chmod +x "$F/bin/hostname"
+first3 env FIRSTBOOT_LOGIN_WAIT=1 FIRSTBOOT_TTY=/dev/null; rc=$?
+assert_eq "a card with remote login on ends well" "$rc" "0"
+pw="$(sed -n 's/^statecraft://p' "$F/pw")"
+assert_eq "the Pi made a password of 16 signs in four parts" "$(printf '%s' "$pw" | grep -cE '^([a-z2-9]{4}-){3}[a-z2-9]{4}$')" "1"
+assert_contains "the screen shows the password" "$F/out.txt" "$pw"
+assert_contains "the screen shows the address" "$F/out.txt" "ssh statecraft@192.0.2.55"
+assert_eq "the password is in no file of the Pi" "$(grep -rlF -- "$pw" "$F/root" | wc -l | tr -d ' ')" "0"
 
 new_pi3 good3
 printf 'http://192.0.2.10:8080\n' > "$F/root/boot/firmware/statecraft-node.txt"

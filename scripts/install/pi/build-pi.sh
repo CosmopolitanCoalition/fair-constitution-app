@@ -33,6 +33,8 @@
 #   CGA_PI_NODE_URL     pi3: the address of the node, such as http://192.0.2.10:8080. It is written
 #                       to statecraft-node.txt on the card. Empty (default): the file holds only
 #                       the lines that say what to write.
+#   CGA_PI_REMOTE_LOGIN 1: pi3: the file says remote-login=on. The Pi then makes a login password at
+#                       its first start and shows it on its screen. No password is on the card (default 0).
 #   CGA_PI_ACCOUNT      the Linux account of the Pi (default statecraft). Its password is locked.
 #   CGA_PI_HOSTNAME     the host name of the Pi (default statecraft, and statecraft-room for pi3)
 #   CGA_PI_SPARE_MB     the free space the image keeps beside the files (default 256). The Pi
@@ -205,7 +207,7 @@ if [ "$DRY" != 1 ]; then
   rm -f "$OUT" "$OUT.sha256" "$OUT.xz" "$OUT.xz.sha256"
   cp --sparse=always "$BASE" "$STAGE/out/card.img" || die 8 "$(txt S0_1_card_image_could_not_copied "the image could not be copied")"
 fi
-tool build -e "PI_SET=$SET" -e "PI_ACCOUNT=$ACCOUNT" -e "PI_HOSTNAME=$HOSTNAME_BOX" -e "PI_SPARE_MB=$SPARE_MB" -e "PI_NODE_URL=$NODE_URL" \
+tool build -e "PI_SET=$SET" -e "PI_ACCOUNT=$ACCOUNT" -e "PI_HOSTNAME=$HOSTNAME_BOX" -e "PI_SPARE_MB=$SPARE_MB" -e "PI_NODE_URL=$NODE_URL" -e "PI_REMOTE_LOGIN=${CGA_PI_REMOTE_LOGIN:-0}" \
   -e "PI_VERSION=${COMMIT:0:12}" -v "$STAGE/out:/work" -v "$P:/payload:ro" || die 8 "$(txt S0_1_card_card_image_could_not "the card image could not be made")"
 
 # -- 6. the check and the checksum --------------------------------------------------------------

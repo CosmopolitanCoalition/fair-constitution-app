@@ -13,7 +13,7 @@
 #
 # For the tests, PI_ROOT and PI_BOOT name two folders that stand for the two parts of the card:
 # then no image is opened and no loop device is used (modes build and check).
-#   PI_SET pi5|pi3   PI_ACCOUNT   PI_HOSTNAME   PI_SPARE_MB   PI_NODE_URL   PI_VERSION   PI_LIST
+#   PI_SET pi5|pi3   PI_ACCOUNT   PI_HOSTNAME   PI_SPARE_MB   PI_NODE_URL   PI_REMOTE_LOGIN 1   PI_VERSION   PI_LIST
 set -uo pipefail
 
 MODE="${1:-}"
@@ -158,7 +158,9 @@ customize() {
   if [ "$SET" = pi3 ]; then
     { printf '# %s\r\n# http://192.0.2.10:8080\r\n' "$(txt S0_1_card_node_address "The address of your Statecraft node, in one line, such as:")"
       printf '# %s\r\n' "$(txt S0_1_card_node_what "This Pi shows the screen of that node and sends speech to it.")"
-      [ -z "$NODE_URL" ] || printf '%s\r\n' "$NODE_URL"; } > "$BOOT/statecraft-node.txt"
+      [ -z "$NODE_URL" ] || printf '%s\r\n' "$NODE_URL"
+      printf '# %s\r\n' "$(txt S0_1_card_login_what "Remote login: change off to on, and this Pi shows a login password on its screen at its first start.")"
+      printf 'remote-login=%s\r\n' "$([ "${PI_REMOTE_LOGIN:-}" = 1 ] && echo on || echo off)"; } > "$BOOT/statecraft-node.txt"
   fi
 }
 

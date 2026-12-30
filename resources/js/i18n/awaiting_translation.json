@@ -2,825 +2,1350 @@
   "note": "Made by scripts/i18n/awaiting.mjs. English text that waits for a translation; it renders as the English fallback until then. \"finished\" names each finished language and what it lacks since then. \"waiting\" names what the other languages lack. Do not edit by hand.",
   "finished": {
     "af": {
-      "texts": 1,
+      "texts": 6,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
+        ],
+        "c_installer.json": [
+          "S0_1_card_login_what",
+          "S0_1_pi_login_failed",
+          "S0_1_pi_login_on",
+          "S0_1_pi_login_password",
+          "S0_1_pi_login_photo"
         ]
       },
       "root": [],
       "server": []
     },
     "am": {
-      "texts": 1,
+      "texts": 6,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
+        ],
+        "c_installer.json": [
+          "S0_1_card_login_what",
+          "S0_1_pi_login_failed",
+          "S0_1_pi_login_on",
+          "S0_1_pi_login_password",
+          "S0_1_pi_login_photo"
         ]
       },
       "root": [],
       "server": []
     },
     "ar": {
-      "texts": 1,
+      "texts": 6,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
+        ],
+        "c_installer.json": [
+          "S0_1_card_login_what",
+          "S0_1_pi_login_failed",
+          "S0_1_pi_login_on",
+          "S0_1_pi_login_password",
+          "S0_1_pi_login_photo"
         ]
       },
       "root": [],
       "server": []
     },
     "az": {
-      "texts": 1,
+      "texts": 6,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
+        ],
+        "c_installer.json": [
+          "S0_1_card_login_what",
+          "S0_1_pi_login_failed",
+          "S0_1_pi_login_on",
+          "S0_1_pi_login_password",
+          "S0_1_pi_login_photo"
         ]
       },
       "root": [],
       "server": []
     },
     "bg": {
-      "texts": 1,
+      "texts": 6,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
+        ],
+        "c_installer.json": [
+          "S0_1_card_login_what",
+          "S0_1_pi_login_failed",
+          "S0_1_pi_login_on",
+          "S0_1_pi_login_password",
+          "S0_1_pi_login_photo"
         ]
       },
       "root": [],
       "server": []
     },
     "bn": {
-      "texts": 1,
+      "texts": 6,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
+        ],
+        "c_installer.json": [
+          "S0_1_card_login_what",
+          "S0_1_pi_login_failed",
+          "S0_1_pi_login_on",
+          "S0_1_pi_login_password",
+          "S0_1_pi_login_photo"
         ]
       },
       "root": [],
       "server": []
     },
     "bs": {
-      "texts": 1,
+      "texts": 6,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
+        ],
+        "c_installer.json": [
+          "S0_1_card_login_what",
+          "S0_1_pi_login_failed",
+          "S0_1_pi_login_on",
+          "S0_1_pi_login_password",
+          "S0_1_pi_login_photo"
         ]
       },
       "root": [],
       "server": []
     },
     "ca": {
-      "texts": 1,
+      "texts": 6,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
+        ],
+        "c_installer.json": [
+          "S0_1_card_login_what",
+          "S0_1_pi_login_failed",
+          "S0_1_pi_login_on",
+          "S0_1_pi_login_password",
+          "S0_1_pi_login_photo"
         ]
       },
       "root": [],
       "server": []
     },
     "cs": {
-      "texts": 1,
+      "texts": 6,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
+        ],
+        "c_installer.json": [
+          "S0_1_card_login_what",
+          "S0_1_pi_login_failed",
+          "S0_1_pi_login_on",
+          "S0_1_pi_login_password",
+          "S0_1_pi_login_photo"
         ]
       },
       "root": [],
       "server": []
     },
     "cy": {
-      "texts": 1,
+      "texts": 6,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
+        ],
+        "c_installer.json": [
+          "S0_1_card_login_what",
+          "S0_1_pi_login_failed",
+          "S0_1_pi_login_on",
+          "S0_1_pi_login_password",
+          "S0_1_pi_login_photo"
         ]
       },
       "root": [],
       "server": []
     },
     "da": {
-      "texts": 1,
+      "texts": 6,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
+        ],
+        "c_installer.json": [
+          "S0_1_card_login_what",
+          "S0_1_pi_login_failed",
+          "S0_1_pi_login_on",
+          "S0_1_pi_login_password",
+          "S0_1_pi_login_photo"
         ]
       },
       "root": [],
       "server": []
     },
     "de": {
-      "texts": 1,
+      "texts": 6,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
+        ],
+        "c_installer.json": [
+          "S0_1_card_login_what",
+          "S0_1_pi_login_failed",
+          "S0_1_pi_login_on",
+          "S0_1_pi_login_password",
+          "S0_1_pi_login_photo"
         ]
       },
       "root": [],
       "server": []
     },
     "el": {
-      "texts": 1,
+      "texts": 6,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
+        ],
+        "c_installer.json": [
+          "S0_1_card_login_what",
+          "S0_1_pi_login_failed",
+          "S0_1_pi_login_on",
+          "S0_1_pi_login_password",
+          "S0_1_pi_login_photo"
         ]
       },
       "root": [],
       "server": []
     },
     "es": {
-      "texts": 1,
+      "texts": 6,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
+        ],
+        "c_installer.json": [
+          "S0_1_card_login_what",
+          "S0_1_pi_login_failed",
+          "S0_1_pi_login_on",
+          "S0_1_pi_login_password",
+          "S0_1_pi_login_photo"
         ]
       },
       "root": [],
       "server": []
     },
     "et": {
-      "texts": 1,
+      "texts": 6,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
+        ],
+        "c_installer.json": [
+          "S0_1_card_login_what",
+          "S0_1_pi_login_failed",
+          "S0_1_pi_login_on",
+          "S0_1_pi_login_password",
+          "S0_1_pi_login_photo"
         ]
       },
       "root": [],
       "server": []
     },
     "eu": {
-      "texts": 1,
+      "texts": 6,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
+        ],
+        "c_installer.json": [
+          "S0_1_card_login_what",
+          "S0_1_pi_login_failed",
+          "S0_1_pi_login_on",
+          "S0_1_pi_login_password",
+          "S0_1_pi_login_photo"
         ]
       },
       "root": [],
       "server": []
     },
     "fa": {
-      "texts": 1,
+      "texts": 6,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
+        ],
+        "c_installer.json": [
+          "S0_1_card_login_what",
+          "S0_1_pi_login_failed",
+          "S0_1_pi_login_on",
+          "S0_1_pi_login_password",
+          "S0_1_pi_login_photo"
         ]
       },
       "root": [],
       "server": []
     },
     "fi": {
-      "texts": 1,
+      "texts": 6,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
+        ],
+        "c_installer.json": [
+          "S0_1_card_login_what",
+          "S0_1_pi_login_failed",
+          "S0_1_pi_login_on",
+          "S0_1_pi_login_password",
+          "S0_1_pi_login_photo"
         ]
       },
       "root": [],
       "server": []
     },
     "fil": {
-      "texts": 1,
+      "texts": 6,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
+        ],
+        "c_installer.json": [
+          "S0_1_card_login_what",
+          "S0_1_pi_login_failed",
+          "S0_1_pi_login_on",
+          "S0_1_pi_login_password",
+          "S0_1_pi_login_photo"
         ]
       },
       "root": [],
       "server": []
     },
     "fr": {
-      "texts": 1,
+      "texts": 6,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
+        ],
+        "c_installer.json": [
+          "S0_1_card_login_what",
+          "S0_1_pi_login_failed",
+          "S0_1_pi_login_on",
+          "S0_1_pi_login_password",
+          "S0_1_pi_login_photo"
         ]
       },
       "root": [],
       "server": []
     },
     "ga": {
-      "texts": 1,
+      "texts": 6,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
+        ],
+        "c_installer.json": [
+          "S0_1_card_login_what",
+          "S0_1_pi_login_failed",
+          "S0_1_pi_login_on",
+          "S0_1_pi_login_password",
+          "S0_1_pi_login_photo"
         ]
       },
       "root": [],
       "server": []
     },
     "gl": {
-      "texts": 1,
+      "texts": 6,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
+        ],
+        "c_installer.json": [
+          "S0_1_card_login_what",
+          "S0_1_pi_login_failed",
+          "S0_1_pi_login_on",
+          "S0_1_pi_login_password",
+          "S0_1_pi_login_photo"
         ]
       },
       "root": [],
       "server": []
     },
     "gu": {
-      "texts": 1,
+      "texts": 6,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
+        ],
+        "c_installer.json": [
+          "S0_1_card_login_what",
+          "S0_1_pi_login_failed",
+          "S0_1_pi_login_on",
+          "S0_1_pi_login_password",
+          "S0_1_pi_login_photo"
         ]
       },
       "root": [],
       "server": []
     },
     "he": {
-      "texts": 1,
+      "texts": 6,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
+        ],
+        "c_installer.json": [
+          "S0_1_card_login_what",
+          "S0_1_pi_login_failed",
+          "S0_1_pi_login_on",
+          "S0_1_pi_login_password",
+          "S0_1_pi_login_photo"
         ]
       },
       "root": [],
       "server": []
     },
     "hi": {
-      "texts": 1,
+      "texts": 6,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
+        ],
+        "c_installer.json": [
+          "S0_1_card_login_what",
+          "S0_1_pi_login_failed",
+          "S0_1_pi_login_on",
+          "S0_1_pi_login_password",
+          "S0_1_pi_login_photo"
         ]
       },
       "root": [],
       "server": []
     },
     "hr": {
-      "texts": 1,
+      "texts": 6,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
+        ],
+        "c_installer.json": [
+          "S0_1_card_login_what",
+          "S0_1_pi_login_failed",
+          "S0_1_pi_login_on",
+          "S0_1_pi_login_password",
+          "S0_1_pi_login_photo"
         ]
       },
       "root": [],
       "server": []
     },
     "hu": {
-      "texts": 1,
+      "texts": 6,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
+        ],
+        "c_installer.json": [
+          "S0_1_card_login_what",
+          "S0_1_pi_login_failed",
+          "S0_1_pi_login_on",
+          "S0_1_pi_login_password",
+          "S0_1_pi_login_photo"
         ]
       },
       "root": [],
       "server": []
     },
     "hy": {
-      "texts": 1,
+      "texts": 6,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
+        ],
+        "c_installer.json": [
+          "S0_1_card_login_what",
+          "S0_1_pi_login_failed",
+          "S0_1_pi_login_on",
+          "S0_1_pi_login_password",
+          "S0_1_pi_login_photo"
         ]
       },
       "root": [],
       "server": []
     },
     "id": {
-      "texts": 1,
+      "texts": 6,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
+        ],
+        "c_installer.json": [
+          "S0_1_card_login_what",
+          "S0_1_pi_login_failed",
+          "S0_1_pi_login_on",
+          "S0_1_pi_login_password",
+          "S0_1_pi_login_photo"
         ]
       },
       "root": [],
       "server": []
     },
     "is": {
-      "texts": 1,
+      "texts": 6,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
+        ],
+        "c_installer.json": [
+          "S0_1_card_login_what",
+          "S0_1_pi_login_failed",
+          "S0_1_pi_login_on",
+          "S0_1_pi_login_password",
+          "S0_1_pi_login_photo"
         ]
       },
       "root": [],
       "server": []
     },
     "it": {
-      "texts": 1,
+      "texts": 6,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
+        ],
+        "c_installer.json": [
+          "S0_1_card_login_what",
+          "S0_1_pi_login_failed",
+          "S0_1_pi_login_on",
+          "S0_1_pi_login_password",
+          "S0_1_pi_login_photo"
         ]
       },
       "root": [],
       "server": []
     },
     "ja": {
-      "texts": 1,
+      "texts": 6,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
+        ],
+        "c_installer.json": [
+          "S0_1_card_login_what",
+          "S0_1_pi_login_failed",
+          "S0_1_pi_login_on",
+          "S0_1_pi_login_password",
+          "S0_1_pi_login_photo"
         ]
       },
       "root": [],
       "server": []
     },
     "jv": {
-      "texts": 1,
+      "texts": 6,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
+        ],
+        "c_installer.json": [
+          "S0_1_card_login_what",
+          "S0_1_pi_login_failed",
+          "S0_1_pi_login_on",
+          "S0_1_pi_login_password",
+          "S0_1_pi_login_photo"
         ]
       },
       "root": [],
       "server": []
     },
     "ka": {
-      "texts": 1,
+      "texts": 6,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
+        ],
+        "c_installer.json": [
+          "S0_1_card_login_what",
+          "S0_1_pi_login_failed",
+          "S0_1_pi_login_on",
+          "S0_1_pi_login_password",
+          "S0_1_pi_login_photo"
         ]
       },
       "root": [],
       "server": []
     },
     "kk": {
-      "texts": 1,
+      "texts": 6,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
+        ],
+        "c_installer.json": [
+          "S0_1_card_login_what",
+          "S0_1_pi_login_failed",
+          "S0_1_pi_login_on",
+          "S0_1_pi_login_password",
+          "S0_1_pi_login_photo"
         ]
       },
       "root": [],
       "server": []
     },
     "km": {
-      "texts": 1,
+      "texts": 6,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
+        ],
+        "c_installer.json": [
+          "S0_1_card_login_what",
+          "S0_1_pi_login_failed",
+          "S0_1_pi_login_on",
+          "S0_1_pi_login_password",
+          "S0_1_pi_login_photo"
         ]
       },
       "root": [],
       "server": []
     },
     "kn": {
-      "texts": 1,
+      "texts": 6,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
+        ],
+        "c_installer.json": [
+          "S0_1_card_login_what",
+          "S0_1_pi_login_failed",
+          "S0_1_pi_login_on",
+          "S0_1_pi_login_password",
+          "S0_1_pi_login_photo"
         ]
       },
       "root": [],
       "server": []
     },
     "ko": {
-      "texts": 1,
+      "texts": 6,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
+        ],
+        "c_installer.json": [
+          "S0_1_card_login_what",
+          "S0_1_pi_login_failed",
+          "S0_1_pi_login_on",
+          "S0_1_pi_login_password",
+          "S0_1_pi_login_photo"
         ]
       },
       "root": [],
       "server": []
     },
     "lo": {
-      "texts": 1,
+      "texts": 6,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
+        ],
+        "c_installer.json": [
+          "S0_1_card_login_what",
+          "S0_1_pi_login_failed",
+          "S0_1_pi_login_on",
+          "S0_1_pi_login_password",
+          "S0_1_pi_login_photo"
         ]
       },
       "root": [],
       "server": []
     },
     "lt": {
-      "texts": 1,
+      "texts": 6,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
+        ],
+        "c_installer.json": [
+          "S0_1_card_login_what",
+          "S0_1_pi_login_failed",
+          "S0_1_pi_login_on",
+          "S0_1_pi_login_password",
+          "S0_1_pi_login_photo"
         ]
       },
       "root": [],
       "server": []
     },
     "lv": {
-      "texts": 1,
+      "texts": 6,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
+        ],
+        "c_installer.json": [
+          "S0_1_card_login_what",
+          "S0_1_pi_login_failed",
+          "S0_1_pi_login_on",
+          "S0_1_pi_login_password",
+          "S0_1_pi_login_photo"
         ]
       },
       "root": [],
       "server": []
     },
     "mk": {
-      "texts": 1,
+      "texts": 6,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
+        ],
+        "c_installer.json": [
+          "S0_1_card_login_what",
+          "S0_1_pi_login_failed",
+          "S0_1_pi_login_on",
+          "S0_1_pi_login_password",
+          "S0_1_pi_login_photo"
         ]
       },
       "root": [],
       "server": []
     },
     "ml": {
-      "texts": 1,
+      "texts": 6,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
+        ],
+        "c_installer.json": [
+          "S0_1_card_login_what",
+          "S0_1_pi_login_failed",
+          "S0_1_pi_login_on",
+          "S0_1_pi_login_password",
+          "S0_1_pi_login_photo"
         ]
       },
       "root": [],
       "server": []
     },
     "mn": {
-      "texts": 1,
+      "texts": 6,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
+        ],
+        "c_installer.json": [
+          "S0_1_card_login_what",
+          "S0_1_pi_login_failed",
+          "S0_1_pi_login_on",
+          "S0_1_pi_login_password",
+          "S0_1_pi_login_photo"
         ]
       },
       "root": [],
       "server": []
     },
     "mr": {
-      "texts": 1,
+      "texts": 6,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
+        ],
+        "c_installer.json": [
+          "S0_1_card_login_what",
+          "S0_1_pi_login_failed",
+          "S0_1_pi_login_on",
+          "S0_1_pi_login_password",
+          "S0_1_pi_login_photo"
         ]
       },
       "root": [],
       "server": []
     },
     "ms": {
-      "texts": 1,
+      "texts": 6,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
+        ],
+        "c_installer.json": [
+          "S0_1_card_login_what",
+          "S0_1_pi_login_failed",
+          "S0_1_pi_login_on",
+          "S0_1_pi_login_password",
+          "S0_1_pi_login_photo"
         ]
       },
       "root": [],
       "server": []
     },
     "mt": {
-      "texts": 1,
+      "texts": 6,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
+        ],
+        "c_installer.json": [
+          "S0_1_card_login_what",
+          "S0_1_pi_login_failed",
+          "S0_1_pi_login_on",
+          "S0_1_pi_login_password",
+          "S0_1_pi_login_photo"
         ]
       },
       "root": [],
       "server": []
     },
     "my": {
-      "texts": 1,
+      "texts": 6,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
+        ],
+        "c_installer.json": [
+          "S0_1_card_login_what",
+          "S0_1_pi_login_failed",
+          "S0_1_pi_login_on",
+          "S0_1_pi_login_password",
+          "S0_1_pi_login_photo"
         ]
       },
       "root": [],
       "server": []
     },
     "ne": {
-      "texts": 1,
+      "texts": 6,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
+        ],
+        "c_installer.json": [
+          "S0_1_card_login_what",
+          "S0_1_pi_login_failed",
+          "S0_1_pi_login_on",
+          "S0_1_pi_login_password",
+          "S0_1_pi_login_photo"
         ]
       },
       "root": [],
       "server": []
     },
     "nl": {
-      "texts": 1,
+      "texts": 6,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
+        ],
+        "c_installer.json": [
+          "S0_1_card_login_what",
+          "S0_1_pi_login_failed",
+          "S0_1_pi_login_on",
+          "S0_1_pi_login_password",
+          "S0_1_pi_login_photo"
         ]
       },
       "root": [],
       "server": []
     },
     "no": {
-      "texts": 1,
+      "texts": 6,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
+        ],
+        "c_installer.json": [
+          "S0_1_card_login_what",
+          "S0_1_pi_login_failed",
+          "S0_1_pi_login_on",
+          "S0_1_pi_login_password",
+          "S0_1_pi_login_photo"
         ]
       },
       "root": [],
       "server": []
     },
     "pl": {
-      "texts": 1,
+      "texts": 6,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
+        ],
+        "c_installer.json": [
+          "S0_1_card_login_what",
+          "S0_1_pi_login_failed",
+          "S0_1_pi_login_on",
+          "S0_1_pi_login_password",
+          "S0_1_pi_login_photo"
         ]
       },
       "root": [],
       "server": []
     },
     "ps": {
-      "texts": 1,
+      "texts": 6,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
+        ],
+        "c_installer.json": [
+          "S0_1_card_login_what",
+          "S0_1_pi_login_failed",
+          "S0_1_pi_login_on",
+          "S0_1_pi_login_password",
+          "S0_1_pi_login_photo"
         ]
       },
       "root": [],
       "server": []
     },
     "pt": {
-      "texts": 1,
+      "texts": 6,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
+        ],
+        "c_installer.json": [
+          "S0_1_card_login_what",
+          "S0_1_pi_login_failed",
+          "S0_1_pi_login_on",
+          "S0_1_pi_login_password",
+          "S0_1_pi_login_photo"
         ]
       },
       "root": [],
       "server": []
     },
     "ro": {
-      "texts": 1,
+      "texts": 6,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
+        ],
+        "c_installer.json": [
+          "S0_1_card_login_what",
+          "S0_1_pi_login_failed",
+          "S0_1_pi_login_on",
+          "S0_1_pi_login_password",
+          "S0_1_pi_login_photo"
         ]
       },
       "root": [],
       "server": []
     },
     "ru": {
-      "texts": 1,
+      "texts": 6,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
+        ],
+        "c_installer.json": [
+          "S0_1_card_login_what",
+          "S0_1_pi_login_failed",
+          "S0_1_pi_login_on",
+          "S0_1_pi_login_password",
+          "S0_1_pi_login_photo"
         ]
       },
       "root": [],
       "server": []
     },
     "si": {
-      "texts": 1,
+      "texts": 6,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
+        ],
+        "c_installer.json": [
+          "S0_1_card_login_what",
+          "S0_1_pi_login_failed",
+          "S0_1_pi_login_on",
+          "S0_1_pi_login_password",
+          "S0_1_pi_login_photo"
         ]
       },
       "root": [],
       "server": []
     },
     "sk": {
-      "texts": 1,
+      "texts": 6,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
+        ],
+        "c_installer.json": [
+          "S0_1_card_login_what",
+          "S0_1_pi_login_failed",
+          "S0_1_pi_login_on",
+          "S0_1_pi_login_password",
+          "S0_1_pi_login_photo"
         ]
       },
       "root": [],
       "server": []
     },
     "sl": {
-      "texts": 1,
+      "texts": 6,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
+        ],
+        "c_installer.json": [
+          "S0_1_card_login_what",
+          "S0_1_pi_login_failed",
+          "S0_1_pi_login_on",
+          "S0_1_pi_login_password",
+          "S0_1_pi_login_photo"
         ]
       },
       "root": [],
       "server": []
     },
     "so": {
-      "texts": 1,
+      "texts": 6,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
+        ],
+        "c_installer.json": [
+          "S0_1_card_login_what",
+          "S0_1_pi_login_failed",
+          "S0_1_pi_login_on",
+          "S0_1_pi_login_password",
+          "S0_1_pi_login_photo"
         ]
       },
       "root": [],
       "server": []
     },
     "sq": {
-      "texts": 1,
+      "texts": 6,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
+        ],
+        "c_installer.json": [
+          "S0_1_card_login_what",
+          "S0_1_pi_login_failed",
+          "S0_1_pi_login_on",
+          "S0_1_pi_login_password",
+          "S0_1_pi_login_photo"
         ]
       },
       "root": [],
       "server": []
     },
     "sr": {
-      "texts": 1,
+      "texts": 6,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
+        ],
+        "c_installer.json": [
+          "S0_1_card_login_what",
+          "S0_1_pi_login_failed",
+          "S0_1_pi_login_on",
+          "S0_1_pi_login_password",
+          "S0_1_pi_login_photo"
         ]
       },
       "root": [],
       "server": []
     },
     "su": {
-      "texts": 1,
+      "texts": 6,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
+        ],
+        "c_installer.json": [
+          "S0_1_card_login_what",
+          "S0_1_pi_login_failed",
+          "S0_1_pi_login_on",
+          "S0_1_pi_login_password",
+          "S0_1_pi_login_photo"
         ]
       },
       "root": [],
       "server": []
     },
     "sv": {
-      "texts": 1,
+      "texts": 6,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
+        ],
+        "c_installer.json": [
+          "S0_1_card_login_what",
+          "S0_1_pi_login_failed",
+          "S0_1_pi_login_on",
+          "S0_1_pi_login_password",
+          "S0_1_pi_login_photo"
         ]
       },
       "root": [],
       "server": []
     },
     "sw": {
-      "texts": 1,
+      "texts": 6,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
+        ],
+        "c_installer.json": [
+          "S0_1_card_login_what",
+          "S0_1_pi_login_failed",
+          "S0_1_pi_login_on",
+          "S0_1_pi_login_password",
+          "S0_1_pi_login_photo"
         ]
       },
       "root": [],
       "server": []
     },
     "ta": {
-      "texts": 1,
+      "texts": 6,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
+        ],
+        "c_installer.json": [
+          "S0_1_card_login_what",
+          "S0_1_pi_login_failed",
+          "S0_1_pi_login_on",
+          "S0_1_pi_login_password",
+          "S0_1_pi_login_photo"
         ]
       },
       "root": [],
       "server": []
     },
     "te": {
-      "texts": 1,
+      "texts": 6,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
+        ],
+        "c_installer.json": [
+          "S0_1_card_login_what",
+          "S0_1_pi_login_failed",
+          "S0_1_pi_login_on",
+          "S0_1_pi_login_password",
+          "S0_1_pi_login_photo"
         ]
       },
       "root": [],
       "server": []
     },
     "th": {
-      "texts": 1,
+      "texts": 6,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
+        ],
+        "c_installer.json": [
+          "S0_1_card_login_what",
+          "S0_1_pi_login_failed",
+          "S0_1_pi_login_on",
+          "S0_1_pi_login_password",
+          "S0_1_pi_login_photo"
         ]
       },
       "root": [],
       "server": []
     },
     "tr": {
-      "texts": 1,
+      "texts": 6,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
+        ],
+        "c_installer.json": [
+          "S0_1_card_login_what",
+          "S0_1_pi_login_failed",
+          "S0_1_pi_login_on",
+          "S0_1_pi_login_password",
+          "S0_1_pi_login_photo"
         ]
       },
       "root": [],
       "server": []
     },
     "uk": {
-      "texts": 1,
+      "texts": 6,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
+        ],
+        "c_installer.json": [
+          "S0_1_card_login_what",
+          "S0_1_pi_login_failed",
+          "S0_1_pi_login_on",
+          "S0_1_pi_login_password",
+          "S0_1_pi_login_photo"
         ]
       },
       "root": [],
       "server": []
     },
     "ur": {
-      "texts": 1,
+      "texts": 6,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
+        ],
+        "c_installer.json": [
+          "S0_1_card_login_what",
+          "S0_1_pi_login_failed",
+          "S0_1_pi_login_on",
+          "S0_1_pi_login_password",
+          "S0_1_pi_login_photo"
         ]
       },
       "root": [],
       "server": []
     },
     "uz": {
-      "texts": 1,
+      "texts": 6,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
+        ],
+        "c_installer.json": [
+          "S0_1_card_login_what",
+          "S0_1_pi_login_failed",
+          "S0_1_pi_login_on",
+          "S0_1_pi_login_password",
+          "S0_1_pi_login_photo"
         ]
       },
       "root": [],
       "server": []
     },
     "vi": {
-      "texts": 1,
+      "texts": 6,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
+        ],
+        "c_installer.json": [
+          "S0_1_card_login_what",
+          "S0_1_pi_login_failed",
+          "S0_1_pi_login_on",
+          "S0_1_pi_login_password",
+          "S0_1_pi_login_photo"
         ]
       },
       "root": [],
       "server": []
     },
     "zh-Hans": {
-      "texts": 1,
+      "texts": 6,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
+        ],
+        "c_installer.json": [
+          "S0_1_card_login_what",
+          "S0_1_pi_login_failed",
+          "S0_1_pi_login_on",
+          "S0_1_pi_login_password",
+          "S0_1_pi_login_photo"
         ]
       },
       "root": [],
       "server": []
     },
     "zu": {
-      "texts": 1,
+      "texts": 6,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
+        ],
+        "c_installer.json": [
+          "S0_1_card_login_what",
+          "S0_1_pi_login_failed",
+          "S0_1_pi_login_on",
+          "S0_1_pi_login_password",
+          "S0_1_pi_login_photo"
         ]
       },
       "root": [],
