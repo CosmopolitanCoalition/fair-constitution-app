@@ -1,7 +1,20 @@
 {
-  "association_scope": "Viser diskusjoner fra dine bostedsforeninger.",
-  "governance": "Styringsdiskusjoner",
+  "association_scope": "Viser samtaler fra stedene der du har bosted.",
+  "governance": "Samtaler om styring",
+  "live_rooms": "Direkte samtalerom",
   "messages": "Meldinger",
-  "public": "Offentlige diskusjoner",
+  "person_picker.change": "Endre",
+  "person_picker.chosen": "Valgt",
+  "person_picker.count": "{count} person funnet | {count} personer funnet",
+  "person_picker.failed": "Søket ble ikke lastet inn. Prøv igjen.",
+  "person_picker.label": "Finn en person",
+  "person_picker.more": "Flere personer passer. Skriv mer av navnet.",
+  "person_picker.none": "Ingen person funnet",
+  "person_picker.placeholder": "Skriv et navn",
+  "person_picker.remove": "Fjern {name}",
+  "person_picker.remove_short": "Fjern",
+  "person_picker.results": "Personer funnet",
+  "person_picker.searching": "Søker…",
+  "public": "Offentlige samtaler",
   "title": "Fellesskap"
 }

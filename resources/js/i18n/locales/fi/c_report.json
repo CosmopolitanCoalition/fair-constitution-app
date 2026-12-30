@@ -1,0 +1,10 @@
+{
+  "file_private": "Lähetä yksityisesti tälle solmulle",
+  "github_notice": "Ohjelmistoa koskevia ilmoituksia voi avata kehittäjille GitHubissa. Tarkistat ja lähetät ilmoituksen siellä GitHub-tilillä. GitHubin ilmoitukset voivat olla julkisia: kirjoita vain ohjelmiston tietoja, älä yksityisiä viestejä, salasanoja tai henkilötietoja.",
+  "guest_edit": "Voit kirjoittaa ilmoituksesi alle. Jos haluat lähettää sen yksityisesti tälle solmulle, kirjaudu sisään alla olevalla painikkeella; luonnoksesi palaa mukanasi.",
+  "long_report": "Kopioi nämä tiedot ennen GitHubin avaamista",
+  "long_report_hint": "Tämä ilmoitus on liian pitkä valmiiksi täytettyyn linkkiin. Valitse ja kopioi kaikki nämä tiedot ja liitä ne sitten GitHub-ilmoituksen kuvaukseen. Koko ilmoituksesi säilyy täällä.",
+  "open_github": "Avaa ilmoitus GitHubissa",
+  "sign_in_private": "Kirjaudu sisään ja lähetä yksityisesti",
+  "storage_unavailable": "Selaimesi ei voinut säilyttää tätä luonnosta kirjautumisen ajaksi. Kopioi ilmoituksesi, ennen kuin käytät sivun yläreunan linkkiä Kirjaudu sisään."
+}

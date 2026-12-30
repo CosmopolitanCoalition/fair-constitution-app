@@ -1,0 +1,6 @@
+{
+  "note_lan": "Denne lenken bruker adressen din i hjemmenettverket, så telefoner kan åpne den.",
+  "note_localhost_only": "Denne lenken virker bare på denne datamaskinen. Åpne siden fra adressen i hjemmenettverket, eller sett opp Tilgang.",
+  "qr_label": "QR-kode for husstandslenken",
+  "qr_summary": "Vis lenken som QR-kode"
+}

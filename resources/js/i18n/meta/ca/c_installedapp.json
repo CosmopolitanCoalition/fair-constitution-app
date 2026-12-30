@@ -1,0 +1,82 @@
+{
+  "app_description": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "app_name": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "app_short_name": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "offline_box": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "offline_home": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "offline_private": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "offline_retry": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "offline_state": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "offline_title": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "offline_trying": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "offline_where": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "push_not_now": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "push_open_call": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "push_update": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "shortcut_calendar": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "shortcut_messages": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "shortcut_messages_short": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "shortcut_notes": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "shortcut_notifications": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "shortcut_tasks": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  }
+}

@@ -1,7 +1,20 @@
 {
-  "association_scope": "Mostrant discussió de les associacions de la vostra residència.",
-  "governance": "Discussió sobre governança",
+  "association_scope": "Es mostren els debats dels llocs de la teva residència.",
+  "governance": "Debats de govern",
+  "live_rooms": "Sales en directe",
   "messages": "Missatges",
-  "public": "Discussió públiques",
+  "person_picker.change": "Canvia",
+  "person_picker.chosen": "Selecció",
+  "person_picker.count": "S'ha trobat {count} persona | S'han trobat {count} persones",
+  "person_picker.failed": "No s'ha carregat la cerca. Torna-ho a provar.",
+  "person_picker.label": "Troba una persona",
+  "person_picker.more": "Hi ha més persones que coincideixen. Escriu més lletres del nom.",
+  "person_picker.none": "No s'ha trobat cap persona",
+  "person_picker.placeholder": "Escriu un nom",
+  "person_picker.remove": "Treu {name}",
+  "person_picker.remove_short": "Treu",
+  "person_picker.results": "Persones trobades",
+  "person_picker.searching": "S'està cercant…",
+  "public": "Debats públics",
   "title": "Comunitat"
 }

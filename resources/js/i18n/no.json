@@ -1,7 +1,7 @@
 {
     "app": {
         "name": "World of Statecraft",
-        "skip": "Hopp til hovedinnhold"
+        "skip": "Hopp til hovedinnholdet"
     },
     "header": {
         "language": "Språk",
@@ -11,11 +11,14 @@
         "home": "Hjem"
     },
     "footer": {
-        "audit": "Revisjonslogg #{n} · lenket"
+        "audit": "Revisjon nr. {n} · kjedet"
     },
     "demo": {
-        "label": "Mockup-kontroller — kun demo, ikke en del av applikasjonen",
-        "rtl": "RTL-flipp",
-        "pseudo": "Pseudo-locale"
+        "label": "Knapper for modellen: bare demo, ikke en del av applikasjonen",
+        "rtl": "Speilvend til RTL",
+        "pseudo": "Pseudospråk",
+        "session_notice_title": "Demoverden",
+        "session_notice_body": "Alle endringer du gjør her, er ekte bare i denne økten. De blir angret når du logger ut, eller når økten slutter.",
+        "session_notice_dismiss": "Lukk"
     }
 }

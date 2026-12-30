@@ -1,0 +1,362 @@
+{
+  "again": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "check_cgnat": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "check_dns": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "check_double_nat": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "check_gateway": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "check_local": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "check_ports": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "check_public": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "check_tunnel": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "check_upnp": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "choice_home": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "choice_open_ports": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "choice_reachable": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "choice_recommended": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "choice_tunnel": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "choose_t": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "continue": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "done": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "failed": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "intro": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "never": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "notes_title": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "owner_only": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "reason_cgnat_behind_router": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "reason_cgnat_mismatch": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "reason_cgnat_no": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "reason_cgnat_no_public": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "reason_cgnat_no_router": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "reason_cgnat_public_shared": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "reason_cgnat_yes": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "reason_dns_elsewhere": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "reason_dns_found": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "reason_dns_is_address": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "reason_dns_no_name": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "reason_dns_none": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "reason_double_nat_no": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "reason_double_nat_no_router": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "reason_double_nat_unclear": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "reason_double_nat_yes": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "reason_error": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "reason_gateway_container": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "reason_gateway_found": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "reason_gateway_none": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "reason_gateway_unreadable": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "reason_local_container": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "reason_local_found": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "reason_local_none": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "reason_ports_closed": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "reason_ports_no_peer": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "reason_ports_one_closed": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "reason_ports_open": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "reason_ports_peer_private": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "reason_ports_peer_silent": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "reason_public_found": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "reason_public_no_internet": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "reason_public_off": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "reason_public_unclear": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "reason_tunnel_down": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "reason_tunnel_none": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "reason_tunnel_up": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "reason_upnp_container": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "reason_upnp_no_answer": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "reason_upnp_yes": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "reason_upnp_yes_no_address": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "router_fmt": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "run": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "running_fmt": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "state_fail": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "state_pass": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "state_running": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "state_unknown": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "state_waiting": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "steps_title": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "stopped": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "title": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "too_long": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "tunnel_link": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "tunnel_step_1": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "tunnel_step_2": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "tunnel_step_3": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "way_open_ports": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "way_reachable": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "way_tunnel": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "why_cgnat": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "why_double_nat": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "why_no_public": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "why_ports_open": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "why_router_ok": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "why_tunnel_up": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "why_unsure": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  }
+}

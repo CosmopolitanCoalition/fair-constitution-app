@@ -1,8 +1,10 @@
 {
-  "dismiss": "Hylkää",
+  "dismiss": "Sulje",
   "failed": "Pyyntöä ei voitu suorittaa. Yritä uudelleen.",
+  "go_back": "Palaa takaisin",
+  "home": "Etusivu",
   "loading": "Ladataan…",
-  "refresh": "Päivitä ja yritä uudelleen",
+  "refresh": "Yritä uudelleen päivittämällä sivu",
   "slow": "Ladataan edelleen…",
   "start_failed": "Sivua ei voitu avata."
 }

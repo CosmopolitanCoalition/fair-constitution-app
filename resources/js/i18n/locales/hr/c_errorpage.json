@@ -1,0 +1,18 @@
+{
+  "back_home": "Idi na početnu stranicu",
+  "back_to": "Natrag: {name}",
+  "broken_body": "Greška je na poslužitelju, a ne vaša.",
+  "broken_title": "Nešto je pošlo po zlu na ovom poslužitelju",
+  "busy_body": "Greška je na poslužitelju, a ne vaša. Uskoro će opet raditi.",
+  "busy_title": "Ovaj je poslužitelj zauzet ili se ažurira",
+  "closed_body": "Možete vidjeti da postoji, ali je ne smijete otvoriti.",
+  "closed_title": "Ova je stranica za vas zatvorena",
+  "closed_who": "Smiju je otvoriti samo ljudi kojima je namijenjena: na primjer vlasnik ovog poslužitelja, član kućanstva ili organizacije kojoj pripada ili nositelj dužnosti. Zamolite nekoga od njih da vas doda.",
+  "go_back": "Natrag",
+  "missing_body": "Adresa je možda stara ili sadrži pogrešku u tipkanju.",
+  "missing_next": "Vratite se na početnu stranicu ovog prostora i otvorite stranicu iz njegova izbornika.",
+  "missing_title": "Ove stranice nema ovdje",
+  "sign_in": "Prijavi se",
+  "try_again": "Pokušaj ponovno",
+  "try_again_note": "Pokušajte ponovno za minutu. Ako se to nastavi događati, javite vlasniku ovog poslužitelja."
+}

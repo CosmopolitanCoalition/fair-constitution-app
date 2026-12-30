@@ -1,0 +1,23 @@
+{
+  "cpo_circle_empty": "Encara no hi ha ningú en aquest cercle. Afegeix una persona amb la seva adreça electrònica.",
+  "cpo_empty_body": "Escriu una publicació a dalt i tria qui la llegeix. Aquí també es mostren les publicacions de les persones i els grups dels quals formes part.",
+  "cpo_empty_sources_body": "Tria Totes les fonts, o una altra font, per veure més publicacions.",
+  "lpo_following_none_body": "Obre un article d'algú que t'agradi i prem Segueix a la seva pàgina. A partir de llavors els seus articles nous es mostren aquí.",
+  "lpo_none_body": "Comença un article amb un títol. És un esborrany que només llegeixes tu fins que el publiques.",
+  "lpo_not_ready_t": "Els articles no estan a punt",
+  "mdc_empty_uses": "Deixa-ho buit per fer servir {n}.",
+  "mdc_held_none_body": "Un servidor es mostra aquí després d'obtenir una imatge o un vídeo d'una de les teves publicacions.",
+  "olc_channels_none_b": "Afegeix a sota un compte de correu o un servei de telefonia. Llavors els missatges de persones de fora de la xarxa de nodes arriben aquí.",
+  "olc_channels_none_t": "Encara no hi ha canals",
+  "olc_no_account_b": "Connecta un compte de correu a Serveis. Després afegeix-lo aquí com a canal.",
+  "olc_none_t": "Encara no hi ha fils",
+  "opq_add": "Afegeix",
+  "opq_no_posts_body": "Escriu una publicació a dalt i desa-la. Espera aquí la seva aprovació i la seva hora.",
+  "share_none_body": "Una conversa comença quan escrius a una persona o a una sala a Missatges.",
+  "sit_analytics_none_t": "No hi ha cap servei d'analítica connectat",
+  "sit_no_pictures_b": "Afegeix una imatge a sota. Llavors un bloc d'imatge la pot mostrar.",
+  "sit_no_pictures_t": "Encara no hi ha imatges",
+  "sites_no_owner_b": "No tens cap perfil, llar o organització que pugui tenir un lloc web aquí.",
+  "sites_no_owner_t": "No hi ha cap lloc web per crear",
+  "sites_not_ready_t": "Els llocs web no estan a punt"
+}

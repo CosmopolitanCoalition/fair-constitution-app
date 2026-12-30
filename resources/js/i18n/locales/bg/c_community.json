@@ -1,7 +1,20 @@
 {
-  "association_scope": "Показване на дискусии от вашите асоциации по местожителство.",
+  "association_scope": "Показват се дискусии от местата, с които ви свързва местожителството.",
   "governance": "Дискусии за управлението",
+  "live_rooms": "Стаи на живо",
   "messages": "Съобщения",
+  "person_picker.change": "Промени",
+  "person_picker.chosen": "Избрано",
+  "person_picker.count": "Намерен е {count} човек | Намерени са {count} души",
+  "person_picker.failed": "Търсенето не се зареди. Опитайте отново.",
+  "person_picker.label": "Намиране на човек",
+  "person_picker.more": "Има още съвпадения. Въведете по-голяма част от името.",
+  "person_picker.none": "Никой не е намерен",
+  "person_picker.placeholder": "Въведете име",
+  "person_picker.remove": "Премахни {name}",
+  "person_picker.remove_short": "Премахни",
+  "person_picker.results": "Намерени хора",
+  "person_picker.searching": "Търсене…",
   "public": "Публични дискусии",
   "title": "Общност"
 }

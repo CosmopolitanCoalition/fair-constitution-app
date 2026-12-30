@@ -1,0 +1,10 @@
+{
+  "file_private": "Dorëzo privatisht te kjo nyje",
+  "github_notice": "Raportet për programin mund të hapen në GitHub për zhvilluesit. Aty do ta shqyrtoni dhe do ta dorëzoni raportin me një llogari GitHub. Raportet në GitHub mund të jenë publike: shkruani vetëm hollësi për programin, jo mesazhe private, fjalëkalime ose të dhëna personale.",
+  "guest_edit": "Mund ta shkruani raportin tuaj më poshtë. Për t'ia dërguar privatisht kësaj nyjeje, hyni me butonin më poshtë; drafti juaj do të kthehet bashkë me ju.",
+  "long_report": "Kopjoni këto hollësi para se të hapni GitHub",
+  "long_report_hint": "Ky raport është tepër i gjatë për një link të plotësuar paraprakisht. Zgjidhni dhe kopjoni të gjitha këto hollësi, pastaj ngjitini te përshkrimi i raportit në GitHub. Raporti juaj i plotë ruhet këtu.",
+  "open_github": "Hap raportin në GitHub",
+  "sign_in_private": "Hyr për dorëzim privat",
+  "storage_unavailable": "Shfletuesi juaj nuk mundi ta ruante këtë draft gjatë hyrjes. Kopjojeni raportin para se të përdorni linkun Hyr në krye të faqes."
+}

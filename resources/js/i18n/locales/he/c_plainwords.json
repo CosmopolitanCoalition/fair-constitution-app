@@ -1,0 +1,19 @@
+{
+  "board_seat": "מושב בדירקטוריון",
+  "cite_finalist_cutoff": "CLK-21 · מועד קביעת המועמדים הסופיים",
+  "cite_finalist_cutoff_art": "CLK-21 · מועד קביעת המועמדים הסופיים · Art. II §2",
+  "cite_reg_closed": "CLK-18 · נסגר במועד קביעת המועמדים הסופיים · נפתח שוב עם האישור הרשמי של התוצאות",
+  "cite_reg_open": "CLK-18 · פתוח מאז האישור הרשמי של התוצאות האחרונות",
+  "codet_below_first": "0 (מתחת למושב העובדים הראשון)",
+  "codet_owner_seats": "מושבי בעלים",
+  "codet_w_means": "W הוא מספר העובדים. הנוסחה חלה מעובד אחד. | W הוא מספר העובדים. הנוסחה חלה משני עובדים. | W הוא מספר העובדים. הנוסחה חלה מ-{min} עובדים.",
+  "codet_worker_seats": "מושבי עובדים",
+  "holder_organization": "ארגון",
+  "holder_person": "אדם",
+  "holder_place": "מקום",
+  "none": "אין",
+  "not_counted": "לא נספר",
+  "not_set": "לא הוגדר",
+  "profile_short": "פרופיל …{ref}",
+  "structure_chip": "מבנה: {name}"
+}

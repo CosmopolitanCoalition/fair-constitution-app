@@ -1,0 +1,22 @@
+{
+  "app_description": "Viestisi, puhelusi, kalenterisi, tehtäväsi ja muistiinpanosi sekä yhteisöjesi yhteinen toiminta.",
+  "app_name": "World of Statecraft",
+  "app_short_name": "Statecraft",
+  "offline_box": "Tällä laitteella ei ole nyt yhteyttä palvelimeesi. Sovellus avautuu itsestään uudelleen, kun yhteys palaa.",
+  "offline_home": "Etusivu",
+  "offline_private": "Tämä laite ei säilytä kopiota yksityisistä sivuistasi. Mitään, mitä teet täällä, ei tallenneta ennen kuin yhteys palaa.",
+  "offline_retry": "Yritä uudelleen",
+  "offline_state": "Tämä laite on offline-tilassa.",
+  "offline_title": "Yhteys tarvitaan",
+  "offline_trying": "Yritetään uudelleen.",
+  "offline_where": "Minne voit mennä, kun yhteys toimii:",
+  "push_not_now": "Ei nyt",
+  "push_open_call": "Avaa puhelu",
+  "push_update": "Sinulle on uutta tietoa. Avaa sovellus nähdäksesi sen.",
+  "shortcut_calendar": "Kalenteri",
+  "shortcut_messages": "Viestit ja puhelut",
+  "shortcut_messages_short": "Viestit",
+  "shortcut_notes": "Muistiinpanot",
+  "shortcut_notifications": "Ilmoitukset",
+  "shortcut_tasks": "Tehtävät"
+}

@@ -1,0 +1,10 @@
+{
+  "file_private": "Indsend privat til denne node",
+  "github_notice": "Rapporter om softwaren kan åbnes på GitHub til udviklerne. Du gennemgår og indsender sagen der med en GitHub-konto. Sager på GitHub kan være offentlige: Medtag kun oplysninger om softwaren, ikke private beskeder, adgangskoder eller personlige oplysninger.",
+  "guest_edit": "Du kan skrive din rapport nedenfor. Hvis du vil sende den privat til denne node, så log ind med knappen nedenfor; din kladde følger med dig tilbage.",
+  "long_report": "Kopiér disse oplysninger, før du åbner GitHub",
+  "long_report_hint": "Denne rapport er for lang til et link, der er udfyldt på forhånd. Markér og kopiér alle disse oplysninger, og indsæt dem i beskrivelsen af sagen på GitHub. Hele din rapport bliver gemt her.",
+  "open_github": "Åbn sag på GitHub",
+  "sign_in_private": "Log ind for at indsende privat",
+  "storage_unavailable": "Din browser kunne ikke gemme denne kladde, mens du logger ind. Kopiér din rapport, før du bruger linket Log ind øverst på siden."
+}

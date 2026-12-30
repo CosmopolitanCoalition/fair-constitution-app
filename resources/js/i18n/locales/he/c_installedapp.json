@@ -1,0 +1,22 @@
+{
+  "app_description": "ההודעות, השיחות, היומן, המשימות והפתקים שלכם, והחיים האזרחיים של הקהילות שלכם.",
+  "app_name": "World of Statecraft",
+  "app_short_name": "Statecraft",
+  "offline_box": "למכשיר הזה אין כרגע חיבור לשרת שלכם. האפליקציה תיפתח שוב מעצמה כשהחיבור יחזור.",
+  "offline_home": "דף הבית",
+  "offline_private": "המכשיר הזה אינו שומר עותק של הדפים הפרטיים שלכם. שום דבר שתעשו כאן לא יישמר עד שהחיבור יחזור.",
+  "offline_retry": "ניסיון נוסף",
+  "offline_state": "המכשיר הזה אינו מקוון.",
+  "offline_title": "דרוש חיבור",
+  "offline_trying": "מתבצע ניסיון נוסף.",
+  "offline_where": "לאן ללכת כשיש חיבור:",
+  "push_not_now": "לא עכשיו",
+  "push_open_call": "פתיחת השיחה",
+  "push_update": "יש לכם עדכון. פתחו את האפליקציה כדי לראות אותו.",
+  "shortcut_calendar": "יומן",
+  "shortcut_messages": "הודעות ושיחות",
+  "shortcut_messages_short": "הודעות",
+  "shortcut_notes": "פתקים",
+  "shortcut_notifications": "התראות",
+  "shortcut_tasks": "משימות"
+}

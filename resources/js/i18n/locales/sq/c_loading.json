@@ -1,8 +1,10 @@
 {
   "dismiss": "Mbyll",
-  "failed": "Kërkesa nuk mund të plotësohej. Ju lutem provoni përsëri.",
+  "failed": "Kërkesa nuk u krye. Ju lutemi provoni përsëri.",
+  "go_back": "Kthehu prapa",
+  "home": "Faqja kryesore",
   "loading": "Duke u ngarkuar…",
-  "refresh": "Rifreskoni për të provuar përsëri",
-  "slow": "Po ngarkohet ende…",
-  "start_failed": "Faqja nuk mund të hapej."
+  "refresh": "Rifreskoni faqen për të provuar përsëri",
+  "slow": "Ende duke u ngarkuar…",
+  "start_failed": "Faqja nuk u hap."
 }

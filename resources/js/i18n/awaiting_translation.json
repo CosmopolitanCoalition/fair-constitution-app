@@ -29,6 +29,13 @@
       "root": [],
       "server": []
     },
+    "bg": {
+      "texts": 0,
+      "namespaces": [],
+      "keys": {},
+      "root": [],
+      "server": []
+    },
     "bn": {
       "texts": 0,
       "namespaces": [],
@@ -36,7 +43,21 @@
       "root": [],
       "server": []
     },
+    "ca": {
+      "texts": 0,
+      "namespaces": [],
+      "keys": {},
+      "root": [],
+      "server": []
+    },
     "cs": {
+      "texts": 0,
+      "namespaces": [],
+      "keys": {},
+      "root": [],
+      "server": []
+    },
+    "da": {
       "texts": 0,
       "namespaces": [],
       "keys": {},
@@ -71,6 +92,13 @@
       "root": [],
       "server": []
     },
+    "fi": {
+      "texts": 0,
+      "namespaces": [],
+      "keys": {},
+      "root": [],
+      "server": []
+    },
     "fil": {
       "texts": 0,
       "namespaces": [],
@@ -92,6 +120,13 @@
       "root": [],
       "server": []
     },
+    "he": {
+      "texts": 0,
+      "namespaces": [],
+      "keys": {},
+      "root": [],
+      "server": []
+    },
     "hi": {
       "texts": 0,
       "namespaces": [],
@@ -99,7 +134,21 @@
       "root": [],
       "server": []
     },
+    "hr": {
+      "texts": 0,
+      "namespaces": [],
+      "keys": {},
+      "root": [],
+      "server": []
+    },
     "hu": {
+      "texts": 0,
+      "namespaces": [],
+      "keys": {},
+      "root": [],
+      "server": []
+    },
+    "hy": {
       "texts": 0,
       "namespaces": [],
       "keys": {},
@@ -162,7 +211,21 @@
       "root": [],
       "server": []
     },
+    "lo": {
+      "texts": 0,
+      "namespaces": [],
+      "keys": {},
+      "root": [],
+      "server": []
+    },
     "ml": {
+      "texts": 0,
+      "namespaces": [],
+      "keys": {},
+      "root": [],
+      "server": []
+    },
+    "mn": {
       "texts": 0,
       "namespaces": [],
       "keys": {},
@@ -198,6 +261,13 @@
       "server": []
     },
     "nl": {
+      "texts": 0,
+      "namespaces": [],
+      "keys": {},
+      "root": [],
+      "server": []
+    },
+    "no": {
       "texts": 0,
       "namespaces": [],
       "keys": {},
@@ -246,7 +316,21 @@
       "root": [],
       "server": []
     },
+    "sk": {
+      "texts": 0,
+      "namespaces": [],
+      "keys": {},
+      "root": [],
+      "server": []
+    },
     "so": {
+      "texts": 0,
+      "namespaces": [],
+      "keys": {},
+      "root": [],
+      "server": []
+    },
+    "sq": {
       "texts": 0,
       "namespaces": [],
       "keys": {},
@@ -354,35 +438,23 @@
   },
   "waiting": {
     "languages": [
-      "bg",
       "bs",
-      "ca",
       "cy",
-      "da",
       "et",
       "eu",
-      "fi",
       "ga",
       "gl",
-      "he",
-      "hr",
-      "hy",
       "is",
       "ka",
-      "lo",
       "lt",
       "lv",
       "mk",
-      "mn",
       "mt",
-      "no",
-      "sk",
-      "sl",
-      "sq"
+      "sl"
     ],
-    "page_texts": 29928,
+    "page_texts": 29913,
     "root_texts": 3,
-    "server_texts": 15596,
+    "server_texts": 15594,
     "groups": [
       {
         "languages": "all",
@@ -16878,27 +16950,13 @@
       {
         "languages": [
           "eu",
-          "hy",
-          "ka",
-          "mn"
+          "ka"
         ],
         "namespaces": [],
         "keys": {},
         "root": [],
         "server": [
           "% of jurisdiction population"
-        ]
-      },
-      {
-        "languages": [
-          "hy",
-          "lt"
-        ],
-        "namespaces": [],
-        "keys": {},
-        "root": [],
-        "server": [
-          "No executive office in your association chain yet."
         ]
       },
       {
@@ -16917,73 +16975,13 @@
       },
       {
         "languages": [
-          "fi"
-        ],
-        "namespaces": [],
-        "keys": {
-          "c_civic.json": [
-            "identity_verification.pending_note"
-          ],
-          "c_civic_components.json": [
-            "candidacy_endorsements.other_by_name"
-          ],
-          "c_gap_civic_social.json": [
-            "person_profile.overview_other"
-          ],
-          "c_institution_components.json": [
-            "candidate_row.profile_aria",
-            "stv_round.transfer_summary"
-          ],
-          "c_institutions.json": [
-            "co_determination.no_board_focus"
-          ],
-          "c_jurisdictions.json": [
-            "disintermediation.process_title",
-            "federation.review_2"
-          ],
-          "c_legislature_pages.json": [
-            "districts.trimmed_to"
-          ],
-          "c_legislature_pages_b.json": [
-            "type_b_districts.trimmed_to"
-          ],
-          "c_legislature_workspace.json": [
-            "index.showing_largest"
-          ],
-          "c_setup.json": [
-            "step3_districts.lane_title_base",
-            "step3_districts.lane_warn_note"
-          ],
-          "c_setup_components.json": [
-            "row_detail_panel.children_have_pop"
-          ],
-          "c_shell_components.json": [
-            "emergency_banner.active"
-          ]
-        },
-        "root": [],
-        "server": []
-      },
-      {
-        "languages": [
-          "he"
+          "lt"
         ],
         "namespaces": [],
         "keys": {},
         "root": [],
         "server": [
-          "Filing accepted for review. A docket number is assigned. The court will classify justiciability and severity, then assign a panel with conflict screening (Art. IV §4)."
-        ]
-      },
-      {
-        "languages": [
-          "hy"
-        ],
-        "namespaces": [],
-        "keys": {},
-        "root": [],
-        "server": [
-          "severity-scaled · Art. IV §4"
+          "No executive office in your association chain yet."
         ]
       },
       {

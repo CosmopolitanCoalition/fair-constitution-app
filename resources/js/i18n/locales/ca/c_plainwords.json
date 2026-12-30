@@ -1,0 +1,19 @@
+{
+  "board_seat": "Lloc al consell rector",
+  "cite_finalist_cutoff": "CLK-21 · tall de finalistes",
+  "cite_finalist_cutoff_art": "CLK-21 · tall de finalistes · Art. II §2",
+  "cite_reg_closed": "CLK-18 · es tanca en el tall de finalistes · es torna a obrir quan es certifiquen els resultats",
+  "cite_reg_open": "CLK-18 · oberta des de l'última certificació de resultats",
+  "codet_below_first": "0 (per sota del primer lloc dels treballadors)",
+  "codet_owner_seats": "llocs dels propietaris",
+  "codet_w_means": "W és el nombre de treballadors. La fórmula s'aplica a partir de {min} treballador. | W és el nombre de treballadors. La fórmula s'aplica a partir de {min} treballadors.",
+  "codet_worker_seats": "llocs dels treballadors",
+  "holder_organization": "Organització",
+  "holder_person": "Persona",
+  "holder_place": "Lloc",
+  "none": "Cap",
+  "not_counted": "Sense comptar",
+  "not_set": "Sense definir",
+  "profile_short": "Perfil …{ref}",
+  "structure_chip": "Estructura: {name}"
+}

@@ -1,0 +1,18 @@
+{
+  "back_home": "Gå til forsiden",
+  "back_to": "Tilbage til {name}",
+  "broken_body": "Det er serverens fejl, ikke din.",
+  "broken_title": "Noget gik galt på denne server",
+  "busy_body": "Det er serverens fejl, ikke din. Den er snart tilbage.",
+  "busy_title": "Denne server er optaget eller ved at blive opdateret",
+  "closed_body": "Du kan se, at den findes, men du må ikke åbne den.",
+  "closed_title": "Denne side er lukket for dig",
+  "closed_who": "Kun dem, den er til for, må åbne den: for eksempel ejeren af denne server, et medlem af den husstand eller organisation, den hører til, eller den, der har et embede. Bed en af dem om at tilføje dig.",
+  "go_back": "Gå tilbage",
+  "missing_body": "Adressen kan være gammel, eller der kan være en tastefejl i den.",
+  "missing_next": "Gå tilbage til forsiden af dette område, og åbn siden fra menuen der.",
+  "missing_title": "Denne side er her ikke",
+  "sign_in": "Log ind",
+  "try_again": "Prøv igen",
+  "try_again_note": "Prøv igen om et minut. Hvis det bliver ved, så sig det til ejeren af denne server."
+}

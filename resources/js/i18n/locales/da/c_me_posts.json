@@ -1,0 +1,23 @@
+{
+  "cpo_circle_empty": "Ingen er i denne kreds endnu. Tilføj en person med personens e-mailadresse.",
+  "cpo_empty_body": "Skriv et opslag ovenfor, og vælg, hvem der læser det. Opslag fra de personer og grupper, du hører sammen med, vises også her.",
+  "cpo_empty_sources_body": "Vælg Alle kilder eller en anden kilde for at se flere opslag.",
+  "lpo_following_none_body": "Åbn en artikel af en skribent, du kan lide, og tryk på Følg på artiklens side. Så vises skribentens nye artikler her.",
+  "lpo_none_body": "Begynd en artikel med en titel. Den er en kladde, som kun du læser, indtil du udgiver den.",
+  "lpo_not_ready_t": "Artikler er ikke klar",
+  "mdc_empty_uses": "Lad feltet være tomt for at bruge {n}.",
+  "mdc_held_none_body": "En server vises her, når den har hentet et billede eller en video fra et af dine opslag.",
+  "olc_channels_none_b": "Tilføj en mailkonto eller en telefontjeneste nedenfor. Så kommer beskeder fra personer uden for nodenetværket ind her.",
+  "olc_channels_none_t": "Ingen kanaler endnu",
+  "olc_no_account_b": "Tilslut en mailkonto under Tjenester. Tilføj den derefter her som kanal.",
+  "olc_none_t": "Ingen tråde endnu",
+  "opq_add": "Tilføj",
+  "opq_no_posts_body": "Skriv et opslag ovenfor, og gem det. Det venter her på sin godkendelse og sit tidspunkt.",
+  "share_none_body": "En samtale begynder, når du skriver til en person eller et rum under Beskeder.",
+  "sit_analytics_none_t": "Ingen statistik er tilsluttet",
+  "sit_no_pictures_b": "Tilføj et billede nedenfor. Så kan en billedblok vise det.",
+  "sit_no_pictures_t": "Ingen billeder endnu",
+  "sites_no_owner_b": "Du har ingen profil, husstand eller organisation, der kan have et websted her.",
+  "sites_no_owner_t": "Intet websted at lave",
+  "sites_not_ready_t": "Websteder er ikke klar"
+}

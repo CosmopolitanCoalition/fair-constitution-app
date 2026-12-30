@@ -1,0 +1,18 @@
+{
+  "back_home": "Siirry etusivulle",
+  "back_to": "Takaisin: {name}",
+  "broken_body": "Vika on palvelimessa, ei sinussa.",
+  "broken_title": "Jokin meni vikaan tällä palvelimella",
+  "busy_body": "Vika on palvelimessa, ei sinussa. Se palaa pian.",
+  "busy_title": "Tämä palvelin on varattu, tai sitä päivitetään",
+  "closed_body": "Näet, että se on olemassa, mutta et saa avata sitä.",
+  "closed_title": "Tämä sivu on sinulta suljettu",
+  "closed_who": "Sen saavat avata vain ne, joille se on tarkoitettu: esimerkiksi tämän palvelimen omistaja, sen kotitalouden tai organisaation jäsen, jolle palvelin kuuluu, tai viranhaltija. Pyydä jotakuta heistä lisäämään sinut.",
+  "go_back": "Palaa takaisin",
+  "missing_body": "Osoite voi olla vanha, tai siinä voi olla kirjoitusvirhe.",
+  "missing_next": "Palaa tämän tilan etusivulle ja avaa sivu sen valikosta.",
+  "missing_title": "Tätä sivua ei ole täällä",
+  "sign_in": "Kirjaudu sisään",
+  "try_again": "Yritä uudelleen",
+  "try_again_note": "Yritä uudelleen minuutin kuluttua. Jos tämä toistuu, kerro siitä tämän palvelimen omistajalle."
+}

@@ -1,0 +1,10 @@
+{
+  "file_private": "Presenta'l en privat a aquest node",
+  "github_notice": "Els informes de programari es poden obrir a GitHub per als desenvolupadors. Allà revisaràs i enviaràs la incidència amb un compte de GitHub. Les incidències de GitHub poden ser públiques: inclou-hi només detalls del programari, no missatges privats, contrasenyes ni informació personal.",
+  "guest_edit": "Pots escriure el teu informe a sota. Per enviar-lo en privat a aquest node, inicia la sessió amb el botó de sota; l'esborrany tornarà amb tu.",
+  "long_report": "Copia aquests detalls abans d'obrir GitHub",
+  "long_report_hint": "Aquest informe és massa llarg per a un enllaç ja emplenat. Selecciona i copia tots aquests detalls i enganxa'ls a la descripció de la incidència de GitHub. L'informe complet es conserva aquí.",
+  "open_github": "Obre una incidència a GitHub",
+  "sign_in_private": "Inicia la sessió per presentar-lo en privat",
+  "storage_unavailable": "El navegador no ha pogut conservar aquest esborrany per a l'inici de sessió. Copia l'informe abans de fer servir l'enllaç Inicia la sessió de dalt de la pàgina."
+}

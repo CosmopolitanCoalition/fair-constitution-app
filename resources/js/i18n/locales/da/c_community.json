@@ -1,7 +1,20 @@
 {
-  "association_scope": "Viser diskussioner fra dine beboerforeninger.",
-  "governance": "Diskussioner om styring",
+  "association_scope": "Viser diskussioner fra de steder, du hører til gennem din bopæl.",
+  "governance": "Diskussioner om styret",
+  "live_rooms": "Liverum",
   "messages": "Beskeder",
+  "person_picker.change": "Skift",
+  "person_picker.chosen": "Valgt",
+  "person_picker.count": "{count} person fundet | {count} personer fundet",
+  "person_picker.failed": "Søgningen blev ikke indlæst. Prøv igen.",
+  "person_picker.label": "Find en person",
+  "person_picker.more": "Flere personer passer. Skriv mere af navnet.",
+  "person_picker.none": "Ingen person fundet",
+  "person_picker.placeholder": "Skriv et navn",
+  "person_picker.remove": "Fjern {name}",
+  "person_picker.remove_short": "Fjern",
+  "person_picker.results": "Fundne personer",
+  "person_picker.searching": "Søger…",
   "public": "Offentlige diskussioner",
   "title": "Fællesskab"
 }

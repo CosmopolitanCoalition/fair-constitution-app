@@ -1,0 +1,10 @@
+{
+  "file_private": "Pošalji privatno ovom čvoru",
+  "github_notice": "Prijave o softveru mogu se otvoriti na GitHubu za razvojne programere. Ondje ćete prijavu pregledati i poslati svojim računom na GitHubu. Prijave na GitHubu mogu biti javne: navedite samo podatke o softveru, a ne privatne poruke, lozinke ili osobne podatke.",
+  "guest_edit": "Svoju prijavu možete napisati u nastavku. Da biste je privatno poslali ovom čvoru, prijavite se gumbom u nastavku; vaš će se nacrt vratiti s vama.",
+  "long_report": "Kopirajte ove podatke prije otvaranja GitHuba",
+  "long_report_hint": "Ova je prijava preduga za unaprijed ispunjenu poveznicu. Označite i kopirajte sve ove podatke pa ih zalijepite u opis prijave na GitHubu. Vaša se cijela prijava čuva ovdje.",
+  "open_github": "Otvori prijavu na GitHubu",
+  "sign_in_private": "Prijavi se za privatno slanje",
+  "storage_unavailable": "Vaš preglednik nije mogao sačuvati ovaj nacrt za prijavu na račun. Kopirajte svoj tekst prije nego što upotrijebite poveznicu Prijavi se na vrhu stranice."
+}

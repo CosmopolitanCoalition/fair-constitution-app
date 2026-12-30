@@ -1,7 +1,20 @@
 {
-  "association_scope": "Näytetään asuinpaikkasi yhdistysten keskustelut.",
-  "governance": "Hallintokeskustelut",
+  "association_scope": "Näytetään asuinpaikkaasi liittyvien alueiden keskustelut.",
+  "governance": "Hallinnon keskustelut",
+  "live_rooms": "Suorat huoneet",
   "messages": "Viestit",
+  "person_picker.change": "Vaihda",
+  "person_picker.chosen": "Valittu",
+  "person_picker.count": "{count} henkilö löytyi | {count} henkilöä löytyi",
+  "person_picker.failed": "Hakua ei voitu ladata. Yritä uudelleen.",
+  "person_picker.label": "Etsi henkilö",
+  "person_picker.more": "Hakua vastaa useampi henkilö. Kirjoita nimeä pidemmälle.",
+  "person_picker.none": "Henkilöä ei löytynyt",
+  "person_picker.placeholder": "Kirjoita nimi",
+  "person_picker.remove": "Poista {name}",
+  "person_picker.remove_short": "Poista",
+  "person_picker.results": "Löytyneet henkilöt",
+  "person_picker.searching": "Haetaan…",
   "public": "Julkiset keskustelut",
   "title": "Yhteisö"
 }

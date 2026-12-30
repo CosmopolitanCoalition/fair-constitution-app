@@ -1,0 +1,6 @@
+{
+  "note_lan": "Ky link përdor adresën tuaj në rrjetin e shtëpisë, që ta hapin edhe telefonat.",
+  "note_localhost_only": "Ky link funksionon vetëm në këtë kompjuter. Hapeni këtë faqe nga adresa në rrjetin e shtëpisë, ose konfiguroni qasjen nga jashtë.",
+  "qr_label": "Kodi QR i linkut të ekonomisë familjare",
+  "qr_summary": "Shfaqni linkun si kod QR"
+}

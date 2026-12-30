@@ -1,0 +1,23 @@
+{
+  "cpo_circle_empty": "Ende nuk ka njeri në këtë rreth. Shtoni një person me adresën e tij të emailit.",
+  "cpo_empty_body": "Shkruani një postim më sipër dhe zgjidhni kush e lexon. Këtu shfaqen edhe postimet e njerëzve dhe të grupeve ku bëni pjesë.",
+  "cpo_empty_sources_body": "Zgjidhni Çdo burim, ose një burim tjetër, për të parë më shumë postime.",
+  "lpo_following_none_body": "Hapni një artikull të një autori që ju pëlqen dhe shtypni Ndiq në faqen e tij. Artikujt e tij të rinj shfaqen pastaj këtu.",
+  "lpo_none_body": "Filloni një artikull me një titull. Ai mbetet një skicë që e lexoni vetëm ju derisa ta publikoni.",
+  "lpo_not_ready_t": "Artikujt nuk janë gati",
+  "mdc_empty_uses": "Lëreni bosh për të përdorur: {n}.",
+  "mdc_held_none_body": "Një server shfaqet këtu pasi merr një foto ose një video të një postimi tuaj.",
+  "olc_channels_none_b": "Shtoni më poshtë një llogari poste ose një shërbim telefonik. Pastaj mesazhet nga njerëz jashtë rrjetit të nyjeve vijnë këtu.",
+  "olc_channels_none_t": "Ende nuk ka kanale",
+  "olc_no_account_b": "Lidhni një llogari poste te Shërbimet. Pastaj shtojeni këtu si kanal.",
+  "olc_none_t": "Ende nuk ka biseda",
+  "opq_add": "Shto",
+  "opq_no_posts_body": "Shkruani një postim më sipër dhe ruajeni. Ai pret këtu miratimin dhe kohën e tij.",
+  "share_none_body": "Një bisedë fillon kur i shkruani një personi ose një dhome bisede te Mesazhet.",
+  "sit_analytics_none_t": "Nuk ka analitikë të lidhur",
+  "sit_no_pictures_b": "Shtoni një foto më poshtë. Pastaj një bllok fotoje mund ta shfaqë.",
+  "sit_no_pictures_t": "Ende nuk ka foto",
+  "sites_no_owner_b": "Nuk keni profil, ekonomi familjare ose organizatë që mund të ketë një sajt këtu.",
+  "sites_no_owner_t": "Nuk ka sajt për të krijuar",
+  "sites_not_ready_t": "Sajtet nuk janë gati"
+}

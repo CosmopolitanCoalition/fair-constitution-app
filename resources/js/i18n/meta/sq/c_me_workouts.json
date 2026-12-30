@@ -1,0 +1,178 @@
+{
+  "change_done": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "change_set": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "cue_done": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "cue_ready": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "cue_rest": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "cue_rest_then": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "cue_round_work": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "cue_work": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "day_empty": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "day_rounds": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "day_rounds_hint": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "done_early": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "exercise_n": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "exercise_numbers": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "free_title": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "history_none_body": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "keys_row_hint": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "library_none": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "library_none_body": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "loading": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "mode_intro": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "no_days_body": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "no_days_title": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "no_programs_title": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "none_running_body": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "not_ready_title": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "other_steps": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "program_controls": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "programs_none_title": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "progress_intro": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "progress_none_title": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "round_of": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "rounds_n": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "search_none": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "set_recorded": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "shared_with_you": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "speak_cues": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "start_step": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "timed_hint": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "video_link": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "will_record": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "work": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "work_label": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "write_program": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  }
+}

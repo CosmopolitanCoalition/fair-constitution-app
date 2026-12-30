@@ -1,0 +1,22 @@
+{
+  "app_description": "ຂໍ້ຄວາມ, ການໂທ, ປະຕິທິນ, ວຽກ ແລະ ໂນ້ດຂອງທ່ານ, ແລະ ຊີວິດທາງການເມືອງຂອງຊຸມຊົນຂອງທ່ານ.",
+  "app_name": "World of Statecraft",
+  "app_short_name": "Statecraft",
+  "offline_box": "ຕອນນີ້ອຸປະກອນນີ້ບໍ່ມີການເຊື່ອມຕໍ່ກັບເຊີບເວີຂອງທ່ານ. ແອັບຈະເປີດຄືນເອງເມື່ອມີການເຊື່ອມຕໍ່.",
+  "offline_home": "ໜ້າຫຼັກ",
+  "offline_private": "ອຸປະກອນນີ້ບໍ່ເກັບສຳເນົາໜ້າສ່ວນຕົວຂອງທ່ານ. ສິ່ງທີ່ທ່ານເຮັດຢູ່ນີ້ຈະບໍ່ໄດ້ບັນທຶກຈົນກວ່າຈະມີການເຊື່ອມຕໍ່ຄືນ.",
+  "offline_retry": "ລອງໃໝ່",
+  "offline_state": "ອຸປະກອນນີ້ອອບລາຍຢູ່.",
+  "offline_title": "ຕ້ອງມີການເຊື່ອມຕໍ່",
+  "offline_trying": "ກຳລັງລອງໃໝ່.",
+  "offline_where": "ບ່ອນທີ່ໄປໄດ້ເມື່ອທ່ານເຊື່ອມຕໍ່ແລ້ວ:",
+  "push_not_now": "ບໍ່ແມ່ນຕອນນີ້",
+  "push_open_call": "ເປີດການໂທ",
+  "push_update": "ທ່ານມີອັບເດດໃໝ່. ເປີດແອັບເພື່ອເບິ່ງ.",
+  "shortcut_calendar": "ປະຕິທິນ",
+  "shortcut_messages": "ຂໍ້ຄວາມ ແລະ ການໂທ",
+  "shortcut_messages_short": "ຂໍ້ຄວາມ",
+  "shortcut_notes": "ໂນ້ດ",
+  "shortcut_notifications": "ການແຈ້ງເຕືອນ",
+  "shortcut_tasks": "ວຽກ"
+}

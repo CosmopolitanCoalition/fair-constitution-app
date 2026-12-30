@@ -1,0 +1,18 @@
+{
+  "back_home": "Ves a l'inici",
+  "back_to": "Torna a {name}",
+  "broken_body": "És culpa del servidor, no teva.",
+  "broken_title": "Alguna cosa ha fallat en aquest servidor",
+  "busy_body": "És culpa del servidor, no teva. Tornarà a funcionar aviat.",
+  "busy_title": "Aquest servidor està ocupat o s'està actualitzant",
+  "closed_body": "Pots veure que existeix, però no la pots obrir.",
+  "closed_title": "No tens accés a aquesta pàgina",
+  "closed_who": "Només la poden obrir les persones a qui va destinada: per exemple, el propietari d'aquest servidor, un membre de la llar o de l'organització a què pertany, o el titular d'un càrrec. Demana a una d'aquestes persones que t'hi afegeixi.",
+  "go_back": "Torna enrere",
+  "missing_body": "L'adreça pot ser antiga, o pot tenir un error d'escriptura.",
+  "missing_next": "Torna a l'inici d'aquest espai i obre la pàgina des del menú.",
+  "missing_title": "Aquesta pàgina no és aquí",
+  "sign_in": "Inicia la sessió",
+  "try_again": "Torna-ho a provar",
+  "try_again_note": "Torna-ho a provar d'aquí a un minut. Si continua passant, avisa el propietari d'aquest servidor."
+}

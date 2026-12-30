@@ -1,13 +1,13 @@
 {
-  "law_diff.added": "нэмэгдсэн: ",
-  "law_diff.label": "Хуулийн эх сурвалжийн өөрчлөлт",
-  "law_diff.removed": "хасагдсан: ",
-  "planned_banner.default_body": "Энэхүү хэсэг нь бүтээгдэхүүнээс өмнө төлөвлөгдсөн загвар юм. Энд одоогоор идэвхтэй зүйл байхгүй бөгөөд бодит мөнгө ашиглагдаагүй.",
-  "planned_banner.title": "Төлөвлөгдсөн — урьдчилсан хараа.",
-  "selection_identity.aria_org": "{name} байгууллагын бүртгэл, лавлах {id}",
-  "selection_identity.aria_profile": "{name} хэрэглэгчийн нийтийн профайл, лавлах {id}",
-  "selection_identity.org_reference": "Байгууллагын лавлах:",
+  "law_diff.added": "нэмсэн: ",
+  "law_diff.label": "Хуулийн бичвэрийн өөрчлөлт",
+  "law_diff.removed": "хассан: ",
+  "planned_banner.default_body": "Ертөнцийн энэ хэсгийг бүтээхээс нь өмнө загварчилсан. Энд хараахан юу ч ажиллаагүй бөгөөд хаана ч бодит мөнгө алга.",
+  "planned_banner.title": "Төлөвлөсөн: урьдчилан харах хувилбар.",
+  "selection_identity.aria_org": "{name} байгууллагын бүртгэл, лавлах дугаар {id}",
+  "selection_identity.aria_profile": "{name} хэрэглэгчийн нээлттэй профайл, лавлах дугаар {id}",
+  "selection_identity.org_reference": "Байгууллагын лавлах дугаар:",
   "selection_identity.organization_record": "Байгууллагын бүртгэл",
-  "selection_identity.profile_reference": "Профайлын лавлах:",
-  "selection_identity.public_profile": "Нийтийн профайл"
+  "selection_identity.profile_reference": "Профайлын лавлах дугаар:",
+  "selection_identity.public_profile": "Нээлттэй профайл"
 }

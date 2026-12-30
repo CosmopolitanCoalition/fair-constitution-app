@@ -1,15 +1,17 @@
 {
   "app_footer.accessibility": "Хүртээмж",
-  "app_footer.instance_line": "Хувилбар: {host} · {authoritativeFor}-д эрх бүхий",
-  "app_footer.report_issue": "Асуудлыг мэдээлэх",
-  "app_footer.verified": "баталгаажсан",
+  "app_footer.instance_line": "Зангилаа: {host} · эрх бүхий нэгж: {authoritativeFor}",
+  "app_footer.report_issue": "Асуудал мэдээлэх",
+  "app_footer.verified": "шалгасан",
   "app_shell.settings": "Тохиргоо",
-  "app_shell_v2.guest_after": "— оршин суух статусыг баталгаажуулсны дараа илэрхийлэх, санал өгөх, албан тушаалд нэр дэвших эрхтэй.",
-  "app_shell_v2.guest_public": "Эдгээр хэргүүд нь олон нийтийн бүртгэл (Art. II §2) юм.",
-  "app_shell_v2.guest_signup": "Оролцохын тулд бүртгүүлнэ үү",
+  "app_shell_v2.guest_after": ": оршин суугаа газар тань баталгаажмагц үг хэлж, санал өгч, албан тушаалд нэр дэвшинэ үү.",
+  "app_shell_v2.guest_public": "Энэ хуралдааны явц нийтэд нээлттэй бүртгэлд орно (Art. II §2).",
+  "app_shell_v2.guest_signup": "Оролцохын тулд бүртгүүлэх",
   "app_shell_v2.guest_title": "Та зочноор үзэж байна",
   "app_shell_v2.log_in": "Нэвтрэх",
   "app_shell_v2.log_out": "Гарах",
+  "app_shell_v2.paired_screen": "{device}, {node} хэсгийн дэлгэц",
+  "app_shell_v2.paired_screen_room": "{device}, нэгж: {room}, {node} хэсгийн дэлгэц",
   "app_shell_v2.register": "Бүртгүүлэх",
   "app_shell_v2.settings": "Тохиргоо"
 }

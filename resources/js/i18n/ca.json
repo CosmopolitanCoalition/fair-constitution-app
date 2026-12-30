@@ -1,21 +1,24 @@
 {
-  "app": {
-    "name": "World of Statecraft",
-    "skip": "Anar al contingut principal"
-  },
-  "header": {
-    "language": "Idioma",
-    "persona": "Persona i rol actius"
-  },
-  "nav": {
-    "home": "Inici"
-  },
-  "footer": {
-    "audit": "Auditoria #{n} · encadenada"
-  },
-  "demo": {
-    "label": "Controls de maqueta — només demo, no formen part de l'aplicació",
-    "rtl": "Inversió RTL",
-    "pseudo": "Pseudo-localització"
-  }
+    "app": {
+        "name": "World of Statecraft",
+        "skip": "Salta al contingut principal"
+    },
+    "header": {
+        "language": "Llengua",
+        "persona": "Persona i rol actius"
+    },
+    "nav": {
+        "home": "Inici"
+    },
+    "footer": {
+        "audit": "Auditoria #{n} · encadenada"
+    },
+    "demo": {
+        "label": "Controls de la maqueta: només per a la demostració, no formen part de l'aplicació",
+        "rtl": "Canvi de dreta a esquerra",
+        "pseudo": "Pseudollengua",
+        "session_notice_title": "Món de demostració",
+        "session_notice_body": "Cada canvi que fas aquí és real només durant aquesta sessió. Es desfà quan tanques la sessió o quan la sessió s'acaba.",
+        "session_notice_dismiss": "Descarta"
+    }
 }

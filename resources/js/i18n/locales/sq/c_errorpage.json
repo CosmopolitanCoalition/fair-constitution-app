@@ -1,0 +1,18 @@
+{
+  "back_home": "Shko te faqja kryesore",
+  "back_to": "Prapa te {name}",
+  "broken_body": "Është faji i serverit, jo i juaji.",
+  "broken_title": "Diçka shkoi keq në këtë server",
+  "busy_body": "Është faji i serverit, jo i juaji. Do të kthehet së shpejti.",
+  "busy_title": "Ky server është i zënë ose po përditësohet",
+  "closed_body": "Mund ta shihni që ekziston, por nuk mund ta hapni.",
+  "closed_title": "Kjo faqe është e mbyllur për ju",
+  "closed_who": "Mund ta hapin vetëm njerëzit për të cilët është: për shembull pronari i këtij serveri, një anëtar i ekonomisë familjare ose i organizatës së cilës i përket, ose mbajtësi i një detyre. Kërkojini njërit prej tyre t'ju shtojë.",
+  "go_back": "Kthehu prapa",
+  "missing_body": "Adresa mund të jetë e vjetër, ose mund të ketë një gabim shkrimi.",
+  "missing_next": "Kthehuni te faqja kryesore e kësaj hapësire dhe hapeni faqen nga menuja e saj.",
+  "missing_title": "Kjo faqe nuk është këtu",
+  "sign_in": "Hyr",
+  "try_again": "Provo sërish",
+  "try_again_note": "Provoni sërish pas një minute. Nëse vazhdon të ndodhë, njoftoni pronarin e këtij serveri."
+}

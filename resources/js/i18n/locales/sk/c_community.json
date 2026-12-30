@@ -1,7 +1,20 @@
 {
-  "association_scope": "Zobrazujú sa diskusie z vašich asociácií podľa bydliska.",
-  "governance": "Diskusie o správe",
+  "association_scope": "Zobrazujú sa diskusie z miest, ku ktorým patríte podľa bydliska.",
+  "governance": "Diskusie o verejnej správe",
+  "live_rooms": "Živé miestnosti",
   "messages": "Správy",
+  "person_picker.change": "Zmeniť",
+  "person_picker.chosen": "Vybrané",
+  "person_picker.count": "Našiel sa {count} človek | Našli sa {count} ľudia | Našlo sa {count} ľudí",
+  "person_picker.failed": "Hľadanie sa nenačítalo. Skúste to znova.",
+  "person_picker.label": "Nájsť človeka",
+  "person_picker.more": "Zodpovedá viac ľudí. Napíšte väčšiu časť mena.",
+  "person_picker.none": "Nikto sa nenašiel",
+  "person_picker.placeholder": "Zadajte meno",
+  "person_picker.remove": "Odobrať: {name}",
+  "person_picker.remove_short": "Odobrať",
+  "person_picker.results": "Nájdení ľudia",
+  "person_picker.searching": "Hľadá sa…",
   "public": "Verejné diskusie",
   "title": "Komunita"
 }

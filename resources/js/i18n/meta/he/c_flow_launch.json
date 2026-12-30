@@ -1,0 +1,462 @@
+{
+  "about": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "badge_new": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "continue": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "continue_at": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "continue_practice_at": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "do_now": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "empty": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "filter_all": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "filter_group": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "filter_mine": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "filter_mine_none": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "find_count": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "find_hint": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "find_label": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "find_none": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "find_placeholder": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "find_results": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "group_advocate": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "group_board": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "group_box": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "group_candidate": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "group_court": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "group_elections": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "group_everyone": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "group_executive": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "group_founder": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "group_home": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "group_judge": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "group_legislator": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "group_member": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "group_resident": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "group_voter": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "groups_nav": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "home_body": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "home_open": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "intro": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "lesson_practice_link": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "lesson_practice_needed": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "lesson_with": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "link": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "minutes": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "offer_never": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "offer_new": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "offer_not_now": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "offer_place_any": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "offer_practice": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "offer_since": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "offer_start": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "offers_intro": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "offers_more": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "offers_title": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "page_guides": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "path_done": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "path_line": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "path_mine": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "path_next": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "practice": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "practice_again": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "practice_done": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "practice_first": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "practice_not_yet": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "practice_only": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "practice_passed": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "progress_first": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "progress_intro": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "progress_real": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "progress_title": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "start": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "starters_intro": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "starters_title": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "title": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "why_advocate_first_case_not_registered": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "why_back_up_box_owner": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "why_board_chair_vote_none": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "why_board_election_none": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "why_board_election_voted": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "why_budget_act_no_seat": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "why_certify_election_none": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "why_chair": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "why_chamber_vote_none": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "why_closed": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "why_committee_preferences_none": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "why_court_hearing_none": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "why_department_governors_none": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "why_department_report_no_seat": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "why_endorse_candidate_none": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "why_endorse_candidate_not_resident": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "why_error": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "why_executive_order_none": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "why_file_case_none": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "why_file_case_not_resident": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "why_join_mesh_not_ready": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "why_join_mesh_owner": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "why_join_organization_none": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "why_join_organization_not_resident": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "why_map_data_owner": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "why_no_seat": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "why_nominate_judge_no_seat": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "why_none": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "why_not_now": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "why_practice_only": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "why_propose_bill_none": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "why_ranked_ballot_none": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "why_schedule_election_no_seat": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "why_sign_in": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "why_speaker": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "why_stand_for_office_declared": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "why_stand_for_office_none": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "why_stand_for_office_not_resident": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "why_start_organization_not_resident": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "why_start_petition_not_resident": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "why_vote_referendum_none": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "why_vote_referendum_not_resident": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "why_voted": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "why_worker_representation_none": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  }
+}

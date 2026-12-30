@@ -1,0 +1,23 @@
+{
+  "cpo_circle_empty": "Ingen er i denne kretsen ennå. Legg til en person med e-postadressen.",
+  "cpo_empty_body": "Skriv et innlegg over og velg hvem som kan lese det. Innlegg fra personene og gruppene du hører til, vises også her.",
+  "cpo_empty_sources_body": "Velg Alle kilder eller en annen kilde for å se flere innlegg.",
+  "lpo_following_none_body": "Åpne en artikkel av en forfatter du liker, og trykk på Følg på siden. Nye artikler fra forfatteren vises da her.",
+  "lpo_none_body": "Start en artikkel med en tittel. Den er et utkast som bare du kan lese, til du publiserer den.",
+  "lpo_not_ready_t": "Artikler er ikke klare",
+  "mdc_empty_uses": "La feltet stå tomt for å bruke {n}.",
+  "mdc_held_none_body": "En boks vises her etter at den har hentet et bilde eller en video fra et av innleggene dine.",
+  "olc_channels_none_b": "Legg til en e-postkonto eller en telefontjeneste nedenfor. Da kommer meldinger fra folk utenfor nodenettverket inn her.",
+  "olc_channels_none_t": "Ingen kanaler ennå",
+  "olc_no_account_b": "Koble til en e-postkonto under Tjenester. Legg den deretter til her som kanal.",
+  "olc_none_t": "Ingen tråder ennå",
+  "opq_add": "Legg til",
+  "opq_no_posts_body": "Skriv et innlegg over og lagre det. Det venter her på godkjenning og på tidspunktet sitt.",
+  "share_none_body": "En samtale starter når du skriver til en person eller et rom under Meldinger.",
+  "sit_analytics_none_t": "Ingen statistikk er koblet til",
+  "sit_no_pictures_b": "Legg til et bilde nedenfor. Da kan en bildeblokk vise det.",
+  "sit_no_pictures_t": "Ingen bilder ennå",
+  "sites_no_owner_b": "Du har ingen profil, husstand eller organisasjon som kan ha et nettsted her.",
+  "sites_no_owner_t": "Ingen nettsteder å lage",
+  "sites_not_ready_t": "Nettsteder er ikke klare"
+}

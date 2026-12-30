@@ -1,7 +1,20 @@
 {
-  "association_scope": "Таны оршин суух бүлгэмүүдийн хэлэлцүүлгүүдийг харуулж байна.",
+  "association_scope": "Таны оршин суугаа газарт холбоотой хэлэлцүүлгийг харуулж байна.",
   "governance": "Засаглалын хэлэлцүүлэг",
+  "live_rooms": "Шууд өрөөнүүд",
   "messages": "Зурвас",
-  "public": "Олон нийтийн хэлэлцүүлэг",
-  "title": "Хамт олон"
+  "person_picker.change": "Өөрчлөх",
+  "person_picker.chosen": "Сонгосон",
+  "person_picker.count": "{count} хүн олдлоо | {count} хүн олдлоо",
+  "person_picker.failed": "Хайлтыг ачаалж чадсангүй. Дахин оролдоно уу.",
+  "person_picker.label": "Хүн хайх",
+  "person_picker.more": "Өөр хүмүүс ч тохирч байна. Нэрийг илүү дэлгэрэнгүй бичнэ үү.",
+  "person_picker.none": "Хүн олдсонгүй",
+  "person_picker.placeholder": "Нэр бичнэ үү",
+  "person_picker.remove": "{name} хэрэглэгчийг хасах",
+  "person_picker.remove_short": "Хасах",
+  "person_picker.results": "Олдсон хүмүүс",
+  "person_picker.searching": "Хайж байна…",
+  "public": "Нийтийн хэлэлцүүлэг",
+  "title": "Нийтлэг"
 }

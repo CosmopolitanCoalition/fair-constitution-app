@@ -1,0 +1,22 @@
+{
+  "app_description": "Таны зурвас, дуудлага, хуанли, ажил, тэмдэглэл, мөн танай хамт олны иргэний амьдрал.",
+  "app_name": "World of Statecraft",
+  "app_short_name": "Statecraft",
+  "offline_box": "Энэ төхөөрөмж одоо таны сервертэй холбогдоогүй байна. Холболт сэргэхэд апп өөрөө дахин нээгдэнэ.",
+  "offline_home": "Нүүр",
+  "offline_private": "Энэ төхөөрөмж таны хувийн хуудасны хуулбарыг хадгалдаггүй. Холболт сэргэх хүртэл энд хийсэн юу ч хадгалагдахгүй.",
+  "offline_retry": "Дахин оролдох",
+  "offline_state": "Энэ төхөөрөмж офлайн байна.",
+  "offline_title": "Холболт хэрэгтэй",
+  "offline_trying": "Дахин оролдож байна.",
+  "offline_where": "Холбогдсоны дараа очих газар:",
+  "push_not_now": "Одоо биш",
+  "push_open_call": "Дуудлагыг нээх",
+  "push_update": "Танд шинэ мэдээлэл ирлээ. Аппыг нээж үзнэ үү.",
+  "shortcut_calendar": "Хуанли",
+  "shortcut_messages": "Зурвас ба дуудлага",
+  "shortcut_messages_short": "Зурвас",
+  "shortcut_notes": "Тэмдэглэл",
+  "shortcut_notifications": "Мэдэгдэл",
+  "shortcut_tasks": "Ажлууд"
+}

@@ -1,8 +1,10 @@
 {
   "dismiss": "Lukk",
-  "failed": "Forespørselen kunne ikke fullføres. Prøv igjen.",
-  "loading": "Laster…",
-  "refresh": "Oppdater for å prøve igjen",
-  "slow": "Laster fortsatt…",
+  "failed": "Forespørselen kunne ikke fullføres. Vennligst prøv igjen.",
+  "go_back": "Gå tilbake",
+  "home": "Hjem",
+  "loading": "Laster inn…",
+  "refresh": "Last inn på nytt for å prøve igjen",
+  "slow": "Laster fortsatt inn…",
   "start_failed": "Siden kunne ikke åpnes."
 }

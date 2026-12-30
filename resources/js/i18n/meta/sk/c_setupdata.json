@@ -1,0 +1,474 @@
+{
+  "bg_both": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bg_both_note": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bg_credit": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bg_file": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bg_file_how": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bg_file_note": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bg_intro": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bg_none": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bg_none_note": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bg_service": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bg_service_note": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bg_size": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bg_size_city": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bg_size_planet": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bg_size_region": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bg_title": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bg_url": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "build_detail": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "continue": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "copy_from": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "data_build": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "data_build_note": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "data_copy": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "data_copy_note": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "data_download": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "data_download_note": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "data_here": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "data_intro": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "data_later": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "data_later_note": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "data_restore": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "data_restore_note": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "data_size": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "data_size_unknown": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "data_title": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "dl_baseline": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "dl_copy": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "dl_done_of": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "dl_done_only": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "dl_elapsed": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "dl_error": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "dl_films": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "dl_from": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "dl_go_on": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "dl_halt": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "dl_left": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "dl_left_unknown": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "dl_none": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "dl_page_intro": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "dl_page_title": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "dl_problem": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "dl_reason_not_accepted": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "dl_reason_not_trusted": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "dl_reason_other": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "dl_reason_page_invalid": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "dl_reason_step_failed": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "dl_reason_stopped_by_operator": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "dl_resume": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "dl_sample": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "dl_samples": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "dl_state_absent": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "dl_state_connection_lost": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "dl_state_copying": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "dl_state_disk_full": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "dl_state_done": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "dl_state_failed": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "dl_state_fetched": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "dl_state_fetching": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "dl_state_halted": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "dl_state_kept": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "dl_state_listed": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "dl_state_loaded": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "dl_state_loading": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "dl_state_needs_review": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "dl_state_pending": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "dl_state_requested": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "dl_state_running": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "dl_state_stopped": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "dl_title": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "dl_unit_files": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "dl_unit_rows": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "films_copy": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "films_copy_note": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "films_here": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "films_intro": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "films_skip": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "films_skip_note": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "films_stream": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "films_stream_note": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "films_title": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "gap_absent": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "gap_build": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "gap_came": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "gap_came_no_name": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "gap_next": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "gap_open_map_step": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "gap_title": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "gap_via_map_step": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "later_detail": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "op_owner_made": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "op_roles_closed": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "op_roles_closed_link": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "recommended": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "restore_rehearsal": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "restore_title": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "sample_sizes": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "scope_countries": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "scope_countries_field": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "scope_world": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "where_host": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "where_host_note": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "where_intro": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "where_later": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "where_later_note": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "where_linked": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "where_linked_note": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "where_small": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "where_title": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  }
+}

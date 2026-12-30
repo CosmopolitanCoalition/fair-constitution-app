@@ -1,0 +1,23 @@
+{
+  "cpo_circle_empty": "U ovom krugu još nema nikoga. Dodajte osobu njezinom adresom e-pošte.",
+  "cpo_empty_body": "Napišite objavu iznad i odaberite tko je čita. Ovdje se prikazuju i objave ljudi i grupa kojima pripadate.",
+  "cpo_empty_sources_body": "Odaberite Svaki izvor ili neki drugi izvor da vidite više objava.",
+  "lpo_following_none_body": "Otvorite članak autora koji vam se sviđa i pritisnite Prati na njegovoj stranici. Novi članci tog autora tada se prikazuju ovdje.",
+  "lpo_none_body": "Započnite članak naslovom. Ostaje nacrt koji čitate samo vi dok ga ne objavite.",
+  "lpo_not_ready_t": "Članci nisu spremni",
+  "mdc_empty_uses": "Ostavite prazno da se upotrijebi {n}.",
+  "mdc_held_none_body": "Poslužitelj se prikazuje ovdje nakon što preuzme sliku ili video iz neke vaše objave.",
+  "olc_channels_none_b": "Ispod dodajte račun e-pošte ili telefonsku uslugu. Tada ovamo stižu poruke ljudi izvan mreže čvorova.",
+  "olc_channels_none_t": "Još nema kanala",
+  "olc_no_account_b": "Povežite račun e-pošte pod Usluge. Zatim ga dodajte ovdje kao kanal.",
+  "olc_none_t": "Još nema niti razgovora",
+  "opq_add": "Dodaj",
+  "opq_no_posts_body": "Napišite objavu iznad i spremite je. Ovdje čeka odobrenje i svoje vrijeme.",
+  "share_none_body": "Razgovor počinje kad pišete osobi ili sobi za razgovor pod Poruke.",
+  "sit_analytics_none_t": "Nije povezana nijedna analitika",
+  "sit_no_pictures_b": "Dodajte sliku ispod. Tada je blok sa slikom može prikazati.",
+  "sit_no_pictures_t": "Još nema slika",
+  "sites_no_owner_b": "Nemate profil, kućanstvo ni organizaciju koji ovdje mogu imati web-mjesto.",
+  "sites_no_owner_t": "Nema web-mjesta za izradu",
+  "sites_not_ready_t": "Web-mjesta nisu spremna"
+}

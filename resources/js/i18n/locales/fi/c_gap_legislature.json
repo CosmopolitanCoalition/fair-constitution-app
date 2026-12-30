@@ -1,10 +1,10 @@
 {
-  "election_kind.executive": "toimeenpanovallan vaalit",
-  "election_kind.general": "yleisvaalit",
-  "election_kind.judicial": "tuomiovallan vaalit",
-  "election_kind.org_board_owner": "hallituksen vaalit (omistajapaikat)",
-  "election_kind.org_board_worker": "hallituksen vaalit (työntekijäpaikat)",
+  "election_kind.executive": "toimeenpanevan elimen vaalit",
+  "election_kind.general": "yleiset vaalit",
+  "election_kind.judicial": "tuomarivaalit",
+  "election_kind.org_board_owner": "johtokunnan vaalit (omistajien paikat)",
+  "election_kind.org_board_worker": "johtokunnan vaalit (työntekijöiden paikat)",
   "election_kind.referendum": "kansanäänestys",
-  "election_kind.restoration": "palauttamisvaalit",
-  "election_kind.special": "ylimääräiset vaalit"
+  "election_kind.restoration": "toimielinten palauttamisen vaalit",
+  "election_kind.special": "täydennysvaalit"
 }

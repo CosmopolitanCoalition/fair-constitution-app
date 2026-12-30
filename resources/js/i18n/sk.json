@@ -1,21 +1,24 @@
 {
-  "app": {
-    "name": "World of Statecraft",
-    "skip": "Preskočiť na hlavný obsah"
-  },
-  "header": {
-    "language": "Jazyk",
-    "persona": "Aktívna persona a rola"
-  },
-  "nav": {
-    "home": "Domov"
-  },
-  "footer": {
-    "audit": "Audit #{n} · reťazový"
-  },
-  "demo": {
-    "label": "Ovládanie makety — len demo, nie je súčasťou aplikácie",
-    "rtl": "RTL prevrat",
-    "pseudo": "Pseudo-lokalita"
-  }
+    "app": {
+        "name": "World of Statecraft",
+        "skip": "Prejsť na hlavný obsah"
+    },
+    "header": {
+        "language": "Jazyk",
+        "persona": "Aktívna osoba a rola"
+    },
+    "nav": {
+        "home": "Domov"
+    },
+    "footer": {
+        "audit": "Audit č. {n} · v reťazci"
+    },
+    "demo": {
+        "label": "Ovládacie prvky ukážky: iba na ukážku, nie sú súčasťou aplikácie",
+        "rtl": "Obrátiť smer RTL",
+        "pseudo": "Skúšobný jazyk",
+        "session_notice_title": "Ukážkový svet",
+        "session_notice_body": "Každá zmena, ktorú tu urobíte, je skutočná iba v tejto relácii. Zruší sa, keď sa odhlásite alebo keď sa relácia skončí.",
+        "session_notice_dismiss": "Zavrieť"
+    }
 }

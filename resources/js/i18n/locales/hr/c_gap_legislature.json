@@ -1,10 +1,10 @@
 {
-  "election_kind.executive": "izbori za izvršnu vlast",
+  "election_kind.executive": "izbori za izvršno tijelo",
   "election_kind.general": "opći izbori",
-  "election_kind.judicial": "izbori za sudbenu vlast",
-  "election_kind.org_board_owner": "izbori za upravni odbor (mjesta vlasnika)",
-  "election_kind.org_board_worker": "izbori za upravni odbor (mjesta radnika)",
+  "election_kind.judicial": "sudački izbori",
+  "election_kind.org_board_owner": "izbori za upravno vijeće (mandati vlasnika)",
+  "election_kind.org_board_worker": "izbori za upravno vijeće (mandati radnika)",
   "election_kind.referendum": "referendum",
-  "election_kind.restoration": "izbori za obnovu",
-  "election_kind.special": "izvanredni izbori"
+  "election_kind.restoration": "izbori za ponovnu uspostavu vlasti",
+  "election_kind.special": "dopunski izbori"
 }

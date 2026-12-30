@@ -1,10 +1,10 @@
 {
-  "election_kind.executive": "voľby výkonnej moci",
+  "election_kind.executive": "voľby výkonného orgánu",
   "election_kind.general": "všeobecné voľby",
-  "election_kind.judicial": "voľby súdnej moci",
+  "election_kind.judicial": "voľby sudcov",
   "election_kind.org_board_owner": "voľby správnej rady (kreslá vlastníkov)",
-  "election_kind.org_board_worker": "voľby správnej rady (kreslá pracovníkov)",
+  "election_kind.org_board_worker": "voľby správnej rady (kreslá zástupcov zamestnancov)",
   "election_kind.referendum": "referendum",
-  "election_kind.restoration": "voľby na obnovenie",
+  "election_kind.restoration": "voľby pri obnovení jurisdikcie",
   "election_kind.special": "mimoriadne voľby"
 }

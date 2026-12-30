@@ -1,7 +1,20 @@
 {
-  "association_scope": "מציג דיונים מאיגודי התושבות שלך.",
-  "governance": "דיוני ממשל",
+  "association_scope": "מוצגות שיחות מהיחידות השלטוניות שבהן אתם תושבים.",
+  "governance": "שיחות על ממשל",
+  "live_rooms": "חדרים בשידור חי",
   "messages": "הודעות",
-  "public": "דיונים ציבוריים",
+  "person_picker.change": "שינוי",
+  "person_picker.chosen": "נבחרו",
+  "person_picker.count": "נמצא אדם אחד | נמצאו שני אנשים | נמצאו {count} אנשים",
+  "person_picker.failed": "החיפוש לא נטען. נסו שוב.",
+  "person_picker.label": "חיפוש אדם",
+  "person_picker.more": "יש עוד אנשים מתאימים. הקלידו עוד מהשם.",
+  "person_picker.none": "לא נמצא אף אדם",
+  "person_picker.placeholder": "הקלידו שם",
+  "person_picker.remove": "הסרה של {name}",
+  "person_picker.remove_short": "הסרה",
+  "person_picker.results": "האנשים שנמצאו",
+  "person_picker.searching": "מחפשים…",
+  "public": "שיחות ציבוריות",
   "title": "קהילה"
 }

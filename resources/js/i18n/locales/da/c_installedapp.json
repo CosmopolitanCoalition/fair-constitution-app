@@ -1,0 +1,22 @@
+{
+  "app_description": "Dine beskeder, opkald, din kalender, dine opgaver og noter og borgerlivet i dine fællesskaber.",
+  "app_name": "World of Statecraft",
+  "app_short_name": "Statecraft",
+  "offline_box": "Denne enhed har ingen forbindelse til din server lige nu. Appen åbner igen af sig selv, når forbindelsen er tilbage.",
+  "offline_home": "Forside",
+  "offline_private": "Denne enhed gemmer ikke en kopi af dine private sider. Intet, du gør her, bliver gemt, før forbindelsen er tilbage.",
+  "offline_retry": "Prøv igen",
+  "offline_state": "Denne enhed er offline.",
+  "offline_title": "Forbindelse mangler",
+  "offline_trying": "Prøver igen.",
+  "offline_where": "Hvor du kan gå hen, når du har forbindelse:",
+  "push_not_now": "Ikke nu",
+  "push_open_call": "Åbn opkaldet",
+  "push_update": "Der er nyt til dig. Åbn appen for at se det.",
+  "shortcut_calendar": "Kalender",
+  "shortcut_messages": "Beskeder og opkald",
+  "shortcut_messages_short": "Beskeder",
+  "shortcut_notes": "Noter",
+  "shortcut_notifications": "Notifikationer",
+  "shortcut_tasks": "Opgaver"
+}

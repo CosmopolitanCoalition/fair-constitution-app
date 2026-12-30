@@ -1,15 +1,17 @@
 {
   "app_footer.accessibility": "Prístupnosť",
-  "app_footer.instance_line": "Inštancia: {host} · autoritatívna pre {authoritativeFor}",
+  "app_footer.instance_line": "Uzol: {host} · autoritatívny pre jurisdikciu {authoritativeFor}",
   "app_footer.report_issue": "Nahlásiť problém",
   "app_footer.verified": "overené",
   "app_shell.settings": "Nastavenia",
-  "app_shell_v2.guest_after": "— hovorte, hlasujte a kandidujte na úrad po potvrdení bydliska.",
-  "app_shell_v2.guest_public": "Tieto konania sú verejný záznam (Art. II §2).",
-  "app_shell_v2.guest_signup": "Zaregistrujte sa a zapojte sa",
-  "app_shell_v2.guest_title": "Prezeráte si ako hosť",
+  "app_shell_v2.guest_after": ": po potvrdení bydliska môžete vystupovať, hlasovať a kandidovať.",
+  "app_shell_v2.guest_public": "Toto konanie je verejným záznamom (Art. II §2).",
+  "app_shell_v2.guest_signup": "Vytvoriť účet a zapojiť sa",
+  "app_shell_v2.guest_title": "Prezeráte si to ako hosť",
   "app_shell_v2.log_in": "Prihlásiť sa",
   "app_shell_v2.log_out": "Odhlásiť sa",
-  "app_shell_v2.register": "Registrovať",
+  "app_shell_v2.paired_screen": "{device}, obrazovka časti {node}",
+  "app_shell_v2.paired_screen_room": "{device}, miesto: {room}, obrazovka časti {node}",
+  "app_shell_v2.register": "Vytvoriť účet",
   "app_shell_v2.settings": "Nastavenia"
 }

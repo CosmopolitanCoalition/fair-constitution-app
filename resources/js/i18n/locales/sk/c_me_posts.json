@@ -1,0 +1,23 @@
+{
+  "cpo_circle_empty": "V tomto kruhu zatiaľ nikto nie je. Pridajte osobu podľa jej e-mailovej adresy.",
+  "cpo_empty_body": "Napíšte príspevok vyššie a vyberte, kto ho uvidí. Zobrazujú sa tu aj príspevky ľudí a skupín, ku ktorým patríte.",
+  "cpo_empty_sources_body": "Vyberte Všetky zdroje alebo iný zdroj a uvidíte viac príspevkov.",
+  "lpo_following_none_body": "Otvorte článok autora, ktorý sa vám páči, a na jeho stránke stlačte Sledovať. Jeho nové články sa potom zobrazia tu.",
+  "lpo_none_body": "Začnite článok názvom. Zostane konceptom, ktorý čítate iba vy, kým ho nezverejníte.",
+  "lpo_not_ready_t": "Články nie sú pripravené",
+  "mdc_empty_uses": "Nechajte prázdne a použije sa: {n}.",
+  "mdc_held_none_body": "Server sa tu zobrazí po tom, ako si stiahne obrázok alebo video z niektorého vášho príspevku.",
+  "olc_channels_none_b": "Nižšie pridajte poštový účet alebo telefónnu službu. Potom sem budú prichádzať správy od ľudí mimo siete uzlov.",
+  "olc_channels_none_t": "Zatiaľ žiadne kanály",
+  "olc_no_account_b": "Pripojte poštový účet v časti Služby. Potom ho sem pridajte ako kanál.",
+  "olc_none_t": "Zatiaľ žiadne vlákna",
+  "opq_add": "Pridať",
+  "opq_no_posts_body": "Napíšte príspevok vyššie a uložte ho. Tu čaká na schválenie a na svoj čas.",
+  "share_none_body": "Rozhovor sa začne, keď v časti Správy napíšete osobe alebo do miestnosti.",
+  "sit_analytics_none_t": "Nie je pripojená žiadna analytika",
+  "sit_no_pictures_b": "Pridajte obrázok nižšie. Potom ho môže zobraziť blok s obrázkom.",
+  "sit_no_pictures_t": "Zatiaľ žiadne obrázky",
+  "sites_no_owner_b": "Nemáte profil, domácnosť ani organizáciu, ktorá by tu mohla mať web.",
+  "sites_no_owner_t": "Žiadny web na vytvorenie",
+  "sites_not_ready_t": "Weby nie sú pripravené"
+}

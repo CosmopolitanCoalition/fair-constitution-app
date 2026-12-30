@@ -1,0 +1,22 @@
+{
+  "app_description": "Mesazhet, thirrjet, kalendari, detyrat dhe shënimet tuaja, dhe jeta qytetare e komuniteteve tuaja.",
+  "app_name": "World of Statecraft",
+  "app_short_name": "Statecraft",
+  "offline_box": "Kjo pajisje nuk ka tani lidhje me serverin tuaj. Aplikacioni hapet vetë përsëri kur të kthehet lidhja.",
+  "offline_home": "Faqja kryesore",
+  "offline_private": "Kjo pajisje nuk mban kopje të faqeve tuaja private. Asgjë që bëni këtu nuk ruhet derisa të kthehet lidhja.",
+  "offline_retry": "Provo përsëri",
+  "offline_state": "Kjo pajisje është pa lidhje.",
+  "offline_title": "Duhet lidhje",
+  "offline_trying": "Po provohet përsëri.",
+  "offline_where": "Ku të shkoni kur të keni lidhje:",
+  "push_not_now": "Jo tani",
+  "push_open_call": "Hap thirrjen",
+  "push_update": "Keni një njoftim të ri. Hapni aplikacionin për ta parë.",
+  "shortcut_calendar": "Kalendari",
+  "shortcut_messages": "Mesazhet dhe thirrjet",
+  "shortcut_messages_short": "Mesazhet",
+  "shortcut_notes": "Shënimet",
+  "shortcut_notifications": "Njoftimet",
+  "shortcut_tasks": "Detyrat"
+}

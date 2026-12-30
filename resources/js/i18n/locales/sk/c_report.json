@@ -1,0 +1,10 @@
+{
+  "file_private": "Podať súkromne tomuto uzlu",
+  "github_notice": "Hlásenia o softvéri možno otvoriť na GitHube pre vývojárov. Hlásenie tam skontrolujete a odošlete cez účet GitHub. Hlásenia na GitHube môžu byť verejné: uveďte iba údaje o softvéri, nie súkromné správy, heslá ani osobné údaje.",
+  "guest_edit": "Svoje hlásenie môžete napísať nižšie. Ak ho chcete súkromne poslať tomuto uzlu, prihláste sa tlačidlom nižšie; váš koncept sa vráti spolu s vami.",
+  "long_report": "Pred otvorením GitHubu skopírujte tieto údaje",
+  "long_report_hint": "Toto hlásenie je príliš dlhé na predvyplnený odkaz. Vyberte a skopírujte všetky tieto údaje a potom ich vložte do popisu hlásenia na GitHube. Celé vaše hlásenie zostáva uložené tu.",
+  "open_github": "Otvoriť hlásenie na GitHube",
+  "sign_in_private": "Prihlásiť sa a podať súkromne",
+  "storage_unavailable": "Váš prehliadač nemohol uchovať tento koncept počas prihlásenia. Pred použitím odkazu Prihlásiť sa v hornej časti stránky si hlásenie skopírujte."
+}

@@ -1,0 +1,19 @@
+{
+  "board_seat": "Mandat në bord",
+  "cite_finalist_cutoff": "CLK-21 · caktimi i finalistëve",
+  "cite_finalist_cutoff_art": "CLK-21 · caktimi i finalistëve · Art. II §2",
+  "cite_reg_closed": "CLK-18 · mbyllet kur caktohen finalistët · hapet përsëri kur vërtetohen rezultatet",
+  "cite_reg_open": "CLK-18 · e hapur që nga vërtetimi i rezultateve të fundit",
+  "codet_below_first": "0 (nën mandatin e parë të punëtorëve)",
+  "codet_owner_seats": "mandate të pronarëve",
+  "codet_w_means": "W është numri i punëtorëve. Formula zbatohet duke filluar nga {min} punëtor. | W është numri i punëtorëve. Formula zbatohet duke filluar nga {min} punëtorë.",
+  "codet_worker_seats": "mandate të punëtorëve",
+  "holder_organization": "Organizatë",
+  "holder_person": "Person",
+  "holder_place": "Vend",
+  "none": "Asnjë",
+  "not_counted": "Nuk është numëruar",
+  "not_set": "Nuk është caktuar",
+  "profile_short": "Profili …{ref}",
+  "structure_chip": "Struktura: {name}"
+}

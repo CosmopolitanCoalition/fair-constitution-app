@@ -1,10 +1,10 @@
 {
-  "election_kind.executive": "избори за изпълнителна власт",
+  "election_kind.executive": "избори за изпълнителен орган",
   "election_kind.general": "общи избори",
-  "election_kind.judicial": "избори за съдебна власт",
-  "election_kind.org_board_owner": "избори за управителен съвет (места за собственици)",
-  "election_kind.org_board_worker": "избори за управителен съвет (места за работници)",
+  "election_kind.judicial": "избори за съдии",
+  "election_kind.org_board_owner": "избори за управителен съвет (места на собствениците)",
+  "election_kind.org_board_worker": "избори за управителен съвет (места на работещите)",
   "election_kind.referendum": "референдум",
-  "election_kind.restoration": "избори за възстановяване",
-  "election_kind.special": "извънредни избори"
+  "election_kind.restoration": "избори за възстановяване на управлението",
+  "election_kind.special": "частични избори"
 }

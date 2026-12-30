@@ -2,7 +2,7 @@
   "demo_activity_bill_introduced": "{person} הגיש/ה את הצעת החוק {number}.",
   "demo_activity_meeting_held": "חברי מחוז {district} קיימו ישיבה ציבורית.",
   "demo_activity_member_seated": "{person} תפס/ה מושב עבור מחוז {district}.",
-  "demo_activity_order_issued": "{person} הוציא/ה צו מבצע.",
+  "demo_activity_order_issued": "צו חדש של הרשות המבצעת, מאת {person}.",
   "demo_activity_org_registered": "{person} רשם/ה ארגון חדש.",
   "demo_activity_petition_opened": "נפתחה עצומה ויש בה {count} חתימות.",
   "demo_activity_ruling_issued": "השופט/ת {person} נתן/ה פסיקה.",

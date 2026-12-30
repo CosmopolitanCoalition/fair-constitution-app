@@ -1,0 +1,6 @@
+{
+  "note_lan": "Tämä linkki käyttää kotiverkkosi osoitetta, jotta puhelimet voivat avata sen.",
+  "note_localhost_only": "Tämä linkki toimii vain tällä tietokoneella. Avaa tämä sivu kotiverkon osoitteesta tai määritä Tavoitettavuus.",
+  "qr_label": "Kotitalouden linkin QR-koodi",
+  "qr_summary": "Näytä linkki QR-koodina"
+}

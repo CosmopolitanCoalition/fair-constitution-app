@@ -1,0 +1,19 @@
+{
+  "board_seat": "Johtokunnan jäsenpaikka",
+  "cite_finalist_cutoff": "CLK-21 · finalistien valintaraja",
+  "cite_finalist_cutoff_art": "CLK-21 · finalistien valintaraja · Art. II §2",
+  "cite_reg_closed": "CLK-18 · sulkeutuu finalistien valintarajalla · avautuu uudelleen, kun tulokset vahvistetaan",
+  "cite_reg_open": "CLK-18 · avoinna viimeisimmästä tulosten vahvistamisesta lähtien",
+  "codet_below_first": "0 (alle ensimmäisen työntekijäpaikan rajan)",
+  "codet_owner_seats": "omistajien paikat",
+  "codet_w_means": "W on työntekijöiden määrä. Kaava on voimassa {min} työntekijästä alkaen. | W on työntekijöiden määrä. Kaava on voimassa {min} työntekijästä alkaen.",
+  "codet_worker_seats": "työntekijöiden paikat",
+  "holder_organization": "Organisaatio",
+  "holder_person": "Henkilö",
+  "holder_place": "Alue",
+  "none": "Ei mitään",
+  "not_counted": "Ei laskettu",
+  "not_set": "Ei asetettu",
+  "profile_short": "Profiili …{ref}",
+  "structure_chip": "Rakenne: {name}"
+}

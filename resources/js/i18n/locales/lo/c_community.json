@@ -1,7 +1,20 @@
 {
-  "association_scope": "ສະແດງການສົນທະນາຈາກສະມາຄົມການຢູ່ອາໄສຂອງທ່ານ",
-  "governance": "ການສົນທະນາດ້ານການບໍລິຫານ",
+  "association_scope": "ກຳລັງສະແດງການສົນທະນາຈາກເຂດທີ່ທ່ານສັງກັດຕາມການຢູ່ອາໄສ.",
+  "governance": "ການສົນທະນາເລື່ອງການປົກຄອງ",
+  "live_rooms": "ຫ້ອງສົດ",
   "messages": "ຂໍ້ຄວາມ",
+  "person_picker.change": "ປ່ຽນ",
+  "person_picker.chosen": "ເລືອກແລ້ວ",
+  "person_picker.count": "ພົບ {count} ຄົນ",
+  "person_picker.failed": "ໂຫຼດການຊອກຫາບໍ່ສຳເລັດ. ລອງອີກຄັ້ງ.",
+  "person_picker.label": "ຊອກຫາບຸກຄົນ",
+  "person_picker.more": "ມີຄົນທີ່ກົງກັນຫຼາຍກວ່ານີ້. ພິມຊື່ຕື່ມອີກ.",
+  "person_picker.none": "ບໍ່ພົບບຸກຄົນ",
+  "person_picker.placeholder": "ພິມຊື່",
+  "person_picker.remove": "ເອົາ {name} ອອກ",
+  "person_picker.remove_short": "ເອົາອອກ",
+  "person_picker.results": "ບຸກຄົນທີ່ພົບ",
+  "person_picker.searching": "ກຳລັງຊອກຫາ…",
   "public": "ການສົນທະນາສາທາລະນະ",
   "title": "ຊຸມຊົນ"
 }

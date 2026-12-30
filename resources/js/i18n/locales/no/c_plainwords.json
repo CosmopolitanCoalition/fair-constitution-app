@@ -1,0 +1,19 @@
+{
+  "board_seat": "Styresete",
+  "cite_finalist_cutoff": "CLK-21 · finalistgrense",
+  "cite_finalist_cutoff_art": "CLK-21 · finalistgrense · Art. II §2",
+  "cite_reg_closed": "CLK-18 · stenger når finalistene er klare · åpner igjen når resultatene er bekreftet",
+  "cite_reg_open": "CLK-18 · åpen siden de forrige resultatene ble bekreftet",
+  "codet_below_first": "0 (under det første arbeidstakersetet)",
+  "codet_owner_seats": "eierseter",
+  "codet_w_means": "W er antallet arbeidstakere. Formelen gjelder fra {min} arbeidstaker. | W er antallet arbeidstakere. Formelen gjelder fra {min} arbeidstakere.",
+  "codet_worker_seats": "arbeidstakerseter",
+  "holder_organization": "Organisasjon",
+  "holder_person": "Person",
+  "holder_place": "Sted",
+  "none": "Ingen",
+  "not_counted": "Ikke talt",
+  "not_set": "Ikke angitt",
+  "profile_short": "Profil …{ref}",
+  "structure_chip": "Struktur: {name}"
+}

@@ -1,0 +1,6 @@
+{
+  "note_lan": "Aquest enllaç fa servir l'adreça de la xarxa de casa perquè els telèfons el puguin obrir.",
+  "note_localhost_only": "Aquest enllaç només funciona en aquest ordinador. Obre aquesta pàgina des de l'adreça de la xarxa de casa, o configura l'accés des de fora.",
+  "qr_label": "Codi QR de l'enllaç de la llar",
+  "qr_summary": "Mostra l'enllaç com a codi QR"
+}

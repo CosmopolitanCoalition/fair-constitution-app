@@ -1,21 +1,24 @@
 {
-  "app": {
-    "name": "World of Statecraft",
-    "skip": "Siirry pääsisältöön"
-  },
-  "header": {
-    "language": "Kieli",
-    "persona": "Aktiivinen persoona ja rooli"
-  },
-  "nav": {
-    "home": "Koti"
-  },
-  "footer": {
-    "audit": "Tarkastusloki #{n} · ketjutettu"
-  },
-  "demo": {
-    "label": "Luonnosohjaimet — vain demoa varten, ei osa sovellusta",
-    "rtl": "RTL-kääntö",
-    "pseudo": "Pseudo-kielialue"
-  }
+    "app": {
+        "name": "World of Statecraft",
+        "skip": "Siirry pääsisältöön"
+    },
+    "header": {
+        "language": "Kieli",
+        "persona": "Käytössä oleva persoona ja rooli"
+    },
+    "nav": {
+        "home": "Etusivu"
+    },
+    "footer": {
+        "audit": "Tarkastus #{n} · ketjutettu"
+    },
+    "demo": {
+        "label": "Mallin säätimet: vain demoa varten, eivät osa sovellusta",
+        "rtl": "Käännä oikealta vasemmalle",
+        "pseudo": "Testikieli",
+        "session_notice_title": "Esittelymaailma",
+        "session_notice_body": "Kaikki tässä tekemäsi muutokset ovat todellisia vain tämän kirjautumisen ajan. Ne perutaan, kun kirjaudut ulos tai kun kirjautuminen päättyy.",
+        "session_notice_dismiss": "Sulje"
+    }
 }

@@ -1,0 +1,19 @@
+{
+  "board_seat": "Kreslo v správnej rade",
+  "cite_finalist_cutoff": "CLK-21 · určenie finalistov",
+  "cite_finalist_cutoff_art": "CLK-21 · určenie finalistov · Art. II §2",
+  "cite_reg_closed": "CLK-18 · zatvorí sa pri určení finalistov · otvorí sa znova po potvrdení výsledkov",
+  "cite_reg_open": "CLK-18 · otvorené od posledného potvrdenia výsledkov",
+  "codet_below_first": "0 (pod hranicou prvého kresla zástupcu zamestnancov)",
+  "codet_owner_seats": "kreslá zástupcov vlastníkov",
+  "codet_w_means": "W je počet zamestnancov. Vzorec platí od {min} zamestnanca. | W je počet zamestnancov. Vzorec platí od {min} zamestnancov. | W je počet zamestnancov. Vzorec platí od {min} zamestnancov.",
+  "codet_worker_seats": "kreslá zástupcov zamestnancov",
+  "holder_organization": "Organizácia",
+  "holder_person": "Osoba",
+  "holder_place": "Miesto",
+  "none": "Žiadne",
+  "not_counted": "Nepočítané",
+  "not_set": "Nenastavené",
+  "profile_short": "Profil …{ref}",
+  "structure_chip": "Štruktúra: {name}"
+}

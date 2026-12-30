@@ -1,7 +1,20 @@
 {
-  "association_scope": "Po shfaqen diskutimet nga shoqatat e vendbanimit tuaj.",
-  "governance": "Diskutime mbi qeverisjen",
+  "association_scope": "Po shfaqen diskutimet nga vendet ku keni vendbanimin.",
+  "governance": "Diskutimet e qeverisjes",
+  "live_rooms": "Dhoma bisede drejtpërdrejt",
   "messages": "Mesazhet",
-  "public": "Diskutime publike",
-  "title": "Komuniteti"
+  "person_picker.change": "Ndrysho",
+  "person_picker.chosen": "Të zgjedhurit",
+  "person_picker.count": "U gjet {count} person | U gjetën {count} persona",
+  "person_picker.failed": "Kërkimi nuk u ngarkua. Provoni përsëri.",
+  "person_picker.label": "Gjeni një person",
+  "person_picker.more": "Përputhen më shumë njerëz. Shkruani më shumë nga emri.",
+  "person_picker.none": "Nuk u gjet asnjë person",
+  "person_picker.placeholder": "Shkruani një emër",
+  "person_picker.remove": "Hiq personin {name}",
+  "person_picker.remove_short": "Hiq",
+  "person_picker.results": "Njerëzit e gjetur",
+  "person_picker.searching": "Duke kërkuar…",
+  "public": "Diskutimet publike",
+  "title": "Bashkësia"
 }

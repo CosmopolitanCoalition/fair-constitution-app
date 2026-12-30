@@ -1,0 +1,23 @@
+{
+  "cpo_circle_empty": "Tässä piirissä ei ole vielä ketään. Lisää henkilö hänen sähköpostiosoitteellaan.",
+  "cpo_empty_body": "Kirjoita julkaisu yllä ja valitse, kuka lukee sen. Myös niiden ihmisten ja ryhmien julkaisut, joihin kuulut, näkyvät tässä.",
+  "cpo_empty_sources_body": "Valitse Kaikki lähteet tai jokin toinen lähde, niin näet lisää julkaisuja.",
+  "lpo_following_none_body": "Avaa artikkeli kirjoittajalta, josta pidät, ja paina sen sivulla Seuraa. Hänen uudet artikkelinsa näkyvät sitten tässä.",
+  "lpo_none_body": "Aloita artikkeli otsikolla. Se pysyy luonnoksena, jonka vain sinä luet, kunnes julkaiset sen.",
+  "lpo_not_ready_t": "Artikkelit eivät ole valmiina",
+  "mdc_empty_uses": "Jätä tyhjäksi, niin käytetään arvoa {n}.",
+  "mdc_held_none_body": "Palvelin näkyy tässä, kun se on hakenut jonkin julkaisusi kuvan tai videon.",
+  "olc_channels_none_b": "Lisää alla sähköpostitili tai puhelinpalvelu. Sitten viestit solmujen verkon ulkopuolelta tulevat tänne.",
+  "olc_channels_none_t": "Ei vielä kanavia",
+  "olc_no_account_b": "Yhdistä sähköpostitili kohdassa Palvelut. Lisää se sitten tänne kanavaksi.",
+  "olc_none_t": "Ei vielä viestiketjuja",
+  "opq_add": "Lisää",
+  "opq_no_posts_body": "Kirjoita julkaisu yllä ja tallenna se. Se odottaa täällä hyväksyntäänsä ja aikaansa.",
+  "share_none_body": "Keskustelu alkaa, kun kirjoitat henkilölle tai huoneeseen kohdassa Viestit.",
+  "sit_analytics_none_t": "Analytiikkaa ei ole yhdistetty",
+  "sit_no_pictures_b": "Lisää kuva alla. Sitten kuvalohko voi näyttää sen.",
+  "sit_no_pictures_t": "Ei vielä kuvia",
+  "sites_no_owner_b": "Sinulla ei ole profiilia, kotitaloutta tai organisaatiota, jolla voisi olla sivusto täällä.",
+  "sites_no_owner_t": "Ei tehtävää sivustoa",
+  "sites_not_ready_t": "Sivustot eivät ole valmiina"
+}

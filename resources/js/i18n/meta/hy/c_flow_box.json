@@ -1,0 +1,1706 @@
+{
+  "ap_box_h": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ap_box_lede": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ap_box_say": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ap_check_h": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ap_check_lede": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ap_check_notes_no": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ap_check_notes_q": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ap_check_notes_yes": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ap_check_password_me": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ap_check_password_q": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ap_check_password_them": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ap_check_say": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ap_check_send_box": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ap_check_send_me": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ap_check_send_q": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ap_handover_h": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ap_handover_say": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ap_invite_button": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ap_invite_h": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ap_invite_lede": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ap_invite_say": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ap_launch": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ap_learn": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ap_not_made_h": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ap_not_made_lede": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ap_not_made_say": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ap_offer_empty": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ap_private_h": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ap_private_lede": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ap_private_say": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ap_sees_h": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ap_sees_lede": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ap_sees_say": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ap_title": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ap_what_h": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ap_what_lede": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ap_what_say": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ap_who_email": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ap_who_h": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ap_who_lede": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ap_who_name": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ap_who_say": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bk_check_h": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bk_check_keys_flow": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bk_check_keys_page": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bk_check_keys_q": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bk_check_lede": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bk_check_map_no": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bk_check_map_q": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bk_check_map_yes": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bk_check_restore_here": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bk_check_restore_new": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bk_check_restore_q": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bk_check_say": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bk_holds_h": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bk_holds_lede": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bk_holds_say": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bk_launch": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bk_learn": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bk_left_out_h": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bk_left_out_lede": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bk_left_out_say": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bk_made_h": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bk_made_lede": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bk_made_say": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bk_make_button": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bk_make_h": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bk_make_lede": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bk_make_say": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bk_not_made_h": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bk_not_made_lede": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bk_not_made_say": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bk_offer_empty": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bk_often_daily": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bk_often_daily_d": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bk_often_h": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bk_often_keep": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bk_often_keep_d": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bk_often_monthly": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bk_often_monthly_d": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bk_often_say": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bk_often_weekly": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bk_often_weekly_d": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bk_plan_button": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bk_plan_h": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bk_plan_lede": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bk_plan_say": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bk_restore_h": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bk_restore_lede": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bk_restore_say": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bk_result_h": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bk_result_lede": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bk_result_say": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bk_second_h": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bk_second_later": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bk_second_later_d": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bk_second_now": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bk_second_now_d": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bk_second_say": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bk_target_h": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bk_target_say": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bk_title": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bk_verify_button": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bk_verify_h": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bk_verify_lede": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bk_verify_say": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bk_where_h": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bk_where_lede": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bk_where_say": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bx_back": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bx_done": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bx_loading": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bx_open": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "bx_secret": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ca_check_h": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ca_check_lede": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ca_check_password_box": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ca_check_password_provider": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ca_check_password_q": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ca_check_say": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ca_check_sends_no": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ca_check_sends_q": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ca_check_sends_yes": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ca_check_stop_never": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ca_check_stop_page": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ca_check_stop_q": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ca_handover_h": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ca_handover_say": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ca_launch": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ca_learn": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ca_not_yet_h": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ca_not_yet_lede": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ca_not_yet_say": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ca_offer_empty": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ca_reads_h": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ca_reads_lede": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ca_reads_say": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ca_stop_h": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ca_stop_lede": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ca_stop_say": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ca_test_button": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ca_test_h": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ca_test_lede": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ca_test_say": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ca_title": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ca_what_h": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ca_what_lede": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ca_what_say": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ca_which_google": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ca_which_google_d": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ca_which_h": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ca_which_microsoft": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ca_which_microsoft_d": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ca_which_say": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ca_works_h": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ca_works_lede": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ca_works_say": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ch_ask": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ch_check": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ch_compare": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ch_do": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ch_end": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ch_how": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ch_invite": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ch_leave": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ch_make": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ch_off": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ch_person": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ch_pick": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ch_restore": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ch_share": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ch_sound": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ch_stop": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ch_test": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ch_voice": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ch_wake": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ch_what": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ch_where": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "jm_address_h": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "jm_address_label": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "jm_address_lede": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "jm_address_say": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "jm_after_h": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "jm_after_lede": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "jm_after_say": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "jm_allow_button": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "jm_allow_h": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "jm_allow_lede": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "jm_allow_say": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "jm_ask_button": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "jm_ask_h": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "jm_ask_lede": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "jm_ask_say": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "jm_check_both_both": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "jm_check_both_one": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "jm_check_both_q": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "jm_check_h": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "jm_check_lede": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "jm_check_numbers_call": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "jm_check_numbers_q": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "jm_check_numbers_trust": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "jm_check_private_no": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "jm_check_private_q": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "jm_check_private_yes": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "jm_check_say": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "jm_confirm_button": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "jm_confirm_h": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "jm_confirm_lede": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "jm_confirm_say": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "jm_digits_box": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "jm_digits_cannot": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "jm_digits_h": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "jm_digits_lede": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "jm_digits_none": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "jm_digits_say": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "jm_digits_spoken": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "jm_end_h": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "jm_end_lede": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "jm_end_say": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "jm_launch": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "jm_learn": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "jm_match_different": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "jm_match_different_d": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "jm_match_h": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "jm_match_same": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "jm_match_same_d": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "jm_match_say": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "jm_not_asked_h": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "jm_not_asked_lede": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "jm_not_asked_say": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "jm_offer_empty": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "jm_refuse_button": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "jm_refuse_h": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "jm_refuse_lede": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "jm_refuse_say": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "jm_shared_h": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "jm_shared_lede": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "jm_shared_say": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "jm_side_answer": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "jm_side_answer_d": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "jm_side_ask": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "jm_side_ask_d": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "jm_side_h": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "jm_side_say": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "jm_state_h": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "jm_state_lede": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "jm_state_say": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "jm_title": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "jm_what_h": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "jm_what_lede": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "jm_what_say": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "lm_after_h": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "lm_after_lede": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "lm_after_say": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "lm_back_h": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "lm_back_lede": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "lm_back_say": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "lm_box_h": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "lm_box_label": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "lm_box_lede": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "lm_box_say": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "lm_check_data_gone": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "lm_check_data_keeps": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "lm_check_data_q": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "lm_check_h": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "lm_check_lede": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "lm_check_place_back": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "lm_check_place_q": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "lm_check_place_stays": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "lm_check_say": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "lm_check_who_nobody": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "lm_check_who_other": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "lm_check_who_q": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "lm_end_button": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "lm_end_h": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "lm_end_lede": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "lm_end_say": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "lm_launch": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "lm_learn": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "lm_lose_h": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "lm_lose_lede": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "lm_lose_say": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "lm_not_ended_h": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "lm_not_ended_lede": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "lm_not_ended_say": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "lm_state_h": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "lm_state_lede": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "lm_state_say": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "lm_title": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "lm_what_h": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "lm_what_lede": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "lm_what_say": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "md_check_h": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "md_check_lede": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "md_check_person_no": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "md_check_person_q": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "md_check_person_yes": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "md_check_say": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "md_check_stop_again": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "md_check_stop_on": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "md_check_stop_q": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "md_coming_h": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "md_coming_lede": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "md_coming_say": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "md_do_get": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "md_do_get_d": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "md_do_h": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "md_do_nothing": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "md_do_nothing_d": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "md_do_say": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "md_do_share": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "md_do_share_d": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "md_get_button": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "md_get_h": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "md_get_lede": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "md_get_say": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "md_launch": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "md_learn": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "md_now_h": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "md_now_lede": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "md_now_say": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "md_offer_empty": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "md_share_button": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "md_share_h": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "md_share_lede": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "md_share_say": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "md_shared_h": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "md_shared_lede": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "md_shared_say": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "md_title": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "md_what_h": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "md_what_lede": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "md_what_say": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ms_after_h": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ms_after_lede": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ms_after_say": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ms_ask_button": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ms_ask_h": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ms_ask_lede": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ms_ask_say": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ms_check_goes_hand": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ms_check_goes_q": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ms_check_goes_self": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ms_check_h": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ms_check_lede": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ms_check_say": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ms_check_waits_kept": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ms_check_waits_lost": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ms_check_waits_q": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ms_do_ask": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ms_do_ask_d": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ms_do_h": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ms_do_later": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ms_do_later_d": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ms_do_say": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ms_launch": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ms_learn": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ms_now_h": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ms_now_lede": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ms_now_say": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ms_offer_down": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ms_title": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ms_what_h": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ms_what_lede": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ms_what_say": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ms_why_h": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ms_why_lede": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "ms_why_say": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "vs_check_h": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "vs_check_lede": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "vs_check_off_owner": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "vs_check_off_page": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "vs_check_off_q": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "vs_check_quiet_nothing": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "vs_check_quiet_q": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "vs_check_quiet_words": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "vs_check_say": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "vs_check_wake_always": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "vs_check_wake_q": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "vs_check_wake_word": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "vs_how_h": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "vs_how_quiet": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "vs_how_quiet_d": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "vs_how_say": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "vs_how_voice": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "vs_how_voice_d": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "vs_launch": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "vs_learn": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "vs_length_full": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "vs_length_full_d": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "vs_length_h": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "vs_length_say": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "vs_length_short": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "vs_length_short_d": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "vs_off_h": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "vs_off_lede": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "vs_off_say": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "vs_offer_empty": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "vs_save_button": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "vs_save_h": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "vs_save_lede": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "vs_save_say": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "vs_sound_h": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "vs_sound_mic": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "vs_sound_mic_level": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "vs_sound_mic_none": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "vs_sound_mic_ok": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "vs_sound_mic_quiet": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "vs_sound_say": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "vs_sound_speaker": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "vs_sound_speaker_ok": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "vs_sound_spoken": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "vs_title": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "vs_voice_box": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "vs_voice_h": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "vs_voice_hear": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "vs_voice_hear_failed": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "vs_voice_lede": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "vs_voice_mine": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "vs_voice_say": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "vs_wake_h": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "vs_wake_lede": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "vs_wake_say": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "vs_what_h": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "vs_what_lede": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  },
+  "vs_what_say": {
+    "status": "machine",
+    "provider": "plan:claude-opus-5-6"
+  }
+}

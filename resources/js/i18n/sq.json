@@ -1,21 +1,24 @@
 {
-  "app": {
-    "name": "World of Statecraft",
-    "skip": "Shko te përmbajtja kryesore"
-  },
-  "header": {
-    "language": "Gjuha",
-    "persona": "Persona dhe rol aktiv"
-  },
-  "nav": {
-    "home": "Kreu"
-  },
-  "footer": {
-    "audit": "Auditimi #{n} · i lidhur"
-  },
-  "demo": {
-    "label": "Kontrollet e maketës — vetëm për demo, jo pjesë e aplikacionit",
-    "rtl": "Përmbysje RTL",
-    "pseudo": "Pseudo-lokal"
-  }
+    "app": {
+        "name": "World of Statecraft",
+        "skip": "Kalo te përmbajtja"
+    },
+    "header": {
+        "language": "Gjuha",
+        "persona": "Personazhi dhe roli aktiv"
+    },
+    "nav": {
+        "home": "Kreu"
+    },
+    "footer": {
+        "audit": "Auditimi #{n} · në zinxhir"
+    },
+    "demo": {
+        "label": "Butonat e maketit: vetëm për demo, nuk janë pjesë e aplikacionit",
+        "rtl": "Kthim nga e djathta në të majtë",
+        "pseudo": "Gjuhë prove",
+        "session_notice_title": "Botë demonstruese",
+        "session_notice_body": "Çdo ndryshim që bëni këtu vlen vetëm për këtë sesion. Ai zhbëhet kur dilni ose kur mbaron sesioni.",
+        "session_notice_dismiss": "Mbyll"
+    }
 }

@@ -1,0 +1,18 @@
+{
+  "back_home": "Gå til startsiden",
+  "back_to": "Tilbake til {name}",
+  "broken_body": "Det er boksens feil, ikke din.",
+  "broken_title": "Noe gikk galt på denne boksen",
+  "busy_body": "Det er boksens feil, ikke din. Den er snart tilbake.",
+  "busy_title": "Denne boksen er opptatt eller blir oppdatert",
+  "closed_body": "Du kan se at den finnes, men du har ikke lov til å åpne den.",
+  "closed_title": "Denne siden er lukket for deg",
+  "closed_who": "Bare de den er laget for, kan åpne den: for eksempel eieren av denne boksen, et medlem av husstanden eller organisasjonen den tilhører, eller en som har et verv. Be en av dem om å legge deg til.",
+  "go_back": "Gå tilbake",
+  "missing_body": "Adressen kan være gammel, eller den kan ha en skrivefeil.",
+  "missing_next": "Gå tilbake til startsiden for dette området og åpne siden fra menyen der.",
+  "missing_title": "Denne siden finnes ikke her",
+  "sign_in": "Logg inn",
+  "try_again": "Prøv igjen",
+  "try_again_note": "Prøv igjen om et minutt. Hvis det fortsetter, si fra til eieren av denne boksen."
+}

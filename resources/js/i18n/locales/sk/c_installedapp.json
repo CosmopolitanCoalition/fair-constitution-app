@@ -1,0 +1,22 @@
+{
+  "app_description": "Vaše správy, hovory, kalendár, úlohy a poznámky a občiansky život vašich komunít.",
+  "app_name": "World of Statecraft",
+  "app_short_name": "Statecraft",
+  "offline_box": "Toto zariadenie teraz nemá spojenie s vaším serverom. Keď sa spojenie obnoví, aplikácia sa sama znova otvorí.",
+  "offline_home": "Domov",
+  "offline_private": "Toto zariadenie neuchováva kópiu vašich súkromných stránok. Nič, čo tu urobíte, sa neuloží, kým sa spojenie neobnoví.",
+  "offline_retry": "Skúsiť znova",
+  "offline_state": "Toto zariadenie je offline.",
+  "offline_title": "Potrebné pripojenie",
+  "offline_trying": "Skúša sa to znova.",
+  "offline_where": "Kam ísť po pripojení:",
+  "push_not_now": "Teraz nie",
+  "push_open_call": "Otvoriť hovor",
+  "push_update": "Máte novinku. Zobrazíte ju po otvorení aplikácie.",
+  "shortcut_calendar": "Kalendár",
+  "shortcut_messages": "Správy a hovory",
+  "shortcut_messages_short": "Správy",
+  "shortcut_notes": "Poznámky",
+  "shortcut_notifications": "Upozornenia",
+  "shortcut_tasks": "Úlohy"
+}

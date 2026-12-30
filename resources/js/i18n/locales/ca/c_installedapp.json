@@ -1,0 +1,22 @@
+{
+  "app_description": "Els teus missatges, trucades, calendari, tasques i notes, i la vida cívica de les teves comunitats.",
+  "app_name": "World of Statecraft",
+  "app_short_name": "Statecraft",
+  "offline_box": "Aquest dispositiu no té connexió amb el teu servidor ara mateix. L'aplicació es torna a obrir sola quan torna la connexió.",
+  "offline_home": "Inici",
+  "offline_private": "Aquest dispositiu no conserva cap còpia de les teves pàgines privades. Res del que facis aquí no es desa fins que torni la connexió.",
+  "offline_retry": "Torna-ho a provar",
+  "offline_state": "Aquest dispositiu no té connexió.",
+  "offline_title": "Cal connexió",
+  "offline_trying": "S'està tornant a provar.",
+  "offline_where": "On pots anar quan tinguis connexió:",
+  "push_not_now": "Ara no",
+  "push_open_call": "Obre la trucada",
+  "push_update": "Tens una novetat. Obre l'aplicació per veure-la.",
+  "shortcut_calendar": "Calendari",
+  "shortcut_messages": "Missatges i trucades",
+  "shortcut_messages_short": "Missatges",
+  "shortcut_notes": "Notes",
+  "shortcut_notifications": "Notificacions",
+  "shortcut_tasks": "Tasques"
+}

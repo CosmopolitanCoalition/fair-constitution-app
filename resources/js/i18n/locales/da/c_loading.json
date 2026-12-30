@@ -1,8 +1,10 @@
 {
-  "dismiss": "Annuller",
-  "failed": "Anmodningen kunne ikke gennemføres. Prøv venligst igen.",
-  "loading": "Indlæser…",
-  "refresh": "Opdater for at prøve igen",
-  "slow": "Indlæser stadig…",
+  "dismiss": "Luk",
+  "failed": "Anmodningen kunne ikke gennemføres. Prøv igen.",
+  "go_back": "Gå tilbage",
+  "home": "Forside",
+  "loading": "Henter…",
+  "refresh": "Opdater siden for at prøve igen",
+  "slow": "Henter stadig…",
   "start_failed": "Siden kunne ikke åbnes."
 }

@@ -1,0 +1,19 @@
+{
+  "board_seat": "ບ່ອນນັ່ງໃນຄະນະກຳມະການກຳກັບດູແລ",
+  "cite_finalist_cutoff": "CLK-21 · ການຄັດຜູ້ເຂົ້າຮອບສຸດທ້າຍ",
+  "cite_finalist_cutoff_art": "CLK-21 · ການຄັດຜູ້ເຂົ້າຮອບສຸດທ້າຍ · Art. II §2",
+  "cite_reg_closed": "CLK-18 · ປິດເມື່ອຄັດຜູ້ເຂົ້າຮອບສຸດທ້າຍ · ເປີດອີກເມື່ອຮັບຮອງຜົນແລ້ວ",
+  "cite_reg_open": "CLK-18 · ເປີດຕັ້ງແຕ່ການຮັບຮອງຜົນຄັ້ງຫຼ້າສຸດ",
+  "codet_below_first": "0 (ຕ່ຳກວ່າບ່ອນນັ່ງທຳອິດຂອງພະນັກງານ)",
+  "codet_owner_seats": "ບ່ອນນັ່ງຂອງເຈົ້າຂອງ",
+  "codet_w_means": "W ແມ່ນຈຳນວນພະນັກງານ. ສູດນີ້ໃຊ້ຕັ້ງແຕ່ພະນັກງານ {min} ຄົນຂຶ້ນໄປ.",
+  "codet_worker_seats": "ບ່ອນນັ່ງຂອງພະນັກງານ",
+  "holder_organization": "ອົງການຈັດຕັ້ງ",
+  "holder_person": "ບຸກຄົນ",
+  "holder_place": "ສະຖານທີ່",
+  "none": "ບໍ່ມີ",
+  "not_counted": "ບໍ່ໄດ້ນັບ",
+  "not_set": "ບໍ່ໄດ້ຕັ້ງ",
+  "profile_short": "ໂປຣໄຟລ໌ …{ref}",
+  "structure_chip": "ໂຄງສ້າງ: {name}"
+}
