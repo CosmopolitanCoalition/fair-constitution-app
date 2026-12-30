@@ -84,6 +84,7 @@ check)
   is "no account has a password" '! awk -F: '"'"'$2 != "" && $2 !~ /^[!*]/ { f = 1 } END { exit !f }'"'"' "$R/etc/shadow"'
   is "no login key and no host key is on the card" '! find "$R/home" "$R/root" "$R/etc/ssh" \( -name authorized_keys -o -name "ssh_host_*" \) | grep -q .'
   is "remote login is off" '[ ! -e "$R/boot/firmware/ssh" ] && [ ! -e "$R/etc/systemd/system/multi-user.target.wants/ssh.service" ]'
+  is "the first start keeps remote login and the second network program off" 'grep -qx "disable ssh.service" "$R/etc/systemd/system-preset/00-statecraft.preset" && grep -qx "disable systemd-networkd.service" "$R/etc/systemd/system-preset/00-statecraft.preset"'
   is "the memory control is on" 'grep -q cgroup_enable=memory "$R/boot/firmware/cmdline.txt"'
   is "the card grows to its full size" 'grep -qw resize "$R/boot/firmware/cmdline.txt"'
   is "a kernel and start files for the Pi 5" 'ls "$R"/boot/firmware/kernel_2712.img "$R"/boot/firmware/initramfs_2712'

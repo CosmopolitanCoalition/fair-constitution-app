@@ -138,6 +138,10 @@ customize() {
   # cloud-init would make the account "pi" again and set its own host name at the first start.
   if [ -d "$ROOT/etc/cloud" ]; then : > "$ROOT/etc/cloud/cloud-init.disabled"; fi
   # No remote login: the files that switch SSH on, or name an account, never ride on the card.
+  # The first start of a system switches on the services of its packages. Remote login stays off, and so
+  # does the second network program: it would hold each start of the Pi for two minutes.
+  mkdir -p "$ROOT/etc/systemd/system-preset"
+  printf 'disable %s\n' ssh.service ssh.socket systemd-networkd.service systemd-networkd.socket systemd-networkd-wait-online.service > "$ROOT/etc/systemd/system-preset/00-statecraft.preset"
   rm -f "$BOOT/ssh" "$BOOT/ssh.txt" "$BOOT/userconf" "$BOOT/userconf.txt"
 
   printf '%s\n' "$HOSTNAME_BOX" > "$ROOT/etc/hostname"
@@ -222,6 +226,7 @@ do_check() {
   is "$(txt S0_1_card_no_account_has_password "no account has a password")" '! awk -F: '"'"'$2 != "" && $2 !~ /^[!*]/ { f = 1 } END { exit !f }'"'"' "$ROOT/etc/shadow"'
   is "$(txt S0_1_card_no_login_key_on "no login key is on the card")" '! find "$ROOT/home" "$ROOT/root" -name authorized_keys 2>/dev/null | grep -q .'
   is "$(txt S0_1_card_remote_login_ssh_not "the remote login (SSH) is not switched on")" '[ ! -e "$BOOT/ssh" ] && [ ! -e "$BOOT/ssh.txt" ] && [ ! -e "$ROOT/etc/systemd/system/multi-user.target.wants/ssh.service" ]'
+  is "$(txt S0_1_card_first_start_keeps_off "the first start keeps remote login off")" 'grep -qx "disable ssh.service" "$ROOT/etc/systemd/system-preset/00-statecraft.preset"'
   is "$(txt S0_1_card_keyboard_question_raspberry_pi "the keyboard question of Raspberry Pi OS is off")" '[ ! -e "$ROOT/etc/systemd/system/multi-user.target.wants/userconfig.service" ] && [ "$(readlink "$ROOT/etc/systemd/system/userconfig.service")" = /dev/null ]'
   is "$(txt S0_1_card_cloud_init_off "cloud-init is off")" '[ ! -d "$ROOT/etc/cloud" ] || [ -f "$ROOT/etc/cloud/cloud-init.disabled" ]'
   is "$(txt S0_1_card_host_name "the host name is {HOSTNAME_BOX}" '{HOSTNAME_BOX}' "$HOSTNAME_BOX")" '[ "$(cat "$ROOT/etc/hostname")" = "$HOSTNAME_BOX" ]'

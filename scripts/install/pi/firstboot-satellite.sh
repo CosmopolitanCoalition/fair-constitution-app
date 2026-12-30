@@ -149,7 +149,12 @@ if [ -n "$NODE_FILE" ] && tr -d '\r' < "$NODE_FILE" | grep -qiE '^[[:space:]]*re
     systemctl unmask ssh.service >> "$LOG" 2>&1 || true
     systemctl enable ssh.service >> "$LOG" 2>&1 || true
     systemctl restart ssh.service >> "$LOG" 2>&1 || true
-    addr="$(hostname -I 2>/dev/null | tr ' ' '\n' | grep -m 1 '\.')"
+    # The network can be a few seconds late.
+    addr=""; i=0
+    while [ -z "$addr" ] && [ "$i" -lt "${FIRSTBOOT_ADDR_WAIT:-40}" ]; do
+      addr="$(hostname -I 2>/dev/null | tr ' ' '\n' | grep -m 1 '\.')"
+      [ -n "$addr" ] || { i=$((i + 1)); sleep 1; }
+    done
     say "$(txt S0_1_pi_login_on "Remote login is on.")"
     printf '\n    ssh %s@%s\n    %s\n\n' "$ACCOUNT" "${addr:-?}" "$(txt S0_1_pi_login_password "Password: {PASSWORD}" '{PASSWORD}' "$pass")"
     printf '%s\n' "$(txt S0_1_pi_login_photo "Take a photo of these lines now. They are not shown again. Press OK or Enter to go on. This Pi goes on by itself after {N} minutes." '{N}' "$(( ${FIRSTBOOT_LOGIN_WAIT:-1800} / 60 ))")"
@@ -167,9 +172,11 @@ fi
 if ! done_mark screen || [ "$(cat "$STATE/node" 2>/dev/null)" != "$NODE_URL" ]; then
   say "[5/$STEPS] $(txt S0_1_pi_setting_up_screen_pi "Setting up the screen of the Pi") ($(elapsed))"
   conf="$ROOT/etc/statecraft-kiosk/kiosk.conf"
-  # A changed address in statecraft-node.txt is written again.
+  # A changed address in statecraft-node.txt is written again. A screen that is set up but cannot open now
+  # (the TV is off, or no cable) stops nothing: it opens at the next start of the Pi.
   [ ! -f "$conf" ] || sed -i "s|^NODE_URL=.*|NODE_URL=$NODE_URL|" "$conf"
-  KIOSK_YES=1 KIOSK_USER="$ACCOUNT" KIOSK_NODE_URL="$NODE_URL" sh "$APP/scripts/install-kiosk-display.sh" >> "$LOG" 2>&1 || stop 3 "$(txt S0_1_usb_screen_could_not_set "the screen could not be set up")"
+  KIOSK_YES=1 KIOSK_USER="$ACCOUNT" KIOSK_NODE_URL="$NODE_URL" sh "$APP/scripts/install-kiosk-display.sh" >> "$LOG" 2>&1 \
+    || [ -L "$ROOT/etc/systemd/system/graphical.target.wants/statecraft-kiosk.service" ] || stop 3 "$(txt S0_1_usb_screen_could_not_set "the screen could not be set up")"
   printf '%s\n' "$NODE_URL" > "$STATE/node"
   mark screen
 fi

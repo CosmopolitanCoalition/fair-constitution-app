@@ -2,13 +2,14 @@
   "note": "Made by scripts/i18n/awaiting.mjs. English text that waits for a translation; it renders as the English fallback until then. \"finished\" names each finished language and what it lacks since then. \"waiting\" names what the other languages lack. Do not edit by hand.",
   "finished": {
     "af": {
-      "texts": 6,
+      "texts": 7,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
         ],
         "c_installer.json": [
+          "S0_1_card_first_start_keeps_off",
           "S0_1_card_login_what",
           "S0_1_pi_login_failed",
           "S0_1_pi_login_on",
@@ -20,13 +21,14 @@
       "server": []
     },
     "am": {
-      "texts": 6,
+      "texts": 7,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
         ],
         "c_installer.json": [
+          "S0_1_card_first_start_keeps_off",
           "S0_1_card_login_what",
           "S0_1_pi_login_failed",
           "S0_1_pi_login_on",
@@ -38,13 +40,14 @@
       "server": []
     },
     "ar": {
-      "texts": 6,
+      "texts": 7,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
         ],
         "c_installer.json": [
+          "S0_1_card_first_start_keeps_off",
           "S0_1_card_login_what",
           "S0_1_pi_login_failed",
           "S0_1_pi_login_on",
@@ -56,13 +59,14 @@
       "server": []
     },
     "az": {
-      "texts": 6,
+      "texts": 7,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
         ],
         "c_installer.json": [
+          "S0_1_card_first_start_keeps_off",
           "S0_1_card_login_what",
           "S0_1_pi_login_failed",
           "S0_1_pi_login_on",
@@ -74,13 +78,14 @@
       "server": []
     },
     "bg": {
-      "texts": 6,
+      "texts": 7,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
         ],
         "c_installer.json": [
+          "S0_1_card_first_start_keeps_off",
           "S0_1_card_login_what",
           "S0_1_pi_login_failed",
           "S0_1_pi_login_on",
@@ -92,13 +97,14 @@
       "server": []
     },
     "bn": {
-      "texts": 6,
+      "texts": 7,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
         ],
         "c_installer.json": [
+          "S0_1_card_first_start_keeps_off",
           "S0_1_card_login_what",
           "S0_1_pi_login_failed",
           "S0_1_pi_login_on",
@@ -110,13 +116,14 @@
       "server": []
     },
     "bs": {
-      "texts": 6,
+      "texts": 7,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
         ],
         "c_installer.json": [
+          "S0_1_card_first_start_keeps_off",
           "S0_1_card_login_what",
           "S0_1_pi_login_failed",
           "S0_1_pi_login_on",
@@ -128,13 +135,14 @@
       "server": []
     },
     "ca": {
-      "texts": 6,
+      "texts": 7,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
         ],
         "c_installer.json": [
+          "S0_1_card_first_start_keeps_off",
           "S0_1_card_login_what",
           "S0_1_pi_login_failed",
           "S0_1_pi_login_on",
@@ -146,13 +154,14 @@
       "server": []
     },
     "cs": {
-      "texts": 6,
+      "texts": 7,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
         ],
         "c_installer.json": [
+          "S0_1_card_first_start_keeps_off",
           "S0_1_card_login_what",
           "S0_1_pi_login_failed",
           "S0_1_pi_login_on",
@@ -164,13 +173,14 @@
       "server": []
     },
     "cy": {
-      "texts": 6,
+      "texts": 7,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
         ],
         "c_installer.json": [
+          "S0_1_card_first_start_keeps_off",
           "S0_1_card_login_what",
           "S0_1_pi_login_failed",
           "S0_1_pi_login_on",
@@ -182,13 +192,14 @@
       "server": []
     },
     "da": {
-      "texts": 6,
+      "texts": 7,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
         ],
         "c_installer.json": [
+          "S0_1_card_first_start_keeps_off",
           "S0_1_card_login_what",
           "S0_1_pi_login_failed",
           "S0_1_pi_login_on",
@@ -200,13 +211,14 @@
       "server": []
     },
     "de": {
-      "texts": 6,
+      "texts": 7,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
         ],
         "c_installer.json": [
+          "S0_1_card_first_start_keeps_off",
           "S0_1_card_login_what",
           "S0_1_pi_login_failed",
           "S0_1_pi_login_on",
@@ -218,13 +230,14 @@
       "server": []
     },
     "el": {
-      "texts": 6,
+      "texts": 7,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
         ],
         "c_installer.json": [
+          "S0_1_card_first_start_keeps_off",
           "S0_1_card_login_what",
           "S0_1_pi_login_failed",
           "S0_1_pi_login_on",
@@ -236,13 +249,14 @@
       "server": []
     },
     "es": {
-      "texts": 6,
+      "texts": 7,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
         ],
         "c_installer.json": [
+          "S0_1_card_first_start_keeps_off",
           "S0_1_card_login_what",
           "S0_1_pi_login_failed",
           "S0_1_pi_login_on",
@@ -254,13 +268,14 @@
       "server": []
     },
     "et": {
-      "texts": 6,
+      "texts": 7,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
         ],
         "c_installer.json": [
+          "S0_1_card_first_start_keeps_off",
           "S0_1_card_login_what",
           "S0_1_pi_login_failed",
           "S0_1_pi_login_on",
@@ -272,13 +287,14 @@
       "server": []
     },
     "eu": {
-      "texts": 6,
+      "texts": 7,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
         ],
         "c_installer.json": [
+          "S0_1_card_first_start_keeps_off",
           "S0_1_card_login_what",
           "S0_1_pi_login_failed",
           "S0_1_pi_login_on",
@@ -290,13 +306,14 @@
       "server": []
     },
     "fa": {
-      "texts": 6,
+      "texts": 7,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
         ],
         "c_installer.json": [
+          "S0_1_card_first_start_keeps_off",
           "S0_1_card_login_what",
           "S0_1_pi_login_failed",
           "S0_1_pi_login_on",
@@ -308,13 +325,14 @@
       "server": []
     },
     "fi": {
-      "texts": 6,
+      "texts": 7,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
         ],
         "c_installer.json": [
+          "S0_1_card_first_start_keeps_off",
           "S0_1_card_login_what",
           "S0_1_pi_login_failed",
           "S0_1_pi_login_on",
@@ -326,13 +344,14 @@
       "server": []
     },
     "fil": {
-      "texts": 6,
+      "texts": 7,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
         ],
         "c_installer.json": [
+          "S0_1_card_first_start_keeps_off",
           "S0_1_card_login_what",
           "S0_1_pi_login_failed",
           "S0_1_pi_login_on",
@@ -344,13 +363,14 @@
       "server": []
     },
     "fr": {
-      "texts": 6,
+      "texts": 7,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
         ],
         "c_installer.json": [
+          "S0_1_card_first_start_keeps_off",
           "S0_1_card_login_what",
           "S0_1_pi_login_failed",
           "S0_1_pi_login_on",
@@ -362,13 +382,14 @@
       "server": []
     },
     "ga": {
-      "texts": 6,
+      "texts": 7,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
         ],
         "c_installer.json": [
+          "S0_1_card_first_start_keeps_off",
           "S0_1_card_login_what",
           "S0_1_pi_login_failed",
           "S0_1_pi_login_on",
@@ -380,13 +401,14 @@
       "server": []
     },
     "gl": {
-      "texts": 6,
+      "texts": 7,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
         ],
         "c_installer.json": [
+          "S0_1_card_first_start_keeps_off",
           "S0_1_card_login_what",
           "S0_1_pi_login_failed",
           "S0_1_pi_login_on",
@@ -398,13 +420,14 @@
       "server": []
     },
     "gu": {
-      "texts": 6,
+      "texts": 7,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
         ],
         "c_installer.json": [
+          "S0_1_card_first_start_keeps_off",
           "S0_1_card_login_what",
           "S0_1_pi_login_failed",
           "S0_1_pi_login_on",
@@ -416,13 +439,14 @@
       "server": []
     },
     "he": {
-      "texts": 6,
+      "texts": 7,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
         ],
         "c_installer.json": [
+          "S0_1_card_first_start_keeps_off",
           "S0_1_card_login_what",
           "S0_1_pi_login_failed",
           "S0_1_pi_login_on",
@@ -434,13 +458,14 @@
       "server": []
     },
     "hi": {
-      "texts": 6,
+      "texts": 7,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
         ],
         "c_installer.json": [
+          "S0_1_card_first_start_keeps_off",
           "S0_1_card_login_what",
           "S0_1_pi_login_failed",
           "S0_1_pi_login_on",
@@ -452,13 +477,14 @@
       "server": []
     },
     "hr": {
-      "texts": 6,
+      "texts": 7,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
         ],
         "c_installer.json": [
+          "S0_1_card_first_start_keeps_off",
           "S0_1_card_login_what",
           "S0_1_pi_login_failed",
           "S0_1_pi_login_on",
@@ -470,13 +496,14 @@
       "server": []
     },
     "hu": {
-      "texts": 6,
+      "texts": 7,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
         ],
         "c_installer.json": [
+          "S0_1_card_first_start_keeps_off",
           "S0_1_card_login_what",
           "S0_1_pi_login_failed",
           "S0_1_pi_login_on",
@@ -488,13 +515,14 @@
       "server": []
     },
     "hy": {
-      "texts": 6,
+      "texts": 7,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
         ],
         "c_installer.json": [
+          "S0_1_card_first_start_keeps_off",
           "S0_1_card_login_what",
           "S0_1_pi_login_failed",
           "S0_1_pi_login_on",
@@ -506,13 +534,14 @@
       "server": []
     },
     "id": {
-      "texts": 6,
+      "texts": 7,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
         ],
         "c_installer.json": [
+          "S0_1_card_first_start_keeps_off",
           "S0_1_card_login_what",
           "S0_1_pi_login_failed",
           "S0_1_pi_login_on",
@@ -524,13 +553,14 @@
       "server": []
     },
     "is": {
-      "texts": 6,
+      "texts": 7,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
         ],
         "c_installer.json": [
+          "S0_1_card_first_start_keeps_off",
           "S0_1_card_login_what",
           "S0_1_pi_login_failed",
           "S0_1_pi_login_on",
@@ -542,13 +572,14 @@
       "server": []
     },
     "it": {
-      "texts": 6,
+      "texts": 7,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
         ],
         "c_installer.json": [
+          "S0_1_card_first_start_keeps_off",
           "S0_1_card_login_what",
           "S0_1_pi_login_failed",
           "S0_1_pi_login_on",
@@ -560,13 +591,14 @@
       "server": []
     },
     "ja": {
-      "texts": 6,
+      "texts": 7,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
         ],
         "c_installer.json": [
+          "S0_1_card_first_start_keeps_off",
           "S0_1_card_login_what",
           "S0_1_pi_login_failed",
           "S0_1_pi_login_on",
@@ -578,13 +610,14 @@
       "server": []
     },
     "jv": {
-      "texts": 6,
+      "texts": 7,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
         ],
         "c_installer.json": [
+          "S0_1_card_first_start_keeps_off",
           "S0_1_card_login_what",
           "S0_1_pi_login_failed",
           "S0_1_pi_login_on",
@@ -596,13 +629,14 @@
       "server": []
     },
     "ka": {
-      "texts": 6,
+      "texts": 7,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
         ],
         "c_installer.json": [
+          "S0_1_card_first_start_keeps_off",
           "S0_1_card_login_what",
           "S0_1_pi_login_failed",
           "S0_1_pi_login_on",
@@ -614,13 +648,14 @@
       "server": []
     },
     "kk": {
-      "texts": 6,
+      "texts": 7,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
         ],
         "c_installer.json": [
+          "S0_1_card_first_start_keeps_off",
           "S0_1_card_login_what",
           "S0_1_pi_login_failed",
           "S0_1_pi_login_on",
@@ -632,13 +667,14 @@
       "server": []
     },
     "km": {
-      "texts": 6,
+      "texts": 7,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
         ],
         "c_installer.json": [
+          "S0_1_card_first_start_keeps_off",
           "S0_1_card_login_what",
           "S0_1_pi_login_failed",
           "S0_1_pi_login_on",
@@ -650,13 +686,14 @@
       "server": []
     },
     "kn": {
-      "texts": 6,
+      "texts": 7,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
         ],
         "c_installer.json": [
+          "S0_1_card_first_start_keeps_off",
           "S0_1_card_login_what",
           "S0_1_pi_login_failed",
           "S0_1_pi_login_on",
@@ -668,13 +705,14 @@
       "server": []
     },
     "ko": {
-      "texts": 6,
+      "texts": 7,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
         ],
         "c_installer.json": [
+          "S0_1_card_first_start_keeps_off",
           "S0_1_card_login_what",
           "S0_1_pi_login_failed",
           "S0_1_pi_login_on",
@@ -686,13 +724,14 @@
       "server": []
     },
     "lo": {
-      "texts": 6,
+      "texts": 7,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
         ],
         "c_installer.json": [
+          "S0_1_card_first_start_keeps_off",
           "S0_1_card_login_what",
           "S0_1_pi_login_failed",
           "S0_1_pi_login_on",
@@ -704,13 +743,14 @@
       "server": []
     },
     "lt": {
-      "texts": 6,
+      "texts": 7,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
         ],
         "c_installer.json": [
+          "S0_1_card_first_start_keeps_off",
           "S0_1_card_login_what",
           "S0_1_pi_login_failed",
           "S0_1_pi_login_on",
@@ -722,13 +762,14 @@
       "server": []
     },
     "lv": {
-      "texts": 6,
+      "texts": 7,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
         ],
         "c_installer.json": [
+          "S0_1_card_first_start_keeps_off",
           "S0_1_card_login_what",
           "S0_1_pi_login_failed",
           "S0_1_pi_login_on",
@@ -740,13 +781,14 @@
       "server": []
     },
     "mk": {
-      "texts": 6,
+      "texts": 7,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
         ],
         "c_installer.json": [
+          "S0_1_card_first_start_keeps_off",
           "S0_1_card_login_what",
           "S0_1_pi_login_failed",
           "S0_1_pi_login_on",
@@ -758,13 +800,14 @@
       "server": []
     },
     "ml": {
-      "texts": 6,
+      "texts": 7,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
         ],
         "c_installer.json": [
+          "S0_1_card_first_start_keeps_off",
           "S0_1_card_login_what",
           "S0_1_pi_login_failed",
           "S0_1_pi_login_on",
@@ -776,13 +819,14 @@
       "server": []
     },
     "mn": {
-      "texts": 6,
+      "texts": 7,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
         ],
         "c_installer.json": [
+          "S0_1_card_first_start_keeps_off",
           "S0_1_card_login_what",
           "S0_1_pi_login_failed",
           "S0_1_pi_login_on",
@@ -794,13 +838,14 @@
       "server": []
     },
     "mr": {
-      "texts": 6,
+      "texts": 7,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
         ],
         "c_installer.json": [
+          "S0_1_card_first_start_keeps_off",
           "S0_1_card_login_what",
           "S0_1_pi_login_failed",
           "S0_1_pi_login_on",
@@ -812,13 +857,14 @@
       "server": []
     },
     "ms": {
-      "texts": 6,
+      "texts": 7,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
         ],
         "c_installer.json": [
+          "S0_1_card_first_start_keeps_off",
           "S0_1_card_login_what",
           "S0_1_pi_login_failed",
           "S0_1_pi_login_on",
@@ -830,13 +876,14 @@
       "server": []
     },
     "mt": {
-      "texts": 6,
+      "texts": 7,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
         ],
         "c_installer.json": [
+          "S0_1_card_first_start_keeps_off",
           "S0_1_card_login_what",
           "S0_1_pi_login_failed",
           "S0_1_pi_login_on",
@@ -848,13 +895,14 @@
       "server": []
     },
     "my": {
-      "texts": 6,
+      "texts": 7,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
         ],
         "c_installer.json": [
+          "S0_1_card_first_start_keeps_off",
           "S0_1_card_login_what",
           "S0_1_pi_login_failed",
           "S0_1_pi_login_on",
@@ -866,13 +914,14 @@
       "server": []
     },
     "ne": {
-      "texts": 6,
+      "texts": 7,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
         ],
         "c_installer.json": [
+          "S0_1_card_first_start_keeps_off",
           "S0_1_card_login_what",
           "S0_1_pi_login_failed",
           "S0_1_pi_login_on",
@@ -884,13 +933,14 @@
       "server": []
     },
     "nl": {
-      "texts": 6,
+      "texts": 7,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
         ],
         "c_installer.json": [
+          "S0_1_card_first_start_keeps_off",
           "S0_1_card_login_what",
           "S0_1_pi_login_failed",
           "S0_1_pi_login_on",
@@ -902,13 +952,14 @@
       "server": []
     },
     "no": {
-      "texts": 6,
+      "texts": 7,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
         ],
         "c_installer.json": [
+          "S0_1_card_first_start_keeps_off",
           "S0_1_card_login_what",
           "S0_1_pi_login_failed",
           "S0_1_pi_login_on",
@@ -920,13 +971,14 @@
       "server": []
     },
     "pl": {
-      "texts": 6,
+      "texts": 7,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
         ],
         "c_installer.json": [
+          "S0_1_card_first_start_keeps_off",
           "S0_1_card_login_what",
           "S0_1_pi_login_failed",
           "S0_1_pi_login_on",
@@ -938,13 +990,14 @@
       "server": []
     },
     "ps": {
-      "texts": 6,
+      "texts": 7,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
         ],
         "c_installer.json": [
+          "S0_1_card_first_start_keeps_off",
           "S0_1_card_login_what",
           "S0_1_pi_login_failed",
           "S0_1_pi_login_on",
@@ -956,13 +1009,14 @@
       "server": []
     },
     "pt": {
-      "texts": 6,
+      "texts": 7,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
         ],
         "c_installer.json": [
+          "S0_1_card_first_start_keeps_off",
           "S0_1_card_login_what",
           "S0_1_pi_login_failed",
           "S0_1_pi_login_on",
@@ -974,13 +1028,14 @@
       "server": []
     },
     "ro": {
-      "texts": 6,
+      "texts": 7,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
         ],
         "c_installer.json": [
+          "S0_1_card_first_start_keeps_off",
           "S0_1_card_login_what",
           "S0_1_pi_login_failed",
           "S0_1_pi_login_on",
@@ -992,13 +1047,14 @@
       "server": []
     },
     "ru": {
-      "texts": 6,
+      "texts": 7,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
         ],
         "c_installer.json": [
+          "S0_1_card_first_start_keeps_off",
           "S0_1_card_login_what",
           "S0_1_pi_login_failed",
           "S0_1_pi_login_on",
@@ -1010,13 +1066,14 @@
       "server": []
     },
     "si": {
-      "texts": 6,
+      "texts": 7,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
         ],
         "c_installer.json": [
+          "S0_1_card_first_start_keeps_off",
           "S0_1_card_login_what",
           "S0_1_pi_login_failed",
           "S0_1_pi_login_on",
@@ -1028,13 +1085,14 @@
       "server": []
     },
     "sk": {
-      "texts": 6,
+      "texts": 7,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
         ],
         "c_installer.json": [
+          "S0_1_card_first_start_keeps_off",
           "S0_1_card_login_what",
           "S0_1_pi_login_failed",
           "S0_1_pi_login_on",
@@ -1046,13 +1104,14 @@
       "server": []
     },
     "sl": {
-      "texts": 6,
+      "texts": 7,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
         ],
         "c_installer.json": [
+          "S0_1_card_first_start_keeps_off",
           "S0_1_card_login_what",
           "S0_1_pi_login_failed",
           "S0_1_pi_login_on",
@@ -1064,13 +1123,14 @@
       "server": []
     },
     "so": {
-      "texts": 6,
+      "texts": 7,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
         ],
         "c_installer.json": [
+          "S0_1_card_first_start_keeps_off",
           "S0_1_card_login_what",
           "S0_1_pi_login_failed",
           "S0_1_pi_login_on",
@@ -1082,13 +1142,14 @@
       "server": []
     },
     "sq": {
-      "texts": 6,
+      "texts": 7,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
         ],
         "c_installer.json": [
+          "S0_1_card_first_start_keeps_off",
           "S0_1_card_login_what",
           "S0_1_pi_login_failed",
           "S0_1_pi_login_on",
@@ -1100,13 +1161,14 @@
       "server": []
     },
     "sr": {
-      "texts": 6,
+      "texts": 7,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
         ],
         "c_installer.json": [
+          "S0_1_card_first_start_keeps_off",
           "S0_1_card_login_what",
           "S0_1_pi_login_failed",
           "S0_1_pi_login_on",
@@ -1118,13 +1180,14 @@
       "server": []
     },
     "su": {
-      "texts": 6,
+      "texts": 7,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
         ],
         "c_installer.json": [
+          "S0_1_card_first_start_keeps_off",
           "S0_1_card_login_what",
           "S0_1_pi_login_failed",
           "S0_1_pi_login_on",
@@ -1136,13 +1199,14 @@
       "server": []
     },
     "sv": {
-      "texts": 6,
+      "texts": 7,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
         ],
         "c_installer.json": [
+          "S0_1_card_first_start_keeps_off",
           "S0_1_card_login_what",
           "S0_1_pi_login_failed",
           "S0_1_pi_login_on",
@@ -1154,13 +1218,14 @@
       "server": []
     },
     "sw": {
-      "texts": 6,
+      "texts": 7,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
         ],
         "c_installer.json": [
+          "S0_1_card_first_start_keeps_off",
           "S0_1_card_login_what",
           "S0_1_pi_login_failed",
           "S0_1_pi_login_on",
@@ -1172,13 +1237,14 @@
       "server": []
     },
     "ta": {
-      "texts": 6,
+      "texts": 7,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
         ],
         "c_installer.json": [
+          "S0_1_card_first_start_keeps_off",
           "S0_1_card_login_what",
           "S0_1_pi_login_failed",
           "S0_1_pi_login_on",
@@ -1190,13 +1256,14 @@
       "server": []
     },
     "te": {
-      "texts": 6,
+      "texts": 7,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
         ],
         "c_installer.json": [
+          "S0_1_card_first_start_keeps_off",
           "S0_1_card_login_what",
           "S0_1_pi_login_failed",
           "S0_1_pi_login_on",
@@ -1208,13 +1275,14 @@
       "server": []
     },
     "th": {
-      "texts": 6,
+      "texts": 7,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
         ],
         "c_installer.json": [
+          "S0_1_card_first_start_keeps_off",
           "S0_1_card_login_what",
           "S0_1_pi_login_failed",
           "S0_1_pi_login_on",
@@ -1226,13 +1294,14 @@
       "server": []
     },
     "tr": {
-      "texts": 6,
+      "texts": 7,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
         ],
         "c_installer.json": [
+          "S0_1_card_first_start_keeps_off",
           "S0_1_card_login_what",
           "S0_1_pi_login_failed",
           "S0_1_pi_login_on",
@@ -1244,13 +1313,14 @@
       "server": []
     },
     "uk": {
-      "texts": 6,
+      "texts": 7,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
         ],
         "c_installer.json": [
+          "S0_1_card_first_start_keeps_off",
           "S0_1_card_login_what",
           "S0_1_pi_login_failed",
           "S0_1_pi_login_on",
@@ -1262,13 +1332,14 @@
       "server": []
     },
     "ur": {
-      "texts": 6,
+      "texts": 7,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
         ],
         "c_installer.json": [
+          "S0_1_card_first_start_keeps_off",
           "S0_1_card_login_what",
           "S0_1_pi_login_failed",
           "S0_1_pi_login_on",
@@ -1280,13 +1351,14 @@
       "server": []
     },
     "uz": {
-      "texts": 6,
+      "texts": 7,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
         ],
         "c_installer.json": [
+          "S0_1_card_first_start_keeps_off",
           "S0_1_card_login_what",
           "S0_1_pi_login_failed",
           "S0_1_pi_login_on",
@@ -1298,13 +1370,14 @@
       "server": []
     },
     "vi": {
-      "texts": 6,
+      "texts": 7,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
         ],
         "c_installer.json": [
+          "S0_1_card_first_start_keeps_off",
           "S0_1_card_login_what",
           "S0_1_pi_login_failed",
           "S0_1_pi_login_on",
@@ -1316,13 +1389,14 @@
       "server": []
     },
     "zh-Hans": {
-      "texts": 6,
+      "texts": 7,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
         ],
         "c_installer.json": [
+          "S0_1_card_first_start_keeps_off",
           "S0_1_card_login_what",
           "S0_1_pi_login_failed",
           "S0_1_pi_login_on",
@@ -1334,13 +1408,14 @@
       "server": []
     },
     "zu": {
-      "texts": 6,
+      "texts": 7,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
           "voice_getting"
         ],
         "c_installer.json": [
+          "S0_1_card_first_start_keeps_off",
           "S0_1_card_login_what",
           "S0_1_pi_login_failed",
           "S0_1_pi_login_on",

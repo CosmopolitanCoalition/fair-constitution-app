@@ -281,6 +281,8 @@ rm -f "${R:?}"/etc/ssh/ssh_host_*
 # The first start of a system switches on the services of its packages. Remote login stays off.
 mkdir -p "$R/etc/systemd/system-preset"
 printf 'disable ssh.service\ndisable ssh.socket\n' > "$R/etc/systemd/system-preset/00-statecraft.preset"
+# On a Pi the network belongs to NetworkManager. The second network program would hold each start for two minutes.
+[ "$board" != pi ] || printf 'disable systemd-networkd.service\ndisable systemd-networkd.socket\ndisable systemd-networkd-wait-online.service\n' >> "$R/etc/systemd/system-preset/00-statecraft.preset"
 rm -f "${R:?}/etc/resolv.conf"
 # The network program of a Pi writes the file itself.
 if [ "$board" = pi ]; then : > "$R/etc/resolv.conf"; else ln -s ../run/systemd/resolve/stub-resolv.conf "$R/etc/resolv.conf"; fi
