@@ -1,4 +1,5 @@
 <script setup>
+import { tail } from '@/lib/joinText.js';
 import { sizeIn } from '@/lib/fileSize.js';
 import { computed, onMounted, ref } from 'vue'
 import { router } from '@inertiajs/vue3'
@@ -147,7 +148,7 @@ function startImport() {
     <section class="bg-gov-surface border border-gov-border rounded-lg p-6 mb-6">
         <h2 class="text-gov-fg font-semibold mb-2">{{ title }}</h2>
         <p class="text-gov-fg-muted text-xs mb-4">
-            {{ t('c_setup_components.import_backup_panel.about_1', 'Already have a') }} <code class="text-gov-fg-strong" data-no-i18n>.tar.gz</code> {{ t('c_setup_components.import_backup_panel.about_2', 'exported from another instance? Upload it here to skip ahead. The backend validates the manifest\'s schema version before restoring. Older snapshots are refused with a clear message. After a successful restore you\'ll land on whichever wizard step matches the bundle\'s saved progress (so a backup taken at Step 3 drops you back at Step 3).') }}
+            {{ t('c_setup_components.import_backup_panel.about_1', 'Already have a') }} <code class="text-gov-fg-strong" data-no-i18n>.tar.gz</code>{{ tail(t('c_setup_components.import_backup_panel.about_2', 'exported from another instance? Upload it here to skip ahead. The backend validates the manifest\'s schema version before restoring. Older snapshots are refused with a clear message. After a successful restore you\'ll land on whichever wizard step matches the bundle\'s saved progress (so a backup taken at Step 3 drops you back at Step 3).')) }}
         </p>
 
         <!-- Table picker — collapsed by default. Most operators want "everything",

@@ -12,6 +12,7 @@ const localeFmt = useLocaleFormat();
  * "Try a proposed value" is a client-side pre-vote hint against the shipped
  * bounds; the authoritative check runs server-side when the bill is filed.
  */
+import { tail } from '@/lib/joinText.js';
 import { computed, ref } from 'vue';
 import { noneWord } from '@/lib/emptyValue.js';
 import { Link } from '@inertiajs/vue3';
@@ -262,7 +263,7 @@ const checkResult = computed(() => {
         <!-- ==================================== the floor ================ -->
         <FrameCard :title="t('c_system.amendments.floor_title', 'The supermajority floor')">
             <p>
-                {{ t('c_system.amendments.floor_body_a', 'The supermajority fraction is amendable, but its definition has a hardened floor: no redefinition may produce a threshold below') }} <strong>{{ t('c_system.amendments.floor_majority_plus', 'majority + 1') }}</strong> {{ t('c_system.amendments.floor_body_b', 'of all serving members. The default is two thirds, computed as') }}
+                {{ t('c_system.amendments.floor_body_a', 'The supermajority fraction is amendable, but its definition has a hardened floor: no redefinition may produce a threshold below') }} <strong>{{ t('c_system.amendments.floor_majority_plus', 'majority + 1') }}</strong>{{ tail(t('c_system.amendments.floor_body_b', 'of all serving members. The default is two thirds, computed as')) }}
                 <code data-no-i18n>ceil(serving_members × 2/3)</code>{{ t('c_system.amendments.floor_body_c', ', against members') }}
                 <em>{{ t('c_system.amendments.floor_serving', 'serving') }}</em>{{ t('c_system.amendments.floor_body_d', ', never members present.') }}
             </p>

@@ -18,6 +18,7 @@
  * economy write API, and a refusal (non-party, double approval, an
  * underfunded escrow) renders as the constitutional answer it is.
  */
+import { tail } from '@/lib/joinText.js';
 import { computed } from 'vue';
 import { Link, useForm, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
@@ -129,7 +130,7 @@ const st = (code) => tradeState(code, t);
 
                 <p v-if="l.is_party && l.escrow_account_id" class="econ-note">
                     {{ t('c_economy.joint_ledgers.fund_before', 'Fund it: send a plain transfer to account') }}
-                    <span class="mono">{{ l.escrow_account_id }}</span> {{ t('c_economy.joint_ledgers.fund_after', 'from your wallet.') }}
+                    <span class="mono">{{ l.escrow_account_id }}</span>{{ tail(t('c_economy.joint_ledgers.fund_after', 'from your wallet.')) }}
                 </p>
 
                 <h4 class="jl-h4">{{ t('c_economy.joint_ledgers.movements_heading', 'Movements') }}</h4>

@@ -4,6 +4,7 @@
  * Find an organization, start one, or join one. Every person may read the list;
  * starting one needs a confirmed home place (the controller and engine decide).
  */
+import { tail } from '@/lib/joinText.js';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 import { computed, nextTick, ref, watch } from 'vue';
 import { Link, router, useForm, usePage } from '@inertiajs/vue3';
@@ -208,7 +209,7 @@ const JOIN_HREF = '/setup/walk/S2.7';
                     <button v-if="hasFilters" type="button" class="btn btn--ghost" :disabled="loading" @click="clearFilters">{{ t('c_institutions.registry.clear_filters') }}</button>
                 </div>
             </form>
-            <p class="reg-muted">{{ t('c_institutions.registry.search_hint') }} <Link href="/jurisdictions">{{ t('c_institutions.registry.browse_places') }}</Link> {{ t('c_institutions.registry.search_hint_after') }}</p>
+            <p class="reg-muted">{{ t('c_institutions.registry.search_hint') }} <Link href="/jurisdictions">{{ t('c_institutions.registry.browse_places') }}</Link>{{ tail(t('c_institutions.registry.search_hint_after')) }}</p>
 
             <div :aria-busy="loading">
                 <p class="reg-count" role="status" aria-live="polite">{{ loading ? t('c_institutions.registry.loading_orgs') : t('c_institutions.registry.orgs_on_page', { count: directory.organizations.length }) }}</p>

@@ -75,8 +75,7 @@ defineProps({
             </p>
             <p>
                 <strong>{{ t('c_system.constitutional_questions.label_answer', 'Implemented answer:') }}</strong> {{ t('c_system.constitutional_questions.q1_answer_a', 'a universal organizations model') }}
-                (<code data-no-i18n>political_party | business | nonprofit | common_good_corp | informal</code>)
-                {{ t('c_system.constitutional_questions.q1_answer_b', 'plus direct endorsements: any organization') }} <em>{{ t('c_system.constitutional_questions.or_individual', 'or individual') }}</em> {{ t('c_system.constitutional_questions.q1_answer_c', 'can endorse any candidate; members with no endorsing organization stand on equal footing.') }}
+                (<code data-no-i18n>political_party | business | nonprofit | common_good_corp | informal</code>){{ tail(t('c_system.constitutional_questions.q1_answer_b', 'plus direct endorsements: any organization')) }} <em>{{ t('c_system.constitutional_questions.or_individual', 'or individual') }}</em> {{ t('c_system.constitutional_questions.q1_answer_c', 'can endorse any candidate; members with no endorsing organization stand on equal footing.') }}
             </p>
             <p>
                 <strong>{{ t('c_system.constitutional_questions.label_where', 'Where to see it:') }}</strong> {{ t('c_system.constitutional_questions.q1_where', 'the open ballot filters by endorsing organization or individual endorsements with no party column anywhere; the committee surfaces show proportionality staying legible through endorsements alone. Observer and audit standing during counts transfers to endorsing organizations and the candidates themselves.') }}
@@ -110,7 +109,7 @@ defineProps({
                 <strong>{{ t('c_system.constitutional_questions.label_surfaced', 'What the build surfaced:') }}</strong> {{ t('c_system.constitutional_questions.q3_surfaced', 'the constitution bounds a district (5 to 9 seats) but is silent on how many population-apportioned seats a parent legislature should have in total.') }}
             </p>
             <p>
-                <strong>{{ t('c_system.constitutional_questions.label_answer', 'Implemented answer:') }}</strong> {{ t('c_system.constitutional_questions.q3_answer_a', 'a legislature sizing law (v1: cube-root only): total seats =') }} <code data-no-i18n>max(5, round(pop^(1/3)))</code> {{ t('c_system.constitutional_questions.q3_answer_b', 'over the summed direct-children population, with no ceiling on the total. Future alternative laws reserved.') }}
+                <strong>{{ t('c_system.constitutional_questions.label_answer', 'Implemented answer:') }}</strong> {{ t('c_system.constitutional_questions.q3_answer_a', 'a legislature sizing law (v1: cube-root only): total seats =') }} <code data-no-i18n>max(5, round(pop^(1/3)))</code>{{ tail(t('c_system.constitutional_questions.q3_answer_b', 'over the summed direct-children population, with no ceiling on the total. Future alternative laws reserved.')) }}
             </p>
             <p>
                 <strong>{{ t('c_system.constitutional_questions.label_where', 'Where to see it:') }}</strong> {{ t('c_system.constitutional_questions.q3_where', 'the district mapper derives every seat budget from the sizing law and displays the quota (population ÷ seats) beside it. At Earth scale the law yields 1,999 population-apportioned seats across 282 districts, a number the constitutional text never had to confront.') }}
@@ -204,7 +203,7 @@ defineProps({
             </p>
             <p>
                 <strong>{{ t('c_system.constitutional_questions.status_legend_label', 'Status legend:') }}</strong>
-                <CivicChip tone="warn" icon="clock">{{ t('c_system.constitutional_questions.candidate_next_draft', 'Candidate for next draft') }}</CivicChip>{{ tail(t('c_system.constitutional_questions.status_legend_a', 'proposed for the post-game redraft of'), ':') }} <em>{{ t('c_system.constitutional_questions.fair_constitution', 'A Fair Constitution') }}</em> {{ t('c_system.constitutional_questions.status_legend_b', 'and the workbooks. Entries adopted by a redraft will be re-badged rather than removed, preserving the question\'s history.') }}
+                <CivicChip tone="warn" icon="clock">{{ t('c_system.constitutional_questions.candidate_next_draft', 'Candidate for next draft') }}</CivicChip>{{ tail(t('c_system.constitutional_questions.status_legend_a', 'proposed for the post-game redraft of'), ':') }} <em>{{ t('c_system.constitutional_questions.fair_constitution', 'A Fair Constitution') }}</em>{{ tail(t('c_system.constitutional_questions.status_legend_b', 'and the workbooks. Entries adopted by a redraft will be re-badged rather than removed, preserving the question\'s history.')) }}
             </p>
         </FrameCard>
     </CivicPage>

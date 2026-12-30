@@ -16,6 +16,7 @@
  * identical terms to private enterprise (Art. III §5). The badge is
  * informational; it is never a different rule.
  */
+import { tail } from '@/lib/joinText.js';
 import { computed, reactive, ref, watch } from 'vue';
 import { Link, router, useForm, usePage, useRemember } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
@@ -152,7 +153,7 @@ const helpWord = (code) => (['open', 'matched', 'resolved', 'recorded', 'withdra
                         <button type="button" class="btn btn--ghost btn--sm" @click="clearAsset">{{ t('c_economy.market.clear_selection', 'Clear selection') }}</button>
                     </p>
                     <p class="econ-note">{{ t('c_economy.market.goods_note', 'Goods must use an item you hold. Items with an open listing are excluded.') }}</p>
-                    <p v-if="!asset_directory.available" class="econ-note">{{ t('c_economy.market.check_prefix', 'Check') }} <Link href="/economy/wallet">{{ t('c_economy.market.my_wallet', 'My wallet') }}</Link> {{ t('c_economy.market.wallet_see_register', 'to see or register your items.') }}</p>
+                    <p v-if="!asset_directory.available" class="econ-note">{{ t('c_economy.market.check_prefix', 'Check') }} <Link href="/economy/wallet">{{ t('c_economy.market.my_wallet', 'My wallet') }}</Link>{{ tail(t('c_economy.market.wallet_see_register', 'to see or register your items.')) }}</p>
                     <template v-else>
                         <label for="market-asset-search">{{ t('c_economy.market.find_item_label', 'Find an item by the beginning of its name') }}</label>
                         <div class="mkt-asset-search">

@@ -394,7 +394,7 @@ const statusTone = computed(() => {
                     <p class="mt-2 text-xs text-gray-400">
                         {{ t('c_operator_pages.sim_console.chamber_note', 'A chamber exists as soon as a place is activated, but only an election puts people in it. Seating anyone without one would manufacture members nobody voted for. An empty chamber is the correct state, not a failure.') }}
                         <span v-if="rails.active_district_maps !== undefined">
-                            {{ t('c_operator_pages.sim_console.active_maps_label', 'Active district maps:') }} <span class="font-mono text-gray-400">{{ fmt(rails.active_district_maps) }}</span>{{ tail(t('c_operator_pages.sim_console.draft_before', 'A drawn map is a'), '.') }} <em>{{ t('c_operator_pages.sim_console.draft', 'draft') }}</em> {{ t('c_operator_pages.sim_console.draft_after', 'until adopted, and a chamber above nine seats cannot elect without an adopted one.') }}
+                            {{ t('c_operator_pages.sim_console.active_maps_label', 'Active district maps:') }} <span class="font-mono text-gray-400">{{ fmt(rails.active_district_maps) }}</span>{{ tail(t('c_operator_pages.sim_console.draft_before', 'A drawn map is a'), '.') }} <em>{{ t('c_operator_pages.sim_console.draft', 'draft') }}</em>{{ tail(t('c_operator_pages.sim_console.draft_after', 'until adopted, and a chamber above nine seats cannot elect without an adopted one.')) }}
                         </span>
                     </p>
 
@@ -420,7 +420,7 @@ const statusTone = computed(() => {
                         </h3>
                         <p class="mt-1 text-xs text-gray-400">
                             {{ t('c_operator_pages.sim_console.over_bound_body_before', 'Art. V §3 binds the Type B chamber to the Type A total. These exceed it: the seat ladder floors at two seats per constituent and cannot go lower, and the next step, grouping constituent jurisdictions into shared panels, is not built. A chamber marked') }}
-                            <span class="text-amber-200">{{ t('c_operator_pages.sim_console.seated', 'seated') }}</span> {{ t('c_operator_pages.sim_console.over_bound_body_after', 'has already returned members under a seat count no settled rule authorises.') }}
+                            <span class="text-amber-200">{{ t('c_operator_pages.sim_console.seated', 'seated') }}</span>{{ tail(t('c_operator_pages.sim_console.over_bound_body_after', 'has already returned members under a seat count no settled rule authorises.')) }}
                         </p>
                         <ul class="mt-2 space-y-1">
                             <li

@@ -1,4 +1,5 @@
 <script setup>
+import { tail } from '@/lib/joinText.js';
 import { computed } from 'vue';
 import { useForm, usePage, Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
@@ -71,7 +72,7 @@ function submitApply() {
                 </form>
             </FrameCard>
             <FrameCard v-else-if="has_applied" :title="t('c_economy.request_detail.recorded_title', 'Your application is recorded')">
-                <p class="work-meta">{{ t('c_economy.request_detail.check_prefix', 'Check') }} <Link href="/economy/work">{{ t('c_economy.request_detail.my_applications', 'My applications') }}</Link> {{ t('c_economy.request_detail.recorded_after', 'for its status, any offered terms and the resulting agreement.') }}</p>
+                <p class="work-meta">{{ t('c_economy.request_detail.check_prefix', 'Check') }} <Link href="/economy/work">{{ t('c_economy.request_detail.my_applications', 'My applications') }}</Link>{{ tail(t('c_economy.request_detail.recorded_after', 'for its status, any offered terms and the resulting agreement.')) }}</p>
             </FrameCard>
             <FrameCard v-else-if="posting.status !== 'open'" :title="t('c_economy.request_detail.closed_title', 'This posting is closed')">
                 <p class="work-meta">{{ t('c_economy.request_detail.closed_body', 'This organization is no longer taking applications for this work.') }}</p>

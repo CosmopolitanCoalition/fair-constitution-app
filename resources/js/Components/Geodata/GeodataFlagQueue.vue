@@ -108,7 +108,7 @@
                         <span class="text-gray-400 font-semibold">{{ t('c_shell_components.geodata_flag_queue.nature_measurement', 'Measurement') }}</span>{{ t('c_shell_components.geodata_flag_queue.nature_measurement_body', ' — a statistic to watch over time, not a list to clear.') }}
                     </div>
                     <div class="pt-1 border-t border-gray-600 text-gray-400">
-                        {{ t('c_shell_components.geodata_flag_queue.hover_before', 'Hover any check\'s') }} <span class="text-gray-300">?</span> {{ t('c_shell_components.geodata_flag_queue.hover_after', 'for what it measures and how to read it.') }}
+                        {{ t('c_shell_components.geodata_flag_queue.hover_before', 'Hover any check\'s') }} <span class="text-gray-300">?</span>{{ tail(t('c_shell_components.geodata_flag_queue.hover_after', 'for what it measures and how to read it.')) }}
                     </div>
                 </HelpBox>
             </div>
@@ -323,6 +323,7 @@
 
 <script setup>import HelpBox from '@/Components/Ui/HelpBox.vue';import { useLocaleFormat } from '@/composables/useLocaleFormat';
 const localeFmt = useLocaleFormat();
+import { tail } from '@/lib/joinText.js';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { csrfFetch } from '@/lib/csrf'

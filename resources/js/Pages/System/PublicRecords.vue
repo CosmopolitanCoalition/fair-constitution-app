@@ -11,6 +11,7 @@ const localeFmt = useLocaleFormat();
  * (R-09 — hidden entirely otherwise) · corrections render both entries
  * ("corrections append, never edit").
  */
+import { tail } from '@/lib/joinText.js';
 import { computed, ref } from 'vue';
 import { noneWord } from '@/lib/emptyValue.js';
 import { Link, router, useForm, usePage } from '@inertiajs/vue3';
@@ -215,8 +216,7 @@ function dateOf(iso) {
             </dl>
             <p class="civ-note frame-card-foot">
                 <CivicChip tone="info" icon="lock">{{ t('c_system.public_records.append_only_title', 'This record is append-only.') }}</CivicChip>
-                {{ t('c_system.public_records.append_only_a', 'Corrections append a superseding entry; nothing is deleted or rewritten. Every entry is sealed into the') }} <Link href="/system/audit-chain" class="prose-link">{{ t('c_system.public_records.chained_log_link', 'cryptographically chained audit log') }}</Link>
-                {{ t('c_system.public_records.append_only_b', 'at commit time.') }}
+                {{ t('c_system.public_records.append_only_a', 'Corrections append a superseding entry; nothing is deleted or rewritten. Every entry is sealed into the') }} <Link href="/system/audit-chain" class="prose-link">{{ t('c_system.public_records.chained_log_link', 'cryptographically chained audit log') }}</Link>{{ tail(t('c_system.public_records.append_only_b', 'at commit time.')) }}
             </p>
         </FrameCard>
 

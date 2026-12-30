@@ -1722,7 +1722,7 @@
                             bg-gray-900/90 border border-gray-700 text-gray-300 whitespace-nowrap">
                     <span class="pointer-events-none">
                         <template v-if="isSpaceHeld">
-                            <span class="text-cyan-400">{{ t('c_legislature_pages.districts.pan_mode', 'Pan mode') }}</span> {{ t('c_legislature_pages.districts.pan_release', '— release') }} <kbd class="bg-gray-700 px-0.5 rounded text-[10px]">{{ t('c_legislature_pages.districts.key_space', 'Space') }}</kbd> {{ t('c_legislature_pages.districts.pan_resume', 'to resume select') }}
+                            <span class="text-cyan-400">{{ t('c_legislature_pages.districts.pan_mode', 'Pan mode') }}</span> {{ t('c_legislature_pages.districts.pan_release', '— release') }} <kbd class="bg-gray-700 px-0.5 rounded text-[10px]">{{ t('c_legislature_pages.districts.key_space', 'Space') }}</kbd>{{ tail(t('c_legislature_pages.districts.pan_resume', 'to resume select')) }}
                         </template>
                         <template v-else>
                             <span class="text-blue-400">{{ t('c_legislature_pages.districts.hint_drag', 'Drag') }}</span> {{ t('c_legislature_pages.districts.hint_to_add', 'to add ·') }}

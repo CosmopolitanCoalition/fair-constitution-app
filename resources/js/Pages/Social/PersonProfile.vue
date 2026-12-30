@@ -19,6 +19,7 @@ const localeFmt = useLocaleFormat();
  * Shown in the one frame: the page head carries follow / message / edit, each tab panel is a set
  * of frame cards, every state is a chip with a word, and no form id or role code is shown.
  */
+import { tail } from '@/lib/joinText.js';
 import { computed, nextTick, ref, watch } from 'vue';
 import { noneWord } from '@/lib/emptyValue.js';
 import { Link, router, useForm, usePage } from '@inertiajs/vue3';
@@ -642,8 +643,7 @@ function submitWithdrawEndorsement() {
                     <FrameCard :title="t('c_gap_civic_social.person_profile.record_rides_title', 'The record rides along')">
                         <p>
                             {{ t('c_gap_civic_social.person_profile.record_rides_lead', 'Every candidacy carries the person\'s full public record with it, auto-attached, never editable by the candidate. It is the') }}
-                            <a href="#ppanel-record" class="prose-link" @click.prevent="selectTab('record', true)">{{ t('c_gap_civic_social.person_profile.record_tab_word', 'Record tab') }}</a>
-                            {{ t('c_gap_civic_social.person_profile.record_rides_tail', 'of this same profile.') }}
+                            <a href="#ppanel-record" class="prose-link" @click.prevent="selectTab('record', true)">{{ t('c_gap_civic_social.person_profile.record_tab_word', 'Record tab') }}</a>{{ tail(t('c_gap_civic_social.person_profile.record_rides_tail', 'of this same profile.')) }}
                         </p>
                         <template v-if="isOwner">
                             <h3 class="pp-h3">{{ t('c_gap_civic_social.person_profile.endorsement_requests_heading', 'Endorsement requests') }}</h3>

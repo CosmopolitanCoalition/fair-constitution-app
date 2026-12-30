@@ -8,6 +8,7 @@ const localeFmt = useLocaleFormat();
  * (host.authed) exactly as before. Read-write authority is never granted here: it is the
  * governed flow (Art. V §7).
  */
+import { tail } from '@/lib/joinText.js';
 import { computed, ref } from 'vue';
 import { noneWord } from '@/lib/emptyValue.js';
 import '../../../css/cga/secret-field.css'; // the key field (.wz-secret)
@@ -446,7 +447,7 @@ const forgetBrokerCred = (domain) => {
                     <CivicChip v-if="mirror.membership_state" tone="muted">{{ membershipWord(mirror.membership_state) }}</CivicChip>
                 </p>
                 <p>
-                    {{ t('c_jurisdictions.federation.mirror_1', 'This instance is a ') }}<strong>{{ t('c_jurisdictions.federation.mirror_ro', 'read-only mirror') }}</strong>{{ t('c_jurisdictions.federation.mirror_2', ' of host ') }}
+                    {{ t('c_jurisdictions.federation.mirror_1', 'This instance is a ') }}<strong>{{ t('c_jurisdictions.federation.mirror_ro', 'read-only mirror') }}</strong>{{ tail(t('c_jurisdictions.federation.mirror_2', ' of host ')) }}
                     <span class="fed-mono">{{ shortId(mirror.host_server_id) }}</span>{{ t('c_jurisdictions.federation.mirror_3', '. It is authoritative for nothing and accepts no constitutional filings.') }}
                 </p>
                 <p v-if="mirror.adopted_at" class="civ-note">{{ t('c_jurisdictions.federation.mirror_adopted', { when: localeFmt.dateTime(new Date(mirror.adopted_at)) }) }}</p>
@@ -490,7 +491,7 @@ const forgetBrokerCred = (domain) => {
                 <!-- Step 1 — host & credential -->
                 <div v-if="joinStep === 1" class="civ-form fed-form">
                     <p>
-                        {{ t('c_jurisdictions.federation.step1_body_1', 'Adopt this instance into an existing cluster as a ') }}<strong>{{ t('c_jurisdictions.federation.mirror_ro', 'read-only mirror') }}</strong>{{ t('c_jurisdictions.federation.step1_body_2', ' of its public records, authoritative for nothing. With a join key it is admitted at once; without one, a request is queued for the host operator to vouch.') }}
+                        {{ t('c_jurisdictions.federation.step1_body_1', 'Adopt this instance into an existing cluster as a ') }}<strong>{{ t('c_jurisdictions.federation.mirror_ro', 'read-only mirror') }}</strong>{{ tail(t('c_jurisdictions.federation.step1_body_2', ' of its public records, authoritative for nothing. With a join key it is admitted at once; without one, a request is queued for the host operator to vouch.')) }}
                     </p>
                     <label class="field">
                         <span class="field-label">{{ t('c_jurisdictions.federation.lbl_host_url', 'Host URL') }}</span>
@@ -545,10 +546,10 @@ const forgetBrokerCred = (domain) => {
 
                 <!-- Step 4 — review & submit -->
                 <div v-else class="civ-form fed-form">
-                    <p>{{ t('c_jurisdictions.federation.review_1', 'You will become a ') }}<strong>{{ t('c_jurisdictions.federation.mirror_ro', 'read-only mirror') }}</strong>{{ t('c_jurisdictions.federation.review_2', ' of ') }}<span class="fed-mono">{{ joinForm.host_url || noneWord() }}</span>{{ t('c_jurisdictions.federation.review_3', ', pulling its public records') }}<span v-if="joinScopeMode === 'subtree'">{{ t('c_jurisdictions.federation.review_scoped', ' (scoped to ') }}<span class="fed-mono">{{ joinForm.requested_scope_jurisdiction_id || noneWord() }}</span>)</span>.</p>
+                    <p>{{ t('c_jurisdictions.federation.review_1', 'You will become a ') }}<strong>{{ t('c_jurisdictions.federation.mirror_ro', 'read-only mirror') }}</strong>{{ tail(t('c_jurisdictions.federation.review_2', ' of ')) }}<span class="fed-mono">{{ joinForm.host_url || noneWord() }}</span>{{ t('c_jurisdictions.federation.review_3', ', pulling its public records') }}<span v-if="joinScopeMode === 'subtree'">{{ t('c_jurisdictions.federation.review_scoped', ' (scoped to ') }}<span class="fed-mono">{{ joinForm.requested_scope_jurisdiction_id || noneWord() }}</span>)</span>.</p>
                     <p>{{ t('c_jurisdictions.federation.review_geodata', 'Geodata:') }} <strong>{{ { already_have: t('c_jurisdictions.federation.geo_lbl_have', 'already have the archive'), pull_from_origin: t('c_jurisdictions.federation.geo_lbl_pull', 'pull from the origin'), skip: t('c_jurisdictions.federation.geo_lbl_skip', 'skip (text-only)') }[joinForm.geodata_posture] }}</strong>.</p>
                     <p>{{ t('c_jurisdictions.federation.review_admission', 'Admission:') }} <strong>{{ joinForm.join_key ? t('c_jurisdictions.federation.admission_onestep', 'one-step (join key supplied)') : t('c_jurisdictions.federation.admission_vouch', 'request a vouch') }}</strong>.</p>
-                    <p>{{ t('c_jurisdictions.federation.review_you', 'You ') }}<strong>{{ joinForm.requested_relation === 'co_member' ? t('c_jurisdictions.federation.will', 'will') : t('c_jurisdictions.federation.will_not', 'will not') }}</strong>{{ t('c_jurisdictions.federation.review_pursue', ' pursue read-write afterward.') }}</p>
+                    <p>{{ t('c_jurisdictions.federation.review_you', 'You ') }}<strong>{{ joinForm.requested_relation === 'co_member' ? t('c_jurisdictions.federation.will', 'will') : t('c_jurisdictions.federation.will_not', 'will not') }}</strong>{{ tail(t('c_jurisdictions.federation.review_pursue', ' pursue read-write afterward.')) }}</p>
                     <span v-if="joinForm.errors.host_url" class="field-error">{{ joinForm.errors.host_url }}</span>
                     <span v-if="joinForm.errors.requested_scope_jurisdiction_id" class="field-error">{{ joinForm.errors.requested_scope_jurisdiction_id }}</span>
                 </div>
@@ -650,7 +651,7 @@ const forgetBrokerCred = (domain) => {
                 </ul>
 
                 <p class="civ-note">
-                    {{ t('c_jurisdictions.federation.console_foot_1', 'Approving an adoption admits a ') }}<strong>{{ t('c_jurisdictions.federation.mirror_ro', 'read-only mirror') }}</strong>{{ t('c_jurisdictions.federation.console_foot_2', ' (authoritative for nothing). Read-write is a separate ') }}<strong>{{ t('c_jurisdictions.federation.console_foot_governed', 'governed') }}</strong>{{ t('c_jurisdictions.federation.console_foot_3', ' grant, decided by the jurisdiction\'s standing government (Art. V §7) or, where there is none, the de-facto operator board, not a console click.') }}
+                    {{ t('c_jurisdictions.federation.console_foot_1', 'Approving an adoption admits a ') }}<strong>{{ t('c_jurisdictions.federation.mirror_ro', 'read-only mirror') }}</strong>{{ t('c_jurisdictions.federation.console_foot_2', ' (authoritative for nothing). Read-write is a separate ') }}<strong>{{ t('c_jurisdictions.federation.console_foot_governed', 'governed') }}</strong>{{ tail(t('c_jurisdictions.federation.console_foot_3', ' grant, decided by the jurisdiction\'s standing government (Art. V §7) or, where there is none, the de-facto operator board, not a console click.')) }}
                 </p>
             </div>
         </FrameCard>

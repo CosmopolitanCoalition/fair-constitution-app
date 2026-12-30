@@ -12,6 +12,7 @@
  * (Auth/Register adapts its display-name field when an invite is in flight). This page only
  * opens doors: /register, /login, or look around.
  */
+import { tail } from '@/lib/joinText.js';
 import { Head } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -162,7 +163,7 @@ const memberLine = computed(() => {
                         <strong>{{ t('c_front.landing.honest_browse_strong', 'Browse everything') }}</strong>{{ after(t('c_front.landing.honest_browse_body', 'every place on Earth, every record, every election, every law.')) }}
                     </li>
                     <li>
-                        <strong>{{ t('c_front.landing.honest_voice_strong', 'When you want a voice') }}</strong>, {{ t('c_front.landing.honest_voice_mid', 'to speak on the record, vote, or run for office,') }} <a href="/register">{{ t('c_front.landing.honest_voice_link', 'create an account') }}</a> {{ t('c_front.landing.honest_voice_after', 'and say where you live. Living somewhere is the only requirement there is.') }}
+                        <strong>{{ t('c_front.landing.honest_voice_strong', 'When you want a voice') }}</strong>, {{ t('c_front.landing.honest_voice_mid', 'to speak on the record, vote, or run for office,') }} <a href="/register">{{ t('c_front.landing.honest_voice_link', 'create an account') }}</a>{{ tail(t('c_front.landing.honest_voice_after', 'and say where you live. Living somewhere is the only requirement there is.')) }}
                     </li>
                 </ul>
                 <p class="citation" style="margin-block-start: var(--space-3)">

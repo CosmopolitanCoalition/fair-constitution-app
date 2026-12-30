@@ -5,6 +5,7 @@ const localeFmt = useLocaleFormat();
 // apply tier and live status. Secrets are surfaced as configured?/dev-default? only —
 // their values never reach this page. Edit/apply controls are a later increment
 // (Tier-A instant edits, then the Tier-B host-apply supervisor + credential pass).
+import { tail } from '@/lib/joinText.js';
 import { computed, reactive, ref, onMounted, onBeforeUnmount } from 'vue';
 import { noneWord } from '@/lib/emptyValue.js';
 import { router, usePage } from '@inertiajs/vue3';
@@ -275,7 +276,7 @@ const fmtDate = (iso) => (iso ? localeFmt.date(new Date(iso)) : noneWord());
             <section class="app-setting-card" aria-labelledby="ops-apply-h">
                 <h2 id="ops-apply-h">{{ t('c_operator_pages.operations.apply_restart_title', 'Apply restart-tier changes: LiveKit networking') }}</h2>
                 <p class="muted">
-                    {{ t('c_operator_pages.operations.apply_restart_before', 'These knobs are env-baked, so applying rewrites') }} <code data-no-i18n>.env</code> {{ t('c_operator_pages.operations.apply_restart_mid', "and recreates the container, which the app can't do from inside itself. A host-side supervisor does it: run") }}
+                    {{ t('c_operator_pages.operations.apply_restart_before', 'These knobs are env-baked, so applying rewrites') }} <code data-no-i18n>.env</code>{{ tail(t('c_operator_pages.operations.apply_restart_mid', "and recreates the container, which the app can't do from inside itself. A host-side supervisor does it: run")) }}
                     <code data-no-i18n>python3 scripts/ops/infra_supervisor.py</code> {{ t('c_operator_pages.operations.apply_restart_after', 'on the host first (see the LiveKit runbook). No secrets are applyable here.') }}
                 </p>
 
@@ -295,7 +296,7 @@ const fmtDate = (iso) => (iso ? localeFmt.date(new Date(iso)) : noneWord());
             </section>
 
             <p class="app-setting-card" role="note">
-                {{ t('c_operator_pages.operations.footer_before', 'Instant-tier knobs are edited in place (applied on the next request). Restart-tier LiveKit networking is applied via the host supervisor above. Secret rotation is intentionally not yet wired. It is gated on the credential-security pass; rotate via') }} <code data-no-i18n>matrix:setup</code> {{ t('c_operator_pages.operations.footer_after', 'for now.') }}
+                {{ t('c_operator_pages.operations.footer_before', 'Instant-tier knobs are edited in place (applied on the next request). Restart-tier LiveKit networking is applied via the host supervisor above. Secret rotation is intentionally not yet wired. It is gated on the credential-security pass; rotate via') }} <code data-no-i18n>matrix:setup</code>{{ tail(t('c_operator_pages.operations.footer_after', 'for now.')) }}
             </p>
         </template>
     </NodeFrame>

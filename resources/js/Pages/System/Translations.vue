@@ -432,7 +432,7 @@ onUnmounted(() => { if (pkgTimer) clearInterval(pkgTimer); });
             <p class="gloss">
                 {{ t('c_system.translations.matrix_gloss_a', 'Six kinds of content per language. A cell shows how complete it is and where it sits in the lifecycle.') }} <strong>{{ totals.mapped }}</strong> {{ t('c_system.translations.matrix_gloss_b', 'languages are registered and') }}
                 <strong>{{ totals.translated }}</strong> {{ t('c_system.translations.matrix_gloss_c', 'are marked for translation; the') }}
-                {{ totals.shown }} {{ t('c_system.translations.matrix_gloss_d', 'with catalogs on this instance are shown. A row of dashes for the rest would bury these.') }}
+                {{ totals.shown }}{{ tail(t('c_system.translations.matrix_gloss_d', 'with catalogs on this instance are shown. A row of dashes for the rest would bury these.')) }}
             </p>
 
             <div class="tlegend">
@@ -544,7 +544,7 @@ onUnmounted(() => { if (pkgTimer) clearInterval(pkgTimer); });
             </p>
             <p><code data-no-i18n>node scripts/i18n/check.mjs</code></p>
             <p class="muted">
-                {{ t('c_system.translations.not_measured_a', 'It writes') }} <code data-no-i18n>resources/js/i18n/coverage.json</code> {{ t('c_system.translations.not_measured_b', 'and exits non-zero while any language is behind.') }}
+                {{ t('c_system.translations.not_measured_a', 'It writes') }} <code data-no-i18n>resources/js/i18n/coverage.json</code>{{ tail(t('c_system.translations.not_measured_b', 'and exits non-zero while any language is behind.')) }}
             </p>
         </Card>
 
@@ -618,7 +618,7 @@ onUnmounted(() => { if (pkgTimer) clearInterval(pkgTimer); });
                         </template>
                     </DataTable>
                     <p class="muted">
-                        {{ t('c_system.translations.findings_run_a', 'Run') }} <code data-no-i18n>node scripts/i18n/check.mjs</code> {{ t('c_system.translations.findings_run_b', 'for the per-key detail behind each code.') }}
+                        {{ t('c_system.translations.findings_run_a', 'Run') }} <code data-no-i18n>node scripts/i18n/check.mjs</code>{{ tail(t('c_system.translations.findings_run_b', 'for the per-key detail behind each code.')) }}
                     </p>
                 </template>
             </Card>
@@ -672,7 +672,7 @@ onUnmounted(() => { if (pkgTimer) clearInterval(pkgTimer); });
 
             <template v-else>
                 <p class="muted" v-if="!viewer.authed">
-                    <Link href="/register">{{ t('c_system.translations.sign_up', 'Sign up') }}</Link> {{ t('c_system.translations.sign_up_after', 'and set the languages you read on your profile to start verifying.') }}
+                    <Link href="/register">{{ t('c_system.translations.sign_up', 'Sign up') }}</Link>{{ tail(t('c_system.translations.sign_up_after', 'and set the languages you read on your profile to start verifying.')) }}
                 </p>
                 <p class="muted" v-else>
                     {{ t('c_system.translations.add_langs_profile', 'Add the languages you read on your profile to start verifying. The queue is gated to readers so a translation is only ever settled by people who can judge it.') }}
