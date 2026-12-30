@@ -196,6 +196,88 @@ class FirstStartHandoverTest extends TestCase
         $this->assertNull($this->fsRun('box')?->handover_hash);
     }
 
+    /** The screen offered, the phone took the run and made the owner. Answers the owner and the token of the screen. */
+    private function ownerMadeOnThePhone(string $signIn = 'pair'): array
+    {
+        Schema::dropIfExists('device_pairings');
+        foreach (['2026_11_02_120000_create_personal_workspace_tables', '2026_12_17_120000_create_device_pairings'] as $m) {
+            (require base_path("database/migrations/$m.php"))->up();
+        }
+        $code = (string) $this->offer();
+        $screen = $this->token();
+        $this->fsSecondDevice();
+        $this->take($code)->assertOk();
+        $id = (string) Str::uuid();
+        DB::table('users')->insert(['id' => $id, 'name' => 'Ann', 'email' => 'ann@example.test', 'password' => 'x', 'is_operator' => true, 'created_at' => now(), 'updated_at' => now()]);
+        DB::table('instance_settings')->update(['first_run_owner_id' => $id]);
+        app(\App\Services\Node\FirstRun::class)->remember(['owner_sign_in' => $signIn]);
+        app(\App\Services\FirstStart\FirstStart::class)->adopt(\App\Models\User::query()->findOrFail($id));
+
+        return [$id, $screen];
+    }
+
+    public function test_the_screen_that_showed_the_code_connects_by_itself_when_the_setup_ends_on_the_phone(): void
+    {
+        [$id, $screen] = $this->ownerMadeOnThePhone();
+        $this->assertNotNull($this->fsRun('person:'.$id)->handover_by);
+
+        // While the phone goes on, the screen waits and shows no code. Another device gets the code page.
+        $this->device($screen);
+        $this->get('/pair')->assertInertia(fn (Assert $p) => $p->component('Flows/Held', false)->where('connects', true)->etc());
+        $this->getJson('/pair/screen')->assertOk()->assertJsonPath('waiting', true);
+        $this->get('/pair?code=1')->assertInertia(fn (Assert $p) => $p->component('Device/Pair', false)->etc());
+        $this->fsSecondDevice();
+        $this->get('/pair')->assertInertia(fn (Assert $p) => $p->component('Device/Pair', false)->etc());
+
+        DB::table('flow_runs')->update(['finished_at' => now()]);
+        $this->get('/pair')->assertInertia(fn (Assert $p) => $p->component('Device/Pair', false)->etc());
+        $this->assertGuest();
+        // The same screen from outside the home network gets nothing.
+        $this->device($screen);
+        $this->get('/pair', ['CF-Ray' => 'abc'])->assertInertia(fn (Assert $p) => $p->component('Device/Pair', false)->etc());
+        $this->assertGuest();
+
+        $this->getJson('/pair/screen')->assertOk()->assertJsonPath('waiting', false);
+        $this->get('/pair')->assertRedirect('/workspace')->assertCookie(\App\Services\Devices\DeviceDisplay::COOKIE);
+        $this->assertAuthenticatedAs(\App\Models\User::query()->findOrFail($id));
+        $this->assertSame(1, DB::table('device_pairings')->where('user_id', $id)->where('status', 'paired')->count(), 'it is in the list of devices');
+
+        // It works once.
+        $this->device($screen);
+        $this->get('/pair')->assertInertia(fn (Assert $p) => $p->component('Device/Pair', false)->etc());
+        $this->assertGuest();
+    }
+
+    public function test_the_screen_shows_its_code_when_the_owner_chose_another_way_or_the_setup_ended_long_ago(): void
+    {
+        [, $screen] = $this->ownerMadeOnThePhone('password');
+        DB::table('flow_runs')->update(['finished_at' => now()]);
+        $this->device($screen);
+        $this->get('/pair')->assertInertia(fn (Assert $p) => $p->component('Device/Pair', false)->etc());
+        app(\App\Services\Node\FirstRun::class)->remember(['owner_sign_in' => 'pair']);
+        DB::table('flow_runs')->update(['finished_at' => now()->subHours(25)]);
+        $this->get('/pair')->assertInertia(fn (Assert $p) => $p->component('Device/Pair', false)->etc());
+        $this->assertGuest();
+    }
+
+    public function test_the_language_of_the_installer_is_the_language_of_the_first_start(): void
+    {
+        config(['app.setup_locale' => 'es']);
+        $this->get('/first-start', ['Accept-Language' => 'en'])
+            ->assertInertia(fn (Assert $p) => $p->component('Flows/Run', false)->where('box_language.code', 'es')->where('box_language.name', 'Español')->etc());
+        $this->assertSame('es', app()->getLocale());
+        // Another choice in the first start wins on the next device.
+        $this->fsAnswer('language', ['locale' => 'fr'])->assertOk();
+        $this->fsSecondDevice();
+        $this->get('/first-start', ['Accept-Language' => 'en']);
+        $this->assertSame('fr', app()->getLocale());
+        // A language the app does not have counts as none.
+        config(['app.setup_locale' => 'xx']);
+        $this->fsSecondDevice();
+        $this->get('/first-start', ['Accept-Language' => 'de']);
+        $this->assertSame('de', app()->getLocale());
+    }
+
     public function test_the_migration_adds_the_columns_to_a_table_made_before(): void
     {
         $migration = require base_path('database/migrations/2026_12_28_160000_flow_runs_hand_over_to_a_phone.php');

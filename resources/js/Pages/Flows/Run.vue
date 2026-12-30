@@ -102,6 +102,8 @@ const props = defineProps({
     completion: { type: Object, default: null },
     // Lane GF7: the name of the box, from the host of the flow (the first start shows it).
     box_name: { type: String, default: null },
+    // The language chosen in the installer of the box, { code, name }, while the first start has not kept one.
+    box_language: { type: Object, default: null },
     // Lane T1: the grand tour plays this flow: { flow, script, index, of, prev, next, chapter, chapters }. Null: no tour.
     tour: { type: Object, default: null },
 })
@@ -342,14 +344,32 @@ if (welcome) {
 }
 
 /* The person begins: the overlay step goes away, sound may start, the first caption is said. */
-function begin() {
-    if (started.value) return
+let beginning = false
+async function begin({ askLanguage = false } = {}) {
+    if (started.value || beginning) return
+    beginning = true
+    // In the touch itself: a browser starts sound only then.
     sound.unlockAudio()
-    started.value = true
     heard.value = true
     if (soundState.value.all) sound.chime()
-    // The greeting starts after the chime has rung out.
-    setTimeout(() => sayStep(currentCaption()), soundState.value.all ? 1300 : 0)
+    // The opening screen is the greeting. The hero step holds the same words, so beginning goes past it,
+    // and past the language step when the installer of the box asked for the language already.
+    const greeted = Boolean(step.value?.hero)
+    const greeting = greeted ? currentCaption() : ''
+    try {
+        if (greeted) await nav.next()
+        const code = props.box_language?.code
+        const kept = answers.value.language?.locale
+        if (code && !askLanguage && state.at === 'language' && (!kept || kept === code)) {
+            if (!kept) await nav.keep('language', { locale: code })
+            await nav.next()
+        }
+    } catch { /* the error line of the step shows */ }
+    started.value = true
+    beginning = false
+    // The voice starts after the chime has rung out.
+    const line = () => [step.value?.hero ? '' : greeting, currentCaption()].filter(Boolean).join(' ')
+    setTimeout(() => sayStep(line()), soundState.value.all ? 1300 : 0)
     nextTick(() => { readStep(); focusEntry(); announceStep() })
 }
 
@@ -433,6 +453,7 @@ const flow = computed(() => {
             get sound() { return soundState.value },
             get signedIn() { return signedIn.value },
             boxName: props.box_name,
+            boxLanguage: props.box_language,
             confirm: (fn) => { if (id) confirmers[id] = fn },
             signIn: () => { signedIn.value = true; nav.signIn() },
             begin,
@@ -637,6 +658,8 @@ watch(() => state.at, async () => {
     movedElsewhere = false
     tourRedrawn = null
     parkedShown.value = false
+    // Back to the greeting: the opening screen shows it again.
+    if (step.value?.hero && overlayView && !props.tour && !beginning) started.value = false
     await nextTick()
     readStep()
     if (stageEl.value) stageEl.value.scrollTop = 0
@@ -835,7 +858,7 @@ onBeforeUnmount(() => {
                 </section>
                 <section v-else-if="view" :key="tour ? state.at + ':' + tourDraw : state.at + (state.run?.live ? ':' + state.run.live : '')" class="fs-screen" :class="started ? (dir === 'back' ? 'in-back' : 'in-next') : ''" :aria-labelledby="titleId">
                     <p v-if="sampleOnly" class="fs-note" data-fs-sample>{{ t('practice_sample_screen') }}</p>
-                    <div :inert="sampleOnly"><component :is="view" :flow="flow" /></div>
+                    <div :inert="sampleOnly"><component :is="view" v-if="started" :flow="flow" /></div>
                     <!-- Lane D1: the source note of the step, a small disclosure. Closed until the person opens it. -->
                     <details v-if="source" class="fs-why">
                         <summary>{{ t('why_open') }}</summary>

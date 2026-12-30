@@ -141,7 +141,7 @@ function textOfNode(n) {
 }
 const press = async (node) => { await node.props.onClick?.({ target: node, currentTarget: node }); await settle(10); };
 async function begin(m) {
-    const tap = button(m, fs('tap_begin'));
+    const tap = m.find((n) => 'data-fs-begin' in n.props)[0];
     assert.ok(tap, 'the opening tap shows');
     await press(tap);
 }
@@ -164,6 +164,8 @@ for (const screen of ['phone', 'tv', 'monitor']) {
                 const where = `${variant}/${id} (${s.screen}) on ${screen}`;
                 // The opening tap first: over the page, on every load.
                 if (!byClass(m, 'fs-tap').length) problems.push(where + ': no opening tap');
+                // The greeting is the opening screen: beginning goes past the hero step.
+                if (s.hero) { m.unmount(); continue; }
                 await begin(m);
                 if (byClass(m, 'fs-tap').length) problems.push(where + ': the opening tap stayed');
                 if (m.errors.length) problems.push(where + ': ' + m.errors.map((e) => e.message).join('; '));
@@ -210,7 +212,7 @@ test('nothing is said under the opening tap; the first caption is said after the
     assert.ok(m.text().includes(fs('tap_note_silent')));
     await begin(m);
     assert.deepEqual(said, [], 'sound is off: the caption shows and nothing is said');
-    assert.ok(m.text().includes(fs('say_welcome')), 'the caption shows');
+    assert.ok(m.text().includes(fs('say_welcome') + ' ' + fs('say_language')), 'the caption shows');
     m.unmount();
 
     const run2 = runOf('box', 'welcome', {});
@@ -220,8 +222,40 @@ test('nothing is said under the opening tap; the first caption is said after the
     assert.deepEqual(said2, []);
     await begin(m2);
     await new Promise((r) => setTimeout(r, 1400));
-    assert.deepEqual(said2, [fs('say_welcome')], 'the greeting follows the chime');
+    assert.deepEqual(said2, [fs('say_welcome') + ' ' + fs('say_language')], 'the greeting follows the chime');
     m2.unmount();
+});
+
+test('the language of the installer is not asked again; Change asks; Back from the language shows the opening screen', async () => {
+    const open = async (answers = {}, at = 'welcome') => {
+        const run = runOf('box', at, answers);
+        const net = network(run);
+        const { Page } = await page(net, 'tv');
+        const m = mount(Page, { definition: DEF, run: { ...run }, box_language: { code: 'es', name: 'Espanol' } });
+        await settle(10);
+        return { m, net };
+    };
+    const a = await open();
+    assert.ok(a.m.text().includes('Language: Espanol'));
+    assert.ok(a.m.text().includes(fs('welcome_title')));
+    await begin(a.m);
+    assert.deepEqual(a.net.calls('/answer').map((c) => c.body), [{ step: 'language', answer: { locale: 'es' } }]);
+    assert.deepEqual(a.net.calls('/next').map((c) => c.body), [{ from: 'welcome' }, { from: 'language' }]);
+    assert.ok(a.m.text().includes(fs('look_title')));
+    a.m.unmount();
+
+    const b = await open();
+    await press(button(b.m, CAT['c_personal.vrt_change']));
+    assert.ok(b.m.text().includes(fs('language_title')), 'Change opens the language step');
+    await press(button(b.m, fs('btn_back')));
+    assert.equal(byClass(b.m, 'fs-tap').length, 1, 'Back shows the opening screen');
+    b.m.unmount();
+
+    const c = await open({ language: { locale: 'es' } }, 'colours');
+    assert.ok(!c.m.text().includes('Language: Espanol'), 'a reload in the middle asks nothing');
+    await begin(c.m);
+    assert.deepEqual(c.net.calls('/next'), []);
+    c.m.unmount();
 });
 
 test('Next asks the server, Skip sends skip, Back asks the server, and the last Next opens the page the server names', async () => {
@@ -233,7 +267,7 @@ test('Next asks the server, Skip sends skip, Back asks the server, and the last 
     await settle(10);
     await begin(m);
     const next = () => m.find((n) => n.props.id === 'fs-next')[0];
-    await press(next());
+    // One start screen: "Let's begin" goes past the greeting.
     assert.deepEqual(net.calls('/next').map((c) => c.body), [{ from: 'welcome' }]);
     assert.ok(m.text().includes(fs('language_title')), 'the language step shows');
     // The language screen took the language of the box as its answer (flow.data, then flow.answer).

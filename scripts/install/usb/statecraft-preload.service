@@ -1,0 +1,15 @@
+# Reads the programs of the screen into memory before the screen opens (scripts/install/usb/ready-preload.sh).
+[Unit]
+Description=Statecraft: getting the screen ready
+After=local-fs.target
+Before=statecraft-install-screen.service statecraft-kiosk.service
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh /opt/statecraft-ready/ready-preload.sh
+StandardOutput=journal+console
+TimeoutStartSec=90
+IOSchedulingClass=best-effort
+
+[Install]
+WantedBy=multi-user.target

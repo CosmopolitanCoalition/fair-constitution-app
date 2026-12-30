@@ -16,7 +16,7 @@
  *   hear(voice, tempo)                the voice sample of the voice step: POST /settings/voice-sounds/hear
  *                                     for a signed-in person, POST /api/flows/<id>/speak {sample} before.
  *
- * The browser starts audio only after a touch or a key, so the flow starts all sound at "Tap to begin".
+ * The browser starts audio only after a touch or a key, so the flow starts all sound at "Let's begin".
  */
 import { csrfHeaders } from '../lib/csrf.js';
 

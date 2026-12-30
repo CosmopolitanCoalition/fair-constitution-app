@@ -247,7 +247,7 @@ async function mountAt(def, at, device) {
     const { Page, keys } = await page(def, net, device);
     const m = mount(Page, { definition: def, run: { ...run }, signed_in: true, box_name: 'Sample box' });
     await settle(12);
-    const tap = byText(m, CAT['c_firststart.tap_begin']);
+    const tap = m.find((n) => 'data-fs-begin' in n.props)[0];
     if (tap) await press(tap);
     return { m, net, keys, run };
 }
@@ -297,6 +297,8 @@ for (const device of ['phone', 'tv', 'car']) {
             const path = pathOf(def);
             for (const at of path) {
                 const s = def.steps.find((x) => x.id === at);
+                // The opening screen is the greeting: beginning goes past the hero step (firstStartPageWalk.test.mjs).
+                if (s.hero && def.steps.some((x) => x.overlay)) continue;
                 const { m } = await mountAt(def, at, device);
                 const where = `${device} ${id}/${at}`;
                 if (m.errors.length) problems.push(where + ': ' + m.errors.map((e) => e.message).join('; '));

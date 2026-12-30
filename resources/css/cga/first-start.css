@@ -228,7 +228,10 @@ html.fs-on, html.fs-on body { height: 100%; overflow: hidden; overflow: clip; ov
   background: radial-gradient(60% 60% at 50% 40%, color-mix(in oklch, var(--gov-primary) 45%, var(--gov-bg)), var(--gov-bg)); }
 .fs-tap > * { flex-shrink: 0; max-width: 100%; }
 .fs-tap .brand-logo { width: min(8rem, 22vh); height: min(8rem, 22vh); animation: fs-breathe 5s ease-in-out infinite; }
-.fs-tap .word { margin: 0; font-family: var(--font-display); font-size: clamp(2.5rem, 1.5rem + 5vw, 3.75rem); line-height: 1; }
+.fs-tap .word { margin: 0; font-family: var(--font-display); font-weight: inherit; font-size: clamp(2rem, 1.25rem + 3.5vw, 3.25rem); line-height: 1.1; text-wrap: balance; }
+.fs-tap .lede { margin: 0; max-width: 34rem; font-size: 1.125rem; line-height: 1.4; }
+.fs-tap .fs-tap-lang { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .75rem; margin: 0; font-size: 1.125rem; }
+.fs-tap .fs-tap-lang .fs-btn { font-size: 1.125rem; padding: 0 1.25em; min-height: var(--fs-target); }
 .fs-tap .fs-btn { font-size: 1.25rem; padding: 0 2.2em; min-height: calc(var(--fs-target) * 1.2); }
 .fs-tap p.small { margin: 0; color: var(--gov-fg-muted); font-size: .875rem; }
 

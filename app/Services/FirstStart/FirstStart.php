@@ -194,6 +194,37 @@ class FirstStart
         return ! $settings->isSetupComplete() && FirstRun::open($settings);
     }
 
+    /** The language chosen in the installer of this box (.env CGA_SETUP_LANG), or null. */
+    public static function installerLanguage(): ?string
+    {
+        $set = config('app.setup_locale');
+
+        return is_string($set) && in_array($set, \App\Http\Middleware\SetLocale::supported(), true) ? $set : null;
+    }
+
+    /**
+     * The language of a box that has no account yet: the one kept in the first start, else the one of
+     * the installer. Null on any other box, so a visitor there gets the language of their browser.
+     */
+    public static function openLanguage(): ?string
+    {
+        $set = self::installerLanguage();
+        if ($set === null) {
+            return null;
+        }
+        try {
+            if (! self::boxOpen()) {
+                return null;
+            }
+            $settings = FirstRun::available() ? FirstRun::peek() : null;
+            $kept = $settings === null ? null : (FirstRun::record($settings)['language'] ?? null);
+
+            return is_string($kept) && in_array($kept, \App\Http\Middleware\SetLocale::supported(), true) ? $kept : $set;
+        } catch (\Throwable) {
+            return $set; // no database yet: this box is in its first start
+        }
+    }
+
     /** True when the box run has reached its end. */
     public static function boxFinished(): bool
     {
@@ -307,7 +338,7 @@ class FirstStart
             'holder' => 'person:'.$user->id, 'user_id' => (string) $user->id,
             'variant' => self::MODE_BOX,
             'updated_at' => now(),
-        ] + BoxClaim::cleared());
+        ] + BoxClaim::handedOver($box));
     }
 
     /**

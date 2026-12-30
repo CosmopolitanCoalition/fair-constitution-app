@@ -69,12 +69,15 @@ say "[pack 3/3] The image"
 kernel="$(ls "$R"/boot/vmlinuz-* | sort -V | tail -n 1)"
 initrd="$(ls "$R"/boot/initrd.img-* | sort -V | tail -n 1)"
 cp "$kernel" "$I/live/vmlinuz"; cp "$initrd" "$I/live/initrd.img"
+# The start lines show on the screen, so the person sees that the PC works.
 cat > "$I/boot/grub.cfg" <<'CFG'
 set default=0
 set timeout=3
 menuentry 'Install Statecraft on this PC' {
-    linux /live/vmlinuz boot=live quiet loglevel=3
+    echo 'Statecraft: reading the start files from the USB drive. This can take a minute.'
+    linux /live/vmlinuz boot=live loglevel=3
     initrd /live/initrd.img
+    echo 'Starting...'
 }
 CFG
 cat > "$I/boot/isolinux.cfg" <<'CFG'
@@ -84,14 +87,15 @@ timeout 30
 label statecraft
   menu label Install Statecraft on this PC
   kernel /live/vmlinuz
-  append boot=live initrd=/live/initrd.img quiet loglevel=3
+  append boot=live initrd=/live/initrd.img loglevel=3
 CFG
 # The parts of the Debian installer that this stick does not use are left out.
 drop=""
 for d in $(xorriso -indev /base.iso -find / -maxdepth 1 -type d 2>/dev/null | tr -d "'"); do
   case "$d" in /pool|/dists|/install.amd|/install|/firmware|/doc|/pics|/css|/tools) drop="$drop $d" ;; esac
 done
-img="$O/$name"
+# With an image folder the image is written straight there, so the work volume needs no room for it.
+if [ -d /img ]; then img="/img/$name.part"; else img="$O/$name"; fi
 rm -f "$img"
 # shellcheck disable=SC2086
 xorriso -indev /base.iso -outdev "$img" -boot_image any replay -volid STATECRAFT \
@@ -101,10 +105,7 @@ xorriso -indev /base.iso -outdev "$img" -boot_image any replay -volid STATECRAFT
   -map "$I/live" /live \
   -map "$I/statecraft" /statecraft >/work/xorriso.log 2>&1 || { tail -n 8 /work/xorriso.log >&2; echo "ready-pack: the image could not be written (xorriso)" >&2; exit 1; }
 if [ -d /img ]; then
-  say "      copying the image to its folder"
-  cp "$img" "/img/$name.part" && mv -f "/img/$name.part" "/img/$name" \
-    || { rm -f "/img/$name.part"; echo "ready-pack: the image could not be copied to its folder (is the drive full?). It stays at $img" >&2; exit 1; }
+  mv -f "$img" "/img/$name"
   ( cd /img && sha256sum "$name" > "$name.sha256" )
-  rm -f "$img"
 fi
 say "The image is ready: $name"

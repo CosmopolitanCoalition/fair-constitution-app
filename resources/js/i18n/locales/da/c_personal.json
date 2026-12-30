@@ -7393,7 +7393,7 @@
   "ogd_outside_5": "Tryk på Kontrollér nu. Når siden viser Kan nås, kan din server åbnes uden for dit hjem.",
   "ogd_outside_note": "Du skal have et domænenavn i din konto hos tunneludbyderen. Hver vej ind fører kun til login-siden. Ingen får en konto af den.",
   "ogd_outside_title": "Slå adgang udefra til",
-  "ogd_signin_1": "Den første side siger Velkommen til Statecraft. Vælg Tryk for at begynde, og derefter dit sprog, lyst eller mørkt, farverne, tekststørrelsen og lydene. Du kan ændre hvert valg senere.",
+  "ogd_signin_1": "Den første side siger Velkommen til Statecraft. Vælg Lad os begynde, og derefter dit sprog, lyst eller mørkt, farverne, tekststørrelsen og lydene. Du kan ændre hvert valg senere.",
   "ogd_signin_2": "Vælg, hvordan assistenten hjælper: den taler med dig, eller den er stille og viser sine ord.",
   "ogd_signin_3": "Vælg Start ny. De to andre valgmuligheder forbinder denne server med en server hjemme eller gendanner en sikkerhedskopi.",
   "ogd_signin_4": "Skriv dit navn, og angiv, at du er den første person her. Vælg så, hvordan du logger ind næste gang: låsen på din enhed, denne enhed forbliver logget ind, eller en e-mailadresse og en adgangskode.",

@@ -289,6 +289,28 @@ final class BoxClaim
         DB::table(FlowRuns::TABLE)->where('id', $runId)->update(self::cleared());
     }
 
+    /**
+     * The columns of a run handed to its first person. When another device ended the setup, the screen that
+     * offered the run stays named (handover_by), so that screen can connect by itself (FirstStart\SetupScreen).
+     *
+     * @return array<string, mixed>
+     */
+    public static function handedOver(object $row): array
+    {
+        $out = self::cleared();
+        if (! empty($row->handover_by) && ! empty($row->claim_hash) && $row->handover_by !== $row->claim_hash) {
+            unset($out['handover_by']);
+        }
+
+        return $out;
+    }
+
+    /** True when this device, on the home network, is the screen that offered the run. */
+    public static function offered(Request $request, object $row): bool
+    {
+        return self::tokenOf($request, $row->handover_by ?? null) !== null && StartPointAccess::local($request);
+    }
+
     /** The columns of a run with no claim and no hand-over. @return array<string, mixed> */
     public static function cleared(): array
     {

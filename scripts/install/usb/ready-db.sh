@@ -73,6 +73,8 @@ B="$B" FRESH=1 PG_CONTAINER="$PGC" APP_CONTAINER=none REF_SPEC="$CODE/scripts/ba
 fi
 
 say "[db 4/4] Closing the database"
+# Every row is marked as final here, once. Else each box does this work itself in its first days, on its own disk.
+docker exec "$PGC" psql -U fc_user -d fair_constitution -q -c 'vacuum (freeze, analyze)' || die "the database could not be cleaned"
 docker exec "$PGC" psql -U fc_user -d fair_constitution -q -c 'checkpoint' || true
 docker stop -t 600 "$PGC" >/dev/null || die "the database did not stop"
 docker logs --tail 5 "$PGC" 2>&1 | grep -q 'database system is shut down' || die "the database was not shut down cleanly"

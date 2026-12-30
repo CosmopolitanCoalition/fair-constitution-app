@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Services\Devices\CarGlance;
 use App\Services\Devices\DeviceDisplay;
 use App\Services\Devices\DevicePairing;
+use App\Services\FirstStart\SetupScreen;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -52,6 +53,21 @@ class DevicePairController extends Controller
             }
         }
 
+        // The screen that showed the QR code of the setup connects by itself when the setup ends on the phone.
+        // ?code=1 is the way out: the person wants a code now.
+        $setup = app(SetupScreen::class);
+        if (! $request->boolean('code')) {
+            $state = $setup->state($request);
+            if ($state === 'waiting') {
+                return Inertia::render('Flows/Held', ['go_on_here' => false, 'connects' => true]);
+            }
+            if ($state === 'ready' && ($in = $setup->connect($request)) !== null) {
+                $this->claimBox($request, $in['key_id']);
+
+                return redirect($in['to'])->withCookie($this->display->cookie($in['key']));
+            }
+        }
+
         // A value given as a list (?kind[]=x) is not text. It counts as absent.
         $text = fn (string $name, string $default = ''): string => is_string($v = $request->query($name)) ? $v : $default;
 
@@ -77,6 +93,12 @@ class DevicePairController extends Controller
         }
 
         return $response;
+    }
+
+    /** The waiting screen of a setup asks whether it may connect now. The page /pair does it. */
+    public function screen(Request $request, SetupScreen $setup): JsonResponse
+    {
+        return response()->json(['waiting' => $setup->state($request) === 'waiting'])->header('Cache-Control', 'no-store');
     }
 
     /**

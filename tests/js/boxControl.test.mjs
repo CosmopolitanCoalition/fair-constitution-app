@@ -136,7 +136,7 @@ test('with no helper the page says so and sends nothing; a device that may not s
     practice.m.unmount();
 });
 
-test('the controls are on the first two screens and on the sound screen, and Enter works them there', () => {
+test('the controls are on the first screen and on the sound screen, and Enter works them there', () => {
     for (const step of ['TapToBegin', 'Welcome']) assert.match(read(`resources/js/Pages/FirstStart/steps/${step}.vue`), /<BoxSetupHelp :flow="props\.flow" \/>/);
     assert.match(read('resources/js/Pages/FirstStart/steps/SoundsAndWords.vue'), /<BoxSetupHelp :flow="props\.flow" only="sound" \/>/);
     assert.match(read('resources/js/Pages/Flows/Run.vue'), /closest\?\.\('\.fs-sound, \[data-fs-own-keys\]'\)/);

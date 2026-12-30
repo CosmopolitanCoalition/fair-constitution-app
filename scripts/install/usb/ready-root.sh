@@ -104,13 +104,13 @@ if [ ! -f "$M/code" ]; then
 fi
 
 # The programs of the stick and of the first start. They are small, so every run writes them again.
-for f in ready-start.sh ready-install.sh ready-server.py ready-page.html ready-words.json ready-screen.sh ready-text.sh; do
+for f in ready-start.sh ready-install.sh ready-server.py ready-page.html ready-words.json ready-screen.sh ready-text.sh ready-preload.sh; do
   tr -d '\r' < "/usb/$f" > "$R/opt/statecraft-ready/$f"; chmod 755 "$R/opt/statecraft-ready/$f"
 done
-for u in statecraft-ready.service statecraft-install.service statecraft-install-screen.service; do
+for u in statecraft-ready.service statecraft-install.service statecraft-install-screen.service statecraft-preload.service; do
   tr -d '\r' < "/usb/$u" | sed "s/@ACCOUNT@/$account/g" > "$R/etc/systemd/system/$u"
 done
-in_root systemctl enable statecraft-ready.service statecraft-install.service statecraft-install-screen.service >/dev/null 2>&1
+in_root systemctl enable statecraft-ready.service statecraft-install.service statecraft-install-screen.service statecraft-preload.service >/dev/null 2>&1
 
 if [ ! -f "$M/screen" ]; then
   say "[root 4/6] The screen of the box"

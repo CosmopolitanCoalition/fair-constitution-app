@@ -80,6 +80,9 @@ return [
 
     'locale' => env('APP_LOCALE', 'en'),
 
+    // The language chosen in the installer of this box (get-started.sh keeps it in .env). The first start uses it.
+    'setup_locale' => env('CGA_SETUP_LANG'),
+
     'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
 
     'faker_locale' => env('APP_FAKER_LOCALE', 'en_US'),

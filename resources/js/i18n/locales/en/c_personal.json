@@ -3704,7 +3704,7 @@
   "ogd_install_7": "If no page opens, type localhost:8080/setup into the browser on that computer.",
   "ogd_install_note": "On another device in your home, use the name or the local address of the box computer in place of localhost.",
   "ogd_signin_title": "First start",
-  "ogd_signin_1": "The first page says Welcome to Statecraft. Choose Tap to begin, and then your language, light or dark, the colours, the text size and the sounds. You can change each choice later.",
+  "ogd_signin_1": "The first page says Welcome to Statecraft. Choose Let's begin, and then your language, light or dark, the colours, the text size and the sounds. You can change each choice later.",
   "ogd_signin_2": "Choose how the assistant helps: it talks with you, or it stays quiet and shows its words.",
   "ogd_signin_3": "Choose Start new. The other two choices link this box to a box at home, or bring back a backup.",
   "ogd_signin_4": "Type your name and say that you are the first person here. Then choose how you sign in next time: the lock of your device, this device kept signed in, or an email address and a password.",

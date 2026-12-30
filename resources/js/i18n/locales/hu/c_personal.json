@@ -7393,7 +7393,7 @@
   "ogd_outside_5": "Nyomja meg az Ellenőrzés most gombot. Ha az oldal azt írja, hogy Elérhető, a szervere az otthonán kívülről is megnyílik.",
   "ogd_outside_note": "Szüksége lesz egy domainnévre az alagút szolgáltatójánál lévő fiókjában. Minden bejárat csak a bejelentkezési oldalra vezet. Ettől senki sem kap fiókot.",
   "ogd_outside_title": "Kapcsolja be a külső elérést",
-  "ogd_signin_1": "Az első oldalon ez áll: Üdvözli a Statecraft. Válassza a Koppintson a kezdéshez lehetőséget, majd a nyelvet, a világos vagy sötét megjelenést, a színeket, a szövegméretet és a hangokat. Később mindegyik választását módosíthatja.",
+  "ogd_signin_1": "Az első oldalon ez áll: Üdvözli a Statecraft. Válassza a Kezdés lehetőséget, majd a nyelvet, a világos vagy sötét megjelenést, a színeket, a szövegméretet és a hangokat. Később mindegyik választását módosíthatja.",
   "ogd_signin_2": "Válassza ki, hogyan segítsen az asszisztens: beszél Önnel, vagy csendben marad, és írásban jeleníti meg a szavait.",
   "ogd_signin_3": "Válassza az Új kezdése lehetőséget. A másik két lehetőség összekapcsolja ezt a szervert egy otthoni szerverrel, vagy visszaállít egy biztonsági mentést.",
   "ogd_signin_4": "Írja be a nevét, és jelezze, hogy Ön itt az első személy. Ezután válassza ki, hogyan jelentkezik be legközelebb: az eszköze zárolásával, ezen az eszközön bejelentkezve maradva, vagy e-mail-címmel és jelszóval.",

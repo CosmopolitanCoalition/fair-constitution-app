@@ -7393,7 +7393,7 @@
   "ogd_outside_5": "Appuyez sur Vérifier maintenant. Quand la page indique Joignable, votre boîtier s'ouvre depuis l'extérieur de chez vous.",
   "ogd_outside_note": "Il vous faut un nom de domaine dans votre compte chez le fournisseur de tunnel. Chaque voie d'entrée ne mène qu'à la page de connexion. Personne n'en tire un compte.",
   "ogd_outside_title": "Activer l'accès de l'extérieur",
-  "ogd_signin_1": "La première page dit Bienvenue dans Statecraft. Choisissez Appuyer pour commencer, puis votre langue, le mode clair ou sombre, les couleurs, la taille du texte et les sons. Vous pourrez changer chaque choix plus tard.",
+  "ogd_signin_1": "La première page dit Bienvenue dans Statecraft. Choisissez Commencer, puis votre langue, le mode clair ou sombre, les couleurs, la taille du texte et les sons. Vous pourrez changer chaque choix plus tard.",
   "ogd_signin_2": "Choisissez comment l'assistant aide : il vous parle, ou il reste silencieux et affiche ses paroles à l'écran.",
   "ogd_signin_3": "Choisissez Commencer à neuf. Les deux autres choix relient ce boîtier à un boîtier de la maison, ou restaurent une sauvegarde.",
   "ogd_signin_4": "Saisissez votre nom et indiquez que vous êtes la première personne ici. Choisissez ensuite comment vous vous connecterez la prochaine fois : le verrouillage de votre appareil, cet appareil gardé connecté, ou une adresse e-mail et un mot de passe.",

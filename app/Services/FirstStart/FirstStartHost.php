@@ -111,7 +111,14 @@ final class FirstStartHost extends FlowHost
     {
         $settings = FirstRun::peek();
 
-        return ['box_name' => $settings !== null && FirstRun::named($settings) ? (string) $settings->instance_name : null];
+        // The language of the installer is not asked again: the opening screen shows it with "Change".
+        $language = $holder->user === null ? FirstStart::installerLanguage() : null;
+
+        return [
+            'box_name' => $settings !== null && FirstRun::named($settings) ? (string) $settings->instance_name : null,
+            'box_language' => $language === null ? null
+                : ['code' => $language, 'name' => (string) (config('locales.locales.'.$language.'.endonym') ?: $language)],
+        ];
     }
 
     public function path(array $def): ?string

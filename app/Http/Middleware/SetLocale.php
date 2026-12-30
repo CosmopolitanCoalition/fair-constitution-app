@@ -12,6 +12,7 @@ use Symfony\Component\HttpFoundation\Response;
  * app()->getLocale()) agree on first paint. Resolution order:
  *   1. the authenticated user's stored locale,
  *   2. a guest's session choice (POST /locale),
+ *      then, while the box has no account, the language of its installer or first start,
  *   3. Accept-Language negotiated against the supported product locales,
  *   4. English.
  * Registered BEFORE HandleInertiaRequests. `en-XA` (the pseudo-locale QA tool)
@@ -76,6 +77,17 @@ class SetLocale
         $session = $request->hasSession() ? $request->session()->get('locale') : null;
         if ($this->isSupported($session)) {
             return (string) $session;
+        }
+
+        // A box in its first start speaks the language chosen in its installer, or in the first start itself.
+        $box = \App\Services\FirstStart\FirstStart::openLanguage();
+        if ($box !== null) {
+            // Kept for this device: its waiting screen stays in this language when the account exists.
+            if ($request->hasSession()) {
+                $request->session()->put('locale', $box);
+            }
+
+            return $box;
         }
 
         $negotiated = self::negotiate((string) $request->header('Accept-Language', ''));

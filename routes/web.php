@@ -220,6 +220,7 @@ Route::middleware('auth')->prefix('settings/interfaces')->group(function () {
 });
 // The device side of pairing (W-0532) and the car layout (W-0549): the page a new screen opens, the call that signs the screen in after approval, and the car home page.
 Route::get('/pair', [\App\Http\Controllers\Device\DevicePairController::class, 'page'])->middleware('throttle:30,1,dvs-pair-page')->name('device.pair');
+Route::get('/pair/screen', [\App\Http\Controllers\Device\DevicePairController::class, 'screen'])->middleware('throttle:40,1,dvs-pair-screen')->name('device.pair.screen');
 Route::post('/pair/enter', [\App\Http\Controllers\Device\DevicePairController::class, 'enter'])->middleware('throttle:40,1,dvs-pair-enter')->name('device.pair.enter');
 Route::get('/car', [\App\Http\Controllers\Device\DevicePairController::class, 'car'])->middleware('auth')->name('device.car');
 // Work row W-0926: the glance cards of the car home as data, for the voice button of the car bar.

@@ -75,6 +75,8 @@ const laneRoutes = readdirSync(path.join(root, 'routes/setup_v2')).filter((f) =>
 /* GET routes of routes/web.php that are NOT pages. Keep this list short and
    exact: every entry is one full address with the reason for its group. */
 const NOT_PAGES = new Set([
+    // A data read of the waiting screen of a setup: may this screen connect now?
+    '/pair/screen',
     // W-1114: data reads of the archive of own posts: the posts, the export files on their way in, the connected accounts, and the preview of a repost.
     '/posts/archive', '/posts/archive/uploads', '/posts/archive/accounts', '/posts/repost',
     // W-1114: data reads of the paid ads of own posts, and of the figures of each post in each place.
