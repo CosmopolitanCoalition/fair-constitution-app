@@ -366,6 +366,18 @@ async function holdForVoice(text) {
     await Promise.race([ready, pause(HOLD_MS)])
     holding.value = false
 }
+/* While the opening screen shows, the box makes the first line: the greeting and the step that follows it. */
+function firstLineAhead() {
+    if (!welcome || started.value || !voiceOn.value) return
+    const steps = props.definition.steps
+    const greeted = Boolean(step.value?.hero)
+    let id = greeted ? nextStep(steps, state.at, answers.value, nav.facts()) : state.at
+    const code = props.box_language?.code
+    const kept = answers.value.language?.locale
+    if (greeted && code && id === 'language' && (!kept || kept === code)) id = nextStep(steps, id, answers.value, nav.facts())
+    const line = [greeted ? currentCaption() : '', t(steps.find((s) => s.id === id)?.say)].filter(Boolean).join(' ')
+    if (line) sound.preload?.(line, speechOpts.value)
+}
 /* The person begins: the overlay step goes away, sound may start, the first caption is said. */
 let beginning = false
 const holding = ref(false)
@@ -771,6 +783,7 @@ onMounted(() => {
     nextTick(() => { focusEntry(); if (started.value) announceStep() })
     window.visualViewport?.addEventListener?.('resize', fitViewport)
     window.visualViewport?.addEventListener?.('scroll', fitViewport)
+    firstLineAhead()
     follower.start()
     takeWithCode()
     if (!state.at) finish() // no step shows for this run: go on
