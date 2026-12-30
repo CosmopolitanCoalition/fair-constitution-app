@@ -235,6 +235,14 @@ html.fs-on, html.fs-on body { height: 100%; overflow: hidden; overflow: clip; ov
 .fs-tap .fs-btn { font-size: 1.25rem; padding: 0 2.2em; min-height: calc(var(--fs-target) * 1.2); }
 .fs-tap p.small { margin: 0; color: var(--gov-fg-muted); font-size: .875rem; }
 
+/* A screen of 720 or 800 lines: the greeting, the phone code and the two help buttons fit with no scroll. */
+@media (max-height: 56rem) and (min-width: 48rem) {
+  .fs-tap { gap: .7rem; padding: .75rem 1.5rem; }
+  .fs-tap .brand-logo { width: min(5rem, 11vh); height: min(5rem, 11vh); }
+  .fs-tap .word { font-size: clamp(2rem, 1rem + 2.5vw, 2.75rem); }
+  .fs .fs-tap .fs-phone { margin-block: .25rem; }
+}
+
 /* TV: three metres away. */
 :root[data-screen='tv'] .fs { grid-template-columns: 30% minmax(0, 1fr); --fs-target: 3.25rem; }
 :root[data-screen='tv'] .fs.fs-hero { grid-template-columns: minmax(0, 1fr); }

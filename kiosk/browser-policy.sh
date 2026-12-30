@@ -87,6 +87,7 @@ rules() {
   "BrowserSignin": 0,
   "SyncDisabled": true,
   "PasswordManagerEnabled": false,
+  "TranslateEnabled": false,
   "TaskManagerEndProcessEnabled": false,
   "EditBookmarksEnabled": false,
   "ExternalProtocolDialogShowAlwaysOpenCheckbox": false,
