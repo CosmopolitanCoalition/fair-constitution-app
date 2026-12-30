@@ -700,6 +700,8 @@ cp "$STAGE/etc/chromium/policies/managed/statecraft-kiosk.json" "$WS/locked.json
 pre_line=$(grep -n '^ExecStartPre=-+/bin/sh /usr/local/lib/statecraft-kiosk/browser-policy.sh$' "$UNITF" | cut -d: -f1)
 start_line=$(grep -n '^ExecStart=' "$UNITF" | cut -d: -f1)
 [[ -n "$pre_line" && -n "$start_line" && "$pre_line" -lt "$start_line" ]] && pass "the service runs the writer as root before each start of the screen" || fail "the service has no root pre-start step for the rules"
+assert_contains "the service moves the pointer into the corner after each start of the screen" "$UNITF" "ExecStartPost=-+/usr/bin/python3 /usr/local/lib/statecraft-kiosk/pointer-corner.py"
+[[ -x "$STAGE/usr/local/lib/statecraft-kiosk/pointer-corner.py" ]] && pass "the pointer program is installed" || fail "the pointer program is not installed"
 assert_contains "the display itself runs as the display account" "$UNITF" "User=roomtester"
 pre_start; rc=$?
 assert_eq "pre-start, port empty in /etc: ends with 0" "$rc" "0"

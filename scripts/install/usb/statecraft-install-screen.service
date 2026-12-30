@@ -12,6 +12,8 @@ Type=simple
 User=@ACCOUNT@
 PAMName=statecraft-kiosk
 ExecStart=/bin/sh /opt/statecraft-ready/ready-screen.sh
+# The mouse pointer goes into the corner, out of the way of the page (kiosk/pointer-corner.py).
+ExecStartPost=-+/usr/bin/python3 /usr/local/lib/statecraft-kiosk/pointer-corner.py 20
 Restart=always
 RestartSec=2
 TTYPath=/dev/tty1

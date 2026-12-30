@@ -76,5 +76,4 @@ const lines = computed(() => {
     <dl v-if="lines.length" class="fs-summary">
         <div v-for="[k, v] in lines" :key="k"><dt>{{ k }}</dt><dd>{{ v }}</dd></div>
     </dl>
-    <p class="fs-note">{{ t('c_firststart.done_later') }}</p>
 </template>

@@ -51,6 +51,8 @@ WORDS=/usr/local/lib/statecraft-kiosk/setup_text.env
 # The writer of the browser rules (kiosk/browser-policy.sh). This script runs it, and the display
 # service runs it as root before each start of the screen.
 POLICY_LIB=/usr/local/lib/statecraft-kiosk/browser-policy.sh
+# Puts the mouse pointer into the corner at each start of the screen (kiosk/pointer-corner.py).
+POINTER_LIB=/usr/local/lib/statecraft-kiosk/pointer-corner.py
 APP_DIR=$(cd "$(dirname "$0")/.." && pwd)
 UNIT=/etc/systemd/system/statecraft-kiosk.service
 PAM=/etc/pam.d/statecraft-kiosk
@@ -117,7 +119,7 @@ if [ "$mode" = remove ]; then
   if [ -z "$stage" ] && command -v systemctl >/dev/null 2>&1; then
     systemctl disable --now statecraft-kiosk.service >/dev/null 2>&1 || true
   fi
-  rm -f "$root$UNIT" "$root$PAM" "$root$LAUNCHER" "$root$LIB" "$root$WORDS" "$root$POLICY_LIB"
+  rm -f "$root$UNIT" "$root$PAM" "$root$LAUNCHER" "$root$LIB" "$root$WORDS" "$root$POLICY_LIB" "$root$POINTER_LIB"
   for d in $POLICY_DIRS; do rm -f "$root$d/$POLICY_NAME"; done
   # The rules for USB drives, Bluetooth and headset buttons of the account in the settings file.
   rm_user=$(sed -n 's/^[[:space:]]*KIOSK_USER[[:space:]]*=[[:space:]]*//p' "$root$ETC_DIR/$CONF_NAME" 2>/dev/null | tail -n 1 | tr -d "\r\"' ")
@@ -357,6 +359,7 @@ say "$(txt S0_1_kiosk_start_program_with "Start program: {ROOT}{LAUNCHER} (with 
 # root before each start of the screen, so the rule follows the setting with no install run.
 [ -r "$APP_DIR/kiosk/browser-policy.sh" ] || fail "$(txt S0_1_kiosk_kiosk_browser_policy_sh "kiosk/browser-policy.sh is absent in {APP_DIR}. Run this script from the code folder." '{APP_DIR}' "$APP_DIR")"
 put_file "$root$POLICY_LIB" 755 < "$APP_DIR/kiosk/browser-policy.sh"
+put_file "$root$POINTER_LIB" 755 < "$APP_DIR/kiosk/pointer-corner.py"
 policy_out=$(KIOSK_POLICY_DIRS="$POLICY_DIRS" sh "$APP_DIR/kiosk/browser-policy.sh" --root "$root" --conf "$conf") || fail "$(txt S0_1_kiosk_browser_rules_could_not "the browser rules could not be written")"
 for f in $(printf '%s\n' "$policy_out" | sed -n 's/^changed //p'); do CHANGED="$CHANGED $f"; done
 case "$(KIOSK_POLICY_DIRS="$POLICY_DIRS" sh "$APP_DIR/kiosk/browser-policy.sh" --root "$root" --conf "$conf" --state)" in
@@ -405,6 +408,7 @@ User=$kiosk_user
 PAMName=statecraft-kiosk
 ExecStartPre=-+/bin/sh $POLICY_LIB
 ExecStart=$cage_bin -- $LAUNCHER
+ExecStartPost=-+/usr/bin/python3 $POINTER_LIB
 $stop_line
 Restart=always
 RestartSec=5

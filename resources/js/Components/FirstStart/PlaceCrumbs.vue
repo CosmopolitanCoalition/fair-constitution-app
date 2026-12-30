@@ -19,7 +19,7 @@ const { t } = useI18n();
             <li v-for="(p, i) in chain" :key="p.id" class="flex items-center gap-2">
                 <span>
                     <span class="font-semibold">{{ p.name }}</span>
-                    <span class="text-sm text-gov-fg-subtle"> {{ t('c_firststart.level_' + p.level) }}</span>
+                    <span class="ms-1 text-sm text-gov-fg-subtle">{{ t('c_firststart.level_' + p.level) }}</span>
                 </span>
                 <span v-if="i < chain.length - 1" aria-hidden="true" class="text-gov-fg-subtle">›</span>
             </li>

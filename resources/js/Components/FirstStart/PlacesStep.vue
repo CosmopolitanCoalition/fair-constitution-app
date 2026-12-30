@@ -35,6 +35,7 @@ const busy = ref(false);
 const error = ref('');
 const saved = ref(null);
 const heading = ref(null);
+const result = ref(null);
 
 const homeIndex = computed(() => list.value.findIndex((p) => p.mode !== 'move'));
 const homeName = computed(() => {
@@ -74,6 +75,9 @@ async function save() {
         }));
         saved.value = await firstStartPost('places', { places: body }, t);
         if (saved.value.residency === 'none' && !saved.value.unplaced.length) emit('done', saved.value);
+        // The answer stands under the list. On a phone it was out of view, so Next seemed to do nothing.
+        await nextTick();
+        result.value?.scrollIntoView?.({ block: 'center' });
     } catch (e) {
         error.value = e.message === 'failed' ? t('c_firststart.error_generic') : e.message;
     } finally {
@@ -96,7 +100,7 @@ async function save() {
                 <div class="flex flex-wrap items-center gap-3">
                     <h2 class="text-xl font-semibold text-gov-fg grow basis-40 min-w-0 wrap-anywhere">
                         {{ p.label }}
-                        <span v-if="i === homeIndex" class="text-sm text-gov-fg-subtle"> · {{ t('c_firststart.places_home') }}</span>
+                        <span v-if="i === homeIndex && p.label !== t('c_firststart.places_home')" class="ms-1 text-sm text-gov-fg-subtle">· {{ t('c_firststart.places_home') }}</span>
                     </h2>
                     <button type="button" class="btn min-h-12 max-w-full wrap-anywhere" :disabled="busy" @click="remove(i)">
                         {{ t('c_firststart.places_remove', { label: p.label }) }}
@@ -109,7 +113,7 @@ async function save() {
 
         <button type="button" class="btn min-h-14 text-lg" :disabled="busy" @click="adding = true">{{ t('c_firststart.places_add') }}</button>
 
-        <div v-if="saved" role="status" class="grid gap-2 text-lg">
+        <div v-if="saved" ref="result" role="status" class="grid gap-2 text-lg">
             <p v-if="saved.residency !== 'none'" :class="saved.residency === 'not_recorded' ? 'text-status-warning' : 'text-status-success'">
                 {{ t('c_firststart.places_residency_' + saved.residency, { place: homeName }) }}
             </p>
