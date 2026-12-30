@@ -12,6 +12,7 @@ const { t, te } = useI18n()
 const voices = ref([])
 const speeds = ref([])
 const boxVoice = ref('')
+const getting = ref(0) // the voice samples under way: a new voice downloads first
 const v = reactive({ voice: props.flow.mine?.voice ?? null, speed: props.flow.mine?.speed || 'normal' })
 // Next with no change keeps what the screen shows (the summary lists it).
 props.flow.confirm?.(() => ({ voice: v.voice, speed: v.speed }))
@@ -29,6 +30,10 @@ onMounted(async () => {
 const tempoOf = (key) => speeds.value.find((s) => s.key === key)?.tempo || 1
 const about = (x) => (te('c_personal.vsn_voice_' + x.about) ? t('c_personal.vsn_voice_' + x.about) : x.name)
 
+async function hear(name, speed) {
+    getting.value++
+    try { await props.flow.hear(name, tempoOf(speed)) } finally { getting.value-- }
+}
 async function save() {
     try { await props.flow.answer({ voice: v.voice, speed: v.speed }) } catch { /* the error line shows */ }
 }
@@ -36,13 +41,13 @@ function pickVoice(name) {
     v.voice = name
     props.flow.blip()
     save()
-    props.flow.hear(name, tempoOf(v.speed))
+    hear(name, v.speed)
 }
 function pickSpeed(key) {
     v.speed = key
     props.flow.blip()
     save()
-    props.flow.hear(v.voice, tempoOf(key))
+    hear(v.voice, key)
 }
 </script>
 
@@ -58,9 +63,10 @@ function pickSpeed(key) {
         <FsOption v-for="s in speeds" :key="s.key" compact :checked="v.speed === s.key" :title="t('c_firststart.speed_' + s.key)" @pick="pickSpeed(s.key)" />
     </div>
     <div class="fs-row">
-        <button type="button" class="fs-btn fs-btn--ghost" :disabled="!props.flow.sound.all" @click="props.flow.hear(v.voice, tempoOf(v.speed))">
+        <button type="button" class="fs-btn fs-btn--ghost" :disabled="!props.flow.sound.all" @click="hear(v.voice, v.speed)">
             <FsIcon name="speaker" /><span>{{ t('c_firststart.hear_it') }}</span>
         </button>
     </div>
+    <p v-if="getting" class="fs-note" role="status" data-voice-getting>{{ t('c_firststart.voice_getting') }}</p>
     <p class="fs-note">{{ t('c_firststart.voice_note') }}</p>
 </template>

@@ -62,6 +62,7 @@
 #
 # Run from the repo:  bash tests/deploy/test_kiosk_screen.sh
 #
+export KIOSK_DRM_DIR=/nonexistent # the test does not depend on the screen of this computer
 set -uo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -276,7 +277,7 @@ printf '%s\n' 0123456789abcdef0123456789abcdef > "$WS/home/.config/statecraft-de
 : > "$WS/log"; echo 0 > "$WS/codes.pos"
 env PATH="$WS/bin:$PATH" STUB_DIR="$WS" HOME="$WS/home" XDG_CONFIG_HOME= STATECRAFT_KIOSK_CONF="$CONF" \
   STATECRAFT_KIOSK_LIB="$STAGE/usr/local/lib/statecraft-kiosk/screen-wait.sh" KIOSK_ROUNDS=4 sh "$LAUNCH" 2> "$WS/err"
-assert_contains "with a device service the pair address carries the box code" "$WS/log" "kind=tv&box=0123456789abcdef0123456789abcdef"
+assert_contains "with a device service the pair address carries the box code" "$WS/log" "kind=tv&screen=tv&box=0123456789abcdef0123456789abcdef"
 printf 'not a code\n' > "$WS/home/.config/statecraft-device/box_code"
 : > "$WS/log"; echo 0 > "$WS/codes.pos"
 env PATH="$WS/bin:$PATH" STUB_DIR="$WS" HOME="$WS/home" XDG_CONFIG_HOME= STATECRAFT_KIOSK_CONF="$CONF" \

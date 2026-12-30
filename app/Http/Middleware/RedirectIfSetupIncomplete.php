@@ -98,7 +98,7 @@ class RedirectIfSetupIncomplete
         // Lane S1: a box with no account yet. Every page address leads to the first start until its
         // box run ends; then the setup path below takes over.
         if (! \App\Services\FirstStart\FirstStart::openPath($request) && \App\Services\FirstStart\FirstStart::forced($request)) {
-            return redirect(\App\Services\FirstStart\FirstStart::PATH);
+            return redirect(\App\Support\BoxScreen::with($request, \App\Services\FirstStart\FirstStart::PATH));
         }
 
         // The older setup pages do the same work as the first start. An owner who is in the middle of the first start

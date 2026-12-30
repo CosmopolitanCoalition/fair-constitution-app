@@ -113,6 +113,7 @@ export function createNavigator({ definition, run, api, state = {} }) {
     }
 
     const nav = {
+        facts,
         state,
         step,
         /** Lane GF4: a step of the definition by id, or null (the act screen names a choice by its label). */

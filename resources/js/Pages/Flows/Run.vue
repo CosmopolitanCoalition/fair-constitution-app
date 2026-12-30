@@ -78,6 +78,7 @@ import FsIcon from '@/Components/FirstStart/FsIcon.vue'
 import StatecraftLogo from '@/Components/Brand/StatecraftLogo.vue'
 import * as sound from '@/firstStart/sound.js'
 import { createNavigator } from '@/flows/navigator.js'
+import { nextStep } from '@/flows/engine.js'
 import { createRunClient } from '@/flows/runClient.js'
 import { codeOf } from '@/flows/handover.js'
 import { createFollower } from '@/flows/follow.js'
@@ -257,9 +258,9 @@ async function setSoundState(change) {
     } catch { /* the error line shows */ }
 }
 function hear(voice, tempo) {
-    if (!soundState.value.all) return
-    sound.hear(voice, {
-        tempo: tempo || 1, volume: speechOpts.value.volume || 100, signedIn: signedIn.value, url: api.speakUrl,
+    if (!soundState.value.all) return undefined
+    return sound.hear(voice === undefined ? speechOpts.value.voice : voice, {
+        tempo: tempo || speechOpts.value.tempo || 1, volume: speechOpts.value.volume || 100, signedIn: signedIn.value, url: api.speakUrl,
         lang: speechOpts.value.lang, fallbackText: t('hear_sample'),
     })
 }
@@ -301,6 +302,14 @@ function announceStep() {
 
 /* The caption shows first; sound follows when it may. Nothing on the page waits on sound. */
 let sayQuiet = false
+/* The box makes the voice of the next step while this one is on screen, so that step is said with no wait. */
+async function voiceAhead() {
+    if (!welcome || !voiceOn.value || !heard.value || !state.at) return
+    const after = nextStep(props.definition.steps, state.at, answers.value, nav.facts?.() || {})
+    const id = typeof after === 'string' ? after : after?.id
+    const text = t(props.definition.steps.find((s) => s.id === id)?.say)
+    if (text) await sound.preload?.(text, speechOpts.value)
+}
 /* A step change says its caption aloud; the live region says it with the title (announceStep). */
 function sayStep(text) {
     sayQuiet = true
@@ -312,7 +321,7 @@ function say(text) {
     capKey.value++
     if (!sayQuiet) announce(text)
     try {
-        if (voiceOn.value && heard.value) Promise.resolve(sound.speak(text, speechOpts.value)).catch(() => {})
+        if (voiceOn.value && heard.value) Promise.resolve(sound.speak(text, speechOpts.value)).then(voiceAhead).catch(() => {})
         else sound.hush()
     } catch { /* no sound on this device: the caption stands */ }
 }
@@ -345,8 +354,21 @@ if (welcome) {
     })
 }
 
+const HOLD_MS = 8000
+const pause = (ms) => new Promise((done) => { setTimeout(done, ms) })
+async function holdForVoice(text) {
+    const ready = (async () => {
+        const end = Date.now() + HOLD_MS
+        // The voice service can still be starting: it is asked again until it answers.
+        while (Date.now() < end && (await sound.preload?.(text, speechOpts.value)) === 'wait') await pause(1000)
+    })()
+    holding.value = true
+    await Promise.race([ready, pause(HOLD_MS)])
+    holding.value = false
+}
 /* The person begins: the overlay step goes away, sound may start, the first caption is said. */
 let beginning = false
+const holding = ref(false)
 async function begin({ askLanguage = false } = {}) {
     if (started.value || beginning) return
     beginning = true
@@ -354,6 +376,7 @@ async function begin({ askLanguage = false } = {}) {
     sound.unlockAudio()
     heard.value = true
     if (soundState.value.all) sound.chime()
+    if (welcome && soundState.value.all && soundState.value.music) sound.ambientStart()
     // The opening screen is the greeting. The hero step holds the same words, so beginning goes past it,
     // and past the language step when the installer of the box asked for the language already.
     const greeted = Boolean(step.value?.hero)
@@ -367,11 +390,14 @@ async function begin({ askLanguage = false } = {}) {
             await nav.next()
         }
     } catch { /* the error line of the step shows */ }
+    const line = () => [step.value?.hero ? '' : greeting, currentCaption()].filter(Boolean).join(' ')
+    // The first screen waits for the voice, at most HOLD_MS, so the words and the voice come together.
+    const tapped = Date.now()
+    if (voiceOn.value) await holdForVoice(line())
     started.value = true
     beginning = false
     // The voice starts after the chime has rung out.
-    const line = () => [step.value?.hero ? '' : greeting, currentCaption()].filter(Boolean).join(' ')
-    setTimeout(() => sayStep(line()), soundState.value.all ? 1300 : 0)
+    setTimeout(() => sayStep(line()), soundState.value.all ? Math.max(0, 1300 - (Date.now() - tapped)) : 0)
     nextTick(() => { readStep(); focusEntry(); announceStep() })
 }
 
@@ -463,6 +489,7 @@ const flow = computed(() => {
             inside: (fn) => { if (id) insiders[id] = fn },
             signIn: () => { signedIn.value = true; nav.signIn() },
             begin,
+            get holding() { return holding.value },
             // The QR code to go on, on a phone (Components/FirstStart/PhoneHere.vue): only a run the box holds.
             offerPhone: !props.signed_in && !props.tour && props.run.mode === 'real' ? () => api.offerPhone() : null,
             setSound: setSoundState,
@@ -695,6 +722,12 @@ function onKey(e) {
     if (isBackKey(e, inField)) {
         e.preventDefault()
         if (hasBack.value) goBack()
+        return
+    }
+    // An arrow with the focus on no control goes to the first choice of the step. On a TV the remote engine does it.
+    if (e.key?.startsWith?.('Arrow') && document.documentElement.dataset.screen !== 'tv' && (e.target === document.body || /^H[1-6]$/.test(tag || ''))) {
+        const el = entryTarget({ stage: stageEl.value, step: step.value, remote: true, byId: (id) => document.getElementById(id), shown })
+        if (el && el.id !== 'fs-next' && !/^H[1-6]$/.test(el.tagName || '')) { e.preventDefault(); el.focus?.({ preventScroll: true }); reveal(el) }
         return
     }
     if (e.key === 'Enter' && (e.target === document.body || e.target?.id === 'fs-h')) {

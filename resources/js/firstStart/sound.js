@@ -173,12 +173,34 @@ export function silence() {
     ambientStop(0.3);
 }
 
+/**
+ * What the player does with a volume of the settings (100 is normal). The ear hears 75 of 100 as the same, so
+ * Quieter goes to about half. An audio element cannot go over 1, so Louder needs a gain after it.
+ * @returns {{element: number, gain: number}}
+ */
+export function loudness(volume = 100) {
+    const v = Number(volume) > 0 ? Number(volume) / 100 : 0;
+    return v <= 1 ? { element: Math.round(v ** 2.4 * 100) / 100, gain: 1 } : { element: 1, gain: Math.round((1 + (v - 1) * 2.7) * 100) / 100 };
+}
+
+/** Louder than the recording: a gain, and a limiter after it so the voice does not crackle. */
+function amplify(audio, gain) {
+    if (gain <= 1 || !ac || ac.state !== 'running' || typeof ac.createMediaElementSource !== 'function') return;
+    try {
+        const g = ac.createGain(); g.gain.value = gain;
+        const limit = ac.createDynamicsCompressor(); limit.threshold.value = -6; limit.knee.value = 6; limit.ratio.value = 12; limit.attack.value = 0.003;
+        ac.createMediaElementSource(audio).connect(g); g.connect(limit); limit.connect(ac.destination);
+    } catch { /* it plays at the normal volume */ }
+}
+
 function playWav(blob, { tempo = 1, volume = 100 } = {}, more = null) {
     const url = URL.createObjectURL(blob);
     const audio = new Audio(url);
     audio.playbackRate = tempo > 0 ? tempo : 1;
     audio.preservesPitch = true;
-    audio.volume = Math.max(0, Math.min(1, volume / 100));
+    const loud = loudness(volume);
+    audio.volume = loud.element;
+    amplify(audio, loud.gain);
     current = audio;
     audio.onplay = () => onState('speaking');
     audio.onended = audio.onerror = () => {
@@ -197,7 +219,7 @@ function browserSpeak(text, { lang = 'en', tempo = 1, volume = 100 } = {}) {
     const u = new globalThis.SpeechSynthesisUtterance(text);
     u.lang = lang;
     u.rate = tempo;
-    u.volume = Math.max(0, Math.min(1, volume / 100));
+    u.volume = loudness(volume).element;
     const mine = ticket;
     let begun = false;
     const done = (whole) => {
@@ -252,6 +274,35 @@ async function postWav(url, body) {
     return r.blob();
 }
 
+/*
+ * Sounds kept on this page: the voice samples, so the same sample at another speed or volume plays at once, and
+ * the lines preload() makes before they are needed.
+ */
+const KEEP = 12;
+const made = new Map();
+function wavOf(url, body) {
+    const key = url + JSON.stringify(body);
+    if (made.has(key)) return made.get(key);
+    const p = postWav(url, body);
+    made.set(key, p);
+    p.catch(() => { if (made.get(key) === p) made.delete(key); });
+    if (made.size > KEEP) made.delete(made.keys().next().value);
+    return p;
+}
+
+/** The sound of a line: the one made ahead, else a new one. One made ahead that failed is asked for again. */
+function lineOf(url, body) {
+    const ahead = made.get(url + JSON.stringify(body));
+    return ahead ? ahead.catch(() => postWav(url, body)) : postWav(url, body);
+}
+
+/** Makes the sound of a line ahead of its time. 'ready', 'wait' (the voice service still starts) or 'no'. Says nothing, never throws. */
+export async function preload(text, opts = {}) {
+    if (!text || !boxSpeaks(opts.lang)) return 'no';
+    if (boxVoiceBackAt > Date.now()) return starting ? 'wait' : 'no';
+    try { await wavOf(opts.url || SPEAK_URL, { text: pieces(text)[0], voice: opts.voice || null, lang: langCode(opts.lang) }); return 'ready'; } catch (e) { return e?.retryMs ? 'wait' : 'no'; }
+}
+
 /**
  * W-0839: true while the box voice may say text in this language. Every language is asked of the
  * box once; a language the box answered it has no voice for goes to the browser's voice from then on.
@@ -298,7 +349,7 @@ function boxLine(text, opts, mine) {
     // W-0839: the language of the screens picks the box voice of that language.
     const parts = pieces(text);
     // Lane GF1: a guided flow passes its own speak address (/api/flows/<id>/speak).
-    const wav = (part) => postWav(opts.url || SPEAK_URL, { text: part, voice: opts.voice || null, lang: langCode(opts.lang) });
+    const wav = (part) => lineOf(opts.url || SPEAK_URL, { text: part, voice: opts.voice || null, lang: langCode(opts.lang) });
     // The next piece is asked for while the one before it plays.
     const from = (i, sound) => {
         const next = i + 1 < parts.length ? wav(parts[i + 1]) : null;
@@ -404,8 +455,8 @@ export async function hear(voice, { tempo = 1, volume = 100, signedIn = false, l
     const line = {
         lang, fallback, play: (sound) => playWav(sound, { tempo, volume }),
         ask: () => (signedIn
-            ? postWav('/settings/voice-sounds/hear', { voice: voice || null })
-            : postWav(url, { sample: true, voice: voice || null })),
+            ? wavOf('/settings/voice-sounds/hear', { voice: voice || null })
+            : wavOf(url, { sample: true, voice: voice || null, lang: langCode(lang) })),
     };
     try {
         const blob = await line.ask();

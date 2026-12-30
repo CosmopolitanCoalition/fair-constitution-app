@@ -13,6 +13,7 @@
  * look at the window size themselves.
  */
 import { computed, readonly, ref } from 'vue';
+import { boxScreen } from './boxScreen.js';
 
 export const DEVICE_MODES = ['phone', 'tablet', 'desktop', 'tv', 'car'];
 export const DEVICE_MODE_KEY = 'cga.deviceMode';
@@ -73,10 +74,13 @@ let started = false;
 
 function readFacts() {
     const match = (query) => (typeof window.matchMedia === 'function' ? window.matchMedia(query).matches : false);
+    const coarse = match('(any-pointer: coarse)');
     return {
         width: window.innerWidth,
         height: window.innerHeight,
-        coarse: match('(any-pointer: coarse)'),
+        coarse,
+        // The box says that its own screen is a TV. A touch screen on the box follows its size, as before.
+        tv: !coarse && window.innerWidth >= 600 && boxScreen(window) === 'tv',
         fine: match('(any-pointer: fine)'),
         hover: match('(any-hover: hover)'),
         agent: window.navigator?.userAgent || '',

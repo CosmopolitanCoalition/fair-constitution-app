@@ -332,9 +332,17 @@ box_code() {
   f="${XDG_CONFIG_HOME:-$HOME/.config}/statecraft-device/box_code"
   if [ -r "$f" ]; then tr -cd 'a-f0-9' < "$f" | cut -c1-32; fi
 }
+# The page cannot see what kind of screen this is: a remote with an air mouse looks like a computer mouse. The box
+# can: a panel that is built in (eDP, LVDS, DSI) is a laptop or a tablet (own), any other screen is a TV or a monitor (tv).
+screen_kind() {
+  for s in "${KIOSK_DRM_DIR:-/sys/class/drm}"/*-eDP-*/status "${KIOSK_DRM_DIR:-/sys/class/drm}"/*-LVDS-*/status "${KIOSK_DRM_DIR:-/sys/class/drm}"/*-DSI-*/status; do
+    [ -r "$s" ] && [ "$(cat "$s")" = connected ] && { echo own; return; }
+  done
+  echo tv
+}
 screen_target() {
   box=$(box_code)
-  SCREEN_URL="$url/pair?name=$name&layout=$layout&kind=tv"
+  SCREEN_URL="$url/pair?name=$name&layout=$layout&kind=tv&screen=$(screen_kind)"
   [ "${#box}" != 32 ] || SCREEN_URL="$SCREEN_URL&box=$box"
 }
 screen_browser() {

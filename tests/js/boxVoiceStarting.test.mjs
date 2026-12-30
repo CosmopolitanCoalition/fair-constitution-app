@@ -147,6 +147,7 @@ test('the voice sample tells the same line and comes in by itself', async () => 
     assert.deepEqual(played, ['sample']);
     assert.deepEqual(told, [WAITING, '']);
     answer = down;
-    await sound.hear('v', {});
+    // A sample that was made is kept on the page, so another voice is asked for.
+    await sound.hear('w', {});
     assert.equal(told.at(-1), DOWN, 'a fault that is not a start is told too');
 });

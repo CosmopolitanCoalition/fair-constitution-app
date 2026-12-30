@@ -2,527 +2,827 @@
   "note": "Made by scripts/i18n/awaiting.mjs. English text that waits for a translation; it renders as the English fallback until then. \"finished\" names each finished language and what it lacks since then. \"waiting\" names what the other languages lack. Do not edit by hand.",
   "finished": {
     "af": {
-      "texts": 0,
+      "texts": 1,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "voice_getting"
+        ]
+      },
       "root": [],
       "server": []
     },
     "am": {
-      "texts": 0,
+      "texts": 1,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "voice_getting"
+        ]
+      },
       "root": [],
       "server": []
     },
     "ar": {
-      "texts": 0,
+      "texts": 1,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "voice_getting"
+        ]
+      },
       "root": [],
       "server": []
     },
     "az": {
-      "texts": 0,
+      "texts": 1,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "voice_getting"
+        ]
+      },
       "root": [],
       "server": []
     },
     "bg": {
-      "texts": 0,
+      "texts": 1,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "voice_getting"
+        ]
+      },
       "root": [],
       "server": []
     },
     "bn": {
-      "texts": 0,
+      "texts": 1,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "voice_getting"
+        ]
+      },
       "root": [],
       "server": []
     },
     "bs": {
-      "texts": 0,
+      "texts": 1,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "voice_getting"
+        ]
+      },
       "root": [],
       "server": []
     },
     "ca": {
-      "texts": 0,
+      "texts": 1,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "voice_getting"
+        ]
+      },
       "root": [],
       "server": []
     },
     "cs": {
-      "texts": 0,
+      "texts": 1,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "voice_getting"
+        ]
+      },
       "root": [],
       "server": []
     },
     "cy": {
-      "texts": 0,
+      "texts": 1,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "voice_getting"
+        ]
+      },
       "root": [],
       "server": []
     },
     "da": {
-      "texts": 0,
+      "texts": 1,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "voice_getting"
+        ]
+      },
       "root": [],
       "server": []
     },
     "de": {
-      "texts": 0,
+      "texts": 1,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "voice_getting"
+        ]
+      },
       "root": [],
       "server": []
     },
     "el": {
-      "texts": 0,
+      "texts": 1,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "voice_getting"
+        ]
+      },
       "root": [],
       "server": []
     },
     "es": {
-      "texts": 0,
+      "texts": 1,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "voice_getting"
+        ]
+      },
       "root": [],
       "server": []
     },
     "et": {
-      "texts": 0,
+      "texts": 1,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "voice_getting"
+        ]
+      },
       "root": [],
       "server": []
     },
     "eu": {
-      "texts": 0,
+      "texts": 1,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "voice_getting"
+        ]
+      },
       "root": [],
       "server": []
     },
     "fa": {
-      "texts": 0,
+      "texts": 1,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "voice_getting"
+        ]
+      },
       "root": [],
       "server": []
     },
     "fi": {
-      "texts": 0,
+      "texts": 1,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "voice_getting"
+        ]
+      },
       "root": [],
       "server": []
     },
     "fil": {
-      "texts": 0,
+      "texts": 1,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "voice_getting"
+        ]
+      },
       "root": [],
       "server": []
     },
     "fr": {
-      "texts": 0,
+      "texts": 1,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "voice_getting"
+        ]
+      },
       "root": [],
       "server": []
     },
     "ga": {
-      "texts": 0,
+      "texts": 1,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "voice_getting"
+        ]
+      },
       "root": [],
       "server": []
     },
     "gl": {
-      "texts": 0,
+      "texts": 1,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "voice_getting"
+        ]
+      },
       "root": [],
       "server": []
     },
     "gu": {
-      "texts": 0,
+      "texts": 1,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "voice_getting"
+        ]
+      },
       "root": [],
       "server": []
     },
     "he": {
-      "texts": 0,
+      "texts": 1,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "voice_getting"
+        ]
+      },
       "root": [],
       "server": []
     },
     "hi": {
-      "texts": 0,
+      "texts": 1,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "voice_getting"
+        ]
+      },
       "root": [],
       "server": []
     },
     "hr": {
-      "texts": 0,
+      "texts": 1,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "voice_getting"
+        ]
+      },
       "root": [],
       "server": []
     },
     "hu": {
-      "texts": 0,
+      "texts": 1,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "voice_getting"
+        ]
+      },
       "root": [],
       "server": []
     },
     "hy": {
-      "texts": 0,
+      "texts": 1,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "voice_getting"
+        ]
+      },
       "root": [],
       "server": []
     },
     "id": {
-      "texts": 0,
+      "texts": 1,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "voice_getting"
+        ]
+      },
       "root": [],
       "server": []
     },
     "is": {
-      "texts": 0,
+      "texts": 1,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "voice_getting"
+        ]
+      },
       "root": [],
       "server": []
     },
     "it": {
-      "texts": 0,
+      "texts": 1,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "voice_getting"
+        ]
+      },
       "root": [],
       "server": []
     },
     "ja": {
-      "texts": 0,
+      "texts": 1,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "voice_getting"
+        ]
+      },
       "root": [],
       "server": []
     },
     "jv": {
-      "texts": 0,
+      "texts": 1,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "voice_getting"
+        ]
+      },
       "root": [],
       "server": []
     },
     "ka": {
-      "texts": 0,
+      "texts": 1,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "voice_getting"
+        ]
+      },
       "root": [],
       "server": []
     },
     "kk": {
-      "texts": 0,
+      "texts": 1,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "voice_getting"
+        ]
+      },
       "root": [],
       "server": []
     },
     "km": {
-      "texts": 0,
+      "texts": 1,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "voice_getting"
+        ]
+      },
       "root": [],
       "server": []
     },
     "kn": {
-      "texts": 0,
+      "texts": 1,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "voice_getting"
+        ]
+      },
       "root": [],
       "server": []
     },
     "ko": {
-      "texts": 0,
+      "texts": 1,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "voice_getting"
+        ]
+      },
       "root": [],
       "server": []
     },
     "lo": {
-      "texts": 0,
+      "texts": 1,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "voice_getting"
+        ]
+      },
       "root": [],
       "server": []
     },
     "lt": {
-      "texts": 0,
+      "texts": 1,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "voice_getting"
+        ]
+      },
       "root": [],
       "server": []
     },
     "lv": {
-      "texts": 0,
+      "texts": 1,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "voice_getting"
+        ]
+      },
       "root": [],
       "server": []
     },
     "mk": {
-      "texts": 0,
+      "texts": 1,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "voice_getting"
+        ]
+      },
       "root": [],
       "server": []
     },
     "ml": {
-      "texts": 0,
+      "texts": 1,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "voice_getting"
+        ]
+      },
       "root": [],
       "server": []
     },
     "mn": {
-      "texts": 0,
+      "texts": 1,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "voice_getting"
+        ]
+      },
       "root": [],
       "server": []
     },
     "mr": {
-      "texts": 0,
+      "texts": 1,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "voice_getting"
+        ]
+      },
       "root": [],
       "server": []
     },
     "ms": {
-      "texts": 0,
+      "texts": 1,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "voice_getting"
+        ]
+      },
       "root": [],
       "server": []
     },
     "mt": {
-      "texts": 0,
+      "texts": 1,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "voice_getting"
+        ]
+      },
       "root": [],
       "server": []
     },
     "my": {
-      "texts": 0,
+      "texts": 1,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "voice_getting"
+        ]
+      },
       "root": [],
       "server": []
     },
     "ne": {
-      "texts": 0,
+      "texts": 1,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "voice_getting"
+        ]
+      },
       "root": [],
       "server": []
     },
     "nl": {
-      "texts": 0,
+      "texts": 1,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "voice_getting"
+        ]
+      },
       "root": [],
       "server": []
     },
     "no": {
-      "texts": 0,
+      "texts": 1,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "voice_getting"
+        ]
+      },
       "root": [],
       "server": []
     },
     "pl": {
-      "texts": 0,
+      "texts": 1,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "voice_getting"
+        ]
+      },
       "root": [],
       "server": []
     },
     "ps": {
-      "texts": 0,
+      "texts": 1,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "voice_getting"
+        ]
+      },
       "root": [],
       "server": []
     },
     "pt": {
-      "texts": 0,
+      "texts": 1,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "voice_getting"
+        ]
+      },
       "root": [],
       "server": []
     },
     "ro": {
-      "texts": 0,
+      "texts": 1,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "voice_getting"
+        ]
+      },
       "root": [],
       "server": []
     },
     "ru": {
-      "texts": 0,
+      "texts": 1,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "voice_getting"
+        ]
+      },
       "root": [],
       "server": []
     },
     "si": {
-      "texts": 0,
+      "texts": 1,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "voice_getting"
+        ]
+      },
       "root": [],
       "server": []
     },
     "sk": {
-      "texts": 0,
+      "texts": 1,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "voice_getting"
+        ]
+      },
       "root": [],
       "server": []
     },
     "sl": {
-      "texts": 0,
+      "texts": 1,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "voice_getting"
+        ]
+      },
       "root": [],
       "server": []
     },
     "so": {
-      "texts": 0,
+      "texts": 1,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "voice_getting"
+        ]
+      },
       "root": [],
       "server": []
     },
     "sq": {
-      "texts": 0,
+      "texts": 1,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "voice_getting"
+        ]
+      },
       "root": [],
       "server": []
     },
     "sr": {
-      "texts": 0,
+      "texts": 1,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "voice_getting"
+        ]
+      },
       "root": [],
       "server": []
     },
     "su": {
-      "texts": 0,
+      "texts": 1,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "voice_getting"
+        ]
+      },
       "root": [],
       "server": []
     },
     "sv": {
-      "texts": 0,
+      "texts": 1,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "voice_getting"
+        ]
+      },
       "root": [],
       "server": []
     },
     "sw": {
-      "texts": 0,
+      "texts": 1,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "voice_getting"
+        ]
+      },
       "root": [],
       "server": []
     },
     "ta": {
-      "texts": 0,
+      "texts": 1,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "voice_getting"
+        ]
+      },
       "root": [],
       "server": []
     },
     "te": {
-      "texts": 0,
+      "texts": 1,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "voice_getting"
+        ]
+      },
       "root": [],
       "server": []
     },
     "th": {
-      "texts": 0,
+      "texts": 1,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "voice_getting"
+        ]
+      },
       "root": [],
       "server": []
     },
     "tr": {
-      "texts": 0,
+      "texts": 1,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "voice_getting"
+        ]
+      },
       "root": [],
       "server": []
     },
     "uk": {
-      "texts": 0,
+      "texts": 1,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "voice_getting"
+        ]
+      },
       "root": [],
       "server": []
     },
     "ur": {
-      "texts": 0,
+      "texts": 1,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "voice_getting"
+        ]
+      },
       "root": [],
       "server": []
     },
     "uz": {
-      "texts": 0,
+      "texts": 1,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "voice_getting"
+        ]
+      },
       "root": [],
       "server": []
     },
     "vi": {
-      "texts": 0,
+      "texts": 1,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "voice_getting"
+        ]
+      },
       "root": [],
       "server": []
     },
     "zh-Hans": {
-      "texts": 0,
+      "texts": 1,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "voice_getting"
+        ]
+      },
       "root": [],
       "server": []
     },
     "zu": {
-      "texts": 0,
+      "texts": 1,
       "namespaces": [],
-      "keys": {},
+      "keys": {
+        "c_firststart.json": [
+          "voice_getting"
+        ]
+      },
       "root": [],
       "server": []
     }

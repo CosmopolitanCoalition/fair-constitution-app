@@ -18,6 +18,7 @@ import { useI18n } from 'vue-i18n';
 import ChoiceTiles from './ChoiceTiles.vue';
 import PlaceCrumbs from './PlaceCrumbs.vue';
 import { firstStartPost } from './firstStartApi.js';
+import { boxScreen } from '@/lib/boxScreen.js';
 
 const props = defineProps({
     first: { type: Boolean, default: true },
@@ -45,10 +46,13 @@ const root = ref(null);
 const securePage = typeof window !== 'undefined' && window.isSecureContext === true;
 const canLocate = securePage && !!navigator.geolocation;
 
+// The browser of the box has no way to find a location (it needs an outside service with a key), so the box does not offer it.
+const ownScreen = boxScreen() !== null;
+
 const quickLabels = computed(() => ['home', 'work', 'second_home'].map((k) => t('c_firststart.where_label_' + k)));
 
 const modes = computed(() => [
-    { value: 'current', title: t('c_firststart.where_mode_current'), desc: t('c_firststart.where_mode_current_desc'), icon: 'map-pin' },
+    ownScreen ? null : { value: 'current', title: t('c_firststart.where_mode_current'), desc: t('c_firststart.where_mode_current_desc'), icon: 'map-pin' },
     { value: 'address', title: t('c_firststart.where_mode_address'), desc: t('c_firststart.where_mode_address_desc'), icon: 'search' },
     { value: 'coords', title: t('c_firststart.where_mode_coords'), desc: t('c_firststart.where_mode_coords_desc'), icon: 'globe' },
     props.first ? { value: 'move', title: t('c_firststart.where_mode_move'), desc: t('c_firststart.where_mode_move_desc'), icon: 'arrow-right' } : null,

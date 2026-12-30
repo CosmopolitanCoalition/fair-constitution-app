@@ -52,7 +52,7 @@
   "reason_double_nat_no": "Your router connects straight to the internet.",
   "reason_double_nat_no_router": "Not known, because the router could not be asked for its outside address.",
   "reason_double_nat_unclear": "The router's outside address does not match the address on the internet, so this is not certain.",
-  "reason_dns_no_name": "No name is saved for this box yet. A tunnel or a domain gives it one.",
+  "reason_dns_no_name": "This box has no web address for the internet yet, such as home.example.org. A tunnel or a domain gives it one. This is not the name you gave the box.",
   "reason_dns_is_address": "The box is reached by its address {name}. No name to look up.",
   "reason_dns_none": "The name {name} does not lead anywhere yet. A new name can take up to a day to work everywhere.",
   "reason_dns_elsewhere": "The name {name} leads to {addresses}, but your home is at {address}. Change the name's record to {address}.",

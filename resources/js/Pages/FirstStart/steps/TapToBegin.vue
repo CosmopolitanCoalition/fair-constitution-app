@@ -24,7 +24,7 @@ onMounted(() => btn.value?.focus())
         <StatecraftLogo />
         <h1 id="fs-tap-word" class="word">{{ title }}</h1>
         <p v-if="first" class="lede">{{ t('c_firststart.welcome_lede') }}</p>
-        <button ref="btn" type="button" class="fs-btn fs-btn--primary" data-fs-begin @click="props.flow.begin()">{{ t(first ? 'c_firststart.btn_begin' : 'c_firststart.btn_continue') }}</button>
+        <button ref="btn" type="button" class="fs-btn fs-btn--primary" data-fs-begin :aria-busy="props.flow.holding ? 'true' : null" @click="props.flow.begin()">{{ props.flow.holding ? t('c_firststart.loading') : t(first ? 'c_firststart.btn_begin' : 'c_firststart.btn_continue') }}</button>
         <p v-if="first && props.flow.boxLanguage" class="fs-tap-lang" data-fs-own-keys data-box-language>
             <span>{{ t('c_me_content.lang_is', { name: props.flow.boxLanguage.name }) }}</span>
             <button type="button" class="fs-btn fs-btn--ghost" @click="props.flow.begin({ askLanguage: true })">{{ t('c_personal.vrt_change') }}</button>

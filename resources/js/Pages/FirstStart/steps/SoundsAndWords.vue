@@ -27,7 +27,8 @@ async function flipSounds() {
     if (!props.flow.mine) await save()
 }
 function flipCaptions() { v.captions = !v.captions; save() }
-function volume(n) { v.volume = n; save() }
+// The person hears the volume at once: a volume with no sound says nothing.
+async function volume(n) { v.volume = n; await save(); props.flow.hear?.() }
 </script>
 
 <template>

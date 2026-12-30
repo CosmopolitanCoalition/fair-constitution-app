@@ -8,6 +8,7 @@ use App\Services\Devices\DeviceDisplay;
 use App\Services\Devices\DevicePairing;
 use App\Services\FirstStart\SetupScreen;
 use Illuminate\Http\JsonResponse;
+use App\Support\BoxScreen;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -49,7 +50,7 @@ class DevicePairController extends Controller
             if ($to !== null) {
                 $this->claimBox($request, (string) $key->id);
 
-                return redirect($to);
+                return redirect(BoxScreen::with($request, $to));
             }
         }
 
@@ -64,7 +65,7 @@ class DevicePairController extends Controller
             if ($state === 'ready' && ($in = $setup->connect($request)) !== null) {
                 $this->claimBox($request, $in['key_id']);
 
-                return redirect($in['to'])->withCookie($this->display->cookie($in['key']));
+                return redirect(BoxScreen::with($request, $in['to']))->withCookie($this->display->cookie($in['key']));
             }
         }
 
@@ -75,7 +76,7 @@ class DevicePairController extends Controller
         // chose "Keep this device signed in" at the first start is signed in here already, and may have no
         // other device that can approve a code. A signed-in screen goes to its pages and shows no code.
         if (trim($text('name')) !== '' && $request->user() !== null) {
-            return redirect(DevicePairing::layout($text('layout')) === 'car' ? '/car' : '/workspace');
+            return redirect(BoxScreen::with($request, DevicePairing::layout($text('layout')) === 'car' ? '/car' : '/workspace'));
         }
         $kind = $text('kind', 'tv');
         $response = Inertia::render('Device/Pair', [
