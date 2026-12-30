@@ -45,6 +45,11 @@ class WhoWhereController extends Controller
         if (! \App\Services\FirstStart\FirstStart::deviceFree($request)) {
             return response()->json(['error' => __(\App\Services\Flows\BoxClaim::HELD)], 423);
         }
+        if ($request->boolean('known')) {
+            $d = $request->validate(['box_name' => ['required', 'string', 'max:120'], 'timezone' => ['nullable', 'timezone']]);
+
+            return response()->json($this->flow->goOnAs($request, $d['box_name'], $d['timezone'] ?? null));
+        }
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'box_name' => ['required', 'string', 'max:120'],

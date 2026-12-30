@@ -111,7 +111,7 @@ if [ ! -f "$STATE/start.done" ]; then
   (
     cd "$APP" || exit 1
     export CGA_NO_PULL=1 CGA_SYSTEM_CHANGES=yes CGA_INTERFACE_PREBUILT=1 CGA_ROOM_VOICE=no CGA_ROOM_SCREEN=no
-    if [ "$KIND" = light ]; then export CGA_OFFLINE=1 CGA_VERSION="$LIGHT_VERSION" CGA_RELEASE_BASE=file:///opt/statecraft-ready/release; fi
+    if [ "$KIND" = light ]; then export CGA_LOCAL_APP=1; fi
     if [ -n "$LANGUAGE" ]; then export CGA_SETUP_LANG="$LANGUAGE"; fi
     if [ -n "$MAP_DATA" ]; then export CGA_MAP_DATA="$MAP_DATA"; fi
     if [ -s "$PW_FILE" ]; then CGA_FIRST_DB_PASSWORD="$(cat "$PW_FILE")"; export CGA_FIRST_DB_PASSWORD; fi

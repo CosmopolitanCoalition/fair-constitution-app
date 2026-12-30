@@ -174,6 +174,8 @@ Route::post('/replication', [ReplicationController::class, 'receive'])
 Route::get('/node-read', [\App\Http\Controllers\Federation\NodeReadController::class, 'read'])
     ->middleware(['federation.signed', 'throttle:120,1']);
 // A pinned peer with no map data asks this box for a place (BorrowedPlaces). Nothing is written.
+Route::post('/own-person', \App\Http\Controllers\Federation\OwnPersonController::class)
+    ->middleware(['federation.signed', 'throttle:30,1,own-person']);
 Route::post('/places', \App\Http\Controllers\Federation\PlacesController::class)
     ->middleware(['federation.signed', 'throttle:120,1,fs-places']);
 // Lane posts-reach (W-0541) - a pinned peer reads the posts this node offers it under one link, or one file of such a post. GET only. The one rule is checked at each read.

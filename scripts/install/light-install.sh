@@ -28,6 +28,10 @@
 #                      from CGA_RELEASE_BASE (a file:// address), the images are already loaded,
 #                      and no image is downloaded. The app image is checked by its own checksum
 #                      (app_id in images-<version>.txt).
+#   CGA_LOCAL_APP=1    this box holds the finished code folder and the app image of the full install, as a box
+#                      made from an image does. It then runs those (docker-compose.light-code.yml), so a small
+#                      box and a large box have the same code, the same app and the same updates. The setting
+#                      stays in .env. No release is read.
 
 set -euo pipefail
 
@@ -169,10 +173,19 @@ else
   say "  $(txt S0_1_light_data_on_normal_write "The data is on {DISK_SOURCE}. The normal write settings stay." '{DISK_SOURCE}' "${DISK_SOURCE:-a disk that is not an SD card}")"
 fi
 
+LOCAL_APP="${CGA_LOCAL_APP:-$(get_env CGA_LOCAL_APP)}"
+LOCAL_IMAGE="${CGA_LOCAL_IMAGE:-fair-constitution-app-app:latest}"
+if [ "$LOCAL_APP" = "1" ]; then
+  CGA_OFFLINE=1
+  for f in public/build/manifest.json vendor/autoload.php; do
+    [ "$DRY" = "1" ] || [ -f "$APP_DIR/$f" ] || fail "light-install: the code folder is not complete ($f is missing). Nothing was changed."
+  done
+fi
+
 # ---------------------------------------------------------------------------
 # The release is checked before any setting is written, so a missing release leaves .env
 # as it was (found on the first blank Debian machine, 2026-12-16).
-if [ "$DRY" != "1" ] && [ -z "${CGA_VERSION:-}" ] && [ -z "$(get_env CGA_VERSION 2>/dev/null | tr -d '[:space:]')" ]; then
+if [ "$DRY" != "1" ] && [ "$LOCAL_APP" != "1" ] && [ -z "${CGA_VERSION:-}" ] && [ -z "$(get_env CGA_VERSION 2>/dev/null | tr -d '[:space:]')" ]; then
   _rel="${CGA_RELEASE_BASE:-https://github.com/$REPO/releases}"
   curl -fsSL --retry 3 -o /dev/null "$_rel/latest/download/VERSION" \
     || fail "$(txt S0_1_light_no_release_could_read "No release could be read from {ADDRESS}. Nothing was changed. Set CGA_VERSION, or run:  ./get-started.sh --full" '{ADDRESS}' "$_rel")"
@@ -188,7 +201,12 @@ fi
 MAP_DATA="${CGA_MAP_DATA:-}"
 case "$MAP_DATA" in hold|leave_out) ;; *) MAP_DATA=""; [ "$NEW_ENV" != "1" ] || MAP_DATA=hold ;; esac
 [ -z "$MAP_DATA" ] || set_env CGA_MAP_DATA "$MAP_DATA"
-set_env COMPOSE_FILE docker-compose.light.yml
+if [ "$LOCAL_APP" = "1" ]; then
+  set_env COMPOSE_FILE docker-compose.light.yml:docker-compose.light-code.yml
+  set_env CGA_LOCAL_APP 1
+else
+  set_env COMPOSE_FILE docker-compose.light.yml
+fi
 set_env COMPOSE_PROFILES light
 set_env CGA_INSTALL_PROFILE light
 set_env CGA_MEM_PROFILE light
@@ -243,6 +261,16 @@ if [ -n "$LAN_IP" ]; then
 fi
 
 # ---------------------------------------------------------------------------
+if [ "$LOCAL_APP" = "1" ]; then
+  # The code folder is the release, and the app image is the one of the full install.
+  set_env CGA_RELEASE_DIR .
+  set_env CGA_APP_IMAGE "$LOCAL_IMAGE"
+  mkdir -p "$APP_DIR/public/media/Subjects"
+  if [ -z "$(get_env POSTGIS_IMAGE)" ] && [ "$DRY" != "1" ] \
+    && ! docker image inspect imresamu/postgis:17-3.5 >/dev/null 2>&1 && docker image inspect postgis/postgis:17-3.5 >/dev/null 2>&1; then
+    set_env POSTGIS_IMAGE postgis/postgis:17-3.5
+  fi
+else
 step "$(txt S0_1_light_step_release "Find the release.")"
 BASE="${CGA_RELEASE_BASE:-https://github.com/$REPO/releases}"
 VERSION="${CGA_VERSION:-}"
@@ -302,6 +330,8 @@ else
   say "  $(txt S0_1_light_app_image "App image: {APP_IMAGE}" '{APP_IMAGE}' "$APP_IMAGE")"
   if [ "${CGA_OFFLINE:-0}" = "1" ]; then :
   else say "  $(txt S0_1_light_docker_checks_image_against "Docker checks the image against this checksum when it downloads it.")"; fi
+fi
+
 fi
 
 # ---------------------------------------------------------------------------

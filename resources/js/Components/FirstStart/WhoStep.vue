@@ -27,7 +27,8 @@ const props = defineProps({
 const emit = defineEmits(['done']);
 const { t } = useI18n();
 
-const part = ref('name'); // name | first | owned | box | way | passkey
+const known = ref(null); // the person of a linked box: { name, box }
+const part = ref('name'); // known | name | first | owned | box | way | passkey
 const owned = ref(props.hasOwner);
 const name = ref('');
 const first = ref(null);
@@ -65,11 +66,13 @@ onMounted(async () => {
             const state = await firstStartPost('who/state', {}, t);
             owned.value = Boolean(state.has_owner);
             if (state.box_name) boxName.value = state.box_name;
+            known.value = state.known ?? null;
         } catch {
             owned.value = false;
         }
     }
     if (owned.value) part.value = 'owned';
+    else if (known.value) part.value = 'known';
     focusHeading();
 });
 
@@ -86,7 +89,7 @@ function go(next) {
 
 /** One question back. False on the first question and after the account exists: the page goes back then. */
 function goBack() {
-    const to = { first: 'name', box: 'first', way: 'box', owned: first.value === 'no' && !owned.value ? 'first' : null }[part.value];
+    const to = { name: known.value ? 'known' : null, knownBox: 'known', first: 'name', box: 'first', way: 'box', owned: first.value === 'no' && !owned.value ? 'first' : null }[part.value];
     if (busy.value) return true;
     if (!to) return false;
     go(to);
@@ -97,6 +100,21 @@ props.inside?.(goBack);
 function nextFromName() {
     if (!name.value.trim()) { error.value = t('c_firststart.who_name_need'); return; }
     go('first');
+}
+
+/** The person of the linked box goes on here. The server asks that box again and makes the account. */
+async function goOnAs() {
+    if (!boxName.value.trim()) { error.value = t('c_firststart.who_box_need'); return; }
+    busy.value = true;
+    error.value = '';
+    try {
+        made.value = await firstStartPost('who', { known: true, box_name: boxName.value.trim(), timezone }, t);
+        emit('done', { ...made.value, passkey_added: false });
+    } catch (e) {
+        error.value = e.message === 'failed' ? t('c_firststart.error_generic') : e.message;
+    } finally {
+        busy.value = false;
+    }
 }
 
 function nextFromFirst() {
@@ -153,8 +171,28 @@ function pairInstead() {
     <section class="max-w-2xl mx-auto w-full grid gap-6">
         <div v-if="error" role="alert" class="text-status-danger text-lg">{{ error }}</div>
 
+        <!-- The person of a linked box -->
+        <div v-if="part === 'known'" class="grid gap-6">
+            <h1 ref="heading" tabindex="-1" class="text-3xl font-semibold text-gov-fg">{{ t('c_firststart.who_known_title', { name: known.name }) }}</h1>
+            <p class="text-lg text-gov-fg-muted">{{ t('c_firststart.who_known_body', { box: known.box }) }}</p>
+            <div class="flex flex-wrap gap-3">
+                <button data-fs-next type="button" class="btn btn--primary min-h-14 text-lg flex-1" @click="go('knownBox')">{{ t('c_firststart.who_known_yes', { name: known.name }) }}</button>
+                <button type="button" class="btn min-h-14 text-lg" @click="go('name')">{{ t('c_firststart.who_known_no') }}</button>
+            </div>
+        </div>
+        <form v-else-if="part === 'knownBox'" class="grid gap-6" @submit.prevent="goOnAs">
+            <h1 ref="heading" tabindex="-1" class="text-3xl font-semibold text-gov-fg">{{ t('c_firststart.who_box_title') }}</h1>
+            <label class="grid gap-2">
+                <span class="text-lg text-gov-fg">{{ t('c_firststart.who_box_label') }}</span>
+                <input v-model="boxName" type="text" autocomplete="off" maxlength="120"
+                    class="min-h-14 text-2xl rounded-xl border-2 border-gov-border bg-gov-surface text-gov-fg px-4 focus:outline-none focus-visible:ring-4 focus-visible:ring-gov-primary">
+                <small class="text-gov-fg-muted">{{ t('c_firststart.who_box_hint') }}</small>
+            </label>
+            <button data-fs-next type="submit" class="btn btn--primary min-h-14 text-lg" :disabled="busy">{{ busy ? t('c_firststart.saving') : t('c_firststart.continue') }}</button>
+        </form>
+
         <!-- Your name -->
-        <form v-if="part === 'name'" class="grid gap-6" @submit.prevent="nextFromName">
+        <form v-else-if="part === 'name'" class="grid gap-6" @submit.prevent="nextFromName">
             <h1 ref="heading" tabindex="-1" class="text-3xl font-semibold text-gov-fg">{{ t('c_firststart.who_title') }}</h1>
             <label class="grid gap-2">
                 <span class="text-lg text-gov-fg">{{ t('c_firststart.who_name_label') }}</span>

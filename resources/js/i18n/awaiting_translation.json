@@ -2,7 +2,7 @@
   "note": "Made by scripts/i18n/awaiting.mjs. English text that waits for a translation; it renders as the English fallback until then. \"finished\" names each finished language and what it lacks since then. \"waiting\" names what the other languages lack. Do not edit by hand.",
   "finished": {
     "af": {
-      "texts": 27,
+      "texts": 34,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -11,7 +11,11 @@
           "size_full_no",
           "size_light",
           "size_light_desc",
-          "voice_getting"
+          "voice_getting",
+          "who_known_body",
+          "who_known_no",
+          "who_known_title",
+          "who_known_yes"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -31,7 +35,10 @@
           "bxc_login_intro",
           "bxc_login_title_hint",
           "bxc_sound_intro",
-          "bxc_sound_title_hint"
+          "bxc_sound_title_hint",
+          "cnn_confirmed_own",
+          "cnn_match_other",
+          "cnn_match_own"
         ]
       },
       "root": [],
@@ -44,7 +51,7 @@
       ]
     },
     "am": {
-      "texts": 27,
+      "texts": 34,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -53,7 +60,11 @@
           "size_full_no",
           "size_light",
           "size_light_desc",
-          "voice_getting"
+          "voice_getting",
+          "who_known_body",
+          "who_known_no",
+          "who_known_title",
+          "who_known_yes"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -73,7 +84,10 @@
           "bxc_login_intro",
           "bxc_login_title_hint",
           "bxc_sound_intro",
-          "bxc_sound_title_hint"
+          "bxc_sound_title_hint",
+          "cnn_confirmed_own",
+          "cnn_match_other",
+          "cnn_match_own"
         ]
       },
       "root": [],
@@ -86,7 +100,7 @@
       ]
     },
     "ar": {
-      "texts": 27,
+      "texts": 34,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -95,7 +109,11 @@
           "size_full_no",
           "size_light",
           "size_light_desc",
-          "voice_getting"
+          "voice_getting",
+          "who_known_body",
+          "who_known_no",
+          "who_known_title",
+          "who_known_yes"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -115,7 +133,10 @@
           "bxc_login_intro",
           "bxc_login_title_hint",
           "bxc_sound_intro",
-          "bxc_sound_title_hint"
+          "bxc_sound_title_hint",
+          "cnn_confirmed_own",
+          "cnn_match_other",
+          "cnn_match_own"
         ]
       },
       "root": [],
@@ -128,7 +149,7 @@
       ]
     },
     "az": {
-      "texts": 27,
+      "texts": 34,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -137,7 +158,11 @@
           "size_full_no",
           "size_light",
           "size_light_desc",
-          "voice_getting"
+          "voice_getting",
+          "who_known_body",
+          "who_known_no",
+          "who_known_title",
+          "who_known_yes"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -157,7 +182,10 @@
           "bxc_login_intro",
           "bxc_login_title_hint",
           "bxc_sound_intro",
-          "bxc_sound_title_hint"
+          "bxc_sound_title_hint",
+          "cnn_confirmed_own",
+          "cnn_match_other",
+          "cnn_match_own"
         ]
       },
       "root": [],
@@ -170,7 +198,7 @@
       ]
     },
     "bg": {
-      "texts": 27,
+      "texts": 34,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -179,7 +207,11 @@
           "size_full_no",
           "size_light",
           "size_light_desc",
-          "voice_getting"
+          "voice_getting",
+          "who_known_body",
+          "who_known_no",
+          "who_known_title",
+          "who_known_yes"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -199,7 +231,10 @@
           "bxc_login_intro",
           "bxc_login_title_hint",
           "bxc_sound_intro",
-          "bxc_sound_title_hint"
+          "bxc_sound_title_hint",
+          "cnn_confirmed_own",
+          "cnn_match_other",
+          "cnn_match_own"
         ]
       },
       "root": [],
@@ -212,7 +247,7 @@
       ]
     },
     "bn": {
-      "texts": 27,
+      "texts": 34,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -221,7 +256,11 @@
           "size_full_no",
           "size_light",
           "size_light_desc",
-          "voice_getting"
+          "voice_getting",
+          "who_known_body",
+          "who_known_no",
+          "who_known_title",
+          "who_known_yes"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -241,7 +280,10 @@
           "bxc_login_intro",
           "bxc_login_title_hint",
           "bxc_sound_intro",
-          "bxc_sound_title_hint"
+          "bxc_sound_title_hint",
+          "cnn_confirmed_own",
+          "cnn_match_other",
+          "cnn_match_own"
         ]
       },
       "root": [],
@@ -254,7 +296,7 @@
       ]
     },
     "bs": {
-      "texts": 27,
+      "texts": 34,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -263,7 +305,11 @@
           "size_full_no",
           "size_light",
           "size_light_desc",
-          "voice_getting"
+          "voice_getting",
+          "who_known_body",
+          "who_known_no",
+          "who_known_title",
+          "who_known_yes"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -283,7 +329,10 @@
           "bxc_login_intro",
           "bxc_login_title_hint",
           "bxc_sound_intro",
-          "bxc_sound_title_hint"
+          "bxc_sound_title_hint",
+          "cnn_confirmed_own",
+          "cnn_match_other",
+          "cnn_match_own"
         ]
       },
       "root": [],
@@ -296,7 +345,7 @@
       ]
     },
     "ca": {
-      "texts": 27,
+      "texts": 34,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -305,7 +354,11 @@
           "size_full_no",
           "size_light",
           "size_light_desc",
-          "voice_getting"
+          "voice_getting",
+          "who_known_body",
+          "who_known_no",
+          "who_known_title",
+          "who_known_yes"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -325,7 +378,10 @@
           "bxc_login_intro",
           "bxc_login_title_hint",
           "bxc_sound_intro",
-          "bxc_sound_title_hint"
+          "bxc_sound_title_hint",
+          "cnn_confirmed_own",
+          "cnn_match_other",
+          "cnn_match_own"
         ]
       },
       "root": [],
@@ -338,7 +394,7 @@
       ]
     },
     "cs": {
-      "texts": 27,
+      "texts": 34,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -347,7 +403,11 @@
           "size_full_no",
           "size_light",
           "size_light_desc",
-          "voice_getting"
+          "voice_getting",
+          "who_known_body",
+          "who_known_no",
+          "who_known_title",
+          "who_known_yes"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -367,7 +427,10 @@
           "bxc_login_intro",
           "bxc_login_title_hint",
           "bxc_sound_intro",
-          "bxc_sound_title_hint"
+          "bxc_sound_title_hint",
+          "cnn_confirmed_own",
+          "cnn_match_other",
+          "cnn_match_own"
         ]
       },
       "root": [],
@@ -380,7 +443,7 @@
       ]
     },
     "cy": {
-      "texts": 27,
+      "texts": 34,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -389,7 +452,11 @@
           "size_full_no",
           "size_light",
           "size_light_desc",
-          "voice_getting"
+          "voice_getting",
+          "who_known_body",
+          "who_known_no",
+          "who_known_title",
+          "who_known_yes"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -409,7 +476,10 @@
           "bxc_login_intro",
           "bxc_login_title_hint",
           "bxc_sound_intro",
-          "bxc_sound_title_hint"
+          "bxc_sound_title_hint",
+          "cnn_confirmed_own",
+          "cnn_match_other",
+          "cnn_match_own"
         ]
       },
       "root": [],
@@ -422,7 +492,7 @@
       ]
     },
     "da": {
-      "texts": 27,
+      "texts": 34,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -431,7 +501,11 @@
           "size_full_no",
           "size_light",
           "size_light_desc",
-          "voice_getting"
+          "voice_getting",
+          "who_known_body",
+          "who_known_no",
+          "who_known_title",
+          "who_known_yes"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -451,7 +525,10 @@
           "bxc_login_intro",
           "bxc_login_title_hint",
           "bxc_sound_intro",
-          "bxc_sound_title_hint"
+          "bxc_sound_title_hint",
+          "cnn_confirmed_own",
+          "cnn_match_other",
+          "cnn_match_own"
         ]
       },
       "root": [],
@@ -464,7 +541,7 @@
       ]
     },
     "de": {
-      "texts": 27,
+      "texts": 34,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -473,7 +550,11 @@
           "size_full_no",
           "size_light",
           "size_light_desc",
-          "voice_getting"
+          "voice_getting",
+          "who_known_body",
+          "who_known_no",
+          "who_known_title",
+          "who_known_yes"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -493,7 +574,10 @@
           "bxc_login_intro",
           "bxc_login_title_hint",
           "bxc_sound_intro",
-          "bxc_sound_title_hint"
+          "bxc_sound_title_hint",
+          "cnn_confirmed_own",
+          "cnn_match_other",
+          "cnn_match_own"
         ]
       },
       "root": [],
@@ -506,7 +590,7 @@
       ]
     },
     "el": {
-      "texts": 27,
+      "texts": 34,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -515,7 +599,11 @@
           "size_full_no",
           "size_light",
           "size_light_desc",
-          "voice_getting"
+          "voice_getting",
+          "who_known_body",
+          "who_known_no",
+          "who_known_title",
+          "who_known_yes"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -535,7 +623,10 @@
           "bxc_login_intro",
           "bxc_login_title_hint",
           "bxc_sound_intro",
-          "bxc_sound_title_hint"
+          "bxc_sound_title_hint",
+          "cnn_confirmed_own",
+          "cnn_match_other",
+          "cnn_match_own"
         ]
       },
       "root": [],
@@ -548,7 +639,7 @@
       ]
     },
     "es": {
-      "texts": 27,
+      "texts": 34,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -557,7 +648,11 @@
           "size_full_no",
           "size_light",
           "size_light_desc",
-          "voice_getting"
+          "voice_getting",
+          "who_known_body",
+          "who_known_no",
+          "who_known_title",
+          "who_known_yes"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -577,7 +672,10 @@
           "bxc_login_intro",
           "bxc_login_title_hint",
           "bxc_sound_intro",
-          "bxc_sound_title_hint"
+          "bxc_sound_title_hint",
+          "cnn_confirmed_own",
+          "cnn_match_other",
+          "cnn_match_own"
         ]
       },
       "root": [],
@@ -590,7 +688,7 @@
       ]
     },
     "et": {
-      "texts": 27,
+      "texts": 34,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -599,7 +697,11 @@
           "size_full_no",
           "size_light",
           "size_light_desc",
-          "voice_getting"
+          "voice_getting",
+          "who_known_body",
+          "who_known_no",
+          "who_known_title",
+          "who_known_yes"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -619,7 +721,10 @@
           "bxc_login_intro",
           "bxc_login_title_hint",
           "bxc_sound_intro",
-          "bxc_sound_title_hint"
+          "bxc_sound_title_hint",
+          "cnn_confirmed_own",
+          "cnn_match_other",
+          "cnn_match_own"
         ]
       },
       "root": [],
@@ -632,7 +737,7 @@
       ]
     },
     "eu": {
-      "texts": 27,
+      "texts": 34,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -641,7 +746,11 @@
           "size_full_no",
           "size_light",
           "size_light_desc",
-          "voice_getting"
+          "voice_getting",
+          "who_known_body",
+          "who_known_no",
+          "who_known_title",
+          "who_known_yes"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -661,7 +770,10 @@
           "bxc_login_intro",
           "bxc_login_title_hint",
           "bxc_sound_intro",
-          "bxc_sound_title_hint"
+          "bxc_sound_title_hint",
+          "cnn_confirmed_own",
+          "cnn_match_other",
+          "cnn_match_own"
         ]
       },
       "root": [],
@@ -674,7 +786,7 @@
       ]
     },
     "fa": {
-      "texts": 27,
+      "texts": 34,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -683,7 +795,11 @@
           "size_full_no",
           "size_light",
           "size_light_desc",
-          "voice_getting"
+          "voice_getting",
+          "who_known_body",
+          "who_known_no",
+          "who_known_title",
+          "who_known_yes"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -703,7 +819,10 @@
           "bxc_login_intro",
           "bxc_login_title_hint",
           "bxc_sound_intro",
-          "bxc_sound_title_hint"
+          "bxc_sound_title_hint",
+          "cnn_confirmed_own",
+          "cnn_match_other",
+          "cnn_match_own"
         ]
       },
       "root": [],
@@ -716,7 +835,7 @@
       ]
     },
     "fi": {
-      "texts": 27,
+      "texts": 34,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -725,7 +844,11 @@
           "size_full_no",
           "size_light",
           "size_light_desc",
-          "voice_getting"
+          "voice_getting",
+          "who_known_body",
+          "who_known_no",
+          "who_known_title",
+          "who_known_yes"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -745,7 +868,10 @@
           "bxc_login_intro",
           "bxc_login_title_hint",
           "bxc_sound_intro",
-          "bxc_sound_title_hint"
+          "bxc_sound_title_hint",
+          "cnn_confirmed_own",
+          "cnn_match_other",
+          "cnn_match_own"
         ]
       },
       "root": [],
@@ -758,7 +884,7 @@
       ]
     },
     "fil": {
-      "texts": 27,
+      "texts": 34,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -767,7 +893,11 @@
           "size_full_no",
           "size_light",
           "size_light_desc",
-          "voice_getting"
+          "voice_getting",
+          "who_known_body",
+          "who_known_no",
+          "who_known_title",
+          "who_known_yes"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -787,7 +917,10 @@
           "bxc_login_intro",
           "bxc_login_title_hint",
           "bxc_sound_intro",
-          "bxc_sound_title_hint"
+          "bxc_sound_title_hint",
+          "cnn_confirmed_own",
+          "cnn_match_other",
+          "cnn_match_own"
         ]
       },
       "root": [],
@@ -800,7 +933,7 @@
       ]
     },
     "fr": {
-      "texts": 27,
+      "texts": 34,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -809,7 +942,11 @@
           "size_full_no",
           "size_light",
           "size_light_desc",
-          "voice_getting"
+          "voice_getting",
+          "who_known_body",
+          "who_known_no",
+          "who_known_title",
+          "who_known_yes"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -829,7 +966,10 @@
           "bxc_login_intro",
           "bxc_login_title_hint",
           "bxc_sound_intro",
-          "bxc_sound_title_hint"
+          "bxc_sound_title_hint",
+          "cnn_confirmed_own",
+          "cnn_match_other",
+          "cnn_match_own"
         ]
       },
       "root": [],
@@ -842,7 +982,7 @@
       ]
     },
     "ga": {
-      "texts": 27,
+      "texts": 34,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -851,7 +991,11 @@
           "size_full_no",
           "size_light",
           "size_light_desc",
-          "voice_getting"
+          "voice_getting",
+          "who_known_body",
+          "who_known_no",
+          "who_known_title",
+          "who_known_yes"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -871,7 +1015,10 @@
           "bxc_login_intro",
           "bxc_login_title_hint",
           "bxc_sound_intro",
-          "bxc_sound_title_hint"
+          "bxc_sound_title_hint",
+          "cnn_confirmed_own",
+          "cnn_match_other",
+          "cnn_match_own"
         ]
       },
       "root": [],
@@ -884,7 +1031,7 @@
       ]
     },
     "gl": {
-      "texts": 27,
+      "texts": 34,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -893,7 +1040,11 @@
           "size_full_no",
           "size_light",
           "size_light_desc",
-          "voice_getting"
+          "voice_getting",
+          "who_known_body",
+          "who_known_no",
+          "who_known_title",
+          "who_known_yes"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -913,7 +1064,10 @@
           "bxc_login_intro",
           "bxc_login_title_hint",
           "bxc_sound_intro",
-          "bxc_sound_title_hint"
+          "bxc_sound_title_hint",
+          "cnn_confirmed_own",
+          "cnn_match_other",
+          "cnn_match_own"
         ]
       },
       "root": [],
@@ -926,7 +1080,7 @@
       ]
     },
     "gu": {
-      "texts": 27,
+      "texts": 34,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -935,7 +1089,11 @@
           "size_full_no",
           "size_light",
           "size_light_desc",
-          "voice_getting"
+          "voice_getting",
+          "who_known_body",
+          "who_known_no",
+          "who_known_title",
+          "who_known_yes"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -955,7 +1113,10 @@
           "bxc_login_intro",
           "bxc_login_title_hint",
           "bxc_sound_intro",
-          "bxc_sound_title_hint"
+          "bxc_sound_title_hint",
+          "cnn_confirmed_own",
+          "cnn_match_other",
+          "cnn_match_own"
         ]
       },
       "root": [],
@@ -968,7 +1129,7 @@
       ]
     },
     "he": {
-      "texts": 27,
+      "texts": 34,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -977,7 +1138,11 @@
           "size_full_no",
           "size_light",
           "size_light_desc",
-          "voice_getting"
+          "voice_getting",
+          "who_known_body",
+          "who_known_no",
+          "who_known_title",
+          "who_known_yes"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -997,7 +1162,10 @@
           "bxc_login_intro",
           "bxc_login_title_hint",
           "bxc_sound_intro",
-          "bxc_sound_title_hint"
+          "bxc_sound_title_hint",
+          "cnn_confirmed_own",
+          "cnn_match_other",
+          "cnn_match_own"
         ]
       },
       "root": [],
@@ -1010,7 +1178,7 @@
       ]
     },
     "hi": {
-      "texts": 27,
+      "texts": 34,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1019,7 +1187,11 @@
           "size_full_no",
           "size_light",
           "size_light_desc",
-          "voice_getting"
+          "voice_getting",
+          "who_known_body",
+          "who_known_no",
+          "who_known_title",
+          "who_known_yes"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -1039,7 +1211,10 @@
           "bxc_login_intro",
           "bxc_login_title_hint",
           "bxc_sound_intro",
-          "bxc_sound_title_hint"
+          "bxc_sound_title_hint",
+          "cnn_confirmed_own",
+          "cnn_match_other",
+          "cnn_match_own"
         ]
       },
       "root": [],
@@ -1052,7 +1227,7 @@
       ]
     },
     "hr": {
-      "texts": 27,
+      "texts": 34,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1061,7 +1236,11 @@
           "size_full_no",
           "size_light",
           "size_light_desc",
-          "voice_getting"
+          "voice_getting",
+          "who_known_body",
+          "who_known_no",
+          "who_known_title",
+          "who_known_yes"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -1081,7 +1260,10 @@
           "bxc_login_intro",
           "bxc_login_title_hint",
           "bxc_sound_intro",
-          "bxc_sound_title_hint"
+          "bxc_sound_title_hint",
+          "cnn_confirmed_own",
+          "cnn_match_other",
+          "cnn_match_own"
         ]
       },
       "root": [],
@@ -1094,7 +1276,7 @@
       ]
     },
     "hu": {
-      "texts": 27,
+      "texts": 34,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1103,7 +1285,11 @@
           "size_full_no",
           "size_light",
           "size_light_desc",
-          "voice_getting"
+          "voice_getting",
+          "who_known_body",
+          "who_known_no",
+          "who_known_title",
+          "who_known_yes"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -1123,7 +1309,10 @@
           "bxc_login_intro",
           "bxc_login_title_hint",
           "bxc_sound_intro",
-          "bxc_sound_title_hint"
+          "bxc_sound_title_hint",
+          "cnn_confirmed_own",
+          "cnn_match_other",
+          "cnn_match_own"
         ]
       },
       "root": [],
@@ -1136,7 +1325,7 @@
       ]
     },
     "hy": {
-      "texts": 27,
+      "texts": 34,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1145,7 +1334,11 @@
           "size_full_no",
           "size_light",
           "size_light_desc",
-          "voice_getting"
+          "voice_getting",
+          "who_known_body",
+          "who_known_no",
+          "who_known_title",
+          "who_known_yes"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -1165,7 +1358,10 @@
           "bxc_login_intro",
           "bxc_login_title_hint",
           "bxc_sound_intro",
-          "bxc_sound_title_hint"
+          "bxc_sound_title_hint",
+          "cnn_confirmed_own",
+          "cnn_match_other",
+          "cnn_match_own"
         ]
       },
       "root": [],
@@ -1178,7 +1374,7 @@
       ]
     },
     "id": {
-      "texts": 27,
+      "texts": 34,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1187,7 +1383,11 @@
           "size_full_no",
           "size_light",
           "size_light_desc",
-          "voice_getting"
+          "voice_getting",
+          "who_known_body",
+          "who_known_no",
+          "who_known_title",
+          "who_known_yes"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -1207,7 +1407,10 @@
           "bxc_login_intro",
           "bxc_login_title_hint",
           "bxc_sound_intro",
-          "bxc_sound_title_hint"
+          "bxc_sound_title_hint",
+          "cnn_confirmed_own",
+          "cnn_match_other",
+          "cnn_match_own"
         ]
       },
       "root": [],
@@ -1220,7 +1423,7 @@
       ]
     },
     "is": {
-      "texts": 27,
+      "texts": 34,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1229,7 +1432,11 @@
           "size_full_no",
           "size_light",
           "size_light_desc",
-          "voice_getting"
+          "voice_getting",
+          "who_known_body",
+          "who_known_no",
+          "who_known_title",
+          "who_known_yes"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -1249,7 +1456,10 @@
           "bxc_login_intro",
           "bxc_login_title_hint",
           "bxc_sound_intro",
-          "bxc_sound_title_hint"
+          "bxc_sound_title_hint",
+          "cnn_confirmed_own",
+          "cnn_match_other",
+          "cnn_match_own"
         ]
       },
       "root": [],
@@ -1262,7 +1472,7 @@
       ]
     },
     "it": {
-      "texts": 27,
+      "texts": 34,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1271,7 +1481,11 @@
           "size_full_no",
           "size_light",
           "size_light_desc",
-          "voice_getting"
+          "voice_getting",
+          "who_known_body",
+          "who_known_no",
+          "who_known_title",
+          "who_known_yes"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -1291,7 +1505,10 @@
           "bxc_login_intro",
           "bxc_login_title_hint",
           "bxc_sound_intro",
-          "bxc_sound_title_hint"
+          "bxc_sound_title_hint",
+          "cnn_confirmed_own",
+          "cnn_match_other",
+          "cnn_match_own"
         ]
       },
       "root": [],
@@ -1304,7 +1521,7 @@
       ]
     },
     "ja": {
-      "texts": 27,
+      "texts": 34,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1313,7 +1530,11 @@
           "size_full_no",
           "size_light",
           "size_light_desc",
-          "voice_getting"
+          "voice_getting",
+          "who_known_body",
+          "who_known_no",
+          "who_known_title",
+          "who_known_yes"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -1333,7 +1554,10 @@
           "bxc_login_intro",
           "bxc_login_title_hint",
           "bxc_sound_intro",
-          "bxc_sound_title_hint"
+          "bxc_sound_title_hint",
+          "cnn_confirmed_own",
+          "cnn_match_other",
+          "cnn_match_own"
         ]
       },
       "root": [],
@@ -1346,7 +1570,7 @@
       ]
     },
     "jv": {
-      "texts": 27,
+      "texts": 34,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1355,7 +1579,11 @@
           "size_full_no",
           "size_light",
           "size_light_desc",
-          "voice_getting"
+          "voice_getting",
+          "who_known_body",
+          "who_known_no",
+          "who_known_title",
+          "who_known_yes"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -1375,7 +1603,10 @@
           "bxc_login_intro",
           "bxc_login_title_hint",
           "bxc_sound_intro",
-          "bxc_sound_title_hint"
+          "bxc_sound_title_hint",
+          "cnn_confirmed_own",
+          "cnn_match_other",
+          "cnn_match_own"
         ]
       },
       "root": [],
@@ -1388,7 +1619,7 @@
       ]
     },
     "ka": {
-      "texts": 27,
+      "texts": 34,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1397,7 +1628,11 @@
           "size_full_no",
           "size_light",
           "size_light_desc",
-          "voice_getting"
+          "voice_getting",
+          "who_known_body",
+          "who_known_no",
+          "who_known_title",
+          "who_known_yes"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -1417,7 +1652,10 @@
           "bxc_login_intro",
           "bxc_login_title_hint",
           "bxc_sound_intro",
-          "bxc_sound_title_hint"
+          "bxc_sound_title_hint",
+          "cnn_confirmed_own",
+          "cnn_match_other",
+          "cnn_match_own"
         ]
       },
       "root": [],
@@ -1430,7 +1668,7 @@
       ]
     },
     "kk": {
-      "texts": 27,
+      "texts": 34,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1439,7 +1677,11 @@
           "size_full_no",
           "size_light",
           "size_light_desc",
-          "voice_getting"
+          "voice_getting",
+          "who_known_body",
+          "who_known_no",
+          "who_known_title",
+          "who_known_yes"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -1459,7 +1701,10 @@
           "bxc_login_intro",
           "bxc_login_title_hint",
           "bxc_sound_intro",
-          "bxc_sound_title_hint"
+          "bxc_sound_title_hint",
+          "cnn_confirmed_own",
+          "cnn_match_other",
+          "cnn_match_own"
         ]
       },
       "root": [],
@@ -1472,7 +1717,7 @@
       ]
     },
     "km": {
-      "texts": 27,
+      "texts": 34,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1481,7 +1726,11 @@
           "size_full_no",
           "size_light",
           "size_light_desc",
-          "voice_getting"
+          "voice_getting",
+          "who_known_body",
+          "who_known_no",
+          "who_known_title",
+          "who_known_yes"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -1501,7 +1750,10 @@
           "bxc_login_intro",
           "bxc_login_title_hint",
           "bxc_sound_intro",
-          "bxc_sound_title_hint"
+          "bxc_sound_title_hint",
+          "cnn_confirmed_own",
+          "cnn_match_other",
+          "cnn_match_own"
         ]
       },
       "root": [],
@@ -1514,7 +1766,7 @@
       ]
     },
     "kn": {
-      "texts": 27,
+      "texts": 34,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1523,7 +1775,11 @@
           "size_full_no",
           "size_light",
           "size_light_desc",
-          "voice_getting"
+          "voice_getting",
+          "who_known_body",
+          "who_known_no",
+          "who_known_title",
+          "who_known_yes"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -1543,7 +1799,10 @@
           "bxc_login_intro",
           "bxc_login_title_hint",
           "bxc_sound_intro",
-          "bxc_sound_title_hint"
+          "bxc_sound_title_hint",
+          "cnn_confirmed_own",
+          "cnn_match_other",
+          "cnn_match_own"
         ]
       },
       "root": [],
@@ -1556,7 +1815,7 @@
       ]
     },
     "ko": {
-      "texts": 27,
+      "texts": 34,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1565,7 +1824,11 @@
           "size_full_no",
           "size_light",
           "size_light_desc",
-          "voice_getting"
+          "voice_getting",
+          "who_known_body",
+          "who_known_no",
+          "who_known_title",
+          "who_known_yes"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -1585,7 +1848,10 @@
           "bxc_login_intro",
           "bxc_login_title_hint",
           "bxc_sound_intro",
-          "bxc_sound_title_hint"
+          "bxc_sound_title_hint",
+          "cnn_confirmed_own",
+          "cnn_match_other",
+          "cnn_match_own"
         ]
       },
       "root": [],
@@ -1598,7 +1864,7 @@
       ]
     },
     "lo": {
-      "texts": 27,
+      "texts": 34,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1607,7 +1873,11 @@
           "size_full_no",
           "size_light",
           "size_light_desc",
-          "voice_getting"
+          "voice_getting",
+          "who_known_body",
+          "who_known_no",
+          "who_known_title",
+          "who_known_yes"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -1627,7 +1897,10 @@
           "bxc_login_intro",
           "bxc_login_title_hint",
           "bxc_sound_intro",
-          "bxc_sound_title_hint"
+          "bxc_sound_title_hint",
+          "cnn_confirmed_own",
+          "cnn_match_other",
+          "cnn_match_own"
         ]
       },
       "root": [],
@@ -1640,7 +1913,7 @@
       ]
     },
     "lt": {
-      "texts": 27,
+      "texts": 34,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1649,7 +1922,11 @@
           "size_full_no",
           "size_light",
           "size_light_desc",
-          "voice_getting"
+          "voice_getting",
+          "who_known_body",
+          "who_known_no",
+          "who_known_title",
+          "who_known_yes"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -1669,7 +1946,10 @@
           "bxc_login_intro",
           "bxc_login_title_hint",
           "bxc_sound_intro",
-          "bxc_sound_title_hint"
+          "bxc_sound_title_hint",
+          "cnn_confirmed_own",
+          "cnn_match_other",
+          "cnn_match_own"
         ]
       },
       "root": [],
@@ -1682,7 +1962,7 @@
       ]
     },
     "lv": {
-      "texts": 27,
+      "texts": 34,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1691,7 +1971,11 @@
           "size_full_no",
           "size_light",
           "size_light_desc",
-          "voice_getting"
+          "voice_getting",
+          "who_known_body",
+          "who_known_no",
+          "who_known_title",
+          "who_known_yes"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -1711,7 +1995,10 @@
           "bxc_login_intro",
           "bxc_login_title_hint",
           "bxc_sound_intro",
-          "bxc_sound_title_hint"
+          "bxc_sound_title_hint",
+          "cnn_confirmed_own",
+          "cnn_match_other",
+          "cnn_match_own"
         ]
       },
       "root": [],
@@ -1724,7 +2011,7 @@
       ]
     },
     "mk": {
-      "texts": 27,
+      "texts": 34,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1733,7 +2020,11 @@
           "size_full_no",
           "size_light",
           "size_light_desc",
-          "voice_getting"
+          "voice_getting",
+          "who_known_body",
+          "who_known_no",
+          "who_known_title",
+          "who_known_yes"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -1753,7 +2044,10 @@
           "bxc_login_intro",
           "bxc_login_title_hint",
           "bxc_sound_intro",
-          "bxc_sound_title_hint"
+          "bxc_sound_title_hint",
+          "cnn_confirmed_own",
+          "cnn_match_other",
+          "cnn_match_own"
         ]
       },
       "root": [],
@@ -1766,7 +2060,7 @@
       ]
     },
     "ml": {
-      "texts": 27,
+      "texts": 34,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1775,7 +2069,11 @@
           "size_full_no",
           "size_light",
           "size_light_desc",
-          "voice_getting"
+          "voice_getting",
+          "who_known_body",
+          "who_known_no",
+          "who_known_title",
+          "who_known_yes"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -1795,7 +2093,10 @@
           "bxc_login_intro",
           "bxc_login_title_hint",
           "bxc_sound_intro",
-          "bxc_sound_title_hint"
+          "bxc_sound_title_hint",
+          "cnn_confirmed_own",
+          "cnn_match_other",
+          "cnn_match_own"
         ]
       },
       "root": [],
@@ -1808,7 +2109,7 @@
       ]
     },
     "mn": {
-      "texts": 27,
+      "texts": 34,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1817,7 +2118,11 @@
           "size_full_no",
           "size_light",
           "size_light_desc",
-          "voice_getting"
+          "voice_getting",
+          "who_known_body",
+          "who_known_no",
+          "who_known_title",
+          "who_known_yes"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -1837,7 +2142,10 @@
           "bxc_login_intro",
           "bxc_login_title_hint",
           "bxc_sound_intro",
-          "bxc_sound_title_hint"
+          "bxc_sound_title_hint",
+          "cnn_confirmed_own",
+          "cnn_match_other",
+          "cnn_match_own"
         ]
       },
       "root": [],
@@ -1850,7 +2158,7 @@
       ]
     },
     "mr": {
-      "texts": 27,
+      "texts": 34,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1859,7 +2167,11 @@
           "size_full_no",
           "size_light",
           "size_light_desc",
-          "voice_getting"
+          "voice_getting",
+          "who_known_body",
+          "who_known_no",
+          "who_known_title",
+          "who_known_yes"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -1879,7 +2191,10 @@
           "bxc_login_intro",
           "bxc_login_title_hint",
           "bxc_sound_intro",
-          "bxc_sound_title_hint"
+          "bxc_sound_title_hint",
+          "cnn_confirmed_own",
+          "cnn_match_other",
+          "cnn_match_own"
         ]
       },
       "root": [],
@@ -1892,7 +2207,7 @@
       ]
     },
     "ms": {
-      "texts": 27,
+      "texts": 34,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1901,7 +2216,11 @@
           "size_full_no",
           "size_light",
           "size_light_desc",
-          "voice_getting"
+          "voice_getting",
+          "who_known_body",
+          "who_known_no",
+          "who_known_title",
+          "who_known_yes"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -1921,7 +2240,10 @@
           "bxc_login_intro",
           "bxc_login_title_hint",
           "bxc_sound_intro",
-          "bxc_sound_title_hint"
+          "bxc_sound_title_hint",
+          "cnn_confirmed_own",
+          "cnn_match_other",
+          "cnn_match_own"
         ]
       },
       "root": [],
@@ -1934,7 +2256,7 @@
       ]
     },
     "mt": {
-      "texts": 27,
+      "texts": 34,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1943,7 +2265,11 @@
           "size_full_no",
           "size_light",
           "size_light_desc",
-          "voice_getting"
+          "voice_getting",
+          "who_known_body",
+          "who_known_no",
+          "who_known_title",
+          "who_known_yes"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -1963,7 +2289,10 @@
           "bxc_login_intro",
           "bxc_login_title_hint",
           "bxc_sound_intro",
-          "bxc_sound_title_hint"
+          "bxc_sound_title_hint",
+          "cnn_confirmed_own",
+          "cnn_match_other",
+          "cnn_match_own"
         ]
       },
       "root": [],
@@ -1976,7 +2305,7 @@
       ]
     },
     "my": {
-      "texts": 27,
+      "texts": 34,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1985,7 +2314,11 @@
           "size_full_no",
           "size_light",
           "size_light_desc",
-          "voice_getting"
+          "voice_getting",
+          "who_known_body",
+          "who_known_no",
+          "who_known_title",
+          "who_known_yes"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -2005,7 +2338,10 @@
           "bxc_login_intro",
           "bxc_login_title_hint",
           "bxc_sound_intro",
-          "bxc_sound_title_hint"
+          "bxc_sound_title_hint",
+          "cnn_confirmed_own",
+          "cnn_match_other",
+          "cnn_match_own"
         ]
       },
       "root": [],
@@ -2018,7 +2354,7 @@
       ]
     },
     "ne": {
-      "texts": 27,
+      "texts": 34,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2027,7 +2363,11 @@
           "size_full_no",
           "size_light",
           "size_light_desc",
-          "voice_getting"
+          "voice_getting",
+          "who_known_body",
+          "who_known_no",
+          "who_known_title",
+          "who_known_yes"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -2047,7 +2387,10 @@
           "bxc_login_intro",
           "bxc_login_title_hint",
           "bxc_sound_intro",
-          "bxc_sound_title_hint"
+          "bxc_sound_title_hint",
+          "cnn_confirmed_own",
+          "cnn_match_other",
+          "cnn_match_own"
         ]
       },
       "root": [],
@@ -2060,7 +2403,7 @@
       ]
     },
     "nl": {
-      "texts": 27,
+      "texts": 34,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2069,7 +2412,11 @@
           "size_full_no",
           "size_light",
           "size_light_desc",
-          "voice_getting"
+          "voice_getting",
+          "who_known_body",
+          "who_known_no",
+          "who_known_title",
+          "who_known_yes"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -2089,7 +2436,10 @@
           "bxc_login_intro",
           "bxc_login_title_hint",
           "bxc_sound_intro",
-          "bxc_sound_title_hint"
+          "bxc_sound_title_hint",
+          "cnn_confirmed_own",
+          "cnn_match_other",
+          "cnn_match_own"
         ]
       },
       "root": [],
@@ -2102,7 +2452,7 @@
       ]
     },
     "no": {
-      "texts": 27,
+      "texts": 34,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2111,7 +2461,11 @@
           "size_full_no",
           "size_light",
           "size_light_desc",
-          "voice_getting"
+          "voice_getting",
+          "who_known_body",
+          "who_known_no",
+          "who_known_title",
+          "who_known_yes"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -2131,7 +2485,10 @@
           "bxc_login_intro",
           "bxc_login_title_hint",
           "bxc_sound_intro",
-          "bxc_sound_title_hint"
+          "bxc_sound_title_hint",
+          "cnn_confirmed_own",
+          "cnn_match_other",
+          "cnn_match_own"
         ]
       },
       "root": [],
@@ -2144,7 +2501,7 @@
       ]
     },
     "pl": {
-      "texts": 27,
+      "texts": 34,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2153,7 +2510,11 @@
           "size_full_no",
           "size_light",
           "size_light_desc",
-          "voice_getting"
+          "voice_getting",
+          "who_known_body",
+          "who_known_no",
+          "who_known_title",
+          "who_known_yes"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -2173,7 +2534,10 @@
           "bxc_login_intro",
           "bxc_login_title_hint",
           "bxc_sound_intro",
-          "bxc_sound_title_hint"
+          "bxc_sound_title_hint",
+          "cnn_confirmed_own",
+          "cnn_match_other",
+          "cnn_match_own"
         ]
       },
       "root": [],
@@ -2186,7 +2550,7 @@
       ]
     },
     "ps": {
-      "texts": 27,
+      "texts": 34,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2195,7 +2559,11 @@
           "size_full_no",
           "size_light",
           "size_light_desc",
-          "voice_getting"
+          "voice_getting",
+          "who_known_body",
+          "who_known_no",
+          "who_known_title",
+          "who_known_yes"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -2215,7 +2583,10 @@
           "bxc_login_intro",
           "bxc_login_title_hint",
           "bxc_sound_intro",
-          "bxc_sound_title_hint"
+          "bxc_sound_title_hint",
+          "cnn_confirmed_own",
+          "cnn_match_other",
+          "cnn_match_own"
         ]
       },
       "root": [],
@@ -2228,7 +2599,7 @@
       ]
     },
     "pt": {
-      "texts": 27,
+      "texts": 34,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2237,7 +2608,11 @@
           "size_full_no",
           "size_light",
           "size_light_desc",
-          "voice_getting"
+          "voice_getting",
+          "who_known_body",
+          "who_known_no",
+          "who_known_title",
+          "who_known_yes"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -2257,7 +2632,10 @@
           "bxc_login_intro",
           "bxc_login_title_hint",
           "bxc_sound_intro",
-          "bxc_sound_title_hint"
+          "bxc_sound_title_hint",
+          "cnn_confirmed_own",
+          "cnn_match_other",
+          "cnn_match_own"
         ]
       },
       "root": [],
@@ -2270,7 +2648,7 @@
       ]
     },
     "ro": {
-      "texts": 27,
+      "texts": 34,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2279,7 +2657,11 @@
           "size_full_no",
           "size_light",
           "size_light_desc",
-          "voice_getting"
+          "voice_getting",
+          "who_known_body",
+          "who_known_no",
+          "who_known_title",
+          "who_known_yes"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -2299,7 +2681,10 @@
           "bxc_login_intro",
           "bxc_login_title_hint",
           "bxc_sound_intro",
-          "bxc_sound_title_hint"
+          "bxc_sound_title_hint",
+          "cnn_confirmed_own",
+          "cnn_match_other",
+          "cnn_match_own"
         ]
       },
       "root": [],
@@ -2312,7 +2697,7 @@
       ]
     },
     "ru": {
-      "texts": 27,
+      "texts": 34,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2321,7 +2706,11 @@
           "size_full_no",
           "size_light",
           "size_light_desc",
-          "voice_getting"
+          "voice_getting",
+          "who_known_body",
+          "who_known_no",
+          "who_known_title",
+          "who_known_yes"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -2341,7 +2730,10 @@
           "bxc_login_intro",
           "bxc_login_title_hint",
           "bxc_sound_intro",
-          "bxc_sound_title_hint"
+          "bxc_sound_title_hint",
+          "cnn_confirmed_own",
+          "cnn_match_other",
+          "cnn_match_own"
         ]
       },
       "root": [],
@@ -2354,7 +2746,7 @@
       ]
     },
     "si": {
-      "texts": 27,
+      "texts": 34,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2363,7 +2755,11 @@
           "size_full_no",
           "size_light",
           "size_light_desc",
-          "voice_getting"
+          "voice_getting",
+          "who_known_body",
+          "who_known_no",
+          "who_known_title",
+          "who_known_yes"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -2383,7 +2779,10 @@
           "bxc_login_intro",
           "bxc_login_title_hint",
           "bxc_sound_intro",
-          "bxc_sound_title_hint"
+          "bxc_sound_title_hint",
+          "cnn_confirmed_own",
+          "cnn_match_other",
+          "cnn_match_own"
         ]
       },
       "root": [],
@@ -2396,7 +2795,7 @@
       ]
     },
     "sk": {
-      "texts": 27,
+      "texts": 34,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2405,7 +2804,11 @@
           "size_full_no",
           "size_light",
           "size_light_desc",
-          "voice_getting"
+          "voice_getting",
+          "who_known_body",
+          "who_known_no",
+          "who_known_title",
+          "who_known_yes"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -2425,7 +2828,10 @@
           "bxc_login_intro",
           "bxc_login_title_hint",
           "bxc_sound_intro",
-          "bxc_sound_title_hint"
+          "bxc_sound_title_hint",
+          "cnn_confirmed_own",
+          "cnn_match_other",
+          "cnn_match_own"
         ]
       },
       "root": [],
@@ -2438,7 +2844,7 @@
       ]
     },
     "sl": {
-      "texts": 27,
+      "texts": 34,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2447,7 +2853,11 @@
           "size_full_no",
           "size_light",
           "size_light_desc",
-          "voice_getting"
+          "voice_getting",
+          "who_known_body",
+          "who_known_no",
+          "who_known_title",
+          "who_known_yes"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -2467,7 +2877,10 @@
           "bxc_login_intro",
           "bxc_login_title_hint",
           "bxc_sound_intro",
-          "bxc_sound_title_hint"
+          "bxc_sound_title_hint",
+          "cnn_confirmed_own",
+          "cnn_match_other",
+          "cnn_match_own"
         ]
       },
       "root": [],
@@ -2480,7 +2893,7 @@
       ]
     },
     "so": {
-      "texts": 27,
+      "texts": 34,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2489,7 +2902,11 @@
           "size_full_no",
           "size_light",
           "size_light_desc",
-          "voice_getting"
+          "voice_getting",
+          "who_known_body",
+          "who_known_no",
+          "who_known_title",
+          "who_known_yes"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -2509,7 +2926,10 @@
           "bxc_login_intro",
           "bxc_login_title_hint",
           "bxc_sound_intro",
-          "bxc_sound_title_hint"
+          "bxc_sound_title_hint",
+          "cnn_confirmed_own",
+          "cnn_match_other",
+          "cnn_match_own"
         ]
       },
       "root": [],
@@ -2522,7 +2942,7 @@
       ]
     },
     "sq": {
-      "texts": 27,
+      "texts": 34,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2531,7 +2951,11 @@
           "size_full_no",
           "size_light",
           "size_light_desc",
-          "voice_getting"
+          "voice_getting",
+          "who_known_body",
+          "who_known_no",
+          "who_known_title",
+          "who_known_yes"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -2551,7 +2975,10 @@
           "bxc_login_intro",
           "bxc_login_title_hint",
           "bxc_sound_intro",
-          "bxc_sound_title_hint"
+          "bxc_sound_title_hint",
+          "cnn_confirmed_own",
+          "cnn_match_other",
+          "cnn_match_own"
         ]
       },
       "root": [],
@@ -2564,7 +2991,7 @@
       ]
     },
     "sr": {
-      "texts": 27,
+      "texts": 34,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2573,7 +3000,11 @@
           "size_full_no",
           "size_light",
           "size_light_desc",
-          "voice_getting"
+          "voice_getting",
+          "who_known_body",
+          "who_known_no",
+          "who_known_title",
+          "who_known_yes"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -2593,7 +3024,10 @@
           "bxc_login_intro",
           "bxc_login_title_hint",
           "bxc_sound_intro",
-          "bxc_sound_title_hint"
+          "bxc_sound_title_hint",
+          "cnn_confirmed_own",
+          "cnn_match_other",
+          "cnn_match_own"
         ]
       },
       "root": [],
@@ -2606,7 +3040,7 @@
       ]
     },
     "su": {
-      "texts": 27,
+      "texts": 34,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2615,7 +3049,11 @@
           "size_full_no",
           "size_light",
           "size_light_desc",
-          "voice_getting"
+          "voice_getting",
+          "who_known_body",
+          "who_known_no",
+          "who_known_title",
+          "who_known_yes"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -2635,7 +3073,10 @@
           "bxc_login_intro",
           "bxc_login_title_hint",
           "bxc_sound_intro",
-          "bxc_sound_title_hint"
+          "bxc_sound_title_hint",
+          "cnn_confirmed_own",
+          "cnn_match_other",
+          "cnn_match_own"
         ]
       },
       "root": [],
@@ -2648,7 +3089,7 @@
       ]
     },
     "sv": {
-      "texts": 27,
+      "texts": 34,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2657,7 +3098,11 @@
           "size_full_no",
           "size_light",
           "size_light_desc",
-          "voice_getting"
+          "voice_getting",
+          "who_known_body",
+          "who_known_no",
+          "who_known_title",
+          "who_known_yes"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -2677,7 +3122,10 @@
           "bxc_login_intro",
           "bxc_login_title_hint",
           "bxc_sound_intro",
-          "bxc_sound_title_hint"
+          "bxc_sound_title_hint",
+          "cnn_confirmed_own",
+          "cnn_match_other",
+          "cnn_match_own"
         ]
       },
       "root": [],
@@ -2690,7 +3138,7 @@
       ]
     },
     "sw": {
-      "texts": 27,
+      "texts": 34,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2699,7 +3147,11 @@
           "size_full_no",
           "size_light",
           "size_light_desc",
-          "voice_getting"
+          "voice_getting",
+          "who_known_body",
+          "who_known_no",
+          "who_known_title",
+          "who_known_yes"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -2719,7 +3171,10 @@
           "bxc_login_intro",
           "bxc_login_title_hint",
           "bxc_sound_intro",
-          "bxc_sound_title_hint"
+          "bxc_sound_title_hint",
+          "cnn_confirmed_own",
+          "cnn_match_other",
+          "cnn_match_own"
         ]
       },
       "root": [],
@@ -2732,7 +3187,7 @@
       ]
     },
     "ta": {
-      "texts": 27,
+      "texts": 34,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2741,7 +3196,11 @@
           "size_full_no",
           "size_light",
           "size_light_desc",
-          "voice_getting"
+          "voice_getting",
+          "who_known_body",
+          "who_known_no",
+          "who_known_title",
+          "who_known_yes"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -2761,7 +3220,10 @@
           "bxc_login_intro",
           "bxc_login_title_hint",
           "bxc_sound_intro",
-          "bxc_sound_title_hint"
+          "bxc_sound_title_hint",
+          "cnn_confirmed_own",
+          "cnn_match_other",
+          "cnn_match_own"
         ]
       },
       "root": [],
@@ -2774,7 +3236,7 @@
       ]
     },
     "te": {
-      "texts": 27,
+      "texts": 34,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2783,7 +3245,11 @@
           "size_full_no",
           "size_light",
           "size_light_desc",
-          "voice_getting"
+          "voice_getting",
+          "who_known_body",
+          "who_known_no",
+          "who_known_title",
+          "who_known_yes"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -2803,7 +3269,10 @@
           "bxc_login_intro",
           "bxc_login_title_hint",
           "bxc_sound_intro",
-          "bxc_sound_title_hint"
+          "bxc_sound_title_hint",
+          "cnn_confirmed_own",
+          "cnn_match_other",
+          "cnn_match_own"
         ]
       },
       "root": [],
@@ -2816,7 +3285,7 @@
       ]
     },
     "th": {
-      "texts": 27,
+      "texts": 34,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2825,7 +3294,11 @@
           "size_full_no",
           "size_light",
           "size_light_desc",
-          "voice_getting"
+          "voice_getting",
+          "who_known_body",
+          "who_known_no",
+          "who_known_title",
+          "who_known_yes"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -2845,7 +3318,10 @@
           "bxc_login_intro",
           "bxc_login_title_hint",
           "bxc_sound_intro",
-          "bxc_sound_title_hint"
+          "bxc_sound_title_hint",
+          "cnn_confirmed_own",
+          "cnn_match_other",
+          "cnn_match_own"
         ]
       },
       "root": [],
@@ -2858,7 +3334,7 @@
       ]
     },
     "tr": {
-      "texts": 27,
+      "texts": 34,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2867,7 +3343,11 @@
           "size_full_no",
           "size_light",
           "size_light_desc",
-          "voice_getting"
+          "voice_getting",
+          "who_known_body",
+          "who_known_no",
+          "who_known_title",
+          "who_known_yes"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -2887,7 +3367,10 @@
           "bxc_login_intro",
           "bxc_login_title_hint",
           "bxc_sound_intro",
-          "bxc_sound_title_hint"
+          "bxc_sound_title_hint",
+          "cnn_confirmed_own",
+          "cnn_match_other",
+          "cnn_match_own"
         ]
       },
       "root": [],
@@ -2900,7 +3383,7 @@
       ]
     },
     "uk": {
-      "texts": 27,
+      "texts": 34,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2909,7 +3392,11 @@
           "size_full_no",
           "size_light",
           "size_light_desc",
-          "voice_getting"
+          "voice_getting",
+          "who_known_body",
+          "who_known_no",
+          "who_known_title",
+          "who_known_yes"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -2929,7 +3416,10 @@
           "bxc_login_intro",
           "bxc_login_title_hint",
           "bxc_sound_intro",
-          "bxc_sound_title_hint"
+          "bxc_sound_title_hint",
+          "cnn_confirmed_own",
+          "cnn_match_other",
+          "cnn_match_own"
         ]
       },
       "root": [],
@@ -2942,7 +3432,7 @@
       ]
     },
     "ur": {
-      "texts": 27,
+      "texts": 34,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2951,7 +3441,11 @@
           "size_full_no",
           "size_light",
           "size_light_desc",
-          "voice_getting"
+          "voice_getting",
+          "who_known_body",
+          "who_known_no",
+          "who_known_title",
+          "who_known_yes"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -2971,7 +3465,10 @@
           "bxc_login_intro",
           "bxc_login_title_hint",
           "bxc_sound_intro",
-          "bxc_sound_title_hint"
+          "bxc_sound_title_hint",
+          "cnn_confirmed_own",
+          "cnn_match_other",
+          "cnn_match_own"
         ]
       },
       "root": [],
@@ -2984,7 +3481,7 @@
       ]
     },
     "uz": {
-      "texts": 27,
+      "texts": 34,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2993,7 +3490,11 @@
           "size_full_no",
           "size_light",
           "size_light_desc",
-          "voice_getting"
+          "voice_getting",
+          "who_known_body",
+          "who_known_no",
+          "who_known_title",
+          "who_known_yes"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -3013,7 +3514,10 @@
           "bxc_login_intro",
           "bxc_login_title_hint",
           "bxc_sound_intro",
-          "bxc_sound_title_hint"
+          "bxc_sound_title_hint",
+          "cnn_confirmed_own",
+          "cnn_match_other",
+          "cnn_match_own"
         ]
       },
       "root": [],
@@ -3026,7 +3530,7 @@
       ]
     },
     "vi": {
-      "texts": 27,
+      "texts": 34,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3035,7 +3539,11 @@
           "size_full_no",
           "size_light",
           "size_light_desc",
-          "voice_getting"
+          "voice_getting",
+          "who_known_body",
+          "who_known_no",
+          "who_known_title",
+          "who_known_yes"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -3055,7 +3563,10 @@
           "bxc_login_intro",
           "bxc_login_title_hint",
           "bxc_sound_intro",
-          "bxc_sound_title_hint"
+          "bxc_sound_title_hint",
+          "cnn_confirmed_own",
+          "cnn_match_other",
+          "cnn_match_own"
         ]
       },
       "root": [],
@@ -3068,7 +3579,7 @@
       ]
     },
     "zh-Hans": {
-      "texts": 27,
+      "texts": 34,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3077,7 +3588,11 @@
           "size_full_no",
           "size_light",
           "size_light_desc",
-          "voice_getting"
+          "voice_getting",
+          "who_known_body",
+          "who_known_no",
+          "who_known_title",
+          "who_known_yes"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -3097,7 +3612,10 @@
           "bxc_login_intro",
           "bxc_login_title_hint",
           "bxc_sound_intro",
-          "bxc_sound_title_hint"
+          "bxc_sound_title_hint",
+          "cnn_confirmed_own",
+          "cnn_match_other",
+          "cnn_match_own"
         ]
       },
       "root": [],
@@ -3110,7 +3628,7 @@
       ]
     },
     "zu": {
-      "texts": 27,
+      "texts": 34,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3119,7 +3637,11 @@
           "size_full_no",
           "size_light",
           "size_light_desc",
-          "voice_getting"
+          "voice_getting",
+          "who_known_body",
+          "who_known_no",
+          "who_known_title",
+          "who_known_yes"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -3139,7 +3661,10 @@
           "bxc_login_intro",
           "bxc_login_title_hint",
           "bxc_sound_intro",
-          "bxc_sound_title_hint"
+          "bxc_sound_title_hint",
+          "cnn_confirmed_own",
+          "cnn_match_other",
+          "cnn_match_own"
         ]
       },
       "root": [],

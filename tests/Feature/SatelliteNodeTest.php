@@ -22,6 +22,7 @@ use App\Services\Federation\InstanceIdentityService;
 use App\Services\Federation\PeerSignatureV2;
 use App\Services\Links\JoinLinks;
 use App\Services\Node\NodeKits;
+use App\Services\Node\RemoteRead;
 use App\Services\OwnSync\OwnSync;
 use App\Services\OwnSync\OwnSyncStores;
 use App\Http\Controllers\Personal\MainBoxMediaController;
@@ -30,6 +31,7 @@ use App\Services\Satellite\CatchUp;
 use App\Services\Satellite\MainMedia;
 use App\Services\Satellite\NodeKind;
 use App\Services\Satellite\OwnBox;
+use App\Services\Satellite\OwnPerson;
 use App\Services\Satellite\VoiceRelay;
 use App\Support\LightInstall;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
@@ -485,6 +487,41 @@ class SatelliteNodeTest extends TestCase
         app('auth')->forgetGuards();
         $onB = $this->onB(fn () => (new OwnBox($this->bLinks))->nodes(User::query()->findOrFail($this->annB)));
         $this->assertSame([[true, 'satellite'], [false, 'full']], array_map(fn ($n) => [$n['here'], $n['kind']], $onB));
+    }
+
+    public function test_a_box_the_owner_called_their_own_gets_the_same_person_with_no_second_approval(): void
+    {
+        foreach (['2026_12_25_150000_create_node_connections', '2026_12_30_230000_node_connections_own_box'] as $m) {
+            Schema::dropIfExists($m === '2026_12_25_150000_create_node_connections' ? 'node_connections' : 'none');
+            (require base_path("database/migrations/$m.php"))->up();
+            $this->onB(fn () => (require base_path("database/migrations/$m.php"))->up());
+        }
+        $this->onB(fn () => DB::table('users')->delete());
+        $connection = (string) Str::uuid();
+        DB::table('node_connections')->insert(['id' => $connection, 'wire_id' => (string) Str::uuid(), 'direction' => 'incoming', 'peer_server_id' => $this->b['server_id'],
+            'peer_public_key' => $this->b['public'], 'fingerprint' => '1', 'status' => 'approved', 'decided_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
+        $own = new OwnPerson($this->bClient, app(RemoteRead::class));
+
+        // A linked box with no mark, as a friend's box has, hears nothing about the person.
+        $this->assertNull($this->onB(fn () => $own->find()));
+
+        $this->assertTrue(app(OwnPerson::class)->mark($this->annA, $connection));
+        $found = $this->onB(fn () => $own->find());
+        $this->assertSame([self::EMAIL, (string) $this->annA->name], [$found['email'], $found['name']]);
+        $this->assertSame([], array_intersect(array_keys($found), ['password', 'remember_token', 'token']));
+
+        // The new box makes the person and asks. The main box says yes at once, with every grant.
+        $ann = $this->onB(fn () => $this->person($found['email'], true));
+        $this->assertNull($this->onB(fn () => (new OwnBox($this->bLinks))->ask($ann, $found['peer_id'])));
+        $this->deliverToB();
+        $link = DB::table('peer_links')->where('own_box', true)->where('status', 'active')->first();
+        $this->assertNotNull($link);
+        $this->assertSame(4, DB::table('consent_grants')->where('link_id', $link->id)->where('status', 'active')->count());
+        $this->assertTrue($this->onB(fn () => DB::table('peer_links')->where('own_box', true)->where('status', 'active')->exists()));
+
+        // The mark works one time.
+        $this->assertNull(app(OwnPerson::class)->serve($this->b['server_id']));
+        $this->assertFalse(app(OwnPerson::class)->mark($this->annA, $connection));
     }
 
     public function test_a_request_that_names_another_person_is_not_an_own_box(): void

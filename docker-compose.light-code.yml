@@ -1,0 +1,18 @@
+# The light install on a box that holds the finished code folder (order of 2026-12-30: one image, one code).
+#
+# scripts/install/light-install.sh adds this file with CGA_LOCAL_APP=1. The app, the worker and the
+# clock then run the code folder of the box with the app image of the full install. A small box and a
+# large box have the same code, the same interface files and the same updates.
+services:
+  app:
+    volumes:
+      - .:/var/www/html
+      - ./docker/php/entrypoint.sh:/usr/local/bin/fc-entrypoint.sh:ro
+  worker:
+    volumes:
+      - .:/var/www/html
+      - ./docker/php/entrypoint.sh:/usr/local/bin/fc-entrypoint.sh:ro
+  scheduler:
+    volumes:
+      - .:/var/www/html
+      - ./docker/php/entrypoint.sh:/usr/local/bin/fc-entrypoint.sh:ro

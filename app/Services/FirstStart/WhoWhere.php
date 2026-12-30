@@ -51,7 +51,34 @@ class WhoWhere
             'signed_in' => $request->user() !== null,
             'box_name' => $settings !== null && FirstRun::named($settings) ? (string) $settings->instance_name : '',
             'sign_in_ways' => OwnerAccount::SIGN_IN,
+            'known' => $this->known(),
         ];
+    }
+
+    /** The person a linked box offers for this new box: the name and the box only (OwnPerson). */
+    private function known(): ?array
+    {
+        $p = app(\App\Services\Satellite\OwnPerson::class)->find();
+
+        return $p === null ? null : ['name' => $p['name'], 'box' => $p['box']];
+    }
+
+    /**
+     * "Go on as <name>": the person of a linked box becomes the person of this box, and the two boxes are linked as
+     * boxes of that person. The facts come from the linked box again here, never from the page.
+     */
+    public function goOnAs(Request $request, string $boxName, ?string $timezone): array
+    {
+        $p = app(\App\Services\Satellite\OwnPerson::class)->find();
+        if ($p === null) {
+            throw new HttpResponseException(response()->json(['error' => __('The linked box did not answer. Try again, or type your name.')], 409));
+        }
+        $made = $this->who($request, ['name' => $p['name'], 'email' => $p['email'], 'box_name' => $boxName, 'sign_in' => 'pair',
+            'timezone' => $p['timezone'] !== '' ? $p['timezone'] : $timezone]);
+        // A box that does not answer at this moment gets the request later (JoinLinks::resend).
+        $problem = rescue(fn () => app(\App\Services\Satellite\OwnBox::class)->ask($request->user(), $p['peer_id']), null, true);
+
+        return $made + ['known' => true, 'link_problem' => $problem];
     }
 
     /**

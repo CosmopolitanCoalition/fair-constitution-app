@@ -39,7 +39,17 @@ class ConnectNodeController extends Controller
     /** The owner says the numbers match. */
     public function confirm(Request $r, string $id): JsonResponse
     {
-        return $this->answer($r, $this->connect->confirm($r->user(), DisplaySession::operator($r), $id));
+        $own = (bool) ($r->validate(['own' => ['sometimes', 'boolean']])['own'] ?? false);
+        $operator = DisplaySession::operator($r);
+        $person = app(\App\Services\Satellite\OwnPerson::class);
+        // The mark counts only on an approved link, so it is written first: the new box can ask at once.
+        $marked = $own && $operator && $person->mark($r->user(), $id);
+        $problem = $this->connect->confirm($r->user(), $operator, $id);
+        if ($problem !== null && $marked) {
+            $person->unmark($id);
+        }
+
+        return $this->answer($r, $problem);
     }
 
     /** The owner refuses, or says the numbers do not match. */

@@ -39,7 +39,8 @@ async function call(path, method, data, done) {
 }
 const allow = () => call('/allow', 'POST', null, t('c_personal.cnn_allowed_done'));
 const start = () => call('', 'POST', { address: address.value }, t('c_personal.cnn_started_done')).then(() => { if (!error.value) address.value = ''; });
-const confirm = c => call(`/${c.id}/confirm`, 'POST', null, t('c_personal.cnn_confirmed_done'));
+// own: the person says that the other box is their own, so its first start offers this person (OwnPerson).
+const confirm = (c, own = false) => call(`/${c.id}/confirm`, 'POST', { own }, t(own ? 'c_personal.cnn_confirmed_own' : 'c_personal.cnn_confirmed_done'));
 const refuse = (c, mismatch) => call(`/${c.id}/refuse`, 'POST', { mismatch }, t('c_personal.cnn_refused_done'));
 const resend = c => call(`/${c.id}/resend`, 'POST', null, t('c_personal.cnn_resent_done'));
 onMounted(() => {
@@ -104,7 +105,11 @@ onMounted(() => {
                     <p v-if="c.status === 'approved'" class="muted">{{ t('c_personal.cnn_approved_note', { day: day(c.decided_at) }) }}</p>
                     <p v-if="c.not_told" class="muted">{{ t('c_personal.cnn_not_told') }}</p>
                     <div class="cluster">
-                        <Btn v-if="c.can_confirm" variant="primary" size="sm" :disabled="busy" @click="confirm(c)">{{ t('c_personal.cnn_match') }}</Btn>
+                        <template v-if="c.can_confirm && c.direction === 'incoming'">
+                            <Btn variant="primary" size="sm" :disabled="busy" @click="confirm(c, true)">{{ t('c_personal.cnn_match_own') }}</Btn>
+                            <Btn variant="secondary" size="sm" :disabled="busy" @click="confirm(c)">{{ t('c_personal.cnn_match_other') }}</Btn>
+                        </template>
+                        <Btn v-else-if="c.can_confirm" variant="primary" size="sm" :disabled="busy" @click="confirm(c)">{{ t('c_personal.cnn_match') }}</Btn>
                         <Btn v-if="c.can_refuse" variant="secondary" size="sm" :disabled="busy" @click="refuse(c, true)">{{ t('c_personal.cnn_no_match') }}</Btn>
                         <Btn v-if="c.can_refuse" variant="secondary" size="sm" :disabled="busy" @click="refuse(c, false)">{{ t('c_personal.cnn_refuse') }}</Btn>
                         <Btn v-if="c.can_resend" variant="secondary" size="sm" :disabled="busy" @click="resend(c)">{{ c.not_told ? t('c_personal.cnn_send_again') : t('c_personal.cnn_check_again') }}</Btn>

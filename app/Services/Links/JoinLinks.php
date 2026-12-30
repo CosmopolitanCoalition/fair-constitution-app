@@ -671,6 +671,10 @@ class JoinLinks
         $this->record($wire, 'received', null, $server, ['kind' => $kind, 'scopes' => $scopes, 'requester_name' => $who]);
         // Lane satellite-node (W-0723): a request from a box of the same person keeps its own-box mark.
         app(\App\Services\Satellite\OwnBox::class)->markIncoming($newId, $body);
+        // The owner said "This is my own box" when they approved the link of that box (OwnPerson).
+        if (app(\App\Services\Satellite\OwnPerson::class)->accept($newId)) {
+            return [200, ['state' => 'approved']];
+        }
         // join-approval lane (W-0615): a body set to accept with no approval accepts the request at once and tells the other node.
         if (app(JoinApproval::class)->acceptIfOpen($newId, true)) {
             return [200, ['state' => 'approved']];

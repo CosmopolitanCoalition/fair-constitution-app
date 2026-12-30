@@ -218,6 +218,10 @@ class RemoteRead
         if ($what === \App\Services\FirstStart\BorrowedPlaces::WHAT) {
             return \App\Services\FirstStart\BorrowedPlaces::clean($data);
         }
+        // The person of a new box of the home (OwnPerson), also at its own address.
+        if ($what === \App\Services\Satellite\OwnPerson::WHAT) {
+            return \App\Services\Satellite\OwnPerson::clean($data);
+        }
 
         if ($what === 'communities') {
             $rows = [];

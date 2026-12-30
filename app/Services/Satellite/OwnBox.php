@@ -263,7 +263,7 @@ class OwnBox
     }
 
     /** The name of the person's household on this node, or null. */
-    private function householdOf(string $userId): ?string
+    public function householdOf(string $userId): ?string
     {
         if (! Schema::hasTable('household_members') || ! Schema::hasTable('households')) {
             return null;
