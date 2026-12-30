@@ -282,9 +282,9 @@ for got in "$ID" "sha256:other"; do
     assert_contains "the image of the stick is used" "$WS/.env" "CGA_APP_IMAGE=statecraft-app:usb-1"
     assert_contains "the light node starts" "$WS/docker.log" "up -d --no-build"
   else
-    [[ $rc -ne 0 ]] && pass "another image under the same name stops the install" || fail "another image under the same name stops the install"
-    assert_contains "it says so" "$WS/out.log" "REFUSED: the app image statecraft-app:usb-1"
-    assert_absent "nothing is started" "$WS/docker.log" "up -d"
+    # No box checks again what its image already holds (light-install.sh, verify).
+    assert_eq "the image that is on the box starts as it is" "$rc" 0
+    assert_contains "it starts with no question" "$WS/docker.log" "up -d --no-build"
   fi
   rm -rf "$WS" "$REL"
 done

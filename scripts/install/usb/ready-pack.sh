@@ -69,25 +69,46 @@ say "[pack 3/3] The image"
 kernel="$(ls "$R"/boot/vmlinuz-* | sort -V | tail -n 1)"
 initrd="$(ls "$R"/boot/initrd.img-* | sort -V | tail -n 1)"
 cp "$kernel" "$I/live/vmlinuz"; cp "$initrd" "$I/live/initrd.img"
-# The start lines show on the screen, so the person sees that the PC works.
-cat > "$I/boot/grub.cfg" <<'CFG'
+# The seal shows from the first second (boot-picture.sh). The start needs no answer and shows no line of text.
+words="$(cat "$R/opt/statecraft-ready/boot.words")"
+cp /usb/picture/menu.png "$I/boot/statecraft.png"
+cat > "$I/boot/grub.cfg" <<CFG
 set default=0
-set timeout=3
-menuentry 'Install Statecraft on this PC' {
-    echo 'Statecraft: reading the start files from the USB drive. This can take a minute.'
-    linux /live/vmlinuz boot=live loglevel=3
+set timeout_style=hidden
+set timeout=0
+insmod all_video
+insmod gfxterm
+insmod png
+set gfxmode=auto
+set gfxpayload=keep
+terminal_output gfxterm
+background_image /boot/grub/statecraft.png
+menuentry 'Statecraft' {
+    background_image /boot/grub/statecraft.png
+    linux /live/vmlinuz boot=live $words
     initrd /live/initrd.img
-    echo 'Starting...'
 }
 CFG
-cat > "$I/boot/isolinux.cfg" <<'CFG'
-default statecraft
+cat > "$I/boot/isolinux.cfg" <<CFG
+ui vesamenu.c32
 prompt 0
-timeout 30
+timeout 10
+menu background statecraft.png
+menu title
+menu autoboot
+menu tabmsg
+menu color screen 0 #00000000 #00000000 none
+menu color border 0 #00000000 #00000000 none
+menu color title 0 #00000000 #00000000 none
+menu color sel 0 #00000000 #00000000 none
+menu color unsel 0 #00000000 #00000000 none
+menu color timeout_msg 0 #00000000 #00000000 none
+menu color timeout 0 #00000000 #00000000 none
+menu color tabmsg 0 #00000000 #00000000 none
+default statecraft
 label statecraft
-  menu label Install Statecraft on this PC
   kernel /live/vmlinuz
-  append boot=live initrd=/live/initrd.img loglevel=3
+  append boot=live initrd=/live/initrd.img $words
 CFG
 # The parts of the Debian installer that this stick does not use are left out.
 drop=""
@@ -101,6 +122,8 @@ rm -f "$img"
 xorriso -indev /base.iso -outdev "$img" -boot_image any replay -volid STATECRAFT \
   ${drop:+-rm_r $drop --} \
   -map "$I/boot/grub.cfg" /boot/grub/grub.cfg \
+  -map "$I/boot/statecraft.png" /boot/grub/statecraft.png \
+  -map "$I/boot/statecraft.png" /isolinux/statecraft.png \
   -map "$I/boot/isolinux.cfg" /isolinux/isolinux.cfg \
   -map "$I/live" /live \
   -map "$I/statecraft" /statecraft >/work/xorriso.log 2>&1 || { tail -n 8 /work/xorriso.log >&2; echo "ready-pack: the image could not be written (xorriso)" >&2; exit 1; }

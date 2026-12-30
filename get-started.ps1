@@ -831,7 +831,7 @@ function Configure-HostMemory {
         [void]$svc.Add((Claim 'redis_cache' 'rc_mb'         128             256             ($budgetMb * $sh.rcache  / 1000)  16384 $true))
         # Persistent queue: 40% data + 40% copy-on-write + 20% overhead. Its floor holds a 96 MB queue.
         [void]$svc.Add((Claim 'redis_queue' 'rq_mb'         240             480             ($budgetMb * $sh.rqueue  / 1000)   2048 $true))
-        [void]$svc.Add((Claim 'matrix'      'mem_matrix'    128             160             ($auxMb * 30 / 100)                4096 $true))
+        [void]$svc.Add((Claim 'matrix'      'mem_matrix'    160             160             ($auxMb * 30 / 100)                4096 $true))
         [void]$svc.Add((Claim 'scheduler'   'mem_scheduler' $floorScheduler $needScheduler  ($auxMb * 40 / 100)                2048 $true))
         [void]$svc.Add((Claim 'mas'         'mem_mas'       128             128             ($auxMb * 10 / 100)                1024 $true))
         [void]$svc.Add((Claim 'nginx'       'mem_nginx'     32              32              ($auxMb * 5  / 100)                 512 $true))

@@ -70,7 +70,7 @@
 #                measured on Voyager 2026-12-16.)
 #   redis cache  128                         256
 #   redis queue  240                         480 (192 MB queue + persistence headroom)
-#   matrix       128                         160
+#   matrix       160                         160
 #   mas          128                         128
 #   nginx        32                          32
 #   voice SFU    256                         256      (cloud only)
@@ -191,7 +191,7 @@ sums() { # host_mb family pg_need [ncpu] -> SUM_FLOOR SUM_NEED MASTER NEED_HZ FL
   MASTER=$(clampi $(( host_mb * 16 / 1024 )) 64 256)
   hz_need_R 2 "$MASTER"; NEED_HZ=$R
   FLOOR_HZ=$(( 64 + (1 + SUPS + 2 * SUPS - 1) * 64 ))
-  SUM_FLOOR=$(( 1024 + FLOOR_HZ + APP_FLOOR + 96 + FLOOR_SCHED + 128 + 240 + 128 + 128 + 32 ))
+  SUM_FLOOR=$(( 1024 + FLOOR_HZ + APP_FLOOR + 96 + FLOOR_SCHED + 128 + 240 + 160 + 128 + 32 ))
   SUM_NEED=$(( pg_need + NEED_HZ + APP_NEED + 96 + NEED_SCHED + 256 + 480 + 160 + 128 + 32 ))
   if [[ "$family" == cloud ]]; then SUM_FLOOR=$(( SUM_FLOOR + 384 )); SUM_NEED=$(( SUM_NEED + 384 )); fi
 }
@@ -222,7 +222,7 @@ check_caps() {
   CAPS=("$(val "$ws" POSTGRES_MEM_LIMIT)" "$(val "$ws" MEM_HORIZON)" "$(val "$ws" MEM_APP)" "$(val "$ws" ETL_MEM_LIMIT)" \
         "$(val "$ws" MEM_SCHEDULER)" "$(val "$ws" MEM_REDIS_CACHE)" "$(val "$ws" MEM_REDIS_QUEUE)" "$(val "$ws" MEM_MATRIX)" \
         "$(val "$ws" MEM_MAS)" "$(val "$ws" MEM_NGINX)")
-  local floors=(1024 "$FLOOR_HZ" "$APP_FLOOR" 96 "$FLOOR_SCHED" 128 240 128 128 32)
+  local floors=(1024 "$FLOOR_HZ" "$APP_FLOOR" 96 "$FLOOR_SCHED" 128 240 160 128 32)
   local needs=("$pg_need" "$NEED_HZ" "$APP_NEED" 96 "$NEED_SCHED" 256 480 160 128 32)
   if [[ "$family" == cloud ]]; then
     CAPS+=("$(val "$ws" MEM_LIVEKIT)" "$(val "$ws" MEM_EDGE)"); floors+=(256 128); needs+=(256 128)
@@ -459,7 +459,7 @@ for spec in $E_HOSTS; do
       [[ "$(cat "$ws/rc.1")" == 0 ]] && ok || breach "$tag: get-started exited $(cat "$ws/rc.1")"
       CAPS=("$(val "$ws" POSTGRES_MEM_LIMIT)" "$(val "$ws" MEM_HORIZON)" "$(val "$ws" MEM_APP)" "$(val "$ws" ETL_MEM_LIMIT)" \
         "$(val "$ws" MEM_SCHEDULER)" "$(val "$ws" MEM_REDIS_CACHE)" "$(val "$ws" MEM_REDIS_QUEUE)" "$(val "$ws" MEM_MATRIX)" "$(val "$ws" MEM_MAS)" "$(val "$ws" MEM_NGINX)")
-      floors=(1024 "$FLOOR_HZ" "$APP_FLOOR" 96 "$FLOOR_SCHED" 128 240 128 128 32); total=$pip
+      floors=(1024 "$FLOOR_HZ" "$APP_FLOOR" 96 "$FLOOR_SCHED" 128 240 160 128 32); total=$pip
       for i in "${!CAPS[@]}"; do
         total=$(( total + CAPS[i] ))
         (( CAPS[i] >= floors[i] )) && ok || breach "$tag: L3 cap ${CAPS[i]}m of ${NAMES[i]} is below its floor ${floors[i]}m"

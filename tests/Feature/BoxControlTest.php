@@ -371,4 +371,50 @@ class BoxControlTest extends TestCase
         $this->postJson(self::URL.'/remote-login', ['on' => true])->assertForbidden();
         $this->assertNull($this->asked());
     }
+
+    private const PC = 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDt/EntKgojxjia0QfC3onKA1Ibw86Z9TJK1DPIVwDXO desk';
+
+    public function test_a_computer_at_home_asks_and_one_yes_lets_it_in_with_no_password(): void
+    {
+        $this->helper();
+        $ask = ['name' => 'Desk PC; rm', 'key' => self::PC];
+        // The panel is closed: nobody can ask.
+        $this->postJson(self::URL.'/knock', $ask)->assertStatus(409)->assertJsonPath('why', 'closed');
+        $owner = $this->person(true);
+        $this->actingAs($owner)->postJson(self::URL.'/listen', ['open' => true])->assertOk()->assertJsonPath('knock', null);
+        $this->app['auth']->forgetGuards();
+        $this->postJson(self::URL.'/knock', $ask, self::OUTSIDE)->assertForbidden();
+        $this->postJson(self::URL.'/knock', ['key' => 'ssh-rsa AAAA'] + $ask)->assertStatus(422);
+        $got = $this->postJson(self::URL.'/knock', $ask)->assertOk()->json();
+        $this->assertMatchesRegularExpression('/^\d{6}$/', $got['number']);
+        $this->getJson(self::URL.'/knock/'.$got['id'])->assertOk()->assertJsonPath('answer', 'waiting')->assertJsonPath('account', null);
+        // The computer that asks cannot answer itself, and a second computer waits.
+        $this->postJson(self::URL.'/let-in', ['id' => $got['id'], 'yes' => true])->assertForbidden();
+        $this->postJson(self::URL.'/knock', ['name' => 'other', 'key' => str_replace('IDt/', 'IDt+', self::PC)])->assertStatus(409)->assertJsonPath('why', 'busy');
+        $this->assertNull($this->asked());
+
+        $this->actingAs($owner)->getJson(self::URL)->assertJsonPath('knock.name', 'Desk-PC-rm')->assertJsonPath('knock.number', $got['number'])->assertJsonMissingPath('knock.key');
+        $this->postJson(self::URL.'/let-in', ['id' => $got['id'], 'yes' => true])->assertOk()->assertJsonPath('knock', null)->assertJsonPath('wanted.remote_login.on', true);
+        $login = $this->asked()['remote_login'];
+        $this->assertSame(['on' => true, 'public_key' => preg_replace('/ desk$/', ' Desk-PC-rm', self::PC)], $login);
+        // The shape that the helper accepts (KEY in scripts/ops/box_control.py).
+        $this->assertMatchesRegularExpression('~^ssh-ed25519 [A-Za-z0-9+/]{60,80}={0,2}( [A-Za-z0-9_.@-]{1,60})?$~D', $login['public_key']);
+        $this->app['auth']->forgetGuards();
+        $this->getJson(self::URL.'/knock/'.$got['id'])->assertOk()->assertJsonPath('answer', 'yes')->assertJsonPath('account', 'statecraft');
+        // An answer counts one time.
+        $this->actingAs($owner)->postJson(self::URL.'/let-in', ['id' => $got['id'], 'yes' => true])->assertStatus(422);
+    }
+
+    public function test_no_keeps_the_computer_out(): void
+    {
+        $this->helper();
+        $owner = $this->person(true);
+        $this->actingAs($owner)->postJson(self::URL.'/listen', ['open' => true])->assertOk();
+        $id = $this->postJson(self::URL.'/knock', ['name' => 'pc', 'key' => self::PC])->assertOk()->json('id');
+        $this->postJson(self::URL.'/let-in', ['id' => $id, 'yes' => false])->assertOk();
+        $this->getJson(self::URL.'/knock/'.$id)->assertJsonPath('answer', 'no');
+        $this->assertNull($this->asked());
+        $this->postJson(self::URL.'/listen', ['open' => false])->assertOk();
+        $this->postJson(self::URL.'/knock', ['name' => 'pc', 'key' => self::PC])->assertStatus(409);
+    }
 }

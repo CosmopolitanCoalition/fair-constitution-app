@@ -20,23 +20,24 @@ const state = (over = {}) => ({ helper: 'on', asked: false, wanted: {}, remote_l
 
 async function open(first, { status = 200, answer = null, flow = { mode: 'real' }, only = null } = {}) {
     const sent = [];
+    const listens = [];
     const sounds = [];
     const net = { now: first, answer };
     const reply = (body, code = 200) => ({ ok: code < 400, status: code, json: async () => JSON.parse(JSON.stringify(body)) });
-    const post = async (url, init) => { const d = JSON.parse(init.body); sent.push([url, d]); const a = net.answer(d); return reply(a.body, a.status); };
+    const post = async (url, init) => { const d = JSON.parse(init.body); if (url.endsWith('/listen')) { listens.push(d.open); return reply(net.now); } sent.push([url, d]); const a = net.answer(d); return reply(a.body, a.status); };
     const loader = createLoader({
         stubs: {
             '@/lib/csrf.js': { csrfFetch: post, csrfHeaders: () => ({}) },
             '@/firstStart/sound.js': { unlockAudio: () => sounds.push('unlock'), chime: () => sounds.push('chime') },
         },
-        globals: { TextEncoder, fetch: async () => reply(net.now, status), setTimeout: () => ({}), clearTimeout: () => {}, document: { documentElement: { dataset: {} } }, navigator: {} },
+        globals: { TextEncoder, fetch: async () => reply(net.now, status), setTimeout: () => ({}), clearTimeout: () => {}, setInterval: () => ({}), clearInterval: () => {}, document: { documentElement: { dataset: {} } }, navigator: {} },
     });
     const m = mount(await loader.load('resources/js/Components/FirstStart/BoxSetupHelp.vue'), { flow, only });
     await settle(8);
     const button = (words) => m.find((n) => n.tag === 'button' && textIn(n).includes(words))[0];
     const press = async (b) => { b.props.onClick({ preventDefault() {} }); await settle(8); };
     const has = (a) => m.find((n) => n.props?.[a] !== undefined);
-    return { m, sent, sounds, net, button, press, has };
+    return { m, sent, listens, sounds, net, button, press, has };
 }
 const switchOf = (p, words) => p.m.find((n) => n.props?.role === 'switch' && textIn(n).includes(words))[0];
 
@@ -142,4 +143,20 @@ test('the controls are on the first screen and on the sound screen, and Enter wo
     assert.match(read('resources/js/Pages/Flows/Run.vue'), /closest\?\.\('\.fs-sound, \[data-fs-own-keys\]'\)/);
     assert.match(read('resources/js/Pages/Flows/Run.vue'), /forgetPassword\(\)/);
     for (const f of ['Components/Box/BoxRemoteLogin.vue', 'composables/useBoxControl.js', 'Pages/Node/Controls.vue']) assert.doesNotMatch(read('resources/js/' + f), /localStorage|sessionStorage|console\./);
+});
+
+test('a computer at home asks, its name and number show, and one press lets it in', async () => {
+    const knock = { id: '0b5b2c1e-1111-4222-8333-444455556666', name: 'desk-pc', number: '012345' };
+    const p = await open({ ...state(), knock }, { answer: () => ({ body: { ...state({ asked: true, wanted: { remote_login: { on: true } } }), knock: null } }) });
+    assert.deepEqual(p.listens, [], 'the box does not listen while the panel is closed');
+    await p.press(p.button(en('login_title')));
+    assert.deepEqual(p.listens, [true]);
+    assert.ok(textIn(p.has('data-login-door')[0]).includes('desk-pc'));
+    assert.equal(textIn(p.has('data-knock-number')[0]).trim(), '012 345');
+    await p.press(p.has('data-let-in')[0]);
+    assert.deepEqual(p.sent, [['/api/box-control/let-in', { id: knock.id, yes: true }]]);
+    assert.equal(p.has('data-let-in').length, 0);
+    assert.equal(p.has('data-password').length, 0, 'no password shows');
+    await p.press(p.button(en('login_title')));
+    assert.deepEqual(p.listens, [true, false], 'the closed panel ends it');
 });

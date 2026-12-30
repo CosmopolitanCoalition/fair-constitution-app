@@ -2046,10 +2046,16 @@ Route::middleware('auth')->prefix('node/exposed')->group(function () {
 // Remote login and sound of this box (BoxControl): the page for the node operator, and the addresses that the page and the first start use.
 // Before any account exists, only the device at home that runs the first start may call them (BoxControlController::admit).
 Route::get('/node/controls', [\App\Http\Controllers\Node\BoxControlController::class, 'page'])->middleware('auth')->name('node.controls');
+Route::get('/settings/box-sound', [\App\Http\Controllers\Node\BoxControlController::class, 'page'])->middleware('auth')->name('settings.box-sound');
 Route::prefix('api/box-control')->group(function () {
     $bc = \App\Http\Controllers\Node\BoxControlController::class;
     Route::get('/', [$bc, 'state'])->middleware('throttle:120,1,box-control-state')->name('api.box-control');
     Route::post('/remote-login', [$bc, 'remoteLogin'])->middleware('throttle:10,1,box-control-login')->name('api.box-control.remote-login');
+    // A computer at home asks to log in, and the person at the box lets it in (LoginDoor).
+    Route::post('/listen', [$bc, 'listen'])->middleware('throttle:30,1,box-control-listen')->name('api.box-control.listen');
+    Route::post('/let-in', [$bc, 'letIn'])->middleware('throttle:20,1,box-control-let-in')->name('api.box-control.let-in');
+    Route::post('/knock', [$bc, 'knock'])->middleware('throttle:10,1,box-control-knock')->withoutMiddleware(\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class)->name('api.box-control.knock');
+    Route::get('/knock/{id}', [$bc, 'knocked'])->whereUuid('id')->middleware('throttle:120,1,box-control-knocked')->name('api.box-control.knocked');
     Route::post('/sound', [$bc, 'sound'])->middleware('throttle:90,1,box-control-sound')->name('api.box-control.sound');
 });
 

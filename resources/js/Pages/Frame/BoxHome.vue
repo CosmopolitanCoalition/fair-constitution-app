@@ -47,6 +47,7 @@ const backupLine = computed(() => {
 <template>
     <div class="frame-page">
         <SpaceHead space="box" :title="box.name || t('c_frame.space_box')" :intro="is_owner ? t('c_frame.box_intro_owner') : t('c_frame.box_intro_reader')">
+            <Link v-if="is_owner" href="/node/controls" class="btn btn--ghost btn--sm">{{ t('c_personal.bxc_login_title') }}</Link>
             <Link v-if="is_owner" href="/settings?group=box" class="btn btn--ghost btn--sm">{{ t('c_frame.pg_box_settings') }}</Link>
         </SpaceHead>
 

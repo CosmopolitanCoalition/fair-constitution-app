@@ -1068,9 +1068,9 @@ configure_host_memory() {
     # queue therefore needs 480 MB; its floor holds a 96 MB queue.
     claim redis_queue  rq_mb          240                480               $(( budget_mb * sh_rqueue / 1000 ))    2048  1
     # The aux pot's members. Needs are the measured warm residents: matrix
-    # ~110 MB, the login service 102 MiB after a day (WoS beta 2026-09-19),
+    # ~110 MB (its start needs more than 128: on a Raspberry Pi 5 with 128 it was stopped once, 2026-12-30), the login service 102 MiB after a day (WoS beta 2026-09-19),
     # nginx small, the SFU ~82 MiB idle with room to work, the TLS edge 80 to 94 MiB.
-    claim matrix       mem_matrix     128                160               $(( aux_pot * 30 / 100 ))              4096  1
+    claim matrix       mem_matrix     160                160               $(( aux_pot * 30 / 100 ))              4096  1
     claim scheduler    mem_scheduler  "$floor_scheduler" "$need_scheduler" $(( aux_pot * 40 / 100 ))              2048  1
     claim mas          mem_mas        128                128               $(( aux_pot * 10 / 100 ))              1024  1
     claim nginx        mem_nginx      32                 32                $(( aux_pot * 5 / 100 ))                512  1

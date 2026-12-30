@@ -344,8 +344,8 @@ test('each menu is made from the rows', () => {
     // Desk, fleet 14 merge: Map, Economy achievements and Record translation make forty-seven items.
     // Lane account-close-export (W-0651): My data makes forty-eight.
     // Lane home-shares (W-0729, W-0723): Home folders and Your other nodes make forty-nine.
-    assert.equal(SETTINGS_NAV.length, 67); // the box controls added Remote login and sound; W-1120 added Sign-up credits; W-1118 added Outside chats; W-1117 added Outside money; row W-1115 added Signing program; W-1114 added the open profile; work row W-1112 added What is open, Private network and My phones and computers; lane names-mail added Names at home; fleet 16 added mail; fleet 17 added six; W-1050 added Toolkits; W-1108 added Connections to offer
-    assert.equal(SETTINGS_NAV.filter((item) => item.operator).length, 14);
+    assert.equal(SETTINGS_NAV.length, 68); // the sound of the box got its own page; the box controls added Remote login and sound; W-1120 added Sign-up credits; W-1118 added Outside chats; W-1117 added Outside money; row W-1115 added Signing program; W-1114 added the open profile; work row W-1112 added What is open, Private network and My phones and computers; lane names-mail added Names at home; fleet 16 added mail; fleet 17 added six; W-1050 added Toolkits; W-1108 added Connections to offer
+    assert.equal(SETTINGS_NAV.filter((item) => item.operator).length, 15);
 });
 
 test('the menu list files hold no address of their own', () => {

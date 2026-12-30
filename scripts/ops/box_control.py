@@ -179,10 +179,15 @@ def login_apply(user, ask):
         run(["usermod", "-p", new_hash, user.pw_name])
     new_key = ask.get("public_key")
     if isinstance(new_key, str) and KEY.match(new_key):
-        # The key the app made at this moment is the only key of the account.
+        # The new key joins the keys that are there. No key goes away here: the owner decides that (order of 2026-12-30).
         folder = os.path.join(user.pw_dir, ".ssh")
         os.makedirs(folder, mode=0o700, exist_ok=True)
-        write_file(os.path.join(folder, "authorized_keys"), new_key + "\n", 0o600)
+        try:
+            with open(os.path.join(folder, "authorized_keys"), encoding="utf-8") as f:
+                kept = [line for line in f.read().splitlines() if line.strip() and line.strip() != new_key]
+        except OSError:
+            kept = []
+        write_file(os.path.join(folder, "authorized_keys"), "\n".join(kept + [new_key]) + "\n", 0o600)
         os.chmod(folder, 0o700)
         for path in (folder, os.path.join(folder, "authorized_keys")):
             os.chown(path, user.pw_uid, user.pw_gid)
@@ -203,11 +208,7 @@ def login_apply(user, ask):
         run(["systemctl", "restart", "ssh.service"])
     elif ask["on"] is False:
         run(["systemctl", "disable", "--now", "ssh.service", "ssh.socket"])
-        # The key was made for this one time. It does not stay on the box.
-        try:
-            os.remove(os.path.join(user.pw_dir, ".ssh", "authorized_keys"))
-        except OSError:
-            pass
+        # The keys stay for the next time. With remote login off, nobody can use them.
         try:
             os.remove(SUDOERS)
         except OSError:

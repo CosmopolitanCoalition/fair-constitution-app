@@ -24,7 +24,7 @@ export function useBoxControl({ initial = null, failed = () => '' } = {}) {
     const refused = ref(false)
     const busy = ref(false)
     const error = ref('')
-    let timer = null, gone = false
+    let timer = null, gone = false, listens = false
 
     async function load() {
         try {
@@ -41,9 +41,15 @@ export function useBoxControl({ initial = null, failed = () => '' } = {}) {
     async function look() {
         if (!busy.value) await load()
         if (gone || refused.value) return
-        timer = setTimeout(look, state.value?.asked ? 2000 : 10000)
+        timer = setTimeout(look, state.value?.asked || listens ? 2000 : 10000)
         // In a test under Node the pause never holds the process open. A browser has no unref.
         timer?.unref?.()
+    }
+    /* The open login panel tells the box that a computer at home may ask now. While it is open the page looks often. */
+    async function listen(open) {
+        listens = open
+        try { await csrfFetch(URL + '/listen', { method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify({ open }), keepalive: !open }) } catch { /* the next minute says it again */ }
+        if (open && !gone) { clearTimeout(timer); timer = setTimeout(look, 1000); timer?.unref?.() }
     }
     async function ask(path, data) {
         if (busy.value) return null
@@ -70,5 +76,5 @@ export function useBoxControl({ initial = null, failed = () => '' } = {}) {
         const w = (state.value?.asked && state.value.wanted?.sound) || {}
         return { available: s.available === true, sinks: s.sinks || [], sink: w.sink ?? (s.sinks || []).find((x) => x.default)?.name ?? null, volume: w.volume ?? s.volume ?? null, mute: w.mute ?? s.mute ?? false }
     })
-    return { state, refused, busy, error, login, sound, ask }
+    return { state, refused, busy, error, login, sound, ask, listen }
 }

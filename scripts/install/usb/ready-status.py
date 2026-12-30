@@ -21,7 +21,7 @@ STATE = os.environ.get("READY_STATE_DIR", "/var/lib/statecraft-ready")
 LOG = os.path.join(STATE, "start.log")
 HERE = os.path.dirname(os.path.abspath(__file__))
 PORT = int(os.environ.get("READY_STATUS_PORT", "8079"))
-BOOT = time.time()
+BOOT = time.monotonic()
 ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
 STEP = re.compile(r"^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d \[(\d)/3\]")
 SUB = re.compile(r"^\[(\d)/5\] ")
@@ -58,6 +58,18 @@ def read_only():
     return False
 
 
+SIGN = {"at": None, "mark": None}
+
+
+def quiet_for():
+    """Seconds since the log last grew, seen by this program. The time in the file cannot say it: the clock of a
+    Raspberry Pi jumps when it gets the time from the network."""
+    mark = os.path.getsize(LOG)
+    if mark != SIGN["mark"]:
+        SIGN.update(mark=mark, at=time.monotonic())
+    return time.monotonic() - SIGN["at"]
+
+
 SEEN = {"pos": 0, "step": 0, "sub": 0, "rest": b""}
 
 
@@ -90,7 +102,7 @@ def steps():
 
 def state():
     done = os.path.exists(os.path.join(STATE, "done"))
-    out = {"done": done, "step": "system", "sub": 0, "line": "", "since": int(time.time() - BOOT), "quiet": None, "stopped": ""}
+    out = {"done": done, "step": "system", "sub": 0, "line": "", "since": int(time.monotonic() - BOOT), "quiet": None, "stopped": ""}
     if done:
         out["step"] = "done"
         return out
@@ -99,7 +111,7 @@ def state():
         out["stopped"] = "disk"
         return out
     try:
-        age = time.time() - os.path.getmtime(LOG)
+        age = quiet_for()
     except OSError:
         age = None
     text = ANSI.sub("", tail(LOG))
@@ -191,11 +203,11 @@ function w(k,m){var s=B.words[k]||"";for(var x in (m||{}))s=s.split("{"+x+"}").j
 document.getElementById("h").textContent=w("st_title");
 var STEPS=["network","docker","database","parts","voice","done"].map(function(x){return [x,w("st_"+x),w("st_"+x+"_note")];});
 function unit(n,u){return new Intl.NumberFormat(B.lang,{style:"unit",unit:u,unitDisplay:"short"}).format(n);}
-var since=Date.now(),last="";
+var since=performance.now(),last="";
 function time(s){s=Math.max(0,Math.round(s));var m=Math.floor(s/60);return m?unit(m,"minute")+" "+unit(s%60,"second"):unit(s,"second");}
 function paint(s){
   var at=STEPS.map(function(x){return x[0]}).indexOf(s.step); if(s.step==="system")at=1; var halt=s.step==="stopped"; if(halt)at=STEPS.map(function(x){return x[0]}).indexOf(s.at);
-  if(s.step!==last){last=s.step;since=Date.now();}
+  if(s.step!==last){last=s.step;since=performance.now();}
   var ol=document.getElementById("steps");ol.textContent="";
   STEPS.forEach(function(x,i){var li=document.createElement("li");li.className=i<at?"was":i===at?(halt?"halt":"now"):"";
     var d=document.createElement("i"),t=document.createElement("span");t.textContent=x[1];
@@ -203,7 +215,7 @@ function paint(s){
     li.appendChild(d);li.appendChild(t);ol.appendChild(li);});
   var warn=document.getElementById("warn");
   if(halt){warn.hidden=false;warn.textContent=(s.stopped==="disk"?w("st_disk")+" ":"")+w("st_stopped");}else warn.hidden=true;
-  document.getElementById("run").textContent=halt?"":w("st_run",{TIME:time((Date.now()-since)/1000)});
+  document.getElementById("run").textContent=halt?"":w("st_run",{TIME:time((performance.now()-since)/1000)});
   var q=document.getElementById("quiet");
   if(s.quiet===null||s.quiet===undefined)q.textContent="";
   else{q.textContent=w("st_quiet",{TIME:time(s.quiet)});q.className=s.quiet>300?"warn":"";}

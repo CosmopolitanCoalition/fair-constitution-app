@@ -2,9 +2,10 @@
 /* Remote login of this box: one switch. Turning it on shows all that a helper needs to log in: the
  * line to type, a password that the box made, and a QR code with both and a new login key. The password
  * and the key are only in the memory of this page, so they go away with it. An own password is the
- * second choice.
+ * second choice. The first and easiest way needs no password: while this panel is open, a computer at home
+ * can ask, and the person lets it in here with one press (App\Services\Node\LoginDoor).
  * `box` is useBoxControl(). Used by the first start and by the page /node/controls. */
-import { computed, nextTick, onBeforeUnmount, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import BoxHelperNote from '@/Components/Box/BoxHelperNote.vue'
 import FsSwitch from '@/Components/FirstStart/FsSwitch.vue'
@@ -47,13 +48,36 @@ async function flip() {
     if (!login.value.on) { await turnOn(); return }
     if (await props.box.ask('remote-login', { on: false })) { forgetPassword(); turnedOn.value = false }
 }
-onBeforeUnmount(() => { own.value = '' })
+/* Six digits in two groups are easier to compare. */
+const knock = computed(() => (state.value?.knock ? { ...state.value.knock, shown: state.value.knock.number.replace(/^(...)/, '$1 ') } : null))
+const letIn = (yes) => props.box.ask('let-in', { id: knock.value.id, yes })
+let listening = null
+const canListen = computed(() => state.value?.helper === 'on' && login.value.available === true)
+onMounted(() => {
+    if (canListen.value) props.box.listen(true)
+    listening = setInterval(() => { if (canListen.value) props.box.listen(true) }, 60000)
+    listening?.unref?.()
+})
+onBeforeUnmount(() => { own.value = ''; clearInterval(listening); if (canListen.value) props.box.listen(false) })
 </script>
 
 <template>
     <div class="bxc">
         <BoxHelperNote v-if="state.helper !== 'on'" :helper="state.helper" />
         <p v-else-if="!login.available" role="status">{{ t('c_personal.bxc_login_missing') }}</p>
+        <div v-if="state.helper === 'on' && login.available" class="bxc-door" aria-live="assertive" data-login-door>
+            <template v-if="knock">
+                <p class="bxc-label">{{ t('c_personal.bxc_knock', { name: knock.name }) }}</p>
+                <p class="bxc-big" dir="ltr" data-no-i18n data-knock-number>{{ knock.shown }}</p>
+                <p>{{ t('c_personal.bxc_knock_number') }}</p>
+                <div class="bxc-door-row">
+                    <button type="button" class="fs-btn" :disabled="busy" data-let-in @click="letIn(true)">{{ t('c_personal.bxc_knock_yes') }}</button>
+                    <button type="button" class="fs-btn fs-btn--ghost" :disabled="busy" data-keep-out @click="letIn(false)">{{ t('c_personal.bxc_knock_no') }}</button>
+                </div>
+            </template>
+            <p v-else-if="login.on && login.has_key">{{ t('c_personal.bxc_knock_in') }}</p>
+            <p v-else>{{ t('c_personal.bxc_knock_wait') }}</p>
+        </div>
         <FsSwitch icon="device" :on="login.on === true" :disabled="busy || state.helper !== 'on' || !login.available"
                   :title="t('c_personal.bxc_login_title')" :desc="t('c_personal.bxc_login_desc')" @flip="flip" />
         <p v-if="box.error.value" role="alert" class="fs-error">{{ box.error.value }}</p>

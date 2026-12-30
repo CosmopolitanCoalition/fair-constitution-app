@@ -26,6 +26,9 @@ iproute2
 procps
 locales
 less
+# The picture from the first second of a start (boot-picture.sh).
+plymouth
+plymouth-label
 # Hardware: firmware of network, graphics and sound parts, and the processor updates.
 firmware-linux-free
 firmware-misc-nonfree

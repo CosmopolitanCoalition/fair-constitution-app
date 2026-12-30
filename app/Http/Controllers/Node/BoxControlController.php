@@ -11,6 +11,7 @@ use App\Services\Flows\FlowRefusal;
 use App\Services\Flows\FlowRegistry;
 use App\Services\Flows\FlowRuns;
 use App\Services\Node\BoxControl;
+use App\Services\Node\LoginDoor;
 use App\Services\Node\LoginKey;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\JsonResponse;
@@ -27,13 +28,14 @@ use Inertia\Response;
  */
 class BoxControlController extends Controller
 {
-    public function __construct(private readonly BoxControl $box) {}
+    public function __construct(private readonly BoxControl $box, private readonly LoginDoor $door) {}
 
     public function page(Request $r): Response
     {
         $may = (bool) $r->user()->is_operator;
 
-        return Inertia::render('Node/Controls', ['can_manage' => $may, 'state' => $may ? $this->box->state() : null]);
+        // Two pages with one set of controls: remote login under This box, the sound of the box under Settings.
+        return Inertia::render('Node/Controls', ['can_manage' => $may, 'state' => $may ? $this->box->state() : null, 'part' => $r->routeIs('settings.box-sound') ? 'sound' : 'login']);
     }
 
     public function state(Request $r): JsonResponse
@@ -68,6 +70,50 @@ class BoxControlController extends Controller
         return $this->answer(['password' => $made, 'private_key' => $key['private'] ?? null]);
     }
 
+    /** The open panel says once a minute that a computer may ask now, and that it closed. */
+    public function listen(Request $r): JsonResponse
+    {
+        $this->admit($r, true);
+        $r->boolean('open') ? $this->door->listen() : $this->door->close();
+
+        return $this->answer();
+    }
+
+    /** The person at this box answers the computer that asks. Yes turns remote login on with the key of that computer. */
+    public function letIn(Request $r): JsonResponse
+    {
+        $this->admit($r, true);
+        $d = $r->validate(['id' => ['required', 'uuid'], 'yes' => ['required', 'boolean']]);
+        $key = $this->door->keyOf($d['id']);
+        abort_if($key === null, 422, __('That computer does not ask any more. Start it there again.'));
+        if ($d['yes']) {
+            $said = $this->box->askRemoteLogin(true, null, $key);
+            abort_if($said !== null, 422, (string) $said);
+        }
+        $this->door->settle($d['id'], (bool) $d['yes']);
+
+        return $this->answer();
+    }
+
+    /** A computer on the home network asks to log in. It is not signed in and has no page of this box, so it sends no page token. */
+    public function knock(Request $r): JsonResponse
+    {
+        abort_unless(StartPointAccess::local($r), 403);
+        $d = $r->validate(['name' => ['required', 'string', 'max:80'], 'key' => ['required', 'string', 'max:400']]);
+        $got = $this->door->knock($d['name'], $d['key']);
+
+        return is_array($got) ? response()->json($got) : response()->json(['why' => $got], $got === 'key' ? 422 : 409);
+    }
+
+    public function knocked(Request $r, string $id): JsonResponse
+    {
+        abort_unless(StartPointAccess::local($r), 403);
+        $said = $this->door->answerFor($id);
+        $login = $said === 'yes' ? $this->box->state()['remote_login'] : null;
+
+        return response()->json(['answer' => $said, 'account' => $login['account'] ?? null, 'port' => $login['port'] ?? null, 'on' => $login['on'] ?? false])->header('Cache-Control', 'no-store');
+    }
+
     public function sound(Request $r): JsonResponse
     {
         $this->admit($r, true);
@@ -80,7 +126,7 @@ class BoxControlController extends Controller
 
     private function answer(array $more = []): JsonResponse
     {
-        return response()->json($more + $this->box->state())->header('Cache-Control', 'no-store');
+        return response()->json($more + ['knock' => $this->door->waiting()] + $this->box->state())->header('Cache-Control', 'no-store');
     }
 
     /** Lets the request in, or refuses it. $write: a device with no claim takes the run, as in every step of the first start. */

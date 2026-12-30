@@ -7,6 +7,7 @@ use App\Services\FirstStart\FirstStartStep;
 use App\Services\Node\FirstRun;
 use App\Services\Satellite\NodeKind;
 use App\Services\Setup\Steps\S1_2;
+use App\Support\LightInstall;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -27,7 +28,9 @@ class StartStep implements FirstStartStep
     {
         $settings = FirstRun::available() ? FirstRun::peek() : null;
 
-        return ['choices' => self::CHOICES, 'kind_chosen' => $settings !== null && ! empty(FirstRun::record($settings)['kind_at'])];
+        return ['choices' => self::CHOICES, 'kind_chosen' => $settings !== null && ! empty(FirstRun::record($settings)['kind_at']),
+            // A box with little memory shows both sizes, and why Full cannot be chosen on it.
+            'light' => LightInstall::lightProfile(), 'full_gb' => LightInstall::wakeGb()];
     }
 
     public function rules(FirstStartContext $ctx): array

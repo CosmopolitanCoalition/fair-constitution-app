@@ -18,3 +18,5 @@
 .bxc-volume { display: flex; align-items: center; gap: 1rem; }
 .bxc-volume .bxc-big { min-inline-size: 3ch; text-align: center; user-select: none; }
 .node-frame .bxc { --fs-target: 3rem; }
+.bxc-door { border: 2px solid currentColor; border-radius: .75rem; padding: 1rem; }
+.bxc-door-row { display: flex; flex-wrap: wrap; gap: .75rem; }

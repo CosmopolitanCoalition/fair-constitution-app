@@ -304,7 +304,9 @@ class MapSources
             if (! Schema::hasTable('jurisdictions')) {
                 return false;
             }
-            $query = DB::table('jurisdictions')->where('adm_level', self::COUNTRY_LEVEL);
+            $query = DB::table('jurisdictions')->where('adm_level', self::COUNTRY_LEVEL)
+                // The few places that a small box took from a linked box are not its map data.
+                ->where('source', '<>', \App\Services\FirstStart\BorrowedPlaces::SOURCE);
             if (Schema::hasColumn('jurisdictions', 'deleted_at')) {
                 $query->whereNull('deleted_at');
             }

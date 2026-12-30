@@ -4142,10 +4142,6 @@
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },
-  "bxc_intro": {
-    "status": "machine",
-    "provider": "plan:claude-opus-5-6"
-  },
   "bxc_key_hide": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
@@ -4263,14 +4259,6 @@
     "provider": "plan:claude-opus-5-6"
   },
   "bxc_test_note": {
-    "status": "machine",
-    "provider": "plan:claude-opus-5-6"
-  },
-  "bxc_title": {
-    "status": "machine",
-    "provider": "plan:claude-opus-5-6"
-  },
-  "bxc_title_hint": {
     "status": "machine",
     "provider": "plan:claude-opus-5-6"
   },

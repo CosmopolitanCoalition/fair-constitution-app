@@ -306,7 +306,10 @@ fi
 
 # ---------------------------------------------------------------------------
 step "$(txt S0_1_light_step_swap "Swap memory.")"
-if [ "$ON_SD" = "1" ] && [ "${CGA_NO_ZRAM:-0}" != "1" ] && [ "${CGA_OFFLINE:-0}" != "1" ] && command -v apt-get >/dev/null 2>&1; then
+if grep -q "^/dev/zram" /proc/swaps 2>/dev/null; then
+  say "  $(txt S0_1_light_compressed_memory_swap_already "Compressed memory swap is already on. It does not write to the SD card.")"
+  SWAP_FACTOR=2
+elif [ "$ON_SD" = "1" ] && [ "${CGA_NO_ZRAM:-0}" != "1" ] && [ "${CGA_OFFLINE:-0}" != "1" ] && command -v apt-get >/dev/null 2>&1; then
   if command -v zramctl >/dev/null 2>&1 && zramctl 2>/dev/null | grep -q zram; then
     say "  $(txt S0_1_light_compressed_memory_swap_already "Compressed memory swap is already on. It does not write to the SD card.")"
     SWAP_FACTOR=2

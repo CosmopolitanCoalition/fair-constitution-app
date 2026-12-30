@@ -17,6 +17,8 @@ const { t } = useI18n()
 
 const props = defineProps({
     modelValue: { type: String, default: null },
+    /* { gb } on a box with little memory: both sizes show, and Full cannot be chosen. */
+    small: { type: Object, default: null },
 })
 const emit = defineEmits(['done', 'update:modelValue'])
 
@@ -72,6 +74,23 @@ function onKey(e) {
                     <span class="fs-choice-desc">{{ c.desc }}</span>
                 </span>
             </button>
+        </div>
+        <div v-if="small" class="fs-choices" role="group" aria-labelledby="fs-size-title" data-box-size>
+            <h2 id="fs-size-title" class="fs-choice-title">{{ t('c_firststart.size_title') }}</h2>
+            <div class="fs-choice" aria-disabled="true" data-size="full">
+                <span class="fs-choice-mark" aria-hidden="true"></span>
+                <span class="fs-choice-text">
+                    <span class="fs-choice-title">{{ t('c_firststart.size_full') }}</span>
+                    <span class="fs-choice-desc">{{ small.gb ? t('c_firststart.size_full_needs', { gb: small.gb }) : t('c_firststart.size_full_no') }}</span>
+                </span>
+            </div>
+            <div class="fs-choice" aria-current="true" data-size="light">
+                <span class="fs-choice-mark fs-choice-mark--on" aria-hidden="true"></span>
+                <span class="fs-choice-text">
+                    <span class="fs-choice-title">{{ t('c_firststart.size_light') }}</span>
+                    <span class="fs-choice-desc">{{ t('c_firststart.size_light_desc') }}</span>
+                </span>
+            </div>
         </div>
         <div class="fs-row">
             <button data-fs-next type="button" class="fs-btn fs-btn-primary" :aria-disabled="chosen ? 'false' : 'true'" :disabled="!chosen" @click="go">

@@ -53,12 +53,10 @@ class PlaceChain
      */
     public function locate(float $lat, float $lng): ?array
     {
-        $found = $this->residency->locateJurisdiction($lat, $lng);
-        if ($found === null) {
-            return null;
-        }
+        // A box with no map data asks a linked box (BorrowedPlaces). On a box with the map that gives null at once.
+        $id = $this->residency->locateJurisdiction($lat, $lng)?->id ?? app(BorrowedPlaces::class)->point($lat, $lng);
 
-        return $this->forJurisdiction((string) $found->id);
+        return $id === null ? null : $this->forJurisdiction((string) $id);
     }
 
     /**
@@ -69,6 +67,9 @@ class PlaceChain
     public function forJurisdiction(string $jurisdictionId): ?array
     {
         $chain = self::clean($this->residency->ancestorChain($jurisdictionId));
+        if ($chain === [] && app(BorrowedPlaces::class)->place($jurisdictionId) !== null) {
+            $chain = self::clean($this->residency->ancestorChain($jurisdictionId));
+        }
         if ($chain === []) {
             return null;
         }
@@ -93,7 +94,7 @@ class PlaceChain
             }
         }
 
-        return ['source' => 'names', 'points' => [], 'places' => $this->byName($typed)];
+        return ['source' => 'names', 'points' => [], 'places' => app(BorrowedPlaces::class)->search($typed) ?: $this->byName($typed)];
     }
 
     /**

@@ -22,7 +22,10 @@ P="$ROOT/opt/statecraft-ready"
 STATE="$ROOT/var/lib/statecraft-ready"
 mkdir -p "$STATE"
 LOG="$STATE/start.log"
-T0=$(date +%s)
+# Seconds since the box started. The clock of a Raspberry Pi is wrong until it has the time from the network, and
+# then it jumps: a count made with the clock said 12525 minutes (2026-12-30).
+up() { local s; read -r s _ < /proc/uptime; echo "${s%%.*}"; }
+T0=$(up)
 say() { printf '%s %s\n' "$(date '+%F %T')" "$*" >> "$LOG"; }
 stop() { say "STOPPED: $1. The box runs this again at its next start."; exit 1; }
 [ ! -f "$STATE/done" ] || exit 0
@@ -101,7 +104,7 @@ if [ ! -f "$STATE/start.done" ]; then
     if [ "${HOST_MB:-0}" -gt 0 ] && [ "$HOST_MB" -lt 5100 ]; then say "This PC has $HOST_MB MB of memory: the light install is used."; KIND=light; fi
   fi
   printf '%s\n' "$KIND" > "$STATE/kind"
-  say "[2/3] Starting Statecraft ($KIND install) ($(( ($(date +%s) - T0) )) s)"
+  say "[2/3] Starting Statecraft ($KIND install) ($(( $(up) - T0 )) s)"
   mkdir -p "$(dirname "$SUDOERS")"
   printf '%s ALL=(ALL) NOPASSWD:ALL\n' "$ACCOUNT" > "$SUDOERS"; chmod 440 "$SUDOERS"
   # The settings go in the environment of the run, never on a command line: the password is one of them.
@@ -130,7 +133,7 @@ env_put() { # KEY VALUE: one line of .env, written in place, so its owner and it
     && cat "$t" > "$APP/.env"; local r=$?; rm -f "$t"; return $r
 }
 if [ "$(cat "$STATE/kind" 2>/dev/null)" = full ] && [ -n "$VOICE" ] && [ ! -f "$STATE/voice.done" ]; then
-  say "[3/3] The voice of the box ($(( ($(date +%s) - T0) )) s)"
+  say "[3/3] The voice of the box ($(( $(up) - T0 )) s)"
   if [ -n "$(as_account docker compose ps -q --status running piper 2>/dev/null)" ]; then
     say "The voice of the box runs already."
   else
@@ -145,5 +148,5 @@ fi
 
 : > "$STATE/done"
 systemctl disable statecraft-ready.service >> "$LOG" 2>&1 || true
-say "This box is ready. The screen shows Statecraft. ($(( ($(date +%s) - T0) )) s)"
+say "This box is ready. The screen shows Statecraft. ($(( $(up) - T0 )) s)"
 exit 0

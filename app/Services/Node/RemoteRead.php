@@ -214,6 +214,10 @@ class RemoteRead
         if ($what === 'map_data') {
             return MapSources::cleanAnswer($data);
         }
+        // A place for a box with no map data (BorrowedPlaces). It has its own address, so it is not in KINDS.
+        if ($what === \App\Services\FirstStart\BorrowedPlaces::WHAT) {
+            return \App\Services\FirstStart\BorrowedPlaces::clean($data);
+        }
 
         if ($what === 'communities') {
             $rows = [];

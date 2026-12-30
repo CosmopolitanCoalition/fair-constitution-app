@@ -1,0 +1,13 @@
+[Unit]
+Description=Compressed swap in memory for a small computer
+DefaultDependencies=no
+After=systemd-modules-load.service local-fs.target
+Before=basic.target docker.service statecraft-kiosk.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/sh /usr/local/lib/statecraft-kiosk/memory-swap.sh
+
+[Install]
+WantedBy=multi-user.target

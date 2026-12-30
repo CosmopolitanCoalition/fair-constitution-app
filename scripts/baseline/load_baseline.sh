@@ -189,6 +189,8 @@ while IFS=$'\t' read -r n t c q <&3; do
   # count of parts: a table with the kept count plus the rows of the manifest was loaded, and only its mark was
   # lost with the power.
   if [ "$at" = 0 ]; then
+    # The few places a small box took from a linked box (BorrowedPlaces) have the ids of this file. They make room for it.
+    [ "$t" != jurisdictions ] || PG "begin; set local session_replication_role = replica; delete from jurisdictions where source = 'linked_box'; commit" </dev/null >/dev/null
     now=$(PG "select count(*) from public.\"$t\"" </dev/null)
     if [ -s "$L/$t.before" ]; then
       if [ "${want:-0}" -gt 0 ] && [ "${now:-0}" -ge $(( $(cat "$L/$t.before") + want )) ]; then

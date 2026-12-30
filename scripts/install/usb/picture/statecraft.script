@@ -1,0 +1,15 @@
+# The seal in the middle. It breathes slowly, so the person sees that the box works. No text.
+Window.SetBackgroundTopColor(0.392, 0.196, 0.392);
+Window.SetBackgroundBottomColor(0.392, 0.196, 0.392);
+seal.image = Image("seal.png");
+side = Math.Min(Window.GetWidth(), Window.GetHeight()) * 0.5;
+seal.image = seal.image.Scale(side, side);
+seal.sprite = Sprite(seal.image);
+seal.sprite.SetX(Window.GetX() + Window.GetWidth() / 2 - side / 2);
+seal.sprite.SetY(Window.GetY() + Window.GetHeight() / 2 - side / 2);
+step = 0;
+fun refresh() {
+  step++;
+  seal.sprite.SetOpacity(0.86 + 0.14 * Math.Cos(step / 40));
+}
+Plymouth.SetRefreshFunction(refresh);

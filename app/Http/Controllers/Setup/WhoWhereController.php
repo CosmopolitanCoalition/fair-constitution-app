@@ -101,6 +101,9 @@ class WhoWhereController extends Controller
      */
     private function mapNeeded(bool $nothingFound): void
     {
+        // A small box holds no map. It asks the boxes it is linked to (BorrowedPlaces).
+        abort_if($nothingFound && \App\Support\LightInstall::lightProfile() && ! app(\App\Services\Node\MapSources::class)->loaded(),
+            503, __('No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.'));
         abort_if($nothingFound && Schema::hasTable('jurisdictions') && (! DB::table('jurisdictions')->exists()
             || (DB::connection()->getDriverName() === 'pgsql' && DB::selectOne("select to_regclass('baseline_load.progress') as t")?->t !== null)),
             503, __('The map is not ready on this node yet.'));

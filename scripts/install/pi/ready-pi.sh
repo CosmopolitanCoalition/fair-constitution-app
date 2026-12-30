@@ -23,7 +23,7 @@ MODE="${1:?root, data, verify or check}"
 IMG=/work/card.img; R=/work/root; GB="${READY_PI_GB:-44}"; ACCOUNT="${READY_ACCOUNT:-statecraft}"
 export DEBIAN_FRONTEND=noninteractive
 say() { printf '%s %s\n' "$(date '+%T')" "$*"; }
-apt-get update -qq >/dev/null; apt-get install -y -qq --no-install-recommends fdisk e2fsprogs zstd >/dev/null 2>&1
+apt-get update -qq >/dev/null; apt-get install -y -qq --no-install-recommends fdisk e2fsprogs zstd python3 cpio >/dev/null 2>&1
 part() { sfdisk -d "$IMG" | sed -n "s/^.*[^0-9]$1 : start= *\([0-9]*\), size= *\([0-9]*\).*/\1 \2/p" | head -n 1; }
 close() { sync; umount -R "$R/boot/firmware" 2>/dev/null || true; umount -R "$R" 2>/dev/null || true; }
 open() { # rw or ro
@@ -41,7 +41,9 @@ stock() {
   read -r -a s <<< "$(IMG=/base.img; part 2)"; mount -o "ro,loop,offset=$((s[0] * 512)),sizelimit=$((s[1] * 512))" /base.img "$d/r"
   read -r -a s <<< "$(IMG=/base.img; part 1)"; mount -o "ro,loop,offset=$((s[0] * 512)),sizelimit=$((s[1] * 512))" /base.img "$d/b"
   cp "$d"/r/boot/initrd.img-* "$R/boot/"; cp "$d"/b/initramfs* "$R/boot/firmware/"
-  ( cd "$d/b" && sha256sum initramfs* ) > /work/stock.sha256
+  # The picture of the kernel goes behind them.
+  sh /pi/seal-start.sh "$R/boot/firmware" /usb/picture/seal.png
+  ( cd "$R/boot/firmware" && sha256sum initramfs* ) > /work/stock.sha256
   umount "$d/r" "$d/b"
 }
 
@@ -102,7 +104,8 @@ check)
   is "the memory control is on" 'grep -q cgroup_enable=memory "$R/boot/firmware/cmdline.txt"'
   is "the card grows to its full size" 'grep -qw resize "$R/boot/firmware/cmdline.txt"'
   is "a kernel and start files for the Pi 5" 'ls "$R"/boot/firmware/kernel_2712.img "$R"/boot/firmware/initramfs_2712'
-  is "the start files are the ones of Raspberry Pi OS" '( cd "$R/boot/firmware" && sha256sum -c --quiet /work/stock.sha256 )'
+  is "the seal shows from the first second" 'grep -qw splash "$R/boot/firmware/cmdline.txt" && grep -qw fullscreen_logo=1 "$R/boot/firmware/cmdline.txt" && [ -f "$R/usr/share/plymouth/themes/statecraft/seal.png" ] && [ -x "$R/usr/sbin/plymouthd" ] && grep -q usr/lib/firmware/logo.tga "$R/boot/firmware/initramfs_2712"'
+  is "the start files are the ones of Raspberry Pi OS, with the seal" '( cd "$R/boot/firmware" && sha256sum -c --quiet /work/stock.sha256 )'
   is "every container image of the list" '! cut -f2 "$R/opt/statecraft-ready/images.list" | awk '"'"'{ n = $0; sub(/^.*\//, "", n); print (n ~ /:/ ? $0 : $0 ":latest") }'"'"' | grep -vxFf /work/images.loaded | grep -q .'
   [ "$bad" = 0 ] || exit 9
   echo "Every point holds." ;;

@@ -268,12 +268,16 @@ printf '[Service]\nExecStart=\nExecStart=/usr/lib/systemd/systemd-networkd-wait-
 sed -i -e '/^After=/s/ network-online.target//' -e '/^Wants=/s/network-online.target //' \
   "$R/etc/systemd/system/statecraft-kiosk.service"
 install -m 644 /usb/ready-screen-lib.sh "$R/usr/local/lib/statecraft-kiosk/ready-screen-lib.sh"
-# The start of the box shows its lines on the screen until the Statecraft screen opens.
-[ "$board" = pi ] || sed -i 's/^GRUB_CMDLINE_LINUX_DEFAULT=.*/GRUB_CMDLINE_LINUX_DEFAULT="loglevel=3"/' "$R/etc/default/grub"
+# The seal shows from the first second until the Statecraft screen opens. No line of text shows.
+sh /usb/boot-picture.sh "$R" "$board"
 # The page that tells the person which step of the first start the box is doing.
 install -m 755 /usb/ready-status.py "$R/opt/statecraft-ready/ready-status.py"
 install -m 644 /usb/statecraft-ready-status.service "$R/etc/systemd/system/statecraft-ready-status.service"
 ln -sf ../statecraft-ready-status.service "$R/etc/systemd/system/multi-user.target.wants/statecraft-ready-status.service"
+# A computer with little memory keeps memory that is not in use compressed (memory-swap.sh).
+install -m 755 /usb/memory-swap.sh "$R/usr/local/lib/statecraft-kiosk/memory-swap.sh"
+install -m 644 /usb/statecraft-memory-swap.service "$R/etc/systemd/system/statecraft-memory-swap.service"
+in_root systemctl enable statecraft-memory-swap.service >/dev/null 2>&1
 # The helper for remote login and sound. The owner turns remote login on in the setup or under My Box.
 sed -e "s|@APP_DIR@|$app_dir|g" -e "s|@ACCOUNT@|$account|g" /usb/statecraft-box-control.service > "$R/etc/systemd/system/statecraft-box-control.service"
 in_root systemctl enable statecraft-box-control.service >/dev/null 2>&1

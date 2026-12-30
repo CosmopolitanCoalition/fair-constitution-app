@@ -1,6 +1,7 @@
 <script setup>
 /**
- * Remote login and sound of this box (BoxControlController). The same controls are in the first start.
+ * Remote login (/node/controls), and the sound of this box (/settings/box-sound), each on its own page
+ * (BoxControlController). The first start has the same controls.
  * Only the node operator uses them. The helper on the box applies a choice some seconds later.
  */
 import { onBeforeUnmount } from 'vue';
@@ -10,21 +11,21 @@ import BoxRemoteLogin from '@/Components/Box/BoxRemoteLogin.vue';
 import BoxSound from '@/Components/Box/BoxSound.vue';
 import { forgetPassword, useBoxControl } from '@/composables/useBoxControl.js';
 
-const props = defineProps({ can_manage: Boolean, state: { type: Object, default: null } });
+const props = defineProps({ can_manage: Boolean, state: { type: Object, default: null }, part: { type: String, default: 'login' } });
 const { t } = useI18n();
 const box = props.can_manage && props.state ? useBoxControl({ initial: props.state, failed: () => t('c_personal.failed') }) : null;
 onBeforeUnmount(forgetPassword);
 </script>
 
 <template>
-    <NodeFrame page="node-controls" :title="t('c_personal.bxc_title')">
-        <template #intro>{{ t('c_personal.bxc_intro') }}</template>
+    <NodeFrame :page="part === 'sound' ? 'settings-box-sound' : 'node-controls'" :title="t(part === 'sound' ? 'c_personal.bxc_sound_title' : 'c_personal.bxc_login_title')">
+        <template #intro>{{ t(part === 'sound' ? 'c_personal.bxc_sound_intro' : 'c_personal.bxc_login_intro') }}</template>
         <template v-if="box">
-            <section class="app-setting-card" aria-labelledby="bxc-login" data-first-screen>
+            <section v-if="part !== 'sound'" class="app-setting-card" aria-labelledby="bxc-login" data-first-screen>
                 <h2 id="bxc-login">{{ t('c_personal.bxc_login_title') }}</h2>
                 <BoxRemoteLogin :box="box" />
             </section>
-            <section class="app-setting-card" aria-labelledby="bxc-sound">
+            <section v-else class="app-setting-card" aria-labelledby="bxc-sound" data-first-screen>
                 <h2 id="bxc-sound">{{ t('c_personal.bxc_sound_title') }}</h2>
                 <BoxSound :box="box" />
             </section>

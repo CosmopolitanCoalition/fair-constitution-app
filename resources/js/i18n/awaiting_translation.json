@@ -2,10 +2,15 @@
   "note": "Made by scripts/i18n/awaiting.mjs. English text that waits for a translation; it renders as the English fallback until then. \"finished\" names each finished language and what it lacks since then. \"waiting\" names what the other languages lack. Do not edit by hand.",
   "finished": {
     "af": {
-      "texts": 7,
+      "texts": 27,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "size_full",
+          "size_full_needs",
+          "size_full_no",
+          "size_light",
+          "size_light_desc",
           "voice_getting"
         ],
         "c_installer.json": [
@@ -15,16 +20,39 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_personal.json": [
+          "bxc_knock",
+          "bxc_knock_in",
+          "bxc_knock_no",
+          "bxc_knock_number",
+          "bxc_knock_wait",
+          "bxc_knock_yes",
+          "bxc_login_intro",
+          "bxc_login_title_hint",
+          "bxc_sound_intro",
+          "bxc_sound_title_hint"
         ]
       },
       "root": [],
-      "server": []
+      "server": [
+        "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "That computer does not ask any more. Start it there again.",
+        "validation.attributes.mute",
+        "validation.attributes.nonce",
+        "validation.attributes.sink"
+      ]
     },
     "am": {
-      "texts": 7,
+      "texts": 27,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "size_full",
+          "size_full_needs",
+          "size_full_no",
+          "size_light",
+          "size_light_desc",
           "voice_getting"
         ],
         "c_installer.json": [
@@ -34,16 +62,39 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_personal.json": [
+          "bxc_knock",
+          "bxc_knock_in",
+          "bxc_knock_no",
+          "bxc_knock_number",
+          "bxc_knock_wait",
+          "bxc_knock_yes",
+          "bxc_login_intro",
+          "bxc_login_title_hint",
+          "bxc_sound_intro",
+          "bxc_sound_title_hint"
         ]
       },
       "root": [],
-      "server": []
+      "server": [
+        "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "That computer does not ask any more. Start it there again.",
+        "validation.attributes.mute",
+        "validation.attributes.nonce",
+        "validation.attributes.sink"
+      ]
     },
     "ar": {
-      "texts": 7,
+      "texts": 27,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "size_full",
+          "size_full_needs",
+          "size_full_no",
+          "size_light",
+          "size_light_desc",
           "voice_getting"
         ],
         "c_installer.json": [
@@ -53,16 +104,39 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_personal.json": [
+          "bxc_knock",
+          "bxc_knock_in",
+          "bxc_knock_no",
+          "bxc_knock_number",
+          "bxc_knock_wait",
+          "bxc_knock_yes",
+          "bxc_login_intro",
+          "bxc_login_title_hint",
+          "bxc_sound_intro",
+          "bxc_sound_title_hint"
         ]
       },
       "root": [],
-      "server": []
+      "server": [
+        "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "That computer does not ask any more. Start it there again.",
+        "validation.attributes.mute",
+        "validation.attributes.nonce",
+        "validation.attributes.sink"
+      ]
     },
     "az": {
-      "texts": 7,
+      "texts": 27,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "size_full",
+          "size_full_needs",
+          "size_full_no",
+          "size_light",
+          "size_light_desc",
           "voice_getting"
         ],
         "c_installer.json": [
@@ -72,16 +146,39 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_personal.json": [
+          "bxc_knock",
+          "bxc_knock_in",
+          "bxc_knock_no",
+          "bxc_knock_number",
+          "bxc_knock_wait",
+          "bxc_knock_yes",
+          "bxc_login_intro",
+          "bxc_login_title_hint",
+          "bxc_sound_intro",
+          "bxc_sound_title_hint"
         ]
       },
       "root": [],
-      "server": []
+      "server": [
+        "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "That computer does not ask any more. Start it there again.",
+        "validation.attributes.mute",
+        "validation.attributes.nonce",
+        "validation.attributes.sink"
+      ]
     },
     "bg": {
-      "texts": 7,
+      "texts": 27,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "size_full",
+          "size_full_needs",
+          "size_full_no",
+          "size_light",
+          "size_light_desc",
           "voice_getting"
         ],
         "c_installer.json": [
@@ -91,16 +188,39 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_personal.json": [
+          "bxc_knock",
+          "bxc_knock_in",
+          "bxc_knock_no",
+          "bxc_knock_number",
+          "bxc_knock_wait",
+          "bxc_knock_yes",
+          "bxc_login_intro",
+          "bxc_login_title_hint",
+          "bxc_sound_intro",
+          "bxc_sound_title_hint"
         ]
       },
       "root": [],
-      "server": []
+      "server": [
+        "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "That computer does not ask any more. Start it there again.",
+        "validation.attributes.mute",
+        "validation.attributes.nonce",
+        "validation.attributes.sink"
+      ]
     },
     "bn": {
-      "texts": 7,
+      "texts": 27,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "size_full",
+          "size_full_needs",
+          "size_full_no",
+          "size_light",
+          "size_light_desc",
           "voice_getting"
         ],
         "c_installer.json": [
@@ -110,16 +230,39 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_personal.json": [
+          "bxc_knock",
+          "bxc_knock_in",
+          "bxc_knock_no",
+          "bxc_knock_number",
+          "bxc_knock_wait",
+          "bxc_knock_yes",
+          "bxc_login_intro",
+          "bxc_login_title_hint",
+          "bxc_sound_intro",
+          "bxc_sound_title_hint"
         ]
       },
       "root": [],
-      "server": []
+      "server": [
+        "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "That computer does not ask any more. Start it there again.",
+        "validation.attributes.mute",
+        "validation.attributes.nonce",
+        "validation.attributes.sink"
+      ]
     },
     "bs": {
-      "texts": 7,
+      "texts": 27,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "size_full",
+          "size_full_needs",
+          "size_full_no",
+          "size_light",
+          "size_light_desc",
           "voice_getting"
         ],
         "c_installer.json": [
@@ -129,16 +272,39 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_personal.json": [
+          "bxc_knock",
+          "bxc_knock_in",
+          "bxc_knock_no",
+          "bxc_knock_number",
+          "bxc_knock_wait",
+          "bxc_knock_yes",
+          "bxc_login_intro",
+          "bxc_login_title_hint",
+          "bxc_sound_intro",
+          "bxc_sound_title_hint"
         ]
       },
       "root": [],
-      "server": []
+      "server": [
+        "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "That computer does not ask any more. Start it there again.",
+        "validation.attributes.mute",
+        "validation.attributes.nonce",
+        "validation.attributes.sink"
+      ]
     },
     "ca": {
-      "texts": 7,
+      "texts": 27,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "size_full",
+          "size_full_needs",
+          "size_full_no",
+          "size_light",
+          "size_light_desc",
           "voice_getting"
         ],
         "c_installer.json": [
@@ -148,16 +314,39 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_personal.json": [
+          "bxc_knock",
+          "bxc_knock_in",
+          "bxc_knock_no",
+          "bxc_knock_number",
+          "bxc_knock_wait",
+          "bxc_knock_yes",
+          "bxc_login_intro",
+          "bxc_login_title_hint",
+          "bxc_sound_intro",
+          "bxc_sound_title_hint"
         ]
       },
       "root": [],
-      "server": []
+      "server": [
+        "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "That computer does not ask any more. Start it there again.",
+        "validation.attributes.mute",
+        "validation.attributes.nonce",
+        "validation.attributes.sink"
+      ]
     },
     "cs": {
-      "texts": 7,
+      "texts": 27,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "size_full",
+          "size_full_needs",
+          "size_full_no",
+          "size_light",
+          "size_light_desc",
           "voice_getting"
         ],
         "c_installer.json": [
@@ -167,16 +356,39 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_personal.json": [
+          "bxc_knock",
+          "bxc_knock_in",
+          "bxc_knock_no",
+          "bxc_knock_number",
+          "bxc_knock_wait",
+          "bxc_knock_yes",
+          "bxc_login_intro",
+          "bxc_login_title_hint",
+          "bxc_sound_intro",
+          "bxc_sound_title_hint"
         ]
       },
       "root": [],
-      "server": []
+      "server": [
+        "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "That computer does not ask any more. Start it there again.",
+        "validation.attributes.mute",
+        "validation.attributes.nonce",
+        "validation.attributes.sink"
+      ]
     },
     "cy": {
-      "texts": 7,
+      "texts": 27,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "size_full",
+          "size_full_needs",
+          "size_full_no",
+          "size_light",
+          "size_light_desc",
           "voice_getting"
         ],
         "c_installer.json": [
@@ -186,16 +398,39 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_personal.json": [
+          "bxc_knock",
+          "bxc_knock_in",
+          "bxc_knock_no",
+          "bxc_knock_number",
+          "bxc_knock_wait",
+          "bxc_knock_yes",
+          "bxc_login_intro",
+          "bxc_login_title_hint",
+          "bxc_sound_intro",
+          "bxc_sound_title_hint"
         ]
       },
       "root": [],
-      "server": []
+      "server": [
+        "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "That computer does not ask any more. Start it there again.",
+        "validation.attributes.mute",
+        "validation.attributes.nonce",
+        "validation.attributes.sink"
+      ]
     },
     "da": {
-      "texts": 7,
+      "texts": 27,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "size_full",
+          "size_full_needs",
+          "size_full_no",
+          "size_light",
+          "size_light_desc",
           "voice_getting"
         ],
         "c_installer.json": [
@@ -205,16 +440,39 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_personal.json": [
+          "bxc_knock",
+          "bxc_knock_in",
+          "bxc_knock_no",
+          "bxc_knock_number",
+          "bxc_knock_wait",
+          "bxc_knock_yes",
+          "bxc_login_intro",
+          "bxc_login_title_hint",
+          "bxc_sound_intro",
+          "bxc_sound_title_hint"
         ]
       },
       "root": [],
-      "server": []
+      "server": [
+        "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "That computer does not ask any more. Start it there again.",
+        "validation.attributes.mute",
+        "validation.attributes.nonce",
+        "validation.attributes.sink"
+      ]
     },
     "de": {
-      "texts": 7,
+      "texts": 27,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "size_full",
+          "size_full_needs",
+          "size_full_no",
+          "size_light",
+          "size_light_desc",
           "voice_getting"
         ],
         "c_installer.json": [
@@ -224,16 +482,39 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_personal.json": [
+          "bxc_knock",
+          "bxc_knock_in",
+          "bxc_knock_no",
+          "bxc_knock_number",
+          "bxc_knock_wait",
+          "bxc_knock_yes",
+          "bxc_login_intro",
+          "bxc_login_title_hint",
+          "bxc_sound_intro",
+          "bxc_sound_title_hint"
         ]
       },
       "root": [],
-      "server": []
+      "server": [
+        "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "That computer does not ask any more. Start it there again.",
+        "validation.attributes.mute",
+        "validation.attributes.nonce",
+        "validation.attributes.sink"
+      ]
     },
     "el": {
-      "texts": 7,
+      "texts": 27,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "size_full",
+          "size_full_needs",
+          "size_full_no",
+          "size_light",
+          "size_light_desc",
           "voice_getting"
         ],
         "c_installer.json": [
@@ -243,16 +524,39 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_personal.json": [
+          "bxc_knock",
+          "bxc_knock_in",
+          "bxc_knock_no",
+          "bxc_knock_number",
+          "bxc_knock_wait",
+          "bxc_knock_yes",
+          "bxc_login_intro",
+          "bxc_login_title_hint",
+          "bxc_sound_intro",
+          "bxc_sound_title_hint"
         ]
       },
       "root": [],
-      "server": []
+      "server": [
+        "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "That computer does not ask any more. Start it there again.",
+        "validation.attributes.mute",
+        "validation.attributes.nonce",
+        "validation.attributes.sink"
+      ]
     },
     "es": {
-      "texts": 7,
+      "texts": 27,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "size_full",
+          "size_full_needs",
+          "size_full_no",
+          "size_light",
+          "size_light_desc",
           "voice_getting"
         ],
         "c_installer.json": [
@@ -262,16 +566,39 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_personal.json": [
+          "bxc_knock",
+          "bxc_knock_in",
+          "bxc_knock_no",
+          "bxc_knock_number",
+          "bxc_knock_wait",
+          "bxc_knock_yes",
+          "bxc_login_intro",
+          "bxc_login_title_hint",
+          "bxc_sound_intro",
+          "bxc_sound_title_hint"
         ]
       },
       "root": [],
-      "server": []
+      "server": [
+        "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "That computer does not ask any more. Start it there again.",
+        "validation.attributes.mute",
+        "validation.attributes.nonce",
+        "validation.attributes.sink"
+      ]
     },
     "et": {
-      "texts": 7,
+      "texts": 27,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "size_full",
+          "size_full_needs",
+          "size_full_no",
+          "size_light",
+          "size_light_desc",
           "voice_getting"
         ],
         "c_installer.json": [
@@ -281,16 +608,39 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_personal.json": [
+          "bxc_knock",
+          "bxc_knock_in",
+          "bxc_knock_no",
+          "bxc_knock_number",
+          "bxc_knock_wait",
+          "bxc_knock_yes",
+          "bxc_login_intro",
+          "bxc_login_title_hint",
+          "bxc_sound_intro",
+          "bxc_sound_title_hint"
         ]
       },
       "root": [],
-      "server": []
+      "server": [
+        "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "That computer does not ask any more. Start it there again.",
+        "validation.attributes.mute",
+        "validation.attributes.nonce",
+        "validation.attributes.sink"
+      ]
     },
     "eu": {
-      "texts": 7,
+      "texts": 27,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "size_full",
+          "size_full_needs",
+          "size_full_no",
+          "size_light",
+          "size_light_desc",
           "voice_getting"
         ],
         "c_installer.json": [
@@ -300,16 +650,39 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_personal.json": [
+          "bxc_knock",
+          "bxc_knock_in",
+          "bxc_knock_no",
+          "bxc_knock_number",
+          "bxc_knock_wait",
+          "bxc_knock_yes",
+          "bxc_login_intro",
+          "bxc_login_title_hint",
+          "bxc_sound_intro",
+          "bxc_sound_title_hint"
         ]
       },
       "root": [],
-      "server": []
+      "server": [
+        "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "That computer does not ask any more. Start it there again.",
+        "validation.attributes.mute",
+        "validation.attributes.nonce",
+        "validation.attributes.sink"
+      ]
     },
     "fa": {
-      "texts": 7,
+      "texts": 27,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "size_full",
+          "size_full_needs",
+          "size_full_no",
+          "size_light",
+          "size_light_desc",
           "voice_getting"
         ],
         "c_installer.json": [
@@ -319,16 +692,39 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_personal.json": [
+          "bxc_knock",
+          "bxc_knock_in",
+          "bxc_knock_no",
+          "bxc_knock_number",
+          "bxc_knock_wait",
+          "bxc_knock_yes",
+          "bxc_login_intro",
+          "bxc_login_title_hint",
+          "bxc_sound_intro",
+          "bxc_sound_title_hint"
         ]
       },
       "root": [],
-      "server": []
+      "server": [
+        "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "That computer does not ask any more. Start it there again.",
+        "validation.attributes.mute",
+        "validation.attributes.nonce",
+        "validation.attributes.sink"
+      ]
     },
     "fi": {
-      "texts": 7,
+      "texts": 27,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "size_full",
+          "size_full_needs",
+          "size_full_no",
+          "size_light",
+          "size_light_desc",
           "voice_getting"
         ],
         "c_installer.json": [
@@ -338,16 +734,39 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_personal.json": [
+          "bxc_knock",
+          "bxc_knock_in",
+          "bxc_knock_no",
+          "bxc_knock_number",
+          "bxc_knock_wait",
+          "bxc_knock_yes",
+          "bxc_login_intro",
+          "bxc_login_title_hint",
+          "bxc_sound_intro",
+          "bxc_sound_title_hint"
         ]
       },
       "root": [],
-      "server": []
+      "server": [
+        "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "That computer does not ask any more. Start it there again.",
+        "validation.attributes.mute",
+        "validation.attributes.nonce",
+        "validation.attributes.sink"
+      ]
     },
     "fil": {
-      "texts": 7,
+      "texts": 27,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "size_full",
+          "size_full_needs",
+          "size_full_no",
+          "size_light",
+          "size_light_desc",
           "voice_getting"
         ],
         "c_installer.json": [
@@ -357,16 +776,39 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_personal.json": [
+          "bxc_knock",
+          "bxc_knock_in",
+          "bxc_knock_no",
+          "bxc_knock_number",
+          "bxc_knock_wait",
+          "bxc_knock_yes",
+          "bxc_login_intro",
+          "bxc_login_title_hint",
+          "bxc_sound_intro",
+          "bxc_sound_title_hint"
         ]
       },
       "root": [],
-      "server": []
+      "server": [
+        "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "That computer does not ask any more. Start it there again.",
+        "validation.attributes.mute",
+        "validation.attributes.nonce",
+        "validation.attributes.sink"
+      ]
     },
     "fr": {
-      "texts": 7,
+      "texts": 27,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "size_full",
+          "size_full_needs",
+          "size_full_no",
+          "size_light",
+          "size_light_desc",
           "voice_getting"
         ],
         "c_installer.json": [
@@ -376,16 +818,39 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_personal.json": [
+          "bxc_knock",
+          "bxc_knock_in",
+          "bxc_knock_no",
+          "bxc_knock_number",
+          "bxc_knock_wait",
+          "bxc_knock_yes",
+          "bxc_login_intro",
+          "bxc_login_title_hint",
+          "bxc_sound_intro",
+          "bxc_sound_title_hint"
         ]
       },
       "root": [],
-      "server": []
+      "server": [
+        "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "That computer does not ask any more. Start it there again.",
+        "validation.attributes.mute",
+        "validation.attributes.nonce",
+        "validation.attributes.sink"
+      ]
     },
     "ga": {
-      "texts": 7,
+      "texts": 27,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "size_full",
+          "size_full_needs",
+          "size_full_no",
+          "size_light",
+          "size_light_desc",
           "voice_getting"
         ],
         "c_installer.json": [
@@ -395,16 +860,39 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_personal.json": [
+          "bxc_knock",
+          "bxc_knock_in",
+          "bxc_knock_no",
+          "bxc_knock_number",
+          "bxc_knock_wait",
+          "bxc_knock_yes",
+          "bxc_login_intro",
+          "bxc_login_title_hint",
+          "bxc_sound_intro",
+          "bxc_sound_title_hint"
         ]
       },
       "root": [],
-      "server": []
+      "server": [
+        "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "That computer does not ask any more. Start it there again.",
+        "validation.attributes.mute",
+        "validation.attributes.nonce",
+        "validation.attributes.sink"
+      ]
     },
     "gl": {
-      "texts": 7,
+      "texts": 27,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "size_full",
+          "size_full_needs",
+          "size_full_no",
+          "size_light",
+          "size_light_desc",
           "voice_getting"
         ],
         "c_installer.json": [
@@ -414,16 +902,39 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_personal.json": [
+          "bxc_knock",
+          "bxc_knock_in",
+          "bxc_knock_no",
+          "bxc_knock_number",
+          "bxc_knock_wait",
+          "bxc_knock_yes",
+          "bxc_login_intro",
+          "bxc_login_title_hint",
+          "bxc_sound_intro",
+          "bxc_sound_title_hint"
         ]
       },
       "root": [],
-      "server": []
+      "server": [
+        "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "That computer does not ask any more. Start it there again.",
+        "validation.attributes.mute",
+        "validation.attributes.nonce",
+        "validation.attributes.sink"
+      ]
     },
     "gu": {
-      "texts": 7,
+      "texts": 27,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "size_full",
+          "size_full_needs",
+          "size_full_no",
+          "size_light",
+          "size_light_desc",
           "voice_getting"
         ],
         "c_installer.json": [
@@ -433,16 +944,39 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_personal.json": [
+          "bxc_knock",
+          "bxc_knock_in",
+          "bxc_knock_no",
+          "bxc_knock_number",
+          "bxc_knock_wait",
+          "bxc_knock_yes",
+          "bxc_login_intro",
+          "bxc_login_title_hint",
+          "bxc_sound_intro",
+          "bxc_sound_title_hint"
         ]
       },
       "root": [],
-      "server": []
+      "server": [
+        "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "That computer does not ask any more. Start it there again.",
+        "validation.attributes.mute",
+        "validation.attributes.nonce",
+        "validation.attributes.sink"
+      ]
     },
     "he": {
-      "texts": 7,
+      "texts": 27,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "size_full",
+          "size_full_needs",
+          "size_full_no",
+          "size_light",
+          "size_light_desc",
           "voice_getting"
         ],
         "c_installer.json": [
@@ -452,16 +986,39 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_personal.json": [
+          "bxc_knock",
+          "bxc_knock_in",
+          "bxc_knock_no",
+          "bxc_knock_number",
+          "bxc_knock_wait",
+          "bxc_knock_yes",
+          "bxc_login_intro",
+          "bxc_login_title_hint",
+          "bxc_sound_intro",
+          "bxc_sound_title_hint"
         ]
       },
       "root": [],
-      "server": []
+      "server": [
+        "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "That computer does not ask any more. Start it there again.",
+        "validation.attributes.mute",
+        "validation.attributes.nonce",
+        "validation.attributes.sink"
+      ]
     },
     "hi": {
-      "texts": 7,
+      "texts": 27,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "size_full",
+          "size_full_needs",
+          "size_full_no",
+          "size_light",
+          "size_light_desc",
           "voice_getting"
         ],
         "c_installer.json": [
@@ -471,16 +1028,39 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_personal.json": [
+          "bxc_knock",
+          "bxc_knock_in",
+          "bxc_knock_no",
+          "bxc_knock_number",
+          "bxc_knock_wait",
+          "bxc_knock_yes",
+          "bxc_login_intro",
+          "bxc_login_title_hint",
+          "bxc_sound_intro",
+          "bxc_sound_title_hint"
         ]
       },
       "root": [],
-      "server": []
+      "server": [
+        "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "That computer does not ask any more. Start it there again.",
+        "validation.attributes.mute",
+        "validation.attributes.nonce",
+        "validation.attributes.sink"
+      ]
     },
     "hr": {
-      "texts": 7,
+      "texts": 27,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "size_full",
+          "size_full_needs",
+          "size_full_no",
+          "size_light",
+          "size_light_desc",
           "voice_getting"
         ],
         "c_installer.json": [
@@ -490,16 +1070,39 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_personal.json": [
+          "bxc_knock",
+          "bxc_knock_in",
+          "bxc_knock_no",
+          "bxc_knock_number",
+          "bxc_knock_wait",
+          "bxc_knock_yes",
+          "bxc_login_intro",
+          "bxc_login_title_hint",
+          "bxc_sound_intro",
+          "bxc_sound_title_hint"
         ]
       },
       "root": [],
-      "server": []
+      "server": [
+        "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "That computer does not ask any more. Start it there again.",
+        "validation.attributes.mute",
+        "validation.attributes.nonce",
+        "validation.attributes.sink"
+      ]
     },
     "hu": {
-      "texts": 7,
+      "texts": 27,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "size_full",
+          "size_full_needs",
+          "size_full_no",
+          "size_light",
+          "size_light_desc",
           "voice_getting"
         ],
         "c_installer.json": [
@@ -509,16 +1112,39 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_personal.json": [
+          "bxc_knock",
+          "bxc_knock_in",
+          "bxc_knock_no",
+          "bxc_knock_number",
+          "bxc_knock_wait",
+          "bxc_knock_yes",
+          "bxc_login_intro",
+          "bxc_login_title_hint",
+          "bxc_sound_intro",
+          "bxc_sound_title_hint"
         ]
       },
       "root": [],
-      "server": []
+      "server": [
+        "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "That computer does not ask any more. Start it there again.",
+        "validation.attributes.mute",
+        "validation.attributes.nonce",
+        "validation.attributes.sink"
+      ]
     },
     "hy": {
-      "texts": 7,
+      "texts": 27,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "size_full",
+          "size_full_needs",
+          "size_full_no",
+          "size_light",
+          "size_light_desc",
           "voice_getting"
         ],
         "c_installer.json": [
@@ -528,16 +1154,39 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_personal.json": [
+          "bxc_knock",
+          "bxc_knock_in",
+          "bxc_knock_no",
+          "bxc_knock_number",
+          "bxc_knock_wait",
+          "bxc_knock_yes",
+          "bxc_login_intro",
+          "bxc_login_title_hint",
+          "bxc_sound_intro",
+          "bxc_sound_title_hint"
         ]
       },
       "root": [],
-      "server": []
+      "server": [
+        "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "That computer does not ask any more. Start it there again.",
+        "validation.attributes.mute",
+        "validation.attributes.nonce",
+        "validation.attributes.sink"
+      ]
     },
     "id": {
-      "texts": 7,
+      "texts": 27,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "size_full",
+          "size_full_needs",
+          "size_full_no",
+          "size_light",
+          "size_light_desc",
           "voice_getting"
         ],
         "c_installer.json": [
@@ -547,16 +1196,39 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_personal.json": [
+          "bxc_knock",
+          "bxc_knock_in",
+          "bxc_knock_no",
+          "bxc_knock_number",
+          "bxc_knock_wait",
+          "bxc_knock_yes",
+          "bxc_login_intro",
+          "bxc_login_title_hint",
+          "bxc_sound_intro",
+          "bxc_sound_title_hint"
         ]
       },
       "root": [],
-      "server": []
+      "server": [
+        "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "That computer does not ask any more. Start it there again.",
+        "validation.attributes.mute",
+        "validation.attributes.nonce",
+        "validation.attributes.sink"
+      ]
     },
     "is": {
-      "texts": 7,
+      "texts": 27,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "size_full",
+          "size_full_needs",
+          "size_full_no",
+          "size_light",
+          "size_light_desc",
           "voice_getting"
         ],
         "c_installer.json": [
@@ -566,16 +1238,39 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_personal.json": [
+          "bxc_knock",
+          "bxc_knock_in",
+          "bxc_knock_no",
+          "bxc_knock_number",
+          "bxc_knock_wait",
+          "bxc_knock_yes",
+          "bxc_login_intro",
+          "bxc_login_title_hint",
+          "bxc_sound_intro",
+          "bxc_sound_title_hint"
         ]
       },
       "root": [],
-      "server": []
+      "server": [
+        "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "That computer does not ask any more. Start it there again.",
+        "validation.attributes.mute",
+        "validation.attributes.nonce",
+        "validation.attributes.sink"
+      ]
     },
     "it": {
-      "texts": 7,
+      "texts": 27,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "size_full",
+          "size_full_needs",
+          "size_full_no",
+          "size_light",
+          "size_light_desc",
           "voice_getting"
         ],
         "c_installer.json": [
@@ -585,16 +1280,39 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_personal.json": [
+          "bxc_knock",
+          "bxc_knock_in",
+          "bxc_knock_no",
+          "bxc_knock_number",
+          "bxc_knock_wait",
+          "bxc_knock_yes",
+          "bxc_login_intro",
+          "bxc_login_title_hint",
+          "bxc_sound_intro",
+          "bxc_sound_title_hint"
         ]
       },
       "root": [],
-      "server": []
+      "server": [
+        "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "That computer does not ask any more. Start it there again.",
+        "validation.attributes.mute",
+        "validation.attributes.nonce",
+        "validation.attributes.sink"
+      ]
     },
     "ja": {
-      "texts": 7,
+      "texts": 27,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "size_full",
+          "size_full_needs",
+          "size_full_no",
+          "size_light",
+          "size_light_desc",
           "voice_getting"
         ],
         "c_installer.json": [
@@ -604,16 +1322,39 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_personal.json": [
+          "bxc_knock",
+          "bxc_knock_in",
+          "bxc_knock_no",
+          "bxc_knock_number",
+          "bxc_knock_wait",
+          "bxc_knock_yes",
+          "bxc_login_intro",
+          "bxc_login_title_hint",
+          "bxc_sound_intro",
+          "bxc_sound_title_hint"
         ]
       },
       "root": [],
-      "server": []
+      "server": [
+        "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "That computer does not ask any more. Start it there again.",
+        "validation.attributes.mute",
+        "validation.attributes.nonce",
+        "validation.attributes.sink"
+      ]
     },
     "jv": {
-      "texts": 7,
+      "texts": 27,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "size_full",
+          "size_full_needs",
+          "size_full_no",
+          "size_light",
+          "size_light_desc",
           "voice_getting"
         ],
         "c_installer.json": [
@@ -623,16 +1364,39 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_personal.json": [
+          "bxc_knock",
+          "bxc_knock_in",
+          "bxc_knock_no",
+          "bxc_knock_number",
+          "bxc_knock_wait",
+          "bxc_knock_yes",
+          "bxc_login_intro",
+          "bxc_login_title_hint",
+          "bxc_sound_intro",
+          "bxc_sound_title_hint"
         ]
       },
       "root": [],
-      "server": []
+      "server": [
+        "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "That computer does not ask any more. Start it there again.",
+        "validation.attributes.mute",
+        "validation.attributes.nonce",
+        "validation.attributes.sink"
+      ]
     },
     "ka": {
-      "texts": 7,
+      "texts": 27,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "size_full",
+          "size_full_needs",
+          "size_full_no",
+          "size_light",
+          "size_light_desc",
           "voice_getting"
         ],
         "c_installer.json": [
@@ -642,16 +1406,39 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_personal.json": [
+          "bxc_knock",
+          "bxc_knock_in",
+          "bxc_knock_no",
+          "bxc_knock_number",
+          "bxc_knock_wait",
+          "bxc_knock_yes",
+          "bxc_login_intro",
+          "bxc_login_title_hint",
+          "bxc_sound_intro",
+          "bxc_sound_title_hint"
         ]
       },
       "root": [],
-      "server": []
+      "server": [
+        "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "That computer does not ask any more. Start it there again.",
+        "validation.attributes.mute",
+        "validation.attributes.nonce",
+        "validation.attributes.sink"
+      ]
     },
     "kk": {
-      "texts": 7,
+      "texts": 27,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "size_full",
+          "size_full_needs",
+          "size_full_no",
+          "size_light",
+          "size_light_desc",
           "voice_getting"
         ],
         "c_installer.json": [
@@ -661,16 +1448,39 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_personal.json": [
+          "bxc_knock",
+          "bxc_knock_in",
+          "bxc_knock_no",
+          "bxc_knock_number",
+          "bxc_knock_wait",
+          "bxc_knock_yes",
+          "bxc_login_intro",
+          "bxc_login_title_hint",
+          "bxc_sound_intro",
+          "bxc_sound_title_hint"
         ]
       },
       "root": [],
-      "server": []
+      "server": [
+        "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "That computer does not ask any more. Start it there again.",
+        "validation.attributes.mute",
+        "validation.attributes.nonce",
+        "validation.attributes.sink"
+      ]
     },
     "km": {
-      "texts": 7,
+      "texts": 27,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "size_full",
+          "size_full_needs",
+          "size_full_no",
+          "size_light",
+          "size_light_desc",
           "voice_getting"
         ],
         "c_installer.json": [
@@ -680,16 +1490,39 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_personal.json": [
+          "bxc_knock",
+          "bxc_knock_in",
+          "bxc_knock_no",
+          "bxc_knock_number",
+          "bxc_knock_wait",
+          "bxc_knock_yes",
+          "bxc_login_intro",
+          "bxc_login_title_hint",
+          "bxc_sound_intro",
+          "bxc_sound_title_hint"
         ]
       },
       "root": [],
-      "server": []
+      "server": [
+        "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "That computer does not ask any more. Start it there again.",
+        "validation.attributes.mute",
+        "validation.attributes.nonce",
+        "validation.attributes.sink"
+      ]
     },
     "kn": {
-      "texts": 7,
+      "texts": 27,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "size_full",
+          "size_full_needs",
+          "size_full_no",
+          "size_light",
+          "size_light_desc",
           "voice_getting"
         ],
         "c_installer.json": [
@@ -699,16 +1532,39 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_personal.json": [
+          "bxc_knock",
+          "bxc_knock_in",
+          "bxc_knock_no",
+          "bxc_knock_number",
+          "bxc_knock_wait",
+          "bxc_knock_yes",
+          "bxc_login_intro",
+          "bxc_login_title_hint",
+          "bxc_sound_intro",
+          "bxc_sound_title_hint"
         ]
       },
       "root": [],
-      "server": []
+      "server": [
+        "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "That computer does not ask any more. Start it there again.",
+        "validation.attributes.mute",
+        "validation.attributes.nonce",
+        "validation.attributes.sink"
+      ]
     },
     "ko": {
-      "texts": 7,
+      "texts": 27,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "size_full",
+          "size_full_needs",
+          "size_full_no",
+          "size_light",
+          "size_light_desc",
           "voice_getting"
         ],
         "c_installer.json": [
@@ -718,16 +1574,39 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_personal.json": [
+          "bxc_knock",
+          "bxc_knock_in",
+          "bxc_knock_no",
+          "bxc_knock_number",
+          "bxc_knock_wait",
+          "bxc_knock_yes",
+          "bxc_login_intro",
+          "bxc_login_title_hint",
+          "bxc_sound_intro",
+          "bxc_sound_title_hint"
         ]
       },
       "root": [],
-      "server": []
+      "server": [
+        "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "That computer does not ask any more. Start it there again.",
+        "validation.attributes.mute",
+        "validation.attributes.nonce",
+        "validation.attributes.sink"
+      ]
     },
     "lo": {
-      "texts": 7,
+      "texts": 27,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "size_full",
+          "size_full_needs",
+          "size_full_no",
+          "size_light",
+          "size_light_desc",
           "voice_getting"
         ],
         "c_installer.json": [
@@ -737,16 +1616,39 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_personal.json": [
+          "bxc_knock",
+          "bxc_knock_in",
+          "bxc_knock_no",
+          "bxc_knock_number",
+          "bxc_knock_wait",
+          "bxc_knock_yes",
+          "bxc_login_intro",
+          "bxc_login_title_hint",
+          "bxc_sound_intro",
+          "bxc_sound_title_hint"
         ]
       },
       "root": [],
-      "server": []
+      "server": [
+        "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "That computer does not ask any more. Start it there again.",
+        "validation.attributes.mute",
+        "validation.attributes.nonce",
+        "validation.attributes.sink"
+      ]
     },
     "lt": {
-      "texts": 7,
+      "texts": 27,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "size_full",
+          "size_full_needs",
+          "size_full_no",
+          "size_light",
+          "size_light_desc",
           "voice_getting"
         ],
         "c_installer.json": [
@@ -756,16 +1658,39 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_personal.json": [
+          "bxc_knock",
+          "bxc_knock_in",
+          "bxc_knock_no",
+          "bxc_knock_number",
+          "bxc_knock_wait",
+          "bxc_knock_yes",
+          "bxc_login_intro",
+          "bxc_login_title_hint",
+          "bxc_sound_intro",
+          "bxc_sound_title_hint"
         ]
       },
       "root": [],
-      "server": []
+      "server": [
+        "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "That computer does not ask any more. Start it there again.",
+        "validation.attributes.mute",
+        "validation.attributes.nonce",
+        "validation.attributes.sink"
+      ]
     },
     "lv": {
-      "texts": 7,
+      "texts": 27,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "size_full",
+          "size_full_needs",
+          "size_full_no",
+          "size_light",
+          "size_light_desc",
           "voice_getting"
         ],
         "c_installer.json": [
@@ -775,16 +1700,39 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_personal.json": [
+          "bxc_knock",
+          "bxc_knock_in",
+          "bxc_knock_no",
+          "bxc_knock_number",
+          "bxc_knock_wait",
+          "bxc_knock_yes",
+          "bxc_login_intro",
+          "bxc_login_title_hint",
+          "bxc_sound_intro",
+          "bxc_sound_title_hint"
         ]
       },
       "root": [],
-      "server": []
+      "server": [
+        "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "That computer does not ask any more. Start it there again.",
+        "validation.attributes.mute",
+        "validation.attributes.nonce",
+        "validation.attributes.sink"
+      ]
     },
     "mk": {
-      "texts": 7,
+      "texts": 27,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "size_full",
+          "size_full_needs",
+          "size_full_no",
+          "size_light",
+          "size_light_desc",
           "voice_getting"
         ],
         "c_installer.json": [
@@ -794,16 +1742,39 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_personal.json": [
+          "bxc_knock",
+          "bxc_knock_in",
+          "bxc_knock_no",
+          "bxc_knock_number",
+          "bxc_knock_wait",
+          "bxc_knock_yes",
+          "bxc_login_intro",
+          "bxc_login_title_hint",
+          "bxc_sound_intro",
+          "bxc_sound_title_hint"
         ]
       },
       "root": [],
-      "server": []
+      "server": [
+        "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "That computer does not ask any more. Start it there again.",
+        "validation.attributes.mute",
+        "validation.attributes.nonce",
+        "validation.attributes.sink"
+      ]
     },
     "ml": {
-      "texts": 7,
+      "texts": 27,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "size_full",
+          "size_full_needs",
+          "size_full_no",
+          "size_light",
+          "size_light_desc",
           "voice_getting"
         ],
         "c_installer.json": [
@@ -813,16 +1784,39 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_personal.json": [
+          "bxc_knock",
+          "bxc_knock_in",
+          "bxc_knock_no",
+          "bxc_knock_number",
+          "bxc_knock_wait",
+          "bxc_knock_yes",
+          "bxc_login_intro",
+          "bxc_login_title_hint",
+          "bxc_sound_intro",
+          "bxc_sound_title_hint"
         ]
       },
       "root": [],
-      "server": []
+      "server": [
+        "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "That computer does not ask any more. Start it there again.",
+        "validation.attributes.mute",
+        "validation.attributes.nonce",
+        "validation.attributes.sink"
+      ]
     },
     "mn": {
-      "texts": 7,
+      "texts": 27,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "size_full",
+          "size_full_needs",
+          "size_full_no",
+          "size_light",
+          "size_light_desc",
           "voice_getting"
         ],
         "c_installer.json": [
@@ -832,16 +1826,39 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_personal.json": [
+          "bxc_knock",
+          "bxc_knock_in",
+          "bxc_knock_no",
+          "bxc_knock_number",
+          "bxc_knock_wait",
+          "bxc_knock_yes",
+          "bxc_login_intro",
+          "bxc_login_title_hint",
+          "bxc_sound_intro",
+          "bxc_sound_title_hint"
         ]
       },
       "root": [],
-      "server": []
+      "server": [
+        "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "That computer does not ask any more. Start it there again.",
+        "validation.attributes.mute",
+        "validation.attributes.nonce",
+        "validation.attributes.sink"
+      ]
     },
     "mr": {
-      "texts": 7,
+      "texts": 27,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "size_full",
+          "size_full_needs",
+          "size_full_no",
+          "size_light",
+          "size_light_desc",
           "voice_getting"
         ],
         "c_installer.json": [
@@ -851,16 +1868,39 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_personal.json": [
+          "bxc_knock",
+          "bxc_knock_in",
+          "bxc_knock_no",
+          "bxc_knock_number",
+          "bxc_knock_wait",
+          "bxc_knock_yes",
+          "bxc_login_intro",
+          "bxc_login_title_hint",
+          "bxc_sound_intro",
+          "bxc_sound_title_hint"
         ]
       },
       "root": [],
-      "server": []
+      "server": [
+        "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "That computer does not ask any more. Start it there again.",
+        "validation.attributes.mute",
+        "validation.attributes.nonce",
+        "validation.attributes.sink"
+      ]
     },
     "ms": {
-      "texts": 7,
+      "texts": 27,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "size_full",
+          "size_full_needs",
+          "size_full_no",
+          "size_light",
+          "size_light_desc",
           "voice_getting"
         ],
         "c_installer.json": [
@@ -870,16 +1910,39 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_personal.json": [
+          "bxc_knock",
+          "bxc_knock_in",
+          "bxc_knock_no",
+          "bxc_knock_number",
+          "bxc_knock_wait",
+          "bxc_knock_yes",
+          "bxc_login_intro",
+          "bxc_login_title_hint",
+          "bxc_sound_intro",
+          "bxc_sound_title_hint"
         ]
       },
       "root": [],
-      "server": []
+      "server": [
+        "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "That computer does not ask any more. Start it there again.",
+        "validation.attributes.mute",
+        "validation.attributes.nonce",
+        "validation.attributes.sink"
+      ]
     },
     "mt": {
-      "texts": 7,
+      "texts": 27,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "size_full",
+          "size_full_needs",
+          "size_full_no",
+          "size_light",
+          "size_light_desc",
           "voice_getting"
         ],
         "c_installer.json": [
@@ -889,16 +1952,39 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_personal.json": [
+          "bxc_knock",
+          "bxc_knock_in",
+          "bxc_knock_no",
+          "bxc_knock_number",
+          "bxc_knock_wait",
+          "bxc_knock_yes",
+          "bxc_login_intro",
+          "bxc_login_title_hint",
+          "bxc_sound_intro",
+          "bxc_sound_title_hint"
         ]
       },
       "root": [],
-      "server": []
+      "server": [
+        "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "That computer does not ask any more. Start it there again.",
+        "validation.attributes.mute",
+        "validation.attributes.nonce",
+        "validation.attributes.sink"
+      ]
     },
     "my": {
-      "texts": 7,
+      "texts": 27,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "size_full",
+          "size_full_needs",
+          "size_full_no",
+          "size_light",
+          "size_light_desc",
           "voice_getting"
         ],
         "c_installer.json": [
@@ -908,16 +1994,39 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_personal.json": [
+          "bxc_knock",
+          "bxc_knock_in",
+          "bxc_knock_no",
+          "bxc_knock_number",
+          "bxc_knock_wait",
+          "bxc_knock_yes",
+          "bxc_login_intro",
+          "bxc_login_title_hint",
+          "bxc_sound_intro",
+          "bxc_sound_title_hint"
         ]
       },
       "root": [],
-      "server": []
+      "server": [
+        "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "That computer does not ask any more. Start it there again.",
+        "validation.attributes.mute",
+        "validation.attributes.nonce",
+        "validation.attributes.sink"
+      ]
     },
     "ne": {
-      "texts": 7,
+      "texts": 27,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "size_full",
+          "size_full_needs",
+          "size_full_no",
+          "size_light",
+          "size_light_desc",
           "voice_getting"
         ],
         "c_installer.json": [
@@ -927,16 +2036,39 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_personal.json": [
+          "bxc_knock",
+          "bxc_knock_in",
+          "bxc_knock_no",
+          "bxc_knock_number",
+          "bxc_knock_wait",
+          "bxc_knock_yes",
+          "bxc_login_intro",
+          "bxc_login_title_hint",
+          "bxc_sound_intro",
+          "bxc_sound_title_hint"
         ]
       },
       "root": [],
-      "server": []
+      "server": [
+        "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "That computer does not ask any more. Start it there again.",
+        "validation.attributes.mute",
+        "validation.attributes.nonce",
+        "validation.attributes.sink"
+      ]
     },
     "nl": {
-      "texts": 7,
+      "texts": 27,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "size_full",
+          "size_full_needs",
+          "size_full_no",
+          "size_light",
+          "size_light_desc",
           "voice_getting"
         ],
         "c_installer.json": [
@@ -946,16 +2078,39 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_personal.json": [
+          "bxc_knock",
+          "bxc_knock_in",
+          "bxc_knock_no",
+          "bxc_knock_number",
+          "bxc_knock_wait",
+          "bxc_knock_yes",
+          "bxc_login_intro",
+          "bxc_login_title_hint",
+          "bxc_sound_intro",
+          "bxc_sound_title_hint"
         ]
       },
       "root": [],
-      "server": []
+      "server": [
+        "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "That computer does not ask any more. Start it there again.",
+        "validation.attributes.mute",
+        "validation.attributes.nonce",
+        "validation.attributes.sink"
+      ]
     },
     "no": {
-      "texts": 7,
+      "texts": 27,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "size_full",
+          "size_full_needs",
+          "size_full_no",
+          "size_light",
+          "size_light_desc",
           "voice_getting"
         ],
         "c_installer.json": [
@@ -965,16 +2120,39 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_personal.json": [
+          "bxc_knock",
+          "bxc_knock_in",
+          "bxc_knock_no",
+          "bxc_knock_number",
+          "bxc_knock_wait",
+          "bxc_knock_yes",
+          "bxc_login_intro",
+          "bxc_login_title_hint",
+          "bxc_sound_intro",
+          "bxc_sound_title_hint"
         ]
       },
       "root": [],
-      "server": []
+      "server": [
+        "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "That computer does not ask any more. Start it there again.",
+        "validation.attributes.mute",
+        "validation.attributes.nonce",
+        "validation.attributes.sink"
+      ]
     },
     "pl": {
-      "texts": 7,
+      "texts": 27,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "size_full",
+          "size_full_needs",
+          "size_full_no",
+          "size_light",
+          "size_light_desc",
           "voice_getting"
         ],
         "c_installer.json": [
@@ -984,16 +2162,39 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_personal.json": [
+          "bxc_knock",
+          "bxc_knock_in",
+          "bxc_knock_no",
+          "bxc_knock_number",
+          "bxc_knock_wait",
+          "bxc_knock_yes",
+          "bxc_login_intro",
+          "bxc_login_title_hint",
+          "bxc_sound_intro",
+          "bxc_sound_title_hint"
         ]
       },
       "root": [],
-      "server": []
+      "server": [
+        "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "That computer does not ask any more. Start it there again.",
+        "validation.attributes.mute",
+        "validation.attributes.nonce",
+        "validation.attributes.sink"
+      ]
     },
     "ps": {
-      "texts": 7,
+      "texts": 27,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "size_full",
+          "size_full_needs",
+          "size_full_no",
+          "size_light",
+          "size_light_desc",
           "voice_getting"
         ],
         "c_installer.json": [
@@ -1003,16 +2204,39 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_personal.json": [
+          "bxc_knock",
+          "bxc_knock_in",
+          "bxc_knock_no",
+          "bxc_knock_number",
+          "bxc_knock_wait",
+          "bxc_knock_yes",
+          "bxc_login_intro",
+          "bxc_login_title_hint",
+          "bxc_sound_intro",
+          "bxc_sound_title_hint"
         ]
       },
       "root": [],
-      "server": []
+      "server": [
+        "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "That computer does not ask any more. Start it there again.",
+        "validation.attributes.mute",
+        "validation.attributes.nonce",
+        "validation.attributes.sink"
+      ]
     },
     "pt": {
-      "texts": 7,
+      "texts": 27,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "size_full",
+          "size_full_needs",
+          "size_full_no",
+          "size_light",
+          "size_light_desc",
           "voice_getting"
         ],
         "c_installer.json": [
@@ -1022,16 +2246,39 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_personal.json": [
+          "bxc_knock",
+          "bxc_knock_in",
+          "bxc_knock_no",
+          "bxc_knock_number",
+          "bxc_knock_wait",
+          "bxc_knock_yes",
+          "bxc_login_intro",
+          "bxc_login_title_hint",
+          "bxc_sound_intro",
+          "bxc_sound_title_hint"
         ]
       },
       "root": [],
-      "server": []
+      "server": [
+        "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "That computer does not ask any more. Start it there again.",
+        "validation.attributes.mute",
+        "validation.attributes.nonce",
+        "validation.attributes.sink"
+      ]
     },
     "ro": {
-      "texts": 7,
+      "texts": 27,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "size_full",
+          "size_full_needs",
+          "size_full_no",
+          "size_light",
+          "size_light_desc",
           "voice_getting"
         ],
         "c_installer.json": [
@@ -1041,16 +2288,39 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_personal.json": [
+          "bxc_knock",
+          "bxc_knock_in",
+          "bxc_knock_no",
+          "bxc_knock_number",
+          "bxc_knock_wait",
+          "bxc_knock_yes",
+          "bxc_login_intro",
+          "bxc_login_title_hint",
+          "bxc_sound_intro",
+          "bxc_sound_title_hint"
         ]
       },
       "root": [],
-      "server": []
+      "server": [
+        "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "That computer does not ask any more. Start it there again.",
+        "validation.attributes.mute",
+        "validation.attributes.nonce",
+        "validation.attributes.sink"
+      ]
     },
     "ru": {
-      "texts": 7,
+      "texts": 27,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "size_full",
+          "size_full_needs",
+          "size_full_no",
+          "size_light",
+          "size_light_desc",
           "voice_getting"
         ],
         "c_installer.json": [
@@ -1060,16 +2330,39 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_personal.json": [
+          "bxc_knock",
+          "bxc_knock_in",
+          "bxc_knock_no",
+          "bxc_knock_number",
+          "bxc_knock_wait",
+          "bxc_knock_yes",
+          "bxc_login_intro",
+          "bxc_login_title_hint",
+          "bxc_sound_intro",
+          "bxc_sound_title_hint"
         ]
       },
       "root": [],
-      "server": []
+      "server": [
+        "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "That computer does not ask any more. Start it there again.",
+        "validation.attributes.mute",
+        "validation.attributes.nonce",
+        "validation.attributes.sink"
+      ]
     },
     "si": {
-      "texts": 7,
+      "texts": 27,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "size_full",
+          "size_full_needs",
+          "size_full_no",
+          "size_light",
+          "size_light_desc",
           "voice_getting"
         ],
         "c_installer.json": [
@@ -1079,16 +2372,39 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_personal.json": [
+          "bxc_knock",
+          "bxc_knock_in",
+          "bxc_knock_no",
+          "bxc_knock_number",
+          "bxc_knock_wait",
+          "bxc_knock_yes",
+          "bxc_login_intro",
+          "bxc_login_title_hint",
+          "bxc_sound_intro",
+          "bxc_sound_title_hint"
         ]
       },
       "root": [],
-      "server": []
+      "server": [
+        "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "That computer does not ask any more. Start it there again.",
+        "validation.attributes.mute",
+        "validation.attributes.nonce",
+        "validation.attributes.sink"
+      ]
     },
     "sk": {
-      "texts": 7,
+      "texts": 27,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "size_full",
+          "size_full_needs",
+          "size_full_no",
+          "size_light",
+          "size_light_desc",
           "voice_getting"
         ],
         "c_installer.json": [
@@ -1098,16 +2414,39 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_personal.json": [
+          "bxc_knock",
+          "bxc_knock_in",
+          "bxc_knock_no",
+          "bxc_knock_number",
+          "bxc_knock_wait",
+          "bxc_knock_yes",
+          "bxc_login_intro",
+          "bxc_login_title_hint",
+          "bxc_sound_intro",
+          "bxc_sound_title_hint"
         ]
       },
       "root": [],
-      "server": []
+      "server": [
+        "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "That computer does not ask any more. Start it there again.",
+        "validation.attributes.mute",
+        "validation.attributes.nonce",
+        "validation.attributes.sink"
+      ]
     },
     "sl": {
-      "texts": 7,
+      "texts": 27,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "size_full",
+          "size_full_needs",
+          "size_full_no",
+          "size_light",
+          "size_light_desc",
           "voice_getting"
         ],
         "c_installer.json": [
@@ -1117,16 +2456,39 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_personal.json": [
+          "bxc_knock",
+          "bxc_knock_in",
+          "bxc_knock_no",
+          "bxc_knock_number",
+          "bxc_knock_wait",
+          "bxc_knock_yes",
+          "bxc_login_intro",
+          "bxc_login_title_hint",
+          "bxc_sound_intro",
+          "bxc_sound_title_hint"
         ]
       },
       "root": [],
-      "server": []
+      "server": [
+        "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "That computer does not ask any more. Start it there again.",
+        "validation.attributes.mute",
+        "validation.attributes.nonce",
+        "validation.attributes.sink"
+      ]
     },
     "so": {
-      "texts": 7,
+      "texts": 27,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "size_full",
+          "size_full_needs",
+          "size_full_no",
+          "size_light",
+          "size_light_desc",
           "voice_getting"
         ],
         "c_installer.json": [
@@ -1136,16 +2498,39 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_personal.json": [
+          "bxc_knock",
+          "bxc_knock_in",
+          "bxc_knock_no",
+          "bxc_knock_number",
+          "bxc_knock_wait",
+          "bxc_knock_yes",
+          "bxc_login_intro",
+          "bxc_login_title_hint",
+          "bxc_sound_intro",
+          "bxc_sound_title_hint"
         ]
       },
       "root": [],
-      "server": []
+      "server": [
+        "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "That computer does not ask any more. Start it there again.",
+        "validation.attributes.mute",
+        "validation.attributes.nonce",
+        "validation.attributes.sink"
+      ]
     },
     "sq": {
-      "texts": 7,
+      "texts": 27,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "size_full",
+          "size_full_needs",
+          "size_full_no",
+          "size_light",
+          "size_light_desc",
           "voice_getting"
         ],
         "c_installer.json": [
@@ -1155,16 +2540,39 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_personal.json": [
+          "bxc_knock",
+          "bxc_knock_in",
+          "bxc_knock_no",
+          "bxc_knock_number",
+          "bxc_knock_wait",
+          "bxc_knock_yes",
+          "bxc_login_intro",
+          "bxc_login_title_hint",
+          "bxc_sound_intro",
+          "bxc_sound_title_hint"
         ]
       },
       "root": [],
-      "server": []
+      "server": [
+        "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "That computer does not ask any more. Start it there again.",
+        "validation.attributes.mute",
+        "validation.attributes.nonce",
+        "validation.attributes.sink"
+      ]
     },
     "sr": {
-      "texts": 7,
+      "texts": 27,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "size_full",
+          "size_full_needs",
+          "size_full_no",
+          "size_light",
+          "size_light_desc",
           "voice_getting"
         ],
         "c_installer.json": [
@@ -1174,16 +2582,39 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_personal.json": [
+          "bxc_knock",
+          "bxc_knock_in",
+          "bxc_knock_no",
+          "bxc_knock_number",
+          "bxc_knock_wait",
+          "bxc_knock_yes",
+          "bxc_login_intro",
+          "bxc_login_title_hint",
+          "bxc_sound_intro",
+          "bxc_sound_title_hint"
         ]
       },
       "root": [],
-      "server": []
+      "server": [
+        "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "That computer does not ask any more. Start it there again.",
+        "validation.attributes.mute",
+        "validation.attributes.nonce",
+        "validation.attributes.sink"
+      ]
     },
     "su": {
-      "texts": 7,
+      "texts": 27,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "size_full",
+          "size_full_needs",
+          "size_full_no",
+          "size_light",
+          "size_light_desc",
           "voice_getting"
         ],
         "c_installer.json": [
@@ -1193,16 +2624,39 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_personal.json": [
+          "bxc_knock",
+          "bxc_knock_in",
+          "bxc_knock_no",
+          "bxc_knock_number",
+          "bxc_knock_wait",
+          "bxc_knock_yes",
+          "bxc_login_intro",
+          "bxc_login_title_hint",
+          "bxc_sound_intro",
+          "bxc_sound_title_hint"
         ]
       },
       "root": [],
-      "server": []
+      "server": [
+        "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "That computer does not ask any more. Start it there again.",
+        "validation.attributes.mute",
+        "validation.attributes.nonce",
+        "validation.attributes.sink"
+      ]
     },
     "sv": {
-      "texts": 7,
+      "texts": 27,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "size_full",
+          "size_full_needs",
+          "size_full_no",
+          "size_light",
+          "size_light_desc",
           "voice_getting"
         ],
         "c_installer.json": [
@@ -1212,16 +2666,39 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_personal.json": [
+          "bxc_knock",
+          "bxc_knock_in",
+          "bxc_knock_no",
+          "bxc_knock_number",
+          "bxc_knock_wait",
+          "bxc_knock_yes",
+          "bxc_login_intro",
+          "bxc_login_title_hint",
+          "bxc_sound_intro",
+          "bxc_sound_title_hint"
         ]
       },
       "root": [],
-      "server": []
+      "server": [
+        "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "That computer does not ask any more. Start it there again.",
+        "validation.attributes.mute",
+        "validation.attributes.nonce",
+        "validation.attributes.sink"
+      ]
     },
     "sw": {
-      "texts": 7,
+      "texts": 27,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "size_full",
+          "size_full_needs",
+          "size_full_no",
+          "size_light",
+          "size_light_desc",
           "voice_getting"
         ],
         "c_installer.json": [
@@ -1231,16 +2708,39 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_personal.json": [
+          "bxc_knock",
+          "bxc_knock_in",
+          "bxc_knock_no",
+          "bxc_knock_number",
+          "bxc_knock_wait",
+          "bxc_knock_yes",
+          "bxc_login_intro",
+          "bxc_login_title_hint",
+          "bxc_sound_intro",
+          "bxc_sound_title_hint"
         ]
       },
       "root": [],
-      "server": []
+      "server": [
+        "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "That computer does not ask any more. Start it there again.",
+        "validation.attributes.mute",
+        "validation.attributes.nonce",
+        "validation.attributes.sink"
+      ]
     },
     "ta": {
-      "texts": 7,
+      "texts": 27,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "size_full",
+          "size_full_needs",
+          "size_full_no",
+          "size_light",
+          "size_light_desc",
           "voice_getting"
         ],
         "c_installer.json": [
@@ -1250,16 +2750,39 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_personal.json": [
+          "bxc_knock",
+          "bxc_knock_in",
+          "bxc_knock_no",
+          "bxc_knock_number",
+          "bxc_knock_wait",
+          "bxc_knock_yes",
+          "bxc_login_intro",
+          "bxc_login_title_hint",
+          "bxc_sound_intro",
+          "bxc_sound_title_hint"
         ]
       },
       "root": [],
-      "server": []
+      "server": [
+        "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "That computer does not ask any more. Start it there again.",
+        "validation.attributes.mute",
+        "validation.attributes.nonce",
+        "validation.attributes.sink"
+      ]
     },
     "te": {
-      "texts": 7,
+      "texts": 27,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "size_full",
+          "size_full_needs",
+          "size_full_no",
+          "size_light",
+          "size_light_desc",
           "voice_getting"
         ],
         "c_installer.json": [
@@ -1269,16 +2792,39 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_personal.json": [
+          "bxc_knock",
+          "bxc_knock_in",
+          "bxc_knock_no",
+          "bxc_knock_number",
+          "bxc_knock_wait",
+          "bxc_knock_yes",
+          "bxc_login_intro",
+          "bxc_login_title_hint",
+          "bxc_sound_intro",
+          "bxc_sound_title_hint"
         ]
       },
       "root": [],
-      "server": []
+      "server": [
+        "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "That computer does not ask any more. Start it there again.",
+        "validation.attributes.mute",
+        "validation.attributes.nonce",
+        "validation.attributes.sink"
+      ]
     },
     "th": {
-      "texts": 7,
+      "texts": 27,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "size_full",
+          "size_full_needs",
+          "size_full_no",
+          "size_light",
+          "size_light_desc",
           "voice_getting"
         ],
         "c_installer.json": [
@@ -1288,16 +2834,39 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_personal.json": [
+          "bxc_knock",
+          "bxc_knock_in",
+          "bxc_knock_no",
+          "bxc_knock_number",
+          "bxc_knock_wait",
+          "bxc_knock_yes",
+          "bxc_login_intro",
+          "bxc_login_title_hint",
+          "bxc_sound_intro",
+          "bxc_sound_title_hint"
         ]
       },
       "root": [],
-      "server": []
+      "server": [
+        "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "That computer does not ask any more. Start it there again.",
+        "validation.attributes.mute",
+        "validation.attributes.nonce",
+        "validation.attributes.sink"
+      ]
     },
     "tr": {
-      "texts": 7,
+      "texts": 27,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "size_full",
+          "size_full_needs",
+          "size_full_no",
+          "size_light",
+          "size_light_desc",
           "voice_getting"
         ],
         "c_installer.json": [
@@ -1307,16 +2876,39 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_personal.json": [
+          "bxc_knock",
+          "bxc_knock_in",
+          "bxc_knock_no",
+          "bxc_knock_number",
+          "bxc_knock_wait",
+          "bxc_knock_yes",
+          "bxc_login_intro",
+          "bxc_login_title_hint",
+          "bxc_sound_intro",
+          "bxc_sound_title_hint"
         ]
       },
       "root": [],
-      "server": []
+      "server": [
+        "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "That computer does not ask any more. Start it there again.",
+        "validation.attributes.mute",
+        "validation.attributes.nonce",
+        "validation.attributes.sink"
+      ]
     },
     "uk": {
-      "texts": 7,
+      "texts": 27,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "size_full",
+          "size_full_needs",
+          "size_full_no",
+          "size_light",
+          "size_light_desc",
           "voice_getting"
         ],
         "c_installer.json": [
@@ -1326,16 +2918,39 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_personal.json": [
+          "bxc_knock",
+          "bxc_knock_in",
+          "bxc_knock_no",
+          "bxc_knock_number",
+          "bxc_knock_wait",
+          "bxc_knock_yes",
+          "bxc_login_intro",
+          "bxc_login_title_hint",
+          "bxc_sound_intro",
+          "bxc_sound_title_hint"
         ]
       },
       "root": [],
-      "server": []
+      "server": [
+        "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "That computer does not ask any more. Start it there again.",
+        "validation.attributes.mute",
+        "validation.attributes.nonce",
+        "validation.attributes.sink"
+      ]
     },
     "ur": {
-      "texts": 7,
+      "texts": 27,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "size_full",
+          "size_full_needs",
+          "size_full_no",
+          "size_light",
+          "size_light_desc",
           "voice_getting"
         ],
         "c_installer.json": [
@@ -1345,16 +2960,39 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_personal.json": [
+          "bxc_knock",
+          "bxc_knock_in",
+          "bxc_knock_no",
+          "bxc_knock_number",
+          "bxc_knock_wait",
+          "bxc_knock_yes",
+          "bxc_login_intro",
+          "bxc_login_title_hint",
+          "bxc_sound_intro",
+          "bxc_sound_title_hint"
         ]
       },
       "root": [],
-      "server": []
+      "server": [
+        "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "That computer does not ask any more. Start it there again.",
+        "validation.attributes.mute",
+        "validation.attributes.nonce",
+        "validation.attributes.sink"
+      ]
     },
     "uz": {
-      "texts": 7,
+      "texts": 27,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "size_full",
+          "size_full_needs",
+          "size_full_no",
+          "size_light",
+          "size_light_desc",
           "voice_getting"
         ],
         "c_installer.json": [
@@ -1364,16 +3002,39 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_personal.json": [
+          "bxc_knock",
+          "bxc_knock_in",
+          "bxc_knock_no",
+          "bxc_knock_number",
+          "bxc_knock_wait",
+          "bxc_knock_yes",
+          "bxc_login_intro",
+          "bxc_login_title_hint",
+          "bxc_sound_intro",
+          "bxc_sound_title_hint"
         ]
       },
       "root": [],
-      "server": []
+      "server": [
+        "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "That computer does not ask any more. Start it there again.",
+        "validation.attributes.mute",
+        "validation.attributes.nonce",
+        "validation.attributes.sink"
+      ]
     },
     "vi": {
-      "texts": 7,
+      "texts": 27,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "size_full",
+          "size_full_needs",
+          "size_full_no",
+          "size_light",
+          "size_light_desc",
           "voice_getting"
         ],
         "c_installer.json": [
@@ -1383,16 +3044,39 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_personal.json": [
+          "bxc_knock",
+          "bxc_knock_in",
+          "bxc_knock_no",
+          "bxc_knock_number",
+          "bxc_knock_wait",
+          "bxc_knock_yes",
+          "bxc_login_intro",
+          "bxc_login_title_hint",
+          "bxc_sound_intro",
+          "bxc_sound_title_hint"
         ]
       },
       "root": [],
-      "server": []
+      "server": [
+        "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "That computer does not ask any more. Start it there again.",
+        "validation.attributes.mute",
+        "validation.attributes.nonce",
+        "validation.attributes.sink"
+      ]
     },
     "zh-Hans": {
-      "texts": 7,
+      "texts": 27,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "size_full",
+          "size_full_needs",
+          "size_full_no",
+          "size_light",
+          "size_light_desc",
           "voice_getting"
         ],
         "c_installer.json": [
@@ -1402,16 +3086,39 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_personal.json": [
+          "bxc_knock",
+          "bxc_knock_in",
+          "bxc_knock_no",
+          "bxc_knock_number",
+          "bxc_knock_wait",
+          "bxc_knock_yes",
+          "bxc_login_intro",
+          "bxc_login_title_hint",
+          "bxc_sound_intro",
+          "bxc_sound_title_hint"
         ]
       },
       "root": [],
-      "server": []
+      "server": [
+        "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "That computer does not ask any more. Start it there again.",
+        "validation.attributes.mute",
+        "validation.attributes.nonce",
+        "validation.attributes.sink"
+      ]
     },
     "zu": {
-      "texts": 7,
+      "texts": 27,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "size_full",
+          "size_full_needs",
+          "size_full_no",
+          "size_light",
+          "size_light_desc",
           "voice_getting"
         ],
         "c_installer.json": [
@@ -1421,10 +3128,28 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_personal.json": [
+          "bxc_knock",
+          "bxc_knock_in",
+          "bxc_knock_no",
+          "bxc_knock_number",
+          "bxc_knock_wait",
+          "bxc_knock_yes",
+          "bxc_login_intro",
+          "bxc_login_title_hint",
+          "bxc_sound_intro",
+          "bxc_sound_title_hint"
         ]
       },
       "root": [],
-      "server": []
+      "server": [
+        "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "That computer does not ask any more. Start it there again.",
+        "validation.attributes.mute",
+        "validation.attributes.nonce",
+        "validation.attributes.sink"
+      ]
     }
   },
   "waiting": {

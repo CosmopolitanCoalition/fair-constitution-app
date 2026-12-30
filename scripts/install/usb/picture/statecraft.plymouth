@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Statecraft
+Description=The seal, from the first second to the Statecraft screen
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/statecraft
+ScriptFile=/usr/share/plymouth/themes/statecraft/statecraft.script

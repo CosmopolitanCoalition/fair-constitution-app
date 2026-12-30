@@ -225,7 +225,7 @@ sum=0; for k in $KEYS; do v="$(val "$WS_A" "$k")"; sum=$(( sum + ${v:-0} )); don
 (( $(val "$WS_A" MEM_APP) >= 465 )) && pass "Voyager: the web app has its start need ($(val "$WS_A" MEM_APP) MB >= 465, was 128)" || fail "Voyager: the web app is under its start need: $(val "$WS_A" MEM_APP)"
 (( $(val "$WS_A" MEM_HORIZON) >= FLOOR_HZ )) && pass "Voyager: the background jobs have their start need ($(val "$WS_A" MEM_HORIZON) MB >= $FLOOR_HZ)" || fail "Voyager: the background jobs are under their start need"
 assert_eq "Voyager: the clock gets its start need with six engine pumps (64 + 8 x 64)" "$(val "$WS_A" MEM_SCHEDULER)" "576"
-assert_eq "Voyager: the database gets all that is left" "$(val "$WS_A" POSTGRES_MEM_LIMIT)" "1541"
+assert_eq "Voyager: the database gets all that is left" "$(val "$WS_A" POSTGRES_MEM_LIMIT)" "1509"
 (( $(val "$WS_A" POSTGRES_MEM_LIMIT) > $(val "$WS_A" MEM_SCHEDULER) )) && pass "Voyager: the database ($(val "$WS_A" POSTGRES_MEM_LIMIT) MB) is above the clock ($(val "$WS_A" MEM_SCHEDULER) MB)" || fail "Voyager: the database is not above the clock"
 assert_contains "Voyager: the table has the speech to text row" "$WS_A/out.log" "speech to text"
 assert_contains "Voyager: the table has the text to speech row" "$WS_A/out.log" "text to speech"
