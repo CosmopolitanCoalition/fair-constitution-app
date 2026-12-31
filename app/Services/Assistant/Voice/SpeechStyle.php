@@ -165,7 +165,8 @@ class SpeechStyle
         $tts = app()->bound(Synthesizer::class) ? app(Synthesizer::class) : new WyomingSpeech;
         $named = method_exists($tts, 'synthesizeVoice');
         $own = $voice === null && $named ? LanguageVoices::voiceFor(app()->getLocale()) : null;
-        $text = $own !== null ? __(self::SAMPLE) : self::SAMPLE;
+        $locale = $own !== null ? app()->getLocale() : (string) config('app.fallback_locale');
+        $text = __(self::SAMPLE, [], $locale);
         $voice ??= $own;
         $out = $voice !== null && $named ? $tts->synthesizeVoice($text, $voice) : $tts->synthesize($text);
 

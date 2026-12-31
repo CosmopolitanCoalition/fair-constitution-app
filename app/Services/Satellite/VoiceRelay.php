@@ -234,7 +234,8 @@ class VoiceRelay
             return ['mode' => 'error', 'text' => $said, 'speech' => $said, 'heard' => '', 'follow' => false,
                 'fault' => 'node_down', 'fault_text' => $said, 'approval_window' => 0];
         }
-        unset($answer['state']);
+        $this->follow($by, $answer['screen'] ?? null);
+        unset($answer['state'], $answer['screen']);
 
         return $answer;
     }
@@ -283,6 +284,7 @@ class VoiceRelay
         if (! is_array($answer) || ($answer['state'] ?? null) !== 'ok' || ! is_string($answer['text'] ?? null) || trim($answer['text']) === '') {
             return null;
         }
+        $this->follow($by, $answer['screen'] ?? null);
         $str = fn (string $k, int $max): ?string => is_string($answer[$k] ?? null) && $answer[$k] !== '' ? mb_substr($answer[$k], 0, $max) : null;
 
         return [
@@ -354,9 +356,31 @@ class VoiceRelay
 
         return match ($op) {
             'speak' => $this->answerSpeak($body),
-            'typed' => $this->answerTyped($user, $peer, $body),
-            default => $this->answerTurn($user, $body),
+            'typed' => $this->withScreen($user, fn () => $this->answerTyped($user, $peer, $body)),
+            default => $this->withScreen($user, fn () => $this->answerTurn($user, $body)),
         };
+    }
+
+    /** The answer with the screen command of the turn, which the box of the person follows. */
+    private function withScreen(User $user, \Closure $turn): array
+    {
+        [$out, $act] = \App\Services\Assistant\VoiceCommands::forOtherBox($turn);
+        if ($act !== null && $out[0] === 200) {
+            $out[1]['screen'] = app(MainMedia::class)->screenAct((string) $user->id, $act);
+        }
+
+        return $out;
+    }
+
+    /** The screen command that came with an answer goes to the display of this box. It is checked: a known shape and a page of this box. */
+    private function follow(User $by, mixed $act): void
+    {
+        if (! is_array($act) || ! is_string($act['act'] ?? null) || preg_match('/^[a-z_]{1,24}$/', $act['act']) !== 1
+            || ! is_string($act['arg'] ?? null) || strlen($act['arg']) > 60000
+            || ($act['act'] === 'nav' && preg_match('#^/(?![/\\\\])[^\s]*$#', $act['arg']) !== 1)) {
+            return;
+        }
+        \App\Services\Assistant\VoiceCommands::sendToScreen((string) $by->id, $act['act'], $act['arg']);
     }
 
     /**

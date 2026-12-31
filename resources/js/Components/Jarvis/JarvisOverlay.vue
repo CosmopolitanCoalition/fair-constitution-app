@@ -12,7 +12,9 @@ import { PAGE_ACT, pageVoiceNow } from '@/lib/pageVoice.js';
 import { ROOM_ACT } from '@/lib/roomActs.js';
 import { CALL_WINDOW_ACT, liveNow } from '@/lib/callWindowActs.js';
 import { followLiveAct } from '@/lib/liveRoomActs.js';
-import { player } from '@/lib/player';
+import { playItem, player } from '@/lib/player';
+import { mainActList } from '@/lib/mainMedia';
+import { boxScreen } from '@/lib/boxScreen.js';
 import { csrfFetch } from '@/lib/csrf';
 import { approveWithPasskey, passkeysSupported } from '@/lib/passkeys';
 import { wapi } from '@/lib/workspaceApi';
@@ -37,6 +39,7 @@ const cardEl = ref(null), hidden = ref({ key: '', until: 0 }), dismissed = ref(0
 let timer = null, alive = true;
 
 const key = computed(() => card.value ? card.value.type + card.value.id : '');
+const ownScreen = boxScreen() !== null;
 const showCard = computed(() => !!card.value && !(hidden.value.key === key.value && now.value < hidden.value.until));
 const active = computed(() => ['listening', 'transcribing', 'thinking', 'speaking', 'dictating'].includes(presence.value?.state));
 const showTalk = computed(() => {
@@ -78,7 +81,8 @@ function onPage(path, act, arg) {
 }
 /* One spoken screen command. Only the local display follows it, and only once. */
 function follow(a) {
-    if (!page.props.kiosk || !a || a.age > 15 || sessionStorage.getItem('jv_act') === a.n) return;
+    // The screen of a box where the person stayed signed in at the first start is a local display too (2026-12-30).
+    if (!(page.props.kiosk || ownScreen) || !a || a.age > 15 || sessionStorage.getItem('jv_act') === a.n) return;
     sessionStorage.setItem('jv_act', a.n);
     const here = page.url.split('?')[0];
     if (a.act === 'nav') router.visit(a.arg);
@@ -91,6 +95,8 @@ function follow(a) {
         onPage(path || here, 'list', what);
     } else if (a.act === 'media') {
         if (a.arg === 'pause' || a.arg === 'close') ducked = [];
+        const far = mainActList(a.arg);
+        if (far.length) { playItem(far[0], far); return; }
         if (player.item) sayToPage('player', a.arg);
         else onPage('/workspace/media', 'media', a.arg);
     } else if (a.act === 'panel') setPanel(a.arg);
@@ -185,7 +191,7 @@ function words(node) {
     return out.join(' ');
 }
 function reportScreen() {
-    if (!page.props.kiosk) return;
+    if (!page.props.kiosk && !ownScreen) return;
     // Lane V1 (W-0973): the labelled controls of the page, each a name and a kind, so the page takes voice commands.
     const voice = pageVoiceNow();
     const main = document.querySelector('main')?.cloneNode(true);

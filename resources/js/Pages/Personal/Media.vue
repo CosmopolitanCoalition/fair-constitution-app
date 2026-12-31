@@ -15,11 +15,12 @@ import GroupingBar from '@/Components/Personal/GroupingBar.vue';
 import GroupingMove from '@/Components/Personal/GroupingMove.vue';
 // Lane main-media: on a helper box, the owner's own library on the main box is a second source.
 import { csrfFetch } from '@/lib/csrf';
-import { HERE, MAIN, mainFault, mainPlayItem, parentPath, sourceChoices } from '@/lib/mainMedia';
+import { HERE, MAIN, mainFault, mainPlayItem, mainPlayList, parentPath, sourceChoices } from '@/lib/mainMedia';
 const library = ref('all'), libraries = ref([]);
-const props = defineProps({ main_box: { type: Object, default: null } });
+const props = defineProps({ main_box: { type: Object, default: null }, here: { type: Boolean, default: true } });
 const sources = computed(() => sourceChoices(props.main_box));
-const source = ref(HERE);
+// A box with no media folder of its own opens the library of the main box at once.
+const source = ref(props.main_box && !props.here ? MAIN : HERE);
 const onMain = computed(() => source.value === MAIN && !!props.main_box);
 const busy = ref(false);
 
@@ -61,7 +62,7 @@ async function playMain(it) {
         const item = r.ok ? mainPlayItem(it, out) : null;
         if (!item) { error.value = mainFault(t, out); return; }
         error.value = '';
-        playItem(item, [item]);
+        playItem(item, mainPlayList(items.value, item));
     } catch { error.value = mainFault(t, null); } finally { busy.value = false; }
 }
 function pickSource(id) {
@@ -102,7 +103,7 @@ watch(library, () => load(path.value)); // folders-books lane
         <template #tabs>
             <!-- Lane main-media: the source choice, shown only on a helper box with an active own-box link. -->
             <div v-if="sources.length" role="group" :aria-label="t('c_personal.mmb_source')" class="me-seg">
-                <Btn v-for="c in sources" :key="c.id" size="sm" :variant="source === c.id ? 'primary' : 'secondary'" :pressed="source === c.id" @click="pickSource(c.id)"><Icon v-if="source === c.id" name="check" size="sm" />{{ t(c.key) }}</Btn>
+                <Btn v-for="c in sources" :key="c.id" size="sm" :variant="source === c.id ? 'primary' : 'secondary'" :pressed="source === c.id" @click="pickSource(c.id)"><Icon v-if="source === c.id" name="check" size="sm" />{{ c.name || t(c.key) }}</Btn>
             </div>
             <div class="me-seg" role="group" :aria-label="t('c_me.md_view')">
                 <Btn size="sm" :variant="!tiles ? 'primary' : 'secondary'" :pressed="!tiles" @click="setTiles(false)"><Icon name="menu" size="sm" />{{ t('c_me.md_list') }}</Btn>

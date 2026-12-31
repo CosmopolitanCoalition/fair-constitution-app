@@ -15,7 +15,7 @@ export function sourceChoices(mainBox) {
     if (!mainBox) return [];
     return [
         { id: HERE, key: 'c_personal.mmb_this_box' },
-        { id: MAIN, key: 'c_personal.mmb_main_box' },
+        { id: MAIN, key: 'c_personal.mmb_main_box', name: mainBox.name || '' },
     ];
 }
 
@@ -32,6 +32,21 @@ export function mainPlayItem(entry, answer) {
     const kind = answer.kind === 'audio' || answer.kind === 'video' ? answer.kind : entry.kind;
     if (kind !== 'audio' && kind !== 'video') return null;
     return { name: answer.name || entry.name, kind, dir: false, path: `main:${entry.path}`, src: answer.address, play: 'direct', source: MAIN };
+}
+
+/**
+ * The files of one folder of the main box as the player's list, so the next song or film follows by itself. The one the
+ * person picked has its address already. Each other file asks for its address when its turn comes (/media/main/open).
+ */
+export function mainPlayList(items, picked) {
+    return (items || []).filter(i => !i.dir && (i.kind === 'audio' || i.kind === 'video')).map(i => (`main:${i.path}` === picked.path ? picked
+        : { name: i.name, kind: i.kind, dir: false, path: `main:${i.path}`, src: `/workspace/media/main/open?path=${encodeURIComponent(i.path)}`, play: 'direct', source: MAIN }));
+}
+
+/** The player's list from a spoken "play" that the main box answered: "main:" and the files in JSON. Empty when it is not one. */
+export function mainActList(arg) {
+    if (typeof arg !== 'string' || !arg.startsWith('main:')) return [];
+    try { return mainPlayList(JSON.parse(arg.slice(5)).filter(i => i && typeof i.path === 'string'), {}); } catch { return []; }
 }
 
 /** The folder above a path. The top folder is the empty path. */

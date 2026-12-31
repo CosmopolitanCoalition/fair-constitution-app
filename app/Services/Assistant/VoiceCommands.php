@@ -98,9 +98,35 @@ class VoiceCommands
         self::sendToScreen($uid, $act, $arg);
     }
 
+    /** The last screen command of a turn that came from another box of the person, or null when the turn is of this box. */
+    private static ?array $away = null;
+
+    /**
+     * Runs a turn that another box of the person sent here. Its screen command does not act on a display of this box:
+     * it goes back with the answer, so the screen of the box the person speaks to follows it.
+     *
+     * @return array{0: mixed, 1: array{act: string, arg: string}|null} the answer of the turn, and its screen command
+     */
+    public static function forOtherBox(\Closure $turn): array
+    {
+        self::$away = ['act' => '', 'arg' => ''];
+        try {
+            $answer = $turn();
+
+            return [$answer, self::$away['act'] !== '' ? self::$away : null];
+        } finally {
+            self::$away = null;
+        }
+    }
+
     /** Asks the person's display to do one thing. The display follows it within a few seconds. */
     public static function sendToScreen(string $uid, string $act, string $arg = ''): void
     {
+        if (self::$away !== null) {
+            self::$away = ['act' => $act, 'arg' => $arg];
+
+            return;
+        }
         Cache::put('jarvis:act:'.$uid, ['n' => (string) Str::uuid(), 'act' => $act, 'arg' => $arg, 'at' => time()], 60);
     }
 

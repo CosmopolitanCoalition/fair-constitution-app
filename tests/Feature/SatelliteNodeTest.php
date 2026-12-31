@@ -778,6 +778,9 @@ class SatelliteNodeTest extends TestCase
     /** Lane wj-typed-acts: what the main node's stand-in adds to its answer, for example the record a command made. */
     private array $mainExtra = [];
 
+    /** What the main node's stand-in does while it answers, for example a screen command. */
+    private ?\Closure $mainRuns = null;
+
     /**
      * The satellite runs the real assistant with no model: it gets the assistant tables, and no
      * node model is set. The main node's assistant is a stand-in that answers as the owner's agent
@@ -799,6 +802,10 @@ class SatelliteNodeTest extends TestCase
         app()->instance(VoiceRelay::class, new VoiceRelay($this->bClient));
         $record = function (array $asked): array {
             $this->mainAsked[] = $asked;
+
+            if ($this->mainRuns !== null) {
+                ($this->mainRuns)();
+            }
 
             return $this->mainExtra;
         };
@@ -889,6 +896,33 @@ class SatelliteNodeTest extends TestCase
         $this->assertSame('main', $out['answered_by']);
         $this->assertSame('Added the task: Milk.', $out['text']);
         $this->assertSame(['kind' => 'task', 'id' => $task, 'title' => 'Milk', 'list' => 'Tasks', 'link' => '/workspace/tasks', 'remote' => true], $out['result']);
+    }
+
+    public function test_a_title_asked_on_the_satellite_plays_on_the_satellite_and_reads_the_file_of_the_main_node(): void
+    {
+        $this->typedRelayNodes();
+        $this->mediaLibraries();
+        file_put_contents($this->mediaBase.'/ann/Music/Then.mp3', 'NEXT-SONG');
+        $this->join();
+        $act = fn (string $user) => \Illuminate\Support\Facades\Cache::get('jarvis:act:'.$user);
+        // The stand-in of the main node does what "play Song" does there: it plays on "this screen".
+        $this->mainRuns = fn () => \App\Services\Assistant\VoiceCommands::sendToScreen((string) $this->annA->id, 'media', 'open:audio:Music/Song.mp3');
+        $this->assertSame('main', $this->askOnB('What is the capital of France?')['answered_by']);
+
+        $this->assertNull($act((string) $this->annA->id), 'No screen of the main node plays what was asked on the satellite.');
+        $got = $act($this->annB);
+        $this->assertSame('media', $got['act']);
+        $this->assertStringStartsWith('main:', $got['arg']);
+        $this->assertSame([['path' => 'Music/Song.mp3', 'name' => 'Song', 'kind' => 'audio'], ['path' => 'Music/Then.mp3', 'name' => 'Then', 'kind' => 'audio']],
+            json_decode(substr($got['arg'], 5), true));
+
+        // A page opens on the satellite. An address of another site never does.
+        foreach (['/workspace/calendar' => true, '//evil.example/x' => false, 'https://evil.example' => false] as $arg => $opens) {
+            \Illuminate\Support\Facades\Cache::forget('jarvis:act:'.$this->annB);
+            $this->mainRuns = fn () => \App\Services\Assistant\VoiceCommands::sendToScreen((string) $this->annA->id, 'nav', $arg);
+            $this->askOnB('What is the capital of France?');
+            $this->assertSame($opens ? $arg : null, $act($this->annB)['arg'] ?? null, $arg);
+        }
     }
 
     public function test_a_typed_question_stays_on_the_satellite_when_it_has_a_model_or_the_owner_chose_this_box(): void

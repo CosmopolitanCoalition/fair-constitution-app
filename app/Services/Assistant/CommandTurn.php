@@ -40,7 +40,8 @@ class CommandTurn
     // Work row W-0568: "change my mail draft to ..." and "delete my mail draft" change the person's own draft, after a yes.
     // Work row W-1111: "change the code so that ..." typed in the drawer files the change request, as the spoken words do.
     // W-1113: "open the writer assistant" typed in the drawer answers with the link to it.
-    public const TYPED_STEPS = ['workout', 'drafts', 'watches', 'timers', 'tasks', 'code', 'assistants'];
+    // 2026-12-30: "play Kind of Blue" typed in the drawer plays the title on the screen, also on a box with no model.
+    public const TYPED_STEPS = ['workout', 'drafts', 'watches', 'timers', 'tasks', 'code', 'assistants', 'sound'];
 
     /**
      * Runs the commands on the words. Null when no command knows them: the turn then goes on to a brain.

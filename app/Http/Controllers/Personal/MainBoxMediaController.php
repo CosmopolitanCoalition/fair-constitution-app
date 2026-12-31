@@ -24,6 +24,16 @@ class MainBoxMediaController extends Controller
         return response()->json($answer, $status);
     }
 
+    /** The next file of a list: the player asks here when its turn comes, and goes on to the address the main box gives. */
+    public function open(Request $r): JsonResponse|\Illuminate\Http\RedirectResponse
+    {
+        $path = $r->query('path');
+        abort_unless(is_string($path) && $path !== '' && mb_strlen($path) <= 2000, 404);
+        [$status, $answer] = $this->media->play($r->user(), $path);
+
+        return $status === 200 ? redirect()->away($answer['address'])->withHeaders(['Cache-Control' => 'no-store', 'Referrer-Policy' => 'no-referrer']) : response()->json($answer, $status);
+    }
+
     public function play(Request $r): JsonResponse
     {
         $d = $r->validate(['path' => ['required', 'string', 'max:2000']]);

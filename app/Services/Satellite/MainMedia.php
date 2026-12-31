@@ -34,6 +34,9 @@ class MainMedia
     /** The most items one folder answer keeps. */
     private const ITEMS = 1000;
 
+    /** The most files one spoken "play" sends to another box. */
+    private const QUEUE = 100;
+
     public function __construct(
         private readonly FederationClient $client,
         private readonly PersonalMediaFolder $folder,
@@ -196,13 +199,58 @@ class MainMedia
         }
         $rel = trim(str_replace('\\', '/', $path), '/');
 
-        return $op === 'list' ? $this->answerList($root, $rel) : $this->answerPlay($owner, $root, $rel);
+        return $op === 'list' ? $this->answerList($owner, $root, $rel) : $this->answerPlay($owner, $root, $rel);
+    }
+
+    /**
+     * A screen command of a turn that another box of the person sent. Files of this box are named so that the player there
+     * reads them from this box: "main:" and the list, the first one plays and the others follow.
+     *
+     * @param  array{act: string, arg: string}  $act
+     * @return array{act: string, arg: string}
+     */
+    public function screenAct(string $owner, array $act): array
+    {
+        $root = $this->folder->root($owner);
+        $paths = [];
+        if ($act['act'] === 'nav' && str_starts_with($act['arg'], '/workspace/music?play=screen')) {
+            $queue = \Illuminate\Support\Facades\DB::table('music_queues')->where('room_key', 'screen:'.$owner)->value('items');
+            $ids = array_slice(array_map('strval', (array) json_decode((string) $queue, true)), 0, self::QUEUE);
+            $rows = \Illuminate\Support\Facades\DB::table('music_tracks')->where('user_id', $owner)->whereIn('id', $ids)->pluck('path', 'id');
+            $paths = array_values(array_filter(array_map(fn ($id) => $rows[$id] ?? null, $ids)));
+        } elseif ($act['act'] === 'media' && preg_match('/^open:(audio|video):(.+)$/su', $act['arg'], $m) === 1) {
+            // The files after it in the same folder follow, as they do in the player of this box.
+            $folder = str_contains($m[2], '/') ? dirname($m[2]) : '';
+            $all = $root === null ? [] : array_column(array_filter($this->folder->listing($root, $folder) ?? [], fn ($i) => $i['kind'] === $m[1]), 'path');
+            $at = array_search($m[2], $all, true);
+            $paths = $at === false ? [$m[2]] : array_slice($all, $at, self::QUEUE);
+            $locked = $this->lockedCheck($owner);
+            $paths = array_values(array_filter($paths, fn ($p) => ! $locked($p)));
+        } else {
+            return $act;
+        }
+        if ($root === null || $paths === []) {
+            return $act;
+        }
+
+        return ['act' => 'media', 'arg' => 'main:'.json_encode(array_map(fn ($p) => ['path' => $p, 'name' => pathinfo($p, PATHINFO_FILENAME),
+            'kind' => PersonalMediaFolder::kind($p) ?? 'audio'], $paths), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)];
+    }
+
+    /** Is a path in a locked library of the person? The locked area is never open for another box. When the lock cannot be read, every path is locked. */
+    private function lockedCheck(string $owner): \Closure
+    {
+        return rescue(fn () => app(\App\Services\Personal\Groupings::class)->mediaHiddenCheck($owner), fn () => fn (string $path): bool => true, false);
     }
 
     /** @return array{0: int, 1: array<string, mixed>} */
-    private function answerList(string $root, string $rel): array
+    private function answerList(string $owner, string $root, string $rel): array
     {
         $items = $this->folder->listing($root, $rel);
+        $locked = $this->lockedCheck($owner);
+        if ($items !== null) {
+            $items = $rel !== '' && $locked($rel) ? null : array_values(array_filter($items, fn ($i) => ! $locked($i['path'])));
+        }
 
         return $items === null ? [404, ['state' => 'not_found']] : [200, ['state' => 'ok', 'path' => $rel, 'items' => $items]];
     }
@@ -212,7 +260,7 @@ class MainMedia
     {
         $file = $rel === '' ? null : $this->folder->resolve($root, $rel);
         $kind = $file !== null && is_file($file) ? PersonalMediaFolder::kind($file) : null;
-        if ($kind === null) {
+        if ($kind === null || $this->lockedCheck($owner)($rel)) {
             return [404, ['state' => 'not_found']];
         }
         $seconds = (int) round(max(0.01, (float) config('satellite.media.play_hours', 6)) * 3600);

@@ -20,7 +20,8 @@ class MediaController extends Controller
     public function page(Request $r)
     {
         // Lane main-media: on a helper box with an active own-box link, the page offers the main box as a second source.
-        return Inertia::render('Personal/Media', ['main_box' => \App\Services\Satellite\MainMedia::offer($r->user())]);
+        return Inertia::render('Personal/Media', ['main_box' => \App\Services\Satellite\MainMedia::offer($r->user()),
+            'here' => app(\App\Services\Media\PersonalMediaFolder::class)->root((string) $r->user()->id) !== null]);
     }
 
     public function browse(Request $r, Integrations $i)

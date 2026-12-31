@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { HERE, MAIN, isMainAddress, mainFault, mainPlayItem, parentPath, sourceChoices } from '../../resources/js/lib/mainMedia.js';
+import { HERE, MAIN, isMainAddress, mainActList, mainFault, mainPlayItem, mainPlayList, parentPath, sourceChoices } from '../../resources/js/lib/mainMedia.js';
 import { tracked } from '../../resources/js/lib/playPosition.js';
 import { knownDirect } from '../../resources/js/lib/playSource.js';
 
@@ -68,4 +68,16 @@ test('every key the page and the server name exists in English', () => {
         assert.equal(en[k].includes('\u2014'), false, `${k} has no em-dash`);
     }
     assert.match(en.sat_from_media_stream, /own/);
+});
+
+test('the next song of the main box follows by itself, and a spoken play becomes a list', () => {
+    const files = [{ name: 'A', path: 'M/a.mp3', kind: 'audio' }, { name: 'Sub', path: 'M/Sub', dir: true, kind: 'folder' }, { name: 'B', path: 'M/b & c.mp3', kind: 'audio' }];
+    const picked = { path: 'main:M/a.mp3', src: 'http://box/sound/out/x' };
+    const list = mainPlayList(files, picked);
+    assert.equal(list.length, 2);
+    assert.equal(list[0], picked);
+    assert.deepEqual([list[1].path, list[1].src, list[1].play], ['main:M/b & c.mp3', '/workspace/media/main/open?path=M%2Fb%20%26%20c.mp3', 'direct']);
+    const said = mainActList('main:' + JSON.stringify([{ path: 'M/a.mp3', name: 'A', kind: 'audio' }]));
+    assert.equal(said[0].src, '/workspace/media/main/open?path=M%2Fa.mp3');
+    assert.deepEqual([mainActList('pause'), mainActList('main:{bad'), mainActList(null)], [[], [], []]);
 });
