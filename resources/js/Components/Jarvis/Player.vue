@@ -17,6 +17,7 @@ import { saveGate, tracked } from '@/lib/playPosition';
 // Lane player-gaps (W-0745, W-0730): a copy for a file the browser cannot decode, and the media keys of the system.
 import { csrfFetch } from '@/lib/csrf';
 import { askMain, askPlay, knownDirect, playChoice, liveSrc } from '@/lib/playSource';
+import { canStream, openStream } from '@/lib/liveStream';
 import { setSessionPosition, setSessionState, showOnSession, wireMediaSession } from '@/lib/mediaSession';
 import { mwkDuration } from '@/lib/mediaWorker';
 
@@ -81,7 +82,7 @@ async function prepareVideo(item, again = false) {
         if (player.item?.path !== item.path) return;
         copyState.value = null;
         live.value = got?.live !== undefined ? { src: got.src, seconds: got.live } : null;
-        videoSrc.value = got ? got.src : mediaSrc(item);
+        if (live.value) openLive(0); else videoSrc.value = got ? got.src : mediaSrc(item);
         return;
     }
     if (knownDirect(item)) { copyState.value = null; videoSrc.value = mediaSrc(item); return; }
@@ -92,7 +93,7 @@ async function prepareVideo(item, again = false) {
     const pick = playChoice(out, item, mediaSrc);
     copyState.value = pick.state;
     live.value = pick.live !== undefined ? { src: pick.src, seconds: pick.live } : null;
-    if (pick.src !== videoSrc.value) videoSrc.value = pick.src;
+    if (live.value) openLive(0); else if (pick.src !== videoSrc.value) videoSrc.value = pick.src;
     if (pick.poll > 0) copyTimer = setTimeout(() => { if (player.item?.path === item.path) prepareVideo(item); }, pick.poll);
 }
 /* A film that the node changes while it plays (App\Services\Media\Play\LivePlay). The stream has no length and starts
@@ -100,6 +101,15 @@ async function prepareVideo(item, again = false) {
 const live = ref(null);
 let base = 0, liveTimer = null, brokeAt = -1;
 const filmTime = () => (live.value ? base : 0) + (el.value?.currentTime || 0);
+// The stream comes in small parts (lib/liveStream.js). A browser that cannot do that opens its address directly.
+let stream = null;
+function closeLive() { stream?.close(); stream = null; }
+function openLive(at) {
+    closeLive();
+    const url = liveSrc(live.value.src, at);
+    if (canStream(window)) stream = openStream(url, { time: () => el.value?.currentTime || 0, broke: liveBroke, win: window });
+    videoSrc.value = stream ? stream.src : url;
+}
 function liveFrom(at, wait = 0) {
     const to = Math.max(0, live.value.seconds ? Math.min(at, live.value.seconds - 1) : at);
     now.value = to;
@@ -109,7 +119,7 @@ function liveFrom(at, wait = 0) {
         const cues = [...(el.value?.textTracks || [])].flatMap(x => [...(x.cues || [])]);
         for (const c of cues) { c.startTime += base - to; c.endTime += base - to; }
         base = to;
-        videoSrc.value = liveSrc(live.value.src, to);
+        openLive(to);
         if (el.value) el.value.autoplay = true;
     }, wait);
 }
@@ -364,7 +374,7 @@ watch(() => player.item?.path, async () => {
     const item = player.item;
     // Lane player-gaps (W-0745, W-0730): the system controls show this item, and a video finds where it is read from.
     clearTimeout(copyTimer); copyTimer = null; copyState.value = null; videoSrc.value = '';
-    live.value = null; base = 0; brokeAt = -1; clearTimeout(liveTimer);
+    closeLive(); live.value = null; base = 0; brokeAt = -1; clearTimeout(liveTimer);
     showOnSession(navigator, window.MediaMetadata, item, path => mediaSrc({ path }));
     if (item?.kind === 'video') prepareVideo(item);
     if (!item) return;
@@ -436,6 +446,7 @@ onMounted(() => {
     document.addEventListener('visibilitychange', onHidden);
 });
 onBeforeUnmount(() => {
+    closeLive();
     window.removeEventListener('jarvis:act', spoken);
     window.removeEventListener('keydown', onKey);
     document.removeEventListener('fullscreenchange', onFullChange);

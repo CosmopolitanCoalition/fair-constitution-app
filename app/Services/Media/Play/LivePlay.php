@@ -151,7 +151,7 @@ class LivePlay
     }
 
     /** The film from $at seconds on, as it is made. The program stops when the player goes away. */
-    public function stream(string $file, array $plan, float $at): StreamedResponse
+    public function stream(string $file, array $plan, float $at, bool $other = false): StreamedResponse
     {
         $at = $plan['seconds'] > 0 ? max(0.0, min($at, $plan['seconds'] - 1)) : max(0.0, $at);
         $cmd = self::command($file, $plan, $at, $this->host->cores());
@@ -168,6 +168,8 @@ class LivePlay
 
                 return connection_aborted() === 0;
             });
-        }, 200, ['Content-Type' => 'video/mp4', 'Cache-Control' => 'no-store', 'X-Accel-Buffering' => 'no', 'Accept-Ranges' => 'none']);
+        }, 200, ['Content-Type' => 'video/mp4', 'Cache-Control' => 'no-store', 'X-Accel-Buffering' => 'no', 'Accept-Ranges' => 'none',
+            // The page of another box reads this stream (resources/js/lib/liveStream.js). Its address is the only key, and no sign-in is used.
+            ...($other ? ['Access-Control-Allow-Origin' => '*'] : [])]);
     }
 }

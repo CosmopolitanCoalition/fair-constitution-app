@@ -140,7 +140,7 @@ class MediaController extends Controller
         $live = app(\App\Services\Media\Play\LivePlay::class);
         $plan = $live->plan($file, $r->has('most') ? max(320, $r->integer('most')) : null);
         if ($plan !== null && ! $plan['direct']) {
-            return $live->stream($file, $plan, (float) $r->query('at', 0));
+            return $live->stream($file, $plan, (float) $r->query('at', 0), other: true);
         }
 
         return response()->file($file);
