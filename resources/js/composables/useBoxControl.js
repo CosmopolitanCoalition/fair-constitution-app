@@ -5,7 +5,7 @@
  *
  *   state     what the box said last, or null while nothing came yet
  *   refused   true when this device may not use the controls
- *   login, sound   the value that shows: the choice that waits, else what the box has now
+ *   login, sound, voice   the value that shows: the choice that waits, else what the box has now
  *   ask(path, data)   sends a choice; resolves to the answer, or to null when it was refused (error has the words)
  */
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
@@ -76,5 +76,6 @@ export function useBoxControl({ initial = null, failed = () => '' } = {}) {
         const w = (state.value?.asked && state.value.wanted?.sound) || {}
         return { available: s.available === true, sinks: s.sinks || [], sink: w.sink ?? (s.sinks || []).find((x) => x.default)?.name ?? null, volume: w.volume ?? s.volume ?? null, mute: w.mute ?? s.mute ?? false }
     })
-    return { state, refused, busy, error, login, sound, ask, listen }
+    const voice = computed(() => ({ ...(state.value?.voice || {}), ...(state.value?.asked ? state.value.wanted?.voice : {}) }))
+    return { state, refused, busy, error, login, sound, voice, ask, listen }
 }

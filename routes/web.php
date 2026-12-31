@@ -2058,6 +2058,7 @@ Route::prefix('api/box-control')->group(function () {
     Route::post('/knock', [$bc, 'knock'])->middleware('throttle:10,1,box-control-knock')->withoutMiddleware(\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class)->name('api.box-control.knock');
     Route::get('/knock/{id}', [$bc, 'knocked'])->whereUuid('id')->middleware('throttle:120,1,box-control-knocked')->name('api.box-control.knocked');
     Route::post('/sound', [$bc, 'sound'])->middleware('throttle:90,1,box-control-sound')->name('api.box-control.sound');
+    Route::post('/voice', [$bc, 'voice'])->middleware(['auth', 'throttle:20,1,box-control-voice'])->name('api.box-control.voice');
 });
 
 // W-1112 - the private network between linked boxes: the meeting point, the boxes on it, and the switches. Anyone signed in reads whether this box is on it; the rest is for the node operator.

@@ -124,6 +124,18 @@ class BoxControlController extends Controller
         return $this->answer();
     }
 
+    /** The owner turns the listening of this box on or off. Only a signed-in owner: what is said to the box runs as that person. */
+    public function voice(Request $r): JsonResponse
+    {
+        abort_unless((bool) $r->user()?->is_operator, 403);
+        $d = $r->validate(['on' => ['required', 'boolean']]);
+        $name = trim((string) \Illuminate\Support\Facades\DB::table('instance_settings')->value('instance_name'));
+        $said = $this->box->askVoice((string) $r->user()->id, (bool) $d['on'], $name !== '' ? $name : __('This box'));
+        abort_if($said !== null, 422, (string) $said);
+
+        return $this->answer();
+    }
+
     private function answer(array $more = []): JsonResponse
     {
         return response()->json($more + ['knock' => $this->door->waiting()] + $this->box->state())->header('Cache-Control', 'no-store');

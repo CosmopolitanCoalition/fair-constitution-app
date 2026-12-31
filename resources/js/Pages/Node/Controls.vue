@@ -9,6 +9,7 @@ import { useI18n } from 'vue-i18n';
 import NodeFrame from '@/Components/Node/NodeFrame.vue';
 import BoxRemoteLogin from '@/Components/Box/BoxRemoteLogin.vue';
 import BoxSound from '@/Components/Box/BoxSound.vue';
+import BoxVoice from '@/Components/Box/BoxVoice.vue';
 import { forgetPassword, useBoxControl } from '@/composables/useBoxControl.js';
 
 const props = defineProps({ can_manage: Boolean, state: { type: Object, default: null }, part: { type: String, default: 'login' } });
@@ -28,6 +29,10 @@ onBeforeUnmount(forgetPassword);
             <section v-else class="app-setting-card" aria-labelledby="bxc-sound" data-first-screen>
                 <h2 id="bxc-sound">{{ t('c_personal.bxc_sound_title') }}</h2>
                 <BoxSound :box="box" />
+            </section>
+            <section v-if="part === 'sound'" class="app-setting-card" aria-labelledby="bxc-voice">
+                <h2 id="bxc-voice">{{ t('c_personal.bxc_voice_title') }}</h2>
+                <BoxVoice :box="box" />
             </section>
         </template>
         <section v-else class="app-setting-card" data-first-screen><p>{{ t('c_personal.bxc_operator_only') }}</p></section>

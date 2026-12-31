@@ -2,7 +2,7 @@
   "note": "Made by scripts/i18n/awaiting.mjs. English text that waits for a translation; it renders as the English fallback until then. \"finished\" names each finished language and what it lacks since then. \"waiting\" names what the other languages lack. Do not edit by hand.",
   "finished": {
     "af": {
-      "texts": 39,
+      "texts": 48,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -39,6 +39,12 @@
           "bxc_login_title_hint",
           "bxc_sound_intro",
           "bxc_sound_title_hint",
+          "bxc_voice_desc",
+          "bxc_voice_mic",
+          "bxc_voice_missing",
+          "bxc_voice_no_mic",
+          "bxc_voice_on",
+          "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
           "cnn_match_own",
@@ -48,15 +54,18 @@
       },
       "root": [],
       "server": [
+        "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "This box found no microphone. Plug one in and try again.",
+        "This box has no program that listens.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "am": {
-      "texts": 39,
+      "texts": 48,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -93,6 +102,12 @@
           "bxc_login_title_hint",
           "bxc_sound_intro",
           "bxc_sound_title_hint",
+          "bxc_voice_desc",
+          "bxc_voice_mic",
+          "bxc_voice_missing",
+          "bxc_voice_no_mic",
+          "bxc_voice_on",
+          "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
           "cnn_match_own",
@@ -102,15 +117,18 @@
       },
       "root": [],
       "server": [
+        "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "This box found no microphone. Plug one in and try again.",
+        "This box has no program that listens.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "ar": {
-      "texts": 39,
+      "texts": 48,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -147,6 +165,12 @@
           "bxc_login_title_hint",
           "bxc_sound_intro",
           "bxc_sound_title_hint",
+          "bxc_voice_desc",
+          "bxc_voice_mic",
+          "bxc_voice_missing",
+          "bxc_voice_no_mic",
+          "bxc_voice_on",
+          "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
           "cnn_match_own",
@@ -156,15 +180,18 @@
       },
       "root": [],
       "server": [
+        "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "This box found no microphone. Plug one in and try again.",
+        "This box has no program that listens.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "az": {
-      "texts": 39,
+      "texts": 48,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -201,6 +228,12 @@
           "bxc_login_title_hint",
           "bxc_sound_intro",
           "bxc_sound_title_hint",
+          "bxc_voice_desc",
+          "bxc_voice_mic",
+          "bxc_voice_missing",
+          "bxc_voice_no_mic",
+          "bxc_voice_on",
+          "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
           "cnn_match_own",
@@ -210,15 +243,18 @@
       },
       "root": [],
       "server": [
+        "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "This box found no microphone. Plug one in and try again.",
+        "This box has no program that listens.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "bg": {
-      "texts": 39,
+      "texts": 48,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -255,6 +291,12 @@
           "bxc_login_title_hint",
           "bxc_sound_intro",
           "bxc_sound_title_hint",
+          "bxc_voice_desc",
+          "bxc_voice_mic",
+          "bxc_voice_missing",
+          "bxc_voice_no_mic",
+          "bxc_voice_on",
+          "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
           "cnn_match_own",
@@ -264,15 +306,18 @@
       },
       "root": [],
       "server": [
+        "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "This box found no microphone. Plug one in and try again.",
+        "This box has no program that listens.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "bn": {
-      "texts": 39,
+      "texts": 48,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -309,6 +354,12 @@
           "bxc_login_title_hint",
           "bxc_sound_intro",
           "bxc_sound_title_hint",
+          "bxc_voice_desc",
+          "bxc_voice_mic",
+          "bxc_voice_missing",
+          "bxc_voice_no_mic",
+          "bxc_voice_on",
+          "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
           "cnn_match_own",
@@ -318,15 +369,18 @@
       },
       "root": [],
       "server": [
+        "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "This box found no microphone. Plug one in and try again.",
+        "This box has no program that listens.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "bs": {
-      "texts": 39,
+      "texts": 48,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -363,6 +417,12 @@
           "bxc_login_title_hint",
           "bxc_sound_intro",
           "bxc_sound_title_hint",
+          "bxc_voice_desc",
+          "bxc_voice_mic",
+          "bxc_voice_missing",
+          "bxc_voice_no_mic",
+          "bxc_voice_on",
+          "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
           "cnn_match_own",
@@ -372,15 +432,18 @@
       },
       "root": [],
       "server": [
+        "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "This box found no microphone. Plug one in and try again.",
+        "This box has no program that listens.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "ca": {
-      "texts": 39,
+      "texts": 48,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -417,6 +480,12 @@
           "bxc_login_title_hint",
           "bxc_sound_intro",
           "bxc_sound_title_hint",
+          "bxc_voice_desc",
+          "bxc_voice_mic",
+          "bxc_voice_missing",
+          "bxc_voice_no_mic",
+          "bxc_voice_on",
+          "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
           "cnn_match_own",
@@ -426,15 +495,18 @@
       },
       "root": [],
       "server": [
+        "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "This box found no microphone. Plug one in and try again.",
+        "This box has no program that listens.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "cs": {
-      "texts": 39,
+      "texts": 48,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -471,6 +543,12 @@
           "bxc_login_title_hint",
           "bxc_sound_intro",
           "bxc_sound_title_hint",
+          "bxc_voice_desc",
+          "bxc_voice_mic",
+          "bxc_voice_missing",
+          "bxc_voice_no_mic",
+          "bxc_voice_on",
+          "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
           "cnn_match_own",
@@ -480,15 +558,18 @@
       },
       "root": [],
       "server": [
+        "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "This box found no microphone. Plug one in and try again.",
+        "This box has no program that listens.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "cy": {
-      "texts": 39,
+      "texts": 48,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -525,6 +606,12 @@
           "bxc_login_title_hint",
           "bxc_sound_intro",
           "bxc_sound_title_hint",
+          "bxc_voice_desc",
+          "bxc_voice_mic",
+          "bxc_voice_missing",
+          "bxc_voice_no_mic",
+          "bxc_voice_on",
+          "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
           "cnn_match_own",
@@ -534,15 +621,18 @@
       },
       "root": [],
       "server": [
+        "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "This box found no microphone. Plug one in and try again.",
+        "This box has no program that listens.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "da": {
-      "texts": 39,
+      "texts": 48,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -579,6 +669,12 @@
           "bxc_login_title_hint",
           "bxc_sound_intro",
           "bxc_sound_title_hint",
+          "bxc_voice_desc",
+          "bxc_voice_mic",
+          "bxc_voice_missing",
+          "bxc_voice_no_mic",
+          "bxc_voice_on",
+          "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
           "cnn_match_own",
@@ -588,15 +684,18 @@
       },
       "root": [],
       "server": [
+        "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "This box found no microphone. Plug one in and try again.",
+        "This box has no program that listens.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "de": {
-      "texts": 39,
+      "texts": 48,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -633,6 +732,12 @@
           "bxc_login_title_hint",
           "bxc_sound_intro",
           "bxc_sound_title_hint",
+          "bxc_voice_desc",
+          "bxc_voice_mic",
+          "bxc_voice_missing",
+          "bxc_voice_no_mic",
+          "bxc_voice_on",
+          "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
           "cnn_match_own",
@@ -642,15 +747,18 @@
       },
       "root": [],
       "server": [
+        "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "This box found no microphone. Plug one in and try again.",
+        "This box has no program that listens.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "el": {
-      "texts": 39,
+      "texts": 48,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -687,6 +795,12 @@
           "bxc_login_title_hint",
           "bxc_sound_intro",
           "bxc_sound_title_hint",
+          "bxc_voice_desc",
+          "bxc_voice_mic",
+          "bxc_voice_missing",
+          "bxc_voice_no_mic",
+          "bxc_voice_on",
+          "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
           "cnn_match_own",
@@ -696,15 +810,18 @@
       },
       "root": [],
       "server": [
+        "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "This box found no microphone. Plug one in and try again.",
+        "This box has no program that listens.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "es": {
-      "texts": 39,
+      "texts": 48,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -741,6 +858,12 @@
           "bxc_login_title_hint",
           "bxc_sound_intro",
           "bxc_sound_title_hint",
+          "bxc_voice_desc",
+          "bxc_voice_mic",
+          "bxc_voice_missing",
+          "bxc_voice_no_mic",
+          "bxc_voice_on",
+          "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
           "cnn_match_own",
@@ -750,15 +873,18 @@
       },
       "root": [],
       "server": [
+        "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "This box found no microphone. Plug one in and try again.",
+        "This box has no program that listens.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "et": {
-      "texts": 39,
+      "texts": 48,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -795,6 +921,12 @@
           "bxc_login_title_hint",
           "bxc_sound_intro",
           "bxc_sound_title_hint",
+          "bxc_voice_desc",
+          "bxc_voice_mic",
+          "bxc_voice_missing",
+          "bxc_voice_no_mic",
+          "bxc_voice_on",
+          "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
           "cnn_match_own",
@@ -804,15 +936,18 @@
       },
       "root": [],
       "server": [
+        "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "This box found no microphone. Plug one in and try again.",
+        "This box has no program that listens.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "eu": {
-      "texts": 39,
+      "texts": 48,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -849,6 +984,12 @@
           "bxc_login_title_hint",
           "bxc_sound_intro",
           "bxc_sound_title_hint",
+          "bxc_voice_desc",
+          "bxc_voice_mic",
+          "bxc_voice_missing",
+          "bxc_voice_no_mic",
+          "bxc_voice_on",
+          "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
           "cnn_match_own",
@@ -858,15 +999,18 @@
       },
       "root": [],
       "server": [
+        "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "This box found no microphone. Plug one in and try again.",
+        "This box has no program that listens.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "fa": {
-      "texts": 39,
+      "texts": 48,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -903,6 +1047,12 @@
           "bxc_login_title_hint",
           "bxc_sound_intro",
           "bxc_sound_title_hint",
+          "bxc_voice_desc",
+          "bxc_voice_mic",
+          "bxc_voice_missing",
+          "bxc_voice_no_mic",
+          "bxc_voice_on",
+          "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
           "cnn_match_own",
@@ -912,15 +1062,18 @@
       },
       "root": [],
       "server": [
+        "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "This box found no microphone. Plug one in and try again.",
+        "This box has no program that listens.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "fi": {
-      "texts": 39,
+      "texts": 48,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -957,6 +1110,12 @@
           "bxc_login_title_hint",
           "bxc_sound_intro",
           "bxc_sound_title_hint",
+          "bxc_voice_desc",
+          "bxc_voice_mic",
+          "bxc_voice_missing",
+          "bxc_voice_no_mic",
+          "bxc_voice_on",
+          "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
           "cnn_match_own",
@@ -966,15 +1125,18 @@
       },
       "root": [],
       "server": [
+        "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "This box found no microphone. Plug one in and try again.",
+        "This box has no program that listens.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "fil": {
-      "texts": 39,
+      "texts": 48,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1011,6 +1173,12 @@
           "bxc_login_title_hint",
           "bxc_sound_intro",
           "bxc_sound_title_hint",
+          "bxc_voice_desc",
+          "bxc_voice_mic",
+          "bxc_voice_missing",
+          "bxc_voice_no_mic",
+          "bxc_voice_on",
+          "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
           "cnn_match_own",
@@ -1020,15 +1188,18 @@
       },
       "root": [],
       "server": [
+        "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "This box found no microphone. Plug one in and try again.",
+        "This box has no program that listens.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "fr": {
-      "texts": 39,
+      "texts": 48,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1065,6 +1236,12 @@
           "bxc_login_title_hint",
           "bxc_sound_intro",
           "bxc_sound_title_hint",
+          "bxc_voice_desc",
+          "bxc_voice_mic",
+          "bxc_voice_missing",
+          "bxc_voice_no_mic",
+          "bxc_voice_on",
+          "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
           "cnn_match_own",
@@ -1074,15 +1251,18 @@
       },
       "root": [],
       "server": [
+        "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "This box found no microphone. Plug one in and try again.",
+        "This box has no program that listens.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "ga": {
-      "texts": 39,
+      "texts": 48,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1119,6 +1299,12 @@
           "bxc_login_title_hint",
           "bxc_sound_intro",
           "bxc_sound_title_hint",
+          "bxc_voice_desc",
+          "bxc_voice_mic",
+          "bxc_voice_missing",
+          "bxc_voice_no_mic",
+          "bxc_voice_on",
+          "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
           "cnn_match_own",
@@ -1128,15 +1314,18 @@
       },
       "root": [],
       "server": [
+        "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "This box found no microphone. Plug one in and try again.",
+        "This box has no program that listens.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "gl": {
-      "texts": 39,
+      "texts": 48,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1173,6 +1362,12 @@
           "bxc_login_title_hint",
           "bxc_sound_intro",
           "bxc_sound_title_hint",
+          "bxc_voice_desc",
+          "bxc_voice_mic",
+          "bxc_voice_missing",
+          "bxc_voice_no_mic",
+          "bxc_voice_on",
+          "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
           "cnn_match_own",
@@ -1182,15 +1377,18 @@
       },
       "root": [],
       "server": [
+        "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "This box found no microphone. Plug one in and try again.",
+        "This box has no program that listens.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "gu": {
-      "texts": 39,
+      "texts": 48,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1227,6 +1425,12 @@
           "bxc_login_title_hint",
           "bxc_sound_intro",
           "bxc_sound_title_hint",
+          "bxc_voice_desc",
+          "bxc_voice_mic",
+          "bxc_voice_missing",
+          "bxc_voice_no_mic",
+          "bxc_voice_on",
+          "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
           "cnn_match_own",
@@ -1236,15 +1440,18 @@
       },
       "root": [],
       "server": [
+        "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "This box found no microphone. Plug one in and try again.",
+        "This box has no program that listens.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "he": {
-      "texts": 39,
+      "texts": 48,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1281,6 +1488,12 @@
           "bxc_login_title_hint",
           "bxc_sound_intro",
           "bxc_sound_title_hint",
+          "bxc_voice_desc",
+          "bxc_voice_mic",
+          "bxc_voice_missing",
+          "bxc_voice_no_mic",
+          "bxc_voice_on",
+          "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
           "cnn_match_own",
@@ -1290,15 +1503,18 @@
       },
       "root": [],
       "server": [
+        "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "This box found no microphone. Plug one in and try again.",
+        "This box has no program that listens.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "hi": {
-      "texts": 39,
+      "texts": 48,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1335,6 +1551,12 @@
           "bxc_login_title_hint",
           "bxc_sound_intro",
           "bxc_sound_title_hint",
+          "bxc_voice_desc",
+          "bxc_voice_mic",
+          "bxc_voice_missing",
+          "bxc_voice_no_mic",
+          "bxc_voice_on",
+          "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
           "cnn_match_own",
@@ -1344,15 +1566,18 @@
       },
       "root": [],
       "server": [
+        "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "This box found no microphone. Plug one in and try again.",
+        "This box has no program that listens.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "hr": {
-      "texts": 39,
+      "texts": 48,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1389,6 +1614,12 @@
           "bxc_login_title_hint",
           "bxc_sound_intro",
           "bxc_sound_title_hint",
+          "bxc_voice_desc",
+          "bxc_voice_mic",
+          "bxc_voice_missing",
+          "bxc_voice_no_mic",
+          "bxc_voice_on",
+          "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
           "cnn_match_own",
@@ -1398,15 +1629,18 @@
       },
       "root": [],
       "server": [
+        "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "This box found no microphone. Plug one in and try again.",
+        "This box has no program that listens.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "hu": {
-      "texts": 39,
+      "texts": 48,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1443,6 +1677,12 @@
           "bxc_login_title_hint",
           "bxc_sound_intro",
           "bxc_sound_title_hint",
+          "bxc_voice_desc",
+          "bxc_voice_mic",
+          "bxc_voice_missing",
+          "bxc_voice_no_mic",
+          "bxc_voice_on",
+          "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
           "cnn_match_own",
@@ -1452,15 +1692,18 @@
       },
       "root": [],
       "server": [
+        "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "This box found no microphone. Plug one in and try again.",
+        "This box has no program that listens.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "hy": {
-      "texts": 39,
+      "texts": 48,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1497,6 +1740,12 @@
           "bxc_login_title_hint",
           "bxc_sound_intro",
           "bxc_sound_title_hint",
+          "bxc_voice_desc",
+          "bxc_voice_mic",
+          "bxc_voice_missing",
+          "bxc_voice_no_mic",
+          "bxc_voice_on",
+          "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
           "cnn_match_own",
@@ -1506,15 +1755,18 @@
       },
       "root": [],
       "server": [
+        "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "This box found no microphone. Plug one in and try again.",
+        "This box has no program that listens.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "id": {
-      "texts": 39,
+      "texts": 48,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1551,6 +1803,12 @@
           "bxc_login_title_hint",
           "bxc_sound_intro",
           "bxc_sound_title_hint",
+          "bxc_voice_desc",
+          "bxc_voice_mic",
+          "bxc_voice_missing",
+          "bxc_voice_no_mic",
+          "bxc_voice_on",
+          "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
           "cnn_match_own",
@@ -1560,15 +1818,18 @@
       },
       "root": [],
       "server": [
+        "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "This box found no microphone. Plug one in and try again.",
+        "This box has no program that listens.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "is": {
-      "texts": 39,
+      "texts": 48,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1605,6 +1866,12 @@
           "bxc_login_title_hint",
           "bxc_sound_intro",
           "bxc_sound_title_hint",
+          "bxc_voice_desc",
+          "bxc_voice_mic",
+          "bxc_voice_missing",
+          "bxc_voice_no_mic",
+          "bxc_voice_on",
+          "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
           "cnn_match_own",
@@ -1614,15 +1881,18 @@
       },
       "root": [],
       "server": [
+        "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "This box found no microphone. Plug one in and try again.",
+        "This box has no program that listens.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "it": {
-      "texts": 39,
+      "texts": 48,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1659,6 +1929,12 @@
           "bxc_login_title_hint",
           "bxc_sound_intro",
           "bxc_sound_title_hint",
+          "bxc_voice_desc",
+          "bxc_voice_mic",
+          "bxc_voice_missing",
+          "bxc_voice_no_mic",
+          "bxc_voice_on",
+          "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
           "cnn_match_own",
@@ -1668,15 +1944,18 @@
       },
       "root": [],
       "server": [
+        "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "This box found no microphone. Plug one in and try again.",
+        "This box has no program that listens.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "ja": {
-      "texts": 39,
+      "texts": 48,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1713,6 +1992,12 @@
           "bxc_login_title_hint",
           "bxc_sound_intro",
           "bxc_sound_title_hint",
+          "bxc_voice_desc",
+          "bxc_voice_mic",
+          "bxc_voice_missing",
+          "bxc_voice_no_mic",
+          "bxc_voice_on",
+          "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
           "cnn_match_own",
@@ -1722,15 +2007,18 @@
       },
       "root": [],
       "server": [
+        "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "This box found no microphone. Plug one in and try again.",
+        "This box has no program that listens.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "jv": {
-      "texts": 39,
+      "texts": 48,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1767,6 +2055,12 @@
           "bxc_login_title_hint",
           "bxc_sound_intro",
           "bxc_sound_title_hint",
+          "bxc_voice_desc",
+          "bxc_voice_mic",
+          "bxc_voice_missing",
+          "bxc_voice_no_mic",
+          "bxc_voice_on",
+          "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
           "cnn_match_own",
@@ -1776,15 +2070,18 @@
       },
       "root": [],
       "server": [
+        "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "This box found no microphone. Plug one in and try again.",
+        "This box has no program that listens.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "ka": {
-      "texts": 39,
+      "texts": 48,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1821,6 +2118,12 @@
           "bxc_login_title_hint",
           "bxc_sound_intro",
           "bxc_sound_title_hint",
+          "bxc_voice_desc",
+          "bxc_voice_mic",
+          "bxc_voice_missing",
+          "bxc_voice_no_mic",
+          "bxc_voice_on",
+          "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
           "cnn_match_own",
@@ -1830,15 +2133,18 @@
       },
       "root": [],
       "server": [
+        "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "This box found no microphone. Plug one in and try again.",
+        "This box has no program that listens.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "kk": {
-      "texts": 39,
+      "texts": 48,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1875,6 +2181,12 @@
           "bxc_login_title_hint",
           "bxc_sound_intro",
           "bxc_sound_title_hint",
+          "bxc_voice_desc",
+          "bxc_voice_mic",
+          "bxc_voice_missing",
+          "bxc_voice_no_mic",
+          "bxc_voice_on",
+          "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
           "cnn_match_own",
@@ -1884,15 +2196,18 @@
       },
       "root": [],
       "server": [
+        "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "This box found no microphone. Plug one in and try again.",
+        "This box has no program that listens.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "km": {
-      "texts": 39,
+      "texts": 48,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1929,6 +2244,12 @@
           "bxc_login_title_hint",
           "bxc_sound_intro",
           "bxc_sound_title_hint",
+          "bxc_voice_desc",
+          "bxc_voice_mic",
+          "bxc_voice_missing",
+          "bxc_voice_no_mic",
+          "bxc_voice_on",
+          "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
           "cnn_match_own",
@@ -1938,15 +2259,18 @@
       },
       "root": [],
       "server": [
+        "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "This box found no microphone. Plug one in and try again.",
+        "This box has no program that listens.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "kn": {
-      "texts": 39,
+      "texts": 48,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1983,6 +2307,12 @@
           "bxc_login_title_hint",
           "bxc_sound_intro",
           "bxc_sound_title_hint",
+          "bxc_voice_desc",
+          "bxc_voice_mic",
+          "bxc_voice_missing",
+          "bxc_voice_no_mic",
+          "bxc_voice_on",
+          "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
           "cnn_match_own",
@@ -1992,15 +2322,18 @@
       },
       "root": [],
       "server": [
+        "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "This box found no microphone. Plug one in and try again.",
+        "This box has no program that listens.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "ko": {
-      "texts": 39,
+      "texts": 48,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2037,6 +2370,12 @@
           "bxc_login_title_hint",
           "bxc_sound_intro",
           "bxc_sound_title_hint",
+          "bxc_voice_desc",
+          "bxc_voice_mic",
+          "bxc_voice_missing",
+          "bxc_voice_no_mic",
+          "bxc_voice_on",
+          "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
           "cnn_match_own",
@@ -2046,15 +2385,18 @@
       },
       "root": [],
       "server": [
+        "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "This box found no microphone. Plug one in and try again.",
+        "This box has no program that listens.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "lo": {
-      "texts": 39,
+      "texts": 48,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2091,6 +2433,12 @@
           "bxc_login_title_hint",
           "bxc_sound_intro",
           "bxc_sound_title_hint",
+          "bxc_voice_desc",
+          "bxc_voice_mic",
+          "bxc_voice_missing",
+          "bxc_voice_no_mic",
+          "bxc_voice_on",
+          "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
           "cnn_match_own",
@@ -2100,15 +2448,18 @@
       },
       "root": [],
       "server": [
+        "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "This box found no microphone. Plug one in and try again.",
+        "This box has no program that listens.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "lt": {
-      "texts": 39,
+      "texts": 48,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2145,6 +2496,12 @@
           "bxc_login_title_hint",
           "bxc_sound_intro",
           "bxc_sound_title_hint",
+          "bxc_voice_desc",
+          "bxc_voice_mic",
+          "bxc_voice_missing",
+          "bxc_voice_no_mic",
+          "bxc_voice_on",
+          "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
           "cnn_match_own",
@@ -2154,15 +2511,18 @@
       },
       "root": [],
       "server": [
+        "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "This box found no microphone. Plug one in and try again.",
+        "This box has no program that listens.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "lv": {
-      "texts": 39,
+      "texts": 48,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2199,6 +2559,12 @@
           "bxc_login_title_hint",
           "bxc_sound_intro",
           "bxc_sound_title_hint",
+          "bxc_voice_desc",
+          "bxc_voice_mic",
+          "bxc_voice_missing",
+          "bxc_voice_no_mic",
+          "bxc_voice_on",
+          "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
           "cnn_match_own",
@@ -2208,15 +2574,18 @@
       },
       "root": [],
       "server": [
+        "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "This box found no microphone. Plug one in and try again.",
+        "This box has no program that listens.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "mk": {
-      "texts": 39,
+      "texts": 48,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2253,6 +2622,12 @@
           "bxc_login_title_hint",
           "bxc_sound_intro",
           "bxc_sound_title_hint",
+          "bxc_voice_desc",
+          "bxc_voice_mic",
+          "bxc_voice_missing",
+          "bxc_voice_no_mic",
+          "bxc_voice_on",
+          "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
           "cnn_match_own",
@@ -2262,15 +2637,18 @@
       },
       "root": [],
       "server": [
+        "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "This box found no microphone. Plug one in and try again.",
+        "This box has no program that listens.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "ml": {
-      "texts": 39,
+      "texts": 48,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2307,6 +2685,12 @@
           "bxc_login_title_hint",
           "bxc_sound_intro",
           "bxc_sound_title_hint",
+          "bxc_voice_desc",
+          "bxc_voice_mic",
+          "bxc_voice_missing",
+          "bxc_voice_no_mic",
+          "bxc_voice_on",
+          "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
           "cnn_match_own",
@@ -2316,15 +2700,18 @@
       },
       "root": [],
       "server": [
+        "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "This box found no microphone. Plug one in and try again.",
+        "This box has no program that listens.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "mn": {
-      "texts": 39,
+      "texts": 48,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2361,6 +2748,12 @@
           "bxc_login_title_hint",
           "bxc_sound_intro",
           "bxc_sound_title_hint",
+          "bxc_voice_desc",
+          "bxc_voice_mic",
+          "bxc_voice_missing",
+          "bxc_voice_no_mic",
+          "bxc_voice_on",
+          "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
           "cnn_match_own",
@@ -2370,15 +2763,18 @@
       },
       "root": [],
       "server": [
+        "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "This box found no microphone. Plug one in and try again.",
+        "This box has no program that listens.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "mr": {
-      "texts": 39,
+      "texts": 48,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2415,6 +2811,12 @@
           "bxc_login_title_hint",
           "bxc_sound_intro",
           "bxc_sound_title_hint",
+          "bxc_voice_desc",
+          "bxc_voice_mic",
+          "bxc_voice_missing",
+          "bxc_voice_no_mic",
+          "bxc_voice_on",
+          "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
           "cnn_match_own",
@@ -2424,15 +2826,18 @@
       },
       "root": [],
       "server": [
+        "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "This box found no microphone. Plug one in and try again.",
+        "This box has no program that listens.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "ms": {
-      "texts": 39,
+      "texts": 48,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2469,6 +2874,12 @@
           "bxc_login_title_hint",
           "bxc_sound_intro",
           "bxc_sound_title_hint",
+          "bxc_voice_desc",
+          "bxc_voice_mic",
+          "bxc_voice_missing",
+          "bxc_voice_no_mic",
+          "bxc_voice_on",
+          "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
           "cnn_match_own",
@@ -2478,15 +2889,18 @@
       },
       "root": [],
       "server": [
+        "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "This box found no microphone. Plug one in and try again.",
+        "This box has no program that listens.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "mt": {
-      "texts": 39,
+      "texts": 48,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2523,6 +2937,12 @@
           "bxc_login_title_hint",
           "bxc_sound_intro",
           "bxc_sound_title_hint",
+          "bxc_voice_desc",
+          "bxc_voice_mic",
+          "bxc_voice_missing",
+          "bxc_voice_no_mic",
+          "bxc_voice_on",
+          "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
           "cnn_match_own",
@@ -2532,15 +2952,18 @@
       },
       "root": [],
       "server": [
+        "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "This box found no microphone. Plug one in and try again.",
+        "This box has no program that listens.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "my": {
-      "texts": 39,
+      "texts": 48,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2577,6 +3000,12 @@
           "bxc_login_title_hint",
           "bxc_sound_intro",
           "bxc_sound_title_hint",
+          "bxc_voice_desc",
+          "bxc_voice_mic",
+          "bxc_voice_missing",
+          "bxc_voice_no_mic",
+          "bxc_voice_on",
+          "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
           "cnn_match_own",
@@ -2586,15 +3015,18 @@
       },
       "root": [],
       "server": [
+        "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "This box found no microphone. Plug one in and try again.",
+        "This box has no program that listens.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "ne": {
-      "texts": 39,
+      "texts": 48,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2631,6 +3063,12 @@
           "bxc_login_title_hint",
           "bxc_sound_intro",
           "bxc_sound_title_hint",
+          "bxc_voice_desc",
+          "bxc_voice_mic",
+          "bxc_voice_missing",
+          "bxc_voice_no_mic",
+          "bxc_voice_on",
+          "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
           "cnn_match_own",
@@ -2640,15 +3078,18 @@
       },
       "root": [],
       "server": [
+        "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "This box found no microphone. Plug one in and try again.",
+        "This box has no program that listens.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "nl": {
-      "texts": 39,
+      "texts": 48,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2685,6 +3126,12 @@
           "bxc_login_title_hint",
           "bxc_sound_intro",
           "bxc_sound_title_hint",
+          "bxc_voice_desc",
+          "bxc_voice_mic",
+          "bxc_voice_missing",
+          "bxc_voice_no_mic",
+          "bxc_voice_on",
+          "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
           "cnn_match_own",
@@ -2694,15 +3141,18 @@
       },
       "root": [],
       "server": [
+        "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "This box found no microphone. Plug one in and try again.",
+        "This box has no program that listens.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "no": {
-      "texts": 39,
+      "texts": 48,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2739,6 +3189,12 @@
           "bxc_login_title_hint",
           "bxc_sound_intro",
           "bxc_sound_title_hint",
+          "bxc_voice_desc",
+          "bxc_voice_mic",
+          "bxc_voice_missing",
+          "bxc_voice_no_mic",
+          "bxc_voice_on",
+          "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
           "cnn_match_own",
@@ -2748,15 +3204,18 @@
       },
       "root": [],
       "server": [
+        "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "This box found no microphone. Plug one in and try again.",
+        "This box has no program that listens.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "pl": {
-      "texts": 39,
+      "texts": 48,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2793,6 +3252,12 @@
           "bxc_login_title_hint",
           "bxc_sound_intro",
           "bxc_sound_title_hint",
+          "bxc_voice_desc",
+          "bxc_voice_mic",
+          "bxc_voice_missing",
+          "bxc_voice_no_mic",
+          "bxc_voice_on",
+          "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
           "cnn_match_own",
@@ -2802,15 +3267,18 @@
       },
       "root": [],
       "server": [
+        "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "This box found no microphone. Plug one in and try again.",
+        "This box has no program that listens.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "ps": {
-      "texts": 39,
+      "texts": 48,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2847,6 +3315,12 @@
           "bxc_login_title_hint",
           "bxc_sound_intro",
           "bxc_sound_title_hint",
+          "bxc_voice_desc",
+          "bxc_voice_mic",
+          "bxc_voice_missing",
+          "bxc_voice_no_mic",
+          "bxc_voice_on",
+          "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
           "cnn_match_own",
@@ -2856,15 +3330,18 @@
       },
       "root": [],
       "server": [
+        "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "This box found no microphone. Plug one in and try again.",
+        "This box has no program that listens.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "pt": {
-      "texts": 39,
+      "texts": 48,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2901,6 +3378,12 @@
           "bxc_login_title_hint",
           "bxc_sound_intro",
           "bxc_sound_title_hint",
+          "bxc_voice_desc",
+          "bxc_voice_mic",
+          "bxc_voice_missing",
+          "bxc_voice_no_mic",
+          "bxc_voice_on",
+          "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
           "cnn_match_own",
@@ -2910,15 +3393,18 @@
       },
       "root": [],
       "server": [
+        "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "This box found no microphone. Plug one in and try again.",
+        "This box has no program that listens.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "ro": {
-      "texts": 39,
+      "texts": 48,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2955,6 +3441,12 @@
           "bxc_login_title_hint",
           "bxc_sound_intro",
           "bxc_sound_title_hint",
+          "bxc_voice_desc",
+          "bxc_voice_mic",
+          "bxc_voice_missing",
+          "bxc_voice_no_mic",
+          "bxc_voice_on",
+          "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
           "cnn_match_own",
@@ -2964,15 +3456,18 @@
       },
       "root": [],
       "server": [
+        "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "This box found no microphone. Plug one in and try again.",
+        "This box has no program that listens.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "ru": {
-      "texts": 39,
+      "texts": 48,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3009,6 +3504,12 @@
           "bxc_login_title_hint",
           "bxc_sound_intro",
           "bxc_sound_title_hint",
+          "bxc_voice_desc",
+          "bxc_voice_mic",
+          "bxc_voice_missing",
+          "bxc_voice_no_mic",
+          "bxc_voice_on",
+          "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
           "cnn_match_own",
@@ -3018,15 +3519,18 @@
       },
       "root": [],
       "server": [
+        "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "This box found no microphone. Plug one in and try again.",
+        "This box has no program that listens.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "si": {
-      "texts": 39,
+      "texts": 48,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3063,6 +3567,12 @@
           "bxc_login_title_hint",
           "bxc_sound_intro",
           "bxc_sound_title_hint",
+          "bxc_voice_desc",
+          "bxc_voice_mic",
+          "bxc_voice_missing",
+          "bxc_voice_no_mic",
+          "bxc_voice_on",
+          "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
           "cnn_match_own",
@@ -3072,15 +3582,18 @@
       },
       "root": [],
       "server": [
+        "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "This box found no microphone. Plug one in and try again.",
+        "This box has no program that listens.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "sk": {
-      "texts": 39,
+      "texts": 48,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3117,6 +3630,12 @@
           "bxc_login_title_hint",
           "bxc_sound_intro",
           "bxc_sound_title_hint",
+          "bxc_voice_desc",
+          "bxc_voice_mic",
+          "bxc_voice_missing",
+          "bxc_voice_no_mic",
+          "bxc_voice_on",
+          "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
           "cnn_match_own",
@@ -3126,15 +3645,18 @@
       },
       "root": [],
       "server": [
+        "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "This box found no microphone. Plug one in and try again.",
+        "This box has no program that listens.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "sl": {
-      "texts": 39,
+      "texts": 48,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3171,6 +3693,12 @@
           "bxc_login_title_hint",
           "bxc_sound_intro",
           "bxc_sound_title_hint",
+          "bxc_voice_desc",
+          "bxc_voice_mic",
+          "bxc_voice_missing",
+          "bxc_voice_no_mic",
+          "bxc_voice_on",
+          "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
           "cnn_match_own",
@@ -3180,15 +3708,18 @@
       },
       "root": [],
       "server": [
+        "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "This box found no microphone. Plug one in and try again.",
+        "This box has no program that listens.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "so": {
-      "texts": 39,
+      "texts": 48,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3225,6 +3756,12 @@
           "bxc_login_title_hint",
           "bxc_sound_intro",
           "bxc_sound_title_hint",
+          "bxc_voice_desc",
+          "bxc_voice_mic",
+          "bxc_voice_missing",
+          "bxc_voice_no_mic",
+          "bxc_voice_on",
+          "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
           "cnn_match_own",
@@ -3234,15 +3771,18 @@
       },
       "root": [],
       "server": [
+        "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "This box found no microphone. Plug one in and try again.",
+        "This box has no program that listens.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "sq": {
-      "texts": 39,
+      "texts": 48,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3279,6 +3819,12 @@
           "bxc_login_title_hint",
           "bxc_sound_intro",
           "bxc_sound_title_hint",
+          "bxc_voice_desc",
+          "bxc_voice_mic",
+          "bxc_voice_missing",
+          "bxc_voice_no_mic",
+          "bxc_voice_on",
+          "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
           "cnn_match_own",
@@ -3288,15 +3834,18 @@
       },
       "root": [],
       "server": [
+        "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "This box found no microphone. Plug one in and try again.",
+        "This box has no program that listens.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "sr": {
-      "texts": 39,
+      "texts": 48,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3333,6 +3882,12 @@
           "bxc_login_title_hint",
           "bxc_sound_intro",
           "bxc_sound_title_hint",
+          "bxc_voice_desc",
+          "bxc_voice_mic",
+          "bxc_voice_missing",
+          "bxc_voice_no_mic",
+          "bxc_voice_on",
+          "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
           "cnn_match_own",
@@ -3342,15 +3897,18 @@
       },
       "root": [],
       "server": [
+        "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "This box found no microphone. Plug one in and try again.",
+        "This box has no program that listens.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "su": {
-      "texts": 39,
+      "texts": 48,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3387,6 +3945,12 @@
           "bxc_login_title_hint",
           "bxc_sound_intro",
           "bxc_sound_title_hint",
+          "bxc_voice_desc",
+          "bxc_voice_mic",
+          "bxc_voice_missing",
+          "bxc_voice_no_mic",
+          "bxc_voice_on",
+          "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
           "cnn_match_own",
@@ -3396,15 +3960,18 @@
       },
       "root": [],
       "server": [
+        "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "This box found no microphone. Plug one in and try again.",
+        "This box has no program that listens.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "sv": {
-      "texts": 39,
+      "texts": 48,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3441,6 +4008,12 @@
           "bxc_login_title_hint",
           "bxc_sound_intro",
           "bxc_sound_title_hint",
+          "bxc_voice_desc",
+          "bxc_voice_mic",
+          "bxc_voice_missing",
+          "bxc_voice_no_mic",
+          "bxc_voice_on",
+          "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
           "cnn_match_own",
@@ -3450,15 +4023,18 @@
       },
       "root": [],
       "server": [
+        "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "This box found no microphone. Plug one in and try again.",
+        "This box has no program that listens.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "sw": {
-      "texts": 39,
+      "texts": 48,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3495,6 +4071,12 @@
           "bxc_login_title_hint",
           "bxc_sound_intro",
           "bxc_sound_title_hint",
+          "bxc_voice_desc",
+          "bxc_voice_mic",
+          "bxc_voice_missing",
+          "bxc_voice_no_mic",
+          "bxc_voice_on",
+          "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
           "cnn_match_own",
@@ -3504,15 +4086,18 @@
       },
       "root": [],
       "server": [
+        "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "This box found no microphone. Plug one in and try again.",
+        "This box has no program that listens.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "ta": {
-      "texts": 39,
+      "texts": 48,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3549,6 +4134,12 @@
           "bxc_login_title_hint",
           "bxc_sound_intro",
           "bxc_sound_title_hint",
+          "bxc_voice_desc",
+          "bxc_voice_mic",
+          "bxc_voice_missing",
+          "bxc_voice_no_mic",
+          "bxc_voice_on",
+          "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
           "cnn_match_own",
@@ -3558,15 +4149,18 @@
       },
       "root": [],
       "server": [
+        "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "This box found no microphone. Plug one in and try again.",
+        "This box has no program that listens.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "te": {
-      "texts": 39,
+      "texts": 48,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3603,6 +4197,12 @@
           "bxc_login_title_hint",
           "bxc_sound_intro",
           "bxc_sound_title_hint",
+          "bxc_voice_desc",
+          "bxc_voice_mic",
+          "bxc_voice_missing",
+          "bxc_voice_no_mic",
+          "bxc_voice_on",
+          "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
           "cnn_match_own",
@@ -3612,15 +4212,18 @@
       },
       "root": [],
       "server": [
+        "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "This box found no microphone. Plug one in and try again.",
+        "This box has no program that listens.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "th": {
-      "texts": 39,
+      "texts": 48,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3657,6 +4260,12 @@
           "bxc_login_title_hint",
           "bxc_sound_intro",
           "bxc_sound_title_hint",
+          "bxc_voice_desc",
+          "bxc_voice_mic",
+          "bxc_voice_missing",
+          "bxc_voice_no_mic",
+          "bxc_voice_on",
+          "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
           "cnn_match_own",
@@ -3666,15 +4275,18 @@
       },
       "root": [],
       "server": [
+        "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "This box found no microphone. Plug one in and try again.",
+        "This box has no program that listens.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "tr": {
-      "texts": 39,
+      "texts": 48,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3711,6 +4323,12 @@
           "bxc_login_title_hint",
           "bxc_sound_intro",
           "bxc_sound_title_hint",
+          "bxc_voice_desc",
+          "bxc_voice_mic",
+          "bxc_voice_missing",
+          "bxc_voice_no_mic",
+          "bxc_voice_on",
+          "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
           "cnn_match_own",
@@ -3720,15 +4338,18 @@
       },
       "root": [],
       "server": [
+        "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "This box found no microphone. Plug one in and try again.",
+        "This box has no program that listens.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "uk": {
-      "texts": 39,
+      "texts": 48,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3765,6 +4386,12 @@
           "bxc_login_title_hint",
           "bxc_sound_intro",
           "bxc_sound_title_hint",
+          "bxc_voice_desc",
+          "bxc_voice_mic",
+          "bxc_voice_missing",
+          "bxc_voice_no_mic",
+          "bxc_voice_on",
+          "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
           "cnn_match_own",
@@ -3774,15 +4401,18 @@
       },
       "root": [],
       "server": [
+        "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "This box found no microphone. Plug one in and try again.",
+        "This box has no program that listens.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "ur": {
-      "texts": 39,
+      "texts": 48,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3819,6 +4449,12 @@
           "bxc_login_title_hint",
           "bxc_sound_intro",
           "bxc_sound_title_hint",
+          "bxc_voice_desc",
+          "bxc_voice_mic",
+          "bxc_voice_missing",
+          "bxc_voice_no_mic",
+          "bxc_voice_on",
+          "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
           "cnn_match_own",
@@ -3828,15 +4464,18 @@
       },
       "root": [],
       "server": [
+        "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "This box found no microphone. Plug one in and try again.",
+        "This box has no program that listens.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "uz": {
-      "texts": 39,
+      "texts": 48,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3873,6 +4512,12 @@
           "bxc_login_title_hint",
           "bxc_sound_intro",
           "bxc_sound_title_hint",
+          "bxc_voice_desc",
+          "bxc_voice_mic",
+          "bxc_voice_missing",
+          "bxc_voice_no_mic",
+          "bxc_voice_on",
+          "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
           "cnn_match_own",
@@ -3882,15 +4527,18 @@
       },
       "root": [],
       "server": [
+        "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "This box found no microphone. Plug one in and try again.",
+        "This box has no program that listens.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "vi": {
-      "texts": 39,
+      "texts": 48,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3927,6 +4575,12 @@
           "bxc_login_title_hint",
           "bxc_sound_intro",
           "bxc_sound_title_hint",
+          "bxc_voice_desc",
+          "bxc_voice_mic",
+          "bxc_voice_missing",
+          "bxc_voice_no_mic",
+          "bxc_voice_on",
+          "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
           "cnn_match_own",
@@ -3936,15 +4590,18 @@
       },
       "root": [],
       "server": [
+        "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "This box found no microphone. Plug one in and try again.",
+        "This box has no program that listens.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "zh-Hans": {
-      "texts": 39,
+      "texts": 48,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3981,6 +4638,12 @@
           "bxc_login_title_hint",
           "bxc_sound_intro",
           "bxc_sound_title_hint",
+          "bxc_voice_desc",
+          "bxc_voice_mic",
+          "bxc_voice_missing",
+          "bxc_voice_no_mic",
+          "bxc_voice_on",
+          "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
           "cnn_match_own",
@@ -3990,15 +4653,18 @@
       },
       "root": [],
       "server": [
+        "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "This box found no microphone. Plug one in and try again.",
+        "This box has no program that listens.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "zu": {
-      "texts": 39,
+      "texts": 48,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4035,6 +4701,12 @@
           "bxc_login_title_hint",
           "bxc_sound_intro",
           "bxc_sound_title_hint",
+          "bxc_voice_desc",
+          "bxc_voice_mic",
+          "bxc_voice_missing",
+          "bxc_voice_no_mic",
+          "bxc_voice_on",
+          "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
           "cnn_match_own",
@@ -4044,8 +4716,11 @@
       },
       "root": [],
       "server": [
+        "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "This box found no microphone. Plug one in and try again.",
+        "This box has no program that listens.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"

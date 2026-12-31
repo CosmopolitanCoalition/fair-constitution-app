@@ -1,16 +1,18 @@
 #!/usr/bin/env python3
-"""box_control.py - the helper of this box for remote login and sound (service statecraft-box-control).
+"""box_control.py - the helper of this box for remote login, sound and voice (service statecraft-box-control).
 
 The app never touches the system. It writes what the owner chose to ask.json in the folder
 storage/app/box-control. This helper runs on the box itself, as root, reads the choice, does it, and
 writes what it sees to seen.json. app/Services/Node/BoxControl.php owns both files on the side of the app.
 
   ask.json   {"id": 7, "remote_login": {"on": true, "password_hash": "$6$...", "public_key": "ssh-ed25519 ..."},
-              "sound": {"sink": "<name from seen.json>", "volume": 60, "mute": false}}
+              "sound": {"sink": "<name from seen.json>", "volume": 60, "mute": false},
+              "voice": {"on": true, "key": "<the voice key of this box>", "key_id": "<its id>"}}
              Every part is optional. A password comes only as a SHA-512 hash, never as text.
   seen.json  {"at": <time>, "done": 7,
               "remote_login": {"available", "on", "has_password", "has_key", "account", "addresses", "port"},
               "sound": {"available", "sinks": [{"name", "label", "default"}], "volume", "mute"},
+              "voice": {"available", "on", "has_key", "key_id", "mic", "word"},
               "network": {"addresses": ["192.168.1.20"], "gateway": "192.168.1.1"}}
              network is what the box itself sees. The app cannot see it from inside its container.
              The address on the way to the router comes first. gateway is "" when there is none.
@@ -25,6 +27,11 @@ switches the card to that plug and makes it the output of the screen.
 First output: until an output is chosen, the helper looks for an HDMI plug that surely has a screen on it,
 and chooses it one time. The file sound-chosen in the state folder then holds "auto". A choice by a person
 writes "person" there. With the file there, the helper never chooses by itself again.
+
+Voice: with it on, the box listens for its wake word (voice-assistant/, the user service statecraft-voice).
+The wake word is heard on the box itself. The words after it go to the app of this box, which writes them
+down here or on the main box of the person. The app makes the voice key at that moment. The helper gives it to the
+voice program and takes it out of ask.json. With voice off the program stops and the key stays, so on works again.
 
 Settings (environment): BOX_CONTROL_DIR (the folder), BOX_CONTROL_ACCOUNT (the account of the box),
 BOX_CONTROL_EVERY (seconds between two looks, default 5).
@@ -50,6 +57,27 @@ SUDOERS = "/etc/sudoers.d/statecraft-remote-login"
 HASH = re.compile(r"^\$6\$(rounds=\d{4,9}\$)?[./0-9A-Za-z]{8,16}\$[./0-9A-Za-z]{86}$")
 KEY = re.compile(r"^ssh-ed25519 [A-Za-z0-9+/]{60,80}={0,2}( [A-Za-z0-9_.@-]{1,60})?$")
 NAME = re.compile(r"^[A-Za-z0-9_.:+-]{1,200}$")
+VOICE_VENV = "/opt/statecraft-voice/venv"
+VOICE_UNIT = "statecraft-voice.service"
+VOICE_KEY = re.compile(r"^[A-Za-z0-9_|.-]{20,200}$")
+VOICE_KEY_ID = re.compile(r"^[A-Za-z0-9-]{1,60}$")
+SCREEN_CONF = "/etc/statecraft-kiosk/kiosk.conf"
+VOICE_SERVICE = """# Written by scripts/ops/box_control.py when the owner turned voice on.
+[Unit]
+Description=Statecraft voice (the wake word on this box, the speech through the app of this box)
+After=pipewire.service pipewire-pulse.service wireplumber.service
+Wants=pipewire-pulse.service
+
+[Service]
+WorkingDirectory=%(dir)s
+Environment=STATECRAFT_VOICE_MODE=satellite PYTHONDONTWRITEBYTECODE=1
+ExecStart=%(python)s -u -m statecraft_voice
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=default.target
+"""
 # Network devices of containers and virtual machines, and the box itself.
 INNER = re.compile(r"^(docker|br-|veth|virbr|lo)")
 
@@ -364,6 +392,94 @@ def sound_first(user):
         state_write("sound-chosen", "auto")
 
 
+# -- voice ----------------------------------------------------------------------------------------
+
+def voice_python(user):
+    """The Python with the wake word program: of the image, or of scripts/install/room-headless.sh."""
+    for path in (VOICE_VENV, os.path.join(user.pw_dir, "statecraft-voice", "venv")):
+        python = os.path.join(path, "bin", "python")
+        if os.path.exists(python):
+            return python
+    return None
+
+
+def voice_files(user):
+    conf = os.path.join(user.pw_dir, ".config", "statecraft-voice")
+    return os.path.join(conf, "api_key"), os.path.join(conf, "settings.json"), os.path.join(user.pw_dir, ".config", "systemd", "user", VOICE_UNIT)
+
+
+def voice_state(user):
+    none = {"available": False, "on": False, "has_key": False, "key_id": "", "mic": "", "word": ""}
+    if user is None or voice_python(user) is None or not os.path.isdir(os.path.join(APP, "voice-assistant")):
+        return none
+    default = (pactl(user, "get-default-source") or "").strip()
+    mics = [s for s in pactl_json(user, "sources") or [] if not str(s.get("name", "")).endswith(".monitor")]
+    mic = next((s for s in mics if s.get("name") == default), mics[0] if mics else None)
+    words = os.path.join(APP, "voice-assistant", "wakewords")
+    try:
+        with open(os.path.join(STATE, "voice-key-id"), encoding="utf-8") as f:
+            key_id = f.read().strip()
+    except OSError:
+        key_id = ""
+    return {"available": True, "on": (run(["systemctl", "--user", "is-active", VOICE_UNIT], user=user) or "").strip() == "active",
+            "has_key": os.path.exists(voice_files(user)[0]), "key_id": key_id if VOICE_KEY_ID.match(key_id) else "",
+            "mic": str(mic.get("description") or mic.get("name") or "")[:80] if mic else "",
+            "word": "Computer" if os.path.exists(os.path.join(words, "computer.tflite")) else "Hey Jarvis"}
+
+
+def own_file(user, path, text, mode):
+    """Writes a file that belongs to the account, with its folders."""
+    missing, folder_ = [], os.path.dirname(path)
+    while not os.path.isdir(folder_):
+        missing.append(folder_)
+        folder_ = os.path.dirname(folder_)
+    for made in reversed(missing):
+        os.mkdir(made, 0o700)
+        os.chown(made, user.pw_uid, user.pw_gid)
+    tmp = path + ".tmp"
+    with os.fdopen(os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, mode), "w", encoding="utf-8") as f:
+        f.write(text)
+    os.chmod(tmp, mode)
+    os.chown(tmp, user.pw_uid, user.pw_gid)
+    os.replace(tmp, path)
+
+
+def app_address():
+    """The address of the app as the screen of this box opens it."""
+    try:
+        with open(SCREEN_CONF, encoding="utf-8") as f:
+            for line in f:
+                m = re.match(r"^\s*NODE_URL\s*=\s*[\"']?(https?://[A-Za-z0-9._-]+(:\d+)?)/?[\"']?\s*$", line)
+                if m:
+                    return m.group(1)
+    except OSError:
+        pass
+    return "http://localhost:8080"
+
+
+def voice_apply(user, ask):
+    python = voice_python(user) if user is not None else None
+    if python is None:
+        return
+    key_file, settings_file, unit_file = voice_files(user)
+    if ask.get("on") is not True:
+        run(["systemctl", "--user", "disable", "--now", VOICE_UNIT], user=user, timeout=30)
+        return
+    if isinstance(ask.get("key"), str) and VOICE_KEY.match(ask["key"]):
+        own_file(user, key_file, ask["key"] + "\n", 0o600)
+        state_write("voice-key-id", ask["key_id"] if VOICE_KEY_ID.match(str(ask.get("key_id", ""))) else "")
+    if not os.path.exists(key_file):
+        return
+    # Other settings of the voice program stay as they are.
+    settings = read_json(settings_file) or {}
+    settings.update({"mode": "satellite", "api_url": app_address() + "/api/v1/assistant/voice"})
+    own_file(user, settings_file, json.dumps(settings, indent=2, sort_keys=True) + "\n", 0o600)
+    own_file(user, unit_file, VOICE_SERVICE % {"dir": os.path.join(APP, "voice-assistant"), "python": python}, 0o644)
+    run(["systemctl", "--user", "daemon-reload"], user=user)
+    run(["systemctl", "--user", "enable", VOICE_UNIT], user=user)
+    run(["systemctl", "--user", "restart", VOICE_UNIT], user=user, timeout=30)
+
+
 # -- the loop -------------------------------------------------------------------------------------
 
 def state_write(name, text):
@@ -397,14 +513,22 @@ def look():
             login_apply(user, ask["remote_login"])
         if isinstance(ask.get("sound"), dict):
             sound_apply(user, ask["sound"])
+        if isinstance(ask.get("voice"), dict):
+            try:
+                voice_apply(user, ask["voice"])
+            except OSError as error:  # a full card: the next choice still arrives
+                print("box_control: voice: %s" % error, file=sys.stderr)
         done = ask["id"]
         state_write("done", str(done))
-        # The hash of a password has done its work. It does not stay in the file.
+        # The hash of a password and the voice key have done their work. They do not stay in the file.
         # The file is read again first: the app can have written a newer choice in this moment.
         again = read_json(os.path.join(DIR, "ask.json"))
-        if again and again.get("id") == done and isinstance(again.get("remote_login"), dict) and "password_hash" in again["remote_login"]:
+        spent = [(part, word) for part, word in (("remote_login", "password_hash"), ("voice", "key"))
+                 if again and again.get("id") == done and isinstance(again.get(part), dict) and word in again[part]]
+        if spent:
             ask = again
-            ask["remote_login"].pop("password_hash", None)
+            for part, word in spent:
+                ask[part].pop(word, None)
             try:
                 write_file(os.path.join(DIR, "ask.json"), json.dumps(ask), 0o660)
                 parent = os.stat(DIR)
@@ -416,7 +540,7 @@ def look():
     except Exception as error:  # the app still gets what the helper sees
         print("box_control: first sound output: %s" % error, file=sys.stderr)
     seen = {"at": int(time.time()), "done": done, "remote_login": login_state(user), "sound": sound_state(user),
-            "network": network_state()}
+            "voice": voice_state(user), "network": network_state()}
     write_file(os.path.join(DIR, "seen.json"), json.dumps(seen), 0o644)
 
 

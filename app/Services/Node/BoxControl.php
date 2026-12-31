@@ -5,14 +5,15 @@ namespace App\Services\Node;
 use Illuminate\Support\Str;
 
 /**
- * Remote login (SSH) and the sound of this box, as the owner chooses them.
+ * Remote login (SSH), the sound and the voice of this box, as the owner chooses them.
  *
  * The app never touches the system. It writes the choice to ask.json in the folder config('box_control.dir').
  * The helper on the host (scripts/ops/box_control.py, the service statecraft-box-control) applies it and
  * writes what it sees to seen.json. This class owns both files on the side of the app.
  *
- *   ask.json   {id, at, remote_login?: {on, password_hash?, public_key?}, sound?: {sink?, volume?, mute?}}
- *   seen.json  {at, done, remote_login: {...}, sound: {...}, network: {addresses, gateway}}
+ *   ask.json   {id, at, remote_login?: {on, password_hash?, public_key?}, sound?: {sink?, volume?, mute?},
+ *               voice?: {on, key?, key_id?}}
+ *   seen.json  {at, done, remote_login: {...}, sound: {...}, voice: {...}, network: {addresses, gateway}}
  *              done = the id of the last ask it applied
  *
  * An ask that the helper has not applied yet is not lost when the next one comes: the next one carries it.
@@ -53,6 +54,9 @@ class BoxControl
         if (isset($ask['sound'])) {
             $wanted['sound'] = $ask['sound'];
         }
+        if (isset($ask['voice']['on'])) {
+            $wanted['voice'] = ['on' => $ask['voice']['on'] === true];
+        }
 
         return [
             'helper' => match (true) {
@@ -64,6 +68,7 @@ class BoxControl
             'wanted' => (object) $wanted,
             'remote_login' => $seen['remote_login'] ?? self::login([]),
             'sound' => $seen['sound'] ?? self::sound([]),
+            'voice' => array_diff_key($seen['voice'] ?? self::voice([]), ['key_id' => true]),
         ];
     }
 
@@ -126,6 +131,40 @@ class BoxControl
         }
 
         return $this->ask(fn (array $before): array => ['sound' => $sound + ($before['sound'] ?? [])] + $before);
+    }
+
+    /**
+     * Turns the listening of this box on or off for a person. On: the box listens for its wake word, and what is said after
+     * it runs as that person. The box gets its own voice key, as a paired device of the person, and keeps it when
+     * listening goes off, so on works again. A new key is made only when the box has none that still works.
+     */
+    public function askVoice(string $userId, bool $on, string $name): ?string
+    {
+        $seen = $this->seen();
+        if (($no = $this->missing($seen)) !== null) {
+            return $no;
+        }
+        if (! $seen['voice']['available']) {
+            return __('This box has no program that listens.');
+        }
+        if ($on && $seen['voice']['mic'] === '') {
+            return __('This box found no microphone. Plug one in and try again.');
+        }
+        $voice = ['on' => $on];
+        $has = $seen['voice']['has_key'] && $seen['voice']['key_id'] !== '' && \Illuminate\Support\Facades\DB::table('api_keys')
+            ->where('id', $seen['voice']['key_id'])->where('user_id', $userId)->whereNull('revoked_at')->exists();
+        if ($on && ! $has) {
+            $pairing = app(\App\Services\Devices\DevicePairing::class);
+            $start = $pairing->start($name, 'voice');
+            $got = $pairing->approve($userId, $start['code'], 'voice') ? $pairing->collect($start['poll_token']) : ['status' => 'gone'];
+            if ($got['status'] !== 'paired') {
+                return __('Listening did not turn on. Try again.');
+            }
+            $voice += ['key' => $got['key'], 'key_id' => $got['key_id']];
+        }
+
+        // A key that still waits for the helper goes with the next choice too.
+        return $this->ask(fn (array $before): array => ['voice' => $voice + array_intersect_key($before['voice'] ?? [], ['key' => true, 'key_id' => true])] + $before);
     }
 
     /** A strong password that a person can read off a screen: four groups of five characters. */
@@ -192,7 +231,7 @@ class BoxControl
         }
         try {
             $seen = $this->seen();
-            $before = array_intersect_key($this->waiting($seen) ?? [], ['remote_login' => true, 'sound' => true]);
+            $before = array_intersect_key($this->waiting($seen) ?? [], ['remote_login' => true, 'sound' => true, 'voice' => true]);
             $parts = $next($before);
             if (is_string($parts)) {
                 return $parts;
@@ -237,7 +276,7 @@ class BoxControl
 
         return ['at' => $raw['at'], 'done' => is_int($raw['done'] ?? null) ? $raw['done'] : 0,
             'remote_login' => self::login((array) ($raw['remote_login'] ?? [])), 'sound' => self::sound((array) ($raw['sound'] ?? [])),
-            'network' => self::net($raw['network'] ?? null)];
+            'voice' => self::voice((array) ($raw['voice'] ?? [])), 'network' => self::net($raw['network'] ?? null)];
     }
 
     private static function net(mixed $x): ?array
@@ -259,6 +298,14 @@ class BoxControl
             'addresses' => array_values(array_filter((array) ($x['addresses'] ?? []), fn ($a) => is_string($a) && filter_var($a, FILTER_VALIDATE_IP) !== false)),
             'port' => is_int($x['port'] ?? null) && $x['port'] >= 1 && $x['port'] <= 65535 ? $x['port'] : 22,
         ];
+    }
+
+    private static function voice(array $x): array
+    {
+        $word = fn (string $k, int $max): string => is_string($x[$k] ?? null) ? mb_substr($x[$k], 0, $max) : '';
+
+        return ['available' => ($x['available'] ?? false) === true, 'on' => ($x['on'] ?? false) === true, 'has_key' => ($x['has_key'] ?? false) === true,
+            'key_id' => $word('key_id', 60), 'mic' => $word('mic', 80), 'word' => $word('word', 40)];
     }
 
     private static function sound(array $x): array

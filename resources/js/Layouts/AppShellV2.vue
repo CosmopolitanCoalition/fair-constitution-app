@@ -48,6 +48,7 @@ import { SHORTCUTS_EVENT } from '@/lib/shortcuts.js';
 // Lane V1 (W-0973): the voice contract of the page in front, derived from its labelled controls.
 import PageVoice from '@/Components/Shell/PageVoice.vue';
 import Player from '@/Components/Jarvis/Player.vue';
+import { boxScreen } from '@/lib/boxScreen.js';
 import DockHost from '@/Components/Shell/DockHost.vue';
 import DemoSessionBanner from '@/Components/ShellV2/DemoSessionBanner.vue';
 import EmergencyBanner from '@/Components/Shell/EmergencyBanner.vue';
@@ -578,7 +579,7 @@ onBeforeUnmount(() => {
         <PageVoice />
         <main id="main" ref="mainEl" class="main-content" :class="mainClass" :tabindex="mainStop ? 0 : undefined">
             <template v-if="!lean">
-                <JarvisOverlay v-if="page.props.jarvis && !framed" />
+                <JarvisOverlay v-if="(page.props.jarvis || (boxScreen() !== null && page.props.auth?.user)) && !framed" />
                 <!-- The display parts of a shared screen. The old screen bar was a second menu; the frame has one. -->
                 <KioskHost v-if="page.props.jarvis" />
                 <!-- The display shell: alerts on a display, and the on-screen keyboard on a TV kiosk only. -->

@@ -59,6 +59,9 @@ class Box:
         self.answers = True
         self.stuck = False
         self.changes = []
+        self.services = []
+        self.listens = False
+        self.sources = [{"name": "out.monitor", "description": "Monitor"}, {"name": "mic.usb", "description": "USB mic"}]
         self.routes = "default via 192.168.1.1 dev eno1 proto dhcp src 192.168.1.20 metric 100\n"
         self.addr = "2: eno1    inet 192.168.1.20/24 brd 192.168.1.255 scope global dynamic eno1\n"
 
@@ -83,12 +86,19 @@ class Box:
     def run(self, cmd, user=None, timeout=15, stdin=None):
         if cmd[0] == "ip":
             return self.routes if "route" in cmd else self.addr
+        if cmd[0] == "systemctl":
+            self.services.append(cmd[2:])
+            if cmd[2] in ("restart", "disable"):
+                self.listens = cmd[2] == "restart"
+            return ("active" if self.listens else "inactive") + "\n" if cmd[2] == "is-active" else ""
         if cmd[0] != "pactl" or not self.answers:
             return None
         if cmd[1] == "-f":
-            return json.dumps({"cards": self.cards, "sinks": self.sinks(), "sink-inputs": []}[cmd[4]])
+            return json.dumps({"cards": self.cards, "sinks": self.sinks(), "sink-inputs": [], "sources": self.sources}[cmd[4]])
         if cmd[1] == "get-default-sink":
             return self.default + "\n"
+        if cmd[1] == "get-default-source":
+            return "mic.usb\n"
         self.changes.append(cmd[1:])
         if self.stuck:
             return ""
@@ -131,6 +141,38 @@ class BoxControlTest(unittest.TestCase):
     def marker(self):
         file = Path(self.state, "sound-chosen")
         return file.read_text(encoding="utf-8") if file.exists() else None
+
+    def test_voice_goes_on_with_a_key_of_its_own_and_off_keeps_the_key(self):
+        self.assertFalse(self.look()["voice"]["available"], "no wake word program on this box")
+        venv = os.path.join(self.state, "venv")
+        os.makedirs(os.path.join(venv, "bin"))
+        Path(venv, "bin", "python").write_text("", encoding="utf-8")
+        self.bc.VOICE_VENV = venv
+        self.bc.SCREEN_CONF = os.path.join(self.state, "kiosk.conf")
+        Path(self.bc.SCREEN_CONF).write_text("KIOSK_USER=x\nNODE_URL=http://localhost:8090\n", encoding="utf-8")
+        seen = self.look()["voice"]
+        self.assertEqual((True, False, False, "USB mic", "Hey Jarvis"), (seen["available"], seen["on"], seen["has_key"], seen["mic"], seen["word"]))
+        key = "cga_" + "a" * 40
+        with mock.patch.object(self.bc.os, "chown", create=True):
+            self.ask(1, voice={"on": True, "key": key, "key_id": "11111111-2222-4333-8444-555555555555"})
+            seen = self.look()["voice"]
+        self.assertEqual((True, True, "11111111-2222-4333-8444-555555555555"), (seen["on"], seen["has_key"], seen["key_id"]))
+        conf = Path(self.state, ".config", "statecraft-voice")
+        self.assertEqual(key + "\n", Path(conf, "api_key").read_text(encoding="utf-8"))
+        said = json.loads(Path(conf, "settings.json").read_text(encoding="utf-8"))
+        self.assertEqual({"mode": "satellite", "api_url": "http://localhost:8090/api/v1/assistant/voice"}, said)
+        unit = Path(self.state, ".config", "systemd", "user", "statecraft-voice.service").read_text(encoding="utf-8")
+        self.assertIn("ExecStart=" + os.path.join(venv, "bin", "python") + " -u -m statecraft_voice", unit)
+        # The key is in no file of the app any more, and never in what the helper says.
+        self.assertNotIn(key, Path(self.dir, "ask.json").read_text(encoding="utf-8") + Path(self.dir, "seen.json").read_text(encoding="utf-8"))
+        # Off stops the program and keeps the key. On again needs no new key.
+        with mock.patch.object(self.bc.os, "chown", create=True):
+            self.ask(2, voice={"on": False})
+            seen = self.look()["voice"]
+            self.assertEqual((False, True), (seen["on"], seen["has_key"]))
+            self.ask(3, voice={"on": True})
+            self.assertTrue(self.look()["voice"]["on"])
+        self.assertEqual(key + "\n", Path(conf, "api_key").read_text(encoding="utf-8"))
 
     def test_the_hdmi_output_with_a_screen_is_chosen_one_time(self):
         seen = self.look()

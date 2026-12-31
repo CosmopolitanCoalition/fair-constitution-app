@@ -46,5 +46,8 @@ alsa-utils
 openssh-server
 sudo
 pulseaudio-utils
+# The voice of a box that listens: its wake word program is a Python environment, and its sounds play with ffplay.
+python3-venv
+ffmpeg
 wireplumber
 pipewire-pulse

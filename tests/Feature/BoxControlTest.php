@@ -417,4 +417,64 @@ class BoxControlTest extends TestCase
         $this->postJson(self::URL.'/listen', ['open' => false])->assertOk();
         $this->postJson(self::URL.'/knock', ['name' => 'pc', 'key' => self::PC])->assertStatus(409);
     }
+
+    public function test_the_owner_turns_listening_on_with_a_key_made_once_and_nobody_else_can(): void
+    {
+        Schema::dropIfExists('api_keys');
+        Schema::dropIfExists('device_pairings');
+        Schema::create('api_keys', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('user_id');
+            foreach (['name', 'key_hash', 'key_prefix', 'scopes'] as $c) {
+                $t->string($c);
+            }
+            foreach (['expires_at', 'last_used_at', 'revoked_at'] as $c) {
+                $t->timestampTz($c)->nullable();
+            }
+            $t->timestampsTz();
+        });
+        Schema::create('device_pairings', function ($t) {
+            $t->uuid('id')->primary();
+            foreach (['name', 'kind', 'code_hash', 'poll_hash', 'status'] as $c) {
+                $t->string($c);
+            }
+            $t->string('allowed')->nullable();
+            $t->uuid('user_id')->nullable();
+            $t->uuid('api_key_id')->nullable();
+            foreach (['expires_at', 'approved_at', 'paired_at'] as $c) {
+                $t->timestampTz($c)->nullable();
+            }
+            $t->timestampsTz();
+        });
+        $voice = ['available' => true, 'on' => false, 'has_key' => false, 'key_id' => '', 'mic' => 'USB mic', 'word' => 'Hey Jarvis'];
+        $this->helper([], ['voice' => $voice]);
+        $owner = $this->person(true);
+
+        $this->postJson(self::URL.'/voice', ['on' => true])->assertUnauthorized();
+        $this->actingAs($this->person(false))->postJson(self::URL.'/voice', ['on' => true])->assertForbidden();
+        $this->assertSame(0, DB::table('api_keys')->count());
+
+        $said = $this->actingAs($owner)->postJson(self::URL.'/voice', ['on' => true])->assertOk()
+            ->assertJsonPath('wanted.voice.on', true)->assertJsonPath('voice.mic', 'USB mic')->assertJsonMissingPath('voice.key_id');
+        $ask = $this->asked()['voice'];
+        $row = DB::table('api_keys')->first();
+        $this->assertSame([true, (string) $owner->id, hash('sha256', $ask['key']), $ask['key_id']], [$ask['on'], $row->user_id, $row->key_hash, $row->id]);
+        $this->assertSame(['assistant:voice'], json_decode($row->scopes, true));
+        $this->assertStringNotContainsString($ask['key'], $said->getContent());
+
+        // Off keeps the key, on again makes no second one.
+        $this->helper([], ['done' => 1, 'voice' => ['on' => true, 'has_key' => true, 'key_id' => $ask['key_id']] + $voice]);
+        $this->postJson(self::URL.'/voice', ['on' => false])->assertOk();
+        $this->assertSame(['on' => false], $this->asked()['voice']);
+        $this->helper([], ['done' => 2, 'voice' => ['has_key' => true, 'key_id' => $ask['key_id']] + $voice]);
+        $this->postJson(self::URL.'/voice', ['on' => true])->assertOk();
+        $this->assertSame(['on' => true], $this->asked()['voice']);
+        $this->assertSame(1, DB::table('api_keys')->whereNull('revoked_at')->count());
+
+        // A box with no microphone says so.
+        $this->helper([], ['done' => 3, 'voice' => ['mic' => ''] + $voice]);
+        $this->postJson(self::URL.'/voice', ['on' => true])->assertStatus(422);
+        Schema::drop('api_keys');
+        Schema::drop('device_pairings');
+    }
 }
