@@ -570,4 +570,6 @@ onBeforeUnmount(() => {
 </style>
 <style>
 html[data-film] :is(.app-header, .frame-spaces) { visibility: hidden; }
+html[data-film], html[data-film] :is(body, main, .app-main, .frame-main) { scrollbar-width: none; }
+html[data-film] ::-webkit-scrollbar { display: none; }
 </style>
