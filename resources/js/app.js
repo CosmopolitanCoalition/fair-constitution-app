@@ -6,6 +6,7 @@ import { startPhoneApp } from './lib/phoneApp.js';
 import { startScreenActs } from './lib/screenActs.js';
 import { startBuildWatch } from './lib/buildWatch.js';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
+import AppShellV2 from '@/Layouts/AppShellV2.vue';
 import DeviceShell from '@/Layouts/DeviceShell.vue';
 import NavigationProgress from '@/Components/Shell/NavigationProgress.vue';
 import BoxAway from '@/Components/Shell/BoxAway.vue';
@@ -58,6 +59,11 @@ createInertiaApp({
         /* DeviceShell is AppShellV2 for every session but one: a screen paired
            with the car layout gets the car frame (W-0549). */
         if (!('layout' in page.default)) {
+            page.default.layout = DeviceShell;
+        }
+        /* A page that names AppShellV2 gets the same frame. Two different frames would be built anew on the way
+           from one page to the other, and the player in the frame would stop and start again (operator, 2026-12-31). */
+        if (page.default.layout === AppShellV2) {
             page.default.layout = DeviceShell;
         }
         return page;

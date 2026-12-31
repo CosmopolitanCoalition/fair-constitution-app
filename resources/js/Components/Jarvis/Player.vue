@@ -2,8 +2,8 @@
 /*
  * The player of the display. A film opens over the whole screen, with one slim row of controls that goes
  * away while it plays. A song opens the same way. Small, it is the picture alone: a person drags it to any
- * place or behind an edge, and its controls show under it when they are wanted. Back closes a film, and
- * makes a song small. A picture opens large over the page.
+ * place or behind an edge, and its controls show under it when they are wanted. Back makes a film and a
+ * song small, and it plays on. The X closes it. One thing plays at a time (lib/oneMedia.js). A picture opens large over the page.
  * A video can have several sound tracks and caption languages. The choice is kept for the person.
  * A sound file plays on this screen or on the speaker the person chose under Sound settings.
  * The position of a film or a long sound file is saved for the person (W-0594), so another device
@@ -24,6 +24,7 @@ import { setSessionPosition, setSessionState, showOnSession, wireMediaSession } 
 import { mwkDuration } from '@/lib/mediaWorker';
 import { letSliderGo, pressSlider, sliderHeld } from '@/lib/sliderHold.js';
 import { boxVolume, loadBoxVolume, setBoxVolume } from '@/lib/boxVolume';
+import { wireOneMedia } from '@/lib/oneMedia';
 import { keepPlace, nearSide, readPlace, settle } from '@/lib/floatPlayer';
 
 const { t } = useI18n();
@@ -197,7 +198,7 @@ function applyStart() {
     if (at === filmTime()) return;
     if (live.value) liveFrom(at); else el.value.currentTime = at;
 }
-function onAudioReady(e) { applyVolume(); readInside(); length.value = e.target.duration || 0; applyStart(); sessionPosition(); }
+function onAudioReady(e) { if (stray(e)) return; applyVolume(); readInside(); length.value = e.target.duration || 0; applyStart(); sessionPosition(); }
 const onLeave = () => keep('leave', true);
 const onHidden = () => { if (document.visibilityState === 'hidden') keep('leave', true); };
 
@@ -250,7 +251,8 @@ function syncDub() {
     if (v.paused && !d.paused) d.pause();
     else if (!v.paused && d.paused) d.play()?.catch(() => {});
 }
-function ready() {
+function ready(e) {
+    if (stray(e)) return;
     applyVolume();
     readInside();
     length.value = live.value ? live.value.seconds : (el.value?.duration || 0);
@@ -315,15 +317,24 @@ function mute(on) {
     syncDub();
 }
 // A finished item is marked finished. Nothing more is saved for it unless the person plays it again.
-const ended = () => {
-    if (liveBroke()) return;
+const ended = e => {
+    if (stray(e) || liveBroke()) return;
     keep('ended'); last = null;
     // The next item of the list plays from its start, with no question and no controls on the screen.
     const next = player.autoplay ? nextItem() : null;
     if (!next) stir();
     else { between = true; if (tracked(next)) player.startAt = { path: next.path, at: 0 }; player.item = next; }
 };
-function onPlay() {
+/* An element that is not the one of the player now has no place on the screen and no controls, so it may not play
+   (Voyager, 2026-12-31: a film was read on for three minutes after it was closed). It is stopped at its first sign of life. */
+function stray(e) {
+    const m = e?.target;
+    if (!m || m === el.value || (m.isConnected && root.value?.contains(m))) return false;
+    hush(m);
+    return true;
+}
+function onPlay(e) {
+    if (stray(e)) return;
     player.playing = true; syncDub();
     // W-0730: Chromium keeps telling the system "Playing" after the second pause of an element that still has autoplay.
     // A headset toggle then pauses for ever and never plays again. The item has started, so the mark is no longer needed.
@@ -342,12 +353,14 @@ function onPause(e) {
     if (offer.value) stoodStill = true;
     keep('pause');
 }
-function onTime() {
+function onTime(e) {
+    if (stray(e)) return;
     if (el.value && !el.value.seeking) now.value = filmTime();
     syncDub();
     if (player.item && el.value) { last = { item: player.item, position: now.value, length: length.value || el.value.duration || 0 }; keep('tick'); }
 }
-function onVolume() {
+function onVolume(e) {
+    if (stray(e)) return;
     const v = el.value;
     if (!v) return;
     volume.value = v.volume;
@@ -403,11 +416,18 @@ watch(() => [!!player.item, player.full], ([open, full], [wasOpen, wasFull]) => 
 });
 /* The browser window can still grow to the whole screen (a computer, not the screen of a box). */
 const canGrow = () => !!document.fullscreenEnabled && !document.fullscreenElement && window.screen.height - window.innerHeight > 40;
-function goSmall() { showList.value = false; setFull(false); player.mini = true; }
-/* Back: the list closes first. A film closes, and its place is kept. A song plays on in the small size. */
+function goSmall() {
+    showList.value = false; setFull(false); player.mini = true;
+    // The focus goes back to the page, to the place the player was opened from.
+    const back = opener;
+    nextTick(() => { if (back?.isConnected) back.focus?.(); });
+}
+/* The X of the large size: it ends, also on a speaker, and its place is kept. */
+function shut() { if (remote.value) toSpeaker('stop'); setFull(false); closePlayer(); }
+/* Back: the list closes first. Then a film and a song do the same: they play on in the small size. */
 function leave() {
     if (showList.value) { showList.value = false; playBtn.value?.focus(); return; }
-    if (isVideo.value) { setFull(false); closePlayer(); } else goSmall();
+    goSmall();
 }
 function openList() {
     showList.value = !showList.value;
@@ -579,7 +599,9 @@ function spoken(e) {
         player.list = []; player.item = { path, kind, name: path.split('/').pop(), dir: false }; player.mini = false; player.full = kind !== 'image';
     } else stepItem(a === 'next' ? 1 : -1);
 }
+let unwireOne = () => {};
 onMounted(() => {
+    unwireOne = wireOneMedia();
     loadBoxVolume();
     window.addEventListener('jarvis:act', spoken);
     window.addEventListener('keydown', onKey);
@@ -594,6 +616,7 @@ onMounted(() => {
     document.addEventListener('visibilitychange', onHidden);
 });
 onBeforeUnmount(() => {
+    unwireOne();
     closeLive();
     window.removeEventListener('jarvis:act', spoken);
     window.removeEventListener('keydown', onKey);
@@ -608,7 +631,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <section v-if="player.item" ref="root" class="pl" 
+    <section v-if="player.item" ref="root" class="pl" data-media-set 
         :data-tv-layer="small ? null : ''" :data-tv-keys="player.full ? 'own' : null" :style="placeStyle" :inert="away || null"
         @pointerdown="grabStart" @pointermove="grabMove" @pointerup="grabEnd" @pointercancel="grabEnd" @dragstart.prevent
         :class="{ mini: small, away, moving, fresh, touched, song: isAudio, full: player.full, tucked, quiet: player.full && quiet && !mustShow }" :aria-label="player.item.name">
@@ -741,7 +764,7 @@ onBeforeUnmount(() => {
                 <button v-if="tracks.captions.length" type="button" class="pli" :aria-pressed="player.subs" :aria-label="t('c_personal.pl_subs')" :title="t('c_personal.pl_subs')" @click="subs(!player.subs)"><Icon name="captions" /></button>
                 <button v-if="canGrow()" type="button" class="pli" :aria-label="t('c_personal.mdp_full')" :title="t('c_personal.mdp_full')" @click="setFull(true)"><Icon name="fullscreen" /></button>
                 <button type="button" class="pli" :aria-label="t('c_personal.pl_small')" :title="t('c_personal.pl_small')" @click="goSmall"><Icon name="small-window" /></button>
-                <button type="button" class="pli" :aria-label="t('c_personal.md_close')" :title="t('c_personal.md_close')" @click="leave"><Icon name="x" /></button>
+                <button type="button" class="pli" :aria-label="t('c_personal.md_close')" :title="t('c_personal.md_close')" @click="shut"><Icon name="x" /></button>
             </div>
         </div>
 

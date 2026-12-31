@@ -513,7 +513,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <figure class="vplayer" :data-vplayer="activeVideo.id">
+    <figure class="vplayer" data-media-set :data-vplayer="activeVideo.id">
         <!-- W-0430: previous / film select / next — only with more than one film. -->
         <div v-if="hasPlaylist" class="vplayer-playlist">
             <button
