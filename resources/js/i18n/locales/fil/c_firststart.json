@@ -404,7 +404,6 @@
   "where_geo_denied": "Hindi ibinahagi ng device na ito ang lokasyon nito. Pumili ng ibang paraan.",
   "where_geo_insecure": "Sa secure na pahina (https) lamang ibinabahagi ng device na ito ang lokasyon nito. Hindi pa secure ang pahinang ito. I-type ang pangalan ng bayan mo, o magbigay ng mga coordinate.",
   "where_geo_unavailable": "Hindi matukoy ng device na ito kung nasaan ito. Pumili ng ibang paraan.",
-  "where_intro": "Walang lumalabas sa box na ito tungkol sa lugar mo.",
   "where_label_home": "Bahay",
   "where_label_label": "Ano ang tawag mo sa lugar na ito?",
   "where_label_need": "Mag-type ng pangalan para sa lugar na ito.",

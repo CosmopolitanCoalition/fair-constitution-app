@@ -218,7 +218,7 @@ const inputClass = 'min-h-14 text-xl rounded-xl border-2 border-gov-border bg-go
         <h1 ref="heading" tabindex="-1" class="text-3xl font-semibold text-gov-fg">
             {{ first ? t('c_firststart.where_title_first') : t('c_firststart.where_title_more') }}
         </h1>
-        <p v-if="first" class="text-lg text-gov-fg-muted">{{ t('c_firststart.where_intro') }}</p>
+        <p v-if="first" class="text-lg text-gov-fg-muted">{{ t('c_firststart.where_intro_own') }}</p>
 
         <label class="grid gap-2">
             <span class="text-lg text-gov-fg">{{ t('c_firststart.where_label_label') }}</span>

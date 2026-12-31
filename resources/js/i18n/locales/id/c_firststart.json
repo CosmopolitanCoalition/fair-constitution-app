@@ -404,7 +404,6 @@
   "where_geo_denied": "Perangkat ini tidak membagikan lokasinya. Pilih cara lain.",
   "where_geo_insecure": "Perangkat ini membagikan lokasinya hanya dengan halaman aman (https). Halaman ini belum aman. Ketik nama kota Anda, atau masukkan koordinat.",
   "where_geo_unavailable": "Perangkat ini tidak dapat mengetahui lokasinya. Pilih cara lain.",
-  "where_intro": "Tidak ada informasi tentang tempat Anda yang keluar dari server ini.",
   "where_label_home": "Rumah",
   "where_label_label": "Apa sebutan Anda untuk tempat ini?",
   "where_label_need": "Ketik nama untuk tempat ini.",

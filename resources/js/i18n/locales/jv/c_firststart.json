@@ -404,7 +404,6 @@
   "where_geo_denied": "Piranti iki ora mbagekake lokasine. Pilih cara liya.",
   "where_geo_insecure": "Piranti iki mung mbagekake lokasine karo kaca sing aman (https). Kaca iki durung aman. Ketik jeneng kutha sampeyan, utawa wenehake koordinat.",
   "where_geo_unavailable": "Piranti iki ora bisa ngerti ana ing ngendi. Pilih cara liya.",
-  "where_intro": "Ora ana bab panggonan sampeyan sing metu saka server iki.",
   "where_label_home": "Omah",
   "where_label_label": "Panggonan iki sampeyan sebut apa?",
   "where_label_need": "Ketik jeneng kanggo panggonan iki.",

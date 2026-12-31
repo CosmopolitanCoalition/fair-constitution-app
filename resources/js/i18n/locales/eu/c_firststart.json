@@ -404,7 +404,6 @@
   "where_geo_denied": "Gailu honek ez du bere kokapena partekatu. Aukeratu beste modu bat.",
   "where_geo_insecure": "Gailu honek orri seguru batekin (https) bakarrik partekatzen du bere kokapena. Orri hau ez da oraindik segurua. Idatzi zure herriaren izena, edo eman koordenatuak.",
   "where_geo_unavailable": "Gailu honek ezin du esan non dagoen. Aukeratu beste modu bat.",
-  "where_intro": "Zure lekuari buruzko ezer ez da zerbitzari honetatik ateratzen.",
   "where_label_home": "Etxea",
   "where_label_label": "Nola deitzen diozu leku honi?",
   "where_label_need": "Idatzi izen bat leku honentzat.",

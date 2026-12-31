@@ -404,7 +404,6 @@
   "where_geo_denied": "Kjo pajisje nuk e ndau vendndodhjen e saj. Zgjidhni një mënyrë tjetër.",
   "where_geo_insecure": "Kjo pajisje e ndan vendndodhjen e saj vetëm me një faqe të sigurt (https). Kjo faqe nuk është ende e sigurt. Shkruani emrin e qytetit tuaj, ose jepni koordinatat.",
   "where_geo_unavailable": "Kjo pajisje nuk mund të tregojë se ku është. Zgjidhni një mënyrë tjetër.",
-  "where_intro": "Asgjë për vendin tuaj nuk del nga ky server.",
   "where_label_home": "Shtëpia",
   "where_label_label": "Si e quani këtë vend?",
   "where_label_need": "Shkruani një emër për këtë vend.",

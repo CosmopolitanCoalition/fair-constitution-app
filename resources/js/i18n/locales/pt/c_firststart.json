@@ -404,7 +404,6 @@
   "where_geo_denied": "Este dispositivo não compartilhou a localização. Escolha outra forma.",
   "where_geo_insecure": "Este dispositivo só compartilha a localização com uma página segura (https). Esta página ainda não é segura. Digite o nome da sua cidade ou informe as coordenadas.",
   "where_geo_unavailable": "Este dispositivo não consegue saber onde está. Escolha outra forma.",
-  "where_intro": "Nada sobre o seu lugar sai deste equipamento.",
   "where_label_home": "Casa",
   "where_label_label": "Como chama este lugar?",
   "where_label_need": "Digite um nome para este lugar.",

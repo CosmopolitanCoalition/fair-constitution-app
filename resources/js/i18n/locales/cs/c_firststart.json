@@ -404,7 +404,6 @@
   "where_geo_denied": "Toto zařízení svou polohu nesdělilo. Vyberte jiný způsob.",
   "where_geo_insecure": "Toto zařízení sděluje svou polohu jen zabezpečené stránce (https). Tato stránka zatím zabezpečená není. Zadejte název své obce, nebo souřadnice.",
   "where_geo_unavailable": "Toto zařízení neumí zjistit, kde je. Vyberte jiný způsob.",
-  "where_intro": "Nic o vašem místě neopustí tento server.",
   "where_label_home": "Domov",
   "where_label_label": "Jak tomuto místu říkáte?",
   "where_label_need": "Zadejte název tohoto místa.",

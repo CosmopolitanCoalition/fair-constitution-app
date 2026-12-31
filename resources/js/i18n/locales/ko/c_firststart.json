@@ -404,7 +404,6 @@
   "where_geo_denied": "이 기기가 위치를 공유하지 않았습니다. 다른 방법을 고르세요.",
   "where_geo_insecure": "이 기기는 보안 페이지(https)에만 위치를 공유합니다. 이 페이지는 아직 보안 페이지가 아닙니다. 사는 도시 이름을 입력하거나 좌표를 알려 주세요.",
   "where_geo_unavailable": "이 기기는 위치를 알 수 없습니다. 다른 방법을 고르세요.",
-  "where_intro": "장소에 관한 정보는 이 박스 밖으로 나가지 않습니다.",
   "where_label_home": "집",
   "where_label_label": "이 장소를 뭐라고 부르나요?",
   "where_label_need": "이 장소의 이름을 입력하세요.",

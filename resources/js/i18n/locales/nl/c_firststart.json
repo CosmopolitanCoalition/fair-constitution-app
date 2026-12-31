@@ -404,7 +404,6 @@
   "where_geo_denied": "Dit apparaat heeft zijn locatie niet gedeeld. Kies een andere manier.",
   "where_geo_insecure": "Dit apparaat deelt zijn locatie alleen met een beveiligde pagina (https). Deze pagina is nog niet beveiligd. Typ de naam van je woonplaats of geef coördinaten op.",
   "where_geo_unavailable": "Dit apparaat kan niet bepalen waar het is. Kies een andere manier.",
-  "where_intro": "Niets over jouw plaats verlaat deze box.",
   "where_label_home": "Thuis",
   "where_label_label": "Hoe noem je deze plaats?",
   "where_label_need": "Typ een naam voor deze plaats.",

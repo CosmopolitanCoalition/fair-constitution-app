@@ -404,7 +404,6 @@
   "where_geo_denied": "Ez az eszköz nem osztotta meg a helyét. Válasszon más módot.",
   "where_geo_insecure": "Ez az eszköz csak biztonságos oldallal (https) osztja meg a helyét. Ez az oldal még nem biztonságos. Írja be a települése nevét, vagy adjon meg koordinátákat.",
   "where_geo_unavailable": "Ez az eszköz nem tudja megállapítani, hol van. Válasszon más módot.",
-  "where_intro": "A helyéről semmi nem hagyja el ezt a szervert.",
   "where_label_home": "Otthon",
   "where_label_label": "Hogyan nevezi ezt a helyet?",
   "where_label_need": "Írjon be egy nevet ennek a helynek.",

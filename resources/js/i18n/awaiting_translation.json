@@ -2,7 +2,7 @@
   "note": "Made by scripts/i18n/awaiting.mjs. English text that waits for a translation; it renders as the English fallback until then. \"finished\" names each finished language and what it lacks since then. \"waiting\" names what the other languages lack. Do not edit by hand.",
   "finished": {
     "af": {
-      "texts": 38,
+      "texts": 39,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -13,6 +13,7 @@
           "size_light",
           "size_light_desc",
           "voice_getting",
+          "where_intro_own",
           "where_mode_same",
           "who_known_body",
           "who_known_no",
@@ -55,7 +56,7 @@
       ]
     },
     "am": {
-      "texts": 38,
+      "texts": 39,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -66,6 +67,7 @@
           "size_light",
           "size_light_desc",
           "voice_getting",
+          "where_intro_own",
           "where_mode_same",
           "who_known_body",
           "who_known_no",
@@ -108,7 +110,7 @@
       ]
     },
     "ar": {
-      "texts": 38,
+      "texts": 39,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -119,6 +121,7 @@
           "size_light",
           "size_light_desc",
           "voice_getting",
+          "where_intro_own",
           "where_mode_same",
           "who_known_body",
           "who_known_no",
@@ -161,7 +164,7 @@
       ]
     },
     "az": {
-      "texts": 38,
+      "texts": 39,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -172,6 +175,7 @@
           "size_light",
           "size_light_desc",
           "voice_getting",
+          "where_intro_own",
           "where_mode_same",
           "who_known_body",
           "who_known_no",
@@ -214,7 +218,7 @@
       ]
     },
     "bg": {
-      "texts": 38,
+      "texts": 39,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -225,6 +229,7 @@
           "size_light",
           "size_light_desc",
           "voice_getting",
+          "where_intro_own",
           "where_mode_same",
           "who_known_body",
           "who_known_no",
@@ -267,7 +272,7 @@
       ]
     },
     "bn": {
-      "texts": 38,
+      "texts": 39,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -278,6 +283,7 @@
           "size_light",
           "size_light_desc",
           "voice_getting",
+          "where_intro_own",
           "where_mode_same",
           "who_known_body",
           "who_known_no",
@@ -320,7 +326,7 @@
       ]
     },
     "bs": {
-      "texts": 38,
+      "texts": 39,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -331,6 +337,7 @@
           "size_light",
           "size_light_desc",
           "voice_getting",
+          "where_intro_own",
           "where_mode_same",
           "who_known_body",
           "who_known_no",
@@ -373,7 +380,7 @@
       ]
     },
     "ca": {
-      "texts": 38,
+      "texts": 39,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -384,6 +391,7 @@
           "size_light",
           "size_light_desc",
           "voice_getting",
+          "where_intro_own",
           "where_mode_same",
           "who_known_body",
           "who_known_no",
@@ -426,7 +434,7 @@
       ]
     },
     "cs": {
-      "texts": 38,
+      "texts": 39,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -437,6 +445,7 @@
           "size_light",
           "size_light_desc",
           "voice_getting",
+          "where_intro_own",
           "where_mode_same",
           "who_known_body",
           "who_known_no",
@@ -479,7 +488,7 @@
       ]
     },
     "cy": {
-      "texts": 38,
+      "texts": 39,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -490,6 +499,7 @@
           "size_light",
           "size_light_desc",
           "voice_getting",
+          "where_intro_own",
           "where_mode_same",
           "who_known_body",
           "who_known_no",
@@ -532,7 +542,7 @@
       ]
     },
     "da": {
-      "texts": 38,
+      "texts": 39,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -543,6 +553,7 @@
           "size_light",
           "size_light_desc",
           "voice_getting",
+          "where_intro_own",
           "where_mode_same",
           "who_known_body",
           "who_known_no",
@@ -585,7 +596,7 @@
       ]
     },
     "de": {
-      "texts": 38,
+      "texts": 39,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -596,6 +607,7 @@
           "size_light",
           "size_light_desc",
           "voice_getting",
+          "where_intro_own",
           "where_mode_same",
           "who_known_body",
           "who_known_no",
@@ -638,7 +650,7 @@
       ]
     },
     "el": {
-      "texts": 38,
+      "texts": 39,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -649,6 +661,7 @@
           "size_light",
           "size_light_desc",
           "voice_getting",
+          "where_intro_own",
           "where_mode_same",
           "who_known_body",
           "who_known_no",
@@ -691,7 +704,7 @@
       ]
     },
     "es": {
-      "texts": 38,
+      "texts": 39,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -702,6 +715,7 @@
           "size_light",
           "size_light_desc",
           "voice_getting",
+          "where_intro_own",
           "where_mode_same",
           "who_known_body",
           "who_known_no",
@@ -744,7 +758,7 @@
       ]
     },
     "et": {
-      "texts": 38,
+      "texts": 39,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -755,6 +769,7 @@
           "size_light",
           "size_light_desc",
           "voice_getting",
+          "where_intro_own",
           "where_mode_same",
           "who_known_body",
           "who_known_no",
@@ -797,7 +812,7 @@
       ]
     },
     "eu": {
-      "texts": 38,
+      "texts": 39,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -808,6 +823,7 @@
           "size_light",
           "size_light_desc",
           "voice_getting",
+          "where_intro_own",
           "where_mode_same",
           "who_known_body",
           "who_known_no",
@@ -850,7 +866,7 @@
       ]
     },
     "fa": {
-      "texts": 38,
+      "texts": 39,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -861,6 +877,7 @@
           "size_light",
           "size_light_desc",
           "voice_getting",
+          "where_intro_own",
           "where_mode_same",
           "who_known_body",
           "who_known_no",
@@ -903,7 +920,7 @@
       ]
     },
     "fi": {
-      "texts": 38,
+      "texts": 39,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -914,6 +931,7 @@
           "size_light",
           "size_light_desc",
           "voice_getting",
+          "where_intro_own",
           "where_mode_same",
           "who_known_body",
           "who_known_no",
@@ -956,7 +974,7 @@
       ]
     },
     "fil": {
-      "texts": 38,
+      "texts": 39,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -967,6 +985,7 @@
           "size_light",
           "size_light_desc",
           "voice_getting",
+          "where_intro_own",
           "where_mode_same",
           "who_known_body",
           "who_known_no",
@@ -1009,7 +1028,7 @@
       ]
     },
     "fr": {
-      "texts": 38,
+      "texts": 39,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1020,6 +1039,7 @@
           "size_light",
           "size_light_desc",
           "voice_getting",
+          "where_intro_own",
           "where_mode_same",
           "who_known_body",
           "who_known_no",
@@ -1062,7 +1082,7 @@
       ]
     },
     "ga": {
-      "texts": 38,
+      "texts": 39,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1073,6 +1093,7 @@
           "size_light",
           "size_light_desc",
           "voice_getting",
+          "where_intro_own",
           "where_mode_same",
           "who_known_body",
           "who_known_no",
@@ -1115,7 +1136,7 @@
       ]
     },
     "gl": {
-      "texts": 38,
+      "texts": 39,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1126,6 +1147,7 @@
           "size_light",
           "size_light_desc",
           "voice_getting",
+          "where_intro_own",
           "where_mode_same",
           "who_known_body",
           "who_known_no",
@@ -1168,7 +1190,7 @@
       ]
     },
     "gu": {
-      "texts": 38,
+      "texts": 39,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1179,6 +1201,7 @@
           "size_light",
           "size_light_desc",
           "voice_getting",
+          "where_intro_own",
           "where_mode_same",
           "who_known_body",
           "who_known_no",
@@ -1221,7 +1244,7 @@
       ]
     },
     "he": {
-      "texts": 38,
+      "texts": 39,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1232,6 +1255,7 @@
           "size_light",
           "size_light_desc",
           "voice_getting",
+          "where_intro_own",
           "where_mode_same",
           "who_known_body",
           "who_known_no",
@@ -1274,7 +1298,7 @@
       ]
     },
     "hi": {
-      "texts": 38,
+      "texts": 39,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1285,6 +1309,7 @@
           "size_light",
           "size_light_desc",
           "voice_getting",
+          "where_intro_own",
           "where_mode_same",
           "who_known_body",
           "who_known_no",
@@ -1327,7 +1352,7 @@
       ]
     },
     "hr": {
-      "texts": 38,
+      "texts": 39,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1338,6 +1363,7 @@
           "size_light",
           "size_light_desc",
           "voice_getting",
+          "where_intro_own",
           "where_mode_same",
           "who_known_body",
           "who_known_no",
@@ -1380,7 +1406,7 @@
       ]
     },
     "hu": {
-      "texts": 38,
+      "texts": 39,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1391,6 +1417,7 @@
           "size_light",
           "size_light_desc",
           "voice_getting",
+          "where_intro_own",
           "where_mode_same",
           "who_known_body",
           "who_known_no",
@@ -1433,7 +1460,7 @@
       ]
     },
     "hy": {
-      "texts": 38,
+      "texts": 39,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1444,6 +1471,7 @@
           "size_light",
           "size_light_desc",
           "voice_getting",
+          "where_intro_own",
           "where_mode_same",
           "who_known_body",
           "who_known_no",
@@ -1486,7 +1514,7 @@
       ]
     },
     "id": {
-      "texts": 38,
+      "texts": 39,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1497,6 +1525,7 @@
           "size_light",
           "size_light_desc",
           "voice_getting",
+          "where_intro_own",
           "where_mode_same",
           "who_known_body",
           "who_known_no",
@@ -1539,7 +1568,7 @@
       ]
     },
     "is": {
-      "texts": 38,
+      "texts": 39,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1550,6 +1579,7 @@
           "size_light",
           "size_light_desc",
           "voice_getting",
+          "where_intro_own",
           "where_mode_same",
           "who_known_body",
           "who_known_no",
@@ -1592,7 +1622,7 @@
       ]
     },
     "it": {
-      "texts": 38,
+      "texts": 39,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1603,6 +1633,7 @@
           "size_light",
           "size_light_desc",
           "voice_getting",
+          "where_intro_own",
           "where_mode_same",
           "who_known_body",
           "who_known_no",
@@ -1645,7 +1676,7 @@
       ]
     },
     "ja": {
-      "texts": 38,
+      "texts": 39,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1656,6 +1687,7 @@
           "size_light",
           "size_light_desc",
           "voice_getting",
+          "where_intro_own",
           "where_mode_same",
           "who_known_body",
           "who_known_no",
@@ -1698,7 +1730,7 @@
       ]
     },
     "jv": {
-      "texts": 38,
+      "texts": 39,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1709,6 +1741,7 @@
           "size_light",
           "size_light_desc",
           "voice_getting",
+          "where_intro_own",
           "where_mode_same",
           "who_known_body",
           "who_known_no",
@@ -1751,7 +1784,7 @@
       ]
     },
     "ka": {
-      "texts": 38,
+      "texts": 39,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1762,6 +1795,7 @@
           "size_light",
           "size_light_desc",
           "voice_getting",
+          "where_intro_own",
           "where_mode_same",
           "who_known_body",
           "who_known_no",
@@ -1804,7 +1838,7 @@
       ]
     },
     "kk": {
-      "texts": 38,
+      "texts": 39,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1815,6 +1849,7 @@
           "size_light",
           "size_light_desc",
           "voice_getting",
+          "where_intro_own",
           "where_mode_same",
           "who_known_body",
           "who_known_no",
@@ -1857,7 +1892,7 @@
       ]
     },
     "km": {
-      "texts": 38,
+      "texts": 39,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1868,6 +1903,7 @@
           "size_light",
           "size_light_desc",
           "voice_getting",
+          "where_intro_own",
           "where_mode_same",
           "who_known_body",
           "who_known_no",
@@ -1910,7 +1946,7 @@
       ]
     },
     "kn": {
-      "texts": 38,
+      "texts": 39,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1921,6 +1957,7 @@
           "size_light",
           "size_light_desc",
           "voice_getting",
+          "where_intro_own",
           "where_mode_same",
           "who_known_body",
           "who_known_no",
@@ -1963,7 +2000,7 @@
       ]
     },
     "ko": {
-      "texts": 38,
+      "texts": 39,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1974,6 +2011,7 @@
           "size_light",
           "size_light_desc",
           "voice_getting",
+          "where_intro_own",
           "where_mode_same",
           "who_known_body",
           "who_known_no",
@@ -2016,7 +2054,7 @@
       ]
     },
     "lo": {
-      "texts": 38,
+      "texts": 39,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2027,6 +2065,7 @@
           "size_light",
           "size_light_desc",
           "voice_getting",
+          "where_intro_own",
           "where_mode_same",
           "who_known_body",
           "who_known_no",
@@ -2069,7 +2108,7 @@
       ]
     },
     "lt": {
-      "texts": 38,
+      "texts": 39,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2080,6 +2119,7 @@
           "size_light",
           "size_light_desc",
           "voice_getting",
+          "where_intro_own",
           "where_mode_same",
           "who_known_body",
           "who_known_no",
@@ -2122,7 +2162,7 @@
       ]
     },
     "lv": {
-      "texts": 38,
+      "texts": 39,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2133,6 +2173,7 @@
           "size_light",
           "size_light_desc",
           "voice_getting",
+          "where_intro_own",
           "where_mode_same",
           "who_known_body",
           "who_known_no",
@@ -2175,7 +2216,7 @@
       ]
     },
     "mk": {
-      "texts": 38,
+      "texts": 39,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2186,6 +2227,7 @@
           "size_light",
           "size_light_desc",
           "voice_getting",
+          "where_intro_own",
           "where_mode_same",
           "who_known_body",
           "who_known_no",
@@ -2228,7 +2270,7 @@
       ]
     },
     "ml": {
-      "texts": 38,
+      "texts": 39,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2239,6 +2281,7 @@
           "size_light",
           "size_light_desc",
           "voice_getting",
+          "where_intro_own",
           "where_mode_same",
           "who_known_body",
           "who_known_no",
@@ -2281,7 +2324,7 @@
       ]
     },
     "mn": {
-      "texts": 38,
+      "texts": 39,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2292,6 +2335,7 @@
           "size_light",
           "size_light_desc",
           "voice_getting",
+          "where_intro_own",
           "where_mode_same",
           "who_known_body",
           "who_known_no",
@@ -2334,7 +2378,7 @@
       ]
     },
     "mr": {
-      "texts": 38,
+      "texts": 39,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2345,6 +2389,7 @@
           "size_light",
           "size_light_desc",
           "voice_getting",
+          "where_intro_own",
           "where_mode_same",
           "who_known_body",
           "who_known_no",
@@ -2387,7 +2432,7 @@
       ]
     },
     "ms": {
-      "texts": 38,
+      "texts": 39,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2398,6 +2443,7 @@
           "size_light",
           "size_light_desc",
           "voice_getting",
+          "where_intro_own",
           "where_mode_same",
           "who_known_body",
           "who_known_no",
@@ -2440,7 +2486,7 @@
       ]
     },
     "mt": {
-      "texts": 38,
+      "texts": 39,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2451,6 +2497,7 @@
           "size_light",
           "size_light_desc",
           "voice_getting",
+          "where_intro_own",
           "where_mode_same",
           "who_known_body",
           "who_known_no",
@@ -2493,7 +2540,7 @@
       ]
     },
     "my": {
-      "texts": 38,
+      "texts": 39,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2504,6 +2551,7 @@
           "size_light",
           "size_light_desc",
           "voice_getting",
+          "where_intro_own",
           "where_mode_same",
           "who_known_body",
           "who_known_no",
@@ -2546,7 +2594,7 @@
       ]
     },
     "ne": {
-      "texts": 38,
+      "texts": 39,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2557,6 +2605,7 @@
           "size_light",
           "size_light_desc",
           "voice_getting",
+          "where_intro_own",
           "where_mode_same",
           "who_known_body",
           "who_known_no",
@@ -2599,7 +2648,7 @@
       ]
     },
     "nl": {
-      "texts": 38,
+      "texts": 39,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2610,6 +2659,7 @@
           "size_light",
           "size_light_desc",
           "voice_getting",
+          "where_intro_own",
           "where_mode_same",
           "who_known_body",
           "who_known_no",
@@ -2652,7 +2702,7 @@
       ]
     },
     "no": {
-      "texts": 38,
+      "texts": 39,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2663,6 +2713,7 @@
           "size_light",
           "size_light_desc",
           "voice_getting",
+          "where_intro_own",
           "where_mode_same",
           "who_known_body",
           "who_known_no",
@@ -2705,7 +2756,7 @@
       ]
     },
     "pl": {
-      "texts": 38,
+      "texts": 39,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2716,6 +2767,7 @@
           "size_light",
           "size_light_desc",
           "voice_getting",
+          "where_intro_own",
           "where_mode_same",
           "who_known_body",
           "who_known_no",
@@ -2758,7 +2810,7 @@
       ]
     },
     "ps": {
-      "texts": 38,
+      "texts": 39,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2769,6 +2821,7 @@
           "size_light",
           "size_light_desc",
           "voice_getting",
+          "where_intro_own",
           "where_mode_same",
           "who_known_body",
           "who_known_no",
@@ -2811,7 +2864,7 @@
       ]
     },
     "pt": {
-      "texts": 38,
+      "texts": 39,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2822,6 +2875,7 @@
           "size_light",
           "size_light_desc",
           "voice_getting",
+          "where_intro_own",
           "where_mode_same",
           "who_known_body",
           "who_known_no",
@@ -2864,7 +2918,7 @@
       ]
     },
     "ro": {
-      "texts": 38,
+      "texts": 39,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2875,6 +2929,7 @@
           "size_light",
           "size_light_desc",
           "voice_getting",
+          "where_intro_own",
           "where_mode_same",
           "who_known_body",
           "who_known_no",
@@ -2917,7 +2972,7 @@
       ]
     },
     "ru": {
-      "texts": 38,
+      "texts": 39,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2928,6 +2983,7 @@
           "size_light",
           "size_light_desc",
           "voice_getting",
+          "where_intro_own",
           "where_mode_same",
           "who_known_body",
           "who_known_no",
@@ -2970,7 +3026,7 @@
       ]
     },
     "si": {
-      "texts": 38,
+      "texts": 39,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2981,6 +3037,7 @@
           "size_light",
           "size_light_desc",
           "voice_getting",
+          "where_intro_own",
           "where_mode_same",
           "who_known_body",
           "who_known_no",
@@ -3023,7 +3080,7 @@
       ]
     },
     "sk": {
-      "texts": 38,
+      "texts": 39,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3034,6 +3091,7 @@
           "size_light",
           "size_light_desc",
           "voice_getting",
+          "where_intro_own",
           "where_mode_same",
           "who_known_body",
           "who_known_no",
@@ -3076,7 +3134,7 @@
       ]
     },
     "sl": {
-      "texts": 38,
+      "texts": 39,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3087,6 +3145,7 @@
           "size_light",
           "size_light_desc",
           "voice_getting",
+          "where_intro_own",
           "where_mode_same",
           "who_known_body",
           "who_known_no",
@@ -3129,7 +3188,7 @@
       ]
     },
     "so": {
-      "texts": 38,
+      "texts": 39,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3140,6 +3199,7 @@
           "size_light",
           "size_light_desc",
           "voice_getting",
+          "where_intro_own",
           "where_mode_same",
           "who_known_body",
           "who_known_no",
@@ -3182,7 +3242,7 @@
       ]
     },
     "sq": {
-      "texts": 38,
+      "texts": 39,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3193,6 +3253,7 @@
           "size_light",
           "size_light_desc",
           "voice_getting",
+          "where_intro_own",
           "where_mode_same",
           "who_known_body",
           "who_known_no",
@@ -3235,7 +3296,7 @@
       ]
     },
     "sr": {
-      "texts": 38,
+      "texts": 39,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3246,6 +3307,7 @@
           "size_light",
           "size_light_desc",
           "voice_getting",
+          "where_intro_own",
           "where_mode_same",
           "who_known_body",
           "who_known_no",
@@ -3288,7 +3350,7 @@
       ]
     },
     "su": {
-      "texts": 38,
+      "texts": 39,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3299,6 +3361,7 @@
           "size_light",
           "size_light_desc",
           "voice_getting",
+          "where_intro_own",
           "where_mode_same",
           "who_known_body",
           "who_known_no",
@@ -3341,7 +3404,7 @@
       ]
     },
     "sv": {
-      "texts": 38,
+      "texts": 39,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3352,6 +3415,7 @@
           "size_light",
           "size_light_desc",
           "voice_getting",
+          "where_intro_own",
           "where_mode_same",
           "who_known_body",
           "who_known_no",
@@ -3394,7 +3458,7 @@
       ]
     },
     "sw": {
-      "texts": 38,
+      "texts": 39,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3405,6 +3469,7 @@
           "size_light",
           "size_light_desc",
           "voice_getting",
+          "where_intro_own",
           "where_mode_same",
           "who_known_body",
           "who_known_no",
@@ -3447,7 +3512,7 @@
       ]
     },
     "ta": {
-      "texts": 38,
+      "texts": 39,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3458,6 +3523,7 @@
           "size_light",
           "size_light_desc",
           "voice_getting",
+          "where_intro_own",
           "where_mode_same",
           "who_known_body",
           "who_known_no",
@@ -3500,7 +3566,7 @@
       ]
     },
     "te": {
-      "texts": 38,
+      "texts": 39,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3511,6 +3577,7 @@
           "size_light",
           "size_light_desc",
           "voice_getting",
+          "where_intro_own",
           "where_mode_same",
           "who_known_body",
           "who_known_no",
@@ -3553,7 +3620,7 @@
       ]
     },
     "th": {
-      "texts": 38,
+      "texts": 39,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3564,6 +3631,7 @@
           "size_light",
           "size_light_desc",
           "voice_getting",
+          "where_intro_own",
           "where_mode_same",
           "who_known_body",
           "who_known_no",
@@ -3606,7 +3674,7 @@
       ]
     },
     "tr": {
-      "texts": 38,
+      "texts": 39,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3617,6 +3685,7 @@
           "size_light",
           "size_light_desc",
           "voice_getting",
+          "where_intro_own",
           "where_mode_same",
           "who_known_body",
           "who_known_no",
@@ -3659,7 +3728,7 @@
       ]
     },
     "uk": {
-      "texts": 38,
+      "texts": 39,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3670,6 +3739,7 @@
           "size_light",
           "size_light_desc",
           "voice_getting",
+          "where_intro_own",
           "where_mode_same",
           "who_known_body",
           "who_known_no",
@@ -3712,7 +3782,7 @@
       ]
     },
     "ur": {
-      "texts": 38,
+      "texts": 39,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3723,6 +3793,7 @@
           "size_light",
           "size_light_desc",
           "voice_getting",
+          "where_intro_own",
           "where_mode_same",
           "who_known_body",
           "who_known_no",
@@ -3765,7 +3836,7 @@
       ]
     },
     "uz": {
-      "texts": 38,
+      "texts": 39,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3776,6 +3847,7 @@
           "size_light",
           "size_light_desc",
           "voice_getting",
+          "where_intro_own",
           "where_mode_same",
           "who_known_body",
           "who_known_no",
@@ -3818,7 +3890,7 @@
       ]
     },
     "vi": {
-      "texts": 38,
+      "texts": 39,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3829,6 +3901,7 @@
           "size_light",
           "size_light_desc",
           "voice_getting",
+          "where_intro_own",
           "where_mode_same",
           "who_known_body",
           "who_known_no",
@@ -3871,7 +3944,7 @@
       ]
     },
     "zh-Hans": {
-      "texts": 38,
+      "texts": 39,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3882,6 +3955,7 @@
           "size_light",
           "size_light_desc",
           "voice_getting",
+          "where_intro_own",
           "where_mode_same",
           "who_known_body",
           "who_known_no",
@@ -3924,7 +3998,7 @@
       ]
     },
     "zu": {
-      "texts": 38,
+      "texts": 39,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3935,6 +4009,7 @@
           "size_light",
           "size_light_desc",
           "voice_getting",
+          "where_intro_own",
           "where_mode_same",
           "who_known_body",
           "who_known_no",

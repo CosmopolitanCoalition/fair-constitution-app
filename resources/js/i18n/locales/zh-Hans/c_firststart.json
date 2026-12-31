@@ -404,7 +404,6 @@
   "where_geo_denied": "这台设备没有分享位置。请选择其他方式。",
   "where_geo_insecure": "这台设备只向安全页面（https）分享位置。这个页面还不安全。请输入你所在城镇的名称，或提供坐标。",
   "where_geo_unavailable": "这台设备无法确定自己的位置。请选择其他方式。",
-  "where_intro": "你的地点信息不会离开这台主机。",
   "where_label_home": "家",
   "where_label_label": "你怎么称呼这个地点？",
   "where_label_need": "输入这个地点的名称。",

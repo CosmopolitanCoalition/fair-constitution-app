@@ -404,7 +404,6 @@
   "where_geo_denied": "See seade ei jaganud oma asukohta. Vali mõni muu viis.",
   "where_geo_insecure": "See seade jagab oma asukohta ainult turvalise lehega (https). See leht ei ole veel turvaline. Kirjuta oma linna nimi või anna koordinaadid.",
   "where_geo_unavailable": "See seade ei oska öelda, kus see on. Vali mõni muu viis.",
-  "where_intro": "Mitte miski sinu koha kohta ei lahku sellest serverist.",
   "where_label_home": "Kodu",
   "where_label_label": "Kuidas sa seda kohta nimetad?",
   "where_label_need": "Kirjuta sellele kohale nimi.",

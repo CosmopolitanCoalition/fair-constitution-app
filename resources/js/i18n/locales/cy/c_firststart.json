@@ -404,7 +404,6 @@
   "where_geo_denied": "Ni rannodd y ddyfais hon ei lleoliad. Dewiswch ffordd arall.",
   "where_geo_insecure": "Dim ond gyda thudalen ddiogel (https) y mae'r ddyfais hon yn rhannu ei lleoliad. Nid yw'r dudalen hon yn ddiogel eto. Teipiwch enw eich tref, neu rhowch gyfesurynnau.",
   "where_geo_unavailable": "Ni all y ddyfais hon ddweud ble mae hi. Dewiswch ffordd arall.",
-  "where_intro": "Nid oes dim am eich lle yn gadael y gweinydd hwn.",
   "where_label_home": "Cartref",
   "where_label_label": "Beth yw eich enw chi ar y lle hwn?",
   "where_label_need": "Teipiwch enw i'r lle hwn.",

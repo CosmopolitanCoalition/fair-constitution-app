@@ -404,7 +404,6 @@
   "where_geo_denied": "Aquest dispositiu no ha compartit la ubicació. Tria una altra manera.",
   "where_geo_insecure": "Aquest dispositiu només comparteix la ubicació amb una pàgina segura (https). Aquesta pàgina encara no és segura. Escriu el nom del teu municipi, o dona les coordenades.",
   "where_geo_unavailable": "Aquest dispositiu no pot saber on és. Tria una altra manera.",
-  "where_intro": "Res sobre el teu lloc no surt d'aquest servidor.",
   "where_label_home": "Casa",
   "where_label_label": "Com en dius, d'aquest lloc?",
   "where_label_need": "Escriu un nom per a aquest lloc.",

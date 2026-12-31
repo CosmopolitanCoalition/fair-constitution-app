@@ -404,7 +404,6 @@
   "where_geo_denied": "Þetta tæki deildi ekki staðsetningu sinni. Veldu aðra leið.",
   "where_geo_insecure": "Þetta tæki deilir staðsetningu sinni aðeins með öruggri síðu (https). Þessi síða er ekki örugg enn. Skrifaðu nafnið á bænum þínum, eða gefðu upp hnit.",
   "where_geo_unavailable": "Þetta tæki getur ekki sagt hvar það er. Veldu aðra leið.",
-  "where_intro": "Ekkert um staðinn þinn fer af þessum netþjóni.",
   "where_label_home": "Heima",
   "where_label_label": "Hvað kallar þú þennan stað?",
   "where_label_need": "Skrifaðu nafn á þennan stað.",

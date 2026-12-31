@@ -404,7 +404,6 @@
   "where_geo_denied": "Tämä laite ei jakanut sijaintiaan. Valitse toinen tapa.",
   "where_geo_insecure": "Tämä laite jakaa sijaintinsa vain suojatulle sivulle (https). Tämä sivu ei ole vielä suojattu. Kirjoita kaupunkisi nimi tai anna koordinaatit.",
   "where_geo_unavailable": "Tämä laite ei pysty kertomaan, missä se on. Valitse toinen tapa.",
-  "where_intro": "Mikään tieto paikastasi ei lähde tältä palvelimelta.",
   "where_label_home": "Koti",
   "where_label_label": "Miksi kutsut tätä paikkaa?",
   "where_label_need": "Kirjoita tälle paikalle nimi.",

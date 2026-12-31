@@ -404,7 +404,6 @@
   "where_geo_denied": "Bu qurilma joylashuvini ulashmadi. Boshqa usulni tanlang.",
   "where_geo_insecure": "Bu qurilma joylashuvini faqat xavfsiz sahifaga (https) beradi. Bu sahifa hali xavfsiz emas. Shahringiz nomini yozing yoki koordinatalarni kiriting.",
   "where_geo_unavailable": "Bu qurilma qayerdaligini aniqlay olmaydi. Boshqa usulni tanlang.",
-  "where_intro": "Joyingiz haqidagi hech narsa bu serverdan tashqariga chiqmaydi.",
   "where_label_home": "Uy",
   "where_label_label": "Bu joyni nima deb ataysiz?",
   "where_label_need": "Bu joy uchun nom kiriting.",

@@ -404,7 +404,6 @@
   "where_geo_denied": "Šis įrenginys nepateikė savo buvimo vietos. Pasirinkite kitą būdą.",
   "where_geo_insecure": "Šis įrenginys savo buvimo vietą pateikia tik saugiam puslapiui (https). Šis puslapis dar nėra saugus. Įveskite savo miesto pavadinimą arba nurodykite koordinates.",
   "where_geo_unavailable": "Šis įrenginys negali nustatyti, kur yra. Pasirinkite kitą būdą.",
-  "where_intro": "Jokie duomenys apie jūsų vietą iš šio serverio neišeina.",
   "where_label_home": "Namai",
   "where_label_label": "Kaip vadinate šią vietą?",
   "where_label_need": "Įveskite šios vietos pavadinimą.",

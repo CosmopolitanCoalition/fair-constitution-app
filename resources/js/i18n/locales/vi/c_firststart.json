@@ -404,7 +404,6 @@
   "where_geo_denied": "Thiết bị này không chia sẻ vị trí. Chọn cách khác.",
   "where_geo_insecure": "Thiết bị này chỉ chia sẻ vị trí với trang bảo mật (https). Trang này chưa bảo mật. Hãy gõ tên thị trấn hoặc thành phố của bạn, hoặc nhập tọa độ.",
   "where_geo_unavailable": "Thiết bị này không biết mình đang ở đâu. Chọn cách khác.",
-  "where_intro": "Không có gì về nơi của bạn rời khỏi máy chủ này.",
   "where_label_home": "Nhà",
   "where_label_label": "Bạn gọi nơi này là gì?",
   "where_label_need": "Nhập tên cho nơi này.",

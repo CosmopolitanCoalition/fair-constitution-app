@@ -404,7 +404,6 @@
   "where_geo_denied": "Perangkat ieu teu ngabagikeun lokasina. Pilih cara séjén.",
   "where_geo_insecure": "Perangkat ieu ngabagikeun lokasina ngan ka kaca anu aman (https). Kaca ieu tacan aman. Ketik ngaran kota anjeun, atawa béré koordinat.",
   "where_geo_unavailable": "Perangkat ieu teu bisa nyaritakeun di mana ayana. Pilih cara séjén.",
-  "where_intro": "Teu aya ngeunaan tempat anjeun anu kaluar ti server ieu.",
   "where_label_home": "Imah",
   "where_label_label": "Anjeun nyebut tempat ieu naon?",
   "where_label_need": "Ketik ngaran pikeun tempat ieu.",

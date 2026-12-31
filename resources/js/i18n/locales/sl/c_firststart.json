@@ -404,7 +404,6 @@
   "where_geo_denied": "Ta naprava ni delila svoje lokacije. Izberite drug način.",
   "where_geo_insecure": "Ta naprava deli lokacijo samo z varno stranjo (https). Ta stran še ni varna. Vpišite ime svojega mesta ali navedite koordinate.",
   "where_geo_unavailable": "Ta naprava ne more ugotoviti, kje je. Izberite drug način.",
-  "where_intro": "Noben podatek o vašem kraju ne zapusti tega strežnika.",
   "where_label_home": "Dom",
   "where_label_label": "Kako pravite temu kraju?",
   "where_label_need": "Vpišite ime za ta kraj.",

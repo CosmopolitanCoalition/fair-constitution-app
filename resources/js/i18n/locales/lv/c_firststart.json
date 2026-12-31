@@ -404,7 +404,6 @@
   "where_geo_denied": "Šī ierīce nenorādīja savu atrašanās vietu. Izvēlieties citu veidu.",
   "where_geo_insecure": "Šī ierīce savu atrašanās vietu norāda tikai drošai lapai (https). Šī lapa vēl nav droša. Ierakstiet savas pilsētas nosaukumu vai norādiet koordinātas.",
   "where_geo_unavailable": "Šī ierīce nevar noteikt, kur tā atrodas. Izvēlieties citu veidu.",
-  "where_intro": "Nekas par jūsu vietu neatstāj šo serveri.",
   "where_label_home": "Mājas",
   "where_label_label": "Kā jūs saucat šo vietu?",
   "where_label_need": "Ierakstiet šīs vietas nosaukumu.",

@@ -404,7 +404,6 @@
   "where_geo_denied": "Ovaj uređaj nije podijelio svoju lokaciju. Odaberite drugi način.",
   "where_geo_insecure": "Ovaj uređaj dijeli svoju lokaciju samo sa sigurnom stranicom (https). Ova stranica još nije sigurna. Upišite naziv svojeg mjesta ili navedite koordinate.",
   "where_geo_unavailable": "Ovaj uređaj ne može odrediti gdje se nalazi. Odaberite drugi način.",
-  "where_intro": "Ništa o vašem mjestu ne napušta ovaj poslužitelj.",
   "where_label_home": "Kuća",
   "where_label_label": "Kako zovete ovo mjesto?",
   "where_label_need": "Upišite naziv ovog mjesta.",

@@ -404,7 +404,6 @@
   "where_geo_denied": "Denne enheten delte ikke posisjonen sin. Velg en annen måte.",
   "where_geo_insecure": "Denne enheten deler posisjonen sin bare med en sikker side (https). Denne siden er ikke sikker ennå. Skriv navnet på byen din, eller oppgi koordinater.",
   "where_geo_unavailable": "Denne enheten kan ikke finne ut hvor den er. Velg en annen måte.",
-  "where_intro": "Ingenting om stedet ditt forlater denne boksen.",
   "where_label_home": "Hjem",
   "where_label_label": "Hva kaller du dette stedet?",
   "where_label_need": "Skriv et navn på dette stedet.",

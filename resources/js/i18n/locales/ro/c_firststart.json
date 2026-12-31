@@ -404,7 +404,6 @@
   "where_geo_denied": "Acest dispozitiv nu și-a distribuit locația. Alege altă cale.",
   "where_geo_insecure": "Acest dispozitiv își transmite locația doar unei pagini securizate (https). Această pagină nu este încă securizată. Scrie numele localității tale sau dă coordonatele.",
   "where_geo_unavailable": "Acest dispozitiv nu poate spune unde se află. Alege altă cale.",
-  "where_intro": "Nimic despre locul tău nu părăsește acest server.",
   "where_label_home": "Acasă",
   "where_label_label": "Cum îi spui acestui loc?",
   "where_label_need": "Scrie un nume pentru acest loc.",

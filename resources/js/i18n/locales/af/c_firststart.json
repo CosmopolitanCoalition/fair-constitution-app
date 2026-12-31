@@ -404,7 +404,6 @@
   "where_geo_denied": "Hierdie toestel het nie sy ligging gedeel nie. Kies 'n ander manier.",
   "where_geo_insecure": "Hierdie toestel deel sy ligging net met 'n veilige bladsy (https). Hierdie bladsy is nog nie veilig nie. Tik die naam van jou dorp in, of gee koördinate.",
   "where_geo_unavailable": "Hierdie toestel kan nie sê waar dit is nie. Kies 'n ander manier.",
-  "where_intro": "Niks oor jou plek verlaat hierdie bediener nie.",
   "where_label_home": "Huis",
   "where_label_label": "Wat noem jy hierdie plek?",
   "where_label_need": "Tik 'n naam vir hierdie plek in.",

@@ -404,7 +404,6 @@
   "where_geo_denied": "Níor chomhroinn an gléas seo a shuíomh. Roghnaigh bealach eile.",
   "where_geo_insecure": "Ní chomhroinneann an gléas seo a shuíomh ach le leathanach slán (https). Níl an leathanach seo slán fós. Clóscríobh ainm do bhaile, nó tabhair comhordanáidí.",
   "where_geo_unavailable": "Ní féidir leis an ngléas seo a rá cá bhfuil sé. Roghnaigh bealach eile.",
-  "where_intro": "Ní fhágann aon rud faoi d'áit an freastalaí seo.",
   "where_label_home": "Baile",
   "where_label_label": "Cad a thugann tú ar an áit seo?",
   "where_label_need": "Clóscríobh ainm don áit seo.",

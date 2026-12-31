@@ -404,7 +404,6 @@
   "where_geo_denied": "Den här enheten delade inte sin plats. Välj ett annat sätt.",
   "where_geo_insecure": "Den här enheten delar sin plats bara med en säker sida (https). Den här sidan är inte säker ännu. Skriv namnet på din ort, eller ange koordinater.",
   "where_geo_unavailable": "Den här enheten kan inte avgöra var den är. Välj ett annat sätt.",
-  "where_intro": "Inget om din plats lämnar den här servern.",
   "where_label_home": "Hem",
   "where_label_label": "Vad kallar du den här platsen?",
   "where_label_need": "Skriv ett namn på den här platsen.",

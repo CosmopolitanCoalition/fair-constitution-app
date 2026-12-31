@@ -404,7 +404,6 @@
   "where_geo_denied": "To urządzenie nie udostępniło położenia. Wybierz inny sposób.",
   "where_geo_insecure": "To urządzenie udostępnia lokalizację tylko bezpiecznej stronie (https). Ta strona nie jest jeszcze bezpieczna. Wpisz nazwę swojej miejscowości albo podaj współrzędne.",
   "where_geo_unavailable": "To urządzenie nie potrafi ustalić, gdzie jest. Wybierz inny sposób.",
-  "where_intro": "Żadne dane o Twoim miejscu nie opuszczają tego serwera.",
   "where_label_home": "Dom",
   "where_label_label": "Jak nazywasz to miejsce?",
   "where_label_need": "Wpisz nazwę tego miejsca.",

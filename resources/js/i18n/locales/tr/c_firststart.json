@@ -404,7 +404,6 @@
   "where_geo_denied": "Bu cihaz konumunu paylaşmadı. Başka bir yol seçin.",
   "where_geo_insecure": "Bu cihaz konumunu yalnızca güvenli bir sayfayla (https) paylaşır. Bu sayfa henüz güvenli değil. Şehrinizin veya kasabanızın adını yazın ya da koordinat girin.",
   "where_geo_unavailable": "Bu cihaz nerede olduğunu belirleyemiyor. Başka bir yol seçin.",
-  "where_intro": "Yerinizle ilgili hiçbir şey bu sunucudan çıkmaz.",
   "where_label_home": "Ev",
   "where_label_label": "Bu yere ne ad veriyorsunuz?",
   "where_label_need": "Bu yer için bir ad yazın.",

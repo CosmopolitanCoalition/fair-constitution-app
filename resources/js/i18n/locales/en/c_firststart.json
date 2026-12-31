@@ -276,7 +276,7 @@
   "use_host_desc": "Let this box help others too.",
   "where_title_first": "Where is this box?",
   "where_title_more": "Add another place",
-  "where_intro": "Nothing about your place leaves this box.",
+  "where_intro_own": "Your place stays on your own boxes.",
   "where_label_label": "What do you call this place?",
   "where_label_need": "Type a name for this place.",
   "where_label_home": "Home",

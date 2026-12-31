@@ -404,7 +404,6 @@
   "where_geo_denied": "Denne enhed delte ikke sin placering. Vælg en anden måde.",
   "where_geo_insecure": "Denne enhed deler kun sin placering med en sikker side (https). Denne side er ikke sikker endnu. Skriv navnet på din by, eller angiv koordinater.",
   "where_geo_unavailable": "Denne enhed kan ikke se, hvor den er. Vælg en anden måde.",
-  "where_intro": "Intet om dit sted forlader denne server.",
   "where_label_home": "Hjem",
   "where_label_label": "Hvad kalder du dette sted?",
   "where_label_need": "Skriv et navn til dette sted.",
