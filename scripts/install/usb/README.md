@@ -115,6 +115,9 @@ CGA_DEBIAN_ISO_SHA256=<the sha256 from the SHA256SUMS file of debian.org> \
 bash scripts/install/usb/build-usb.sh
 ```
 
+The finished stick (`build-ready.sh` and the `ready-*.sh` files) starts PCs of both types, amd64 and arm64: `ready-pack.sh`
+puts both systems on it. The rest of this section is about the older stick of `build-usb.sh`, which has one type.
+
 The small `netinst` image is enough. The stick has the processor type of the box that makes it (amd64
 or arm64), because the container images do. Give the Debian image of that type. An arm64 stick starts
 arm64 PCs with UEFI. A Raspberry Pi does not start from it; use `get-started.sh` on Raspberry Pi OS.
