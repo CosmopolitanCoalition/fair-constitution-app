@@ -2,7 +2,7 @@
   "note": "Made by scripts/i18n/awaiting.mjs. English text that waits for a translation; it renders as the English fallback until then. \"finished\" names each finished language and what it lacks since then. \"waiting\" names what the other languages lack. Do not edit by hand.",
   "finished": {
     "af": {
-      "texts": 61,
+      "texts": 64,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -28,6 +28,11 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_loading.json": [
+          "away_back",
+          "away_failed",
+          "away_wait"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -80,7 +85,7 @@
       ]
     },
     "am": {
-      "texts": 61,
+      "texts": 64,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -106,6 +111,11 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_loading.json": [
+          "away_back",
+          "away_failed",
+          "away_wait"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -158,7 +168,7 @@
       ]
     },
     "ar": {
-      "texts": 61,
+      "texts": 64,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -184,6 +194,11 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_loading.json": [
+          "away_back",
+          "away_failed",
+          "away_wait"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -236,7 +251,7 @@
       ]
     },
     "az": {
-      "texts": 61,
+      "texts": 64,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -262,6 +277,11 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_loading.json": [
+          "away_back",
+          "away_failed",
+          "away_wait"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -314,7 +334,7 @@
       ]
     },
     "bg": {
-      "texts": 61,
+      "texts": 64,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -340,6 +360,11 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_loading.json": [
+          "away_back",
+          "away_failed",
+          "away_wait"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -392,7 +417,7 @@
       ]
     },
     "bn": {
-      "texts": 61,
+      "texts": 64,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -418,6 +443,11 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_loading.json": [
+          "away_back",
+          "away_failed",
+          "away_wait"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -470,7 +500,7 @@
       ]
     },
     "bs": {
-      "texts": 61,
+      "texts": 64,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -496,6 +526,11 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_loading.json": [
+          "away_back",
+          "away_failed",
+          "away_wait"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -548,7 +583,7 @@
       ]
     },
     "ca": {
-      "texts": 61,
+      "texts": 64,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -574,6 +609,11 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_loading.json": [
+          "away_back",
+          "away_failed",
+          "away_wait"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -626,7 +666,7 @@
       ]
     },
     "cs": {
-      "texts": 61,
+      "texts": 64,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -652,6 +692,11 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_loading.json": [
+          "away_back",
+          "away_failed",
+          "away_wait"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -704,7 +749,7 @@
       ]
     },
     "cy": {
-      "texts": 61,
+      "texts": 64,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -730,6 +775,11 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_loading.json": [
+          "away_back",
+          "away_failed",
+          "away_wait"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -782,7 +832,7 @@
       ]
     },
     "da": {
-      "texts": 61,
+      "texts": 64,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -808,6 +858,11 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_loading.json": [
+          "away_back",
+          "away_failed",
+          "away_wait"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -860,7 +915,7 @@
       ]
     },
     "de": {
-      "texts": 61,
+      "texts": 64,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -886,6 +941,11 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_loading.json": [
+          "away_back",
+          "away_failed",
+          "away_wait"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -938,7 +998,7 @@
       ]
     },
     "el": {
-      "texts": 61,
+      "texts": 64,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -964,6 +1024,11 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_loading.json": [
+          "away_back",
+          "away_failed",
+          "away_wait"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -1016,7 +1081,7 @@
       ]
     },
     "es": {
-      "texts": 61,
+      "texts": 64,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1042,6 +1107,11 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_loading.json": [
+          "away_back",
+          "away_failed",
+          "away_wait"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -1094,7 +1164,7 @@
       ]
     },
     "et": {
-      "texts": 61,
+      "texts": 64,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1120,6 +1190,11 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_loading.json": [
+          "away_back",
+          "away_failed",
+          "away_wait"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -1172,7 +1247,7 @@
       ]
     },
     "eu": {
-      "texts": 61,
+      "texts": 64,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1198,6 +1273,11 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_loading.json": [
+          "away_back",
+          "away_failed",
+          "away_wait"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -1250,7 +1330,7 @@
       ]
     },
     "fa": {
-      "texts": 61,
+      "texts": 64,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1276,6 +1356,11 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_loading.json": [
+          "away_back",
+          "away_failed",
+          "away_wait"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -1328,7 +1413,7 @@
       ]
     },
     "fi": {
-      "texts": 61,
+      "texts": 64,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1354,6 +1439,11 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_loading.json": [
+          "away_back",
+          "away_failed",
+          "away_wait"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -1406,7 +1496,7 @@
       ]
     },
     "fil": {
-      "texts": 61,
+      "texts": 64,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1432,6 +1522,11 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_loading.json": [
+          "away_back",
+          "away_failed",
+          "away_wait"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -1484,7 +1579,7 @@
       ]
     },
     "fr": {
-      "texts": 61,
+      "texts": 64,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1510,6 +1605,11 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_loading.json": [
+          "away_back",
+          "away_failed",
+          "away_wait"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -1562,7 +1662,7 @@
       ]
     },
     "ga": {
-      "texts": 61,
+      "texts": 64,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1588,6 +1688,11 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_loading.json": [
+          "away_back",
+          "away_failed",
+          "away_wait"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -1640,7 +1745,7 @@
       ]
     },
     "gl": {
-      "texts": 61,
+      "texts": 64,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1666,6 +1771,11 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_loading.json": [
+          "away_back",
+          "away_failed",
+          "away_wait"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -1718,7 +1828,7 @@
       ]
     },
     "gu": {
-      "texts": 61,
+      "texts": 64,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1744,6 +1854,11 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_loading.json": [
+          "away_back",
+          "away_failed",
+          "away_wait"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -1796,7 +1911,7 @@
       ]
     },
     "he": {
-      "texts": 61,
+      "texts": 64,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1822,6 +1937,11 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_loading.json": [
+          "away_back",
+          "away_failed",
+          "away_wait"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -1874,7 +1994,7 @@
       ]
     },
     "hi": {
-      "texts": 61,
+      "texts": 64,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1900,6 +2020,11 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_loading.json": [
+          "away_back",
+          "away_failed",
+          "away_wait"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -1952,7 +2077,7 @@
       ]
     },
     "hr": {
-      "texts": 61,
+      "texts": 64,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1978,6 +2103,11 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_loading.json": [
+          "away_back",
+          "away_failed",
+          "away_wait"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -2030,7 +2160,7 @@
       ]
     },
     "hu": {
-      "texts": 61,
+      "texts": 64,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2056,6 +2186,11 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_loading.json": [
+          "away_back",
+          "away_failed",
+          "away_wait"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -2108,7 +2243,7 @@
       ]
     },
     "hy": {
-      "texts": 61,
+      "texts": 64,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2134,6 +2269,11 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_loading.json": [
+          "away_back",
+          "away_failed",
+          "away_wait"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -2186,7 +2326,7 @@
       ]
     },
     "id": {
-      "texts": 61,
+      "texts": 64,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2212,6 +2352,11 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_loading.json": [
+          "away_back",
+          "away_failed",
+          "away_wait"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -2264,7 +2409,7 @@
       ]
     },
     "is": {
-      "texts": 61,
+      "texts": 64,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2290,6 +2435,11 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_loading.json": [
+          "away_back",
+          "away_failed",
+          "away_wait"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -2342,7 +2492,7 @@
       ]
     },
     "it": {
-      "texts": 61,
+      "texts": 64,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2368,6 +2518,11 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_loading.json": [
+          "away_back",
+          "away_failed",
+          "away_wait"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -2420,7 +2575,7 @@
       ]
     },
     "ja": {
-      "texts": 61,
+      "texts": 64,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2446,6 +2601,11 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_loading.json": [
+          "away_back",
+          "away_failed",
+          "away_wait"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -2498,7 +2658,7 @@
       ]
     },
     "jv": {
-      "texts": 61,
+      "texts": 64,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2524,6 +2684,11 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_loading.json": [
+          "away_back",
+          "away_failed",
+          "away_wait"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -2576,7 +2741,7 @@
       ]
     },
     "ka": {
-      "texts": 61,
+      "texts": 64,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2602,6 +2767,11 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_loading.json": [
+          "away_back",
+          "away_failed",
+          "away_wait"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -2654,7 +2824,7 @@
       ]
     },
     "kk": {
-      "texts": 61,
+      "texts": 64,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2680,6 +2850,11 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_loading.json": [
+          "away_back",
+          "away_failed",
+          "away_wait"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -2732,7 +2907,7 @@
       ]
     },
     "km": {
-      "texts": 61,
+      "texts": 64,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2758,6 +2933,11 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_loading.json": [
+          "away_back",
+          "away_failed",
+          "away_wait"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -2810,7 +2990,7 @@
       ]
     },
     "kn": {
-      "texts": 61,
+      "texts": 64,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2836,6 +3016,11 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_loading.json": [
+          "away_back",
+          "away_failed",
+          "away_wait"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -2888,7 +3073,7 @@
       ]
     },
     "ko": {
-      "texts": 61,
+      "texts": 64,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2914,6 +3099,11 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_loading.json": [
+          "away_back",
+          "away_failed",
+          "away_wait"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -2966,7 +3156,7 @@
       ]
     },
     "lo": {
-      "texts": 61,
+      "texts": 64,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2992,6 +3182,11 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_loading.json": [
+          "away_back",
+          "away_failed",
+          "away_wait"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -3044,7 +3239,7 @@
       ]
     },
     "lt": {
-      "texts": 61,
+      "texts": 64,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3070,6 +3265,11 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_loading.json": [
+          "away_back",
+          "away_failed",
+          "away_wait"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -3122,7 +3322,7 @@
       ]
     },
     "lv": {
-      "texts": 61,
+      "texts": 64,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3148,6 +3348,11 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_loading.json": [
+          "away_back",
+          "away_failed",
+          "away_wait"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -3200,7 +3405,7 @@
       ]
     },
     "mk": {
-      "texts": 61,
+      "texts": 64,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3226,6 +3431,11 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_loading.json": [
+          "away_back",
+          "away_failed",
+          "away_wait"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -3278,7 +3488,7 @@
       ]
     },
     "ml": {
-      "texts": 61,
+      "texts": 64,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3304,6 +3514,11 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_loading.json": [
+          "away_back",
+          "away_failed",
+          "away_wait"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -3356,7 +3571,7 @@
       ]
     },
     "mn": {
-      "texts": 61,
+      "texts": 64,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3382,6 +3597,11 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_loading.json": [
+          "away_back",
+          "away_failed",
+          "away_wait"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -3434,7 +3654,7 @@
       ]
     },
     "mr": {
-      "texts": 61,
+      "texts": 64,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3460,6 +3680,11 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_loading.json": [
+          "away_back",
+          "away_failed",
+          "away_wait"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -3512,7 +3737,7 @@
       ]
     },
     "ms": {
-      "texts": 61,
+      "texts": 64,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3538,6 +3763,11 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_loading.json": [
+          "away_back",
+          "away_failed",
+          "away_wait"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -3590,7 +3820,7 @@
       ]
     },
     "mt": {
-      "texts": 61,
+      "texts": 64,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3616,6 +3846,11 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_loading.json": [
+          "away_back",
+          "away_failed",
+          "away_wait"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -3668,7 +3903,7 @@
       ]
     },
     "my": {
-      "texts": 61,
+      "texts": 64,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3694,6 +3929,11 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_loading.json": [
+          "away_back",
+          "away_failed",
+          "away_wait"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -3746,7 +3986,7 @@
       ]
     },
     "ne": {
-      "texts": 61,
+      "texts": 64,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3772,6 +4012,11 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_loading.json": [
+          "away_back",
+          "away_failed",
+          "away_wait"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -3824,7 +4069,7 @@
       ]
     },
     "nl": {
-      "texts": 61,
+      "texts": 64,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3850,6 +4095,11 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_loading.json": [
+          "away_back",
+          "away_failed",
+          "away_wait"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -3902,7 +4152,7 @@
       ]
     },
     "no": {
-      "texts": 61,
+      "texts": 64,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3928,6 +4178,11 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_loading.json": [
+          "away_back",
+          "away_failed",
+          "away_wait"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -3980,7 +4235,7 @@
       ]
     },
     "pl": {
-      "texts": 61,
+      "texts": 64,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4006,6 +4261,11 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_loading.json": [
+          "away_back",
+          "away_failed",
+          "away_wait"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -4058,7 +4318,7 @@
       ]
     },
     "ps": {
-      "texts": 61,
+      "texts": 64,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4084,6 +4344,11 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_loading.json": [
+          "away_back",
+          "away_failed",
+          "away_wait"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -4136,7 +4401,7 @@
       ]
     },
     "pt": {
-      "texts": 61,
+      "texts": 64,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4162,6 +4427,11 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_loading.json": [
+          "away_back",
+          "away_failed",
+          "away_wait"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -4214,7 +4484,7 @@
       ]
     },
     "ro": {
-      "texts": 61,
+      "texts": 64,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4240,6 +4510,11 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_loading.json": [
+          "away_back",
+          "away_failed",
+          "away_wait"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -4292,7 +4567,7 @@
       ]
     },
     "ru": {
-      "texts": 61,
+      "texts": 64,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4318,6 +4593,11 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_loading.json": [
+          "away_back",
+          "away_failed",
+          "away_wait"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -4370,7 +4650,7 @@
       ]
     },
     "si": {
-      "texts": 61,
+      "texts": 64,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4396,6 +4676,11 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_loading.json": [
+          "away_back",
+          "away_failed",
+          "away_wait"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -4448,7 +4733,7 @@
       ]
     },
     "sk": {
-      "texts": 61,
+      "texts": 64,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4474,6 +4759,11 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_loading.json": [
+          "away_back",
+          "away_failed",
+          "away_wait"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -4526,7 +4816,7 @@
       ]
     },
     "sl": {
-      "texts": 61,
+      "texts": 64,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4552,6 +4842,11 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_loading.json": [
+          "away_back",
+          "away_failed",
+          "away_wait"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -4604,7 +4899,7 @@
       ]
     },
     "so": {
-      "texts": 61,
+      "texts": 64,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4630,6 +4925,11 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_loading.json": [
+          "away_back",
+          "away_failed",
+          "away_wait"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -4682,7 +4982,7 @@
       ]
     },
     "sq": {
-      "texts": 61,
+      "texts": 64,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4708,6 +5008,11 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_loading.json": [
+          "away_back",
+          "away_failed",
+          "away_wait"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -4760,7 +5065,7 @@
       ]
     },
     "sr": {
-      "texts": 61,
+      "texts": 64,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4786,6 +5091,11 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_loading.json": [
+          "away_back",
+          "away_failed",
+          "away_wait"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -4838,7 +5148,7 @@
       ]
     },
     "su": {
-      "texts": 61,
+      "texts": 64,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4864,6 +5174,11 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_loading.json": [
+          "away_back",
+          "away_failed",
+          "away_wait"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -4916,7 +5231,7 @@
       ]
     },
     "sv": {
-      "texts": 61,
+      "texts": 64,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4942,6 +5257,11 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_loading.json": [
+          "away_back",
+          "away_failed",
+          "away_wait"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -4994,7 +5314,7 @@
       ]
     },
     "sw": {
-      "texts": 61,
+      "texts": 64,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5020,6 +5340,11 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_loading.json": [
+          "away_back",
+          "away_failed",
+          "away_wait"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -5072,7 +5397,7 @@
       ]
     },
     "ta": {
-      "texts": 61,
+      "texts": 64,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5098,6 +5423,11 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_loading.json": [
+          "away_back",
+          "away_failed",
+          "away_wait"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -5150,7 +5480,7 @@
       ]
     },
     "te": {
-      "texts": 61,
+      "texts": 64,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5176,6 +5506,11 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_loading.json": [
+          "away_back",
+          "away_failed",
+          "away_wait"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -5228,7 +5563,7 @@
       ]
     },
     "th": {
-      "texts": 61,
+      "texts": 64,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5254,6 +5589,11 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_loading.json": [
+          "away_back",
+          "away_failed",
+          "away_wait"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -5306,7 +5646,7 @@
       ]
     },
     "tr": {
-      "texts": 61,
+      "texts": 64,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5332,6 +5672,11 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_loading.json": [
+          "away_back",
+          "away_failed",
+          "away_wait"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -5384,7 +5729,7 @@
       ]
     },
     "uk": {
-      "texts": 61,
+      "texts": 64,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5410,6 +5755,11 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_loading.json": [
+          "away_back",
+          "away_failed",
+          "away_wait"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -5462,7 +5812,7 @@
       ]
     },
     "ur": {
-      "texts": 61,
+      "texts": 64,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5488,6 +5838,11 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_loading.json": [
+          "away_back",
+          "away_failed",
+          "away_wait"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -5540,7 +5895,7 @@
       ]
     },
     "uz": {
-      "texts": 61,
+      "texts": 64,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5566,6 +5921,11 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_loading.json": [
+          "away_back",
+          "away_failed",
+          "away_wait"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -5618,7 +5978,7 @@
       ]
     },
     "vi": {
-      "texts": 61,
+      "texts": 64,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5644,6 +6004,11 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_loading.json": [
+          "away_back",
+          "away_failed",
+          "away_wait"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -5696,7 +6061,7 @@
       ]
     },
     "zh-Hans": {
-      "texts": 61,
+      "texts": 64,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5722,6 +6087,11 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_loading.json": [
+          "away_back",
+          "away_failed",
+          "away_wait"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -5774,7 +6144,7 @@
       ]
     },
     "zu": {
-      "texts": 61,
+      "texts": 64,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5800,6 +6170,11 @@
           "S0_1_pi_login_on",
           "S0_1_pi_login_password",
           "S0_1_pi_login_photo"
+        ],
+        "c_loading.json": [
+          "away_back",
+          "away_failed",
+          "away_wait"
         ],
         "c_personal.json": [
           "bxc_knock",

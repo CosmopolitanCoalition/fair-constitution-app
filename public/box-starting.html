@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101827"><title>Statecraft is starting</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#050a14;color:#f1f5f9;font:18px/1.6 system-ui;text-align:center}main{max-width:32rem;padding:1.5rem}img{width:6rem;height:6rem;border-radius:1rem}h1{line-height:1.2}p{color:#cbd5e1}button{font:inherit;padding:.75rem 1.25rem;border:0;border-radius:.75rem;background:#f6c453;color:#050a14;font-weight:600}button:focus-visible{outline:3px solid #fff;outline-offset:3px}</style></head>
+<body><main><img src="/app-icons/icon-192.png" alt="">
+<h1>Statecraft is starting</h1>
+<p>The box does not answer yet. This page goes on by itself.</p>
+<p><button type="button" id="again" autofocus>Try now</button></p></main>
+<script>
+/* The web server shows this page in place of a raw 502 or 504. It asks the box every 3 seconds and
+   opens the page again when the box answers. When the box answers and the same page still
+   fails, it waits longer each time (up to one minute), so a broken page is not asked for without end. */
+(function () {
+    var key = 'box-starting', tries = 0;
+    try { var old = JSON.parse(sessionStorage.getItem(key) || '{}'); if (old.at > Date.now() - 120000) tries = old.n || 0; } catch (e) { /* no store */ }
+    function open() {
+        try { sessionStorage.setItem(key, JSON.stringify({ n: tries + 1, at: Date.now() })); } catch (e) { /* no store */ }
+        location.replace(/^\/api\//.test(location.pathname) ? '/' : location.href.split('#')[0]);
+    }
+    function ask() {
+        fetch('/up', { cache: 'no-store' }).then(function (r) { if (r.ok) open(); else setTimeout(ask, 3000); }, function () { setTimeout(ask, 3000); });
+    }
+    document.getElementById('again').addEventListener('click', open);
+    setTimeout(ask, Math.min(60000, 3000 * Math.pow(2, tries)));
+})();
+</script></body></html>

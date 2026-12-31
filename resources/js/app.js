@@ -8,6 +8,7 @@ import { startBuildWatch } from './lib/buildWatch.js';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import DeviceShell from '@/Layouts/DeviceShell.vue';
 import NavigationProgress from '@/Components/Shell/NavigationProgress.vue';
+import BoxAway from '@/Components/Shell/BoxAway.vue';
 import RootTvKeyboard from '@/Components/Display/RootTvKeyboard.vue';
 import { i18n, loadLocale } from '@/i18n/index.js';
 import { startAppearance, syncAppearance } from '@/composables/useAppearance.js';
@@ -66,7 +67,7 @@ createInertiaApp({
         }
 
         /* The last part is the on-screen keyboard of a page with no frame on a television (W-0582). */
-        createApp({ render: () => [h(NavigationProgress), h(App, props), h(RootTvKeyboard)] })
+        createApp({ render: () => [h(NavigationProgress), h(App, props), h(BoxAway), h(RootTvKeyboard)] })
             .use(plugin)
             .use(i18n)
             .mount(el);
