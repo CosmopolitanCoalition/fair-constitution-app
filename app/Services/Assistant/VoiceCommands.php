@@ -761,8 +761,8 @@ class VoiceCommands
             $this->lex()->is('player_big', $t) => 'big',
             $this->lex()->is('player_subson', $t) => 'subson',
             $this->lex()->is('player_subsoff', $t) => 'subsoff',
-            $this->lex()->is('player_forward', $t) => 'forward',
-            $this->lex()->is('player_rewind', $t) => 'rewind',
+            $this->lex()->isWithNumber('player_forward', $t) => 'forward',
+            $this->lex()->isWithNumber('player_rewind', $t) => 'rewind',
             default => null,
         };
         if ($act === null && ($at = $this->lex()->name('player_goto', $t)) !== null && ($n = $this->number($at)) !== null) {

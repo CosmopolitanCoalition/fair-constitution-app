@@ -218,6 +218,8 @@ services:
   worker:
     <<: *app-image
     container_name: ${CONTAINER_PREFIX:-fc}_worker
+    # When the memory of the box is full, the kernel ends this part first. Docker starts it again, and the screen stays.
+    oom_score_adj: 900
     profiles: ["light"]
     mem_limit: ${MEM_WORKER:-128m}
     memswap_limit: ${MEM_WORKER_SWAP:-128m}
@@ -240,6 +242,7 @@ services:
   scheduler:
     <<: *app-image
     container_name: ${CONTAINER_PREFIX:-fc}_scheduler
+    oom_score_adj: 900
     profiles: ["light"]
     init: true
     mem_limit: ${MEM_SCHEDULER:-192m}

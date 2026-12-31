@@ -237,6 +237,14 @@ run_lib "$WS" 6
 assert_eq "after a failed try the next tries wait 15 seconds each" "$(sed -n 's/^SLEEP //p' "$WS/log" | head -4 | tr '\n' ' ')" "1 15 15 15 "
 assert_eq "so the starting page comes back only after the third failed try" "$(browsers "$WS" | tr '\n' ' ')" "http://node.test/pair?kind=tv STARTING "
 
+echo "(4c) the kernel ends the page because the memory is full"
+WS=$(make_ws 200)
+printf 'oom 0\noom_kill 0\n' > "$WS/events"
+printf '#!/usr/bin/env bash\necho "SLEEP $1" >> "$STUB_DIR/log"; [ "$(grep -c "^SLEEP" "$STUB_DIR/log")" != 4 ] || printf "oom 0\\noom_kill 1\\n" > "$STUB_DIR/events"\n' > "$WS/bin/sleep"; chmod +x "$WS/bin/sleep"
+SCREEN_MEMORY_EVENTS="$WS/events" run_lib "$WS" 9
+assert_eq "the page opens again one time" "$(browsers "$WS" | tr '\n' ' ')" "http://node.test/pair?kind=tv http://node.test/pair?kind=tv "
+assert_contains "it is said in plain words" "$WS/err" "because the memory was full"
+
 echo "(5) a closed browser"
 WS=$(make_ws 200)
 STUB_BROWSER_EXIT=1 STUB_SLEEP_REAL=0.3 run_lib "$WS" 5

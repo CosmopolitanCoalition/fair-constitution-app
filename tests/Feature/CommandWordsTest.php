@@ -62,6 +62,17 @@ class CommandWordsTest extends TestCase
         app()->setLocale('es');
     }
 
+    /** Speech to text writes "30" where the list says "thirty" (a test on a box, 2026-12-31). */
+    public function test_a_number_in_figures_matches_the_word_of_the_list(): void
+    {
+        $en = \App\Services\Assistant\Voice\CommandWords::for('en');
+        $this->assertTrue($en->isWithNumber('player_forward', 'forward 30 seconds'));
+        $this->assertTrue($en->isWithNumber('player_forward', 'forward thirty seconds'));
+        $this->assertTrue($en->isWithNumber('player_rewind', 'go back 30 seconds'));
+        $this->assertFalse($en->isWithNumber('player_forward', 'forward 20 seconds'));
+        $this->assertTrue(\App\Services\Assistant\Voice\CommandWords::for('es')->isWithNumber('player_forward', 'adelanta 30 segundos'));
+    }
+
     public function test_the_form_of_a_list(): void
     {
         $this->spanish([

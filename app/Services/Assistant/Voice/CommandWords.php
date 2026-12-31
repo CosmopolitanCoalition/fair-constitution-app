@@ -233,6 +233,25 @@ final class CommandWords
         return preg_match('/^'.$this->part($list).'$/u', $norm) === 1;
     }
 
+    /** is(), also when the speech program wrote a number of the entry with figures: "forward 30 seconds". */
+    public function isWithNumber(string $list, string $norm): bool
+    {
+        if ($this->is($list, $norm)) {
+            return true;
+        }
+        if (preg_match('/(?<!\d)\d{1,3}(?!\d)/', $norm) !== 1) {
+            return false;
+        }
+        $words = [];
+        foreach ($this->longFirst('command_numbers') as $entry) {
+            if (preg_match('/^([\p{L}\p{M} \'-]+)=(\d+)$/u', $entry, $m) === 1) {
+                $words[(int) $m[2]] ??= trim($m[1]);
+            }
+        }
+
+        return $this->is($list, (string) preg_replace_callback('/(?<!\d)\d{1,3}(?!\d)/', fn ($m) => $words[(int) $m[0]] ?? $m[0], $norm));
+    }
+
     /** is() in this language or in English: a word a model or an old record may give in English. */
     public function isEither(string $list, string $norm): bool
     {

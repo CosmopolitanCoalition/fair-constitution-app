@@ -293,6 +293,8 @@ ln -sf ../statecraft-ready-status.service "$R/etc/systemd/system/multi-user.targ
 install -m 755 /usb/memory-swap.sh "$R/usr/local/lib/statecraft-kiosk/memory-swap.sh"
 install -m 644 /usb/statecraft-memory-swap.service "$R/etc/systemd/system/statecraft-memory-swap.service"
 in_root systemctl enable statecraft-memory-swap.service >/dev/null 2>&1
+# The memory guard ends a helper program before it ends the screen, the database or Docker.
+printf '%s\n' 'EARLYOOM_ARGS="-r 3600 --avoid ^(chromium|cage|postgres|dockerd|containerd|sshd)$ --prefer ^(php|python3|python|ffmpeg)$"' > "$R/etc/default/earlyoom"
 # The helper for remote login and sound. The owner turns remote login on in the setup or under My Box.
 sed -e "s|@APP_DIR@|$app_dir|g" -e "s|@ACCOUNT@|$account|g" /usb/statecraft-box-control.service > "$R/etc/systemd/system/statecraft-box-control.service"
 in_root systemctl enable statecraft-box-control.service >/dev/null 2>&1

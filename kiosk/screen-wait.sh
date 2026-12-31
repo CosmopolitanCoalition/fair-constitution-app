@@ -227,13 +227,19 @@ screen_pause() {
   wait $! 2>/dev/null
 }
 
+# screen_kills: how many programs of this account the kernel ended because the box had no memory left. Empty when the
+# kernel does not tell. The browser stays when its page is ended, with a grey sad page that nobody closes (Discovery, 2026-12-31).
+screen_kills() {
+  sed -n 's/^oom_kill \([0-9]*\)$/\1/p' "${SCREEN_MEMORY_EVENTS:-/sys/fs/cgroup/user.slice/user-$(id -u).slice/memory.events}" 2>/dev/null
+}
+
 # screen_end: the cleanup of the caller, when it defined one.
 screen_end() { if command -v screen_cleanup >/dev/null 2>&1; then screen_cleanup; fi; }
 
 # screen_supervise CHECK_URL: the gate and the watch. It runs until the screen is stopped.
 screen_supervise() {
   check="$1"
-  ok=0; bad=0; delay=1; rounds=0; good=0; doubt=no; waited=0
+  ok=0; bad=0; delay=1; rounds=0; good=0; doubt=no; waited=0; kills=$(screen_kills)
   trap 'screen_stop_browser; screen_end; exit 0' TERM INT HUP
   while :; do
     # The real page must answer before the screen opens. While it is open, the small health page of the
@@ -247,6 +253,15 @@ screen_supervise() {
       if [ "$bad" -gt 0 ]; then good=0; doubt=yes; else good=$((good + 1)); fi
       if [ "$doubt" = yes ] && [ "$ok" -gt 0 ]; then
         screen_log "the node failed right after the page opened; the page opens again"
+        SCREEN_SHOWING=stale
+      fi
+    fi
+    # The kernel ended a program of the screen for memory: the page can be gone, so it opens again.
+    more=$(screen_kills)
+    if [ "$more" != "$kills" ]; then
+      kills="$more"
+      if [ "$SCREEN_SHOWING" = node ]; then
+        screen_log "the kernel ended a program of the screen because the memory was full; the page opens again"
         SCREEN_SHOWING=stale
       fi
     fi
