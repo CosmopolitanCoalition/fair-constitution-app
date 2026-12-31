@@ -651,6 +651,18 @@ class ClockTest extends TestCase
         $this->assertCount(3, $clock->started);
         $this->kill($clock->started[2]);
         $this->assertSame(300, $clock->restSeconds(1000.0));
+
+        // The work of a branch that lived longer than its run counts for the rest after the next run.
+        $clock->spent += 10.0;
+        $clock->step($minute(4));
+        $this->assertCount(4, $clock->started);
+        $clock->spent += 20.0;
+        $this->kill($clock->started[3]);
+        $clock->step($minute(5));
+        $this->assertCount(4, $clock->started);
+        $clock->step($minute(6));
+        $this->assertCount(5, $clock->started);
+        $this->kill($clock->started[4]);
     }
 
     private function schedule(?ProcessPresence $presence = null): array
@@ -718,7 +730,7 @@ class ClockTest extends TestCase
 
             public float $spent = 0.0;
 
-            protected function childSeconds(): float
+            protected function spentSeconds(): float
             {
                 return $this->spent;
             }

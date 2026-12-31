@@ -65,7 +65,7 @@ class ClockWorkCommand extends Command
     /** No run starts before this time (Unix time): the rest after a run that needed much processor time. */
     protected int $restUntil = 0;
 
-    /** Processor seconds of the finished runs when the live run started. */
+    /** Processor seconds of the clock when the run before the live one ended. What its branches did after that counts for the next rest. */
     protected float $spentBefore = 0.0;
 
     protected bool $stop = false;
@@ -75,6 +75,7 @@ class ClockWorkCommand extends Command
         $this->line('The clock runs. One tick each minute. A new tick waits while the tick before lives.');
         $this->lastMinute = $this->minuteOf(Carbon::now());
         $this->memoryKills = $this->readMemoryKills();
+        $this->spentBefore = $this->spentSeconds();
         if (function_exists('pcntl_signal')) {
             $this->trap([SIGTERM, SIGINT], function () {
                 $this->stop = true;
@@ -105,7 +106,9 @@ class ClockWorkCommand extends Command
         if ($this->tick !== null && ! $this->tick->isRunning()) {
             $this->relay();
             $this->tick = null;
-            $this->restUntil = (int) $this->tickMinute + $this->restSeconds($this->childSeconds() - $this->spentBefore);
+            $spent = $this->spentSeconds();
+            $this->restUntil = (int) $this->tickMinute + $this->restSeconds($spent - $this->spentBefore);
+            $this->spentBefore = $spent;
         }
 
         $minute = $this->minuteOf($now);
@@ -138,7 +141,6 @@ class ClockWorkCommand extends Command
             return null;
         }
 
-        $this->spentBefore = $this->childSeconds();
         $this->tick = $this->startTick($minute, $this->missedSince ?? $minute);
         $this->tickMinute = $minute;
         $this->missedSince = null;
@@ -152,9 +154,19 @@ class ClockWorkCommand extends Command
         return (int) min(300, max(0, $spent) * 4);
     }
 
-    /** Processor seconds of the programs this command started and that ended, with their own programs. */
-    protected function childSeconds(): float
+    /**
+     * Processor seconds of everything the clock started. The container counts them. A branch that lives
+     * longer than its run goes to process 1 of the container, so the time of the own children alone misses
+     * most of the work (Discovery, 2026-12-30: a run each minute and no rest).
+     */
+    protected function spentSeconds(): float
     {
+        foreach (['/sys/fs/cgroup/cpu.stat' => 1e6, '/sys/fs/cgroup/cpuacct/cpuacct.usage' => 1e9] as $file => $unit) {
+            $text = @file_get_contents($file);
+            if (is_string($text) && preg_match('/^(?:usage_usec\s+)?(\d+)\s*$/m', $text, $m) === 1) {
+                return (float) $m[1] / $unit;
+            }
+        }
         $t = function_exists('posix_times') ? posix_times() : false;
 
         return $t === false ? 0.0 : ($t['cutime'] + $t['cstime']) / 100;
