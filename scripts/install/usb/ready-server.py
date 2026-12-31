@@ -134,6 +134,9 @@ def disks():
     for r in rows:
         if r.get("type") != "disk" or r.get("ro") in (True, "1", 1) or r.get("name") == own:
             continue
+        # The compressed memory of the PC (zram) is no disk a person can choose.
+        if str(r.get("name")).startswith(("zram", "ram", "loop", "nbd")):
+            continue
         size = int(r.get("size") or 0)
         if size <= 0:
             continue

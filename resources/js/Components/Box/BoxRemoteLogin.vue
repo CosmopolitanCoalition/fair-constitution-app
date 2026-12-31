@@ -71,7 +71,7 @@ onBeforeUnmount(() => { own.value = ''; clearInterval(listening); if (canListen.
                 <p class="bxc-big" dir="ltr" data-no-i18n data-knock-number>{{ knock.shown }}</p>
                 <p>{{ t('c_personal.bxc_knock_number') }}</p>
                 <div class="bxc-door-row">
-                    <button type="button" class="fs-btn" :disabled="busy" data-let-in @click="letIn(true)">{{ t('c_personal.bxc_knock_yes') }}</button>
+                    <button type="button" class="fs-btn fs-btn--primary" :disabled="busy" data-let-in @click="letIn(true)">{{ t('c_personal.bxc_knock_yes') }}</button>
                     <button type="button" class="fs-btn fs-btn--ghost" :disabled="busy" data-keep-out @click="letIn(false)">{{ t('c_personal.bxc_knock_no') }}</button>
                 </div>
             </template>
