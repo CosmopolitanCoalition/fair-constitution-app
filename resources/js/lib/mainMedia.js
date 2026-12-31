@@ -46,14 +46,18 @@ export function mainPlayList(items, picked) {
 /** The player's list from a spoken "play" that the main box answered: "main:" and the files in JSON. Empty when it is not one. */
 export function mainActList(arg) {
     if (typeof arg !== 'string' || !arg.startsWith('main:')) return [];
-    try { return mainPlayList(JSON.parse(arg.slice(5)).filter(i => i && typeof i.path === 'string'), {}); } catch { return []; }
+    try {
+        const said = JSON.parse(arg.slice(5)).filter(i => i && typeof i.path === 'string');
+        const at = said.find(i => i.at);
+        return mainPlayList(said, {}).map(i => (at && i.path === `main:${at.path}` ? { ...i, at: true } : i));
+    } catch { return []; }
 }
 
-/** The player's list from "play some music" on this box: "mix:" and the files in JSON. Empty when it is not one. */
+/** The player's list from a spoken "play" on this box: "mix:" and the files in JSON. The one with "at" plays first. Empty when it is not one. */
 export function mixActList(arg) {
     if (typeof arg !== 'string' || !arg.startsWith('mix:')) return [];
     try {
-        return JSON.parse(arg.slice(4)).filter(i => i && typeof i.path === 'string' && i.kind === 'audio').map(i => ({ name: i.name, kind: 'audio', dir: false, path: i.path }));
+        return JSON.parse(arg.slice(4)).filter(i => i && typeof i.path === 'string' && (i.kind === 'audio' || i.kind === 'video')).map(i => ({ name: i.name, kind: i.kind, dir: false, path: i.path, ...(i.at ? { at: true } : {}) }));
     } catch { return []; }
 }
 

@@ -96,7 +96,7 @@ function follow(a) {
     } else if (a.act === 'media') {
         if (a.arg === 'pause' || a.arg === 'close') ducked = [];
         const list = [...mainActList(a.arg), ...mixActList(a.arg)];
-        if (list.length) { playItem(list[0], list); return; }
+        if (list.length) { playItem(list.find(i => i.at) || list[0], list); return; }
         if (player.item) sayToPage('player', a.arg);
         else onPage('/workspace/media', 'media', a.arg);
     } else if (a.act === 'panel') setPanel(a.arg);

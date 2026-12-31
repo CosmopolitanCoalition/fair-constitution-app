@@ -379,6 +379,14 @@ act "$(txt S0_1_light_act_store_the_settings_for "Store the settings for fast st
 # On the disk now (W-0794): a power cut some seconds later left this file empty.
 [ "$DRY" = "1" ] || docker compose exec -T app sync bootstrap/cache/config.php bootstrap/cache >/dev/null 2>&1 || true
 act "$(txt S0_1_light_act_restart_the_worker_and "Restart the worker and the scheduler with the new settings")" docker compose restart worker scheduler
+# Docker can lose the state of a container that it restarts on a busy box, and then stops each new start for ever
+# (Discovery, 2026-12-31). A new container of the same part runs.
+if [ "$DRY" != "1" ]; then
+  sleep 10
+  for part in worker scheduler; do
+    [ -z "$(docker compose ps -q --status restarting "$part" 2>/dev/null)" ] || docker compose up -d --no-deps --no-build --force-recreate "$part" || true
+  done
+fi
 
 # ---------------------------------------------------------------------------
 step "$(txt S0_1_light_step_done "Done.")"

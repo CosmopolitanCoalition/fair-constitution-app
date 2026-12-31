@@ -37,8 +37,16 @@ class MediaController extends Controller
         $root = $this->root($r, $i);
         $rel = trim((string) $r->query('path', ''), '/');
         $dir = $this->resolve($root, $rel);
-        abort_unless($dir && is_dir($dir), 404, __('Folder not found.'));
+        $isList = $dir && is_file($dir) && PersonalMediaFolder::isPlaylist($rel);
+        abort_unless($dir && (is_dir($dir) || $isList), 404, __('Folder not found.'));
         $this->refuseLocked($r, $rel, __('Folder not found.'));
+        if ($isList) {
+            // A playlist file of another program opens like a folder: the files it names, in its order.
+            $locked = rescue(fn () => app(\App\Services\Personal\Groupings::class)->mediaHiddenCheck((string) $r->user()->id), fn () => fn (string $path): bool => true, false);
+            $items = array_map(fn ($i) => ['art' => null, 'dir' => false] + $i, app(PersonalMediaFolder::class)->playlist($root, $rel, ['audio', 'video'], $locked));
+
+            return ['path' => $rel, 'items' => app(\App\Services\Media\Play\PlayCopies::class)->markListing((string) $r->user()->id, $items)];
+        }
         $items = [];
         foreach (array_slice(scandir($dir) ?: [], 0, 1000) as $name) {
             if ($name[0] === '.' || preg_match(self::SIDECAR, $name)) {
@@ -48,7 +56,7 @@ class MediaController extends Controller
             if (is_link($full)) {
                 continue;
             }
-            $isDir = is_dir($full);
+            $isDir = is_dir($full) || PersonalMediaFolder::isPlaylist($name);
             $ext = strtolower(pathinfo($name, PATHINFO_EXTENSION));
             // Lane player-gaps (W-0745): a video the browser cannot decode (AVI, WMV and others) is listed too. It plays from a copy.
             if (! $isDir && ! in_array($ext, self::PLAYABLE, true) && ! in_array($ext, \App\Services\Media\Play\PlayCheck::CONVERT_EXT, true)) {

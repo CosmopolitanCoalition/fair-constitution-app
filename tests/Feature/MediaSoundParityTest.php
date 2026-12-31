@@ -323,6 +323,35 @@ class MediaSoundParityTest extends TestCase
         $this->assertSame('Playing Holiday.mp4 on this screen.', $this->tool($ann, 'play', ['what' => 'holiday', 'where' => 'this screen'])['text']);
     }
 
+    /** The party of 2026-12-31: a folder, an album, a playlist file and one title, of films and of songs. */
+    public function test_a_folder_a_playlist_file_and_one_title_reach_the_screen_as_a_list(): void
+    {
+        $u = $this->person('lists@example.test');
+        $m3u = "#EXTM3U\r\n#EXTINF:3,Two\r\nE:\\Media\\Music\\Blue\\02 Two.mp3\r\n../Films/Alpha.mp4\r\n..\\..\\outside.mp3\r\nMusic/none.mp3\r\nhttp://example.test/x.mp3\r\n";
+        $this->library($u, ['Music/Blue/02 Two.mp3' => 'sound', 'Music/Blue/01 One.mp3' => 'sound', 'Music/Blue/Live/03 Three.mp3' => 'sound',
+            'Films/Alpha.mp4' => 'film', 'Films/Beta.mp4' => 'film', 'Films/Beta.de.m4a' => 'sound', 'Lists/New year.m3u' => $m3u]);
+        $list = function (string $words) use ($u): array {
+            [$answer, $act] = \App\Services\Assistant\VoiceCommands::forOtherBox(fn () => app(\App\Services\Assistant\VoiceCommands::class)->handle((string) $u->id, $words, 'UTC'));
+            $this->assertStringStartsWith('mix:', (string) ($act['arg'] ?? ''), $words.' -> '.$answer);
+            $items = json_decode(substr($act['arg'], 4), true);
+
+            return [array_column($items, 'path'), array_search(true, array_column($items, 'at', 'path'), true)];
+        };
+        $blue = ['Music/Blue/01 One.mp3', 'Music/Blue/02 Two.mp3', 'Music/Blue/Live/03 Three.mp3'];
+        $this->assertSame([$blue, false], $list('play blue'));
+        $this->assertSame([$blue, false], $list('play the album blue'));
+        $this->assertSame([['Films/Alpha.mp4', 'Films/Beta.mp4'], false], $list('play films'));
+        $this->assertSame([['Films/Alpha.mp4', 'Films/Beta.mp4'], 'Films/Beta.mp4'], $list('play beta'));
+        $this->assertSame([array_slice($blue, 0, 2), 'Music/Blue/02 Two.mp3'], $list('play 02 two'));
+        $this->assertSame([['Music/Blue/02 Two.mp3', 'Films/Alpha.mp4'], false], $list('play the playlist new year'));
+        $folder = app(\App\Services\Media\PersonalMediaFolder::class);
+        $root = (string) $folder->root((string) $u->id);
+        $this->assertSame([true, 'folder'], [$folder->listing($root, 'Lists')[0]['dir'], $folder->listing($root, 'Lists')[0]['kind']]);
+        $this->assertSame(['Music/Blue/02 Two.mp3', 'Films/Alpha.mp4'], array_column($folder->listing($root, 'Lists/New year.m3u'), 'path'));
+        $act = fn (string $words) => \App\Services\Assistant\VoiceCommands::forOtherBox(fn () => app(\App\Services\Assistant\VoiceCommands::class)->handle((string) $u->id, $words, 'UTC'))[1]['arg'] ?? null;
+        $this->assertSame(['prev', 'prev', 'goto:0', 'pause', 'resume'], array_map($act, ['previous', 'previous film', 'restart the video', 'pause the film', 'resume the film']));
+    }
+
     /**
      * W-0554: a speaker connected directly plays a chosen file with no Home Assistant. The test double is
      * a speaker that keeps the address it was given and plays only when it has one.

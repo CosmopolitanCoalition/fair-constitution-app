@@ -754,6 +754,7 @@ class VoiceCommands
             $this->lex()->is('player_close', $t) => 'close',
             $this->lex()->is('player_next', $t) => 'next',
             $this->lex()->is('player_prev', $t) => 'prev',
+            $this->lex()->is('player_restart', $t) => 'goto:0',
             $this->lex()->is('player_small', $t) => 'small',
             // W-0554: "full screen" fills the display with a video. A sound file goes to the large size.
             $this->lex()->is('player_full', $t) => 'full',

@@ -519,7 +519,19 @@ restart_all() { # restart_all <name>: app, its caches, then the queue and the sc
   fi
   # A small box also keeps the list of all addresses (light-install.sh). optimize:clear removed the old one.
   if grep -qs "^COMPOSE_FILE=docker-compose.light" .env; then run_cmd "$1_routes" "$(limit_for restart 300)" artisan route:cache || return 1; fi
-  run_cmd "$1_workers" "$(limit_for restart 300)" docker compose restart horizon scheduler || return 1
+  # The queue is "horizon" on a full box and "worker" on a small one.
+  local queue=horizon
+  if grep -qs "^COMPOSE_FILE=docker-compose.light" .env; then queue=worker; fi
+  run_cmd "$1_workers" "$(limit_for restart 300)" docker compose restart "$queue" scheduler || return 1
+  # Docker can lose the state of a container that it restarts on a busy box: it then stops each new start after two
+  # seconds, for ever (the clock of Discovery, 2026-12-31). A new container of the same part runs.
+  sleep "${BOX_UPDATE_SETTLE_SECONDS:-10}"
+  local part
+  for part in "$queue" scheduler; do
+    [ -n "$(docker compose ps -q --status restarting "$part" 2>/dev/null </dev/null)" ] || continue
+    say "  The part $part does not stay on. It is made again."
+    run_cmd "$1_$part" "$(limit_for restart 300)" docker compose up -d --no-deps --no-build --force-recreate "$part" || return 1
+  done
   if web_settings_old; then
     say "  The web server has old settings. It is made again."
     run_cmd "$1_web" "$(limit_for restart 300)" docker compose up -d --no-deps --force-recreate nginx || return 1

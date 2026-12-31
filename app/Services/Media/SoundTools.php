@@ -141,6 +141,10 @@ class SoundTools
 
             return $act === 'play' ? ['play', ['what' => '', 'where' => $m['place']]] : ['pause', ['where' => $m['place'], 'stop' => $act === 'stop']];
         }
+        // "Play the playlist Party" and "play the album Blue": the word of the list is no part of the name of the folder or the file.
+        if (($m = $lex->match('media_list', $t)) !== null && $this->folder->find($userId, $m['name']) !== []) {
+            return ['play', ['what' => $m['name'], 'where' => '']];
+        }
         // "Play a title" with no place: only when the person's media folder holds that title.
         if (($name = $lex->name('media_play', $t)) !== null && $this->folder->find($userId, $name) !== []) {
             return ['play', ['what' => $name, 'where' => '']];
@@ -203,7 +207,9 @@ class SoundTools
         }
         $first = $items[0];
         if ($speaker === null) {
-            VoiceCommands::sendToScreen($userId, 'media', 'open:'.$first['kind'].':'.$first['path']);
+            // The whole folder or playlist goes to the screen. One title goes with its folder, so that "next" works.
+            $list = count($items) > 1 ? $items : $this->folder->around($userId, $first['path']);
+            VoiceCommands::sendToScreen($userId, 'media', 'mix:'.json_encode($list, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
 
             return $this->say(__('Playing :name on this screen.', ['name' => $first['name']]), ['item' => $first, 'where' => SoundChoices::SCREEN]);
         }

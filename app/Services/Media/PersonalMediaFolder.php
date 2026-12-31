@@ -20,10 +20,22 @@ class PersonalMediaFolder
 
     public const VIDEO = ['mp4', 'webm', 'm4v', 'mkv', 'mov'];
 
+    /** Playlist files of other programs. The page shows one as a folder with the files it names. */
+    public const PLAYLIST = ['m3u', 'm3u8'];
+
     private const CAPTIONS = ['vtt', 'srt'];
 
+    /** The sound of a video in another language (film.de.m4a). It is no song. */
+    private const SIDE_SOUND = '/\.[a-z]{2,3}\.m4a$/i';
+
+    /** The most files a spoken folder or a playlist file gives the player. */
+    private const LIST_FILES = 200;
+
+    /** The most seconds one search reads folders. A large drive that sleeps is slow. */
+    private const SEARCH_SECONDS = 6;
+
     /** The most folder entries one search reads. A larger library is searched to this point only. */
-    private const SEARCH_ENTRIES = 5000;
+    private const SEARCH_ENTRIES = 60000;
 
     /** How deep below the folder a search looks. */
     private const SEARCH_DEPTH = 5;
@@ -78,7 +90,8 @@ class PersonalMediaFolder
         }
         $locked = rescue(fn () => app(\App\Services\Personal\Groupings::class)->mediaHiddenCheck($userId), fn () => fn (string $path): bool => true, false);
         [$songs, $read, $folders] = [[], 0, [['', 0]]];
-        while ($folders !== [] && $read < self::SEARCH_ENTRIES) {
+        $end = microtime(true) + self::SEARCH_SECONDS / 2;
+        while ($folders !== [] && $read < self::SEARCH_ENTRIES && ($songs === [] || microtime(true) < $end)) {
             [$rel, $depth] = array_splice($folders, random_int(0, count($folders) - 1), 1)[0];
             $dir = $rel === '' ? $root : $root.DIRECTORY_SEPARATOR.str_replace('/', DIRECTORY_SEPARATOR, $rel);
             foreach (@scandir($dir) ?: [] as $name) {
@@ -105,7 +118,7 @@ class PersonalMediaFolder
     }
 
     /**
-     * The files a spoken name means: one file, or the files of one folder in name order.
+     * The files a spoken name means: one file, the files of one folder in name order, or the files of a playlist file.
      * A name that is equal wins over a name that only contains the words. The search reads a
      * bounded number of entries, so it ends on any library.
      *
@@ -125,7 +138,8 @@ class PersonalMediaFolder
         $best = null; // [score, relative path, is a folder]
         $read = 0;
         $queue = [['', 0]];
-        while ($queue !== [] && $read < self::SEARCH_ENTRIES) {
+        $end = microtime(true) + self::SEARCH_SECONDS;
+        while ($queue !== [] && $read < self::SEARCH_ENTRIES && microtime(true) < $end) {
             [$rel, $depth] = array_shift($queue);
             $dir = $rel === '' ? $root : $root.DIRECTORY_SEPARATOR.str_replace('/', DIRECTORY_SEPARATOR, $rel);
             $names = @scandir($dir) ?: [];
@@ -143,7 +157,8 @@ class PersonalMediaFolder
                 }
                 $isDir = is_dir($full);
                 $child = ltrim($rel.'/'.$name, '/');
-                if (! $isDir && ! in_array(self::kind($name), $kinds, true)) {
+                $isList = ! $isDir && self::isPlaylist($name);
+                if (! $isDir && ! $isList && ! in_array(self::kind($name), $kinds, true)) {
                     continue;
                 }
                 if ($locked($child)) {
@@ -152,7 +167,7 @@ class PersonalMediaFolder
                 $have = self::words($isDir ? $name : pathinfo($name, PATHINFO_FILENAME));
                 $score = $have === $want ? 3 : (str_contains($have, $want) ? 2 : 0);
                 if ($score > 0 && ($best === null || $score > $best[0])) {
-                    $best = [$score, $child, $isDir];
+                    $best = [$score, $child, $isDir || $isList];
                 }
                 if ($isDir && $depth < self::SEARCH_DEPTH) {
                     $queue[] = [$child, $depth + 1];
@@ -168,25 +183,139 @@ class PersonalMediaFolder
         if (! $best[2]) {
             return [['path' => $best[1], 'name' => basename($best[1]), 'kind' => (string) self::kind($best[1])]];
         }
-        $out = [];
-        $dir = $root.DIRECTORY_SEPARATOR.str_replace('/', DIRECTORY_SEPARATOR, $best[1]);
-        $names = @scandir($dir) ?: [];
+        return self::isPlaylist($best[1]) ? $this->playlist($root, $best[1], $kinds, $locked) : $this->folderFiles($root, $best[1], $kinds, $locked);
+    }
+
+    /**
+     * The files of one folder and of the folders in it, in name order: an artist with albums, a series with seasons.
+     *
+     * @param  list<string>  $kinds
+     * @return list<array{path: string, name: string, kind: string}>
+     */
+    private function folderFiles(string $root, string $rel, array $kinds, \Closure $locked, int $depth = 0): array
+    {
+        [$out, $below] = [[], []];
+        $dir = $root.($rel === '' ? '' : DIRECTORY_SEPARATOR.str_replace('/', DIRECTORY_SEPARATOR, $rel));
+        $names = array_slice(@scandir($dir) ?: [], 0, 2000);
         sort($names, SORT_NATURAL | SORT_FLAG_CASE);
-        foreach (array_slice($names, 0, 1000) as $name) {
+        foreach ($names as $name) {
             $full = $dir.DIRECTORY_SEPARATOR.$name;
-            if ($name[0] === '.' || is_link($full) || ! is_file($full) || ! in_array(self::kind($name), $kinds, true)) {
+            $child = ltrim($rel.'/'.$name, '/');
+            if ($name === '' || $name[0] === '.' || is_link($full) || $locked($child)) {
                 continue;
             }
-            if ($locked($best[1].'/'.$name)) {
+            if (is_dir($full)) {
+                $below[] = $child;
+            } elseif (in_array(self::kind($name), $kinds, true) && preg_match(self::SIDE_SOUND, $name) !== 1) {
+                $out[] = ['path' => $child, 'name' => $name, 'kind' => (string) self::kind($name)];
+            }
+        }
+        foreach ($depth < 3 ? $below : [] as $child) {
+            if (count($out) >= self::LIST_FILES) {
+                break;
+            }
+            $out = [...$out, ...$this->folderFiles($root, $child, $kinds, $locked, $depth + 1)];
+        }
+
+        return array_slice($out, 0, self::LIST_FILES);
+    }
+
+    /**
+     * One file with the other files of its kind in the same folder, so that "next" and "previous" work. The file
+     * itself carries "at". A folder with more files than a list holds gives the files around it.
+     *
+     * @return list<array{path: string, name: string, kind: string, at?: bool}>
+     */
+    public function around(string $userId, string $rel): array
+    {
+        $root = $this->root($userId);
+        $kind = (string) self::kind($rel);
+        $one = ['path' => $rel, 'name' => basename($rel), 'kind' => $kind, 'at' => true];
+        if ($root === null) {
+            return [$one];
+        }
+        $locked = rescue(fn () => app(\App\Services\Personal\Groupings::class)->mediaHiddenCheck($userId), fn () => fn (string $path): bool => true, false);
+        $all = $this->folderFiles($root, str_contains($rel, '/') ? dirname($rel) : '', [$kind], $locked, 3);
+        $at = array_search($rel, array_column($all, 'path'), true);
+        if ($at === false) {
+            return [$one];
+        }
+        $all[$at] = $one;
+
+        return array_slice($all, max(0, $at - 25), 100);
+    }
+
+    public static function isPlaylist(string $name): bool
+    {
+        return in_array(strtolower(pathinfo($name, PATHINFO_EXTENSION)), self::PLAYLIST, true);
+    }
+
+    /**
+     * The files a playlist file (.m3u, .m3u8) of another program names, in its order. A line can hold a path beside
+     * the list, or a full path of the computer that made it ("E:\Music\Song.mp3"): its last parts are looked for
+     * beside the list and from the top of the media folder. Only files inside the folder are given.
+     *
+     * @param  list<string>  $kinds
+     * @return list<array{path: string, name: string, kind: string}>
+     */
+    public function playlist(string $root, string $rel, array $kinds, \Closure $locked): array
+    {
+        $file = $this->resolve($root, $rel);
+        if ($file === null || ! is_file($file) || filesize($file) > 2_000_000) {
+            return [];
+        }
+        $text = (string) file_get_contents($file);
+        if (! mb_check_encoding($text, 'UTF-8')) {
+            $text = mb_convert_encoding($text, 'UTF-8', 'Windows-1252');
+        }
+        $beside = str_contains($rel, '/') ? dirname($rel).'/' : '';
+        $out = [];
+        foreach (array_slice(preg_split('/\R/u', $text) ?: [], 0, 5000) as $line) {
+            $line = trim($line, " \t\u{FEFF}");
+            if ($line === '' || $line[0] === '#' || ! in_array(self::kind($line), $kinds, true) || preg_match('#^https?://#i', $line) === 1) {
                 continue;
             }
-            $out[] = ['path' => $best[1].'/'.$name, 'name' => $name, 'kind' => (string) self::kind($name)];
-            if (count($out) >= 50) {
+            $line = (string) preg_replace('#^(file:/*|[a-z]:)#i', '', str_replace('\\', '/', str_starts_with(strtolower($line), 'file:') ? rawurldecode($line) : $line));
+            $parts = array_values(array_filter(explode('/', $line), fn ($p) => $p !== '' && $p !== '.'));
+            for ($i = 0; $i < count($parts); $i++) {
+                $tail = implode('/', array_slice($parts, $i));
+                $found = null;
+                foreach (array_unique([$beside.$tail, $tail]) as $try) {
+                    $try = self::flat($try);
+                    $full = $try === null ? null : $this->resolve($root, $try);
+                    if ($full !== null && is_file($full) && ! $locked($try)) {
+                        $found = $try;
+                        break;
+                    }
+                }
+                if ($found !== null) {
+                    $out[] = ['path' => $found, 'name' => basename($found), 'kind' => (string) self::kind($found)];
+                    break;
+                }
+            }
+            if (count($out) >= self::LIST_FILES) {
                 break;
             }
         }
 
         return $out;
+    }
+
+    /** A path with its ".." steps taken. Null when it goes above the media folder. */
+    private static function flat(string $path): ?string
+    {
+        $out = [];
+        foreach (explode('/', $path) as $part) {
+            if ($part === '..') {
+                if (array_pop($out) === null) {
+                    return null;
+                }
+            } elseif ($part !== '' && $part !== '.') {
+                $out[] = $part;
+            }
+        }
+
+        return implode('/', $out);
     }
 
     /**
@@ -281,10 +410,13 @@ class PersonalMediaFolder
     public function listing(string $root, string $rel): ?array
     {
         $dir = $this->resolve($root, $rel);
+        $rel = trim(str_replace('\\', '/', $rel), '/');
+        if ($dir !== null && is_file($dir) && self::isPlaylist($rel)) {
+            return array_map(fn ($i) => ['art' => null, 'dir' => false, 'size' => null] + $i, $this->playlist($root, $rel, ['audio', 'video'], fn (string $path): bool => false));
+        }
         if ($dir === null || ! is_dir($dir)) {
             return null;
         }
-        $rel = trim(str_replace('\\', '/', $rel), '/');
         $items = [];
         foreach (array_slice(@scandir($dir) ?: [], 0, 1000) as $name) {
             if ($name === '' || $name[0] === '.') {
@@ -295,6 +427,8 @@ class PersonalMediaFolder
                 continue;
             }
             $isDir = is_dir($full);
+            // A playlist file opens like a folder.
+            $isDir = $isDir || self::isPlaylist($name);
             $kind = $isDir ? 'folder' : self::kind($name);
             if ($kind === null || (! $isDir && ! is_file($full))) {
                 continue;

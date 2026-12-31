@@ -79,8 +79,10 @@ test('the next song of the main box follows by itself, and a spoken play becomes
     assert.deepEqual([list[1].path, list[1].src, list[1].play], ['main:M/b & c.mp3', '/workspace/media/main/open?path=M%2Fb%20%26%20c.mp3', 'direct']);
     const said = mainActList('main:' + JSON.stringify([{ path: 'M/a.mp3', name: 'A', kind: 'audio' }]));
     assert.equal(said[0].src, '/workspace/media/main/open?path=M%2Fa.mp3');
-    const mix = mixActList('mix:' + JSON.stringify([{ path: 'M/a.mp3', name: 'A', kind: 'audio' }, { path: 'F/f.mp4', name: 'F', kind: 'video' }]));
-    assert.deepEqual(mix, [{ name: 'A', kind: 'audio', dir: false, path: 'M/a.mp3' }]);
+    // Songs and films stay in their order. The one with "at" plays first, on this box and from the main box.
+    const files2 = [{ path: 'M/a.mp3', name: 'A', kind: 'audio' }, { path: 'F/f.mp4', name: 'F', kind: 'video', at: true }, { path: 'F/x.jpg', name: 'X', kind: 'image' }];
+    assert.deepEqual(mixActList('mix:' + JSON.stringify(files2)), [{ name: 'A', kind: 'audio', dir: false, path: 'M/a.mp3' }, { name: 'F', kind: 'video', dir: false, path: 'F/f.mp4', at: true }]);
+    assert.deepEqual(mainActList('main:' + JSON.stringify(files2)).map(i => [i.path, i.at]), [['main:M/a.mp3', undefined], ['main:F/f.mp4', true]]);
     assert.deepEqual([mixActList('main:[]'), mixActList('mix:{'), mixActList(undefined)], [[], [], []]);
     assert.deepEqual([mainActList('pause'), mainActList('main:{bad'), mainActList(null)], [[], [], []]);
 });
