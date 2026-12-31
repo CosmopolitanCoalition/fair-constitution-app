@@ -51,9 +51,40 @@ class BoxControl
     /** Asks the helper for a level now: the volume line of the player on the box's own screen. The helper looks four times in a second. */
     public function askLevel(int $volume, bool $mute): bool
     {
+        return $this->tell('level-ask.json', ['volume' => max(0, min(100, $volume)), 'mute' => $mute]);
+    }
+
+    /** Seconds in which a choice of the power menu counts after a press of the power key. The helper checks it too. */
+    public const POWER_OPEN = 120;
+
+    /**
+     * The last press of the power key of a remote on this box, for the power menu of its screen.
+     *
+     * @return array{age: ?float, sleep: bool}
+     */
+    public function power(): array
+    {
+        $j = json_decode((string) @file_get_contents(rtrim((string) config('box_control.dir'), '/').'/power.json'), true);
+
+        return is_array($j) && isset($j['at'])
+            ? ['age' => round(max(0, microtime(true) - (float) $j['at']), 2), 'sleep' => ($j['sleep'] ?? false) === true]
+            : ['age' => null, 'sleep' => false];
+    }
+
+    /** Asks the helper to shut down, restart or sleep. Only while a press of the power key is fresh. */
+    public function askPower(string $do): bool
+    {
+        $age = $this->power()['age'];
+
+        return $age !== null && $age <= self::POWER_OPEN && $this->tell('power-ask.json', ['do' => $do]);
+    }
+
+    /** @param  array<string, mixed>  $what */
+    private function tell(string $name, array $what): bool
+    {
         $dir = rtrim((string) config('box_control.dir'), '/');
-        $new = $dir.'/.level.'.Str::random(12);
-        if (is_dir($dir) && @file_put_contents($new, (string) json_encode(['volume' => max(0, min(100, $volume)), 'mute' => $mute])) !== false && @rename($new, $dir.'/level-ask.json')) {
+        $new = $dir.'/.ask.'.Str::random(12);
+        if (is_dir($dir) && @file_put_contents($new, (string) json_encode($what)) !== false && @rename($new, $dir.'/'.$name)) {
             return true;
         }
         @unlink($new);

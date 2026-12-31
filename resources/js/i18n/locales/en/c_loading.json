@@ -9,5 +9,15 @@
   "home": "Home",
   "away_wait": "The box is starting again. This page goes on by itself.",
   "away_back": "The box answers again. What you typed is still here. Send it once more.",
-  "away_failed": "The box could not open that. You can go on here, or try again later."
+  "away_failed": "The box could not open that. You can go on here, or try again later.",
+  "pw_title": "Power",
+  "pw_sleep": "Sleep",
+  "pw_restart": "Restart",
+  "pw_off": "Shut down",
+  "pw_switch": "Switch person",
+  "pw_cancel": "Cancel",
+  "pw_doing_sleep": "Going to sleep",
+  "pw_doing_restart": "Restarting",
+  "pw_doing_off": "Shutting down",
+  "pw_failed": "That did not work. Press the power button again."
 }

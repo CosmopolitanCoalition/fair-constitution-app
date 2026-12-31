@@ -34,6 +34,7 @@ const OWN_ARROWS = {
     'Components/Flows/FlowFinder.vue': 'Down from the field to the first result, where the engine goes on',
     'Components/Jarvis/JarvisOverlay.vue': 'the question card (data-jarvis-card): Back puts it away',
     'Components/Jarvis/Player.vue': 'the full-screen player: Back closes it',
+    'Components/Shell/PowerMenu.vue': 'the power menu: Back closes it',
     'Components/Posts/PostKindViews.vue': 'an open picture or video: Back closes it',
     'Components/Reach/ReachCheckStep.vue': 'Left and Right in the row of buttons; Up and Down leave it',
     'Pages/Civic/MyRecord.vue': 'Left and Right in the row of tabs; Up and Down leave it',

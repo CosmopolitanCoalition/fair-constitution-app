@@ -132,6 +132,24 @@ class BoxControlController extends Controller
         return response()->json($this->box->level())->header('Cache-Control', 'no-store');
     }
 
+    /** The last press of the power key of a remote. The power menu of the box's own screen reads it. */
+    public function power(Request $r): JsonResponse
+    {
+        abort_unless(StartPointAccess::local($r), 403);
+
+        return response()->json($this->box->power())->header('Cache-Control', 'no-store');
+    }
+
+    /** A choice of the power menu. No sign-in: the person holds the remote of the box, and a fresh press of its power key is the proof. */
+    public function setPower(Request $r): JsonResponse
+    {
+        abort_unless(StartPointAccess::local($r), 403);
+        $d = $r->validate(['do' => ['required', \Illuminate\Validation\Rule::in(['off', 'restart', 'sleep'])]]);
+        abort_unless($this->box->askPower((string) $d['do']), 409);
+
+        return response()->json(['asked' => true]);
+    }
+
     /** The volume line of the player on the box's own screen sets the volume of the box, as the volume keys of its remote do. A signed-in person at home only. */
     public function setLevel(Request $r): JsonResponse
     {

@@ -406,6 +406,32 @@ class VolumeKeys(unittest.TestCase):
                 self.assertFalse(self.bc.level_ask(None, bad))
             self.assertEqual(len(calls), 2)
 
+    def test_a_power_key_of_a_remote_asks_and_one_press_gives_one_choice(self):
+        self.assertEqual(self.bc.key_presses(self.event(116, 1) + self.event(116, 2) + self.event(116, 0)), [116])
+        ran = []
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(self.bc, "DIR", d), mock.patch.object(self.bc, "run", ran.append), mock.patch.object(self.bc, "can_sleep", lambda: False):
+            self.assertFalse(self.bc.power_ask({"do": "off"}), "no press, no choice")
+            self.assertTrue(self.bc.power_press(0.0))
+            for bad in (None, {}, [], {"do": "sleep"}, {"do": "rm"}):
+                self.assertFalse(self.bc.power_ask(bad))
+            self.assertTrue(self.bc.power_ask({"do": "restart"}))
+            self.assertFalse(self.bc.power_ask({"do": "off"}))
+            self.assertEqual(ran, [["systemctl", "reboot"]])
+            self.assertFalse(self.bc.power_press(60.0), "the press that woke the box")
+            self.bc.power_press(60.0)
+            self.bc.POWER["pressed"] -= 200
+            self.assertFalse(self.bc.power_ask({"do": "off"}))
+
+    def test_the_button_on_the_box_is_not_heard_and_a_remote_is(self):
+        with tempfile.TemporaryDirectory() as d:
+            for name, bus, keys in (("event0", "0019", "10000000000000 0"), ("event1", "0003", "10000000000000 0"), ("event2", "0003", "1")):
+                os.makedirs(os.path.join(d, name, "device", "capabilities"))
+                os.makedirs(os.path.join(d, name, "device", "id"))
+                for part, text in ((("capabilities", "key"), keys), (("id", "bustype"), bus)):
+                    with open(os.path.join(d, name, "device", *part), "w", encoding="ascii") as f:
+                        f.write(text)
+            self.assertEqual(self.bc.key_devices(d), ["/dev/input/event1"])
+
     def test_only_a_press_of_a_volume_key_counts(self):
         data = self.event(115, 1) + self.event(0, 0, 0) + self.event(115, 0) + self.event(115, 2) + self.event(30, 1) + self.event(113, 2)
         self.assertEqual(self.bc.key_presses(data), [115, 115])

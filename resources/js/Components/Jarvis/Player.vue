@@ -524,6 +524,8 @@ watch(() => player.startAt, start => {
 /* Keys of a keyboard and of a remote. Media keys work in every size. The other keys work in full screen. */
 function onKey(e) {
     if (!player.item || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+    // A window over the player (the power menu) has the keys.
+    if (e.target?.closest?.('dialog[open]')) return;
     const tag = e.target?.tagName;
     const slider = tag === 'INPUT' && e.target.type === 'range' && player.full;
     if ((tag === 'INPUT' && !slider) || tag === 'SELECT' || tag === 'TEXTAREA' || e.target?.isContentEditable) return;

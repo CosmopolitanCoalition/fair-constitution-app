@@ -400,6 +400,23 @@ class BoxControlTest extends TestCase
         $this->assertSame(['volume' => 55, 'mute' => false], json_decode((string) file_get_contents($file), true));
     }
 
+    public function test_the_power_menu_works_only_at_home_and_only_after_a_press_of_the_power_key(): void
+    {
+        $this->helper();
+        $dir = rtrim((string) config('box_control.dir'), '/');
+        $this->getJson(self::URL.'/power')->assertOk()->assertJsonPath('age', null);
+        $this->postJson(self::URL.'/power', ['do' => 'off'])->assertStatus(409);
+        file_put_contents($dir.'/power.json', json_encode(['at' => microtime(true) - BoxControl::POWER_OPEN - 5, 'sleep' => true]));
+        $this->postJson(self::URL.'/power', ['do' => 'off'])->assertStatus(409);
+        file_put_contents($dir.'/power.json', json_encode(['at' => microtime(true), 'sleep' => true]));
+        $this->getJson(self::URL.'/power')->assertOk()->assertJsonPath('sleep', true);
+        $this->postJson(self::URL.'/power', ['do' => 'off'], self::OUTSIDE)->assertForbidden();
+        $this->postJson(self::URL.'/power', ['do' => 'format'])->assertStatus(422);
+        $this->assertFileDoesNotExist($dir.'/power-ask.json');
+        $this->postJson(self::URL.'/power', ['do' => 'restart'])->assertOk();
+        $this->assertSame(['do' => 'restart'], json_decode((string) file_get_contents($dir.'/power-ask.json'), true));
+    }
+
     public function test_a_guest_is_refused_when_the_box_has_an_account(): void
     {
         $this->helper();

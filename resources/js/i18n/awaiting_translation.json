@@ -2,7 +2,7 @@
   "note": "Made by scripts/i18n/awaiting.mjs. English text that waits for a translation; it renders as the English fallback until then. \"finished\" names each finished language and what it lacks since then. \"waiting\" names what the other languages lack. Do not edit by hand.",
   "finished": {
     "af": {
-      "texts": 74,
+      "texts": 84,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -33,7 +33,17 @@
         "c_loading.json": [
           "away_back",
           "away_failed",
-          "away_wait"
+          "away_wait",
+          "pw_cancel",
+          "pw_doing_off",
+          "pw_doing_restart",
+          "pw_doing_sleep",
+          "pw_failed",
+          "pw_off",
+          "pw_restart",
+          "pw_sleep",
+          "pw_switch",
+          "pw_title"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -95,7 +105,7 @@
       ]
     },
     "am": {
-      "texts": 74,
+      "texts": 84,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -126,7 +136,17 @@
         "c_loading.json": [
           "away_back",
           "away_failed",
-          "away_wait"
+          "away_wait",
+          "pw_cancel",
+          "pw_doing_off",
+          "pw_doing_restart",
+          "pw_doing_sleep",
+          "pw_failed",
+          "pw_off",
+          "pw_restart",
+          "pw_sleep",
+          "pw_switch",
+          "pw_title"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -188,7 +208,7 @@
       ]
     },
     "ar": {
-      "texts": 74,
+      "texts": 84,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -219,7 +239,17 @@
         "c_loading.json": [
           "away_back",
           "away_failed",
-          "away_wait"
+          "away_wait",
+          "pw_cancel",
+          "pw_doing_off",
+          "pw_doing_restart",
+          "pw_doing_sleep",
+          "pw_failed",
+          "pw_off",
+          "pw_restart",
+          "pw_sleep",
+          "pw_switch",
+          "pw_title"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -281,7 +311,7 @@
       ]
     },
     "az": {
-      "texts": 74,
+      "texts": 84,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -312,7 +342,17 @@
         "c_loading.json": [
           "away_back",
           "away_failed",
-          "away_wait"
+          "away_wait",
+          "pw_cancel",
+          "pw_doing_off",
+          "pw_doing_restart",
+          "pw_doing_sleep",
+          "pw_failed",
+          "pw_off",
+          "pw_restart",
+          "pw_sleep",
+          "pw_switch",
+          "pw_title"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -374,7 +414,7 @@
       ]
     },
     "bg": {
-      "texts": 74,
+      "texts": 84,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -405,7 +445,17 @@
         "c_loading.json": [
           "away_back",
           "away_failed",
-          "away_wait"
+          "away_wait",
+          "pw_cancel",
+          "pw_doing_off",
+          "pw_doing_restart",
+          "pw_doing_sleep",
+          "pw_failed",
+          "pw_off",
+          "pw_restart",
+          "pw_sleep",
+          "pw_switch",
+          "pw_title"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -467,7 +517,7 @@
       ]
     },
     "bn": {
-      "texts": 74,
+      "texts": 84,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -498,7 +548,17 @@
         "c_loading.json": [
           "away_back",
           "away_failed",
-          "away_wait"
+          "away_wait",
+          "pw_cancel",
+          "pw_doing_off",
+          "pw_doing_restart",
+          "pw_doing_sleep",
+          "pw_failed",
+          "pw_off",
+          "pw_restart",
+          "pw_sleep",
+          "pw_switch",
+          "pw_title"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -560,7 +620,7 @@
       ]
     },
     "bs": {
-      "texts": 74,
+      "texts": 84,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -591,7 +651,17 @@
         "c_loading.json": [
           "away_back",
           "away_failed",
-          "away_wait"
+          "away_wait",
+          "pw_cancel",
+          "pw_doing_off",
+          "pw_doing_restart",
+          "pw_doing_sleep",
+          "pw_failed",
+          "pw_off",
+          "pw_restart",
+          "pw_sleep",
+          "pw_switch",
+          "pw_title"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -653,7 +723,7 @@
       ]
     },
     "ca": {
-      "texts": 74,
+      "texts": 84,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -684,7 +754,17 @@
         "c_loading.json": [
           "away_back",
           "away_failed",
-          "away_wait"
+          "away_wait",
+          "pw_cancel",
+          "pw_doing_off",
+          "pw_doing_restart",
+          "pw_doing_sleep",
+          "pw_failed",
+          "pw_off",
+          "pw_restart",
+          "pw_sleep",
+          "pw_switch",
+          "pw_title"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -746,7 +826,7 @@
       ]
     },
     "cs": {
-      "texts": 74,
+      "texts": 84,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -777,7 +857,17 @@
         "c_loading.json": [
           "away_back",
           "away_failed",
-          "away_wait"
+          "away_wait",
+          "pw_cancel",
+          "pw_doing_off",
+          "pw_doing_restart",
+          "pw_doing_sleep",
+          "pw_failed",
+          "pw_off",
+          "pw_restart",
+          "pw_sleep",
+          "pw_switch",
+          "pw_title"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -839,7 +929,7 @@
       ]
     },
     "cy": {
-      "texts": 74,
+      "texts": 84,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -870,7 +960,17 @@
         "c_loading.json": [
           "away_back",
           "away_failed",
-          "away_wait"
+          "away_wait",
+          "pw_cancel",
+          "pw_doing_off",
+          "pw_doing_restart",
+          "pw_doing_sleep",
+          "pw_failed",
+          "pw_off",
+          "pw_restart",
+          "pw_sleep",
+          "pw_switch",
+          "pw_title"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -932,7 +1032,7 @@
       ]
     },
     "da": {
-      "texts": 74,
+      "texts": 84,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -963,7 +1063,17 @@
         "c_loading.json": [
           "away_back",
           "away_failed",
-          "away_wait"
+          "away_wait",
+          "pw_cancel",
+          "pw_doing_off",
+          "pw_doing_restart",
+          "pw_doing_sleep",
+          "pw_failed",
+          "pw_off",
+          "pw_restart",
+          "pw_sleep",
+          "pw_switch",
+          "pw_title"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -1025,7 +1135,7 @@
       ]
     },
     "de": {
-      "texts": 74,
+      "texts": 84,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1056,7 +1166,17 @@
         "c_loading.json": [
           "away_back",
           "away_failed",
-          "away_wait"
+          "away_wait",
+          "pw_cancel",
+          "pw_doing_off",
+          "pw_doing_restart",
+          "pw_doing_sleep",
+          "pw_failed",
+          "pw_off",
+          "pw_restart",
+          "pw_sleep",
+          "pw_switch",
+          "pw_title"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -1118,7 +1238,7 @@
       ]
     },
     "el": {
-      "texts": 74,
+      "texts": 84,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1149,7 +1269,17 @@
         "c_loading.json": [
           "away_back",
           "away_failed",
-          "away_wait"
+          "away_wait",
+          "pw_cancel",
+          "pw_doing_off",
+          "pw_doing_restart",
+          "pw_doing_sleep",
+          "pw_failed",
+          "pw_off",
+          "pw_restart",
+          "pw_sleep",
+          "pw_switch",
+          "pw_title"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -1211,7 +1341,7 @@
       ]
     },
     "es": {
-      "texts": 74,
+      "texts": 84,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1242,7 +1372,17 @@
         "c_loading.json": [
           "away_back",
           "away_failed",
-          "away_wait"
+          "away_wait",
+          "pw_cancel",
+          "pw_doing_off",
+          "pw_doing_restart",
+          "pw_doing_sleep",
+          "pw_failed",
+          "pw_off",
+          "pw_restart",
+          "pw_sleep",
+          "pw_switch",
+          "pw_title"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -1304,7 +1444,7 @@
       ]
     },
     "et": {
-      "texts": 74,
+      "texts": 84,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1335,7 +1475,17 @@
         "c_loading.json": [
           "away_back",
           "away_failed",
-          "away_wait"
+          "away_wait",
+          "pw_cancel",
+          "pw_doing_off",
+          "pw_doing_restart",
+          "pw_doing_sleep",
+          "pw_failed",
+          "pw_off",
+          "pw_restart",
+          "pw_sleep",
+          "pw_switch",
+          "pw_title"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -1397,7 +1547,7 @@
       ]
     },
     "eu": {
-      "texts": 74,
+      "texts": 84,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1428,7 +1578,17 @@
         "c_loading.json": [
           "away_back",
           "away_failed",
-          "away_wait"
+          "away_wait",
+          "pw_cancel",
+          "pw_doing_off",
+          "pw_doing_restart",
+          "pw_doing_sleep",
+          "pw_failed",
+          "pw_off",
+          "pw_restart",
+          "pw_sleep",
+          "pw_switch",
+          "pw_title"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -1490,7 +1650,7 @@
       ]
     },
     "fa": {
-      "texts": 74,
+      "texts": 84,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1521,7 +1681,17 @@
         "c_loading.json": [
           "away_back",
           "away_failed",
-          "away_wait"
+          "away_wait",
+          "pw_cancel",
+          "pw_doing_off",
+          "pw_doing_restart",
+          "pw_doing_sleep",
+          "pw_failed",
+          "pw_off",
+          "pw_restart",
+          "pw_sleep",
+          "pw_switch",
+          "pw_title"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -1583,7 +1753,7 @@
       ]
     },
     "fi": {
-      "texts": 74,
+      "texts": 84,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1614,7 +1784,17 @@
         "c_loading.json": [
           "away_back",
           "away_failed",
-          "away_wait"
+          "away_wait",
+          "pw_cancel",
+          "pw_doing_off",
+          "pw_doing_restart",
+          "pw_doing_sleep",
+          "pw_failed",
+          "pw_off",
+          "pw_restart",
+          "pw_sleep",
+          "pw_switch",
+          "pw_title"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -1676,7 +1856,7 @@
       ]
     },
     "fil": {
-      "texts": 74,
+      "texts": 84,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1707,7 +1887,17 @@
         "c_loading.json": [
           "away_back",
           "away_failed",
-          "away_wait"
+          "away_wait",
+          "pw_cancel",
+          "pw_doing_off",
+          "pw_doing_restart",
+          "pw_doing_sleep",
+          "pw_failed",
+          "pw_off",
+          "pw_restart",
+          "pw_sleep",
+          "pw_switch",
+          "pw_title"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -1769,7 +1959,7 @@
       ]
     },
     "fr": {
-      "texts": 74,
+      "texts": 84,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1800,7 +1990,17 @@
         "c_loading.json": [
           "away_back",
           "away_failed",
-          "away_wait"
+          "away_wait",
+          "pw_cancel",
+          "pw_doing_off",
+          "pw_doing_restart",
+          "pw_doing_sleep",
+          "pw_failed",
+          "pw_off",
+          "pw_restart",
+          "pw_sleep",
+          "pw_switch",
+          "pw_title"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -1862,7 +2062,7 @@
       ]
     },
     "ga": {
-      "texts": 74,
+      "texts": 84,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1893,7 +2093,17 @@
         "c_loading.json": [
           "away_back",
           "away_failed",
-          "away_wait"
+          "away_wait",
+          "pw_cancel",
+          "pw_doing_off",
+          "pw_doing_restart",
+          "pw_doing_sleep",
+          "pw_failed",
+          "pw_off",
+          "pw_restart",
+          "pw_sleep",
+          "pw_switch",
+          "pw_title"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -1955,7 +2165,7 @@
       ]
     },
     "gl": {
-      "texts": 74,
+      "texts": 84,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1986,7 +2196,17 @@
         "c_loading.json": [
           "away_back",
           "away_failed",
-          "away_wait"
+          "away_wait",
+          "pw_cancel",
+          "pw_doing_off",
+          "pw_doing_restart",
+          "pw_doing_sleep",
+          "pw_failed",
+          "pw_off",
+          "pw_restart",
+          "pw_sleep",
+          "pw_switch",
+          "pw_title"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -2048,7 +2268,7 @@
       ]
     },
     "gu": {
-      "texts": 74,
+      "texts": 84,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2079,7 +2299,17 @@
         "c_loading.json": [
           "away_back",
           "away_failed",
-          "away_wait"
+          "away_wait",
+          "pw_cancel",
+          "pw_doing_off",
+          "pw_doing_restart",
+          "pw_doing_sleep",
+          "pw_failed",
+          "pw_off",
+          "pw_restart",
+          "pw_sleep",
+          "pw_switch",
+          "pw_title"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -2141,7 +2371,7 @@
       ]
     },
     "he": {
-      "texts": 74,
+      "texts": 84,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2172,7 +2402,17 @@
         "c_loading.json": [
           "away_back",
           "away_failed",
-          "away_wait"
+          "away_wait",
+          "pw_cancel",
+          "pw_doing_off",
+          "pw_doing_restart",
+          "pw_doing_sleep",
+          "pw_failed",
+          "pw_off",
+          "pw_restart",
+          "pw_sleep",
+          "pw_switch",
+          "pw_title"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -2234,7 +2474,7 @@
       ]
     },
     "hi": {
-      "texts": 74,
+      "texts": 84,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2265,7 +2505,17 @@
         "c_loading.json": [
           "away_back",
           "away_failed",
-          "away_wait"
+          "away_wait",
+          "pw_cancel",
+          "pw_doing_off",
+          "pw_doing_restart",
+          "pw_doing_sleep",
+          "pw_failed",
+          "pw_off",
+          "pw_restart",
+          "pw_sleep",
+          "pw_switch",
+          "pw_title"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -2327,7 +2577,7 @@
       ]
     },
     "hr": {
-      "texts": 74,
+      "texts": 84,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2358,7 +2608,17 @@
         "c_loading.json": [
           "away_back",
           "away_failed",
-          "away_wait"
+          "away_wait",
+          "pw_cancel",
+          "pw_doing_off",
+          "pw_doing_restart",
+          "pw_doing_sleep",
+          "pw_failed",
+          "pw_off",
+          "pw_restart",
+          "pw_sleep",
+          "pw_switch",
+          "pw_title"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -2420,7 +2680,7 @@
       ]
     },
     "hu": {
-      "texts": 74,
+      "texts": 84,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2451,7 +2711,17 @@
         "c_loading.json": [
           "away_back",
           "away_failed",
-          "away_wait"
+          "away_wait",
+          "pw_cancel",
+          "pw_doing_off",
+          "pw_doing_restart",
+          "pw_doing_sleep",
+          "pw_failed",
+          "pw_off",
+          "pw_restart",
+          "pw_sleep",
+          "pw_switch",
+          "pw_title"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -2513,7 +2783,7 @@
       ]
     },
     "hy": {
-      "texts": 74,
+      "texts": 84,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2544,7 +2814,17 @@
         "c_loading.json": [
           "away_back",
           "away_failed",
-          "away_wait"
+          "away_wait",
+          "pw_cancel",
+          "pw_doing_off",
+          "pw_doing_restart",
+          "pw_doing_sleep",
+          "pw_failed",
+          "pw_off",
+          "pw_restart",
+          "pw_sleep",
+          "pw_switch",
+          "pw_title"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -2606,7 +2886,7 @@
       ]
     },
     "id": {
-      "texts": 74,
+      "texts": 84,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2637,7 +2917,17 @@
         "c_loading.json": [
           "away_back",
           "away_failed",
-          "away_wait"
+          "away_wait",
+          "pw_cancel",
+          "pw_doing_off",
+          "pw_doing_restart",
+          "pw_doing_sleep",
+          "pw_failed",
+          "pw_off",
+          "pw_restart",
+          "pw_sleep",
+          "pw_switch",
+          "pw_title"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -2699,7 +2989,7 @@
       ]
     },
     "is": {
-      "texts": 74,
+      "texts": 84,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2730,7 +3020,17 @@
         "c_loading.json": [
           "away_back",
           "away_failed",
-          "away_wait"
+          "away_wait",
+          "pw_cancel",
+          "pw_doing_off",
+          "pw_doing_restart",
+          "pw_doing_sleep",
+          "pw_failed",
+          "pw_off",
+          "pw_restart",
+          "pw_sleep",
+          "pw_switch",
+          "pw_title"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -2792,7 +3092,7 @@
       ]
     },
     "it": {
-      "texts": 74,
+      "texts": 84,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2823,7 +3123,17 @@
         "c_loading.json": [
           "away_back",
           "away_failed",
-          "away_wait"
+          "away_wait",
+          "pw_cancel",
+          "pw_doing_off",
+          "pw_doing_restart",
+          "pw_doing_sleep",
+          "pw_failed",
+          "pw_off",
+          "pw_restart",
+          "pw_sleep",
+          "pw_switch",
+          "pw_title"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -2885,7 +3195,7 @@
       ]
     },
     "ja": {
-      "texts": 74,
+      "texts": 84,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2916,7 +3226,17 @@
         "c_loading.json": [
           "away_back",
           "away_failed",
-          "away_wait"
+          "away_wait",
+          "pw_cancel",
+          "pw_doing_off",
+          "pw_doing_restart",
+          "pw_doing_sleep",
+          "pw_failed",
+          "pw_off",
+          "pw_restart",
+          "pw_sleep",
+          "pw_switch",
+          "pw_title"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -2978,7 +3298,7 @@
       ]
     },
     "jv": {
-      "texts": 74,
+      "texts": 84,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3009,7 +3329,17 @@
         "c_loading.json": [
           "away_back",
           "away_failed",
-          "away_wait"
+          "away_wait",
+          "pw_cancel",
+          "pw_doing_off",
+          "pw_doing_restart",
+          "pw_doing_sleep",
+          "pw_failed",
+          "pw_off",
+          "pw_restart",
+          "pw_sleep",
+          "pw_switch",
+          "pw_title"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -3071,7 +3401,7 @@
       ]
     },
     "ka": {
-      "texts": 74,
+      "texts": 84,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3102,7 +3432,17 @@
         "c_loading.json": [
           "away_back",
           "away_failed",
-          "away_wait"
+          "away_wait",
+          "pw_cancel",
+          "pw_doing_off",
+          "pw_doing_restart",
+          "pw_doing_sleep",
+          "pw_failed",
+          "pw_off",
+          "pw_restart",
+          "pw_sleep",
+          "pw_switch",
+          "pw_title"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -3164,7 +3504,7 @@
       ]
     },
     "kk": {
-      "texts": 74,
+      "texts": 84,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3195,7 +3535,17 @@
         "c_loading.json": [
           "away_back",
           "away_failed",
-          "away_wait"
+          "away_wait",
+          "pw_cancel",
+          "pw_doing_off",
+          "pw_doing_restart",
+          "pw_doing_sleep",
+          "pw_failed",
+          "pw_off",
+          "pw_restart",
+          "pw_sleep",
+          "pw_switch",
+          "pw_title"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -3257,7 +3607,7 @@
       ]
     },
     "km": {
-      "texts": 74,
+      "texts": 84,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3288,7 +3638,17 @@
         "c_loading.json": [
           "away_back",
           "away_failed",
-          "away_wait"
+          "away_wait",
+          "pw_cancel",
+          "pw_doing_off",
+          "pw_doing_restart",
+          "pw_doing_sleep",
+          "pw_failed",
+          "pw_off",
+          "pw_restart",
+          "pw_sleep",
+          "pw_switch",
+          "pw_title"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -3350,7 +3710,7 @@
       ]
     },
     "kn": {
-      "texts": 74,
+      "texts": 84,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3381,7 +3741,17 @@
         "c_loading.json": [
           "away_back",
           "away_failed",
-          "away_wait"
+          "away_wait",
+          "pw_cancel",
+          "pw_doing_off",
+          "pw_doing_restart",
+          "pw_doing_sleep",
+          "pw_failed",
+          "pw_off",
+          "pw_restart",
+          "pw_sleep",
+          "pw_switch",
+          "pw_title"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -3443,7 +3813,7 @@
       ]
     },
     "ko": {
-      "texts": 74,
+      "texts": 84,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3474,7 +3844,17 @@
         "c_loading.json": [
           "away_back",
           "away_failed",
-          "away_wait"
+          "away_wait",
+          "pw_cancel",
+          "pw_doing_off",
+          "pw_doing_restart",
+          "pw_doing_sleep",
+          "pw_failed",
+          "pw_off",
+          "pw_restart",
+          "pw_sleep",
+          "pw_switch",
+          "pw_title"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -3536,7 +3916,7 @@
       ]
     },
     "lo": {
-      "texts": 74,
+      "texts": 84,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3567,7 +3947,17 @@
         "c_loading.json": [
           "away_back",
           "away_failed",
-          "away_wait"
+          "away_wait",
+          "pw_cancel",
+          "pw_doing_off",
+          "pw_doing_restart",
+          "pw_doing_sleep",
+          "pw_failed",
+          "pw_off",
+          "pw_restart",
+          "pw_sleep",
+          "pw_switch",
+          "pw_title"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -3629,7 +4019,7 @@
       ]
     },
     "lt": {
-      "texts": 74,
+      "texts": 84,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3660,7 +4050,17 @@
         "c_loading.json": [
           "away_back",
           "away_failed",
-          "away_wait"
+          "away_wait",
+          "pw_cancel",
+          "pw_doing_off",
+          "pw_doing_restart",
+          "pw_doing_sleep",
+          "pw_failed",
+          "pw_off",
+          "pw_restart",
+          "pw_sleep",
+          "pw_switch",
+          "pw_title"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -3722,7 +4122,7 @@
       ]
     },
     "lv": {
-      "texts": 74,
+      "texts": 84,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3753,7 +4153,17 @@
         "c_loading.json": [
           "away_back",
           "away_failed",
-          "away_wait"
+          "away_wait",
+          "pw_cancel",
+          "pw_doing_off",
+          "pw_doing_restart",
+          "pw_doing_sleep",
+          "pw_failed",
+          "pw_off",
+          "pw_restart",
+          "pw_sleep",
+          "pw_switch",
+          "pw_title"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -3815,7 +4225,7 @@
       ]
     },
     "mk": {
-      "texts": 74,
+      "texts": 84,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3846,7 +4256,17 @@
         "c_loading.json": [
           "away_back",
           "away_failed",
-          "away_wait"
+          "away_wait",
+          "pw_cancel",
+          "pw_doing_off",
+          "pw_doing_restart",
+          "pw_doing_sleep",
+          "pw_failed",
+          "pw_off",
+          "pw_restart",
+          "pw_sleep",
+          "pw_switch",
+          "pw_title"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -3908,7 +4328,7 @@
       ]
     },
     "ml": {
-      "texts": 74,
+      "texts": 84,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3939,7 +4359,17 @@
         "c_loading.json": [
           "away_back",
           "away_failed",
-          "away_wait"
+          "away_wait",
+          "pw_cancel",
+          "pw_doing_off",
+          "pw_doing_restart",
+          "pw_doing_sleep",
+          "pw_failed",
+          "pw_off",
+          "pw_restart",
+          "pw_sleep",
+          "pw_switch",
+          "pw_title"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -4001,7 +4431,7 @@
       ]
     },
     "mn": {
-      "texts": 74,
+      "texts": 84,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4032,7 +4462,17 @@
         "c_loading.json": [
           "away_back",
           "away_failed",
-          "away_wait"
+          "away_wait",
+          "pw_cancel",
+          "pw_doing_off",
+          "pw_doing_restart",
+          "pw_doing_sleep",
+          "pw_failed",
+          "pw_off",
+          "pw_restart",
+          "pw_sleep",
+          "pw_switch",
+          "pw_title"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -4094,7 +4534,7 @@
       ]
     },
     "mr": {
-      "texts": 74,
+      "texts": 84,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4125,7 +4565,17 @@
         "c_loading.json": [
           "away_back",
           "away_failed",
-          "away_wait"
+          "away_wait",
+          "pw_cancel",
+          "pw_doing_off",
+          "pw_doing_restart",
+          "pw_doing_sleep",
+          "pw_failed",
+          "pw_off",
+          "pw_restart",
+          "pw_sleep",
+          "pw_switch",
+          "pw_title"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -4187,7 +4637,7 @@
       ]
     },
     "ms": {
-      "texts": 74,
+      "texts": 84,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4218,7 +4668,17 @@
         "c_loading.json": [
           "away_back",
           "away_failed",
-          "away_wait"
+          "away_wait",
+          "pw_cancel",
+          "pw_doing_off",
+          "pw_doing_restart",
+          "pw_doing_sleep",
+          "pw_failed",
+          "pw_off",
+          "pw_restart",
+          "pw_sleep",
+          "pw_switch",
+          "pw_title"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -4280,7 +4740,7 @@
       ]
     },
     "mt": {
-      "texts": 74,
+      "texts": 84,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4311,7 +4771,17 @@
         "c_loading.json": [
           "away_back",
           "away_failed",
-          "away_wait"
+          "away_wait",
+          "pw_cancel",
+          "pw_doing_off",
+          "pw_doing_restart",
+          "pw_doing_sleep",
+          "pw_failed",
+          "pw_off",
+          "pw_restart",
+          "pw_sleep",
+          "pw_switch",
+          "pw_title"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -4373,7 +4843,7 @@
       ]
     },
     "my": {
-      "texts": 74,
+      "texts": 84,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4404,7 +4874,17 @@
         "c_loading.json": [
           "away_back",
           "away_failed",
-          "away_wait"
+          "away_wait",
+          "pw_cancel",
+          "pw_doing_off",
+          "pw_doing_restart",
+          "pw_doing_sleep",
+          "pw_failed",
+          "pw_off",
+          "pw_restart",
+          "pw_sleep",
+          "pw_switch",
+          "pw_title"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -4466,7 +4946,7 @@
       ]
     },
     "ne": {
-      "texts": 74,
+      "texts": 84,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4497,7 +4977,17 @@
         "c_loading.json": [
           "away_back",
           "away_failed",
-          "away_wait"
+          "away_wait",
+          "pw_cancel",
+          "pw_doing_off",
+          "pw_doing_restart",
+          "pw_doing_sleep",
+          "pw_failed",
+          "pw_off",
+          "pw_restart",
+          "pw_sleep",
+          "pw_switch",
+          "pw_title"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -4559,7 +5049,7 @@
       ]
     },
     "nl": {
-      "texts": 74,
+      "texts": 84,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4590,7 +5080,17 @@
         "c_loading.json": [
           "away_back",
           "away_failed",
-          "away_wait"
+          "away_wait",
+          "pw_cancel",
+          "pw_doing_off",
+          "pw_doing_restart",
+          "pw_doing_sleep",
+          "pw_failed",
+          "pw_off",
+          "pw_restart",
+          "pw_sleep",
+          "pw_switch",
+          "pw_title"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -4652,7 +5152,7 @@
       ]
     },
     "no": {
-      "texts": 74,
+      "texts": 84,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4683,7 +5183,17 @@
         "c_loading.json": [
           "away_back",
           "away_failed",
-          "away_wait"
+          "away_wait",
+          "pw_cancel",
+          "pw_doing_off",
+          "pw_doing_restart",
+          "pw_doing_sleep",
+          "pw_failed",
+          "pw_off",
+          "pw_restart",
+          "pw_sleep",
+          "pw_switch",
+          "pw_title"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -4745,7 +5255,7 @@
       ]
     },
     "pl": {
-      "texts": 74,
+      "texts": 84,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4776,7 +5286,17 @@
         "c_loading.json": [
           "away_back",
           "away_failed",
-          "away_wait"
+          "away_wait",
+          "pw_cancel",
+          "pw_doing_off",
+          "pw_doing_restart",
+          "pw_doing_sleep",
+          "pw_failed",
+          "pw_off",
+          "pw_restart",
+          "pw_sleep",
+          "pw_switch",
+          "pw_title"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -4838,7 +5358,7 @@
       ]
     },
     "ps": {
-      "texts": 74,
+      "texts": 84,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4869,7 +5389,17 @@
         "c_loading.json": [
           "away_back",
           "away_failed",
-          "away_wait"
+          "away_wait",
+          "pw_cancel",
+          "pw_doing_off",
+          "pw_doing_restart",
+          "pw_doing_sleep",
+          "pw_failed",
+          "pw_off",
+          "pw_restart",
+          "pw_sleep",
+          "pw_switch",
+          "pw_title"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -4931,7 +5461,7 @@
       ]
     },
     "pt": {
-      "texts": 74,
+      "texts": 84,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4962,7 +5492,17 @@
         "c_loading.json": [
           "away_back",
           "away_failed",
-          "away_wait"
+          "away_wait",
+          "pw_cancel",
+          "pw_doing_off",
+          "pw_doing_restart",
+          "pw_doing_sleep",
+          "pw_failed",
+          "pw_off",
+          "pw_restart",
+          "pw_sleep",
+          "pw_switch",
+          "pw_title"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -5024,7 +5564,7 @@
       ]
     },
     "ro": {
-      "texts": 74,
+      "texts": 84,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5055,7 +5595,17 @@
         "c_loading.json": [
           "away_back",
           "away_failed",
-          "away_wait"
+          "away_wait",
+          "pw_cancel",
+          "pw_doing_off",
+          "pw_doing_restart",
+          "pw_doing_sleep",
+          "pw_failed",
+          "pw_off",
+          "pw_restart",
+          "pw_sleep",
+          "pw_switch",
+          "pw_title"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -5117,7 +5667,7 @@
       ]
     },
     "ru": {
-      "texts": 74,
+      "texts": 84,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5148,7 +5698,17 @@
         "c_loading.json": [
           "away_back",
           "away_failed",
-          "away_wait"
+          "away_wait",
+          "pw_cancel",
+          "pw_doing_off",
+          "pw_doing_restart",
+          "pw_doing_sleep",
+          "pw_failed",
+          "pw_off",
+          "pw_restart",
+          "pw_sleep",
+          "pw_switch",
+          "pw_title"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -5210,7 +5770,7 @@
       ]
     },
     "si": {
-      "texts": 74,
+      "texts": 84,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5241,7 +5801,17 @@
         "c_loading.json": [
           "away_back",
           "away_failed",
-          "away_wait"
+          "away_wait",
+          "pw_cancel",
+          "pw_doing_off",
+          "pw_doing_restart",
+          "pw_doing_sleep",
+          "pw_failed",
+          "pw_off",
+          "pw_restart",
+          "pw_sleep",
+          "pw_switch",
+          "pw_title"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -5303,7 +5873,7 @@
       ]
     },
     "sk": {
-      "texts": 74,
+      "texts": 84,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5334,7 +5904,17 @@
         "c_loading.json": [
           "away_back",
           "away_failed",
-          "away_wait"
+          "away_wait",
+          "pw_cancel",
+          "pw_doing_off",
+          "pw_doing_restart",
+          "pw_doing_sleep",
+          "pw_failed",
+          "pw_off",
+          "pw_restart",
+          "pw_sleep",
+          "pw_switch",
+          "pw_title"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -5396,7 +5976,7 @@
       ]
     },
     "sl": {
-      "texts": 74,
+      "texts": 84,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5427,7 +6007,17 @@
         "c_loading.json": [
           "away_back",
           "away_failed",
-          "away_wait"
+          "away_wait",
+          "pw_cancel",
+          "pw_doing_off",
+          "pw_doing_restart",
+          "pw_doing_sleep",
+          "pw_failed",
+          "pw_off",
+          "pw_restart",
+          "pw_sleep",
+          "pw_switch",
+          "pw_title"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -5489,7 +6079,7 @@
       ]
     },
     "so": {
-      "texts": 74,
+      "texts": 84,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5520,7 +6110,17 @@
         "c_loading.json": [
           "away_back",
           "away_failed",
-          "away_wait"
+          "away_wait",
+          "pw_cancel",
+          "pw_doing_off",
+          "pw_doing_restart",
+          "pw_doing_sleep",
+          "pw_failed",
+          "pw_off",
+          "pw_restart",
+          "pw_sleep",
+          "pw_switch",
+          "pw_title"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -5582,7 +6182,7 @@
       ]
     },
     "sq": {
-      "texts": 74,
+      "texts": 84,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5613,7 +6213,17 @@
         "c_loading.json": [
           "away_back",
           "away_failed",
-          "away_wait"
+          "away_wait",
+          "pw_cancel",
+          "pw_doing_off",
+          "pw_doing_restart",
+          "pw_doing_sleep",
+          "pw_failed",
+          "pw_off",
+          "pw_restart",
+          "pw_sleep",
+          "pw_switch",
+          "pw_title"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -5675,7 +6285,7 @@
       ]
     },
     "sr": {
-      "texts": 74,
+      "texts": 84,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5706,7 +6316,17 @@
         "c_loading.json": [
           "away_back",
           "away_failed",
-          "away_wait"
+          "away_wait",
+          "pw_cancel",
+          "pw_doing_off",
+          "pw_doing_restart",
+          "pw_doing_sleep",
+          "pw_failed",
+          "pw_off",
+          "pw_restart",
+          "pw_sleep",
+          "pw_switch",
+          "pw_title"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -5768,7 +6388,7 @@
       ]
     },
     "su": {
-      "texts": 74,
+      "texts": 84,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5799,7 +6419,17 @@
         "c_loading.json": [
           "away_back",
           "away_failed",
-          "away_wait"
+          "away_wait",
+          "pw_cancel",
+          "pw_doing_off",
+          "pw_doing_restart",
+          "pw_doing_sleep",
+          "pw_failed",
+          "pw_off",
+          "pw_restart",
+          "pw_sleep",
+          "pw_switch",
+          "pw_title"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -5861,7 +6491,7 @@
       ]
     },
     "sv": {
-      "texts": 74,
+      "texts": 84,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5892,7 +6522,17 @@
         "c_loading.json": [
           "away_back",
           "away_failed",
-          "away_wait"
+          "away_wait",
+          "pw_cancel",
+          "pw_doing_off",
+          "pw_doing_restart",
+          "pw_doing_sleep",
+          "pw_failed",
+          "pw_off",
+          "pw_restart",
+          "pw_sleep",
+          "pw_switch",
+          "pw_title"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -5954,7 +6594,7 @@
       ]
     },
     "sw": {
-      "texts": 74,
+      "texts": 84,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5985,7 +6625,17 @@
         "c_loading.json": [
           "away_back",
           "away_failed",
-          "away_wait"
+          "away_wait",
+          "pw_cancel",
+          "pw_doing_off",
+          "pw_doing_restart",
+          "pw_doing_sleep",
+          "pw_failed",
+          "pw_off",
+          "pw_restart",
+          "pw_sleep",
+          "pw_switch",
+          "pw_title"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -6047,7 +6697,7 @@
       ]
     },
     "ta": {
-      "texts": 74,
+      "texts": 84,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -6078,7 +6728,17 @@
         "c_loading.json": [
           "away_back",
           "away_failed",
-          "away_wait"
+          "away_wait",
+          "pw_cancel",
+          "pw_doing_off",
+          "pw_doing_restart",
+          "pw_doing_sleep",
+          "pw_failed",
+          "pw_off",
+          "pw_restart",
+          "pw_sleep",
+          "pw_switch",
+          "pw_title"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -6140,7 +6800,7 @@
       ]
     },
     "te": {
-      "texts": 74,
+      "texts": 84,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -6171,7 +6831,17 @@
         "c_loading.json": [
           "away_back",
           "away_failed",
-          "away_wait"
+          "away_wait",
+          "pw_cancel",
+          "pw_doing_off",
+          "pw_doing_restart",
+          "pw_doing_sleep",
+          "pw_failed",
+          "pw_off",
+          "pw_restart",
+          "pw_sleep",
+          "pw_switch",
+          "pw_title"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -6233,7 +6903,7 @@
       ]
     },
     "th": {
-      "texts": 74,
+      "texts": 84,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -6264,7 +6934,17 @@
         "c_loading.json": [
           "away_back",
           "away_failed",
-          "away_wait"
+          "away_wait",
+          "pw_cancel",
+          "pw_doing_off",
+          "pw_doing_restart",
+          "pw_doing_sleep",
+          "pw_failed",
+          "pw_off",
+          "pw_restart",
+          "pw_sleep",
+          "pw_switch",
+          "pw_title"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -6326,7 +7006,7 @@
       ]
     },
     "tr": {
-      "texts": 74,
+      "texts": 84,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -6357,7 +7037,17 @@
         "c_loading.json": [
           "away_back",
           "away_failed",
-          "away_wait"
+          "away_wait",
+          "pw_cancel",
+          "pw_doing_off",
+          "pw_doing_restart",
+          "pw_doing_sleep",
+          "pw_failed",
+          "pw_off",
+          "pw_restart",
+          "pw_sleep",
+          "pw_switch",
+          "pw_title"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -6419,7 +7109,7 @@
       ]
     },
     "uk": {
-      "texts": 74,
+      "texts": 84,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -6450,7 +7140,17 @@
         "c_loading.json": [
           "away_back",
           "away_failed",
-          "away_wait"
+          "away_wait",
+          "pw_cancel",
+          "pw_doing_off",
+          "pw_doing_restart",
+          "pw_doing_sleep",
+          "pw_failed",
+          "pw_off",
+          "pw_restart",
+          "pw_sleep",
+          "pw_switch",
+          "pw_title"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -6512,7 +7212,7 @@
       ]
     },
     "ur": {
-      "texts": 74,
+      "texts": 84,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -6543,7 +7243,17 @@
         "c_loading.json": [
           "away_back",
           "away_failed",
-          "away_wait"
+          "away_wait",
+          "pw_cancel",
+          "pw_doing_off",
+          "pw_doing_restart",
+          "pw_doing_sleep",
+          "pw_failed",
+          "pw_off",
+          "pw_restart",
+          "pw_sleep",
+          "pw_switch",
+          "pw_title"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -6605,7 +7315,7 @@
       ]
     },
     "uz": {
-      "texts": 74,
+      "texts": 84,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -6636,7 +7346,17 @@
         "c_loading.json": [
           "away_back",
           "away_failed",
-          "away_wait"
+          "away_wait",
+          "pw_cancel",
+          "pw_doing_off",
+          "pw_doing_restart",
+          "pw_doing_sleep",
+          "pw_failed",
+          "pw_off",
+          "pw_restart",
+          "pw_sleep",
+          "pw_switch",
+          "pw_title"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -6698,7 +7418,7 @@
       ]
     },
     "vi": {
-      "texts": 74,
+      "texts": 84,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -6729,7 +7449,17 @@
         "c_loading.json": [
           "away_back",
           "away_failed",
-          "away_wait"
+          "away_wait",
+          "pw_cancel",
+          "pw_doing_off",
+          "pw_doing_restart",
+          "pw_doing_sleep",
+          "pw_failed",
+          "pw_off",
+          "pw_restart",
+          "pw_sleep",
+          "pw_switch",
+          "pw_title"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -6791,7 +7521,7 @@
       ]
     },
     "zh-Hans": {
-      "texts": 74,
+      "texts": 84,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -6822,7 +7552,17 @@
         "c_loading.json": [
           "away_back",
           "away_failed",
-          "away_wait"
+          "away_wait",
+          "pw_cancel",
+          "pw_doing_off",
+          "pw_doing_restart",
+          "pw_doing_sleep",
+          "pw_failed",
+          "pw_off",
+          "pw_restart",
+          "pw_sleep",
+          "pw_switch",
+          "pw_title"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -6884,7 +7624,7 @@
       ]
     },
     "zu": {
-      "texts": 74,
+      "texts": 84,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -6915,7 +7655,17 @@
         "c_loading.json": [
           "away_back",
           "away_failed",
-          "away_wait"
+          "away_wait",
+          "pw_cancel",
+          "pw_doing_off",
+          "pw_doing_restart",
+          "pw_doing_sleep",
+          "pw_failed",
+          "pw_off",
+          "pw_restart",
+          "pw_sleep",
+          "pw_switch",
+          "pw_title"
         ],
         "c_personal.json": [
           "bxc_knock",

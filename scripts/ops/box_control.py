@@ -383,9 +383,71 @@ def sound_apply(user, ask):
 KEY_STEP = {113: 0, 114: -5, 115: 5}  # mute, down, up
 KEY_EVENT = struct.Struct("llHHi")
 
+# -- the power and sleep buttons of a remote -------------------------------------------------------
+# By default the system shuts down at once when a remote or a keyboard sends its power key. A person at the screen
+# gets a small menu in place of that (operator, 2026-12-31). The rule takes these devices away from the power
+# handling of the system. The button on the box itself (bus 0019) is not in the rule and works as before.
+POWER_KEYS = {116, 142, 205, 356}  # power, sleep, suspend, power2
+POWER_RULE = "/etc/udev/rules.d/72-statecraft-remote-power.rules"
+POWER_RULE_TEXT = """# Written by scripts/ops/box_control.py. The power key of a remote or a keyboard opens a menu on the screen.
+SUBSYSTEM=="input", KERNEL=="event*", ENV{ID_BUS}=="usb|bluetooth", TAG-="power-switch"
+SUBSYSTEM=="input", KERNEL=="event*", ATTRS{id/bustype}=="0003|0005|001e", TAG-="power-switch"
+"""
+POWER_DO = {"off": "poweroff", "restart": "reboot", "sleep": "suspend"}
+POWER_WAIT = 130  # seconds: a choice counts only this long after a real press
+POWER = {"pressed": 0.0, "slept": None}
+
+
+def power_rule():
+    """Keeps the rule on this box and lets the system read it, one time."""
+    try:
+        with open(POWER_RULE, encoding="utf-8") as f:
+            if f.read() == POWER_RULE_TEXT:
+                return False
+    except OSError:
+        pass
+    write_file(POWER_RULE, POWER_RULE_TEXT, 0o644)
+    run(["udevadm", "control", "--reload"])
+    run(["udevadm", "trigger", "--subsystem-match=input", "--action=change"])
+    return True
+
+
+def can_sleep(path="/sys/power/state"):
+    try:
+        with open(path, encoding="ascii") as f:
+            return "mem" in f.read().split()
+    except OSError:
+        return False
+
+
+def slept():
+    """The seconds this box slept since it started."""
+    return time.clock_gettime(time.CLOCK_BOOTTIME) - time.clock_gettime(time.CLOCK_MONOTONIC)
+
+
+def power_press(asleep):
+    """Tells the page that a power key was pressed. The press that woke the box is not a question."""
+    before, POWER["slept"] = POWER["slept"], asleep
+    if before is not None and asleep - before > 1:
+        return False
+    POWER["pressed"] = time.time()
+    write_file(os.path.join(DIR, "power.json"), json.dumps({"at": POWER["pressed"], "sleep": can_sleep()}), 0o644)
+    return True
+
+
+def power_ask(ask):
+    """Does the choice of the menu. One press gives one choice."""
+    do = POWER_DO.get((ask or {}).get("do") if isinstance(ask, dict) else None)
+    if do is None or not 0 <= time.time() - POWER["pressed"] <= POWER_WAIT or (do == "suspend" and not can_sleep()):
+        return False
+    POWER["pressed"] = 0.0
+    print("box_control: %s, chosen in the power menu of the screen." % do, file=sys.stderr)
+    run(["systemctl", do])
+    return True
+
 
 def key_devices(root="/sys/class/input"):
-    """The event files of the devices that have a volume key."""
+    """The event files of the devices that have a volume key, and of the remotes and keyboards that have a power key."""
     out = []
     for path in glob.glob(os.path.join(root, "event*", "device", "capabilities", "key")):
         try:
@@ -396,16 +458,23 @@ def key_devices(root="/sys/class/input"):
         bits = 0
         for word in words:
             bits = (bits << (struct.calcsize("l") * 8)) | int(word, 16)
-        if bits >> 115 & 1:
+        try:
+            with open(os.path.join(os.path.dirname(os.path.dirname(path)), "id", "bustype"), encoding="ascii") as f:
+                own = f.read().strip() == "0019"
+        except OSError:
+            own = True
+        if bits >> 115 & 1 or (not own and any(bits >> k & 1 for k in POWER_KEYS)):
             out.append("/dev/input/" + path.split(os.sep)[-4])
     return out
 
 
 def key_presses(data):
-    """The volume keys in the bytes of an input device: pressed (1) or held (2)."""
+    """The volume keys in the bytes of an input device: pressed (1) or held (2). A power key counts when it goes down."""
     out = []
     for at in range(0, len(data) - KEY_EVENT.size + 1, KEY_EVENT.size):
         _, _, kind, code, value = KEY_EVENT.unpack_from(data, at)
+        if kind == 1 and code in POWER_KEYS and value == 1:
+            out.append(code)
         if kind == 1 and code in KEY_STEP and value in (1, 2) and not (code == 113 and value == 2):
             out.append(code)
     return out
@@ -455,27 +524,31 @@ def level_seen(sound):
         level_write(sound["volume"], bool(sound["mute"]), 0)
 
 
-def listen_level():
-    """Hears the volume line of the player. One look at the time of one file, four times in a second."""
-    path, last = os.path.join(DIR, "level-ask.json"), None
+def listen_asks():
+    """Hears the volume line of the player and the power menu. One look at the time of two files, four times in a second."""
+    last = {}
     while True:
-        try:
+        for name in ("level-ask.json", "power-ask.json"):
+            path = os.path.join(DIR, name)
             try:
-                now = os.stat(path).st_mtime_ns
-            except OSError:
-                now = 0
-            if last is not None and now != last:
-                user = account()
-                if user is not None:
-                    level_ask(user, read_json(path))
-            last = now
-        except Exception as error:  # the line must go on working
-            print("box_control: volume line: %s" % error, file=sys.stderr)
+                try:
+                    now = os.stat(path).st_mtime_ns
+                except OSError:
+                    now = 0
+                before, last[name] = last.get(name), now
+                if before is None or before == now:
+                    continue
+                if name == "power-ask.json":
+                    power_ask(read_json(path))
+                elif account() is not None:
+                    level_ask(account(), read_json(path))
+            except Exception as error:  # the next choice must go on working
+                print("box_control: %s: %s" % (name, error), file=sys.stderr)
         time.sleep(0.25)
 
 
 def listen_keys():
-    """Hears the volume keys for as long as the helper runs. A remote that is plugged in later is found within 10 seconds."""
+    """Hears the volume and power keys for as long as the helper runs. A remote that is plugged in later is found within 10 seconds."""
     held, looked = {}, 0.0
     while True:
         try:
@@ -495,9 +568,14 @@ def listen_keys():
                 except OSError:  # the remote was unplugged
                     path = next(p for p, f in held.items() if f == fd)
                     os.close(held.pop(path))
-            user = account()
+            user, asleep = account(), slept()
             if codes and user is not None:
                 folder(user)
+            if POWER_KEYS & set(codes):
+                power_press(asleep)
+            POWER["slept"] = asleep
+            codes = [c for c in codes if c in KEY_STEP]
+            if codes and user is not None:
                 volume_keys(user, codes)
         except Exception as error:  # the keys must go on working
             print("box_control: volume keys: %s" % error, file=sys.stderr)
@@ -822,8 +900,12 @@ def main():
     if len(sys.argv) > 1 and sys.argv[1] == "once":
         look()
         return 0
+    try:
+        power_rule()
+    except OSError as error:
+        print("box_control: power key of a remote: %s" % error, file=sys.stderr)
     threading.Thread(target=listen_keys, daemon=True).start()
-    threading.Thread(target=listen_level, daemon=True).start()
+    threading.Thread(target=listen_asks, daemon=True).start()
     last = None
     while True:
         try:

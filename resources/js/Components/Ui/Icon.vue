@@ -62,6 +62,7 @@ import {
     Play,
     Plus,
     RefreshCw,
+    Moon,
     Scale,
     Search,
     Settings as Gear,
@@ -179,7 +180,7 @@ const ICONS = {
     'sliders': SlidersHorizontal,
     'book-open': BookOpen,
     'award': Award,
-    'refresh-cw': RefreshCw,
+    'refresh-cw': RefreshCw, 'moon': Moon,
     'bar-chart': ChartNoAxesColumnIncreasing,
     /* v2-shell additions (mockups/v3 icons.js vocabulary — Phase 1 port). */
     'message-square': MessageSquare,
