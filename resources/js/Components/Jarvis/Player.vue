@@ -283,6 +283,26 @@ function setFull(on) {
         nextTick(() => playBtn.value?.focus());
     } else if (document.fullscreenElement) document.exitFullscreen?.()?.catch(() => {});
 }
+/* The film fills the screen. The controls lie over it and go away while it plays and nobody touches a key, the
+ * pointer or the screen. They only become invisible, so the chosen button stays chosen and OK still pauses. */
+const quiet = ref(false);
+let quietTimer = null;
+function stir() {
+    quiet.value = false;
+    clearTimeout(quietTimer);
+    if (player.full) quietTimer = setTimeout(() => { quiet.value = player.full && player.playing && !offer.value && !copyState.value && !error.value; }, 4000);
+}
+watch(() => [player.full, player.playing, player.item?.path], stir);
+/* A spoken "full screen" gets no full screen from the browser, which wants a key press. The menu of the frame then
+ * lies over the player, so it is hidden for that time (the last style block). */
+watch(() => !!(player.full && player.item), on => document.documentElement.toggleAttribute('data-film', on), { immediate: true });
+const STIRS = ['keydown', 'pointermove', 'pointerdown'];
+onMounted(() => STIRS.forEach(n => window.addEventListener(n, stir, { capture: true, passive: true })));
+onBeforeUnmount(() => {
+    STIRS.forEach(n => window.removeEventListener(n, stir, { capture: true }));
+    clearTimeout(quietTimer);
+    document.documentElement.removeAttribute('data-film');
+});
 const onFullChange = () => { if (!document.fullscreenElement && player.full) player.full = false; };
 
 /* Where sound plays. */
@@ -385,7 +405,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <section v-if="player.item" ref="root" class="pl" :class="{ mini: player.mini, full: player.full, tucked }" :aria-label="player.item.name">
+    <section v-if="player.item" ref="root" class="pl" :class="{ mini: player.mini, full: player.full, tucked, quiet: player.full && quiet }" :aria-label="player.item.name">
         <div v-show="!tucked && !player.full" class="plh">
             <strong>{{ player.item.name }}</strong>
             <button type="button" @click="stepItem(-1)">{{ t('c_personal.ws_prev') }}</button>
@@ -528,7 +548,9 @@ onBeforeUnmount(() => {
 .plb .frame-icon-btn { padding-inline: 0.6rem; min-width: 2.6rem; justify-content: center; }
 .pl.full .plb button.frame-icon-btn { min-width: 4rem; }
 .plb { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.6rem; }
-.plf { display: flex; flex-direction: column; gap: 0.6rem; padding: 0.9rem 1.25rem 1.1rem; background: var(--cc-black); }
+.plf { position: absolute; z-index: 1; inset: auto 0 0; display: flex; flex-direction: column; gap: 0.6rem; padding: 0.9rem 1.25rem 1.1rem; background: color-mix(in oklch, var(--cc-black) 80%, transparent); }
+.pl.quiet { cursor: none; }
+.pl.quiet .plf, .pl.quiet .plc { opacity: 0; pointer-events: none; }
 .plf .plt { margin: 0; font-size: 1.5rem; font-weight: 700; overflow-wrap: anywhere; }
 .pls { display: flex; align-items: center; gap: 0.75rem; font-size: 1.25rem; font-variant-numeric: tabular-nums; }
 .pls input { flex: 1; height: 2.5rem; }
@@ -545,4 +567,7 @@ onBeforeUnmount(() => {
 .plq { max-height: 30%; overflow-y: auto; margin: 0; }
 .plq button { background: transparent; border: 0; color: inherit; cursor: pointer; padding: 0.35rem; text-align: start; }
 .plq button[aria-current="true"] { font-weight: 700; text-decoration: underline; }
+</style>
+<style>
+html[data-film] :is(.app-header, .frame-spaces) { visibility: hidden; }
 </style>
