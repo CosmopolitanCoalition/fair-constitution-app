@@ -254,6 +254,9 @@ if [ -f "$R/etc/systemd/system/statecraft-kiosk.service" ]; then
   install -m 755 /usb/kiosk-start.sh "$R/usr/local/lib/statecraft-kiosk/kiosk-start.sh"
   printf '[Service]\nExecStart=\nExecStart=/bin/sh /usr/local/lib/statecraft-kiosk/kiosk-start.sh\n' \
     > "$R/etc/systemd/system/statecraft-kiosk.service.d/10-soft-screen.conf"
+  # The seal shows until the browser has drawn its first page.
+  install -m 755 /usb/seal-screen.py "$R/usr/local/lib/statecraft-kiosk/seal-screen.py"
+  install -m 644 /usb/picture/seal.png "$R/usr/local/lib/statecraft-kiosk/seal.png"
   mkdir -p "$R/etc/chromium.d"
   printf '%s\n' '# Statecraft: the screen of a box whose graphics part cannot start it (kiosk-start.sh).' \
     'if [ "${STATECRAFT_SOFT_SCREEN:-}" = 1 ]; then CHROMIUM_FLAGS="$CHROMIUM_FLAGS --disable-gpu"; fi' \
