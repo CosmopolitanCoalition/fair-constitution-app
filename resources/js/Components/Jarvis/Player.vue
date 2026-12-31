@@ -150,6 +150,14 @@ const sessionPosition = () => { if (el.value) setSessionPosition(navigator, film
 // The resume offer that waits for an answer: { position, text }, or null.
 const offer = ref(null);
 const offerBtn = ref(null);
+/* The film is asked for and shows no picture yet. After a short moment the screen says so, so black is never a question. */
+const shows = ref(false), slow = ref(false);
+let slowTimer = null;
+watch(() => [isVideo.value && !shows.value && !copyState.value && !offer.value, player.item?.path], ([on]) => {
+    clearTimeout(slowTimer); slow.value = false;
+    if (on) slowTimer = setTimeout(() => { slow.value = true; }, 700);
+});
+onBeforeUnmount(() => clearTimeout(slowTimer));
 // True while the offer is asked for or waits for an answer. No save goes out then, so the kept position stays.
 let held = false;
 // The save rate: at most one save in 15 seconds while the item plays, and one on pause, stop and page leave.
@@ -527,7 +535,7 @@ watch(() => player.item?.path, async () => {
     keep('stop');
     hush(el.value); hush(dub.value);
     last = null; offer.value = null; held = false; stoodStill = false; wantAt = null; gate = saveGate(Date.now());
-    error.value = ''; now.value = 0; length.value = 0;
+    error.value = ''; now.value = 0; length.value = 0; shows.value = false;
     const item = player.item;
     // Lane player-gaps (W-0745, W-0730): the system controls show this item, and a video finds where it is read from.
     clearTimeout(copyTimer); copyTimer = null; copyState.value = null; videoSrc.value = '';
@@ -690,9 +698,10 @@ onBeforeUnmount(() => {
             <p v-else>{{ copyState.message || t('c_personal.failed') }}</p>
         </div>
         <video v-if="isVideo && videoSrc" ref="el" :key="player.item.path" :src="videoSrc" :aria-label="player.item.name" :controls="!player.full && !small && !live" autoplay playsinline
-            @error="liveBroke" @ended="ended" @loadedmetadata="ready" @play="onPlay" @pause="onPause" @timeupdate="onTime" @seeked="syncDub" @ratechange="syncDub" @volumechange="onVolume" @dblclick="small || setFull(!player.full)">
+            @error="liveBroke" @loadeddata="shows = true" @playing="shows = true" @waiting="shows = false" @ended="ended" @loadedmetadata="ready" @play="onPlay" @pause="onPause" @timeupdate="onTime" @seeked="syncDub" @ratechange="syncDub" @volumechange="onVolume" @dblclick="small || setFull(!player.full)">
             <track v-for="c in tracks.captions" :key="c.lang" kind="subtitles" :srclang="c.lang" :label="c.lang === 'und' ? t('c_personal.mdp_default') : c.label" :src="subsSrc(player.item, c.lang)">
         </video>
+        <p v-if="slow" class="plwait" role="status"><Icon name="clock" />{{ t('c_personal.pvm_starting') }}</p>
         <!-- The browser knows no length of a film that is changed while it plays, so the player shows its own controls. -->
         <div v-if="live && !player.full && !small && !copyState" class="pls plv">
             <button type="button" @click="toggle">{{ player.playing ? t('c_personal.mdp_pause') : t('c_personal.mdp_play') }}</button>
@@ -847,6 +856,7 @@ onBeforeUnmount(() => {
 .plm p { margin: 0; font-size: clamp(1.6rem, 4vw, 3.2rem); font-weight: 700; overflow-wrap: anywhere; }
 .plm span { font-size: 1.35rem; color: var(--cc-gray-300); font-variant-numeric: tabular-nums; }
 .plf { position: absolute; z-index: 1; inset: auto 0 0; display: flex; flex-direction: column; gap: 0.15rem; padding: 2.5rem 1.25rem 0.6rem; background: linear-gradient(to top, color-mix(in oklch, var(--cc-black) 88%, transparent), transparent); transition: opacity 0.2s; }
+.plwait { position: absolute; z-index: 1; inset: 0; display: flex; align-items: center; justify-content: center; gap: 0.6rem; margin: 0; pointer-events: none; color: var(--cc-white); text-shadow: 0 0 0.5rem var(--cc-black); font-size: 1.1rem; }
 .pl.quiet { cursor: none; }
 .pl.quiet .plf, .pl.quiet .plc { opacity: 0; pointer-events: none; }
 .plf .plt { margin: 0; font-size: 1rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

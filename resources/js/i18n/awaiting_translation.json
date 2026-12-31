@@ -2,7 +2,7 @@
   "note": "Made by scripts/i18n/awaiting.mjs. English text that waits for a translation; it renders as the English fallback until then. \"finished\" names each finished language and what it lacks since then. \"waiting\" names what the other languages lack. Do not edit by hand.",
   "finished": {
     "af": {
-      "texts": 134,
+      "texts": 136,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -113,13 +113,15 @@
           "pvm_hide_library",
           "pvm_mark_hide",
           "pvm_menu",
+          "pvm_moving",
           "pvm_name",
           "pvm_no_pin",
           "pvm_or_password",
           "pvm_other",
           "pvm_pin",
           "pvm_show",
-          "pvm_show_item"
+          "pvm_show_item",
+          "pvm_starting"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -155,7 +157,7 @@
       ]
     },
     "am": {
-      "texts": 134,
+      "texts": 136,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -266,13 +268,15 @@
           "pvm_hide_library",
           "pvm_mark_hide",
           "pvm_menu",
+          "pvm_moving",
           "pvm_name",
           "pvm_no_pin",
           "pvm_or_password",
           "pvm_other",
           "pvm_pin",
           "pvm_show",
-          "pvm_show_item"
+          "pvm_show_item",
+          "pvm_starting"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -308,7 +312,7 @@
       ]
     },
     "ar": {
-      "texts": 134,
+      "texts": 136,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -419,13 +423,15 @@
           "pvm_hide_library",
           "pvm_mark_hide",
           "pvm_menu",
+          "pvm_moving",
           "pvm_name",
           "pvm_no_pin",
           "pvm_or_password",
           "pvm_other",
           "pvm_pin",
           "pvm_show",
-          "pvm_show_item"
+          "pvm_show_item",
+          "pvm_starting"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -461,7 +467,7 @@
       ]
     },
     "az": {
-      "texts": 134,
+      "texts": 136,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -572,13 +578,15 @@
           "pvm_hide_library",
           "pvm_mark_hide",
           "pvm_menu",
+          "pvm_moving",
           "pvm_name",
           "pvm_no_pin",
           "pvm_or_password",
           "pvm_other",
           "pvm_pin",
           "pvm_show",
-          "pvm_show_item"
+          "pvm_show_item",
+          "pvm_starting"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -614,7 +622,7 @@
       ]
     },
     "bg": {
-      "texts": 134,
+      "texts": 136,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -725,13 +733,15 @@
           "pvm_hide_library",
           "pvm_mark_hide",
           "pvm_menu",
+          "pvm_moving",
           "pvm_name",
           "pvm_no_pin",
           "pvm_or_password",
           "pvm_other",
           "pvm_pin",
           "pvm_show",
-          "pvm_show_item"
+          "pvm_show_item",
+          "pvm_starting"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -767,7 +777,7 @@
       ]
     },
     "bn": {
-      "texts": 134,
+      "texts": 136,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -878,13 +888,15 @@
           "pvm_hide_library",
           "pvm_mark_hide",
           "pvm_menu",
+          "pvm_moving",
           "pvm_name",
           "pvm_no_pin",
           "pvm_or_password",
           "pvm_other",
           "pvm_pin",
           "pvm_show",
-          "pvm_show_item"
+          "pvm_show_item",
+          "pvm_starting"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -920,7 +932,7 @@
       ]
     },
     "bs": {
-      "texts": 134,
+      "texts": 136,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1031,13 +1043,15 @@
           "pvm_hide_library",
           "pvm_mark_hide",
           "pvm_menu",
+          "pvm_moving",
           "pvm_name",
           "pvm_no_pin",
           "pvm_or_password",
           "pvm_other",
           "pvm_pin",
           "pvm_show",
-          "pvm_show_item"
+          "pvm_show_item",
+          "pvm_starting"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -1073,7 +1087,7 @@
       ]
     },
     "ca": {
-      "texts": 134,
+      "texts": 136,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1184,13 +1198,15 @@
           "pvm_hide_library",
           "pvm_mark_hide",
           "pvm_menu",
+          "pvm_moving",
           "pvm_name",
           "pvm_no_pin",
           "pvm_or_password",
           "pvm_other",
           "pvm_pin",
           "pvm_show",
-          "pvm_show_item"
+          "pvm_show_item",
+          "pvm_starting"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -1226,7 +1242,7 @@
       ]
     },
     "cs": {
-      "texts": 134,
+      "texts": 136,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1337,13 +1353,15 @@
           "pvm_hide_library",
           "pvm_mark_hide",
           "pvm_menu",
+          "pvm_moving",
           "pvm_name",
           "pvm_no_pin",
           "pvm_or_password",
           "pvm_other",
           "pvm_pin",
           "pvm_show",
-          "pvm_show_item"
+          "pvm_show_item",
+          "pvm_starting"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -1379,7 +1397,7 @@
       ]
     },
     "cy": {
-      "texts": 134,
+      "texts": 136,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1490,13 +1508,15 @@
           "pvm_hide_library",
           "pvm_mark_hide",
           "pvm_menu",
+          "pvm_moving",
           "pvm_name",
           "pvm_no_pin",
           "pvm_or_password",
           "pvm_other",
           "pvm_pin",
           "pvm_show",
-          "pvm_show_item"
+          "pvm_show_item",
+          "pvm_starting"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -1532,7 +1552,7 @@
       ]
     },
     "da": {
-      "texts": 134,
+      "texts": 136,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1643,13 +1663,15 @@
           "pvm_hide_library",
           "pvm_mark_hide",
           "pvm_menu",
+          "pvm_moving",
           "pvm_name",
           "pvm_no_pin",
           "pvm_or_password",
           "pvm_other",
           "pvm_pin",
           "pvm_show",
-          "pvm_show_item"
+          "pvm_show_item",
+          "pvm_starting"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -1685,7 +1707,7 @@
       ]
     },
     "de": {
-      "texts": 134,
+      "texts": 136,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1796,13 +1818,15 @@
           "pvm_hide_library",
           "pvm_mark_hide",
           "pvm_menu",
+          "pvm_moving",
           "pvm_name",
           "pvm_no_pin",
           "pvm_or_password",
           "pvm_other",
           "pvm_pin",
           "pvm_show",
-          "pvm_show_item"
+          "pvm_show_item",
+          "pvm_starting"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -1838,7 +1862,7 @@
       ]
     },
     "el": {
-      "texts": 134,
+      "texts": 136,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1949,13 +1973,15 @@
           "pvm_hide_library",
           "pvm_mark_hide",
           "pvm_menu",
+          "pvm_moving",
           "pvm_name",
           "pvm_no_pin",
           "pvm_or_password",
           "pvm_other",
           "pvm_pin",
           "pvm_show",
-          "pvm_show_item"
+          "pvm_show_item",
+          "pvm_starting"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -1991,7 +2017,7 @@
       ]
     },
     "es": {
-      "texts": 134,
+      "texts": 136,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2102,13 +2128,15 @@
           "pvm_hide_library",
           "pvm_mark_hide",
           "pvm_menu",
+          "pvm_moving",
           "pvm_name",
           "pvm_no_pin",
           "pvm_or_password",
           "pvm_other",
           "pvm_pin",
           "pvm_show",
-          "pvm_show_item"
+          "pvm_show_item",
+          "pvm_starting"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -2144,7 +2172,7 @@
       ]
     },
     "et": {
-      "texts": 134,
+      "texts": 136,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2255,13 +2283,15 @@
           "pvm_hide_library",
           "pvm_mark_hide",
           "pvm_menu",
+          "pvm_moving",
           "pvm_name",
           "pvm_no_pin",
           "pvm_or_password",
           "pvm_other",
           "pvm_pin",
           "pvm_show",
-          "pvm_show_item"
+          "pvm_show_item",
+          "pvm_starting"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -2297,7 +2327,7 @@
       ]
     },
     "eu": {
-      "texts": 134,
+      "texts": 136,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2408,13 +2438,15 @@
           "pvm_hide_library",
           "pvm_mark_hide",
           "pvm_menu",
+          "pvm_moving",
           "pvm_name",
           "pvm_no_pin",
           "pvm_or_password",
           "pvm_other",
           "pvm_pin",
           "pvm_show",
-          "pvm_show_item"
+          "pvm_show_item",
+          "pvm_starting"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -2450,7 +2482,7 @@
       ]
     },
     "fa": {
-      "texts": 134,
+      "texts": 136,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2561,13 +2593,15 @@
           "pvm_hide_library",
           "pvm_mark_hide",
           "pvm_menu",
+          "pvm_moving",
           "pvm_name",
           "pvm_no_pin",
           "pvm_or_password",
           "pvm_other",
           "pvm_pin",
           "pvm_show",
-          "pvm_show_item"
+          "pvm_show_item",
+          "pvm_starting"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -2603,7 +2637,7 @@
       ]
     },
     "fi": {
-      "texts": 134,
+      "texts": 136,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2714,13 +2748,15 @@
           "pvm_hide_library",
           "pvm_mark_hide",
           "pvm_menu",
+          "pvm_moving",
           "pvm_name",
           "pvm_no_pin",
           "pvm_or_password",
           "pvm_other",
           "pvm_pin",
           "pvm_show",
-          "pvm_show_item"
+          "pvm_show_item",
+          "pvm_starting"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -2756,7 +2792,7 @@
       ]
     },
     "fil": {
-      "texts": 134,
+      "texts": 136,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2867,13 +2903,15 @@
           "pvm_hide_library",
           "pvm_mark_hide",
           "pvm_menu",
+          "pvm_moving",
           "pvm_name",
           "pvm_no_pin",
           "pvm_or_password",
           "pvm_other",
           "pvm_pin",
           "pvm_show",
-          "pvm_show_item"
+          "pvm_show_item",
+          "pvm_starting"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -2909,7 +2947,7 @@
       ]
     },
     "fr": {
-      "texts": 134,
+      "texts": 136,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3020,13 +3058,15 @@
           "pvm_hide_library",
           "pvm_mark_hide",
           "pvm_menu",
+          "pvm_moving",
           "pvm_name",
           "pvm_no_pin",
           "pvm_or_password",
           "pvm_other",
           "pvm_pin",
           "pvm_show",
-          "pvm_show_item"
+          "pvm_show_item",
+          "pvm_starting"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -3062,7 +3102,7 @@
       ]
     },
     "ga": {
-      "texts": 134,
+      "texts": 136,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3173,13 +3213,15 @@
           "pvm_hide_library",
           "pvm_mark_hide",
           "pvm_menu",
+          "pvm_moving",
           "pvm_name",
           "pvm_no_pin",
           "pvm_or_password",
           "pvm_other",
           "pvm_pin",
           "pvm_show",
-          "pvm_show_item"
+          "pvm_show_item",
+          "pvm_starting"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -3215,7 +3257,7 @@
       ]
     },
     "gl": {
-      "texts": 134,
+      "texts": 136,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3326,13 +3368,15 @@
           "pvm_hide_library",
           "pvm_mark_hide",
           "pvm_menu",
+          "pvm_moving",
           "pvm_name",
           "pvm_no_pin",
           "pvm_or_password",
           "pvm_other",
           "pvm_pin",
           "pvm_show",
-          "pvm_show_item"
+          "pvm_show_item",
+          "pvm_starting"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -3368,7 +3412,7 @@
       ]
     },
     "gu": {
-      "texts": 134,
+      "texts": 136,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3479,13 +3523,15 @@
           "pvm_hide_library",
           "pvm_mark_hide",
           "pvm_menu",
+          "pvm_moving",
           "pvm_name",
           "pvm_no_pin",
           "pvm_or_password",
           "pvm_other",
           "pvm_pin",
           "pvm_show",
-          "pvm_show_item"
+          "pvm_show_item",
+          "pvm_starting"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -3521,7 +3567,7 @@
       ]
     },
     "he": {
-      "texts": 134,
+      "texts": 136,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3632,13 +3678,15 @@
           "pvm_hide_library",
           "pvm_mark_hide",
           "pvm_menu",
+          "pvm_moving",
           "pvm_name",
           "pvm_no_pin",
           "pvm_or_password",
           "pvm_other",
           "pvm_pin",
           "pvm_show",
-          "pvm_show_item"
+          "pvm_show_item",
+          "pvm_starting"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -3674,7 +3722,7 @@
       ]
     },
     "hi": {
-      "texts": 134,
+      "texts": 136,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3785,13 +3833,15 @@
           "pvm_hide_library",
           "pvm_mark_hide",
           "pvm_menu",
+          "pvm_moving",
           "pvm_name",
           "pvm_no_pin",
           "pvm_or_password",
           "pvm_other",
           "pvm_pin",
           "pvm_show",
-          "pvm_show_item"
+          "pvm_show_item",
+          "pvm_starting"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -3827,7 +3877,7 @@
       ]
     },
     "hr": {
-      "texts": 134,
+      "texts": 136,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3938,13 +3988,15 @@
           "pvm_hide_library",
           "pvm_mark_hide",
           "pvm_menu",
+          "pvm_moving",
           "pvm_name",
           "pvm_no_pin",
           "pvm_or_password",
           "pvm_other",
           "pvm_pin",
           "pvm_show",
-          "pvm_show_item"
+          "pvm_show_item",
+          "pvm_starting"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -3980,7 +4032,7 @@
       ]
     },
     "hu": {
-      "texts": 134,
+      "texts": 136,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4091,13 +4143,15 @@
           "pvm_hide_library",
           "pvm_mark_hide",
           "pvm_menu",
+          "pvm_moving",
           "pvm_name",
           "pvm_no_pin",
           "pvm_or_password",
           "pvm_other",
           "pvm_pin",
           "pvm_show",
-          "pvm_show_item"
+          "pvm_show_item",
+          "pvm_starting"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -4133,7 +4187,7 @@
       ]
     },
     "hy": {
-      "texts": 134,
+      "texts": 136,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4244,13 +4298,15 @@
           "pvm_hide_library",
           "pvm_mark_hide",
           "pvm_menu",
+          "pvm_moving",
           "pvm_name",
           "pvm_no_pin",
           "pvm_or_password",
           "pvm_other",
           "pvm_pin",
           "pvm_show",
-          "pvm_show_item"
+          "pvm_show_item",
+          "pvm_starting"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -4286,7 +4342,7 @@
       ]
     },
     "id": {
-      "texts": 134,
+      "texts": 136,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4397,13 +4453,15 @@
           "pvm_hide_library",
           "pvm_mark_hide",
           "pvm_menu",
+          "pvm_moving",
           "pvm_name",
           "pvm_no_pin",
           "pvm_or_password",
           "pvm_other",
           "pvm_pin",
           "pvm_show",
-          "pvm_show_item"
+          "pvm_show_item",
+          "pvm_starting"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -4439,7 +4497,7 @@
       ]
     },
     "is": {
-      "texts": 134,
+      "texts": 136,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4550,13 +4608,15 @@
           "pvm_hide_library",
           "pvm_mark_hide",
           "pvm_menu",
+          "pvm_moving",
           "pvm_name",
           "pvm_no_pin",
           "pvm_or_password",
           "pvm_other",
           "pvm_pin",
           "pvm_show",
-          "pvm_show_item"
+          "pvm_show_item",
+          "pvm_starting"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -4592,7 +4652,7 @@
       ]
     },
     "it": {
-      "texts": 134,
+      "texts": 136,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4703,13 +4763,15 @@
           "pvm_hide_library",
           "pvm_mark_hide",
           "pvm_menu",
+          "pvm_moving",
           "pvm_name",
           "pvm_no_pin",
           "pvm_or_password",
           "pvm_other",
           "pvm_pin",
           "pvm_show",
-          "pvm_show_item"
+          "pvm_show_item",
+          "pvm_starting"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -4745,7 +4807,7 @@
       ]
     },
     "ja": {
-      "texts": 134,
+      "texts": 136,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4856,13 +4918,15 @@
           "pvm_hide_library",
           "pvm_mark_hide",
           "pvm_menu",
+          "pvm_moving",
           "pvm_name",
           "pvm_no_pin",
           "pvm_or_password",
           "pvm_other",
           "pvm_pin",
           "pvm_show",
-          "pvm_show_item"
+          "pvm_show_item",
+          "pvm_starting"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -4898,7 +4962,7 @@
       ]
     },
     "jv": {
-      "texts": 134,
+      "texts": 136,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5009,13 +5073,15 @@
           "pvm_hide_library",
           "pvm_mark_hide",
           "pvm_menu",
+          "pvm_moving",
           "pvm_name",
           "pvm_no_pin",
           "pvm_or_password",
           "pvm_other",
           "pvm_pin",
           "pvm_show",
-          "pvm_show_item"
+          "pvm_show_item",
+          "pvm_starting"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -5051,7 +5117,7 @@
       ]
     },
     "ka": {
-      "texts": 134,
+      "texts": 136,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5162,13 +5228,15 @@
           "pvm_hide_library",
           "pvm_mark_hide",
           "pvm_menu",
+          "pvm_moving",
           "pvm_name",
           "pvm_no_pin",
           "pvm_or_password",
           "pvm_other",
           "pvm_pin",
           "pvm_show",
-          "pvm_show_item"
+          "pvm_show_item",
+          "pvm_starting"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -5204,7 +5272,7 @@
       ]
     },
     "kk": {
-      "texts": 134,
+      "texts": 136,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5315,13 +5383,15 @@
           "pvm_hide_library",
           "pvm_mark_hide",
           "pvm_menu",
+          "pvm_moving",
           "pvm_name",
           "pvm_no_pin",
           "pvm_or_password",
           "pvm_other",
           "pvm_pin",
           "pvm_show",
-          "pvm_show_item"
+          "pvm_show_item",
+          "pvm_starting"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -5357,7 +5427,7 @@
       ]
     },
     "km": {
-      "texts": 134,
+      "texts": 136,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5468,13 +5538,15 @@
           "pvm_hide_library",
           "pvm_mark_hide",
           "pvm_menu",
+          "pvm_moving",
           "pvm_name",
           "pvm_no_pin",
           "pvm_or_password",
           "pvm_other",
           "pvm_pin",
           "pvm_show",
-          "pvm_show_item"
+          "pvm_show_item",
+          "pvm_starting"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -5510,7 +5582,7 @@
       ]
     },
     "kn": {
-      "texts": 134,
+      "texts": 136,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5621,13 +5693,15 @@
           "pvm_hide_library",
           "pvm_mark_hide",
           "pvm_menu",
+          "pvm_moving",
           "pvm_name",
           "pvm_no_pin",
           "pvm_or_password",
           "pvm_other",
           "pvm_pin",
           "pvm_show",
-          "pvm_show_item"
+          "pvm_show_item",
+          "pvm_starting"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -5663,7 +5737,7 @@
       ]
     },
     "ko": {
-      "texts": 134,
+      "texts": 136,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5774,13 +5848,15 @@
           "pvm_hide_library",
           "pvm_mark_hide",
           "pvm_menu",
+          "pvm_moving",
           "pvm_name",
           "pvm_no_pin",
           "pvm_or_password",
           "pvm_other",
           "pvm_pin",
           "pvm_show",
-          "pvm_show_item"
+          "pvm_show_item",
+          "pvm_starting"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -5816,7 +5892,7 @@
       ]
     },
     "lo": {
-      "texts": 134,
+      "texts": 136,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5927,13 +6003,15 @@
           "pvm_hide_library",
           "pvm_mark_hide",
           "pvm_menu",
+          "pvm_moving",
           "pvm_name",
           "pvm_no_pin",
           "pvm_or_password",
           "pvm_other",
           "pvm_pin",
           "pvm_show",
-          "pvm_show_item"
+          "pvm_show_item",
+          "pvm_starting"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -5969,7 +6047,7 @@
       ]
     },
     "lt": {
-      "texts": 134,
+      "texts": 136,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -6080,13 +6158,15 @@
           "pvm_hide_library",
           "pvm_mark_hide",
           "pvm_menu",
+          "pvm_moving",
           "pvm_name",
           "pvm_no_pin",
           "pvm_or_password",
           "pvm_other",
           "pvm_pin",
           "pvm_show",
-          "pvm_show_item"
+          "pvm_show_item",
+          "pvm_starting"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -6122,7 +6202,7 @@
       ]
     },
     "lv": {
-      "texts": 134,
+      "texts": 136,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -6233,13 +6313,15 @@
           "pvm_hide_library",
           "pvm_mark_hide",
           "pvm_menu",
+          "pvm_moving",
           "pvm_name",
           "pvm_no_pin",
           "pvm_or_password",
           "pvm_other",
           "pvm_pin",
           "pvm_show",
-          "pvm_show_item"
+          "pvm_show_item",
+          "pvm_starting"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -6275,7 +6357,7 @@
       ]
     },
     "mk": {
-      "texts": 134,
+      "texts": 136,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -6386,13 +6468,15 @@
           "pvm_hide_library",
           "pvm_mark_hide",
           "pvm_menu",
+          "pvm_moving",
           "pvm_name",
           "pvm_no_pin",
           "pvm_or_password",
           "pvm_other",
           "pvm_pin",
           "pvm_show",
-          "pvm_show_item"
+          "pvm_show_item",
+          "pvm_starting"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -6428,7 +6512,7 @@
       ]
     },
     "ml": {
-      "texts": 134,
+      "texts": 136,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -6539,13 +6623,15 @@
           "pvm_hide_library",
           "pvm_mark_hide",
           "pvm_menu",
+          "pvm_moving",
           "pvm_name",
           "pvm_no_pin",
           "pvm_or_password",
           "pvm_other",
           "pvm_pin",
           "pvm_show",
-          "pvm_show_item"
+          "pvm_show_item",
+          "pvm_starting"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -6581,7 +6667,7 @@
       ]
     },
     "mn": {
-      "texts": 134,
+      "texts": 136,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -6692,13 +6778,15 @@
           "pvm_hide_library",
           "pvm_mark_hide",
           "pvm_menu",
+          "pvm_moving",
           "pvm_name",
           "pvm_no_pin",
           "pvm_or_password",
           "pvm_other",
           "pvm_pin",
           "pvm_show",
-          "pvm_show_item"
+          "pvm_show_item",
+          "pvm_starting"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -6734,7 +6822,7 @@
       ]
     },
     "mr": {
-      "texts": 134,
+      "texts": 136,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -6845,13 +6933,15 @@
           "pvm_hide_library",
           "pvm_mark_hide",
           "pvm_menu",
+          "pvm_moving",
           "pvm_name",
           "pvm_no_pin",
           "pvm_or_password",
           "pvm_other",
           "pvm_pin",
           "pvm_show",
-          "pvm_show_item"
+          "pvm_show_item",
+          "pvm_starting"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -6887,7 +6977,7 @@
       ]
     },
     "ms": {
-      "texts": 134,
+      "texts": 136,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -6998,13 +7088,15 @@
           "pvm_hide_library",
           "pvm_mark_hide",
           "pvm_menu",
+          "pvm_moving",
           "pvm_name",
           "pvm_no_pin",
           "pvm_or_password",
           "pvm_other",
           "pvm_pin",
           "pvm_show",
-          "pvm_show_item"
+          "pvm_show_item",
+          "pvm_starting"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -7040,7 +7132,7 @@
       ]
     },
     "mt": {
-      "texts": 134,
+      "texts": 136,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -7151,13 +7243,15 @@
           "pvm_hide_library",
           "pvm_mark_hide",
           "pvm_menu",
+          "pvm_moving",
           "pvm_name",
           "pvm_no_pin",
           "pvm_or_password",
           "pvm_other",
           "pvm_pin",
           "pvm_show",
-          "pvm_show_item"
+          "pvm_show_item",
+          "pvm_starting"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -7193,7 +7287,7 @@
       ]
     },
     "my": {
-      "texts": 134,
+      "texts": 136,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -7304,13 +7398,15 @@
           "pvm_hide_library",
           "pvm_mark_hide",
           "pvm_menu",
+          "pvm_moving",
           "pvm_name",
           "pvm_no_pin",
           "pvm_or_password",
           "pvm_other",
           "pvm_pin",
           "pvm_show",
-          "pvm_show_item"
+          "pvm_show_item",
+          "pvm_starting"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -7346,7 +7442,7 @@
       ]
     },
     "ne": {
-      "texts": 134,
+      "texts": 136,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -7457,13 +7553,15 @@
           "pvm_hide_library",
           "pvm_mark_hide",
           "pvm_menu",
+          "pvm_moving",
           "pvm_name",
           "pvm_no_pin",
           "pvm_or_password",
           "pvm_other",
           "pvm_pin",
           "pvm_show",
-          "pvm_show_item"
+          "pvm_show_item",
+          "pvm_starting"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -7499,7 +7597,7 @@
       ]
     },
     "nl": {
-      "texts": 134,
+      "texts": 136,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -7610,13 +7708,15 @@
           "pvm_hide_library",
           "pvm_mark_hide",
           "pvm_menu",
+          "pvm_moving",
           "pvm_name",
           "pvm_no_pin",
           "pvm_or_password",
           "pvm_other",
           "pvm_pin",
           "pvm_show",
-          "pvm_show_item"
+          "pvm_show_item",
+          "pvm_starting"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -7652,7 +7752,7 @@
       ]
     },
     "no": {
-      "texts": 134,
+      "texts": 136,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -7763,13 +7863,15 @@
           "pvm_hide_library",
           "pvm_mark_hide",
           "pvm_menu",
+          "pvm_moving",
           "pvm_name",
           "pvm_no_pin",
           "pvm_or_password",
           "pvm_other",
           "pvm_pin",
           "pvm_show",
-          "pvm_show_item"
+          "pvm_show_item",
+          "pvm_starting"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -7805,7 +7907,7 @@
       ]
     },
     "pl": {
-      "texts": 134,
+      "texts": 136,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -7916,13 +8018,15 @@
           "pvm_hide_library",
           "pvm_mark_hide",
           "pvm_menu",
+          "pvm_moving",
           "pvm_name",
           "pvm_no_pin",
           "pvm_or_password",
           "pvm_other",
           "pvm_pin",
           "pvm_show",
-          "pvm_show_item"
+          "pvm_show_item",
+          "pvm_starting"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -7958,7 +8062,7 @@
       ]
     },
     "ps": {
-      "texts": 134,
+      "texts": 136,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -8069,13 +8173,15 @@
           "pvm_hide_library",
           "pvm_mark_hide",
           "pvm_menu",
+          "pvm_moving",
           "pvm_name",
           "pvm_no_pin",
           "pvm_or_password",
           "pvm_other",
           "pvm_pin",
           "pvm_show",
-          "pvm_show_item"
+          "pvm_show_item",
+          "pvm_starting"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -8111,7 +8217,7 @@
       ]
     },
     "pt": {
-      "texts": 134,
+      "texts": 136,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -8222,13 +8328,15 @@
           "pvm_hide_library",
           "pvm_mark_hide",
           "pvm_menu",
+          "pvm_moving",
           "pvm_name",
           "pvm_no_pin",
           "pvm_or_password",
           "pvm_other",
           "pvm_pin",
           "pvm_show",
-          "pvm_show_item"
+          "pvm_show_item",
+          "pvm_starting"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -8264,7 +8372,7 @@
       ]
     },
     "ro": {
-      "texts": 134,
+      "texts": 136,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -8375,13 +8483,15 @@
           "pvm_hide_library",
           "pvm_mark_hide",
           "pvm_menu",
+          "pvm_moving",
           "pvm_name",
           "pvm_no_pin",
           "pvm_or_password",
           "pvm_other",
           "pvm_pin",
           "pvm_show",
-          "pvm_show_item"
+          "pvm_show_item",
+          "pvm_starting"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -8417,7 +8527,7 @@
       ]
     },
     "ru": {
-      "texts": 134,
+      "texts": 136,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -8528,13 +8638,15 @@
           "pvm_hide_library",
           "pvm_mark_hide",
           "pvm_menu",
+          "pvm_moving",
           "pvm_name",
           "pvm_no_pin",
           "pvm_or_password",
           "pvm_other",
           "pvm_pin",
           "pvm_show",
-          "pvm_show_item"
+          "pvm_show_item",
+          "pvm_starting"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -8570,7 +8682,7 @@
       ]
     },
     "si": {
-      "texts": 134,
+      "texts": 136,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -8681,13 +8793,15 @@
           "pvm_hide_library",
           "pvm_mark_hide",
           "pvm_menu",
+          "pvm_moving",
           "pvm_name",
           "pvm_no_pin",
           "pvm_or_password",
           "pvm_other",
           "pvm_pin",
           "pvm_show",
-          "pvm_show_item"
+          "pvm_show_item",
+          "pvm_starting"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -8723,7 +8837,7 @@
       ]
     },
     "sk": {
-      "texts": 134,
+      "texts": 136,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -8834,13 +8948,15 @@
           "pvm_hide_library",
           "pvm_mark_hide",
           "pvm_menu",
+          "pvm_moving",
           "pvm_name",
           "pvm_no_pin",
           "pvm_or_password",
           "pvm_other",
           "pvm_pin",
           "pvm_show",
-          "pvm_show_item"
+          "pvm_show_item",
+          "pvm_starting"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -8876,7 +8992,7 @@
       ]
     },
     "sl": {
-      "texts": 134,
+      "texts": 136,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -8987,13 +9103,15 @@
           "pvm_hide_library",
           "pvm_mark_hide",
           "pvm_menu",
+          "pvm_moving",
           "pvm_name",
           "pvm_no_pin",
           "pvm_or_password",
           "pvm_other",
           "pvm_pin",
           "pvm_show",
-          "pvm_show_item"
+          "pvm_show_item",
+          "pvm_starting"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -9029,7 +9147,7 @@
       ]
     },
     "so": {
-      "texts": 134,
+      "texts": 136,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -9140,13 +9258,15 @@
           "pvm_hide_library",
           "pvm_mark_hide",
           "pvm_menu",
+          "pvm_moving",
           "pvm_name",
           "pvm_no_pin",
           "pvm_or_password",
           "pvm_other",
           "pvm_pin",
           "pvm_show",
-          "pvm_show_item"
+          "pvm_show_item",
+          "pvm_starting"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -9182,7 +9302,7 @@
       ]
     },
     "sq": {
-      "texts": 134,
+      "texts": 136,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -9293,13 +9413,15 @@
           "pvm_hide_library",
           "pvm_mark_hide",
           "pvm_menu",
+          "pvm_moving",
           "pvm_name",
           "pvm_no_pin",
           "pvm_or_password",
           "pvm_other",
           "pvm_pin",
           "pvm_show",
-          "pvm_show_item"
+          "pvm_show_item",
+          "pvm_starting"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -9335,7 +9457,7 @@
       ]
     },
     "sr": {
-      "texts": 134,
+      "texts": 136,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -9446,13 +9568,15 @@
           "pvm_hide_library",
           "pvm_mark_hide",
           "pvm_menu",
+          "pvm_moving",
           "pvm_name",
           "pvm_no_pin",
           "pvm_or_password",
           "pvm_other",
           "pvm_pin",
           "pvm_show",
-          "pvm_show_item"
+          "pvm_show_item",
+          "pvm_starting"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -9488,7 +9612,7 @@
       ]
     },
     "su": {
-      "texts": 134,
+      "texts": 136,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -9599,13 +9723,15 @@
           "pvm_hide_library",
           "pvm_mark_hide",
           "pvm_menu",
+          "pvm_moving",
           "pvm_name",
           "pvm_no_pin",
           "pvm_or_password",
           "pvm_other",
           "pvm_pin",
           "pvm_show",
-          "pvm_show_item"
+          "pvm_show_item",
+          "pvm_starting"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -9641,7 +9767,7 @@
       ]
     },
     "sv": {
-      "texts": 134,
+      "texts": 136,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -9752,13 +9878,15 @@
           "pvm_hide_library",
           "pvm_mark_hide",
           "pvm_menu",
+          "pvm_moving",
           "pvm_name",
           "pvm_no_pin",
           "pvm_or_password",
           "pvm_other",
           "pvm_pin",
           "pvm_show",
-          "pvm_show_item"
+          "pvm_show_item",
+          "pvm_starting"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -9794,7 +9922,7 @@
       ]
     },
     "sw": {
-      "texts": 134,
+      "texts": 136,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -9905,13 +10033,15 @@
           "pvm_hide_library",
           "pvm_mark_hide",
           "pvm_menu",
+          "pvm_moving",
           "pvm_name",
           "pvm_no_pin",
           "pvm_or_password",
           "pvm_other",
           "pvm_pin",
           "pvm_show",
-          "pvm_show_item"
+          "pvm_show_item",
+          "pvm_starting"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -9947,7 +10077,7 @@
       ]
     },
     "ta": {
-      "texts": 134,
+      "texts": 136,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -10058,13 +10188,15 @@
           "pvm_hide_library",
           "pvm_mark_hide",
           "pvm_menu",
+          "pvm_moving",
           "pvm_name",
           "pvm_no_pin",
           "pvm_or_password",
           "pvm_other",
           "pvm_pin",
           "pvm_show",
-          "pvm_show_item"
+          "pvm_show_item",
+          "pvm_starting"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -10100,7 +10232,7 @@
       ]
     },
     "te": {
-      "texts": 134,
+      "texts": 136,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -10211,13 +10343,15 @@
           "pvm_hide_library",
           "pvm_mark_hide",
           "pvm_menu",
+          "pvm_moving",
           "pvm_name",
           "pvm_no_pin",
           "pvm_or_password",
           "pvm_other",
           "pvm_pin",
           "pvm_show",
-          "pvm_show_item"
+          "pvm_show_item",
+          "pvm_starting"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -10253,7 +10387,7 @@
       ]
     },
     "th": {
-      "texts": 134,
+      "texts": 136,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -10364,13 +10498,15 @@
           "pvm_hide_library",
           "pvm_mark_hide",
           "pvm_menu",
+          "pvm_moving",
           "pvm_name",
           "pvm_no_pin",
           "pvm_or_password",
           "pvm_other",
           "pvm_pin",
           "pvm_show",
-          "pvm_show_item"
+          "pvm_show_item",
+          "pvm_starting"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -10406,7 +10542,7 @@
       ]
     },
     "tr": {
-      "texts": 134,
+      "texts": 136,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -10517,13 +10653,15 @@
           "pvm_hide_library",
           "pvm_mark_hide",
           "pvm_menu",
+          "pvm_moving",
           "pvm_name",
           "pvm_no_pin",
           "pvm_or_password",
           "pvm_other",
           "pvm_pin",
           "pvm_show",
-          "pvm_show_item"
+          "pvm_show_item",
+          "pvm_starting"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -10559,7 +10697,7 @@
       ]
     },
     "uk": {
-      "texts": 134,
+      "texts": 136,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -10670,13 +10808,15 @@
           "pvm_hide_library",
           "pvm_mark_hide",
           "pvm_menu",
+          "pvm_moving",
           "pvm_name",
           "pvm_no_pin",
           "pvm_or_password",
           "pvm_other",
           "pvm_pin",
           "pvm_show",
-          "pvm_show_item"
+          "pvm_show_item",
+          "pvm_starting"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -10712,7 +10852,7 @@
       ]
     },
     "ur": {
-      "texts": 134,
+      "texts": 136,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -10823,13 +10963,15 @@
           "pvm_hide_library",
           "pvm_mark_hide",
           "pvm_menu",
+          "pvm_moving",
           "pvm_name",
           "pvm_no_pin",
           "pvm_or_password",
           "pvm_other",
           "pvm_pin",
           "pvm_show",
-          "pvm_show_item"
+          "pvm_show_item",
+          "pvm_starting"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -10865,7 +11007,7 @@
       ]
     },
     "uz": {
-      "texts": 134,
+      "texts": 136,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -10976,13 +11118,15 @@
           "pvm_hide_library",
           "pvm_mark_hide",
           "pvm_menu",
+          "pvm_moving",
           "pvm_name",
           "pvm_no_pin",
           "pvm_or_password",
           "pvm_other",
           "pvm_pin",
           "pvm_show",
-          "pvm_show_item"
+          "pvm_show_item",
+          "pvm_starting"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -11018,7 +11162,7 @@
       ]
     },
     "vi": {
-      "texts": 134,
+      "texts": 136,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -11129,13 +11273,15 @@
           "pvm_hide_library",
           "pvm_mark_hide",
           "pvm_menu",
+          "pvm_moving",
           "pvm_name",
           "pvm_no_pin",
           "pvm_or_password",
           "pvm_other",
           "pvm_pin",
           "pvm_show",
-          "pvm_show_item"
+          "pvm_show_item",
+          "pvm_starting"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -11171,7 +11317,7 @@
       ]
     },
     "zh-Hans": {
-      "texts": 134,
+      "texts": 136,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -11282,13 +11428,15 @@
           "pvm_hide_library",
           "pvm_mark_hide",
           "pvm_menu",
+          "pvm_moving",
           "pvm_name",
           "pvm_no_pin",
           "pvm_or_password",
           "pvm_other",
           "pvm_pin",
           "pvm_show",
-          "pvm_show_item"
+          "pvm_show_item",
+          "pvm_starting"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -11324,7 +11472,7 @@
       ]
     },
     "zu": {
-      "texts": 134,
+      "texts": 136,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -11435,13 +11583,15 @@
           "pvm_hide_library",
           "pvm_mark_hide",
           "pvm_menu",
+          "pvm_moving",
           "pvm_name",
           "pvm_no_pin",
           "pvm_or_password",
           "pvm_other",
           "pvm_pin",
           "pvm_show",
-          "pvm_show_item"
+          "pvm_show_item",
+          "pvm_starting"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",

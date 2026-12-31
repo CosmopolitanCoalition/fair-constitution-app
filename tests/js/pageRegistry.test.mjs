@@ -78,7 +78,7 @@ const NOT_PAGES = new Set([
     // The time zone of the person and of the box, read by the settings card.
     '/settings/appearance/clock',
     // The film as a stream for the player, not a page.
-    '/workspace/media/play/live',
+    '/workspace/media/play/live', '/workspace/media/play/look', '/workspace/media/picture',
     // A data read of the waiting screen of a setup: may this screen connect now?
     '/pair/screen',
     // W-1114: data reads of the archive of own posts: the posts, the export files on their way in, the connected accounts, and the preview of a repost.

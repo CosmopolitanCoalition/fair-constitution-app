@@ -55,6 +55,18 @@ class PlayCopyController extends Controller
         };
     }
 
+    /**
+     * The page tells which film the person stands on. The film is read once now, so it starts sooner when it is chosen.
+     * Nothing is copied and nothing is kept but the answer of the probe program (LivePlay::plan).
+     */
+    public function look(Request $r): \Illuminate\Http\Response
+    {
+        $file = $this->file((string) $r->user()->id, (string) $r->query('path', ''));
+        $file === null || app(LivePlay::class)->plan($file);
+
+        return response()->noContent();
+    }
+
     /** The real path of one file of the person. A file in a locked library is not found while the locked area is closed. */
     private function file(string $userId, string $rel): ?string
     {

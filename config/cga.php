@@ -606,6 +606,8 @@ return [
     */
     'locked_area_idle_seconds' => (int) env('CGA_LOCKED_AREA_IDLE_SECONDS', 300),
     // Private media hides again after this time with no use of it. A film that plays is use.
+    // The most small pictures of the media library that the node keeps (App\Services\Media\StillPicture).
+    'media_stills_keep' => (int) env('CGA_MEDIA_STILLS_KEEP', 20000),
     'private_media_idle_seconds' => (int) env('CGA_PRIVATE_MEDIA_IDLE_SECONDS', 1800),
 
     /*

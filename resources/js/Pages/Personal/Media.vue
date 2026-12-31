@@ -3,7 +3,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { router } from '@inertiajs/vue3';
 import { backTo, cameFrom, goDown, shelf } from '@/lib/mediaTrail';
 import { sayToPage, useSpoken } from '@/lib/spokenAct';
-import { mediaSrc, playItem, player } from '@/lib/player';
+import { playItem, player } from '@/lib/player';
 import { useI18n } from 'vue-i18n';
 import MePage from '@/Components/Me/MePage.vue';
 import Btn from '@/Components/Ui/Btn.vue';
@@ -15,6 +15,8 @@ import LabelFilter from '@/Components/Labels/LabelFilter.vue';
 import GroupingBar from '@/Components/Personal/GroupingBar.vue';
 // The menu of one item, and the private library (operator, 2026-12-31): one press hides a file or a folder.
 import MediaItemMenu from '@/Components/Personal/MediaItemMenu.vue';
+import { scrollerOf } from '@/lib/pictureQueue';
+import MediaPicture from '@/Components/Personal/MediaPicture.vue';
 import PrivateGate from '@/Components/Personal/PrivateGate.vue';
 import { listGroupings } from '@/lib/groupings';
 import { PRIVATE_EVENT, openPrivate, privateMedia, readPrivate } from '@/lib/privateMedia';
@@ -88,6 +90,41 @@ function pickSource(id) {
 }
 const tiles = ref(localStorage.getItem('jv_media_view') === 'tiles');
 const setTiles = on => { tiles.value = on; localStorage.setItem('jv_media_view', on ? 'tiles' : 'list'); };
+/* Moving pictures are off until the person turns them on, on each device. */
+const moving = ref(localStorage.getItem('jv_media_moving') === '1');
+const setMoving = on => { moving.value = on; localStorage.setItem('jv_media_moving', on ? '1' : '0'); };
+/* A large folder is drawn in parts: the next part comes before the person gets to the end of this one. */
+const PART = 48;
+const count = ref(PART), end = ref(null);
+const drawn = computed(() => items.value.slice(0, count.value));
+let endLook = null;
+watch(end, node => {
+    endLook?.disconnect(); endLook = null;
+    if (!node || typeof IntersectionObserver !== 'function') { if (node) count.value = Infinity; return; }
+    endLook = new IntersectionObserver(async e => {
+        if (!e.at(-1).isIntersecting) return;
+        count.value += PART;
+        await nextTick();
+        // The mark may still be in sight: it is looked at again.
+        if (end.value === node) { endLook?.unobserve(node); endLook?.observe(node); }
+    }, { root: scrollerOf(node), rootMargin: '800px' });
+    endLook.observe(node);
+});
+/* With a remote or the keys the person may come to the last rows before the mark is in sight. */
+const reach = n => { if (n >= count.value - 12 && count.value < items.value.length) count.value += PART; };
+/* The film that the person stands on is read once in advance, so it starts sooner. */
+let lookTimer = null;
+function standOn(it) {
+    clearTimeout(lookTimer);
+    if (onMain.value || it.dir || kindOf(it) !== 'video' || it.looked) return;
+    lookTimer = setTimeout(() => {
+        if (player.item && player.full) return;
+        it.looked = true;
+        fetch(`/workspace/media/play/look?path=${encodeURIComponent(it.path)}`, { credentials: 'same-origin' }).catch(() => {});
+    }, 500);
+}
+onBeforeUnmount(() => { endLook?.disconnect(); clearTimeout(lookTimer); });
+watch(path, () => { count.value = PART; }, { flush: 'sync' });
 const crumbs = computed(() => path.value ? path.value.split('/') : []);
 /* A folder has its own address, so Back goes to the folder before (operator, 2026-12-31). The way down is kept in
    lib/mediaTrail.js: "up" goes back through it, and Back then never leads down again. */
@@ -103,6 +140,8 @@ const up = () => { const to = parentPath(path.value); if (cameFrom(to)) window.h
 /* On a television the chosen row is the folder the person came out of, else the first row. */
 async function land(from) {
     if (document.documentElement.dataset.screen !== 'tv' || error.value) return;
+    // The folder the person came out of may stand in a later part of the list.
+    if (from) count.value = Math.max(count.value, items.value.findIndex(i => i.dir && (from === i.path || from.startsWith(`${i.path}/`))) + PART);
     await nextTick();
     const rows = [...(listBox.value?.querySelectorAll('[data-md-open]') || [])];
     const at = from ? items.value.findIndex(i => i.dir && (from === i.path || from.startsWith(`${i.path}/`))) : -1;
@@ -189,6 +228,7 @@ onBeforeUnmount(() => window.removeEventListener(PRIVATE_EVENT, closed));
                 <Btn size="sm" :variant="!tiles ? 'primary' : 'secondary'" :pressed="!tiles" @click="setTiles(false)"><Icon name="menu" size="sm" />{{ t('c_me.md_list') }}</Btn>
                 <Btn size="sm" :variant="tiles ? 'primary' : 'secondary'" :pressed="tiles" @click="setTiles(true)"><Icon name="grip-vertical" size="sm" />{{ t('c_personal.md_tiles') }}</Btn>
             </div>
+            <Btn v-if="tiles && !onMain" size="sm" :variant="moving ? 'primary' : 'secondary'" :pressed="moving" @click="setMoving(!moving)"><Icon name="film" size="sm" />{{ t('c_personal.pvm_moving') }}</Btn>
             <div v-if="!onMain && views.length > 1" class="me-seg" role="group" :aria-label="t('c_personal.fld_media_library_label')">
                 <Btn v-for="v in views" :key="v.id" size="sm" :variant="library === v.id ? 'primary' : 'secondary'" :pressed="library === v.id" @click="pickView(v.id)"><Icon v-if="v.icon" :name="v.id === 'private' && privateMedia.open ? 'unlock' : v.icon" size="sm" />{{ v.name }}</Btn>
             </div>
@@ -220,10 +260,9 @@ onBeforeUnmount(() => window.removeEventListener(PRIVATE_EVENT, closed));
                 <a href="/connections/services" class="btn btn--ghost btn--sm">{{ t('c_me.md_pick_folder') }}</a>
             </EmptyState>
             <ul v-else-if="tiles" class="md-tiles">
-                <li v-for="it in items" :key="it.path" class="md-tile" @contextmenu.prevent="showMenu(it)">
+                <li v-for="(it, n) in drawn" :key="it.path" class="md-tile" @focusin="reach(n); standOn(it)" @pointerenter="standOn(it)" @contextmenu.prevent="showMenu(it)">
                     <Btn class="md-tile-btn" data-md-open @click="pick(it)">
-                        <img v-if="!onMain && (it.art || it.kind === 'image')" :src="mediaSrc(it.art ? { path: it.art } : it)" alt="" loading="lazy">
-                        <span v-else class="md-art" aria-hidden="true"><Icon :name="KIND_ICON[kindOf(it)]" /></span>
+                        <MediaPicture :path="onMain ? null : it.art || (it.kind === 'image' ? it.path : null)" :icon="KIND_ICON[kindOf(it)]" :moving="moving" />
                         <span class="md-name">{{ it.name }}</span>
                         <!-- The picture or the mark shows the kind. The word is for a screen reader. -->
                         <span class="visually-hidden">{{ t('c_me.md_kind_' + kindOf(it)) }}</span>
@@ -233,7 +272,7 @@ onBeforeUnmount(() => window.removeEventListener(PRIVATE_EVENT, closed));
                 </li>
             </ul>
             <ul v-else class="frame-list">
-                <li v-for="it in items" :key="it.path" class="frame-row" @contextmenu.prevent="showMenu(it)">
+                <li v-for="(it, n) in drawn" :key="it.path" class="frame-row" @focusin="reach(n); standOn(it)" @pointerenter="standOn(it)" @contextmenu.prevent="showMenu(it)">
                     <Btn variant="row" class="md-row-btn" data-md-open @click="pick(it)">
                         <span class="frame-mk sp-me" aria-hidden="true"><Icon :name="KIND_ICON[kindOf(it)]" size="sm" /></span>
                         <span class="frame-row-main">
@@ -248,6 +287,7 @@ onBeforeUnmount(() => window.removeEventListener(PRIVATE_EVENT, closed));
                     </span>
                 </li>
             </ul>
+            <div v-if="items.length > count" ref="end" class="md-end" aria-hidden="true"></div>
         </section>
         <MediaItemMenu v-if="menu" :key="menu.path" :item="menu" :hidden="inPrivate(menu)" :libraries="others" @close="menu = null" @changed="changed" />
     </MePage>
@@ -260,12 +300,10 @@ onBeforeUnmount(() => window.removeEventListener(PRIVATE_EVENT, closed));
 .md-tiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr)); gap: var(--space-3); }
 [data-screen="tv"] .md-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .md-tile { position: relative; align-content: start; display: grid; gap: var(--space-1); min-inline-size: 0; }
-.md-tile .btn.md-tile-btn { display: grid; gap: var(--space-1); justify-items: start; text-align: start; inline-size: 100%; padding: var(--space-2); border: 1px solid var(--gov-border); border-radius: var(--radius-lg);
+.md-tile .btn.md-tile-btn { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-1); justify-items: start; text-align: start; inline-size: 100%; padding: var(--space-2); border: 1px solid var(--gov-border); border-radius: var(--radius-lg);
     background: var(--gov-surface-2, var(--gov-surface)); color: var(--gov-fg); font: inherit; cursor: pointer; min-block-size: var(--frame-target, 2.75rem); white-space: normal; }
 .md-tile .btn.md-tile-btn:hover { border-color: var(--gov-fg-muted); }
-.md-tile-btn img, .md-art { inline-size: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--radius-md); }
-.md-art { display: grid; place-items: center; background: color-mix(in oklch, var(--gov-gold) 14%, var(--gov-surface)); color: var(--gov-gold); }
-.md-art :deep(svg) { inline-size: 2.5rem; block-size: 2.5rem; }
+.md-end { block-size: 1px; }
 .md-name { font-weight: 600; overflow-wrap: anywhere; }
 .md-more { position: absolute; inset-block-start: var(--space-3); inset-inline-end: var(--space-3); background: color-mix(in oklch, var(--gov-surface) 80%, transparent); }
 .md-edit { display: grid; gap: var(--space-2); padding-block-end: var(--space-3); border-block-end: 1px solid var(--gov-border); }

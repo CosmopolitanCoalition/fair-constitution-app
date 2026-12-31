@@ -48,7 +48,10 @@ class MediaController extends Controller
             return ['path' => $rel, 'items' => app(\App\Services\Media\Play\PlayCopies::class)->markListing((string) $r->user()->id, $items)];
         }
         $items = [];
-        foreach (array_slice(scandir($dir) ?: [], 0, 1000) as $name) {
+        $names = scandir($dir) ?: [];
+        // The names of the folder say which art files are there, so the drive is not asked for each one.
+        $there = array_flip($names);
+        foreach (array_slice($names, 0, 1000) as $name) {
             if ($name[0] === '.' || preg_match(self::SIDECAR, $name)) {
                 continue;
             }
@@ -64,7 +67,7 @@ class MediaController extends Controller
             }
             $base = $dir.DIRECTORY_SEPARATOR.pathinfo($name, PATHINFO_FILENAME);
             $art = collect($isDir ? [$full.DIRECTORY_SEPARATOR.'folder-animated.gif', $full.DIRECTORY_SEPARATOR.'folder.jpg'] : [$base.'-animatedfanart.gif', $base.'-thumb.jpg', $base.'-poster.jpg'])
-                ->first(fn ($f) => is_file($f) && ! is_link($f));
+                ->first(fn ($f) => ($isDir || isset($there[basename($f)])) && is_file($f) && ! is_link($f));
             $items[] = ['art' => $art ? ltrim($rel.'/'.($isDir ? $name.'/' : '').basename($art), '/') : null, 'name' => $name, 'dir' => $isDir, 'path' => ltrim($rel.'/'.$name, '/'), 'kind' => $isDir ? 'folder' : (in_array($ext, ['mp3', 'm4a', 'ogg', 'oga', 'opus', 'wav', 'flac'], true) ? 'audio' : (in_array($ext, ['jpg', 'jpeg', 'png', 'gif', 'webp'], true) ? 'image' : 'video'))];
         }
         usort($items, fn ($a, $b) => [$b['dir'], strtolower($a['name'])] <=> [$a['dir'], strtolower($b['name'])]);
@@ -84,6 +87,19 @@ class MediaController extends Controller
         $this->refuseLocked($r, (string) $r->query('path', ''), __('File not found.'));
 
         return response()->file($file); // the framework answers Range requests, so seeking works
+    }
+
+    /** The small still picture of a picture file, for a tile of the library. */
+    public function picture(Request $r, Integrations $i, \App\Services\Media\StillPicture $still): BinaryFileResponse
+    {
+        $rel = trim((string) $r->query('path', ''), '/');
+        $file = $this->resolve($this->root($r, $i), $rel);
+        abort_unless($file && is_file($file), 404, __('File not found.'));
+        $this->refuseLocked($r, $rel, __('File not found.'));
+        $small = $still->of($file);
+        abort_unless($small !== null, 404, __('File not found.'));
+
+        return response()->file($small, ['Content-Type' => 'image/jpeg', 'Cache-Control' => 'private, max-age=3600']);
     }
 
     /** The subtitle file beside a video (same name, .vtt or .srt), served as WebVTT. */

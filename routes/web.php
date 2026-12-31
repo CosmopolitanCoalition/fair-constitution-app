@@ -1440,6 +1440,7 @@ Route::middleware('auth')->prefix('workspace')->group(function () {
     Route::get('/media', [$md, 'page'])->name('workspace.media');
     Route::get('/media/browse', [$md, 'browse'])->middleware('throttle:120,1,jv-media-browse')->name('workspace.media.browse');
     Route::get('/media/stream', [$md, 'stream'])->name('workspace.media.stream');
+    Route::get('/media/picture', [$md, 'picture'])->name('workspace.media.picture');
     Route::get('/media/subtitles', [$md, 'subtitles'])->name('workspace.media.subtitles');
     // Lane main-media: on a helper box, the owner lists and plays their own library on the main box. The service refuses anybody else.
     Route::get('/media/main/browse', [\App\Http\Controllers\Personal\MainBoxMediaController::class, 'browse'])->middleware('throttle:120,1,sat-main-media-browse')->name('workspace.media.main.browse');
@@ -2238,6 +2239,7 @@ Route::middleware('auth')->delete('/workspace/content/{id}/decks/{deck}', \App\H
 Route::middleware('auth')->group(function () {
     $plg = \App\Http\Controllers\Personal\PlayCopyController::class;
     Route::post('/workspace/media/play', [$plg, 'open'])->middleware('throttle:120,1,plg-open')->name('workspace.media.play');
+    Route::get('/workspace/media/play/look', [$plg, 'look'])->middleware('throttle:120,1,plg-look')->name('workspace.media.play.look');
     Route::get('/workspace/media/play/live', [$plg, 'stream'])->middleware('throttle:120,1,plg-live')->name('workspace.media.play.live');
     Route::get('/workspace/media/play/copy/{id}', [$plg, 'copy'])->whereUuid('id')->name('workspace.media.play.copy');
 });

@@ -520,12 +520,18 @@ class LockedAreaTest extends TestCase
             $this->assertSame(1, DB::table('personal_groupings')->where('user_id', $a->id)->count());
             $this->assertSame(['Songs'], $names('all'));
             $this->get('/workspace/media/stream?path=Mine/one.mp3')->assertNotFound();
+            // The small picture of a hidden file is not there either, also when it was made before.
+            $pic = imagecreatetruecolor(20, 10);
+            imagejpeg($pic, $dir.DIRECTORY_SEPARATOR.'Mine'.DIRECTORY_SEPARATOR.'two.jpg');
+            $this->mock(\App\Services\Media\StillPicture::class)->shouldReceive('of')->andReturn($dir.DIRECTORY_SEPARATOR.'Mine'.DIRECTORY_SEPARATOR.'two.jpg');
+            $this->get('/workspace/media/picture?path=Mine/two.jpg')->assertNotFound();
             $this->postJson('/locked-area/media/hide', ['path' => 'Mine', 'hide' => false])->assertNotFound();
             $id = $this->postJson('/locked-area/media/open')->assertOk()->assertJsonPath('media.open', true)->assertJsonPath('open', false)->json('media.id');
             $this->assertSame($made, $id);
             $this->assertSame(['Mine'], $names($id));
             $this->assertSame(['Songs'], $names());
             $this->get('/workspace/media/stream?path=Mine/one.mp3')->assertOk();
+            $this->get('/workspace/media/picture?path=Mine/two.jpg')->assertOk()->assertHeader('Content-Type', 'image/jpeg');
             $this->postJson('/locked-area/media/hide', ['path' => 'Mine/one.mp3', 'hide' => false])->assertStatus(422);
 
             // The first PIN asks for nothing but the PIN two times. After it the PIN is asked, and a change needs it.
