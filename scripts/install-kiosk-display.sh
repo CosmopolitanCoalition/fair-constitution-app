@@ -281,6 +281,7 @@ fi
 [ -r "$APP_DIR/kiosk/screen-wait.sh" ] || fail "$(txt S0_1_kiosk_kiosk_screen_wait_sh "kiosk/screen-wait.sh is absent in {APP_DIR}. Run this script from the code folder." '{APP_DIR}' "$APP_DIR")"
 mkdir -p "$root$(dirname "$LIB")"
 put_file "$root$LIB" 644 < "$APP_DIR/kiosk/screen-wait.sh"
+[ ! -r "$APP_DIR/kiosk/seal-small.png" ] || put_file "$root${LIB%/*}/seal-small.png" 644 < "$APP_DIR/kiosk/seal-small.png"
 # The words of the start page, in the language of this box. In English the page needs no file.
 words="$SETUP_TXT_DIR/setup_text.${_txt_lang:-en}.env"
 if [ -f "$words" ]; then put_file "$root$WORDS" 644 < "$words"; else rm -f "$root$WORDS"; fi

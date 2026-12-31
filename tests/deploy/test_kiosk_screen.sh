@@ -179,6 +179,9 @@ start_url=$(sed -n 's/^BROWSER \(data:[^ ]*\) ::.*/\1/p' "$WS/log" | head -1)
 [[ "$start_url" == data:text/html* ]] && pass "the starting page is a data address" || fail "the starting page is not a data address: $start_url"
 printf '%s' "${start_url#*base64,}" | base64 -d 2>/dev/null | grep -Fq "This box is starting" && pass "it says: This box is starting" || fail "the starting page text is missing"
 assert_absent "no file address" "$WS/log" "file://"
+STATECRAFT_SEAL_FILE="$REPO/kiosk/seal-small.png" sh -c '. "$1/kiosk/screen-wait.sh"; screen_starting_url http://node.test/' sh "$REPO" > "$WS/seal"
+cut -d, -f2 "$WS/seal" | base64 -d 2>/dev/null | grep -Fq '<img alt="" src="data:image/png;base64,' && pass "the starting page shows the seal" || fail "the starting page has no seal"
+[ "$(wc -c < "$WS/seal")" -lt 100000 ] && pass "the address of the page fits the browser start line" || fail "the address of the page is too long"
 
 WS=$(make_ws 200)
 run_lib "$WS" 3

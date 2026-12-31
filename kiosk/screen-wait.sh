@@ -173,9 +173,14 @@ screen_starting_url() {
     _su_go='<script>var u="'"$(printf '%s' "$1" | sed -e 's/[\\"]/\\&/g' -e 's/</\\u003c/g')"'",w=45000;function g(){location.replace(u);setTimeout(g,w);w=Math.min(w*2,360000)}g()</script>'
   fi
   _su_title=$(screen_word S0_1_screen_starting "This box is starting")
+  # The seal of Statecraft in the same colour as the picture before it (seal-screen.py). The page has no file
+  # address, so the small picture is inside the page.
+  _su_seal=""
+  _su_file="${STATECRAFT_SEAL_FILE:-/usr/local/lib/statecraft-kiosk/seal-small.png}"
+  [ ! -r "$_su_file" ] || _su_seal='<img alt="" src="data:image/png;base64,'"$(base64 < "$_su_file" | tr -d '\n')"'">'
   html='<!doctype html><html lang="'"$(screen_words_are lang en)"'" dir="'"$(screen_words_are dir ltr)"'"><head><meta charset="utf-8"><title>'"$_su_title"'</title>
-<style>html,body{height:100%;margin:0}body{display:flex;align-items:center;justify-content:center;background:#0d1117;color:#e6edf3;font:1.6rem/1.5 system-ui,sans-serif;text-align:center}h1{font-size:2.6rem;margin:0 0 1rem}p{margin:.4rem 2rem;color:#9da7b3}</style>
-</head><body><main><h1>'"$_su_title"'</h1><p>'"$(screen_word S0_1_screen_opens "The screen opens by itself when the box is ready.")"'</p><p>'"$(screen_word S0_1_screen_wait "This can take some minutes after a power cut.")"'</p></main>'"$_su_go"'</body></html>'
+<style>html,body{height:100%;margin:0}body{display:flex;align-items:center;justify-content:center;background:#643264;color:#fff;font:1.6rem/1.5 system-ui,sans-serif;text-align:center}h1{font-size:2.6rem;margin:0 0 1rem}p{margin:.4rem 2rem;color:#eadfea}img{width:176px;height:176px;margin:0 0 1.5rem}</style>
+</head><body><main>'"$_su_seal"'<h1>'"$_su_title"'</h1><p>'"$(screen_word S0_1_screen_opens "The screen opens by itself when the box is ready.")"'</p><p>'"$(screen_word S0_1_screen_wait "This can take some minutes after a power cut.")"'</p></main>'"$_su_go"'</body></html>'
   printf 'data:text/html;charset=utf-8;base64,%s' "$(printf '%s' "$html" | base64 | tr -d '\n')"
 }
 
