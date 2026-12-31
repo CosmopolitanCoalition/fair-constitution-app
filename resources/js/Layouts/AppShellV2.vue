@@ -78,6 +78,7 @@ import KioskHost from '@/Components/Frame/KioskHost.vue';
 import TabGroupBar from '@/Components/Display/TabGroupBar.vue';
 import DeviceControls from '@/Components/Jarvis/DeviceControls.vue';
 import StatusCorner from '@/Components/Shell/StatusCorner.vue';
+import PrivateMark from '@/Components/Shell/PrivateMark.vue';
 import { OWN_TITLE_KEY } from '@/lib/frameTitle.js';
 import { LEARN_FALLBACK_HREF, openLearnDrawer } from '@/lib/learnDrawer.js';
 import { spaceById, spaceHome, spaceOfUrl, pathOf, initialsOf, OWN_PLACE_ROW_PAGES } from '@/lib/spaces.js';
@@ -492,6 +493,8 @@ onBeforeUnmount(() => {
                             <span class="frame-ring" aria-hidden="true"></span>
                             <Icon name="sparkles" size="sm" />
                         </button>
+
+                        <PrivateMark />
 
                         <!-- The screen of a box: microphone, sound, network, date and time, as the corner of a desktop. -->
                         <StatusCorner v-if="boxScreen() !== null" />

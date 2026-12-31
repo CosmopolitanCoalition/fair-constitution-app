@@ -50,6 +50,13 @@ class LockedArea
 
     private const SESSION = 'locked_area';
 
+    /**
+     * Private media (operator, 2026-12-31): the locked libraries have their own open mark. It opens with the PIN when
+     * the person has one, else at once, and also on a display where that person is signed in: the television is where
+     * media plays. A display in guest mode or locked never opens it. Notes and folders keep the stricter rule above.
+     */
+    private const LIBRARIES = 'private_media';
+
     /** Wrong PIN tries before the PIN is refused for a time, and the length of that time. */
     private const PIN_TRIES = 5;
 
@@ -140,6 +147,15 @@ class LockedArea
         $viewer = $request->user();
 
         return ! ($viewer && (string) $viewer->id === $userId && self::isOpen($request, $use));
+    }
+
+    /** The same question for the locked media libraries. */
+    public static function librariesClosedNow(string $userId, bool $use = false): bool
+    {
+        $request = request();
+        $viewer = $request->user();
+
+        return ! ($viewer && (string) $viewer->id === $userId && self::librariesOpen($request, $use));
     }
 
     /**
@@ -248,6 +264,62 @@ class LockedArea
         return self::ready() && DB::table('locked_areas')->where('user_id', $userId)->exists();
     }
 
+    // ── Private media ────────────────────────────────────────────────────────────────────────
+
+    /** True when this screen may show private media at all: a person is signed in on it, and it is not a guest's and not locked. */
+    public static function librariesMay(Request $request): bool
+    {
+        return $request->hasSession() && $request->bearerToken() === null && $request->user() !== null && DisplaySession::mode($request) === null;
+    }
+
+    /** True while the signed-in person shows their private media in this session. The same idle rule as isOpen(), with a longer time. */
+    public static function librariesOpen(Request $request, bool $use = true): bool
+    {
+        if (! self::librariesMay($request)) {
+            return false;
+        }
+        $state = $request->session()->get(self::LIBRARIES);
+        if (! is_array($state) || ($state['user'] ?? null) !== (string) $request->user()->id) {
+            return self::isOpen($request, $use);
+        }
+        $now = now()->timestamp;
+        if ($now - (int) ($state['at'] ?? 0) > max(60, min(14400, (int) config('cga.private_media_idle_seconds', 1800)))) {
+            $request->session()->forget(self::LIBRARIES);
+
+            return self::isOpen($request, $use);
+        }
+        if ($use) {
+            $request->session()->put(self::LIBRARIES.'.at', $now);
+        }
+
+        return true;
+    }
+
+    /** What the person must give before private media shows: 'pin', 'other' (a passkey or a code, on the page of the locked area), or null for nothing. */
+    public static function librariesNeed(string $userId): ?string
+    {
+        $have = self::methods($userId);
+
+        return $have['pin'] ? 'pin' : ($have['passkey'] || $have['code'] ? 'other' : null);
+    }
+
+    public static function openLibraries(Request $request): bool
+    {
+        if (! self::librariesMay($request)) {
+            return false;
+        }
+        $request->session()->put(self::LIBRARIES, ['user' => (string) $request->user()->id, 'at' => now()->timestamp]);
+
+        return true;
+    }
+
+    /** The first PIN needs no password: nothing stands behind a second unlock yet. After that a change needs the PIN, the open area or the password. */
+    public static function firstPinIsFree(string $userId): bool
+    {
+        return self::ready() && ! in_array(true, self::methods($userId), true)
+            && ! DB::table('locked_areas')->where('user_id', $userId)->where('kind', '!=', 'library')->exists();
+    }
+
     // ── Open and close ───────────────────────────────────────────────────────────────────────
 
     /** Opens the area for the signed-in person in this session. A shared screen never opens. */
@@ -265,7 +337,7 @@ class LockedArea
     public static function close(Request $request): void
     {
         if ($request->hasSession()) {
-            $request->session()->forget(self::SESSION);
+            $request->session()->forget([self::SESSION, self::LIBRARIES]);
         }
     }
 

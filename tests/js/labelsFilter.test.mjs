@@ -15,7 +15,9 @@ test('each of the five list pages holds the one label filter and the labels of e
         const src = read(`resources/js/Pages/Personal/${page}.vue`);
         assert.match(src, /import LabelFilter from '@\/Components\/Labels\/LabelFilter\.vue'/, `${page} imports the filter`);
         assert.match(src, /<LabelFilter v-model="labelId"( class="car-hide")? \/>/, `${page} shows the filter (hidden in a car on Tasks, lane F29-W3)`);
-        assert.match(src, new RegExp(`<ItemLabels[^>]* kind="${kind}"`), `${page} shows the labels of a row`);
+        // The media page keeps the labels of a file in the menu of the file (operator, 2026-12-31).
+        const rows = page === 'Media' ? read('resources/js/Components/Personal/MediaItemMenu.vue') : src;
+        assert.match(rows, new RegExp(`<ItemLabels[^>]* kind="${kind}"`), `${page} shows the labels of a row`);
     }
 });
 

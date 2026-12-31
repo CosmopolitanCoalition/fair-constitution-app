@@ -1403,6 +1403,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/locked-area/passkey/options', [$lk, 'passkeyOptions'])->middleware('throttle:20,1,lck-passkey-options')->name('locked-area.passkey.options');
     Route::post('/locked-area/passkey', [$lk, 'passkey'])->middleware('throttle:10,1,lck-passkey')->name('locked-area.passkey');
     Route::post('/locked-area/close', [$lk, 'close'])->middleware('throttle:60,1,lck-close')->name('locked-area.close');
+    Route::post('/locked-area/media/open', [$lk, 'openLibraries'])->middleware('throttle:10,1,lck-media-open')->name('locked-area.media.open');
+    Route::post('/locked-area/media/hide', [$lk, 'hideMedia'])->middleware('throttle:120,1,lck-media-hide')->name('locked-area.media.hide');
 });
 
 // My workspace screens (calendar, tasks, contacts, inbox). The pages call the same API as outside

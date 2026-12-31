@@ -133,6 +133,7 @@ class SharedDisplay
     public function enterGuest(Request $request): void
     {
         $request->session()->forget(['jarvis_shell', 'passkey.assert', 'passkey.register']);
+        \App\Support\LockedArea::close($request);
         $request->session()->put('display.mode', 'guest');
         $request->session()->regenerate();
     }
@@ -147,6 +148,7 @@ class SharedDisplay
     public function lock(Request $request): void
     {
         $request->session()->forget(['jarvis_shell', 'passkey.assert', 'passkey.register']);
+        \App\Support\LockedArea::close($request);
         $request->session()->put('display.mode', 'locked');
         $request->session()->regenerate();
     }

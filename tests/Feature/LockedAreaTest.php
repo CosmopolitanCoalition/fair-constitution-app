@@ -500,4 +500,72 @@ class LockedAreaTest extends TestCase
             \Illuminate\Support\Facades\File::deleteDirectory($dir);
         }
     }
+
+    /** Private media (operator, 2026-12-31): one press hides, a PIN is a choice, and it opens where the person is signed in, also on a television. */
+    public function test_private_media_hides_with_one_press_and_opens_on_a_signed_in_screen_never_for_a_guest(): void
+    {
+        $a = $this->user('ann@example.test');
+        $dir = sys_get_temp_dir().DIRECTORY_SEPARATOR.'lck-'.Str::lower(Str::random(10));
+        mkdir($dir.DIRECTORY_SEPARATOR.'Mine', 0777, true);
+        mkdir($dir.DIRECTORY_SEPARATOR.'Songs');
+        file_put_contents($dir.DIRECTORY_SEPARATOR.'Mine'.DIRECTORY_SEPARATOR.'one.mp3', 'x');
+        try {
+            DB::table('user_integrations')->insert(['id' => (string) Str::uuid(), 'user_id' => $a->id, 'provider' => 'media', 'config' => json_encode(['root_path' => $dir]),
+                'enabled' => true, 'created_at' => now(), 'updated_at' => now()]);
+            $names = fn (string $library = 'default') => array_column($this->getJson("/workspace/media/browse?path=&library=$library")->assertOk()->json('items'), 'name');
+            $this->actingAs($a)->withSession(['kiosk' => true]);
+            // No PIN: one press hides, one press shows. A library named "private" that the person made is used.
+            $made = $this->postJson('/workspace/groupings/media_library', ['name' => 'private'])->assertCreated()->json('data.id');
+            $this->postJson('/locked-area/media/hide', ['path' => 'Mine', 'hide' => true])->assertOk()->assertJsonPath('media', ['exists' => true, 'open' => false, 'need' => null, 'id' => null]);
+            $this->assertSame(1, DB::table('personal_groupings')->where('user_id', $a->id)->count());
+            $this->assertSame(['Songs'], $names('all'));
+            $this->get('/workspace/media/stream?path=Mine/one.mp3')->assertNotFound();
+            $this->postJson('/locked-area/media/hide', ['path' => 'Mine', 'hide' => false])->assertNotFound();
+            $id = $this->postJson('/locked-area/media/open')->assertOk()->assertJsonPath('media.open', true)->assertJsonPath('open', false)->json('media.id');
+            $this->assertSame($made, $id);
+            $this->assertSame(['Mine'], $names($id));
+            $this->assertSame(['Songs'], $names());
+            $this->get('/workspace/media/stream?path=Mine/one.mp3')->assertOk();
+            $this->postJson('/locked-area/media/hide', ['path' => 'Mine/one.mp3', 'hide' => false])->assertStatus(422);
+
+            // The first PIN asks for nothing but the PIN two times. After it the PIN is asked, and a change needs it.
+            $this->putJson('/locked-area/pin', ['pin' => self::PIN, 'again' => '493818'])->assertStatus(422);
+            $this->putJson('/locked-area/pin', ['pin' => self::PIN, 'again' => self::PIN])->assertOk()->assertJsonPath('media.need', 'pin');
+            $this->postJson('/locked-area/close')->assertOk()->assertJsonPath('media.open', false);
+            $this->assertSame(['Songs'], $names('all'));
+            $this->postJson('/locked-area/media/open')->assertStatus(422);
+            $this->postJson('/locked-area/media/open', ['pin' => '493818'])->assertStatus(422);
+            $this->postJson('/locked-area/media/open', ['pin' => self::PIN])->assertOk()->assertJsonPath('media.open', true);
+            $this->withSession(['kiosk' => false]);
+            $this->putJson('/locked-area/pin', ['pin' => '728394', 'again' => '728394'])->assertStatus(422);
+            $this->putJson('/locked-area/pin', ['pin' => '728394', 'again' => '728394', 'current' => '493818'])->assertStatus(422);
+            $this->putJson('/locked-area/pin', ['pin' => '728394', 'again' => '728394', 'current' => self::PIN])->assertOk();
+
+            // A guest, a locked display and another person never see it. Time with no use closes it.
+            $this->assertSame(['Mine'], $names($id));
+            foreach (['guest', 'locked'] as $mode) {
+                $this->withSession(['display.mode' => $mode]);
+                $this->assertFalse(LockedArea::librariesOpen(tap(\Illuminate\Http\Request::create('/'), function ($q) use ($a) {
+                    $q->setLaravelSession(app('session.store'));
+                    $q->setUserResolver(fn () => $a);
+                })));
+            }
+            $this->withSession(['display.mode' => null]);
+            $this->assertSame(['Mine'], $names($id));
+            $this->travel((int) config('cga.private_media_idle_seconds') + 5)->seconds();
+            $this->assertSame(['Songs'], $names('all'));
+        } finally {
+            \Illuminate\Support\Facades\File::deleteDirectory($dir);
+        }
+    }
+
+    /** A locked note keeps the old rule: with no way to unlock left, a new PIN needs the password. */
+    public function test_the_first_pin_is_not_free_while_a_note_is_locked(): void
+    {
+        $a = $this->user('ann@example.test');
+        $this->withLockedNote($a);
+        $this->deleteJson('/locked-area/pin', ['password' => 'pw'])->assertOk()->assertJsonPath('first_pin', false);
+        $this->putJson('/locked-area/pin', ['pin' => '728394', 'again' => '728394'])->assertStatus(422);
+        $this->putJson('/locked-area/pin', ['pin' => '728394', 'again' => '728394', 'password' => 'pw'])->assertOk();
+    }
 }

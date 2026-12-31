@@ -81,7 +81,11 @@ class Groupings
         }
         $locked = LockedArea::lockedGroupings($userId, $lockKind);
 
-        return $locked !== [] && LockedArea::closedNow($userId, $use) ? $locked : [];
+        if ($locked === []) {
+            return [];
+        }
+
+        return ($kind === 'media_library' ? LockedArea::librariesClosedNow($userId, $use) : LockedArea::closedNow($userId, $use)) ? $locked : [];
     }
 
     /**
@@ -171,6 +175,49 @@ class Groupings
         $mine->update(['grouping_id' => $groupingId]);
         // Tell the person's other screens that the item changed (ids only, W-0590).
         app(ChangeFeed::class)->record($userId, self::KINDS[$kind]['feed'], $item, 'changed');
+    }
+
+    /**
+     * Puts one file or folder into the person's private library, or back into the general one. The private library is the
+     * first locked one. With none, a library named "Private" is used or made, and it is locked. Showing it again needs the
+     * private media open for the request that runs now.
+     */
+    public function hideMedia(string $userId, string $path, bool $hide): void
+    {
+        abort_unless(LockedArea::ready(), 503, __('The locked area is not ready on this box.'));
+        if (! $hide) {
+            $this->move($userId, 'media_library', $path, null);
+            // The folder around it decides for what is inside it.
+            abort_if(in_array(strtolower((string) $this->libraryOf(trim($path, '/'), $this->mediaPlaces($userId))), LockedArea::lockedGroupings($userId, 'library'), true),
+                422, __('The folder around it is private. Show that folder.'));
+
+            return;
+        }
+        if ($this->mediaHidden($userId, $path)) {
+            return;
+        }
+        $id = $this->privateLibrary($userId);
+        if ($id === null) {
+            $name = __('Private');
+            $have = array_values(array_filter($this->every($userId, 'media_library'), fn ($g) => in_array(mb_strtolower($g['name']), ['private', mb_strtolower($name)], true)));
+            $id = $have[0]['id'] ?? $this->create($userId, 'media_library', $name)['id'];
+        }
+        $this->placeMedia($userId, $path, $id);
+        $problem = LockedArea::lock($userId, 'library', $id);
+        abort_if($problem !== null, 422, (string) $problem);
+    }
+
+    /** The id of the person's private library: the first library they locked, or null. */
+    public function privateLibrary(string $userId): ?string
+    {
+        $locked = LockedArea::lockedGroupings($userId, 'library');
+        foreach ($locked === [] ? [] : $this->every($userId, 'media_library') as $g) {
+            if (in_array(strtolower($g['id']), $locked, true)) {
+                return $g['id'];
+            }
+        }
+
+        return null;
     }
 
     /**

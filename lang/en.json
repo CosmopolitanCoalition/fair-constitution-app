@@ -17831,5 +17831,10 @@
     "{1} about :count minute left|[2,*] about :count minutes left": "{1} about :count minute left|[2,*] about :count minutes left",
     "{1} cause: :cause · duration :days day · methods stated|[2,*] cause: :cause · duration :days days · methods stated": "{1} cause: :cause · duration :days day · methods stated|[2,*] cause: :cause · duration :days days · methods stated",
     "≥3, odd, severity-scaled · Art. IV §4": "≥3, odd, severity-scaled · Art. IV §4",
-    "≥3, odd, severity-scaled · CLK-16 · Art. IV §4": "≥3, odd, severity-scaled · CLK-16 · Art. IV §4"
+    "≥3, odd, severity-scaled · CLK-16 · Art. IV §4": "≥3, odd, severity-scaled · CLK-16 · Art. IV §4",
+    "Private": "Private",
+    "The folder around it is private. Show that folder.": "The folder around it is private. Show that folder.",
+    "The two PINs are not the same. Enter them again.": "The two PINs are not the same. Enter them again.",
+    "Enter your account password.": "Enter your account password.",
+    "Private media does not open on this screen. Sign in first.": "Private media does not open on this screen. Sign in first."
 }

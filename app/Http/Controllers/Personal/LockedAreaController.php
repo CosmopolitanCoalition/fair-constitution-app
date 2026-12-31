@@ -35,10 +35,12 @@ class LockedAreaController extends Controller
     /** Mark one thing locked. The person needs an unlock method first, so the thing can be opened again. */
     public function lock(Request $r)
     {
-        $this->ownScreen($r);
         $d = $r->validate(['kind' => 'required|string|in:'.implode(',', LockedArea::KINDS), 'id' => 'required|uuid']);
+        $library = $d['kind'] === 'library';
+        $library ? $this->mediaScreen($r) : $this->ownScreen($r);
         $uid = (string) $r->user()->id;
-        abort_unless(in_array(true, LockedArea::methods($uid), true), 422, __('Set up a way to unlock first: a passkey, an authenticator app or a PIN.'));
+        // A library may be hidden with no way to unlock: then it is out of sight only, and the page says so.
+        abort_unless($library || in_array(true, LockedArea::methods($uid), true), 422, __('Set up a way to unlock first: a passkey, an authenticator app or a PIN.'));
         $problem = LockedArea::lock($uid, $d['kind'], $d['id']);
         abort_if($problem !== null, 422, (string) $problem);
         $this->changed($uid, $d['kind'], $d['id']);
@@ -49,9 +51,9 @@ class LockedAreaController extends Controller
     /** Take the lock off one thing. The area must be open in this session. */
     public function release(Request $r)
     {
-        $this->ownScreen($r);
         $d = $r->validate(['kind' => 'required|string|in:'.implode(',', LockedArea::KINDS), 'id' => 'required|uuid']);
-        abort_unless(LockedArea::isOpen($r), 423, __('Unlock the locked area first.'));
+        $d['kind'] === 'library' ? $this->mediaScreen($r) : $this->ownScreen($r);
+        abort_unless($d['kind'] === 'library' ? LockedArea::librariesOpen($r) : LockedArea::isOpen($r), 423, __('Unlock the locked area first.'));
         $uid = (string) $r->user()->id;
         abort_unless(LockedArea::unlock($uid, $d['kind'], $d['id']), 404, __('That item is not locked.'));
         $this->changed($uid, $d['kind'], $d['id']);
@@ -59,13 +61,18 @@ class LockedAreaController extends Controller
         return response()->json($this->view($r));
     }
 
-    /** Set or change the locked-area PIN. The account password is asked, so an open session alone cannot change it. */
+    /**
+     * Set or change the PIN. The first PIN needs nothing else (operator, 2026-12-31). A change needs the PIN of now or the
+     * account password, so an open session alone cannot change it.
+     */
     public function setPin(Request $r)
     {
-        $this->ownScreen($r);
         abort_unless(LockedArea::ready(), 503, __('The locked area is not ready on this box.'));
-        $d = $r->validate(['pin' => 'required|string|max:12', 'password' => 'required|string|max:200']);
-        abort_unless(Hash::check($d['password'], (string) $r->user()->password), 422, __('Password is not correct.'));
+        $first = LockedArea::firstPinIsFree((string) $r->user()->id);
+        $first ? $this->mediaScreen($r) : $this->ownScreen($r);
+        $d = $r->validate(['pin' => 'required|string|max:12', 'again' => 'nullable|string|max:12', 'current' => 'nullable|string|max:12', 'password' => 'nullable|string|max:200']);
+        $this->mayChangePin($r, $d, $first);
+        abort_if(isset($d['again']) && $d['again'] !== $d['pin'], 422, __('The two PINs are not the same. Enter them again.'));
         $problem = LockedArea::pinProblem($d['pin']);
         abort_if($problem !== null, 422, (string) $problem);
         LockedArea::setPin((string) $r->user()->id, $d['pin']);
@@ -76,9 +83,56 @@ class LockedAreaController extends Controller
     public function clearPin(Request $r)
     {
         $this->ownScreen($r);
-        $d = $r->validate(['password' => 'required|string|max:200']);
-        abort_unless(Hash::check($d['password'], (string) $r->user()->password), 422, __('Password is not correct.'));
+        $d = $r->validate(['current' => 'nullable|string|max:12', 'password' => 'nullable|string|max:200']);
+        $this->mayChangePin($r, $d, false);
         LockedArea::clearPin((string) $r->user()->id);
+
+        return response()->json($this->view($r));
+    }
+
+    /** The PIN of now or the account password. A wrong one is refused, also where none was needed. */
+    private function mayChangePin(Request $r, array $d, bool $first): void
+    {
+        if (($d['password'] ?? '') !== '') {
+            abort_unless(Hash::check($d['password'], (string) $r->user()->password), 422, __('Password is not correct.'));
+        } elseif (! $first) {
+            $uid = (string) $r->user()->id;
+            abort_unless(LockedArea::hasPin($uid), 422, __('Enter your account password.'));
+            $this->pinOrFail($r, $uid, (string) ($d['current'] ?? ''));
+        }
+    }
+
+    private function pinOrFail(Request $r, string $uid, string $pin): void
+    {
+        abort_if(LockedArea::pinBlocked($uid), 429, __('Too many wrong tries. Wait a few minutes or use another way to unlock.'));
+        if (! LockedArea::checkPin($uid, preg_replace('/\s+/', '', $pin) ?? '')) {
+            app(\App\Services\Auth\SecretTries::class)->record('locked_area_pin', 'wrong', $uid, $r, $uid);
+            abort(422, __('That PIN is not right.'));
+        }
+    }
+
+    /** Show the private media in this session. With a PIN, the PIN is asked. */
+    public function openLibraries(Request $r)
+    {
+        $this->mediaScreen($r);
+        $d = $r->validate(['pin' => 'nullable|string|max:20']);
+        $uid = (string) $r->user()->id;
+        $need = LockedArea::librariesNeed($uid);
+        abort_if($need === 'other' && ! LockedArea::isOpen($r), 423, __('Unlock the locked area first.'));
+        if ($need === 'pin') {
+            $this->pinOrFail($r, $uid, (string) ($d['pin'] ?? ''));
+        }
+        LockedArea::openLibraries($r);
+
+        return response()->json($this->view($r));
+    }
+
+    /** One step from the media page: hide one file or folder, or show it to everybody who sees the general library again. */
+    public function hideMedia(Request $r, \App\Services\Personal\Groupings $groupings)
+    {
+        $this->mediaScreen($r);
+        $d = $r->validate(['path' => 'required|string|max:1000', 'hide' => 'required|boolean']);
+        $groupings->hideMedia((string) $r->user()->id, $d['path'], (bool) $d['hide']);
 
         return response()->json($this->view($r));
     }
@@ -150,6 +204,11 @@ class LockedAreaController extends Controller
         abort_if(LockedArea::shared($r), 403, __(self::SHARED_SCREEN));
     }
 
+    private function mediaScreen(Request $r): void
+    {
+        abort_unless(LockedArea::librariesMay($r), 403, __('Private media does not open on this screen. Sign in first.'));
+    }
+
     /** Tells the person's other screens that a list changed. Ids only, no title and no content. */
     private function changed(string $userId, string $kind, string $id): void
     {
@@ -176,6 +235,21 @@ class LockedAreaController extends Controller
             'methods' => LockedArea::methods($uid),
             'idle_seconds' => LockedArea::idleSeconds(),
             'items' => $open ? LockedArea::items($uid) : [],
+            'first_pin' => LockedArea::firstPinIsFree($uid),
+            'media' => $this->media($r, $uid),
         ];
+    }
+
+    /**
+     * The private media of this person: is there any, does it show now, what opens it, and the id of its library while it shows.
+     *
+     * @return array{exists: bool, open: bool, need: ?string, id: ?string}
+     */
+    private function media(Request $r, string $uid): array
+    {
+        $open = LockedArea::librariesOpen($r, false);
+        $id = app(\App\Services\Personal\Groupings::class)->privateLibrary($uid);
+
+        return ['exists' => $id !== null, 'open' => $open, 'need' => LockedArea::librariesNeed($uid), 'id' => $open ? $id : null];
     }
 }

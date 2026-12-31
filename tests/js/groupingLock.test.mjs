@@ -22,13 +22,13 @@ test('the folder bar locks the chosen folder through the locked area and tells t
     const src = read('resources/js/Components/Personal/GroupingBar.vue');
     assert.match(src, /lockedCall\('\/items', 'POST', \{ kind: lockKind\.value, id: chosen\.value\.id \}\)/);
     assert.match(src, /defineEmits\(\['update:modelValue', 'update:groupings', 'locked'\]\)/);
-    assert.match(src, /<Btn v-if="lockKind"[^>]*@click="lock">\{\{ t\('c_personal\.fld_lock', \{ name: chosen\.name \}\) \}\}<\/Btn>/);
+    assert.match(src, /<Btn v-if="lockKind"[^>]*@click="lock">\{\{ media \? t\('c_personal\.pvm_hide_library', \{ name: chosen\.name \}\) : t\('c_personal\.fld_lock', \{ name: chosen\.name \}\) \}\}<\/Btn>/);
     assert.match(src, /href="\/settings\/locked-area"/, 'the bar links to the page where the person unlocks');
 });
 
 test('the notes page and the media page read their list again after a lock', () => {
     assert.match(read('resources/js/Pages/Personal/Notes.vue'), /<GroupingBar kind="note_folder"[^>]*@locked="load\(\); readLocked\(\)"/);
-    assert.match(read('resources/js/Pages/Personal/Media.vue'), /<GroupingBar[^>]*kind="media_library"[^>]*@locked="load\(path\)"/);
+    assert.match(read('resources/js/Pages/Personal/Media.vue'), /<GroupingBar[^>]*kind="media_library"[^>]*@locked="changed\(\)"/);
 });
 
 test('the words of the lock control are in the English language file', () => {

@@ -1,7 +1,7 @@
 /** The folders a person went through on the Media page, first to last. It lives as long as the app is open. */
 let trail = [''];
 /** What the page showed when it opened the last folder. Back makes the page new, and it goes on with these. */
-export const shelf = { library: 'all', source: null };
+export const shelf = { library: 'default', source: null };
 
 /** A folder is opened. */
 export function goDown(path) { trail.push(path); }

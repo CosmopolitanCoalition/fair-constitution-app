@@ -48,9 +48,10 @@ const saveName = () => act(async () => {
 // W-0607: lock the chosen folder or library. While the locked area is closed it then leaves this
 // list, so the list goes back to "all". The page hears "locked" and reads its items again.
 const lockKind = computed(() => lockKindOf(props.kind));
+const media = computed(() => props.kind === 'media_library');
 const lock = () => act(async () => {
     await lockedCall('/items', 'POST', { kind: lockKind.value, id: chosen.value.id });
-    emit('update:modelValue', 'all');
+    emit('update:modelValue', media.value ? 'default' : 'all');
     await read();
     emit('locked');
 });
@@ -88,9 +89,9 @@ const remove = () => act(async () => {
                 </Field>
                 <Btn variant="secondary" type="submit" :disabled="busy">{{ t('c_personal.fld_rename') }}</Btn>
                 <Btn variant="secondary" :disabled="busy" @click="remove">{{ t('c_personal.fld_delete', { name: chosen.name }) }}</Btn>
-                <Btn v-if="lockKind" variant="secondary" :disabled="busy" @click="lock">{{ t('c_personal.fld_lock', { name: chosen.name }) }}</Btn>
+                <Btn v-if="lockKind" variant="secondary" :disabled="busy" @click="lock">{{ media ? t('c_personal.pvm_hide_library', { name: chosen.name }) : t('c_personal.fld_lock', { name: chosen.name }) }}</Btn>
             </form>
-            <p v-if="chosen && lockKind" class="muted">{{ t('c_personal.fld_lock_hint') }} <a href="/settings/locked-area">{{ t('c_personal.lck_title') }}</a></p>
+            <p v-if="chosen && lockKind" class="muted">{{ media ? t('c_personal.pvm_hide_hint') : t('c_personal.fld_lock_hint') }} <a href="/settings/locked-area">{{ t('c_personal.lck_title') }}</a></p>
             <p v-if="chosen" class="muted">{{ t('c_personal.fld_delete_hint') }}</p>
             <p v-else class="muted">{{ t('c_personal.fld_pick_hint') }}</p>
         </div>

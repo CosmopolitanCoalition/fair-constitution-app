@@ -605,6 +605,8 @@ return [
     | After that it closes and asks for the second unlock again.
     */
     'locked_area_idle_seconds' => (int) env('CGA_LOCKED_AREA_IDLE_SECONDS', 300),
+    // Private media hides again after this time with no use of it. A film that plays is use.
+    'private_media_idle_seconds' => (int) env('CGA_PRIVATE_MEDIA_IDLE_SECONDS', 1800),
 
     /*
     | W-0710 - the closing of a dissolved middle layer.
