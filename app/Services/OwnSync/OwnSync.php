@@ -652,10 +652,9 @@ class OwnSync
     private function saveField(string $store, string $ownerId, string $itemId, string $field, string $hash, array $clock): void
     {
         $values = ['owner_user_id' => $ownerId, 'hash' => $hash, 'clock' => (string) json_encode($clock), 'updated_at' => now()];
-        $done = DB::table('own_sync_fields')->where('store', $store)->where('item_id', $itemId)->where('field', $field)->update($values);
-        if ($done === 0) {
-            DB::table('own_sync_fields')->insert($values + ['id' => (string) Str::uuid(), 'store' => $store, 'item_id' => $itemId, 'field' => $field, 'created_at' => now()]);
-        }
+        // One statement: two boxes of the person can sync in the same second, and both then write the first row of a field.
+        DB::table('own_sync_fields')->upsert($values + ['id' => (string) Str::uuid(), 'store' => $store, 'item_id' => $itemId, 'field' => $field, 'created_at' => now()],
+            ['store', 'item_id', 'field'], array_keys($values));
     }
 
     /** Opens a card for one field. A card with the same value from the other node is not made twice. */

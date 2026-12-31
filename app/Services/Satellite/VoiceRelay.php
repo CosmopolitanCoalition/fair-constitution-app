@@ -235,6 +235,9 @@ class VoiceRelay
                 'fault' => 'node_down', 'fault_text' => $said, 'approval_window' => 0];
         }
         $this->follow($by, $answer['screen'] ?? null);
+        if (! isset($answer['screen'])) {
+            CatchUp::soon($by);
+        }
         unset($answer['state'], $answer['screen']);
 
         return $answer;
@@ -285,6 +288,9 @@ class VoiceRelay
             return null;
         }
         $this->follow($by, $answer['screen'] ?? null);
+        if (! isset($answer['screen'])) {
+            CatchUp::soon($by);
+        }
         $str = fn (string $k, int $max): ?string => is_string($answer[$k] ?? null) && $answer[$k] !== '' ? mb_substr($answer[$k], 0, $max) : null;
 
         return [

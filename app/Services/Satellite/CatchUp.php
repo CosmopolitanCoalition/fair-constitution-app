@@ -5,7 +5,9 @@ namespace App\Services\Satellite;
 use App\Models\User;
 use App\Services\OwnSync\OwnSync;
 use App\Services\OwnSync\OwnSyncStores;
+use App\Support\HostCapacity;
 use Carbon\CarbonInterface;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -44,11 +46,21 @@ class CatchUp
         $base = max(5, (int) ($c['backoff_base_s'] ?? 60));
 
         return [
-            'every' => max(30, (int) ($c['every_s'] ?? 300)),
+            'every' => max(30, (int) (($c['every_s'] ?? null) ?: (HostCapacity::hostMemoryGb() < 1.5 ? 300 : 60))),
             'base' => $base,
             'max' => max($base, (int) ($c['backoff_max_s'] ?? 3600)),
             'links' => max(1, (int) ($c['links_per_tick'] ?? 10)),
         ];
+    }
+
+    /** The person said or typed something that another box answered, so new records can be there: this box fetches them now. */
+    public static function soon(User $by): void
+    {
+        rescue(function () use ($by) {
+            if (DB::table('own_sync_peers')->where('owner_user_id', (string) $by->id)->where('fail_count', 0)->update(['next_try_at' => now()]) > 0) {
+                Artisan::queue('own-sync:catch-up');
+            }
+        }, null, false);
     }
 
     /** The wait after this many failed tries in a row, in seconds. */

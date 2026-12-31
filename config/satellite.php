@@ -7,8 +7,8 @@
 return [
     // The catch-up with the main node. The scheduler asks every minute; a link is tried only when its time has come.
     'catch_up' => [
-        // Seconds between two syncs while the main node answers.
-        'every_s' => (int) env('SATELLITE_SYNC_EVERY_S', 300),
+        // Seconds between two syncs while the main node answers. Empty: one minute, and five minutes on a box with 1 GB of memory.
+        'every_s' => env('SATELLITE_SYNC_EVERY_S'),
         // Seconds before the first try again after a failed try. Each failure in a row doubles it.
         'backoff_base_s' => (int) env('SATELLITE_SYNC_BACKOFF_BASE_S', 60),
         // The longest wait between two tries, in seconds.
