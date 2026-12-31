@@ -285,6 +285,7 @@
   "where_modes_label": "How to find the place",
   "where_mode_current": "Use where I am now",
   "where_mode_current_desc": "This device finds the place.",
+  "where_mode_same": "The same place as {box}",
   "where_mode_address": "Type an address or a place",
   "where_mode_address_desc": "The name of your town, or a street and a town.",
   "where_mode_coords": "Give coordinates",

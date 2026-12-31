@@ -33,7 +33,7 @@ class OwnPerson
 
     public const WHAT = 'own_person';
 
-    private const FIELDS = ['name' => 255, 'email' => 255, 'locale' => 20, 'timezone' => 60, 'box' => 160, 'household' => 160, 'household_id' => 36];
+    private const FIELDS = ['name' => 255, 'email' => 255, 'locale' => 20, 'timezone' => 60, 'box' => 160, 'household' => 160, 'household_id' => 36, 'place' => 60, 'place_id' => 36];
 
     private const BOXES = 4;
 
@@ -68,10 +68,14 @@ class OwnPerson
             return null;
         }
 
+        // The town of the home, for a new box that stands in the same home. No address and no position is kept anywhere.
+        $place = Schema::hasTable('person_places') ? DB::table('person_places')->where('user_id', (string) $user->id)->where('is_home', true)->first(['label', 'jurisdiction_id']) : null;
+
         return ['name' => (string) (($user->display_name ?? null) ?: $user->name), 'email' => (string) $user->email,
             'locale' => (string) ($user->locale ?? ''), 'timezone' => (string) ($user->timezone ?? ''),
             'box' => app(JoinLinks::class)->thisNodeName(), 'household' => (string) (app(OwnBox::class)->householdOf((string) $user->id) ?? ''),
-            'household_id' => (string) (app(OwnBox::class)->householdRow((string) $user->id)->id ?? '')];
+            'household_id' => (string) (app(OwnBox::class)->householdRow((string) $user->id)->id ?? ''),
+            'place' => (string) ($place->label ?? ''), 'place_id' => (string) ($place->jurisdiction_id ?? '')];
     }
 
     /** A request for an own box came from a box with an open mark: the owner said yes before, so it is accepted now. */
@@ -118,7 +122,7 @@ class OwnPerson
     /**
      * The person a trusted box offers, while this box has no account.
      *
-     * @return array{peer_id: string, name: string, email: string, locale: string, timezone: string, box: string, household: string, household_id: string}|null
+     * @return array{peer_id: string, name: string, email: string, locale: string, timezone: string, box: string, household: string, household_id: string, place: string, place_id: string}|null
      */
     public function find(): ?array
     {
@@ -155,7 +159,9 @@ class OwnPerson
             $out[$k] = is_string($v) ? mb_substr(trim(preg_replace('/[\x00-\x1F\x7F]+/u', ' ', $v) ?? ''), 0, $max) : '';
         }
 
-        $out['household_id'] = Str::isUuid($out['household_id']) ? strtolower($out['household_id']) : '';
+        foreach (['household_id', 'place_id'] as $k) {
+            $out[$k] = Str::isUuid($out[$k]) ? strtolower($out[$k]) : '';
+        }
 
         return $out['name'] !== '' && filter_var($out['email'], FILTER_VALIDATE_EMAIL) !== false ? $out : [];
     }

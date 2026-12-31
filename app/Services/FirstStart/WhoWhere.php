@@ -53,6 +53,7 @@ class WhoWhere
             'sign_in_ways' => OwnerAccount::SIGN_IN,
             'known' => $this->known(),
             'home' => $request->user() === null ? null : app(\App\Services\Satellite\OwnBox::class)->linkedHousehold($request->user()),
+            'place' => $request->user() !== null && $this->isOwner($request->user()) && $settings !== null ? (FirstRun::record($settings)['linked_place'] ?? null) : null,
         ];
     }
 
@@ -82,6 +83,10 @@ class WhoWhere
             app(HomeHousehold::class)->ensure((string) $request->user()->id);
         } finally {
             HomeHousehold::$from = null;
+        }
+        // "Where is this box" offers the place of the linked box first.
+        if ($p['place_id'] !== '' && FirstRun::available()) {
+            $this->firstRun->remember(['linked_place' => ['label' => $p['place'], 'jurisdiction_id' => $p['place_id'], 'box' => $p['box']]]);
         }
         // A box that does not answer at this moment gets the request later (JoinLinks::resend).
         $problem = rescue(fn () => app(\App\Services\Satellite\OwnBox::class)->ask($request->user(), $p['peer_id']), null, true);

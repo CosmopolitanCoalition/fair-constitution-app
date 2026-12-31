@@ -517,6 +517,7 @@ class SatelliteNodeTest extends TestCase
         $home = app(OwnBox::class)->householdRow((string) $this->annA->id);
         $this->assertNotNull($home);
         $this->assertSame([strtolower((string) $home->id), (string) $home->name], [$found['household_id'], $found['household']]);
+        $this->assertSame(['', ''], [$found['place'], $found['place_id']], 'No place is kept on the main box here.');
 
         // The new box makes the person and asks. The main box says yes at once, with every grant.
         $ann = $this->onB(fn () => $this->person($found['email'], true));

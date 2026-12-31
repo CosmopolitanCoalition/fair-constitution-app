@@ -51,7 +51,10 @@ const ownScreen = boxScreen() !== null;
 
 const quickLabels = computed(() => ['home', 'work', 'second_home'].map((k) => t('c_firststart.where_label_' + k)));
 
+const same = ref(null); // the place of the other box of this person: { label, jurisdiction_id, box }
+
 const modes = computed(() => [
+    same.value ? { value: 'same', title: t('c_firststart.where_mode_same', { box: same.value.box }), desc: same.value.label, icon: 'home' } : null,
     ownScreen ? null : { value: 'current', title: t('c_firststart.where_mode_current'), desc: t('c_firststart.where_mode_current_desc'), icon: 'map-pin' },
     { value: 'address', title: t('c_firststart.where_mode_address'), desc: t('c_firststart.where_mode_address_desc'), icon: 'search' },
     { value: 'coords', title: t('c_firststart.where_mode_coords'), desc: t('c_firststart.where_mode_coords_desc'), icon: 'globe' },
@@ -89,7 +92,14 @@ function watchLine() {
     lineWatch.observe(line, { subtree: true, childList: true, characterData: true });
 }
 
-onMounted(async () => { await nextTick(); heading.value?.focus(); watchLine(); });
+onMounted(async () => {
+    await nextTick(); heading.value?.focus(); watchLine();
+    if (!props.first) return;
+    try {
+        same.value = (await firstStartPost('who/state', {}, t)).place ?? null;
+        if (same.value && mode.value === null) { mode.value = 'same'; chooseMode(); }
+    } catch { /* The person says the place then. */ }
+});
 onBeforeUnmount(() => lineWatch?.disconnect());
 
 function chooseMode() {
@@ -97,6 +107,11 @@ function chooseMode() {
     found.value = null;
     matches.value = null;
     picked.value = null;
+    if (mode.value === 'same') {
+        if (same.value.label) label.value = same.value.label;
+        const id = same.value.jurisdiction_id;
+        locate({ jurisdiction_id: id }, { mode: 'place', jurisdiction_id: id });
+    }
     // The focus stays on the list, so the arrow keys still work there.
     nextTick(showPanel);
 }
