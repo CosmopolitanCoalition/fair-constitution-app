@@ -61,6 +61,7 @@ class Box:
         self.changes = []
         self.services = []
         self.listens = False
+        self.mic = "mic.usb"
         self.sources = [{"name": "out.monitor", "description": "Monitor"}, {"name": "mic.usb", "description": "USB mic"}]
         self.routes = "default via 192.168.1.1 dev eno1 proto dhcp src 192.168.1.20 metric 100\n"
         self.addr = "2: eno1    inet 192.168.1.20/24 brd 192.168.1.255 scope global dynamic eno1\n"
@@ -98,7 +99,7 @@ class Box:
         if cmd[1] == "get-default-sink":
             return self.default + "\n"
         if cmd[1] == "get-default-source":
-            return "mic.usb\n"
+            return self.mic + "\n"
         self.changes.append(cmd[1:])
         if self.stuck:
             return ""
@@ -106,6 +107,8 @@ class Box:
             next(c for c in self.cards if c["name"] == cmd[2])["active_profile"] = cmd[3]
         elif cmd[1] == "set-sink-port":
             self.active[cmd[2][len("sink."):]] = cmd[3]
+        elif cmd[1] == "set-default-source":
+            self.mic = cmd[2]
         elif cmd[1] == "set-default-sink":
             self.default = cmd[2]
         return ""
@@ -173,6 +176,28 @@ class BoxControlTest(unittest.TestCase):
             self.ask(3, voice={"on": True})
             self.assertTrue(self.look()["voice"]["on"])
         self.assertEqual(key + "\n", Path(conf, "api_key").read_text(encoding="utf-8"))
+
+    def test_a_microphone_far_above_its_normal_level_goes_to_that_level_one_time(self):
+        floors = {"mic.usb": [4300.0, 160.0], "mic.two": [90.0]}
+        asked = []
+        self.bc.mic_floor = lambda user, name: (asked.append(name), floors[name].pop(0) if floors[name] else None)[1]
+        self.box.sources[1].update(volume={"mono": {"value": 65536}}, base_volume={"value": 20724})
+        self.box.sources.append({"name": "mic.two", "volume": {"mono": {"value": 65536}}, "base_volume": {"value": 65536}})
+        self.look()
+        self.assertEqual([], asked, "a box that does not listen leaves its microphones alone")
+        self.box.listens = True
+        self.look()
+        self.look()
+        self.assertIn(["set-source-volume", "mic.usb", "20724"], self.box.changes)
+        self.assertEqual((["mic.usb", "mic.usb"], "mic.usb"), (asked, self.box.mic))
+        # Another microphone gives nothing: the one that gives sound takes its place.
+        self.box.sources.append({"name": "mic.dead"})
+        floors.update({"mic.dead": [None], "mic.usb": [160.0], "mic.two": [90.0]})
+        self.box.mic = "mic.dead"
+        self.look()
+        self.assertEqual("mic.two", self.box.mic)
+        self.look()
+        self.assertEqual("mic.two", self.box.mic)
 
     def test_the_hdmi_output_with_a_screen_is_chosen_one_time(self):
         seen = self.look()

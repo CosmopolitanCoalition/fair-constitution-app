@@ -38,6 +38,7 @@ BOX_CONTROL_EVERY (seconds between two looks, default 5).
   python3 box_control.py          run until stopped
   python3 box_control.py once     look one time, write seen.json, and end
 """
+import array
 import ipaddress
 import json
 import os
@@ -59,6 +60,9 @@ KEY = re.compile(r"^ssh-ed25519 [A-Za-z0-9+/]{60,80}={0,2}( [A-Za-z0-9_.@-]{1,60
 NAME = re.compile(r"^[A-Za-z0-9_.:+-]{1,200}$")
 VOICE_VENV = "/opt/statecraft-voice/venv"
 VOICE_UNIT = "statecraft-voice.service"
+# The steady level of a microphone in a quiet room is far below this. The scale ends at 32767.
+MIC_NOISY = 600
+MIC_SECONDS = 4
 VOICE_KEY = re.compile(r"^[A-Za-z0-9_|.-]{20,200}$")
 VOICE_KEY_ID = re.compile(r"^[A-Za-z0-9-]{1,60}$")
 SCREEN_CONF = "/etc/statecraft-kiosk/kiosk.conf"
@@ -480,6 +484,56 @@ def voice_apply(user, ask):
     run(["systemctl", "--user", "restart", VOICE_UNIT], user=user, timeout=30)
 
 
+def mic_floor(user, name):
+    """The steady level of a microphone while nobody speaks: the quietest tenth of a second of some seconds.
+    None when it gives no sound. Only this number is kept, never the sound."""
+    env = dict(os.environ, LC_ALL="C", XDG_RUNTIME_DIR="/run/user/%d" % user.pw_uid)
+    try:
+        r = subprocess.run(["runuser", "-u", user.pw_name, "--", "timeout", str(MIC_SECONDS), "parec", "--device=" + name,
+                            "--rate=16000", "--channels=1", "--format=s16le", "--raw"], capture_output=True, timeout=MIC_SECONDS + 10, env=env)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    sound = array.array("h")
+    sound.frombytes(r.stdout[3200:len(r.stdout) // 2 * 2])  # without the click of the start
+    parts = [sound[i:i + 1600] for i in range(0, len(sound) - 1599, 1600)]
+    return min((sum(x * x for x in p) / 1600) ** 0.5 for p in parts) if parts else None
+
+
+def mic_first(user):
+    """One time for each microphone the box listens with. Some microphones start far above their normal
+    level. Then their own noise sounds like speech, and the box never hears that a person stopped. Such a
+    microphone goes to its normal level. When the microphone gives no sound, the quietest one that does
+    takes its place."""
+    if user is None or (run(["systemctl", "--user", "is-active", VOICE_UNIT], user=user) or "").strip() != "active":
+        return
+    chosen = (pactl(user, "get-default-source") or "").strip()
+    try:
+        with open(os.path.join(STATE, "voice-mic"), encoding="utf-8") as f:
+            if f.read().strip() == chosen:
+                return
+    except OSError:
+        pass
+    mics = [s for s in pactl_json(user, "sources") or [] if s.get("name") and not str(s["name"]).endswith(".monitor")]
+    if chosen not in [m["name"] for m in mics]:
+        return
+    heard = []
+    for mic in sorted(mics, key=lambda m: m["name"] != chosen):
+        floor = mic_floor(user, mic["name"])
+        levels = [v.get("value", 0) for v in (mic.get("volume") or {}).values() if isinstance(v, dict)]
+        normal = (mic.get("base_volume") or {}).get("value") or 0
+        if floor is not None and floor > MIC_NOISY and levels and 0 < normal < max(levels):
+            pactl(user, "set-source-volume", mic["name"], str(int(normal)))
+            floor = mic_floor(user, mic["name"])
+        if floor is not None:
+            heard.append((floor, mic["name"]))
+            if mic["name"] == chosen:
+                break
+    if heard and heard[0][1] != chosen:
+        chosen = min(heard)[1]
+        pactl(user, "set-default-source", chosen)
+    state_write("voice-mic", chosen)
+
+
 # -- the loop -------------------------------------------------------------------------------------
 
 def state_write(name, text):
@@ -542,6 +596,10 @@ def look():
     seen = {"at": int(time.time()), "done": done, "remote_login": login_state(user), "sound": sound_state(user),
             "voice": voice_state(user), "network": network_state()}
     write_file(os.path.join(DIR, "seen.json"), json.dumps(seen), 0o644)
+    try:
+        mic_first(user)  # it takes some seconds, so the app gets its answer first
+    except Exception as error:
+        print("box_control: microphone: %s" % error, file=sys.stderr)
 
 
 def main():
