@@ -147,6 +147,22 @@ test('in tv mode the arrow moves the focus and takes the key', () => {
     assert.equal(taken, 1);
 });
 
+test('down into the row of Back and Next goes to Next, and to Back while Next is off', () => {
+    const made = (rect, next = false, off = null) => ({
+        tagName: 'BUTTON', type: 'button', disabled: false, focused: false, matches: s => next && s === '[data-tv-next]',
+        getAttribute: n => (n === 'aria-disabled' ? off : null), closest: () => null, getBoundingClientRect: () => rect,
+        focus() { this.focused = true; }, scrollIntoView() {},
+    });
+    const box = (left, top, width, height) => ({ left, top, width, height, right: left + width, bottom: top + height });
+    const win = { innerWidth: 1920, innerHeight: 1080, getComputedStyle: () => ({ visibility: 'visible', display: 'block' }) };
+    for (const off of [null, 'true']) {
+        const row = made(box(630, 820, 1240, 90)), back = made(box(636, 978, 190, 76)), next = made(box(1668, 978, 190, 76), true, off);
+        const doc = { body: {}, documentElement: {}, activeElement: row, querySelector: () => null, querySelectorAll: s => (s.startsWith('a[href]') ? [row, back, next] : []) };
+        tvKeydown({ key: 'ArrowDown', preventDefault() {} }, { mode: 'tv', doc, win });
+        assert.deepEqual([back.focused, next.focused], off ? [true, false] : [false, true]);
+    }
+});
+
 test('the host listens in tv mode only and mounts the shared keyboard', async () => {
     const host = await readFile(new URL('../../resources/js/Components/Display/TvInputHost.vue', import.meta.url), 'utf8');
     assert.match(host, /import \{ useDeviceMode \} from '@\/lib\/deviceMode'/);

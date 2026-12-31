@@ -303,6 +303,9 @@ export function focusByRemote(el) {
     return !!el && arriving === el;
 }
 
+const canPress = el => !el.disabled && el.getAttribute?.('aria-disabled') !== 'true';
+const sameRow = (a, b) => Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > EDGE;
+
 function move(e, dir, doc, win) {
     const active = doc.activeElement;
     const tag = tagOf(active), type = typeOf(active);
@@ -319,6 +322,12 @@ function move(e, dir, doc, win) {
         const at = pickInDirection(pressFrom(active, dir, win), others.map(el => (sideways ? shownBox(el, active) : plainBox(el.getBoundingClientRect()))), dir,
             sideways ? others.map(el => partBeside(el, active, layer)) : null);
         target = at >= 0 ? others[at] : null;
+        // Down from a choice into the row of Back and Next goes to Next. The nearest one was Back, so a person who
+        // chose a language and pressed Down and OK went back to the start (Discovery, 2026-12-31).
+        if (dir === 'down' && target && !target.matches?.('[data-tv-next]')) {
+            const r = target.getBoundingClientRect();
+            target = others.find(el => el.matches?.('[data-tv-next]') && canPress(el) && sameRow(el.getBoundingClientRect(), r)) || target;
+        }
         // Nothing on the screen on that side: then a control that is scrolled out of sight in a column of its own.
         // Say it again under a long line of the assistant had no other way in (W-1110).
         if (!target && sideways) {

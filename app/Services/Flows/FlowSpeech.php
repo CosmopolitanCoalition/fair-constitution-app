@@ -72,6 +72,24 @@ class FlowSpeech
     public function wav(?string $text, bool $sample, ?string $voice, ?string $lang = null): string
     {
         if ($sample) {
+            return $this->here($text, $sample, $voice, $lang);
+        }
+        $homes = app(\App\Services\Satellite\HomeSpeech::class);
+        // A box with no speech service does not try its own first at each line: the other box answered the last one.
+        if ($homes->first() && ($wav = $homes->ask((string) $text, $lang)) !== null) {
+            return $wav;
+        }
+        try {
+            return $this->here($text, $sample, $voice, $lang);
+        } catch (\Throwable $e) {
+            return $homes->ask((string) $text, $lang) ?? throw $e;
+        }
+    }
+
+    /** The speech service of this box only. HomeSpeech answers another box with this, so a line never goes in a circle. */
+    public function here(?string $text, bool $sample, ?string $voice, ?string $lang = null): string
+    {
+        if ($sample) {
             return app(SpeechStyle::class)->hear($voice);
         }
         if (! LanguageVoices::english($lang)) {

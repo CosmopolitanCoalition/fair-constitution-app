@@ -106,11 +106,18 @@ class VoiceRelay
         return ['memory_mb' => (int) round(HostCapacity::hostMemoryGb() * 1024), 'cores' => HostCapacity::cpuCores()];
     }
 
-    /** Where this box turns speech into text now: here or main. A full node is always here. */
+    /**
+     * Where this box turns speech into text now: here or main. A full node uses its own speech engine, and with none
+     * it asks the person's other box (order of 2026-12-30: every box of the home can speak and listen).
+     */
     public static function effective(): string
     {
         if (! NodeKind::isSatellite()) {
-            return self::HERE;
+            return match (self::choice()) {
+                self::HERE => self::HERE,
+                self::MAIN => self::otherBox() ? self::MAIN : self::HERE,
+                default => ! self::engineHere() && self::otherBox() ? self::MAIN : self::HERE,
+            };
         }
         $choice = self::choice();
         if ($choice !== self::AUTO) {
@@ -124,6 +131,13 @@ class VoiceRelay
         // W-0550: the host could run the speech engines, but they must also be installed and answer
         // here. A helper box with the memory and no speech engine sends its speech to the main node.
         return self::engineHere() ? self::HERE : self::MAIN;
+    }
+
+    /** True when this box is linked to another box of the same person that may answer for it. */
+    private static function otherBox(): bool
+    {
+        return OwnBox::ready() && rescue(fn () => DB::table('peer_links')->where('kind', 'person')->where('direction', 'outgoing')
+            ->where('own_box', true)->where('status', 'active')->exists(), false, false);
     }
 
     /** Test seam: replaces the probe of the local speech engine. Returns true when it answers. */
@@ -141,13 +155,23 @@ class VoiceRelay
         if (self::$engineProbe !== null) {
             return (bool) (self::$engineProbe)();
         }
-        $host = (string) config('assistant.voice.whisper_host');
-        $port = (int) config('assistant.voice.whisper_port');
+
+        return self::answers('satellite.voice.engine_here', (string) config('assistant.voice.whisper_host'), (int) config('assistant.voice.whisper_port'));
+    }
+
+    /** The same look at the text to speech engine of this box. */
+    public static function speechHere(): bool
+    {
+        return self::answers('satellite.voice.speech_here', (string) config('assistant.voice.piper_host'), (int) config('assistant.voice.piper_port'));
+    }
+
+    private static function answers(string $key, string $host, int $port): bool
+    {
         if ($host === '' || $port < 1) {
             return false;
         }
         try {
-            return (bool) \Illuminate\Support\Facades\Cache::remember('satellite.voice.engine_here', self::ENGINE_PROBE_TTL, function () use ($host, $port) {
+            return (bool) \Illuminate\Support\Facades\Cache::remember($key, self::ENGINE_PROBE_TTL, function () use ($host, $port) {
                 $s = @stream_socket_client('tcp://'.$host.':'.$port, $errno, $error, 1);
                 if ($s === false) {
                     return 0;
@@ -167,7 +191,7 @@ class VoiceRelay
     }
 
     /**
-     * Lane typed-relay: may a typed question go to the main node? Only on a satellite, and not when
+     * Lane typed-relay: may a typed question go to the main node? Yes, except when
      * the owner chose "this box" for the assistant. The automatic choice decides only where speech
      * is made into text, from the host's memory and cores. A typed question needs no speech engine,
      * so "auto" and "main" both let it go. AssistantService asks this only when no model of this box
@@ -175,7 +199,7 @@ class VoiceRelay
      */
     public static function typedGoesToMain(): bool
     {
-        return NodeKind::isSatellite() && self::choice() !== self::HERE;
+        return self::choice() !== self::HERE;
     }
 
     /** @return array<string, mixed> what the satellite page shows */

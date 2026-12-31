@@ -42,14 +42,14 @@ class MainMedia
     // ── The helper box asks ──────────────────────────────────────────────────────────────────
 
     /**
-     * What the Media page needs to offer the main box: its name, or null when this box is not a
-     * helper box or the person has no active own-box link.
+     * What the Media page needs to offer the main box: its name, or null when
+     * the person has no active own-box link.
      *
      * @return array{name: string}|null
      */
     public static function offer(?User $by): ?array
     {
-        if ($by === null || ! NodeKind::isSatellite()) {
+        if ($by === null) {
             return null;
         }
         $link = app(OwnBox::class)->mainLink($by);
@@ -110,7 +110,7 @@ class MainMedia
     private function ask(User $by, array $body): array
     {
         $link = app(OwnBox::class)->mainLink($by);
-        if (! NodeKind::isSatellite() || $link === null) {
+        if ($link === null) {
             return [...self::fault(403, 'not_owner'), null];
         }
         $peer = FederationPeer::query()->where('server_id', $link->peer_server_id)->first();

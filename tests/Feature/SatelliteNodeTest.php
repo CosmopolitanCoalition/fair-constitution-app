@@ -27,7 +27,9 @@ use App\Services\OwnSync\OwnSync;
 use App\Services\OwnSync\OwnSyncStores;
 use App\Http\Controllers\Personal\MainBoxMediaController;
 use App\Services\Media\PersonalMediaFolder;
+use App\Services\Flows\FlowSpeech;
 use App\Services\Satellite\CatchUp;
+use App\Services\Satellite\HomeSpeech;
 use App\Services\Satellite\MainMedia;
 use App\Services\Satellite\NodeKind;
 use App\Services\Satellite\OwnBox;
@@ -522,6 +524,30 @@ class SatelliteNodeTest extends TestCase
         // The mark works one time.
         $this->assertNull(app(OwnPerson::class)->serve($this->b['server_id']));
         $this->assertFalse(app(OwnPerson::class)->mark($this->annA, $connection));
+    }
+
+    public function test_a_full_box_with_no_speech_engine_uses_the_other_box_of_the_person(): void
+    {
+        $this->onB(fn () => DB::table('instance_settings')->update(['node_kind' => NodeKind::FULL]));
+        VoiceRelay::$engineProbe = fn () => false;
+        $speech = new HomeSpeech($this->bClient);
+        $this->app->instance(FlowSpeech::class, new class extends FlowSpeech
+        {
+            public function here(?string $text, bool $sample, ?string $voice, ?string $lang = null): string
+            {
+                return 'RIFF '.$text;
+            }
+        });
+        // Linked as two boxes, and not as boxes of one person: nothing is spoken, and speech stays on this box.
+        $this->assertNull($this->onB(fn () => $speech->ask('Hello', 'en')));
+        $this->assertSame(VoiceRelay::HERE, $this->onB(fn () => VoiceRelay::effective()));
+
+        $this->join();
+        $this->assertSame('RIFF Hello', $this->onB(fn () => $speech->ask('Hello', 'en')));
+        $this->assertSame(VoiceRelay::MAIN, $this->onB(fn () => VoiceRelay::effective()));
+        $this->assertSame('Home box', $this->onB(fn () => MainMedia::offer(User::query()->findOrFail($this->annB)))['name']);
+        VoiceRelay::$engineProbe = fn () => true;
+        $this->assertSame(VoiceRelay::HERE, $this->onB(fn () => VoiceRelay::effective()), 'A box with its own engine uses it.');
     }
 
     public function test_a_request_that_names_another_person_is_not_an_own_box(): void

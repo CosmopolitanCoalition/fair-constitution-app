@@ -954,7 +954,7 @@ onBeforeUnmount(() => {
                 <FsIcon name="wave" /><span>{{ listening ? t('car_listening') : t('car_say') }}</span>
             </button>
             <!-- Next is always here, on every screen; on a screen with its own buttons it presses the marked one. -->
-            <button id="fs-next" type="button" class="fs-btn fs-btn--primary" :aria-disabled="(!tour && !canNext) || waiting ? 'true' : 'false'"
+            <button id="fs-next" data-tv-next type="button" class="fs-btn fs-btn--primary" :aria-disabled="(!tour && !canNext) || waiting ? 'true' : 'false'"
                     :aria-busy="waiting ? 'true' : 'false'" @click="goNext()">
                 <span>{{ nextLabel }}</span><FsIcon name="next" />
             </button>
