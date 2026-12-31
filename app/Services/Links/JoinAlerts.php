@@ -30,6 +30,8 @@ class JoinAlerts
 
     private const OPERATORS = 20;
 
+    private const SWEEP = 200;
+
     /** Called after a row of join_requests is written. A fault of the notice never changes the request. */
     public static function request(string $id): void
     {
@@ -40,6 +42,40 @@ class JoinAlerts
     public static function connection(string $wireId): void
     {
         rescue(fn () => app(self::class)->tellConnection($wireId), null, false);
+    }
+
+    /**
+     * Takes the notices of answered requests off the screens. Runs after an answer and each minute, so a
+     * notice also goes when the answer came from another box. The record of the person keeps the row.
+     * Returns the number of notices that ended.
+     */
+    public static function endAnswered(): int
+    {
+        return (int) rescue(fn () => app(self::class)->sweep(), 0, false);
+    }
+
+    private function sweep(): int
+    {
+        if (! Notifier::ready() || ! Schema::hasTable('display_alerts')) {
+            return 0;
+        }
+        $done = 0;
+        foreach (['connect' => 'node_connections', 'join' => 'join_requests'] as $word => $table) {
+            // The open notices: a banner that has not ended and was not dismissed by its person.
+            $open = DB::table('notifier_deliveries as d')->join('display_alerts as a', DB::raw('cast(a.id as varchar(64))'), '=', 'd.ref')
+                ->where('d.correlation_key', 'like', $word.':%')->where('d.channel', 'screen')->where('d.decision', 'sent')
+                ->where(fn ($w) => $w->whereNull('a.expires_at')->orWhere('a.expires_at', '>', now()))
+                ->whereNotExists(fn ($q) => $q->from('display_alert_dismissals as x')->whereColumn('x.alert_id', 'a.id')->whereColumn('x.user_id', 'd.user_id'))
+                ->orderBy('d.created_at')->limit(self::SWEEP)->get(['d.correlation_key', 'd.ref']);
+            $ids = $open->map(fn ($r) => substr((string) $r->correlation_key, strlen($word) + 1))->unique()->values()->all();
+            // A connection waits for this box only until its owner confirmed here.
+            $waits = DB::table($table)->whereIn('id', $ids)->where('status', 'pending')->get()
+                ->filter(fn ($r) => ($r->confirmed_here_at ?? null) === null)->map(fn ($r) => $word.':'.$r->id)->all();
+            $end = $open->reject(fn ($r) => in_array($r->correlation_key, $waits, true))->pluck('ref')->unique()->values()->all();
+            $done += $end === [] ? 0 : DB::table('display_alerts')->whereIn('id', $end)->update(['expires_at' => now(), 'updated_at' => now()]);
+        }
+
+        return $done;
     }
 
     private function tellRequest(string $id): ?string

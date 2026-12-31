@@ -23,6 +23,7 @@ class NotifierReleaseCommand extends Command
         // scheduled routine results that no room said in time go to the digest. Both passes are bounded.
         $this->info('Presence read from Home Assistant: '.(int) rescue(fn () => app(\App\Services\Notifier\PresenceFromHome::class)->pass(), 0));
         $this->info('Routine results sent to the digest: '.(int) rescue(fn () => app(\App\Services\Notifier\NoticeBridge::class)->routineLeftovers(), 0));
+        \App\Services\Links\JoinAlerts::endAnswered();
         $this->info('Notifier rows released: '.$notifier->releaseDue());
 
         return self::SUCCESS;

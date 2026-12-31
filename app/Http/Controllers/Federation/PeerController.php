@@ -119,9 +119,10 @@ class PeerController extends Controller
         $peer = $request->attributes->get('peer');
 
         $this->peers->recordHeartbeat($peer);
+        rescue(fn () => $this->peers->learnName($peer, $request->input('name')), null, false);
 
         // W-1116: the two versions of this node, so the mesh status page of the other node can say that one is older.
-        return response()->json(['ok' => true, 'at' => now()->toIso8601String(),
+        return response()->json(['ok' => true, 'at' => now()->toIso8601String(), 'name' => PeerService::ownName(),
             'rules_version' => rescue(fn () => \App\Models\InstanceSettings::current()->constitutionalVersion(), null, false), 'app_release' => config('cga.app_release')]);
     }
 }

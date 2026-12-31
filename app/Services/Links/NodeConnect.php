@@ -294,6 +294,7 @@ class NodeConnect
             return __('You already confirmed this request.');
         }
         $this->approveIfBoth((string) $row->id);
+        JoinAlerts::endAnswered();
         $this->deliver((string) $row->id);
 
         return null;

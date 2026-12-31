@@ -4,6 +4,7 @@ namespace App\Services\Mesh;
 
 use App\Models\FederationPeer;
 use App\Services\Federation\FederationClient;
+use App\Services\Federation\PeerService;
 use Carbon\CarbonInterface;
 use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Support\Carbon;
@@ -162,7 +163,7 @@ class NodeChecks
     {
         $said = [];
         try {
-            $answer = $this->client->post((string) $peer->url, self::PATH, [], max(1, (int) config('cga.capability.read_timeout_seconds', 5)));
+            $answer = $this->client->post((string) $peer->url, self::PATH, array_filter(['name' => PeerService::ownName()]), max(1, (int) config('cga.capability.read_timeout_seconds', 5)));
             $said = $answer->successful() ? (array) $answer->json() : [];
             $result = match (true) {
                 ($said['ok'] ?? null) === true => 'answers',
@@ -180,6 +181,7 @@ class NodeChecks
         $row = DB::table(self::TABLE)->where('server_id', $server)->first(['result']);
         $values = ['result' => $result, 'checked_at' => now(), 'updated_at' => now()];
         if ($result === 'answers') {
+            rescue(fn () => app(PeerService::class)->learnName($peer, $said['name'] ?? null), null, false);
             $values += ['rules_version' => self::version($said['rules_version'] ?? null), 'app_release' => self::version($said['app_release'] ?? null)];
         }
         if ($row === null) {

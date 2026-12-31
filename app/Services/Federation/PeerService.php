@@ -5,6 +5,8 @@ namespace App\Services\Federation;
 use App\Exceptions\Federation\CrossClassPeeringException;
 use App\Models\FederationPeer;
 use App\Services\AuditService;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use RuntimeException;
 use App\Support\GameMode;
 use App\Support\InstanceClass;
@@ -18,6 +20,9 @@ use App\Support\InstanceClass;
  */
 class PeerService
 {
+    /** The name of a box that nobody has named yet. */
+    private const NO_NAME = 'Unnamed Instance';
+
     /** Allowed ESM-20 status edges. */
     private const EDGES = [
         FederationPeer::STATUS_DISCOVERED => ['handshake', 'trust_established', 'departed'],
@@ -382,6 +387,43 @@ class PeerService
     {
         $peer->last_heartbeat_at = now();
         $peer->save();
+    }
+
+    /** The name of this box as the linked boxes read it, or null while it has none. */
+    public static function ownName(): ?string
+    {
+        $name = trim((string) rescue(fn () => DB::table('instance_settings')->whereNull('deleted_at')->value('instance_name'), '', false));
+
+        return $name === '' || $name === self::NO_NAME ? null : mb_substr($name, 0, 160);
+    }
+
+    /**
+     * A linked box says its name with the heartbeat and with the answer to one. A box is often linked before
+     * it has a name, so the first real name takes the place of an empty name or of a plain address. A later
+     * change of name is taken only from an own box of the person here: another node keeps the name it was
+     * approved with. Returns true when the name changed.
+     */
+    public function learnName(FederationPeer $peer, mixed $said): bool
+    {
+        $name = is_string($said) ? mb_substr(trim((string) preg_replace('/[\s\p{C}]+/u', ' ', $said)), 0, 160) : '';
+        $old = trim((string) $peer->name);
+        if ($name === '' || $name === self::NO_NAME || $name === $old) {
+            return false;
+        }
+        $links = Schema::hasTable('peer_links') ? DB::table('peer_links')->where('peer_server_id', (string) $peer->server_id) : null;
+        $none = $old === '' || $old === self::NO_NAME || $old === (string) $peer->url || $old === (string) parse_url((string) $peer->url, PHP_URL_HOST);
+        $own = $links !== null && Schema::hasColumn('peer_links', 'own_box') && (clone $links)->where('own_box', true)->where('status', 'active')->exists();
+        if (! $none && ! $own) {
+            return false;
+        }
+        $peer->name = $name;
+        $peer->save();
+        $links?->update(['peer_name' => $name]);
+        if (Schema::hasTable('node_connections')) {
+            DB::table('node_connections')->where('peer_server_id', (string) $peer->server_id)->update(['peer_name' => $name]);
+        }
+
+        return true;
     }
 
     /** Guarded ESM-20 transition; every edge is chained. */

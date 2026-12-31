@@ -128,6 +128,24 @@ class JoinAlertsTest extends TestCase
         $this->assertStringContainsString('Vinculum', $told[0][1]);
     }
 
+    public function test_the_notice_of_an_answered_request_leaves_the_screen(): void
+    {
+        $id = (string) Str::uuid();
+        DB::table('node_connections')->insert(['id' => $id, 'wire_id' => 'w2', 'direction' => 'incoming', 'peer_server_id' => (string) Str::uuid(), 'peer_name' => 'Vinculum', 'status' => 'pending']);
+        JoinAlerts::connection('w2');
+        $join = $this->ask();
+        $shown = fn () => count(app(\App\Services\Display\DisplayAlerts::class)->queueFor($this->operator));
+        $this->assertSame(2, $shown());
+        $this->assertSame(0, JoinAlerts::endAnswered(), 'a request that waits keeps its notice');
+        DB::table('node_connections')->where('id', $id)->update(['status' => 'approved']);
+        $this->assertSame(1, JoinAlerts::endAnswered());
+        $this->assertSame(1, $shown());
+        DB::table('join_requests')->where('id', $join)->update(['status' => 'refused']);
+        $this->assertSame(1, JoinAlerts::endAnswered());
+        $this->assertSame(0, $shown());
+        $this->assertSame(0, JoinAlerts::endAnswered());
+    }
+
     public function test_a_request_to_one_person_tells_that_person(): void
     {
         $this->ask(['kind' => 'person', 'target_id' => $this->member, 'target_label' => 'member', 'node_join' => false]);

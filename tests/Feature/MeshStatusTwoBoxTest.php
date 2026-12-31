@@ -289,6 +289,30 @@ class MeshStatusTwoBoxTest extends TestCase
             ->assertJsonPath('checked', ['asked' => 1, 'answer' => 1])->assertJsonPath('nodes.0.status', 'answers')->assertJsonPath('attention.count', 0);
     }
 
+    public function test_a_box_that_was_linked_before_it_had_a_name_gets_its_name(): void
+    {
+        $names = fn (string $box) => $this->on($box, fn () => DB::table('federation_peers')->value('name'));
+        DB::table('instance_settings')->update(['instance_name' => 'Ash']);
+        $this->on('b', fn () => DB::table('instance_settings')->update(['instance_name' => 'Birch']));
+        $this->on('b', fn () => DB::table('federation_peers')->update(['name' => 'Unnamed Instance']));
+
+        // One question carries both names. A box that has a name already keeps the name it was approved with.
+        $kept = $names('a');
+        app(NodeChecks::class)->run(true);
+        $this->assertSame('Ash', $names('b'));
+        $this->assertSame($kept, $names('a'));
+
+        // A plain address is no name either.
+        DB::table('federation_peers')->update(['name' => (string) parse_url((string) DB::table('federation_peers')->value('url'), PHP_URL_HOST)]);
+        app(NodeChecks::class)->run(true);
+        $this->assertSame('Birch', $names('a'));
+
+        // A box without a name says nothing, so the known name stays.
+        $this->on('b', fn () => DB::table('instance_settings')->update(['instance_name' => 'Unnamed Instance']));
+        app(NodeChecks::class)->run(true);
+        $this->assertSame('Birch', $names('a'));
+    }
+
     public function test_a_key_the_other_side_does_not_accept_is_a_trust_entry_on_both_boxes(): void
     {
         $this->mock(AuditService::class, fn ($m) => $m->shouldReceive('append')->once()->andReturn(new \App\Models\AuditEntry)); // the real chain needs PostgreSQL
