@@ -2,7 +2,7 @@
   "note": "Made by scripts/i18n/awaiting.mjs. English text that waits for a translation; it renders as the English fallback until then. \"finished\" names each finished language and what it lacks since then. \"waiting\" names what the other languages lack. Do not edit by hand.",
   "finished": {
     "af": {
-      "texts": 56,
+      "texts": 57,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -44,6 +44,7 @@
           "bxc_voice_missing",
           "bxc_voice_no_mic",
           "bxc_voice_on",
+          "bxc_voice_silent",
           "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
@@ -75,7 +76,7 @@
       ]
     },
     "am": {
-      "texts": 56,
+      "texts": 57,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -117,6 +118,7 @@
           "bxc_voice_missing",
           "bxc_voice_no_mic",
           "bxc_voice_on",
+          "bxc_voice_silent",
           "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
@@ -148,7 +150,7 @@
       ]
     },
     "ar": {
-      "texts": 56,
+      "texts": 57,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -190,6 +192,7 @@
           "bxc_voice_missing",
           "bxc_voice_no_mic",
           "bxc_voice_on",
+          "bxc_voice_silent",
           "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
@@ -221,7 +224,7 @@
       ]
     },
     "az": {
-      "texts": 56,
+      "texts": 57,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -263,6 +266,7 @@
           "bxc_voice_missing",
           "bxc_voice_no_mic",
           "bxc_voice_on",
+          "bxc_voice_silent",
           "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
@@ -294,7 +298,7 @@
       ]
     },
     "bg": {
-      "texts": 56,
+      "texts": 57,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -336,6 +340,7 @@
           "bxc_voice_missing",
           "bxc_voice_no_mic",
           "bxc_voice_on",
+          "bxc_voice_silent",
           "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
@@ -367,7 +372,7 @@
       ]
     },
     "bn": {
-      "texts": 56,
+      "texts": 57,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -409,6 +414,7 @@
           "bxc_voice_missing",
           "bxc_voice_no_mic",
           "bxc_voice_on",
+          "bxc_voice_silent",
           "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
@@ -440,7 +446,7 @@
       ]
     },
     "bs": {
-      "texts": 56,
+      "texts": 57,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -482,6 +488,7 @@
           "bxc_voice_missing",
           "bxc_voice_no_mic",
           "bxc_voice_on",
+          "bxc_voice_silent",
           "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
@@ -513,7 +520,7 @@
       ]
     },
     "ca": {
-      "texts": 56,
+      "texts": 57,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -555,6 +562,7 @@
           "bxc_voice_missing",
           "bxc_voice_no_mic",
           "bxc_voice_on",
+          "bxc_voice_silent",
           "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
@@ -586,7 +594,7 @@
       ]
     },
     "cs": {
-      "texts": 56,
+      "texts": 57,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -628,6 +636,7 @@
           "bxc_voice_missing",
           "bxc_voice_no_mic",
           "bxc_voice_on",
+          "bxc_voice_silent",
           "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
@@ -659,7 +668,7 @@
       ]
     },
     "cy": {
-      "texts": 56,
+      "texts": 57,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -701,6 +710,7 @@
           "bxc_voice_missing",
           "bxc_voice_no_mic",
           "bxc_voice_on",
+          "bxc_voice_silent",
           "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
@@ -732,7 +742,7 @@
       ]
     },
     "da": {
-      "texts": 56,
+      "texts": 57,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -774,6 +784,7 @@
           "bxc_voice_missing",
           "bxc_voice_no_mic",
           "bxc_voice_on",
+          "bxc_voice_silent",
           "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
@@ -805,7 +816,7 @@
       ]
     },
     "de": {
-      "texts": 56,
+      "texts": 57,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -847,6 +858,7 @@
           "bxc_voice_missing",
           "bxc_voice_no_mic",
           "bxc_voice_on",
+          "bxc_voice_silent",
           "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
@@ -878,7 +890,7 @@
       ]
     },
     "el": {
-      "texts": 56,
+      "texts": 57,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -920,6 +932,7 @@
           "bxc_voice_missing",
           "bxc_voice_no_mic",
           "bxc_voice_on",
+          "bxc_voice_silent",
           "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
@@ -951,7 +964,7 @@
       ]
     },
     "es": {
-      "texts": 56,
+      "texts": 57,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -993,6 +1006,7 @@
           "bxc_voice_missing",
           "bxc_voice_no_mic",
           "bxc_voice_on",
+          "bxc_voice_silent",
           "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
@@ -1024,7 +1038,7 @@
       ]
     },
     "et": {
-      "texts": 56,
+      "texts": 57,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1066,6 +1080,7 @@
           "bxc_voice_missing",
           "bxc_voice_no_mic",
           "bxc_voice_on",
+          "bxc_voice_silent",
           "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
@@ -1097,7 +1112,7 @@
       ]
     },
     "eu": {
-      "texts": 56,
+      "texts": 57,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1139,6 +1154,7 @@
           "bxc_voice_missing",
           "bxc_voice_no_mic",
           "bxc_voice_on",
+          "bxc_voice_silent",
           "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
@@ -1170,7 +1186,7 @@
       ]
     },
     "fa": {
-      "texts": 56,
+      "texts": 57,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1212,6 +1228,7 @@
           "bxc_voice_missing",
           "bxc_voice_no_mic",
           "bxc_voice_on",
+          "bxc_voice_silent",
           "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
@@ -1243,7 +1260,7 @@
       ]
     },
     "fi": {
-      "texts": 56,
+      "texts": 57,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1285,6 +1302,7 @@
           "bxc_voice_missing",
           "bxc_voice_no_mic",
           "bxc_voice_on",
+          "bxc_voice_silent",
           "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
@@ -1316,7 +1334,7 @@
       ]
     },
     "fil": {
-      "texts": 56,
+      "texts": 57,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1358,6 +1376,7 @@
           "bxc_voice_missing",
           "bxc_voice_no_mic",
           "bxc_voice_on",
+          "bxc_voice_silent",
           "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
@@ -1389,7 +1408,7 @@
       ]
     },
     "fr": {
-      "texts": 56,
+      "texts": 57,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1431,6 +1450,7 @@
           "bxc_voice_missing",
           "bxc_voice_no_mic",
           "bxc_voice_on",
+          "bxc_voice_silent",
           "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
@@ -1462,7 +1482,7 @@
       ]
     },
     "ga": {
-      "texts": 56,
+      "texts": 57,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1504,6 +1524,7 @@
           "bxc_voice_missing",
           "bxc_voice_no_mic",
           "bxc_voice_on",
+          "bxc_voice_silent",
           "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
@@ -1535,7 +1556,7 @@
       ]
     },
     "gl": {
-      "texts": 56,
+      "texts": 57,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1577,6 +1598,7 @@
           "bxc_voice_missing",
           "bxc_voice_no_mic",
           "bxc_voice_on",
+          "bxc_voice_silent",
           "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
@@ -1608,7 +1630,7 @@
       ]
     },
     "gu": {
-      "texts": 56,
+      "texts": 57,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1650,6 +1672,7 @@
           "bxc_voice_missing",
           "bxc_voice_no_mic",
           "bxc_voice_on",
+          "bxc_voice_silent",
           "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
@@ -1681,7 +1704,7 @@
       ]
     },
     "he": {
-      "texts": 56,
+      "texts": 57,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1723,6 +1746,7 @@
           "bxc_voice_missing",
           "bxc_voice_no_mic",
           "bxc_voice_on",
+          "bxc_voice_silent",
           "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
@@ -1754,7 +1778,7 @@
       ]
     },
     "hi": {
-      "texts": 56,
+      "texts": 57,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1796,6 +1820,7 @@
           "bxc_voice_missing",
           "bxc_voice_no_mic",
           "bxc_voice_on",
+          "bxc_voice_silent",
           "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
@@ -1827,7 +1852,7 @@
       ]
     },
     "hr": {
-      "texts": 56,
+      "texts": 57,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1869,6 +1894,7 @@
           "bxc_voice_missing",
           "bxc_voice_no_mic",
           "bxc_voice_on",
+          "bxc_voice_silent",
           "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
@@ -1900,7 +1926,7 @@
       ]
     },
     "hu": {
-      "texts": 56,
+      "texts": 57,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1942,6 +1968,7 @@
           "bxc_voice_missing",
           "bxc_voice_no_mic",
           "bxc_voice_on",
+          "bxc_voice_silent",
           "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
@@ -1973,7 +2000,7 @@
       ]
     },
     "hy": {
-      "texts": 56,
+      "texts": 57,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2015,6 +2042,7 @@
           "bxc_voice_missing",
           "bxc_voice_no_mic",
           "bxc_voice_on",
+          "bxc_voice_silent",
           "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
@@ -2046,7 +2074,7 @@
       ]
     },
     "id": {
-      "texts": 56,
+      "texts": 57,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2088,6 +2116,7 @@
           "bxc_voice_missing",
           "bxc_voice_no_mic",
           "bxc_voice_on",
+          "bxc_voice_silent",
           "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
@@ -2119,7 +2148,7 @@
       ]
     },
     "is": {
-      "texts": 56,
+      "texts": 57,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2161,6 +2190,7 @@
           "bxc_voice_missing",
           "bxc_voice_no_mic",
           "bxc_voice_on",
+          "bxc_voice_silent",
           "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
@@ -2192,7 +2222,7 @@
       ]
     },
     "it": {
-      "texts": 56,
+      "texts": 57,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2234,6 +2264,7 @@
           "bxc_voice_missing",
           "bxc_voice_no_mic",
           "bxc_voice_on",
+          "bxc_voice_silent",
           "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
@@ -2265,7 +2296,7 @@
       ]
     },
     "ja": {
-      "texts": 56,
+      "texts": 57,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2307,6 +2338,7 @@
           "bxc_voice_missing",
           "bxc_voice_no_mic",
           "bxc_voice_on",
+          "bxc_voice_silent",
           "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
@@ -2338,7 +2370,7 @@
       ]
     },
     "jv": {
-      "texts": 56,
+      "texts": 57,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2380,6 +2412,7 @@
           "bxc_voice_missing",
           "bxc_voice_no_mic",
           "bxc_voice_on",
+          "bxc_voice_silent",
           "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
@@ -2411,7 +2444,7 @@
       ]
     },
     "ka": {
-      "texts": 56,
+      "texts": 57,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2453,6 +2486,7 @@
           "bxc_voice_missing",
           "bxc_voice_no_mic",
           "bxc_voice_on",
+          "bxc_voice_silent",
           "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
@@ -2484,7 +2518,7 @@
       ]
     },
     "kk": {
-      "texts": 56,
+      "texts": 57,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2526,6 +2560,7 @@
           "bxc_voice_missing",
           "bxc_voice_no_mic",
           "bxc_voice_on",
+          "bxc_voice_silent",
           "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
@@ -2557,7 +2592,7 @@
       ]
     },
     "km": {
-      "texts": 56,
+      "texts": 57,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2599,6 +2634,7 @@
           "bxc_voice_missing",
           "bxc_voice_no_mic",
           "bxc_voice_on",
+          "bxc_voice_silent",
           "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
@@ -2630,7 +2666,7 @@
       ]
     },
     "kn": {
-      "texts": 56,
+      "texts": 57,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2672,6 +2708,7 @@
           "bxc_voice_missing",
           "bxc_voice_no_mic",
           "bxc_voice_on",
+          "bxc_voice_silent",
           "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
@@ -2703,7 +2740,7 @@
       ]
     },
     "ko": {
-      "texts": 56,
+      "texts": 57,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2745,6 +2782,7 @@
           "bxc_voice_missing",
           "bxc_voice_no_mic",
           "bxc_voice_on",
+          "bxc_voice_silent",
           "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
@@ -2776,7 +2814,7 @@
       ]
     },
     "lo": {
-      "texts": 56,
+      "texts": 57,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2818,6 +2856,7 @@
           "bxc_voice_missing",
           "bxc_voice_no_mic",
           "bxc_voice_on",
+          "bxc_voice_silent",
           "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
@@ -2849,7 +2888,7 @@
       ]
     },
     "lt": {
-      "texts": 56,
+      "texts": 57,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2891,6 +2930,7 @@
           "bxc_voice_missing",
           "bxc_voice_no_mic",
           "bxc_voice_on",
+          "bxc_voice_silent",
           "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
@@ -2922,7 +2962,7 @@
       ]
     },
     "lv": {
-      "texts": 56,
+      "texts": 57,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2964,6 +3004,7 @@
           "bxc_voice_missing",
           "bxc_voice_no_mic",
           "bxc_voice_on",
+          "bxc_voice_silent",
           "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
@@ -2995,7 +3036,7 @@
       ]
     },
     "mk": {
-      "texts": 56,
+      "texts": 57,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3037,6 +3078,7 @@
           "bxc_voice_missing",
           "bxc_voice_no_mic",
           "bxc_voice_on",
+          "bxc_voice_silent",
           "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
@@ -3068,7 +3110,7 @@
       ]
     },
     "ml": {
-      "texts": 56,
+      "texts": 57,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3110,6 +3152,7 @@
           "bxc_voice_missing",
           "bxc_voice_no_mic",
           "bxc_voice_on",
+          "bxc_voice_silent",
           "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
@@ -3141,7 +3184,7 @@
       ]
     },
     "mn": {
-      "texts": 56,
+      "texts": 57,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3183,6 +3226,7 @@
           "bxc_voice_missing",
           "bxc_voice_no_mic",
           "bxc_voice_on",
+          "bxc_voice_silent",
           "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
@@ -3214,7 +3258,7 @@
       ]
     },
     "mr": {
-      "texts": 56,
+      "texts": 57,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3256,6 +3300,7 @@
           "bxc_voice_missing",
           "bxc_voice_no_mic",
           "bxc_voice_on",
+          "bxc_voice_silent",
           "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
@@ -3287,7 +3332,7 @@
       ]
     },
     "ms": {
-      "texts": 56,
+      "texts": 57,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3329,6 +3374,7 @@
           "bxc_voice_missing",
           "bxc_voice_no_mic",
           "bxc_voice_on",
+          "bxc_voice_silent",
           "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
@@ -3360,7 +3406,7 @@
       ]
     },
     "mt": {
-      "texts": 56,
+      "texts": 57,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3402,6 +3448,7 @@
           "bxc_voice_missing",
           "bxc_voice_no_mic",
           "bxc_voice_on",
+          "bxc_voice_silent",
           "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
@@ -3433,7 +3480,7 @@
       ]
     },
     "my": {
-      "texts": 56,
+      "texts": 57,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3475,6 +3522,7 @@
           "bxc_voice_missing",
           "bxc_voice_no_mic",
           "bxc_voice_on",
+          "bxc_voice_silent",
           "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
@@ -3506,7 +3554,7 @@
       ]
     },
     "ne": {
-      "texts": 56,
+      "texts": 57,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3548,6 +3596,7 @@
           "bxc_voice_missing",
           "bxc_voice_no_mic",
           "bxc_voice_on",
+          "bxc_voice_silent",
           "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
@@ -3579,7 +3628,7 @@
       ]
     },
     "nl": {
-      "texts": 56,
+      "texts": 57,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3621,6 +3670,7 @@
           "bxc_voice_missing",
           "bxc_voice_no_mic",
           "bxc_voice_on",
+          "bxc_voice_silent",
           "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
@@ -3652,7 +3702,7 @@
       ]
     },
     "no": {
-      "texts": 56,
+      "texts": 57,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3694,6 +3744,7 @@
           "bxc_voice_missing",
           "bxc_voice_no_mic",
           "bxc_voice_on",
+          "bxc_voice_silent",
           "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
@@ -3725,7 +3776,7 @@
       ]
     },
     "pl": {
-      "texts": 56,
+      "texts": 57,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3767,6 +3818,7 @@
           "bxc_voice_missing",
           "bxc_voice_no_mic",
           "bxc_voice_on",
+          "bxc_voice_silent",
           "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
@@ -3798,7 +3850,7 @@
       ]
     },
     "ps": {
-      "texts": 56,
+      "texts": 57,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3840,6 +3892,7 @@
           "bxc_voice_missing",
           "bxc_voice_no_mic",
           "bxc_voice_on",
+          "bxc_voice_silent",
           "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
@@ -3871,7 +3924,7 @@
       ]
     },
     "pt": {
-      "texts": 56,
+      "texts": 57,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3913,6 +3966,7 @@
           "bxc_voice_missing",
           "bxc_voice_no_mic",
           "bxc_voice_on",
+          "bxc_voice_silent",
           "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
@@ -3944,7 +3998,7 @@
       ]
     },
     "ro": {
-      "texts": 56,
+      "texts": 57,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3986,6 +4040,7 @@
           "bxc_voice_missing",
           "bxc_voice_no_mic",
           "bxc_voice_on",
+          "bxc_voice_silent",
           "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
@@ -4017,7 +4072,7 @@
       ]
     },
     "ru": {
-      "texts": 56,
+      "texts": 57,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4059,6 +4114,7 @@
           "bxc_voice_missing",
           "bxc_voice_no_mic",
           "bxc_voice_on",
+          "bxc_voice_silent",
           "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
@@ -4090,7 +4146,7 @@
       ]
     },
     "si": {
-      "texts": 56,
+      "texts": 57,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4132,6 +4188,7 @@
           "bxc_voice_missing",
           "bxc_voice_no_mic",
           "bxc_voice_on",
+          "bxc_voice_silent",
           "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
@@ -4163,7 +4220,7 @@
       ]
     },
     "sk": {
-      "texts": 56,
+      "texts": 57,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4205,6 +4262,7 @@
           "bxc_voice_missing",
           "bxc_voice_no_mic",
           "bxc_voice_on",
+          "bxc_voice_silent",
           "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
@@ -4236,7 +4294,7 @@
       ]
     },
     "sl": {
-      "texts": 56,
+      "texts": 57,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4278,6 +4336,7 @@
           "bxc_voice_missing",
           "bxc_voice_no_mic",
           "bxc_voice_on",
+          "bxc_voice_silent",
           "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
@@ -4309,7 +4368,7 @@
       ]
     },
     "so": {
-      "texts": 56,
+      "texts": 57,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4351,6 +4410,7 @@
           "bxc_voice_missing",
           "bxc_voice_no_mic",
           "bxc_voice_on",
+          "bxc_voice_silent",
           "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
@@ -4382,7 +4442,7 @@
       ]
     },
     "sq": {
-      "texts": 56,
+      "texts": 57,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4424,6 +4484,7 @@
           "bxc_voice_missing",
           "bxc_voice_no_mic",
           "bxc_voice_on",
+          "bxc_voice_silent",
           "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
@@ -4455,7 +4516,7 @@
       ]
     },
     "sr": {
-      "texts": 56,
+      "texts": 57,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4497,6 +4558,7 @@
           "bxc_voice_missing",
           "bxc_voice_no_mic",
           "bxc_voice_on",
+          "bxc_voice_silent",
           "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
@@ -4528,7 +4590,7 @@
       ]
     },
     "su": {
-      "texts": 56,
+      "texts": 57,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4570,6 +4632,7 @@
           "bxc_voice_missing",
           "bxc_voice_no_mic",
           "bxc_voice_on",
+          "bxc_voice_silent",
           "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
@@ -4601,7 +4664,7 @@
       ]
     },
     "sv": {
-      "texts": 56,
+      "texts": 57,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4643,6 +4706,7 @@
           "bxc_voice_missing",
           "bxc_voice_no_mic",
           "bxc_voice_on",
+          "bxc_voice_silent",
           "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
@@ -4674,7 +4738,7 @@
       ]
     },
     "sw": {
-      "texts": 56,
+      "texts": 57,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4716,6 +4780,7 @@
           "bxc_voice_missing",
           "bxc_voice_no_mic",
           "bxc_voice_on",
+          "bxc_voice_silent",
           "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
@@ -4747,7 +4812,7 @@
       ]
     },
     "ta": {
-      "texts": 56,
+      "texts": 57,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4789,6 +4854,7 @@
           "bxc_voice_missing",
           "bxc_voice_no_mic",
           "bxc_voice_on",
+          "bxc_voice_silent",
           "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
@@ -4820,7 +4886,7 @@
       ]
     },
     "te": {
-      "texts": 56,
+      "texts": 57,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4862,6 +4928,7 @@
           "bxc_voice_missing",
           "bxc_voice_no_mic",
           "bxc_voice_on",
+          "bxc_voice_silent",
           "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
@@ -4893,7 +4960,7 @@
       ]
     },
     "th": {
-      "texts": 56,
+      "texts": 57,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4935,6 +5002,7 @@
           "bxc_voice_missing",
           "bxc_voice_no_mic",
           "bxc_voice_on",
+          "bxc_voice_silent",
           "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
@@ -4966,7 +5034,7 @@
       ]
     },
     "tr": {
-      "texts": 56,
+      "texts": 57,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5008,6 +5076,7 @@
           "bxc_voice_missing",
           "bxc_voice_no_mic",
           "bxc_voice_on",
+          "bxc_voice_silent",
           "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
@@ -5039,7 +5108,7 @@
       ]
     },
     "uk": {
-      "texts": 56,
+      "texts": 57,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5081,6 +5150,7 @@
           "bxc_voice_missing",
           "bxc_voice_no_mic",
           "bxc_voice_on",
+          "bxc_voice_silent",
           "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
@@ -5112,7 +5182,7 @@
       ]
     },
     "ur": {
-      "texts": 56,
+      "texts": 57,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5154,6 +5224,7 @@
           "bxc_voice_missing",
           "bxc_voice_no_mic",
           "bxc_voice_on",
+          "bxc_voice_silent",
           "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
@@ -5185,7 +5256,7 @@
       ]
     },
     "uz": {
-      "texts": 56,
+      "texts": 57,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5227,6 +5298,7 @@
           "bxc_voice_missing",
           "bxc_voice_no_mic",
           "bxc_voice_on",
+          "bxc_voice_silent",
           "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
@@ -5258,7 +5330,7 @@
       ]
     },
     "vi": {
-      "texts": 56,
+      "texts": 57,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5300,6 +5372,7 @@
           "bxc_voice_missing",
           "bxc_voice_no_mic",
           "bxc_voice_on",
+          "bxc_voice_silent",
           "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
@@ -5331,7 +5404,7 @@
       ]
     },
     "zh-Hans": {
-      "texts": 56,
+      "texts": 57,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5373,6 +5446,7 @@
           "bxc_voice_missing",
           "bxc_voice_no_mic",
           "bxc_voice_on",
+          "bxc_voice_silent",
           "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",
@@ -5404,7 +5478,7 @@
       ]
     },
     "zu": {
-      "texts": 56,
+      "texts": 57,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5446,6 +5520,7 @@
           "bxc_voice_missing",
           "bxc_voice_no_mic",
           "bxc_voice_on",
+          "bxc_voice_silent",
           "bxc_voice_title",
           "cnn_confirmed_own",
           "cnn_match_other",

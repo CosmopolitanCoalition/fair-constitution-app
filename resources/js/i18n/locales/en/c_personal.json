@@ -12435,6 +12435,7 @@
   "bxc_voice_on": "This box listens",
   "bxc_voice_desc": "Say {word}, wait for the sound, and speak. The box hears that word by itself. Nothing that is said before it leaves the box.",
   "bxc_voice_mic": "Microphone: {name}",
+  "bxc_voice_silent": "This microphone sends only silence. Look for a mute switch on it, or plug in another one. The box looks again each minute.",
   "bxc_voice_no_mic": "This box found no microphone. Plug one in.",
   "bxc_voice_missing": "This box has no program that listens.",
   "lrn_node_controls_learn": "This page lets a helper log in to this box from another computer, and it sets the sound of the box.",

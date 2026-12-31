@@ -12,7 +12,7 @@ writes what it sees to seen.json. app/Services/Node/BoxControl.php owns both fil
   seen.json  {"at": <time>, "done": 7,
               "remote_login": {"available", "on", "has_password", "has_key", "account", "addresses", "port"},
               "sound": {"available", "sinks": [{"name", "label", "default"}], "volume", "mute"},
-              "voice": {"available", "on", "has_key", "key_id", "mic", "word"},
+              "voice": {"available", "on", "has_key", "key_id", "mic", "mic_silent", "word"},
               "network": {"addresses": ["192.168.1.20"], "gateway": "192.168.1.1"}}
              network is what the box itself sees. The app cannot see it from inside its container.
              The address on the way to the router comes first. gateway is "" when there is none.
@@ -63,6 +63,8 @@ VOICE_UNIT = "statecraft-voice.service"
 # The steady level of a microphone in a quiet room is far below this. The scale ends at 32767.
 MIC_NOISY = 600
 MIC_SECONDS = 4
+# A microphone that gives nothing is asked again after this many seconds, so the page is right soon after a repair.
+MIC_AGAIN = 60
 VOICE_KEY = re.compile(r"^[A-Za-z0-9_|.-]{20,200}$")
 VOICE_KEY_ID = re.compile(r"^[A-Za-z0-9-]{1,60}$")
 SCREEN_CONF = "/etc/statecraft-kiosk/kiosk.conf"
@@ -412,8 +414,17 @@ def voice_files(user):
     return os.path.join(conf, "api_key"), os.path.join(conf, "settings.json"), os.path.join(user.pw_dir, ".config", "systemd", "user", VOICE_UNIT)
 
 
+def silent_mic():
+    """The name of the microphone that gave only silence when the box asked it last, or an empty text."""
+    try:
+        with open(os.path.join(STATE, "voice-mic-silent"), encoding="utf-8") as f:
+            return f.read().strip()
+    except OSError:
+        return ""
+
+
 def voice_state(user):
-    none = {"available": False, "on": False, "has_key": False, "key_id": "", "mic": "", "word": ""}
+    none = {"available": False, "on": False, "has_key": False, "key_id": "", "mic": "", "mic_silent": False, "word": ""}
     if user is None or voice_python(user) is None or not os.path.isdir(os.path.join(APP, "voice-assistant")):
         return none
     default = (pactl(user, "get-default-source") or "").strip()
@@ -428,6 +439,7 @@ def voice_state(user):
     return {"available": True, "on": (run(["systemctl", "--user", "is-active", VOICE_UNIT], user=user) or "").strip() == "active",
             "has_key": os.path.exists(voice_files(user)[0]), "key_id": key_id if VOICE_KEY_ID.match(key_id) else "",
             "mic": str(mic.get("description") or mic.get("name") or "")[:80] if mic else "",
+            "mic_silent": bool(mic) and silent_mic() == mic.get("name"),
             "word": "Computer" if os.path.exists(os.path.join(words, "computer.tflite")) else "Hey Jarvis"}
 
 
@@ -486,7 +498,8 @@ def voice_apply(user, ask):
 
 def mic_floor(user, name):
     """The steady level of a microphone while nobody speaks: the quietest tenth of a second of some seconds.
-    None when it gives no sound. Only this number is kept, never the sound."""
+    None when it gives no sound: nothing at all, or only zeros. A room is never that quiet, so the microphone
+    is muted or broken. Only this number is kept, never the sound."""
     env = dict(os.environ, LC_ALL="C", XDG_RUNTIME_DIR="/run/user/%d" % user.pw_uid)
     try:
         r = subprocess.run(["runuser", "-u", user.pw_name, "--", "timeout", str(MIC_SECONDS), "parec", "--device=" + name,
@@ -495,6 +508,8 @@ def mic_floor(user, name):
         return None
     sound = array.array("h")
     sound.frombytes(r.stdout[3200:len(r.stdout) // 2 * 2])  # without the click of the start
+    if not any(sound):
+        return None
     parts = [sound[i:i + 1600] for i in range(0, len(sound) - 1599, 1600)]
     return min((sum(x * x for x in p) / 1600) ** 0.5 for p in parts) if parts else None
 
@@ -516,6 +531,11 @@ def mic_first(user):
     mics = [s for s in pactl_json(user, "sources") or [] if s.get("name") and not str(s["name"]).endswith(".monitor")]
     if chosen not in [m["name"] for m in mics]:
         return
+    try:
+        if silent_mic() == chosen and time.time() - os.path.getmtime(os.path.join(STATE, "voice-mic-silent")) < MIC_AGAIN:
+            return
+    except OSError:
+        pass
     heard = []
     for mic in sorted(mics, key=lambda m: m["name"] != chosen):
         floor = mic_floor(user, mic["name"])
@@ -531,7 +551,10 @@ def mic_first(user):
     if heard and heard[0][1] != chosen:
         chosen = min(heard)[1]
         pactl(user, "set-default-source", chosen)
-    state_write("voice-mic", chosen)
+    # Nothing gives sound: the page says it, and the box asks again later.
+    state_write("voice-mic-silent", "" if heard else chosen)
+    if heard:
+        state_write("voice-mic", chosen)
 
 
 # -- the loop -------------------------------------------------------------------------------------

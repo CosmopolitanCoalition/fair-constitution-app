@@ -199,6 +199,21 @@ class BoxControlTest(unittest.TestCase):
         self.look()
         self.assertEqual("mic.two", self.box.mic)
 
+    def test_a_microphone_that_sends_only_silence_is_named_and_asked_again(self):
+        floors = [None, None, 90.0]
+        self.bc.mic_floor = lambda user, name: floors.pop(0)
+        self.box.listens = True
+        self.look()
+        silent = os.path.join(self.state, "voice-mic-silent")
+        self.assertEqual("mic.usb", Path(silent).read_text(encoding="utf-8"))
+        self.look()
+        self.assertEqual(2, len(floors), "it is not asked again at once")
+        os.utime(silent, (1, 1))
+        self.look()
+        os.utime(silent, (1, 1))
+        self.look()
+        self.assertEqual(([], ""), (floors, Path(silent).read_text(encoding="utf-8")), "sound came, so the mark is gone")
+
     def test_the_hdmi_output_with_a_screen_is_chosen_one_time(self):
         seen = self.look()
         self.assertEqual(TV, self.box.output())

@@ -19,6 +19,7 @@ const off = computed(() => state.value.helper !== 'on' || !voice.value.available
         <p v-else-if="!voice.mic" role="status">{{ t('c_personal.bxc_voice_no_mic') }}</p>
         <FsSwitch icon="speaker" :on="voice.on === true" :disabled="off" :title="t('c_personal.bxc_voice_on')" :desc="t('c_personal.bxc_voice_desc', { word: voice.word || 'Hey Jarvis' })" @flip="off || box.ask('voice', { on: !voice.on })" />
         <p v-if="voice.mic">{{ t('c_personal.bxc_voice_mic', { name: voice.mic }) }}</p>
+        <p v-if="voice.on && voice.mic && voice.mic_silent" role="status" class="fs-error" data-mic-silent>{{ t('c_personal.bxc_voice_silent') }}</p>
         <p v-if="state.asked && state.wanted?.voice" role="status">{{ t('c_personal.bxc_waiting') }}</p>
     </div>
 </template>

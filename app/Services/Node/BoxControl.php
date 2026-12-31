@@ -305,7 +305,7 @@ class BoxControl
         $word = fn (string $k, int $max): string => is_string($x[$k] ?? null) ? mb_substr($x[$k], 0, $max) : '';
 
         return ['available' => ($x['available'] ?? false) === true, 'on' => ($x['on'] ?? false) === true, 'has_key' => ($x['has_key'] ?? false) === true,
-            'key_id' => $word('key_id', 60), 'mic' => $word('mic', 80), 'word' => $word('word', 40)];
+            'key_id' => $word('key_id', 60), 'mic' => $word('mic', 80), 'mic_silent' => ($x['mic_silent'] ?? false) === true, 'word' => $word('word', 40)];
     }
 
     private static function sound(array $x): array
