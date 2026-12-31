@@ -203,6 +203,25 @@ class FederationDiscoveryService
         $timeout = max(1, min((int) config('cga.federation_probe_timeout_seconds', 3), 2));
         $out = [];
 
+        // First the addresses where something listens. 64 web requests at once are too much for a small box:
+        // on a Raspberry Pi 3 no box answered in time (2026-12-30). A box found here ends the search.
+        foreach (array_chunk($this->listening($targets, $deadline), 8) as $batch) {
+            $wait = $deadline === null ? 5 : max(1, min(5, (int) ceil($deadline - microtime(true))));
+            $responses = Http::pool(fn ($pool) => array_map(
+                fn (string $base) => $pool->as($base)->withoutRedirecting()->timeout($wait)->acceptJson()->get($base.self::WELL_KNOWN_PATH),
+                $batch
+            ));
+            foreach ($batch as $base) {
+                $descriptor = $this->descriptorFromResponse($responses[$base] ?? null);
+                if ($descriptor !== null) {
+                    $out[] = $this->toCandidate($base, $descriptor, 'lan');
+                }
+            }
+        }
+        if ($out !== []) {
+            return $out;
+        }
+
         // Concurrent probing in bounded batches so a /24 × ports doesn't open thousands of sockets at once.
         // withoutRedirecting: a LAN host must not 3xx us off to an internal target (redirect-to-internal).
         foreach (array_chunk($targets, 64) as $batch) {
@@ -230,6 +249,47 @@ class FederationDiscoveryService
                     $out[] = $this->toCandidate($base, $descriptor, 'lan');
                 }
             }
+        }
+
+        return $out;
+    }
+
+    /**
+     * The targets where a program accepts a connection, from one bounded look of at most 1.5 seconds a batch.
+     * It opens a connection and sends nothing. The targets are private addresses only (enumeratePrivateHosts).
+     *
+     * @param  list<string>  $targets
+     * @return list<string>
+     */
+    private function listening(array $targets, ?float $deadline): array
+    {
+        $out = [];
+        foreach (array_chunk($targets, 256) as $batch) {
+            $open = [];
+            foreach ($batch as $base) {
+                $socket = @stream_socket_client('tcp://'.substr($base, 7), $code, $why, 0, STREAM_CLIENT_CONNECT | STREAM_CLIENT_ASYNC_CONNECT);
+                if ($socket !== false) {
+                    stream_set_blocking($socket, false);
+                    $open[$base] = $socket;
+                }
+            }
+            $end = min(microtime(true) + 1.5, $deadline ?? INF);
+            while ($open !== [] && ($left = $end - microtime(true)) > 0) {
+                $read = $except = null;
+                $write = $open;
+                if (! @stream_select($read, $write, $except, 0, (int) ($left * 1e6))) {
+                    break;
+                }
+                foreach ($write as $base => $socket) {
+                    // A refused connection is ready too, and has no other end.
+                    if (@stream_socket_get_name($socket, true) !== false) {
+                        $out[] = $base;
+                    }
+                    fclose($socket);
+                    unset($open[$base]);
+                }
+            }
+            array_map('fclose', $open);
         }
 
         return $out;
