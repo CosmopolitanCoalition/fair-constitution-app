@@ -55,6 +55,7 @@ class LockedAreaTest extends TestCase
             '2026_12_12_140000_owned_credentials', '2026_12_12_160000_signin_providers_and_two_factor', '2026_12_12_180000_passkeys_and_reset_links',
             '2026_12_24_140000_create_locked_areas', '2026_12_22_120000_create_person_change_feed', '2026_12_24_110000_create_labels',
             '2026_12_24_120000_create_personal_groupings', '2026_12_03_140000_create_user_integrations_table',
+            '2026_12_22_160000_create_play_positions', '2026_12_27_150000_create_music_library_tables',
         ] as $m) {
             (require base_path("database/migrations/$m.php"))->up();
         }
@@ -457,7 +458,20 @@ class LockedAreaTest extends TestCase
                 $this->assertSame(1, DB::table('media_library_items')->where('user_id', $a->id)->where('path', 'Private')->where('grouping_id', $library)->count());
                 $this->assertSame(1, DB::table('media_library_items')->where('user_id', $a->id)->count());
                 $this->get('/workspace/media/stream?path=Songs/tune.mp3')->assertOk();
+                // The music page finds no song of the locked library, and plays none.
+                $music = app(\App\Services\Music\MusicLibrary::class);
+                $this->assertSame(['tune'], array_column($music->search($a->id, ''), 'title'));
+                $this->assertSame(['Songs/tune.mp3'], array_column($music->audible($a->id, DB::table('music_tracks')->pluck('id')->all()), 'path'));
+                $this->assertFalse($music->mayHear($a->id, DB::table('music_tracks')->where('path', 'Private/diary.mp3')->first()));
+                // Continue watching gives no title of the locked library, and no place to resume.
+                $this->assertSame(['tune.mp3'], array_column($this->getJson('/workspace/media/continue')->assertOk()->json('items'), 'name'));
+                $this->assertNull(app(\App\Services\Media\PlayPositions::class)->offer($a->id, 'Private/diary.mp3'));
             };
+            app(\App\Services\Music\MusicLibrary::class)->startScan($a->id);
+            app(\App\Services\Music\MusicLibrary::class)->scanChunk($a->id, 50);
+            foreach (['Private/diary.mp3', 'Songs/tune.mp3'] as $path) {
+                app(\App\Services\Media\PlayPositions::class)->save($a->id, ['path' => $path, 'kind' => 'audio', 'name' => basename($path)], 300, 900);
+            }
             $closed();
             // A reader with no session of its own (the assistant in a room, a job) never finds the file by its name.
             app('auth')->forgetGuards();
@@ -469,6 +483,8 @@ class LockedAreaTest extends TestCase
             $this->actingAs($a)->postJson('/locked-area/unlock', ['method' => 'pin', 'code' => self::PIN])->assertOk();
             $this->assertSame(['Private', 'Songs'], $names('path='));
             $this->assertSame(['diary.mp3'], $names('path=Private'));
+            $this->assertCount(2, app(\App\Services\Music\MusicLibrary::class)->search($a->id, ''));
+            $this->assertCount(2, $this->getJson('/workspace/media/continue')->assertOk()->json('items'));
             $this->assertSame(['Private'], $names("path=&library=$library"));
             $this->get('/workspace/media/stream?path=Private/diary.mp3')->assertOk();
             $this->assertSame(['diary.mp3', 'tune.mp3'], $names("label_id=$label"));

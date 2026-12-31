@@ -103,7 +103,7 @@ class PlayPositions
     public function offer(string $userId, string $path): ?array
     {
         $path = self::cleanPath($path);
-        if (! $this->ready() || $path === null) {
+        if (! $this->ready() || $path === null || self::closedCheck($userId)($path)) {
             return null;
         }
         $row = DB::table('play_positions')->where('user_id', $userId)->where('item_hash', hash('sha256', $path))
@@ -131,8 +131,10 @@ class PlayPositions
         }
         $rows = DB::table('play_positions')->where('user_id', $userId)->where('finished', false)
             ->where('position_seconds', '>=', self::MIN_OFFER)->orderByDesc('updated_at')->orderBy('id')
-            ->limit(max(1, min(self::MAX_LIST, $limit)))
             ->get(['path', 'kind', 'name', 'position_seconds', 'length_seconds', 'updated_at']);
+        // A file of a locked library shows no title here while the locked area is closed.
+        $closed = self::closedCheck($userId);
+        $rows = $rows->reject(fn ($r) => $closed((string) $r->path))->take(max(1, min(self::MAX_LIST, $limit)))->values();
 
         return $rows->map(fn ($r) => [
             'path' => (string) $r->path, 'kind' => (string) $r->kind, 'name' => (string) $r->name,
@@ -140,6 +142,16 @@ class PlayPositions
             'length' => $r->length_seconds === null ? null : (int) $r->length_seconds,
             'at' => Carbon::parse((string) $r->updated_at)->toIso8601String(),
         ])->all();
+    }
+
+    /**
+     * True for a path in a library its owner locked, while the locked area is closed (W-0607). When the check cannot run, every path counts as closed.
+     *
+     * @return callable(string): bool
+     */
+    private static function closedCheck(string $userId): callable
+    {
+        return rescue(fn () => app(\App\Services\Personal\Groupings::class)->mediaHiddenCheck($userId), fn () => fn (string $path): bool => true, false);
     }
 
     /** The person starts one item again, or takes it off the continue list. Returns whether a row left. */

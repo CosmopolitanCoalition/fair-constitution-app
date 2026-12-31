@@ -105,7 +105,26 @@ class MusicLibrary
         }
         $owner = (string) $track->user_id;
 
-        return $owner === $viewerId || $this->audience->mayClass($viewerId, $owner, self::CLASS_NAME);
+        return ($owner === $viewerId || $this->audience->mayClass($viewerId, $owner, self::CLASS_NAME)) && $this->unlocked([$track]) !== [];
+    }
+
+    /**
+     * The tracks without those in a library their owner locked, while the locked area is closed (W-0607).
+     * When the check cannot run, every track of that owner counts as closed.
+     *
+     * @param  list<object>  $rows
+     * @return list<object>
+     */
+    private function unlocked(array $rows): array
+    {
+        $closed = [];
+
+        return array_values(array_filter($rows, function ($row) use (&$closed) {
+            $owner = (string) $row->user_id;
+            $closed[$owner] ??= rescue(fn () => app(\App\Services\Personal\Groupings::class)->mediaHiddenCheck($owner), fn () => fn (string $path): bool => true, false);
+
+            return ! $closed[$owner]((string) $row->path);
+        }));
     }
 
     /** One track row by its id, or null. */
@@ -140,7 +159,7 @@ class MusicLibrary
             }
         }
 
-        return $out;
+        return $this->unlocked($out);
     }
 
     /** The real path of a track's file, or null when the owner's folder no longer holds it. */
@@ -184,9 +203,19 @@ class MusicLibrary
         foreach (array_slice($words, 0, self::WORDS) as $word) {
             $q->where('search_text', 'like', '%'.$word.'%');
         }
-        $rows = $q->orderBy('artist')->orderBy('album')->orderBy('track_no')->orderBy('title')->limit(max(1, min(self::RESULTS, $limit)))->get();
+        $limit = max(1, min(self::RESULTS, $limit));
+        $q->orderBy('artist')->orderBy('album')->orderBy('track_no')->orderBy('title')->orderBy('id');
+        // Tracks of a locked library leave the page of results, so the next page fills their places. At most 20 pages are read.
+        $rows = [];
+        for ($page = 0; $page < 20 && count($rows) < $limit; $page++) {
+            $read = (clone $q)->offset($page * self::RESULTS)->limit(self::RESULTS)->get();
+            $rows = array_merge($rows, $this->unlocked($read->all()));
+            if ($read->count() < self::RESULTS) {
+                break;
+            }
+        }
 
-        return $this->present($viewerId, $rows->all());
+        return $this->present($viewerId, array_slice($rows, 0, $limit));
     }
 
     /**
