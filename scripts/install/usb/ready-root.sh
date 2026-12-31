@@ -34,7 +34,7 @@ mkdir -p "$M"
 
 apt-get update -qq
 apt-get install -y -qq --no-install-recommends ca-certificates zstd >/dev/null
-[ "$board" = pi ] || apt-get install -y -qq --no-install-recommends mmdebstrap >/dev/null
+[ "$board" = pi ] || apt-get install -y -qq --no-install-recommends mmdebstrap arch-test >/dev/null
 
 if [ "$board" != pi ] && [ ! -f "$M/root" ]; then
   say "[root 1/6] Debian $suite with the programs (the packages are downloaded)"
@@ -120,6 +120,9 @@ GRUB
   printf 'PasswordAuthentication no\nPermitRootLogin no\n' > "$R/etc/ssh/sshd_config.d/10-statecraft.conf"
   : > "$M/base"
 fi
+
+# READY_STOP=base: only the programs and the account. The builder then puts container images that are ready in the tree.
+[ "${READY_STOP:-}" != base ] || { say "The programs are in the tree"; exit 0; }
 
 if [ ! -f "$M/code" ]; then
   say "[root 3/6] The Statecraft code in $app_dir"

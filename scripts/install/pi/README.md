@@ -14,14 +14,16 @@ files inside.
 | `../usb/firstboot.sh` | The first start of the set pi5. With `BOARD=pi` it leaves the network and the package sources of Raspberry Pi OS as they are. |
 | `../usb/statecraft-firstboot.service` | Runs the first start once, with its lines on the screen. |
 
-## The finished card for a Raspberry Pi 5 (the one a person gets)
+## The finished card for a Raspberry Pi 3 and a Raspberry Pi 5 (the one a person gets)
 
-`ready-pi.sh` makes a card that carries a **finished** system, as the PC image does: the programs, the
-container images already in Docker, and the database with the map. The Pi loads nothing at its first start.
-It uses `../usb/ready-root.sh` with `READY_BOARD=pi`. The four modes are `root`, `data`, `verify` and `check`;
-the top of the script says what each one reads. The card is 64 GB or more, and the Pi has 8 GB of memory.
-The set `pi5` below is the older way: it loads the map at the first start, which takes hours on a Pi.
-The set `pi3` below is still the way for a Raspberry Pi 3B+.
+`ready-pi.sh` makes one card for every Pi. It carries a **finished** system, as the PC image does: the
+programs, the container images already in Docker, and the database. The Pi loads nothing at its first start.
+A Pi 3 with 1 GB of memory gets the light install and a Pi 5 with 8 GB gets the full one. The code, the first
+start and the interface are the same. The card holds no map: a small box uses the map of a linked box, and a
+large one gets its own in the background.
+It uses `../usb/ready-root.sh` with `READY_BOARD=pi`. The modes are `root`, `data`, `verify` and `check`;
+the top of the script says what each one reads. The card is 16 GB or more. The image can be made on a PC.
+The two sets below are the older way: they install at the first start.
 
 ## The two sets
 

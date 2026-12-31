@@ -23,7 +23,8 @@ case "$KIND" in full|light) ;; *) KIND=auto ;; esac
 MEDIUM="${READY_MEDIUM:-/run/live/medium}"
 STATE="${READY_STATE:-/run/statecraft-install}"
 T="${READY_TARGET:-/mnt/statecraft-target}"
-SYS="$MEDIUM/live/filesystem.squashfs"
+# The stick holds two systems, one for each processor type. This PC runs the one it can run, and gets that one.
+case "$(uname -m)" in aarch64|arm64) SYS="$MEDIUM/live-arm64/filesystem.squashfs" ;; *) SYS="$MEDIUM/live/filesystem.squashfs" ;; esac
 CONF="$MEDIUM/statecraft/ready.conf"
 mkdir -p "$STATE" "$T"
 LOG="$STATE/install.log"

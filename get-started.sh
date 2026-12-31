@@ -2311,6 +2311,8 @@ light_code_id() { local c; c="$(git rev-parse HEAD 2>/dev/null || cat .usb-commi
 light_source() {
   local have rel_code id base="${CGA_RELEASE_BASE:-https://github.com/$REPO/releases}"
   [ -z "${CGA_VERSION:-}" ] || return 0
+  # A box made from the finished system holds the code, the interface and the app image: nothing is downloaded or built.
+  case "${CGA_LOCAL_APP:-$(get_env CGA_LOCAL_APP | tr -d '[:space:]')}" in 1) export CGA_LOCAL_APP=1; return 0 ;; esac
   have="$(get_env CGA_VERSION | tr -d '[:space:]')"
   case "$have" in ''|local-*|usb-*) ;; *) return 0 ;; esac
   command -v curl >/dev/null 2>&1 || return 0
