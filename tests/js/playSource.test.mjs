@@ -6,7 +6,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
-import { askPlay, knownDirect, playChoice, POLL_MAX_MS, POLL_MIN_MS } from '../../resources/js/lib/playSource.js';
+import { askMain, askPlay, knownDirect, liveSrc, playChoice, POLL_MAX_MS, POLL_MIN_MS } from '../../resources/js/lib/playSource.js';
 
 const direct = (item) => `/workspace/media/stream?path=${encodeURIComponent(item.path)}`;
 
@@ -48,7 +48,20 @@ test('the question goes to the node once with the path', async () => {
 
 test('the media player reads the choice and offers full screen', async () => {
     const player = await readFile(new URL('../../resources/js/Components/Jarvis/Player.vue', import.meta.url), 'utf8');
-    assert.match(player, /import \{ askPlay, knownDirect, playChoice \} from '@\/lib\/playSource'/);
+    assert.match(player, /import \{ askMain, askPlay, knownDirect, playChoice, liveSrc \} from '@\/lib\/playSource'/);
     assert.match(player, /playChoice\(out, item, mediaSrc\)/);
     assert.match(player, /requestFullscreen\?\.\(\)/);
+});
+
+test('a film that is changed while it plays starts at once and takes a start time', async () => {
+    const pick = playChoice({ mode: 'live', src: '/workspace/media/play/live?path=a.mkv', seconds: 5400.5 }, { path: 'a.mkv' }, direct);
+    assert.deepEqual(pick, { src: '/workspace/media/play/live?path=a.mkv', state: null, poll: 0, live: 5400.5 });
+    assert.equal(liveSrc(pick.src), pick.src);
+    assert.equal(liveSrc(pick.src, 61.9), '/workspace/media/play/live?path=a.mkv&at=61');
+    assert.equal(liveSrc('https://main/sound/out/x', 5), 'https://main/sound/out/x?at=5');
+    // The main box says whether it changes the film. A plain film has no "live".
+    const send = answer => async (url, o) => { assert.equal(JSON.parse(o.body).path, 'F/a.avi'); return { ok: true, json: async () => answer }; };
+    assert.equal((await askMain(send({ address: 'https://main/x', live: 90 }), { path: 'main:F/a.avi' })).live, 90);
+    assert.equal('live' in (await askMain(send({ address: 'https://main/x' }), { path: 'main:F/a.avi' })), false);
+    assert.equal(await askMain(async () => ({ ok: false }), { path: 'main:F/a.avi' }), null);
 });

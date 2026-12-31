@@ -3,10 +3,13 @@
 namespace App\Http\Controllers\Personal;
 
 use App\Http\Controllers\Controller;
+use App\Services\Media\PersonalMediaFolder;
+use App\Services\Media\Play\LivePlay;
 use App\Services\Media\Play\PlayCopies;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Lane player-gaps (W-0745). The player asks how one file of the person's media folder plays:
@@ -21,6 +24,10 @@ class PlayCopyController extends Controller
     public function open(Request $r): JsonResponse
     {
         $d = $r->validate(['path' => ['required', 'string', 'max:1000'], 'again' => ['nullable', 'boolean']]);
+        $live = ($d['again'] ?? false) ? null : $this->live((string) $r->user()->id, (string) $d['path']);
+        if ($live !== null) {
+            return response()->json($live);
+        }
         $out = $this->copies->open((string) $r->user()->id, (string) $d['path'], (bool) ($d['again'] ?? false));
         $status = match ($out['mode']) {
             'none' => 409,
@@ -29,6 +36,43 @@ class PlayCopyController extends Controller
         };
 
         return response()->json($out, $status);
+    }
+
+    /**
+     * The answer when the film plays while it is changed (LivePlay), or directly. Null when that way is not open.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function live(string $userId, string $rel): ?array
+    {
+        $file = $this->file($userId, $rel);
+        $plan = $file === null ? null : app(LivePlay::class)->plan($file);
+
+        return match (true) {
+            $plan === null => null,
+            $plan['direct'] => ['mode' => 'direct'],
+            default => ['mode' => 'live', 'src' => '/workspace/media/play/live?path='.rawurlencode(trim(str_replace('\\', '/', $rel), '/')), 'seconds' => $plan['seconds']],
+        };
+    }
+
+    /** The real path of one file of the person. A file in a locked library is not found while the locked area is closed. */
+    private function file(string $userId, string $rel): ?string
+    {
+        $folder = app(PersonalMediaFolder::class);
+        $root = $folder->root($userId);
+        $file = $root === null || trim($rel, '/') === '' ? null : $folder->resolve($root, $rel);
+
+        return $file !== null && is_file($file) && ! app(\App\Services\Personal\Groupings::class)->mediaHidden($userId, trim(str_replace('\\', '/', $rel), '/')) ? $file : null;
+    }
+
+    /** The film from a point on, changed while it plays. */
+    public function stream(Request $r): StreamedResponse
+    {
+        $file = $this->file((string) $r->user()->id, (string) $r->query('path', ''));
+        $plan = $file === null ? null : app(LivePlay::class)->plan($file);
+        abort_if($plan === null, 404, __('File not found.'));
+
+        return app(LivePlay::class)->stream($file, $plan, (float) $r->query('at', 0));
     }
 
     /** The ready copy of one file. The framework answers range requests, so seeking works. */

@@ -85,6 +85,33 @@ class ProcessMediaRunner implements MediaRunner
         );
     }
 
+    /**
+     * Runs a program and hands on what it writes, part by part. The program waits while a part is on its way, so a
+     * player that stands still holds it back. $write answers false to stop the program.
+     *
+     * @param  list<string>  $argv
+     * @param  callable(string): bool  $write
+     */
+    public function stream(array $argv, string $folder, callable $write): void
+    {
+        $path = $argv === [] ? null : $this->find($argv[0]);
+        if ($path === null || ! is_dir($folder)) {
+            return;
+        }
+        $argv[0] = $path;
+        $process = new Process($argv, $folder, $this->environment(), null, null);
+        $process->start();
+        try {
+            foreach ($process->getIterator(Process::ITER_SKIP_ERR) as $part) {
+                if (! $write((string) $part)) {
+                    break;
+                }
+            }
+        } finally {
+            $process->stop(1);
+        }
+    }
+
     public function has(string $program): bool
     {
         return $this->find($program) !== null;

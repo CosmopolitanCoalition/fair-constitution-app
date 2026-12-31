@@ -37,6 +37,7 @@ export async function askPlay(send, path, again = false) {
 export function playChoice(out, item, direct) {
     if (!out || out.mode === 'direct') return { src: direct(item), state: null, poll: 0 };
     if (out.mode === 'copy' && out.src) return { src: out.src, state: null, poll: 0 };
+    if (out.mode === 'live' && out.src) return { src: out.src, state: null, poll: 0, live: Number(out.seconds) || 0 };
     if (out.mode === 'wait') {
         const progress = out.job?.progress || null;
         const step = Number(progress?.step_seconds) * 1000 / 2;
@@ -44,6 +45,25 @@ export function playChoice(out, item, direct) {
         return { src: '', state: { mode: 'wait', jobState: out.job?.state || 'queued', message: '', progress }, poll };
     }
     return { src: '', state: { mode: out.mode, message: out.message || '', progress: null }, poll: 0 };
+}
+
+/** The address of a film that the node changes while it plays, from a point on. */
+export const liveSrc = (src, at = 0) => (at > 0 ? `${src}${src.includes('?') ? '&' : '?'}at=${Math.floor(at)}` : src);
+
+/**
+ * How a film of the main box plays: its own address, and its length when the main box changes it while it plays.
+ * Null when the main box gave no answer. The list address is then tried as before.
+ */
+export async function askMain(send, item) {
+    try {
+        const r = await send('/workspace/media/main/play', {
+            method: 'POST',
+            headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+            body: JSON.stringify({ path: item.path.replace(/^main:/, '') }),
+        });
+        const j = r.ok ? await r.json() : null;
+        return typeof j?.address === 'string' ? { src: j.address, state: null, poll: 0, ...(j.live === undefined ? {} : { live: Number(j.live) || 0 }) } : null;
+    } catch { return null; }
 }
 
 /** True when the list already says the file plays directly, so the player asks nothing. */

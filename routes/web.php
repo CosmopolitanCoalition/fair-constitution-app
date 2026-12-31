@@ -2228,6 +2228,7 @@ Route::middleware('auth')->delete('/workspace/content/{id}/decks/{deck}', \App\H
 Route::middleware('auth')->group(function () {
     $plg = \App\Http\Controllers\Personal\PlayCopyController::class;
     Route::post('/workspace/media/play', [$plg, 'open'])->middleware('throttle:120,1,plg-open')->name('workspace.media.play');
+    Route::get('/workspace/media/play/live', [$plg, 'stream'])->middleware('throttle:120,1,plg-live')->name('workspace.media.play.live');
     Route::get('/workspace/media/play/copy/{id}', [$plg, 'copy'])->whereUuid('id')->name('workspace.media.play.copy');
 });
 

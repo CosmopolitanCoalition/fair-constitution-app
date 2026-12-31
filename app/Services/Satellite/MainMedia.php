@@ -102,7 +102,8 @@ class MainMedia
 
         return [200, ['address' => rtrim((string) $base, '/').$address, 'kind' => (string) $answer['kind'],
             'name' => is_string($answer['name'] ?? null) ? mb_substr($answer['name'], 0, 255) : basename($path),
-            'expires_at' => is_string($answer['expires_at'] ?? null) ? mb_substr($answer['expires_at'], 0, 40) : null]];
+            'expires_at' => is_string($answer['expires_at'] ?? null) ? mb_substr($answer['expires_at'], 0, 40) : null]
+            + (is_numeric($answer['live'] ?? null) ? ['live' => (float) $answer['live']] : [])];
     }
 
     /**
@@ -237,7 +238,7 @@ class MainMedia
         }
 
         return ['act' => 'media', 'arg' => 'main:'.json_encode(array_map(fn ($p) => ['path' => $p, 'name' => pathinfo($p, PATHINFO_FILENAME),
-            'kind' => PersonalMediaFolder::kind($p) ?? 'audio'], $paths), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)];
+            'kind' => PersonalMediaFolder::playKind($p) ?? 'audio'], $paths), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)];
     }
 
     /** Is a path in a locked library of the person? The locked area is never open for another box. When the lock cannot be read, every path is locked. */
@@ -258,11 +259,23 @@ class MainMedia
         return $items === null ? [404, ['state' => 'not_found']] : [200, ['state' => 'ok', 'path' => $rel, 'items' => $items]];
     }
 
+    /**
+     * The length of a film that this box changes while it plays on the other box. That film takes a start time (?at=).
+     *
+     * @return array{live?: float}
+     */
+    private function liveSeconds(string $file): array
+    {
+        $plan = app(\App\Services\Media\Play\LivePlay::class)->plan($file);
+
+        return $plan === null || $plan['direct'] ? [] : ['live' => $plan['seconds']];
+    }
+
     /** @return array{0: int, 1: array<string, mixed>} */
     private function answerPlay(string $owner, string $root, string $rel): array
     {
         $file = $rel === '' ? null : $this->folder->resolve($root, $rel);
-        $kind = $file !== null && is_file($file) ? PersonalMediaFolder::kind($file) : null;
+        $kind = $file !== null && is_file($file) ? PersonalMediaFolder::playKind($file) : null;
         if ($kind === null || $this->lockedCheck($owner)($rel)) {
             return [404, ['state' => 'not_found']];
         }
@@ -270,6 +283,6 @@ class MainMedia
         $token = $this->folder->outToken($owner, $rel, $seconds);
 
         return [200, ['state' => 'ok', 'address' => PersonalMediaFolder::OUT_PATH.$token, 'kind' => $kind, 'name' => basename($file),
-            'expires_at' => now()->addSeconds($seconds)->toIso8601String()]];
+            'expires_at' => now()->addSeconds($seconds)->toIso8601String()] + $this->liveSeconds($file)];
     }
 }

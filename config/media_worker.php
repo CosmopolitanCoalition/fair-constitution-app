@@ -18,6 +18,9 @@ return [
     'segment_seconds' => env('CGA_MEDIA_SEGMENT_SECONDS'),
     'step_seconds' => env('CGA_MEDIA_STEP_SECONDS'),
 
+    // A film the browser cannot decode plays while it is changed (LivePlay). 0 turns it off.
+    'live' => env('CGA_MEDIA_LIVE', '1'),
+
     // Playable copies (PlayCopies, PlayCopyCache).
     'probe_seconds' => env('CGA_MEDIA_PROBE_SECONDS'),
     'play_cache_mb' => env('CGA_MEDIA_PLAY_CACHE_MB'),

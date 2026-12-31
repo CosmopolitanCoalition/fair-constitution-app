@@ -16,7 +16,7 @@ import { SCREEN, closePlayer, forgetPosition, loadOffer, loadSound, mediaSrc, on
 import { saveGate, tracked } from '@/lib/playPosition';
 // Lane player-gaps (W-0745, W-0730): a copy for a file the browser cannot decode, and the media keys of the system.
 import { csrfFetch } from '@/lib/csrf';
-import { askPlay, knownDirect, playChoice } from '@/lib/playSource';
+import { askMain, askPlay, knownDirect, playChoice, liveSrc } from '@/lib/playSource';
 import { setSessionPosition, setSessionState, showOnSession, wireMediaSession } from '@/lib/mediaSession';
 import { mwkDuration } from '@/lib/mediaWorker';
 
@@ -69,6 +69,14 @@ let copyTimer = null;
 async function prepareVideo(item, again = false) {
     clearTimeout(copyTimer);
     copyTimer = null;
+    if (item.source === 'main') {
+        const got = await askMain(csrfFetch, item);
+        if (player.item?.path !== item.path) return;
+        copyState.value = null;
+        live.value = got?.live !== undefined ? { src: got.src, seconds: got.live } : null;
+        videoSrc.value = got ? got.src : mediaSrc(item);
+        return;
+    }
     if (knownDirect(item)) { copyState.value = null; videoSrc.value = mediaSrc(item); return; }
     if (!again && !copyState.value) videoSrc.value = '';
     const out = await askPlay(csrfFetch, item.path, again);
@@ -76,13 +84,39 @@ async function prepareVideo(item, again = false) {
     if (player.item?.path !== item.path) return;
     const pick = playChoice(out, item, mediaSrc);
     copyState.value = pick.state;
+    live.value = pick.live !== undefined ? { src: pick.src, seconds: pick.live } : null;
     if (pick.src !== videoSrc.value) videoSrc.value = pick.src;
     if (pick.poll > 0) copyTimer = setTimeout(() => { if (player.item?.path === item.path) prepareVideo(item); }, pick.poll);
+}
+/* A film that the node changes while it plays (App\Services\Media\Play\LivePlay). The stream has no length and starts
+   at a point the player asks for: { src, seconds }. "base" is that point; the time of the film is base + the element. */
+const live = ref(null);
+let base = 0, liveTimer = null, brokeAt = -1;
+const filmTime = () => (live.value ? base : 0) + (el.value?.currentTime || 0);
+function liveFrom(at, wait = 0) {
+    const to = Math.max(0, live.value.seconds ? Math.min(at, live.value.seconds - 1) : at);
+    now.value = to;
+    clearTimeout(liveTimer);
+    liveTimer = setTimeout(() => {
+        if (!live.value) return;
+        const cues = [...(el.value?.textTracks || [])].flatMap(x => [...(x.cues || [])]);
+        for (const c of cues) { c.startTime += base - to; c.endTime += base - to; }
+        base = to;
+        videoSrc.value = liveSrc(live.value.src, to);
+        if (el.value) el.value.autoplay = true;
+    }, wait);
+}
+/* The stream ended before the film did (the box restarted, the player stood still for an hour): it starts again at that point. */
+function liveBroke() {
+    if (!live.value || (live.value.seconds && filmTime() > live.value.seconds - 5) || Math.abs(filmTime() - brokeAt) < 2) return false;
+    brokeAt = filmTime();
+    liveFrom(brokeAt, 500);
+    return true;
 }
 const copyLeft = computed(() => mwkDuration(t, copyState.value?.progress?.left_seconds));
 /* Lane player-gaps (W-0730): the system media controls (a headset button, a keyboard media key) reach this player. */
 let unwireSession = () => {};
-const sessionPosition = () => { if (el.value) setSessionPosition(navigator, el.value.currentTime, el.value.duration, el.value.playbackRate); };
+const sessionPosition = () => { if (el.value) setSessionPosition(navigator, filmTime(), length.value || el.value.duration, el.value.playbackRate); };
 
 /* The position follows the person (W-0594). */
 // The resume offer that waits for an answer: { position, text }, or null.
@@ -133,8 +167,9 @@ function takeOffer(yes) {
 }
 function applyStart() {
     if (wantAt === null || !el.value) return;
-    el.value.currentTime = wantAt;
+    const at = wantAt;
     wantAt = null;
+    if (live.value) liveFrom(at); else el.value.currentTime = at;
 }
 function onAudioReady(e) { length.value = e.target.duration || 0; applyStart(); sessionPosition(); }
 const onLeave = () => keep('leave', true);
@@ -182,7 +217,7 @@ function useAudio(id, keep = true) {
 function syncDub() {
     const v = el.value, d = dub.value;
     if (!v || !d || !dubSrc.value) return;
-    if (Math.abs(d.currentTime - v.currentTime) > 0.3) d.currentTime = v.currentTime;
+    if (Math.abs(d.currentTime - filmTime()) > 0.3) d.currentTime = filmTime();
     d.playbackRate = v.playbackRate;
     d.volume = volume.value;
     d.muted = muted.value;
@@ -191,7 +226,7 @@ function syncDub() {
 }
 function ready() {
     readInside();
-    length.value = el.value?.duration || 0;
+    length.value = live.value ? live.value.seconds : (el.value?.duration || 0);
     applyStart();
     sessionPosition();
     applyCaptions();
@@ -226,8 +261,8 @@ function toggle() {
 }
 function pause() { if (remote.value) { toSpeaker('pause'); player.playing = false; } else el.value?.pause(); }
 function resume() { if (offer.value) { takeOffer(true); return; } if (remote.value) { toSpeaker('play'); player.playing = true; } else el.value?.play?.()?.catch(() => {}); }
-function seek(by) { if (el.value?.currentTime !== undefined) { el.value.currentTime = Math.max(0, el.value.currentTime + by); syncDub(); } }
-function seekTo(at) { if (el.value?.currentTime !== undefined) { el.value.currentTime = Number(at); syncDub(); } }
+function seek(by) { if (live.value) { liveFrom(now.value + by, 350); return; } if (el.value?.currentTime !== undefined) { el.value.currentTime = Math.max(0, el.value.currentTime + by); syncDub(); } }
+function seekTo(at) { if (live.value) { liveFrom(Number(at), 350); return; } if (el.value?.currentTime !== undefined) { el.value.currentTime = Number(at); syncDub(); } }
 function setVolume(level) {
     volume.value = Math.max(0, Math.min(1, level));
     if (remote.value) { toSpeaker('volume', Math.round(volume.value * 100)); return; }
@@ -241,7 +276,7 @@ function mute(on) {
     syncDub();
 }
 // A finished item is marked finished. Nothing more is saved for it unless the person plays it again.
-const ended = () => { keep('ended'); last = null; if (player.autoplay) stepItem(1); };
+const ended = () => { if (liveBroke()) return; keep('ended'); last = null; if (player.autoplay) stepItem(1); };
 function onPlay() {
     player.playing = true; syncDub();
     // W-0730: Chromium keeps telling the system "Playing" after the second pause of an element that still has autoplay.
@@ -261,7 +296,8 @@ function onPause() {
     keep('pause');
 }
 function onTime() {
-    now.value = el.value?.currentTime || 0; syncDub();
+    if (el.value && !el.value.seeking) now.value = filmTime();
+    syncDub();
     if (player.item && el.value) { last = { item: player.item, position: now.value, length: length.value || el.value.duration || 0 }; keep('tick'); }
 }
 function onVolume() {
@@ -321,6 +357,7 @@ watch(() => player.item?.path, async () => {
     const item = player.item;
     // Lane player-gaps (W-0745, W-0730): the system controls show this item, and a video finds where it is read from.
     clearTimeout(copyTimer); copyTimer = null; copyState.value = null; videoSrc.value = '';
+    live.value = null; base = 0; brokeAt = -1; clearTimeout(liveTimer);
     showOnSession(navigator, window.MediaMetadata, item, path => mediaSrc({ path }));
     if (item?.kind === 'video') prepareVideo(item);
     if (!item) return;
@@ -400,7 +437,7 @@ onBeforeUnmount(() => {
     keep('stop');
     // Lane player-gaps (W-0745, W-0730)
     unwireSession();
-    clearTimeout(copyTimer);
+    clearTimeout(copyTimer); clearTimeout(liveTimer);
 });
 </script>
 
@@ -462,10 +499,17 @@ onBeforeUnmount(() => {
             </template>
             <p v-else>{{ copyState.message || t('c_personal.failed') }}</p>
         </div>
-        <video v-if="isVideo && videoSrc" ref="el" :key="player.item.path" :src="videoSrc" :aria-label="player.item.name" :controls="!player.full" autoplay playsinline
-            @ended="ended" @loadedmetadata="ready" @play="onPlay" @pause="onPause" @timeupdate="onTime" @seeked="syncDub" @ratechange="syncDub" @volumechange="onVolume" @dblclick="setFull(!player.full)">
+        <video v-if="isVideo && videoSrc" ref="el" :key="player.item.path" :src="videoSrc" :aria-label="player.item.name" :controls="!player.full && !live" autoplay playsinline
+            @error="liveBroke" @ended="ended" @loadedmetadata="ready" @play="onPlay" @pause="onPause" @timeupdate="onTime" @seeked="syncDub" @ratechange="syncDub" @volumechange="onVolume" @dblclick="setFull(!player.full)">
             <track v-for="c in tracks.captions" :key="c.lang" kind="subtitles" :srclang="c.lang" :label="c.lang === 'und' ? t('c_personal.mdp_default') : c.label" :src="subsSrc(player.item, c.lang)">
         </video>
+        <!-- The browser knows no length of a film that is changed while it plays, so the player shows its own controls. -->
+        <div v-if="live && !player.full && !player.mini && !copyState" class="pls plv">
+            <button type="button" @click="toggle">{{ player.playing ? t('c_personal.mdp_pause') : t('c_personal.mdp_play') }}</button>
+            <span>{{ clock(now) }}</span>
+            <input type="range" min="0" :max="length || 0" step="1" :value="now" :aria-label="t('c_personal.mdp_seek')" @input="seekTo($event.target.value)">
+            <span>{{ clock(length) }}</span>
+        </div>
         <!-- A sound file beside the video in another language. It plays in step with the picture. -->
         <audio v-if="isVideo && dubSrc" ref="dub" :key="dubSrc" :src="dubSrc" :aria-label="t('c_personal.mdp_audio')" preload="auto" @canplay="syncDub"></audio>
         <audio v-if="isAudio && !remote" ref="el" :key="player.item.path" :src="mediaSrc(player.item)" :aria-label="player.item.name" :controls="!tucked" autoplay
@@ -554,6 +598,8 @@ onBeforeUnmount(() => {
 .plf .plt { margin: 0; font-size: 1.5rem; font-weight: 700; overflow-wrap: anywhere; }
 .pls { display: flex; align-items: center; gap: 0.75rem; font-size: 1.25rem; font-variant-numeric: tabular-nums; }
 .pls input { flex: 1; height: 2.5rem; }
+.plv { font-size: 1rem; }
+.plv button { min-height: 2.6rem; padding: 0.3rem 0.8rem; border-radius: 0.6rem; border: 1px solid var(--gov-border, currentColor); background: transparent; color: inherit; cursor: pointer; }
 .pl.full .plb button { min-height: 4rem; min-width: 6.5rem; padding: 0.5rem 1.2rem; font-size: 1.35rem; border: 2px solid var(--cc-white); border-radius: 0.9rem; background: var(--cc-gray-950); color: var(--cc-white); }
 .pl.full .plb button.main { min-width: 10rem; background: var(--cc-white); color: var(--cc-black); font-weight: 700; }
 .pl.full .plb button[aria-pressed="true"] { background: var(--cc-white); color: var(--cc-black); }

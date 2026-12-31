@@ -76,6 +76,12 @@ class PersonalMediaFolder
         return in_array($ext, self::AUDIO, true) ? 'audio' : (in_array($ext, self::VIDEO, true) ? 'video' : null);
     }
 
+    /** Sound, or a film this box can play: also one that is changed while it plays (AVI, WMV and others). */
+    public static function playKind(string $name): ?string
+    {
+        return self::kind($name) ?? (\App\Services\Media\Play\PlayCheck::needsCopyByName($name) ? 'video' : null);
+    }
+
     /**
      * Songs from the whole library in a new order each time. The folders are read in a new order too, so a
      * large library does not give the same first folders each time. A locked library gives nothing.
@@ -158,7 +164,7 @@ class PersonalMediaFolder
                 $isDir = is_dir($full);
                 $child = ltrim($rel.'/'.$name, '/');
                 $isList = ! $isDir && self::isPlaylist($name);
-                if (! $isDir && ! $isList && ! in_array(self::kind($name), $kinds, true)) {
+                if (! $isDir && ! $isList && ! in_array(self::playKind($name), $kinds, true)) {
                     continue;
                 }
                 if ($locked($child)) {
@@ -181,7 +187,7 @@ class PersonalMediaFolder
             return [];
         }
         if (! $best[2]) {
-            return [['path' => $best[1], 'name' => basename($best[1]), 'kind' => (string) self::kind($best[1])]];
+            return [['path' => $best[1], 'name' => basename($best[1]), 'kind' => (string) self::playKind($best[1])]];
         }
         return self::isPlaylist($best[1]) ? $this->playlist($root, $best[1], $kinds, $locked) : $this->folderFiles($root, $best[1], $kinds, $locked);
     }
@@ -206,8 +212,8 @@ class PersonalMediaFolder
             }
             if (is_dir($full)) {
                 $below[] = $child;
-            } elseif (in_array(self::kind($name), $kinds, true) && preg_match(self::SIDE_SOUND, $name) !== 1) {
-                $out[] = ['path' => $child, 'name' => $name, 'kind' => (string) self::kind($name)];
+            } elseif (in_array(self::playKind($name), $kinds, true) && preg_match(self::SIDE_SOUND, $name) !== 1) {
+                $out[] = ['path' => $child, 'name' => $name, 'kind' => (string) self::playKind($name)];
             }
         }
         foreach ($depth < 3 ? $below : [] as $child) {
@@ -229,7 +235,7 @@ class PersonalMediaFolder
     public function around(string $userId, string $rel): array
     {
         $root = $this->root($userId);
-        $kind = (string) self::kind($rel);
+        $kind = (string) self::playKind($rel);
         $one = ['path' => $rel, 'name' => basename($rel), 'kind' => $kind, 'at' => true];
         if ($root === null) {
             return [$one];
@@ -272,7 +278,7 @@ class PersonalMediaFolder
         $out = [];
         foreach (array_slice(preg_split('/\R/u', $text) ?: [], 0, 5000) as $line) {
             $line = trim($line, " \t\u{FEFF}");
-            if ($line === '' || $line[0] === '#' || ! in_array(self::kind($line), $kinds, true) || preg_match('#^https?://#i', $line) === 1) {
+            if ($line === '' || $line[0] === '#' || ! in_array(self::playKind($line), $kinds, true) || preg_match('#^https?://#i', $line) === 1) {
                 continue;
             }
             $line = (string) preg_replace('#^(file:/*|[a-z]:)#i', '', str_replace('\\', '/', str_starts_with(strtolower($line), 'file:') ? rawurldecode($line) : $line));
@@ -289,7 +295,7 @@ class PersonalMediaFolder
                     }
                 }
                 if ($found !== null) {
-                    $out[] = ['path' => $found, 'name' => basename($found), 'kind' => (string) self::kind($found)];
+                    $out[] = ['path' => $found, 'name' => basename($found), 'kind' => (string) self::playKind($found)];
                     break;
                 }
             }
@@ -429,7 +435,7 @@ class PersonalMediaFolder
             $isDir = is_dir($full);
             // A playlist file opens like a folder.
             $isDir = $isDir || self::isPlaylist($name);
-            $kind = $isDir ? 'folder' : self::kind($name);
+            $kind = $isDir ? 'folder' : self::playKind($name);
             if ($kind === null || (! $isDir && ! is_file($full))) {
                 continue;
             }
@@ -454,7 +460,7 @@ class PersonalMediaFolder
         $root = $this->root((string) ($kept['user'] ?? ''));
         $file = $root === null ? null : $this->resolve($root, (string) ($kept['path'] ?? ''));
 
-        return $file !== null && is_file($file) && self::kind($file) !== null ? $file : null;
+        return $file !== null && is_file($file) && self::playKind($file) !== null ? $file : null;
     }
 
     /** A name as it is compared: lower case, letters and digits only, single spaces. */
