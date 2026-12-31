@@ -120,6 +120,7 @@ test('a name keeps the order of its language and an initial is a whole letter', 
 const files = (dir) => readdirSync(path.join(root, dir), { withFileTypes: true })
     .flatMap((e) => (e.isDirectory() ? files(`${dir}/${e.name}`) : /\.(vue|js)$/.test(e.name) ? [`${dir}/${e.name}`] : []));
 const BY_HAND = {
+    'resources/js/lib/liveStream.js': 'the codec list of a video type, read by the browser',
     'resources/js/flows/condition.js': 'a fault for the writer of a flow file',
     'resources/js/flows/definition.js': 'a fault for the writer of a flow file',
     'resources/js/flows/offers.js': 'a fault for the writer of a flow file',

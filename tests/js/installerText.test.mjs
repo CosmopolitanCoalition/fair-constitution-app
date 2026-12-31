@@ -27,6 +27,7 @@ const ALLOWED = new Map([
     ['scripts/install/cloud/first-boot.sh', 'It runs alone on a new cloud machine, before the code and the text files are there, and prints to the journal of the machine.'],
     // The tools that make the image: the maker of the image reads their lines, on the PC that builds it.
     ...['build-ready.sh', 'ready-db.sh', 'ready-root.sh', 'ready-pack.sh'].map((f) => [`scripts/install/usb/${f}`, 'It makes the image. Its lines are for the maker of the image.']),
+    ['scripts/install/pi/ready-pi.sh', 'It makes the image. Its lines are for the maker of the image.'],
     ['scripts/install/usb/ready-start.sh', 'Its lines go to the log of the first start. The screen shows the words of ready-words.json (tests/js/readyWords.test.mjs).'],
     ['scripts/install/usb/ready-preload.sh', 'One start line of the system, before any language can be read.'],
 ]);

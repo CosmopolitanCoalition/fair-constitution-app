@@ -39,6 +39,7 @@ const ALLOW = [
     { file: /^Components\/Jarvis\/CallCard\.vue$/, text: /^(in a call|on hold)$/, why: 'state codes; the words come from the state keys' },
     { file: /^lib\/toolkitRequests\.js$/, why: 'column headings recognised in a file of the person' },
     { file: /^Pages\/System\/Translations\.vue$/, text: /^(placeholder mismatch|laravel token mismatch|key not in the English namespace)$/, why: 'reason codes of the server, compared' },
+    { file: /^lib\/liveStream\.js$/, why: 'the type of a video stream, and errors that the player catches; the page shows its own words' },
     { file: /^composables\/(useNearestBox|useRoomParticipants)\.js$/, why: 'errors that the caller catches; the page shows its own words' },
     { file: /^(firstStart\/sound\.js|Pages\/Device\/Pair\.vue|Pages\/Flows\/screens\/(BoxSoundCheck|BoxVoicePick)\.vue)$/, text: /^no (sound|voice|code)$/, why: 'an error that is caught; the page shows its own words' },
     { file: /^Pages\/Elections\/ElectionDetail\.vue$/, text: /^Boundary unavailable$/, why: 'an error that is caught; the page shows its own words' },

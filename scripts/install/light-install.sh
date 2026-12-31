@@ -178,7 +178,7 @@ LOCAL_IMAGE="${CGA_LOCAL_IMAGE:-fair-constitution-app-app:latest}"
 if [ "$LOCAL_APP" = "1" ]; then
   CGA_OFFLINE=1
   for f in public/build/manifest.json vendor/autoload.php; do
-    [ "$DRY" = "1" ] || [ -f "$APP_DIR/$f" ] || fail "light-install: the code folder is not complete ($f is missing). Nothing was changed."
+    [ "$DRY" = "1" ] || [ -f "$APP_DIR/$f" ] || fail "$(txt S0_1_light_code_not_complete "The code folder is not complete: {FILE} is missing. Nothing was changed." '{FILE}' "$f")"
   done
 fi
 
