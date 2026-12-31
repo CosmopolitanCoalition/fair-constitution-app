@@ -25,6 +25,7 @@ const householdName = ref('');
 const busy = ref(false);
 const error = ref('');
 const heading = ref(null);
+const home = ref(null); // the household on the other box of this person: { name, box }
 
 const options = computed(() => [
     { value: 'live', title: t('c_firststart.home_live'), desc: t('c_firststart.home_live_desc'), icon: 'home' },
@@ -32,7 +33,14 @@ const options = computed(() => [
     { value: 'nohome', title: t('c_firststart.home_nohome'), desc: t('c_firststart.home_nohome_desc'), icon: 'building' },
 ]);
 
-onMounted(async () => { await nextTick(); heading.value?.focus(); });
+onMounted(async () => {
+    try {
+        home.value = (await firstStartPost('who/state', {}, t)).home ?? null;
+        if (home.value && member.value === null) member.value = 'live';
+    } catch { /* The page asks for the name then. */ }
+    await nextTick();
+    heading.value?.focus();
+});
 
 async function save() {
     if (member.value === null) return;
@@ -55,13 +63,13 @@ async function save() {
         <h1 ref="heading" tabindex="-1" class="text-3xl font-semibold text-gov-fg">{{ t('c_firststart.home_title') }}</h1>
         <div v-if="error" role="alert" class="text-status-danger text-lg">{{ error }}</div>
         <ChoiceTiles v-model="member" :options="options" :label="t('c_firststart.home_title')" />
-        <label v-if="member === 'live'" class="grid gap-2">
+        <label v-if="member === 'live' && !home" class="grid gap-2">
             <span class="text-lg text-gov-fg">{{ t('c_firststart.home_name_label') }}</span>
             <input v-model="householdName" type="text" autocomplete="off" maxlength="120"
                 class="min-h-14 text-xl rounded-xl border-2 border-gov-border bg-gov-surface text-gov-fg px-4 focus:outline-none focus-visible:ring-4 focus-visible:ring-gov-primary">
             <small class="text-gov-fg-muted">{{ t('c_firststart.home_name_hint') }}</small>
         </label>
-        <p class="text-gov-fg-muted">{{ t('c_firststart.home_just_you') }}</p>
+        <p class="text-gov-fg-muted">{{ home ? t('c_firststart.home_known', { name: home.name, box: home.box }) : t('c_firststart.home_just_you') }}</p>
         <button data-fs-next type="submit" class="btn btn--primary min-h-14 text-lg" :disabled="busy || member === null">
             {{ busy ? t('c_firststart.saving') : t('c_firststart.continue') }}
         </button>

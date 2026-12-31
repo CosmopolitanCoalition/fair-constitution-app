@@ -239,6 +239,20 @@ class FirstStartWhoWhereTest extends TestCase
         $this->assertSame('live', $this->firstRun()['member']);
     }
 
+    public function test_a_person_from_another_box_of_their_own_keeps_the_same_household(): void
+    {
+        $id = (string) \Illuminate\Support\Str::uuid();
+        \App\Services\Household\HomeHousehold::$from = ['id' => $id, 'name' => 'Linden house'];
+        try {
+            $this->postJson('/first-start/who', ['name' => 'Ann', 'box_name' => 'Second box', 'sign_in' => 'pair'])->assertOk();
+        } finally {
+            \App\Services\Household\HomeHousehold::$from = null;
+        }
+        $out = $this->postJson('/first-start/home', ['member' => 'live'])->assertOk()->json();
+        $this->assertSame(['id' => $id, 'name' => 'Linden house'], $out['household']);
+        $this->assertSame(1, DB::table('households')->count());
+    }
+
     public function test_a_person_who_lives_here_names_the_household(): void
     {
         $this->owner();

@@ -33,7 +33,7 @@ class OwnPerson
 
     public const WHAT = 'own_person';
 
-    private const FIELDS = ['name' => 255, 'email' => 255, 'locale' => 20, 'timezone' => 60, 'box' => 160, 'household' => 160];
+    private const FIELDS = ['name' => 255, 'email' => 255, 'locale' => 20, 'timezone' => 60, 'box' => 160, 'household' => 160, 'household_id' => 36];
 
     private const BOXES = 4;
 
@@ -70,7 +70,8 @@ class OwnPerson
 
         return ['name' => (string) (($user->display_name ?? null) ?: $user->name), 'email' => (string) $user->email,
             'locale' => (string) ($user->locale ?? ''), 'timezone' => (string) ($user->timezone ?? ''),
-            'box' => app(JoinLinks::class)->thisNodeName(), 'household' => (string) (app(OwnBox::class)->householdOf((string) $user->id) ?? '')];
+            'box' => app(JoinLinks::class)->thisNodeName(), 'household' => (string) (app(OwnBox::class)->householdOf((string) $user->id) ?? ''),
+            'household_id' => (string) (app(OwnBox::class)->householdRow((string) $user->id)->id ?? '')];
     }
 
     /** A request for an own box came from a box with an open mark: the owner said yes before, so it is accepted now. */
@@ -117,7 +118,7 @@ class OwnPerson
     /**
      * The person a trusted box offers, while this box has no account.
      *
-     * @return array{peer_id: string, name: string, email: string, locale: string, timezone: string, box: string, household: string}|null
+     * @return array{peer_id: string, name: string, email: string, locale: string, timezone: string, box: string, household: string, household_id: string}|null
      */
     public function find(): ?array
     {
@@ -153,6 +154,8 @@ class OwnPerson
             $v = $data[$k] ?? '';
             $out[$k] = is_string($v) ? mb_substr(trim(preg_replace('/[\x00-\x1F\x7F]+/u', ' ', $v) ?? ''), 0, $max) : '';
         }
+
+        $out['household_id'] = Str::isUuid($out['household_id']) ? strtolower($out['household_id']) : '';
 
         return $out['name'] !== '' && filter_var($out['email'], FILTER_VALIDATE_EMAIL) !== false ? $out : [];
     }

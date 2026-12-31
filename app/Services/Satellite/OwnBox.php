@@ -265,13 +265,32 @@ class OwnBox
     /** The name of the person's household on this node, or null. */
     public function householdOf(string $userId): ?string
     {
+        $name = $this->householdRow($userId)?->name;
+
+        return $name !== null ? mb_substr((string) $name, 0, 160) : null;
+    }
+
+    /** The id and the name of the person's first household on this node, or null. */
+    public function householdRow(string $userId): ?object
+    {
         if (! Schema::hasTable('household_members') || ! Schema::hasTable('households')) {
             return null;
         }
-        $name = DB::table('household_members as m')->join('households as h', 'h.id', '=', 'm.household_id')
+        return DB::table('household_members as m')->join('households as h', 'h.id', '=', 'm.household_id')
             ->where('m.user_id', $userId)->where('m.status', 'active')->whereNull('h.deleted_at')
-            ->orderBy('m.created_at')->value('h.name');
+            ->orderBy('m.created_at')->first(['h.id', 'h.name']);
+    }
 
-        return $name !== null ? mb_substr((string) $name, 0, 160) : null;
+    /**
+     * The household of the person as another box of the person named it, or null.
+     *
+     * @return array{name: string, box: string}|null
+     */
+    public function linkedHousehold(User $by): ?array
+    {
+        $link = self::ready() ? $this->mainLink($by) : null;
+        $name = trim((string) ($link->household_label ?? ''));
+
+        return $name === '' ? null : ['name' => $name, 'box' => (string) ($link->peer_name ?? '')];
     }
 }

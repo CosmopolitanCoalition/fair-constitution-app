@@ -52,6 +52,7 @@ class WhoWhere
             'box_name' => $settings !== null && FirstRun::named($settings) ? (string) $settings->instance_name : '',
             'sign_in_ways' => OwnerAccount::SIGN_IN,
             'known' => $this->known(),
+            'home' => $request->user() === null ? null : app(\App\Services\Satellite\OwnBox::class)->linkedHousehold($request->user()),
         ];
     }
 
@@ -73,8 +74,15 @@ class WhoWhere
         if ($p === null) {
             throw new HttpResponseException(response()->json(['error' => __('The linked box did not answer. Try again, or type your name.')], 409));
         }
-        $made = $this->who($request, ['name' => $p['name'], 'email' => $p['email'], 'box_name' => $boxName, 'sign_in' => 'pair',
-            'timezone' => $p['timezone'] !== '' ? $p['timezone'] : $timezone]);
+        // The sign-in makes the household, and it is the same one as on the linked box.
+        HomeHousehold::$from = ['id' => $p['household_id'], 'name' => $p['household']];
+        try {
+            $made = $this->who($request, ['name' => $p['name'], 'email' => $p['email'], 'box_name' => $boxName, 'sign_in' => 'pair',
+                'timezone' => $p['timezone'] !== '' ? $p['timezone'] : $timezone]);
+            app(HomeHousehold::class)->ensure((string) $request->user()->id);
+        } finally {
+            HomeHousehold::$from = null;
+        }
         // A box that does not answer at this moment gets the request later (JoinLinks::resend).
         $problem = rescue(fn () => app(\App\Services\Satellite\OwnBox::class)->ask($request->user(), $p['peer_id']), null, true);
 
@@ -134,7 +142,8 @@ class WhoWhere
         $homes = app(HomeHousehold::class);
         $household = $homes->ensure((string) $user->id);
 
-        $name = trim((string) $householdName);
+        // On the second box of a person the household has its name already.
+        $name = trim((string) $householdName) ?: (string) (app(\App\Services\Satellite\OwnBox::class)->linkedHousehold($user)['name'] ?? '');
         if ($member === 'live' && $name !== '' && $name !== (string) $household->name) {
             $problem = app(HouseholdKit::class)->rename((string) $user->id, (string) $household->id, $name);
             if ($problem !== null) {

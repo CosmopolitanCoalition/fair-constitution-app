@@ -2,10 +2,11 @@
   "note": "Made by scripts/i18n/awaiting.mjs. English text that waits for a translation; it renders as the English fallback until then. \"finished\" names each finished language and what it lacks since then. \"waiting\" names what the other languages lack. Do not edit by hand.",
   "finished": {
     "af": {
-      "texts": 34,
+      "texts": 35,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "home_known",
           "size_full",
           "size_full_needs",
           "size_full_no",
@@ -51,10 +52,11 @@
       ]
     },
     "am": {
-      "texts": 34,
+      "texts": 35,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "home_known",
           "size_full",
           "size_full_needs",
           "size_full_no",
@@ -100,10 +102,11 @@
       ]
     },
     "ar": {
-      "texts": 34,
+      "texts": 35,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "home_known",
           "size_full",
           "size_full_needs",
           "size_full_no",
@@ -149,10 +152,11 @@
       ]
     },
     "az": {
-      "texts": 34,
+      "texts": 35,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "home_known",
           "size_full",
           "size_full_needs",
           "size_full_no",
@@ -198,10 +202,11 @@
       ]
     },
     "bg": {
-      "texts": 34,
+      "texts": 35,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "home_known",
           "size_full",
           "size_full_needs",
           "size_full_no",
@@ -247,10 +252,11 @@
       ]
     },
     "bn": {
-      "texts": 34,
+      "texts": 35,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "home_known",
           "size_full",
           "size_full_needs",
           "size_full_no",
@@ -296,10 +302,11 @@
       ]
     },
     "bs": {
-      "texts": 34,
+      "texts": 35,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "home_known",
           "size_full",
           "size_full_needs",
           "size_full_no",
@@ -345,10 +352,11 @@
       ]
     },
     "ca": {
-      "texts": 34,
+      "texts": 35,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "home_known",
           "size_full",
           "size_full_needs",
           "size_full_no",
@@ -394,10 +402,11 @@
       ]
     },
     "cs": {
-      "texts": 34,
+      "texts": 35,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "home_known",
           "size_full",
           "size_full_needs",
           "size_full_no",
@@ -443,10 +452,11 @@
       ]
     },
     "cy": {
-      "texts": 34,
+      "texts": 35,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "home_known",
           "size_full",
           "size_full_needs",
           "size_full_no",
@@ -492,10 +502,11 @@
       ]
     },
     "da": {
-      "texts": 34,
+      "texts": 35,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "home_known",
           "size_full",
           "size_full_needs",
           "size_full_no",
@@ -541,10 +552,11 @@
       ]
     },
     "de": {
-      "texts": 34,
+      "texts": 35,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "home_known",
           "size_full",
           "size_full_needs",
           "size_full_no",
@@ -590,10 +602,11 @@
       ]
     },
     "el": {
-      "texts": 34,
+      "texts": 35,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "home_known",
           "size_full",
           "size_full_needs",
           "size_full_no",
@@ -639,10 +652,11 @@
       ]
     },
     "es": {
-      "texts": 34,
+      "texts": 35,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "home_known",
           "size_full",
           "size_full_needs",
           "size_full_no",
@@ -688,10 +702,11 @@
       ]
     },
     "et": {
-      "texts": 34,
+      "texts": 35,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "home_known",
           "size_full",
           "size_full_needs",
           "size_full_no",
@@ -737,10 +752,11 @@
       ]
     },
     "eu": {
-      "texts": 34,
+      "texts": 35,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "home_known",
           "size_full",
           "size_full_needs",
           "size_full_no",
@@ -786,10 +802,11 @@
       ]
     },
     "fa": {
-      "texts": 34,
+      "texts": 35,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "home_known",
           "size_full",
           "size_full_needs",
           "size_full_no",
@@ -835,10 +852,11 @@
       ]
     },
     "fi": {
-      "texts": 34,
+      "texts": 35,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "home_known",
           "size_full",
           "size_full_needs",
           "size_full_no",
@@ -884,10 +902,11 @@
       ]
     },
     "fil": {
-      "texts": 34,
+      "texts": 35,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "home_known",
           "size_full",
           "size_full_needs",
           "size_full_no",
@@ -933,10 +952,11 @@
       ]
     },
     "fr": {
-      "texts": 34,
+      "texts": 35,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "home_known",
           "size_full",
           "size_full_needs",
           "size_full_no",
@@ -982,10 +1002,11 @@
       ]
     },
     "ga": {
-      "texts": 34,
+      "texts": 35,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "home_known",
           "size_full",
           "size_full_needs",
           "size_full_no",
@@ -1031,10 +1052,11 @@
       ]
     },
     "gl": {
-      "texts": 34,
+      "texts": 35,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "home_known",
           "size_full",
           "size_full_needs",
           "size_full_no",
@@ -1080,10 +1102,11 @@
       ]
     },
     "gu": {
-      "texts": 34,
+      "texts": 35,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "home_known",
           "size_full",
           "size_full_needs",
           "size_full_no",
@@ -1129,10 +1152,11 @@
       ]
     },
     "he": {
-      "texts": 34,
+      "texts": 35,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "home_known",
           "size_full",
           "size_full_needs",
           "size_full_no",
@@ -1178,10 +1202,11 @@
       ]
     },
     "hi": {
-      "texts": 34,
+      "texts": 35,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "home_known",
           "size_full",
           "size_full_needs",
           "size_full_no",
@@ -1227,10 +1252,11 @@
       ]
     },
     "hr": {
-      "texts": 34,
+      "texts": 35,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "home_known",
           "size_full",
           "size_full_needs",
           "size_full_no",
@@ -1276,10 +1302,11 @@
       ]
     },
     "hu": {
-      "texts": 34,
+      "texts": 35,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "home_known",
           "size_full",
           "size_full_needs",
           "size_full_no",
@@ -1325,10 +1352,11 @@
       ]
     },
     "hy": {
-      "texts": 34,
+      "texts": 35,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "home_known",
           "size_full",
           "size_full_needs",
           "size_full_no",
@@ -1374,10 +1402,11 @@
       ]
     },
     "id": {
-      "texts": 34,
+      "texts": 35,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "home_known",
           "size_full",
           "size_full_needs",
           "size_full_no",
@@ -1423,10 +1452,11 @@
       ]
     },
     "is": {
-      "texts": 34,
+      "texts": 35,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "home_known",
           "size_full",
           "size_full_needs",
           "size_full_no",
@@ -1472,10 +1502,11 @@
       ]
     },
     "it": {
-      "texts": 34,
+      "texts": 35,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "home_known",
           "size_full",
           "size_full_needs",
           "size_full_no",
@@ -1521,10 +1552,11 @@
       ]
     },
     "ja": {
-      "texts": 34,
+      "texts": 35,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "home_known",
           "size_full",
           "size_full_needs",
           "size_full_no",
@@ -1570,10 +1602,11 @@
       ]
     },
     "jv": {
-      "texts": 34,
+      "texts": 35,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "home_known",
           "size_full",
           "size_full_needs",
           "size_full_no",
@@ -1619,10 +1652,11 @@
       ]
     },
     "ka": {
-      "texts": 34,
+      "texts": 35,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "home_known",
           "size_full",
           "size_full_needs",
           "size_full_no",
@@ -1668,10 +1702,11 @@
       ]
     },
     "kk": {
-      "texts": 34,
+      "texts": 35,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "home_known",
           "size_full",
           "size_full_needs",
           "size_full_no",
@@ -1717,10 +1752,11 @@
       ]
     },
     "km": {
-      "texts": 34,
+      "texts": 35,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "home_known",
           "size_full",
           "size_full_needs",
           "size_full_no",
@@ -1766,10 +1802,11 @@
       ]
     },
     "kn": {
-      "texts": 34,
+      "texts": 35,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "home_known",
           "size_full",
           "size_full_needs",
           "size_full_no",
@@ -1815,10 +1852,11 @@
       ]
     },
     "ko": {
-      "texts": 34,
+      "texts": 35,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "home_known",
           "size_full",
           "size_full_needs",
           "size_full_no",
@@ -1864,10 +1902,11 @@
       ]
     },
     "lo": {
-      "texts": 34,
+      "texts": 35,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "home_known",
           "size_full",
           "size_full_needs",
           "size_full_no",
@@ -1913,10 +1952,11 @@
       ]
     },
     "lt": {
-      "texts": 34,
+      "texts": 35,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "home_known",
           "size_full",
           "size_full_needs",
           "size_full_no",
@@ -1962,10 +2002,11 @@
       ]
     },
     "lv": {
-      "texts": 34,
+      "texts": 35,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "home_known",
           "size_full",
           "size_full_needs",
           "size_full_no",
@@ -2011,10 +2052,11 @@
       ]
     },
     "mk": {
-      "texts": 34,
+      "texts": 35,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "home_known",
           "size_full",
           "size_full_needs",
           "size_full_no",
@@ -2060,10 +2102,11 @@
       ]
     },
     "ml": {
-      "texts": 34,
+      "texts": 35,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "home_known",
           "size_full",
           "size_full_needs",
           "size_full_no",
@@ -2109,10 +2152,11 @@
       ]
     },
     "mn": {
-      "texts": 34,
+      "texts": 35,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "home_known",
           "size_full",
           "size_full_needs",
           "size_full_no",
@@ -2158,10 +2202,11 @@
       ]
     },
     "mr": {
-      "texts": 34,
+      "texts": 35,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "home_known",
           "size_full",
           "size_full_needs",
           "size_full_no",
@@ -2207,10 +2252,11 @@
       ]
     },
     "ms": {
-      "texts": 34,
+      "texts": 35,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "home_known",
           "size_full",
           "size_full_needs",
           "size_full_no",
@@ -2256,10 +2302,11 @@
       ]
     },
     "mt": {
-      "texts": 34,
+      "texts": 35,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "home_known",
           "size_full",
           "size_full_needs",
           "size_full_no",
@@ -2305,10 +2352,11 @@
       ]
     },
     "my": {
-      "texts": 34,
+      "texts": 35,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "home_known",
           "size_full",
           "size_full_needs",
           "size_full_no",
@@ -2354,10 +2402,11 @@
       ]
     },
     "ne": {
-      "texts": 34,
+      "texts": 35,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "home_known",
           "size_full",
           "size_full_needs",
           "size_full_no",
@@ -2403,10 +2452,11 @@
       ]
     },
     "nl": {
-      "texts": 34,
+      "texts": 35,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "home_known",
           "size_full",
           "size_full_needs",
           "size_full_no",
@@ -2452,10 +2502,11 @@
       ]
     },
     "no": {
-      "texts": 34,
+      "texts": 35,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "home_known",
           "size_full",
           "size_full_needs",
           "size_full_no",
@@ -2501,10 +2552,11 @@
       ]
     },
     "pl": {
-      "texts": 34,
+      "texts": 35,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "home_known",
           "size_full",
           "size_full_needs",
           "size_full_no",
@@ -2550,10 +2602,11 @@
       ]
     },
     "ps": {
-      "texts": 34,
+      "texts": 35,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "home_known",
           "size_full",
           "size_full_needs",
           "size_full_no",
@@ -2599,10 +2652,11 @@
       ]
     },
     "pt": {
-      "texts": 34,
+      "texts": 35,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "home_known",
           "size_full",
           "size_full_needs",
           "size_full_no",
@@ -2648,10 +2702,11 @@
       ]
     },
     "ro": {
-      "texts": 34,
+      "texts": 35,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "home_known",
           "size_full",
           "size_full_needs",
           "size_full_no",
@@ -2697,10 +2752,11 @@
       ]
     },
     "ru": {
-      "texts": 34,
+      "texts": 35,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "home_known",
           "size_full",
           "size_full_needs",
           "size_full_no",
@@ -2746,10 +2802,11 @@
       ]
     },
     "si": {
-      "texts": 34,
+      "texts": 35,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "home_known",
           "size_full",
           "size_full_needs",
           "size_full_no",
@@ -2795,10 +2852,11 @@
       ]
     },
     "sk": {
-      "texts": 34,
+      "texts": 35,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "home_known",
           "size_full",
           "size_full_needs",
           "size_full_no",
@@ -2844,10 +2902,11 @@
       ]
     },
     "sl": {
-      "texts": 34,
+      "texts": 35,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "home_known",
           "size_full",
           "size_full_needs",
           "size_full_no",
@@ -2893,10 +2952,11 @@
       ]
     },
     "so": {
-      "texts": 34,
+      "texts": 35,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "home_known",
           "size_full",
           "size_full_needs",
           "size_full_no",
@@ -2942,10 +3002,11 @@
       ]
     },
     "sq": {
-      "texts": 34,
+      "texts": 35,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "home_known",
           "size_full",
           "size_full_needs",
           "size_full_no",
@@ -2991,10 +3052,11 @@
       ]
     },
     "sr": {
-      "texts": 34,
+      "texts": 35,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "home_known",
           "size_full",
           "size_full_needs",
           "size_full_no",
@@ -3040,10 +3102,11 @@
       ]
     },
     "su": {
-      "texts": 34,
+      "texts": 35,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "home_known",
           "size_full",
           "size_full_needs",
           "size_full_no",
@@ -3089,10 +3152,11 @@
       ]
     },
     "sv": {
-      "texts": 34,
+      "texts": 35,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "home_known",
           "size_full",
           "size_full_needs",
           "size_full_no",
@@ -3138,10 +3202,11 @@
       ]
     },
     "sw": {
-      "texts": 34,
+      "texts": 35,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "home_known",
           "size_full",
           "size_full_needs",
           "size_full_no",
@@ -3187,10 +3252,11 @@
       ]
     },
     "ta": {
-      "texts": 34,
+      "texts": 35,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "home_known",
           "size_full",
           "size_full_needs",
           "size_full_no",
@@ -3236,10 +3302,11 @@
       ]
     },
     "te": {
-      "texts": 34,
+      "texts": 35,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "home_known",
           "size_full",
           "size_full_needs",
           "size_full_no",
@@ -3285,10 +3352,11 @@
       ]
     },
     "th": {
-      "texts": 34,
+      "texts": 35,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "home_known",
           "size_full",
           "size_full_needs",
           "size_full_no",
@@ -3334,10 +3402,11 @@
       ]
     },
     "tr": {
-      "texts": 34,
+      "texts": 35,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "home_known",
           "size_full",
           "size_full_needs",
           "size_full_no",
@@ -3383,10 +3452,11 @@
       ]
     },
     "uk": {
-      "texts": 34,
+      "texts": 35,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "home_known",
           "size_full",
           "size_full_needs",
           "size_full_no",
@@ -3432,10 +3502,11 @@
       ]
     },
     "ur": {
-      "texts": 34,
+      "texts": 35,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "home_known",
           "size_full",
           "size_full_needs",
           "size_full_no",
@@ -3481,10 +3552,11 @@
       ]
     },
     "uz": {
-      "texts": 34,
+      "texts": 35,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "home_known",
           "size_full",
           "size_full_needs",
           "size_full_no",
@@ -3530,10 +3602,11 @@
       ]
     },
     "vi": {
-      "texts": 34,
+      "texts": 35,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "home_known",
           "size_full",
           "size_full_needs",
           "size_full_no",
@@ -3579,10 +3652,11 @@
       ]
     },
     "zh-Hans": {
-      "texts": 34,
+      "texts": 35,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "home_known",
           "size_full",
           "size_full_needs",
           "size_full_no",
@@ -3628,10 +3702,11 @@
       ]
     },
     "zu": {
-      "texts": 34,
+      "texts": 35,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
+          "home_known",
           "size_full",
           "size_full_needs",
           "size_full_no",

@@ -507,10 +507,16 @@ class SatelliteNodeTest extends TestCase
         // A linked box with no mark, as a friend's box has, hears nothing about the person.
         $this->assertNull($this->onB(fn () => $own->find()));
 
+        app(\App\Services\Household\HomeHousehold::class)->ensure((string) $this->annA->id);
         $this->assertTrue(app(OwnPerson::class)->mark($this->annA, $connection));
         $found = $this->onB(fn () => $own->find());
         $this->assertSame([self::EMAIL, (string) $this->annA->name], [$found['email'], $found['name']]);
         $this->assertSame([], array_intersect(array_keys($found), ['password', 'remember_token', 'token']));
+
+        // The household comes with the person: the same id and the same name on the new box.
+        $home = app(OwnBox::class)->householdRow((string) $this->annA->id);
+        $this->assertNotNull($home);
+        $this->assertSame([strtolower((string) $home->id), (string) $home->name], [$found['household_id'], $found['household']]);
 
         // The new box makes the person and asks. The main box says yes at once, with every grant.
         $ann = $this->onB(fn () => $this->person($found['email'], true));

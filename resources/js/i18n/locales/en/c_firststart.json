@@ -255,6 +255,7 @@
   "home_nohome_desc": "For an office, a shop or a hall.",
   "home_name_label": "Name your household",
   "home_name_hint": "Optional. You can change it later.",
+  "home_known": "This box goes into your household {name}, the same one as on {box}.",
   "home_just_you": "Your household is just you for now. You can invite people later.",
   "uses_title": "What do you want from Statecraft?",
   "uses_intro": "Pick all that apply. Only the steps you need will show.",

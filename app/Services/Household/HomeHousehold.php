@@ -26,6 +26,9 @@ class HomeHousehold
 {
     private ?bool $ready = null;
 
+    /** The household of the person on their other box, {id, name}, while this box makes that person (WhoWhere::goOnAs). */
+    public static ?array $from = null;
+
     /** True when this node keeps the home of each person. Older test fixtures do not. */
     public function ready(): bool
     {
@@ -35,8 +38,11 @@ class HomeHousehold
     /** The person's home household. Finds it, or makes it once. */
     public function ensure(string $userId): object
     {
+        // A person who comes from another box of their own keeps the same household: the same id and name.
+        $newId = Str::isUuid(self::$from['id'] ?? '') && ! DB::table('households')->where('id', self::$from['id'])->exists() ? (string) self::$from['id'] : null;
+        $newName = ($n = mb_substr(trim((string) (self::$from['name'] ?? '')), 0, 120)) !== '' ? $n : null;
         if (! $this->ready()) {
-            return $this->existing($userId) ?? $this->households()->create($userId, $this->defaultName($userId));
+            return $this->existing($userId) ?? $this->households()->create($userId, $newName ?? $this->defaultName($userId), $newId);
         }
         for ($try = 0; $try < 3; $try++) {
             $row = DB::table('household_homes')->where('user_id', $userId)->first();
@@ -54,12 +60,12 @@ class HomeHousehold
             }
             // A person from before this change keeps the household the older reader chose for them.
             $old = $this->existing($userId);
-            $id = $old ? (string) $old->id : (string) Str::uuid();
-            $won = DB::transaction(function () use ($userId, $id, $old): bool {
+            $id = $old ? (string) $old->id : ($newId ?? (string) Str::uuid());
+            $won = DB::transaction(function () use ($userId, $id, $old, $newName): bool {
                 // The row is written first. A second request that meets this one writes nothing here and reads this row.
                 $won = DB::table('household_homes')->insertOrIgnore(['user_id' => $userId, 'household_id' => $id, 'created_at' => now(), 'updated_at' => now()]) === 1;
                 if ($won && ! $old) {
-                    $this->households()->create($userId, $this->defaultName($userId), $id);
+                    $this->households()->create($userId, $newName ?? $this->defaultName($userId), $id);
                 }
 
                 return $won;
