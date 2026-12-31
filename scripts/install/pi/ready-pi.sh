@@ -1,18 +1,20 @@
 #!/usr/bin/env bash
-# ready-pi.sh MODE - makes the card image of a FINISHED Statecraft system for a Raspberry Pi 5.
+# ready-pi.sh MODE - makes the card image of a FINISHED Statecraft system for a Raspberry Pi 3 and a Raspberry Pi 5.
 #
 # The card carries what the finished PC image carries (../usb/build-ready.sh): the programs, the code, the
-# container images already in Docker, and the database with the map. The Pi installs, unpacks and loads
+# container images already in Docker, and the database. One card is for every Pi (order of 2026-12-30): at its first
+# start a Pi with 1 GB gets the light install and a Pi with 8 GB gets the full one, with the same interface. The
+# database holds no map: a small box uses the map of a linked box, a large one gets its own later. The Pi installs, unpacks and loads
 # nothing. Its first start makes its own keys and starts Statecraft (../usb/ready-start.sh). There is no
 # installer and no question about a disk: the card is the disk.
 #
-# It runs in a privileged Debian container on an arm64 box:
+# It runs in a privileged Debian container on an arm64 box, or on a PC whose Docker translates arm64 programs:
 #   /base.img  Raspberry Pi OS Lite (64-bit), unpacked   /usb  scripts/install/usb   /pi  scripts/install/pi
 #   /lib.sh    scripts/install/light_lib.sh
 #   /payload   images/*.tar.zst + images.list (arm64), code/statecraft-code.tar.gz, voice/
 #   /work      the work folder. The image is /work/card.img
 #
-#   root    makes the image (READY_PI_GB, default 44, a card of 64 GB) and puts the system in it
+#   root    makes the image (READY_PI_GB, default 14, a card of 16 GB or more) and puts the system in it
 #   data    reads the database from standard input (a tar stream) into the image. The data folder of a PC
 #           works on a Pi: both store numbers the same way, and the database sorts text by plain bytes.
 #   verify  reads the same stream again and compares every file with the card
@@ -20,7 +22,7 @@
 #   check   opens the image read-only and checks what must and must not be in it
 set -euo pipefail
 MODE="${1:?root, data, verify or check}"
-IMG=/work/card.img; R=/work/root; GB="${READY_PI_GB:-44}"; ACCOUNT="${READY_ACCOUNT:-statecraft}"
+IMG=/work/card.img; R=/work/root; GB="${READY_PI_GB:-14}"; ACCOUNT="${READY_ACCOUNT:-statecraft}"
 export DEBIAN_FRONTEND=noninteractive
 say() { printf '%s %s\n' "$(date '+%T')" "$*"; }
 apt-get update -qq >/dev/null; apt-get install -y -qq --no-install-recommends fdisk e2fsprogs zstd python3 cpio >/dev/null 2>&1
@@ -77,8 +79,8 @@ root)
   . /lib.sh
   line="$(tr -d '\r\n' < "$R/boot/firmware/cmdline.txt")"
   cga_cmdline_has_memory "$line" || printf '%s\n' "$(cga_cmdline_with_memory "$line")" > "$R/boot/firmware/cmdline.txt"
-  printf '%s\r\n' "Statecraft card for a Raspberry Pi 5 with 8 GB of memory." "Put the card in the Pi, plug in the screen and the network cable, then the power." > "$R/boot/firmware/statecraft-card.txt"
-  READY_BOARD=pi READY_ACCOUNT="$ACCOUNT" sh /usb/ready-root.sh
+  printf '%s\r\n' "Statecraft card for a Raspberry Pi 3 or a Raspberry Pi 5." "Put the card in the Pi, plug in the screen and the network cable, then the power." > "$R/boot/firmware/statecraft-card.txt"
+  READY_BOARD=pi READY_ARCH=arm64 READY_ACCOUNT="$ACCOUNT" sh /usb/ready-root.sh
   stock
   df -h "$R" | tail -n 1 ;;
 data)
@@ -103,8 +105,10 @@ check)
   is "the first start keeps remote login and the second network program off" 'grep -qx "disable ssh.service" "$R/etc/systemd/system-preset/00-statecraft.preset" && grep -qx "disable systemd-networkd.service" "$R/etc/systemd/system-preset/00-statecraft.preset"'
   is "the memory control is on" 'grep -q cgroup_enable=memory "$R/boot/firmware/cmdline.txt"'
   is "the card grows to its full size" 'grep -qw resize "$R/boot/firmware/cmdline.txt"'
-  is "a kernel and start files for the Pi 5" 'ls "$R"/boot/firmware/kernel_2712.img "$R"/boot/firmware/initramfs_2712'
-  is "the seal shows from the first second" 'grep -qw splash "$R/boot/firmware/cmdline.txt" && grep -qw fullscreen_logo=1 "$R/boot/firmware/cmdline.txt" && [ -f "$R/usr/share/plymouth/themes/statecraft/seal.png" ] && [ -x "$R/usr/sbin/plymouthd" ] && grep -q usr/lib/firmware/logo.tga "$R/boot/firmware/initramfs_2712"'
+  is "a kernel and start files for the Pi 5 and the Pi 3" 'ls "$R"/boot/firmware/kernel_2712.img "$R"/boot/firmware/initramfs_2712 "$R"/boot/firmware/kernel8.img "$R"/boot/firmware/initramfs8 "$R"/boot/firmware/bcm2710-rpi-3-b-plus.dtb'
+  is "the wake word program is on the card" '[ -x "$R/opt/statecraft-voice/venv/bin/python" ]'
+  is "the screen program is the one of the code" 'cmp -s <(tr -d "\r" < "$A/kiosk/screen-wait.sh") "$R/usr/local/lib/statecraft-kiosk/screen-wait.sh"'
+  is "the seal shows from the first second" 'grep -qw splash "$R/boot/firmware/cmdline.txt" && grep -qw fullscreen_logo=1 "$R/boot/firmware/cmdline.txt" && [ -f "$R/usr/share/plymouth/themes/statecraft/seal.png" ] && [ -x "$R/usr/sbin/plymouthd" ] && grep -q usr/lib/firmware/logo.tga "$R/boot/firmware/initramfs_2712" && grep -q usr/lib/firmware/logo.tga "$R/boot/firmware/initramfs8"'
   is "the start files are the ones of Raspberry Pi OS, with the seal" '( cd "$R/boot/firmware" && sha256sum -c --quiet /work/stock.sha256 )'
   is "every container image of the list" '! cut -f2 "$R/opt/statecraft-ready/images.list" | awk '"'"'{ n = $0; sub(/^.*\//, "", n); print (n ~ /:/ ? $0 : $0 ":latest") }'"'"' | grep -vxFf /work/images.loaded | grep -q .'
   [ "$bad" = 0 ] || exit 9

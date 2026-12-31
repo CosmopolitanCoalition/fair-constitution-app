@@ -12,12 +12,11 @@
 #   /usb       the files of scripts/install/usb (read only)
 #   /payload   images/*.tar.zst + images.list, code/statecraft-code.tar.gz, voice/, release/
 #
-# Settings (environment): READY_ACCOUNT, READY_APP_DIR, READY_SUITE, READY_LIGHT_VERSION,
+# Settings (environment): READY_ACCOUNT, READY_APP_DIR, READY_SUITE, READY_ARCH
 set -eu
 account="${READY_ACCOUNT:-statecraft}"
 app_dir="${READY_APP_DIR:-/srv/statecraft/fair-constitution-app}"
 suite="${READY_SUITE:-trixie}"
-light="${READY_LIGHT_VERSION:-}"
 # READY_BOARD=pi: the tree is the system part of a Raspberry Pi card (../pi/ready-pi.sh opened it at
 # /work/root). It is Raspberry Pi OS with its own kernel, start files, network and disk table: these stay.
 board="${READY_BOARD:-pc}"
@@ -26,7 +25,10 @@ pc_only='^(linux-image-.*|live-boot|grub-.*|shim-signed|efibootmgr|parted|squash
 R=/work/root
 M=/work/marks
 export DEBIAN_FRONTEND=noninteractive
-arch="$(dpkg --print-architecture)"
+# READY_ARCH=arm64 on a PC: the programs of the tree run through the translator of the Docker of that PC.
+arch="${READY_ARCH:-$(dpkg --print-architecture)}"
+# A PC with an ARM processor has no old start program and no processor updates of Intel and AMD.
+not_here='^$'; [ "$arch" != arm64 ] || not_here='^(grub-pc-bin|.*-microcode)$'
 say() { printf '%s %s\n' "$(date '+%T')" "$*"; }
 mkdir -p "$M"
 
@@ -37,8 +39,8 @@ apt-get install -y -qq --no-install-recommends ca-certificates zstd >/dev/null
 if [ "$board" != pi ] && [ ! -f "$M/root" ]; then
   say "[root 1/6] Debian $suite with the programs (the packages are downloaded)"
   rm -rf "${R:?}"; mkdir -p "$R"
-  pkgs="$(cat /usb/packages.list /usb/packages-ready.list | tr -d '\r' | grep -Ev '^[[:space:]]*(#|$)' | tr ' ' '\n' | grep -v '^$' | sed "s/@ARCH@/$arch/g" | sort -u | tr '\n' ',')"
-  mmdebstrap --components=main,non-free-firmware --include="${pkgs%,}" \
+  pkgs="$(cat /usb/packages.list /usb/packages-ready.list | tr -d '\r' | grep -Ev '^[[:space:]]*(#|$)' | tr ' ' '\n' | grep -v '^$' | sed "s/@ARCH@/$arch/g" | grep -Ev "$not_here" | sort -u | tr '\n' ',')"
+  mmdebstrap --architectures="$arch" --components=main,non-free-firmware --include="${pkgs%,}" \
     --aptopt='Apt::Install-Recommends "false"' "$suite" "$R"
   : > "$M/root"
 fi
@@ -126,11 +128,12 @@ if [ ! -f "$M/code" ]; then
   in_root chown -R "$account:$account" "$(dirname "$app_dir")"
   mkdir -p "$R/opt/statecraft-ready"
   rm -rf "${R:?}/opt/statecraft-ready/release"
-  [ ! -d /payload/release ] || cp -a /payload/release "$R/opt/statecraft-ready/release"
   cp "$R$app_dir/scripts/install/light_lib.sh" "$R/opt/statecraft-ready/light_lib.sh"
-  cp /payload/images/images.list "$R/opt/statecraft-ready/images.list"
+  # A small box uses the app image of the full install with the code folder of the box, so the separate app image
+  # of the light install stays out of a finished system.
+  awk -F'\t' '$3 != "light"' /payload/images/images.list > "$R/opt/statecraft-ready/images.list"
   voice="$(find /payload/voice -maxdepth 1 -name '*.onnx' 2>/dev/null | head -n 1)"
-  { printf 'ACCOUNT=%s\nAPP_DIR=%s\nLIGHT_VERSION=%s\n' "$account" "$app_dir" "$light"
+  { printf 'ACCOUNT=%s\nAPP_DIR=%s\n' "$account" "$app_dir"
     [ -z "$voice" ] || printf 'VOICE=%s\n' "$(basename "$voice" .onnx)"; } > "$R/opt/statecraft-ready/ready.conf"
   : > "$M/code"
 fi
@@ -178,6 +181,7 @@ if [ ! -f "$M/docker" ]; then
   done
   for f in /payload/images/*.tar.zst /payload/images/*.tar; do
     [ -f "$f" ] || continue
+    cut -f1 "$R/opt/statecraft-ready/images.list" | grep -qxF "$(basename "$f")" || continue
     say "      image $(basename "$f")"
     case "$f" in *.zst) zstd -dc "$f" | in_root $D load >/dev/null ;; *) in_root $D load < "$f" >/dev/null ;; esac
   done
@@ -186,23 +190,13 @@ if [ ! -f "$M/docker" ]; then
     in_root $D image inspect "$n" >/dev/null 2>&1 && continue
     src="$(in_root $D image ls --format '{{.Repository}}' | grep -x "pi5-$(echo "$f" | sed 's/^[0-9]*-//; s/\.tar.*//')" | head -n 1)"
     [ -z "$src" ] || in_root $D tag "$src" "$n"
-  done < /payload/images/images.list
+  done < "$R/opt/statecraft-ready/images.list"
   # An image of an earlier run that the list no longer names is removed.
   # A name with no tag in the list is the tag "latest" in Docker.
-  want="$(cut -f2 /payload/images/images.list | tr -d '\r' | awk '{ n = $0; sub(/^.*\//, "", n); print (n ~ /:/ ? $0 : $0 ":latest") }' | sort -u)"
+  want="$(cut -f2 "$R/opt/statecraft-ready/images.list" | tr -d '\r' | awk '{ n = $0; sub(/^.*\//, "", n); print (n ~ /:/ ? $0 : $0 ":latest") }' | sort -u)"
   for i in $(in_root $D image ls --format '{{.Repository}}:{{.Tag}}'); do
     printf '%s\n' "$want" | grep -qxF "$i" || in_root $D image rm "$i" >/dev/null 2>&1 || true
   done
-  # The light release names its app image by the checksum that Docker gives. The Docker of the box
-  # that built the release can give another checksum for the same image than the Docker of this
-  # system, so the record is written again from this system's Docker.
-  rel="$R/opt/statecraft-ready/release/download/v$light"
-  if [ -f "$rel/images-$light.txt" ]; then
-    id="$(in_root $D image inspect -f '{{.Id}}' "statecraft-app:$light")"
-    case "$id" in sha256:*) ;; *) echo "ready-root: the light app image statecraft-app:$light is not in Docker" >&2; exit 1 ;; esac
-    printf 'app=%s\napp_id=%s\n' "statecraft-app:$light" "$id" > "$rel/images-$light.txt"
-    ( cd "$rel" && sha256sum "cga-assets-$light.tar.gz" "images-$light.txt" VERSION > SHA256SUMS )
-  fi
   project="$(basename "$app_dir")"
   vol() { # NAME: an empty volume with the labels Docker Compose gives it; prints its folder in the tree
     in_root $D volume inspect "${project}_$1" >/dev/null 2>&1 \
@@ -228,8 +222,9 @@ fi
 
 # A program that was added to the list after the system tree was made is installed here.
 missing=""
-for p in $(sed -e 's/#.*//' -e "s/@ARCH@/$(dpkg --print-architecture)/g" /usb/packages-ready.list | tr -d '\r'); do
+for p in $(sed -e 's/#.*//' -e "s/@ARCH@/$arch/g" /usb/packages-ready.list | tr -d '\r'); do
   if [ "$board" = pi ] && printf '%s\n' "$p" | grep -Eq "$pc_only"; then continue; fi
+  if printf '%s\n' "$p" | grep -Eq "$not_here"; then continue; fi
   in_root dpkg-query -W -f='${Status}' "$p" 2>/dev/null | grep -q 'install ok installed' || missing="$missing $p"
 done
 if [ -n "$missing" ]; then

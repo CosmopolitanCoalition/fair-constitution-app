@@ -30,7 +30,7 @@ say() { printf '%s %s\n' "$(date '+%F %T')" "$*" >> "$LOG"; }
 stop() { say "STOPPED: $1. The box runs this again at its next start."; exit 1; }
 [ ! -f "$STATE/done" ] || exit 0
 
-ACCOUNT=statecraft; APP_DIR=/srv/statecraft/fair-constitution-app; LIGHT_VERSION=""; VOICE=""; LANGUAGE=""; MAP_DATA=""
+ACCOUNT=statecraft; APP_DIR=/srv/statecraft/fair-constitution-app; VOICE=""; LANGUAGE=""; MAP_DATA=""
 for conf in ready.conf box.conf; do
   [ -f "$P/$conf" ] || continue
   while IFS='=' read -r key value; do
@@ -38,7 +38,6 @@ for conf in ready.conf box.conf; do
     case "$key" in
       ACCOUNT)  [[ $value =~ ^[a-z_][a-z0-9_-]{0,30}$ ]] && ACCOUNT="$value" ;;
       APP_DIR)  [[ $value =~ ^/[A-Za-z0-9._/-]{1,200}$ && $value != *..* ]] && APP_DIR="$value" ;;
-      LIGHT_VERSION) [[ $value =~ ^usb-[0-9a-f]{4,40}$ ]] && LIGHT_VERSION="$value" ;;
       VOICE)    [[ $value =~ ^[A-Za-z0-9_.-]{1,80}$ ]] && VOICE="$value" ;;
       LANGUAGE) [[ $value =~ ^[A-Za-z-]{2,12}$ ]] && LANGUAGE="$value" ;;
       MAP_DATA) [[ $value =~ ^(hold|leave_out)$ ]] && MAP_DATA="$value" ;;
@@ -93,17 +92,20 @@ if [ ! -f "$STATE/start.done" ]; then
   KIND=full
   if [ -f "$STATE/kind" ]; then
     KIND="$(cat "$STATE/kind")"
-  elif [ -n "$LIGHT_VERSION" ] && [ -f "$P/light_lib.sh" ]; then
+  elif [ -f "$P/light_lib.sh" ]; then
     KIND="$(cd "$APP" && bash -c '. "$1"; cga_install_mode "$(cga_host_mb)" 80' _ "$P/light_lib.sh" 2>/dev/null)"
   fi
   [ "$KIND" = light ] || KIND=full
   # The parts of the full install need 5100 MB only to start (ready-server.py has the same number). A PC
   # below it, also a disk that moved to a smaller PC, gets the light install, so the box always starts.
-  if [ "$KIND" = full ] && [ -n "$LIGHT_VERSION" ] && [ -f "$P/light_lib.sh" ]; then
+  if [ "$KIND" = full ] && [ -f "$P/light_lib.sh" ]; then
     HOST_MB="$(bash -c '. "$1"; cga_host_mb' _ "$P/light_lib.sh" 2>/dev/null)"
     if [ "${HOST_MB:-0}" -gt 0 ] && [ "$HOST_MB" -lt 5100 ]; then say "This PC has $HOST_MB MB of memory: the light install is used."; KIND=light; fi
   fi
   printf '%s\n' "$KIND" > "$STATE/kind"
+  # A small box that was made with no map in it (the Pi card on a Pi 3) does not fetch the map by itself: it uses the
+  # map of a linked box. A box of the full size gets the map in the background after its first start.
+  if [ "$KIND" = light ] && [ -z "$MAP_DATA" ] && [ "$(fact map_loaded)" = 0 ]; then MAP_DATA=leave_out; fi
   say "[2/3] Starting Statecraft ($KIND install) ($(( $(up) - T0 )) s)"
   mkdir -p "$(dirname "$SUDOERS")"
   printf '%s ALL=(ALL) NOPASSWD:ALL\n' "$ACCOUNT" > "$SUDOERS"; chmod 440 "$SUDOERS"

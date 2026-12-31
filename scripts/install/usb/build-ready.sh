@@ -80,7 +80,7 @@ docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$WORK:/work" "$
 
 step 2 "The system: Debian, the programs, the code and the container images"
 docker run --rm --privileged -v "$WORK:/work" "${usb[@]}" "${pay[@]}" \
-  -e "READY_ACCOUNT=$ACCOUNT" -e "READY_APP_DIR=$APP_DIR" -e "READY_LIGHT_VERSION=${light##*:}" \
+  -e "READY_ACCOUNT=$ACCOUNT" -e "READY_APP_DIR=$APP_DIR" \
   "$DEB" sh /usb/ready-root.sh || die 7 "the system could not be made"
 
 step 3 "The image of the stick"
